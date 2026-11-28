@@ -2,6 +2,13 @@
 
 ## 1.0.0
 
+### Workbench lists say when they are not current (2026-11-28)
+
+When Refresh fails in the GitHub or WordPress Workbench, the rows still on screen
+keep their time and the status says "Not up to date, from 10:42; the refresh
+failed" instead of "Up to date". The failure message names the time of the rows
+still shown and the key for Refresh (FUX-13).
+
 ### Quill Weather: watch a US county or forecast zone (2026-11-28)
 
 Type a National Weather Service code such as `MDZ013` (forecast zone) or `MDC031` (county)

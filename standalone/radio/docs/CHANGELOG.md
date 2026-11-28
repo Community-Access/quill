@@ -8,6 +8,13 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [Unreleased] - 2026-11-07
 
+### Browse Stations says when a station may not play (2026-11-28)
+
+- **A station in the Browse Stations tree** whose directory could not play it
+  the last time it checked now ends "may not be playable", as the same station
+  already did in Find Stations' results. Healthy stations say nothing extra
+  (FUX-13).
+
 ### The Now playing box says more (2026-11-28)
 
 - **The player's Now playing box** shows the same lines as QUILL Cast's: what
