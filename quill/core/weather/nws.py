@@ -18,6 +18,7 @@ Safe-Mode-gated.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from quill.core.error_codes import CodedError
 from quill.core.weather._http import HTTP_ERRORS, http_json
@@ -335,6 +336,7 @@ def fetch_report_worldwide(
     daily_days: int = 10,
     hourly_hours: int = 24,
     temperature_unit: str = "F",
+    data_dir: Path | None = None,
 ) -> WeatherReport:
     """US locations get the authoritative NWS report; everywhere else falls back
     to the worldwide Open-Meteo report (#1187).
@@ -342,9 +344,12 @@ def fetch_report_worldwide(
     The NWS covers only the United States, so a point-resolution failure means
     the location is outside its coverage, not a real error -- in that case the
     Open-Meteo forecast (current conditions + daily outlook) is returned instead.
-    The hourly forecast is NWS-only; a fallback report has none.
+    The hourly forecast is NWS-only; a fallback report has none. A fallback
+    report still gets alerts from whichever service covers the place
+    (Environment Canada, MET Norway), so Canada and Norway are not told "no
+    alerts" merely because the National Weather Service is not theirs.
     """
-    from quill.core.weather import open_meteo
+    from quill.core.weather import alert_sources, open_meteo
 
     try:
         return fetch_report(
@@ -356,9 +361,11 @@ def fetch_report_worldwide(
         )
     except WeatherError:
         try:
-            return open_meteo.fetch_report(
+            report = open_meteo.fetch_report(
                 location, unit=temperature_unit, days=daily_days, safe_mode=safe_mode
             )
+            alert_sources.attach_alerts(report, safe_mode=safe_mode, data_dir=data_dir)
+            return report
         except open_meteo.OpenMeteoError as exc:
             raise WeatherError(str(exc)) from exc
 

@@ -35,7 +35,7 @@ editor and a family of companion apps -- together, **QuillVille**:
 | Quill Radio | Internet radio with a 60k-station offline catalog, recording, and weather |
 | QUILL Cast | An accessible podcast player with downloads, queue, and notes |
 | QUILL Audio Studio | Audiobook and audio production: chapters, captions, publishing |
-| Quill Weather | Forecasts, hourly detail, moon phases, US alert monitoring |
+| Quill Weather | Forecasts worldwide, moon phases, alert monitoring for the US, Canada and Norway, US hourly detail |
 | Quill Inkwell | Text expansion |
 | Quill Beacon | Encrypted sync beacon |
 | QUILL Social | Accessible social reading (RSS today; a NetworkAdapter contract for more) |

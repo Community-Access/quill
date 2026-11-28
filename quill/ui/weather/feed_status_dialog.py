@@ -28,6 +28,9 @@ class FeedStatusDialog:
         text: str,
         announce_cb: Callable[[str], None] | None = None,
         title: str = "Alert Feed Status",
+        intro: str = "",
+        box_name: str = "Alert feed status report",
+        box_help: str = "",
     ) -> None:
         import wx
 
@@ -39,25 +42,28 @@ class FeedStatusDialog:
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
         root = wx.BoxSizer(wx.VERTICAL)
-        intro = wx.StaticText(
+        intro_label = wx.StaticText(
             self.dialog,
-            label="Whether Quill Weather can reach the National Weather Service, "
+            label=intro
+            or "Whether Quill Weather can reach the National Weather Service, "
             "and the last alerts it provided.",
         )
-        root.Add(intro, 0, wx.ALL, 12)
+        root.Add(intro_label, 0, wx.ALL, 12)
         self._box = wx.TextCtrl(
             self.dialog,
             value=text,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
             size=dip_size(self.dialog, 560, 320),
         )
-        set_accessible_name(self._box, "Alert feed status report")
+        set_accessible_name(self._box, box_name)
         self._box.SetHelpText(
             "A read-only report. For each watched place it gives the state of the "
             "alert feed, the last successful check, the last attempt, what went "
             "wrong in plain words, and the last alerts the service provided, "
             "marked last known when they are old. Use the arrow keys to read it."
         )
+        if box_help:  # another report in the same window (the forecaster's text)
+            self._box.SetHelpText(box_help)
         root.Add(self._box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.AddStretchSpacer()
@@ -81,7 +87,7 @@ class FeedStatusDialog:
                 clipboard.SetData(wx.TextDataObject(self._text))
             finally:
                 clipboard.Close()
-            self._announce("Alert feed status copied.")
+            self._announce(f"{self._title} copied.")
         else:
             self._announce("Could not open the clipboard.")
 

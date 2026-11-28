@@ -195,6 +195,8 @@ _KEYWORDS: tuple[tuple[str, str], ...] = (
     ("air quality", "Air quality"),
     ("smoke", "Air quality"),
     ("ash", "Air quality"),
+    ("rain", "Flash flood and flood"),
+    ("arctic", "Heat and cold"),
     ("stagnation", "Air quality"),
 )
 
@@ -260,7 +262,7 @@ class Clause:
     severities: list[str] = field(default_factory=list)
 
     def matches(self, alert: WeatherAlert) -> bool:
-        event = alert.event.strip()
+        event = (alert.event_key or alert.event).strip()
         low = event.lower()
         if any(low == s.lower() for s in self.skip_events):
             return False

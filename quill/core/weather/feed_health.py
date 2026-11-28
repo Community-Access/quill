@@ -85,13 +85,14 @@ _STATE_WORDS = {
     FeedState.CHECKS_OFF: "Network checks are off",
 }
 
+NWS_NAME = "the National Weather Service"
+
+#: ``{service}`` names the service asked ("Environment Canada"); NWS by default.
 _KIND_WORDS = {
-    FailureKind.CONNECT: "Quill Weather could not connect to the National Weather Service, "
+    FailureKind.CONNECT: "Quill Weather could not connect to {service}, "
     "or the connection timed out.",
-    FailureKind.SERVICE: "The National Weather Service answered with an error, so it may be "
-    "busy or having problems.",
-    FailureKind.UNREADABLE: "The National Weather Service sent a reply Quill Weather could not "
-    "read.",
+    FailureKind.SERVICE: "{Service} answered with an error, so it may be busy or having problems.",
+    FailureKind.UNREADABLE: "{Service} sent a reply Quill Weather could not read.",
     FailureKind.SAFE_MODE: "Network checks are turned off in Safe Mode, so no alert checks are "
     "being made.",
 }
@@ -172,6 +173,8 @@ class PlaceHealth:
     #: Alerts from the last *successful* check, with the time they were fetched
     #: (``last_success``). Never cleared by a failure.
     last_alerts: list[KnownAlert] = field(default_factory=list)
+    #: The service the failing check asked, when not the NWS ("Environment Canada").
+    service: str = ""
 
     def state(self, now: float, *, checks_off: bool = False) -> FeedState:
         if checks_off:
@@ -233,6 +236,7 @@ class FeedHealthTracker:
         self.tz = tz
         #: When the "cannot reach" warning was last given; None when not in one.
         self.warned_at: float | None = None
+        self.warned_service = ""
 
     # -- recording --------------------------------------------------------
 
@@ -288,6 +292,7 @@ class FeedHealthTracker:
             health.first_failure = now
         health.last_failure_kind = kind
         health.last_failure_detail = detail
+        health.service = str(getattr(error, "service_name", "") or "")
 
     # -- reading ----------------------------------------------------------
 
@@ -326,6 +331,7 @@ class FeedHealthTracker:
             return None
         down = self.unreachable_places(now)
         if down:
+            self.warned_service = self.services_phrase(down)
             if self.warned_at is None:
                 self.warned_at = now
                 return self._unreachable_notice(down, now, "unreachable")
@@ -338,22 +344,33 @@ class FeedHealthTracker:
             return Notice(
                 "recovered",
                 "Weather alerts are back",
-                "Quill Weather can reach the National Weather Service again. "
+                f"Quill Weather can reach {self.warned_service or NWS_NAME} again. "
                 "Alert checks are working.",
             )
         return None
 
     def _unreachable_notice(self, down: list[PlaceHealth], now: float, kind: str) -> Notice:
+        who = self.services_phrase(down)
         lead = (
-            "Quill Weather still cannot reach the National Weather Service."
+            f"Quill Weather still cannot reach {who}."
             if kind == "still_unreachable"
-            else "Quill Weather cannot reach the National Weather Service."
+            else f"Quill Weather cannot reach {who}."
         )
         return Notice(
             kind,
             "Weather alerts may be missing",
             f"{lead} Alerts may be missing. {self.last_check_sentence(down, now)}",
         )
+
+    def _down(self, ids: Iterable[str], now: float) -> list[PlaceHealth]:
+        return [
+            p for i in ids if (p := self.places.get(i)) and p.state(now) is FeedState.UNREACHABLE
+        ]
+
+    def services_phrase(self, places: Iterable[PlaceHealth]) -> str:
+        """'the National Weather Service', or 'Environment Canada', or both."""
+        names = list(dict.fromkeys((p.service or NWS_NAME) for p in places)) or [NWS_NAME]
+        return _join(names)
 
     def last_check_sentence(self, places: list[PlaceHealth], now: float) -> str:
         """'The last successful check was at 3:12 PM, and it found no alerts.'"""
@@ -417,11 +434,17 @@ class FeedHealthTracker:
                 lines.append(f"  Last attempt: {format_clock(health.last_attempt, now, self.tz)}")
             if health.consecutive_failures and health.last_failure_kind is not None:
                 lines.append(
-                    f"  What went wrong: {_KIND_WORDS[health.last_failure_kind]} "
+                    f"  What went wrong: {self._words(health)} "
                     f"({_plural(health.consecutive_failures, 'failed attempt')} in a row.)"
                 )
             lines.extend(self._alert_lines(health, now))
         return "\n".join(lines)
+
+    @staticmethod
+    def _words(health: PlaceHealth) -> str:
+        service = health.service or NWS_NAME
+        kind = health.last_failure_kind or FailureKind.CONNECT
+        return _KIND_WORDS[kind].format(service=service, Service=service[:1].upper() + service[1:])
 
     def _alert_lines(self, health: PlaceHealth, now: float) -> list[str]:
         if health.last_success is None:
@@ -466,7 +489,8 @@ class FeedHealthTracker:
             )
         if state is FeedState.DEGRADED:
             return "The last alert check failed. Quill Weather is trying again."
-        return "Quill Weather cannot reach the National Weather Service. Alerts may be missing."
+        down = self._down(ids, now)
+        return f"Quill Weather cannot reach {self.services_phrase(down)}. Alerts may be missing."
 
     def tooltip(self, now: float, place_ids: Iterable[str] | None = None) -> str:
         """A short tray tooltip: app name plus the feed state."""
@@ -474,7 +498,11 @@ class FeedHealthTracker:
         if state is FeedState.HEALTHY:
             return "Quill Weather: alert checks working"
         if state is FeedState.UNREACHABLE:
-            return "Quill Weather: cannot reach the National Weather Service. Alerts may be missing"
+            ids = list(place_ids) if place_ids is not None else list(self.places)
+            down = self._down(ids, now)
+            return (
+                f"Quill Weather: cannot reach {self.services_phrase(down)}. Alerts may be missing"
+            )
         if state is FeedState.DEGRADED:
             return "Quill Weather: last alert check failed, trying again"
         if state is FeedState.CHECKS_OFF:
@@ -498,6 +526,7 @@ class FeedHealthTracker:
                     "first_failure": p.first_failure,
                     "last_failure_kind": p.last_failure_kind.value if p.last_failure_kind else "",
                     "last_failure_detail": p.last_failure_detail[:80],
+                    "service": p.service[:60],
                     "last_alerts": [
                         {
                             "id": a.id,
@@ -548,6 +577,7 @@ class FeedHealthTracker:
             except ValueError:
                 health.last_failure_kind = None
             health.last_failure_detail = str(item.get("last_failure_detail", ""))[:80]
+            health.service = str(item.get("service", ""))[:60]
             for a in (item.get("last_alerts") or [])[:MAX_ALERTS_PER_PLACE]:
                 if isinstance(a, dict):
                     health.last_alerts.append(

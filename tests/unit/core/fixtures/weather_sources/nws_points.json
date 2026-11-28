@@ -1,0 +1,112 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "s": "https://schema.org/",
+   "geo": "http://www.opengis.net/ont/geosparql#",
+   "unit": "http://codes.wmo.int/common/unit/",
+   "@vocab": "https://api.weather.gov/ontology#",
+   "geometry": {
+    "@id": "s:GeoCoordinates",
+    "@type": "geo:wktLiteral"
+   },
+   "city": "s:addressLocality",
+   "state": "s:addressRegion",
+   "distance": {
+    "@id": "s:Distance",
+    "@type": "s:QuantitativeValue"
+   },
+   "bearing": {
+    "@type": "s:QuantitativeValue"
+   },
+   "value": {
+    "@id": "s:value"
+   },
+   "unitCode": {
+    "@id": "s:unitCode",
+    "@type": "@id"
+   },
+   "forecastOffice": {
+    "@type": "@id"
+   },
+   "forecastGridData": {
+    "@type": "@id"
+   },
+   "publicZone": {
+    "@type": "@id"
+   },
+   "county": {
+    "@type": "@id"
+   }
+  }
+ ],
+ "id": "https://api.weather.gov/points/38.9531,-77.4565",
+ "type": "Feature",
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   -77.4565,
+   38.9531
+  ]
+ },
+ "properties": {
+  "@id": "https://api.weather.gov/points/38.9531,-77.4565",
+  "@type": "wx:Point",
+  "cwa": "LWX",
+  "type": "land",
+  "forecastOffice": "https://api.weather.gov/offices/LWX",
+  "gridId": "LWX",
+  "gridX": 82,
+  "gridY": 72,
+  "forecast": "https://api.weather.gov/gridpoints/LWX/82,72/forecast",
+  "forecastHourly": "https://api.weather.gov/gridpoints/LWX/82,72/forecast/hourly",
+  "forecastGridData": "https://api.weather.gov/gridpoints/LWX/82,72",
+  "observationStations": "https://api.weather.gov/gridpoints/LWX/82,72/stations",
+  "relativeLocation": {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.4135779,
+     38.9521995
+    ]
+   },
+   "properties": {
+    "city": "McNair",
+    "state": "VA",
+    "distance": {
+     "unitCode": "wmoUnit:m",
+     "value": 2368.0982598689
+    },
+    "bearing": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 271
+    }
+   }
+  },
+  "forecastZone": "https://api.weather.gov/zones/forecast/VAZ506",
+  "county": "https://api.weather.gov/zones/county/VAC107",
+  "fireWeatherZone": "https://api.weather.gov/zones/fire/VAZ506",
+  "timeZone": "America/New_York",
+  "radarStation": "KLWX",
+  "astronomicalData": {
+   "sunrise": "2026-11-28T07:06:43-05:00",
+   "sunset": "2026-11-28T16:48:57-05:00",
+   "transit": "2026-11-28T11:57:50-05:00",
+   "civilTwilightBegin": "2026-11-28T06:37:31-05:00",
+   "civilTwilightEnd": "2026-11-28T17:18:09-05:00",
+   "nauticalTwilightBegin": "2026-11-28T06:04:36-05:00",
+   "nauticalTwilightEnd": "2026-11-28T17:51:04-05:00",
+   "astronomicalTwilightBegin": "2026-11-28T05:32:33-05:00",
+   "astronomicalTwilightEnd": "2026-11-28T18:23:08-05:00"
+  },
+  "nwr": {
+   "transmitter": "KHB36",
+   "sameCode": "051107",
+   "areaBroadcast": "https://api.weather.gov/radio/KHB36/broadcast",
+   "pointBroadcast": "https://api.weather.gov/points/38.9531,-77.4565/radio"
+  }
+ }
+}

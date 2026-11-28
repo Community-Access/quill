@@ -22,6 +22,7 @@ from quill.ui.main_frame_weather_choices import WeatherChoicesMixin
 from quill.ui.main_frame_weather_cues import WeatherCuesMixin
 from quill.ui.main_frame_weather_health import WeatherHealthMixin
 from quill.ui.main_frame_weather_more import WeatherMoreMixin
+from quill.ui.main_frame_weather_sources import WeatherSourcesMixin
 
 _SAFE_MODE_WEATHER = (
     "Weather is a network service and is turned off in Safe Mode. "
@@ -29,7 +30,9 @@ _SAFE_MODE_WEATHER = (
 )
 
 
-class WeatherMixin(WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, WeatherMoreMixin):
+class WeatherMixin(
+    WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, WeatherMoreMixin, WeatherSourcesMixin
+):
     # Attributes provided by the host frame.
     frame: Any
     _wx: Any
@@ -82,6 +85,7 @@ class WeatherMixin(WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, We
         menu.Append(feed_id, "Alert &Feed Status...\tCtrl+Alt+Shift+H")
         self._append_weather_choice_items(menu)
         self._append_weather_more_items(menu)
+        self._append_weather_sources_items(menu)
         if self._weather_area_enabled("noaa_radio"):
             menu.AppendSeparator()
             menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
@@ -540,7 +544,7 @@ class WeatherMixin(WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, We
         locations = getattr(self, "_weather_monitor_locations", [])
         if not locations or getattr(self, "_weather_monitor_paused", False):
             return
-        from quill.core.weather import nws
+        from quill.core.weather import alert_sources
 
         locations = self._weather_locations_to_poll(locations)  # snoozes, schedules, ends
         if not locations:
@@ -555,7 +559,12 @@ class WeatherMixin(WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, We
         def _make_work(loc: Any) -> Any:
             def _work(**_kwargs: Any) -> object:
                 try:
-                    return nws.active_alerts(loc.latitude, loc.longitude, safe_mode=self._safe_mode)
+                    return alert_sources.fetch_alerts(
+                        loc.latitude,
+                        loc.longitude,
+                        safe_mode=self._safe_mode,
+                        data_dir=self._weather_data_dir(),
+                    )
                 except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
                     return exc
 

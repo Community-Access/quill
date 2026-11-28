@@ -105,6 +105,8 @@ class WeatherHealthMixin:
         text = self._weather_feed_tracker().status_text(ids, labels, time.time())
         note = self._weather_not_watched_note()  # type: ignore[attr-defined]
         text = f"{text}\n\n{note.strip()}" if note else text
+        services = self.weather_source_lines()  # type: ignore[attr-defined]
+        text = text + "\n\n" + "\n".join(services) if services else text
         feeds = self.weather_data_feed_lines()  # type: ignore[attr-defined]
         return text + "\n\n" + "\n".join(feeds) if feeds else text
 

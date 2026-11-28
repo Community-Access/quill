@@ -1,0 +1,26 @@
+{
+ "@context": {
+  "@version": "1.1",
+  "@vocab": "https://api.weather.gov/ontology#"
+ },
+ "@graph": [
+  {
+   "@id": "https://api.weather.gov/products/14cadb4a-0556-4e88-a023-4c8ee2effa36",
+   "id": "14cadb4a-0556-4e88-a023-4c8ee2effa36",
+   "wmoCollectiveId": "FLUS41",
+   "issuingOffice": "KLWX",
+   "issuanceTime": "2026-11-28T12:51:00+00:00",
+   "productCode": "HWO",
+   "productName": "Hazardous Weather Outlook"
+  },
+  {
+   "@id": "https://api.weather.gov/products/e337c758-6ef4-4655-8ed1-0ce2ece9bb86",
+   "id": "e337c758-6ef4-4655-8ed1-0ce2ece9bb86",
+   "wmoCollectiveId": "FLUS41",
+   "issuingOffice": "KLWX",
+   "issuanceTime": "2026-11-28T11:35:00+00:00",
+   "productCode": "HWO",
+   "productName": "Hazardous Weather Outlook"
+  }
+ ]
+}
