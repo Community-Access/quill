@@ -18,6 +18,7 @@ import urllib.parse
 from dataclasses import dataclass
 
 from quill.core.error_codes import CodedError
+from quill.core.weather import zones
 from quill.core.weather._http import HTTP_ERRORS, http_json
 
 _ZIP_RE = re.compile(r"^\s*(\d{5})\s*$")
@@ -42,6 +43,8 @@ class GeocodeResult:
     #: apart same-named places in a search list ("Springfield, Sangamon County,
     #: Illinois" vs "Springfield, Greene County, Missouri").
     full_name: str = ""
+    #: An NWS zone or county code, when the place typed was one.
+    zone_id: str = ""
 
     @property
     def display_name(self) -> str:
@@ -113,6 +116,23 @@ def search(query: str, *, limit: int = 10, safe_mode: bool = False) -> list[Geoc
         return [local]
 
     refuse_in_safe_mode(safe_mode)
+    code = zones.parse_code(text)
+    if code:  # a forecast zone or county, watched directly
+        try:
+            zone = zones.resolve(code)
+        except zones.ZoneError as error:
+            raise WeatherGeocodeError(str(error)) from error
+        return [
+            GeocodeResult(
+                latitude=zone.latitude,
+                longitude=zone.longitude,
+                name=zone.name,
+                state=zone.state,
+                query=text,
+                full_name=zone.label,
+                zone_id=zone.code,
+            )
+        ]
     limit = max(1, min(20, limit))
     # No countrycodes filter: worldwide search so places like "Brno, Czech
     # Republic" resolve, not just US (#1187).

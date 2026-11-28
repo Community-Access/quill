@@ -2,6 +2,12 @@
 
 ## 1.0.0
 
+### Quill Weather: watch a US county or forecast zone (2026-11-28)
+
+Type a National Weather Service code such as `MDZ013` (forecast zone) or `MDC031` (county)
+in Weather > Add Location to watch the alerts issued for that whole area, in Quill Weather,
+Quill Radio and QUILL.
+
 ### Quill Weather: alerts for Canada and Norway, and more from the forecasters (2026-11-28)
 
 - **Alerts for Canada and Norway.** Places in Canada get Environment Canada's

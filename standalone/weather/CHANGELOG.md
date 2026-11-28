@@ -9,6 +9,15 @@ update independently. This version history begins with 2.2.0.
 
 ## Unreleased
 
+- **Watch a whole US forecast zone or county** (2026-11-28). In **Add Location**,
+  type a National Weather Service zone or county code such as `MDZ013` (a
+  forecast zone) or `MDC031` (a county) and press Search. The place is saved with
+  that code, and from then on its alerts are the ones issued for the whole zone
+  or county, not just the point in the middle, so an alert for a boundary
+  neighbour is not missed. The forecast, hourly forecast and observations use the
+  middle of the area. Weather Guardian and the background check use the code
+  too. A code the Weather Service does not know is said plainly, and nothing is
+  saved.
 - **Alerts for Canada and Norway, and more from the forecasters** (2026-11-28).
   Quill Weather now has alerts for places in **Canada** (from Environment Canada,
   in English or French) and **Norway** (from MET Norway, in Norwegian or English),

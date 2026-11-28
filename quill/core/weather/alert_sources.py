@@ -71,7 +71,9 @@ def _is_out_of_bounds(error: BaseException) -> bool:
     return False
 
 
-def _ask_nws(lat: float, lon: float, cache: SourceCache) -> list[WeatherAlert]:
+def _ask_nws(lat: float, lon: float, cache: SourceCache, zone: str = "") -> list[WeatherAlert]:
+    if zone:  # a zone or county is the United States by definition
+        return nws.active_alerts(lat, lon, zone=zone)
     key = f"nws:out:{lat:.2f},{lon:.2f}"
     if cache.get(key, _NOT_COVERED_SECONDS):
         raise _NotCovered
@@ -96,11 +98,12 @@ def fetch_alerts(
     now: datetime | None = None,
     clock: Callable[[], float] = time.time,
     fetchers: dict[str, Fetcher] | None = None,
+    zone: str = "",
 ) -> list[WeatherAlert]:
     """Every live alert for a place from the services that cover it, most
     severe first. Raises :class:`AlertSourceError` when none could answer."""
     nws.refuse_in_safe_mode(safe_mode)
-    sources = coverage.alert_sources_for(lat, lon)
+    sources = [coverage.NWS] if zone else coverage.alert_sources_for(lat, lon)
     if not sources:
         return []
     store = cache if cache is not None else shared(data_dir)
@@ -111,7 +114,7 @@ def fetch_alerts(
     )
     lang = coverage.preferred_language(language)
     ask: dict[str, Fetcher] = {
-        coverage.NWS: lambda: _ask_nws(lat, lon, store),
+        coverage.NWS: lambda: _ask_nws(lat, lon, store, zone),
         coverage.ECCC: lambda: eccc.active_alerts(lat, lon, language=lang, cache=store, now=now),
         coverage.METNO: lambda: met_no.active_alerts(
             lat, lon, language=lang, cache=store, now=now, clock=clock
@@ -155,8 +158,8 @@ def fetcher_for_place(
     """A ``(lat, lon) -> alerts`` function with the data folder and Safe Mode
     bound in, the shape the watch and the headless check take."""
 
-    def _fetch(lat: float, lon: float) -> list[WeatherAlert]:
-        return fetch_alerts(lat, lon, safe_mode=safe_mode, data_dir=data_dir)
+    def _fetch(lat: float, lon: float, zone: str = "") -> list[WeatherAlert]:
+        return fetch_alerts(lat, lon, safe_mode=safe_mode, data_dir=data_dir, zone=zone)
 
     return _fetch
 
@@ -169,7 +172,9 @@ def attach_alerts(
     show: a service that could not be asked, or a place no service covers."""
     lat, lon = report.location.latitude, report.location.longitude
     try:
-        report.alerts = fetch_alerts(lat, lon, safe_mode=safe_mode, data_dir=data_dir)
+        report.alerts = fetch_alerts(
+            lat, lon, safe_mode=safe_mode, data_dir=data_dir, zone=report.location.zone_id
+        )
     except AlertSourceError as error:
         report.notes.append(
             f"Active alerts could not be checked from {error.service_name or 'the alert service'}"

@@ -56,6 +56,10 @@ class WeatherLocation:
     query: str = ""
     #: Stable id for the store / settings references.
     id: str = ""
+    #: A National Weather Service forecast zone or county code ("MDZ013",
+    #: "MDC031") when the place is a whole zone: its alerts are then asked for by
+    #: zone, not by the point in the middle.
+    zone_id: str = ""
 
     @property
     def label(self) -> str:

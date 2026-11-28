@@ -71,6 +71,29 @@ def geometry_contains(geometry: object, lat: float, lon: float) -> bool:
     return False
 
 
+def geometry_center(geometry: object) -> tuple[float, float] | None:
+    """(latitude, longitude) of the middle of a geometry's bounding box, or None."""
+    lats: list[float] = []
+    lons: list[float] = []
+
+    def walk(node: object) -> None:
+        if isinstance(node, list):
+            if len(node) >= 2 and all(isinstance(v, int | float) for v in node[:2]):
+                lons.append(float(node[0]))
+                lats.append(float(node[1]))
+            else:
+                for item in node:
+                    walk(item)
+        elif isinstance(node, dict):
+            walk(node.get("coordinates"))
+            walk(node.get("geometries"))
+
+    walk(geometry)
+    if not lats:
+        return None
+    return (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
+
+
 def ring_contains_latlon(ring: list[tuple[float, float]], lat: float, lon: float) -> bool:
     """Point in a ring given as ``(lat, lon)`` pairs (the coverage outlines)."""
     return _ring_contains([[lon_, lat_] for lat_, lon_ in ring], lat, lon)
