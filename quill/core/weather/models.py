@@ -196,6 +196,10 @@ class WeatherAlert:
     expires: str = ""
     ends: str = ""
     sender_name: str = ""
+    #: The English, National Weather Service style name alert choices sort by
+    #: ("Snowfall Warning"), when ``event`` is in another language or another
+    #: service's wording. Empty means ``event`` is already that name.
+    event_key: str = ""
 
     @property
     def tier(self) -> str:

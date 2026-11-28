@@ -540,7 +540,7 @@ class WeatherMixin(WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, We
         locations = getattr(self, "_weather_monitor_locations", [])
         if not locations or getattr(self, "_weather_monitor_paused", False):
             return
-        from quill.core.weather import nws
+        from quill.core.weather import alert_sources
 
         locations = self._weather_locations_to_poll(locations)  # snoozes, schedules, ends
         if not locations:
@@ -555,7 +555,12 @@ class WeatherMixin(WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, We
         def _make_work(loc: Any) -> Any:
             def _work(**_kwargs: Any) -> object:
                 try:
-                    return nws.active_alerts(loc.latitude, loc.longitude, safe_mode=self._safe_mode)
+                    return alert_sources.fetch_alerts(
+                        loc.latitude,
+                        loc.longitude,
+                        safe_mode=self._safe_mode,
+                        data_dir=self._weather_data_dir(),
+                    )
                 except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
                     return exc
 
