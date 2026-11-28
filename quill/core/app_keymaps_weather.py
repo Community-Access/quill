@@ -57,5 +57,7 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.usual_temperature": "Ctrl+Alt+Shift+E",
     "weather.severe_outlook": "Ctrl+Alt+Shift+S",
     "weather.tropical_storms": "Ctrl+Alt+Shift+G",
+    # Report Fields: E for extra fields; once-a-year, so any free key (rule 9).
+    "weather.report_fields": "Ctrl+Shift+E",
     **SMALL_APP_AI_KEYMAPS["weather"],  # AI rows, rule-11 comments: app_keymaps_ai.py
 }

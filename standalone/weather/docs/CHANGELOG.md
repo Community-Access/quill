@@ -23,6 +23,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   storm outlook and for a nearby tropical storm, and only when there is something
   to say. A severe storm outlook is an outlook, never called a warning. Credits
   for Environment Canada, MET Norway and Open-Meteo are in Help > About.
+- **Choose extra fields for the report** (2026-11-28). **Weather menu > Report
+  Fields** (Ctrl+Shift+E) adds any of 21 extra Open-Meteo details to the end of the
+  current conditions in Weather Now, in the order you choose: wind gusts, snow on
+  the ground, the freezing level, visibility, dew point, wet-bulb temperature,
+  pressure, thunderstorm energy (CAPE), the UV index this hour, sunlight strength,
+  sunshine, low and high cloud, ground temperature, soil moisture,
+  evapotranspiration, vapour pressure deficit, and day or night. Each is said in
+  your units. They ride the same single request as the next-hours lines.
+- **Pollen and sea conditions** (2026-11-28). Weather Now adds pollen for places
+  in Europe ("Pollen: birch high, grass low.", from Copernicus CAMS through
+  Open-Meteo, which covers only Europe, so nothing is asked or shown elsewhere) and
+  sea conditions for coastal places ("Sea: waves 10 feet from the west every 14
+  seconds, swell 10 feet, sea temperature 67 degrees."). An inland place is asked
+  once and then left alone. Each can be turned off in Settings, and a service that
+  cannot be reached is said as such.
+- **Rain or snow starting soon, in words** (2026-11-28). Next Few Hours
+  (Ctrl+Shift+U) and Weather Now now begin with whether rain or snow is starting in
+  the next 2 hours, from Open-Meteo's 15-minute forecast: "Light rain starting in
+  about 30 minutes", "Moderate rain now, stopping in about 45 minutes", or "No rain
+  or snow expected in the next 2 hours". Outside North America and central Europe,
+  where Open-Meteo estimates the 15-minute steps from hourly data, it says so. It
+  rides the same single request as the glance ahead, and can be turned off in
+  Settings.
 - **The next four hours and the daylight change** (2026-11-28). **Weather menu >
   Next Few Hours** (Ctrl+Shift+U) speaks the next four hours at a glance (the
   temperature trend, any change in the sky, the highest chance of precipitation and

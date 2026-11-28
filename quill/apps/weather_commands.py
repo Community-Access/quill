@@ -71,6 +71,7 @@ def register_weather_commands(host: Any) -> None:
         ),
         ("weather.severe_outlook", "Weather: Severe Storm Outlook", host.weather_severe_outlook),
         ("weather.tropical_storms", "Weather: Tropical Storms", host.weather_tropical_storms),
+        ("weather.report_fields", "Weather: Report Fields...", host.open_weather_report_fields),
     ):
         host.commands.try_register(
             command_id, title, handler, host._binding_for(command_id), feature_id="core.weather"

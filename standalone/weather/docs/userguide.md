@@ -555,11 +555,16 @@ of your primary location without opening a window -- for example:
 
 You choose what that line includes in Settings.
 
-### Next Few Hours and daylight
+### Next Few Hours, rain starting soon, and daylight
 
-**Weather menu > Next Few Hours** (or **Ctrl+Shift+U**) speaks two things for
+**Weather menu > Next Few Hours** (or **Ctrl+Shift+U**) speaks three things for
 your primary location without opening a window:
 
+- **Rain or snow starting soon**, from Open-Meteo's 15-minute forecast: "Light
+  rain starting in about 30 minutes", "Moderate rain now, stopping in about 45
+  minutes", or "No rain or snow expected in the next 2 hours". Open-Meteo has
+  true 15-minute data only over North America and central Europe. Elsewhere the
+  sentence ends "This is estimated from hourly data here."
 - **The next four hours at a glance**: the temperature now and where it is
   heading, any change in the sky, the highest chance of precipitation, and the
   strongest wind when it is notable. For example: "Through 7 PM: 49 now, falling
@@ -569,9 +574,33 @@ your primary location without opening a window:
   than yesterday, for example "8 hours 51 minutes of daylight today, 2 minutes
   less than yesterday."
 
-Both come from one Open-Meteo request. The same two lines are added to the end
-of the current conditions in Weather Now, and you can turn either off in
+All three come from one Open-Meteo request. The same lines are added to the end
+of the current conditions in Weather Now, and you can turn each one off in
 Settings.
+
+### Report Fields
+
+**Weather menu > Report Fields...** (or **Ctrl+Shift+E**) adds extra details from
+Open-Meteo to the end of the current conditions in Weather Now, such as wind
+gusts, snow on the ground, the freezing level, thunderstorm energy (CAPE), soil
+moisture or sunlight strength. Choose a field in **Field to add** and press
+**Add**. The fields you have added are listed in the order they are read. Use
+**Move Up**, **Move Down** and **Remove** on the selected one. **Meaning**,
+after those buttons, says what the chosen field means. Each value is said in your units, for
+example "Wind gusts: 22 miles per hour."
+
+### Pollen and the sea
+
+Weather Now also includes, when they apply:
+
+- **Pollen**, for places in Europe only, for example "Pollen: birch high, grass
+  low." This comes from Copernicus CAMS through Open-Meteo, which covers only
+  Europe, so elsewhere no pollen line is shown.
+- **Sea conditions**, for coastal places, for example "Sea: waves 10 feet from
+  the west every 14 seconds, swell 10 feet, sea temperature 67 degrees." Inland
+  places have no sea line.
+
+Turn either off in Settings.
 
 ### Weather on a Past Date
 
@@ -754,7 +783,7 @@ for Open Government Data. Quill Weather changes how they are shown: they are in
 your language and sorted by your Alert Choices. The same credits are in Help > About
 Quill Weather.
 
-Forecast and history data is by **Open-Meteo.com**, under the CC BY
+Forecast, history, pollen and sea data is by **Open-Meteo.com**, under the CC BY
 4.0 licence. Historical weather is the **Copernicus Climate Change Service ERA5**
 reanalysis. US station records and normals are from the **NOAA Regional Climate
 Centers (RCC-ACIS)**. None of these needs an account or a key. Open-Meteo is free
@@ -782,9 +811,10 @@ alerts list, so you can review warnings with the fewest keystrokes.
   humidity, dew point, wind and gusts, cloud cover, pressure, visibility, chance
   of precipitation, sunrise and sunset, **moon phase, moonrise and moonset**, the
   ultraviolet index, air quality, and the **current local time at the location**.
-  Temperature and the sky condition always show. Two more checkboxes cover the
-  next-hours lines: the next four hours at a glance, and daylight today against
-  yesterday.
+  Temperature and the sky condition always show. Five more checkboxes cover the
+  next-hours lines and the rest: rain or snow starting soon, the next four hours
+  at a glance, daylight today against yesterday, pollen (Europe only), and sea
+  conditions (coastal places only).
 - **Alert severity to show** -- everything, or only Moderate and above, Severe
   and above, and so on -- plus a list of specific **event names to hide** (one
   per line).
