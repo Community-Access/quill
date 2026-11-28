@@ -2,7 +2,7 @@
 
 **A radio that answers the questions you open it with.**
 
-Version 3.2.0, in beta from November 2026.
+Version 4.0.0, in beta from November 2026.
 
 Community Access has released **Quill Radio 3.0** for Windows. It is free, it
 is part of the QuillVille family, and it is made for people who listen to
@@ -125,14 +125,14 @@ what that means:
 
 Quill Radio 3.0 is a free download for Windows 10 and 11. It came out on
 2026-09-27 as version 3.0.1, which replaced the withdrawn 3.0.0. The current
-version is 3.2.0, in beta for testers from October 2026. It follows 3.0.4 directly: there was
-never a public 3.1. Both downloads are on the QUILL Releases page at
-github.com/Community-Access/quill, under Quill Radio 3.2.0:
+version is 4.0.0, in beta for testers from November 2026. It follows 3.0.4 directly: there was
+never a public 3.1 or 3.2. Both downloads are on the QUILL Releases page at
+github.com/Community-Access/quill, under Quill Radio 4.0.0:
 
-- **Quill-Radio-Setup-Shared-3.2.0.exe** is the installer, and the one most
+- **Quill-Radio-Setup-Shared-4.0.0.exe** is the installer, and the one most
   people want. It sets up the shared QuillVille Runtime if you do not already
   have it, then Quill Radio, with a Start Menu entry and an uninstaller.
-- **Quill-Radio-Portable-3.2.0.zip** is the portable copy. Unpack it
+- **Quill-Radio-Portable-4.0.0.zip** is the portable copy. Unpack it
   anywhere, even a USB stick. It writes nothing to the computer it runs on.
   Your settings, favorites and history are kept in a data folder next to the
   app, from the very first time you open it.
