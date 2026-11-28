@@ -362,30 +362,26 @@ pull request must show the provider name before anything is sent</td>
 <tr>
 <td>ffmpeg (already used)</td>
 <td>Saving chapter and clip audio</td>
-<td>Stay within its current licence</td>
-<td>See the open question below</td>
+<td>Separate unmodified GPLv3 program; GPL text and source offer shipped
+beside it</td>
+<td>Installer notices; see “Decided: ffmpeg and MP3 output” below</td>
 </tr>
 </tbody>
 </table>
-<h2 id="open-question-ffmpeg-and-mp3-output">Open question: ffmpeg and
-MP3 output</h2>
-<p>Chapter and clip audio is cut with the bundled ffmpeg. Other parts of
-the app already ask ffmpeg for libmp3lame (for example
-<code>quill/core/speech/ffmpeg.py</code> and
-<code>quill/core/audio/formats.py</code>), so the encoder is expected to
-be present, but nobody has recorded which licence the shipped build
-falls under. Whether the bundled build can write MP3 (it needs an MP3
-encoder such as libmp3lame, whose inclusion changes which ffmpeg licence
-the build falls under) has <strong>not been decided</strong>. The
-choices, when somebody decides:</p>
-<ol type="1">
-<li>Confirm the bundled build writes MP3 and that its licence terms are
-met as the build is shipped today.</li>
-<li>If it cannot, choose between writing M4A for chapter and clip audio,
-and bundling a different ffmpeg build.</li>
-</ol>
-<p>Until then, nothing here claims MP3 output for chapters or clips.
-Settle this before the Cast chapter-audio work (podcast PR 6) ships.</p>
+<h2 id="decided-ffmpeg-and-mp3-output">Decided: ffmpeg and MP3
+output</h2>
+<p>Chapter and clip audio defaults to <strong>MP3</strong> (libmp3lame,
+which Converter and the voice previews already use), with “same format
+as the original” as the second choice. M4A or AAC is added only if
+someone asks later. ffmpeg stays a separate, unmodified GPLv3 program,
+with the GPL text and the source offer shipped beside it;
+<code>scripts/check_ffmpeg_notices.py</code> fails a build that ships
+<code>ffmpeg.exe</code> without them.
+<code>tests/unit/core/test_bundled_ffmpeg_mp3.py</code> checks that the
+bundled ffmpeg still lists <code>libmp3lame</code> in
+<code>-encoders</code>, so a build swap cannot drop MP3 silently (it
+skips where no bundled ffmpeg is present, as in CI). Decided by Jeff,
+2026-11-28.</p>
 <h2 id="what-the-2026-11-28-check-found">What the 2026-11-28 check
 found</h2>
 <ul>
@@ -395,8 +391,8 @@ user guide. Nothing was missing from the app.</li>
 ECCC. The licence the service actually publishes is the Data Servers
 End-use Licence, and the code and guide already use its wording; this
 document records the correction.</li>
-<li>The ffmpeg question and the Cast AI summaries are the only rows with
-nothing to verify yet.</li>
+<li>The Cast AI summaries are the only row with nothing to verify
+yet.</li>
 </ul>
 <h2 id="keeping-it-true">Keeping it true</h2>
 <p>A new outside service is added here in the same pull request as its

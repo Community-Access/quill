@@ -38,25 +38,19 @@ without one). No code path builds its own User-Agent string.
 | SPC and NHC (NOAA) | Convective outlooks and tropical storms | US government data, public domain; no credit required, named anyway | About; user guide. Wording rule: an outlook is never called a warning, and storm positions say "not for navigation" |
 | MeteoAlarm (EUMETNET) | Alerts for the rest of Europe | Free, no registration. Credit "EUMETNET - MeteoAlarm" with a link to www.meteoalarm.org, show the issue time, show the fixed disclaimer word for word, on terms equivalent to CC BY 4.0 | About; user guide; every alert's details carry the issuer, issue time, link and disclaimer (`credit_text` and `DISCLAIMER` in `quill/core/weather/meteoalarm.py`) |
 | The user's own AI provider | Chapter summaries, questions, suggested titles (planned: Cast chapter summaries) | Each user's own account and terms; off until the person chooses a provider; nothing is sent before that. Not a QUILL data source, so there is no credit to carry, but the consent and the provider's name must be visible wherever text is sent | Choose Your AI and Which AI Am I Using (`quill/core/ai/ai_menu_layout.py`); the network egress audit. The Cast summary feature is not built yet: when it lands, its pull request must show the provider name before anything is sent |
-| ffmpeg (already used) | Saving chapter and clip audio | Stay within its current licence | See the open question below |
+| ffmpeg (already used) | Saving chapter and clip audio | Separate unmodified GPLv3 program; GPL text and source offer shipped beside it | Installer notices; see "Decided: ffmpeg and MP3 output" below |
 
-## Open question: ffmpeg and MP3 output
+## Decided: ffmpeg and MP3 output
 
-Chapter and clip audio is cut with the bundled ffmpeg. Other parts of the app already ask ffmpeg for libmp3lame (for example
-`quill/core/speech/ffmpeg.py` and `quill/core/audio/formats.py`), so the encoder is
-expected to be present, but nobody has recorded which licence the shipped build
-falls under. Whether the bundled build
-can write MP3 (it needs an MP3 encoder such as libmp3lame, whose inclusion changes
-which ffmpeg licence the build falls under) has **not been decided**. The choices,
-when somebody decides:
-
-1. Confirm the bundled build writes MP3 and that its licence terms are met as the
-   build is shipped today.
-2. If it cannot, choose between writing M4A for chapter and clip audio, and
-   bundling a different ffmpeg build.
-
-Until then, nothing here claims MP3 output for chapters or clips. Settle this
-before the Cast chapter-audio work (podcast PR 6) ships.
+Chapter and clip audio defaults to **MP3** (libmp3lame, which Converter and the
+voice previews already use), with "same format as the original" as the second
+choice. M4A or AAC is added only if someone asks later. ffmpeg stays a separate,
+unmodified GPLv3 program, with the GPL text and the source offer shipped beside it;
+`scripts/check_ffmpeg_notices.py` fails a build that ships `ffmpeg.exe` without
+them. `tests/unit/core/test_bundled_ffmpeg_mp3.py` checks that the bundled ffmpeg
+still lists `libmp3lame` in `-encoders`, so a build swap cannot drop MP3 silently
+(it skips where no bundled ffmpeg is present, as in CI). Decided by Jeff,
+2026-11-28.
 
 ## What the 2026-11-28 check found
 
@@ -66,8 +60,7 @@ before the Cast chapter-audio work (podcast PR 6) ships.
   licence the service actually publishes is the Data Servers End-use Licence, and
   the code and guide already use its wording; this document records the
   correction.
-* The ffmpeg question and the Cast AI summaries are the only rows with nothing to
-  verify yet.
+* The Cast AI summaries are the only row with nothing to verify yet.
 
 ## Keeping it true
 
