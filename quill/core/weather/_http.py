@@ -10,6 +10,7 @@ import json
 import ssl
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from typing import Any
 
 from quill.core import http_client
@@ -34,6 +35,37 @@ def http_json(url: str, *, accept: str = "application/json") -> Any:
     with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
         payload = resp.read().decode("utf-8", errors="replace")
     return json.loads(payload)
+
+
+@dataclass(frozen=True, slots=True)
+class HttpResponse:
+    """One HTTPS reply: the status, the raw body and the headers (lower-cased
+    names), for the feeds that are XML or plain text, or that care about
+    ``Expires``."""
+
+    status: int
+    body: bytes
+    headers: dict[str, str]
+
+    def text(self) -> str:
+        return self.body.decode("utf-8", errors="replace")
+
+
+def http_get(url: str, *, accept: str = "*/*") -> HttpResponse:
+    """One HTTPS GET with the raw reply. Same rules as :func:`http_json`: HTTPS
+    only, verified TLS, the project's identifying User-Agent, a bounded timeout.
+    Raises the ``HTTP_ERRORS`` family on failure (an HTTP error status raises
+    ``urllib.error.HTTPError`` with the status in ``.code``)."""
+    if not url.startswith("https://"):
+        raise ValueError("Only https:// URLs can be fetched.")
+    request = urllib.request.Request(
+        url, headers={"User-Agent": http_client.user_agent(), "Accept": accept}
+    )
+    context = verified_ssl_context()
+    with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+        body = resp.read()
+        headers = {k.lower(): v for k, v in resp.headers.items()}
+        return HttpResponse(int(resp.status), body, headers)
 
 
 #: The exception classes http_json can raise, for callers' ``except`` clauses.

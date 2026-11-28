@@ -18,6 +18,7 @@ Safe-Mode-gated.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from quill.core.error_codes import CodedError
 from quill.core.weather._http import HTTP_ERRORS, http_json
@@ -316,13 +317,15 @@ def resolve_point(latitude: float, longitude: float, *, safe_mode: bool = False)
 
 
 def active_alerts(
-    latitude: float, longitude: float, *, safe_mode: bool = False
+    latitude: float, longitude: float, *, safe_mode: bool = False, zone: str = ""
 ) -> list[WeatherAlert]:
-    """Active watches/warnings/advisories for a point (its own endpoint, so an
-    alert check never depends on a successful forecast fetch)."""
+    """Active watches/warnings/advisories for a point, or for a whole forecast
+    zone or county when ``zone`` is given (its own endpoint, so an alert check
+    never depends on a successful forecast fetch)."""
     refuse_in_safe_mode(safe_mode)
+    where = f"zone={zone}" if zone else f"point={latitude:.4f},{longitude:.4f}"
     try:
-        data = http_json(f"{_API}/alerts/active?point={latitude:.4f},{longitude:.4f}")
+        data = http_json(f"{_API}/alerts/active?{where}")
     except HTTP_ERRORS as error:
         raise WeatherError(f"Could not reach the weather service: {error}") from error
     return alerts_from_json(data)
@@ -335,6 +338,7 @@ def fetch_report_worldwide(
     daily_days: int = 10,
     hourly_hours: int = 24,
     temperature_unit: str = "F",
+    data_dir: Path | None = None,
 ) -> WeatherReport:
     """US locations get the authoritative NWS report; everywhere else falls back
     to the worldwide Open-Meteo report (#1187).
@@ -342,9 +346,12 @@ def fetch_report_worldwide(
     The NWS covers only the United States, so a point-resolution failure means
     the location is outside its coverage, not a real error -- in that case the
     Open-Meteo forecast (current conditions + daily outlook) is returned instead.
-    The hourly forecast is NWS-only; a fallback report has none.
+    The hourly forecast is NWS-only; a fallback report has none. A fallback
+    report still gets alerts from whichever service covers the place
+    (Environment Canada, MET Norway), so Canada and Norway are not told "no
+    alerts" merely because the National Weather Service is not theirs.
     """
-    from quill.core.weather import open_meteo
+    from quill.core.weather import alert_sources, open_meteo
 
     try:
         return fetch_report(
@@ -356,9 +363,11 @@ def fetch_report_worldwide(
         )
     except WeatherError:
         try:
-            return open_meteo.fetch_report(
+            report = open_meteo.fetch_report(
                 location, unit=temperature_unit, days=daily_days, safe_mode=safe_mode
             )
+            alert_sources.attach_alerts(report, safe_mode=safe_mode, data_dir=data_dir)
+            return report
         except open_meteo.OpenMeteoError as exc:
             raise WeatherError(str(exc)) from exc
 
@@ -406,7 +415,7 @@ def fetch_report(
         report.notes.append("Current conditions are temporarily unavailable.")
 
     try:
-        report.alerts = active_alerts(location.latitude, location.longitude)
+        report.alerts = active_alerts(location.latitude, location.longitude, zone=location.zone_id)
     except WeatherError:
         report.notes.append("Active alerts could not be checked -- try Refresh.")
 

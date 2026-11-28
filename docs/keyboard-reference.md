@@ -932,16 +932,23 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+F1 | Tutorials | `weather.tutorials` |
 | Ctrl+Alt+N | Noaa listen | `weather.noaa_listen` |
 | Ctrl+Alt+Shift+C | Alert choices | `weather.alert_choices` |
+| Ctrl+Alt+Shift+D | Forecast Discussion... | `weather.forecast_discussion` |
+| Ctrl+Alt+Shift+E | Warmer or Colder Than Usual | `weather.usual_temperature` |
 | Ctrl+Alt+Shift+F | Settings | `weather.settings` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
+| Ctrl+Alt+Shift+G | Tropical Storms | `weather.tropical_storms` |
 | Ctrl+Alt+Shift+H | Feed status | `weather.feed_status` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+Alt+Shift+L | Add location | `weather.add_location` |
 | Ctrl+Alt+Shift+M | Monitor toggle | `weather.monitor_toggle` |
 | Ctrl+Alt+Shift+N | Noaa update | `weather.noaa_update` |
+| Ctrl+Alt+Shift+O | Right Now at the Station | `weather.right_now` |
 | Ctrl+Alt+Shift+P | Monitor pause | `weather.monitor_pause` |
+| Ctrl+Alt+Shift+S | Severe Storm Outlook | `weather.severe_outlook` |
 | Ctrl+Alt+Shift+T | Test alert | `weather.test_alert` |
 | Ctrl+Alt+Shift+U | Watch place | `weather.watch_place` |
+| Ctrl+Alt+Shift+V | UV Index Today | `weather.uv_index` |
+| Ctrl+Alt+Shift+Z | Hazardous Weather Outlook... | `weather.hazard_outlook` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+Alt+A | Alerts | `weather.alerts` |
@@ -949,6 +956,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+G | Ai go out | `weather.ai_go_out` |
 | Ctrl+Shift+Q | Quick | `weather.quick` |
+| Ctrl+Shift+R | Weather Around Me... | `weather.around` |
 | Ctrl+Shift+T | Weather History... | `weather.history` |
 | Ctrl+Shift+U | Next Few Hours | `weather.next_hours` |
 | Ctrl+Shift+W | Now | `weather.now` |

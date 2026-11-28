@@ -52,7 +52,27 @@ def register_weather_commands(host: Any) -> None:
         ("weather.past_date", "Weather: Weather on a Past Date...", host.open_weather_past_date),
         ("weather.history", "Weather: Weather History...", host.open_weather_history),
         ("weather.next_hours", "Weather: Next Few Hours", host.weather_next_hours),
+        ("weather.right_now", "Weather: Right Now at the Station", host.weather_right_now),
+        (
+            "weather.forecast_discussion",
+            "Weather: Forecast Discussion...",
+            host.weather_forecast_discussion,
+        ),
+        (
+            "weather.hazard_outlook",
+            "Weather: Hazardous Weather Outlook...",
+            host.weather_hazard_outlook,
+        ),
+        ("weather.uv_index", "Weather: UV Index Today", host.weather_uv_index),
+        (
+            "weather.usual_temperature",
+            "Weather: Warmer or Colder Than Usual",
+            host.weather_usual_temperature,
+        ),
+        ("weather.severe_outlook", "Weather: Severe Storm Outlook", host.weather_severe_outlook),
+        ("weather.tropical_storms", "Weather: Tropical Storms", host.weather_tropical_storms),
         ("weather.report_fields", "Weather: Report Fields...", host.open_weather_report_fields),
+        ("weather.around", "Weather: Weather Around Me...", host.weather_around_me),
     ):
         host.commands.try_register(
             command_id, title, handler, host._binding_for(command_id), feature_id="core.weather"

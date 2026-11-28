@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>2.49.0.1.578.0.20261120115155.086</identifier>
+  <sender>meteorologi@met.no</sender>
+  <sent>2026-11-20T11:57:01+00:00</sent>
+  <status>Test</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <code>profile:cap:https://git.smhi.se/metcoop/metcoop-cap-profile/blob/version-1.0/metcoop-cap-profile.md</code>
+  <incidents>0000002179</incidents>
+  <info>
+    <language>no</language>
+    <category>Met</category>
+    <category>Transport</category>
+    <category>Infra</category>
+    <event>Vindkast</event>
+    <responseType>Monitor</responseType>
+    <urgency>Future</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <eventCode>
+        <valueName>OET:v1.0</valueName>
+        <value>OET-221</value>
+    </eventCode>
+    <eventCode>
+        <valueName>eventType</valueName>
+        <value>wind</value>
+    </eventCode>
+    <onset>2026-11-20T12:30:00+00:00</onset>
+    <expires>2026-11-20T14:00:00+00:00</expires>
+    <senderName>Meteorologisk Institutt</senderName>
+    <headline>TEST TEST TEST Kraftige vindkast, gult nivå, Vestland, 2026-11-20T12:30:00+00:00, 2026-11-20T14:00:00+00:00</headline>
+    <description>TEST TEST TEST Det ventes lokalt kraftige vindkast på [vindkast-intervall] m/s fra [retning], og [beaufort] på kysten. Vinden vil øke først i [område], og minke sist i [område].</description>
+    <instruction>TEST TEST TEST Sikre løse gjenstander: Vurder tiltak for å begrense skade før hendelsen inntreffer. Unngå unødig ferdsel på utsatte steder. Fare for hindringer i trafikken: Sjekk veimeldinger på vegvesen.no/trafikk. Fare for innstilte avganger: Følg råd og sjekk status fra transportaktører. Lokalt høye bølger: Vis forsiktighet ved ferdsel på sjøen. Høye bølger treffer land: Vis forsiktighet ved ferdsel i strandsonen. </instruction>
+    <web>https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/vind-over-land</web>
+    <contact>https://www.met.no/kontakt-oss</contact>
+    <parameter>
+        <valueName>eventEndingTime</valueName>
+        <value>2026-11-20T14:00:00+00:00</value>
+    </parameter>
+    <parameter>
+        <valueName>consequences</valueName>
+        <value>TEST TEST TEST Fare for innstilte avganger: Det er fare for innstillinger av flyavganger, båter og annen transport. Sikre løse gjenstander: Løse gjenstander kan blåse avgårde. Fare for hindringer i trafikken: Veier kan bli stengt på grunn av trær eller andre objekter i veibanen. Enkelte reiser vil kunne få lengre reisetid. Broer og utsatte veistrekninger kan bli stengt. Fare for strømbrudd: Strømforsyningen kan bli påvirket, for eksempel som følge av trær som knekker eller kommer i kontakt med strømnettet. Lokalt høye bølger: Den sterke vinden kan gi lokalt høye bølger i fjordstrøk og innsjøer. Høye bølger treffer land: Høye bølger kan gi skade på infrastruktur og bygninger i strandsonen. </value>
+    </parameter>
+    <parameter>
+        <valueName>eventAwarenessName</valueName>
+        <value>TEST TEST TEST Kraftige vindkast</value>
+    </parameter>
+    <parameter>        
+        <valueName>awareness_level</valueName>
+        <value>2; yellow; Moderate</value>
+    </parameter>
+    <parameter>
+    <valueName>riskMatrixColor</valueName>
+    <value>Yellow</value>
+    </parameter>
+    <parameter>
+        <valueName>awarenessSeriousness</valueName>
+        <value>Utfordrende situasjon</value>
+    </parameter>
+    <parameter>
+        <valueName>awareness_type</valueName>
+        <value>1; Wind</value>
+    </parameter>
+    <parameter>
+        <valueName>triggerLevel</valueName>
+        <value>40m/s</value>
+    </parameter>
+    <parameter>
+        <valueName>awarenessResponse</valueName>
+        <value>Følg med</value>
+    </parameter>
+    <parameter>
+        <valueName>geographicDomain</valueName>
+        <value>land</value>
+    </parameter>
+    <parameter>
+        <valueName>incidentName</valueName>
+        <value>Test</value>
+    </parameter>
+    <parameter>
+	    <valueName>administrativeId</valueName>
+	    <value>county:46</value>
+    </parameter>
+    <parameter>
+    <valueName>MunicipalityId</valueName>
+    <value>4601;4602;4611;4612;4613;4614;4615;4616;4617;4618;4619;4620;4621;4622;4623;4624;4625;4626;4627;4628;4629;4630;4631;4632;4633;4634;4635;4636;4637;4638;4639;4640;4641;4642;4643;4644;4645;4646;4647;4648;4649;4650;4651</value>
+    </parameter>
+    <area>
+      <areaDesc>Vestland</areaDesc>
+      
+          <polygon>59.558207,4.60363 59.496227,4.976942 59.51557,5.187259 59.475658,5.313448 59.483286,5.397298 59.522518,5.510759 59.565563,5.550885 59.661326,5.54535 59.753548,5.580772 59.700286,5.634735 59.699741,5.764246 59.647432,5.784447 59.601117,5.962939 59.579049,5.969304 59.595259,6.008324 59.586133,6.182942 59.640076,6.185986 59.69184,6.224728 59.703146,6.268452 59.767442,6.302213 59.789919,6.425359 59.842772,6.537989 59.831057,6.685211 59.769349,6.689915 59.711456,6.651726 59.693883,6.704029 59.772074,6.977164 59.782699,7.096159 59.811714,7.145417 59.83242,7.160914 59.881868,7.147077 59.962783,7.232864 60.019314,7.436263 60.056911,7.442351 60.098867,7.488012 60.175695,7.583208 60.244078,7.609774 60.294344,7.673976 60.521015,7.732366 60.559565,7.639661 60.596208,7.62195 60.632852,7.636063 60.65996,7.438753 60.744144,7.614755 60.739104,7.704416 60.761035,7.726278 60.792775,7.704693 60.920005,7.851638 60.893305,8.040923 60.982258,8.154106 60.968091,8.22329 61.004325,8.221076 61.03334,8.282787 61.05391,8.214434 61.073934,8.251793 61.109624,8.133905 61.179641,8.075791 61.17896,8.044244 61.220235,8.053376 61.231133,8.006885 61.275268,8.1411 61.275268,8.1411 61.276494,8.134735 61.279355,8.140823 61.298698,8.166559 61.299107,8.167943 61.317769,8.218585 61.334388,8.251516 61.347056,8.220522 61.349236,8.219415 61.349372,8.219415 61.369669,8.159641 61.426745,8.150509 61.431241,8.275039 61.455896,8.322083 61.533951,8.262309 61.547845,8.195616 61.522781,8.118131 61.5567,7.947387 61.643608,7.895638 61.721663,7.908368 61.742777,7.843059 61.754764,7.752568 61.727248,7.513748 61.76035,7.514578 61.857611,7.412464 61.992469,7.393369 62.007726,7.349092 62.030747,7.194675 62.009361,7.073466 61.98416,7.049667 61.962365,6.656154 61.933077,6.522216 61.950786,6.432554 61.985658,6.404881 61.958687,6.311345 61.991788,6.235798 62.005547,6.257383 62.009361,6.21698 62.010587,6.181835 61.965089,6.116526 61.968631,6.018839 61.996556,5.926964 61.966043,5.802435 61.974216,5.442683 62.007726,5.50301 62.014265,5.485576 62.06671,5.50301 62.122151,5.36077 62.168603,5.357172 62.256465,5.225171 62.382469,4.816437 62.278805,4.675304 62.11248,4.512308 61.705861,4.162795 61.083742,4.088077 60.984982,4.0997 60.27214,4.494044 59.665004,4.671983 59.558207,4.60363 59.558207,4.60363</polygon>
+    <altitude>0</altitude>
+    <ceiling>9000</ceiling>
+    </area>
+  </info>
+  <info>
+    <language>en-GB</language>
+    <category>Met</category>
+    <category>Transport</category>
+    <category>Infra</category>
+    <event>Wind gusts</event>
+    <responseType>Monitor</responseType>
+    <urgency>Future</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <eventCode>
+        <valueName>OET:v1.0</valueName>
+        <value>OET-221</value>
+    </eventCode>
+    <eventCode>
+        <valueName>eventType</valueName>
+        <value>wind</value>
+    </eventCode>
+    <onset>2026-11-20T12:30:00+00:00</onset>
+    <expires>2026-11-20T14:00:00+00:00</expires>
+    <senderName>MET Norway</senderName>
+    <headline>TEST TEST TEST Strong wind gusts, yellow level, Vestland, 2026-11-20T12:30:00+00:00, 2026-11-20T14:00:00+00:00</headline>
+    <description>TEST TEST TEST Locally strong wind gusts around [interval] m/s are expected from [direction], and [beaufort] at the coast. The wind will increase first in [area], and decrease last in [area].</description>
+    <instruction>TEST TEST TEST Secure loose objects: Consider taking precautions to prevent damage before the event occurs. Avoid unnecessary travel in exposed areas. Risk of traffic obstructions: Check road reports on vegvesen.no/trafikk. Risk of cancelled departures: Follow advice and check the status from transport operators. Locally high waves: Be cautious when traveling on water. High waves hitting land: Be cautious when moving in the coastal zone. </instruction>
+    <web>https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/vind-over-land</web>
+    <contact>https://www.met.no/en/contact-us</contact>
+    <parameter>
+        <valueName>eventEndingTime</valueName>
+        <value>2026-11-20T14:00:00+00:00</value>
+    </parameter>
+    <parameter>
+        <valueName>consequences</valueName>
+        <value>TEST TEST TEST Risk of cancelled departures: There is a risk of cancelled flights, ferries and other transport disruptions. Secure loose objects: Loose objects can be blown away. Risk of traffic obstructions: Roads may be closed due to fallen trees or other objects in the roadway. Some journeys may experience longer travel times. Bridges and exposed road sections may be closed. Risk of power outages: The power supply may be affected, for example, due to trees breaking or coming into contact with the electrical network. Locally high waves: Strong winds may cause locally high waves in fjords and lakes. High waves hitting land: High waves may cause damage to infrastructure and buildings in coastal areas. </value>
+    </parameter>
+    <parameter>
+        <valueName>eventAwarenessName</valueName>
+        <value>TEST TEST TEST Strong wind gusts</value>
+    </parameter>
+    <parameter>        
+        <valueName>awareness_level</valueName>
+        <value>2; yellow; Moderate</value>
+    </parameter>
+    <parameter>
+    <valueName>riskMatrixColor</valueName>
+    <value>Yellow</value>
+    </parameter>
+    <parameter>
+        <valueName>awarenessSeriousness</valueName>
+        <value>Challenging situation</value>
+    </parameter>
+    <parameter>
+        <valueName>awareness_type</valueName>
+        <value>1; Wind</value>
+    </parameter>
+    <parameter>
+        <valueName>triggerLevel</valueName>
+        <value>40m/s</value>
+    </parameter>
+    <parameter>
+        <valueName>awarenessResponse</valueName>
+        <value>Be aware</value>
+    </parameter>
+    <parameter>
+        <valueName>geographicDomain</valueName>
+        <value>land</value>
+    </parameter>
+    <parameter>
+        <valueName>incidentName</valueName>
+        <value>Test</value>
+    </parameter>
+    <parameter>
+	    <valueName>administrativeId</valueName>
+	    <value>county:46</value>
+    </parameter>
+    <parameter>
+    <valueName>MunicipalityId</valueName>
+    <value>4601;4602;4611;4612;4613;4614;4615;4616;4617;4618;4619;4620;4621;4622;4623;4624;4625;4626;4627;4628;4629;4630;4631;4632;4633;4634;4635;4636;4637;4638;4639;4640;4641;4642;4643;4644;4645;4646;4647;4648;4649;4650;4651</value>
+    </parameter>
+    <area>
+      <areaDesc>Vestland</areaDesc>
+      
+          <polygon>59.558207,4.60363 59.496227,4.976942 59.51557,5.187259 59.475658,5.313448 59.483286,5.397298 59.522518,5.510759 59.565563,5.550885 59.661326,5.54535 59.753548,5.580772 59.700286,5.634735 59.699741,5.764246 59.647432,5.784447 59.601117,5.962939 59.579049,5.969304 59.595259,6.008324 59.586133,6.182942 59.640076,6.185986 59.69184,6.224728 59.703146,6.268452 59.767442,6.302213 59.789919,6.425359 59.842772,6.537989 59.831057,6.685211 59.769349,6.689915 59.711456,6.651726 59.693883,6.704029 59.772074,6.977164 59.782699,7.096159 59.811714,7.145417 59.83242,7.160914 59.881868,7.147077 59.962783,7.232864 60.019314,7.436263 60.056911,7.442351 60.098867,7.488012 60.175695,7.583208 60.244078,7.609774 60.294344,7.673976 60.521015,7.732366 60.559565,7.639661 60.596208,7.62195 60.632852,7.636063 60.65996,7.438753 60.744144,7.614755 60.739104,7.704416 60.761035,7.726278 60.792775,7.704693 60.920005,7.851638 60.893305,8.040923 60.982258,8.154106 60.968091,8.22329 61.004325,8.221076 61.03334,8.282787 61.05391,8.214434 61.073934,8.251793 61.109624,8.133905 61.179641,8.075791 61.17896,8.044244 61.220235,8.053376 61.231133,8.006885 61.275268,8.1411 61.275268,8.1411 61.276494,8.134735 61.279355,8.140823 61.298698,8.166559 61.299107,8.167943 61.317769,8.218585 61.334388,8.251516 61.347056,8.220522 61.349236,8.219415 61.349372,8.219415 61.369669,8.159641 61.426745,8.150509 61.431241,8.275039 61.455896,8.322083 61.533951,8.262309 61.547845,8.195616 61.522781,8.118131 61.5567,7.947387 61.643608,7.895638 61.721663,7.908368 61.742777,7.843059 61.754764,7.752568 61.727248,7.513748 61.76035,7.514578 61.857611,7.412464 61.992469,7.393369 62.007726,7.349092 62.030747,7.194675 62.009361,7.073466 61.98416,7.049667 61.962365,6.656154 61.933077,6.522216 61.950786,6.432554 61.985658,6.404881 61.958687,6.311345 61.991788,6.235798 62.005547,6.257383 62.009361,6.21698 62.010587,6.181835 61.965089,6.116526 61.968631,6.018839 61.996556,5.926964 61.966043,5.802435 61.974216,5.442683 62.007726,5.50301 62.014265,5.485576 62.06671,5.50301 62.122151,5.36077 62.168603,5.357172 62.256465,5.225171 62.382469,4.816437 62.278805,4.675304 62.11248,4.512308 61.705861,4.162795 61.083742,4.088077 60.984982,4.0997 60.27214,4.494044 59.665004,4.671983 59.558207,4.60363 59.558207,4.60363</polygon>
+    <altitude>0</altitude>
+    <ceiling>9000</ceiling>
+    </area>
+  </info>
+</alert>

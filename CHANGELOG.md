@@ -2,6 +2,35 @@
 
 ## 1.0.0
 
+### Quill Weather: watch a US county or forecast zone (2026-11-28)
+
+Type a National Weather Service code such as `MDZ013` (forecast zone) or `MDC031` (county)
+in Weather > Add Location to watch the alerts issued for that whole area, in Quill Weather,
+Quill Radio and QUILL.
+
+### Quill Weather: alerts for Europe through MeteoAlarm (2026-11-28)
+
+Places in most of Europe get their national weather service's warnings through MeteoAlarm, in
+Quill Weather, Quill Radio and QUILL, with no setup, account or payment. Each alert's details name
+its issuer and issue time, link to www.meteoalarm.org and carry MeteoAlarm's disclaimer. It
+checks every five minutes while running and does not claim real-time delivery.
+
+### Quill Weather: alerts for Canada and Norway, and more from the forecasters (2026-11-28)
+
+- **Alerts for Canada and Norway.** Places in Canada get Environment Canada's
+  alerts, in English or French, and places in Norway get MET Norway's alerts, in
+  Norwegian or English. There is nothing to set up. They join the same Active Alerts
+  list, announcements, Alert Choices, quiet hours, Extreme break-through and Alert
+  Feed Status as US alerts. A service is only asked about places it covers. A
+  service that cannot be reached is said to be unreachable and is never counted as
+  "no alerts", and a place no service covers is told so.
+- **Forecast Sources** (Weather menu, in Quill Weather, Quill Radio and QUILL).
+  Right Now at the Station, Forecast Discussion, Hazardous Weather Outlook, UV
+  Index Today, Warmer or Colder Than Usual, Severe Storm Outlook and Tropical
+  Storms, each with its own key and in the Command Palette. Weather Now says the
+  same things in passing, only when there is something to say. Forecasts work
+  worldwide, with alerts for the United States, Canada and Norway.
+
 ### Quill Radio: ideas from StreamSift (2026-11-27)
 
 Ideas from StreamSift, a screen-reader-first stream finder by Andre Louis

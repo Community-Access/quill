@@ -53,7 +53,10 @@ class AddLocationDialog:
         root.Add(
             wx.StaticText(
                 self.dialog,
-                label="Search a &ZIP code, city, county, or address, then pick a match:",
+                label=(
+                    "Search a &ZIP code, city, county, address, or zone code such as MDZ013, "
+                    "then pick a match:"
+                ),
             ),
             0,
             wx.ALL,
@@ -233,6 +236,7 @@ class AddLocationDialog:
             resolved_name=result.display_name,
             state=result.state,
             query=result.query,
+            zone_id=result.zone_id,
         )
         if self._store.contains_point(result.latitude, result.longitude):
             self._announce(f"{result.display_name} is already saved; adding again.")

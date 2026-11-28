@@ -21,19 +21,19 @@ from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRES
 from quill.tools.network_egress_entries_radio_listening import RADIO_LISTENING_EGRESS
 from quill.tools.network_egress_entries_scribe import SCRIBE_EGRESS
 from quill.tools.network_egress_entries_speech import SPEECH_EGRESS
+from quill.tools.network_egress_entries_weather import WEATHER_SOURCES_EGRESS
 from quill.tools.network_egress_entries_wordpress import WORDPRESS_EGRESS
 
 _REVIEWED_EGRESS: dict[str, str] = {
     **SCRIBE_EGRESS,  # Scribe for Documents (network_egress_entries_scribe.py)
-    # Quill Radio's, split out under GATE-11 -- see the module beside this one.
     **RADIO_EGRESS,
     **RADIO_LISTENING_EGRESS,  # scrobbling and AudD, beside it
     **RADIO_FINDING_EGRESS,  # Find Streams from a Website, beside it
-    # The cloud dictation providers (D-31 to D-37), split out the same way.
     **SPEECH_EGRESS,
     **CAST_EXTRAS_EGRESS,
     **GITHUB_WORKBENCH_EGRESS,
     **WORDPRESS_EGRESS,
+    **WEATHER_SOURCES_EGRESS,  # http_get and what it reaches
     **AGENT_HTTP_EGRESS,  # Ollama practice mode, loopback only
     **COMMAND_KEY_EGRESS,  # the Command Key's Jev call, beside this module
     "core/audio/url_import.py::_default_download": (
@@ -310,7 +310,8 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "(US station normals and records, acis.py); rain soon, the glance and daylight "
         "add one api.open-meteo.com request per refresh (nowcast.py), and pollen (Europe "
         "only) and the sea (marine-api, once a session inland) one each "
-        "(sea_and_pollen.py). Every Open-Meteo request goes through "
+        "(sea_and_pollen.py); Weather Around Me asks for 17 points in one request "
+        "(around.py). Every Open-Meteo request goes through "
         "open_meteo_limits.get_json: a daily budget far under the free limit, "
         "a back-off on HTTP 429, and a permanent per-place cache for the past. "
         "Reached only by an explicit user action "

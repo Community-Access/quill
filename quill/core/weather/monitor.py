@@ -251,7 +251,7 @@ def _start_summary_with_failures(
         where = _join_places(failed)
         return (
             f"Weather monitoring is on for {where}, but Quill Weather could not reach the "
-            "National Weather Service, so it does not know whether there are alerts. "
+            "weather alert service, so it does not know whether there are alerts. "
             f"{notes + ' ' if notes else ''}It will keep trying and tell you if alerts may be "
             f"missing. {cadence}."
         )

@@ -516,12 +516,10 @@ def _run_headless_check() -> int:
 
     safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
     from quill.core.paths import app_data_dir
-    from quill.core.weather import headless_check, nws
+    from quill.core.weather import alert_sources, headless_check
 
     data_dir = app_data_dir()
-
-    def _fetch(latitude: float, longitude: float) -> list:
-        return nws.active_alerts(latitude, longitude, safe_mode=safe_mode)
+    _fetch = alert_sources.fetcher_for_place(data_dir, safe_mode=safe_mode)
 
     notices: list = []
     try:

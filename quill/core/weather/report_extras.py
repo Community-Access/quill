@@ -204,5 +204,11 @@ def fetch_report(
         daily_days=settings.daily_outlook_days,
         hourly_hours=settings.hourly_hours,
         temperature_unit=settings.temperature_unit,
+        data_dir=data_dir,
     )
-    return attach(report, settings, data_dir)
+    report = attach(report, settings, data_dir)
+    from quill.core.weather import area_sources
+
+    health = data_feed_health.shared(data_dir) if data_dir is not None else None
+    ctx = area_sources.Context(data_dir=data_dir, health=health)
+    return area_sources.attach(report, settings, ctx)

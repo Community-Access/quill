@@ -20,14 +20,28 @@ DOC_TITLES: dict[str, str] = {
 
 ABOUT_BODY = (
     "The accessible weather watcher from Quill.\n\n"
-    "Keeps an eye on official National Weather Service alerts for your "
-    "location and speaks new warnings as they are issued -- even while "
+    "Keeps an eye on official weather alerts for your places (the National "
+    "Weather Service in the United States, Environment Canada in Canada, MET "
+    "Norway in Norway) and speaks new warnings as they are issued -- even while "
     "minimized to the system tray.\n\n"
     "Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Historical "
     "weather: Copernicus Climate Change Service ERA5 reanalysis, via Open-Meteo. "
     "US station records and 1991 to 2020 normals: NOAA Regional Climate Centers, "
     "RCC-ACIS. Forecasts and alerts for the United States: the National Weather "
-    "Service.\n\nSupport: support@community-access.org"
+    "Service, the Storm Prediction Center and the National Hurricane Center.\n\n"
+    "Data Source: Environment and Climate Change Canada. Contains information "
+    "licenced under the Data Server End-use Licence of Environment and Climate "
+    "Change Canada.\n\n"
+    "Warnings for Europe: the national weather services, through MeteoAlarm "
+    "(EUMETNET - MeteoAlarm, www.meteoalarm.org), on terms equivalent to Creative "
+    "Commons 4.0 BY. Time delays between this website and the www.meteoalarm.org "
+    "website are possible. For the most up-to-date awareness information as "
+    "published by the participating National Meteorological and Hydrological "
+    "Services, please refer to www.meteoalarm.org.\n\n"
+    "Data from MET Norway (The Norwegian Meteorological Institute), licensed under "
+    "Creative Commons 4.0 BY and the Norwegian Licence for Open Government Data. "
+    "Changes: alerts are shown in your language and sorted by your alert "
+    "choices.\n\nSupport: support@community-access.org"
 )
 
 
