@@ -458,8 +458,8 @@ text: current conditions, the forecast, an extended daily outlook, and -- most
 importantly -- active watches, warnings, and advisories for the places you care
 about. **Forecasts and current conditions work worldwide.** Alerts come from the
 service that covers your place, with nothing to set up: the **National Weather
-Service** for the United States, **Environment Canada** for Canada, and **MET
-Norway** for Norway. The hourly forecast is for the United States only. For a place
+Service** for the United States, **Environment Canada** for Canada, **MET
+Norway** for Norway, and **MeteoAlarm** for most of the rest of Europe. The hourly forecast is for the United States only. For a place
 that none of these covers, Quill Weather says so plainly. It does not say "no
 alerts", because it cannot know.
 
@@ -755,6 +755,45 @@ service's country is never asked, so nothing is said about it.
   fetched once and kept. Environment Canada's answers are kept for a minute. Every
   request says plainly that it comes from Quill.
 
+### Alerts from Europe (MeteoAlarm)
+
+For a place in Europe, Quill Weather shows the warnings of that country's
+national weather service as **MeteoAlarm** publishes them (EUMETNET -
+MeteoAlarm, www.meteoalarm.org). It needs no setup, no account and no payment,
+and it covers the countries MeteoAlarm has warning areas for: Austria, Belgium,
+Bosnia and Herzegovina, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Finland,
+France, Germany, Greece, Hungary, Iceland, Ireland, Italy, Latvia, Lithuania,
+Malta, Moldova, Montenegro, the Netherlands, North Macedonia, Poland, Portugal,
+Romania, Serbia, Slovakia, Slovenia and Spain. Norway has its own fuller service
+(see above). Places in other European countries, such as Sweden, Switzerland and
+the United Kingdom, are told that no alert service covers them yet. That is not
+the same as no alerts.
+
+Like every other alert, they appear in **Active Alerts**, in Weather Guardian
+announcements and in **Alert Choices**, and **Alert Feed Status** names MeteoAlarm.
+
+- **Whose words.** An alert's event name, headline, description and instructions
+  are the national service's own, in your Windows language when it publishes it,
+  otherwise in English. They are never changed. Quill Weather only adds a name
+  that Alert Choices use to sort it.
+- **What is added.** The alert's details end with who issued it (the national
+  service, for example GeoSphere Austria), that it is shown through MeteoAlarm,
+  the time it was issued in the issuer's own time zone, a link to
+  www.meteoalarm.org, and this notice, word for word: "Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org."
+- **How often it checks.** MeteoAlarm asks that warnings reach people within five
+  minutes on average and never more than ten. Quill Weather cannot promise that
+  the way a website can. While it is running and you watch a place in Europe, it
+  checks every five minutes. While it is not running, it checks nothing, and a
+  check that could not reach MeteoAlarm is reported as that. Do not rely on Quill
+  Weather as real-time delivery. For the latest information, go to
+  www.meteoalarm.org.
+- **A one-time download.** MeteoAlarm warns by named areas, not by points. The
+  first time a European place is checked, Quill Weather downloads MeteoAlarm's
+  list of areas, about 30 megabytes, finds your place's area, and keeps a small
+  copy for its country. Later places in the same country need no download. After
+  that, each check is one request for your country's warnings, which can still be
+  a few megabytes for Germany.
+
 ### More from the forecasters
 
 **Weather menu > Forecast Sources** has seven commands. Each is also in the Command
@@ -806,7 +845,9 @@ End-use Licence: "Data Source: Environment and Climate Change Canada. Contains
 information licenced under the Data Server End-use Licence of Environment and
 Climate Change Canada." Alerts for Norway are from **MET Norway** (The Norwegian
 Meteorological Institute), under Creative Commons 4.0 BY and the Norwegian Licence
-for Open Government Data. Quill Weather changes how they are shown: they are in
+for Open Government Data. Alerts for the rest of Europe are from the national
+weather services, through **MeteoAlarm** (EUMETNET - MeteoAlarm), on terms
+equivalent to Creative Commons 4.0 BY. Quill Weather changes how they are shown: they are in
 your language and sorted by your Alert Choices. The same credits are in Help > About
 Quill Weather.
 

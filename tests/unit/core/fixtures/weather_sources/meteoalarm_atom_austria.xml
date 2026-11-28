@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+  <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <link type="application/atom+xml" rel="self" href="https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-austria"/>
+  <link type="text/html" rel="alternate" href="https://meteoalarm.org"/>
+  <rights>Copyright © 2026 MeteoAlarm.Org. Licensed under terms equivalent to CC BY 4.0, with additional requirements for redistributing outlined in our Terms and Conditions.</rights>
+  <generator>MeteoAlarm Producer Server</generator>
+  <logo>https://feeds.meteoalarm.org/images/logo.svg</logo>
+  <author>
+    <name>meteoalarm.org</name>
+    <uri>https://meteoalarm.org</uri>
+    <email>meteoalarm@geosphere.at</email>
+  </author>
+  <id>tag:meteoalarm.org,2021-02-19:AT</id>
+  <title>MeteoAlarm - Alerting Europe for Extreme Weather</title>
+  <updated>2026-11-28T19:37:00.447900Z</updated>
+  <entry>
+    <cap:geocode>
+      <valueName>EMMA_ID</valueName>
+      <value>AT706</value>
+    </cap:geocode>
+    <link title="Landeck" href="https://meteoalarm.org?geocode=EMMA_ID:AT706" hreflang="en"/>
+    <cap:areaDesc>Landeck</cap:areaDesc>
+    <cap:event>Coldwarning</cap:event>
+    <cap:sent>2026-11-28T08:39:33+00:00</cap:sent>
+    <cap:expires>2026-11-28T22:59:59+00:00</cap:expires>
+    <cap:effective>2026-11-28T08:39:33+00:00</cap:effective>
+    <cap:onset>2026-11-27T23:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.40.0.AT.-20261128093933_d0_706</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/fbf900c6-92dc-42a0-a3cc-794d4ff74002"/>
+    <link title="Austria" rel="related" href="https://meteoalarm.org?region=AT" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-11-28T08:39:33Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/fbf900c6-92dc-42a0-a3cc-794d4ff74002?index_info=1&amp;index_area=0&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Austria - Landeck</title>
+    <updated>2026-11-28T08:39:33Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>EMMA_ID</valueName>
+      <value>AT702</value>
+    </cap:geocode>
+    <link title="Imst" href="https://meteoalarm.org?geocode=EMMA_ID:AT702" hreflang="en"/>
+    <cap:areaDesc>Imst</cap:areaDesc>
+    <cap:event>Coldwarning</cap:event>
+    <cap:sent>2026-11-28T08:39:33+00:00</cap:sent>
+    <cap:expires>2026-11-28T22:59:59+00:00</cap:expires>
+    <cap:effective>2026-11-28T08:39:33+00:00</cap:effective>
+    <cap:onset>2026-11-27T23:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.40.0.AT.-20261128093933_d0_702</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/6374a33f-b65c-4375-b388-b857bce1d53d"/>
+    <link title="Austria" rel="related" href="https://meteoalarm.org?region=AT" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-11-28T08:39:33Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/6374a33f-b65c-4375-b388-b857bce1d53d?index_info=1&amp;index_area=0&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Austria - Imst</title>
+    <updated>2026-11-28T08:39:33Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>EMMA_ID</valueName>
+      <value>AT801</value>
+    </cap:geocode>
+    <link title="Bludenz" href="https://meteoalarm.org?geocode=EMMA_ID:AT801" hreflang="en"/>
+    <cap:areaDesc>Bludenz</cap:areaDesc>
+    <cap:event>Coldwarning</cap:event>
+    <cap:sent>2026-11-28T08:39:33+00:00</cap:sent>
+    <cap:expires>2026-11-28T22:59:59+00:00</cap:expires>
+    <cap:effective>2026-11-28T08:39:33+00:00</cap:effective>
+    <cap:onset>2026-11-27T23:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.40.0.AT.-20261128093933_d0_801</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/e3b7fef6-c444-4077-b116-98dbbf9f907f"/>
+    <link title="Austria" rel="related" href="https://meteoalarm.org?region=AT" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-11-28T08:39:33Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/e3b7fef6-c444-4077-b116-98dbbf9f907f?index_info=1&amp;index_area=0&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Austria - Bludenz</title>
+    <updated>2026-11-28T08:39:33Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>EMMA_ID</valueName>
+      <value>AT801</value>
+    </cap:geocode>
+    <link title="Bludenz" href="https://meteoalarm.org?geocode=EMMA_ID:AT801" hreflang="en"/>
+    <cap:areaDesc>Bludenz</cap:areaDesc>
+    <cap:event>Coldwarning</cap:event>
+    <cap:sent>2026-11-27T08:40:35+00:00</cap:sent>
+    <cap:expires>2026-11-27T22:59:59+00:00</cap:expires>
+    <cap:effective>2026-11-27T08:40:35+00:00</cap:effective>
+    <cap:onset>2026-11-26T23:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.40.0.AT.-20261127094035_d0_801</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/d5278d79-59a5-419f-b4fe-344cdd712603"/>
+    <link title="Austria" rel="related" href="https://meteoalarm.org?region=AT" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-11-27T08:40:35Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/d5278d79-59a5-419f-b4fe-344cdd712603?index_info=1&amp;index_area=0&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Austria - Bludenz</title>
+    <updated>2026-11-27T08:40:35Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>EMMA_ID</valueName>
+      <value>AT706</value>
+    </cap:geocode>
+    <link title="Landeck" href="https://meteoalarm.org?geocode=EMMA_ID:AT706" hreflang="en"/>
+    <cap:areaDesc>Landeck</cap:areaDesc>
+    <cap:event>Coldwarning</cap:event>
+    <cap:sent>2026-11-27T08:40:35+00:00</cap:sent>
+    <cap:expires>2026-11-27T22:59:59+00:00</cap:expires>
+    <cap:effective>2026-11-27T08:40:35+00:00</cap:effective>
+    <cap:onset>2026-11-26T23:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.40.0.AT.-20261127094035_d0_706</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/e21088bf-8860-4a09-88f7-45b3db837574"/>
+    <link title="Austria" rel="related" href="https://meteoalarm.org?region=AT" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-11-27T08:40:35Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria/e21088bf-8860-4a09-88f7-45b3db837574?index_info=1&amp;index_area=0&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Austria - Landeck</title>
+    <updated>2026-11-27T08:40:35Z</updated>
+  </entry>
+</feed>

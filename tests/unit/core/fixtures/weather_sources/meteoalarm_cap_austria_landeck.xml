@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>2.49.0.0.40.0.AT.-20261128093933_d0_706</identifier>
+  <sender>cap@zamg.ac.at</sender>
+  <sent>2026-11-28T09:39:33+01:00</sent>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>de-DE</language>
+    <category>Met</category>
+    <event>Kältewarnung</event>
+    <responseType>Monitor</responseType>
+    <urgency>Future</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <effective>2026-11-28T09:39:33+01:00</effective>
+    <onset>2026-11-28T00:00:00+01:00</onset>
+    <expires>2026-11-28T23:59:59+01:00</expires>
+    <senderName>GeoSphere Austria</senderName>
+    <headline>Kältewarnung</headline>
+    <description>Es ist mit erhöhter Kältebelastung zu rechnen.</description>
+    <instruction>VORSICHT, es wird sehr kalt. Auswirkungen auf die Gesundheit sind nicht ausgeschlossen, z.B. bei alten Menschen, Kindern und Obdachlosen.</instruction>
+    <web>http://warnungen.zamg.at/html/de/heute/kaelte/at/tirol/</web>
+    <parameter>
+      <valueName>awareness_level</valueName>
+      <value>2; yellow; Moderate</value>
+    </parameter>
+    <parameter>
+      <valueName>awareness_type</valueName>
+      <value>6; low-temperature</value>
+    </parameter>
+    <area>
+      <areaDesc>Landeck</areaDesc>
+      <geocode>
+        <valueName>EMMA_ID</valueName>
+        <value>AT706</value>
+      </geocode>
+    </area>
+  </info>
+  <info>
+    <language>en-GB</language>
+    <category>Met</category>
+    <event>Coldwarning</event>
+    <responseType>Monitor</responseType>
+    <urgency>Future</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <effective>2026-11-28T09:39:33+01:00</effective>
+    <onset>2026-11-28T00:00:00+01:00</onset>
+    <expires>2026-11-28T23:59:59+01:00</expires>
+    <senderName>GeoSphere Austria</senderName>
+    <headline>Coldwarning</headline>
+    <description>Enhanced cold stress must be expected.</description>
+    <instruction>BE AWARE that low temperatures are expected. Some health risks amongst vulnerable people e.g. the elderly, very young and homeless are possible.</instruction>
+    <web>http://warnungen.zamg.at/html/de/heute/kaelte/at/tirol/</web>
+    <parameter>
+      <valueName>awareness_level</valueName>
+      <value>2; yellow; Moderate</value>
+    </parameter>
+    <parameter>
+      <valueName>awareness_type</valueName>
+      <value>6; low-temperature</value>
+    </parameter>
+    <area>
+      <areaDesc>Landeck</areaDesc>
+      <geocode>
+        <valueName>EMMA_ID</valueName>
+        <value>AT706</value>
+      </geocode>
+    </area>
+  </info>
+</alert>

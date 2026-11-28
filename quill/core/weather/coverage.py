@@ -29,9 +29,10 @@ from quill.core.weather.geo import ring_contains_latlon
 NWS = "nws"
 ECCC = "eccc"
 METNO = "metno"
+METEOALARM = "meteoalarm"
 
 #: The alert sources, in the order they are asked and listed.
-ALERT_SOURCES = (NWS, ECCC, METNO)
+ALERT_SOURCES = (NWS, ECCC, METNO, METEOALARM)
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +74,19 @@ SOURCES: dict[str, SourceInfo] = {
         "Changes: alerts are shown in the language you use and sorted by your alert choices.",
         "Creative Commons Attribution 4.0 International, and NLOD 2.0.",
     ),
+    METEOALARM: SourceInfo(
+        METEOALARM,
+        "MeteoAlarm",
+        "EUMETNET - MeteoAlarm",
+        "Warnings from the national weather services of Europe, shown through MeteoAlarm "
+        "(EUMETNET - MeteoAlarm, www.meteoalarm.org), on terms equivalent to Creative "
+        "Commons 4.0 BY. Each warning names its national service and when it was issued. "
+        "Time delays between this website and the www.meteoalarm.org website are possible. "
+        "For the most up-to-date awareness information as published by the participating "
+        "National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.",
+        "Terms equivalent to Creative Commons Attribution 4.0 International, with "
+        "MeteoAlarm's added conditions. No payment or registration is needed.",
+    ),
     "open_meteo": SourceInfo(
         "open_meteo",
         "Open-Meteo",
@@ -84,7 +98,7 @@ SOURCES: dict[str, SourceInfo] = {
 
 #: What About and the user guide print, in this order.
 ATTRIBUTIONS: tuple[str, ...] = tuple(
-    SOURCES[key].attribution for key in (NWS, ECCC, METNO, "open_meteo")
+    SOURCES[key].attribution for key in (NWS, ECCC, METNO, METEOALARM, "open_meteo")
 )
 
 # -- outlines, as (latitude, longitude) -----------------------------------------
@@ -200,6 +214,16 @@ def in_norway(lat: float, lon: float) -> bool:
     return ring_contains_latlon(_NORWAY, lat, lon) or _in_boxes(lat, lon, _NORWAY_BOXES)
 
 
+#: A box around Europe. MeteoAlarm answers for the countries it has areas for; a
+#: place in the box that is in none of them is found out once and remembered.
+_EUROPE = (34.0, 72.0, -25.0, 45.0)
+
+
+def in_meteoalarm_europe(lat: float, lon: float) -> bool:
+    """Where MeteoAlarm might speak. Norway has MET Norway's own, fuller, service."""
+    return _in_boxes(lat, lon, (_EUROPE,)) and not in_norway(lat, lon)
+
+
 def alert_sources_for(lat: float, lon: float) -> list[str]:
     """The alert sources that cover a place, in the order they are asked. Empty
     when none does (most of the world, today)."""
@@ -210,6 +234,8 @@ def alert_sources_for(lat: float, lon: float) -> list[str]:
         found.append(ECCC)
     if in_norway(lat, lon):
         found.append(METNO)
+    if in_meteoalarm_europe(lat, lon):
+        found.append(METEOALARM)
     return found
 
 
@@ -228,6 +254,24 @@ def no_alert_coverage_sentence() -> str:
 def severe_outlook_applies(lat: float, lon: float) -> bool:
     """The Storm Prediction Center outlook and hurricane center cover the US."""
     return in_united_states(lat, lon) or _in_boxes(lat, lon, _US_BOXES[3:5])
+
+
+def language_code(override: str = "") -> str:
+    """The two-letter language the person uses (``de``, ``fr``...), or ``en``."""
+    raw = (override or "").strip().lower()
+    if not raw:
+        raw = (os.environ.get("QUILL_LANGUAGE") or "").strip().lower()
+    if not raw:
+        try:
+            raw = (locale.getlocale()[0] or "").lower()
+        except (ValueError, TypeError):
+            raw = ""
+    if not raw:
+        raw = _windows_language()
+    head = raw.replace("_", "-").split("-", 1)[0]
+    names = {"french": "fr", "norwegian": "no", "nb": "no", "nn": "no", "german": "de"}
+    head = names.get(head, head)
+    return head if len(head) == 2 and head.isalpha() else "en"
 
 
 def preferred_language(override: str = "") -> str:

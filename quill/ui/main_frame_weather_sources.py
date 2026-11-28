@@ -83,6 +83,24 @@ class WeatherSourcesMixin:
             self.frame.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
         menu.AppendSubMenu(sub, "Forecast Sour&ces")
 
+    def _weather_watches_meteoalarm_place(self) -> bool:
+        from quill.core.weather import coverage
+
+        return any(
+            coverage.METEOALARM in coverage.alert_sources_for(loc.latitude, loc.longitude)
+            for loc in getattr(self, "_weather_monitor_locations", [])
+        )
+
+    def _weather_poll_seconds(self, config: Any, has_active_alerts: bool) -> int:
+        """Seconds to the next poll: the watch's own cadence, but never slower than
+        MeteoAlarm's five minutes while a European place is watched (its terms)."""
+        from quill.core.weather import meteoalarm
+
+        seconds = max(1, config.poll_seconds(has_active_alerts))
+        if self._weather_watches_meteoalarm_place():
+            seconds = min(seconds, meteoalarm.POLL_SECONDS)
+        return seconds
+
     def weather_source_lines(self) -> list[str]:
         """The "Alert services by place" section of Alert Feed Status: which
         service is having trouble, and the places no service covers."""

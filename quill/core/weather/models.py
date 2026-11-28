@@ -204,6 +204,10 @@ class WeatherAlert:
     #: ("Snowfall Warning"), when ``event`` is in another language or another
     #: service's wording. Empty means ``event`` is already that name.
     event_key: str = ""
+    #: Where the alert came from and what its terms require shown beside it (the
+    #: issuer, when it was issued, a link, a disclaimer). Shown in the alert's
+    #: details, never in place of the issuer's own text.
+    credit: str = ""
 
     @property
     def tier(self) -> str:

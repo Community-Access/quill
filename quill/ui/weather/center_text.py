@@ -72,7 +72,11 @@ def _alert_detail_text(alert: Any) -> str:
     if alert.description:
         lines.append("")
         lines.append(alert.description)
-    if alert.sender_name:
+    credit = getattr(alert, "credit", "")
+    if credit:
+        lines.append("")
+        lines.append(credit)
+    elif alert.sender_name:
         lines.append("")
         lines.append(f"Issued by {alert.sender_name}.")
     return "\n".join(lines)

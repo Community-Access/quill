@@ -35,7 +35,7 @@ from datetime import datetime
 from pathlib import Path
 
 from quill.core.error_codes import CodedError
-from quill.core.weather import coverage, eccc, met_no, nws, source_health
+from quill.core.weather import coverage, eccc, met_no, meteoalarm, nws, source_health
 from quill.core.weather.models import WeatherAlert, WeatherReport
 from quill.core.weather.source_cache import SourceCache, shared
 
@@ -86,6 +86,23 @@ def _ask_nws(lat: float, lon: float, cache: SourceCache, zone: str = "") -> list
         raise
 
 
+def _ask_meteoalarm(
+    lat: float, lon: float, cache: SourceCache, data_dir: Path | None, lang: str
+) -> list[WeatherAlert]:
+    from quill.core.paths import app_data_dir
+
+    try:
+        return meteoalarm.active_alerts(
+            lat,
+            lon,
+            data_dir=data_dir if data_dir is not None else app_data_dir(),
+            language=coverage.language_code(lang if lang != "en" else ""),
+            cache=cache,
+        )
+    except meteoalarm.NoAreas as error:  # in Europe's box, in no MeteoAlarm area
+        raise _NotCovered from error
+
+
 def fetch_alerts(
     lat: float,
     lon: float,
@@ -116,6 +133,7 @@ def fetch_alerts(
     ask: dict[str, Fetcher] = {
         coverage.NWS: lambda: _ask_nws(lat, lon, store, zone),
         coverage.ECCC: lambda: eccc.active_alerts(lat, lon, language=lang, cache=store, now=now),
+        coverage.METEOALARM: lambda: _ask_meteoalarm(lat, lon, store, data_dir, lang),
         coverage.METNO: lambda: met_no.active_alerts(
             lat, lon, language=lang, cache=store, now=now, clock=clock
         ),
@@ -181,11 +199,19 @@ def attach_alerts(
             " -- try Refresh."
         )
         return
-    note = coverage_note(lat, lon)
+    note = coverage_note(lat, lon, data_dir)
     if note:
         report.notes.append(note)
 
 
-def coverage_note(lat: float, lon: float) -> str:
-    """A sentence for a place no alert service covers, else ''."""
-    return "" if coverage.has_alert_coverage(lat, lon) else coverage.no_alert_coverage_sentence()
+def coverage_note(lat: float, lon: float, data_dir: Path | None = None) -> str:
+    """A sentence for a place no alert service covers, else ''. A place only
+    MeteoAlarm might cover is uncovered once MeteoAlarm has said it is in no area."""
+    sources = coverage.alert_sources_for(lat, lon)
+    if not sources:
+        return coverage.no_alert_coverage_sentence()
+    if sources == [coverage.METEOALARM]:
+        held = shared(data_dir).get_stale(f"meteoalarm:areas:{lat:.3f},{lon:.3f}")
+        if held is not None and held[0] == []:
+            return coverage.no_alert_coverage_sentence()
+    return ""

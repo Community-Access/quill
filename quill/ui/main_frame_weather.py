@@ -236,6 +236,7 @@ class WeatherMixin(
                     safe_mode=self._safe_mode,
                     hourly_hours=0,  # Quick Weather is a one-liner; skip the hourly pull
                     temperature_unit=settings.temperature_unit,
+                    data_dir=data_dir,
                 )
             except nws.WeatherError as exc:
                 return exc
@@ -538,7 +539,7 @@ class WeatherMixin(
         config = getattr(self, "_weather_monitor_config", None)
         if timer is None or config is None:
             return  # monitoring was stopped
-        timer.StartOnce(max(1, config.poll_seconds(has_active_alerts)) * 1000)
+        timer.StartOnce(self._weather_poll_seconds(config, has_active_alerts) * 1000)
 
     def _weather_monitor_poll(self) -> None:
         locations = getattr(self, "_weather_monitor_locations", [])
