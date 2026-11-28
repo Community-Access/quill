@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- **A failed refresh says what is still on screen** (2026-11-28). When Refresh cannot
+  reach the service, the status line says why, that the window still shows the
+  earlier reading (and for which place, if it is not the one chosen), the time
+  it was checked, and that Refresh (Alt+R) tries again. The "Right now it is"
+  line also says when the reading was checked, not "checked just now" every time
+  it is redrawn (FUX-13).
 - **Watch a whole US forecast zone or county** (2026-11-28). In **Add Location**,
   type a National Weather Service zone or county code such as `MDZ013` (a
   forecast zone) or `MDC031` (a county) and press Search. The place is saved with
