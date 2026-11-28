@@ -1,9 +1,9 @@
 # Quill Radio User Guide
 
-Version 3.2.0, the beta, November 2026. The last published version is 3.0.4.
+Version 4.0.0, the beta, November 2026. The last published version is 3.0.4.
 Help > About (Alt+F1) shows the exact build you have.
 
-**Source change in 3.2.0:** The built-in SomaFM source has been retired in
+**Source change in 4.0.0:** The built-in SomaFM source has been retired in
 the shared Radio code in response to its published third-party-client terms.
 Known catalogue entries and direct playback and recording paths are filtered
 or blocked; indirect paths, existing user data and previously published
@@ -142,9 +142,9 @@ for most people the answer is simply "use the installer".
 
 ### The two downloads
 
-Quill Radio 3.2.0 comes in two downloads. In each file name, `<version>` is the
-release number, such as 3.2.0. Both are on the QUILL Releases page on GitHub,
-under the tag `quill-radio-v3.2.0`.
+Quill Radio 4.0.0 comes in two downloads. In each file name, `<version>` is the
+release number, such as 4.0.0. Both are on the QUILL Releases page on GitHub,
+under the tag `quill-radio-v4.0.0`.
 
 1. **The installer**, `Quill-Radio-Setup-Shared-<version>.exe`. This is the
    right choice for most people. It puts Quill Radio in your Start menu and
@@ -160,7 +160,7 @@ under the tag `quill-radio-v3.2.0`.
 
 ### Installing with the installer, step by step
 
-1. Download `Quill-Radio-Setup-Shared-3.2.0.exe` and open it from your
+1. Download `Quill-Radio-Setup-Shared-4.0.0.exe` and open it from your
    Downloads folder.
 2. If Windows SmartScreen shows a warning, see "If your antivirus or
    SmartScreen speaks up" below.
@@ -183,7 +183,7 @@ Next time, open Quill Radio from the Start menu: press the Windows key, type
 
 ### Using the portable copy, step by step
 
-1. Download `Quill-Radio-Portable-3.2.0.zip`.
+1. Download `Quill-Radio-Portable-4.0.0.zip`.
 2. In File Explorer, select the zip, press the Applications key, and choose
    **Extract All...**. Choose a folder, for example on a USB stick, and choose
    **Extract**.
@@ -223,7 +223,7 @@ Quill Radio 2.x kept your favorites in this computer's profile, even when it
 ran from the portable zip. A 3.0 or later portable copy keeps its own, so the
 first time it starts, it looks for your old ones.
 
-1. Unzip `Quill-Radio-Portable-3.2.0.zip` and start `QuillRadio.exe`, as
+1. Unzip `Quill-Radio-Portable-4.0.0.zip` and start `QuillRadio.exe`, as
    above.
 2. If an earlier Quill Radio on this computer has favorites, and this copy has
    none yet, a question opens titled "Favorites from an earlier Quill Radio".
@@ -246,7 +246,7 @@ Good to know:
 Test versions of 3.0 also offered a small "Lite" installer and a Companion zip.
 Both are retired, and nothing is lost.
 
-- If you used the Lite installer, run `Quill-Radio-Setup-Shared-3.2.0.exe`. It
+- If you used the Lite installer, run `Quill-Radio-Setup-Shared-4.0.0.exe`. It
   upgrades you in place and keeps your data.
 - If you used the Companion zip, run the installer, or unpack the portable zip
   instead. Check for Updates on a Companion copy offers you the installer.
@@ -4586,7 +4586,7 @@ Worth knowing:
 Each storefront under **Podcasts (Apple)** has Apple's categories, such as
 History, Comedy or News, and most have subcategories, such as Comedy Fiction.
 Open one and you get Apple's own top shows for that category, up to 200. Since
-3.2.0 these are full lists. Before, a category only held the few shows that
+4.0.0 these are full lists. Before, a category only held the few shows that
 made the storefront's overall chart, and some held none at all.
 
 You do not have to wait while you look around. When you arrow through a long
@@ -7549,7 +7549,7 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
-Help > About shows your version with a build number, such as 3.2.0 (build 5). The
+Help > About shows your version with a build number, such as 4.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
@@ -7589,26 +7589,26 @@ launch** in Preferences.
 A few older versions need a hand to update once. After that, every update
 installs itself.
 
-- **From 3.0.4 or earlier to 3.2.0.** Up to 3.0.4, the small program that
+- **From 3.0.4 or earlier to 4.0.0.** Up to 3.0.4, the small program that
   installs an update did not get the chance to run, so **Install and restart
-  now** closed Quill Radio and nothing else happened. That is fixed in 3.2.0,
+  now** closed Quill Radio and nothing else happened. That is fixed in 4.0.0,
   but the fix cannot reach you through the old version. So do this one update
-  yourself: download `Quill-Radio-Setup-Shared-3.2.0.exe` from the releases
+  yourself: download `Quill-Radio-Setup-Shared-4.0.0.exe` from the releases
   page and run it, or for a portable copy, unpack
-  `Quill-Radio-Portable-3.2.0.zip` over your folder as described next. Your
+  `Quill-Radio-Portable-4.0.0.zip` over your folder as described next. Your
   favorites, settings, recordings and history are not touched.
 - **A portable copy of 3.0.0, 3.0.1 or 3.0.2.** These three could not install
   their own portable update. They said "Could not install the update
   automatically" and left the zip in `data\updates`. Update them once by hand:
-  close Quill Radio, unzip `Quill-Radio-Portable-3.2.0.zip`, and copy
+  close Quill Radio, unzip `Quill-Radio-Portable-4.0.0.zip`, and copy
   everything in its `QuillRadio` folder over your copy's folder, replacing
   files when asked. The zip's own `data` folder holds only a short README and
   the note that marks the copy portable, so copying it over yours replaces
   those two files and leaves everything of yours alone.
 - **If Check for Updates keeps offering an update you already installed.** Up
   to 3.0.4, on a computer with several QuillVille apps, Quill Radio could read
-  the wrong version number, and then compared the wrong number. From 3.2.0 it
-  reads its own. Install 3.2.0 by hand as above, and the answer is right from
+  the wrong version number, and then compared the wrong number. From 4.0.0 it
+  reads its own. Install 4.0.0 by hand as above, and the answer is right from
   then on.
 
 ### Release channels: Stable, Beta and Dev

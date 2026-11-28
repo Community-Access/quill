@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Quill Radio are documented here. See `docs/release-notes-3.2.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
+All notable changes to Quill Radio are documented here. See `docs/release-notes-4.0.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
 
 ## [Unreleased] - 2026-11-07
 

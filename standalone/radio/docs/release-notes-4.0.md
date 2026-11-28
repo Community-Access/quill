@@ -1,9 +1,9 @@
-# Quill Radio 3.2
+# Quill Radio 4.0
 
-Version 3.2.0, the beta, November 2026. The last published version is 3.0.4.
+Version 4.0.0, the beta, November 2026. The last published version is 3.0.4.
 Help > About (Alt+F1) shows the exact build you have.
 
-Welcome to Quill Radio 3.2. Turn it on, and you'll notice it has learned a few
+Welcome to Quill Radio 4.0. Turn it on, and you'll notice it has learned a few
 tricks. You can ask it about the song that's playing. It plays your own music
 and audiobooks. It finds YouTube videos and reads you the comments. It keeps a
 list of everything it has told you, so nothing slips past while your screen
@@ -68,6 +68,23 @@ Press **Alt+F11** and type it the way you'd say it: "a lot louder", "play
 favourite 3", "what song is this". Quill Radio does it, free and offline, and
 recording asks first. See "Say or Type a Command".
 
+### Put something on without choosing
+
+**Ctrl+Shift+O** plays a random station from the list you last searched, or
+from your favorites; **Alt+Shift+R** always picks a favorite. Find Streams keeps
+its last results, so **Reopen Last Results** (**Alt+P**) brings the list back
+after you close it to listen. Paste a Radio Garden station page and it finds the
+station's real stream, and the address box also reads podcast feeds, Internet
+Archive items and open directories of audio files. These ideas come from
+StreamSift, by Andre Louis. See "Find Streams".
+
+### Chapters, and where you are
+
+Chapters read their title first, then their time and place, and a streamed
+podcast episode gets its file's chapters. **Ctrl+Shift+W** (**Where Am I?**)
+says where you are, how long it is and how far through you are. A recording is
+never replaced by crash recovery: both files are kept.
+
 ### Little things that feel big
 
 Leave yourself a **Note to Self** on any station and hear it the next time you
@@ -81,12 +98,12 @@ update by hand.
 
 In 3.0.4, Check for Updates could offer you an update you had already
 installed, and **Install and restart** closed Quill Radio without installing
-anything. Both are fixed in 3.2.0. But the fix lives in the new version, so
+anything. Both are fixed in 4.0.0. But the fix lives in the new version, so
 the old one cannot install it for you. Just this once, please update by hand:
 
-- **If you installed Quill Radio**, download Quill-Radio-Setup-Shared-3.2.0.exe
+- **If you installed Quill Radio**, download Quill-Radio-Setup-Shared-4.0.0.exe
   from the releases page and run it.
-- **If you use a portable copy**, unzip Quill-Radio-Portable-3.2.0.zip over the
+- **If you use a portable copy**, unzip Quill-Radio-Portable-4.0.0.zip over the
   folder you already have.
 
 Your favorites, settings, recordings and history are not touched. Every update
@@ -97,7 +114,7 @@ to the file it downloaded so you can run it yourself.
 The new number also clears up one old muddle. For a few days, files shared by
 the QuillVille apps said Quill Radio was already 3.1.0, and QUILL Lite 1.1 came
 out during those days, so a computer with QUILL Lite 1.1 might think it
-already had a Quill Radio 3.1. Because 3.2.0 is newer than that, every copy is
+already had a Quill Radio 3.1. Because 4.0.0 is newer than that, every copy is
 offered this update.
 
 **Help > About** (Alt+F1) now shows the version of Quill Radio you installed.
@@ -108,10 +125,11 @@ says that too. That is useful to include when you write to support.
 
 ## A word about the number
 
-The last Quill Radio you could download was 3.0.4, and this one is 3.2.0. You
-have not missed anything in between. This release was prepared as 3.1.1 and
-never went out under that number, so there was never a public 3.1, and the
-next number is 3.2.0. Your favorites, settings and recordings come with you
+The last Quill Radio you could download was 3.0.4, and this one is 4.0.0. You
+have not missed anything in between. The work was first prepared as 3.1.1 and
+then as 3.2.0, and neither went out under those numbers, so there was never a
+public 3.1 or 3.2. Everything those test builds added is in this release, and
+the next number is 4.0.0. Your favorites, settings and recordings come with you
 exactly as before, and after the one update by hand described above, Check for
 Updates works the way it always has.
 
@@ -351,7 +369,7 @@ video's comments. Both are here, with a few more that grew out of them.
 Everything YouTube in Quill Radio, old and new, now has its own chapter in the
 user guide: Chapter 11, YouTube.
 
-New in 3.2.0:
+New in 4.0.0:
 
 - **Search YouTube** for videos, playlists and channels (Ctrl+Shift+6).
 - **A Live folder** on every channel, with what is live now first.
@@ -1137,7 +1155,7 @@ had, and tells you so the next time Quill Radio opens. The window's **Update
 History** button shows everything the updater has done.
 
 Help > About now shows a build number after the version: this release is
-3.2.0 (build 1). If a fix comes out without a new version number, it is a
+4.0.0 (build 1). If a fix comes out without a new version number, it is a
 newer build, and Check for Updates offers it to you.
 
 ### Updates and installing
