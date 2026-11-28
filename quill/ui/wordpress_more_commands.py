@@ -15,6 +15,7 @@ from quill.core.wordpress import checks as chk
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_media as wpm
+from quill.core.wordpress import swiftletter_copy
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_item_dialogs as idlg
 from quill.ui.wordpress_check_commands import reading_level_line
@@ -40,6 +41,10 @@ class WordPressMoreCommands:
     def _send(self, *, publish: bool) -> None:
         found = self.current()  # type: ignore[attr-defined]
         if found is None:
+            return
+        if swiftletter_copy.is_article(found[0]):
+            # Draft only, with If-Match; never through the generic post route.
+            self.swiftletter_send(*found, publish=publish)  # type: ignore[attr-defined]
             return
         if not self.host.save_current():
             return
@@ -258,6 +263,9 @@ class WordPressMoreCommands:
         if found is None:
             return
         copy, profile = found
+        if swiftletter_copy.is_article(copy):
+            self.swiftletter_properties(copy)  # type: ignore[attr-defined]
+            return
         api = self.api(profile)  # type: ignore[attr-defined]
         extras: list[str] = []  # what the site's plugins add: event, product, SEO (9.15)
 
@@ -346,6 +354,9 @@ class WordPressMoreCommands:
         if found is None:
             return
         copy, profile = found
+        if swiftletter_copy.is_article(copy):
+            self._show_versions(copy, [])
+            return
         api = self.api(profile)  # type: ignore[attr-defined]
 
         def work() -> list[wp.Revision]:
@@ -407,6 +418,11 @@ class WordPressMoreCommands:
             front = self._still_in_front(copy, "nothing was restored")
             if front is None:
                 return None
+            if swiftletter_copy.is_article(front) and not swiftletter_copy.can_save(front):
+                self.host.announce(
+                    "This SwiftLetter article opened read-only. Nothing was restored."
+                )
+                return None
             # The editor's text, saved or not, is what Restore replaces: keep
             # that, not the file on disk (plan.md 2026-11-20, item 5).
             before = self.host.current_text()
@@ -430,8 +446,10 @@ class WordPressMoreCommands:
             self.host.show_modal,
             title="Previous Versions",
             purpose=(
-                "Earlier versions of this document, newest first: the ones QUILL kept and the "
-                "site's own history."
+                "Earlier versions of this SwiftLetter draft kept on this computer, newest first."
+                if swiftletter_copy.is_article(copy)
+                else "Earlier versions of this document, newest first: the ones QUILL kept and "
+                "the site's own history."
             ),
             list_label="&Versions:",
             list_help="Each row says when, the title, and why it was kept.",

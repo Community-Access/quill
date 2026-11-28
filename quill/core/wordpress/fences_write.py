@@ -47,14 +47,17 @@ def _single(markup: str) -> str | None:
 class _Writer:
     """Blocks to Markdown lines, checking each block converts back exactly."""
 
-    def __init__(self, reread: Reread) -> None:
-        self.islands: dict[str, str] = {}
+    def __init__(self, reread: Reread, retained_islands: Mapping[str, str] | None = None) -> None:
+        self.islands: dict[str, str] = dict(retained_islands or {})
         self._count = 0
         self._reread = reread
 
     def island(self, block: Block, text: str | None = None) -> list[str]:
         self._count += 1
         token = f"island-{self._count}"
+        while token in self.islands:
+            self._count += 1
+            token = f"island-{self._count}"
         self.islands[token] = serialize_block(block) if text is None else text
         return [f"::: block {block.name or 'core/freeform'} {token}"]
 
@@ -92,13 +95,20 @@ class _Writer:
         return [_escape_line(line) for line in lines]
 
     def heading(self, block: Block) -> list[str] | None:
+        # An HTML anchor (``id="..."``, what a newsletter's "jump to" links point
+        # at) is written ``{#anchor}`` after the text, so it survives the round trip.
         m = re.fullmatch(
-            r'\n<h([1-6]) class="wp-block-heading">(.*)</h\1>\n', block.inner_html, re.S
+            r'\n<h([1-6]) class="wp-block-heading"(?: id="([A-Za-z][\w-]*)")?>(.*)</h\1>\n',
+            block.inner_html,
+            re.S,
         )
         if m is None:
             return None
-        md = _single(m.group(2))
-        return None if md is None else ["#" * int(m.group(1)) + " " + md]
+        md = _single(m.group(3))
+        if md is None:
+            return None
+        anchor = f" {{#{m.group(2)}}}" if m.group(2) else ""
+        return ["#" * int(m.group(1)) + " " + md + anchor]
 
     def list_block(self, block: Block) -> list[str] | None:
         ordered = block.attrs.get("ordered") is True

@@ -39,6 +39,7 @@ from dataclasses import dataclass, field
 
 from quill.core.wordpress.blocks import Block, parse
 from quill.core.wordpress.fences_markup import (
+    _ANCHOR,
     _HEADING,
     _IMAGE,
     _LIST_ITEM,
@@ -150,7 +151,10 @@ class _Reader:
             elif kind == "heading":
                 m = _HEADING.match(text)
                 assert m is not None
-                out.append(_heading(len(m.group(1)), _inline_to_html(m.group(2))))
+                text, anchor = m.group(2), ""
+                if (named := _ANCHOR.match(text)) is not None:
+                    text, anchor = named.group(1), named.group(2)
+                out.append(_heading(len(m.group(1)), _inline_to_html(text), anchor))
                 self.i += 1
             elif kind == "separator":
                 out.append(_separator())
@@ -445,13 +449,16 @@ def _reread(
     return None if problems else rebuilt
 
 
-def blocks_to_markdown(blocks: Sequence[Block]) -> tuple[str, dict[str, str]]:
+def blocks_to_markdown(
+    blocks: Sequence[Block], *, retained_islands: Mapping[str, str] | None = None
+) -> tuple[str, dict[str, str]]:
     """Blocks to readable Markdown, and the island table that restores the rest.
 
     Whitespace between top-level blocks becomes one blank line; everything
     else either converts exactly or is kept, byte for byte, as an island.
+    Retained islands reserve their identifiers for text still reachable via Undo.
     """
-    writer = _Writer(_reread)
+    writer = _Writer(_reread, retained_islands)
     chunks: list[list[str]] = []
     for block in blocks:
         if block.freeform:
@@ -464,6 +471,8 @@ def blocks_to_markdown(blocks: Sequence[Block]) -> tuple[str, dict[str, str]]:
     return ("\n".join(lines) + "\n" if lines else ""), writer.islands
 
 
-def post_to_markdown(content: str) -> tuple[str, dict[str, str]]:
+def post_to_markdown(
+    content: str, *, retained_islands: Mapping[str, str] | None = None
+) -> tuple[str, dict[str, str]]:
     """Post content (block markup) straight to Markdown and its islands."""
-    return blocks_to_markdown(parse(content))
+    return blocks_to_markdown(parse(content), retained_islands=retained_islands)

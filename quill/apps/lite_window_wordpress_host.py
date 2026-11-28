@@ -30,6 +30,14 @@ class LiteWordPressHost:
     def announce(self, text: str) -> None:
         self._w._announce(text)
 
+    def announce_soon(self, text: str) -> None:
+        from quill.ui.main_frame_wordpress import later_announce
+
+        later_announce(self.announce, text)
+
+    def guard_document(self, path: Path, guarded: bool) -> None:
+        self._w._read_only_guards().set(path, guarded)
+
     def run_task(
         self,
         name: str,
@@ -78,6 +86,24 @@ class LiteWordPressHost:
 
     def open_path(self, path: Path) -> None:
         self._w.app.open_path(path)
+        self._reapply_guard(Path(path))
+
+    def _reapply_guard(self, path: Path) -> None:
+        """Read *path*'s Read-Only Guard again in the window that has it.
+
+        The app only brings forward a window already editing the file, and that
+        window applied its guard when it loaded, so a SwiftLetter article whose
+        account lost or gained edit rights since would keep the old state.
+        """
+        frame_for = getattr(self._w.app, "_frame_for", None)
+        frame = frame_for(path) if callable(frame_for) else None
+        apply = getattr(frame, "apply_read_only_guard", None)
+        if not callable(apply):
+            return
+        apply(path)
+        sync = getattr(frame, "_sync_check_items", None)
+        if callable(sync):
+            sync()
 
     def save_current(self) -> bool:
         self._w.cmd_save()
