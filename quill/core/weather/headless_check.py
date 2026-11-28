@@ -34,7 +34,7 @@ from quill.core.weather.models import WeatherAlert
 
 #: A fetcher takes (latitude, longitude) and returns the active alerts. The real
 #: one is ``nws.active_alerts``; tests pass a stub.
-AlertFetcher = Callable[[float, float], list[WeatherAlert]]
+AlertFetcher = Callable[..., list[WeatherAlert]]
 
 
 @dataclass(slots=True)
@@ -101,7 +101,11 @@ def run_check(
     tracker = feed_health_store.load_tracker(data_dir)
     for place in places:
         try:
-            found = list(fetch_alerts(place.latitude, place.longitude))
+            found = list(
+                fetch_alerts(place.latitude, place.longitude, zone=place.zone_id)
+                if place.zone_id
+                else fetch_alerts(place.latitude, place.longitude)
+            )
         except Exception as error:  # noqa: BLE001 - one place offline is not all of them
             failures.append(error)
             # Recorded as a failure, never as an empty answer: the last known

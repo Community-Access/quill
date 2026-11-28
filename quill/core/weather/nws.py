@@ -317,13 +317,15 @@ def resolve_point(latitude: float, longitude: float, *, safe_mode: bool = False)
 
 
 def active_alerts(
-    latitude: float, longitude: float, *, safe_mode: bool = False
+    latitude: float, longitude: float, *, safe_mode: bool = False, zone: str = ""
 ) -> list[WeatherAlert]:
-    """Active watches/warnings/advisories for a point (its own endpoint, so an
-    alert check never depends on a successful forecast fetch)."""
+    """Active watches/warnings/advisories for a point, or for a whole forecast
+    zone or county when ``zone`` is given (its own endpoint, so an alert check
+    never depends on a successful forecast fetch)."""
     refuse_in_safe_mode(safe_mode)
+    where = f"zone={zone}" if zone else f"point={latitude:.4f},{longitude:.4f}"
     try:
-        data = http_json(f"{_API}/alerts/active?point={latitude:.4f},{longitude:.4f}")
+        data = http_json(f"{_API}/alerts/active?{where}")
     except HTTP_ERRORS as error:
         raise WeatherError(f"Could not reach the weather service: {error}") from error
     return alerts_from_json(data)
@@ -413,7 +415,7 @@ def fetch_report(
         report.notes.append("Current conditions are temporarily unavailable.")
 
     try:
-        report.alerts = active_alerts(location.latitude, location.longitude)
+        report.alerts = active_alerts(location.latitude, location.longitude, zone=location.zone_id)
     except WeatherError:
         report.notes.append("Active alerts could not be checked -- try Refresh.")
 

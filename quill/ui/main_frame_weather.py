@@ -564,6 +564,7 @@ class WeatherMixin(
                         loc.longitude,
                         safe_mode=self._safe_mode,
                         data_dir=self._weather_data_dir(),
+                        zone=getattr(loc, "zone_id", ""),
                     )
                 except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
                     return exc

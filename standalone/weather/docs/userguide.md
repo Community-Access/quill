@@ -495,6 +495,17 @@ safety channels.
 4. The first location you add becomes your primary location. Add as many as you
    like and switch between them with the **Location** chooser in Weather Now.
 
+**Watching a whole zone or county.** Instead of a place, you can type a National
+Weather Service **zone code** (a forecast zone such as `MDZ013`) or a **county
+code** (such as `MDC031`) in the same box. The code is two letters for the
+state, then Z for a zone or C for a county, then three digits. Search shows the
+one area it names, for example "Montgomery, MD (county MDC031)". Add it like
+any place. Its alerts are then the ones issued for the whole zone or county,
+rather than for a point, which matters near a boundary. The forecast and
+observations use the middle of the area. If the Weather Service does not know the
+code, Quill Weather says so and saves nothing. Zones and counties are in the United
+States only.
+
 The friendly name is what Weather uses in Current conditions, Quick Weather,
 local time, the Location chooser, and spoken monitoring messages. For example,
 save two places as **Home** and **Summer Home** and each report names the place
