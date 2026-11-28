@@ -108,6 +108,27 @@ class QuillWordPressHost:
 
     def open_path(self, path: Path) -> None:
         self._mf.open_file(path)
+        self._reapply_guard(path)
+
+    def _reapply_guard(self, path: Path) -> None:
+        """Read *path*'s Read-Only Guard again once it is in front.
+
+        ``open_file`` only switches to a tab that already has the file, and the
+        document keeps the guard it decided at open (``source_metadata``), so a
+        SwiftLetter article whose account lost or gained edit rights since would
+        keep the old state until its tab closed.
+        """
+        from quill.core.recent_documents import same_file
+
+        document = getattr(self._mf, "document", None)
+        held = getattr(document, "path", None)
+        refresh = getattr(self._mf, "_refresh_read_only_state", None)
+        if held is None or not callable(refresh) or not same_file(held, path):
+            return
+        metadata = getattr(document, "source_metadata", None)
+        if isinstance(metadata, dict):
+            metadata.pop("read_only_guard", None)
+        refresh()
 
     def save_current(self) -> bool:
         self._mf.save_file()
