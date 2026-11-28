@@ -562,6 +562,11 @@ class PodcastsMixin(
 
         analyse_playing_episode(self)
 
+    def open_podcast_chapter_list(self) -> None:
+        from quill.ui.podcasts.chapter_list_open import open_playing_chapter_list
+
+        open_playing_chapter_list(self)
+
     def podcast_next_chapter(self) -> None:
         from quill.ui.podcasts.chapter_moves import step_chapter
 
@@ -987,6 +992,7 @@ class PodcastsMixin(
                 "Podcasts: Analyse Chapters in This Episode...",
                 self.analyze_podcast_chapters,
             ),
+            ("podcasts.chapter_list", "Podcasts: Chapter List", self.open_podcast_chapter_list),
             ("podcasts.next_chapter", "Podcasts: Next Chapter", self.podcast_next_chapter),
             (
                 "podcasts.previous_chapter",

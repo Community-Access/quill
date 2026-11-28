@@ -1,0 +1,145 @@
+"""The Chapter List window, driven with a fake player (Podcast PR 5)."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+import wx
+
+from tests.wx_session import shared_wx_app
+
+
+@pytest.fixture
+def wx_app():
+    yield wx.GetApp() or shared_wx_app()
+
+
+class _Player:
+    def __init__(self) -> None:
+        self.position = 0
+        self.said: list[str] = []
+        self.seeks: list[int] = []
+        self.paused = 0
+
+    def play_from(self, ms: int) -> None:
+        self.seeks.append(ms)
+        self.position = ms
+
+
+@pytest.fixture
+def window(wx_app):
+    from quill.ui.podcasts.chapter_list_window import ChapterListSource, ChapterListWindow
+
+    player = _Player()
+    chapters = [
+        SimpleNamespace(title="Intro", start_ms=0),
+        SimpleNamespace(title="Listener mail", start_ms=754_000),
+        SimpleNamespace(title="Interview", start_ms=1_144_000),
+    ]
+    parent = wx.Frame(None)
+    source = ChapterListSource(
+        episode_title="Thursday",
+        chapters=lambda: chapters,
+        position_ms=lambda: player.position,
+        duration_ms=lambda: 2_000_000,
+        play_from=player.play_from,
+        announce=player.said.append,
+        pause=lambda: setattr(player, "paused", player.paused + 1),
+        episode_url="https://e.example/ep",
+        skip_state=SimpleNamespace(toggle=lambda i: True),
+    )
+    win = ChapterListWindow(parent, source=source)
+    win.player = player  # type: ignore[attr-defined]
+    yield win
+    win._timer.Stop()
+    win.frame.Destroy()
+    parent.Destroy()
+
+
+def _only(window, index: int) -> None:
+    for selected in list(window.list.GetSelections()):
+        window.list.Deselect(selected)
+    window.list.SetSelection(index)
+
+
+def test_rows_read_title_first_and_follow_playback_without_moving_the_selection(window) -> None:
+    assert window.frame.GetTitle() == "Chapter List -- Thursday"
+    assert window.list.GetString(1).startswith("Listener mail, 12:34, 6 minutes 30 seconds, 2 of 3")
+    _only(window, 2)
+    window.player.position = 800_000
+    window.tick()
+    assert window.list.GetString(1).endswith("playing")
+    assert window.list.GetString(0).endswith("heard")
+    assert list(window.list.GetSelections()) == [2]
+
+
+def test_enter_plays_from_the_start_of_the_selected_chapter(window) -> None:
+    _only(window, 1)
+
+    class Key:
+        def GetKeyCode(self) -> int:
+            return wx.WXK_RETURN
+
+        def HasAnyModifiers(self) -> bool:
+            return False
+
+        def Skip(self) -> None:
+            raise AssertionError("Enter should be handled")
+
+    window._on_key(Key())
+    assert window.player.seeks == [754_000]
+    assert window.player.said[-1] == "Playing Listener mail"
+
+
+def test_play_only_stops_at_the_end_and_loop_returns_to_the_start(window) -> None:
+    _only(window, 1)
+    window.play_only()
+    window.player.position = 1_150_000
+    window.tick()
+    assert window.player.paused == 1
+    window.play_only(loop=True)
+    window.player.position = 1_200_000
+    window.tick()
+    assert window.player.seeks[-1] == 754_000
+
+
+def test_mark_heard_acts_on_every_selected_chapter(window) -> None:
+    window.list.SetSelection(0)
+    window.list.SetSelection(1)
+    window.mark_heard(True)
+    assert window.list.GetString(0).endswith("heard")
+    assert window.list.GetString(1).endswith("heard")
+    assert window.player.said[-1] == "2 chapters marked heard"
+    window.mark_heard(False)
+    assert not window.list.GetString(0).endswith("heard")
+
+
+def test_skip_now_only_skips_the_chapter_that_is_playing(window) -> None:
+    window.player.position = 800_000
+    _only(window, 0)
+    window.skip_now()
+    assert "not the chapter playing" in window.player.said[-1]
+    _only(window, 1)
+    window.skip_now()
+    assert window.player.seeks[-1] == 1_144_000
+
+
+def test_the_context_menu_has_lettered_groups_and_multi_select_disables_single_verbs(
+    window,
+) -> None:
+    window.list.SetSelection(0)
+    window.list.SetSelection(1)
+    menu = window.build_menu()
+    labels = [item.GetItemLabel() for item in menu.GetMenuItems()]
+    assert labels == ["&Play", "&Skip", "S&hare", "&Details..."]
+    assert not menu.FindItemByPosition(3).IsEnabled()
+    menu.Destroy()
+
+
+def test_stop_skipping_any_clears_the_marks(window) -> None:
+    cleared: list[int] = []
+    window._source.skip_state.clear = lambda: cleared.append(1)
+    window.clear_skip_marks()
+    assert cleared == [1]
+    assert window.player.said[-1] == "No chapters are being skipped"

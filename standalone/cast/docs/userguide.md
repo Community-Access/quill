@@ -1032,11 +1032,21 @@ podcast published.
 
 To see the whole list:
 
-1. Arrow to the episode and press **Shift+F10** or the Applications key.
-2. Choose **Chapters...**. The list shows each chapter's name and where it
-   starts.
-3. Arrow to one and press Enter, or **Jump To Chapter** (Alt+J), to go
-   there.
+1. Press **Ctrl+Alt+L** while an episode plays (Episode > **Chapter List...**),
+   or arrow to an episode, press **Shift+F10** or the Applications key and
+   choose **Chapters...**.
+2. The Chapter List opens as its own window and stays open while you listen.
+   Each row says the chapter's name first, then where it starts, how long it
+   is and its place: "Listener mail, 12:34, 6 minutes 30 seconds, 3 of 12".
+   The chapter playing says "playing" and one you have listened past says
+   "heard". The marks move as play goes on; your place in the list does not.
+3. Arrow to one and press Enter to play from its start. Type a title to jump
+   to it. Hold Shift or Ctrl to pick several chapters at once.
+4. Press the Applications key (or Shift+F10) on a chapter for the things you
+   can do with it: **Play** (from here, this chapter only, loop it, replay the
+   last 30 seconds), **Skip** (skip it now, skip while playing, stop skipping,
+   mark heard or not heard), **Share** (copy its title and time, copy the link
+   at that time) and **Details**.
 
 Cast finds chapters in several places: a list the podcast published (either
 a chapters file or chapters written into the feed itself), marks inside the
@@ -1054,14 +1064,15 @@ If you would rather be walked through it, Help > Tutorials has a lesson called
 Every episode of a podcast has a sponsor chapter you never want to hear. You
 can tell Cast to skip it.
 
-1. While the episode plays, open its **Chapters...** list as above.
-2. Arrow to the chapter you want to miss and press **Skip This Chapter**
-   (Alt+S). The button changes to **Stop Skipping This Chapter**, in case you
-   change your mind.
+1. While the episode plays, open the Chapter List as above.
+2. Arrow to the chapter you want to miss, press the Applications key and
+   choose Skip > **Skip While Playing**. Choose it again to change your mind.
 3. Mark as many as you like, then close the list.
 
 When playback reaches a marked chapter, Cast says "Skipping chapter" and its
-name, and jumps past it. **Skip Nothing** (Alt+N) clears every mark at once.
+name, and jumps past it. Skip > **Stop Skipping Any** clears every mark at
+once. To leave just the chapter that is playing, choose **Skip This Chapter
+Now**.
 
 The marks last for this listening session only, so tomorrow's episode starts
 with a clean slate.

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import wx
 
+from quill.apps.podcasts_menu_episode import append_chapter_and_speed_rows
 from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import http_client
 from quill.ui.whats_new import append_whats_new_item
@@ -215,27 +216,7 @@ class CastMenuBarMixin(CastScribeMixin):
         vol_up_id, vol_down_id = wx.NewIdRef(), wx.NewIdRef()
         episode_menu.Append(vol_up_id, "Volume &Up\tCtrl+Up")
         episode_menu.Append(vol_down_id, "Volume &Down\tCtrl+Down")
-        self._area_row(episode_menu, "transcripts", next_id, "&Next Chapter\tCtrl+Alt+Right")
-        self._area_row(episode_menu, "transcripts", prev_id, "P&revious Chapter\tCtrl+Alt+Left")
-        skip_fwd_id, skip_back_id = wx.NewIdRef(), wx.NewIdRef()
-        self._area_row(episode_menu, "skipping", skip_fwd_id, "Skip &Forward\tCtrl+Right")
-        self._area_row(episode_menu, "skipping", skip_back_id, "Skip &Back\tCtrl+Left")
-        # Speed as a continuum (1.1.0): 0.5x-5.0x in tenths, from the
-        # keyboard, with the scope announced -- the playing show's own speed
-        # if something is playing, otherwise the shared default.
-        speed_up_id, speed_down_id, speed_reset_id = (
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-        )
-        self._area_row(episode_menu, "speed", speed_up_id, "Sp&eed Up\tCtrl+Shift+Up")
-        self._area_row(episode_menu, "speed", speed_down_id, "Speed Do&wn\tCtrl+Shift+Down")
-        self._area_row(
-            episode_menu, "speed", speed_reset_id, "Reset Speed to Norma&l\tCtrl+Shift+0"
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_speed_up(), id=speed_up_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_speed_down(), id=speed_down_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_speed_reset(), id=speed_reset_id)
+        append_chapter_and_speed_rows(self, episode_menu, next_id, prev_id)
         # Jump to a typed position (11.8). It existed only on a Winamp letter
         # key, which means it existed for whoever had those on and knew about
         # it, and for nobody else. Ctrl+Alt+J, the same key Quill Radio uses.
@@ -360,8 +341,6 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_volume_down(), id=vol_down_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_next_chapter(), id=next_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_previous_chapter(), id=prev_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_skip_forward(), id=skip_fwd_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_skip_back(), id=skip_back_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_episode_extras(), id=about_ep_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.add_podcast_note(), id=note_id)
         menu_bar.Append(episode_menu, "&Episode")
@@ -524,9 +503,6 @@ class CastMenuBarMixin(CastScribeMixin):
             backup_id,
             restore_id,
             delete_data_id,
-            speed_up_id,
-            speed_down_id,
-            speed_reset_id,
             stop_after_id,
             mark_all_id,
             keep_id,
@@ -557,8 +533,6 @@ class CastMenuBarMixin(CastScribeMixin):
             mute_id,
             next_id,
             prev_id,
-            skip_fwd_id,
-            skip_back_id,
             about_ep_id,
             note_id,
             sleep_id,
