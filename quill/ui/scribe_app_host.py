@@ -42,7 +42,13 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.scribe import PRODUCT_NAME
-from quill.ui.scribe_entry import ScribeEntryPoints, browser_steps, send_to_player
+from quill.ui.scribe_entry import (
+    NO_EPUB_READER,
+    ScribeEntryPoints,
+    browser_steps,
+    ebook_steps,
+    send_to_player,
+)
 
 #: The app's own Scribe command (Listen, Convert Documents, Narration, Convert
 #: Linked Document, Add Documents in My Scribe Account as Places).
@@ -73,8 +79,6 @@ COMMON_ROWS: tuple[tuple[str, str, str, str], ...] = (
 #: QUILL reads.
 _EDITOR_FORMATS = ("docx", "pdf", "epub", "brf", "mobi")
 _QUILL_ONLY = ("epub",)
-#: Said once in the result sentence when an EPUB was made and only QUILL Lite is here.
-NO_EPUB_READER = "QUILL Lite does not open EPUB books. QUILL does."
 
 
 # -- opening a result in another app ----------------------------------------
@@ -207,6 +211,8 @@ def elsewhere_steps(
                         )
 
                 steps.append((f"Send to Media Player ({format_label(format_id)})", to_player))
+    if name != "QUILL":  # QUILL opens an EPUB itself; anything else would show its zip bytes
+        steps += ebook_steps(ready, announce)
     return steps + browser_steps(ready, announce)  # the offline page, pictures and all (F2)
 
 
@@ -391,6 +397,7 @@ class AppScribeMixin(ScribeEntryPoints):
 __all__ = [
     "COMMON_ROWS",
     "ENTRY_KEY",
+    "NO_EPUB_READER",
     "AppScribeHost",
     "AppScribeMixin",
     "append_scribe_submenu",

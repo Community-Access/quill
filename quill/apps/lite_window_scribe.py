@@ -24,7 +24,8 @@ Scribe for Documents and convert", straight after the person's own command.
   lists, tables and links, converted as Import / Convert converts any HTML --
   never as its markup, and named "<stem> (Scribe)", unsaved.
 * EPUB in QUILL when QUILL is installed (Lite does not read EPUB). Without
-  QUILL it is only saved, and the result sentence says so once.
+  QUILL it is saved, the result sentence says so once, and a Next Step opens
+  it in the person's own ebook reader.
 * MP3 and DAISY in Quill Media Player. The rest are saved, and the result
   sentence says where.
 
@@ -46,7 +47,7 @@ from quill.core.scribe import PRODUCT_NAME
 from quill.core.sound_events import SoundEvent
 from quill.ui.scribe_after_sentence import AfterSentence
 from quill.ui.scribe_after_sentence import wait_for_sentence as wait_for_sentence
-from quill.ui.scribe_entry import ScribeEntryPoints
+from quill.ui.scribe_entry import NO_EPUB_READER, ScribeEntryPoints
 from quill.ui.scribe_entry import send_to_player as _send_to_player
 
 
@@ -65,7 +66,6 @@ _OPENS_HERE = ("docx", "html", "pdf", "brf", "mobi")
 #: What QUILL Lite cannot read, and QUILL can (handed to QUILL when it is there).
 _QUILL_ONLY = ("epub",)
 #: Said once in the result sentence when an EPUB was made and QUILL is not here.
-NO_EPUB_READER = "QUILL Lite does not open EPUB books. QUILL does."
 
 
 #: The sounds a conversion can make here (quill/core/scribe/feedback.py), in
@@ -283,8 +283,10 @@ class LiteScribeHost:
                 f"Open in QUILL ({format_label('epub')})",
                 lambda: self._to_quill(ready["epub"]),
             ))
-        from quill.ui.scribe_entry import browser_steps
+        from quill.ui.scribe_entry import browser_steps, ebook_steps
 
+        if not _quill_installed():  # QUILL reads it; without QUILL, the person's own reader
+            steps += ebook_steps(ready, self.scribe_announce)
         return steps + browser_steps(ready, self.scribe_announce)  # pictures and all (F2)
 
     def _to_player(self, job: Any, format_id: str, path: Path) -> None:
