@@ -26,7 +26,7 @@ from quill.core.weather.source_cache import SourceCache
 VANCOUVER = (49.28, -123.12)
 SEATTLE = (47.61, -122.33)
 BERGEN = (60.39, 5.32)
-LONDON = (51.5, -0.12)
+SYDNEY = (-33.87, 151.21)
 
 
 def _alert(alert_id: str, event: str = "Fog Advisory", severity: str = "Moderate") -> WeatherAlert:
@@ -72,10 +72,10 @@ def test_a_place_no_service_covers_is_silent_and_asks_nobody() -> None:
         raise AssertionError("must not be asked")
 
     got = alert_sources.fetch_alerts(
-        *LONDON, cache=SourceCache(), fetchers={"nws": never, "eccc": never, "metno": never}
+        *SYDNEY, cache=SourceCache(), fetchers={"nws": never, "eccc": never, "metno": never}
     )
     assert got == []
-    assert "not the same as no alerts" in alert_sources.coverage_note(*LONDON)
+    assert "not the same as no alerts" in alert_sources.coverage_note(*SYDNEY)
     assert alert_sources.coverage_note(*SEATTLE) == ""
 
 
@@ -214,7 +214,7 @@ def test_a_report_says_when_its_alerts_could_not_be_checked_and_when_nothing_cov
     assert report.alerts == [] and "MET Norway" in report.notes[0]
     assert "could not be checked" in report.notes[0]
 
-    london = WeatherReport(location=WeatherLocation("London", *LONDON))
+    london = WeatherReport(location=WeatherLocation("Sydney", *SYDNEY))
     alert_sources.attach_alerts(london)
     assert "not the same as no alerts" in london.notes[0]
 
@@ -266,12 +266,12 @@ def test_the_status_report_names_each_service_and_the_uncovered_places() -> None
     health.record_failure("eccc", *VANCOUVER, urllib.error.URLError("offline"), now=100.0)
     health.record_success("metno", *BERGEN, [], now=100.0)
     lines = health.status_lines(
-        [("Vancouver", *VANCOUVER), ("Bergen", *BERGEN), ("London", *LONDON)], now=200.0
+        [("Vancouver", *VANCOUVER), ("Bergen", *BERGEN), ("Sydney", *SYDNEY)], now=200.0
     )
     text = "\n".join(lines)
     assert "Vancouver, Environment Canada: Having trouble" in text
     assert "Bergen, MET Norway: Working" in text
-    assert "London" in text and "not the same as no alerts" in text
+    assert "Sydney" in text and "not the same as no alerts" in text
 
 
 def test_source_health_survives_a_restart(tmp_path: Path) -> None:
