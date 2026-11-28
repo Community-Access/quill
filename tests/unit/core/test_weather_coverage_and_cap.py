@@ -23,8 +23,9 @@ NOW = datetime(2026, 11, 20, 13, 0, tzinfo=UTC)
         ("Bergen", 60.39, 5.32, ["metno"]),
         ("Tromso", 69.65, 18.96, ["metno"]),
         ("Longyearbyen", 78.22, 15.63, ["metno"]),
-        ("Stockholm", 59.33, 18.07, []),  # next to Norway, not Norway
-        ("London", 51.5, -0.12, []),
+        ("Stockholm", 59.33, 18.07, ["meteoalarm"]),  # asked once, then remembered as no area
+        ("Vienna", 48.21, 16.37, ["meteoalarm"]),
+        ("Sydney", -33.87, 151.21, []),
     ],
 )
 def test_each_place_is_asked_only_the_services_that_cover_it(
@@ -34,7 +35,7 @@ def test_each_place_is_asked_only_the_services_that_cover_it(
 
 
 def test_a_place_no_service_covers_is_said_to_be_uncovered_not_clear() -> None:
-    assert not coverage.has_alert_coverage(51.5, -0.12)
+    assert not coverage.has_alert_coverage(-33.87, 151.21)
     assert "not the same as no alerts" in coverage.no_alert_coverage_sentence()
 
 

@@ -18,6 +18,15 @@ update independently. This version history begins with 2.2.0.
   middle of the area. Weather Guardian and the background check use the code
   too. A code the Weather Service does not know is said plainly, and nothing is
   saved.
+- **Alerts for Europe through MeteoAlarm** (2026-11-28). Places in most of Europe
+  now get their national weather service's warnings, through MeteoAlarm, with no
+  setup, account or payment. They join Active Alerts, announcements, Alert Choices
+  and Alert Feed Status. Each alert's details name its national service and the time
+  it was issued, link to www.meteoalarm.org, and carry MeteoAlarm's notice that
+  delays are possible; the warning's own words are never changed. While a European
+  place is watched and Quill Weather is running, it checks every five minutes. It
+  does not claim real-time delivery. The first European place downloads MeteoAlarm's
+  area list (about 30 megabytes) once.
 - **Alerts for Canada and Norway, and more from the forecasters** (2026-11-28).
   Quill Weather now has alerts for places in **Canada** (from Environment Canada,
   in English or French) and **Norway** (from MET Norway, in Norwegian or English),

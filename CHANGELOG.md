@@ -8,6 +8,13 @@ Type a National Weather Service code such as `MDZ013` (forecast zone) or `MDC031
 in Weather > Add Location to watch the alerts issued for that whole area, in Quill Weather,
 Quill Radio and QUILL.
 
+### Quill Weather: alerts for Europe through MeteoAlarm (2026-11-28)
+
+Places in most of Europe get their national weather service's warnings through MeteoAlarm, in
+Quill Weather, Quill Radio and QUILL, with no setup, account or payment. Each alert's details name
+its issuer and issue time, link to www.meteoalarm.org and carry MeteoAlarm's disclaimer. It
+checks every five minutes while running and does not claim real-time delivery.
+
 ### Quill Weather: alerts for Canada and Norway, and more from the forecasters (2026-11-28)
 
 - **Alerts for Canada and Norway.** Places in Canada get Environment Canada's

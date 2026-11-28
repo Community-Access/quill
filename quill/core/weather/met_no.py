@@ -28,10 +28,8 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import asdict
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Any
 
 from quill.core import safe_xml
 from quill.core.error_codes import CodedError
@@ -103,43 +101,16 @@ def _expires_epoch(response: HttpResponse, now: float) -> float:
 # -- one CAP file, kept ------------------------------------------------------------
 
 
-def _pack(message: cap.CapMessage) -> dict[str, Any]:
-    """A CAP message as plain JSON, without the polygons (the feed already
-    chose the alerts for this point, and the shapes are most of the bytes)."""
-    packed = asdict(message)
-    for info in packed["infos"]:
-        info["areas"] = [{"description": a["description"], "rings": []} for a in info["areas"]]
-    return packed
-
-
-def _unpack(data: dict[str, Any]) -> cap.CapMessage:
-    message = cap.CapMessage(
-        identifier=str(data.get("identifier", "")),
-        sender=str(data.get("sender", "")),
-        sent=str(data.get("sent", "")),
-        status=str(data.get("status", "")),
-        msg_type=str(data.get("msg_type", "")),
-        scope=str(data.get("scope", "")),
-    )
-    for raw in data.get("infos", []):
-        info = cap.CapInfo(**{k: v for k, v in raw.items() if k != "areas"})
-        info.areas = [
-            cap.CapArea(description=a.get("description", "")) for a in raw.get("areas", [])
-        ]
-        message.infos.append(info)
-    return message
-
-
 def _fetch_cap(link: str, cache: SourceCache, get: Callable[..., HttpResponse]) -> cap.CapMessage:
     """One alert's CAP file, fetched the first time and never again."""
     key = f"metno:cap:{link}"
     stored = cache.get(key, 10**9)
     if isinstance(stored, dict):
-        return _unpack(stored)
+        return cap.message_from_dict(stored)
     if not link.startswith(_BASE):
         raise MetNoError("An alert pointed somewhere other than MET Norway.")
     message = cap.parse_cap(get(link, accept="application/xml").body)
-    cache.put(key, _pack(message))
+    cache.put(key, cap.message_to_dict(message))
     return message
 
 

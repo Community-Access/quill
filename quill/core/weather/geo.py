@@ -94,6 +94,37 @@ def geometry_center(geometry: object) -> tuple[float, float] | None:
     return (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
 
 
+def simplify_ring(ring: list[list[float]], tolerance: float) -> list[list[float]]:
+    """Douglas-Peucker thinning of a ``[lon, lat]`` ring, keeping the shape to within
+    ``tolerance`` degrees (0.005 is about half a kilometre). Closed rings stay closed."""
+    if len(ring) <= 4:
+        return ring
+    keep = [False] * len(ring)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(ring) - 1)]
+    while stack:
+        first, last = stack.pop()
+        ax, ay = ring[first][0], ring[first][1]
+        bx, by = ring[last][0], ring[last][1]
+        dx, dy = bx - ax, by - ay
+        length = math.hypot(dx, dy)
+        far, worst = -1, tolerance
+        for i in range(first + 1, last):
+            px, py = ring[i][0], ring[i][1]
+            if length == 0:
+                dist = math.hypot(px - ax, py - ay)
+            else:
+                dist = abs(dy * px - dx * py + bx * ay - by * ax) / length
+            if dist > worst:
+                far, worst = i, dist
+        if far >= 0:
+            keep[far] = True
+            stack.append((first, far))
+            stack.append((far, last))
+    thinned = [p for p, k in zip(ring, keep, strict=True) if k]
+    return thinned if len(thinned) >= 4 else ring
+
+
 def ring_contains_latlon(ring: list[tuple[float, float]], lat: float, lon: float) -> bool:
     """Point in a ring given as ``(lat, lon)`` pairs (the coverage outlines)."""
     return _ring_contains([[lon_, lat_] for lat_, lon_ in ring], lat, lon)

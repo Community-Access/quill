@@ -102,6 +102,11 @@ class SourceHealth:
                     line += f". Last checked {format_clock(health.last_success, now)}"
                 if health.consecutive_failures and health.last_failure_kind is not None:
                     line += f". Last failure: {_KIND_REASON[health.last_failure_kind]}"
+                if source == coverage.METEOALARM:
+                    line += (
+                        ". MeteoAlarm is checked every 5 minutes while Quill Weather is "
+                        "running; nothing is checked while it is not"
+                    )
                 out.append(line + ".")
         return ["Alert services by place", *out] if out else []
 

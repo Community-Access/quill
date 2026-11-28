@@ -22,6 +22,9 @@ FAMILY_ENTRIES: dict[str, str] = {
     # alert service's own health. Both rebuildable; a damaged file reads as empty.
     "core/weather/source_cache.py::_save": "cache",
     "core/weather/source_health.py::save": "cache",
+    # MeteoAlarm's areas for a country, thinned, so a second European place needs
+    # no 30 MB download. Rebuildable; a damaged file reads as empty.
+    "core/weather/meteoalarm.py::_save_country": "cache",
     "core/weather/history_cache.py::save": "cache",
     "core/weather/recent_dates.py::save": "content",
     # What the user chose about alerts and places: their own words, tolerant loaders

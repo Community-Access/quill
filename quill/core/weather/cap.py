@@ -21,7 +21,7 @@ wx-free, strict-typed, no network.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -153,6 +153,32 @@ def parse_cap(xml: bytes | str) -> CapMessage:
     return message
 
 
+def message_to_dict(message: CapMessage) -> dict[str, Any]:
+    """A CAP message as plain JSON, without the polygons (a feed has already chosen
+    the alerts for a place, and the shapes are most of the bytes)."""
+    packed = asdict(message)
+    for info in packed["infos"]:
+        info["areas"] = [{"description": a["description"], "rings": []} for a in info["areas"]]
+    return packed
+
+
+def message_from_dict(data: dict[str, Any]) -> CapMessage:
+    """The inverse of :func:`message_to_dict`."""
+    message = CapMessage(
+        identifier=str(data.get("identifier", "")),
+        sender=str(data.get("sender", "")),
+        sent=str(data.get("sent", "")),
+        status=str(data.get("status", "")),
+        msg_type=str(data.get("msg_type", "")),
+        scope=str(data.get("scope", "")),
+    )
+    for raw in data.get("infos", []):
+        info = CapInfo(**{k: v for k, v in raw.items() if k != "areas"})
+        info.areas = [CapArea(description=a.get("description", "")) for a in raw.get("areas", [])]
+        message.infos.append(info)
+    return message
+
+
 def parse_time(value: str) -> datetime | None:
     """An ISO 8601 / CAP timestamp as an aware UTC datetime, or None."""
     if not value:
@@ -247,6 +273,7 @@ def cap_to_alert(
     key: CapInfo | None = None,
     *,
     sender: str = "",
+    verbatim: bool = False,
 ) -> WeatherAlert:
     """The :class:`WeatherAlert` for one CAP message.
 
@@ -254,10 +281,13 @@ def cap_to_alert(
     block) names the event for alert choices, so a French or Norwegian name is
     still sorted into the right category and kind."""
     key = key or display
+    # ``verbatim``: the issuer's event name exactly as written, for feeds whose terms
+    # forbid changing the information (the kind word is only added to the sorting key).
+    shown = (display.event.strip() or "Weather alert") if verbatim else event_name(display)
     areas = "; ".join(a.description for a in display.areas if a.description)
     return WeatherAlert(
         id=message.identifier,
-        event=event_name(display),
+        event=shown,
         event_key=event_name(key),
         severity=display.severity if display.severity.lower() != "unknown" else "",
         urgency=display.urgency if display.urgency.lower() != "unknown" else "",
