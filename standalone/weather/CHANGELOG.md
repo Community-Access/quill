@@ -9,6 +9,23 @@ update independently. This version history begins with 2.2.0.
 
 ## Unreleased
 
+- **Alerts for Canada and Norway, and more from the forecasters** (2026-11-28).
+  Quill Weather now has alerts for places in **Canada** (from Environment Canada,
+  in English or French) and **Norway** (from MET Norway, in Norwegian or English),
+  with nothing to set up. They join the same Active Alerts list, Weather Guardian
+  announcements, Alert Choices, quiet hours and Alert Feed Status as US alerts. A
+  service is asked only about places it covers, and a service that cannot be
+  reached is said to be unreachable, never counted as "no alerts". A place no
+  service covers is told so instead of showing all clear. **Weather menu >
+  Forecast Sources** adds seven commands, each also in the Command Palette: Right
+  Now at the Station (Ctrl+Alt+Shift+O), Forecast Discussion (Ctrl+Alt+Shift+D),
+  Hazardous Weather Outlook (Ctrl+Alt+Shift+Z), UV Index Today
+  (Ctrl+Alt+Shift+V), Warmer or Colder Than Usual (Ctrl+Alt+Shift+E), Severe Storm
+  Outlook (Ctrl+Alt+Shift+S) and Tropical Storms (Ctrl+Alt+Shift+G). Weather Now
+  adds a line for UV, for a day that is warmer or colder than usual, for a severe
+  storm outlook and for a nearby tropical storm, and only when there is something
+  to say. A severe storm outlook is an outlook, never called a warning. Credits
+  for Environment Canada, MET Norway and Open-Meteo are in Help > About.
 - **The next four hours and the daylight change** (2026-11-28). **Weather menu >
   Next Few Hours** (Ctrl+Shift+U) speaks the next four hours at a glance (the
   temperature trend, any change in the sky, the highest chance of precipitation and

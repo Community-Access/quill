@@ -99,7 +99,9 @@ Weather tells them apart, and it never says all clear after a check that failed.
   with the arrow keys and copy. For each place you watch it gives the state (working,
   having trouble, cannot be reached, not checked yet), the last successful check, the
   last attempt, what went wrong in plain words, and the last alerts the service
-  provided. Alerts from before a failed check are marked **last known**.
+  provided. Alerts from before a failed check are marked **last known**. When a place
+  is covered by Environment Canada or MET Norway, the report says which service had
+  trouble, and a place no service covers is listed as such.
 - If checks keep failing for about ten minutes (sooner while an alert is active), you
   hear once: "Quill Weather cannot reach the National Weather Service. Alerts may be
   missing. The last successful check was at 3:12 PM, and it found no alerts." You are
@@ -454,14 +456,22 @@ This is the full reference for the weather features, shared by the standalone
 code). It brings official weather to you as clear, screen-reader-first
 text: current conditions, the forecast, an extended daily outlook, and -- most
 importantly -- active watches, warnings, and advisories for the places you care
-about. Forecasts and current conditions work worldwide; alerts and the hourly
-forecast come from the National Weather Service, so they cover the United States.
+about. **Forecasts and current conditions work worldwide.** Alerts come from the
+service that covers your place, with nothing to set up: the **National Weather
+Service** for the United States, **Environment Canada** for Canada, and **MET
+Norway** for Norway. The hourly forecast is for the United States only. For a place
+that none of these covers, Quill Weather says so plainly. It does not say "no
+alerts", because it cannot know.
 
 Everything comes from free, no-account, no-key sources: the **National Weather
-Service** (api.weather.gov) for observations, the forecast, and alerts;
-**Open-Meteo** for the extended daily outlook and the air-quality index; and
-**OpenStreetMap** for searching locations. Nothing is sent anywhere except your
-request for weather at a place you choose.
+Service** (api.weather.gov) for observations, the forecast, and US alerts;
+**Environment Canada** (api.weather.gc.ca) for Canadian alerts; **MET Norway**
+(api.met.no) for Norwegian alerts; the **Storm Prediction Center** and the
+**National Hurricane Center** for severe storm outlooks and tropical storms;
+**Open-Meteo** for the extended daily outlook, the air-quality index, UV and
+usual temperatures; and **OpenStreetMap** for searching locations. A service is
+asked only about places it covers. Nothing is sent anywhere except your request
+for weather at a place you choose.
 
 ### A safety note first
 
@@ -508,7 +518,10 @@ Center. It reads top to bottom in priority order:
    cloud cover, barometric pressure, visibility, chance of precipitation,
    sunrise, sunset, the ultraviolet index, and air quality. Every value is
    written out for speech, and the observation time is shown in the location's
-   own time zone. You choose which of these details appear in Settings.
+   own time zone. You choose which of these details appear in Settings. After it,
+   Weather Now adds what has something to say: today's UV, when today is
+   warmer or colder than usual, a severe storm outlook when one covers you, and
+   a tropical storm when one is near. See "More from the forecasters", below.
 3. **Forecast** -- the National Weather Service period forecast ("This
    Afternoon", "Tonight", ...). Arrow the list; each period's full detailed
    text appears below, led by its day and temperature so it stands alone.
@@ -650,7 +663,96 @@ costs no internet request. If a service cannot be reached, the summary says so
 and gives the reason. It never treats a failed request as "no data". Alert Feed
 Status lists these data services too, under **Data feeds**.
 
+### Alerts from Canada and Norway
+
+Alerts for a place in Canada come from **Environment Canada**, and alerts for a
+place in Norway come from **MET Norway**. You do not turn them on. If you save a
+place in one of those countries, its alerts join the same list as every other
+alert: **Active Alerts**, Weather Guardian announcements, the tray notification,
+**Alert Choices**, quiet hours, and **Alert Feed Status**. A place outside a
+service's country is never asked, so nothing is said about it.
+
+- **Your language.** Environment Canada writes every alert in English and in
+  French, and Quill Weather reads you the one that matches your Windows language.
+  MET Norway writes in Norwegian and English. Everything else works the same in
+  either language: your Alert Choices still sort a French "avertissement de neige"
+  as a winter weather warning.
+- **How serious it is.** Environment Canada colours each alert yellow, orange or
+  red. Quill Weather treats yellow as Moderate, orange as Severe and red as
+  Extreme, and a higher stated impact can raise that but never lower it. MET Norway's
+  own Moderate, Severe and Extreme levels are used as they are. Quill Weather never
+  invents a score.
+- **The words are theirs.** An alert's text is read exactly as the service wrote
+  it. Quill Weather only adds where it came from.
+- **Warning, watch or advisory.** Where the service does not say, Quill Weather
+  follows what it asks you to do: monitor is an advisory, prepare is a watch, and
+  act is a warning. A Severe or Extreme alert is never called less than a warning,
+  so choosing "warnings only" cannot hide it.
+- **Test alerts are never shown.** MET Norway publishes practice alerts. They are
+  ignored.
+- **If a service cannot be reached**, that is a failed check. It is never "no
+  alerts", and Alert Feed Status and the spoken warning name the service. If
+  MET Norway's feed works but one alert's full text cannot be fetched, the alert is
+  still told from the feed's own headline.
+- **Fair use.** MET Norway asks for no more than one alert check every ten minutes,
+  so a place there is checked at most that often, and each alert's full text is
+  fetched once and kept. Environment Canada's answers are kept for a minute. Every
+  request says plainly that it comes from Quill.
+
+### More from the forecasters
+
+**Weather menu > Forecast Sources** has seven commands. Each is also in the Command
+Palette, and each says in a sentence what Weather Now may say in passing. Nothing
+here opens in a new window except the two long forecaster texts.
+
+- **Right Now at the Station** (Ctrl+Alt+Shift+O): the latest reading from the
+  nearest National Weather Service station, for example "Right now at Dulles: 41
+  degrees, light rain, wind northwest 12 miles per hour." A station can leave a
+  field empty, and that field is simply left out. A reading can be twenty minutes
+  old, so when it is not fresh the sentence ends "As of 2:52 PM." If the first
+  station has no temperature, the next nearest is tried. United States only.
+- **Forecast Discussion** (Ctrl+Alt+Shift+D) and **Hazardous Weather Outlook**
+  (Ctrl+Alt+Shift+Z): the forecasters' own text for your area, cleaned up to read
+  aloud. The section marks are gone, and shorthand such as QPF, kt and "from the NW"
+  is spelled out. They open in a read-only window with Copy. They are long, so they
+  are never part of the default summary. United States only.
+- **UV Index Today** (Ctrl+Alt+Shift+V): for example "UV 8, very high, from 11 AM to
+  3 PM." The hours are when the UV is 3 or more, when sun protection is advised.
+  When clouds are expected, it also says how high it would be under a clear sky.
+  Worldwide.
+- **Warmer or Colder Than Usual** (Ctrl+Alt+Shift+E): compares today's forecast high
+  with the usual high for the date, from the last fifteen years. The usual
+  temperatures are worked out once for each place and then kept, so later visits
+  use no request. Weather Now mentions it only when the difference is at least a
+  few degrees. Worldwide.
+- **Severe Storm Outlook** (Ctrl+Alt+Shift+S): the Storm Prediction Center's outlook
+  for the next three days for your place, for example "Day 2: slight risk of severe
+  storms, level 2 of 5." The levels are marginal (1), slight (2), enhanced (3),
+  moderate (4) and high (5). **An outlook is not a warning.** It says severe weather
+  could develop, not that it is happening. Weather Now mentions it only when some
+  level of risk covers your place. United States only.
+- **Tropical Storms** (Ctrl+Alt+Shift+G): the National Hurricane Center's active
+  storms with their distance and direction from your place, for example "Hurricane
+  Ian is 320 miles southwest of you, moving north at 10 miles per hour." Weather
+  Now mentions a storm only when it is within about a thousand miles. Positions are
+  for awareness only, not for navigation. United States only.
+
+If a service cannot be reached, the command says so and why, and **Alert Feed
+Status** lists it under Data feeds. A failure is never reported as "nothing to
+report".
+
 ### Where the data comes from, and fair use
+
+Alerts for the United States, the Storm Prediction Center outlook and the
+National Hurricane Center storms are United States government data. Alerts for
+Canada are from **Environment and Climate Change Canada**, under its Data Servers
+End-use Licence: "Data Source: Environment and Climate Change Canada. Contains
+information licenced under the Data Server End-use Licence of Environment and
+Climate Change Canada." Alerts for Norway are from **MET Norway** (The Norwegian
+Meteorological Institute), under Creative Commons 4.0 BY and the Norwegian Licence
+for Open Government Data. Quill Weather changes how they are shown: they are in
+your language and sorted by your Alert Choices. The same credits are in Help > About
+Quill Weather.
 
 Forecast and history data is by **Open-Meteo.com**, under the CC BY
 4.0 licence. Historical weather is the **Copernicus Climate Change Service ERA5**

@@ -57,6 +57,22 @@ FEEDS: dict[str, FeedInfo] = {
     "open_meteo_nowcast": FeedInfo(
         "Open-Meteo next hours and daylight", "Open-Meteo's forecast service"
     ),
+    "nws_observation": FeedInfo(
+        "National Weather Service station readings", "the National Weather Service"
+    ),
+    "nws_discussion": FeedInfo(
+        "National Weather Service forecast discussion", "the National Weather Service"
+    ),
+    "open_meteo_uv": FeedInfo("Open-Meteo UV index", "Open-Meteo's air quality service"),
+    "open_meteo_normals": FeedInfo(
+        "Open-Meteo usual temperatures", "Open-Meteo's historical weather service"
+    ),
+    "spc_outlook": FeedInfo(
+        "Storm Prediction Center severe storm outlook", "the Storm Prediction Center"
+    ),
+    "nhc_storms": FeedInfo(
+        "National Hurricane Center active storms", "the National Hurricane Center"
+    ),
 }
 
 _STATE_WORDS = {

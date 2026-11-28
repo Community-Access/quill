@@ -542,7 +542,11 @@ class WeatherCenterDialog:
         field.Show(visible)
 
     def _status_line(self, report: WeatherReport) -> str:
-        bits = [f"Source: National Weather Service office {report.office or '?'}"]
+        bits = [
+            f"Source: National Weather Service office {report.office}"
+            if report.office
+            else "Source: Open-Meteo forecast"
+        ]
         if report.forecast_zone:
             bits.append(f"zone {report.forecast_zone}")
         if report.current and report.current.station_id:

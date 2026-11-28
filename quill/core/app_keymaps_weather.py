@@ -46,5 +46,16 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.history": "Ctrl+Shift+T",
     # Next Few Hours: U for upcoming.
     "weather.next_hours": "Ctrl+Shift+U",
+    # The keyless sources, on request: Ctrl+Alt+Shift, the Weather app's own tier,
+    # with a letter that says the thing: O for observation, D for discussion, Z
+    # for hazardous zones, V for UV, E for expected-for-the-date, S for severe, G
+    # for gales. K is Privacy Agreement in the hosted-AI rows below.
+    "weather.right_now": "Ctrl+Alt+Shift+O",
+    "weather.forecast_discussion": "Ctrl+Alt+Shift+D",
+    "weather.hazard_outlook": "Ctrl+Alt+Shift+Z",
+    "weather.uv_index": "Ctrl+Alt+Shift+V",
+    "weather.usual_temperature": "Ctrl+Alt+Shift+E",
+    "weather.severe_outlook": "Ctrl+Alt+Shift+S",
+    "weather.tropical_storms": "Ctrl+Alt+Shift+G",
     **SMALL_APP_AI_KEYMAPS["weather"],  # AI rows, rule-11 comments: app_keymaps_ai.py
 }
