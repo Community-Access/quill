@@ -47,14 +47,17 @@ def _single(markup: str) -> str | None:
 class _Writer:
     """Blocks to Markdown lines, checking each block converts back exactly."""
 
-    def __init__(self, reread: Reread) -> None:
-        self.islands: dict[str, str] = {}
+    def __init__(self, reread: Reread, retained_islands: Mapping[str, str] | None = None) -> None:
+        self.islands: dict[str, str] = dict(retained_islands or {})
         self._count = 0
         self._reread = reread
 
     def island(self, block: Block, text: str | None = None) -> list[str]:
         self._count += 1
         token = f"island-{self._count}"
+        while token in self.islands:
+            self._count += 1
+            token = f"island-{self._count}"
         self.islands[token] = serialize_block(block) if text is None else text
         return [f"::: block {block.name or 'core/freeform'} {token}"]
 

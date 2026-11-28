@@ -449,13 +449,16 @@ def _reread(
     return None if problems else rebuilt
 
 
-def blocks_to_markdown(blocks: Sequence[Block]) -> tuple[str, dict[str, str]]:
+def blocks_to_markdown(
+    blocks: Sequence[Block], *, retained_islands: Mapping[str, str] | None = None
+) -> tuple[str, dict[str, str]]:
     """Blocks to readable Markdown, and the island table that restores the rest.
 
     Whitespace between top-level blocks becomes one blank line; everything
     else either converts exactly or is kept, byte for byte, as an island.
+    Retained islands reserve their identifiers for text still reachable via Undo.
     """
-    writer = _Writer(_reread)
+    writer = _Writer(_reread, retained_islands)
     chunks: list[list[str]] = []
     for block in blocks:
         if block.freeform:
@@ -468,6 +471,8 @@ def blocks_to_markdown(blocks: Sequence[Block]) -> tuple[str, dict[str, str]]:
     return ("\n".join(lines) + "\n" if lines else ""), writer.islands
 
 
-def post_to_markdown(content: str) -> tuple[str, dict[str, str]]:
+def post_to_markdown(
+    content: str, *, retained_islands: Mapping[str, str] | None = None
+) -> tuple[str, dict[str, str]]:
     """Post content (block markup) straight to Markdown and its islands."""
-    return blocks_to_markdown(parse(content))
+    return blocks_to_markdown(parse(content), retained_islands=retained_islands)

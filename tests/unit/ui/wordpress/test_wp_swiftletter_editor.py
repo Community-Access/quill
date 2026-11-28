@@ -129,6 +129,25 @@ def test_cancelling_the_format_question_opens_nothing(wp, wp_host, wp_site, wp_d
     assert wp_host.opened == [] and wp_host.announced == []
 
 
+def test_opening_twice_does_not_overwrite_the_working_copy_created_first(
+    wp, wp_host, wp_site, wp_dialogs
+):
+    wp_site.on("GET", ARTICLE, _CONTEXT)
+
+    def other_open_finishes(**kwargs):
+        wp_dialogs.answer("ask_choice", 1)
+        wp.open_swiftletter(wp.profile, 4)
+        wp_host.text += "\nKeep this edit.\n"
+        wp_host.save_current()
+        return 0
+
+    wp_dialogs.answer("ask_choice", other_open_finishes)
+    wp.open_swiftletter(wp.profile, 4)
+    assert "Keep this edit." in wp_host.text
+    assert wp_host.path.suffix == ".md"
+    assert len(wp_site.sent("GET", ARTICLE)) == 2
+
+
 # -- saving -----------------------------------------------------------------------
 
 
@@ -177,6 +196,38 @@ def test_a_save_that_changes_nothing_sends_nothing(wp, wp_host, wp_site, wp_dial
     assert wp_host.announced[-1].startswith("Nothing to save")
 
 
+def test_properties_changes_only_the_local_title_until_explicit_save(
+    wp, wp_host, wp_site, wp_dialogs
+):
+    _open(wp, wp_site, wp_dialogs, fmt=0)
+    wp_dialogs.answer("ask_text", "A new title")
+    wp.cmd_properties()
+    assert [r.get_method() for r in wp_site.requests] == ["GET"]
+    assert "Nothing was sent" in wp_host.announced[-1]
+    wp_site.on("POST", SAVE, {**_STORED, "title": "A new title", "content": wp_host.text})
+    wp.cmd_save_draft()
+    (request,) = _saves(wp_site)
+    assert json.loads(request.data)["title"] == "A new title"
+
+
+def test_save_aborts_if_the_editor_switched_to_another_document_during_local_save(
+    wp, wp_host, wp_site, wp_dialogs, monkeypatch
+):
+    _open(wp, wp_site, wp_dialogs, fmt=0)
+    save = wp_host.save_current
+
+    def save_then_switch():
+        save()
+        wp_host.path = None
+        return True
+
+    wp_host.text = "My changed article."
+    monkeypatch.setattr(wp_host, "save_current", save_then_switch)
+    wp.cmd_save_draft()
+    assert "Nothing was sent" in wp_host.announced[-1]
+    assert not _saves(wp_site)
+
+
 def test_markdown_that_cannot_be_kept_stops_the_save_and_keeps_the_draft(
     wp, wp_host, wp_site, wp_dialogs
 ):
@@ -189,10 +240,13 @@ def test_markdown_that_cannot_be_kept_stops_the_save_and_keeps_the_draft(
     assert wp_host.text == draft and wp_host.path.read_text(encoding="utf-8") == draft
 
 
-def test_publish_is_refused_and_never_reaches_the_site(wp, wp_host, wp_site, wp_dialogs):
+@pytest.mark.parametrize("command", ["cmd_publish", "cmd_schedule"])
+def test_publishing_is_refused_and_never_reaches_the_site(
+    wp, wp_host, wp_site, wp_dialogs, command
+):
     _open(wp, wp_site, wp_dialogs)
     wp_host.text += "\nMore.\n"
-    wp.cmd_publish()
+    getattr(wp, command)()
     assert wp_host.announced[-1] == sc.NEVER_PUBLISHES
     assert [r.get_method() for r in wp_site.requests] == ["GET"]
 
@@ -266,6 +320,73 @@ def test_reopen_loads_the_site_copy_and_keeps_the_persons_in_versions(
     )
     copy = wp.local.copy_for_path(wp_host.path)
     assert any(v.text == draft for v in wp.local.versions(copy.key))
+
+
+def test_previous_versions_of_a_swiftletter_article_opens_without_a_generic_rest_read(
+    wp, wp_host, wp_site, wp_dialogs
+):
+    _open(wp, wp_site, wp_dialogs)
+    wp.cmd_versions()
+    assert len(wp_site.requests) == 1
+    assert wp_dialogs.list_windows[-1]["title"] == "Previous Versions"
+    assert "Opened from site" in wp_dialogs.list_windows[-1]["rows"][0]
+
+
+def test_reopen_keeps_old_protected_blocks_usable_after_undo_or_previous_versions(
+    wp, wp_host, wp_site, wp_dialogs
+):
+    old = "<!-- wp:html -->\n<div>Original protected markup.</div>\n<!-- /wp:html -->"
+    new = old.replace("Original", "New")
+    wp_site.on("GET", ARTICLE, {**_CONTEXT, "content": {"raw": old}})
+    wp_dialogs.answer("ask_choice", 1)
+    wp.open_swiftletter(wp.profile, 4)
+    old_text = wp_host.text
+    copy = wp.local.copy_for_path(wp_host.path)
+    wp_site.on("GET", ARTICLE, {**_CONTEXT, "content": {"raw": new}})
+    wp.swiftletter_reopen(copy, wp.profile)
+    current = wp.local.copy_for_path(wp_host.path)
+    assert sc.outgoing(current).html == new
+    assert current.text != old_text
+    wp_host.text = old_text  # restore the text via the editor's Undo
+    wp_host.save_current()
+    restored = wp.local.copy_for_path(wp_host.path)
+    assert sc.outgoing(restored).html == old
+
+
+def test_reopen_does_not_replace_a_draft_when_the_new_site_text_cannot_round_trip(
+    wp, wp_host, wp_site, wp_dialogs
+):
+    _open(wp, wp_site, wp_dialogs)
+    draft = wp_host.text + "\nMy local draft.\n"
+    wp_host.text = draft
+    copy = wp.local.copy_for_path(wp_host.path)
+    first = "<!-- wp:paragraph -->\n<p>One.</p>\n<!-- /wp:paragraph -->"
+    wp_site.on("GET", ARTICLE, {**_CONTEXT, "content": {"raw": first + first}})
+    wp.swiftletter_reopen(copy, wp.profile)
+    assert wp_host.text == draft
+    assert "unchanged" in wp_host.announced[-1]
+
+
+def test_a_late_save_does_not_change_the_baseline_of_a_recreated_working_copy(
+    wp, wp_host, wp_site, wp_dialogs, monkeypatch
+):
+    _open(wp, wp_site, wp_dialogs, fmt=0)
+    wp_host.text = _SAVED["request"]["json"]["content"]
+    wp_site.on("POST", SAVE, _STORED)
+    queued = []
+    monkeypatch.setattr(
+        wp_host, "run_task", lambda name, run, done, fail: queued.append((run, done))
+    )
+    wp.cmd_save_draft()
+    run, done = queued.pop()
+    old = wp.local.copy_for_path(wp_host.path)
+    fresh = sc.copy_for(wp.profile.id, sc.article_of(old), text_format="html", can_edit=True)
+    assert fresh.local_id != old.local_id
+    wp.local.discard(old.key)
+    wp.local.write_document(fresh)
+    done(run())
+    latest = wp.local.find(wp.profile.id, sc.KIND, old.remote_id)
+    assert sc.article_of(latest).edit_version == _V1
 
 
 def test_a_locked_article_says_who_has_it_open_and_asks_nothing(wp, wp_host, wp_site, wp_dialogs):

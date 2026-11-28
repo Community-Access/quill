@@ -117,7 +117,7 @@ class WordPressSwiftLetterCommands:
         can_save: bool,
         title: str,
     ) -> None:
-        problem = sc.markdown_problem(sc.wordpress_void_tags(article.content))
+        problem = sc.markdown_problem(article.content)
         text_format = "html"
         if not problem:
             choice = dlg.ask_choice(
@@ -136,6 +136,12 @@ class WordPressSwiftLetterCommands:
             if choice is None:
                 return
             text_format = "markdown" if choice == 1 else "html"
+        existing = self.local.find(profile.id, sc.KIND, article.id)
+        if existing is not None and self.local.document_path(existing).exists():
+            # Another Workbench request can finish while the format dialog is up.
+            # Never replace the working copy that request already opened.
+            self.open_swiftletter(profile, article.id, can_edit=can_edit, can_save=can_save)
+            return
         editable = can_edit and can_save
         copy = sc.copy_for(
             profile.id, article, text_format=text_format, can_edit=editable, newsletter_title=title
@@ -168,7 +174,14 @@ class WordPressSwiftLetterCommands:
             return
         if not self.host.save_current():
             return
-        copy = self.local.copy_for_path(self.host.current_path()) or copy
+        saved_copy = self.local.copy_for_path(self.host.current_path())
+        if saved_copy is None or saved_copy.key != copy.key or saved_copy.local_id != copy.local_id:
+            self.host.announce("The active draft changed while saving locally. Nothing was sent.")
+            return
+        copy = saved_copy
+        if not sc.can_save(copy):
+            self.host.announce("This draft is now read-only. Nothing was sent.")
+            return
         out = sc.outgoing(copy)
         if out.blocked:
             self.host.announce(out.blocked)
@@ -186,8 +199,13 @@ class WordPressSwiftLetterCommands:
             # Re-read: only the baseline changes here, and the person's file is never
             # rewritten. A working copy discarded while the save ran stays discarded.
             latest = self.local.find(profile.id, sc.KIND, copy.remote_id)
-            words = sc.saved_words(latest or copy, saved, profile.name)
-            if latest is not None:
+            words = sc.saved_words(copy, saved, profile.name)
+            if (
+                latest is not None
+                and latest.local_id == copy.local_id
+                and sc.article_of(latest).edit_version == base.edit_version
+            ):
+                words = sc.saved_words(latest, saved, profile.name)
                 sc.record_saved(latest, saved)
                 self.local.save(latest)
                 self.local.add_version(latest, lc.REASON_SAVED, text=written, title=title)
@@ -227,6 +245,32 @@ class WordPressSwiftLetterCommands:
             self.swiftletter_reopen(copy, profile)
 
     # -- Compare with Site and Reopen -------------------------------------------
+
+    def swiftletter_properties(self, copy: lc.WorkingCopy) -> None:
+        """Edit only the local title; SwiftLetter's other properties belong to the site."""
+        if not sc.can_save(copy):
+            self.host.announce("This SwiftLetter article opened read-only. Its title is unchanged.")
+            return
+        title = dlg.ask_text(
+            self.host.parent,
+            self.host.show_modal,
+            title="SwiftLetter Article Title",
+            prompt="&Title:",
+            value=copy.title,
+            help_text="Keep the title with this local draft. Save Draft to Site sends it.",
+        )
+        if title is None or title == copy.title:
+            return
+        latest = self.local.copy_for_path(self.host.current_path())
+        if latest is None or latest.key != copy.key or latest.local_id != copy.local_id:
+            self.host.announce("The active draft changed. No title was changed.")
+            return
+        if not sc.can_save(latest):
+            self.host.announce("This draft is now read-only. No title was changed.")
+            return
+        latest.title = title
+        self.local.save(latest)
+        self.host.announce("Title changed in your local draft. Nothing was sent to SwiftLetter.")
 
     def _in_front(self, copy: lc.WorkingCopy) -> lc.WorkingCopy:
         """*copy* with the editor's text when it is the document in front, so unsaved
@@ -287,7 +331,7 @@ class WordPressSwiftLetterCommands:
 
         def loaded(site: swiftletter.Article) -> None:
             latest = self.local.copy_for_path(self.host.current_path())
-            if latest is None or latest.key != copy.key:
+            if latest is None or latest.key != copy.key or latest.local_id != copy.local_id:
                 self.host.announce(
                     f"Switch to {copy.title or 'the article'} first; Reopen replaces its text."
                 )
@@ -295,8 +339,24 @@ class WordPressSwiftLetterCommands:
             if not sc.can_save(latest):
                 self.host.announce("This article opened read-only, so Reopen changed nothing.")
                 return
+            if sc.article_of(latest).edit_version != base.edit_version:
+                self.host.announce(
+                    "The draft's site version changed during Reopen. Nothing was replaced."
+                )
+                return
+            if latest.text_format == "markdown" and (problem := sc.markdown_problem(site.content)):
+                self.host.announce(
+                    f"Reopen would change the site's Markdown representation. {problem} {sc.KEPT}"
+                )
+                return
             self.local.add_version(latest, lc.REASON_BEFORE_REOPEN, text=self.host.current_text())
-            fresh = sc.copy_for(profile.id, site, text_format=latest.text_format, can_edit=True)
+            fresh = sc.copy_for(
+                profile.id,
+                site,
+                text_format=latest.text_format,
+                can_edit=True,
+                retained_islands=latest.properties.get("islands"),
+            )
             sc.adopt_site(latest, fresh)
             self.host.replace_text(fresh.text)
             if not self.host.save_current():

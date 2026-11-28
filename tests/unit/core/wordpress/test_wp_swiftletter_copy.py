@@ -133,9 +133,22 @@ def test_something_markdown_cannot_keep_stops_the_save_and_keeps_the_draft():
 
 
 def test_html_is_sent_exactly_as_written():
-    copy = _copy(_SENT, fmt="html")
-    assert copy.text == _SENT
-    assert sc.outgoing(copy) == sc.Outgoing(_SENT)
+    copy = _copy(_STORED, fmt="html")
+    assert copy.text == _STORED
+    assert sc.outgoing(copy) == sc.Outgoing(_STORED)
+    assert sc.nothing_changed(copy, copy.text)
+
+
+def test_markdown_leaves_tag_like_text_in_custom_blocks_and_alt_attributes_untouched():
+    custom = '<!-- wp:html -->\n<!-- example: <img src="demo" /> -->\n<!-- /wp:html -->'
+    image = (
+        '<!-- wp:image -->\n<figure class="wp-block-image">'
+        '<img src="https://example.org/a.png" alt="An example of /&gt;" />'
+        "</figure>\n<!-- /wp:image -->"
+    )
+    copy = _copy(f"{custom}\n\n{image}")
+    assert "![An example of />]" in copy.text
+    assert sc.outgoing(copy).html == f"{custom}\n\n{image.replace(' />', '/>')}"
 
 
 # -- the working copy -------------------------------------------------------------
@@ -263,11 +276,12 @@ def test_compare_names_the_title_and_review_state_then_the_differences():
     assert lines[-1] == "same=True"  # kses spacing is not a difference anyone should hear
 
 
-def test_a_failure_that_is_not_wordpress_is_one_plain_sentence():
+def test_a_failure_without_a_server_response_does_not_claim_the_save_failed():
     said = sc.refusal(OSError("HTTPSConnectionPool(host=...)"), site="Lantern Street")
-    assert (
-        said.words == "QUILL could not reach SwiftLetter on Lantern Street, so nothing was saved."
+    assert said.words.startswith(
+        "QUILL could not confirm the save to SwiftLetter on Lantern Street."
     )
+    assert "Compare with Site" in said.words and "HTTPSConnectionPool" not in said.words
     assert sc.with_kept(said.words).endswith(sc.KEPT)
 
 
@@ -281,4 +295,4 @@ def test_reopen_takes_the_sites_baseline_and_keeps_the_rest():
     sc.adopt_site(copy, fresh)
     assert copy.properties["document_file"] == "garden.html"
     assert copy.properties["swiftletter"]["newsletter_title"] == "Gazette"
-    assert sc.article_of(copy).content == _STORED and copy.text == sc.wordpress_void_tags(_STORED)
+    assert sc.article_of(copy).content == _STORED and copy.text == _STORED

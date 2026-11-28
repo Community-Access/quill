@@ -19,10 +19,11 @@ network-free; the editor side is :mod:`quill.ui.wordpress_swiftletter_commands`.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from quill.core.wordpress import fences
+from quill.core.wordpress import blocks, fences
 from quill.core.wordpress import local as lc
 from quill.core.wordpress.api import WordPressApiError
 from quill.core.wordpress.swiftletter import Article, SavedArticle, review_words
@@ -68,12 +69,17 @@ NEVER_PUBLISHES = (
     "Site sends your changes; the newsletter is published from SwiftLetter."
 )
 
-#: kses writes a void element's close as `` />``; the block editor writes ``/>``.
-_VOID_CLOSE = re.compile(r"(<(?:img|hr|br|input|source|wbr)\b[^<>]*?)\s+/>", re.I)
+# Only inspect the actual image tag in the simple core/image markup that the
+# Markdown writer recognises. A tag-like string in a custom block, comment, or
+# quoted attribute is not a tag we may rewrite.
+_IMAGE_CLOSE = re.compile(
+    r'\A(\n<figure class="wp-block-image(?: size-[\w-]+)?"><img src="[^"]*" alt="[^"]*"'
+    r'(?: class="wp-image-\d+")?) +/>'
+)
 
 
 def wordpress_void_tags(content: str) -> str:
-    """*content* with void tags closed the way the block editor writes them.
+    """Canonicalize KSES spacing on simple top-level image blocks for Markdown.
 
     WordPress's kses tidies ``"/>`` into ``" />`` when it stores a contributor's
     text (the contract's ``reopen-shows-saved-draft-changed-since-review``). The two
@@ -81,7 +87,22 @@ def wordpress_void_tags(content: str) -> str:
     a picture saved once would otherwise open as an opaque ``::: block`` line,
     its alt text out of reach.
     """
-    return _VOID_CLOSE.sub(r"\1/>", content)
+    if " />" not in content:
+        return content
+    parsed = blocks.parse(content)
+    for block in parsed:
+        if block.name == "core/image" and not block.inner_blocks:
+            original = block.inner_html
+            normalized = _IMAGE_CLOSE.sub(r"\1/>", original)
+            if normalized != original:
+                block.inner_html = normalized
+                block.inner_content = [normalized]
+                # If the Markdown writer still treats this block as an island,
+                # keep its original bytes rather than normalizing it anyway.
+                if fences.blocks_to_markdown([block])[1]:
+                    block.inner_html = original
+                    block.inner_content = [original]
+    return blocks.serialize(parsed)
 
 
 def tidied_only(sent: str, stored: str) -> bool:
@@ -105,6 +126,7 @@ def markdown_problem(content: str) -> str:
     not come back byte for byte is a reason to open it as HTML only, so a save
     from Markdown can never change a block nobody edited.
     """
+    content = wordpress_void_tags(content)
     markdown, islands = fences.post_to_markdown(content)
     result = fences.convert_markdown(markdown, islands)
     if result.problems:
@@ -121,12 +143,14 @@ def copy_for(
     text_format: str,
     can_edit: bool,
     newsletter_title: str = "",
+    retained_islands: Mapping[str, str] | None = None,
 ) -> lc.WorkingCopy:
     """The working copy for *article*, opened as ``"html"`` or ``"markdown"``."""
-    content = wordpress_void_tags(article.content)
-    text, islands = content, dict[str, str]()
+    text, islands = article.content, dict[str, str]()
     if text_format == "markdown":
-        text, islands = fences.post_to_markdown(content)
+        text, islands = fences.post_to_markdown(
+            wordpress_void_tags(article.content), retained_islands=retained_islands
+        )
     return lc.WorkingCopy(
         site_id=site_id,
         kind=KIND,
@@ -224,6 +248,8 @@ def outgoing(copy: lc.WorkingCopy) -> Outgoing:
 def nothing_changed(copy: lc.WorkingCopy, html: str) -> bool:
     """Whether a save would send what the site already has (kses spacing aside)."""
     base = article_of(copy)
+    if copy.text_format == "html":
+        return copy.title == base.title and html == base.content
     return copy.title == base.title and wordpress_void_tags(html.strip()) == wordpress_void_tags(
         base.content.strip()
     )
@@ -238,7 +264,10 @@ def record_saved(copy: lc.WorkingCopy, saved: SavedArticle) -> None:
     state = dict(_state(copy))
     before = article_of(copy)
     after = saved.baseline(before)
-    if state.get("review_state") == "reviewed":
+    if state.get("review_state") == "reviewed" and (before.title, before.content) != (
+        after.title,
+        after.content,
+    ):
         state["review_state"] = "changed"
     state.update(
         edit_version=after.edit_version, title=after.title, content=after.content, saved_before=True
@@ -290,7 +319,12 @@ def saved_words(copy: lc.WorkingCopy, saved: SavedArticle, site: str) -> str:
         words = f"Draft saved to SwiftLetter on {site}."
         if not state.get("saved_before"):
             words += " It is not published."
-    if state.get("review_state") == "reviewed":
+    before = article_of(copy)
+    after = saved.baseline(before)
+    if state.get("review_state") == "reviewed" and (before.title, before.content) != (
+        after.title,
+        after.content,
+    ):
         words += " Its review state is now Changed since review."
     if saved.stored_differs and tidy and not state.get("tidy_said"):
         words += (
@@ -329,9 +363,12 @@ def refusal(exc: BaseException, *, site: str = "the site") -> Refusal:
         if step == "reopen":
             return Refusal(said, (REOPEN,))
         return Refusal(said)
-    if isinstance(exc, WordPressApiError) and exc.plain:
+    if isinstance(exc, WordPressApiError) and 400 <= exc.status < 600 and exc.plain:
         return Refusal(exc.plain)
-    return Refusal(f"QUILL could not reach SwiftLetter on {site}, so nothing was saved.")
+    return Refusal(
+        f"QUILL could not confirm the save to SwiftLetter on {site}. "
+        "Use Compare with Site before trying again."
+    )
 
 
 def with_kept(words: str) -> str:

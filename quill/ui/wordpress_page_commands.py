@@ -19,6 +19,7 @@ from typing import Any
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import schedule as sch
 from quill.core.wordpress import site as wp
+from quill.core.wordpress import swiftletter_copy
 from quill.core.wordpress.api import WordPressApiError
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_schedule_dialog as sdlg
@@ -36,6 +37,9 @@ class WordPressPageCommands(WordPressOfflineCommands):
     def cmd_schedule(self) -> None:
         found = self.current()  # type: ignore[attr-defined]
         if found is None:
+            return
+        if swiftletter_copy.is_article(found[0]):
+            self.host.announce(swiftletter_copy.NEVER_PUBLISHES)
             return
         if not self.host.save_current():
             return
