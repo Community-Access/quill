@@ -74,6 +74,7 @@ from collections.abc import Callable, Sequence
 
 from quill.core.radio import browse_iprd as _iprd
 from quill.core.radio import browse_local_media as _local_media
+from quill.core.radio import browse_places as _places
 from quill.core.radio import browse_youtube_extra as _youtube_extra
 from quill.core.radio import browse_youtube_more as _youtube_more
 from quill.core.radio import (
@@ -232,6 +233,7 @@ ROOT_SOURCES: tuple[tuple[str, str], ...] = (
     ("trending", "Trending Now"),
     ("recent", "Recently Added or Changed"),
     ("rbcountry", "By Country"),
+    ("place", "By Place"),
     ("rblang", "By Language"),
     ("rbgenre", "By Genre"),
     ("rbcodec", "By Quality"),
@@ -619,7 +621,7 @@ _HANDLERS.update(_youtube_more.HANDLERS)
 # A channel's Shorts and My YouTube's History (browse_youtube_extra).
 _HANDLERS.update(_youtube_extra.HANDLERS)
 _HANDLERS.update(_local_media.HANDLERS)  # Local Media: your playlists
-_HANDLERS.update(_iprd.HANDLERS)  # IPRD, 2026-11-07 (browse_iprd.py)
+_HANDLERS.update(_iprd.HANDLERS | _places.HANDLERS)  # IPRD 2026-11-07; By Place 2026-11-28
 
 
 def is_expandable(node_id: str) -> bool:
