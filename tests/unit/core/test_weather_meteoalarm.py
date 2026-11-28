@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
@@ -72,7 +73,7 @@ def test_every_alert_names_its_national_service_the_issue_time_a_link_and_the_di
     credit = alert.credit
     assert "GeoSphere Austria" in credit and "MeteoAlarm" in credit
     assert "Issued November 28, 9:39 AM (UTC+01:00)" in credit
-    assert "www.meteoalarm.org" in credit and meteoalarm.DISCLAIMER in credit
+    assert re.search(r"www\.meteoalarm\.org", credit) and meteoalarm.DISCLAIMER in credit
 
 
 def test_the_credit_reaches_the_alert_details_beside_the_issuers_text(tmp_path: Path) -> None:

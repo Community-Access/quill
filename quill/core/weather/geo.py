@@ -92,6 +92,8 @@ def geometry_center(geometry: object) -> tuple[float, float] | None:
     if not lats:
         return None
     return (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
+
+
 def simplify_ring(ring: list[list[float]], tolerance: float) -> list[list[float]]:
     """Douglas-Peucker thinning of a ``[lon, lat]`` ring, keeping the shape to within
     ``tolerance`` degrees (0.005 is about half a kilometre). Closed rings stay closed."""
