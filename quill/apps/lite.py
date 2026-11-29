@@ -576,6 +576,12 @@ def main() -> int:
     # QUILL's dictionary, share QUILL's abbreviations, list QUILL's sound
     # schemes) and those must keep meaning QUILL's.
     use_running_app_data_dir(data_dir)
+    # A portable copy is restricted to its own data (2026-11-28): shared code that
+    # asks for QUILL's folder (sound settings, App Sounds, family preferences)
+    # gets a folder inside the bundle, even when storage-mode.json says appdata.
+    from quill.core.lite.paths import confine_quill_data_if_portable
+
+    confine_quill_data_if_portable()
 
     # Every app in the family applies a queued Data Folder move before reading
     # anything, so a move queued from one app happens at whichever app launches

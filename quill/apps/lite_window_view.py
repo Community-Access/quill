@@ -301,7 +301,7 @@ class DocumentViewCommandsMixin:
         """
         from pathlib import Path
 
-        from quill.core.paths import app_data_dir
+        from quill.core.lite.paths import quill_shared_dir
         from quill.core.settings import load_settings, save_settings
         from quill.core.sound_pack import available_sound_packs
         from quill.core.sound_scheme import user_schemes
@@ -311,7 +311,7 @@ class DocumentViewCommandsMixin:
         sound_settings = load_settings()
         current = str(getattr(sound_settings, "sound_pack_path", ""))
         disabled_raw = str(getattr(sound_settings, "sound_events_disabled", ""))
-        data_dir = app_data_dir()
+        data_dir = quill_shared_dir()
         schemes: list[tuple[str, str]] = [
             (pack.name, pack.setting_value) for pack in available_sound_packs()
         ]

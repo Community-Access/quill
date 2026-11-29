@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from quill.core.github.alert_fixes import fix_values
 from quill.core.github.alert_triage import DISMISS_REASONS, alert_kind_for
 from quill.core.github.permissions import WriteTier
 from quill.core.github.sheet_engine import Ident, Read, SheetDef, SheetSaveError, Write
@@ -182,13 +183,18 @@ SECURITY_ALERT = SheetDef(
                 ro(
                     "fix_note",
                     "Fix",
-                    help="For Dependabot, a security update "
-                    "pull request fixes it; Open on GitHub to create one.",
+                    _K.MULTILINE,
+                    help="The pull request or commit GitHub's own answers point to for this "
+                    "alert, said in words; Open on GitHub to create a Dependabot update.",
                 ),
+                ro("fix_link", "Fix address", _K.LINK),
             ),
         ),
     ),
-    (Read("/repos/{repo}/{alert_path}/{number}", _alert),),
+    (
+        Read("/repos/{repo}/{alert_path}/{number}", _alert),
+        Read(fetch=fix_values),  # GX11d: the fix page, linked
+    ),
     {
         key: Write(
             "/repos/{repo}/{alert_path}/{number}",
