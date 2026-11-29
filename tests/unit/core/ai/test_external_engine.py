@@ -291,3 +291,19 @@ def test_resolve_which_skips_macos_fallback_on_windows(monkeypatch, tmp_path):
     monkeypatch.setattr(ee, "_MACOS_FALLBACK_DIRS", (str(bin_dir),))
     monkeypatch.setattr(ni, "node_executable_path", lambda: None)
     assert ee._resolve_which("node") is None
+
+
+def test_default_runner_reads_utf8_and_survives_undefined_cp1252_bytes():
+    import sys
+
+    from quill.core.ai.external_engine import _default_runner
+
+    # "cafe" with a UTF-8 e-acute, then 0x81: a byte cp1252 leaves undefined.
+    script = (
+        "import sys;"
+        "w = sys.stdout.buffer.write;"
+        "w(b'{\"r\": \"caf' + bytes([0xC3, 0xA9]) + b'\"}' + bytes([0x81, 10]))"
+    )
+    code, out, _err = _default_runner([sys.executable, "-c", script], "", 30.0)
+    assert code == 0
+    assert "café" in out  # decoded as UTF-8, not mojibake; no UnicodeDecodeError
