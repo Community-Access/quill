@@ -69,9 +69,12 @@ _FITS: dict[str, frozenset[str]] = {
         "variables",
         "webhooks",
         "settings",
+        "pages",
+        "lists",
         *FILE_KINDS,
     }),
     "add_missing": frozenset({
+        "pages",
         "labels",
         "milestones",
         "topics",
@@ -95,6 +98,7 @@ _ACCESS_KINDS = frozenset({
     "webhooks",
     "deploy_keys",
     "settings",
+    "pages",
 })
 
 NAME_VERBS: dict[str, frozenset[str]] = {
@@ -125,7 +129,8 @@ NAME_REASONS: dict[str, str] = {
     "across_add_missing": (
         "Not for this kind: branch protection is per branch, a tag is made by Release Train, "
         "a secret by Set Secret Everywhere, GitHub takes a deploy key in one repository only, "
-        "every repository has every setting, a person is given access with Bulk Access "
+        "every repository has every setting and every list entry, a person is given access with "
+        "Bulk Access "
         "Changes, and a package is published by its own build."
     ),
     "across_rename_name": "Only a label, a milestone or a branch is renamed everywhere.",
@@ -176,7 +181,11 @@ class GitHubWorkbenchAcrossNamesMixin(
         kind = NAME_LOADERS[loader]
         repositories, note = self.across_scope()
         read_at = time.strftime("%H:%M UTC", time.gmtime())
-        found = survey(self.github_api(), kind, repositories, read_at=read_at)
+        local = None
+        if kind == "lists":
+            kept = self._favorite_store().favorite_repositories
+            local = {"favorites": {r.casefold() for r in kept}}
+        found = survey(self.github_api(), kind, repositories, read_at=read_at, local=local)
         if not hasattr(self, "_across_surveys"):
             self._across_surveys: dict[str, Any] = {}
         self._across_surveys[kind] = found
@@ -187,6 +196,12 @@ class GitHubWorkbenchAcrossNamesMixin(
             )
             for row in found.rows
         ]
+
+    def _favorite_store(self) -> Any:
+        from quill.core.github.navigation_state import account_key_for_token
+        from quill.core.github.tracked_accounts import TrackedAccounts
+
+        return TrackedAccounts.load(account_key_for_token(getattr(self.items, "token", None)))
 
     def load_fleet(self) -> list[ExploreRow]:
         from quill.core.github.across_fleet import read_fleet
@@ -338,6 +353,11 @@ class GitHubWorkbenchAcrossNamesMixin(
             return
         if found.kind == "topics":
             self._run_plan("across_add_missing", plan_topic_add(found, hit, targets), "Add")
+            return
+        if found.kind == "pages":
+            from quill.core.github.across_pages_lists import plan_pages_add
+
+            self._run_plan("across_add_missing", plan_pages_add(found, hit, targets), "Turn On")
             return
         winner = self._winner(hit, "Add to Missing")
         if winner is None or self._add_own_kind(found, hit, winner, targets):
