@@ -299,7 +299,10 @@ You will not hear “[Errno 28] No space left on device”. You will hear
 “The disk is full. QUILL could not save notes.md. Free some space and
 try again; your text is still open and unsaved.” A file or folder that
 is read-only, or held open by another program, gets its own message
-pointing you at <strong>File &gt; Save As</strong>.</li>
+pointing you at <strong>File &gt; Save As</strong>. Every failed save
+says your text is still open and unsaved, and the box’s first button is
+<strong>Save As…</strong>, so Enter saves somewhere else straight
+away.</li>
 <li><strong>A failed save never closes the window.</strong> If you
 choose <strong>Save</strong> on the closing prompt and the save fails,
 the close is cancelled and QUILL tells you why, so you can free some
@@ -409,25 +412,29 @@ rewritten every time you check or uncheck a row, so it always describes
 the window as it is.</p>
 <h3 id="after-an-unclean-exit-crash-recovery-and-email-support">After an
 unclean exit, Crash Recovery and Email Support</h3>
-<p>If QUILL closed without saving your work, after a crash, a freeze, a
+<p>If QUILL closed with unsaved changes, after a crash, a freeze, a
 power cut or a forced close, the next launch shows <strong>Crash
 Recovery</strong>, which offers the work back. Its first sentence names
 the document, when its copy was made, and how it differs from the file
-on disk, then quotes how it begins, for example: “Unsaved changes to
+on disk, for example: “QUILL closed unexpectedly. Unsaved changes to
 chapter3.md, autosaved today at 2:14 PM: 1,200 words more than the saved
-file.” It then says what each answer does:</p>
+file.” The read-only <strong>About this copy</strong> field, first in
+Tab order, says it again with how the copy begins and what each answer
+does:</p>
 <ul>
 <li><strong>Restore Document</strong> opens the copy as a new, unsaved
 document. The file on disk is not changed, so you can save the copy
 under a new name and keep both, or save it over the file.</li>
-<li><strong>Skip Recovery</strong> leaves the copy in QUILL’s autosave
-folder. It is not offered again.</li>
+<li><strong>Skip Recovery</strong>, or <code>Escape</code>, leaves the
+copy in QUILL’s autosave folder. It is not offered again.</li>
 </ul>
 <p>If several documents had unsaved changes, Crash Recovery asks about
-each in turn, “Document 1 of 3”, rather than only the newest. A copy
-that is word for word the file on disk is not offered, because nothing
-would come back. A copy with changes is offered even when the log shows
-no error, because a power cut writes none.</p>
+each in turn, “Document 1 of 3”, rather than only the newest. Each
+window after the first begins with what happened to the one before, and
+after the last, focus goes to your document. A copy that is word for
+word the file on disk is not offered, because nothing would come back. A
+copy with changes is offered even when the log shows no error, because a
+power cut writes none.</p>
 <p>The <strong>Email Support</strong> button (it used to say “Send Bug
 Report”) writes a message to support for this kind of exit too:</p>
 <ol type="1">
@@ -554,6 +561,37 @@ model.”</li>
 </ul>
 <p>When you report a problem, include the code. It tells us exactly
 which failure you hit, with no back-and-forth.</p>
+<h3 id="a-failure-box-offers-the-next-step">A failure box offers the
+next step</h3>
+<p>When opening, saving or another piece of work fails, the box says
+three things in plain words: what did not happen, why, and what was
+kept. For example: “Opening report.docx did not finish. Windows did not
+allow it: the file may be open in another program, or the folder may be
+protected. Nothing was opened.”</p>
+<p>Its first button is the one next step that fits, and Enter presses
+it:</p>
+<ul>
+<li><strong>Retry</strong> when trying again may work, such as a file
+another program had locked. It is offered only for opening, loading and
+checking, which change nothing, so trying again can never do anything
+twice.</li>
+<li><strong>Choose Another File…</strong> when the file is not there any
+more.</li>
+<li><strong>Save As…</strong> when a save failed.</li>
+</ul>
+<p>The technical text (the error, QUILL’s version and Windows’s) is not
+in the message. <strong>Show Details</strong> shows it in a box you can
+edit, so you can take out anything you do not want to share, and
+<strong>Copy Details</strong> copies it for a support report. QUILL says
+“Details copied. Nothing was sent.”: nothing leaves your computer unless
+you paste it somewhere yourself. <strong>Close</strong>, or Escape,
+closes the box and does nothing else.</p>
+<p>When Ask Quill’s AI provider returns an error, the conversation says
+plainly what happened first: a key that was not accepted (and where to
+fix it in the AI Hub or Choose Your AI), a usage limit (wait a minute,
+then send again), or no connection. It also says your document was not
+changed. The provider’s own words follow as “Details:” in the
+conversation, and are not read aloud.</p>
 <p>The same goes for things QUILL declines or trims:</p>
 <ul>
 <li>The command palette says why a command is unavailable, and a menu
