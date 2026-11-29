@@ -252,6 +252,32 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <code>quill</code> package, so features and fixes land in both at once;
 this repository carries only the wrapper, installer, icon, and docs.</p>
 <h2 id="unreleased---2026-11-07">[Unreleased] - 2026-11-07</h2>
+<h3
+id="browse-stations-says-when-a-station-may-not-play-2026-11-28">Browse
+Stations says when a station may not play (2026-11-28)</h3>
+<ul>
+<li><strong>A station in the Browse Stations tree</strong> whose
+directory could not play it the last time it checked now ends “may not
+be playable”, as the same station already did in Find Stations’ results.
+Healthy stations say nothing extra (FUX-13).</li>
+</ul>
+<h3 id="browse-by-place-2026-11-28">Browse by Place (2026-11-28)</h3>
+<ul>
+<li><strong>By Place</strong> is a new branch of Browse Stations: a
+country, then a city, then the stations around it. Each country opens
+with <strong>Everywhere in</strong> that country (all its stations, then
+by region), then its larger cities; each city opens with <strong>Random
+station from</strong> that city, then its stations, most-listened first.
+A small city widens its search from 40 to 120 kilometres, and the random
+row says how far it looked.</li>
+<li>There is no location lookup. You choose the place, so “near me”
+means the city you pick, and nothing about where you are is read or
+sent. The list of cities is built into the program; the only network
+request is one Radio Browser search by distance from the chosen city’s
+centre. Radio Garden is not used.</li>
+<li>Like every branch, it can be switched off in Choose Browse Sources,
+and it is empty in Safe Mode.</li>
+</ul>
 <h3 id="the-now-playing-box-says-more-2026-11-28">The Now playing box
 says more (2026-11-28)</h3>
 <ul>

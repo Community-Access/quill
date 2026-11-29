@@ -170,6 +170,8 @@ def build_controls(self: Any, host: Any) -> None:
         copy_format=lambda: str(getattr(history, "notes_copy_format", "plain") or "plain"),
         set_copy_format=self._remember_copy_format,
         min_height=140,
+        on_chapters=lambda: focus_chapters(self),
+        chapter_headers=lambda: notes_headers_on(self),
     )
 
     # -- your note --------------------------------------------------------
@@ -211,3 +213,20 @@ def build_controls(self: Any, host: Any) -> None:
     root.Add(bottom, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
     panel.SetSizer(root)
+
+
+def focus_chapters(window: Any) -> None:
+    """Alt+C in the notes: move to the chapter list, or say there is none."""
+    if window._chapters.IsEnabled():
+        window._chapters.SetFocus()
+    else:
+        window._host._announce("This episode has no chapters.")
+
+
+def notes_headers_on(window: Any) -> bool:
+    """The ``chapters_notes_headers`` setting, from the playing show's settings."""
+    show, _episode = window._playing()
+    try:
+        return bool(window._host._podcast_library.effective_settings(show).chapters_notes_headers)
+    except Exception:  # noqa: BLE001 - no settings to read is the default, on
+        return True

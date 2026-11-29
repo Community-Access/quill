@@ -12,6 +12,7 @@ import urllib.request
 
 import pytest
 
+from quill_radio_mac import __version__
 from quill_radio_mac.core import acb_media, icy, radio_browser, safe_xml, triton
 from quill_radio_mac.core.models import RadioStation
 from quill_radio_mac.core.triton import TritonResolverError, TritonStream
