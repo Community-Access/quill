@@ -471,6 +471,18 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "with a chapter. The list stays open and follows playback.",
     ),
     (
+        "Clips",
+        "The clips you have made, title first and then the time and length. "
+        "Enter plays the selected clip; the Applications key opens loop, edit, "
+        "save the audio, copy the transcript, the quote or the link, and delete.",
+    ),
+    (
+        "Clip Editor",
+        "Trim a clip. Start and End take a typed time; Left and Right move the "
+        "edge a tenth of a second, Ctrl a second, Shift five; Up and Down move a "
+        "word. S snaps to a pause, W to a word. Enter saves, Escape asks first.",
+    ),
+    (
         "Show Notes",
         "The notes the show published with this episode, as reviewable, "
         "copyable text -- links, guests, timestamps. A timestamp here is "

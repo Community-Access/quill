@@ -134,3 +134,22 @@ def test_a_cancel_between_steps_stops_and_says_so(tmp_path: Path) -> None:
             ffmpeg="ffmpeg",
             runner=_Runner(),
         )
+
+
+def test_a_fade_filter_is_applied_and_forces_a_re_encode_in_the_original_format() -> None:
+    tags = ca.NO_TAGS
+    mp3 = ca.cut_args(
+        "f", Path("i.mp3"), Path("o.mp3"), 0, 9000, fmt="mp3", tags=tags, audio_filter="afade=t=in"
+    )
+    assert mp3[mp3.index("-af") + 1] == "afade=t=in" and "libmp3lame" in mp3
+    original = ca.cut_args(
+        "f",
+        Path("i.m4a"),
+        Path("o.m4a"),
+        0,
+        9000,
+        fmt="original",
+        tags=tags,
+        audio_filter="afade=t=in",
+    )
+    assert "-af" in original and "copy" not in original

@@ -108,6 +108,8 @@
   ["QUILL Cast", "apps/podcasts_menu.py Volume Up", "Ctrl+Up"],
   ["QUILL Cast", "apps/podcasts_menu.py Watched Folders...", "Ctrl+Alt+W"],
   ["QUILL Cast", "apps/podcasts_menu_episode.py Chapter List...", "Ctrl+Alt+L"],
+  ["QUILL Cast", "apps/podcasts_menu_episode.py Clips...", "Ctrl+Alt+Shift+P"],
+  ["QUILL Cast", "apps/podcasts_menu_episode.py Make Clip...", "Ctrl+Alt+Shift+M"],
   ["QUILL Cast", "apps/podcasts_menu_episode.py Next Chapter", "Ctrl+Alt+Right"],
   ["QUILL Cast", "apps/podcasts_menu_episode.py Previous Chapter", "Ctrl+Alt+Left"],
   ["QUILL Cast", "apps/podcasts_menu_episode.py Reset Speed to Normal", "Ctrl+Shift+0"],

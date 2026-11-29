@@ -134,6 +134,7 @@ def cut_args(
     *,
     fmt: str,
     tags: ChapterTags,
+    audio_filter: str = "",
 ) -> list[str]:
     """The ffmpeg command line that cuts ``[start_ms, end_ms)`` of *source* into *target*.
 
@@ -145,8 +146,12 @@ def cut_args(
     if end_ms > start_ms:
         args += ["-to", _seconds(end_ms)]
     args += ["-vn", "-map_metadata", "-1"]
+    if audio_filter:
+        args += ["-af", audio_filter]
     if fmt == FORMAT_ORIGINAL:
-        args += ["-c:a", "copy"]
+        # A filter needs the audio decoded, so the container's own encoder is used.
+        if not audio_filter:
+            args += ["-c:a", "copy"]
     else:
         args += ["-c:a", "libmp3lame", "-q:a", "2"]
     args += tags.as_args()
@@ -174,12 +179,18 @@ def cut_chapter(
     tags: ChapterTags = NO_TAGS,
     ffmpeg: str | None = None,
     runner: Callable[..., Any] | None = None,
+    audio_filter: str = "",
 ) -> Path:
     """Write one chapter of *source* to *target*; returns *target*."""
     tool = ffmpeg or _find_ffmpeg()
     run = runner or _default_runner()
     target.parent.mkdir(parents=True, exist_ok=True)
-    _run(run, cut_args(tool, source, target, start_ms, end_ms, fmt=fmt, tags=tags))
+    _run(
+        run,
+        cut_args(
+            tool, source, target, start_ms, end_ms, fmt=fmt, tags=tags, audio_filter=audio_filter
+        ),
+    )
     if not target.is_file():
         raise ChapterAudioError("ffmpeg finished but wrote no file.")
     return target

@@ -1122,6 +1122,39 @@ If a chapter has no transcript yet, Cast offers to make one, then asks you to
 try again when it is ready. Answers are kept per episode and chapter, so asking
 the same thing twice sends nothing the second time.
 
+### Clips
+
+A clip is a stretch of an episode you want to keep, share or quote. While an
+episode plays in Now Playing:
+
+- Press `[` to mark where the clip starts and `]` where it ends. Cast says
+  "Clip start, 18:30", and for the end "Clip end, 19:15, clip 45 seconds". Press
+  a key again to move that edge. These keys work on layouts where a bracket needs
+  AltGr, and they are plain text in any text field.
+- Press `\` to preview the clip: it plays exactly what saving will write, says
+  "End of clip, 45 seconds" and puts you back where you were. Press `\` again
+  to stop, or `Shift+\` to loop it.
+- `Shift+[` and `Shift+]` play the first or last two seconds of the clip, to
+  check an edge. `Alt+[` and `Alt+]` nudge an edge a tenth of a second
+  earlier; add Shift for later.
+- `Ctrl+[` and `Ctrl+]` open the Clip Editor on that edge. Episode > **Make
+  Clip...** (Ctrl+Alt+Shift+M) opens it from the marks, or from the last thirty
+  seconds if you marked nothing.
+
+In the **Clip Editor**, Start and End take a typed time (`18:30`, `1:02:15`, or
+`+45s` for "this long after the start"). With focus in one, Left and Right move
+that edge a tenth of a second, Ctrl a second, Shift five seconds; Up and Down move
+by a word when the episode has a transcript. Each move says what changed and plays
+that edge, and warns when it cuts into a word. **S** snaps to the nearest pause and
+**W** to the nearest word edge. Ctrl+Z and Ctrl+Y undo and redo, Enter saves, and
+Escape asks before throwing changes away.
+
+Episode > **Clips...** (Ctrl+Alt+Shift+P) lists your clips, title first and then
+the time and length. The Applications key offers: play, loop, edit, save as MP3 or
+in the original format (with the podcast, episode and clip tagged in, and a short
+fade at each end), copy the transcript, copy the quote with credit, copy the
+link at that time, and delete. **All Clips** shows every clip from every episode.
+
 #### When an episode has no chapters
 
 Most episodes come without any chapters. Cast can work some out for you, in
