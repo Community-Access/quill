@@ -149,6 +149,10 @@ def _leaves_root(command: str, root: Path) -> bool:
     return False
 
 
+#: Characters that chain, pipe, redirect or substitute under cmd.exe and POSIX shells.
+_CHAINING = re.compile(r"[&|;<>^`$%\n\r]")
+
+
 def assess_command(command: str, root: Path) -> CommandAssessment:
     """The warning lines and the never-list, worked out by QUILL."""
     text = " ".join(command.split())
@@ -239,6 +243,9 @@ class AllowList:
         if not assessment.may_always_allow:
             return False
         text = assessment.command
+        # A remembered prefix approves that command, not whatever is chained after it.
+        if _CHAINING.search(text):
+            return False
         for entry in self.entries():
             if text == entry or text.startswith(entry + " "):
                 return True
