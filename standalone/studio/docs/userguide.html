@@ -3451,6 +3451,96 @@ a sound in or leaves it out. <strong>Level in the stream,
 decibels</strong> sets each one’s level, separately from any recording.
 Everything starts left out, and the screen reader asks first. Studio’s
 own sounds can never reach listeners.</p>
+<h3
+id="stream-a-call-zoom-clubdeck-and-a-soundboard-without-cables">Stream
+a call: Zoom, ClubDeck and a soundboard, without cables</h3>
+<p>Many shows stream a call (Zoom, ClubDeck, Teams, Discord) and play
+their own sounds, such as disclaimers and instructions, from a
+soundboard like TG Drop Deck. People often set this up with two virtual
+cables, and then hear every sound twice. Studio does not need the cables
+to <em>capture</em> a program, and it plays nothing of the stream back
+to you, so each sound is heard once.</p>
+<p><strong>Why a sound is heard twice.</strong> A sound reaches your
+ears, or listeners, by two roads at once. The usual two are all system
+sound plus a program that is part of it, and Windows’ <strong>Listen to
+this device</strong> switched on for a cable, which plays the cable into
+your headphones as well as wherever it was already going. Studio’s own
+sounds, including its test tone, are never in the stream.</p>
+<p><strong>How Studio captures a call without a cable.</strong> Windows
+10 version 2004 and later lets Studio take one program’s own sound, so
+Zoom and ClubDeck can each be a source without sending them to a virtual
+cable. Each program keeps playing on the sound card it already uses, so
+you hear your callers exactly as you do now. On an older Windows, Studio
+says so in the guide, and you can take all system sound instead or use a
+cable per program.</p>
+<h4 id="setting-it-up">Setting it up</h4>
+<p>In <strong>Broadcast live</strong>, press <strong>Stream a
+call…</strong> under the list of what goes into the stream.</p>
+<ol type="1">
+<li>Start Zoom, ClubDeck and your soundboard, and make each play a sound
+once. Windows lists a program only after it has made sound. Zoom and
+ClubDeck are always named in the guide, and say “not running” until they
+appear. Choose <strong>Refresh programs</strong> to look again.</li>
+<li>In your soundboard, play on the sound card you listen on, your
+headphones. Do not point it at a cable so that Studio can hear it:
+Studio takes its sound from the program.</li>
+<li>In the <strong>Programs</strong> list, select each program and
+choose <strong>This program is</strong>: <strong>A call
+program</strong>, <strong>My soundboard or player</strong>, or
+<strong>Left out of the stream</strong>. Studio guesses from the name
+(Zoom, ClubDeck, Teams and Discord are calls; TG Drop Deck is a
+soundboard) and remembers your choices.</li>
+<li>Leave <strong>My microphone is in the stream</strong> on, so
+listeners hear you as well as the call. Your screen reader is not
+touched; it starts left out, and Broadcast live asks first if you put it
+in.</li>
+<li>Read <strong>What will happen</strong>. It says, in sentences, which
+programs are in the stream, that you hear each sound once, that nothing
+is sent back into the call, and what to fix. Read
+<strong>Step-by-step</strong> for the steps for your layout.</li>
+<li>Choose <strong>Play a test sound</strong>. You hear one short tone,
+once, and nobody on the stream hears it.</li>
+<li>Choose <strong>Use these settings</strong>. Studio puts the call
+programs and soundboard into the stream, leaves every other program out,
+and turns all system sound off so nothing is taken twice. Then
+<strong>Check</strong> and <strong>Go live</strong> as usual.
+<strong>Level in the stream, decibels</strong> sets each program’s
+level.</li>
+</ol>
+<h4 id="callers-hearing-your-sounds">Callers hearing your sounds</h4>
+<p>Capturing the stream does not put your soundboard into Zoom or
+ClubDeck, because those programs listen to one microphone. If
+participants must hear your disclaimers too, turn on <strong>Callers
+hear my sounds too (needs one cable)</strong>. The steps then add one
+cable only, and a second cable is not needed for the stream:</p>
+<ol type="1">
+<li>Install a cable such as VB-CABLE yourself. Studio never installs a
+driver.</li>
+<li>In your soundboard, play to two places, once each: your headphones,
+and CABLE Input.</li>
+<li>In Zoom or ClubDeck, choose CABLE Output as the microphone.</li>
+<li>Leave <strong>Listen to this device</strong> off for CABLE Output in
+Windows Sound settings. If you have it on, tell Studio with
+<strong>Windows’ Listen to this device is on for a cable</strong>, and
+it says that is why a sound is heard twice.</li>
+</ol>
+<p>Studio does not yet send the stream’s mix back into a call itself;
+that takes a virtual device for the call to listen to.</p>
+<h4
+id="worked-example-zoom-and-clubdeck-out-to-icecast-with-tg-drop-deck">Worked
+example: Zoom and ClubDeck out to Icecast, with TG Drop Deck</h4>
+<ol type="1">
+<li>Start Zoom, ClubDeck and TG Drop Deck. In TG Drop Deck, output to
+your headphones.</li>
+<li>Open <strong>Broadcast live</strong>, fill in the server, and press
+<strong>Stream a call…</strong>.</li>
+<li>Zoom and ClubDeck are call programs and TG Drop Deck is your
+soundboard. Press <strong>Play a test sound</strong>, then <strong>Use
+these settings</strong>.</li>
+<li><strong>Check</strong>, then <strong>Go live</strong>. Play a
+disclaimer in TG Drop Deck: you hear it once in your headphones, and
+listeners hear it once in the stream.</li>
+</ol>
 <h3 id="a-saved-copy">A saved copy</h3>
 <p><strong>Save a copy of the show on this computer</strong> keeps a
 FLAC copy in <strong>Folder for the saved copy</strong>, even through a
@@ -3536,6 +3626,15 @@ http), port, mount or stream number, and password with your host. Some
 hosts give a separate source port for SHOUTcast.</li>
 <li><strong>Listeners hear silence.</strong> Check that something is in
 the stream, and that Mute everything public is off.</li>
+<li><strong>A sound is heard twice.</strong> Open <strong>Stream a
+call…</strong> and read <strong>What will happen</strong>. It names the
+cause: all system sound in the stream together with a program, or
+Windows’ Listen to this device on for a cable. Turn <strong>Listen to
+this device</strong> off for the cable, and leave system sound out when
+programs are in.</li>
+<li><strong>Zoom or ClubDeck is not in the list.</strong> Windows lists
+a program only after it has made sound. Play something in it, then
+choose <strong>Refresh programs</strong>.</li>
 <li><strong>Listeners hear your screen reader.</strong> Take it out of
 the stream list. System sound without the screen reader leaves it out
 automatically.</li>

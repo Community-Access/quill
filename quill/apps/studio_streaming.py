@@ -142,6 +142,7 @@ class StudioStreamingMixin:
             self._stream_password(settings),
             check=self._check_stream,
             test=lambda s, p: self._test_stream(s, p, ffmpeg),
+            stream_call=lambda current: self._stream_call(current, sound),
             confirm=lambda text, title: (
                 self._show_message_box(text, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING)
                 in (wx.YES, wx.ID_YES)

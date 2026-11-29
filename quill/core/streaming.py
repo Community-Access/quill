@@ -168,6 +168,17 @@ def preflight(settings: StreamSettings, *, password: str, measured_kbps: int = 0
                 "Your screen reader's speech is in the stream: listeners hear everything it says.",
             )
         )
+    programs = [s.label for s in on if s.source_id.startswith("app-")]
+    if programs and any(s.source_id == "system" for s in on):
+        findings.append(
+            Finding(
+                "Warn",
+                "All system sound and "
+                + ", ".join(programs)
+                + " are both in the stream, so listeners would hear those twice. Leave system "
+                "sound out, or use Stream a call to set this up.",
+            )
+        )
     if measured_kbps and upload_kbps(settings) > measured_kbps * 0.7:
         findings.append(
             Finding(

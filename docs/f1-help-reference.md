@@ -1221,7 +1221,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 308 audited sites (11 help-elsewhere, 297 helped).
+Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 ### Every window, and what it is for
 
@@ -1342,6 +1342,8 @@ Control coverage: 308 audited sites (11 help-elsewhere, 297 helped).
 **Sleep Timer.** Stop playback by itself. Turn the timer on and give it a delay in minutes, or choose to stop at the end of the current chapter instead. It fires once and then turns itself off -- arming it again is a fresh visit here.
 
 **Speech Settings.** The Speech Hub: every speech engine and voice in one place -- preview them, download the offline ones, and set the defaults. What you choose here is shared with QUILL and the other Quill apps, so a voice configured once reads everywhere.
+
+**Stream a call.** Set up a call (Zoom, ClubDeck) and your soundboard for the stream without a virtual cable. Say which program is which, read what will happen, and follow the steps. Studio takes each program's sound from the program, and every sound is heard once.
 
 **Studio Mixer.** Every program's sound and every sound card in one window. Programs: each program's volume, mute and the sound card it plays on, as Windows Settings does. Devices: choose the default and communications devices, and set a microphone's level and mute. Ctrl+Tab moves between the tabs.
 
@@ -1761,8 +1763,22 @@ Control coverage: 308 audited sites (11 help-elsewhere, 297 helped).
 - `check`: Check everything before going live. The result is read once.
 - `test`: A private two-second test of the address and password. Nobody hears it.
 - `self.result`: Where the stream goes, what is in it, then every Stop and Warn.
+- `call`: Set up Zoom, ClubDeck and your soundboard for the stream without a virtual cable, and hear every sound once. Opens a guide that says where each sound goes.
 - `self.go`: Start broadcasting. Available after a check finds no Stop.
 - `cancel`: Close without broadcasting.
+#### StreamCallDialog (`quill/ui/studio_stream_call.py`)
+
+- `self.list`: The programs Windows lists as having made sound. Select one, then choose what it is below. A program appears here only after it has played a sound once.
+- `self.role`: A call program (Zoom, ClubDeck) is in the stream. My soundboard (such as TG Drop Deck) is in the stream too, once. Left out is not heard by listeners.
+- `self.microphone`: Leave this on so listeners hear you as well as the call.
+- `self.callers`: Only if Zoom or ClubDeck participants must hear your disclaimers. That takes one virtual cable; the steps say how. Off means Studio needs no cable at all.
+- `self.listen`: Turn this on here only if you have it on in Windows. It plays a cable into your headphones a second time, which is why a sound is heard twice.
+- `again`: Look again for programs that have started or made sound since this window opened.
+- `test`: Plays one short tone from Studio. You should hear it once. It is Studio's own sound, which never reaches the stream.
+- `self.report`: Where each sound goes, in words, and anything that would make a sound reach listeners or you twice.
+- `self.steps`: The numbered steps to set up this layout.
+- `use`: Put the chosen programs in the stream and leave the rest out.
+- `cancel`: Close without changing what goes into the stream.
 #### LiveStatusFrame (`quill/ui/studio_live_status.py`)
 
 - `self.text`: On air or reconnecting, time live, sounds in the stream, reconnects.

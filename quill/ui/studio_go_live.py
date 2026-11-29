@@ -22,6 +22,7 @@ from quill.core.streaming import (
     SAMPLE_RATES,
     StreamingError,
     StreamSettings,
+    StreamSource,
     validate,
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
@@ -45,6 +46,8 @@ class GoLiveDialog(wx.Dialog):
         check: Callable[[StreamSettings, str, Callable[[str, bool], None]], None],
         test: Callable[[StreamSettings, str], None],
         confirm: Callable[[str, str], bool],
+        stream_call: Callable[[tuple[StreamSource, ...]], tuple[StreamSource, ...] | None]
+        | None = None,
     ) -> None:
         super().__init__(
             parent, title="Broadcast live", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -54,6 +57,7 @@ class GoLiveDialog(wx.Dialog):
         self._check_cb = check
         self._test_cb = test
         self._confirm = confirm
+        self._call_cb = stream_call
         self._showing = SyncGuard()
         self.sources = list(settings.sources)
         self.checked: tuple[StreamSettings, str] | None = None
@@ -208,6 +212,15 @@ class GoLiveDialog(wx.Dialog):
         self.level.Bind(wx.EVT_SPINCTRL, self._level_changed)
         row.Add(self.level, 0)
         outer.Add(row, 0, wx.LEFT | wx.RIGHT, 10)
+        if stream_call is not None:
+            # No access letter: this window has spent nearly every one.
+            call = wx.Button(panel, label="Stream a call...")
+            call.SetHelpText(
+                "Set up Zoom, ClubDeck and your soundboard for the stream without a virtual "
+                "cable, and hear every sound once. Opens a guide that says where each sound goes."
+            )
+            call.Bind(wx.EVT_BUTTON, self._on_stream_call)
+            outer.Add(call, 0, wx.ALL, 10)
         self.archive = wx.CheckBox(panel, label="Sav&e a copy of the show on this computer")
         self.archive.SetValue(settings.archive)
         self.archive.SetHelpText(
@@ -309,6 +322,15 @@ class GoLiveDialog(wx.Dialog):
         self.sources[row] = replace(source, on=not source.on)
         self.list.SetItem(row, 1, _IN if self.sources[row].on else _OUT)
         self._stale(None)
+
+    def _on_stream_call(self, _event: wx.Event) -> None:
+        if self._call_cb is None:
+            return
+        changed = self._call_cb(tuple(self.sources))
+        if changed is not None:
+            self.sources = list(changed)
+            self._fill()
+            self._stale(None)
 
     def _level_changed(self, event: wx.Event) -> None:
         if self._showing:

@@ -1081,6 +1081,7 @@
   "quill/ui/studio_mixer.py::StudioMixerDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/studio_picture_maker.py::PictureMakerDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/studio_picture_video.py::PictureVideoDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/studio_stream_call.py::StreamCallDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/studio_video_question.py::VideoQuestionDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/support_dialog.py::_SupportDialog.show::wx.Dialog": "hardened_custom",
   "quill/ui/sync_places_dialog.py::SyncPlacesDialog.__init__::wx.Dialog": "hardened_custom",
