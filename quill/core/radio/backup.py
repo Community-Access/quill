@@ -55,6 +55,7 @@ from quill.core.skipped_files import (
     is_cloud_only,
     what_to_do,
 )
+from quill.core.storage import write_bytes_atomic
 
 
 @dataclass(frozen=True, slots=True)
@@ -412,6 +413,16 @@ def describe_data_files(names: list[str]) -> str:
     return ", ".join(labels) if labels else "no settings files"
 
 
+def _is_plain_name(base: str) -> bool:
+    """True when *base* is one plain file name inside the target folder.
+
+    Rejects separators, and also ``:`` -- on Windows ``D:\\rec`` joined with
+    ``C:evil.mp3`` is ``C:evil.mp3`` (drive-relative, outside the folder) and
+    ``a.mp3:stream`` writes an NTFS alternate data stream.
+    """
+    return bool(base) and not any(c in base for c in "/\\:\x00")
+
+
 def restore_backup(
     src: Path,
     data_dir: Path,
@@ -444,12 +455,12 @@ def restore_backup(
                 name = info.filename
                 if name.startswith(_DATA_PREFIX):
                     base = name[len(_DATA_PREFIX) :]
-                    if base in allowed and "/" not in base and "\\" not in base:
-                        (data_dir / base).write_bytes(zf.read(info))
+                    if base in allowed and _is_plain_name(base):
+                        write_bytes_atomic(data_dir / base, zf.read(info))
                         restored_data.append(base)
                 elif name.startswith(RECORDINGS_PREFIX):
                     base = name[len(RECORDINGS_PREFIX) :]
-                    if not base or "/" in base or "\\" in base or base.startswith("."):
+                    if not base or not _is_plain_name(base) or base.startswith("."):
                         continue
                     if base in incomplete:
                         skipped.append(

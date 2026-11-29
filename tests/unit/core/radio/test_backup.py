@@ -139,3 +139,42 @@ def test_now_iso_is_utc_and_sortable() -> None:
     stamp = backup._now_iso()
     assert stamp.endswith("+00:00")
     assert stamp[:4].isdigit()
+
+
+_MANIFEST = '{"schema": 1, "app": "quill-radio", "data_files": []}'
+
+
+@pytest.mark.parametrize("name", ["C:evil.mp3", "a.mp3:stream", "..\\x.mp3"])
+def test_restore_skips_drive_relative_and_stream_recording_names(tmp_path: Path, name: str) -> None:
+    # PureWindowsPath("D:/rec") / "C:evil.mp3" is "C:evil.mp3": outside the folder.
+    evil = tmp_path / "evil.qrbackup"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("quill-radio-backup.json", _MANIFEST)
+        zf.writestr("recordings/" + name, "audio")
+    evil.write_bytes(buf.getvalue())
+    recordings = tmp_path / "rec"
+    result = restore_backup(evil, tmp_path / "new", recordings_dir=recordings)
+    assert result.recordings == ()
+    assert not recordings.exists() or not any(recordings.iterdir())
+
+
+def test_restore_writes_state_files_atomically(tmp_path: Path, monkeypatch) -> None:
+    good = tmp_path / "good.qrbackup"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("quill-radio-backup.json", _MANIFEST)
+        zf.writestr("data/radio_favorites.json", '{"new": true}')
+    good.write_bytes(buf.getvalue())
+    live = tmp_path / "new"
+    live.mkdir()
+    (live / "radio_favorites.json").write_text('{"old": true}', encoding="utf-8")
+
+    def boom(path, data, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(backup, "write_bytes_atomic", boom)
+    with pytest.raises(RadioBackupError):
+        restore_backup(good, live)
+    # The live file was never truncated.
+    assert (live / "radio_favorites.json").read_text(encoding="utf-8") == '{"old": true}'
