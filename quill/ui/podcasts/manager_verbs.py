@@ -123,32 +123,23 @@ class ManagerVerbsMixin:
     def _open_chapters_dialog(
         self, show: PodcastShow, episode: PodcastEpisode, chapter_set: object
     ) -> None:
-        from quill.ui.podcasts.chapters_dialog import ChaptersDialog
+        from quill.ui.podcasts.chapter_list_open import open_chapter_list
 
         chapters = list(getattr(chapter_set, "chapters", []) or [])
         if not chapters:
             self._announce("This episode has no chapters.")
             return
-        # Marking chapters to skip is only offered for the episode actually
-        # playing: a mark on something else would either do nothing now or
-        # surprise you later, and neither is worth a button.
-        state = self._controller.state
-        playing_this = state.show_id == show.id and state.episode_guid == episode.guid
-        dialog = ChaptersDialog(
-            self._verb_parent(),
-            episode_title=episode.title,
+        open_chapter_list(
+            self._transport_host or self,
+            parent=self._verb_parent(),
+            controller=self._controller,
+            show=show,
+            episode=episode,
             chapters=chapters,
-            announce_cb=self._announce,
             source_label=str(getattr(chapter_set, "label", "")),
-            skip_state=self._chapter_skip_state() if playing_this else None,
+            skip_state=self._chapter_skip_state(),
+            play_other=lambda ms: self._play_episode(show, episode, resume_ms=ms),
         )
-        start_ms = dialog.show()
-        if start_ms is None:
-            return
-        if state.show_id == show.id and state.episode_guid == episode.guid:
-            self._controller.seek(start_ms)
-        else:
-            self._play_episode(show, episode, resume_ms=start_ms)
 
     def _on_view_show_notes(self, episode: PodcastEpisode) -> None:
         from quill.ui.podcasts import transcript_actions
