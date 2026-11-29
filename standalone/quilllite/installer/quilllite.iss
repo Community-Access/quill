@@ -217,7 +217,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillLite.exe"; IconFilename:
 ; Explorer's Send To > Convert with Scribe for Documents (Scribe PRD 8.10), opt-in:
 ; QUILL Lite starts (or the one running comes forward) with the files and opens
 ; the Convert dialog, which shows what will be sent and asks before anything is.
-Name: "{usersendto}\Convert with Scribe for Documents"; Filename: "{app}\QuillLite.exe"; Parameters: "--scribe"; WorkingDir: "{app}"; IconFilename: "{app}\quill-lite.ico"; Check: WantsScribeSendTo; Components: main
+Name: "{usersendto}\Convert with Scribe for Documents in {#AppName}"; Filename: "{app}\QuillLite.exe"; Parameters: "--scribe"; WorkingDir: "{app}"; IconFilename: "{app}\quill-lite.ico"; Check: WantsScribeSendTo; Components: main
 
 [Registry]
 ; QUILL Lite tells Windows it is a text editor that CAN open these types, on
@@ -323,7 +323,7 @@ begin
   ScribeSendToCheck.Height := ScaleY(32);
   ScribeSendToCheck.WordWrap := True;
   ScribeSendToCheck.Caption :=
-    'Add "&Convert with Scribe for Documents" to Send To. It sends the files you ' +
+    'Add "&Convert with Scribe for Documents in QUILL Lite" to Send To. It sends the files you ' +
     'choose to an online service, and QUILL Lite shows what will be sent and asks first.';
   ScribeSendToCheck.Checked := False;
 end;

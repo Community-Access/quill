@@ -415,10 +415,10 @@ Computer; use **Enter Password...** there.
 
 ## Sending files from File Explorer
 
-QUILL Lite's installer can add **Convert with Scribe for Documents** to File
-Explorer's Send To menu. It is a check box on the installer's page of options,
+QUILL Lite's installer can add **Convert with Scribe for Documents in QUILL
+Lite** to File Explorer's Send To menu. It is a check box on the installer's page of options,
 and it is not checked until you check it. Select one or more files in File Explorer,
-open the context menu, choose Send To, then Convert with Scribe for Documents.
+open the context menu, choose Send To, then Convert with Scribe for Documents in QUILL Lite.
 
 QUILL Lite starts, or comes to the front if it is running, and the Convert
 dialog opens once for all the files you sent. It shows **What will be sent**
