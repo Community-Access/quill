@@ -1083,6 +1083,28 @@ under Playback, type the chapter names into **Skip chapters named**. From
 then on Cast jumps over any chapter with that name in every episode of that
 podcast. Nothing is removed from the episode.
 
+#### Saving a chapter, and getting its words
+
+The Chapter List can save the sound of a chapter and write down what is said in
+it. Both are cut from the downloaded file, so download the episode first.
+
+Press the Applications key on a chapter and open **Audio**:
+
+- **Save as MP3** makes an MP3 file named for the podcast, the episode and the
+  chapter, tagged the same way.
+- **Save in the Original Format** copies the sound untouched, with no loss.
+- **Join the Selected Chapters into One File** needs two or more chapters
+  selected (Shift+Down Arrow). Cast asks where to put the file.
+
+With several chapters selected, **Save as MP3** asks for a folder and writes one
+file per chapter. Cast says each chapter as it is saved. Press Escape to stop.
+
+Open **Transcript** to get a chapter's words. **Copy This Chapter's Transcript**
+takes them from the episode's own transcript when it has one. When it has none,
+**Make a Transcript of This Chapter** turns just that chapter into words on this
+computer, which can take a few minutes. Cast says when it is ready, and keeps
+the result so you never wait twice.
+
 #### When an episode has no chapters
 
 Most episodes come without any chapters. Cast can work some out for you, in

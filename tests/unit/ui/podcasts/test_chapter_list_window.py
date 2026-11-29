@@ -132,8 +132,10 @@ def test_the_context_menu_has_lettered_groups_and_multi_select_disables_single_v
     window.list.SetSelection(1)
     menu = window.build_menu()
     labels = [item.GetItemLabel() for item in menu.GetMenuItems()]
-    assert labels == ["&Play", "&Skip", "S&hare", "&Details..."]
-    assert not menu.FindItemByPosition(3).IsEnabled()
+    assert labels == ["&Play", "&Skip", "S&hare", "&Transcript", "&Audio", "&Details..."]
+    assert not menu.FindItemByPosition(5).IsEnabled()
+    audio = menu.FindItemByPosition(4).GetSubMenu()
+    assert audio.FindItemByPosition(2).IsEnabled()  # Join needs several
     menu.Destroy()
 
 
@@ -143,3 +145,50 @@ def test_stop_skipping_any_clears_the_marks(window) -> None:
     window.clear_skip_marks()
     assert cleared == [1]
     assert window.player.said[-1] == "No chapters are being skipped"
+
+
+def test_a_chapters_transcript_is_copied_from_the_episodes_own(window) -> None:
+    from quill.core.podcasts.transcripts import TranscriptCue
+    from quill.ui.podcasts import chapter_list_actions as act
+
+    window._source.cues = lambda: [
+        TranscriptCue(754_000, 760_000, "Dear host", "Ann"),
+        TranscriptCue(900_000, 905_000, "More mail"),
+        TranscriptCue(1_200_000, 1_205_000, "Interview starts"),
+    ]
+    copied: list[str] = []
+    window._copy = lambda text, said: copied.append(text)
+    act.copy_transcript(window, window._rows[1])
+    assert copied == ["Ann: Dear host" + chr(10) + "More mail"]
+
+
+def test_making_a_transcript_asks_for_a_downloaded_episode_first(window) -> None:
+    from quill.ui.podcasts import chapter_list_actions as act
+
+    act.make_transcript(window, window._rows[1])
+    assert window.player.said[-1].startswith("Download this episode first")
+
+
+def test_escape_cancels_work_in_flight_and_otherwise_falls_through(window) -> None:
+    from quill.ui.podcasts.chapter_list_actions import Job
+
+    class Esc:
+        skipped = False
+
+        def GetKeyCode(self) -> int:
+            return wx.WXK_ESCAPE
+
+        def HasAnyModifiers(self) -> bool:
+            return False
+
+        def Skip(self) -> None:
+            self.skipped = True
+
+    idle = Esc()
+    window._on_key(idle)
+    assert idle.skipped
+    window.job = Job()
+    busy = Esc()
+    window._on_key(busy)
+    assert not busy.skipped and window.job.cancel.is_set()
+    assert window.player.said[-1] == "Cancelling."

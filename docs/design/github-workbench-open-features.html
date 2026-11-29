@@ -559,13 +559,18 @@ Missing: publish-as-immutable guidance and the repository setting</td>
 <tr>
 <td>GX11a</td>
 <td>Severity breakdown beyond 100 alerts</td>
-<td>Done (organization overview); repository list unverified</td>
-<td><code>every_page.py</code>, <code>quick_table_security.py</code>;
-<code>test_security_overview_paging.py::test_the_overview_counts_past_the_first_hundred_of_each_kind</code>,
-<code>::test_stopping_reads_no_further_page_and_says_how_far_it_got</code>.
-A single repository’s alert list was not shown to read every page</td>
-<td>S</td>
-<td>explore loaders, <code>quick_table_security.py</code></td>
+<td>Done</td>
+<td>Organization overview: <code>every_page.py</code>,
+<code>quick_table_security.py</code>;
+<code>test_security_overview_paging.py</code>. A single repository’s
+list: the Security view and the metrics counts asked for the view limit
+(50) per kind and never said so; they now read the whole list up to the
+most Explore loads and say when that ceiling cut it.
+<code>explore.py</code>;
+<code>test_alert_fixes_and_groups.py::test_a_repositorys_alert_list_reads_past_the_first_fifty</code>,
+<code>::test_the_security_view_asks_for_every_row_and_says_when_the_ceiling_cut_it</code></td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
@@ -594,29 +599,32 @@ A single repository’s alert list was not shown to read every page</td>
 <tr>
 <td>GX11d</td>
 <td>Linked fixes</td>
-<td>Partly</td>
-<td>Code scanning Autofix and Dependency Review exist. Missing: the
-alert sheet’s Fix page is a static note; no link from a Dependabot alert
-to its security-update pull request, or from a code or secret alert to
-the fixing pull request or commit</td>
-<td>M</td>
-<td><code>sheets_security.py</code>, <code>alert_triage.py</code>,
-<code>items_provider.py</code></td>
+<td>Done (with a stated limit)</td>
+<td><code>alert_fixes.py</code>, the Security Alert sheet’s Fix page
+(<code>sheets_security.py</code>): a Dependabot alert links to the
+Dependabot pull request that names its advisory (or the same package); a
+code scanning alert gives the commit it was last seen at and its pull
+requests; a secret gives the commit it was found in and says to revoke
+it. GitHub names no fixing change for code or secret alerts, so those
+say where the alert was seen, never that something fixed it.
+<code>test_alert_fixes_and_groups.py</code></td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
 <td>GX11e</td>
 <td>Evidence-based grouping</td>
-<td>Partly</td>
-<td><code>across_alerts.py</code> groups only inside Dismiss Everywhere
-(by advisory id, or rule and tool);
-<code>test_github_across_held_writes.py::test_dismiss_everywhere_matches_the_advisory_and_says_each_repository</code>.
-Missing: a group-by-advisory or package view in the repository and
-organization alert lists (“lodash, high: in 5 repositories”)</td>
-<td>M</td>
-<td><code>across_alerts.py</code>, <code>alert_triage.py</code>,
-<code>quick_table_security.py</code></td>
-<td>GX11d on <code>alert_triage.py</code></td>
+<td>Done</td>
+<td><code>alert_groups.py</code>; the <strong>Group Alerts by Package or
+Rule</strong> quick command on a repository and on an organization
+(every page, stoppable): “lodash, high: 5 alerts in 5 repositories
+(Dependabot)”; code scanning by rule and tool; secrets counted by kind
+and never valued. Reads only; Dismiss Everywhere stays the one way to
+dismiss copies. <code>test_alert_fixes_and_groups.py</code></td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>GX11f</td>
@@ -1092,7 +1100,8 @@ bridge</td>
 <td>M</td>
 <td><code>sheets_security.py</code>, <code>alert_triage.py</code>,
 <code>across_alerts.py</code>, <code>quick_table_security.py</code>,
-explore loaders</td>
+explore loaders Built (slice B2): GX11a, GX11d, GX11e; new files
+<code>alert_fixes.py</code>, <code>alert_groups.py</code></td>
 <td></td>
 </tr>
 <tr>

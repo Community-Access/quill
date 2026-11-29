@@ -58,6 +58,17 @@ class ChapterListSource:
     skip_state: Any = None
     show_modal: Callable[[Any, str], int] | None = None
     extras: dict[str, Any] = field(default_factory=dict)
+    #: The episode's audio file on disk, or "" (streamed, not downloaded).
+    audio_path: Callable[[], str] = lambda: ""
+    podcast_title: str = ""
+    show_id: str = ""
+    episode_guid: str = ""
+    #: The episode's own transcript cues, if it has any.
+    cues: Callable[[], list[Any]] = lambda: []
+    #: Run slow work off the UI thread: ``submit(name, fn)``; None uses a thread.
+    submit: Callable[..., Any] | None = None
+    #: The file-name pattern for saved chapters.
+    file_pattern: Callable[[], str] = lambda: "{podcast} - {episode} - {chapter}"
 
 
 class ChapterListWindow:
@@ -326,6 +337,11 @@ class ChapterListWindow:
         if key in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and not event.HasAnyModifiers():
             self.play_selected()
             return
+        if key == wx.WXK_ESCAPE:
+            from quill.ui.podcasts.chapter_list_actions import cancel_job
+
+            if cancel_job(self):
+                return
         event.Skip()
 
     def _on_context_menu(self, _event: Any) -> None:
@@ -356,8 +372,49 @@ class ChapterListWindow:
         self._item(share, "Copy &Title and Time", self.copy_title_and_time)
         self._item(share, "Copy &Link at This Time", self.copy_link, enabled=not many)
         menu.AppendSubMenu(share, "S&hare")
+        self._build_work_menus(menu, many)
         self._item(menu, "&Details...", self.show_details, enabled=not many)
         return menu
+
+    def _build_work_menus(self, menu: Any, many: bool) -> None:
+        """Transcript and Audio: the verbs that make something from a chapter's sound."""
+        from quill.core.podcasts import chapter_audio as ca
+        from quill.ui.podcasts import chapter_list_actions as act
+
+        rows = self.selected_rows()
+        first = rows[0] if rows else None
+        transcript = wx.Menu()
+        self._item(
+            transcript,
+            "&Make a Transcript of This Chapter",
+            lambda: first and act.make_transcript(self, first),
+            enabled=not many,
+        )
+        self._item(
+            transcript,
+            "&Copy This Chapter's Transcript",
+            lambda: first and act.copy_transcript(self, first),
+            enabled=not many,
+        )
+        menu.AppendSubMenu(transcript, "&Transcript")
+        audio = wx.Menu()
+        self._item(
+            audio,
+            "Save as &MP3...",
+            lambda: act.save_chapters(self, rows, fmt=ca.FORMAT_MP3),
+        )
+        self._item(
+            audio,
+            "Save in the &Original Format...",
+            lambda: act.save_chapters(self, rows, fmt=ca.FORMAT_ORIGINAL),
+        )
+        self._item(
+            audio,
+            "&Join the Selected Chapters into One File...",
+            lambda: act.save_chapters(self, rows, fmt=ca.FORMAT_MP3, join=True),
+            enabled=many,
+        )
+        menu.AppendSubMenu(audio, "&Audio")
 
     def _item(
         self, menu: Any, label: str, handler: Callable[[], None], *, enabled: bool = True

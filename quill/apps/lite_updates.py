@@ -317,10 +317,11 @@ def _confirm_update_started(app: Any) -> None:
     """Release channels, Phase 4: tell the update helper this version started.
 
     The ``updates`` folder is the one the apply step uses
-    (``update_download.apply_and_restart`` passes ``quill.core.paths.app_data_dir``),
-    so the helper and this find the same marker.
+    (``update_download.apply_and_restart`` passes ``quill.core.paths.app_data_dir``,
+    which a portable copy has confined to :func:`quill_shared_dir`), so the helper
+    and this find the same marker -- and a portable copy never uses QUILL's.
     """
-    from quill.core.paths import app_data_dir
+    from quill.core.lite.paths import quill_shared_dir
     from quill.ui.updates.started import confirm_after_start
 
     shell = getattr(app, "shell", None)
@@ -330,7 +331,7 @@ def _confirm_update_started(app: Any) -> None:
         app_key="quilllite",
         app_name=APP_NAME,
         version=installed_version(APP_VERSION, build=APP_BUILD),
-        updates_dir=app_data_dir() / "updates",
+        updates_dir=quill_shared_dir() / "updates",
         announce=getattr(target, "_announce", lambda _msg: None),
     )
 
