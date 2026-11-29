@@ -126,10 +126,10 @@ resolve in git history, `ear.md` was never committed and is summarised in the
 Cast PRD (section 23.25), and the open screen-reader checks moved to
 `docs/qa/screen-reader-checks-2026-10.md`. Likewise `wp_missing.md`, `complete2.md`, `how.md`, and the retired root
 `complete.md` resolve in git history (the walkthrough moved to
-`docs/design/wordpress-ux-walkthrough.md`). The root `report.md` is the current
-list of implementation and release-engineering work; completed rows are
-removed as they land on main. Human/live acceptance and external confirmations
-live in the root `report2.md`.
+`docs/design/wordpress-ux-walkthrough.md`). The plan and every piece of remaining work live in GitHub issues
+(the master plan issue links the parents: Scribe gaps, the GitHub Workbench, Auphonic parity,
+the documentation pass, the code review, the release program and the repository close-out);
+the root `report.md` was retired on 2026-11-29 and its last text is in git history.
 Unlike those, `codex.md <section>`
 citations (the AI plan of record: Choose Your AI, Ask, the agents) resolve on
 disk, in `docs/design/codex.md`, as do `code.md <section>` citations (agentic
