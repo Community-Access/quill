@@ -40,6 +40,9 @@ class WeatherSettings:
     # -- units (PRD 11.5) --
     temperature_unit: str = "F"
     wind_unit: str = "mph"
+    #: True once the user has picked a wind unit. Until then the unit follows the
+    #: country of the first place saved (country_units.py); after, never.
+    wind_unit_chosen: bool = False
 
     # -- Weather Now layout --
     #: Section order/visibility; a section absent from the list is hidden.
@@ -233,6 +236,7 @@ def load_settings(data_dir: Path) -> WeatherSettings:
         "refresh_on_open",
         "app_close_to_tray",
         "app_start_in_tray",
+        "wind_unit_chosen",
         "quick_include_feels_like",
         "quick_include_wind",
         "quick_include_humidity",
@@ -241,6 +245,10 @@ def load_settings(data_dir: Path) -> WeatherSettings:
     ):
         if isinstance(raw.get(f), bool):
             setattr(s, f, raw[f])
+    if "wind_unit_chosen" not in raw:
+        # A file written before the flag existed: its unit may be a choice, and a
+        # choice is never overridden, so it counts as one.
+        s.wind_unit_chosen = True
     if isinstance(raw.get("section_order"), list):
         s.section_order = [str(x) for x in raw["section_order"]]
     if isinstance(raw.get("muted_events"), list):
@@ -260,6 +268,7 @@ def save_settings(data_dir: Path, settings: WeatherSettings) -> None:
         {
             "temperature_unit": settings.temperature_unit,
             "wind_unit": settings.wind_unit,
+            "wind_unit_chosen": settings.wind_unit_chosen,
             "section_order": list(settings.section_order),
             "forecast_period_count": settings.forecast_period_count,
             "daily_outlook_days": settings.daily_outlook_days,
