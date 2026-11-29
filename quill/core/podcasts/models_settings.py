@@ -238,6 +238,7 @@ class PodcastSettings:
     chapters_speech_engine: str = ""
     #: Say so when a scan finishes. Politely, once, and never as an interruption.
     chapters_announce: bool = True
+    chapters_notes_headers: bool = True
     #: Seconds either side of a mark that **Preview** plays -- see
     #: ``chapter_edits.preview_window`` for why it is symmetrical.
     chapters_preview_seconds: int = 10
@@ -425,6 +426,7 @@ class PodcastSettings:
             "chapters_name_sections": self.chapters_name_sections,
             "chapters_speech_engine": self.chapters_speech_engine,
             "chapters_announce": self.chapters_announce,
+            "chapters_notes_headers": self.chapters_notes_headers,
             "chapters_preview_seconds": self.chapters_preview_seconds,
             "history_retention_days": self.history_retention_days,
             "download_on_metered": self.download_on_metered,
@@ -546,6 +548,7 @@ class PodcastSettings:
             chapters_name_sections=bool(data.get("chapters_name_sections", False)),
             chapters_speech_engine=str(data.get("chapters_speech_engine", "") or ""),
             chapters_announce=bool(data.get("chapters_announce", True)),
+            chapters_notes_headers=bool(data.get("chapters_notes_headers", True)),
             # Clamped, not validated: neither value is a reason to refuse to open.
             chapters_preview_seconds=max(
                 3, min(60, _coerce_int(data.get("chapters_preview_seconds"), 10))

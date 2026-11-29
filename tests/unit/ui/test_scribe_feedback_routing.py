@@ -216,6 +216,7 @@ def test_options_show_the_choices_with_their_defaults(controller: Any) -> None: 
             "Neither",
             "Play a sound",
             "Play a sound",
+            "Play a sound",
         ]
         assert section.scope.GetStringSelection().startswith("Only while a Scribe")
         section.modes[Moment.STARTED].SetSelection(1)  # Speak the action

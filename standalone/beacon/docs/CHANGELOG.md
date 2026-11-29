@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Health and sync say what they mean** (FUX-13, 2026-11-28). The Health column and
+  Details no longer show stored codes such as "availableOffline"; they read
+  "Available offline", "Online only", "Broken link" and so on, and Details says
+  what the state means and what to do. When sync is on, Details also says whether
+  a bookmark's latest change is synced or only on this computer. Saved libraries
+  and the `health:` search are unchanged.
+
 - **Sync History says when each snapshot was taken, and a rollback can be
   undone** (FUX-05, 2026-11-24). Snapshots were listed by file name
   ("sync_1732456789012.db"); each row now reads "Today at 2:05 PM, before a

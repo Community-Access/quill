@@ -63,6 +63,8 @@ __all__ = ["DocumentScribeMixin", "LiteScribeHost"]
 AREA = "scribe"
 #: What a Lite window opens itself, of Scribe's formats.
 _OPENS_HERE = ("docx", "html", "pdf", "brf", "mobi")
+#: The Next Step that hands a BRF to QUILL, whose braille view reads it by page and cell.
+BRAILLE_VIEW_STEP = "Open in QUILL (Braille View)"
 #: What QUILL Lite cannot read, and QUILL can (handed to QUILL when it is there).
 _QUILL_ONLY = ("epub",)
 #: Said once in the result sentence when an EPUB was made and QUILL is not here.
@@ -278,6 +280,9 @@ class LiteScribeHost:
                     open_step("QUILL Lite", format_id),
                     lambda f=format_id: self._open_here(job, f, ready[f]),
                 ))
+        if "brf" in ready and _quill_installed():
+            # Lite shows a BRF as plain text; QUILL has the braille view (page and cell).
+            steps.append((BRAILLE_VIEW_STEP, lambda: self._to_quill(ready["brf"])))
         if "epub" in ready and _quill_installed():
             steps.append((
                 f"Open in QUILL ({format_label('epub')})",
