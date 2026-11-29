@@ -35,6 +35,11 @@ import wx
 _log = logging.getLogger(__name__)
 
 _DLL_NAMES = ("libmpv-2.dll", "mpv-2.dll", "libmpv.dll")
+#: macOS spells the library differently; Homebrew's two prefixes (Apple
+#: Silicon, Intel) are where ``brew install mpv`` puts it. Without these a Mac
+#: found no libmpv at all and stayed silent.
+_DYLIB_NAMES = ("libmpv.2.dylib", "libmpv.dylib")
+_HOMEBREW_LIB_DIRS = (Path("/opt/homebrew/lib"), Path("/usr/local/lib"))
 _POLL_MS = 200
 
 # libmpv client API constants (client.h).
@@ -56,30 +61,36 @@ def mpv_pack_dir() -> Path:
     return managed_mpv_dir()
 
 
+def _library_names() -> tuple[str, ...]:
+    """The file names libmpv goes by on this platform (read at call time)."""
+    return _DYLIB_NAMES if sys.platform == "darwin" else _DLL_NAMES
+
+
 def find_libmpv() -> Path | None:
     """The libmpv DLL to use, or None (= stay on the wx.media backend)."""
+    names = _library_names()
     override = os.environ.get("QUILL_LIBMPV", "").strip()
     candidates: list[Path] = []
     if override:
         path = Path(override)
-        candidates += [path] if path.suffix else [path / name for name in _DLL_NAMES]
+        candidates += [path] if path.suffix else [path / name for name in names]
     # Offline Edition bundles libmpv under {app}/tools/mpv so the player finds
     # it on an air-gapped machine without the on-demand download.
     app_root = os.environ.get("QUILL_APP_ROOT", "").strip()
     if app_root:
-        candidates += [Path(app_root) / "tools" / "mpv" / name for name in _DLL_NAMES]
+        candidates += [Path(app_root) / "tools" / "mpv" / name for name in names]
     # The runtime's own folder. A Quill Radio started straight through
     # QuillVilleRuntime.exe -- a taskbar pin Windows made from the running
     # process -- has no launcher to export QUILL_APP_ROOT, and missed the
     # libmpv bundled beside the runtime (2026-09-27).
     exe_dir = Path(sys.executable).parent
-    candidates += [exe_dir / "tools" / "mpv" / name for name in _DLL_NAMES]
+    candidates += [exe_dir / "tools" / "mpv" / name for name in names]
     try:
         pack = mpv_pack_dir()
-        candidates += [pack / name for name in _DLL_NAMES]
+        candidates += [pack / name for name in names]
     except Exception:  # noqa: BLE001 - no app data dir in odd harnesses
         pass
-    candidates += [exe_dir / name for name in _DLL_NAMES]
+    candidates += [exe_dir / name for name in names]
     # Running from a source checkout: the repo's own build staging
     # (build/deps/mpv), which is where scripts/ put libmpv for the
     # installers. Without this a developer running `python -m quill.apps.radio`
@@ -93,7 +104,11 @@ def find_libmpv() -> Path | None:
 
     staged = source_tools.staged_tool_dir("mpv")
     if staged is not None:
-        candidates += [staged / name for name in _DLL_NAMES]
+        candidates += [staged / name for name in names]
+    if sys.platform == "darwin":
+        # Last: a GUI launch has no shell PATH, so Homebrew's prefixes are the
+        # fallback, as they are for ffmpeg.
+        candidates += [folder / name for folder in _HOMEBREW_LIB_DIRS for name in names]
     for candidate in candidates:
         if candidate.is_file():
             return candidate
