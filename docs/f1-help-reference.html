@@ -1521,7 +1521,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 342 audited sites (251 helped, 91 named-help).</p>
+<p>Control coverage: 350 audited sites (259 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1906,6 +1906,14 @@ list stays open and follows playback.</p>
 <p><strong>Windows titled “Chapters…”.</strong> The chapter list of this
 episode. Enter jumps straight to the highlighted chapter; the player
 keeps playing from there.</p>
+<p><strong>Windows titled “Clip Editor…”.</strong> Trim a clip. Start
+and End take a typed time; Left and Right move the edge a tenth of a
+second, Ctrl a second, Shift five; Up and Down move a word. S snaps to a
+pause, W to a word. Enter saves, Escape asks first.</p>
+<p><strong>Windows titled “Clips…”.</strong> The clips you have made,
+title first and then the time and length. Enter plays the selected clip;
+the Applications key opens loop, edit, save the audio, copy the
+transcript, the quote or the link, and delete.</p>
 <p><strong>Windows titled “Episode Filters…”.</strong> The rules that
 decide where this podcast’s new episodes go: keep everything except what
 a rule matches, or keep only what one matches. Preview tries the rules
@@ -2086,6 +2094,30 @@ return to the library without stopping.</li>
 <li><code>self.stop</code>: Stop this refresh immediately. Queued
 requests are cancelled and late results from requests already running
 are ignored. Completed checks are kept.</li>
+</ul>
+<h4
+id="clipeditordialog-quilluipodcastsclip_editor_dialogpy">ClipEditorDialog
+(<code>quill/ui/podcasts/clip_editor_dialog.py</code>)</h4>
+<ul>
+<li><code>self.preview_btn</code>: Plays exactly what saving this clip
+will write.</li>
+<li><code>save</code>: Saves the clip. Enter does the same from either
+time field.</li>
+<li><code>cancel</code>: Closes without saving. It asks first if you
+changed something.</li>
+</ul>
+<h4 id="clipswindow-quilluipodcastsclips_windowpy">ClipsWindow
+(<code>quill/ui/podcasts/clips_window.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: The clips you have made, title first and
+then the time and length. Enter plays the selected clip. The
+Applications key opens what you can do with it: loop, edit, save the
+audio, copy the transcript, the quote or the link, delete.</li>
+<li><code>self._play_btn</code>: Plays the selected clip, then returns
+to where you were.</li>
+<li><code>self._scope_btn</code>: Switches between the clips of the
+playing episode and every clip you have made.</li>
+<li><code>close_btn</code>: Closes the clips window.</li>
 </ul>
 <h4
 id="castcloseconfirmdialog-quilluipodcastsclose_confirm_dialogpy">CastCloseConfirmDialog

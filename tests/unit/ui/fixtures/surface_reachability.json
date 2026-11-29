@@ -316,6 +316,8 @@
   "quill.ui.podcasts.chapter_list_window": "reachable",
   "quill.ui.podcasts.chapter_review_dialog": "reachable",
   "quill.ui.podcasts.check_run": "reachable",
+  "quill.ui.podcasts.clip_editor_dialog": "reachable",
+  "quill.ui.podcasts.clips_window": "reachable",
   "quill.ui.podcasts.close_confirm_dialog": "reachable",
   "quill.ui.podcasts.directory_credentials_dialog": "reachable",
   "quill.ui.podcasts.downloads_dialog": "reachable",

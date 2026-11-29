@@ -575,7 +575,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 342 audited sites (251 helped, 91 named-help).
+Control coverage: 350 audited sites (259 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -761,6 +761,10 @@ Control coverage: 342 audited sites (251 helped, 91 named-help).
 
 **Windows titled "Chapters...".** The chapter list of this episode. Enter jumps straight to the highlighted chapter; the player keeps playing from there.
 
+**Windows titled "Clip Editor...".** Trim a clip. Start and End take a typed time; Left and Right move the edge a tenth of a second, Ctrl a second, Shift five; Up and Down move a word. S snaps to a pause, W to a word. Enter saves, Escape asks first.
+
+**Windows titled "Clips...".** The clips you have made, title first and then the time and length. Enter plays the selected clip; the Applications key opens loop, edit, save the audio, copy the transcript, the quote or the link, and delete.
+
 **Windows titled "Episode Filters...".** The rules that decide where this podcast's new episodes go: keep everything except what a rule matches, or keep only what one matches. Preview tries the rules against the 50 newest episodes you already have and changes nothing. A filtered episode is never deleted -- it stays in this podcast's episode list, played mark, position and download intact; it simply does not reach your Inbox or the Play Queue by itself.
 
 **Windows titled "Episodes to Keep...".** How many downloaded episodes of this one podcast to keep before the oldest are deleted. Zero keeps all of them, and it is the downloaded audio only -- nothing leaves the episode list.
@@ -847,6 +851,17 @@ Control coverage: 342 audited sites (251 helped, 91 named-help).
 - `self.status`: Shows completed feed counts and the podcasts currently being checked. Window menu, Control Tab, and Alt Tab return to the library without stopping.
 - `self.gauge`: The number of feeds checked so far.
 - `self.stop`: Stop this refresh immediately. Queued requests are cancelled and late results from requests already running are ignored. Completed checks are kept.
+#### ClipEditorDialog (`quill/ui/podcasts/clip_editor_dialog.py`)
+
+- `self.preview_btn`: Plays exactly what saving this clip will write.
+- `save`: Saves the clip. Enter does the same from either time field.
+- `cancel`: Closes without saving. It asks first if you changed something.
+#### ClipsWindow (`quill/ui/podcasts/clips_window.py`)
+
+- `self.list`: The clips you have made, title first and then the time and length. Enter plays the selected clip. The Applications key opens what you can do with it: loop, edit, save the audio, copy the transcript, the quote or the link, delete.
+- `self._play_btn`: Plays the selected clip, then returns to where you were.
+- `self._scope_btn`: Switches between the clips of the playing episode and every clip you have made.
+- `close_btn`: Closes the clips window.
 #### CastCloseConfirmDialog (`quill/ui/podcasts/close_confirm_dialog.py`)
 
 - `self._dont_ask_check`: Stops this question appearing and always does what you choose here. Preferences can set it back to Ask every time.
