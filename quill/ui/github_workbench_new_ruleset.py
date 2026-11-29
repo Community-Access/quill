@@ -15,9 +15,13 @@ from typing import Any
 
 __all__ = ["NEW_RULESET_REASONS", "NEW_RULESET_VERBS", "GitHubWorkbenchNewRulesetMixin"]
 
-NEW_RULESET_VERBS: dict[str, frozenset[str]] = {"new_ruleset": frozenset({"view"})}
+NEW_RULESET_VERBS: dict[str, frozenset[str]] = {
+    "new_ruleset": frozenset({"view"}),
+    "new_org_ruleset": frozenset({"view"}),
+}
 NEW_RULESET_REASONS: dict[str, str] = {
     "new_ruleset": "New Here in a repository's Rulesets makes one, for its administrators.",
+    "new_org_ruleset": "New Here in an organization's Rulesets makes one, for its owners.",
 }
 
 
@@ -37,6 +41,10 @@ class GitHubWorkbenchNewRulesetMixin:
         current = getattr(self.frame, "current", None)
         return self.signed_in and getattr(current, "key", "") == "repo_rulesets"
 
+    def _fits_new_org_ruleset(self, _row: object) -> bool:
+        current = getattr(self.frame, "current", None)
+        return self.signed_in and getattr(current, "key", "") == "org_rulesets"
+
     def _check_rules(
         self, title: str, prompt: str, labels: list[str], checked: list[int]
     ) -> list[int] | None:
@@ -54,6 +62,12 @@ class GitHubWorkbenchNewRulesetMixin:
         )
 
     def _do_new_ruleset(self, ref: Any, _row: object) -> None:
+        self._new_ruleset(ref, organization=False)
+
+    def _do_new_org_ruleset(self, ref: Any, _row: object) -> None:
+        self._new_ruleset(ref, organization=True)
+
+    def _new_ruleset(self, ref: Any, *, organization: bool) -> None:
         from quill.core.github.ruleset_new import (
             BRANCH_ONLY,
             ENFORCEMENT_CHOICES,
@@ -65,7 +79,7 @@ class GitHubWorkbenchNewRulesetMixin:
         )
         from quill.core.github.rulesets import summary
 
-        title = "New Ruleset"
+        title = "New Organization Ruleset" if organization else "New Ruleset"
         name = self._ask_text(title, "Name of the new ruleset, such as Protect main:")
         if not name:
             return
@@ -73,6 +87,25 @@ class GitHubWorkbenchNewRulesetMixin:
         if target_index < 0:
             return
         target = ("branch", "tag")[target_index]
+        repositories: list[str] | None = None
+        if organization:
+            covered = self._choose(
+                title,
+                f"Which repositories does {name} cover?",
+                ["Every repository", "Repositories whose names match..."],
+            )
+            if covered < 0:
+                return
+            repositories = ["~ALL"]
+            if covered == 1:
+                found = self._ask_text(
+                    title,
+                    "Repository names it covers, separated by commas, with * for any part, "
+                    "such as docs-*:",
+                )
+                repositories = [one.strip() for one in found.split(",") if one.strip()]
+                if not repositories:
+                    return
         plural = "tags" if target == "tag" else "branches"
         choices = [
             (key, f"Every {target}" if key == "~ALL" else words)
@@ -127,17 +160,19 @@ class GitHubWorkbenchNewRulesetMixin:
                 rules,
                 approvals=approvals,
                 enforcement=ENFORCEMENT_CHOICES[on][0],
+                repositories=repositories,
             )
         except RulesetRefused as exc:
             self._say(str(exc))
             return
         repository = ref.instance
-        question = f"The ruleset {name} in {repository}. {summary(body)} Make it now?"
+        where = f"the organization {repository}" if organization else repository
+        question = f"The ruleset {name} in {where}. {summary(body)} Make it now?"
         if not self._confirm(title, question):
             return
         api = self.github_api()
         self._background(
             f"make the ruleset {name}",
-            lambda: create_ruleset(api, repository, body),
+            lambda: create_ruleset(api, repository, body, organization=organization),
             lambda said: (self._say(str(said)), self.frame.reload()),
         )

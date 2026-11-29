@@ -1,4 +1,7 @@
-"""New Ruleset in one repository (GitHub PRD 18.3.1; GH-R-151's single-repository home).
+"""New Ruleset in one repository, or in an organization (GitHub PRD 18.3.1).
+
+GH-R-151's single-repository home; an organization's own Rulesets list makes
+one too (RS-2), covering every repository or the ones whose names match.
 
 Ctrl+N in a repository's Settings > Rulesets makes a ruleset from a few plain
 questions: its name, whether it guards branches or tags, which ones, the rules
@@ -79,8 +82,13 @@ def ruleset_request(
     *,
     approvals: int = 1,
     enforcement: str = "active",
+    repositories: Sequence[str] | None = None,
 ) -> dict[str, object]:
-    """The body GitHub's POST takes; raises :class:`RulesetRefused` before anything is sent."""
+    """The body GitHub's POST takes; raises :class:`RulesetRefused` before anything is sent.
+
+    *repositories* is for an organization ruleset: the repository names it covers (``~ALL``
+    for every one, or names with ``*``). None is a repository's own ruleset.
+    """
     name = name.strip()
     if not name:
         raise RulesetRefused("A ruleset needs a name.")
@@ -118,39 +126,56 @@ def ruleset_request(
             })
         else:
             made.append({"type": rule})
+    conditions: dict[str, object] = {
+        "ref_name": {"include": [_ref(target, include)], "exclude": []}
+    }
+    if repositories is not None:
+        names = [one.strip() for one in repositories if one.strip()]
+        if not names:
+            raise RulesetRefused("Name the repositories it covers, or choose every repository.")
+        conditions["repository_name"] = {"include": names, "exclude": []}
     return {
         "name": name,
         "target": target,
         "enforcement": enforcement,
-        "conditions": {"ref_name": {"include": [_ref(target, include)], "exclude": []}},
+        "conditions": conditions,
         "rules": made,
     }
 
 
-def create_ruleset(api: GitHubApi, repo: str, body: Mapping[str, Any]) -> str:
-    """Make the ruleset in *repo*; the sentence says what GitHub made, from its answer."""
+def create_ruleset(
+    api: GitHubApi, repo: str, body: Mapping[str, Any], *, organization: bool = False
+) -> str:
+    """Make the ruleset in *repo* (or, with *organization*, in that organization).
+
+    The sentence says what GitHub made, from its answer.
+    """
     name = str(body.get("name") or "")
+    path = f"/orgs/{repo}/rulesets" if organization else f"/repos/{repo}/rulesets"
+    where = f"the organization {repo}" if organization else repo
     try:
-        existing = api.rest("GET", f"/repos/{repo}/rulesets", query={"per_page": "100"}).data
+        existing = api.rest("GET", path, query={"per_page": "100"}).data
     except GitHubRestError as exc:
-        raise RulesetRefused(f"the rulesets of {repo} could not be read first ({exc})") from exc
+        raise RulesetRefused(f"the rulesets of {where} could not be read first ({exc})") from exc
     for entry in existing if isinstance(existing, list) else ():
         if isinstance(entry, Mapping) and str(entry.get("name") or "").casefold() == (
             name.casefold()
         ):
-            raise RulesetRefused(f"{repo} already has a ruleset called {entry.get('name')}.")
+            raise RulesetRefused(f"{where} already has a ruleset called {entry.get('name')}.")
     try:
-        made = api.rest("POST", f"/repos/{repo}/rulesets", body=dict(body)).data
+        made = api.rest("POST", path, body=dict(body)).data
     except GitHubRestError as exc:
         if exc.status in (401, 403):
             raise RulesetRefused(
-                "GitHub refused it; a ruleset needs admin access, and on a private repository "
-                "a GitHub Pro or Team plan."
+                "GitHub refused it; an organization ruleset needs an organization owner."
+                if organization
+                else "GitHub refused it; a ruleset needs admin access, and on a private "
+                "repository a GitHub Pro or Team plan."
             ) from exc
         raise RulesetRefused(str(exc)) from exc
     # An answer without the ruleset's rules says nothing about them; read the request.
     answer = made if isinstance(made, Mapping) and "rules" in made else body
     said = summary(answer)
     if said == summary(body):  # the question before it already read it out (GATE-13)
-        return f"Made the ruleset {name} in {repo}, as described."
-    return f"Made the ruleset {name} in {repo}, but GitHub has it as: {said}"
+        return f"Made the ruleset {name} in {where}, as described."
+    return f"Made the ruleset {name} in {where}, but GitHub has it as: {said}"

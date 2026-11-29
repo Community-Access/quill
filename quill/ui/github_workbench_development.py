@@ -50,6 +50,11 @@ from quill.ui.github_workbench_batch_merge import (
     BATCH_MERGE_VERBS,
     GitHubWorkbenchBatchMergeMixin,
 )
+from quill.ui.github_workbench_branch_protection import (
+    BRANCH_PROTECTION_REASONS,
+    BRANCH_PROTECTION_VERBS,
+    GitHubWorkbenchProtectionMixin,
+)
 from quill.ui.github_workbench_code_scanning import (
     CODE_SCANNING_REASONS,
     CODE_SCANNING_VERBS,
@@ -257,6 +262,7 @@ DEVELOPMENT_VERBS: dict[str, frozenset[str]] = {
     **RUN_MORE_VERBS,
     **ENVIRONMENT_VERBS,
     **NEW_RULESET_VERBS,
+    **BRANCH_PROTECTION_VERBS,
     **PULL_REVIEW_VERBS,
     **PAGES_VERBS,
     **PROJECT_ADMIN_VERBS,
@@ -302,6 +308,7 @@ DEVELOPMENT_REASONS: dict[str, str] = {
     **RUN_MORE_REASONS,
     **ENVIRONMENT_REASONS,
     **NEW_RULESET_REASONS,
+    **BRANCH_PROTECTION_REASONS,
     **PULL_REVIEW_REASONS,
     **PAGES_REASONS,
     **PROJECT_ADMIN_REASONS,
@@ -345,6 +352,7 @@ class GitHubWorkbenchDevelopmentMixin(
     GitHubWorkbenchRunMoreMixin,
     GitHubWorkbenchEnvironmentsMixin,
     GitHubWorkbenchNewRulesetMixin,
+    GitHubWorkbenchProtectionMixin,
     GitHubWorkbenchPullReviewsMixin,
     GitHubWorkbenchPagesMixin,
     GitHubWorkbenchProjectAdminMixin,

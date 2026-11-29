@@ -1108,6 +1108,39 @@
    ]
   ]
  },
+ "org_ruleset.bypass_others": {
+  "clear": [
+   [
+    "PUT",
+    "/orgs/acme/rulesets/9",
+    {
+     "bypass_actors": [],
+     "rules": []
+    }
+   ]
+  ],
+  "set": [
+   [
+    "PUT",
+    "/orgs/acme/rulesets/9",
+    {
+     "bypass_actors": [
+      {
+       "actor_id": 12,
+       "actor_type": "Team",
+       "bypass_mode": "always"
+      },
+      {
+       "actor_id": 7,
+       "actor_type": "Integration",
+       "bypass_mode": "pull_request"
+      }
+     ],
+     "rules": []
+    }
+   ]
+  ]
+ },
  "org_ruleset.bypass_roles": {
   "clear": [
    [
@@ -3295,6 +3328,39 @@
        "type": "pull_request"
       }
      ]
+    }
+   ]
+  ]
+ },
+ "ruleset.bypass_others": {
+  "clear": [
+   [
+    "PUT",
+    "/repos/owner/repo/rulesets/9",
+    {
+     "bypass_actors": [],
+     "rules": []
+    }
+   ]
+  ],
+  "set": [
+   [
+    "PUT",
+    "/repos/owner/repo/rulesets/9",
+    {
+     "bypass_actors": [
+      {
+       "actor_id": 12,
+       "actor_type": "Team",
+       "bypass_mode": "always"
+      },
+      {
+       "actor_id": 7,
+       "actor_type": "Integration",
+       "bypass_mode": "pull_request"
+      }
+     ],
+     "rules": []
     }
    ]
   ]

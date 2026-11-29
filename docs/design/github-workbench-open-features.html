@@ -265,7 +265,7 @@ audit</a>. QUILL Lite opens the same shared Workbench frame
 (<code>quill/apps/lite_github_workbench.py</code>), so a feature built
 once reaches both editors; no row below needs a separate Lite build.</p>
 <h2 id="result-in-one-paragraph">Result in one paragraph</h2>
-<p>Most of the list has shipped. Of 49 rows, 27 are done, 18 are partly
+<p>Most of the list has shipped. Of 49 rows, 29 are done, 16 are partly
 done, 2 are not started (Integration handoffs, GX14b, and the
 documentation pass) and 2 are obsolete. The “done” rows that lacked a
 test were closed by slice K. The open work is small and spread out: the
@@ -802,21 +802,29 @@ window)</td>
 <code>test_lifecycle_branches.py::test_a_ruleset_changed_on_github_since_it_opened_is_a_conflict_and_nothing_is_sent</code>.
 Closed by slice K: <code>test_repository_ruleset_delete.py</code> (the
 repository delete at its own path, a refusal is not reported done,
-adding a bypass role keeps teams and apps). Adding a team or app as a
-new bypass actor is not offered by the sheet and stays slice C’s
-question</td>
-<td>S (slice C)</td>
+adding a bypass role keeps teams and apps). Bypass actor built in slice
+C (2026-11-28): the Bypass page has a Teams and apps that may bypass
+list (<code>team 12</code>, <code>app 7 (pull requests only)</code>);
+<code>test_github_policy_slice.py::test_adding_a_team_and_an_app_sends_them_and_keeps_the_roles</code>,
+<code>::test_a_bypass_line_that_is_not_a_team_or_an_app_is_refused_before_anything_is_sent</code></td>
+<td>S</td>
 <td><code>resource_specs_admin.py</code>, <code>rulesets.py</code></td>
 <td>none</td>
 </tr>
 <tr>
 <td>RS-2</td>
 <td>Organization rulesets</td>
-<td>Partly</td>
+<td>Done</td>
 <td>Open and save
 (<code>test_an_organization_ruleset_opens_from_its_row_and_saves_whole_to_the_org</code>),
-delete, and Promote create one. Missing: a stand-alone New Organization
-Ruleset (<code>ruleset_new.py</code> is repository only)</td>
+delete, and Promote create one. New Organization Ruleset built in slice
+C (2026-11-28): Ctrl+N in an organization’s Rulesets asks for the
+repositories it covers (every one, or by name pattern) and posts to
+<code>/orgs/{org}/rulesets</code>, said from GitHub’s reply;
+<code>test_github_policy_slice.py::test_an_organization_ruleset_is_posted_to_the_organization_and_said_from_the_answer</code>,
+<code>test_github_workbench_policy_ui.py::test_new_organization_ruleset_asks_which_repositories_then_posts_to_the_organization</code>.
+Tested against recorded fakes; a live run waits for Jeff’s test
+organization</td>
 <td>M</td>
 <td><code>ruleset_new.py</code>, <code>resource_specs_admin.py</code>,
 <code>github_workbench_new_ruleset.py</code></td>
@@ -825,11 +833,14 @@ Ruleset (<code>ruleset_new.py</code> is repository only)</td>
 <tr>
 <td>RS-3</td>
 <td>Classic branch protection: create and remove</td>
-<td>Partly</td>
+<td>Done</td>
 <td>Read and whole write (<code>branch_protection.py</code>;
 <code>test_classic_protection_keeps_who_may_push_and_sends_signatures_apart</code>).
-Missing: create or remove protection from the Workbench (only the legacy
-provider can remove it)</td>
+Create and remove built in slice C (2026-11-28): Protect Branch… and
+Remove Protection… on a branch’s row; removal re-reads first and is a
+conflict if the protection changed, and is confirmed by a second read;
+<code>test_github_policy_slice.py::test_protection_changed_since_it_was_read_is_a_conflict_and_nothing_is_sent</code>,
+<code>::test_removing_protection_confirms_from_a_second_read</code></td>
 <td>S to M</td>
 <td><code>branch_protection.py</code>, <code>sheets_rules.py</code></td>
 <td>RS-2</td>

@@ -7,7 +7,8 @@ apart under GATE-11. The rules are :mod:`quill.core.radio.search_cues`:
   window owns and stops the moment the scan ends or the window closes;
 * the name a stream reports while it is checked, shown in the status line and
   spoken at most once every two seconds; and
-* the cue that goes with how a scan ended (nothing found, or could not finish).
+* the cue that goes with how a scan ended (nothing found, could not finish, or
+  a long scan that found streams).
 
 One switch, ``find_streams_sounds`` in Preferences, turns the three cues off. It
 never turns off a sentence.
@@ -15,15 +16,17 @@ never turns off a sentence.
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from quill.core.radio import search_cues as cues
 from quill.core.sound_events import SoundEvent
 
-#: The three cues this window can post: the working cue from the timer, and the
-#: other two as the answer to how a scan ended (``outcome_cue``).
+#: The four cues this window can post: the working cue from the timer, and the
+#: other three as the answer to how a scan ended (``outcome_cue``).
 CUES = (
     SoundEvent.RADIO_SEARCH_WORKING,
+    SoundEvent.RADIO_SEARCH_DONE,
     SoundEvent.RADIO_SEARCH_EMPTY,
     SoundEvent.RADIO_SEARCH_FAILED,
 )
@@ -47,6 +50,7 @@ class CuesMixin:
 
     def _start_cues(self) -> None:
         self._titles.reset()
+        self._scan_started = time.monotonic()
         if self._cues_on():
             self._cue_timer.Start(cues.CUE_INTERVAL_MS)
 
@@ -84,4 +88,27 @@ class CuesMixin:
             self._announce(sentence)
 
     def _outcome_sound(self, *, failed: bool, found: int) -> str:
-        return cues.outcome_cue(failed=failed, found=found, enabled=self._cues_on())
+        started = getattr(self, "_scan_started", None)
+        seconds = time.monotonic() - started if started is not None else 0.0
+        return cues.outcome_cue(
+            failed=failed, found=found, enabled=self._cues_on(), seconds=seconds
+        )
+
+    # -- saying things (a sentence, and the cue that goes with it) --------------
+
+    def _say(self, text: str) -> None:
+        """Show *text* in the status line and say it, once."""
+        self._status.SetLabel(text)
+        self._announce(text)
+
+    def _say_after(self, text: str, sound: str = "", *, show: bool = True) -> None:
+        """Say *text* once the focus change before it has been read; with
+        *show*, put it in the status line too (a scan sets its own, fuller one)."""
+        if not text:
+            return
+        if show:
+            self._status.SetLabel(text)
+        if sound:
+            self._wx.CallAfter(self._announce, text, sound=sound)
+        else:
+            self._wx.CallAfter(self._announce, text)
