@@ -181,7 +181,11 @@ class GitHubWorkbenchAcrossNamesMixin(
         kind = NAME_LOADERS[loader]
         repositories, note = self.across_scope()
         read_at = time.strftime("%H:%M UTC", time.gmtime())
-        found = survey(self.github_api(), kind, repositories, read_at=read_at)
+        local = None
+        if kind == "lists":
+            kept = self._favorite_store().favorite_repositories
+            local = {"favorites": {r.casefold() for r in kept}}
+        found = survey(self.github_api(), kind, repositories, read_at=read_at, local=local)
         if not hasattr(self, "_across_surveys"):
             self._across_surveys: dict[str, Any] = {}
         self._across_surveys[kind] = found
@@ -192,6 +196,12 @@ class GitHubWorkbenchAcrossNamesMixin(
             )
             for row in found.rows
         ]
+
+    def _favorite_store(self) -> Any:
+        from quill.core.github.navigation_state import account_key_for_token
+        from quill.core.github.tracked_accounts import TrackedAccounts
+
+        return TrackedAccounts.load(account_key_for_token(getattr(self.items, "token", None)))
 
     def load_fleet(self) -> list[ExploreRow]:
         from quill.core.github.across_fleet import read_fleet

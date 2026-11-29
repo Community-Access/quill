@@ -57,7 +57,10 @@ PAGES_ROWS = (BUILD, SOURCE, DOMAIN, HTTPS, STATUS)
 
 STARRED = "Starred"
 WATCH = "Watch level"
-LIST_ROWS = (STARRED, WATCH)
+FAVORITE = "Favorite"
+FAVORITE_WORD = "a favorite"
+NOT_FAVORITE_WORD = "not a favorite"
+LIST_ROWS = (STARRED, WATCH, FAVORITE)
 
 _WORKFLOW_SOURCE = "none, a workflow builds it"
 _NO_DOMAIN = "none"
@@ -124,20 +127,27 @@ def _is_starred(api: Any, repo: str) -> bool:
         raise
 
 
-def _lists(api: Any, repo: str) -> list[Copy]:
+def _lists(api: Any, repo: str, local: Mapping[str, Any]) -> list[Copy]:
     star = "starred" if _is_starred(api, repo) else "not starred"
-    return [
+    found = [
         Copy(repo, STARRED, (("value", star),), "star"),
         Copy(repo, WATCH, (("value", _watch_level(api, repo)),), "watch"),
     ]
+    favorites = local.get("favorites")
+    if favorites is not None:  # this computer's list; absent when the caller has no store
+        word = FAVORITE_WORD if repo.casefold() in favorites else NOT_FAVORITE_WORD
+        found.append(Copy(repo, FAVORITE, (("value", word),), "favorite"))
+    return found
 
 
-def read_copies(api: Any, kind: str, repo: str) -> list[Copy]:
+def read_copies(
+    api: Any, kind: str, repo: str, local: Mapping[str, Any] | None = None
+) -> list[Copy]:
     """*kind*'s copies in *repo*. Raises on a refusal, which the survey says per repository."""
     if kind == "pages":
         return _pages(api, repo)
     if kind == "lists":
-        return _lists(api, repo)
+        return _lists(api, repo, local or {})
     raise ValueError(f"Unknown kind {kind!r}.")
 
 
@@ -317,6 +327,8 @@ def plan_lists_same(survey: Survey, row: ByNameRow, winner: Sequence[tuple[str, 
             steps.append(Step(copy.repository, "skip", after=f"already {value}", copy=copy))
             continue
         note = " (a star is public: it shows on your profile)" if value == "starred" else ""
+        if row.name == FAVORITE:
+            note = " (a shortcut on this computer; GitHub is not told)"
         steps.append(
             Step(
                 copy.repository,
@@ -331,17 +343,12 @@ def plan_lists_same(survey: Survey, row: ByNameRow, winner: Sequence[tuple[str, 
     return Plan(survey.kind, row.name, "Make the same", tuple(steps))
 
 
-def _list_now(api: Any, repo: str, row: str) -> str:
+def _list_now(api: Any, repo: str, row: str, store: Any = None) -> str:
+    if row == FAVORITE:
+        return FAVORITE_WORD if store.is_favorite_repository(repo) else NOT_FAVORITE_WORD
     if row == STARRED:
         return "starred" if _is_starred(api, repo) else "not starred"
     return _watch_level(api, repo)
-
-
-def _lists_changed(api: Any, plan: Plan, step: Step) -> str:
-    copy = step.copy
-    if copy is not None and _list_now(api, step.repository, plan.name) != copy.prop("value"):
-        return "it was changed on GitHub since you looked"
-    return ""
 
 
 def _lists_run(api: Any, plan: Plan, step: Step) -> Outcome:
@@ -372,8 +379,32 @@ def _lists_run(api: Any, plan: Plan, step: Step) -> Outcome:
     return said, LogEntry("repository", ident, target, said, (), False, proven)
 
 
-def apply_lists(api: Any, plan: Plan) -> list[Result]:
-    """Run a lists plan, one result per repository. Runs off the UI thread."""
+def apply_lists(api: Any, plan: Plan, store: Any = None) -> list[Result]:
+    """Run a lists plan, one result per repository. Runs off the UI thread.
+
+    *store* is this computer's TrackedAccounts, which the Favorite row reads and
+    changes; GitHub is never told about a favorite.
+    """
     from quill.core.github.across_changes import apply
 
-    return apply(api, plan, runner=_lists_run, check=_lists_changed)
+    def changed(_api: Any, plan: Plan, step: Step) -> str:
+        copy = step.copy
+        now = _list_now(api, step.repository, plan.name, store)
+        if copy is not None and now != copy.prop("value"):
+            where = "" if plan.name == FAVORITE else " on GitHub"
+            return f"it was changed{where} since you looked"
+        return ""
+
+    def run(_api: Any, plan: Plan, step: Step) -> Outcome:
+        copy = step.copy
+        if copy is None or step.action != "update":
+            raise ValueError(f"Your lists cannot {step.action}.")
+        value = dict(step.body).get("value", "")
+        repo = step.repository
+        if plan.name == FAVORITE:
+            said = store.set_favorite_repository(repo, value == FAVORITE_WORD)
+            ident = (("repo", repo),)
+            return said, LogEntry("repository", ident, f"{repo} favorite", said, (), False, True)
+        return _lists_run(api, plan, step)
+
+    return apply(api, plan, runner=run, check=changed)

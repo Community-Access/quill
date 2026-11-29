@@ -394,6 +394,7 @@ def survey(
     repositories: Sequence[str],
     *,
     read_at: str = "",
+    local: Mapping[str, Any] | None = None,
 ) -> Survey:
     """Read *kind* from every repository; each answers for itself. Runs off the UI thread."""
     if kind not in KINDS or kind == "alerts":
@@ -401,7 +402,9 @@ def survey(
     chosen = list(dict.fromkeys(r for r in (s.strip() for s in repositories) if r))
 
     admins: dict[str, bool | None] = {}
-    memo: dict[str, Any] = {}  # what one owner answers for all its repositories (packages)
+    memo: dict[str, Any] = dict(
+        local or {}
+    )  # what one owner answers for all its repositories (packages)
 
     def one(repo: str) -> tuple[str, list[Copy], bool | None, str]:
         try:

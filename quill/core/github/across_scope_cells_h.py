@@ -19,14 +19,14 @@ def cells_h() -> dict[str, dict[str, tuple[str, str]]]:
             "list": (
                 "across_variants",
                 "Your Lists by Name: for each repository in the set, whether you starred it "
-                "and how you watch it. Saved replies belong to no repository, and favorites "
-                "live on this computer; Repositories > Favorites, Saved Searches and Watches "
-                "list everything you have.",
+                "how you watch it and whether it is a favorite on this computer. A saved reply "
+                "belongs to no repository, and GitHub's API cannot write one.",
             ),
             "variants": ("across_variants", "Each state, with the repositories that have it."),
             "make_same": (
                 "across_make_same",
-                "Star or unstar every repository, or give them all one watch level, after the "
+                "Star or unstar every repository, give them all one watch level, or make them "
+                "all favorites, after the "
                 "preview; a star is public, and Releases only cannot be set through GitHub's "
                 "API.",
             ),

@@ -59,6 +59,9 @@ class GitHubWorkbenchAcrossFilesMixin:
     def github_api(self) -> Any:
         raise NotImplementedError
 
+    def _favorite_store(self) -> Any:
+        raise NotImplementedError
+
     def _fits_across_compare_config(self, row: object) -> bool:
         return kind_of(row) in FILE_KINDS
 
@@ -164,7 +167,8 @@ class GitHubWorkbenchAcrossFilesMixin:
         if plan.kind == "lists":
             from quill.core.github.across_pages_lists import apply_lists
 
-            return lambda: apply_lists(api, plan)
+            store = self._favorite_store() if plan.name == "Favorite" else None
+            return lambda: apply_lists(api, plan, store)
         return None
 
     @staticmethod

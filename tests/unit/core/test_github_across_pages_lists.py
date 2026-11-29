@@ -279,3 +279,30 @@ def test_the_matrix_offers_pages_and_your_lists_across_every_scope() -> None:
             cell = cells[("by_name", kind, scope, op)]
             assert cell.supported and cell.verb == verb, (kind, scope, op)
     assert not classify("by_name", "pages", "repository_set", "delete").supported
+
+
+def test_favorites_are_this_computers_list_and_github_is_never_told() -> None:
+    from quill.core.github.tracked_accounts import TrackedAccounts
+
+    class Store:
+        favorite_repositories = ["o/a"]
+        is_favorite_repository = TrackedAccounts.is_favorite_repository
+        set_favorite_repository = TrackedAccounts.set_favorite_repository
+
+        def save(self) -> None:
+            pass
+
+    store = Store()
+    api = FakeApi()
+    local = {"favorites": {"o/a"}}
+    found = survey(api, "lists", SET, local=local)
+    row = _row(found, "Favorite")
+    assert row.sentence() == "Favorite: not a favorite in 3, a favorite in 1"
+    plan = plan_lists_same(found, row, (("value", "a favorite"),))
+    assert "GitHub is not told" in plan.preview()
+    results = apply_lists(api, plan, store)
+    assert all(r.ok for r in results)
+    assert sorted(store.favorite_repositories) == sorted(SET)
+    assert api.sent == []  # nothing went to GitHub
+    # Without a store (no local list passed) the row is simply absent.
+    assert survey(api, "lists", SET).row("Favorite") is None

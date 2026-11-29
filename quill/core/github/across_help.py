@@ -186,11 +186,13 @@ ACROSS_NODE_HELP: dict[str, str] = {
         "only read."
     ),
     ":across_by_lists": (
-        "Your Lists by Name: for each repository in the set, whether you starred it and how "
-        "you watch it. Make Them the Same stars or unstars every repository, or gives them "
-        "all one watch level, after the preview. A star is public and shows on your GitHub "
-        "profile. GitHub's API cannot set Releases only. Saved replies belong to no "
-        "repository, and favorites live on this computer, so they are not here."
+        "Your Lists by Name: for each repository in the set, whether you starred it, how "
+        "you watch it, and whether it is a favorite on this computer. Make Them the Same "
+        "stars or unstars every repository, gives them all one watch level, or makes them "
+        "all favorites, after the preview. A star is public and shows on your GitHub "
+        "profile; a favorite never leaves this computer. GitHub's API cannot set Releases "
+        "only. A saved reply belongs to no repository and GitHub's API cannot write one, "
+        "so it is not here."
     ),
     ":across_fleet": (
         "Fleet: one line per repository in the set: the exact revision of its default "

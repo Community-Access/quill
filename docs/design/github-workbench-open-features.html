@@ -903,13 +903,15 @@ empty; <code>test_held_back_writes_say_why_and_are_not_done</code>,
 (2026-11-29): <code>across_pages_lists.py</code> adds Pages by Name
 (Build, Branch and folder, Custom domain, Enforce HTTPS, Status; Make
 Them the Same, and Add to Missing turns Pages on) and Your Lists by Name
-(starred and watch level; Make Them the Same);
+(starred, watch level and local favorite; Make Them the Same, favorites
+kept on this computer and never sent to GitHub);
 <code>test_github_across_pages_lists.py</code>,
 <code>test_github_workbench_across_files_ui.py::test_a_pages_row_is_made_the_same_and_pages_is_turned_on_where_missing</code>,
 <code>::test_your_lists_star_the_whole_set_after_the_preview</code>.
-Saved replies and favorites are not per repository (a saved reply has no
-API write, favorites are local), so they are not part of an
-across-repositories view</td>
+Saved replies are the one list not built: they belong to the account,
+not a repository, and GitHub’s REST and GraphQL APIs have no write for
+them (<code>comment_compose.py</code> reads them), so there is nothing
+to apply by name</td>
 <td>M each</td>
 <td><code>across_scope_matrix.py</code>, <code>across_by_name.py</code>,
 <code>across_more_kinds.py</code>,

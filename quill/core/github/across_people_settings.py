@@ -143,7 +143,7 @@ def read_place_copies(
     if kind in ("pages", "lists"):
         from quill.core.github.across_pages_lists import read_copies
 
-        return read_copies(api, kind, repo)
+        return read_copies(api, kind, repo, memo)
     raise ValueError(f"Unknown kind {kind!r}.")
 
 
