@@ -9,6 +9,7 @@ indistinguishable in shape from live-served ones.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
 
 from quill.core.radio.catalog import read as catalog_read
@@ -304,3 +305,33 @@ def test_a_book_listed_twice_keeps_its_first_listing(tmp_path: Path) -> None:
     store.close()
     assert count == 2
     assert rows == [("b1", "First"), ("b2", "Other")]
+
+
+def test_a_refresh_told_to_stop_gives_up_at_the_next_page_and_swaps_nothing(
+    tmp_path: Path,
+) -> None:
+    """Closing Radio mid-download: the worker must come back, or the process
+    outlives its window until the whole fetch is done (the 20-30 s exit)."""
+    store = CatalogStore(tmp_path)
+    refresh([_spec([_row("a")])], store, now=1000.0)
+    pages_asked: list[int] = []
+    stop = False
+
+    def pages() -> Iterable[list[StationRow]]:
+        nonlocal stop
+        for number in range(1, 50):
+            pages_asked.append(number)
+            yield [_row(f"n{number}")]
+            stop = True  # the window closes while page 1 is being handled
+
+    summary = refresh(
+        [SourceSpec("radio_browser", "RB", pages)],
+        store,
+        now=90000.0,
+        should_stop=lambda: stop,
+    )
+    assert pages_asked == [1, 2]  # page 2 was fetched, then it gave up: no page 3
+    assert not summary.changed_anything
+    store.reopen_if_stale()
+    assert [r.key for r in store.top_voted()] == ["a"]  # nothing was swapped in
+    store.close()

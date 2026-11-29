@@ -8,6 +8,9 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [Unreleased] - 2026-11-07
 
+### Radio now closes promptly (2026-11-28)
+
+- **Exit no longer waits for a station-catalogue download.** After File > Exit the window went away but the program could stay running for 20 to 30 seconds while a catalogue refresh finished downloading. Closing now tells that refresh to stop at its next page and to leave your catalogue exactly as it was.
 ### Find Streams: your catalogue first, and a sound when a long scan is done (2026-11-28)
 
 - **A station name is matched in your local station catalogue before anything is asked of the internet.** If the catalogue on this computer holds the station, Find Streams lists it at once and contacts nothing. Those rows say "Not checked" and that they came from the catalogue; Test checks one before you use it. If the catalogue holds nothing, or is switched off, the public directories are asked exactly as before.

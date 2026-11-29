@@ -63,6 +63,10 @@ def run_radio_shutdown(app: Any) -> None:
         ("reminders", getattr(getattr(app, "_reminder_monitor", None), "stop", None)),
     ):
         report.step(name, BEST_EFFORT, action)
+    # A catalogue refresh still downloading would keep the process alive after
+    # the window is gone (a pool worker is joined at interpreter exit); this
+    # makes it give up at its next page, and swap nothing in.
+    report.step("catalog_refresh", BEST_EFFORT, lambda: _stop_catalog_refresh(app))
     report.step("tasks", BACKGROUND, lambda: app._task_manager.shutdown(wait=False))
     report.step(
         "radio_history",
@@ -75,6 +79,12 @@ def run_radio_shutdown(app: Any) -> None:
     report.step("second_output", BEST_EFFORT, lambda: _stop_second_output(app))
     report.step("tray", BEST_EFFORT, lambda: app._remove_tray_icon())
     report.persist(app_data_dir())
+
+
+def _stop_catalog_refresh(app: Any) -> None:
+    from quill.ui.radio import catalog_ui
+
+    catalog_ui.pause(app)
 
 
 def _stop_scrobbling(app: Any) -> None:
