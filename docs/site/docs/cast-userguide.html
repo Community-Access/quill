@@ -1373,12 +1373,24 @@ the transcript or by listening for pauses, ends with “estimated”, so you
 can tell it from one the podcast published.</p>
 <p>To see the whole list:</p>
 <ol type="1">
-<li>Arrow to the episode and press <strong>Shift+F10</strong> or the
-Applications key.</li>
-<li>Choose <strong>Chapters…</strong>. The list shows each chapter’s
-name and where it starts.</li>
-<li>Arrow to one and press Enter, or <strong>Jump To Chapter</strong>
-(Alt+J), to go there.</li>
+<li>Press <strong>Ctrl+Alt+L</strong> while an episode plays (Episode
+&gt; <strong>Chapter List…</strong>), or arrow to an episode, press
+<strong>Shift+F10</strong> or the Applications key and choose
+<strong>Chapters…</strong>.</li>
+<li>The Chapter List opens as its own window and stays open while you
+listen. Each row says the chapter’s name first, then where it starts,
+how long it is and its place: “Listener mail, 12:34, 6 minutes 30
+seconds, 3 of 12”. The chapter playing says “playing” and one you have
+listened past says “heard”. The marks move as play goes on; your place
+in the list does not.</li>
+<li>Arrow to one and press Enter to play from its start. Type a title to
+jump to it. Hold Shift or Ctrl to pick several chapters at once.</li>
+<li>Press the Applications key (or Shift+F10) on a chapter for the
+things you can do with it: <strong>Play</strong> (from here, this
+chapter only, loop it, replay the last 30 seconds),
+<strong>Skip</strong> (skip it now, skip while playing, stop skipping,
+mark heard or not heard), <strong>Share</strong> (copy its title and
+time, copy the link at that time) and <strong>Details</strong>.</li>
 </ol>
 <p>Cast finds chapters in several places: a list the podcast published
 (either a chapters file or chapters written into the feed itself), marks
@@ -1396,16 +1408,16 @@ for</strong>.</p>
 <p>Every episode of a podcast has a sponsor chapter you never want to
 hear. You can tell Cast to skip it.</p>
 <ol type="1">
-<li>While the episode plays, open its <strong>Chapters…</strong> list as
-above.</li>
-<li>Arrow to the chapter you want to miss and press <strong>Skip This
-Chapter</strong> (Alt+S). The button changes to <strong>Stop Skipping
-This Chapter</strong>, in case you change your mind.</li>
+<li>While the episode plays, open the Chapter List as above.</li>
+<li>Arrow to the chapter you want to miss, press the Applications key
+and choose Skip &gt; <strong>Skip While Playing</strong>. Choose it
+again to change your mind.</li>
 <li>Mark as many as you like, then close the list.</li>
 </ol>
 <p>When playback reaches a marked chapter, Cast says “Skipping chapter”
-and its name, and jumps past it. <strong>Skip Nothing</strong> (Alt+N)
-clears every mark at once.</p>
+and its name, and jumps past it. Skip &gt; <strong>Stop Skipping
+Any</strong> clears every mark at once. To leave just the chapter that
+is playing, choose <strong>Skip This Chapter Now</strong>.</p>
 <p>The marks last for this listening session only, so tomorrow’s episode
 starts with a clean slate.</p>
 <p>For a chapter that turns up in every episode, such as “Sponsor” or
@@ -1797,12 +1809,19 @@ menu), and the same keys work in all three:</p>
 <ul>
 <li><strong>H</strong> and <strong>Shift+H</strong> move to the next and
 previous heading.</li>
-<li><strong>Tab</strong> and <strong>Shift+Tab</strong> move from link
-to link. Cast says the link’s name, such as “Link, Jane and Co”. Press
-<strong>Enter</strong> to open it in your browser.</li>
-<li>A <strong>timestamp</strong> such as 12:34 is a link too. Cast says
-“Timestamp, 12 minutes 34 seconds”. Press Enter and the episode plays
-from there.</li>
+<li>The notes are ordinary text: links and times are not Tab stops, so
+one <strong>Tab</strong> leaves the notes. Arrow to a link and press
+<strong>Enter</strong> to open it in your browser;
+<strong>Alt+L</strong> in Now Playing lists every link.</li>
+<li>A <strong>timestamp</strong> such as 12:34 is a link too. Arrow to
+it and press Enter and the episode plays from there.</li>
+<li>Where an episode has chapters and its notes list them as rows of
+time and title, Now Playing shows each as a header line, title first,
+then the time (“Listener mail, 12:34”), and leaves out the publisher’s
+own row so a chapter is not listed twice. Turn this off in Podcast
+Settings, Chapters, <strong>Show chapters as headers in the show
+notes</strong>. <strong>Alt+C</strong> in the notes moves to the chapter
+list.</li>
 <li><strong>Ctrl+F</strong> finds text in the notes, and
 <strong>F3</strong> finds the next match.</li>
 </ul>
@@ -3473,7 +3492,12 @@ appear while it is downloading.</li>
 <li><strong>Remove Downloaded Copy</strong> deletes the file and keeps
 the episode. You can download it again later.</li>
 </ul>
-<p>On a podcast’s menu, <strong>Download All Episodes</strong> downloads
+<p>The episode’s Status says where its audio is: “Downloaded”,
+“Downloading”, “Queued”, “Paused” or “Streaming”. A download that
+stopped says “Download failed, will stream:” and why, such as a full
+disk. A downloaded file that was deleted or moved outside Cast says
+“File missing, will stream”; Download Episode gets it again. On a
+podcast’s menu, <strong>Download All Episodes</strong> downloads
 everything it has not got yet, and <strong>Remove All
 Downloads…</strong> deletes its files and keeps its episodes and your
 place in them.</p>
