@@ -78,6 +78,14 @@ station's real stream, and the address box also reads podcast feeds, Internet
 Archive items and open directories of audio files. These ideas come from
 StreamSift, by Andre Louis. See "Find Streams".
 
+### Browse by place
+
+**By Place** in Browse Stations walks the world the way a map does: a country,
+then a city, then the stations around it, with **Random station from** that city
+as the first row. There is no "near me" that reads your location; you choose the
+city, so nothing about where you are leaves your computer. It is built on Radio
+Browser, the free, open directory Quill Radio already uses.
+
 ### Chapters, and where you are
 
 Chapters read their title first, then their time and place, and a streamed

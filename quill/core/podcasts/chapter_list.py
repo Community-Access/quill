@@ -95,7 +95,7 @@ def find_by_prefix(rows: Sequence[ChapterRow], typed: str, after: int = -1) -> i
     order = [*range(after + 1, len(rows)), *range(0, after + 1)]
     for index in order:
         if rows[index].title.lower().startswith(needle):
-            return index
+            return int(index)
     return -1
 
 

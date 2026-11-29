@@ -607,3 +607,158 @@ Still open:
 - One document at a time across the whole family, and jobs survive closing the app.
 - All gates green. The live script has passed once for every format and every entry point.
 - Pneuma has approved the app and the batch exception (2026-11-21), and the branding is in every place in section 5.
+
+## Appendix A. Scribe results in the QUILL family: does each returned file open and read
+
+*Status (2026-11-28): this is the record of the 2026-11-23 read-only audit that opened phase one, kept here as the app-by-format table that phase two's offer table is built from. Its phase-one gaps have since landed (#2024 to #2028, and the EPUB ebook-reader step in #2136); read the rows as what each app *did* then. The living table is `quill/core/scribe/offers.py`, with a gate that fails when a format, app or offer has no row. Branch names and line references below are as of that commit.*
+
+Audited 2026-11-23, read-only, against `origin/main` at 021e331b2 (worktree `D:\wt\scribe-audit`). Phase one asks only two things for every app and every format Scribe returns: does the file open somewhere from that app, and can its content be read, played or viewed there. Enhancement offers are deferred to the short "Phase two, later" list at the end. File references are `path:line` in that commit.
+
+Scribe's own output was checked against Pneuma's corpus in `D:\scribe-corpus`: every DAISY there is DAISY 3 (`dtb.ncx`), and every offline web page is one HTML file with its pictures inside. That settles the "which DAISY" question in `quill/core/scribe/results.py:141-145` (PRD 16).
+
+### Summary
+
+QUILL opens Word, EPUB and BRF properly. The Media Player opens MP3 and DAISY 3 properly. Studio opens a narration in the Chapter Workbench. The main phase-one problem is the accessible HTML. Every route opens it as raw HTML source in a text tab: QUILL directly, QUILL Lite directly, and the five apps that hand off to an editor. Nothing in the family renders it. Tagged PDF opens nowhere from the result path, even though QUILL and Lite both read PDFs. In QUILL Lite, EPUB opens nowhere. When Lite is the only editor installed, the other apps send it EPUB files it cannot read. Beacon opens Scribe places with the operating system's default app. That place can point at whichever format was downloaded last, including MP3, a DAISY zip, BRF or MOBI. No family app reads MOBI. That is by design, and the result sentence says where to read it.
+
+### Phase-one gaps (a returned file that cannot be opened, or cannot be read)
+
+1. **Accessible HTML opens as markup source, not as a readable document, in every app.** QUILL's open path sends `.html` to `read_text_document` (`quill/io/open_read.py:196`): there is no HTML case beside `.docx` and `.rtf` in `quill/ui/main_frame.py:5937-5953`, and `.html` is a plain text extension (`quill/io/detect.py:19`). QUILL Lite decodes it as plain text (`quill/core/lite/open_prepare.py:177`). The module notes say "open in the editor (rich)" (`quill/core/scribe/results.py:5`), and they are wrong. The text can be read among the tags, so this is a "partly". The overlap with `fix/scribe-followups`: that branch fixes the *offline page* shown as raw source. The *accessible HTML* has the same problem and needs the same decision. That branch has no commits on it yet, so I could not tell whether it covers both.
+2. **The tagged PDF opens nowhere from any app.** `pdf` is "save" (`quill/core/scribe/results.py:32`). Open Result skips it (`quill/ui/scribe_controller_events.py:187-192`), and no Next Step opens it, even though QUILL reads PDFs (`quill/io/open_read.py:56,121`) and so does Lite (`quill/core/lite/open_prepare.py:156-160`). The only way in is Open Folder followed by File > Open. That is "partly", because the file is reachable.
+3. **EPUB opens nowhere in QUILL Lite.** It is left out of `_OPENS_HERE` (`quill/apps/lite_window_scribe.py:39`), and Lite has no EPUB reader: `OFFICE_OPEN_SUFFIXES` lacks `.epub` (`quill/core/lite/open_prepare.py:113-122`). Lite's own Next Steps leave it alone. When QUILL is not installed, however, the hand-off apps send EPUB to Lite (`quill/ui/scribe_app_host.py:61,137-144`, `open_in_editor` at `:91-105`). Lite then decodes the zip bytes as text, which is unreadable (`open_prepare.py:177`). This affects Converter, Studio, Cast, Social, Beacon and the Player.
+4. **Beacon may open the wrong file, in the wrong app.** A Scribe place's file is `Library.files_for(...)[-1]` (`quill/apps/beacon/scribe_ui.py:180,232`). That is whichever format was downloaded last, so it can be the MP3, the DAISY zip, the BRF, the MOBI or the offline page. Opening a place uses `os.startfile` (`scribe_ui.py:215`), not the family's own apps. The consequences:
+   - A BRF usually has no Windows association, and the `OSError` is not caught there.
+   - A DAISY zip opens in the zip viewer.
+   - Accessible HTML opens in the browser without its pictures.
+   - The heading saved in the place (`quill/apps/beacon/scribe_places.py:107-115`) is ignored.
+5. **No family app reads MOBI.** It is saved, and the result sentence names Calibre or a USB Kindle (`quill/core/scribe/results.py:72-76`). This is by design (PRD 9), so it is listed here only for completeness.
+
+### QUILL (and Explorer Send To, which starts QUILL)
+
+Send To runs `quill --action scribe` (`installer/quill.iss:160-161`, `quill/__main__.py:501,652-653`). The job then belongs to QUILL, so the table below applies to it too. Results open in QUILL on their own when "Open each result" is Yes and QUILL is in front (`quill/ui/scribe_controller_events.py:156-157`). Otherwise they open from Open Result (`quill/ui/main_frame_scribe.py:140-153`). The table gives one row per returned format.
+
+| Format | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML | Yes, in a new tab | Partly: raw HTML source in a plain tab | `main_frame_scribe.py:148-150` calls `open_file`, which reaches `open_read.py:196`. No HTML render (gap 1). In an Import job it opens converted, as a new tab (`main_frame_scribe.py:145-147`), so that route is readable. |
+| Word (.docx) | Yes | Yes, rich Word tab | `main_frame.py:5948-5953` |
+| Tagged PDF | No, saved only | Partly: QUILL reads it from File > Open | `results.py:32`; gap 2 |
+| EPUB | Yes | Yes, text plus the EPUB book model | `open_read.py:121-134` |
+| Kindle (MOBI) | No, saved only | No: no family reader | `results.py:33,72-76`; gap 5 |
+| BRF | Yes | Yes, braille text tab with BRF page and cell metadata | `open_read.py:141-193`, `main_frame.py:5984`; Next Step "Open in the Braille View" (`main_frame_scribe.py:188-189`) |
+| MP3 | Yes, in Media Player | Yes | `main_frame_scribe.py:151-152`, `scribe_entry.py:278-284`, Player `player_address.py:166` |
+| DAISY (zip) | Yes, in Media Player, from the `.ncx` | Yes for DAISY 3, which is what Scribe sends | `scribe_entry.py:283`, `player_address.py:149-151` |
+| Offline web page | Not in QUILL; Next Step opens it in the browser | Yes in the browser (single HTML). The zip form has no step. | `scribe_entry.py:294-309`; corpus files are single HTML |
+
+### QUILL Lite
+
+Lite has no braille view, no EPUB reader and no read aloud (`quill/apps/lite_window_scribe.py:19-23`). Results open in a new Lite window (`:81-89`). The table gives one row per returned format.
+
+| Format | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML | Yes | Partly: raw HTML source | `lite_window_scribe.py:39,84-86`; `open_prepare.py:177`; gap 1 |
+| Word (.docx) | Yes | Yes, rich when Rich Edit and python-docx are there, else text | `lite_window_word.py:50-65`, `lite_window_file.py:107` |
+| Tagged PDF | No, saved only | Partly: Lite reads PDFs from File > Open | `open_prepare.py:156-160`; gap 2 |
+| EPUB | No, saved only | No: Lite has no EPUB reader | `lite_window_scribe.py:39`; gap 3 |
+| Kindle (MOBI) | No | No | gap 5 |
+| BRF | Yes | Partly: plain ASCII braille text, readable on a braille display, with no braille view or page navigation | `lite_window_scribe.py:39`; `open_prepare.py:177` |
+| MP3 | Yes, in Media Player | Yes | `lite_window_scribe.py:87-88` |
+| DAISY (zip) | Yes, in Media Player | Yes (DAISY 3) | same |
+| Offline web page | Next Step, in the browser | Yes | `lite_window_scribe.py:108-110` |
+
+Lite Send To and its command line are not built (PRD section 2, "Not built yet"). The `fix/scribe-followups` work on "Lite Send To timing" overlaps this.
+
+### Quill Media Player
+
+Audio opens in the Player itself, and only when the person is in the Player, with no dialog open and nothing playing (`quill/apps/player_scribe.py:84-97`). Everything else opens in the editor from Next Steps (`:134`). The table gives one row per returned format.
+
+| Format | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML | From Next Steps, in QUILL or Lite | Partly: raw source (gap 1) | `scribe_app_host.py:137-144` |
+| Word | From Next Steps, in the editor | Yes | same |
+| Tagged PDF | No | Partly (reachable by folder) | gap 2 |
+| EPUB | From Next Steps, in QUILL | Yes in QUILL; no in Lite-only installs | gap 3 |
+| MOBI | No | No | gap 5 |
+| BRF | From Next Steps, in the editor | Yes in QUILL; partly in Lite | as above |
+| MP3 | Yes, loaded at the start, not playing | Yes | `player_scribe.py:111-112,173-187`, `player.py:505` |
+| DAISY (zip) | Yes, unpacked and loaded from `.ncx`, headings as chapters | Yes (DAISY 3) | `player_scribe.py:99-105,160-172`, `player.py:425` |
+| Offline web page | Next Step, in the browser | Yes | `scribe_app_host.py:157` |
+
+There is one Player edge case. When the DAISY fails to load, the MP3 is skipped too, because `_has_daisy` only checks that the file exists (`player_scribe.py:109-110`). Open Result then opens nothing, although the MP3 is fine (see defects).
+
+### Quill Converter
+
+Results never open by themselves. Open Result and Next Steps hand them off to the other apps (`quill/apps/converter_scribe.py:22-24,86`). The table gives one row per returned format.
+
+| Format | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML | On command, in QUILL or Lite | Partly: raw source | `scribe_app_host.py:108-119`; gap 1 |
+| Word | On command, in the editor | Yes | same |
+| Tagged PDF | No | Partly | gap 2 |
+| EPUB | On command, in QUILL | Yes in QUILL; no in Lite-only installs | gap 3 |
+| MOBI | No | No | gap 5 |
+| BRF | On command, in the editor | Yes in QUILL; partly in Lite | |
+| MP3 | On command, in Media Player; also "Add to the Converter Queue" | Yes | `converter_scribe.py:78-85` |
+| DAISY (zip) | On command, in Media Player; its audio files can go to the Converter queue | Yes | `converter_scribe.py:61-68,82` |
+| Offline web page | Next Step, in the browser | Yes | |
+
+### QUILL Studio
+
+A narration (MP3 plus DAISY) opens in the Chapter Workbench, on command only (`quill/apps/studio_scribe.py:70-75,103-129`). Chapter markers come from the DAISY headings (`:50-60`). The `fix/scribe-followups` work on Studio DAISY chapter markers overlaps this. The table gives one row per returned format.
+
+| Format | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML, Word, EPUB, BRF | On command, in the editor | As in Converter (HTML partly; EPUB no in Lite-only installs) | `studio_scribe.py:75,84` |
+| Tagged PDF, MOBI | No | Partly for PDF; no for MOBI | gaps 2 and 5 |
+| MP3 | Yes, in the Chapter Workbench | Yes, playable, with chapters | `studio_scribe.py:71-72`, `studio.py:1391` |
+| DAISY (zip) | Not on its own: "the book opens as the MP3". "Send to Media Player (DAISY)" is in Next Steps. | Yes in the Player | `studio_scribe.py:73-74,84` |
+| Offline web page | Next Step, in the browser | Yes | |
+
+### QUILL Cast, QUILL Social and Quill Beacon (as converters)
+
+All three use the default `AppScribeHost`. Results open on command only: documents in QUILL (or Lite), audio in Media Player (`quill/ui/scribe_app_host.py:163-193`). For Cast the entry is `quill/apps/podcasts_scribe.py`. For Social it is `standalone/social/quill_social/ui/scribe.py:79-131`. For Beacon it is `quill/apps/beacon/scribe_ui.py:55-62`, where Download Again calls `convert_existing` at `:290-291`. The table gives one row per returned format and applies to all three apps.
+
+| Format | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML | On command, in QUILL or Lite | Partly: raw source | gap 1 |
+| Word | On command, in the editor | Yes | |
+| Tagged PDF | No | Partly | gap 2 |
+| EPUB | On command, in QUILL | Yes in QUILL; no in Lite-only installs | gap 3 |
+| MOBI | No | No | gap 5 |
+| BRF | On command, in the editor | Yes in QUILL; partly in Lite | |
+| MP3 | On command, in Media Player | Yes | `scribe_app_host.py:145-156` |
+| DAISY (zip) | On command, in Media Player | Yes (DAISY 3) | same |
+| Offline web page | Next Step, in the browser | Yes | `scribe_app_host.py:157` |
+
+### Quill Beacon: opening a saved Scribe place
+
+This is separate from the conversion path above. It is what happens when the person presses Enter on a Scribe place (`quill/apps/beacon/scribe_ui.py:195-223`). The table gives one row per format the place may point at.
+
+| Format the place points at | Opens? | Content readable / playable / viewable? | Evidence and notes |
+|---|---|---|---|
+| Accessible HTML | Yes, in the default browser | Partly: pictures missing; the heading is ignored | `scribe_ui.py:215`; gap 4 |
+| Word | Yes, in the default app (Word) | Yes, at the start, not at the saved heading | gap 4 |
+| Tagged PDF | Yes, in the default PDF reader | Yes | |
+| EPUB | Default app, if any | Depends on the machine | |
+| MOBI | Default app, if any | Usually no | |
+| BRF | Usually no association; the `OSError` is not caught here | No | gap 4 |
+| MP3 | Default audio app, not the Media Player | Yes, outside the family | gap 4 |
+| DAISY (zip) | The zip opens in the shell's zip viewer | No | gap 4 |
+| Offline web page | Default browser | Yes | |
+
+### Defects noticed
+
+1. **The accessible HTML is shown as raw source** in QUILL and Lite, although `results.py:5` says "editor (rich)". This is phase-one gap 1. It is the same kind of fault as the offline-page fix on `fix/scribe-followups`.
+2. **Beacon place file choice.** `files_for(...)[-1]` picks the last-downloaded format, not a document format (`scribe_ui.py:180,232`). Opening uses `os.startfile`, with no `OSError` handling and with the saved heading ignored (`:215`). This is gap 4.
+3. **EPUB sent to QUILL Lite when QUILL is absent.** `_EDITOR_FORMATS` includes `epub` (`scribe_app_host.py:61`), and `open_elsewhere` treats any editor as able to open it (`:113-116`). Lite reads it as bytes. This is gap 3.
+4. **The Media Player skips the MP3 when its DAISY failed.** `player_scribe.py:109-110` checks only that the DAISY file exists, not that it loaded. Open Result then opens nothing.
+5. **Wrong app named on failure.** `elsewhere_steps` says "QUILL could not be opened" even when the step was "Open in QUILL Lite" (`scribe_app_host.py:141-142`).
+6. **A DAISY 2.02 book would be reported as opened when it was not.** `send_to_player` passes `ncc.html` to the Player (`scribe_entry.py:283`, `results.py:159`). The Player then loads it with `_load_book` as audio (`player_address.py:166`), and QUILL says "The DAISY book is open in Media Player". The corpus shows Scribe sends DAISY 3, so this is low risk.
+7. **QUILL hands MP3 or DAISY to the Media Player on its own.** It does not set `scribe_opens_on_its_own = False` (`main_frame_scribe.py:113-153`, default `True` at `scribe_controller_events.py:151`). So the Player can come to the front over QUILL's result sentence. The other apps avoid exactly this (`scribe_app_host.py:11-16`). It does not stop the file being read, but it may cut off speech.
+
+### Phase two, later (not assessed in depth)
+
+- Offer "Open in QUILL (text)" for the tagged PDF in QUILL's and Lite's Next Steps. QUILL already reads it.
+- Decide how QUILL and Lite should show the accessible HTML: converted into a rich tab as Import does (`main_frame_scribe.py:252-260`), in a reading view, or in the browser.
+- In Lite-only installs, offer "Open in Your Browser" or the default ebook reader for EPUB instead of Lite.
+- Beacon: open a Scribe place in the family app for its format (QUILL at the saved heading, the Media Player for audio), and prefer a document format when choosing the place's file.
+- Lite: a "Open in QUILL (Braille View)" step for BRF when QUILL is installed.
+- QUILL: "Check Accessibility" already exists for Word, HTML and EPUB. Describe Pictures, large print and braille export were not checked for this phase.

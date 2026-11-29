@@ -389,7 +389,7 @@ its own, because it simply follows your screen reader.
    All Sources...**.
 4. Press **Down Arrow** a few times. Each press reads a source: Favorites,
    Popular Stations, Trending Now, Recently Added or Changed, By Country, By
-   Language, By Genre, By Quality, Weather / NOAA, ACB Media, and so on.
+   Place, By Language, By Genre, By Quality, Weather / NOAA, ACB Media, and so on.
    Nothing has come from the internet yet. These are just the headings.
 5. Stop on **Popular Stations** and press **Right Arrow** to open it. The first
    time, Quill Radio fetches the list, so give it a moment. You should hear
@@ -2556,53 +2556,55 @@ After **Search All Sources...**, the branches are:
    just repaired.
 6. **By Country**: then by state or region, then stations. A country with no
    regions takes you straight to its stations.
-7. **By Language**.
-8. **By Genre**.
-9. **By Quality**: by sound format.
-10. **Weather / NOAA**: the NOAA Weather Radio directory, state by state.
-11. **ACB Media**: ACB Media 1 to 10.
-12. **Double Tap Live**: the blind tech show's own 24-hour channel, with talk,
+7. **By Place**: a country, then a city, then the stations around it, with
+   a random station from the city at the top of each.
+8. **By Language**.
+9. **By Genre**.
+10. **By Quality**: by sound format.
+11. **Weather / NOAA**: the NOAA Weather Radio directory, state by state.
+12. **ACB Media**: ACB Media 1 to 10.
+13. **Double Tap Live**: the blind tech show's own 24-hour channel, with talk,
     tech, music and the best of the Double Tap podcast, on air around the
     clock.
-13. **NFB Radio**: the NFB (National Federation of the Blind) Radio Network.
-14. **Radio Reading Services**: services that read print aloud for blind and
+14. **NFB Radio**: the NFB (National Federation of the Blind) Radio Network.
+15. **Radio Reading Services**: services that read print aloud for blind and
     print-disabled listeners.
-15. **Westwood One Sports**: Westwood One's ten live event channels. During
+16. **Westwood One Sports**: Westwood One's ten live event channels. During
     the NCAA tournaments, the NFL and other big events, each one carries a
     different game.
-17. **181.FM**: the whole 181.FM network, about eighty channels, by its own
+18. **181.FM**: the whole 181.FM network, about eighty channels, by its own
     genres, with **All stations** first. Explicit channels say so, and the
     Christmas genre is marked seasonal.
-18. **laut.fm**: thousands of stations people run themselves, by the
+19. **laut.fm**: thousands of stations people run themselves, by the
     platform's most-listened genres.
-19. **TuneIn**: TuneIn's own folders, from continent down to city.
-20. **iHeart**: **By City** first, then genres.
-21. **Networks**: well-known broadcasters, grouped by type. Many of them, the
+20. **TuneIn**: TuneIn's own folders, from continent down to city.
+21. **iHeart**: **By City** first, then genres.
+22. **Networks**: well-known broadcasters, grouped by type. Many of them, the
     BBC, WFMU and Global's Capital and Heart among them, list every channel
     the broadcaster runs, each going straight to its own stream.
-22. **Community M3U (Music Genres)**.
-23. **Xiph / Icecast Directory**: switched off to begin with.
-24. **SHOUTcast Directory**: the live Top 500, then 313 genres.
-25. **Live365**: about 5,500 independent stations, A to Z.
-26. **IPRD (Public Radio Directory)**: an open list of about 24,000 stations
+23. **Community M3U (Music Genres)**.
+24. **Xiph / Icecast Directory**: switched off to begin with.
+25. **SHOUTcast Directory**: the live Top 500, then 313 genres.
+26. **Live365**: about 5,500 independent stations, A to Z.
+27. **IPRD (Public Radio Directory)**: an open list of about 24,000 stations
     from every country, by country and by genre.
-27. **Quillin Sources**: only when an installed Quillin adds a source.
-28. **Radio Paradise**: including lossless FLAC.
-29. **Podcasts (Apple)**: your Subscriptions, then 16 national storefronts.
-30. **Podcast Index**.
-31. **Internet Archive**.
-32. **LibriVox Audiobooks**.
-33. **Project Gutenberg Audiobooks**.
-34. **AudioPub (Community Audio)**.
-35. **Audius (Independent Music)**.
-36. **Mixcloud (Shows & DJ Sets)**.
-37. **ccMixter (Creative Commons)**.
-38. **My Servers**: Icecast or SHOUTcast servers you add yourself.
-39. **Television (iptv.org)**.
-40. **YouTube**: channels, playlists and videos you save.
-41. **Explore (Wikidata)**: switched off to begin with.
+28. **Quillin Sources**: only when an installed Quillin adds a source.
+29. **Radio Paradise**: including lossless FLAC.
+30. **Podcasts (Apple)**: your Subscriptions, then 16 national storefronts.
+31. **Podcast Index**.
+32. **Internet Archive**.
+33. **LibriVox Audiobooks**.
+34. **Project Gutenberg Audiobooks**.
+35. **AudioPub (Community Audio)**.
+36. **Audius (Independent Music)**.
+37. **Mixcloud (Shows & DJ Sets)**.
+38. **ccMixter (Creative Commons)**.
+39. **My Servers**: Icecast or SHOUTcast servers you add yourself.
+40. **Television (iptv.org)**.
+41. **YouTube**: channels, playlists and videos you save.
+42. **Explore (Wikidata)**: switched off to begin with.
 
-That is 39 sources. A new installation shows 37 of them, because Xiph and
+That is 40 sources. A new installation shows 38 of them, because Xiph and
 Wikidata start switched off. Quillin Sources only appears when something adds
 to it. You can switch branches on and off with **Choose Browse Sources**,
 described later in this chapter.
@@ -2622,6 +2624,22 @@ described later in this chapter.
   other station.
 - **iHeart** opens into **By City** (317 markets) and then genres. Each genre
   opens into A to Z letter folders of stations.
+- **By Place** is for wandering by where, not by what. Open it and you hear a
+  list of countries. Open one and the first row is **Everywhere in** that
+  country (every station, then by region); after it come its larger cities,
+  such as Seattle, Washington or Lyon. Open a city and the first row is
+  **Random station from** that city, which says how many stations it chose
+  from and how far it looked. Open that and you get one station; press Enter
+  to play it, or go back and open it again for another. The rows after it are
+  every station around the city, most-listened first. Quill Radio never asks
+  where your computer is: you pick the place, so this is also how you hear
+  "near me", by choosing the city you are near. A city's stations are found
+  within 40 kilometres of its centre, widening to 120 when a small city has
+  few; only stations that publish where they are can be found this way, so a
+  city can have fewer stations here than **By Country** shows for its state.
+  The places come from Radio Browser, the free, open directory Quill Radio
+  already uses, and the list of cities is built in, so nothing is sent but
+  the one search. Radio Garden has no public interface and is not used.
 - **By Country, By Language, Trending Now** and **Recently Added or Changed**
   are different views of the same community directory. Trending and Popular
   often disagree, and that is fine: one is about today, the other about years.
