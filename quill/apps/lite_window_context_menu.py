@@ -456,7 +456,9 @@ class DocumentContextMenuMixin:
             path = self.path
             where = path.name if path is not None else "this unsaved document"
             return f"the dictionary beside {where}"
-        if getattr(self.app.settings, "share_quill_dictionary", False):
+        from quill.core.lite import spelling as spelling_mod
+
+        if spelling_mod.sharing_quill_dictionary(self.app.settings):
             return "QUILL's shared dictionary"
         return "your QUILL Lite dictionary"
 

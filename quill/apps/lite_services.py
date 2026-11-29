@@ -116,7 +116,10 @@ class LiteServicesMixin:
         share QUILL's -- in which case this is QUILL's data directory, the same
         one Inkwell and QUILL both use, and a change here is a change there.
         """
-        if getattr(self.settings, "share_quill_abbreviations", False):
+        from quill.core.lite.paths import is_portable
+
+        # A portable copy never reaches for QUILL's folder (2026-11-28).
+        if getattr(self.settings, "share_quill_abbreviations", False) and not is_portable():
             from quill.core.paths import app_data_dir
 
             return app_data_dir()

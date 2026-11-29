@@ -35,21 +35,29 @@ REPO = Path(__file__).resolve().parents[3]
 LAUNCHER = REPO / "quill" / "native" / "launcher"
 
 _PROBE_C = r"""
+#include <windows.h>
 #include <stdio.h>
 #include "runtime_resolve.h"
 
-int main(int argc, char **argv) {
+/* wmain, so a launcher folder with characters outside the ANSI code page
+ * reaches the resolver intact; arguments and output are UTF-8. */
+int wmain(int argc, wchar_t **wargv) {
     QlRuntime rt;
     char url[1024];
+    char self[QL_PATH_MAX];
+    char base[1024] = "";
     int rc, urc;
     if (argc < 2) return 9;
-    rc = ql_resolve_runtime(argv[1], &rt);
+    if (ql_wide_to_utf8(wargv[1], self, sizeof(self)) != 0) return 8;
+    if (argc > 2) ql_wide_to_utf8(wargv[2], base, sizeof(base));
+    rc = ql_resolve_runtime(self, &rt);
     printf("rc=%d\n", rc);
     printf("python=%s\n", rt.python);
     printf("root=%s\n", rt.install_root);
     printf("data=%s\n", rt.data_dir);
     printf("slot=%s\n", rt.slot);
-    urc = ql_runtime_url_for_slot(argc > 2 ? argv[2] : "", rt.slot, url, sizeof(url));
+    printf("portable_incomplete=%d\n", rt.portable_incomplete);
+    urc = ql_runtime_url_for_slot(base, rt.slot, url, sizeof(url));
     printf("url_rc=%d\n", urc);
     printf("url=%s\n", url);
     return 0;
