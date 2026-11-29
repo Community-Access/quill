@@ -8,6 +8,7 @@ from pathlib import Path
 
 from quill.core.list_search import QueryNode, QueryTerm, parse_query
 from quill.core.search import SearchOptions, find_matches, replace_all
+from quill.core.storage import write_text_atomic
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,7 +73,10 @@ def search_files(
     for index, path in enumerate(files, start=1):
         if progress is not None:
             progress(str(path), index, scanned_files)
-        text, _line_ending = _read_text(path, encoding)
+        try:
+            text, _line_ending = _read_text(path, encoding)
+        except (UnicodeDecodeError, OSError):
+            continue  # a binary or differently-encoded file is not a match, not a crash
         matches = find_matches(text, query, options)
         if not matches:
             continue
@@ -115,7 +119,10 @@ def replace_files(
     for index, path in enumerate(files, start=1):
         if progress is not None:
             progress(str(path), index, scanned_files)
-        text, line_ending = _read_text(path, encoding)
+        try:
+            text, line_ending = _read_text(path, encoding)
+        except (UnicodeDecodeError, OSError):
+            continue  # never touch (or abort over) a file that cannot be read as text
         matches = find_matches(text, query, options)
         if not matches:
             continue
@@ -289,10 +296,7 @@ def _write_text(path: Path, text: str, encoding: str, line_ending: str) -> None:
         normalized = normalized.replace("\n", "\r\n")
     elif line_ending == "\r":
         normalized = normalized.replace("\n", "\r")
-    temp_path = path.with_suffix(path.suffix + ".tmp")
-    with temp_path.open("w", encoding=encoding, newline="") as file_handle:
-        file_handle.write(normalized)
-    temp_path.replace(path)
+    write_text_atomic(path, normalized, encoding=encoding, newline="")
 
 
 def _group_matches_by_line(
