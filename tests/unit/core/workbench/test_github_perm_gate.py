@@ -107,6 +107,7 @@ def test_every_declared_command_is_a_real_row() -> None:
         "new_autolink",  # New Here in Settings > Autolinks
         "new_environment",  # New Here in Settings > Environments
         "new_ruleset",  # New Here in Settings > Rulesets
+        "new_org_ruleset",  # New Here in an organization's Rulesets
         "restore_package",  # New Here in a list of packages
         "new_runner",  # New Here in Runners
         "resource_new",  # New Here in every list of the resource engine

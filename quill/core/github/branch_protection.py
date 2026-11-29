@@ -16,7 +16,27 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-__all__ = ["FLAGS", "body", "requests", "values", "who_words"]
+from quill.core.error_codes import CodedError
+from quill.core.github.rest_transport import GitHubRestError
+from quill.core.github.workbench_api import GitHubApi
+
+__all__ = [
+    "FLAGS",
+    "ProtectionRefused",
+    "body",
+    "protect_branch",
+    "read_protection",
+    "remove_protection",
+    "requests",
+    "starter_body",
+    "values",
+    "who_words",
+]
+
+
+class ProtectionRefused(CodedError):
+    code = "QUILL-GITHUB-PROTECTION-REFUSED"
+
 
 #: The on-or-off settings: the sheet's key, GitHub's key, and the words.
 FLAGS: tuple[tuple[str, str, str], ...] = (
@@ -147,3 +167,102 @@ def requests(
         method = "POST" if edits["signatures"] else "DELETE"
         found.append((method, f"{path}/required_signatures", {}))
     return found
+
+
+# ---------------------------------------------------------------------------
+# Create and remove
+# ---------------------------------------------------------------------------
+
+_MAX_APPROVALS = 10
+
+
+def starter_body(approvals: int = 1, *, block_force_pushes: bool = True) -> dict[str, object]:
+    """The PUT that makes a branch's first protection: a pull request, nothing else.
+
+    GitHub wants all four top-level settings named, so the rest are sent as off. Every
+    other setting is on the branch's protection sheet afterwards (Alt+Enter).
+    """
+    if not 0 <= approvals <= _MAX_APPROVALS:
+        raise ProtectionRefused(f"Approvals are from 0 to {_MAX_APPROVALS}, not {approvals}.")
+    return {
+        "required_status_checks": None,
+        "enforce_admins": False,
+        "required_pull_request_reviews": (
+            {"required_approving_review_count": approvals} if approvals else None
+        ),
+        "restrictions": None,
+        "allow_force_pushes": not block_force_pushes,
+        "allow_deletions": False,
+    }
+
+
+def _path(repo: str, branch: str) -> str:
+    return f"/repos/{repo}/branches/{branch}/protection"
+
+
+def read_protection(api: GitHubApi, repo: str, branch: str) -> dict[str, Any] | None:
+    """The branch's protection as GitHub has it now; None when it has none (GitHub's 404)."""
+    try:
+        found = api.rest("GET", _path(repo, branch)).data
+    except GitHubRestError as exc:
+        if exc.status == 404 and "not protected" in str(exc).casefold():
+            return None
+        raise ProtectionRefused(f"the protection of {branch} could not be read ({exc})") from exc
+    return dict(found) if isinstance(found, Mapping) else {}
+
+
+def _refused(exc: GitHubRestError, doing: str) -> ProtectionRefused:
+    if exc.status in (401, 403):
+        return ProtectionRefused(
+            f"GitHub refused it; {doing} needs admin access to the repository."
+        )
+    return ProtectionRefused(str(exc))
+
+
+def protect_branch(api: GitHubApi, repo: str, branch: str, *, approvals: int = 1) -> str:
+    """Protect *branch* for the first time; the sentence is said from GitHub's answer."""
+    from quill.core.github.rulesets import classic_as_rules, summary
+
+    if read_protection(api, repo, branch) is not None:
+        raise ProtectionRefused(
+            f"{branch} in {repo} is already protected. Open its protection sheet to change it."
+        )
+    sent = starter_body(approvals)
+    try:
+        made = api.rest("PUT", _path(repo, branch), body=sent).data
+    except GitHubRestError as exc:
+        raise _refused(exc, "protecting a branch") from exc
+    # The answer is the protection as it now stands; an empty one says nothing, so read it.
+    answer = (
+        made if isinstance(made, Mapping) and "url" in made else read_protection(api, repo, branch)
+    )
+    if answer is None:
+        raise ProtectionRefused(f"GitHub accepted the request but {branch} shows no protection.")
+    return f"Protected {branch} in {repo}: {summary(classic_as_rules(answer, branch))}"
+
+
+def remove_protection(api: GitHubApi, repo: str, branch: str, *, seen: Mapping[str, Any]) -> str:
+    """Remove all classic protection from *branch*, if it is still as the person saw it.
+
+    *seen* is what was read when the question was asked; if GitHub's protection is no
+    longer that, somebody changed it, and nothing is removed.
+    """
+    now = read_protection(api, repo, branch)
+    if now is None:
+        return f"{branch} in {repo} has no protection; there was nothing to remove."
+    if _comparable(now) != _comparable(seen):
+        raise ProtectionRefused(
+            f"The protection of {branch} changed on GitHub since you looked at it. "
+            "Nothing was removed; open it again."
+        )
+    try:
+        api.rest("DELETE", _path(repo, branch))
+    except GitHubRestError as exc:
+        raise _refused(exc, "removing protection") from exc
+    if read_protection(api, repo, branch) is not None:
+        raise ProtectionRefused(f"GitHub accepted the request but {branch} is still protected.")
+    return f"Removed all protection from {branch} in {repo}. GitHub shows it unprotected."
+
+
+def _comparable(data: Mapping[str, Any]) -> str:
+    return json.dumps(dict(data), sort_keys=True, default=str)

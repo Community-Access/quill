@@ -45,6 +45,20 @@ _PROPERTIES = ActionRow(
     "Properties...",
     help="Everything about this item on one sheet. Alt+Enter opens it from anywhere.",
 )
+_PROTECT_BRANCH = _a(
+    "protect_branch",
+    "Protect Branch...",
+    _W,
+    "admin",
+    "Require a pull request before changes; blocks force pushes and deletion.",
+)
+_REMOVE_PROTECTION = _a(
+    "remove_protection",
+    "Remove Protection...",
+    _D,
+    "admin",
+    "Take all classic protection off the branch; asks first.",
+)
 _COPY_LINK = _a("copy_link", "Copy Link", help="Copy the item's GitHub address.")
 _COMMENT = _a("comment", "Comment...", _W, "sign_in", "Write a comment and post it.")
 _LABELS = _a("labels", "Labels...", _W, "triage", "Add or remove labels.")

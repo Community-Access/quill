@@ -71,10 +71,11 @@ def test_check_urls_reports_each_verdict_and_survives_a_bad_callback() -> None:
     assert all(v.state == live_check.LIVE for v in verdicts.values())
 
 
-def test_the_three_cues_are_in_the_pack_as_short_distinct_clips() -> None:
+def test_the_four_cues_are_in_the_pack_as_short_distinct_clips() -> None:
     manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
     names = {}
     for event in (
+        SoundEvent.RADIO_SEARCH_DONE,
         SoundEvent.RADIO_SEARCH_EMPTY,
         SoundEvent.RADIO_SEARCH_FAILED,
         SoundEvent.RADIO_SEARCH_WORKING,
@@ -84,4 +85,21 @@ def test_the_three_cues_are_in_the_pack_as_short_distinct_clips() -> None:
         with wave.open(str(wav)) as handle:
             assert handle.getnframes() / handle.getframerate() < 0.5  # short
         names[event] = wav.read_bytes()
-    assert len(set(names.values())) == 3  # three different sounds
+    assert len(set(names.values())) == 4  # four different sounds
+
+
+def test_only_a_long_scan_that_found_streams_gets_the_finish_cue() -> None:
+    long = search_cues.LONG_SCAN_SECONDS
+    done = str(SoundEvent.RADIO_SEARCH_DONE)
+    assert search_cues.outcome_cue(failed=False, found=3, enabled=True, seconds=long) == done
+    assert search_cues.outcome_cue(failed=False, found=3, enabled=True, seconds=long - 0.1) == ""
+    assert search_cues.outcome_cue(failed=False, found=3, enabled=True) == ""
+    # Nothing found and failure keep their own cues however long they took, and
+    # the off switch silences the finish cue like the rest.
+    assert search_cues.outcome_cue(failed=False, found=0, enabled=True, seconds=99) == str(
+        SoundEvent.RADIO_SEARCH_EMPTY
+    )
+    assert search_cues.outcome_cue(failed=True, found=3, enabled=True, seconds=99) == str(
+        SoundEvent.RADIO_SEARCH_FAILED
+    )
+    assert search_cues.outcome_cue(failed=False, found=3, enabled=False, seconds=99) == ""
