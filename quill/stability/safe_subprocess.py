@@ -104,10 +104,17 @@ def run_subprocess_safely(
         )
         return result
     except subprocess.TimeoutExpired:
-        logger.exception("Subprocess timed out %s timeout=%s", safe_args, timeout_seconds)
+        # No exc_info: TimeoutExpired.__str__ prints the raw, unredacted argv.
+        logger.error("Subprocess timed out %s timeout=%s", safe_args, timeout_seconds)
         raise
     except OSError as error:
-        logger.exception("Subprocess failed to launch %s cwd=%s", safe_args, cwd)
+        logger.error(
+            "Subprocess failed to launch %s cwd=%s (%s, errno=%s)",
+            safe_args,
+            cwd,
+            type(error).__name__,
+            error.errno,
+        )
         raise OSError(f"Could not run {arg_list[0]!r}: {error}") from error
 
 

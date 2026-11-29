@@ -234,3 +234,39 @@ def test_instance_character_limit_both_endpoints_fail(monkeypatch: pytest.Monkey
         },
     )
     assert client.instance_character_limit("offline.example") == client.DEFAULT_CHARACTER_LIMIT
+
+
+def test_http_payload_turns_every_transport_failure_into_mastodon_error(monkeypatch) -> None:
+    import http.client
+
+    class _Body:
+        def __init__(self, error: Exception) -> None:
+            self._error = error
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc) -> None:
+            return None
+
+        def read(self) -> bytes:
+            raise self._error
+
+    for failure in (http.client.IncompleteRead(b"x"), ConnectionResetError("reset")):
+        monkeypatch.setattr(client.urllib.request, "urlopen", lambda *a, _f=failure, **k: _Body(_f))
+        with pytest.raises(client.MastodonError):
+            client._http_payload("GET", "https://example.social/api/v1/x")
+
+
+def test_lookup_account_quotes_the_handle(monkeypatch) -> None:
+    from quill.core.mastodon import social
+
+    seen: list[str] = []
+
+    def _fake(method, url, **kw):
+        seen.append(url)
+        return {"id": "1", "acct": "a", "username": "a", "display_name": "A"}
+
+    monkeypatch.setattr(client, "_http_json", _fake)
+    social.lookup_account("https://example.social", "t", "@josé b&c@example.social")
+    assert " " not in seen[0] and "&c" not in seen[0] and "%C3%A9" in seen[0]
