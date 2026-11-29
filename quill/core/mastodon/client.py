@@ -40,7 +40,9 @@ REDIRECT_OOB = "urn:ietf:wg:oauth:2.0:oob"
 #: OAuth scopes QUILL requests. "read" covers profiles, relationships, lists,
 #: filters and favourited/boosted-by lookups; the write scopes cover posting,
 #: following/unfollowing, and list membership -- the read/interact surface.
-SCOPES = "read write:statuses write:follows write:lists"
+#: ``write:media`` (Cast's audio clips) was added later: an account connected
+#: before that holds a token without it and must sign in again to attach audio.
+SCOPES = "read write:statuses write:follows write:lists write:media"
 
 #: Mastodon's status visibilities, with human labels (stored value, label).
 VISIBILITIES: tuple[tuple[str, str], ...] = (
@@ -101,6 +103,8 @@ def _http_payload(
     *,
     data: Mapping[str, object] | None = None,
     token: str | None = None,
+    body: bytes | None = None,
+    content_type: str = "",
 ) -> str:
     """Perform one HTTPS request and return the raw response body.
 
@@ -111,8 +115,7 @@ def _http_payload(
     """
     if not url.startswith("https://"):
         raise MastodonError("Refusing a non-HTTPS Mastodon request.")
-    body = None
-    if data is not None:
+    if data is not None and body is None:
         pairs: list[tuple[str, str]] = []
         for key, value in data.items():
             if isinstance(value, (list, tuple)):
@@ -121,6 +124,8 @@ def _http_payload(
                 pairs.append((key, str(value)))
         body = urllib.parse.urlencode(pairs).encode("utf-8")
     headers = {"User-Agent": _USER_AGENT, "Accept": "application/json"}
+    if content_type:
+        headers["Content-Type"] = content_type  # a multipart upload (core/mastodon/media.py)
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
@@ -254,6 +259,8 @@ def post_status(
     text: str,
     visibility: str = "public",
     language: str | None = None,
+    media_ids: list[str] | None = None,
+    spoiler_text: str = "",
 ) -> str:
     """Publish *text* and return the new post's URL.
 
@@ -270,9 +277,13 @@ def post_status(
     if visibility not in _VISIBILITY_VALUES:
         raise MastodonError(f"Unknown visibility: {visibility!r}")
     base = normalize_instance_url(instance_url)
-    data: dict[str, str] = {"status": text, "visibility": visibility}
+    data: dict[str, object] = {"status": text, "visibility": visibility}
     if language:
         data["language"] = language
+    if media_ids:
+        data["media_ids"] = list(media_ids)
+    if spoiler_text.strip():
+        data["spoiler_text"] = spoiler_text.strip()
     result = _http_json(
         "POST",
         f"{base}/api/v1/statuses",

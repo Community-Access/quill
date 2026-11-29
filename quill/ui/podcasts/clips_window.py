@@ -171,6 +171,7 @@ class ClipsWindow:
             ("Copy the &Transcript", self.copy_transcript, True),
             ("Copy the &Quote", self.copy_quote, True),
             ("Copy the Lin&k", self.copy_link, True),
+            ("Post to Masto&don...", self.post, True),
             ("&Delete", self.delete, False),
         ):
             item = menu.Append(wx.ID_ANY, label)
@@ -261,6 +262,18 @@ class ClipsWindow:
             return
         link = cl.clip_link(str(getattr(pair[1], "link", "") or ""), clip)
         self._copy(link, f"Copied the link at {format_timecode(clip.start_ms)}.")
+
+    def post(self) -> None:
+        clip = self._one()
+        if clip is not None:
+            from quill.ui.podcasts.clip_post_flow import post_clip
+
+            post_clip(self, clip)
+
+    def _show(self, dialog: Any, name: str) -> int:
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        return int(show_modal_dialog(dialog, name))
 
     # -- saving audio ------------------------------------------------------------
 

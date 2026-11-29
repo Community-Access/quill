@@ -835,6 +835,8 @@
   "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.Choice#2": "named",
   "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.Choice#3": "named",
   "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.TextCtrl": "named",
+  "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.TextCtrl#2": "named",
+  "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.TextCtrl#3": "named",
   "quill/ui/mastodon_social_dialogs.py::MastodonProfileDialog.__init__::wx.ListBox": "named",
   "quill/ui/mastodon_social_dialogs.py::MastodonProfileDialog.__init__::wx.ListBox#2": "named",
   "quill/ui/mastodon_social_dialogs.py::MastodonProfileDialog.__init__::wx.TextCtrl": "named",

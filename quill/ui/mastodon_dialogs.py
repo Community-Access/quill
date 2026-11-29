@@ -58,11 +58,18 @@ class MastodonComposeDialog:
         default_account_id: str | None,
         announce=None,
         spell_review=None,
+        media_path=None,
+        media_alt: str = "",
+        on_preview=None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._announce = announce or (lambda _m: None)
+        # A clip's audio to attach (Cast, podcast PR 9): adds a content warning,
+        # the alt text and a Preview button. Nothing is uploaded until Post.
+        self._media_path = media_path
+        self._on_preview = on_preview
         # Optional callable(text_ctrl) -> None that runs the F7 spelling review
         # over the post text. Provided by MainFrame; None in tests / headless use.
         self._spell_review = spell_review
@@ -124,6 +131,28 @@ class MastodonComposeDialog:
         options_row.Add(self._language, 1, wx.EXPAND)
         root.Add(options_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
+        self._warning = self._alt = None
+        if media_path is not None:
+            root.Add(
+                wx.StaticText(self.dialog, label="Content &warning (optional):"), 0, wx.LEFT, 12
+            )
+            self._warning = wx.TextCtrl(self.dialog)
+            self._warning.SetName("Content warning")
+            self._warning.SetHelpText("Hides the post behind this line until a reader opens it.")
+            root.Add(self._warning, 0, wx.EXPAND | wx.ALL, 12)
+            root.Add(wx.StaticText(self.dialog, label="Alt te&xt for the audio:"), 0, wx.LEFT, 12)
+            self._alt = wx.TextCtrl(self.dialog, value=media_alt, style=wx.TE_MULTILINE)
+            self._alt.SetName("Alt text for the audio")
+            self._alt.SetHelpText(
+                "What is said in the clip, for people who cannot hear it. It is cut to the "
+                "server's limit when you post."
+            )
+            root.Add(self._alt, 1, wx.EXPAND | wx.ALL, 12)
+            if on_preview is not None:
+                preview = wx.Button(self.dialog, label="Play the &Clip")
+                preview.SetHelpText("Plays exactly the audio that will be attached.")
+                preview.Bind(wx.EVT_BUTTON, lambda _e: on_preview())
+                root.Add(preview, 0, wx.LEFT | wx.BOTTOM, 12)
         buttons = wx.StdDialogButtonSizer()
         post_button = wx.Button(self.dialog, wx.ID_OK, "&Post")
         cancel_button = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
@@ -232,13 +261,40 @@ class MastodonComposeDialog:
             return
         try:
             with self._wx.BusyCursor():
-                self.posted_url = client.post_status(
-                    account.instance_url, token, text, visibility, language=language
-                )
+                self.posted_url = self._publish(account, token, text, visibility, language)
         except client.MastodonError as error:
             self._announce(f"Could not post: {error}")
             return
         self.dialog.EndModal(self._wx.ID_OK)
+
+    def _publish(self, account, token, text, visibility, language) -> str:
+        """Post the text, with the clip's audio attached when there is one."""
+        if self._media_path is None:
+            return client.post_status(
+                account.instance_url, token, text, visibility, language=language
+            )
+        from quill.core.mastodon import media
+        from quill.core.podcasts.clip_post import PostRequest, publish_clip
+
+        if media.needs_media_scope(account.scopes):
+            raise client.MastodonError(
+                "This account needs to sign in again to attach audio. Remove it in the "
+                "account list and add it back, or post the words and link without audio."
+            )
+
+        return publish_clip(
+            PostRequest(
+                account.instance_url,
+                token,
+                self._media_path,
+                text,
+                self._alt.GetValue() if self._alt is not None else "",
+                visibility,
+                language,
+                self._warning.GetValue() if self._warning is not None else "",
+            ),
+            progress=self._announce,
+        )
 
     def show(self) -> int:
         return show_modal_dialog(self.dialog, "Post to Mastodon", announce=self._announce)
@@ -409,6 +465,7 @@ class MastodonAccountsDialog:
             client_id=credentials.client_id,
             client_secret=credentials.client_secret,
             access_token=token,
+            scopes=client.SCOPES,
         )
         self._refresh()
         self._announce(f"Added {handle or nickname}.")
