@@ -18,7 +18,7 @@ from typing import Any
 from quill.core.first_task import NextAction, first_task_line
 from quill.ui.empty_state_line import EmptyStateLine
 
-__all__ = ["build", "focus_initial", "line_text", "refresh", "reload"]
+__all__ = ["announce_recovery", "build", "focus_initial", "line_text", "refresh", "reload"]
 
 SITUATION = "Nothing to convert yet."
 ACTIONS = (
@@ -26,6 +26,15 @@ ACTIONS = (
     NextAction("Add Files", does="chooses audio or video files", key="Ctrl+O"),
     NextAction("Add Folder", does="brings a whole folder", key="Ctrl+Shift+O"),
 )
+
+
+def announce_recovery(host: Any) -> None:
+    """Say, once the window is up, that a damaged settings file was kept."""
+    import wx
+
+    from quill.core.settings_recovery import announce_later
+
+    announce_later("Quill Converter", host._announce, wx.CallAfter)
 
 
 def line_text(host: Any) -> str:

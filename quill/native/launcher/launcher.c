@@ -402,7 +402,14 @@ int wmain(int argc, wchar_t *wargv[])
             free(argv);
             return 2;
         }
-        if (ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME, heal_url) != 0 ||
+        int healed = ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME, heal_url);
+        if (healed == QL_BOOTSTRAP_REPORTED) {
+            /* The bootstrap already said what went wrong: one dialog, not two. */
+            for (int i = 0; i < argc; ++i) free(argv[i]);
+            free(argv);
+            return 2;
+        }
+        if (healed != 0 ||
             ql_resolve_runtime(self_path, &runtime) != 0 || !runtime.python[0]) {
             for (int i = 0; i < argc; ++i) free(argv[i]);
             free(argv);
