@@ -38,7 +38,10 @@ Post = Callable[[str, dict[str, Any]], dict[str, Any]]
 
 def _post(url: str, payload: dict[str, Any]) -> dict[str, Any]:
     """POST to Ollama on this computer only; long timeout, because local models are slow."""
-    if not url.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]")):
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    if parts.scheme != "http" or parts.hostname not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError("Practice mode talks only to Ollama on this computer.")
     from quill.core.net import context_for
 

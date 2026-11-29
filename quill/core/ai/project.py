@@ -218,6 +218,8 @@ def _check_relative(rel: str) -> PurePosixPath:
     for part in parts:
         if part == "..":
             raise ProjectError("Paths may not climb out of the project with '..'.")
+        if part != part.rstrip(". ") and part.strip("."):
+            raise ProjectError(f"{part} ends in a dot or space, which Windows quietly drops.")
         stem = part.split(".", 1)[0].strip().lower()
         if stem in _DEVICE_NAMES:
             raise ProjectError(f"{part} is a device name, not a file.")
@@ -321,6 +323,15 @@ class Project:
         candidate = (self._root / clean.as_posix()).resolve()
         if candidate != self._root and self._root not in candidate.parents:
             raise ProjectError(f"{clean.as_posix()} leads outside the project.")
+        # Judge the path Windows will actually open, not the spelling we were handed:
+        # ".env ." and ".git /config" lose their trailing dot and space at open time,
+        # and a symlink's real target may be a secret its own name is not.
+        if not allow_secret and candidate != self._root:
+            real = candidate.relative_to(self._root).as_posix()
+            if is_secret_path(real):
+                raise ProjectError(
+                    f"{clean.as_posix()} looks like a secret, so QUILL keeps it from the agent."
+                )
         return candidate
 
     def is_ignored(self, rel: str, is_dir: bool = False) -> bool:
