@@ -1105,6 +1105,23 @@ takes them from the episode's own transcript when it has one. When it has none,
 computer, which can take a few minutes. Cast says when it is ready, and keeps
 the result so you never wait twice.
 
+#### Asking the AI about a chapter
+
+When AI help is switched on (Help > AI Features), the Chapter List's menu gains
+an **AI** submenu. It works only from what is said in a chapter, never from the
+audio, and it sends nothing until you choose a verb.
+
+- **Summarise the Selected Chapters** and **Summarise the Whole Episode** give
+  a headed outline: the chapter's title and time, then a few sentences.
+- **Ask About This Chapter** takes a question and answers from that chapter's
+  words only. When the answer points at a time, Cast offers to play from it.
+- **Suggest Titles for Untitled Chapters** proposes names. They are always
+  marked as suggestions and nothing is renamed.
+
+If a chapter has no transcript yet, Cast offers to make one, then asks you to
+try again when it is ready. Answers are kept per episode and chapter, so asking
+the same thing twice sends nothing the second time.
+
 #### When an episode has no chapters
 
 Most episodes come without any chapters. Cast can work some out for you, in

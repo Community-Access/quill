@@ -192,3 +192,58 @@ def test_escape_cancels_work_in_flight_and_otherwise_falls_through(window) -> No
     window._on_key(busy)
     assert not busy.skipped and window.job.cancel.is_set()
     assert window.player.said[-1] == "Cancelling."
+
+
+def test_the_ai_menu_is_only_offered_when_ai_help_is_on(window) -> None:
+    def labels() -> list[str]:
+        menu = window.build_menu()
+        found = [item.GetItemLabel() for item in menu.GetMenuItems()]
+        menu.Destroy()
+        return found
+
+    window.list.SetSelection(0)
+    assert "A&I" not in labels()
+    window._source.ai_on = lambda: True
+    assert "A&I" in labels()
+
+
+def test_summarising_sends_only_the_chapters_words_and_caches_the_answer(
+    window, monkeypatch, tmp_path
+) -> None:
+    from quill.core.podcasts.transcripts import TranscriptCue
+    from quill.ui.podcasts import chapter_list_ai as ai
+
+    monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
+    window._source.cues = lambda: [TranscriptCue(760_000, 761_000, "Dear host")]
+    window._source.show_id, window._source.episode_guid = "s", "g"
+    sent: list[str] = []
+    shown: list[tuple[str, str]] = []
+    window._source.ai_ask = lambda prompt, done: (
+        (sent.append(prompt), done("A summary."))[1] or True
+    )
+    window._source.show_answer = lambda title, text: shown.append((title, text))
+    ai.summarise(window, [window._rows[1]])
+    ai.summarise(window, [window._rows[1]])
+    assert len(sent) == 1 and "Dear host" in sent[0] and "Listener mail, 12:34" in sent[0]
+    assert shown == [("Summary of Listener mail", "A summary.")] * 2
+
+
+def test_a_cited_time_is_offered_in_minutes_and_seconds(window, monkeypatch) -> None:
+    from quill.ui.podcasts import chapter_list_ai as ai
+
+    seen: list[list[str]] = []
+
+    class Choice:
+        def __init__(self, _p, _m, _t, labels) -> None:
+            seen.append(labels)
+
+        def GetSelection(self) -> int:
+            return 0
+
+        def Destroy(self) -> None:
+            pass
+
+    monkeypatch.setattr(ai.wx, "SingleChoiceDialog", Choice)
+    window._show = lambda _dialog, _name: ai.wx.ID_CANCEL
+    ai._offer_jump(window, [61_000])
+    assert seen == [["1:01"]]

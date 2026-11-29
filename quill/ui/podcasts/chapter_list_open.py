@@ -71,6 +71,11 @@ def open_chapter_list(
         episode_guid=str(episode.guid),
         cues=lambda: _episode_cues(show.id, episode.guid),
         submit=_submitter(host),
+        ai_on=lambda: bool(
+            getattr(getattr(host, "_podcast_history", None), "ai_help_enabled", False)
+        ),
+        ai_ask=getattr(host, "_cast_ask", None),
+        show_answer=getattr(host, "_answer", None),
     )
     existing = getattr(host, "_chapter_list_window", None)
     if existing is not None and existing.frame:
