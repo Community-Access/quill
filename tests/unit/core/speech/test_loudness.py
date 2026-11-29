@@ -103,3 +103,58 @@ def test_loudnorm_filter_targets_acx_window() -> None:
     assert "I=-20.0" in flt
     assert "TP=-3.1" in flt
     assert ACX_RMS_MIN < -20.0 < ACX_RMS_MAX
+
+
+def _write_wav(path, rate: int) -> None:
+    import wave
+
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(rate)
+        handle.writeframes(b"\x00\x00" * rate)
+
+
+def test_wav_sample_rate_reads_header_and_tolerates_junk(tmp_path) -> None:
+    from quill.core.speech.loudness import wav_sample_rate
+
+    good = tmp_path / "a.wav"
+    _write_wav(good, 22050)
+    assert wav_sample_rate(good) == 22050
+    junk = tmp_path / "b.wav"
+    junk.write_bytes(b"not a wav")
+    assert wav_sample_rate(junk) is None
+    assert wav_sample_rate(tmp_path / "missing.wav") is None
+
+
+def test_normalize_pins_output_to_source_rate_and_survives_timeout(tmp_path, monkeypatch) -> None:
+    """loudnorm hands on 192 kHz unless -ar pins it; a timeout returns False, never raises."""
+    import subprocess
+    from types import SimpleNamespace
+
+    from quill.core.speech import ffmpeg as ffmpeg_mod
+    from quill.core.speech import loudness
+    from quill.stability import safe_subprocess
+
+    src = tmp_path / "in.wav"
+    _write_wav(src, 22050)
+    monkeypatch.setattr(ffmpeg_mod, "find_ffmpeg", lambda: "ffmpeg")
+    seen: list[list[str]] = []
+
+    def fake_run(args, timeout_seconds=0.0, **_kw):
+        seen.append(list(args))
+        if "-y" in args:
+            open(args[-1], "wb").write(b"RIFFxxxx")
+        return SimpleNamespace(returncode=0, stderr="")
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", fake_run)
+    assert loudness.normalize_wav_loudness(src) is True
+    apply_args = seen[-1]
+    assert apply_args[apply_args.index("-ar") + 1] == "22050"
+    assert apply_args.index("-ar") == len(apply_args) - 3  # before the output path
+
+    def timing_out(args, timeout_seconds=0.0, **_kw):
+        raise subprocess.TimeoutExpired(args, timeout_seconds)
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", timing_out)
+    assert loudness.normalize_wav_loudness(src) is False
