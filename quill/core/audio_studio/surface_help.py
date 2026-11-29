@@ -137,6 +137,11 @@ PURPOSES: dict[str, str] = {
         "out), and whether to save a copy. Press Check; Go live is available when nothing "
         "stops it. Test the connection privately first if you like."
     ),
+    "Stream a call": (
+        "Set up a call (Zoom, ClubDeck) and your soundboard for the stream without a virtual "
+        "cable. Say which program is which, read what will happen, and follow the steps. "
+        "Studio takes each program's sound from the program, and every sound is heard once."
+    ),
     "Live broadcast": (
         "The show on air: its status, the now-playing title, Mute everything public (listeners "
         "hear silence at once) and Stop broadcasting. Closing this window hides it."

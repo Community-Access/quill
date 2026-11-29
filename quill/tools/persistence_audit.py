@@ -220,7 +220,6 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # dropped on read, a corrupt file falls back to the default ten, and a
     # destination added in a later release is pooled rather than inserted --
     # so a saved layout can never renumber what somebody has learned.
-    "core/radio/go_to.py::save_layout": "content",
     # Shared Go To machinery; each app names its file (radio-go-to.json, cast-go-to.json).
     "core/go_to_menu.py::save_layout": "content",
     # The user-ordered action list per content type, whose first entry is the
@@ -499,6 +498,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # reverse-vendored quill/apps/studio.py. Small app config with no schema
     # stamp yet -- backlogged like the other app prefs rather than mislabelled.
     "apps/studio.py::_save_app_prefs": "needs-versioning",
+    "apps/studio_stream_call.py::_save_call_prefs": "marker",  # "version": 1 stamped
     # Weather settings: real user config (units, forecast/outlook counts, which
     # current-conditions details and alert severities show). It has no schema
     # stamp yet, so it is honestly backlogged to adopt the versioned contract

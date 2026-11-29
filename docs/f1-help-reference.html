@@ -3003,7 +3003,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 308 audited sites (11 help-elsewhere, 297
+<p>Control coverage: 315 audited sites (11 help-elsewhere, 304
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3279,6 +3279,11 @@ arming it again is a fresh visit here.</p>
 and voice in one place – preview them, download the offline ones, and
 set the defaults. What you choose here is shared with QUILL and the
 other Quill apps, so a voice configured once reads everywhere.</p>
+<p><strong>Stream a call.</strong> Set up a call (Zoom, ClubDeck) and
+your soundboard for the stream without a virtual cable. Say which
+program is which, read what will happen, and follow the steps. Studio
+takes each program’s sound from the program, and every sound is heard
+once.</p>
 <p><strong>Studio Mixer.</strong> Every program’s sound and every sound
 card in one window. Programs: each program’s volume, mute and the sound
 card it plays on, as Windows Settings does. Devices: choose the default
@@ -4378,9 +4383,42 @@ is read once.</li>
 password. Nobody hears it.</li>
 <li><code>self.result</code>: Where the stream goes, what is in it, then
 every Stop and Warn.</li>
+<li><code>call</code>: Set up Zoom, ClubDeck and your soundboard for the
+stream without a virtual cable, and hear every sound once. Opens a guide
+that says where each sound goes.</li>
 <li><code>self.go</code>: Start broadcasting. Available after a check
 finds no Stop.</li>
 <li><code>cancel</code>: Close without broadcasting.</li>
+</ul>
+<h4 id="streamcalldialog-quilluistudio_stream_callpy">StreamCallDialog
+(<code>quill/ui/studio_stream_call.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: The programs Windows lists as having made
+sound. Select one, then choose what it is below. A program appears here
+only after it has played a sound once.</li>
+<li><code>self.role</code>: A call program (Zoom, ClubDeck) is in the
+stream. My soundboard (such as TG Drop Deck) is in the stream too, once.
+Left out is not heard by listeners.</li>
+<li><code>self.microphone</code>: Leave this on so listeners hear you as
+well as the call.</li>
+<li><code>self.callers</code>: Only if Zoom or ClubDeck participants
+must hear your disclaimers. That takes one virtual cable; the steps say
+how. Off means Studio needs no cable at all.</li>
+<li><code>self.listen</code>: Turn this on here only if you have it on
+in Windows. It plays a cable into your headphones a second time, which
+is why a sound is heard twice.</li>
+<li><code>again</code>: Look again for programs that have started or
+made sound since this window opened.</li>
+<li><code>test</code>: Plays one short tone from Studio. You should hear
+it once. It is Studio’s own sound, which never reaches the stream.</li>
+<li><code>self.report</code>: Where each sound goes, in words, and
+anything that would make a sound reach listeners or you twice.</li>
+<li><code>self.steps</code>: The numbered steps to set up this
+layout.</li>
+<li><code>use</code>: Put the chosen programs in the stream and leave
+the rest out.</li>
+<li><code>cancel</code>: Close without changing what goes into the
+stream.</li>
 </ul>
 <h4 id="livestatusframe-quilluistudio_live_statuspy">LiveStatusFrame
 (<code>quill/ui/studio_live_status.py</code>)</h4>

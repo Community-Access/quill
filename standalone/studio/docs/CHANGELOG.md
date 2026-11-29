@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Stream a call: Zoom and ClubDeck without cables, and every sound heard once**
+  (2026-11-28). In Broadcast live, **Stream a call...** names each program as a
+  call, your soundboard (such as TG Drop Deck) or left out, takes each program's
+  sound from the program itself so no virtual cable is needed on Windows 10
+  version 2004 or later, and turns all system sound off so nothing reaches
+  listeners twice. It reads out where every sound goes, gives step-by-step
+  instructions for your layout, plays a test tone only you hear, and says why a
+  sound would be heard twice (system sound plus a program, or Windows' Listen to
+  this device on for a cable). **Check** now warns about system sound together
+  with a program. Callers hearing your soundboard still needs one cable; the
+  guide explains it. Asked for by a streamer using TG Drop Deck, Zoom and
+  ClubDeck.
+
 - **Where Is the Sound?** (FUX-03, 2026-11-24). Capture > Where Is the Sound?
   (Alt+Shift+A) says once where Studio's players play (the device Windows gives
   Studio), the recording or broadcast, the microphone a recording takes and
