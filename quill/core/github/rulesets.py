@@ -20,6 +20,7 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -27,6 +28,7 @@ __all__ = [
     "BYPASS_ROLES",
     "MERGE_METHODS",
     "RULES",
+    "bypass_others",
     "bypass_roles",
     "bypass_words",
     "classic_as_rules",
@@ -235,6 +237,43 @@ def bypass_roles(actors: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
     return tuple(name for name, _kind, _number in BYPASS_ROLES if name in held)
 
 
+_OTHER_KINDS = (("team", "Team"), ("app", "Integration"))
+_OTHER_WORDS = re.compile(r"^(team|app)\s+(\d+)(\s*\(pull requests only\))?$", re.IGNORECASE)
+
+
+def bypass_others(actors: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
+    """The teams and apps among *actors*, as the Bypass page lists them: "team 12"."""
+    found: list[str] = []
+    for actor in actors:
+        for word, kind in _OTHER_KINDS:
+            if actor.get("actor_type") == kind:
+                said = f"{word} {actor.get('actor_id')}"
+                if actor.get("bypass_mode") == "pull_request":
+                    said += " (pull requests only)"
+                found.append(said)
+    return tuple(found)
+
+
+def _others_body(chosen: tuple[str, ...]) -> list[dict[str, Any]]:
+    """GitHub's actors for the lines of the Bypass page's teams and apps; refuses a bad line."""
+    kinds = dict(_OTHER_KINDS)
+    made: list[dict[str, Any]] = []
+    for line in chosen:
+        found = _OTHER_WORDS.match(line.strip())
+        if not found:
+            raise ValueError(
+                f"{line!r} is not a team or an app. Write team 12 or app 7, with the number "
+                "GitHub gives it, and (pull requests only) after it if that is all it may skip."
+            )
+        word, number, only = found.groups()
+        made.append({
+            "actor_type": kinds[word.lower()],
+            "actor_id": int(number),
+            "bypass_mode": "pull_request" if only else "always",
+        })
+    return made
+
+
 def _role_of(actor: Mapping[str, Any]) -> str:
     """The :data:`BYPASS_ROLES` name *actor* is, or "" for a team or an app."""
     for name, kind, number in BYPASS_ROLES:
@@ -243,9 +282,24 @@ def _role_of(actor: Mapping[str, Any]) -> str:
     return ""
 
 
-def _bypass_body(actors: Sequence[Mapping[str, Any]], chosen: tuple[str, ...]) -> list[Any]:
-    """*actors* with the named roles set to *chosen*; teams and apps are kept as they were."""
-    kept: list[Any] = [dict(a) for a in actors if not _role_of(a)]
+def _bypass_body(
+    actors: Sequence[Mapping[str, Any]],
+    chosen: tuple[str, ...],
+    others: tuple[str, ...] | None = None,
+) -> list[Any]:
+    """*actors* with the named roles set to *chosen*.
+
+    Teams and apps are kept as they were, unless *others* (the Bypass page's list of them)
+    names them, which replaces every team and app.
+    """
+    kept: list[Any] = [
+        dict(a)
+        for a in actors
+        if not _role_of(a)
+        and (others is None or a.get("actor_type") not in ("Team", "Integration"))
+    ]
+    if others is not None:
+        kept.extend(_others_body(others))
     before = {_role_of(a): a for a in actors if _role_of(a)}
     for name, kind, number in BYPASS_ROLES:
         if name in chosen:
@@ -326,6 +380,7 @@ def ruleset_values(ruleset: Mapping[str, Any]) -> dict[str, object]:
         "repositories": repository_words(conditions) or "This repository only.",
         "bypass": tuple(bypass_words(actors)),
         "bypass_roles": bypass_roles(actors),
+        "bypass_others": bypass_others(actors),
         "rule_details": "\n".join(rule_details(ruleset)) or "No rules yet.",
         "rules": tuple(_WORDS.get(kind, kind) for kind in rules),
         "approvals": int(pr.get("required_approving_review_count") or 0),
@@ -378,8 +433,15 @@ def ruleset_body(raw: Mapping[str, Any], edits: Mapping[str, object]) -> dict[st
         conditions.pop("repository_id", None)
         conditions["repository_name"] = names
         body["conditions"] = conditions
-    if "bypass_roles" in edits and isinstance(edits["bypass_roles"], tuple):
-        body["bypass_actors"] = _bypass_body(body.get("bypass_actors") or (), edits["bypass_roles"])
+    if "bypass_roles" in edits or "bypass_others" in edits:
+        roles = edits.get("bypass_roles")
+        others = edits.get("bypass_others")
+        actors = body.get("bypass_actors") or ()
+        body["bypass_actors"] = _bypass_body(
+            actors,
+            roles if isinstance(roles, tuple) else bypass_roles(actors),
+            others if isinstance(others, tuple) else None,
+        )
     if "rules" in edits and isinstance(edits["rules"], tuple):
         wanted = [_TYPES.get(str(words), str(words)) for words in edits["rules"]]
         rules = {kind: rule for kind, rule in rules.items() if kind in wanted}

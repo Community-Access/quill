@@ -259,6 +259,9 @@ COMMAND_REQUIREMENTS: dict[str, tuple[str, WriteTier]] = {
     f"{_P}across_compare_config": ("repo:write", _V),
     f"{_P}new_environment": ("repo:admin", _A),
     f"{_P}new_ruleset": ("repo:admin", _A),
+    f"{_P}new_org_ruleset": ("org:owner", _A),
+    f"{_P}protect_branch": ("repo:admin", _A),
+    f"{_P}remove_protection": ("repo:admin", _D),
 }
 
 
