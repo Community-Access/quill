@@ -11,6 +11,7 @@ shell-out.
 from __future__ import annotations
 
 import ctypes
+import time
 from ctypes import wintypes
 from dataclasses import dataclass
 
@@ -136,3 +137,26 @@ def _running_process_names() -> list[str]:
     finally:
         kernel32.CloseHandle(snapshot)
     return names
+
+
+_cached: bool | None = None
+_cached_at = 0.0
+_PRESENT_TTL = 30.0
+# A "no reader" answer is trusted only briefly: a reader started after QUILL
+# must stop self-voicing within a couple of seconds, not half a minute, or the
+# user hears NVDA/Narrator and a Windows voice together. The probe is one
+# Toolhelp snapshot plus an OpenEventW call, so asking again is cheap.
+_ABSENT_TTL = 2.0
+
+
+def cached_screen_reader_active() -> bool:
+    """Whether a screen reader runs, cached (30 s if one does, 2 s if none does)."""
+    global _cached, _cached_at
+    now = time.monotonic()
+    if _cached is None or (now - _cached_at) > (_PRESENT_TTL if _cached else _ABSENT_TTL):
+        try:
+            _cached = bool(detect_screen_reader().detected)
+        except Exception:  # noqa: BLE001 - a probe must never raise
+            _cached = False
+        _cached_at = now
+    return _cached
