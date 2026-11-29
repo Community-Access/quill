@@ -91,6 +91,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/studio_picture_maker.py",
             "quill/apps/studio_picture_maker.py",
             "quill/ui/studio_go_live.py",
+            "quill/ui/studio_stream_call.py",
             "quill/ui/studio_live_status.py",
             "quill/apps/studio_streaming.py",
         ),

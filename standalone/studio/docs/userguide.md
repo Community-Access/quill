@@ -1399,6 +1399,44 @@ You need a server: one you run, or one from a streaming host. Your host gives yo
 
 **What goes into the stream** is a list like the recording one: your microphone, system sound without the screen reader, the screen reader's speech, and every program playing sound. Space puts a sound in or leaves it out. **Level in the stream, decibels** sets each one's level, separately from any recording. Everything starts left out, and the screen reader asks first. Studio's own sounds can never reach listeners.
 
+### Stream a call: Zoom, ClubDeck and a soundboard, without cables
+
+Many shows stream a call (Zoom, ClubDeck, Teams, Discord) and play their own sounds, such as disclaimers and instructions, from a soundboard like TG Drop Deck. People often set this up with two virtual cables, and then hear every sound twice. Studio does not need the cables to *capture* a program, and it plays nothing of the stream back to you, so each sound is heard once.
+
+**Why a sound is heard twice.** A sound reaches your ears, or listeners, by two roads at once. The usual two are all system sound plus a program that is part of it, and Windows' **Listen to this device** switched on for a cable, which plays the cable into your headphones as well as wherever it was already going. Studio's own sounds, including its test tone, are never in the stream.
+
+**How Studio captures a call without a cable.** Windows 10 version 2004 and later lets Studio take one program's own sound, so Zoom and ClubDeck can each be a source without sending them to a virtual cable. Each program keeps playing on the sound card it already uses, so you hear your callers exactly as you do now. On an older Windows, Studio says so in the guide, and you can take all system sound instead or use a cable per program.
+
+#### Setting it up
+
+In **Broadcast live**, press **Stream a call...** under the list of what goes into the stream.
+
+1. Start Zoom, ClubDeck and your soundboard, and make each play a sound once. Windows lists a program only after it has made sound. Zoom and ClubDeck are always named in the guide, and say "not running" until they appear. Choose **Refresh programs** to look again.
+2. In your soundboard, play on the sound card you listen on, your headphones. Do not point it at a cable so that Studio can hear it: Studio takes its sound from the program.
+3. In the **Programs** list, select each program and choose **This program is**: **A call program**, **My soundboard or player**, or **Left out of the stream**. Studio guesses from the name (Zoom, ClubDeck, Teams and Discord are calls; TG Drop Deck is a soundboard) and remembers your choices.
+4. Leave **My microphone is in the stream** on, so listeners hear you as well as the call. Your screen reader is not touched; it starts left out, and Broadcast live asks first if you put it in.
+5. Read **What will happen**. It says, in sentences, which programs are in the stream, that you hear each sound once, that nothing is sent back into the call, and what to fix. Read **Step-by-step** for the steps for your layout.
+6. Choose **Play a test sound**. You hear one short tone, once, and nobody on the stream hears it.
+7. Choose **Use these settings**. Studio puts the call programs and soundboard into the stream, leaves every other program out, and turns all system sound off so nothing is taken twice. Then **Check** and **Go live** as usual. **Level in the stream, decibels** sets each program's level.
+
+#### Callers hearing your sounds
+
+Capturing the stream does not put your soundboard into Zoom or ClubDeck, because those programs listen to one microphone. If participants must hear your disclaimers too, turn on **Callers hear my sounds too (needs one cable)**. The steps then add one cable only, and a second cable is not needed for the stream:
+
+1. Install a cable such as VB-CABLE yourself. Studio never installs a driver.
+2. In your soundboard, play to two places, once each: your headphones, and CABLE Input.
+3. In Zoom or ClubDeck, choose CABLE Output as the microphone.
+4. Leave **Listen to this device** off for CABLE Output in Windows Sound settings. If you have it on, tell Studio with **Windows' Listen to this device is on for a cable**, and it says that is why a sound is heard twice.
+
+Studio does not yet send the stream's mix back into a call itself; that takes a virtual device for the call to listen to.
+
+#### Worked example: Zoom and ClubDeck out to Icecast, with TG Drop Deck
+
+1. Start Zoom, ClubDeck and TG Drop Deck. In TG Drop Deck, output to your headphones.
+2. Open **Broadcast live**, fill in the server, and press **Stream a call...**.
+3. Zoom and ClubDeck are call programs and TG Drop Deck is your soundboard. Press **Play a test sound**, then **Use these settings**.
+4. **Check**, then **Go live**. Play a disclaimer in TG Drop Deck: you hear it once in your headphones, and listeners hear it once in the stream.
+
 ### A saved copy
 
 **Save a copy of the show on this computer** keeps a FLAC copy in **Folder for the saved copy**, even through a dropped connection or a slow one. The copy has its own writer, so a slow upload can hold up only the stream, never the copy. It is off by default: you decide each time, and the check reminds you when no copy is being saved.
@@ -1441,6 +1479,8 @@ If the connection is too slow for the quality, listeners fall behind first. Stud
 
 - **Test the connection fails.** Check the address (no http), port, mount or stream number, and password with your host. Some hosts give a separate source port for SHOUTcast.
 - **Listeners hear silence.** Check that something is in the stream, and that Mute everything public is off.
+- **A sound is heard twice.** Open **Stream a call...** and read **What will happen**. It names the cause: all system sound in the stream together with a program, or Windows' Listen to this device on for a cable. Turn **Listen to this device** off for the cable, and leave system sound out when programs are in.
+- **Zoom or ClubDeck is not in the list.** Windows lists a program only after it has made sound. Play something in it, then choose **Refresh programs**.
 - **Listeners hear your screen reader.** Take it out of the stream list. System sound without the screen reader leaves it out automatically.
 - **The stream keeps dropping.** Choose a lower quality. The check warns when a quality needs more than about 70 percent of your measured upload speed.
 - **The password is not remembered.** Windows Credential Manager may be unavailable; enter it each time.

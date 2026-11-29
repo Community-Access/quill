@@ -101,8 +101,14 @@ def refresh(
     store: CatalogStore,
     *,
     now: float | None = None,
+    should_stop: Callable[[], bool] | None = None,
 ) -> RefreshSummary:
     """Refresh *specs* into a new generation and swap it in.
+
+    *should_stop* is asked before every page. When it says yes the refresh gives
+    up at once and **swaps nothing in**: the old catalog stands. It is how the
+    window closing stops a download that would otherwise keep the process alive
+    for the rest of the fetch (a worker thread is joined at interpreter exit).
 
     Builds one generation for the whole pass: either every source's outcome
     lands together or (on a crash) none of it does and the old catalog stands.
@@ -113,6 +119,7 @@ def refresh(
         return summary
     writer = store.begin_generation()
     changed = False
+    stopped = False
     try:
         for spec in specs:
             outcome = SourceOutcome(source_id=spec.id, label=spec.label, status="ok")
@@ -123,6 +130,9 @@ def refresh(
             added = updated = 0
             try:
                 for page in spec.fetch_pages():
+                    if should_stop is not None and should_stop():
+                        stopped = True
+                        break
                     for row in page:
                         hasher.update(row.key.encode())
                         hasher.update(row.name.encode())
@@ -139,6 +149,8 @@ def refresh(
                 outcome.error = _plain_reason(error)
                 writer.record_source(spec.id, status="stale", error=outcome.error, now=moment)
                 continue
+            if stopped:
+                break
             digest = hasher.hexdigest()
             if not seen and before >= EMPTY_GUARD_FLOOR:
                 # The Xiph rule: empty from a source that had thousands is an
@@ -156,6 +168,9 @@ def refresh(
             outcome.vanished = writer.tombstone_missing(spec.id, seen, now=moment)
             writer.record_source(spec.id, status="ok", content_hash=digest, now=moment)
             changed = True
+        if stopped:
+            writer.abandon()
+            return summary
         writer.purge_tombstones(now=moment)
         if changed or any(o.status != "skipped" for o in summary.outcomes):
             writer.commit()

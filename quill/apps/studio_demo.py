@@ -27,6 +27,7 @@ from quill.apps.studio_demo_setup import StudioDemoSetupMixin
 from quill.apps.studio_picture_maker import StudioPictureMakerMixin
 from quill.apps.studio_picture_video import StudioPictureVideoMixin
 from quill.apps.studio_sound_route import StudioSoundRouteMixin
+from quill.apps.studio_stream_call import StudioStreamCallMixin
 from quill.apps.studio_streaming import StudioStreamingMixin
 from quill.core.demo_recording import (
     MICROPHONE_KEY,
@@ -52,6 +53,7 @@ class StudioDemoMixin(
     StudioPictureVideoMixin,
     StudioPictureMakerMixin,
     StudioStreamingMixin,
+    StudioStreamCallMixin,
     StudioSoundRouteMixin,
 ):
     # -- commands, menu, tray -----------------------------------------------------

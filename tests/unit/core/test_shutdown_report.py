@@ -153,12 +153,16 @@ def test_radio_shutdown_runs_every_step_and_persists_through_a_failure(
         _radio_recorder=SimpleNamespace(shutdown=note("recorder")),
         _radio_scheduler=SimpleNamespace(shutdown=note("scheduler")),
         _task_manager=SimpleNamespace(shutdown=note("tasks")),
+        _catalog_refresh_generation=3,
         _unregister_media_keys=note("media_keys"),
         _unregister_global_hotkeys=note("hotkeys"),
         _remove_tray_icon=note("tray"),
     )
     radio_shutdown.run_radio_shutdown(app)
     assert calls[-1] == "tray"  # everything after the failure still ran
+    # A catalogue download in flight is told to stop (it would hold the process
+    # open after the window is gone): its generation moved on.
+    assert app._catalog_refresh_generation == 4
     assert "marker" in calls and "player" in calls
     assert shutdown_report.take_pending(tmp_path, "radio").startswith("Last time Quill Radio")
 
