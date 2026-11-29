@@ -39,6 +39,7 @@ class StudioStreamCallMixin:
 
         path = app_data_dir() / _FILE
         document = {
+            "version": 1,
             "roles": {p.source_id: p.role for p in plan.programs},
             "callers_hear_sounds": plan.callers_hear_sounds,
             "listen_to_cable": plan.listen_to_cable,
