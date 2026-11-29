@@ -577,16 +577,19 @@ when you close it, and when you close QUILL.
 
 The window has:
 
-- **Conversions**, a list with three columns: File, Formats and Stage. Each
-  row's Stage changes only when the stage changes, and the rows never move
-  under you. When there is nothing to list, a line says "No Scribe for
-  Documents conversions."
+- **Conversions**, a tree. Each document is a row, such as "Notes.pdf, Word:
+  Converting: Word", and several documents sent together under a set name are
+  one row (see Sets of documents, below), with its documents under it. A
+  row's text changes only when its stage changes, and the rows never move
+  under you; the row you are reading is not rewritten while you are on it, and
+  catches up when you move. When there is nothing to list, a line says "No
+  Scribe for Documents conversions."
 - **Details**, a read-only box with everything about the job you are on: its
   stage, formats, percent, time left, Scribe's latest message, the files
   made, the folder, and an error code if there was a problem.
 - A row of buttons for the job you are on, then **Close**.
 
-In the list, **Enter** opens the result, **Delete** removes the row, and the
+In the tree, **Enter** on a document opens the result, **Delete** removes the row, and the
 Applications key or **Shift+F10** opens a menu with every command. **Escape**
 closes the window and takes you back to where you were.
 
@@ -681,6 +684,38 @@ is in front**. Only
 one QUILL app says or plays these things, the one that is running the job;
 the others show the same rows quietly.
 
+### Sets of documents
+
+When you choose more than one file in **Convert a File**, the Convert dialog
+has one more field, **Set name, used as its folder name**, right after the
+consent. It starts with a name such as "Set of 12, Nov 28". Change it to what
+the set is, for example "Board packet". The results go in a folder of that name
+inside your Scribe for Documents folder, one folder for each document, with a
+file called Conversion log.txt. If Windows refuses the name, or a folder of that
+name is already there, one sentence says so under the field, the name is
+selected so you can type again, and nothing is sent until the name works.
+
+In **Conversions on This Computer** a set is one row, for example "Board
+packet: 12 of 34 done, 35 percent". **Right arrow** shows its documents and
+**Left arrow** hides them. On a set, **Open Folder**, **Cancel Waiting**,
+**Retry**, **Copy Details** and **Remove from List** act on the whole set;
+Remove from List leaves the folder and the log on your disk.
+
+**Enter on a set opens Set Details.** It opens on **Conversion log**, a
+read-only field with the log so far, one line for each event and each starting
+with its time; arrow through it, or pan it on a braille display. It is read when
+the window opens and again after your own Retry Failed or Stop Waiting, never
+under you while you read. The buttons are **Open Folder**, **Retry Failed**
+(sends again every document that was not made), **Stop Waiting** and **Close**.
+**Escape** closes it and puts you back on the set's row.
+
+A set is told **once**, when the last of its documents is done: the success
+sound if every document was made, the failure sound if any was not, with the
+sentence in the status bar and Notifications. The documents' own starts and
+results are in the log instead of being told one after another. Choose how the
+end of a set is told in **Scribe for Documents Options**, **When every document
+of a set has finished**.
+
 ### Several files, one after another
 
 Choose several files in **Convert a File**, and they go in one Convert
@@ -688,7 +723,7 @@ dialog, with one consent. They are sent one after another, each starting
 only when the one before has finished or failed. You are not asked again.
 Pneuma agreed to this way of working.
 
-Each file's start, result or problem is told as it happens, the way you
+Unless you named them as a set, each file's start, result or problem is told as it happens, the way you
 chose in Options. A file that fails does not stop the rest. When the last
 one is done there is one sentence for them all, in the status bar and
 Notifications, and said if you chose words for a finished conversion. For
