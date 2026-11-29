@@ -608,6 +608,10 @@
       "radio.whats_playing_details": {
         "criterion": "Say the song and station playing right now. For example: \"what's playing\".",
         "stepped": false
+      },
+      "radio.where_is_sound": {
+        "criterion": "Say what is playing or recording, and which sound card it is on. For example: \"where is the sound going\".",
+        "stepped": false
       }
     }
   },
