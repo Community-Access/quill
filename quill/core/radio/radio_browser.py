@@ -397,6 +397,38 @@ def stations_by_state(
     return stations_from_json(_http_json(path))
 
 
+def stations_near(
+    latitude: float,
+    longitude: float,
+    radius_km: int,
+    limit: int = 200,
+    *,
+    safe_mode: bool = False,
+) -> list[RadioStation]:
+    """Stations within *radius_km* of a point, most-listened first.
+
+    Browse by Place's one call. The directory only knows where the stations
+    that published coordinates are, so this is the stations that say where they
+    are -- a subset, and the browse says so rather than implying a complete
+    list. The distance is metres on the wire (``geo_distance``); verified live
+    on 2026-11-28. Through the same reviewed ``_http_json`` site as the rest.
+    """
+    refuse_in_safe_mode(safe_mode)
+    if not (-90.0 <= latitude <= 90.0 and -180.0 <= longitude <= 180.0):
+        return []
+    params: dict[str, object] = {
+        "geo_lat": f"{latitude:.4f}",
+        "geo_long": f"{longitude:.4f}",
+        "geo_distance": max(1, int(radius_km)) * 1000,
+        "limit": max(1, min(limit, 500)),
+        "order": "clickcount",
+        "reverse": "true",
+        "hidebroken": "true",
+    }
+    path = f"/json/stations/search?{urllib.parse.urlencode(params)}"
+    return stations_from_json(_http_json(path))
+
+
 def stations_by_language(
     language: str, limit: int = 200, *, safe_mode: bool = False
 ) -> list[RadioStation]:

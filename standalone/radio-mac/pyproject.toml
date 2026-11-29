@@ -11,7 +11,6 @@ requires-python = ">=3.13"
 license = { text = "MIT" }
 authors = [
   { name = "Community Access" },
-  { name = "Community Access" },
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -42,6 +41,12 @@ quill-radio-mac-gui = "quill_radio_mac.app:main"
 [project.urls]
 Homepage = "https://github.com/Community-Access/quill-radio-mac"
 Upstream = "https://github.com/Community-Access/quill"
+
+[tool.pytest.ini_options]
+# `pytest` from this folder (or `pytest standalone/radio-mac/tests` from the
+# repo root) finds the package without a PYTHONPATH export or an install.
+pythonpath = ["."]
+testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 include = ["quill_radio_mac*"]
