@@ -574,7 +574,9 @@ def main() -> int:
 
         configure_ssl_trust()
         return _run_headless_check()
-    safe_mode = bool(os.environ.get("QUILL_SAFE_MODE"))
+    from quill.stability.safe_mode import should_enable_safe_mode
+
+    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
     from quill.core.ipc import (
         enqueue_open_request,
         release_primary_instance,

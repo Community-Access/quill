@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from quill.core.speech.chapters import Chapter
 from quill.core.speech.ffmpeg import INSTALL_HINT, TranscodeError, find_ffmpeg
@@ -247,3 +248,28 @@ def split_into_files(
         )
         written.append(out_path)
     return written
+
+
+def polished_durations(chapters: list[Any], staged: list[Path]) -> list[int]:
+    """Per-chapter durations measured from the polished files.
+
+    *staged* holds one path per existing source file, in chapter order. A
+    chapter whose files cannot be probed keeps its original duration.
+    """
+    from quill.core.speech.ffmpeg import TranscodeError, probe_duration_ms
+
+    result: list[int] = []
+    cursor = 0
+    for chapter in chapters:
+        count = sum(1 for p in chapter.all_paths if p.is_file())
+        parts = staged[cursor : cursor + count]
+        cursor += count
+        total = 0
+        for part in parts:
+            try:
+                total += max(0, int(probe_duration_ms(part)))
+            except (OSError, TranscodeError):
+                total = 0
+                break
+        result.append(total if total > 0 else chapter.duration_ms)
+    return result

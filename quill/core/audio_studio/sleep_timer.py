@@ -4,9 +4,9 @@ Stop playback after a delay. One :class:`SleepTimerSetting`, persisted as
 atomic JSON, checked by a lightweight daemon thread while the app runs.
 Mirrors the shape of ``quill/core/radio/wake_timer.py`` (its twin): a pure
 :func:`should_fire` the watcher thread and tests run, plus a
-:class:`SleepTimerWatcher` that calls ``on_sleep`` once on the watcher thread
-then stops. Hosts marshal to the UI thread via ``wx.CallAfter`` at the call
-site, not inside the watcher. wx-free, strict-typed.
+:class:`SleepTimerWatcher` that calls ``on_sleep`` once per run on the watcher thread
+(the thread then waits for the next start). Hosts marshal to the UI thread via
+``wx.CallAfter`` at the call site, not inside the watcher. wx-free, strict-typed.
 
 Honest about the same limit as the wake timer: the Studio must be running
 (in the tray is fine) for the sleep to fire; nothing is installed into the OS.
@@ -130,6 +130,17 @@ class SleepTimerWatcher:
         self._setting = None
         self._fired = False
 
+    def remaining_seconds(self) -> float | None:
+        """Seconds left on a running delay timer, or None when there is none.
+
+        None means no run, not enabled, end-of-chapter mode (the chapter poll
+        owns that) or already fired.
+        """
+        setting = self._setting
+        if setting is None or self._fired or not setting.enabled or setting.end_of_chapter:
+            return None
+        return max(0.0, setting.delay_minutes * 60.0 - (time.time() - self._started_at))
+
     def shutdown(self) -> None:
         self._stop.set()
 
@@ -141,4 +152,3 @@ class SleepTimerWatcher:
             if should_fire(setting, now=time.time(), started_at=self._started_at):
                 self._fired = True
                 self._on_sleep()
-                return

@@ -64,3 +64,38 @@ def test_load_missing_returns_disabled(tmp_path: Path) -> None:
     got = load_sleep_setting(tmp_path)
     assert got.enabled is False
     assert got.delay_minutes == 30.0
+
+
+def test_remaining_seconds_tracks_a_running_delay_timer() -> None:
+    w = SleepTimerWatcher(on_sleep=lambda: None, check_interval=60.0)
+    try:
+        assert w.remaining_seconds() is None
+        w.start(SleepTimerSetting(enabled=True, delay_minutes=10.0), now=time.time() - 60)
+        remaining = w.remaining_seconds()
+        assert remaining is not None and 530 <= remaining <= 541
+        w.start(SleepTimerSetting(enabled=True, end_of_chapter=True), now=time.time())
+        assert w.remaining_seconds() is None
+        w.start(SleepTimerSetting(enabled=False, delay_minutes=10.0), now=time.time())
+        assert w.remaining_seconds() is None
+        w.cancel()
+        assert w.remaining_seconds() is None
+    finally:
+        w.shutdown()
+
+
+def test_watcher_fires_again_after_a_second_start() -> None:
+    fired: list[int] = []
+    w = SleepTimerWatcher(on_sleep=lambda: fired.append(1), check_interval=0.02)
+    try:
+        setting = SleepTimerSetting(enabled=True, delay_minutes=0.0)
+        w.start(setting, now=time.time())
+        deadline = time.time() + 3
+        while len(fired) < 1 and time.time() < deadline:
+            time.sleep(0.02)
+        assert w.remaining_seconds() is None  # fired
+        w.start(setting, now=time.time())
+        while len(fired) < 2 and time.time() < deadline:
+            time.sleep(0.02)
+        assert len(fired) == 2
+    finally:
+        w.shutdown()
