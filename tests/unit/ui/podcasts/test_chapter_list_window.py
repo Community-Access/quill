@@ -226,3 +226,24 @@ def test_summarising_sends_only_the_chapters_words_and_caches_the_answer(
     ai.summarise(window, [window._rows[1]])
     assert len(sent) == 1 and "Dear host" in sent[0] and "Listener mail, 12:34" in sent[0]
     assert shown == [("Summary of Listener mail", "A summary.")] * 2
+
+
+def test_a_cited_time_is_offered_in_minutes_and_seconds(window, monkeypatch) -> None:
+    from quill.ui.podcasts import chapter_list_ai as ai
+
+    seen: list[list[str]] = []
+
+    class Choice:
+        def __init__(self, _p, _m, _t, labels) -> None:
+            seen.append(labels)
+
+        def GetSelection(self) -> int:
+            return 0
+
+        def Destroy(self) -> None:
+            pass
+
+    monkeypatch.setattr(ai.wx, "SingleChoiceDialog", Choice)
+    window._show = lambda _dialog, _name: ai.wx.ID_CANCEL
+    ai._offer_jump(window, [61_000])
+    assert seen == [["1:01"]]

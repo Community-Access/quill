@@ -137,7 +137,7 @@ def _offer_jump(window: Any, times: list[int]) -> None:
     """When an answer cites times, offer to play from one of them."""
     if not times:
         return
-    labels = [format_timecode(ms / 1000) for ms in times]
+    labels = [format_timecode(ms) for ms in times]
     dialog = wx.SingleChoiceDialog(  # dialog_button_contract: exempt
         window.frame,
         "The answer points at these times. Play from one?",
