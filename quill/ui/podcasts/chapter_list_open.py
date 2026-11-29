@@ -65,6 +65,12 @@ def open_chapter_list(
         source_label=source_label,
         skip_state=skip_state if is_playing else None,
         show_modal=getattr(host, "_show_modal_dialog", None),
+        audio_path=lambda: str(getattr(episode, "downloaded_path", "") or ""),
+        podcast_title=str(getattr(show, "title", "") or ""),
+        show_id=str(show.id),
+        episode_guid=str(episode.guid),
+        cues=lambda: _episode_cues(show.id, episode.guid),
+        submit=_submitter(host),
     )
     existing = getattr(host, "_chapter_list_window", None)
     if existing is not None and existing.frame:
@@ -96,3 +102,19 @@ def open_playing_chapter_list(host: Any) -> None:
         chapters=chapters,
         skip_state=host.podcast_chapter_skip_state(),
     )
+
+
+def _episode_cues(show_id: str, guid: str) -> list[Any]:
+    """The episode's own timed transcript, from the cache, or none."""
+    from quill.core.podcasts.transcripts import load_cached_transcript_vtt, parse_transcript_cues
+
+    vtt = load_cached_transcript_vtt(show_id, guid)
+    return parse_transcript_cues(vtt.encode("utf-8"), "text/vtt") if vtt.strip() else []
+
+
+def _submitter(host: Any) -> Any:
+    """``submit(name, fn)`` on the app's task manager, or None (a thread is used)."""
+    manager = getattr(host, "_task_manager", None)
+    if manager is None:
+        return None
+    return lambda name, fn: manager.submit(name, fn)
