@@ -115,6 +115,9 @@ class Nowcast:
     daylight_yesterday: float | None = None
     daylight_today: float | None = None
     metric: bool = False
+    #: The wind unit the hourly speeds are in (a ``settings.WIND_UNITS`` member);
+    #: "" follows the temperature scale, as before the wind unit was asked for.
+    wind_unit: str = ""
     native_15_minute: bool = True
     #: field id -> (value, unit string Open-Meteo sent)
     extras: dict[str, tuple[Any, str]] = field(default_factory=dict)
@@ -128,10 +131,29 @@ def native_15_minute(latitude: float, longitude: float) -> bool:
     return north_america or central_europe
 
 
+#: Open-Meteo's name for each wind unit Quill Weather offers.
+_OPEN_METEO_WIND = {"mph": "mph", "km/h": "kmh", "kts": "kn", "m/s": "ms"}
+
+#: A wind worth mentioning in the four-hour glance: about 15 miles per hour.
+_GLANCE_WIND = {"mph": 15, "km/h": 24, "kts": 13, "m/s": 7}
+_WIND_WORDS = {
+    "mph": "miles per hour",
+    "km/h": "kilometres per hour",
+    "kts": "knots",
+    "m/s": "metres per second",
+}
+
+
 def request_url(
-    latitude: float, longitude: float, *, unit: str, extra_fields: list[str] | None = None
+    latitude: float,
+    longitude: float,
+    *,
+    unit: str,
+    extra_fields: list[str] | None = None,
+    wind_unit: str = "",
 ) -> str:
     metric = unit == "C"
+    wind = _OPEN_METEO_WIND.get(wind_unit) or ("kmh" if metric else "mph")
     params: dict[str, Any] = {
         "latitude": f"{latitude:.4f}",
         "longitude": f"{longitude:.4f}",
@@ -146,7 +168,7 @@ def request_url(
         "forecast_days": 1,
         "timezone": "auto",
         "temperature_unit": "celsius" if metric else "fahrenheit",
-        "wind_speed_unit": "kmh" if metric else "mph",
+        "wind_speed_unit": wind,
         "precipitation_unit": "mm" if metric else "inch",
     }
     chosen = [f for f in extra_fields or [] if f in FIELD_CATALOG]
@@ -164,13 +186,18 @@ def _at(values: Any, index: int) -> float | None:
 
 
 def parse(
-    data: Any, *, unit: str, latitude: float | None = None, longitude: float | None = None
+    data: Any,
+    *,
+    unit: str,
+    latitude: float | None = None,
+    longitude: float | None = None,
+    wind_unit: str = "",
 ) -> Nowcast:
     """Parse the one forecast reply into a Nowcast (pure)."""
     native = (
         True if latitude is None or longitude is None else native_15_minute(latitude, longitude)
     )
-    cast = Nowcast(metric=unit == "C", native_15_minute=native)
+    cast = Nowcast(metric=unit == "C", wind_unit=wind_unit, native_15_minute=native)
     if not isinstance(data, dict):
         return cast
     current = data.get("current")
@@ -228,14 +255,17 @@ def fetch(
     unit: str = "F",
     extra_fields: list[str] | None = None,
     get: GetJson | None = None,
+    wind_unit: str = "",
 ) -> Nowcast:
     """The one request. Raises the transport's errors (``HTTP_ERRORS``)."""
     if get is None:
         from quill.core.weather.open_meteo_limits import get_json
 
         get = get_json
-    data = get(request_url(latitude, longitude, unit=unit, extra_fields=extra_fields))
-    return parse(data, unit=unit, latitude=latitude, longitude=longitude)
+    data = get(
+        request_url(latitude, longitude, unit=unit, extra_fields=extra_fields, wind_unit=wind_unit)
+    )
+    return parse(data, unit=unit, latitude=latitude, longitude=longitude, wind_unit=wind_unit)
 
 
 # -- words -----------------------------------------------------------------------
@@ -347,6 +377,8 @@ def _hour(iso: str) -> str:
 
 def glance_text(cast: Nowcast, *, wind_word: str = "miles per hour") -> str:
     """The next four hours in two or three sentences, the first hour as 'now'."""
+    if cast.wind_unit in _WIND_WORDS:
+        wind_word = _WIND_WORDS[cast.wind_unit]
     hours = [h for h in cast.hours if h.temperature is not None]
     if not hours:
         return ""
@@ -373,7 +405,7 @@ def glance_text(cast: Nowcast, *, wind_word: str = "miles per hour") -> str:
     if chances and max(chances) >= 20:
         parts.append(f"Chance of precipitation up to {max(chances)} percent.")
     winds = [h.wind for h in hours if h.wind is not None]
-    if winds and max(winds) >= 15:
+    if winds and max(winds) >= _GLANCE_WIND.get(cast.wind_unit, 15):
         parts.append(f"Wind up to {round(max(winds))} {wind_word}.")
     return " ".join(parts)
 

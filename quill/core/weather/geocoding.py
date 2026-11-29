@@ -45,6 +45,8 @@ class GeocodeResult:
     full_name: str = ""
     #: An NWS zone or county code, when the place typed was one.
     zone_id: str = ""
+    #: ISO 3166-1 alpha-2 country code ("US"), "" when the provider gave none.
+    country_code: str = ""
 
     @property
     def display_name(self) -> str:
@@ -131,6 +133,7 @@ def search(query: str, *, limit: int = 10, safe_mode: bool = False) -> list[Geoc
                 query=text,
                 full_name=zone.label,
                 zone_id=zone.code,
+                country_code="US",
             )
         ]
     limit = max(1, min(20, limit))
@@ -181,6 +184,7 @@ def results_from_nominatim(data: object, query: str) -> list[GeocodeResult]:
                 state=str(addr.get("state", "")).strip(),
                 query=query,
                 full_name=str(item.get("display_name", "")).strip(),
+                country_code=str(addr.get("country_code", "")).strip().upper()[:2],
             )
         )
     return results
@@ -213,4 +217,5 @@ def result_from_zippopotam(data: object, query: str) -> GeocodeResult:
         name=str(place.get("place name", "")).strip(),
         state=str(place.get("state abbreviation", "")).strip(),
         query=query,
+        country_code="US",
     )

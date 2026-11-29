@@ -9,6 +9,16 @@ update independently. This version history begins with 2.2.0.
 
 ## Unreleased
 
+- **Wind starts in your country's own unit** (2026-11-28). A new Quill Weather
+  now shows wind in meters per second where that is what the national forecasters
+  use (Norway, Sweden, Finland, Denmark, Iceland, the Baltic states, Russia,
+  Ukraine, Belarus, China, Japan, South Korea and the Netherlands), in miles per hour
+  in the United States and United Kingdom, and in kilometers per hour elsewhere. It
+  follows the country of the first place you save, only until you choose a wind
+  unit in Settings; after that it never changes, and settings from an earlier
+  version count as chosen. The "next few hours" line and the extra report fields
+  now use your wind unit too, instead of following the temperature scale. The list
+  of countries follows Kelly Ford's WeatherFast (MIT).
 - **Watch a whole US forecast zone or county** (2026-11-28). In **Add Location**,
   type a National Weather Service zone or county code such as `MDZ013` (a
   forecast zone) or `MDC031` (a county) and press Search. The place is saved with

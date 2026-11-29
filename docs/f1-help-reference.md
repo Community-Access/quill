@@ -2120,7 +2120,7 @@ Control coverage: 110 audited sites (110 helped).
 #### WeatherSettingsDialog (`quill/ui/weather/settings_dialog.py`)
 
 - `self._temp`: The scale every temperature is shown and spoken in: Fahrenheit (the default) or Celsius. It applies everywhere -- current conditions, forecasts, and the Quick Weather line.
-- `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Miles per hour is the default.
+- `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Until you choose, it follows the country of your first saved place: metres per second in the Nordic, Baltic and several other countries, kilometres per hour in most of the rest, and miles per hour in the United States and United Kingdom.
 - `self._periods`: How many forecast periods the Weather Center's Forecast list holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
 - `self._daily_days`: How many days the Weather Center's extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
 - `self._hourly_hours`: How many hours the Weather Center's Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and wind. 0 removes the hourly section entirely.

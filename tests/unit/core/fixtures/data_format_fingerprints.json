@@ -1852,6 +1852,7 @@
           "quill.core.weather.settings:WeatherSettings": {
             "temperature_unit": "str",
             "wind_unit": "str",
+            "wind_unit_chosen": "bool",
             "section_order": "list[str]",
             "forecast_period_count": "int",
             "show_detailed_forecast": "bool",
@@ -1894,10 +1895,10 @@
             "quick_include_data_age": "bool"
           }
         },
-        "function:quill.core.weather.settings:save_settings": "sha256:1f3036dfeb7c701a"
+        "function:quill.core.weather.settings:save_settings": "sha256:05cdbdd54d2d9568"
       },
       "classification": "additive, compatible",
-      "note": "Report Fields adds report_fields (a list of field ids, default empty); older builds ignore the key, and unknown ids are dropped on load."
+      "note": "Additive: wind_unit_chosen. An older build ignores it; a file without it reads as a chosen unit."
     }
   }
 }

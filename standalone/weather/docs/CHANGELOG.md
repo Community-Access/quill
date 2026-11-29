@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- **Wind starts in your country's own unit** (2026-11-28). A new Quill Weather
+  now shows wind in meters per second where that is what the national forecasters
+  use (Norway, Sweden, Finland, Denmark, Iceland, the Baltic states, Russia,
+  Ukraine, Belarus, China, Japan, South Korea and the Netherlands), in miles per hour
+  in the United States and United Kingdom, and in kilometers per hour elsewhere. It
+  follows the country of the first place you save, only until you choose a wind
+  unit in Settings; after that it never changes, and settings from an earlier
+  version count as chosen. The "next few hours" line and the extra report fields
+  now use your wind unit too, instead of following the temperature scale. The list
+  of countries follows Kelly Ford's WeatherFast (MIT).
 - **A failed refresh says what is still on screen** (2026-11-28). When Refresh cannot
   reach the service, the status line says why, that the window still shows the
   earlier reading (and for which place, if it is not the one chosen), the time

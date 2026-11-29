@@ -222,6 +222,21 @@ class AddLocationDialog:
 
     # -- add --------------------------------------------------------------------
 
+    def _apply_wind_default(self, location: WeatherLocation) -> None:
+        """Start the wind unit in the new primary place's country's own unit,
+        until the user has chosen one."""
+        if self._store.primary_id != location.id:
+            return
+        from quill.core.weather import country_units
+        from quill.core.weather import settings as settings_mod
+
+        s = settings_mod.load_settings(self._data_dir)
+        if country_units.apply_country_default(s, location.country_code):
+            settings_mod.save_settings(self._data_dir, s)
+            from quill.core.weather.render import _WIND_UNIT_WORDS
+
+            self._announce(f"Wind is shown in {_WIND_UNIT_WORDS[s.wind_unit]} for this country.")
+
     def _add_selected(self) -> None:
         index = self._results_list.GetSelection()
         if not (0 <= index < len(self._results)):
@@ -237,11 +252,13 @@ class AddLocationDialog:
             state=result.state,
             query=result.query,
             zone_id=result.zone_id,
+            country_code=result.country_code,
         )
         if self._store.contains_point(result.latitude, result.longitude):
             self._announce(f"{result.display_name} is already saved; adding again.")
         self._store.add(location)
         loc_store.save_locations(self._data_dir, self._store)
+        self._apply_wind_default(location)
         self._added = True
         self._announce(f"Added {name}.")
         if self.dialog.IsModal():
