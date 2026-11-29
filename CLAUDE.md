@@ -130,12 +130,16 @@ Cast PRD (section 23.25), and the open screen-reader checks moved to
 (the master plan issue links the parents: Scribe gaps, the GitHub Workbench, Auphonic parity,
 the documentation pass, the code review, the release program and the repository close-out);
 the root `report.md` was retired on 2026-11-29 and its last text is in git history.
-Unlike those, `codex.md <section>`
-citations (the AI plan of record: Choose Your AI, Ask, the agents) resolve on
-disk, in `docs/design/codex.md`, as do `code.md <section>` citations (agentic
-coding and the Developer profile) in `docs/design/code.md`, as do
+`codex.md <section>` citations (the AI plan of record: Choose Your AI, Ask, the
+agents) and `code.md <section>` citations (agentic coding and the Developer
+profile) also resolve in git history: both documents, and the parked AI agent
+workbench plan, were retired on 2026-11-29 once every open item and decision
+became GitHub issues (parent #2514, with two reference issues holding the
+decisions of record and the platform facts). Read them at commit `dd8fb1ef3`
+(`git show dd8fb1ef3:docs/design/codex.md`, `...:docs/design/code.md`); the section
+numbers in code comments still match. Unlike those,
 `wordpress.md <section>` citations (WordPress and Forms in both editors, with
-its progress log and remaining tasks) in `docs/design/wordpress.md`, as do
+its progress log and remaining tasks) resolve on disk, in `docs/design/wordpress.md`, as do
 `earshot.md <item>` citations (Earshot parity, round two, 2026-11-15: FW, E1 to
 E10, F1 and D1, with its progress log and remaining tasks) in
 `docs/design/earshot.md`, and
