@@ -78,11 +78,13 @@ def _episode(**kw) -> PodcastEpisode:
     )
 
 
-def test_status_lands_in_the_status_column_after_reordering() -> None:
+def test_status_lands_in_the_status_column_after_reordering(tmp_path) -> None:
     # Time Left moved to where Status used to be (position 3).
     columns = [_col("title"), _col("status"), _col("downloaded"), _col("remaining")]
     host = _Host(columns, show=PodcastShow(id="s1", title="Show"))
-    episode = _episode(downloaded_path="C:/x.mp3")
+    saved = tmp_path / "x.mp3"
+    saved.write_bytes(b"audio")  # FUX-13: "Downloaded" is said only of a file that is there
+    episode = _episode(downloaded_path=str(saved))
     host._rewrite_episode_row(0, episode)
     assert host._episodes.cells[(0, 1)] == "Downloaded"
     assert host._episodes.cells[(0, 2)] == "Downloaded"

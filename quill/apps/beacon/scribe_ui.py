@@ -240,10 +240,15 @@ class BeaconScribeMixin(AppScribeMixin):
         format_id = str((res.metadata or {}).get("scribe_format") or "")
         said = scribe_app_host.open_elsewhere(format_id, path) if format_id else ""
         if not said and format_id == "epub" and scribe_app_host.editor_name() != "QUILL":
-            self._scribe_say(
-                f"{scribe_app_host.NO_EPUB_READER} {path.name} is saved in its folder."
-            )
-            return
+            # Lite would show the zip bytes: the person's own ebook reader, or a sentence.
+            from quill.ui.scribe_entry import open_with_default_app
+
+            if not open_with_default_app(path):
+                self._scribe_say(
+                    f"{scribe_app_host.NO_EPUB_READER} No ebook reader here opens {path.name}."
+                )
+                return
+            said = "ebook reader"
         if not said and format_id not in ("mobi", "offline_html"):
             self._scribe_say(f"{b.title} could not be opened. {path.name} is saved in its folder.")
             return

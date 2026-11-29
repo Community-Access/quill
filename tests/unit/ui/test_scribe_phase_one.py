@@ -27,6 +27,12 @@ from quill.core.scribe import queue as q
 
 pytestmark = pytest.mark.usefixtures("wx_session_app")
 
+NO_EPUB = (
+    "QUILL Lite does not open EPUB books. QUILL does. "
+    "Next Steps can open it in your default ebook reader."
+)
+EBOOK_STEP = "Open in Your Ebook Reader (EPUB)"
+
 _HTML = (
     "<html><body><h1>Garden</h1><ul><li>Water</li><li>Weed</li></ul>"
     '<p>See <a href="https://example.org">the rules</a>.</p></body></html>'
@@ -129,11 +135,12 @@ def test_lite_opens_the_tagged_pdf_and_hands_an_epub_to_quill(
 
     monkeypatch.setattr(lite_window_scribe, "_quill_installed", lambda: False)
     assert host.scribe_open_result(q.Job(), "epub", epub) == ""
-    assert host.scribe_result_note(q.Job(outputs={"epub": str(epub)})) == (
-        "QUILL Lite does not open EPUB books. QUILL does."
-    )
+    assert host.scribe_result_note(q.Job(outputs={"epub": str(epub)})) == (NO_EPUB)
     labels = [label for label, _ in host.scribe_next_steps(q.Job(), {"epub": epub, "pdf": pdf})]
-    assert labels == ["Open in QUILL Lite (Tagged PDF)"]
+    assert labels == ["Open in QUILL Lite (Tagged PDF)", EBOOK_STEP]  # a reader of the person's own
+    monkeypatch.setattr(lite_window_scribe, "_quill_installed", lambda: True)
+    labels = [label for label, _ in host.scribe_next_steps(q.Job(), {"epub": epub})]
+    assert labels == ["Open in QUILL (EPUB)"]
 
 
 # --------------------------------------------------- the controller itself
@@ -178,10 +185,10 @@ def test_other_apps_never_hand_an_epub_to_lite_and_name_the_app_they_tried(
     epub, pdf = tmp_path / "N.epub", tmp_path / "N.pdf"
     assert scribe_app_host.open_elsewhere("epub", epub) == ""
     job = q.Job(outputs={"epub": str(epub)})
-    assert scribe_app_host.epub_note(job) == "QUILL Lite does not open EPUB books. QUILL does."
+    assert scribe_app_host.epub_note(job) == NO_EPUB
     said: list[str] = []
     steps = dict(scribe_app_host.elsewhere_steps(job, {"epub": epub, "pdf": pdf}, said.append))
-    assert list(steps) == ["Open in QUILL Lite (Tagged PDF)"]
+    assert list(steps) == ["Open in QUILL Lite (Tagged PDF)", EBOOK_STEP]
     steps["Open in QUILL Lite (Tagged PDF)"]()
     assert said == ["QUILL Lite could not be opened. N.pdf is saved in its folder."]
 
@@ -481,3 +488,39 @@ def test_quill_goes_to_the_converted_tab_instead_of_a_second_copy(tmp_path: Path
     frame._document_tabs.clear()  # the tab was closed
     assert frame._scribe_open_as_import(job, html) == "opened"
     assert len(frame._document_tabs) == 1
+
+
+def test_the_ebook_step_opens_the_default_reader_and_says_when_there_is_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.ui import scribe_entry
+
+    epub = tmp_path / "N.epub"
+    said: list[str] = []
+    steps = dict(scribe_entry.ebook_steps({"epub": epub}, said.append))
+    assert list(steps) == [EBOOK_STEP]
+    assert scribe_entry.ebook_steps({"docx": epub}, said.append) == []
+
+    handed: list[Path] = []
+    monkeypatch.setattr(scribe_entry, "open_with_default_app", lambda p: handed.append(p) or True)
+    steps[EBOOK_STEP]()
+    assert handed == [epub] and said == []
+
+    monkeypatch.setattr(scribe_entry, "open_with_default_app", lambda _p: False)
+    steps[EBOOK_STEP]()
+    assert said == ["No ebook reader here opens N.epub. It is saved in its folder."]
+
+
+def test_a_type_with_no_association_is_caught_not_raised(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    from quill.ui import scribe_entry
+
+    def none(_path: str) -> None:
+        raise OSError("no association")
+
+    monkeypatch.setattr(os, "startfile", none, raising=False)
+    monkeypatch.setattr("sys.platform", "win32")
+    assert scribe_entry.open_with_default_app(tmp_path / "N.epub") is False

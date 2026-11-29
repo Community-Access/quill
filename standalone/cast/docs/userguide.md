@@ -1439,10 +1439,17 @@ The same notes reader is in Now Playing and in the **Show Notes** window
 three:
 
 - **H** and **Shift+H** move to the next and previous heading.
-- **Tab** and **Shift+Tab** move from link to link. Cast says the link's name,
-  such as "Link, Jane and Co". Press **Enter** to open it in your browser.
-- A **timestamp** such as 12:34 is a link too. Cast says "Timestamp, 12
-  minutes 34 seconds". Press Enter and the episode plays from there.
+- The notes are ordinary text: links and times are not Tab stops, so one
+  **Tab** leaves the notes. Arrow to a link and press **Enter** to open it in
+  your browser; **Alt+L** in Now Playing lists every link.
+- A **timestamp** such as 12:34 is a link too. Arrow to it and press Enter and
+  the episode plays from there.
+- Where an episode has chapters and its notes list them as rows of time and
+  title, Now Playing shows each as a header line, title first, then the time
+  ("Listener mail, 12:34"), and leaves out the publisher's own row so a chapter
+  is not listed twice. Turn this off in Podcast Settings, Chapters, **Show
+  chapters as headers in the show notes**. **Alt+C** in the notes moves to the
+  chapter list.
 - **Ctrl+F** finds text in the notes, and **F3** finds the next match.
 
 Under the notes are three buttons. Their keys differ a little between the
@@ -2989,6 +2996,11 @@ On an episode's menu (Shift+F10):
 - **Remove Downloaded Copy** deletes the file and keeps the episode. You can
   download it again later.
 
+The episode's Status says where its audio is: "Downloaded", "Downloading",
+"Queued", "Paused" or "Streaming". A download that stopped says "Download
+failed, will stream:" and why, such as a full disk. A downloaded file that was
+deleted or moved outside Cast says "File missing, will stream"; Download
+Episode gets it again.
 On a podcast's menu, **Download All Episodes** downloads everything it has
 not got yet, and **Remove All Downloads...** deletes its files and keeps its
 episodes and your place in them.

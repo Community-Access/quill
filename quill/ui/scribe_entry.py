@@ -315,6 +315,51 @@ def open_in_browser(path: Path) -> bool:
     return bool(wx.LaunchDefaultBrowser(path.resolve().as_uri()))
 
 
+#: Said once in the result sentence when an EPUB was made and QUILL is not here:
+#: QUILL Lite would show its zip bytes, so the book goes to the person's own
+#: ebook reader, on a Next Step.
+NO_EPUB_READER = (
+    "QUILL Lite does not open EPUB books. QUILL does. "
+    "Next Steps can open it in your default ebook reader."
+)
+#: The Next Step that hands an EPUB to the app the system keeps for the type.
+EBOOK_STEP = "Open in Your Ebook Reader (EPUB)"
+
+
+def open_with_default_app(path: Path) -> bool:
+    """Hand *path* to the app the system keeps for its type; ``False`` when there
+    is none (a type with no association raises rather than opening nothing)."""
+    import os
+    import subprocess
+    import sys
+
+    try:
+        if sys.platform.startswith("win"):
+            os.startfile(str(path))  # type: ignore[attr-defined]  # noqa: S606 - a saved result
+        else:
+            opener = "open" if sys.platform == "darwin" else "xdg-open"
+            subprocess.Popen([opener, str(path)], close_fds=True)  # noqa: S603 - fixed argv
+    except (OSError, AttributeError):
+        return False
+    return True
+
+
+def ebook_steps(
+    ready: dict[str, Path], announce: Callable[[str], None]
+) -> list[tuple[str, Callable[[], None]]]:
+    """Next Steps' "Open in Your Ebook Reader (EPUB)", for an app with no editor
+    that reads EPUB (QUILL is the one that does). Says so when nothing here opens it."""
+    book = ready.get("epub")
+    if book is None:
+        return []
+
+    def show() -> None:
+        if not open_with_default_app(book):
+            announce(f"No ebook reader here opens {book.name}. It is saved in its folder.")
+
+    return [(EBOOK_STEP, show)]
+
+
 def browser_steps(
     ready: dict[str, Path], announce: Callable[[str], None]
 ) -> list[tuple[str, Callable[[], None]]]:
@@ -334,9 +379,13 @@ def browser_steps(
 
 
 __all__ = [
+    "EBOOK_STEP",
+    "NO_EPUB_READER",
     "SENDABLE",
     "ScribeEntryPoints",
     "browser_steps",
+    "ebook_steps",
+    "open_with_default_app",
     "open_in_browser",
     "player_target",
     "player_available",

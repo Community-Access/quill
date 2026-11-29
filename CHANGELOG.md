@@ -2,6 +2,30 @@
 
 ## 1.0.0
 
+### A failed open or save says why, and offers the next step (2026-11-24)
+
+In QUILL and QUILL Lite, a file that does not open and a save that does not
+work no longer show an OK-only box with the error's raw text. The message says
+what did not happen, why in plain words ("The disk is full", "the file may be
+open in another program"), and what was kept ("Nothing was opened", "your text
+is still open and unsaved"). Its first button is the next step: **Retry**,
+**Choose Another File...** or **Save As...**. The technical text is behind
+**Show Details**, which you can edit, and **Copy Details**, which copies it
+for a support report and sends nothing. The same box answers any other QUILL
+task that fails in the background; only tasks that change nothing offer
+Retry.
+
+Ask Quill now says an AI provider's error plainly first, a refused key, a
+usage limit or no connection, and that your document was not changed. The
+provider's own text follows as "Details:" and is no longer read aloud.
+
+### Workbench lists say when they are not current (2026-11-28)
+
+When Refresh fails in the GitHub or WordPress Workbench, the rows still on screen
+keep their time and the status says "Not up to date, from 10:42; the refresh
+failed" instead of "Up to date". The failure message names the time of the rows
+still shown and the key for Refresh (FUX-13).
+
 ### Quill Weather: watch a US county or forecast zone (2026-11-28)
 
 Type a National Weather Service code such as `MDZ013` (forecast zone) or `MDC031` (county)

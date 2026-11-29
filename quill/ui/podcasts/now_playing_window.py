@@ -186,6 +186,7 @@ class NowPlayingWindow:
         self._podcast.SetLabel(str(getattr(show, "title", "")))
         self._episode.SetLabel(str(getattr(episode, "title", "")))
         self._source.SetLabel(self._playing_from(show, state))
+        self.notes.set_chapters(self._chapter_list())
         self.notes.set_notes(
             str(getattr(episode, "description", "") or ""),
             title=str(getattr(episode, "title", "")),
@@ -305,6 +306,7 @@ class NowPlayingWindow:
             f"&Chapters ({len(chapters)}):" if chapters else "&Chapters:"
         )
         self._chapters.Enable(bool(chapters))
+        self.notes.set_chapters(chapters)
 
     def _refresh_chapter_status(self, controller: Any) -> None:
         chapters = self._chapter_list()
