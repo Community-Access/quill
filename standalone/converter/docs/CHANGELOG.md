@@ -14,6 +14,16 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+### Exit says how far a conversion got and what Stop does (2026-11-24)
+
+Exiting while a batch converts used to ask only "Converting 5 file(s) is still
+running. Stop it and exit?". It now says "Converting 5 files: 3 finished, 2
+left. Stop and exit?", that the finished files are kept, the one being
+converted is removed and the rest are not converted, and that your original
+files are not changed. In Auphonic Work Waiting, **Resume** is now **Resume
+All**, because it resumes every production in the list, not only the
+highlighted one (FUX-05).
+
 ### Auphonic: reverb, breaths, chapters and show notes (2026-11-26)
 
 #### Cleaner speech
