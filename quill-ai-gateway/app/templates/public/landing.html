@@ -35,16 +35,13 @@
 
     <section>
       <h2>What it does</h2>
-      <p>Select a passage in your document and ask for one of five things. The
+      <p>Select a passage in your document and ask for one of {{ features|length }} things. The
         answer comes back in its own window, and nothing goes into your document
         until you put it there.</p>
       <ul>
-        <li><strong>Summarize</strong> — a few plain sentences saying what the passage says.</li>
-        <li><strong>Rewrite</strong> — the same meaning, clearer and shorter.</li>
-        <li><strong>Proofread</strong> — spelling, grammar and punctuation, wording left alone.</li>
-        <li><strong>Explain</strong> — what the passage means, in plain language.</li>
-        <li><strong>Ask a question about your document</strong> — your editor finds the
-          parts that answer it, on your own computer, and sends only those.</li>
+        {%- for feature in features %}
+        <li><strong>{{ feature.label }}</strong> — {{ feature.help }}</li>
+        {%- endfor %}
       </ul>
     </section>
 

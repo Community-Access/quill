@@ -156,11 +156,14 @@ class LiteSettingsPersistenceMixin:
             return
         if future is not None:
             future.result()
-        executor.shutdown(wait=True)
+        # Retire the executor *before* shutting it down: a save queued between
+        # the two used to submit to a shut-down executor, raise, and leave its
+        # snapshot pending for a writer that would never run.
         with self._settings_order():
             if self._settings_save_executor is executor:
                 self._settings_save_executor = None
                 self._settings_save_future = None
+        executor.shutdown(wait=True)
 
     # -- saying so --------------------------------------------------------- #
 

@@ -391,9 +391,11 @@ KEYS: dict[str, ConfigKey] = {
                 "reach, so it only ever catches something genuinely wrong."
             ),
             consequence=(
-                "It is an estimate, not an exact cap: a request's cost is only known "
-                "once it is answered, so the request that crosses the line, and any "
-                "already in flight at that moment, still finish and are counted. "
+                "It is held exactly: before a request is sent its worst-case cost is "
+                "set aside, and the request is refused if that, plus what is already "
+                "recorded and what other requests in flight have set aside, would pass "
+                "the line. So it closes a little early (when less than one "
+                "worst-case request of room is left) rather than late. "
                 "Set it below what the monthly request limit can reach and people "
                 "will be cut off early. Set it far above and it stops being a fence "
                 "at all."
@@ -413,9 +415,11 @@ KEYS: dict[str, ConfigKey] = {
                 "alerted at 50%, 75% and 90% first."
             ),
             consequence=(
-                "This is a backstop, not a budget to spend up to, and not an exact "
-                "cap: requests already being answered when it is reached still finish "
-                "and are counted, so the month can end a little above it. Leave room "
+                "This is a backstop, not a budget to spend up to. It is held exactly: "
+                "a request's worst-case cost (a web search's fee included) is set aside "
+                "before it is sent, and refused if that plus everything recorded and "
+                "everything already in flight would pass it, so it closes a little "
+                "early rather than late. Leave room "
                 "above the worst case — if it can be reached in normal use, it will "
                 "eventually switch the service off mid-month."
             ),
