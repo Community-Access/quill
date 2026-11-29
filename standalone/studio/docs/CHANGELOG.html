@@ -251,6 +251,13 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="200---built-not-yet-released">[2.0.0] - built, not yet
 released</h2>
 <ul>
+<li><strong>An unfinished recording is named, and never saved
+twice</strong> (FUX-05, 2026-11-28). At launch Studio says once which
+recording was interrupted, when it started and how much was captured,
+not “1 unfinished recording found”. In Recover unfinished recordings,
+Finish, Discard (which asks first) and Skip are about that recording by
+name. A recording already saved that failed its check is not saved again
+as a “ (2)“ copy.</li>
 <li><strong>Leaving the Chapter Workbench with Close or Escape keeps
 your place</strong> (FUX-01, 2026-11-24). Only closing the window itself
 saved where you were; the Close button and Escape kept no place, did not
