@@ -247,6 +247,32 @@
 <code>docs/release-notes-4.0.md</code> (Help &gt; Release Notes,
 Shift+F1) for the fuller narrative version of the latest release.</p>
 <h2 id="unreleased---2026-11-07">[Unreleased] - 2026-11-07</h2>
+<h3 id="radio-now-closes-promptly-2026-11-28">Radio now closes promptly
+(2026-11-28)</h3>
+<ul>
+<li><strong>Exit no longer waits for a station-catalogue
+download.</strong> After File &gt; Exit the window went away but the
+program could stay running for 20 to 30 seconds while a catalogue
+refresh finished downloading. Closing now tells that refresh to stop at
+its next page and to leave your catalogue exactly as it was.</li>
+</ul>
+<h3 id="browse-by-place-2026-11-28">Browse by Place (2026-11-28)</h3>
+<ul>
+<li><strong>By Place</strong> is a new branch of Browse Stations: a
+country, then a city, then the stations around it. Each country opens
+with <strong>Everywhere in</strong> that country (all its stations, then
+by region), then its larger cities; each city opens with <strong>Random
+station from</strong> that city, then its stations, most-listened first.
+A small city widens its search from 40 to 120 kilometres, and the random
+row says how far it looked.</li>
+<li>There is no location lookup. You choose the place, so “near me”
+means the city you pick, and nothing about where you are is read or
+sent. The list of cities is built into the program; the only network
+request is one Radio Browser search by distance from the chosen city’s
+centre. Radio Garden is not used.</li>
+<li>Like every branch, it can be switched off in Choose Browse Sources,
+and it is empty in Safe Mode.</li>
+</ul>
 <h3 id="ideas-from-streamsift">Ideas from StreamSift</h3>
 <p>Several things arrive together, each an idea from StreamSift, a
 screen-reader-first stream finder by Andre Louis

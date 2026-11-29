@@ -4,6 +4,10 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 
 ## [Unreleased] - 2026-11-07
 
+### Radio now closes promptly (2026-11-28)
+
+- **Exit no longer waits for a station-catalogue download.** After File > Exit the window went away but the program could stay running for 20 to 30 seconds while a catalogue refresh finished downloading. Closing now tells that refresh to stop at its next page and to leave your catalogue exactly as it was.
+
 ### Browse by Place (2026-11-28)
 
 - **By Place** is a new branch of Browse Stations: a country, then a city, then

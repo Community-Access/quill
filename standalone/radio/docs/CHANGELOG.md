@@ -8,6 +8,10 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [Unreleased] - 2026-11-07
 
+### Radio now closes promptly (2026-11-28)
+
+- **Exit no longer waits for a station-catalogue download.** After File > Exit the window went away but the program could stay running for 20 to 30 seconds while a catalogue refresh finished downloading. Closing now tells that refresh to stop at its next page and to leave your catalogue exactly as it was.
+
 ### Where Is the Sound? (2026-11-24)
 
 - **Audio > Where Is the Sound?** (Alt+Shift+A) says once, when you ask, what

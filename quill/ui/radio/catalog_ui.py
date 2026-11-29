@@ -242,7 +242,8 @@ def _refresh_now(
     from quill.ui.startup_launch import ensure_ssl_trust
 
     ensure_ssl_trust()
-    summary = refresh(due, store, now=now)
+    stop = (lambda: not _generation_active(host, generation)) if generation is not None else None
+    summary = refresh(due, store, now=now, should_stop=stop)
     store.reopen_if_stale()
     return summary
 
