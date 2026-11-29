@@ -47,6 +47,7 @@ class NextStepBox:
         from quill.ui.dpi import dip_size
 
         self._announce = announce
+        # Built here, shown by show_next_step() through show_modal_dialog or the host's own.
         self.dialog = wx.Dialog(parent, title=caption, style=wx.DEFAULT_DIALOG_STYLE)
         dialog = self.dialog
         dialog.SetMinSize(dip_size(dialog, 420, -1))
