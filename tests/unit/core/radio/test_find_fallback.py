@@ -231,3 +231,72 @@ def test_an_unreadable_page_raises_unless_another_way_finds_something(
 
 def test_safe_mode_contacts_no_directory(fakes: dict[str, Any]) -> None:
     assert io.search_directories("kexp", safe_mode=True) == []
+
+
+# -- a name matched in the local catalogue, with no network -----------------------
+
+
+class _Row:
+    def __init__(self, name: str, url: str) -> None:
+        self.name, self.url = name, url
+
+    def to_station(self, *, source_label: str) -> RadioStation:
+        return _station(self.name, self.url)
+
+
+class _Store:
+    def __init__(self, rows: list[_Row]) -> None:
+        self.rows, self.asked = rows, []
+
+    def search(self, query: str, *, limit: int = 200) -> list[_Row]:
+        self.asked.append(query)
+        return self.rows
+
+
+def test_catalogue_rows_say_they_were_not_checked_and_why() -> None:
+    rows = io.search_catalogue("kexp", _Store([_Row("KEXP 90.3", "http://c/kexp")]))
+    assert [r.url for r in rows] == ["http://c/kexp"]
+    assert rows[0].check == "not checked"
+    assert rows[0].check_note == fb.CATALOGUE_NOTE
+    assert rows[0].reason == fb.CATALOGUE_REASON
+
+
+@pytest.mark.parametrize("store", [None, _Store([])])
+def test_no_catalogue_or_no_match_finds_nothing(store: Any) -> None:
+    assert io.search_catalogue("kexp", store) == []
+
+
+def test_a_catalogue_that_raises_finds_nothing() -> None:
+    class Broken:
+        def search(self, *_a: Any, **_k: Any) -> Any:
+            raise RuntimeError("corrupt")
+
+    assert io.search_catalogue("kexp", Broken()) == []
+
+
+def test_a_name_in_the_catalogue_never_reaches_the_network(
+    fakes: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = _Store([_Row("KEXP 90.3", "http://c/kexp")])
+
+    def no_network(*_a: Any, **_k: Any) -> Any:
+        raise AssertionError("the network was used")
+
+    monkeypatch.setattr(radio_browser, "search_stations", no_network)
+    monkeypatch.setattr(io, "garden_fetch", no_network)
+    found = io.find("kexp", safe_mode=False, fallback=False, catalogue=lambda: store)
+    assert [c.url for c in found.scan.candidates] == ["http://c/kexp"]
+    assert found.how == fb.CATALOGUE_SENTENCE
+    assert fakes["scans"] == []
+
+
+def test_a_name_the_catalogue_lacks_goes_on_to_the_directories(fakes: dict[str, Any]) -> None:
+    found = io.find("kexp", safe_mode=False, fallback=False, catalogue=lambda: _Store([]))
+    assert [c.url for c in found.scan.candidates] == ["http://rb/kexp"]
+    assert found.how.startswith("Found by the public directories")
+
+
+def test_an_address_skips_the_catalogue(fakes: dict[str, Any]) -> None:
+    store = _Store([_Row("KEXP 90.3", "http://c/kexp")])
+    io.find("https://www.kexp.org/", safe_mode=False, fallback=False, catalogue=lambda: store)
+    assert store.asked == []  # only a typed name asks the catalogue

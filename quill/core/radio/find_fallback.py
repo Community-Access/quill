@@ -14,6 +14,11 @@ MIT), written in QUILL's own code:
   up by name in the directories, whatever the setting says, because there is
   no website to try first. Matching ignores spaces and punctuation, so
   ``bbcradio4`` finds "BBC Radio 4".
+* **A name matched on this computer first.** A name is looked up in the local
+  station catalogue before any directory is asked, so a station the catalogue
+  holds is listed with no network at all. Those rows say they were not checked
+  (nothing was contacted); Test checks one. Nothing found there goes on to the
+  directories exactly as before.
 * **A recent website that matches.** If what was typed is the name of a website
   Find Streams already found a live stream on, it offers to check that site
   again.
@@ -39,11 +44,16 @@ from quill.core.radio.page_url import looks_like_url
 
 __all__ = [
     "AUDIO_ENDINGS",
+    "METHOD_CATALOGUE",
     "METHOD_DIRECTORY",
     "METHOD_WEBSITE",
+    "CATALOGUE_NOTE",
+    "CATALOGUE_REASON",
+    "CATALOGUE_SENTENCE",
     "Attempt",
     "FallbackOutcome",
     "compact",
+    "catalogue_candidates",
     "directory_candidates",
     "found_by_sentence",
     "matching_recent_site",
@@ -54,7 +64,16 @@ __all__ = [
 
 METHOD_WEBSITE = "website"
 METHOD_DIRECTORY = "directory"
+METHOD_CATALOGUE = "catalogue"
+#: Said when the local catalogue answered; the rows were not contacted.
+CATALOGUE_SENTENCE = (
+    "Matched in your local station catalogue; nothing was contacted. "
+    "Test checks a stream before you use it."
+)
+CATALOGUE_REASON = "found in your local station catalogue"
+CATALOGUE_NOTE = "it came from the catalogue on this computer"
 _METHOD_WORDS = {
+    METHOD_CATALOGUE: "your local station catalogue",
     METHOD_WEBSITE: "the website",
     METHOD_DIRECTORY: "the public directories (Radio Browser, IPRD and Radio Garden)",
 }
@@ -156,6 +175,23 @@ def directory_candidates(
     return (exact + partial)[:limit]
 
 
+def catalogue_candidates(
+    stations: Iterable[RadioStation], query: str, *, limit: int = _MAX_ROWS
+) -> list[PageStreamCandidate]:
+    """Rows from the local catalogue whose name holds *query*, unchecked (pure).
+
+    The same matching and order as :func:`directory_candidates`. Nothing was
+    contacted, so each row says it was not checked and why, and Test can check
+    one on demand.
+    """
+    rows = directory_candidates(stations, query, limit=limit)
+    for row in rows:
+        row.reason = CATALOGUE_REASON
+        row.check = "not checked"
+        row.check_note = CATALOGUE_NOTE
+    return rows
+
+
 @dataclass(slots=True)
 class Attempt:
     """One way tried: which, and how many playable streams it gave."""
@@ -186,6 +222,8 @@ def found_by_sentence(outcome: FallbackOutcome) -> str:
     """
     if not outcome.method or not outcome.candidates:
         return ""
+    if outcome.method == METHOD_CATALOGUE:
+        return CATALOGUE_SENTENCE
     how = _METHOD_WORDS.get(outcome.method, outcome.method)
     if outcome.tried_more_than_one:
         return f"The website had none, so these were found by {how}."
@@ -201,16 +239,23 @@ def run(
     search_directories: Callable[[str], list[PageStreamCandidate]],
     query: str,
     fallback: bool,
+    search_catalogue: Callable[[str], list[PageStreamCandidate]] | None = None,
 ) -> tuple[FallbackOutcome, object]:
     """Try the ways in order; return what was found and the website scan's result.
 
     *kind* is ``"address"`` or ``"name"``. An address is scanned first; the
     directories follow only when *fallback* is on and the scan found nothing. A
-    name goes straight to the directories. The website scan's own result (its
+    name tries the local catalogue (no network) and, when that holds nothing,
+    goes to the directories. The website scan's own result (its
     counts and sentence) is returned so a scan that found nothing still says why.
     """
     attempts: list[Attempt] = []
     scan_result: object = None
+    if kind == "name" and search_catalogue is not None:
+        held = search_catalogue(query)
+        if held:  # an empty answer is not an attempt worth reporting
+            attempts.append(Attempt(METHOD_CATALOGUE, len(held)))
+            return FallbackOutcome(held, METHOD_CATALOGUE, attempts), scan_result
     if kind == "address" and scan_website is not None:
         rows, scan_result = scan_website()
         attempts.append(Attempt(METHOD_WEBSITE, len(rows)))

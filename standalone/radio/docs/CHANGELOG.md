@@ -8,6 +8,11 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [Unreleased] - 2026-11-07
 
+### Find Streams: your catalogue first, and a sound when a long scan is done (2026-11-28)
+
+- **A station name is matched in your local station catalogue before anything is asked of the internet.** If the catalogue on this computer holds the station, Find Streams lists it at once and contacts nothing. Those rows say "Not checked" and that they came from the catalogue; Test checks one before you use it. If the catalogue holds nothing, or is switched off, the public directories are asked exactly as before.
+- **A scan that took six seconds or longer and found streams now ends with a short rising sound**, so you can start a scan, look away, and know it is finished. A short scan makes no sound, because the list arriving is the answer. It is the fourth Find Streams cue (Sound Scheme: "Find Streams finished a long scan and found streams") and follows the same *Play sounds while Find Streams searches* switch, which never silences a sentence.
+
 ### Where Is the Sound? (2026-11-24)
 
 - **Audio > Where Is the Sound?** (Alt+Shift+A) says once, when you ask, what

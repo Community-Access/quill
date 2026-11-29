@@ -9,6 +9,10 @@ MIT), written in QUILL's own code:
   still knows which it was.
 * **A gentle cue every two seconds during a long scan**, so a quiet screen
   reader does not read as a frozen program. It stops the moment the scan ends.
+* **A finish sound for a long scan that found streams.** A short scan needs
+  none (the list arriving, focused, is the answer); one that took
+  :data:`LONG_SCAN_SECONDS` or more may have been left while the listener did
+  something else, so it ends with a rising cue.
 * **The name a stream reports while it is checked.** Links are checked a few at a
   time; as each stream says its name (its ``icy-name``) the status line shows
   it, and it is spoken, but at most once every :data:`SPEAK_GAP_SECONDS`, so a
@@ -33,6 +37,7 @@ from quill.core.sound_events import SoundEvent
 
 __all__ = [
     "CUE_INTERVAL_MS",
+    "LONG_SCAN_SECONDS",
     "SPEAK_GAP_SECONDS",
     "TitleAnnouncer",
     "checking_sentence",
@@ -43,6 +48,8 @@ __all__ = [
 CUE_INTERVAL_MS = 2000
 #: A reported name is spoken at most this often; every one is shown.
 SPEAK_GAP_SECONDS = 2.0
+#: A scan at least this long (and that found something) ends with the finish cue.
+LONG_SCAN_SECONDS = 6.0
 _MAX_NAME = 80
 
 
@@ -54,11 +61,12 @@ def checking_sentence(name: str) -> str:
     return f"Checking {text}."
 
 
-def outcome_cue(*, failed: bool, found: int, enabled: bool) -> str:
+def outcome_cue(*, failed: bool, found: int, enabled: bool, seconds: float = 0.0) -> str:
     """The cue that goes with how a scan ended, or ``""`` for none.
 
-    A scan that found streams gets no new cue: the list itself, focused, is the
-    answer, and the list-filled sentence is what the listener came for.
+    A short scan that found streams gets no cue: the list itself, focused, is
+    the answer. One that took :data:`LONG_SCAN_SECONDS` or more gets the finish
+    cue, because the listener may have looked away.
     """
     if not enabled:
         return ""
@@ -66,6 +74,8 @@ def outcome_cue(*, failed: bool, found: int, enabled: bool) -> str:
         return str(SoundEvent.RADIO_SEARCH_FAILED)
     if found == 0:
         return str(SoundEvent.RADIO_SEARCH_EMPTY)
+    if seconds >= LONG_SCAN_SECONDS:
+        return str(SoundEvent.RADIO_SEARCH_DONE)
     return ""
 
 
