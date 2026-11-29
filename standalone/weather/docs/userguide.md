@@ -372,7 +372,7 @@ keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating
 
-Help > About shows your version with a build number, such as 2.2.1 (build 2). The
+Help > About shows your version with a build number, such as 3.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 

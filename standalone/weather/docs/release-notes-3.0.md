@@ -1,7 +1,8 @@
-# Quill Weather 2.2.1 — Release Notes
+# Quill Weather 3.0 — Release Notes
 
-*Version 2.2.1, the beta, November 2026. Help > About shows the exact build
-you have.*
+*Version 3.0.0, November 2026. This is Quill Weather's first public release.
+The 2.x numbers it carried while it was built were never released. Help > About
+shows the exact build you have.*
 
 Quill Weather now calls a saved place by the friendly name you gave it. If you
 save one place as **Home** and another as **Summer Home**, Current conditions and
@@ -71,13 +72,14 @@ Quill Weather now has an AI (artificial intelligence) menu (Alt+I), and it does 
 
 ## Download and install
 
-- `Quill-Weather-Portable-2.2.1.zip`: extract it and run
+- `Quill-Weather-Portable-3.0.0.zip`: extract it and run
   `QuillWeather\QuillWeather.exe` from the extracted folder.
-- `Quill-Weather-Setup-Shared-2.2.1.exe`: run the installer for a Start Menu
+- `Quill-Weather-Setup-Shared-3.0.0.exe`: run the installer for a Start Menu
   entry, uninstaller, and shared QuillVille Runtime.
 
 Your existing saved locations keep their names when you update. Quill Weather
 and Quill Radio share weather features but update independently.
 
-For setup and everyday use, open **Help > User Guide**. The previous release's
-notes remain in `release-notes-2.2.md`.
+For setup and everyday use, open **Help > User Guide**. The earlier
+build notes remain in `release-notes-2.2.md`, for history; those versions were
+never released.

@@ -1,4 +1,4 @@
-"""Watching a US forecast zone or county directly (Quill Weather 2.3.0)."""
+"""Watching a US forecast zone or county directly (Quill Weather 3.0.0)."""
 
 from __future__ import annotations
 

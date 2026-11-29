@@ -46,6 +46,12 @@ keep their time and the status says "Not up to date, from 10:42; the refresh
 failed" instead of "Up to date". The failure message names the time of the rows
 still shown and the key for Refresh (FUX-13).
 
+### Quill Weather 3.0.0: the first public release (2026-11-28)
+
+Quill Weather is now version 3.0.0. Its earlier 2.x numbers (2.2.0, 2.2.1 and 2.3.0) were used
+while the app was built and were never released, so 3.0.0 is its first public release; there is no
+2.x version to update from.
+
 ### Quill Weather: watch a US county or forecast zone (2026-11-28)
 
 Type a National Weather Service code such as `MDZ013` (forecast zone) or `MDC031` (county)

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+**Quill Weather 3.0.0 is the first public release.** The earlier 2.x numbers
+(2.2.0, 2.2.1 and 2.3.0) were used while the app was built and never released,
+so there is no 2.x history to upgrade from; the sections below that carry those
+numbers record how the app was built.
+
 - **Wind starts in your country's own unit** (2026-11-28). A new Quill Weather
   now shows wind in meters per second where that is what the national forecasters
   use (Norway, Sweden, Finland, Denmark, Iceland, the Baltic states, Russia,

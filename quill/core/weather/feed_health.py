@@ -1,5 +1,5 @@
 """Alert-feed health: telling "no current alerts" apart from "could not reach
-the service" (Quill Weather 2.3.0).
+the service" (Quill Weather 3.0.0).
 
 Weather Guardian watches National Weather Service alerts. A watcher that says
 nothing when the service is down sounds exactly like a watcher that has nothing

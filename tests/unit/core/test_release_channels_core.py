@@ -187,7 +187,7 @@ def test_caught_up_moves_back_to_stable_and_says_so(store) -> None:
 
 def test_an_app_without_a_profile_keeps_stable_behaviour(store) -> None:
     result = evaluate(
-        "weather", "2.2.0", [_r("2.3.0-beta.1", prerelease=True)], path=store.channels
+        "weather", "2.2.0", [_r("3.0.0-beta.1", prerelease=True)], path=store.channels
     )
     assert result.target is None and not store.channels.exists()
 

@@ -33,14 +33,12 @@ from quill.ui.startup_launch import append_windows_startup_items, starts_in_tray
 from quill.ui.whats_new import append_whats_new_item
 
 _TITLE = "Quill Weather"
-#: Shared a version line with Quill Radio up to 2.2.0, when the two shipped the
-#: same weather feature code and were released together. **That lockstep ended
-#: at Radio 3.0.0**, which is a Radio release: nothing in it changes what Quill
-#: Weather does, and moving this to 3.0.0 to match would tell Weather's users
-#: they had missed a major release that does not exist. The two update
-#: independently (each resolves its own release asset), so nothing requires the
-#: numbers to agree.
-_VERSION = "2.3.0"
+#: 3.0.0 is Quill Weather's first public release. The 2.x numbers it carried
+#: while it was built (2.2.0, 2.2.1, 2.3.0) were never released; every app now
+#: ships with a major version number (decided 2026-11-28). It once shared a
+#: version line with Quill Radio, but the two update independently (each
+#: resolves its own release asset), so nothing requires the numbers to agree.
+_VERSION = "3.0.0"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
@@ -234,7 +232,7 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_weather_doc("prd"), id=prd_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_weather_doc("userguide"), id=guide_id)
         self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._open_weather_doc("release-notes-2.2.1"), id=notes_id
+            wx.EVT_MENU, lambda _e: self._open_weather_doc("release-notes-3.0"), id=notes_id
         )
         help_menu.AppendSeparator()
         activity_id, repeat_id = wx.NewIdRef(), wx.NewIdRef()
