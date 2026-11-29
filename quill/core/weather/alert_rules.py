@@ -1,4 +1,4 @@
-"""Which alerts Weather Guardian tells you about, and how (Quill Weather 2.3.0).
+"""Which alerts Weather Guardian tells you about, and how (Quill Weather 3.0.0).
 
 The model is deliberately small enough to explain in a sentence:
 

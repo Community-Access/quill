@@ -1,4 +1,4 @@
-# Quill Weather: keyless sources (2.3.0)
+# Quill Weather: keyless sources (3.0.0)
 
 Verified on 2026-11-28 against the live services, with the User-Agent that
 `http_client.user_agent()` builds (no contact address added). Recorded responses

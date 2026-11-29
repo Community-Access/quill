@@ -1,4 +1,4 @@
-"""Which saved places Weather Guardian watches, and when (Quill Weather 2.3.0).
+"""Which saved places Weather Guardian watches, and when (Quill Weather 3.0.0).
 
 The default is "watch every saved place", exactly as before. On top of that a
 place can be:
