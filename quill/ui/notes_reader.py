@@ -13,14 +13,18 @@ had is kept on top of it:
 * **Headings** are bold and larger, and **H** / **Shift+H** move between them
   and say "Heading level 2, This week" -- the reader's own heading keys do
   not work inside an edit field, so the field answers them itself.
-* **Links are links.** Underlined, **Tab** / **Shift+Tab** move between them
-  (and between timestamps) selecting the link text so the reader reads it,
-  with "Link, Jane and Co" said; at either end, normal keyboard focus
-  traversal continues. **Enter** opens the link in the browser after saying
-  so. The link text is what is read, never the raw address.
+* **It is ordinary text.** Links and timestamps are underlined but are not Tab
+  stops (Podcast PR 4): one Tab leaves the field. Arrow to a link and press
+  **Enter** to open it in the browser after saying so; the link text is what is
+  read, never the raw address. **Alt+L** lists every link.
 * **Timestamps are links to the episode.** Enter on "12:34" seeks there when
   the host gave the reader an ``on_seek``; the caller decides what to do when
   nothing is playing.
+* **Chapter headers.** Where the player knows the episode's chapters, the
+  publisher's time-and-title rows become header lines ("Listener mail, 12:34")
+  -- see :mod:`quill.core.podcasts.notes_chapters`. A setting turns them off.
+  **Alt+C** opens the chapter list when the host gave the reader an
+  ``on_chapters``.
 * **Ctrl+F** finds inside the notes with the count spoken; **F3** is next.
 * **Copy Notes** (Alt+N) copies the whole notes in the format chosen in
   Preferences, and its context menu offers all four formats one key away.
@@ -43,19 +47,13 @@ from typing import Any
 
 import wx
 
-from quill.core.podcasts import notes_export
+from quill.core.podcasts import notes_chapters, notes_export
 from quill.core.podcasts.notes_render import NotesDocument, Span, empty_sentence, render_notes
 from quill.core.text_links import Link
 
 __all__ = ["NotesReader"]
 
 _PAGES: list[Path] = []
-
-
-def _spoken_time(ms: int) -> str:
-    from quill.core.media.timecode import format_spoken
-
-    return format_spoken(ms)
 
 
 class NotesReader:
@@ -75,6 +73,8 @@ class NotesReader:
         what: str = "the show notes",
         min_height: int = 160,
         labels: dict[str, str] | None = None,
+        on_chapters: Callable[[], None] | None = None,
+        chapter_headers: Callable[[], bool] = lambda: True,
     ) -> None:
         """*labels* overrides the button captions' access keys per window:
         ``copy``, ``links``, ``browser`` -- the defaults are Copy &Notes, &Links
@@ -89,6 +89,9 @@ class NotesReader:
         self._copy_format = copy_format
         self._set_copy_format = set_copy_format
         self._what = what
+        self._on_chapters = on_chapters
+        self._chapter_headers = chapter_headers
+        self._chapters: tuple[tuple[int, str], ...] = ()
         self._doc: NotesDocument = render_notes("")
         self._html = ""
         self._title = ""
@@ -96,6 +99,7 @@ class NotesReader:
         self._spans: list[Span] = []
         self._find_text = ""
         self._find_at = -1
+        self._headers_on = bool(chapter_headers())
 
         # The label is created immediately before the field, which is its
         # accessible name on wxMSW.
@@ -106,10 +110,10 @@ class NotesReader:
         self.field.SetMinSize((-1, min_height))
         self.field.SetHelpText(
             "The notes the show published, with their headings, lists and links kept. "
-            "Read only: arrow through it; H and Shift+H move between headings; Tab and "
-            "Shift+Tab move between links and timestamps, then continue through the "
-            "window's normal focus order at either end; Enter opens or seeks; Ctrl+F "
-            "finds and F3 finds the next."
+            "Read only: arrow through it; H and Shift+H move between headings; Enter on "
+            "a link opens it and Enter on a time plays from there; Alt+L lists the "
+            "links; Alt+C opens the chapter list; Ctrl+F finds and F3 finds the next. "
+            "Tab leaves the notes."
         )
         sizer.Add(self.caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         sizer.Add(self.field, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -156,11 +160,29 @@ class NotesReader:
             return
         self.set_document(render_notes(html), html=html, title=title, podcast=podcast)
 
+    def set_chapters(self, chapters: Any) -> None:
+        """Tell the reader the episode's chapters; headers appear where notes list them.
+
+        Cheap when nothing changed, so a host may call it on every refresh.
+        """
+        signature = notes_chapters.chapter_signature(chapters or [])
+        wanted = bool(self._chapter_headers())
+        if signature == self._chapters and wanted == self._headers_on:
+            return
+        self._chapters = signature
+        if getattr(self, "_placeholder", None) is not None or not hasattr(self, "_content_key"):
+            return
+        html, title, podcast = self._content_key
+        self.set_document(render_notes(html), html=html, title=title, podcast=podcast)
+
     def set_document(
         self, document: NotesDocument, *, html: str, title: str, podcast: str = ""
     ) -> None:
         """Apply notes prepared off-thread without parsing them again on wx."""
         self._placeholder = None
+        self._headers_on = bool(self._chapter_headers())
+        if self._headers_on and self._chapters:
+            document = notes_chapters.apply_chapter_headers(document, self._pairs_as_chapters())
         self._content_key = (html or "", title, podcast)
         self._title = title
         self._podcast = podcast
@@ -182,6 +204,11 @@ class NotesReader:
         )
         self.copy_btn.Enable(not self._doc.is_empty)
         self.browser_btn.Enable(bool((html or "").strip()))
+
+    def _pairs_as_chapters(self) -> list[Any]:
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(start_ms=start, title=name) for start, name in self._chapters]
 
     def set_placeholder(self, text: str) -> None:
         """No episode to read: say so in the field and dim the buttons."""
@@ -217,8 +244,12 @@ class NotesReader:
     def _on_key(self, event: Any) -> None:
         key = event.GetKeyCode()
         shift = event.ShiftDown()
-        if key == wx.WXK_TAB and not event.ControlDown():
-            if self._move_span(backwards=shift):
+        if key == wx.WXK_TAB:
+            event.Skip()
+            return
+        if key == ord("C") and event.AltDown() and not event.ControlDown():
+            if self._on_chapters is not None:
+                self._on_chapters()
                 return
             event.Skip()
             return
@@ -245,32 +276,6 @@ class NotesReader:
             if span.start <= caret <= span.end or (start, end) == (span.start, span.end):
                 return span
         return None
-
-    def _move_span(self, *, backwards: bool) -> bool:
-        if not self._spans:
-            return False
-        caret = self.field.GetInsertionPoint()
-        current = self._span_at_caret()
-        if backwards:
-            candidates = [s for s in self._spans if s.start < (current.start if current else caret)]
-            if not candidates:
-                return False
-            target = candidates[-1]
-        else:
-            after = current.end if current else caret
-            candidates = [s for s in self._spans if s.start >= after and s is not current]
-            if not candidates:
-                return False
-            target = candidates[0]
-        self.field.SetSelection(target.start, target.end)
-        self.field.ShowPosition(target.start)
-        self._announce(self._span_sentence(target))
-        return True
-
-    def _span_sentence(self, span: Span) -> str:
-        if span.is_timestamp:
-            return f"Timestamp, {_spoken_time(span.ms)}. Enter plays from there."
-        return f"Link, {self._doc.link_title(span)}."
 
     def _activate_span(self) -> bool:
         span = self._span_at_caret()

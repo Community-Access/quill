@@ -4,6 +4,21 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 
 ## [Unreleased] - 2026-11-07
 
+### Browse by Place (2026-11-28)
+
+- **By Place** is a new branch of Browse Stations: a country, then a city, then
+  the stations around it. Each country opens with **Everywhere in** that country
+  (all its stations, then by region), then its larger cities; each city opens
+  with **Random station from** that city, then its stations, most-listened first.
+  A small city widens its search from 40 to 120 kilometres, and the random row
+  says how far it looked.
+- There is no location lookup. You choose the place, so "near me" means the city
+  you pick, and nothing about where you are is read or sent. The list of cities is
+  built into the program; the only network request is one Radio Browser search by
+  distance from the chosen city's centre. Radio Garden is not used.
+- Like every branch, it can be switched off in Choose Browse Sources, and it is
+  empty in Safe Mode.
+
 ### Ideas from StreamSift
 
 Several things arrive together, each an idea from StreamSift, a screen-reader-first

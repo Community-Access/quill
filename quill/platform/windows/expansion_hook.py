@@ -97,6 +97,24 @@ _HOOKPROC = ctypes.WINFUNCTYPE(
 )
 
 
+# ctypes assumes every foreign function returns a 32-bit ``int`` and takes
+# ``int`` arguments unless told otherwise. ``GetModuleHandleW`` returns a
+# 64-bit address, so untyped it was cut to its low 32 bits and
+# ``SetWindowsHookExW`` refused it with error 126 (module not found) -- in the
+# frozen pythonw.exe this left Inkwell with no expansion and a warning box on
+# every launch (found by the 2026-11 startup check; the typed call succeeds).
+_kernel32.GetModuleHandleW.restype = ctypes.wintypes.HMODULE
+_kernel32.GetModuleHandleW.argtypes = [ctypes.wintypes.LPCWSTR]
+_user32.SetWindowsHookExW.restype = ctypes.wintypes.HHOOK
+_user32.SetWindowsHookExW.argtypes = [
+    ctypes.c_int,
+    _HOOKPROC,
+    ctypes.wintypes.HINSTANCE,
+    ctypes.wintypes.DWORD,
+]
+_user32.UnhookWindowsHookEx.argtypes = [ctypes.wintypes.HHOOK]
+
+
 class ExpansionHook:
     """Watches typing system-wide and reports abbreviation matches.
 

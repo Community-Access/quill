@@ -646,9 +646,9 @@ reader reads the window’s title, and your cursor is in the tree on its
 first row, <strong>Search All Sources…</strong>.</li>
 <li>Press <strong>Down Arrow</strong> a few times. Each press reads a
 source: Favorites, Popular Stations, Trending Now, Recently Added or
-Changed, By Country, By Language, By Genre, By Quality, Weather / NOAA,
-ACB Media, and so on. Nothing has come from the internet yet. These are
-just the headings.</li>
+Changed, By Country, By Place, By Language, By Genre, By Quality,
+Weather / NOAA, ACB Media, and so on. Nothing has come from the internet
+yet. These are just the headings.</li>
 <li>Stop on <strong>Popular Stations</strong> and press <strong>Right
 Arrow</strong> to open it. The first time, Quill Radio fetches the list,
 so give it a moment. You should hear “Loading Popular Stations”, then
@@ -3200,6 +3200,8 @@ to today.</li>
 whose address was just repaired.</li>
 <li><strong>By Country</strong>: then by state or region, then stations.
 A country with no regions takes you straight to its stations.</li>
+<li><strong>By Place</strong>: a country, then a city, then the stations
+around it, with a random station from the city at the top of each.</li>
 <li><strong>By Language</strong>.</li>
 <li><strong>By Genre</strong>.</li>
 <li><strong>By Quality</strong>: by sound format.</li>
@@ -3260,7 +3262,7 @@ save.</li>
 <li><strong>Explore (Wikidata)</strong>: switched off to begin
 with.</li>
 </ol>
-<p>That is 39 sources. A new installation shows 37 of them, because Xiph
+<p>That is 40 sources. A new installation shows 38 of them, because Xiph
 and Wikidata start switched off. Quillin Sources only appears when
 something adds to it. You can switch branches on and off with
 <strong>Choose Browse Sources</strong>, described later in this
@@ -3283,6 +3285,24 @@ favorite, record and schedule them like any other station.</li>
 <li><strong>iHeart</strong> opens into <strong>By City</strong> (317
 markets) and then genres. Each genre opens into A to Z letter folders of
 stations.</li>
+<li><strong>By Place</strong> is for wandering by where, not by what.
+Open it and you hear a list of countries. Open one and the first row is
+<strong>Everywhere in</strong> that country (every station, then by
+region); after it come its larger cities, such as Seattle, Washington or
+Lyon. Open a city and the first row is <strong>Random station
+from</strong> that city, which says how many stations it chose from and
+how far it looked. Open that and you get one station; press Enter to
+play it, or go back and open it again for another. The rows after it are
+every station around the city, most-listened first. Quill Radio never
+asks where your computer is: you pick the place, so this is also how you
+hear “near me”, by choosing the city you are near. A city’s stations are
+found within 40 kilometres of its centre, widening to 120 when a small
+city has few; only stations that publish where they are can be found
+this way, so a city can have fewer stations here than <strong>By
+Country</strong> shows for its state. The places come from Radio
+Browser, the free, open directory Quill Radio already uses, and the list
+of cities is built in, so nothing is sent but the one search. Radio
+Garden has no public interface and is not used.</li>
 <li><strong>By Country, By Language, Trending Now</strong> and
 <strong>Recently Added or Changed</strong> are different views of the
 same community directory. Trending and Popular often disagree, and that

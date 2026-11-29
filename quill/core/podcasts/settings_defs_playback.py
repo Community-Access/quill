@@ -426,6 +426,17 @@ SETTINGS: tuple[SettingDef, ...] = (
         aliases=("chapters", "announce"),
     ),
     define(
+        "chapters_notes_headers",
+        "Chapter headers in the show notes",
+        "Where the show notes list the chapters, show each as a header line "
+        "(title, then time) and drop the publisher's own time-and-title row, so "
+        "a chapter is not listed twice. Off leaves the notes as they were written.",
+        category=CATEGORY_PLAYBACK,
+        default=True,
+        settings_field="chapters_notes_headers",
+        aliases=("chapters", "notes", "headers"),
+    ),
+    define(
         "chapters_preview_seconds",
         "Chapter preview length:",
         "How much either side of a chapter mark Preview plays. It only affects "

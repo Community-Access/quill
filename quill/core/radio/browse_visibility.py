@@ -66,6 +66,11 @@ BROWSE_SOURCES: tuple[BrowseSourceInfo, ...] = (
     BrowseSourceInfo("trending", "Trending Now", "What people are listening to today."),
     BrowseSourceInfo("recent", "Recently Added or Changed", "New and just-repaired stations."),
     BrowseSourceInfo("rbcountry", "By Country", "Country, then state or region."),
+    BrowseSourceInfo(
+        "place",
+        "By Place",
+        "Country, then city, then the stations around it, or one at random.",
+    ),
     BrowseSourceInfo("rblang", "By Language", "Stations by broadcast language."),
     BrowseSourceInfo("rbgenre", "By Genre", "Radio Browser's most-used tags."),
     BrowseSourceInfo("rbcodec", "By Quality", "Stations by codec, highest bitrate first."),
