@@ -214,3 +214,13 @@ def test_the_program_path_is_not_outside_but_an_argument_is(tmp_path: Path) -> N
     program = r'"C:\Program Files\Python\python.exe" -m pytest -q'
     assert WARN_OUTSIDE not in assess_command(program, tmp_path).warnings
     assert WARN_OUTSIDE in assess_command(r"type C:\Windows\win.ini", tmp_path).warnings
+
+
+def test_always_allowed_prefix_does_not_approve_chained_commands(tmp_path):
+    from quill.core.ai.command_runner import AllowList, assess_command
+
+    allow = AllowList(tmp_path, "proj")
+    allow.add("pytest")
+    assert allow.allows(assess_command("pytest -q", tmp_path))
+    for chained in ("pytest & type secrets.txt", "pytest -q && python evil.py", "pytest | more"):
+        assert not allow.allows(assess_command(chained, tmp_path))

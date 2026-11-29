@@ -169,3 +169,17 @@ def test_outline_python_and_other_languages() -> None:
     js = outline_text(".js", "export function parse(a) {\n}\nconst run = (x) => x\n")
     assert [i.name for i in js] == ["parse", "run"]
     assert enclosing_name(py, 3) == "function go"
+
+
+def test_windows_trailing_dot_and_space_cannot_reach_a_secret(tmp_path):
+    """ ".env ." and ".git /config" open the real secret on Windows; refuse them."""
+    from quill.core.ai.project import Project, ProjectError
+
+    (tmp_path / ".env").write_text("KEY=abc", encoding="utf-8")
+    project = Project(tmp_path)
+    for spelling in (".env .", ".env.", ".git /config", ".git./config"):
+        try:
+            project.resolve(spelling)
+        except ProjectError:
+            continue
+        raise AssertionError(f"{spelling!r} was accepted")

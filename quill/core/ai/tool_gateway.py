@@ -283,6 +283,9 @@ class SafeEditorToolGateway:
         result = self._resolve(PermissionCategory.MODIFY_DOCUMENT)
         if not self._clear_to_proceed(result, f"{label}?"):
             return False
+        # The preview diffs against the real document, never the model's claim of it:
+        # an omitted tail would otherwise vanish from the review and from the file.
+        original = self._host.get_document()
         # Document-wide mutations require a preview unless the broker said ALLOW.
         if result.decision is not Decision.ALLOW:
             if not self._preview(original, proposed, label):
