@@ -134,10 +134,40 @@ def heading_path(headings: list[Heading], index: int) -> list[str]:
     return [heading.text for heading in path]
 
 
+def _plain(line: str) -> str:
+    """A line's words for comparison: no Markdown marks, one space, no case."""
+    return " ".join(line.strip().strip("#").split()).casefold()
+
+
+def heading_line(text: str, path: list[str]) -> int | None:
+    """The 1-based line of the last heading in *path* inside *text*, or ``None``.
+
+    *text* is the document as QUILL shows it (a heading is a line of its own,
+    with or without Markdown marks). Each heading is looked for after the one
+    before it, so a heading repeated elsewhere ("Results") lands under the
+    right parent. Said honestly: ``None`` when any of them is not found, and
+    the document then opens at its start.
+    """
+    if not path:
+        return None
+    lines = text.splitlines()
+    at = 0
+    found = 0
+    for heading in path:
+        wanted = _plain(heading)
+        index = next((i for i in range(at, len(lines)) if _plain(lines[i]) == wanted), None)
+        if index is None:
+            return None
+        found = index + 1
+        at = index + 1
+    return found
+
+
 __all__ = [
     "START",
     "Heading",
     "document_headings",
+    "heading_line",
     "heading_path",
     "heading_rows",
     "html_headings",

@@ -297,7 +297,9 @@ def test_a_beacon_place_opens_in_the_family_app_for_its_format(
     monkeypatch.setattr(
         scribe_app_host,
         "open_elsewhere",
-        lambda f, p: handed.append((f, Path(p).name)) or ("" if f == "brf" else "opened"),
+        lambda f, p, line=None: (
+            handed.append((f, Path(p).name)) or ("" if f == "brf" else "opened")
+        ),
     )
     said: list[str] = []
     recorded: list[str] = []
@@ -318,6 +320,55 @@ def test_a_beacon_place_opens_in_the_family_app_for_its_format(
     frame._scribe_open_place(place, type("R", (), {"primary_uri": str(brf),
                              "metadata": {"scribe_format": "brf"}})())  # fmt: skip
     assert said[-1] == "Notes could not be opened. N.brf is saved in its folder."
+
+
+def test_a_beacon_place_opens_in_quill_at_its_saved_heading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The heading a place was saved at is where QUILL's cursor lands (--line);
+    the start, a missing heading and a format QUILL does not read as text open
+    where they always did."""
+    from quill.apps.beacon.scribe_ui import BeaconScribeMixin
+    from quill.ui import scribe_app_host
+
+    docx = tmp_path / "N.docx"
+    docx.write_bytes(b"x")
+    handed: list[tuple[str, int | None]] = []
+    monkeypatch.setattr(
+        scribe_app_host,
+        "open_elsewhere",
+        lambda f, p, line=None: handed.append((f, line)) or "opened",
+    )
+    text = "# Garden Club\n\nWelcome.\n\n## Watering\n\nEarly.\n"
+    monkeypatch.setattr(
+        "quill.io.open_read.read_open_document",
+        lambda _p, _s, **_k: (type("D", (), {"text": text})(), None),
+    )
+    heading: list[list[str]] = [["Garden Club", "Watering"]]
+
+    class Store:
+        def get_beacon(self, _id: str) -> Any:
+            where = type("L", (), {"heading_path": heading[0]})()
+            return type("B", (), {"locations": [where]})()
+
+        def record_open(self, _id: str) -> None:
+            pass
+
+    class Frame(BeaconScribeMixin):
+        announcer = type("A", (), {"say": lambda _s, _t: None})()
+        store = Store()
+
+        def _scribe_say(self, _text: str) -> None:
+            pass
+
+    place = type("B", (), {"beacon_id": "b1", "title": "Notes"})()
+    res = type("R", (), {"primary_uri": str(docx), "metadata": {"scribe_format": "docx"}})()
+    Frame()._scribe_open_place(place, res)
+    heading[0] = []  # a place at the start of the document
+    Frame()._scribe_open_place(place, res)
+    heading[0] = ["Garden Club", "Not There"]  # the heading is gone from the new copy
+    Frame()._scribe_open_place(place, res)
+    assert handed == [("docx", 5), ("docx", None), ("docx", None)]
 
 
 # ------------------------------------------------- the held window itself
