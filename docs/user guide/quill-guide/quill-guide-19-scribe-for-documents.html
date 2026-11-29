@@ -1014,10 +1014,14 @@ computer, from every QUILL app. It stays open beside your document. Jobs
 carry on when you close it, and when you close QUILL.</p>
 <p>The window has:</p>
 <ul>
-<li><strong>Conversions</strong>, a list with three columns: File,
-Formats and Stage. Each row’s Stage changes only when the stage changes,
-and the rows never move under you. When there is nothing to list, a line
-says “No Scribe for Documents conversions.”</li>
+<li><strong>Conversions</strong>, a tree. Each document is a row, such
+as “Notes.pdf, Word: Converting: Word”, and several documents sent
+together under a set name are one row (see Sets of documents, below),
+with its documents under it. A row’s text changes only when its stage
+changes, and the rows never move under you; the row you are reading is
+not rewritten while you are on it, and catches up when you move. When
+there is nothing to list, a line says “No Scribe for Documents
+conversions.”</li>
 <li><strong>Details</strong>, a read-only box with everything about the
 job you are on: its stage, formats, percent, time left, Scribe’s latest
 message, the files made, the folder, and an error code if there was a
@@ -1025,7 +1029,7 @@ problem.</li>
 <li>A row of buttons for the job you are on, then
 <strong>Close</strong>.</li>
 </ul>
-<p>In the list, <strong>Enter</strong> opens the result,
+<p>In the tree, <strong>Enter</strong> on a document opens the result,
 <strong>Delete</strong> removes the row, and the Applications key or
 <strong>Shift+F10</strong> opens a menu with every command.
 <strong>Escape</strong> closes the window and takes you back to where
@@ -1237,19 +1241,54 @@ This Computer, Scribe Status or Documents in My Scribe Account, the
 default), or <strong>Everywhere, even when another program is in
 front</strong>. Only one QUILL app says or plays these things, the one
 that is running the job; the others show the same rows quietly.</p>
+<h3 id="sets-of-documents">Sets of documents</h3>
+<p>When you choose more than one file in <strong>Convert a
+File</strong>, the Convert dialog has one more field, <strong>Set name,
+used as its folder name</strong>, right after the consent. It starts
+with a name such as “Set of 12, Nov 28”. Change it to what the set is,
+for example “Board packet”. The results go in a folder of that name
+inside your Scribe for Documents folder, one folder for each document,
+with a file called Conversion log.txt. If Windows refuses the name, or a
+folder of that name is already there, one sentence says so under the
+field, the name is selected so you can type again, and nothing is sent
+until the name works.</p>
+<p>In <strong>Conversions on This Computer</strong> a set is one row,
+for example “Board packet: 12 of 34 done, 35 percent”. <strong>Right
+arrow</strong> shows its documents and <strong>Left arrow</strong> hides
+them. On a set, <strong>Open Folder</strong>, <strong>Cancel
+Waiting</strong>, <strong>Retry</strong>, <strong>Copy Details</strong>
+and <strong>Remove from List</strong> act on the whole set; Remove from
+List leaves the folder and the log on your disk.</p>
+<p><strong>Enter on a set opens Set Details.</strong> It opens on
+<strong>Conversion log</strong>, a read-only field with the log so far,
+one line for each event and each starting with its time; arrow through
+it, or pan it on a braille display. It is read when the window opens and
+again after your own Retry Failed or Stop Waiting, never under you while
+you read. The buttons are <strong>Open Folder</strong>, <strong>Retry
+Failed</strong> (sends again every document that was not made),
+<strong>Stop Waiting</strong> and <strong>Close</strong>.
+<strong>Escape</strong> closes it and puts you back on the set’s
+row.</p>
+<p>A set is told <strong>once</strong>, when the last of its documents
+is done: the success sound if every document was made, the failure sound
+if any was not, with the sentence in the status bar and Notifications.
+The documents’ own starts and results are in the log instead of being
+told one after another. Choose how the end of a set is told in
+<strong>Scribe for Documents Options</strong>, <strong>When every
+document of a set has finished</strong>.</p>
 <h3 id="several-files-one-after-another">Several files, one after
 another</h3>
 <p>Choose several files in <strong>Convert a File</strong>, and they go
 in one Convert dialog, with one consent. They are sent one after
 another, each starting only when the one before has finished or failed.
 You are not asked again. Pneuma agreed to this way of working.</p>
-<p>Each file’s start, result or problem is told as it happens, the way
-you chose in Options. A file that fails does not stop the rest. When the
-last one is done there is one sentence for them all, in the status bar
-and Notifications, and said if you chose words for a finished
-conversion. For example: “Scribe for Documents finished 3 files. Made:
-Notes.pdf and Map.png. Not made: Old.doc; the Conversions on This
-Computer window has the details.”</p>
+<p>Unless you named them as a set, each file’s start, result or problem
+is told as it happens, the way you chose in Options. A file that fails
+does not stop the rest. When the last one is done there is one sentence
+for them all, in the status bar and Notifications, and said if you chose
+words for a finished conversion. For example: “Scribe for Documents
+finished 3 files. Made: Notes.pdf and Map.png. Not made: Old.doc; the
+Conversions on This Computer window has the details.”</p>
 <p>If Scribe asks QUILL to slow down, QUILL waits a minute. The status
 bar says “Scribe for Documents asked QUILL to slow down; trying again in
 a minute.”, and so does your screen reader if you chose words for each
