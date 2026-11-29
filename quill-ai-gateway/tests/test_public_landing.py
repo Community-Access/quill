@@ -299,3 +299,33 @@ def test_a_tiny_spend_is_said_in_words_not_as_zero(app, busy, db):
 
     html = busy.get("/").get_data(as_text=True)
     assert "$0.00" not in html
+
+
+# --- The list of what it does ---------------------------------------------------
+
+
+def test_the_page_lists_every_shipped_feature_and_counts_them(client, db):
+    """It named five features by hand while seventeen were shipped."""
+    from app.prompts import CATALOGUE, SHIPPED_FEATURES
+
+    seed_default_model(db.session)
+    seed_config_rows(db.session)
+    html = client.get("/").get_data(as_text=True)
+
+    assert f"one of {len(SHIPPED_FEATURES)} things" in html
+    for feature in SHIPPED_FEATURES:
+        assert f"<strong>{CATALOGUE[feature]['label']}</strong>" in html
+
+
+def test_a_feature_switched_off_leaves_the_page_and_the_count(client, db):
+    from app.models import FeatureFlag
+    from app.prompts import SHIPPED_FEATURES
+
+    seed_default_model(db.session)
+    seed_config_rows(db.session)
+    db.session.add(FeatureFlag(feature="translate", enabled=False, disabled_reason="Off."))
+    db.session.commit()
+    html = client.get("/").get_data(as_text=True)
+
+    assert "<strong>Translate</strong>" not in html
+    assert f"one of {len(SHIPPED_FEATURES) - 1} things" in html
