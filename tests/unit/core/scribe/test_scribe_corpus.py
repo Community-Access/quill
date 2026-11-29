@@ -48,8 +48,8 @@ from tests.unit.core.scribe.fake_scribe import BASE, FakeClock, FakeScribe, Stat
 
 pytestmark = corpus.needs_corpus
 
-#: The scan's title as Scribe read it: a library stamp, then the real title.
-STAMPED_TITLE = ".E. Touch HOW TEACHERS MAY USE FARMERS' BULLETIN 876"
+#: A stamped title of our own, shaped like one Scribe can read from a scan.
+STAMPED_TITLE = ".X. Smudge HOW THE CLUB MAY USE LEAFLET 123"
 
 
 def _service(server: FakeScribe, tmp_path: Path, events: list) -> QueueService:
@@ -147,7 +147,7 @@ def test_names_and_the_sentence_use_our_stem_never_the_documents_title(tmp_path:
     assert stems == {corpus.SCAN}  # and no "(2)": the offline page has its own name
     assert Path(job.folder).name == corpus.SCAN
     sentence = say.result_sentence(job, app_name="QUILL")
-    assert "Touch" not in sentence and f"{corpus.SCAN}.docx" in sentence
+    assert "Smudge" not in sentence and f"{corpus.SCAN}.docx" in sentence
     assert say.start_sentence(job) == (
         f"Scribe for Documents: sending {corpus.SCAN}.pdf, for Accessible HTML, Word, EPUB, "
         "Kindle (MOBI), Braille (BRF) and Web page for offline reading."

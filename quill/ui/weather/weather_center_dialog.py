@@ -404,8 +404,7 @@ class WeatherCenterDialog:
             return
         self._status.SetValue(f"Loading weather for {location.label}...")
         self._announce(f"Loading weather for {location.label}.")
-        # Only the newest fetch may fill the window: a slow answer for the
-        # place chosen before must not replace this one (FUX-06).
+        # Only the newest fetch fills the window; a slow earlier answer must not (FUX-06).
         self._fetch_request = request = getattr(self, "_fetch_request", 0) + 1
 
         def _work(**_kwargs: Any) -> object:
@@ -649,6 +648,7 @@ class WeatherCenterDialog:
             announce_cb=self._announce,
         )
         if dlg.show():
+            self._settings = settings_mod.load_settings(self._data_dir)  # wind default
             self._reload_location_choice()
             self._refresh()
 

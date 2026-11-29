@@ -52,7 +52,13 @@ class Extras:
 
 
 def wind_word(settings: WeatherSettings) -> str:
-    return "kilometres per hour" if settings.temperature_unit == "C" else "miles per hour"
+    words = {
+        "mph": "miles per hour",
+        "km/h": "kilometres per hour",
+        "kts": "knots",
+        "m/s": "metres per second",
+    }
+    return words.get(settings.wind_unit, "miles per hour")
 
 
 class _Recorder:
@@ -115,6 +121,7 @@ def _gather_nowcast(
             location.latitude,
             location.longitude,
             unit=settings.temperature_unit,
+            wind_unit=settings.wind_unit,
             extra_fields=fields,
             get=get,
         )

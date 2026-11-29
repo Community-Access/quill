@@ -1521,7 +1521,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 344 audited sites (248 helped, 96 named-help).</p>
+<p>Control coverage: 342 audited sites (251 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1898,6 +1898,11 @@ be wrong, so check anything that matters.</p>
 <p><strong>Windows titled “About This Episode…”.</strong> Everything the
 feed says about one episode – people, links, chapters, transcripts,
 funding – as reviewable, copyable text.</p>
+<p><strong>Windows titled “Chapter List…”.</strong> This episode’s
+chapters, title first and then the time. Enter plays from the start of
+the chapter; type a title to jump to it; Shift and Ctrl select several.
+The Applications key opens the things you can do with a chapter. The
+list stays open and follows playback.</p>
 <p><strong>Windows titled “Chapters…”.</strong> The chapter list of this
 episode. Enter jumps straight to the highlighted chapter; the player
 keeps playing from there.</p>
@@ -2055,6 +2060,20 @@ accept just a few.</li>
 <li><code>apply_btn</code>: Does every suggestion marked Accept, and
 nothing else.</li>
 <li><code>cancel</code>: Closes this window. Nothing changes.</li>
+</ul>
+<h4
+id="chapterlistwindow-quilluipodcastschapter_list_windowpy">ChapterListWindow
+(<code>quill/ui/podcasts/chapter_list_window.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: This episode’s chapters, title first and
+then the time. Enter plays from the start of the selected chapter. Type
+a title to jump to it. Shift and Ctrl select several. The Applications
+key opens the menu of things to do with the chapter. The list follows
+playback without moving your place.</li>
+<li><code>self._play_btn</code>: Plays from the start of the selected
+chapter.</li>
+<li><code>close_btn</code>: Closes the chapter list and returns to where
+you were.</li>
 </ul>
 <h4
 id="_feedprogresswindow-quilluipodcastscheck_runpy">_FeedProgressWindow
@@ -5195,7 +5214,10 @@ spoken in: Fahrenheit (the default) or Celsius. It applies everywhere –
 current conditions, forecasts, and the Quick Weather line.</li>
 <li><code>self._wind</code>: The unit wind speeds are shown and spoken
 in, wherever wind appears: current conditions, forecasts, and the Quick
-Weather line. Miles per hour is the default.</li>
+Weather line. Until you choose, it follows the country of your first
+saved place: metres per second in the Nordic, Baltic and several other
+countries, kilometres per hour in most of the rest, and miles per hour
+in the United States and United Kingdom.</li>
 <li><code>self._periods</code>: How many forecast periods the Weather
 Center’s Forecast list holds, 1 to 14. The National Weather Service
 issues two periods per day (Today, Tonight, and so on), so 14 covers the

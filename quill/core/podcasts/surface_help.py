@@ -464,6 +464,13 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "Links lists every address in it. Escape returns to where you were.",
     ),
     (
+        "Chapter List",
+        "This episode's chapters, title first and then the time. Enter plays "
+        "from the start of the chapter; type a title to jump to it; Shift and "
+        "Ctrl select several. The Applications key opens the things you can do "
+        "with a chapter. The list stays open and follows playback.",
+    ),
+    (
         "Show Notes",
         "The notes the show published with this episode, as reviewable, "
         "copyable text -- links, guests, timestamps. A timestamp here is "

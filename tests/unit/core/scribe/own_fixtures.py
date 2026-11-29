@@ -18,7 +18,7 @@ PNG_1X1 = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 )
 #: The linear alt text Scribe gives an equation picture (F7), in our words.
-EQUATION_ALT = "x subscript 1 = [a, a - 1, ..., 2, 1]"
+EQUATION_ALT = "q subscript 7 = [c, c + 2, ..., 40, 42]"
 #: A title Scribe could read from a scan: a stamp, then the real heading (F6).
 STAMPED_TITLE = ".R. Stamp THE GARDEN CLUB HANDBOOK"
 
