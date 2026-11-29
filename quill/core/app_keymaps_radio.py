@@ -116,6 +116,11 @@ RADIO_KEYMAPS: dict[str, str] = {
     # Resume Last Station on Launch; B is the one Ctrl+Alt letter left.
     "radio.lyrics": "Ctrl+Alt+B",
     "radio.statistics": "Ctrl+Shift+Q",
+    # Where Is the Sound? (FUX-03): the player, its device, the second player,
+    # recordings and the microphone, said once. Alt+Shift+A in every media app
+    # where it is free (ui/audio/sound_route); QUILL keeps it for Expand
+    # Abbreviations (rule 2), so there it is the palette only.
+    "radio.where_is_sound": "Alt+Shift+A",
     "radio.sound_enhancements": "Ctrl+E",
     # A QUILL leader chord Radio cannot dispatch; the Radio entry above is
     # the same window on a real key.
