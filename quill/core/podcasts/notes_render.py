@@ -341,6 +341,11 @@ def _assemble(blocks: list[Block], had_media: bool) -> NotesDocument:
     )
 
 
+def assemble_blocks(blocks: list[Block], had_media: bool) -> NotesDocument:
+    """Build a document from blocks (offsets are recomputed)."""
+    return _assemble(blocks, had_media)
+
+
 def empty_sentence(doc: NotesDocument, *, what: str = "This episode") -> str:
     """What to show instead of an empty field."""
     if doc.image_only:
@@ -356,6 +361,7 @@ __all__ = [
     "Block",
     "NotesDocument",
     "Span",
+    "assemble_blocks",
     "empty_sentence",
     "find_timestamps",
     "parse_timestamp_ms",

@@ -266,6 +266,7 @@
             "chapters_name_sections": "bool",
             "chapters_speech_engine": "str",
             "chapters_announce": "bool",
+            "chapters_notes_headers": "bool",
             "chapters_preview_seconds": "int",
             "history_retention_days": "int",
             "download_on_metered": "bool",
@@ -391,7 +392,7 @@
         "function:quill.core.podcasts.subscriptions:save_library": "sha256:4a4485eeda51a642"
       },
       "classification": "additive, compatible",
-      "note": "NamespaceTags.psc_chapters (Podlove Simple Chapters) is optional and absent-when-empty; older builds ignore the key."
+      "note": ""
     },
     "converter.queue": {
       "current": 1,
