@@ -275,3 +275,16 @@ def test_install_node_runtime_rejects_http_zip_url(
 
     with pytest.raises(NodeInstallError, match="non-HTTPS"):
         install_node_runtime(dest_dir=tmp_path)
+
+
+def test_node_executable_path_returns_the_bundled_exe_not_its_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled = tmp_path / "app" / "tools" / "nodejs"
+    bundled.mkdir(parents=True)
+    (bundled / "node.exe").write_bytes(b"")
+    monkeypatch.setattr(node_mod, "managed_node_dir", lambda: tmp_path / "tools" / "node")
+    monkeypatch.setattr(node_mod, "bundled_node_dir", lambda: bundled)
+    monkeypatch.setattr(node_mod.shutil, "which", lambda _: None)
+
+    assert node_executable_path() == bundled / "node.exe"
