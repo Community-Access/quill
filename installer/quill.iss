@@ -1128,7 +1128,7 @@ begin
     // Read the custom-location pointer BEFORE DataDir is deleted below.
     CustomDir := ReadCustomDataDir();
     HasCustom := (CustomDir <> '') and IsSafeCustomDataDir(CustomDir);
-    if DirExists(DataDir) or HasCustom then
+    if (DirExists(DataDir) or HasCustom) and not UninstallSilent then
     begin
       Prompt := 'Also remove your Quill data?' + #13#10 + #13#10 +
                 'This deletes your settings, dictionaries, autosaves, backups,' + #13#10 +
@@ -1140,7 +1140,7 @@ begin
       Prompt := Prompt + #13#10 + #13#10 +
                 'Choose No to keep your documents and settings for a future' + #13#10 +
                 'reinstall. Choose Yes to remove everything.';
-      if MsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      if SuppressibleMsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       begin
         if HasCustom then
           DelTree(CustomDir, True, True, True);

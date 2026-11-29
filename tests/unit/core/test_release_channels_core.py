@@ -407,3 +407,24 @@ def test_every_window_title_has_an_f1_purpose() -> None:
     assert "Release Channel: Quill Radio" in titles
     assert "Move Quill Radio to Dev?" in titles
     assert all(purpose.strip() for purpose in titles.values())
+
+
+def test_a_read_only_channels_file_does_not_break_a_check_or_a_switch(
+    monkeypatch, tmp_path, store
+) -> None:
+    """A portable copy on a read-only bundle: a plain answer, not a raise (#2321)."""
+    import quill.core.updater.check as check_mod
+    import quill.core.updater.switch as switch_mod
+
+    def _denied(*_a, **_k):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(check_mod, "save_channels", _denied)
+    result = evaluate(
+        "radio", "3.3.0-beta.1", [_r("3.2.0")], path=store.channels, history_path=store.history
+    )
+    assert result.state.channel == "beta"
+
+    monkeypatch.setattr(switch_mod, "save_channels", _denied)
+    outcome = _Fakes(tmp_path).run(_plan("quill", "beta", "1.0.0"), store)
+    assert not outcome.changed and "could not be written" in outcome.message

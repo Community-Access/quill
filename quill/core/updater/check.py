@@ -49,6 +49,18 @@ class CheckResult[R: ReleaseLike]:
     notices: tuple[str, ...] = ()
 
 
+def _save(data: object, path: Path | None) -> None:
+    """Save the channel file; a read-only folder must not break a check (#2321).
+
+    The decision is already made in memory, so this check still answers; the
+    change is simply tried again on the next one.
+    """
+    try:
+        save_channels(data, path)  # type: ignore[arg-type]
+    except OSError:
+        pass
+
+
 def _birth_channel(installed: str) -> str:
     parsed = ReleaseVersion.try_parse(installed)
     if parsed is None or not parsed.is_prerelease:
@@ -89,14 +101,14 @@ def evaluate[R: ReleaseLike](
                 detail=f"Started on {label} because a {label} version was installed.",
                 path=history_path,
             )
-            save_channels(data.with_state(app_key, state), path)
+            _save(data.with_state(app_key, state), path)
         elif legacy_beta:
             state = ChannelState(channel=BETA, set_by="legacy")
-            save_channels(data.with_state(app_key, state), path)
+            _save(data.with_state(app_key, state), path)
     decision = choose_offer(installed, releases, state)
     if decision.stable_caught_up:
         state = ChannelState(channel=STABLE, set_by=state.set_by or "you")
-        save_channels(load_channels(path).with_state(app_key, state), path)
+        _save(load_channels(path).with_state(app_key, state), path)
         notices.append(
             f"Stable has caught up. {profile.display_name} is back on the Stable channel."
         )
