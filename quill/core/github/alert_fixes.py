@@ -25,6 +25,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from quill.core.github.sheet_engine import Ident
+from quill.core.workbench.properties import Value
 
 __all__ = ["FixLinks", "fix_links", "fix_values"]
 
@@ -174,7 +175,7 @@ def fix_links(api: Any, repo: str, alert_path: str, number: int) -> FixLinks:
     return _code_scanning(api, repo, alert)
 
 
-def fix_values(api: Any, ident: Ident) -> dict[str, str]:
+def fix_values(api: Any, ident: Ident) -> dict[str, Value]:
     """The Fix page's two fields, for the sheet engine."""
     try:
         number = int(ident.get("number") or 0)

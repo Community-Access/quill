@@ -237,6 +237,15 @@ def _read_sentence(state: Paging) -> str:
 
 _ORG = frozenset({"org"})
 
+
+def _groups_of_repo(api: Any, ctx: dict[str, str], paging: Paging | None = None) -> str:
+    return alert_groups(api, ctx, paging, whole=False)
+
+
+def _groups_of_org(api: Any, ctx: dict[str, str], paging: Paging | None = None) -> str:
+    return alert_groups(api, ctx, paging, whole=True)
+
+
 SECURITY_QUICK: tuple[Quick, ...] = (
     Quick("allow_blocked_secret", "Allow a Blocked Secret...", ("repository",),
           frozenset({"repo"}),
@@ -272,16 +281,14 @@ SECURITY_QUICK: tuple[Quick, ...] = (
           ("GET /repos/{owner}/{repo}/dependabot/alerts",
            "GET /repos/{owner}/{repo}/code-scanning/alerts",
            "GET /repos/{owner}/{repo}/secret-scanning/alerts"),
-          lambda api, ctx, paging=None: alert_groups(api, ctx, paging, whole=False),
-          lambda text, _ctx: str(text), report=True, needs=("repo",),
-          paged=lambda api, ctx, paging: alert_groups(api, ctx, paging, whole=False)),
+          _groups_of_repo, lambda text, _ctx: str(text), report=True, needs=("repo",),
+          paged=_groups_of_repo),
     Quick("alert_groups_org", "Group Alerts by Package or Rule", ("organization",), _ORG,
           "Every repository's open alerts grouped by package (Dependabot), rule (code "
           "scanning) or kind of secret: \"lodash, high: in 5 repositories\". It only "
           "reads; it dismisses nothing.",
           ("GET /orgs/{org}/dependabot/alerts", "GET /orgs/{org}/code-scanning/alerts",
            "GET /orgs/{org}/secret-scanning/alerts"),
-          lambda api, ctx, paging=None: alert_groups(api, ctx, paging, whole=True),
-          lambda text, _ctx: str(text), report=True, needs=("org",),
-          paged=lambda api, ctx, paging: alert_groups(api, ctx, paging, whole=True)),
+          _groups_of_org, lambda text, _ctx: str(text), report=True, needs=("org",),
+          paged=_groups_of_org),
 )  # fmt: skip

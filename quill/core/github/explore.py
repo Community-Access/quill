@@ -460,13 +460,13 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
         if view == "security":
             # GX11a: an alert list is read whole (every page, up to the most Explore
             # loads), so a count of it is never of the first fifty only.
-            found = self._provider.fetch_security_alerts(repo, limit=MOST_ROWS)
-            for label in sorted({str(getattr(a, "alert_type", "")) for a in found}):
-                if sum(getattr(a, "alert_type", "") == label for a in found) >= MOST_ROWS:
+            every = self._provider.fetch_security_alerts(repo, limit=MOST_ROWS)
+            for label in sorted({str(getattr(a, "alert_type", "")) for a in every}):
+                if sum(getattr(a, "alert_type", "") == label for a in every) >= MOST_ROWS:
                     warnings.append(
                         f"{label} alerts: showing the first {MOST_ROWS}; more may exist"
                     )
-            return [alert_row(alert, repo) for alert in found]
+            return [alert_row(alert, repo) for alert in every]
         if view == "security_closed":
             return [
                 alert_row(alert, repo)
