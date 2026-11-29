@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import json
 import os
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -163,6 +164,11 @@ class _AppLock:
         handle, self._handle = self._handle, None
         if handle is None:
             return
+        # The note goes BEFORE the lock does (#2447): unlinking after unlocking
+        # let the next app claim and write its own note in between, and this
+        # unlink then deleted that app's note -- the lock held, nobody named.
+        # Only a note that still names this process is ours to remove.
+        self._remove_own_note()
         try:
             _release_os_lock(handle)
         finally:
@@ -170,10 +176,42 @@ class _AppLock:
                 handle.close()
             except OSError:
                 pass
+
+    def _remove_own_note(self) -> None:
+        path = _folder(self._folder) / self._note_name
         try:
-            (_folder(self._folder) / self._note_name).unlink(missing_ok=True)
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        if isinstance(data, dict) and data.get("pid") == os.getpid():
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def is_free(self) -> bool:
+        """Whether nobody holds the lock, found out without taking it for real.
+
+        Tries the operating-system lock and lets go at once, writing no note:
+        a probe that wrote one named the prober as the holder, and a genuine
+        ``claim`` made in that window was refused with a phantom holder (#2447).
+        """
+        if self._handle is not None:
+            return False
+        try:
+            folder = _folder(self._folder)
+            folder.mkdir(parents=True, exist_ok=True)
+            fd = os.open(str(folder / self._lock_name), os.O_RDWR | os.O_CREAT, 0o600)
+            handle = os.fdopen(fd, "r+", encoding="utf-8")
         except OSError:
-            pass
+            return False
+        try:
+            if not _acquire_os_lock(handle):
+                return False
+            _release_os_lock(handle)
+            return True
+        finally:
+            handle.close()
 
 
 class OwnerLock(_AppLock):
@@ -247,17 +285,7 @@ def _holder(lock: _AppLock) -> str | None:
     program that crashed names nobody.
     """
     where = _folder(lock._folder)
-    if lock.claim():
-        # Nobody holds it. Let go at once, without disturbing the note of a
-        # holder (there is none to disturb).
-        handle, lock._handle = lock._handle, None
-        if handle is not None:
-            _release_os_lock(handle)
-            handle.close()
-        try:
-            (where / lock._note_name).unlink(missing_ok=True)
-        except OSError:
-            pass
+    if lock.is_free():
         return None
     try:
         data = json.loads((where / lock._note_name).read_text(encoding="utf-8"))
@@ -381,14 +409,25 @@ def send_request(
 def take_requests(*, folder: Path | None = None) -> list[Request]:
     """Every waiting request that is well formed, oldest first; the file is emptied."""
     path = _folder(folder) / _REQUESTS_NAME
+    # Take the file by renaming it to a private name first (#2447): reading and
+    # then unlinking dropped a request appended between the two. A sender that
+    # arrives after the rename starts a fresh file for the next call.
+    mine = path.with_name(f"{_REQUESTS_NAME}.{os.getpid()}.{uuid.uuid4().hex}.taking")
     try:
-        if path.stat().st_size > _MAX_REQUEST_BYTES:
-            path.unlink(missing_ok=True)
-            return []
-        lines = path.read_text(encoding="utf-8").splitlines()
-        path.unlink(missing_ok=True)
+        os.replace(path, mine)
     except OSError:
         return []
+    try:
+        if mine.stat().st_size > _MAX_REQUEST_BYTES:
+            return []
+        lines = mine.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    finally:
+        try:
+            mine.unlink(missing_ok=True)
+        except OSError:
+            pass
     requests: list[Request] = []
     for line in lines:
         try:

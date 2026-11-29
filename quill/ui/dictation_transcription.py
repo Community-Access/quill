@@ -138,7 +138,9 @@ def start_transcription(frame: Any, session: Any) -> None:
             # The engine's own language detection (Parakeet 3), forwarded as
             # filler-gate evidence; effective_language() treats "auto" as none.
             detected = str(getattr(result, "language", "") or "")
-            logger.info("dictation: transcription ok, %d chars: %r", len(text), text[:120])
+            # Length only: the words are the user's, and quill.log travels in
+            # diagnostic bundles (#2363). QUILL_DICTATION_TRACE=1 is the opt-in.
+            logger.info("dictation: transcription ok, %d chars", len(text))
         except Exception as exc:  # noqa: BLE001 - report failure to the controller
             logger.warning("dictation: transcription failed: %s", exc)
             wx.CallAfter(progress.close)
