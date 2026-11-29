@@ -158,6 +158,21 @@ page for offline reading in your browser." **Open** in Documents in My Scribe Ac
 opens what Open Result would, Word before the Kindle book, not just the file
 downloaded last.
 
+### What to know about each format
+
+Scribe's output is what it is today, and the apps plan around it rather than wait for it to change. These are the things worth knowing before you ask for a format. The same words are the F1 help on that format's check box in the Convert dialog.
+
+- **Accessible HTML.** The pictures are not in the file, only their names; the Web page for offline reading has them.
+- **Tagged PDF.** QUILL opens it as text only when you choose Open in QUILL; Word or the accessible HTML read better.
+- **EPUB.** QUILL opens it. QUILL Lite does not read EPUB, so it goes to QUILL or your own ebook reader.
+- **Kindle (MOBI).** It is for older Kindles, copied over USB. No QUILL app reads it, and Amazon's Send to Kindle takes the EPUB instead.
+- **DAISY (text and audio).** DAISY 3, its audio split into one file for each section. The book begins with its title spoken, which the MP3 leaves out, so the two differ in length by that title.
+- **MP3 audio.** One audio file. It leaves out the spoken title the DAISY book begins with, so it is a little shorter than the DAISY audio.
+- **Braille (BRF).** American English grade 2 braille (EBAE), not UEB, unless you choose another table. Characters that are not braille cells are kept, and Validate BRF Layout lists them.
+- **Web page for offline reading.** One HTML file with its pictures inside. Open it in your browser, not an editor, where each picture would be one very long line.
+
+**Scribe's own limits.** Scribe does not publish how many documents it takes at once or how fast. Only one document is sent at a time, and if Scribe asks for a pause, the app waits a minute, says so once, and tries again. The Mathematics setting is in beta and makes no MathML in any format; an equation comes as a picture whose description reads it in words.
+
 ## The Scribe commands
 
 - **Convert a File...** opens a file picker that shows only what Scribe

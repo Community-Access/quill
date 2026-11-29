@@ -46,7 +46,7 @@ import wx.lib.scrolledpanel as scrolled
 
 from quill.core.batch_sets import create_set_folder, default_set_name, name_problem
 from quill.core.scribe.consent import consent_text, pages_text
-from quill.core.scribe.model import FORMATS, ScribeSettings, settings_summary
+from quill.core.scribe.model import FORMAT_NOTES, FORMATS, ScribeSettings, settings_summary
 from quill.core.scribe.voices import document_language
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
@@ -197,7 +197,16 @@ class ScribeConvertDialog(wx.Dialog):
             label = item.label + suffix
             check = wx.CheckBox(box.GetStaticBox(), label=label)
             check.SetValue(item.id in formats)
-            check.SetHelpText(f"Ask Scribe for {item.label}. You can choose several.")
+            check.SetHelpText(
+                " ".join(
+                    part
+                    for part in (
+                        f"Ask Scribe for {item.label}. You can choose several.",
+                        FORMAT_NOTES.get(item.id, ""),
+                    )
+                    if part
+                )
+            )
             check.Bind(wx.EVT_CHECKBOX, lambda _e: self._formats_changed())
             describe_group(box, check)
             box.Add(check, 0, wx.ALL, 3)

@@ -47,6 +47,50 @@ FORMATS: tuple[Format, ...] = (
     Format("offline_html", "Web page for offline reading", ".html"),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(item.id for item in FORMATS)
+
+#: What a person should know about a format before asking for it, in our words
+#: (Pneuma, 2026-11-28: plan around Scribe's output as it is today and warn
+#: rather than wait). Shown in each check box's F1 help and written out in both
+#: user guides; ``tests/unit/core/scribe/test_scribe_format_notes.py`` fails when
+#: a format has neither a note nor a place in :data:`NO_FORMAT_NOTE`.
+FORMAT_NOTES: dict[str, str] = {
+    "html": (
+        "The pictures are not in the file, only their names; the Web page for offline "
+        "reading has them."
+    ),
+    "pdf": (
+        "QUILL opens it as text only when you choose Open in QUILL; Word or the "
+        "accessible HTML read better."
+    ),
+    "epub": (
+        "QUILL opens it. QUILL Lite does not read EPUB, so it goes to QUILL or your own "
+        "ebook reader."
+    ),
+    "mobi": (
+        "It is for older Kindles, copied over USB. No QUILL app reads it, and Amazon's "
+        "Send to Kindle takes the EPUB instead."
+    ),
+    "daisy": (
+        "DAISY 3, its audio split into one file for each section. The book begins with its "
+        "title spoken, which the MP3 leaves out, so the two differ in length by that title."
+    ),
+    "mp3": (
+        "One audio file. It leaves out the spoken title the DAISY book begins with, so it is "
+        "a little shorter than the DAISY audio."
+    ),
+    "brf": (
+        "American English grade 2 braille (EBAE), not UEB, unless you choose another table. "
+        "Characters that are not braille cells are kept, and Validate BRF Layout lists them."
+    ),
+    "offline_html": (
+        "One HTML file with its pictures inside. Open it in your browser, not an editor, "
+        "where each picture would be one very long line."
+    ),
+}
+#: Formats with nothing to warn about, and why.
+NO_FORMAT_NOTE: dict[str, str] = {
+    "docx": "Word opens everywhere and keeps its headings and tables."
+}
 PREVIEW_FORMAT = "html_stream"
 _BY_ID = {item.id: item for item in FORMATS}
 
@@ -508,6 +552,7 @@ __all__ = [
     "BRAILLE_LINES_RANGE",
     "DEPENDENCY_ORDER",
     "FORMATS",
+    "FORMAT_NOTES",
     "FORMAT_IDS",
     "GROUPS",
     "HTML_SHAPING",
