@@ -29,7 +29,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["announce_later", "keep_damaged", "take_notice"]
+__all__ = ["announce_later", "keep_damaged", "read_json_keeping", "take_notice"]
 
 _lock = threading.Lock()
 #: File -> the copy made this launch (``None`` when the copy failed).
@@ -84,6 +84,25 @@ def keep_damaged(
         _kept[key] = copy
         _notices.setdefault(app, said)
     return copy
+
+
+def read_json_keeping(path: Path, *, app: str, what: str = "settings") -> object:
+    """The JSON in *path*, or ``{}`` when there is none or it cannot be parsed.
+
+    ``storage.read_json`` already survives a file that is not JSON, but it does
+    so silently, and the next save then writes defaults over it. A file that is
+    *there* and unreadable is kept beside itself first, and *app* says so once.
+    """
+    from quill.core.storage import read_json
+
+    if not path.exists():
+        return {}
+    missing = object()
+    value = read_json(path, missing)
+    if value is missing:
+        keep_damaged(path, app=app, what=what)
+        return {}
+    return value
 
 
 def take_notice(app: str) -> str:

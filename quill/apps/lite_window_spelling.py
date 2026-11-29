@@ -518,7 +518,7 @@ class DocumentSpellingMixin(DocumentSpellingNavigationMixin):
             return
         self._forget_spell_dictionary()
         self._last_live_word = None
-        shared = bool(getattr(self.app.settings, "share_quill_dictionary", False))
+        shared = spelling_mod.sharing_quill_dictionary(self.app.settings)
         where = "QUILL's shared dictionary" if shared else "your QUILL Lite dictionary"
         self._announce("Added " + item.word + " to " + where)
 

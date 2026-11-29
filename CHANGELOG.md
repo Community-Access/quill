@@ -2,6 +2,26 @@
 
 ## 1.0.0
 
+### Quill Weather: wind starts in your country's own unit (2026-11-28)
+
+Wind is shown in meters per second where the national forecasters use it (Norway, Sweden,
+Finland, Denmark, Iceland, the Baltic states, Russia, Ukraine, Belarus, China, Japan, South
+Korea, the Netherlands), miles per hour in the United States and United Kingdom, and
+kilometers per hour elsewhere, following the first place you save until you choose a unit.
+A unit you have chosen is never changed. Table credit: Kelly Ford's WeatherFast (MIT).
+
+### Small fixes from the November review (2026-11-28)
+
+- **Quill Converter and Quill Inkwell** no longer start over silently when their
+  settings file is damaged and cannot be read at all. The file is kept beside
+  itself as `<name>.damaged-<time>.json` and the app says so once its window is
+  up, so the next save cannot take the only copy with it.
+- **The native launcher** now carries its icon (the resource file tested a macro
+  that was never defined), shows one dialog rather than two when the runtime
+  download or its installer fails, and no longer leaves the downloaded installer
+  in your Temp folder after a failure.
+- **Third-party notices** no longer list the old Copilot SDK 1.x package.
+
 ### Where is the sound? Quill Radio and QUILL Studio (2026-11-24)
 
 Each app now answers for itself what it is playing or recording and where the
@@ -2575,6 +2595,8 @@ both install a folder called `copilot`, so a build machine with both installed
 shipped a mix of the two. The build's environment check now stops a runtime
 build when the 1.x package is present, and says how to remove it. The code was
 already on 2.0.1; this makes sure what is built is too.
+
+The legacy `github-copilot-sdk` entry is gone from the third-party notices too, since the runtime inventory no longer names it.
 
 ### GitHub Workbench: pin a saved search as a place in the tree (2026-11-19)
 

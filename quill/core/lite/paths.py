@@ -31,12 +31,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from quill.core.error_codes import CodedError
 from quill.core.lite import APP_ID
 
 __all__ = [
+    "PortableDataUnavailableError",
     "data_dir",
     "data_file",
     "inbox_dir",
+    "is_portable",
     "instance_marker_path",
     "recovery_dir",
     "settings_path",
@@ -51,16 +54,49 @@ def _override() -> Path | None:
     return Path(raw).expanduser()
 
 
+def is_portable() -> bool:
+    """``True`` for a portable copy: it uses only its own folder and settings.
+
+    Decided 2026-11-28: a portable copy never reads or writes the installed
+    app's data (``%APPDATA%\\Quill``, ``%LOCALAPPDATA%\\QuillLite``), so anything
+    that would reach for QUILL's folder asks this first.
+    """
+    return bool(os.environ.get("QUILL_PORTABLE"))
+
+
+class PortableDataUnavailableError(CodedError, RuntimeError):
+    """A portable copy cannot find its own data folder, and will not use the host's."""
+
+    code = "QUILL-LITE-PORTABLE-NO-ROOT"
+
+
 def _portable_root() -> Path | None:
-    """The portable bundle's ``data`` folder, when this is a portable build."""
-    if not os.environ.get("QUILL_PORTABLE"):
+    """The portable bundle's ``data`` folder, when this is a portable build.
+
+    A portable copy whose anchor cannot be verified (a damaged or half-copied
+    folder) used to get ``None`` here and so fell through to
+    ``%LOCALAPPDATA%\\QuillLite`` on the host, which is exactly the leak a
+    portable copy exists to avoid. It now uses the folder it was started from,
+    and stops with a plain error when it cannot even say which that is.
+    """
+    if not is_portable():
         return None
     try:
         from quill.core.storage_mode import portable_root_dir
 
-        return portable_root_dir()
-    except Exception:  # noqa: BLE001 - a missing anchor is not an error here
-        return None
+        root = portable_root_dir()
+    except Exception:  # noqa: BLE001 - handled below, never by using the host
+        root = None
+    if root is not None:
+        return root
+    hint = os.environ.get("QUILL_APP_ROOT", "").strip()
+    if hint:
+        return (Path(hint).expanduser() / "data").resolve()
+    raise PortableDataUnavailableError(
+        "This portable copy could not find its own data folder, and will not "
+        "use this computer's instead. Extract the whole portable folder again "
+        "and start QUILL Lite from inside it."
+    )
 
 
 def _base_dir() -> Path:

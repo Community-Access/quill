@@ -73,9 +73,15 @@ class WeatherSettingsDialog:
         self._wind.SetHelpText(
             "The unit wind speeds are shown and spoken in, wherever wind "
             "appears: current conditions, forecasts, and the Quick Weather "
-            "line. Miles per hour is the default."
+            "line. Until you choose, it follows the country of your first "
+            "saved place: metres per second in the Nordic, Baltic and several "
+            "other countries, kilometres per hour in most of the rest, and "
+            "miles per hour in the United States and United Kingdom."
         )
         self._wind.SetSelection(WIND_UNITS.index(settings.wind_unit))
+        # Choosing a unit, even the one already showing, ends the country default.
+        self._wind_touched = False
+        self._wind.Bind(wx.EVT_CHOICE, self._on_wind_chosen)
         grid.Add(self._wind, 0, wx.EXPAND)
 
         # forecast
@@ -385,6 +391,9 @@ class WeatherSettingsDialog:
             self.dialog.Destroy()
         return self._saved
 
+    def _on_wind_chosen(self, _event: object) -> None:
+        self._wind_touched = True
+
     def _save(self) -> None:
         from quill.core.weather import settings as settings_mod
 
@@ -395,6 +404,8 @@ class WeatherSettingsDialog:
         s = settings_mod.load_settings(self._data_dir)
         s.temperature_unit = TEMPERATURE_UNITS[self._temp.GetSelection()]
         s.wind_unit = WIND_UNITS[self._wind.GetSelection()]
+        if self._wind_touched:
+            s.wind_unit_chosen = True
         s.forecast_period_count = spin_value(self._periods)
         s.daily_outlook_days = spin_value(self._daily_days)
         s.hourly_hours = spin_value(self._hourly_hours)

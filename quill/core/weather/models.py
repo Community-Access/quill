@@ -60,6 +60,9 @@ class WeatherLocation:
     #: "MDC031") when the place is a whole zone: its alerts are then asked for by
     #: zone, not by the point in the middle.
     zone_id: str = ""
+    #: ISO 3166-1 alpha-2 country code ("NO") when the geocoder gave one; "" for a
+    #: bare latitude and longitude. It picks the default wind unit.
+    country_code: str = ""
 
     @property
     def label(self) -> str:

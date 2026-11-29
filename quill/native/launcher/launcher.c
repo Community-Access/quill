@@ -125,6 +125,21 @@ static int build_argv(
 /* Environment: forward PATH, USERPROFILE, TEMP, plus QUILL_APP_ROOT  */
 /* ------------------------------------------------------------------ */
 
+#ifdef _WIN32
+/* Paths travel through this launcher as UTF-8 and reach Windows wide. The "A"
+ * calls read them in the ANSI code page and lost every character outside it. */
+static DWORD attributes_utf8(const char *path) {
+    wchar_t w[QL_PATH_MAX];
+    if (ql_utf8_to_wide(path, w, QL_PATH_MAX) != 0) return INVALID_FILE_ATTRIBUTES;
+    return GetFileAttributesW(w);
+}
+
+static void set_env_utf8(const wchar_t *name, const char *value) {
+    wchar_t w[QL_PATH_MAX];
+    if (ql_utf8_to_wide(value, w, QL_PATH_MAX) == 0) SetEnvironmentVariableW(name, w);
+}
+#endif
+
 static int set_quill_env(
     const char *install_root,
     const char *data_dir,
@@ -144,7 +159,7 @@ static int set_quill_env(
         if (cut) {
             *cut = 0;
 #ifdef _WIN32
-            SetEnvironmentVariableA("QUILL_LAUNCHER_DIR", launcher_dir);
+            set_env_utf8(L"QUILL_LAUNCHER_DIR", launcher_dir);
 #else
             setenv("QUILL_LAUNCHER_DIR", launcher_dir, 1);
 #endif
@@ -152,7 +167,7 @@ static int set_quill_env(
     }
     if (install_root && *install_root) {
 #ifdef _WIN32
-        SetEnvironmentVariableA("QUILL_APP_ROOT", install_root);
+        set_env_utf8(L"QUILL_APP_ROOT", install_root);
 #else
         setenv("QUILL_APP_ROOT", install_root, 1);
 #endif
@@ -161,10 +176,10 @@ static int set_quill_env(
         char portable[QL_PATH_MAX];
         snprintf(portable, sizeof(portable), "%s" QL_PATH_SEP "data", data_dir);
 #ifdef _WIN32
-        DWORD attr = GetFileAttributesA(portable);
+        DWORD attr = attributes_utf8(portable);
         if (attr != INVALID_FILE_ATTRIBUTES &&
             (attr & FILE_ATTRIBUTE_DIRECTORY)) {
-            SetEnvironmentVariableA("QUILL_PORTABLE", "1");
+            set_env_utf8(L"QUILL_PORTABLE", "1");
         }
 #else
         /* POSIX equivalent: stat() the directory. The runtime_resolve module
@@ -206,13 +221,21 @@ static void show_error(
     /* MessageBoxW with MB_OK | MB_ICONERROR | MB_SETFOREGROUND. Use the
      * ASCII path -- the messages are ASCII English on Windows by design
      * (the user-facing localized string is the installer's responsibility). */
-    MessageBoxA(NULL, message, title, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+    {
+        wchar_t wmessage[QL_PATH_MAX], wtitle[256];
+        if (ql_utf8_to_wide(message, wmessage, QL_PATH_MAX) == 0 &&
+            ql_utf8_to_wide(title, wtitle, 256) == 0) {
+            MessageBoxW(NULL, wmessage, wtitle, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+        } else {
+            MessageBoxA(NULL, message, title, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+        }
+    }
 #else
     (void)title;
 #endif
 }
 
-static int fail_no_runtime(const char *display_name, const char *self_path) {
+static int fail_no_runtime(const char *display_name, const char *self_path, int portable) {
     char msg[1024];
     if (ql_looks_like_archive_preview(self_path)) {
         /* The exe was double-clicked inside the zip: Explorer (or 7-Zip, or
@@ -223,7 +246,7 @@ static int fail_no_runtime(const char *display_name, const char *self_path) {
         if (!exe_name || (slash && slash > exe_name)) exe_name = slash;
         exe_name = exe_name ? exe_name + 1 : self_path;
         ql_archive_preview_message(display_name, exe_name, msg, sizeof(msg));
-    } else if (PRODUCT_RUNTIME_URL[0] == '\0') {
+    } else if (portable || PRODUCT_RUNTIME_URL[0] == '\0') {
         /* A portable launcher (built --no-runtime-download): its Python lives
          * in its own folder and nothing is downloaded, so say what is wrong. */
         snprintf(msg, sizeof(msg),
@@ -280,7 +303,7 @@ static void prefer_windowless_python(char *python_path, size_t size) {
     char candidate[QL_PATH_MAX];
     snprintf(candidate, sizeof(candidate), "%.*s\\pythonw.exe",
              (int)(len - tlen), python_path);
-    DWORD attr = GetFileAttributesA(candidate);
+    DWORD attr = attributes_utf8(candidate);
     if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) {
         snprintf(python_path, size, "%s", candidate);
     }
@@ -347,6 +370,14 @@ int wmain(int argc, wchar_t *wargv[])
     /* Resolve the runtime. */
     QlRuntime runtime;
     if (ql_resolve_runtime(self_path, &runtime) != 0 || !runtime.python[0]) {
+        if (runtime.portable_incomplete) {
+            /* A portable copy that lost its interpreter is never repaired from
+             * the network and never run on the host's shared runtime: its data
+             * would land in the host's profile. Say so and stop. */
+            for (int i = 0; i < argc; ++i) free(argv[i]);
+            free(argv);
+            return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path, 1);
+        }
         /* Self-heal: offer to download + install the shared runtime once, then
          * re-resolve. A feather-light "Companion" build (no bundled Python)
          * relies on this on its first launch; a full build only ever gets here
@@ -371,11 +402,18 @@ int wmain(int argc, wchar_t *wargv[])
             free(argv);
             return 2;
         }
-        if (ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME, heal_url) != 0 ||
+        int healed = ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME, heal_url);
+        if (healed == QL_BOOTSTRAP_REPORTED) {
+            /* The bootstrap already said what went wrong: one dialog, not two. */
+            for (int i = 0; i < argc; ++i) free(argv[i]);
+            free(argv);
+            return 2;
+        }
+        if (healed != 0 ||
             ql_resolve_runtime(self_path, &runtime) != 0 || !runtime.python[0]) {
             for (int i = 0; i < argc; ++i) free(argv[i]);
             free(argv);
-            return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path);
+            return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path, 0);
         }
     }
 
@@ -402,12 +440,11 @@ int wmain(int argc, wchar_t *wargv[])
         return 1;
     }
     /* The interpreter path (argv[0]) was built from GetModuleFileNameA and
-     * getenv, so it is in the ANSI code page; the user's arguments came from
-     * the wide command line through WideCharToMultiByte above, so they are
-     * UTF-8. Reading the path as UTF-8 garbled any folder name outside ASCII
-     * ("C:\Users\Jose" with an accent) into a path that does not exist. */
+     * getenv, which was the ANSI code page and so lost any character outside it;
+     * the resolver now reads every path wide and holds it as UTF-8, the same
+     * as the user's arguments from the wide command line above. */
     for (int i = 0; i < child_argc; ++i) {
-        UINT cp = (i == 0) ? CP_ACP : CP_UTF8;
+        UINT cp = CP_UTF8;
         int needed = MultiByteToWideChar(cp, 0, child_argv[i], -1, NULL, 0);
         wchild[i] = (needed > 0)
             ? (wchar_t *)malloc(((size_t)needed) * sizeof(wchar_t)) : NULL;
@@ -424,7 +461,11 @@ int wmain(int argc, wchar_t *wargv[])
 
     /* Build wide python path and command line. */
     wchar_t wpython[QL_PATH_MAX];
-    MultiByteToWideChar(CP_ACP, 0, runtime.python, -1, wpython, QL_PATH_MAX);
+    if (ql_utf8_to_wide(runtime.python, wpython, QL_PATH_MAX) != 0) {
+        for (int i = 0; i < argc; ++i) free(argv[i]);
+        free(argv);
+        return fail_spawn_failed(PRODUCT_DISPLAY_NAME, runtime.python);
+    }
 
     /* One command-line string for CreateProcessW, every argument quoted the
      * way the child's CRT will split it back (cmdline.c). These were joined
@@ -564,7 +605,7 @@ int main(int argc, char *argv[])
 
     QlRuntime runtime;
     if (ql_resolve_runtime(self_path, &runtime) != 0 || !runtime.python[0]) {
-        return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path);
+        return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path, runtime.portable_incomplete);
     }
 
     set_quill_env(runtime.install_root, runtime.data_dir, self_path);

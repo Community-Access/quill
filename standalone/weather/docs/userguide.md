@@ -870,7 +870,16 @@ alerts list, so you can review warnings with the fewest keystrokes.
 **Weather menu > Settings...** controls:
 
 - **Units** -- temperature in Fahrenheit or Celsius; wind in miles per hour,
-  kilometers per hour, knots, or meters per second.
+  kilometers per hour, knots, or meters per second. Until you choose a wind unit,
+  it follows the country of the first place you save, the unit that country's own
+  forecasters use: meters per second in Norway, Sweden, Finland, Denmark, Iceland,
+  Estonia, Latvia, Lithuania, Russia, Ukraine, Belarus, China, Japan, South Korea
+  and the Netherlands; miles per hour in the United States and the United Kingdom;
+  kilometers per hour everywhere else. Quill Weather says which when it sets it.
+  Once you choose a unit here, a new place never changes it, and settings saved by
+  an earlier version count as your choice. Every wind speed, from every source, is
+  said with its unit in words ("12 meters per second"). Temperature stays
+  Fahrenheit until you change it.
 - **Forecast periods to show** and **Extended daily outlook (days)** -- how much
   of the forecast and outlook Weather Now lists (0 days turns the outlook off).
 - **Hourly forecast (hours)** -- how many hours of the hour-by-hour forecast the

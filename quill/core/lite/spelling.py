@@ -44,6 +44,13 @@ __all__ = [
 ]
 
 
+def sharing_quill_dictionary(settings: Any) -> bool:
+    """Is the personal dictionary QUILL's? Never in a portable copy (2026-11-28)."""
+    from quill.core.lite.paths import is_portable
+
+    return bool(getattr(settings, "share_quill_dictionary", False)) and not is_portable()
+
+
 def dictionary_dir(settings: Any, data_dir: Path) -> Path:
     """The folder the personal dictionary is read from and written to.
 
@@ -52,7 +59,7 @@ def dictionary_dir(settings: Any, data_dir: Path) -> Path:
     here is taught there. Mirrors ``abbreviation_dir`` exactly, on purpose: two
     switches that behave differently would be two switches to remember.
     """
-    if getattr(settings, "share_quill_dictionary", False):
+    if sharing_quill_dictionary(settings):
         from quill.core.paths import app_data_dir
 
         return app_data_dir()

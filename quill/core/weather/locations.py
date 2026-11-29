@@ -116,6 +116,7 @@ def save_locations(data_dir: Path, store: WeatherLocationStore) -> None:
                     "state": loc.state,
                     "query": loc.query,
                     "zone_id": loc.zone_id,
+                    "country_code": loc.country_code,
                 }
                 for loc in store.locations
             ],
@@ -144,4 +145,5 @@ def _location_from_dict(entry: object) -> WeatherLocation | None:
         query=str(entry.get("query", "")),
         id=str(entry.get("id", "")),
         zone_id=str(entry.get("zone_id", "")),
+        country_code=str(entry.get("country_code", "")),
     )

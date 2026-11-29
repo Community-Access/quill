@@ -109,9 +109,58 @@ static void path_join(char *out, size_t out_size, const char *a, const char *b) 
     }
 }
 
+#ifdef _WIN32
+int ql_utf8_to_wide(const char *s, wchar_t *out, size_t out_count) {
+    if (!s || !out || out_count == 0) return -1;
+    out[0] = 0;
+    int n = MultiByteToWideChar(CP_UTF8, 0, s, -1, out, (int)out_count);
+    if (n <= 0) {
+        out[0] = 0;
+        return -1;
+    }
+    return 0;
+}
+
+int ql_wide_to_utf8(const wchar_t *w, char *out, size_t out_size) {
+    if (!w || !out || out_size == 0) return -1;
+    out[0] = 0;
+    int n = WideCharToMultiByte(CP_UTF8, 0, w, -1, out, (int)out_size, NULL, NULL);
+    if (n <= 0) {
+        out[0] = 0;
+        return -1;
+    }
+    return 0;
+}
+
+int ql_getenv_utf8(const wchar_t *name, char *out, size_t out_size) {
+    wchar_t value[QL_PATH_MAX];
+    if (!out || out_size == 0) return -1;
+    out[0] = 0;
+    DWORD n = GetEnvironmentVariableW(name, value, QL_PATH_MAX);
+    if (n == 0 || n >= QL_PATH_MAX) return -1;
+    return ql_wide_to_utf8(value, out, out_size);
+}
+
+static DWORD attributes_of(const char *p) {
+    wchar_t w[QL_PATH_MAX];
+    if (ql_utf8_to_wide(p, w, QL_PATH_MAX) != 0) return INVALID_FILE_ATTRIBUTES;
+    return GetFileAttributesW(w);
+}
+
+static FILE *open_for_read(const char *p) {
+    wchar_t w[QL_PATH_MAX];
+    if (ql_utf8_to_wide(p, w, QL_PATH_MAX) != 0) return NULL;
+    return _wfopen(w, L"rb");
+}
+#else
+static FILE *open_for_read(const char *p) {
+    return fopen(p, "rb");
+}
+#endif
+
 static int path_exists(const char *p) {
 #ifdef _WIN32
-    DWORD attr = GetFileAttributesA(p);
+    DWORD attr = attributes_of(p);
     return attr != INVALID_FILE_ATTRIBUTES;
 #else
     struct stat st;
@@ -119,9 +168,25 @@ static int path_exists(const char *p) {
 #endif
 }
 
+static int path_is_dir(const char *p) {
+#ifdef _WIN32
+    DWORD attr = attributes_of(p);
+    return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY);
+#else
+    struct stat st;
+    return stat(p, &st) == 0 && S_ISDIR(st.st_mode);
+#endif
+}
+
+static int path_is_dir_in(const char *dir, const char *name) {
+    char joined[QL_PATH_MAX];
+    path_join(joined, sizeof(joined), dir, name);
+    return path_is_dir(joined);
+}
+
 static int path_is_file(const char *p) {
 #ifdef _WIN32
-    DWORD attr = GetFileAttributesA(p);
+    DWORD attr = attributes_of(p);
     return attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY);
 #else
     struct stat st;
@@ -135,9 +200,10 @@ static int path_is_file(const char *p) {
 
 int ql_get_self_path(char *out, size_t out_size) {
 #ifdef _WIN32
-    DWORD n = GetModuleFileNameA(NULL, out, (DWORD)out_size);
-    if (n == 0 || n >= out_size) return -1;
-    return 0;
+    wchar_t wide[QL_PATH_MAX];
+    DWORD n = GetModuleFileNameW(NULL, wide, QL_PATH_MAX);
+    if (n == 0 || n >= QL_PATH_MAX) return -1;
+    return ql_wide_to_utf8(wide, out, out_size);
 #else
     ssize_t n = readlink("/proc/self/exe", out, out_size - 1);
     if (n < 0) return -1;
@@ -152,7 +218,14 @@ static int dirname_of(const char *path, char *out, size_t out_size) {
     if (strlen(path) >= out_size) return -1;
     strncpy(out, path, out_size - 1);
     out[out_size - 1] = '\0';
-    if (!PathRemoveFileSpecA(out)) return -1;
+    /* By hand rather than PathRemoveFileSpecA, which reads the bytes in the
+     * ANSI code page. A path separator is never a trail byte in UTF-8. */
+    char *cut = strrchr(out, '\\');
+    char *slash = strrchr(out, '/');
+    if (!cut || (slash && slash > cut)) cut = slash;
+    if (!cut) return -1;
+    if (cut == out + 2 && out[1] == ':') cut++; /* keep a drive root */
+    *cut = '\0';
     return 0;
 #else
     if (strlen(path) >= out_size) return -1;
@@ -192,7 +265,7 @@ static int read_python_version_from_marker(
     const char *path,
     char *out, size_t out_size
 ) {
-    FILE *f = fopen(path, "rb");
+    FILE *f = open_for_read(path);
     if (!f) return -1;
     char buf[512];
     size_t n = fread(buf, 1, sizeof(buf) - 1, f);
@@ -260,7 +333,7 @@ int ql_runtime_slot(const char *self_dir, char *out, size_t out_size) {
     if (!self_dir || !*self_dir) return -1;
     char ini[QL_PATH_MAX];
     path_join(ini, sizeof(ini), self_dir, "quill-app-version.ini");
-    FILE *f = fopen(ini, "rb");
+    FILE *f = open_for_read(ini);
     if (!f) return -1;
     char line[256];
     int in_runtime = 0;
@@ -314,8 +387,8 @@ static int try_shared_runtime(const char *slot, char *out_python, size_t out_siz
     char base[QL_PATH_MAX];
 
 #ifdef _WIN32
-    const char *local = getenv("LOCALAPPDATA");
-    if (!local || !*local) return -1;
+    char local[QL_PATH_MAX];
+    if (ql_getenv_utf8(L"LOCALAPPDATA", local, sizeof(local)) != 0 || !*local) return -1;
     snprintf(base, sizeof(base),
         "%s\\QuillVille\\Runtime", local);
 #else
@@ -440,7 +513,8 @@ int ql_resolve_runtime(const char *self_path, QlRuntime *out) {
      * dirname_of failing is not fatal here -- fall through to the shared
      * runtime rather than giving up on a path we could not split. */
     char self_dir[QL_PATH_MAX];
-    if (dirname_of(self_path, self_dir, sizeof(self_dir)) == 0 &&
+    int have_dir = (dirname_of(self_path, self_dir, sizeof(self_dir)) == 0);
+    if (have_dir &&
         try_private_runtime(self_dir,
                             out->python, sizeof(out->python),
                             out->install_root, sizeof(out->install_root)) == 0) {
@@ -448,6 +522,19 @@ int ql_resolve_runtime(const char *self_path, QlRuntime *out) {
          * helper looks for self_dir/data/). */
         snprintf(out->data_dir, sizeof(out->data_dir), "%s", self_dir);
         return 0;
+    }
+
+    /* A data folder beside the launcher is what makes a copy portable (the
+     * launcher sets QUILL_PORTABLE from it). If that copy has lost its
+     * interpreter, the next step would run the HOST's shared runtime with
+     * QUILL_PORTABLE unset, so the copy's settings, recovery files and
+     * documents would go to the host's profile -- silently, looking like a
+     * working portable build. Stop here and let the caller say the copy is
+     * incomplete. */
+    if (have_dir && path_is_dir_in(self_dir, "data")) {
+        out->portable_incomplete = 1;
+        snprintf(out->data_dir, sizeof(out->data_dir), "%s", self_dir);
+        return -1;
     }
 
     /* 2. Shared QuillVille runtime: the installed apps' only runtime, in the
