@@ -454,51 +454,84 @@ def reader(wx_app):
     frame.Destroy()
 
 
-def test_tab_moves_between_links_and_timestamps_and_says_what_each_is(reader) -> None:
-    assert reader._move_span(backwards=False) is True
-    assert reader.said[-1] == "Link, Jane & Co."
-    start, end = reader.field.GetSelection()
-    assert reader.document.text[start:end] == "Jane & Co"
-    assert reader._move_span(backwards=False) is True
-    assert reader.said[-1] == "Timestamp, 40 seconds. Enter plays from there."
-    last_announcement = reader.said[-1]
-    assert reader._move_span(backwards=False) is False
-    assert reader.said[-1] == last_announcement
-    reader.field.SetSelection(reader._spans[0].start, reader._spans[0].end)
-    assert reader._move_span(backwards=True) is False
+class _Key:
+    def __init__(self, code: int, *, alt: bool = False, shift: bool = False) -> None:
+        self.code, self.alt, self.shift = code, alt, shift
+        self.skipped = False
+
+    def GetKeyCode(self) -> int:
+        return self.code
+
+    def ShiftDown(self) -> bool:
+        return self.shift
+
+    def ControlDown(self) -> bool:
+        return False
+
+    def AltDown(self) -> bool:
+        return self.alt
+
+    def Skip(self) -> None:
+        self.skipped = True
 
 
-def test_tab_passes_focus_traversal_at_both_span_boundaries(reader) -> None:
-    class KeyEvent:
-        def __init__(self, *, shift: bool = False) -> None:
-            self.shift = shift
-            self.skipped = False
+def test_links_and_times_are_not_tab_stops_so_one_tab_leaves_the_notes(reader) -> None:
+    """Podcast PR 4: the notes are ordinary text; Tab is never consumed."""
+    assert not hasattr(reader, "_move_span")
+    span = reader._spans[0]
+    reader.field.SetSelection(span.start, span.start)
+    for shift in (False, True):
+        key = _Key(wx.WXK_TAB, shift=shift)
+        reader._on_key(key)
+        assert key.skipped
+        assert reader.field.GetInsertionPoint() == span.start
 
-        def GetKeyCode(self) -> int:
-            return wx.WXK_TAB
 
-        def ShiftDown(self) -> bool:
-            return self.shift
+def test_enter_on_a_link_or_a_time_still_acts_with_the_caret_on_it(reader) -> None:
+    time_span = reader.document.timestamps[0]
+    reader.field.SetInsertionPoint(time_span.start)
+    reader._on_key(_Key(wx.WXK_RETURN))
+    assert reader.seeks == [time_span.ms]
 
-        def ControlDown(self) -> bool:
-            return False
 
-        def AltDown(self) -> bool:
-            return False
+def test_alt_c_opens_the_chapter_list_only_when_the_host_gave_one(reader) -> None:
+    key = _Key(ord("C"), alt=True)
+    reader._on_key(key)
+    assert key.skipped
+    opened: list[int] = []
+    reader._on_chapters = lambda: opened.append(1)
+    key = _Key(ord("C"), alt=True)
+    reader._on_key(key)
+    assert opened == [1] and not key.skipped
 
-        def Skip(self) -> None:
-            self.skipped = True
 
-    first, last = reader._spans[0], reader._spans[-1]
-    reader.field.SetSelection(last.start, last.end)
-    forward = KeyEvent()
-    reader._on_key(forward)
-    assert forward.skipped
+def test_chapters_turn_matching_rows_into_title_first_headers(reader) -> None:
+    html = (
+        "<p>Intro text.</p><p>0:40 Listener mail</p><p>5:00 The interview - with Jane</p>"
+        "<p>9:00 Not a chapter</p>"
+    )
+    chapters = [
+        SimpleNamespace(start_ms=40_000, title="Listener mail"),
+        SimpleNamespace(start_ms=300_000, title="The interview"),
+    ]
+    reader.set_notes(html, title="t", podcast="p")
+    reader.set_chapters(chapters)
+    text = reader.document.text
+    assert "Listener mail, 0:40" in text and "The interview, 5:00" in text
+    assert "0:40 Listener mail" not in text
+    assert "9:00 Not a chapter" in text
+    assert [h.text for h in reader.document.headings] == [
+        "Listener mail, 0:40",
+        "The interview, 5:00",
+    ]
+    assert reader.field.GetValue() == text
 
-    reader.field.SetSelection(first.start, first.end)
-    backward = KeyEvent(shift=True)
-    reader._on_key(backward)
-    assert backward.skipped
+
+def test_headers_off_leaves_the_notes_as_written(reader) -> None:
+    reader._chapter_headers = lambda: False
+    reader.set_notes("<p>0:40 Listener mail</p>", title="t2", podcast="p")
+    reader.set_chapters([SimpleNamespace(start_ms=40_000, title="Listener mail")])
+    assert reader.document.text == "0:40 Listener mail"
 
 
 def test_h_and_shift_h_move_between_headings_and_say_the_level(reader) -> None:
@@ -538,7 +571,7 @@ def test_empty_notes_disable_the_buttons_and_say_so(reader) -> None:
     assert reader.field.GetValue() == "This episode has no show notes."
     assert not reader.links_btn.IsEnabled()
     assert not reader.copy_btn.IsEnabled()
-    assert reader._move_span(backwards=False) is False
+    assert reader._spans == []
 
 
 def test_ctrl_2_brings_back_the_episode_that_started_while_it_was_hidden(host) -> None:

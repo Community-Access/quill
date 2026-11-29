@@ -118,6 +118,16 @@ class ChapterSettingsGroup:
             bool(getattr(settings, "chapters_announce", True)),
         )
 
+        self._notes_headers = self._check(
+            dialog,
+            box,
+            "Show chapters as &headers in the show notes",
+            "Where the show notes list the chapters, show each as a header line "
+            "(title, then time) and drop the publisher's own time-and-title row. "
+            "Off leaves the notes as they were written.",
+            bool(getattr(settings, "chapters_notes_headers", True)),
+        )
+
         preview_row = wx.BoxSizer(wx.HORIZONTAL)
         preview_row.Add(
             wx.StaticText(dialog, label="Chapter pre&view length (seconds):"),
@@ -163,5 +173,6 @@ class ChapterSettingsGroup:
             "chapters_use_transcript": self._transcript.GetValue(),
             "chapters_scan_audio": self._scan_audio.GetValue(),
             "chapters_announce": self._announce.GetValue(),
+            "chapters_notes_headers": self._notes_headers.GetValue(),
             "chapters_preview_seconds": spin_value(self._preview),
         }
