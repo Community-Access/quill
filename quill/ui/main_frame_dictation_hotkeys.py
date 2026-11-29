@@ -26,10 +26,9 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
-from pathlib import Path
 from typing import Any
 
+from quill.ui.dictation_live_services import COMPLETED_RETAIN_SECONDS, _LiveDictationServices
 from quill.ui.main_frame_windows_dictation import WindowsDictationCommandsMixin
 
 logger = logging.getLogger(__name__)
@@ -41,114 +40,6 @@ _DICTATION_COMMANDS: tuple[tuple[str, str], ...] = (
     ("tools.dictation_emergency_stop", "Stop Dictation (keep speech)"),
     ("tools.dictation_cancel", "Cancel Dictation (discard)"),
 )
-
-
-class _LiveDictationServices:
-    """``DictationServices`` implementation backed by the MainFrame mixin."""
-
-    def __init__(self, frame: DictationHotkeysMixin) -> None:
-        self._frame = frame
-        self._recorder: Any = None
-        self._repo: Any = None
-
-    def _repository(self) -> Any:
-        if self._repo is None:
-            from quill.core.speech.dictation import DictationRecoveryRepository
-
-            self._repo = DictationRecoveryRepository()
-        return self._repo
-
-    def start_capture(self, session: Any) -> None:
-        from quill.core.speech.capture import MicRecorder
-        from quill.core.speech.service import load_input_device
-
-        device = load_input_device()
-        logger.info("dictation: capture start, mic index=%s", device)
-        recorder = MicRecorder()
-        recorder.start(device)  # raises on failure -> MIC_UNAVAILABLE
-        self._recorder = recorder
-
-    def stop_capture(self, session: Any) -> Path | None:
-        recorder = self._recorder
-        self._recorder = None
-        if recorder is None:
-            logger.info("dictation: stop_capture with no active recorder")
-            return None
-        try:
-            path = recorder.stop()
-            try:
-                size = Path(path).stat().st_size
-            except OSError:
-                size = -1
-            logger.info("dictation: capture stopped, wav=%s size=%d bytes", path, size)
-            if 0 <= size <= 44:  # WAV header only, no audio frames
-                logger.warning("dictation: WAV has no audio — check mic selection / OS mic access")
-            return path
-        except Exception as exc:  # noqa: BLE001 - capture cleanup must not raise over the result
-            logger.warning("dictation: stop_capture failed: %s", exc)
-            return None
-
-    def pause_capture(self, session: Any) -> None:
-        if self._recorder is not None:
-            self._recorder.pause()
-
-    def resume_capture(self, session: Any) -> None:
-        if self._recorder is not None:
-            self._recorder.resume()
-
-    def discard_capture(self, session: Any) -> None:
-        recorder = self._recorder
-        self._recorder = None
-        if recorder is None:
-            return
-        try:
-            path = recorder.stop()
-            Path(path).unlink(missing_ok=True)
-        except Exception:  # noqa: BLE001 - discarding must never raise
-            pass
-
-    def save_audio(self, session: Any, wav_path: Path) -> None:
-        try:
-            self._repository().save_audio(session, wav_path)
-        except Exception:  # noqa: BLE001 - recovery write must not wedge the machine
-            from quill.ui.dictation_history_dialog import say_not_kept
-
-            say_not_kept(self._frame)  # once a session, never silent (FUX-05)
-
-    def transcribe(self, session: Any) -> None:
-        # The whole worker — silence pre-pass, engine call, profile
-        # replacements, controller callbacks — lives in its own module
-        # (GATE-11 extraction; the pipeline order is documented there).
-        from quill.ui.dictation_transcription import start_transcription
-
-        start_transcription(self._frame, session)
-
-    def insert(self, session: Any, text: str) -> bool:
-        frame = self._frame
-        editor = getattr(frame, "editor", None)
-        if editor is None or frame._document_is_read_only():
-            return False  # defer to recovery/review
-        full = editor.GetValue()
-        ctx = session.context
-        start, end = ctx.selection_start, ctx.selection_end
-        if not (0 <= start <= end <= len(full)):
-            caret = editor.GetInsertionPoint()
-            start = end = caret
-        frame._atomic_replace(start, end, text)
-        frame.document.set_text(editor.GetValue())
-        return True
-
-    def feedback(self, event: Any, session: Any) -> None:
-        self._frame._dictation_feedback(event, session)
-
-    def microphone_busy(self, sentence: str) -> None:
-        """Another program has the family's microphone (D-11): say who."""
-        self._frame._play_speech_sound("windows_dictation_error")
-        self._frame._set_status(sentence)
-        self._frame._announce(sentence, force=True)
-
-    def now(self) -> float:
-        return time.time()
 
 
 class DictationHotkeysMixin(WindowsDictationCommandsMixin):
@@ -376,7 +267,9 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
         from quill.core.speech.dictation import recovery
 
         try:
-            pending = recovery.DictationRecoveryRepository().list_incomplete()
+            repo = recovery.DictationRecoveryRepository()
+            repo.cleanup_expired(retain_seconds=COMPLETED_RETAIN_SECONDS)
+            pending = repo.list_incomplete()
         except Exception:  # noqa: BLE001 - a broken store must not affect startup
             return
         if pending:  # what, when and where, once (FUX-05)
@@ -453,6 +346,7 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
         caret = editor.GetInsertionPoint()
         return InsertionContext(
             document_id=str(id(self.document)),
+            document_revision=int(getattr(self.document, "revision", 0)),
             document_path=str(self.document.path) if self.document.path else None,
             caret=caret,
             selection_start=start,
