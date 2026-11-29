@@ -163,3 +163,27 @@ def test_concurrent_enqueue_serializes_via_lock(
     assert len(drained) == 2
     drained_paths = {r.path for r in drained}
     assert drained_paths == set(paths)
+
+
+def test_a_request_appended_while_draining_is_not_lost(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # The old drain read the file and then deleted it, so a second launch that
+    # appended in between lost its request. The queue is claimed by rename now:
+    # the late request lands in a fresh file and the next drain returns it.
+    enqueue_open_request(tmp_path / "first.txt")
+    real_read_text = Path.read_text
+    late = tmp_path / "late.txt"
+
+    def read_then_append(self: Path, *args: object, **kwargs: object) -> str:
+        text = real_read_text(self, *args, **kwargs)  # type: ignore[arg-type]
+        if "draining" in self.name:
+            monkeypatch.setattr(Path, "read_text", real_read_text)
+            enqueue_open_request(late)
+        return text
+
+    monkeypatch.setattr(Path, "read_text", read_then_append)
+    first = drain_open_requests()
+    assert [r.path for r in first if r is not None] == [tmp_path / "first.txt"]
+    second = drain_open_requests()
+    assert [r.path for r in second if r is not None] == [late]
