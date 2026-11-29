@@ -170,8 +170,12 @@ class LineupStore:
         while True:
             try:
                 handle = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            except FileExistsError:
-                if self._lock_is_stale():
+            except (FileExistsError, PermissionError) as exc:
+                # On Windows a lock the other app is deleting right now is not
+                # "exists": creating it answers PermissionError until the
+                # delete finishes. Wait for it like any held lock, or the
+                # writer dies mid-batch with a bare PermissionError.
+                if isinstance(exc, FileExistsError) and self._lock_is_stale():
                     try:
                         self.lock_path.unlink()
                     except OSError:
