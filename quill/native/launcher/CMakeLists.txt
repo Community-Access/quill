@@ -102,7 +102,9 @@ if(WIN32)
     endif()
     string(REPLACE "." "," PRODUCT_VERSION_COMMA "${PRODUCT_FILE_VERSION}")
     set(PRODUCT_ICON_PATH "")
+    set(HAVE_PRODUCT_ICON OFF)
     if(DEFINED PRODUCT_ICON AND EXISTS "${PRODUCT_ICON}")
+        set(HAVE_PRODUCT_ICON ON)
         # Convert the path the user passed to a Windows backslash form
         # for the .rc file. The .rc compiler is a Windows tool, so
         # forward slashes work in practice, but backslashes are

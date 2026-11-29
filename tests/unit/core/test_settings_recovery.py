@@ -128,3 +128,38 @@ def test_a_copy_that_cannot_be_made_is_still_explained(
     monkeypatch.setattr(Path, "write_bytes", refuse)
     assert settings_recovery.keep_damaged(path, app="Quill Weather") is None
     assert "was left in" in settings_recovery.take_notice("Quill Weather")
+
+
+# -- A file that is not JSON at all ------------------------------------------------- #
+
+
+def test_converter_with_a_file_that_is_not_json_keeps_it_and_says_so(tmp_path: Path) -> None:
+    from quill.core import converter_settings
+
+    path = converter_settings.settings_path(tmp_path)
+    path.write_text("{not json", encoding="utf-8")
+    loaded = converter_settings.load(tmp_path)
+    assert loaded == converter_settings.ConverterSettings()
+    copies = _damaged_copies(tmp_path)
+    assert len(copies) == 1
+    assert copies[0].read_text(encoding="utf-8") == "{not json"
+    assert "Quill Converter" in settings_recovery.take_notice("Quill Converter")
+    converter_settings.save(loaded, tmp_path)  # the next save does not take the copy with it
+    assert len(_damaged_copies(tmp_path)) == 1
+
+
+def test_inkwell_with_a_file_that_is_not_json_keeps_it_and_says_so(tmp_path: Path) -> None:
+    from quill.core.expansion import settings as inkwell
+
+    inkwell.settings_path(tmp_path).write_text("\x00garbage", encoding="utf-8")
+    assert inkwell.load_settings(tmp_path).expansion_enabled is True
+    assert len(_damaged_copies(tmp_path)) == 1
+    assert "Quill Inkwell" in settings_recovery.take_notice("Quill Inkwell")
+
+
+def test_no_file_at_all_is_not_damage(tmp_path: Path) -> None:
+    from quill.core import converter_settings
+
+    converter_settings.load(tmp_path)
+    assert _damaged_copies(tmp_path) == []
+    assert settings_recovery.take_notice("Quill Converter") == ""
