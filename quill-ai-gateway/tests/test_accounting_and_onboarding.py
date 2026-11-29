@@ -502,7 +502,7 @@ def test_the_switches_page_counts_its_own_features(app, client, db):
     assert f"The {len(SHIPPED_FEATURES) + len(OPT_IN_FEATURES)} features" in html
 
 
-def test_the_limits_page_states_the_tolerated_overshoot(app, client, db):
+def test_the_limits_page_says_the_money_limits_are_held_exactly(app, client, db):
     from tests.test_dashboard_pages import _admin_session_client
 
     seed_default_model(db.session)
@@ -510,5 +510,8 @@ def test_the_limits_page_states_the_tolerated_overshoot(app, client, db):
     seed_feature_flags(db.session)
     c, _user, _device = _admin_session_client(app, client)
     html = c.get("/dashboard/config").get_data(as_text=True)
-    assert "not exact" in html
+    # Reserved before sending (tests/test_cost_reservation.py), so no overshoot
+    # is tolerated and the page must not claim one.
+    assert "not exact" not in html
+    assert "held exactly" in html
     assert "in flight" in html

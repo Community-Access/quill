@@ -158,11 +158,10 @@ def settings_path(data_dir: Path) -> Path:
 
 
 def load_settings(data_dir: Path) -> InkwellSettings:
-    from quill.core.settings_recovery import keep_damaged
-    from quill.core.storage import read_json
+    from quill.core.settings_recovery import keep_damaged, read_json_keeping
 
     path = settings_path(data_dir)
-    raw = read_json(path, default={})
+    raw = read_json_keeping(path, app="Quill Inkwell")
     if not isinstance(raw, dict):
         return InkwellSettings()
     version = _schema_version(raw)

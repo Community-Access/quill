@@ -109,9 +109,12 @@ def test_a_quill_backup_is_refused_with_a_plain_reason(lite_window, tmp_path, mo
     assert "QUILL" in said and "another app" in said and "Nothing was changed" in said
 
 
-def test_a_file_without_an_envelope_still_restores(lite_window, tmp_path, monkeypatch) -> None:
+def test_a_file_that_does_not_name_its_app_is_refused(lite_window, tmp_path, monkeypatch) -> None:
+    """A portable copy imports only what its own app wrote (2026-11-28): a bare
+    list of names that happen to match is not evidence of that."""
     win = lite_window("", cursor=0)
+    before = win.app.settings.font_size
     source = tmp_path / "bare.qsf"
     source.write_text(json.dumps({"font_size": 17}), encoding="utf-8")
     _restore(win, monkeypatch, source)
-    assert win.app.settings.font_size == 17
+    assert win.app.settings.font_size == before

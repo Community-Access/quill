@@ -71,7 +71,7 @@ def test_an_older_backup_reports_what_has_been_added_since(lite_window) -> None:
     """The honest half of the "intelligent wizard" ask: a count and a list."""
     from quill.core.lite.settings import import_portable
 
-    restored, report = import_portable({"settings": {"font_size": 15}})
+    restored, report = import_portable({"app": "quilllite", "settings": {"font_size": 15}})
     assert restored.font_size == 15
     assert report.added_since
     assert "added since this file was written" in report.summary()

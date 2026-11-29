@@ -99,6 +99,7 @@ class QuillConverterFrame(
 
         self._windows = WindowManager(wx)
         self._settings = converter_settings.load()
+        converter_first_task.announce_recovery(self)  # a damaged settings file, kept
         self._queue_store = converter_queue.ConverterQueueStore(
             converter_settings.settings_path().parent
         )

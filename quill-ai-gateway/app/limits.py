@@ -536,18 +536,11 @@ def check_request_allowed(app, user: User, device: Device, feature: str) -> None
     )
 
     # 6. Cost ceiling -- only worth a Postgres read once we're close to it,
-    #    per PRD §8's "cheap early-exit skip below that" note. An estimate,
-    #    not an exact cap: it compares what is already recorded, and a
-    #    request's own cost is only known after the provider answers, so
-    #    requests admitted just under the ceiling (and any in flight at the
-    #    same moment) can carry the month past it. README.md ("Money limits
-    #    are estimates") states the bound.
+    #    per PRD §8's "cheap early-exit skip below that" note. This is the
+    #    cheap early exit on what is already recorded; the exact fence is
+    #    :func:`reserve_cost`, taken before the provider is called.
     summary = db.session.get(MonthlyUsageSummary, {"user_id": user.id, "year_month": month_key})
-    cost_cap = (
-        float(user.monthly_cost_cap_usd)
-        if user.monthly_cost_cap_usd is not None
-        else resolve_limit(app, "monthly_cost_cap_usd")
-    )
+    cost_cap = _user_cost_cap(app, user)
     if summary is not None and float(summary.total_cost_usd) >= cost_cap * 0.9:
         if float(summary.total_cost_usd) >= cost_cap:
             raise QuotaExceeded(
@@ -560,11 +553,9 @@ def check_request_allowed(app, user: User, device: Device, feature: str) -> None
     # 7. Global budget cap -- the backstop, not the everyday control
     #    (PRD §13's "governing principle"). Checked last since it's the
     #    least likely to actually trip in normal operation.
-    #    Like the per-person ceiling above, this is checked against what has
-    #    already been recorded, before this request's cost is known: requests
-    #    already in flight when the cap is reached still finish and are
-    #    counted. The tolerated overshoot is stated in README.md ("Money
-    #    limits are estimates") and on the Limits page.
+    #    Like the per-person ceiling above, this is the early exit on what is
+    #    recorded; :func:`reserve_cost` holds each request's worst case so the
+    #    budget cannot be passed by requests admitted together.
     global_cap = resolve_limit(app, "global_monthly_budget_usd")
     if global_spend(app, month_key) >= global_cap:
         raise FeatureUnavailable(
@@ -668,6 +659,135 @@ def refund_request(
                 client.set(key, 0, keepttl=True)
         except Exception:  # noqa: BLE001 - a failed refund must not fail the response
             app.logger.warning("Could not refund rate-limit key %s", key, exc_info=True)
+
+
+def _user_cost_cap(app, user: User) -> float:
+    """The person's monthly cost ceiling: their own override, else the
+    service-wide ``monthly_cost_cap_usd``."""
+    if user.monthly_cost_cap_usd is not None:
+        return float(user.monthly_cost_cap_usd)
+    return float(resolve_limit(app, "monthly_cost_cap_usd"))
+
+
+# --- Reserving a request's worst-case cost, so the dollar caps hold ------------
+#
+# The two dollar limits used to be checked against what was already *recorded*,
+# and a request's own cost is only known once the provider answers -- so any
+# number of requests admitted just under a ceiling could all finish and carry
+# the month past it (two $0.01 answers passed a $0.015 cap). The request caps
+# are exact because each is one atomic Redis increment taken *before* the
+# request is sent; the dollar caps now work the same way. Before the provider
+# is called the gateway adds the request's worst-case cost to a Redis total of
+# money in flight (one atomic ``INCRBYFLOAT``), and refuses -- giving the amount
+# straight back -- if what is recorded plus what is in flight now exceeds the
+# cap. When the answer is recorded (or the call fails) the reservation is
+# released, so the recorded figure has taken over from it.
+#
+# Worst case = the model priced at ``max_input_tokens`` in and the output
+# ceiling out. Real requests cost far less, so the effect is that a limit
+# closes when less than one worst-case request of room is left rather than
+# after it is passed: at the shipped prices that is under a tenth of a cent.
+
+_RESERVATION_TTL_SECONDS = 15 * 60
+"""A reservation lives for one provider call. The totals expire a quarter of an
+hour after the last reservation touched them, so a process that died between
+reserving and releasing cannot hold money in flight for ever."""
+
+_COST_EPSILON = 1e-9
+
+
+@dataclass(slots=True)
+class CostReservation:
+    """Money held in flight for one request; hand it to :func:`release_cost`."""
+
+    month_key: str
+    user_id: str
+    user_usd: float
+    global_usd: float
+    released: bool = False
+
+
+def _user_reserved_key(user_id: str, month_key: str) -> str:
+    return f"gwresv:user:{user_id}:{month_key}"
+
+
+def _global_reserved_key(month_key: str) -> str:
+    return f"gwresv:global:{month_key}"
+
+
+def _hold(client, key: str, amount: float) -> float:
+    """Add *amount* to the in-flight total at *key*, atomically, and return the
+    new total. The increment is the check's own write, so two requests cannot
+    both see room that only one of them fits in."""
+    total = float(client.incrbyfloat(key, amount))
+    client.expire(key, _RESERVATION_TTL_SECONDS)
+    return total
+
+
+def _unhold(client, key: str, amount: float) -> None:
+    if amount <= 0:
+        return
+    try:
+        if float(client.incrbyfloat(key, -amount)) < _COST_EPSILON:
+            client.delete(key)
+    except Exception:  # noqa: BLE001 - never let giving money back fail a response
+        pass
+
+
+def reserve_cost(app, user: User, user_cost_usd: float, global_cost_usd: float) -> CostReservation:
+    """Hold a request's worst-case cost against both dollar limits, or refuse.
+
+    *user_cost_usd* is what the request can add to the person's own ceiling and
+    *global_cost_usd* what it can add to the service budget (the same plus any
+    web-search fee). Raises :class:`QuotaExceeded` (``monthly_cost``) or
+    :class:`FeatureUnavailable` (``global``) when the request does not fit,
+    having given back anything it took. Call :func:`release_cost` once the
+    request is recorded or has failed.
+    """
+    now = datetime.now(UTC)
+    month_key = _month_key(now)
+    client = _redis(app)
+
+    user_key = _user_reserved_key(user.id, month_key)
+    user_total = _hold(client, user_key, user_cost_usd)
+    summary = db.session.get(MonthlyUsageSummary, {"user_id": user.id, "year_month": month_key})
+    recorded_user = float(summary.total_cost_usd) if summary is not None else 0.0
+    if recorded_user + user_total > _user_cost_cap(app, user) + _COST_EPSILON:
+        _unhold(client, user_key, user_cost_usd)
+        raise QuotaExceeded(
+            "monthly_cost",
+            "You've reached this month's free-tier cost ceiling. It "
+            "resets on the 1st, or add your own API key to continue.",
+            _month_reset_at(now),
+        )
+
+    global_key = _global_reserved_key(month_key)
+    global_total = _hold(client, global_key, global_cost_usd)
+    if (
+        global_spend(app, month_key) + global_total
+        > float(resolve_limit(app, "global_monthly_budget_usd")) + _COST_EPSILON
+    ):
+        _unhold(client, global_key, global_cost_usd)
+        _unhold(client, user_key, user_cost_usd)
+        raise FeatureUnavailable(
+            "global",
+            "Hosted AI is paused for everyone right now while we review "
+            "unusual activity — check quillforall.org/status, or use "
+            "your own API key in the meantime.",
+        )
+    return CostReservation(month_key, user.id, user_cost_usd, global_cost_usd)
+
+
+def release_cost(app, reservation: CostReservation | None) -> None:
+    """Give a reservation back. Safe to call twice, and with ``None``."""
+    if reservation is None or reservation.released:
+        return
+    reservation.released = True
+    client = _redis(app)
+    _unhold(
+        client, _user_reserved_key(reservation.user_id, reservation.month_key), reservation.user_usd
+    )
+    _unhold(client, _global_reserved_key(reservation.month_key), reservation.global_usd)
 
 
 # --- Sign-up protection ------------------------------------------------------

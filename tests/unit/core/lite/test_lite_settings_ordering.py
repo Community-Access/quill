@@ -338,3 +338,25 @@ def test_preferences_ok_on_a_locked_file_is_never_called_saved(
     window.preferences(monkeypatch, lambda _settings: False)  # reopening retries
     assert "Settings are now saved" in window.said
     assert _restart(shared_file).word_wrap is False
+
+
+def test_a_save_queued_while_the_flush_is_shutting_down_still_lands(
+    shared_file: Path, writer: _Writer
+) -> None:
+    """The flush retired an executor only *after* shutting it down, so a save
+    queued in between submitted to a dead executor and was never written."""
+    app = _start_with(shared_file, word_wrap=True)
+    app.settings.word_wrap = False
+    app._queue_settings_save()
+    executor = app._settings_save_executor
+    real_shutdown = executor.shutdown
+
+    def shutdown_then_race(*args, **kwargs):
+        app.settings.word_wrap = True  # the user toggles as Exit begins
+        app._queue_settings_save()
+        return real_shutdown(*args, **kwargs)
+
+    executor.shutdown = shutdown_then_race  # type: ignore[method-assign]
+    app.flush_settings_writes()
+    app.flush_settings_writes()
+    assert _restart(shared_file).word_wrap is True

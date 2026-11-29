@@ -247,29 +247,32 @@ quietly dropping a counter. Every key carries an expiry, so the set stays far
 below the 128 MB ceiling. The rebuilds are the second line, for a volume that is
 lost or a Redis that is replaced.
 
-## Money limits are estimates, not exact caps
+## Money limits are held exactly
 
 The request caps are exact: each is one atomic Redis increment, taken before the
 request is sent. The two **dollar** limits -- `monthly_cost_cap_usd` per person
-and `global_monthly_budget_usd` for everyone -- are not, and are not described
-as hard caps anywhere in the console. Each is checked before a request, against
-the cost **already recorded**, because a request's own cost is only known once
-the provider has answered. So:
+and `global_monthly_budget_usd` for everyone -- work the same way
+(`app/limits.py::reserve_cost`, 2026-11-28). A request's own cost is only known
+once the provider has answered, so before sending it the gateway **reserves its
+worst case**: the default model priced at `max_input_tokens` in and the output
+ceiling out (plus the $0.03 web-search charge, on the global budget only), added
+to a Redis total of money in flight with one atomic `INCRBYFLOAT`. If what is
+recorded plus what is in flight now would pass the limit, the reservation is
+handed straight back and the request is refused (HTTP 429 `monthly_cost` for the
+person, 503 `global` for the budget), with its request counters refunded. The
+reservation is released when the request is recorded, fails or is refused, by a
+request teardown, so every exit gives it back.
 
-- The request that crosses a limit still finishes and is counted.
-- Every request already in flight at that moment does too. One person can have
-  at most their hourly limit in flight (8 by default); the whole service, as
-  many as are running at once.
+Two requests can no longer both be admitted into the same last cent. Before
+this, a limit was checked against what was already *recorded*, and two $0.01
+answers passed $0.015 caps.
 
-The tolerated overshoot is therefore **one request's maximum cost for each
-request in flight when a limit is reached**, plus the web-search charge ($0.03)
-for each search in flight, on the global budget only. At the shipped settings a
-request costs at most $0.0008 (3,000 tokens in, 1,000 out, at $0.10 and $0.50
-per million), so the per-person ceiling can be passed by about $0.0064 and the
-budget by a few cents at ordinary concurrency. The Limits page shows the live
-per-request figure next to this explanation. A reservation step (holding each
-request's maximum cost before it is sent) would make them exact; at these
-amounts it was judged not worth the extra moving part.
+What this costs: a limit closes when less than one worst-case request of room
+is left, rather than after it has been passed. At the shipped prices a worst
+case is under $0.001, so the per-person ceiling closes less than a tenth of a
+cent early. Reservations live in `gwresv:*` keys that expire 15 minutes after
+the last one touched them, so a process that dies mid-request cannot hold money
+for ever. They are not durable and do not need to be: the recorded figures are.
 
 ## Web search (off until you turn it on)
 

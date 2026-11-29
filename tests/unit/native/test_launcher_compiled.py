@@ -70,6 +70,7 @@ def _probe(harness: dict[str, Path], app: Path, local: Path) -> dict[str, str]:
         [str(harness["resolve_probe"]), str(app / "QuillRadio.exe"), BASE_URL],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env=env,
         timeout=60,
         check=True,
@@ -163,6 +164,52 @@ def test_a_private_runtime_still_wins_over_any_slot(
     assert found["rc"] == "0"
     assert found["python"] == str(app / "python.exe")
     assert found["data"] == str(app)
+
+
+def test_a_damaged_portable_copy_never_borrows_the_hosts_runtime(
+    harness: dict[str, Path], tmp_path: Path
+) -> None:
+    """A data folder makes a copy portable; with its interpreter gone, the copy
+    used to run the shared runtime and write to the host's profile."""
+    local = tmp_path / "local"
+    _runtime(local, PYTHON_MAJOR, harness["fakeproc"])  # the host has a good runtime
+    app = _app(tmp_path, None)
+    (app / "data").mkdir()  # ... and this copy is portable, with no python beside it
+    found = _probe(harness, app, local)
+    assert found["rc"] == "-1"
+    assert found["python"] == ""
+    assert found["portable_incomplete"] == "1"
+
+
+def test_a_copy_without_a_data_folder_still_uses_the_shared_runtime(
+    harness: dict[str, Path], tmp_path: Path
+) -> None:
+    local = tmp_path / "local"
+    shared = _runtime(local, PYTHON_MAJOR, harness["fakeproc"])
+    found = _probe(harness, _app(tmp_path, None), local)
+    assert found["rc"] == "0"
+    assert found["python"] == str(shared / "QuillVilleRuntime.exe")
+    assert found["portable_incomplete"] == "0"
+
+
+def test_a_folder_outside_the_ansi_code_page_is_found_intact(
+    harness: dict[str, Path], tmp_path: Path
+) -> None:
+    """The resolver read paths through the ANSI calls: characters outside the code
+    page became "?" and a copy under such a folder was not found."""
+    local = tmp_path / "local 中文 ж"
+    shared = _runtime(local, PYTHON_MAJOR, harness["fakeproc"])
+    app = tmp_path / "写作 журнал" / "QuillLite"
+    app.mkdir(parents=True)
+    (app / "data").mkdir()
+    ch.fake(harness["fakeproc"], app / "python.exe")
+    found = _probe(harness, app, local)
+    assert found["python"] == str(app / "python.exe")
+    assert found["data"] == str(app)
+    other = tmp_path / "ж plain"
+    other.mkdir()
+    shared_found = _probe(harness, other, local)
+    assert shared_found["python"] == str(shared / "QuillVilleRuntime.exe")
 
 
 @pytest.fixture(scope="module")

@@ -347,3 +347,49 @@ def test_c_source_carries_every_constant_and_phrase(token: str) -> None:
         + _LAUNCHER_C.read_text(encoding="utf-8")
     )
     assert token in source, f"launch_report.c/.h lost {token!r}; the Python mirror still has it"
+
+
+# ----------------------------------------------------------------------
+# Review fixes (2026-11-19): the icon macro, one dialog, no stray temp file.
+# Lexical, like the check above: no C toolchain is needed to see the contract.
+# ----------------------------------------------------------------------
+
+_BOOTSTRAP_C = _LAUNCHER_DIR / "runtime_bootstrap.c"
+_BOOTSTRAP_H = _LAUNCHER_DIR / "runtime_bootstrap.h"
+
+
+def test_the_icon_macro_the_resource_file_tests_is_one_cmake_defines() -> None:
+    rc = (_LAUNCHER_DIR / "version.rc.in").read_text(encoding="utf-8")
+    cmake = (_LAUNCHER_DIR / "CMakeLists.txt").read_text(encoding="utf-8")
+    # PRODUCT_ICON is a CMake variable, never an RC macro: testing it with
+    # #ifdef left every launcher without its icon.
+    assert "#ifdef PRODUCT_ICON" not in rc
+    assert "#cmakedefine HAVE_PRODUCT_ICON" in rc
+    assert "#ifdef HAVE_PRODUCT_ICON" in rc
+    assert "set(HAVE_PRODUCT_ICON ON)" in cmake
+
+
+def test_a_failure_the_bootstrap_already_reported_is_not_reported_twice() -> None:
+    header = _BOOTSTRAP_H.read_text(encoding="utf-8")
+    source = _BOOTSTRAP_C.read_text(encoding="utf-8")
+    launcher = _LAUNCHER_C.read_text(encoding="utf-8")
+    assert "#define QL_BOOTSTRAP_REPORTED" in header
+    # Both of its own dialogs return the marker...
+    assert source.count("return QL_BOOTSTRAP_REPORTED;") == 2
+    # ...and the launcher exits on it before fail_no_runtime can open a second.
+    heal = launcher.index("ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME")
+    assert launcher.index("== QL_BOOTSTRAP_REPORTED", heal) < launcher.index(
+        "return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path);", heal
+    )
+
+
+def test_a_failed_download_or_installer_launch_leaves_no_temp_file() -> None:
+    source = _BOOTSTRAP_C.read_text(encoding="utf-8")
+    failed_download = source[source.index("if (FAILED(hr))") :]
+    assert failed_download.index("DeleteFileW(dest)") < failed_download.index(
+        "return QL_BOOTSTRAP_REPORTED"
+    )
+    failed_launch = source[source.index("if (!ShellExecuteExW") :]
+    assert failed_launch.index("DeleteFileW(dest)") < failed_launch.index(
+        "return QL_BOOTSTRAP_REPORTED"
+    )

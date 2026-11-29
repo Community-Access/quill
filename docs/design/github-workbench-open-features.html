@@ -267,12 +267,12 @@ once reaches both editors; no row below needs a separate Lite build.</p>
 <h2 id="result-in-one-paragraph">Result in one paragraph</h2>
 <p>Most of the list has shipped. Of 49 rows, 29 are done, 16 are partly
 done, 2 are not started (Integration handoffs, GX14b, and the
-documentation pass) and 2 are obsolete. Several “done” rows still have a
-missing test, listed in slice K. The open work is small and spread out:
-the largest rows are the reviewer checklist and apply-a-suggestion
-(GX08), real attestation verification (GX10a), workflow authoring
-(action pinning, starter catalog) and the Workbench duplicate-issue
-check (GX05).</p>
+documentation pass) and 2 are obsolete. The “done” rows that lacked a
+test were closed by slice K. The open work is small and spread out: the
+largest rows are the reviewer checklist and apply-a-suggestion (GX08),
+real attestation verification (GX10a), workflow authoring (action
+pinning, starter catalog) and the Workbench duplicate-issue check
+(GX05).</p>
 <p>States: <strong>Done</strong> (code and a named test on main),
 <strong>Partly</strong> (what is missing is stated), <strong>Not
 started</strong>, <strong>Obsolete or by design</strong> (why). Sizes: S
@@ -300,10 +300,12 @@ last column are defined after the table.</p>
 <code>test_github_references.py::test_parses_supported_reference_shapes</code>,
 <code>::test_rejects_malformed_or_credential_bearing_references</code>;
 routing in <code>tests/unit/ui/test_github_reference_routing.py</code>.
-Gap: no test that an enterprise host gets a plain sentence</td>
-<td>S (test)</td>
-<td><code>tests/unit/core/test_github_references.py</code></td>
-<td>none (slice K)</td>
+Closed by slice K: <code>test_github_enterprise_reference.py</code> (an
+Enterprise Server host is never native; the sentence says why and that
+no token is sent; declining opens nothing)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>GX02</td>
@@ -313,10 +315,12 @@ Gap: no test that an enterprise host gets a plain sentence</td>
 <code>attention_queue_fetch.py</code>;
 <code>test_github_explore.py::test_attention_queue_combines_categories_and_deduplicates_by_url</code>,
 <code>::test_attention_queue_keeps_results_and_reports_a_failed_source</code>.
-Gap: nothing asserts a load never marks notifications read</td>
-<td>S (test)</td>
-<td><code>tests/unit/ui/test_github_attention_queue_dialog.py</code></td>
-<td>none (K)</td>
+Closed by slice K:
+<code>test_github_attention_queue_never_marks_read.py</code> (the client
+load and the dialog load make no write call)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>GX03</td>
@@ -386,11 +390,13 @@ Batch</td>
 <td><code>project_models.py</code> (blocked_by, blocking, sub-issue
 progress, <code>next_unblocked_work</code>);
 <code>test_github_projects.py::test_fetch_project_maps_fields_dependencies_and_next_unblocked_work</code>;
-<code>test_github_issue_relations_dialog.py</code>. Gap: the Next
-Unblocked button has no UI test</td>
-<td>S (test)</td>
-<td><code>tests/unit/ui/test_github_projects_dialog.py</code></td>
-<td>none (K)</td>
+<code>test_github_issue_relations_dialog.py</code>. Closed by slice K:
+<code>test_github_projects_dialog_next_unblocked.py</code> (skips
+blocked and closed items, wraps, announces, says when nothing is
+ready)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>GX07</td>
@@ -481,10 +487,12 @@ head change with the same state</td>
 <td><code>merge_readiness.py</code>, <code>merge_automation.py</code>,
 <code>merge_queue.py</code>;
 <code>test_merge_readiness.py::test_merged_closed_auto_merge_and_queue</code>.
-Gap: no direct test of <code>merge_automation.py</code> writes</td>
-<td>S (test)</td>
-<td><code>tests/unit/core/github_workbench/</code> (new file)</td>
-<td>none (K)</td>
+Closed by slice K: <code>test_merge_automation_writes.py</code> (each of
+the four mutations, what GitHub must confirm, anonymous and malformed
+targets write nothing, the known refusals)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>GX10a</td>
@@ -617,10 +625,13 @@ organization alert lists (“lodash, high: in 5 repositories”)</td>
 <td><code>alert_triage.py</code> dismiss needs an explicit reason and is
 confirmed from GitHub’s reply;
 <code>test_github_alert_triage.py::test_dismiss_patches_the_kind_endpoint_and_checks_the_state</code>.
-No negative test that nothing dismisses unasked</td>
-<td>S (test)</td>
-<td><code>tests/unit/core/test_github_alert_triage.py</code></td>
-<td>none (K)</td>
+Closed by slice K:
+<code>test_github_alert_never_auto_dismissed.py</code> (finding,
+previewing, skipped steps, a refused reason and reading closed alerts
+send no write)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>GX12</td>
@@ -633,11 +644,11 @@ saved replies insert
 (<code>test_comment_compose.py::test_saved_replies_come_from_the_account</code>);
 discussion to issue to pull request (<code>collab_links.py</code>;
 <code>test_collab_links.py::test_pull_for_issue_links_a_branch_adds_one_empty_commit_and_opens_a_draft</code>).
-The wiki page list has no direct test. GitHub has no wiki API, so
-“listed without cloning” cannot be built</td>
-<td>S (test, PRD wording)</td>
-<td><code>tests/unit/ui/test_github_workbench_collab_drafts.py</code>,
-PRD lines about wiki</td>
+Closed by slice K: <code>test_wiki_page_list.py</code> (the wiki page
+list). GitHub has no wiki API, so “listed without cloning” cannot be
+built</td>
+<td>S (PRD wording)</td>
+<td>PRD lines about wiki</td>
 <td>PRD edits with slice L</td>
 </tr>
 <tr>
@@ -650,9 +661,10 @@ PRD lines about wiki</td>
 SSO and expiry (<code>auth_diagnostics.py</code>,
 <code>token_health.py</code>); Lite reaches the same frame
 (<code>test_lite_github_workbench.py::test_each_github_menu_row_opens_its_node_through_the_one_gate</code>).
-No per-feature Lite reachability test</td>
-<td>S optional</td>
-<td><code>tests/unit/apps/test_lite_github_workbench.py</code></td>
+Closed by slice K: <code>test_lite_github_workbench_features.py</code>
+(every node reaches the shared Workbench from Lite)</td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
@@ -710,11 +722,12 @@ comment ids</td>
 <td><code>across.py</code>, <code>across_issue_fields.py</code>;
 <code>test_github_across.py::test_every_repository_answers_for_itself</code>;
 <code>test_github_workbench_across_ui.py::test_category_rows_keep_every_repository_and_enter_then_back_returns</code>,
-<code>::test_releases_are_latest_only_until_asked</code>. Gap: selection
-after View More is checked only indirectly</td>
-<td>S (test)</td>
-<td><code>tests/unit/ui/test_github_workbench_across_ui.py</code></td>
-<td>none (K)</td>
+<code>::test_releases_are_latest_only_until_asked</code>. Closed by
+slice K: <code>test_github_workbench_across_ui_view_more.py</code> (the
+pressed row stays selected after View More)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
 </tr>
 <tr>
 <td>IF</td>
@@ -726,9 +739,11 @@ after View More is checked only indirectly</td>
 <code>test_issue_fields_edit.py::test_a_save_sends_issue_fields_own_request_and_is_checked</code>,
 <code>::test_without_triage_every_field_is_locked_with_the_reason</code>.
 Date, number, single select and text are editable; multi-choice is not.
-No dialog-level test; the live check is “needs Jeff”</td>
-<td>S (test)</td>
-<td><code>quill/ui/github_workbench_properties.py</code> tests</td>
+Closed by slice K: <code>test_issue_fields_dialog.py</code> (a control
+of each field’s type, an edit sends the request, a read-only account
+sends nothing); the live check is still “needs Jeff”</td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
@@ -739,9 +754,12 @@ No dialog-level test; the live check is “needs Jeff”</td>
 <code>_gh("plain_batch", ...)</code>;
 <code>test_command_key_workbench.py::test_every_row_is_on_its_windows_bar</code>,
 <code>::test_f11_in_the_wordpress_workbench_opens_its_plain_language_batch</code>.
-Gap: no test types a GitHub sentence into F11</td>
-<td>S (test)</td>
-<td><code>tests/unit/ui/test_command_key_workbench.py</code></td>
+Closed by slice K:
+<code>test_command_key_workbench_plain_batch.py</code> (GitHub sentences
+typed into F11 run the batch; a WordPress sentence does not reach this
+window)</td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
@@ -774,14 +792,14 @@ Gap: no test types a GitHub sentence into F11</td>
 <code>sheets_rules.py</code>;
 <code>test_rulesets_teams_roles.py::test_every_rule_github_returns_is_read_with_every_setting</code>;
 <code>test_lifecycle_branches.py::test_a_ruleset_changed_on_github_since_it_opened_is_a_conflict_and_nothing_is_sent</code>.
-Bypass actor built in slice C (2026-11-28): the Bypass page has a Teams
-and apps that may bypass list (<code>team 12</code>,
-<code>app 7 (pull requests only)</code>);
+Closed by slice K: <code>test_repository_ruleset_delete.py</code> (the
+repository delete at its own path, a refusal is not reported done,
+adding a bypass role keeps teams and apps). Bypass actor built in slice
+C (2026-11-28): the Bypass page has a Teams and apps that may bypass
+list (<code>team 12</code>, <code>app 7 (pull requests only)</code>);
 <code>test_github_policy_slice.py::test_adding_a_team_and_an_app_sends_them_and_keeps_the_roles</code>,
-<code>::test_a_bypass_line_that_is_not_a_team_or_an_app_is_refused_before_anything_is_sent</code>.
-Remaining gap: no test of a single repository ruleset delete
-(organization delete is tested), which is slice K</td>
-<td>S (test)</td>
+<code>::test_a_bypass_line_that_is_not_a_team_or_an_app_is_refused_before_anything_is_sent</code></td>
+<td>S</td>
 <td><code>resource_specs_admin.py</code>, <code>rulesets.py</code></td>
 <td>none</td>
 </tr>
@@ -858,9 +876,10 @@ not editable; reviewers missing</td>
 <td>Done</td>
 <td><code>codeowners_table.py</code>, <code>codeowners_check.py</code>;
 <code>test_dependabot_codeowners.py::test_who_owns_this_is_the_last_matching_rule_as_github_decides</code>.
-No test of <code>check_owners</code> by itself</td>
-<td>S (test)</td>
-<td><code>tests/unit/core/github_workbench/</code></td>
+Closed by slice K: <code>test_codeowners_check_owners.py</code>
+(<code>check_owners</code> and <code>summary</code> alone)</td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
@@ -911,10 +930,11 @@ an organization, reactions, commits</td>
 <code>::test_react_to_a_comment_adds_or_takes_back_only_yours</code>;
 <code>test_star_lists.py</code>; <code>test_sponsors.py</code>. Profile
 pronouns: no code, and GitHub’s REST API has no such field (PRD 16.7 is
-silent about it)</td>
-<td>S (PRD note, Report row test)</td>
-<td>PRD 16.7,
-<code>tests/unit/core/github_workbench/test_you_rows_16_7.py</code></td>
+silent about it) Closed by slice K:
+<code>test_you_page_pronouns_absent.py</code> guards that no field or
+row offers pronouns</td>
+<td>S (PRD note)</td>
+<td>PRD 16.7</td>
 <td>none</td>
 </tr>
 <tr>
@@ -1146,7 +1166,7 @@ wanted</td>
 <td>Word and DAISY editions are optional</td>
 </tr>
 <tr>
-<td>K. Test gaps</td>
+<td>K. Test gaps (done)</td>
 <td>GX01, GX02, GX06, GX09d, GX11f, GX12, GX13, GX16, IF, PLB, RS-1, CO,
 Y16</td>
 <td>S, one session</td>
