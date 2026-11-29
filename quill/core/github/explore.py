@@ -388,7 +388,7 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
         if view == "metrics":
             security_alerts: list[Any]
             try:
-                security_alerts = self._provider.fetch_security_alerts(repo, limit=limit)
+                security_alerts = self._provider.fetch_security_alerts(repo, limit=MOST_ROWS)
             except Exception as exc:  # noqa: BLE001 - metrics must retain permission gaps
                 warnings.append(f"Security alert counts unavailable: {exc}")
                 security_alerts = [SimpleNamespace(state="unavailable", alert_type="Security")]
@@ -458,10 +458,15 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
                     )
             return result
         if view == "security":
-            return [
-                alert_row(alert, repo)
-                for alert in self._provider.fetch_security_alerts(repo, limit=limit)
-            ]
+            # GX11a: an alert list is read whole (every page, up to the most Explore
+            # loads), so a count of it is never of the first fifty only.
+            found = self._provider.fetch_security_alerts(repo, limit=MOST_ROWS)
+            for label in sorted({str(getattr(a, "alert_type", "")) for a in found}):
+                if sum(getattr(a, "alert_type", "") == label for a in found) >= MOST_ROWS:
+                    warnings.append(
+                        f"{label} alerts: showing the first {MOST_ROWS}; more may exist"
+                    )
+            return [alert_row(alert, repo) for alert in found]
         if view == "security_closed":
             return [
                 alert_row(alert, repo)

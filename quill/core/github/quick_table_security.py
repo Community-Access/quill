@@ -26,6 +26,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from quill.core.github.alert_groups import alert_groups
 from quill.core.github.every_page import Paging, read_every_page
 from quill.core.github.quick_actions import Ask, Quick, QuickError, call, fill, refusal
 from quill.core.github.rest_transport import GitHubRestError
@@ -264,4 +265,23 @@ SECURITY_QUICK: tuple[Quick, ...] = (
            "GET /orgs/{org}/secret-scanning/alerts"),
           security_overview, lambda text, _ctx: str(text), report=True, needs=("org",),
           paged=security_overview),
+    Quick("alert_groups_repo", "Group Alerts by Package or Rule", ("repository",),
+          frozenset({"repo"}),
+          "This repository's open alerts grouped by package (Dependabot), rule (code "
+          "scanning) or kind of secret, worst first. It only reads; it dismisses nothing.",
+          ("GET /repos/{owner}/{repo}/dependabot/alerts",
+           "GET /repos/{owner}/{repo}/code-scanning/alerts",
+           "GET /repos/{owner}/{repo}/secret-scanning/alerts"),
+          lambda api, ctx, paging=None: alert_groups(api, ctx, paging, whole=False),
+          lambda text, _ctx: str(text), report=True, needs=("repo",),
+          paged=lambda api, ctx, paging: alert_groups(api, ctx, paging, whole=False)),
+    Quick("alert_groups_org", "Group Alerts by Package or Rule", ("organization",), _ORG,
+          "Every repository's open alerts grouped by package (Dependabot), rule (code "
+          "scanning) or kind of secret: \"lodash, high: in 5 repositories\". It only "
+          "reads; it dismisses nothing.",
+          ("GET /orgs/{org}/dependabot/alerts", "GET /orgs/{org}/code-scanning/alerts",
+           "GET /orgs/{org}/secret-scanning/alerts"),
+          lambda api, ctx, paging=None: alert_groups(api, ctx, paging, whole=True),
+          lambda text, _ctx: str(text), report=True, needs=("org",),
+          paged=lambda api, ctx, paging: alert_groups(api, ctx, paging, whole=True)),
 )  # fmt: skip
