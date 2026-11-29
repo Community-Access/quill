@@ -61,7 +61,7 @@ def run_subprocess_safely(
     # (API keys, Authorization headers, etc.) never reach quill.log
     # and therefore never reach the crash bundle.
     # Executable name and argument count only: the arguments themselves never reach the log.
-    safe_args = f"{os.path.basename(str(arg_list[0]))} ({len(arg_list) - 1} args)"
+    safe_args = f"<{len(arg_list)} argv entries>"
     logger.info(
         "Running subprocess %s timeout=%s cwd=%s",
         safe_args,
@@ -139,7 +139,7 @@ def spawn_subprocess_safely(
     if cwd is not None and not os.path.isdir(cwd):
         raise ValueError(f"cwd must be an existing directory: {cwd!r}")
     # Executable name and argument count only: the arguments themselves never reach the log.
-    safe_args = f"{os.path.basename(str(arg_list[0]))} ({len(arg_list) - 1} args)"
+    safe_args = f"<{len(arg_list)} argv entries>"
     logger.info("Starting subprocess %s cwd=%s", safe_args, cwd)
     extra_kwargs: dict = {}
     if os.name == "nt":
