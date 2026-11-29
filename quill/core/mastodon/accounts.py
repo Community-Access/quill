@@ -51,6 +51,10 @@ class MastodonAccount:
     # default; accounts saved before this field existed load as False, so the
     # feature is purely opt-in and existing accounts are unaffected (#post-spellcheck).
     spell_check_before_post: bool = False
+    # The OAuth scopes this account's token was granted. Empty for accounts saved
+    # before this field existed -- which, by definition, lack ``write:media``, so
+    # an audio post asks them to sign in again once.
+    scopes: str = ""
 
     @property
     def display_name(self) -> str:
@@ -89,6 +93,7 @@ def list_accounts() -> list[MastodonAccount]:
                     # Missing on accounts saved before the field existed -> False
                     # (opt-in migration: existing accounts stay off).
                     spell_check_before_post=bool(entry.get("spell_check_before_post", False)),
+                    scopes=str(entry.get("scopes", "")),
                 )
             )
         except KeyError:
@@ -123,6 +128,7 @@ def _persist(accounts: list[MastodonAccount], default_id: str | None) -> None:
                     "handle": a.handle,
                     "client_id": a.client_id,
                     "spell_check_before_post": a.spell_check_before_post,
+                    "scopes": a.scopes,
                 }
                 for a in accounts
             ],
@@ -140,6 +146,7 @@ def add_account(
     client_secret: str,
     access_token: str,
     spell_check_before_post: bool = False,
+    scopes: str = "",
 ) -> MastodonAccount:
     """Store a new account's metadata + secrets; return it. Becomes default if first."""
     account = MastodonAccount(
@@ -149,6 +156,7 @@ def add_account(
         handle=handle,
         client_id=client_id,
         spell_check_before_post=spell_check_before_post,
+        scopes=scopes,
     )
     save_secret(_token_cred(account.id), access_token)
     save_secret(_secret_cred(account.id), client_secret)

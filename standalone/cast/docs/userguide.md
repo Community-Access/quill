@@ -1155,6 +1155,24 @@ in the original format (with the podcast, episode and clip tagged in, and a shor
 fade at each end), copy the transcript, copy the quote with credit, copy the
 link at that time, and delete. **All Clips** shows every clip from every episode.
 
+#### Posting a clip to Mastodon
+
+In the Clips window, choose **Post to Mastodon...** from the Applications key. The
+episode must be downloaded: the clip is cut from the saved file, exactly as
+Preview plays it, as an MP3.
+
+Cast first checks the server's limits and, if the clip is too long, offers to
+shorten it. It then opens the same post window the editors use, with the quote
+and the link at that time already written, a **Content warning** field, and **Alt
+text for the audio** filled with the clip's words (cut to the server's limit). Play the Clip
+plays exactly the audio that will be attached. **Nothing is uploaded or posted
+until you press Post**; Cast then says the post's address.
+
+An account connected before QUILL could attach audio needs to sign in again once.
+Cast tells you so and offers two things: open the account list to remove it and add
+it back, or post the words and a link to the episode with no audio, which works
+without signing in again.
+
 #### When an episode has no chapters
 
 Most episodes come without any chapters. Cast can work some out for you, in
