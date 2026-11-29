@@ -75,10 +75,13 @@ KINDS: dict[str, tuple[str, tuple[str, ...]]] = {
     "people": ("person", ("role", "source")),
     "settings": ("setting", ("value",)),
     "packages": ("package", ("type", "visibility")),
+    # Read, and changed, by quill.core.github.across_pages_lists.
+    "pages": ("Pages setting", ("value",)),
+    "lists": ("entry on your lists", ("value",)),
 }
 WRITABLE_KINDS = frozenset(KINDS) - {"people", "packages"}
 _FILE_KINDS = frozenset({"workflows", "templates", "dependabot", "codeowners"})
-_PLACE_KINDS = frozenset({"people", "settings", "packages"})
+_PLACE_KINDS = frozenset({"people", "settings", "packages", "pages", "lists"})
 _WORKERS = 6
 
 
@@ -128,6 +131,10 @@ class ByNameRow:
             from quill.core.github.across_people_settings import place_sentence
 
             return place_sentence(self)
+        if self.kind in ("pages", "lists"):
+            from quill.core.github.across_pages_lists import sentence
+
+            return sentence(self)
         total = len(self.copies) + len(self.missing)
         parts = [f"{self.name}: in {len(self.copies)} of {total} repositories"]
         for prop in self.differs():
@@ -168,7 +175,11 @@ class ByNameRow:
         if extras and self.kind != "milestones":
             lines += ["", "Also:", *extras]
         lines.append("")
-        heading = {"people": "No Access In", "settings": "Not Shown to You In"}
+        heading = {
+            "people": "No Access In",
+            "settings": "Not Shown to You In",
+            "pages": "No Pages Site In",
+        }
         lines.append(
             f"{heading.get(self.kind, 'Missing From')}: "
             + (", ".join(self.missing) if self.missing else "none of them")

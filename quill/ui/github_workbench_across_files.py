@@ -123,6 +123,16 @@ class GitHubWorkbenchAcrossFilesMixin:
             plan = plan_settings_same(found, hit, winner)
             self._run_plan("across_make_same", plan, "Make the Same")
             return True
+        if found.kind == "pages":
+            from quill.core.github.across_pages_lists import plan_pages_same
+
+            self._run_plan("across_make_same", plan_pages_same(found, hit, winner), "Make the Same")
+            return True
+        if found.kind == "lists":
+            from quill.core.github.across_pages_lists import plan_lists_same
+
+            self._run_plan("across_make_same", plan_lists_same(found, hit, winner), "Make the Same")
+            return True
         return False
 
     def _add_own_kind(self, found: Any, hit: Any, winner: Any, targets: list[str]) -> bool:
@@ -147,6 +157,14 @@ class GitHubWorkbenchAcrossFilesMixin:
             from quill.core.github.across_people_settings import apply_settings
 
             return lambda: apply_settings(api, plan)
+        if plan.kind == "pages":
+            from quill.core.github.across_pages_lists import apply_pages
+
+            return lambda: apply_pages(api, plan)
+        if plan.kind == "lists":
+            from quill.core.github.across_pages_lists import apply_lists
+
+            return lambda: apply_lists(api, plan)
         return None
 
     @staticmethod

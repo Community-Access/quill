@@ -69,9 +69,12 @@ _FITS: dict[str, frozenset[str]] = {
         "variables",
         "webhooks",
         "settings",
+        "pages",
+        "lists",
         *FILE_KINDS,
     }),
     "add_missing": frozenset({
+        "pages",
         "labels",
         "milestones",
         "topics",
@@ -95,6 +98,7 @@ _ACCESS_KINDS = frozenset({
     "webhooks",
     "deploy_keys",
     "settings",
+    "pages",
 })
 
 NAME_VERBS: dict[str, frozenset[str]] = {
@@ -125,7 +129,8 @@ NAME_REASONS: dict[str, str] = {
     "across_add_missing": (
         "Not for this kind: branch protection is per branch, a tag is made by Release Train, "
         "a secret by Set Secret Everywhere, GitHub takes a deploy key in one repository only, "
-        "every repository has every setting, a person is given access with Bulk Access "
+        "every repository has every setting and every list entry, a person is given access with "
+        "Bulk Access "
         "Changes, and a package is published by its own build."
     ),
     "across_rename_name": "Only a label, a milestone or a branch is renamed everywhere.",
@@ -338,6 +343,11 @@ class GitHubWorkbenchAcrossNamesMixin(
             return
         if found.kind == "topics":
             self._run_plan("across_add_missing", plan_topic_add(found, hit, targets), "Add")
+            return
+        if found.kind == "pages":
+            from quill.core.github.across_pages_lists import plan_pages_add
+
+            self._run_plan("across_add_missing", plan_pages_add(found, hit, targets), "Turn On")
             return
         winner = self._winner(hit, "Add to Missing")
         if winner is None or self._add_own_kind(found, hit, winner, targets):

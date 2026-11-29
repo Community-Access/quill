@@ -176,6 +176,22 @@ ACROSS_NODE_HELP: dict[str, str] = {
         "repository. Read only, because GitHub does not let apps change a package's "
         "visibility or access. Each owner is read once and every package page is included."
     ),
+    ":across_by_pages": (
+        "Pages by Name: each GitHub Pages setting of the sites in the set (Build, Branch and "
+        "folder, Custom domain, Enforce HTTPS, Status), with how many sites have each value. "
+        "A repository with no site is listed as having none. Make Them the Same sets the "
+        "winning build, branch and folder or HTTPS in each site, and Add to Missing turns "
+        "Pages on in the repositories you choose, built the way most of the set's sites are; "
+        "both need admin access in each. A custom domain belongs to one site, and Status is "
+        "only read."
+    ),
+    ":across_by_lists": (
+        "Your Lists by Name: for each repository in the set, whether you starred it and how "
+        "you watch it. Make Them the Same stars or unstars every repository, or gives them "
+        "all one watch level, after the preview. A star is public and shows on your GitHub "
+        "profile. GitHub's API cannot set Releases only. Saved replies belong to no "
+        "repository, and favorites live on this computer, so they are not here."
+    ),
     ":across_fleet": (
         "Fleet: one line per repository in the set: the exact revision of its default "
         "branch, checks, open pull requests, latest release and alerts, and when it was "

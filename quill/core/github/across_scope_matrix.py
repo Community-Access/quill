@@ -31,6 +31,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from quill.core.github.across_people_settings import SETTING_KEYS
+from quill.core.github.across_scope_cells_h import cells_h
 
 __all__ = [
     "BY_NAME_KINDS",
@@ -109,6 +110,7 @@ BY_NAME_KINDS = (
     "personal_lists",
     "alerts",
     "packages_pages",
+    "pages",
     "fleet",
 )
 
@@ -160,6 +162,8 @@ _FILES: Mapping[str, Support] = {
         "that lacks it.",
     ),
 }
+
+_CELLS_H = {kind: {op: _yes(*cell) for op, cell in ops.items()} for kind, ops in cells_h().items()}
 
 _BY_NAME: Mapping[str, Mapping[str, Support]] = {
     "labels": {
@@ -437,13 +441,7 @@ _BY_NAME: Mapping[str, Mapping[str, Support]] = {
             "in one; admin access in each, and each can be put back from Change History.",
         ),
     },
-    "personal_lists": {
-        "list": _no(
-            "Saved replies, favorites, watch levels and stars are yours, not a repository's: "
-            "Repositories > Favorites, Saved Searches and Watches already list them across "
-            "everything."
-        ),
-    },
+    **_CELLS_H,
     "alerts": {
         "list": _yes("load_across", "Security Alerts is a category list (GX16)."),
         "make_same": _yes(
@@ -457,7 +455,7 @@ _BY_NAME: Mapping[str, Mapping[str, Support]] = {
         "list": _yes(
             "across_variants",
             "Packages by Name: each package, its type and visibility, and the repository it "
-            "came from. Pages is one site per repository, on each repository's sheet.",
+            "came from. Pages by Name is its own list.",
         ),
         "variants": _yes("across_variants", "Each type and visibility, with its repositories."),
         "missing_from": _yes("across_variants", _MISSING),
@@ -533,6 +531,13 @@ SINGLE_REPOSITORY: Mapping[tuple[str, str], tuple[str, ...]] = {
     ("templates", "copy_missing"): (f"{_W}compare_config",),
     ("dependabot_codeowners", "make_same"): (f"{_W}compare_config",),
     ("dependabot_codeowners", "copy_missing"): (f"{_W}compare_config",),
+    ("personal_lists", "make_same"): ("sheet:repository.starred", f"{_W}watch"),
+    ("pages", "make_same"): (
+        "sheet:repository.pages_build_type",
+        "sheet:repository.pages_source",
+        "sheet:repository.pages_https",
+    ),
+    ("pages", "copy_missing"): (f"{_W}pages_turn_on",),
     ("settings", "make_same"): tuple(f"sheet:repository.{key}" for key in SETTING_KEYS),
 }
 

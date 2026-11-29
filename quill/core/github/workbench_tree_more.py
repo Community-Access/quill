@@ -41,6 +41,7 @@ ACROSS_GROUPS: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
             ("branches", "Branches by Name"),
             ("rules", "Rules and Branch Protection"),
             ("packages", "Packages by Name"),
+            ("pages", "Pages by Name"),
         ),
     ),
     (
@@ -71,6 +72,7 @@ ACROSS_GROUPS: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
             ("autolinks", "Autolinks by Name"),
             ("settings", "Repository Settings by Name"),
             ("people", "People by Name"),
+            ("lists", "Your Lists by Name"),
         ),
     ),
 )

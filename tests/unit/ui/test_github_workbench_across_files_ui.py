@@ -17,6 +17,7 @@ wx = pytest.importorskip("wx")
 
 from quill.core.github.navigation_state import account_key_for_token  # noqa: E402
 from quill.core.github.repository_sets import RepositorySets  # noqa: E402
+from quill.core.github.rest_transport import GitHubRestError  # noqa: E402
 from quill.ui.github_workbench_window import GitHubWorkbenchProvider  # noqa: E402
 from quill.ui.workbench_frame import NodeRef, WorkbenchFrame  # noqa: E402
 
@@ -243,3 +244,95 @@ def test_people_and_packages_are_read_only_and_say_why(bench, monkeypatch) -> No
     assert row.label == "kim: access in 1 of 1 repositories, Write in 1"
     for verb in ("make_same", "add_missing", "delete_name", "compare_config"):
         assert not getattr(provider, f"_fits_across_{verb}")(row), verb
+
+
+# -- slice H: Pages and your lists -------------------------------------------------------------
+
+
+class _PagesLists(FakeApi):
+    """Pages sites and stars, enough for two repositories (o/one has a site, o/two none)."""
+
+    def __init__(self) -> None:
+        super().__init__({
+            ("GET", "/repos/o/one"): _repo(),
+            ("GET", "/repos/o/two"): _repo(),
+            ("GET", "/repos/o/one/pages"): {
+                "build_type": "legacy",
+                "source": {"branch": "main", "path": "/"},
+                "https_enforced": False,
+                "status": "built",
+            },
+            ("GET", "/repos/o/one/subscription"): {"subscribed": True},
+        })
+        self.starred = {"o/one"}
+
+    def rest(self, method: str, path: str, *, body: Any = None, query: Any = None) -> Any:
+        if path.startswith("/user/starred/"):
+            repo = path.removeprefix("/user/starred/")
+            if method == "GET":
+                if repo not in self.starred:
+                    raise GitHubRestError("404", status=404)
+                return SimpleNamespace(status=204, data={}, headers={})
+            self.sent.append((method, path, body))
+            (self.starred.add if method == "PUT" else self.starred.discard)(repo)
+            return SimpleNamespace(status=200, data={}, headers={})
+        if method == "GET" and path.endswith(("/o/two/pages", "/o/two/subscription")):
+            raise GitHubRestError("404", status=404)
+        return super().rest(method, path, body=body, query=query)
+
+
+def test_pages_and_your_lists_have_their_own_nodes() -> None:
+    from quill.core.github.workbench_tree import GITHUB_TREE
+
+    parents = {n.key: n.parent for n in GITHUB_TREE._nodes.values()}
+    assert parents["across_by_pages"] == "across_code"
+    assert parents["across_by_lists"] == "across_settings"
+
+
+def test_a_pages_row_is_made_the_same_and_pages_is_turned_on_where_missing(
+    bench, monkeypatch
+) -> None:
+    provider = bench.provider
+    _choose("o/one", "o/two")
+    api = _PagesLists()
+    monkeypatch.setattr(provider, "github_api", lambda: api)
+    _go(bench, NodeRef("", "across_by_pages"))
+    https = next(r for r in bench.rows if r.label.startswith("Enforce HTTPS"))
+    assert https.label == "Enforce HTTPS: off in 1, no Pages site in 1"
+    assert provider._fits_across_make_same(https) and provider._fits_across_add_missing(https)
+    monkeypatch.setattr(provider, "_across_preview", lambda *_a, **_k: True)
+    monkeypatch.setattr(provider, "_choose_many", lambda _t, _p, _all, chosen: chosen)
+    provider._do_across_add_missing(None, https)  # no winner prompt: the set decides how
+    assert api.sent == [
+        (
+            "POST",
+            "/repos/o/two/pages",
+            {"build_type": "legacy", "source": {"branch": "main", "path": "/"}},
+        )
+    ]
+    assert "Pages is on" in bench.details.GetValue()
+
+
+def test_your_lists_star_the_whole_set_after_the_preview(bench, monkeypatch) -> None:
+    provider = bench.provider
+    _choose("o/one", "o/two")
+    api = _PagesLists()
+    monkeypatch.setattr(provider, "github_api", lambda: api)
+    _go(bench, NodeRef("", "across_by_lists"))
+    starred = next(r for r in bench.rows if r.label.startswith("Starred"))
+    assert starred.label == "Starred: not starred in 1, starred in 1"
+    assert provider._fits_across_make_same(starred)
+    assert not provider._fits_across_delete_name(starred)
+    monkeypatch.setattr(
+        provider,
+        "_choose",
+        lambda _t, _p, labels: next(i for i, lab in enumerate(labels) if "value starred" in lab),
+    )
+    previews: list[Any] = []
+    monkeypatch.setattr(
+        provider, "_across_preview", lambda _t, plan, *_a, **_k: previews.append(plan) or True
+    )
+    provider._do_across_make_same(None, starred)
+    assert "public" in previews[0].preview()
+    assert api.starred == {"o/one", "o/two"}
+    assert api.sent == [("PUT", "/user/starred/o/two", None)]
