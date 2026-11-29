@@ -112,7 +112,7 @@ Source: "..\dist\QuillBeacon\docs\*"; DestDir: "{app}\docs"; Components: docs; F
 ; Windows checkboxes (TNewCheckBox), which announce checked and not checked.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
-Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\USER-GUIDE-QuillSync.md"; Components: docs
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\USER-GUIDE-QuillSync.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Check: WantsDesktopIcon
 

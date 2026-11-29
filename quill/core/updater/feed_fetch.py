@@ -203,10 +203,17 @@ def fetch_feed(
     floor = _high_water(folder, app_key)
     url = f"{feed_base()}{app_key}.json"
     try:
-        data = getter(url)
-        sig = getter(url + ".sig").decode("utf-8", "replace")
-    except FeedMissing:
-        return FeedResult("missing", reason="no version 2 list has been published yet")
+        try:
+            data = getter(url)
+        except FeedMissing:
+            return FeedResult("missing", reason="no version 2 list has been published yet")
+        try:
+            sig = getter(url + ".sig").decode("utf-8", "replace")
+        except FeedMissing:
+            # The list is there but its signature is not (a partial deploy, a
+            # sidecar never committed). That is a list we cannot trust, never
+            # "no list yet": "missing" falls back to the unsigned GitHub path (#2320).
+            return FeedResult("invalid", reason="the list of versions is not signed")
     except (OSError, ValueError) as error:
         cached = _cached(folder, app_key)
         if cached is not None:

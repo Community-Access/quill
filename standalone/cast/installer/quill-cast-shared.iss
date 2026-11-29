@@ -144,7 +144,7 @@ Source: "..\dist\QuillCast-shared\docs\*"; DestDir: "{app}\docs"; Components: do
 ; Windows checkboxes (TNewCheckBox), which announce checked and not checked.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillCast.exe"; IconFilename: "{app}\quill-cast.ico"; AppUserModelID: "CommunityAccess.QuillCast"; Components: main
-Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.md"; Components: docs
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillCast.exe"; IconFilename: "{app}\quill-cast.ico"; AppUserModelID: "CommunityAccess.QuillCast"; Check: WantsDesktopIcon; Components: main
 
