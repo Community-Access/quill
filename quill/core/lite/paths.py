@@ -39,7 +39,9 @@ __all__ = [
     "data_dir",
     "data_file",
     "inbox_dir",
+    "confine_quill_data_if_portable",
     "is_portable",
+    "quill_shared_dir",
     "instance_marker_path",
     "recovery_dir",
     "settings_path",
@@ -129,6 +131,37 @@ def data_file(name: str) -> Path:
     override = _override()
     root = override if override is not None else _base_dir() / APP_ID
     return root / name
+
+
+def quill_shared_dir() -> Path:
+    """The folder QUILL Lite uses where it shares a store with QUILL.
+
+    Installed, that is QUILL's own data folder (sound schemes, the sound
+    settings, App Sounds): sharing is the point. In a portable copy it is
+    ``shared`` inside QUILL Lite's own folder, so the copy never reads or writes
+    the installed app's data, whatever ``storage-mode.json`` says (2026-11-28).
+    A subfolder, because QUILL's ``settings.json`` and Lite's must not collide.
+    """
+    if is_portable():
+        path = data_dir() / "shared"
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    from quill.core.paths import app_data_dir
+
+    return app_data_dir()
+
+
+def confine_quill_data_if_portable() -> bool:
+    """Point the shared core at :func:`quill_shared_dir` in a portable copy.
+
+    Called once at startup. Returns ``True`` when it confined anything.
+    """
+    if not is_portable():
+        return False
+    from quill.core.paths import confine_app_data_dir
+
+    confine_app_data_dir(quill_shared_dir)
+    return True
 
 
 def settings_path() -> Path:
