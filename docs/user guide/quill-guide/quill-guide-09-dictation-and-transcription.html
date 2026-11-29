@@ -3472,11 +3472,18 @@ safely inserted is kept for you to review.</p>
 Speech &gt; Locked Dictation &gt; Dictation History &amp;
 Review…</strong> lists every recording whose transcript was never
 inserted: ones left behind by a crash, and ones that could not be placed
-safely. For each you can <strong>insert</strong> it at the cursor,
-<strong>copy</strong> it, or <strong>discard</strong> it.
-<code>Enter</code> inserts the selected row. If anything is waiting for
-review when QUILL starts, QUILL tells you and points you here, so
-dictated speech is never silently lost.</p>
+safely. The State column says what happened to each one in words, such
+as “Transcribed, not inserted yet” or “Not transcribed yet”. For each
+you can <strong>insert</strong> it at the cursor, <strong>copy</strong>
+it, or <strong>discard</strong> it. <code>Enter</code> inserts the
+selected row. <strong>Discard</strong> asks first, because the recording
+and its transcript are deleted from this computer and cannot be brought
+back. If anything is waiting for review when QUILL starts, QUILL says so
+once and names the newest, for example “A dictation recording from today
+at 14:05, beginning “Dear Sam, thank you” was never inserted. Tools,
+Speech, Locked Dictation, Dictation History and Review has it.” If QUILL
+cannot keep a copy of a recording, for example because the disk is full,
+it says so once, so dictated speech is never silently lost.</p>
 <h4 id="locked-dictation-settings">Locked Dictation settings</h4>
 <p><strong>Dictation Settings.</strong> <strong>Tools &gt; Speech &gt;
 Locked Dictation &gt; Dictation Settings…</strong> holds the choices the

@@ -4532,21 +4532,29 @@ record the rest.
 
 The next time it starts, Quill Radio tidies its temporary folder, moving any
 finished file to your recordings folder. Then, if a recording was in progress
-and its planned end was no more than ten minutes ago, a window titled
-**Resume Recording** asks, for example:
+and its planned end has not passed its resume window, a window titled
+**Resume Recording** names the station, when it started, how much was recorded,
+and where that part is kept. For example:
 
-> A recording of WQXR was in progress until 2026-09-26 09:00:00. Resume it for the remaining 12 minute(s)?
+> Your recording of WQXR, started Friday 8:00 PM and due to end at 9:00 PM,
+> stopped unexpectedly. What it recorded, 23 minutes, is kept in your
+> recordings folder. Resume records the remaining 37 minutes as a separate
+> file. Skip records nothing more. Either way, nothing already recorded is
+> deleted.
 
 1. If the whole question was not read, use your screen reader's command to
    read the window.
 2. If you want Quill Radio to remember your answer from now on, press **Alt+D**
    to check **Don't ask me again** first.
-3. Choose **Resume** (Enter) to record the minutes that are left, or **Skip**
-   (Escape) to leave it. Resume records from the same station.
+3. Choose **Resume** (Enter) to record the minutes that are left as a separate
+   file, or **Skip** (Escape) to record nothing more. Neither choice deletes
+   what was already recorded.
 
 If several recordings were interrupted, one window, **Resume Recordings**,
-covers them all. It lists them, asks "Resume all of them for their remaining time?", and offers **Resume
-All** and **Skip All**.
+covers them all. It lists each station, its start, how much it recorded and how
+much is left, and offers **Resume All** and **Skip All**. Resume All makes a
+separate file for each; Skip All records nothing more. Neither deletes the
+recordings already on disk.
 
 To change your mind later:
 

@@ -21,6 +21,18 @@ sound goes, once and only when asked (FUX-03; there is no family mixer).
   status** names the device behind each sound and says when one has been
   disconnected and silence is going in.
 
+### Recovery says what your work is (2026-11-24)
+
+- When Locked Dictation recordings wait for review, QUILL says once at startup
+  when the newest was made and how it begins, and names the menu as it is:
+  Tools, Speech, Locked Dictation, Dictation History and Review. It used to say
+  "2 dictation recording(s) await review" and a menu path that did not match.
+- **Dictation History & Review** says what happened to each recording in words
+  ("Transcribed, not inserted yet") rather than codes ("done / deferred"), and
+  **Discard** asks first, because the recording and its transcript are deleted
+  and cannot be brought back. If a recording cannot be kept for recovery, QUILL
+  now says so once instead of nothing.
+
 ### A failed open or save says why, and offers the next step (2026-11-24)
 
 In QUILL and QUILL Lite, a file that does not open and a save that does not

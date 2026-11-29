@@ -13,6 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the microphone. **Recording status** now names the microphone and sound card
   behind each sound, and says when one has been disconnected and silence is
   going in until it is back.
+
+- **An unfinished recording is named, and never saved twice** (FUX-05,
+  2026-11-28). At launch Studio says once which recording was interrupted, when
+  it started and how much was captured, not "1 unfinished recording found". In
+  Recover unfinished recordings, Finish, Discard (which asks first) and Skip are
+  about that recording by name. A recording already saved that failed its check
+  is not saved again as a " (2)" copy.
 - **Leaving the Chapter Workbench with Close or Escape keeps your place**
   (FUX-01, 2026-11-24). Only closing the window itself saved where you were;
   the Close button and Escape kept no place, did not update In Progress and

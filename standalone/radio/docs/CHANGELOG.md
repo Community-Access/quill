@@ -21,6 +21,15 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
   Output Device (Ctrl+Shift+D) sends the radio back to it. Nothing moves by
   itself.
 
+### An interrupted recording is named, and resuming never overwrites (2026-11-28)
+
+- **Resume Recording** now says which recording stopped, when it started and was
+  due to end, how much it recorded and where that part is kept, instead of asking
+  about "minute(s)". Resume records the remaining time as a separate file (never
+  a duplicate " (2)" of the first); Skip records nothing more; neither deletes
+  what was recorded. With several, **Resume Recordings** lists each station, its
+  start, how much it recorded and how much is left (FUX-05).
+
 ### Browse Stations says when a station may not play (2026-11-28)
 
 - **A station in the Browse Stations tree** whose directory could not play it

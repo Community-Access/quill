@@ -58,3 +58,6 @@ are in `tests/unit/core/fixtures/weather_sources/`; no test touches the network.
 
 MeteoAlarm was not built: its terms need real-time redistribution inside ten
 minutes with attribution, issue time, a link and a disclaimer.
+
+Every service's credit text and where the app shows it is recorded in
+`docs/design/data-sources-and-credits.md`.
