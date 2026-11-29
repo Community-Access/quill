@@ -47,7 +47,9 @@ from app.limits import (
     refund_network_request,
     refund_request,
     reject_if_too_large,
+    release_cost,
     remaining_quota,
+    reserve_cost,
     resolve_limit,
 )
 from app.model_registry import NoDefaultModel, resolve_default_model
@@ -61,6 +63,13 @@ from app.prompts import (
 )
 
 bp = Blueprint("chat", __name__)
+
+
+@bp.teardown_request
+def _release_held_cost(_exc):
+    """Give the request's reserved worst-case cost back, whatever happened."""
+    release_cost(current_app, g.pop("cost_reservation", None))
+
 
 _NOTHING_USED = "Nothing was sent and nothing was used."
 
@@ -202,6 +211,34 @@ def chat():
     searching = feature == "web_search"
     used_model = current_app.config["OPENAI_SEARCH_MODEL"] if searching else model.model_id
     search_fee = WEB_SEARCH_CALL_COST_USD if searching else 0.0
+
+    # 4-. Hold this request's worst-case cost against the two dollar limits
+    #     before sending it (app/limits.py::reserve_cost), the same way the
+    #     request caps are taken before sending. Released when the request ends,
+    #     by the teardown below, however it ends.
+    token_ceiling = model.estimate_cost_usd(
+        int(resolve_limit(current_app, "max_input_tokens")), max_output_tokens
+    )
+    try:
+        g.cost_reservation = reserve_cost(
+            current_app, g.user, token_ceiling, token_ceiling + search_fee
+        )
+    except FeatureUnavailable as exc:
+        refund_request(current_app, g.user, g.device, feature)
+        refund_network_request(current_app, client_ip())
+        return jsonify({"status": "unavailable", "scope": exc.scope, "message": exc.message}), 503
+    except QuotaExceeded as exc:
+        refund_request(current_app, g.user, g.device, feature)
+        refund_network_request(current_app, client_ip())
+        return (
+            jsonify({
+                "status": "quota_exceeded",
+                "scope": exc.scope,
+                "reset_at": exc.reset_at.isoformat() if exc.reset_at else None,
+                "message": exc.message,
+            }),
+            429,
+        )
 
     try:
         if searching:
