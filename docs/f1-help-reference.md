@@ -3898,6 +3898,8 @@ Control coverage: 413 audited sites (413 helped).
 
 **Allow a Blocked Secret.** When push protection stopped your push, let that one secret through: give the placeholder id git push printed and say why.
 
+**Group Alerts by Package or Rule.** This repository's open alerts grouped by package (Dependabot), rule (code scanning) or kind of secret, worst first. It only reads; it dismisses nothing.
+
 **Copilot Agent Configuration.** How Copilot's cloud agent is set up in this repository.
 
 **Copilot Review Settings.** Whether Copilot reviews pull requests here on its own, and how.
@@ -4089,6 +4091,8 @@ Control coverage: 413 audited sites (413 helped).
 **Unfollow Organization.** Stop seeing this organization in your feed.
 
 **Security Overview.** Open Dependabot, code scanning and secret scanning alerts in every repository, counted by severity, worst first.
+
+**Group Alerts by Package or Rule.** Every repository's open alerts grouped by package (Dependabot), rule (code scanning) or kind of secret: "lodash, high: in 5 repositories". It only reads; it dismisses nothing.
 
 **Copilot Plan.** The organization's Copilot seats, who may have one, and its settings.
 

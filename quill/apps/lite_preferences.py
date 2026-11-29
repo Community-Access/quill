@@ -39,6 +39,7 @@ from quill.apps.lite_dialogs import _stack
 from quill.apps.lite_preferences_collector import CollectorSavePrefs
 from quill.apps.lite_preferences_files import FileChangePrefs
 from quill.apps.lite_preferences_note_cue import NoteLineCuePrefs
+from quill.apps.lite_preferences_portable import set_shared
 from quill.apps.lite_preferences_problems import ProblemsPanePrefs
 from quill.apps.lite_preferences_profile import ProfileRow
 from quill.apps.lite_preferences_save_folder import DocumentFolderPrefs
@@ -208,11 +209,10 @@ def edit_preferences(
         "them works in all of them. Turning this on creates a QUILL data folder "
         "if you do not already have one."
     )
-    share.SetValue(bool(settings.share_quill_abbreviations))
+    set_shared(share, settings.share_quill_abbreviations)
     root.Add(share, 0, wx.LEFT | wx.RIGHT, _PAD)
 
-    # Beside the abbreviation switch on purpose: they are the same decision
-    # asked twice, and two switches that behave differently would be two switches to remember.
+    # Beside the abbreviation switch on purpose: the same decision, asked twice.
     share_dict = wx.CheckBox(dialog, label="Share QUILL's &dictionary of taught words")
     share_dict.SetHelpText(
         "Off: words you teach the spell checker are QUILL Lite's own. On: read "
@@ -220,7 +220,7 @@ def edit_preferences(
         "is known to both. Turning this on creates a QUILL data folder if you "
         "do not already have one."
     )
-    share_dict.SetValue(bool(settings.share_quill_dictionary))
+    set_shared(share_dict, settings.share_quill_dictionary)
     root.Add(share_dict, 0, wx.LEFT | wx.RIGHT, _PAD)
 
     # Beside the two sharing switches because it is the third question of the

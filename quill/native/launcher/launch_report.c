@@ -66,9 +66,31 @@ static int ends_with_ci(const char *s, size_t len, const char *suffix) {
     return 1;
 }
 
+#ifdef _WIN32
+/* Paths and messages here are UTF-8; every Windows call takes them wide. The
+ * "A" calls read the bytes in the ANSI code page and turned a folder name
+ * outside it into "?" -- a log written, or looked for, in the wrong place. */
+static int to_wide(const char *s, wchar_t *out, int count) {
+    if (!s || count <= 0) return -1;
+    out[0] = 0;
+    return MultiByteToWideChar(CP_UTF8, 0, s, -1, out, count) > 0 ? 0 : -1;
+}
+
+static const char *env_utf8(const wchar_t *name, char *out, size_t out_size) {
+    wchar_t value[2048];
+    DWORD n = GetEnvironmentVariableW(name, value, 2048);
+    if (n == 0 || n >= 2048) return NULL;
+    if (WideCharToMultiByte(CP_UTF8, 0, value, -1, out, (int)out_size, NULL, NULL) <= 0)
+        return NULL;
+    return out;
+}
+#endif
+
 static int is_dir(const char *path) {
 #ifdef _WIN32
-    DWORD attr = GetFileAttributesA(path);
+    wchar_t wpath[2048];
+    DWORD attr = to_wide(path, wpath, 2048) == 0 ? GetFileAttributesW(wpath)
+                                                 : INVALID_FILE_ATTRIBUTES;
     return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY);
 #else
     struct stat st;
@@ -155,12 +177,13 @@ int ql_launch_log_path(const char *data_dir, const char *product_name,
             return 0;
         }
     }
-    const char *appdata = getenv("APPDATA");
+    char appdata_buf[2048], temp_buf[2048];
+    const char *appdata = env_utf8(L"APPDATA", appdata_buf, sizeof(appdata_buf));
     if (appdata && *appdata) {
         snprintf(out, out_size, "%s\\Quill\\logs\\%s-launch.log", appdata, product_name);
         return 0;
     }
-    const char *temp = getenv("TEMP");
+    const char *temp = env_utf8(L"TEMP", temp_buf, sizeof(temp_buf));
     if (temp && *temp) {
         snprintf(out, out_size, "%s\\%s-launch.log", temp, product_name);
         return 0;
@@ -186,7 +209,12 @@ int ql_last_message_line(const char *log_path, const char *header,
                          char *out, size_t out_size) {
     out[0] = 0;
     if (!log_path || !*log_path || out_size == 0) return -1;
+#ifdef _WIN32
+    wchar_t wlog[2048];
+    FILE *f = (to_wide(log_path, wlog, 2048) == 0) ? _wfopen(wlog, L"rb") : NULL;
+#else
     FILE *f = fopen(log_path, "rb");
+#endif
     if (!f) return -1;
 
     /* Only the tail matters. 8 KiB is many tracebacks. */
@@ -293,6 +321,11 @@ void ql_headline(const char *display_name, unsigned long long ran_for_ms,
 
 #ifdef _WIN32
 
+static void make_folder(const char *path) {
+    wchar_t wide[2048];
+    if (to_wide(path, wide, 2048) == 0) CreateDirectoryW(wide, NULL);
+}
+
 /* mkdir -p for the folder that will hold `file_path`. Best effort. */
 static void ensure_parent_folders(const char *file_path) {
     char path[2048];
@@ -306,11 +339,11 @@ static void ensure_parent_folders(const char *file_path) {
     for (char *p = path + 1; *p; ++p) {
         if (*p == '\\') {
             *p = 0;
-            if (strlen(path) > 2) CreateDirectoryA(path, NULL);
+            if (strlen(path) > 2) make_folder(path);
             *p = '\\';
         }
     }
-    CreateDirectoryA(path, NULL);
+    make_folder(path);
 }
 
 HANDLE ql_open_launch_log(const char *log_path, const char *header) {
@@ -325,7 +358,9 @@ HANDLE ql_open_launch_log(const char *log_path, const char *header) {
     /* FILE_SHARE_READ only: a second launcher (the single-instance hand-off,
      * which exits 0 at once) must not truncate a running instance's log
      * from under it. It fails to open, launches unlogged, and that is fine. */
-    HANDLE h = CreateFileA(log_path, GENERIC_WRITE, FILE_SHARE_READ, &sa,
+    wchar_t wlog[2048];
+    if (to_wide(log_path, wlog, 2048) != 0) return INVALID_HANDLE_VALUE;
+    HANDLE h = CreateFileW(wlog, GENERIC_WRITE, FILE_SHARE_READ, &sa,
                            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE) return INVALID_HANDLE_VALUE;
     if (header && *header) {
@@ -366,7 +401,13 @@ void ql_report_failed_exit(const char *display_name, unsigned long code,
             head, reason);
     }
     fprintf(stderr, "%s: %s\n", display_name, message);
-    MessageBoxA(NULL, message, display_name, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+    {
+        wchar_t wmessage[4096], wtitle[256];
+        if (to_wide(message, wmessage, 4096) == 0 && to_wide(display_name, wtitle, 256) == 0)
+            MessageBoxW(NULL, wmessage, wtitle, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+        else
+            MessageBoxA(NULL, message, display_name, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+    }
 }
 
 #endif /* _WIN32 */

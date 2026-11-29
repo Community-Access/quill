@@ -24,9 +24,29 @@ typedef struct QlRuntime {
      * Filled in even when resolution fails, so the caller can choose where a
      * missing runtime is repaired from. */
     char slot[QL_SLOT_MAX];
+    /* 1 when the launcher sits beside a data folder (a portable copy) but no
+     * interpreter beside it could be found. Resolution then FAILS rather than
+     * borrowing the shared runtime: that is the host's runtime, and the copy's
+     * data would go to the host's profile instead of its own data folder, the
+     * silent leak a portable copy exists to avoid. The caller says the copy is
+     * incomplete and does not try to repair it from the network. */
+    int portable_incomplete;
 } QlRuntime;
 
-/* Return the absolute path of the running executable in `out` (size `out_size`).
+#ifdef _WIN32
+#include <wchar.h>
+/* Every path in this launcher is UTF-8 in a char buffer and goes to Windows
+ * through the wide API. The ANSI ones (the "A" suffix, fopen, getenv) read the
+ * bytes in the ANSI code page and replace any character outside it with "?", so
+ * a copy under a user name with an accent, or a folder in another script, was
+ * "not found" or, worse, found somewhere else. Both return 0 on success. */
+int ql_utf8_to_wide(const char *s, wchar_t *out, size_t out_count);
+int ql_wide_to_utf8(const wchar_t *w, char *out, size_t out_size);
+/* An environment variable as UTF-8; -1 and "" when it is unset. */
+int ql_getenv_utf8(const wchar_t *name, char *out, size_t out_size);
+#endif
+
+/* Return the absolute path of the running executable (UTF-8) in `out` (size `out_size`).
  * Returns 0 on success, -1 on failure. */
 int ql_get_self_path(char *out, size_t out_size);
 
