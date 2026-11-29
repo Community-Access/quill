@@ -379,7 +379,7 @@ def test_a_failure_the_bootstrap_already_reported_is_not_reported_twice() -> Non
     # ...and the launcher exits on it before fail_no_runtime can open a second.
     heal = launcher.index("ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME")
     assert launcher.index("== QL_BOOTSTRAP_REPORTED", heal) < launcher.index(
-        "return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path);", heal
+        "return fail_no_runtime(PRODUCT_DISPLAY_NAME, self_path, 0);", heal
     )
 
 
