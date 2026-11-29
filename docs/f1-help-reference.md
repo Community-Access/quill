@@ -2936,6 +2936,8 @@ Control coverage: 413 audited sites (413 helped).
 
 **Packages by Name.** Packages by Name: each package published from the set, its type, visibility and repository. Read only, because GitHub does not let apps change a package's visibility or access. Each owner is read once and every package page is included.
 
+**Pages by Name.** Pages by Name: each GitHub Pages setting of the sites in the set (Build, Branch and folder, Custom domain, Enforce HTTPS, Status), with how many sites have each value. A repository with no site is listed as having none. Make Them the Same sets the winning build, branch and folder or HTTPS in each site, and Add to Missing turns Pages on in the repositories you choose, built the way most of the set's sites are; both need admin access in each. A custom domain belongs to one site, and Status is only read.
+
 **Actions by Name.** Actions by Name: environments, secrets, variables and workflows, each by name across the set. Reading environments, secrets and variables needs admin access in each repository.
 
 **Environments by Name.** Environments by Name: wait timer, reviewers, self-review and which branches may deploy, compared across the set. Make them the same as the winner, add it where missing, or delete one everywhere. GitHub has no organization environments.
@@ -2965,6 +2967,8 @@ Control coverage: 413 audited sites (413 helped).
 **Repository Settings by Name.** Repository Settings by Name: each switch on the Repository sheet's Features and Merging pages, on in how many repositories and off in how many. Make Them the Same sets the winning value everywhere after the preview; it needs admin access in each repository. A setting GitHub did not show is not counted as off, and Change History can put a changed setting back.
 
 **People by Name.** People by Name: each person with access across the set, their role in each repository and where it comes from, and where they have none. Read only; Bulk Access Changes changes access in many repositories. Every collaborator page is read; no access is kept separate from a repository that could not be read.
+
+**Your Lists by Name.** Your Lists by Name: for each repository in the set, whether you starred it, how you watch it, and whether it is a favorite on this computer. Make Them the Same stars or unstars every repository, gives them all one watch level, or makes them all favorites, after the preview. A star is public and shows on your GitHub profile; a favorite never leaves this computer. GitHub's API cannot set Releases only. A saved reply belongs to no repository and GitHub's API cannot write one, so it is not here.
 
 **Fleet.** Fleet: one line per repository in the set: the exact revision of its default branch, checks, open pull requests, latest release and alerts, and when it was read. A repository that could not be read keeps its line, with the reason.
 
