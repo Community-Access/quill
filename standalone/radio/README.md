@@ -17,7 +17,7 @@ Quill Radio is not a fork. The whole application lives in the [quill](https://gi
 - Every window reaches the player: volume, mute, stop and the rest work from any Quill Radio window.
 - Sound Enhancements (Ctrl+E): equalizer presets, a compressor, mono and one-ear modes, night mode and broadcast polish, applied live.
 - Lives in the system tray, with a system-wide show and hide key (Ctrl+Alt+Shift+R) and the keyboard's media keys.
-- New in 3.2: Station Details (Alt+Shift+I) finds a station by call sign, frequency or slogan; Lyrics (Ctrl+Alt+B); Identify This Song (Ctrl+K); QUILL Lineups (Ctrl+U), shared with QUILL Cast; What's New (Alt+Shift+N); a time-shift buffer of up to five hours; and recordings split into one file per song. The release notes list everything.
+- New in 4.0: Play Random Station (Ctrl+Shift+O) and Reopen Last Results in Find Streams, with Radio Garden stations and more audio sources, ideas from StreamSift; chapters by name and Where Am I (Ctrl+Shift+W); recordings that crash recovery never replaces; Station Details (Alt+Shift+I) finds a station by call sign, frequency or slogan; Lyrics (Ctrl+Alt+B); Identify This Song (Ctrl+K); QUILL Lineups (Ctrl+U), shared with QUILL Cast; What's New (Alt+Shift+N); a time-shift buffer of up to five hours; and recordings split into one file per song. The release notes list everything.
 - New since build 5, ideas from BlindRadio by serrebidev: twenty networks whose 516 channels go straight to each broadcaster's own stream; the IPRD public radio directory; What the Station Played (Alt+Shift+H), the station's own playlist; jumping between songs in the time-shift buffer (Alt+Shift+Left and Right) and saving them to files (Ctrl+Alt+F5 to F8); a steadier buffer for stations that keep running dry; a time-shift length per favorite (Alt+Shift+T); tuning as you move through stations, off until you turn it on (Alt+Shift+U); scrobbling to ListenBrainz, last.fm and Libre.fm; and AudD for Identify This Song.
 - F1 help on every control, 50 guided tutorials (Ctrl+Alt+F1), and a Command Palette (Ctrl+Shift+P).
 - Shares favorites, settings and recordings with QUILL and QUILL Cast when installed (one data store in `%APPDATA%\Quill`). A portable copy keeps its own.
@@ -26,10 +26,10 @@ Deliberately not included: QUILL's editor, AI writing tools, transcription, brai
 
 ## Install
 
-Downloads are on the [QUILL Releases page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.2.0), under the tag `quill-radio-v3.2.0`. There are two:
+Downloads are on the [QUILL Releases page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v4.0.0), under the tag `quill-radio-v4.0.0`. There are two:
 
-- **`Quill-Radio-Setup-Shared-3.2.0.exe`** -- the installer, and the right choice for most people. It installs Quill Radio and the shared **QuillVille Runtime** in your Windows profile, with a Start Menu entry and an uninstaller. Setup is current-user only: it has no all-users option and does not require administrator approval or a UAC prompt. Your settings, favorites and recordings live in the shared Quill data folder in your Windows profile, so QUILL and QUILL Cast see them too.
-- **`Quill-Radio-Portable-3.2.0.zip`** -- the portable copy. It is fully self-contained, with its own genuine Python and the bundled FFmpeg and mpv. Unpack it anywhere, a USB stick included, and run `QuillRadio\QuillRadio.exe`. Nothing downloads when it runs.
+- **`Quill-Radio-Setup-Shared-4.0.0.exe`** -- the installer, and the right choice for most people. It installs Quill Radio and the shared **QuillVille Runtime** in your Windows profile, with a Start Menu entry and an uninstaller. Setup is current-user only: it has no all-users option and does not require administrator approval or a UAC prompt. Your settings, favorites and recordings live in the shared Quill data folder in your Windows profile, so QUILL and QUILL Cast see them too.
+- **`Quill-Radio-Portable-4.0.0.zip`** -- the portable copy. It is fully self-contained, with its own genuine Python and the bundled FFmpeg and mpv. Unpack it anywhere, a USB stick included, and run `QuillRadio\QuillRadio.exe`. Nothing downloads when it runs.
 
 A portable copy writes nothing to the computer it runs on, from the very first launch, with no setting to find first. Settings, favorites, history, logs and caches live in the `data` folder beside `QuillRadio.exe`; recordings and downloads go to `Recordings` and `Downloads` folders beside it. Start with Windows and the wake-for-recording task are unavailable, because both would write to the host. Delete the `data` folder and it becomes an ordinary copy that uses this computer's profile.
 
@@ -83,7 +83,7 @@ The PyInstaller spec is onedir on purpose: instant startup (no per-launch temp e
 - [User Guide](docs/userguide.md) -- every feature, step by step (Help > User Guide, Ctrl+F1)
 - [Tutorials](docs/tutorials.md) -- the guided lessons, generated from the ones
   the app itself teaches (Help > Tutorials..., Ctrl+Alt+F1)
-- [Release Notes (3.2)](docs/release-notes-3.2.md) and [Release Notes (3.0)](docs/release-notes-3.0.md) -- also
+- [Release Notes (4.0)](docs/release-notes-4.0.md) and [Release Notes (3.0)](docs/release-notes-3.0.md) -- also
   [2.0](docs/release-notes-2.0.md), [1.0 and 1.1](docs/release-notes-1.0.md)
 - [Changelog](CHANGELOG.md)
 - [Product Requirements](docs/prd.md)

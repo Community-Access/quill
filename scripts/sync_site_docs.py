@@ -60,11 +60,11 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     "radio": {
         "userguide": "userguide.html",
         "prd": "prd.html",
-        # The 3.2 notes, for Quill Radio 3.2.0 (2026-10-03; prepared as 3.1.1,
-        # never published under that number); the 3.0 notes stay rendered and
+        # The 4.0 notes, for Quill Radio 4.0.0 (prepared as 3.1.1, then 3.2.0,
+        # never published under either number); the 3.0 notes stay rendered and
         # reachable, they are just no longer the page Help > Release Notes and
         # the site point at.
-        "release-notes": "release-notes-3.2.html",
+        "release-notes": "release-notes-4.0.html",
         # The 3.0 announcement. Unlike ``radio-pr.html`` (the 1.0 press release,
         # deliberately left as a historical page) this one is generated from the
         # repo, so it cannot drift from the release it announces.

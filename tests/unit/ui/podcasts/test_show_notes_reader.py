@@ -35,9 +35,7 @@ def test_the_show_notes_window_is_the_notes_reader_with_send_and_save(wx_app) ->
         assert dialog.frame.GetTitle() == "Show Notes -- Thursday"
         assert dialog.reader.document.headings[0].text == "Guests"
         assert dialog.reader.links_btn.GetName() == "Links, 1 in these notes"
-        # The reader's Tab circuit and seeking work here exactly as in Now Playing.
-        assert dialog.reader._move_span(backwards=False) is True
-        assert said[-1] == "Link, Jane."
+        # Seeking works here exactly as in Now Playing; Tab is not a stop.
         span = dialog.reader.document.timestamps[0]
         dialog.reader.field.SetSelection(span.start, span.end)
         assert dialog.reader._activate_span() is True

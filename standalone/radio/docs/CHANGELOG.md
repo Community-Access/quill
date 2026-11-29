@@ -8,11 +8,86 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [Unreleased] - 2026-11-07
 
+### Browse Stations says when a station may not play (2026-11-28)
+
+- **A station in the Browse Stations tree** whose directory could not play it
+  the last time it checked now ends "may not be playable", as the same station
+  already did in Find Stations' results. Healthy stations say nothing extra
+  (FUX-13).
+
+### Browse by Place (2026-11-28)
+
+- **By Place** is a new branch of Browse Stations: a country, then a city, then
+  the stations around it. Each country opens with **Everywhere in** that country
+  (all its stations, then by region), then its larger cities; each city opens
+  with **Random station from** that city, then its stations, most-listened first.
+  A small city widens its search from 40 to 120 kilometres, and the random row
+  says how far it looked.
+- There is no location lookup. You choose the place, so "near me" means the city
+  you pick, and nothing about where you are is read or sent. The list of cities is
+  built into the program; the only network request is one Radio Browser search by
+  distance from the chosen city's centre. Radio Garden is not used.
+- Like every branch, it can be switched off in Choose Browse Sources, and it is
+  empty in Safe Mode.
+
 ### The Now playing box says more (2026-11-28)
 
 - **The player's Now playing box** shows the same lines as QUILL Cast's: what
   is playing, the chapter you are in, the position with how far through you
   are ("18:30 of 58:00, 39:30 left, 31 percent"), and speed and volume.
+
+### Ideas from StreamSift
+
+Several things arrive together, each an idea from StreamSift, a screen-reader-first
+stream finder by Andre Louis (github.com/OnjLouis/StreamSift, MIT). Thank you.
+
+- **Play Random Station and Play Random Favorite** (Ctrl+Shift+O and
+  Alt+Shift+R, 2026-11-27). Put something on without choosing. Play Random
+  Station picks from the list you last searched or scanned, or from your
+  favorites when none is open; Play Random Favorite always uses favorites. It
+  never plays the same station twice in a row when there is a choice, and says
+  what it picked in one sentence.
+- **Reopen Last Results in Find Streams** (2026-11-27). Close Find Streams to
+  listen to a stream and the list is gone; now the last results are kept, with
+  the sort order, the filter and the row you were on. When Find Streams opens
+  with results waiting it says so, and Reopen Last Results (Alt+P) puts them back
+  without scanning or playing anything. A new scan replaces them, a search that
+  finds nothing clears them, and a damaged or missing saved file is ignored
+  without a word. Ctrl+Shift+O in the list plays a random stream from the rows
+  shown.
+- **Sounds and names while Find Streams works** (2026-11-27). A soft sound every
+  two seconds during a long scan, a different sound when a search finds nothing,
+  and another when it could not finish. While links are checked, each stream that
+  reports a name shows it ("Checking KEXP."), and the name is spoken at most once
+  every two seconds. One new switch in Preferences, Play sounds while Find
+  Streams searches, turns the three sounds off; the sentences are still said.
+- **Find Streams takes a station name, and can try other ways** (2026-11-27).
+  Type `kexp`, `bbcradio4` without spaces, or `kexp.mp3` with an ending, and the
+  public directories (Radio Browser, IPRD and Radio Garden) are searched by name, ignoring
+  spaces and punctuation, instead of the name being sent to the website scanner.
+  A name that matches one of your recent websites first asks whether to check
+  that site again. A new setting, Try other ways when a website has no stream
+  (off by default), lets a website with no stream fall back to the directories.
+  The result always says which way found it. Quill Radio has no browser-assisted
+  way, so that step is not part of it.
+- **Radio Garden stations in Find Streams** (2026-11-27). Paste a Radio Garden
+  station page, such as https://radio.garden/listen/kexp/Zk1UxX-Y, and Scan finds
+  the station's real stream, checks it is live audio and lists it, saying "Found
+  by Radio Garden." A typed station name is searched there too, with the other
+  directories. Radio Garden has no official public interface, so only the three
+  addresses its own page uses are read, only for what you type or paste; a
+  station with no stream, or a refusal, is one plain sentence. Safe Mode
+  contacts nothing.
+- **More places to find audio in Find Streams** (2026-11-27). The address box
+  also takes a podcast feed (the audio of each episode), a public Internet
+  Archive item (its audio files), a page that embeds audio, and a public open
+  directory (an "Index of /" page), and lists the audio files as tracks. Sort and
+  Filter adds Format, Size and Date, and names sort with case ignored and numbers
+  by value, so "Track 2" comes before "Track 10". Each row says its name, format,
+  size and date as you reach it. Select several files and press Enter to play
+  them in the order shown, one after another. Only public web addresses are
+  read, after the site's robots.txt, with at most 500 files and one megabyte of
+  page; torrents, web seeds and video are not offered.
 
 ### Chapters for streamed podcast episodes (2026-11-27)
 

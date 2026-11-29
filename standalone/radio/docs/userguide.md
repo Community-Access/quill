@@ -1,9 +1,9 @@
 # Quill Radio User Guide
 
-Version 3.2.0, the beta, November 2026. The last published version is 3.0.4.
+Version 4.0.0, the beta, November 2026. The last published version is 3.0.4.
 Help > About (Alt+F1) shows the exact build you have.
 
-**Source change in 3.2.0:** The built-in SomaFM source has been retired in
+**Source change in 4.0.0:** The built-in SomaFM source has been retired in
 the shared Radio code in response to its published third-party-client terms.
 Known catalogue entries and direct playback and recording paths are filtered
 or blocked; indirect paths, existing user data and previously published
@@ -142,9 +142,9 @@ for most people the answer is simply "use the installer".
 
 ### The two downloads
 
-Quill Radio 3.2.0 comes in two downloads. In each file name, `<version>` is the
-release number, such as 3.2.0. Both are on the QUILL Releases page on GitHub,
-under the tag `quill-radio-v3.2.0`.
+Quill Radio 4.0.0 comes in two downloads. In each file name, `<version>` is the
+release number, such as 4.0.0. Both are on the QUILL Releases page on GitHub,
+under the tag `quill-radio-v4.0.0`.
 
 1. **The installer**, `Quill-Radio-Setup-Shared-<version>.exe`. This is the
    right choice for most people. It puts Quill Radio in your Start menu and
@@ -160,7 +160,7 @@ under the tag `quill-radio-v3.2.0`.
 
 ### Installing with the installer, step by step
 
-1. Download `Quill-Radio-Setup-Shared-3.2.0.exe` and open it from your
+1. Download `Quill-Radio-Setup-Shared-4.0.0.exe` and open it from your
    Downloads folder.
 2. If Windows SmartScreen shows a warning, see "If your antivirus or
    SmartScreen speaks up" below.
@@ -183,7 +183,7 @@ Next time, open Quill Radio from the Start menu: press the Windows key, type
 
 ### Using the portable copy, step by step
 
-1. Download `Quill-Radio-Portable-3.2.0.zip`.
+1. Download `Quill-Radio-Portable-4.0.0.zip`.
 2. In File Explorer, select the zip, press the Applications key, and choose
    **Extract All...**. Choose a folder, for example on a USB stick, and choose
    **Extract**.
@@ -223,7 +223,7 @@ Quill Radio 2.x kept your favorites in this computer's profile, even when it
 ran from the portable zip. A 3.0 or later portable copy keeps its own, so the
 first time it starts, it looks for your old ones.
 
-1. Unzip `Quill-Radio-Portable-3.2.0.zip` and start `QuillRadio.exe`, as
+1. Unzip `Quill-Radio-Portable-4.0.0.zip` and start `QuillRadio.exe`, as
    above.
 2. If an earlier Quill Radio on this computer has favorites, and this copy has
    none yet, a question opens titled "Favorites from an earlier Quill Radio".
@@ -246,7 +246,7 @@ Good to know:
 Test versions of 3.0 also offered a small "Lite" installer and a Companion zip.
 Both are retired, and nothing is lost.
 
-- If you used the Lite installer, run `Quill-Radio-Setup-Shared-3.2.0.exe`. It
+- If you used the Lite installer, run `Quill-Radio-Setup-Shared-4.0.0.exe`. It
   upgrades you in place and keeps your data.
 - If you used the Companion zip, run the installer, or unpack the portable zip
   instead. Check for Updates on a Companion copy offers you the installer.
@@ -389,7 +389,7 @@ its own, because it simply follows your screen reader.
    All Sources...**.
 4. Press **Down Arrow** a few times. Each press reads a source: Favorites,
    Popular Stations, Trending Now, Recently Added or Changed, By Country, By
-   Language, By Genre, By Quality, Weather / NOAA, ACB Media, and so on.
+   Place, By Language, By Genre, By Quality, Weather / NOAA, ACB Media, and so on.
    Nothing has come from the internet yet. These are just the headings.
 5. Stop on **Popular Stations** and press **Right Arrow** to open it. The first
    time, Quill Radio fetches the list, so give it a moment. You should hear
@@ -2556,53 +2556,55 @@ After **Search All Sources...**, the branches are:
    just repaired.
 6. **By Country**: then by state or region, then stations. A country with no
    regions takes you straight to its stations.
-7. **By Language**.
-8. **By Genre**.
-9. **By Quality**: by sound format.
-10. **Weather / NOAA**: the NOAA Weather Radio directory, state by state.
-11. **ACB Media**: ACB Media 1 to 10.
-12. **Double Tap Live**: the blind tech show's own 24-hour channel, with talk,
+7. **By Place**: a country, then a city, then the stations around it, with
+   a random station from the city at the top of each.
+8. **By Language**.
+9. **By Genre**.
+10. **By Quality**: by sound format.
+11. **Weather / NOAA**: the NOAA Weather Radio directory, state by state.
+12. **ACB Media**: ACB Media 1 to 10.
+13. **Double Tap Live**: the blind tech show's own 24-hour channel, with talk,
     tech, music and the best of the Double Tap podcast, on air around the
     clock.
-13. **NFB Radio**: the NFB (National Federation of the Blind) Radio Network.
-14. **Radio Reading Services**: services that read print aloud for blind and
+14. **NFB Radio**: the NFB (National Federation of the Blind) Radio Network.
+15. **Radio Reading Services**: services that read print aloud for blind and
     print-disabled listeners.
-15. **Westwood One Sports**: Westwood One's ten live event channels. During
+16. **Westwood One Sports**: Westwood One's ten live event channels. During
     the NCAA tournaments, the NFL and other big events, each one carries a
     different game.
-17. **181.FM**: the whole 181.FM network, about eighty channels, by its own
+18. **181.FM**: the whole 181.FM network, about eighty channels, by its own
     genres, with **All stations** first. Explicit channels say so, and the
     Christmas genre is marked seasonal.
-18. **laut.fm**: thousands of stations people run themselves, by the
+19. **laut.fm**: thousands of stations people run themselves, by the
     platform's most-listened genres.
-19. **TuneIn**: TuneIn's own folders, from continent down to city.
-20. **iHeart**: **By City** first, then genres.
-21. **Networks**: well-known broadcasters, grouped by type. Many of them, the
+20. **TuneIn**: TuneIn's own folders, from continent down to city.
+21. **iHeart**: **By City** first, then genres.
+22. **Networks**: well-known broadcasters, grouped by type. Many of them, the
     BBC, WFMU and Global's Capital and Heart among them, list every channel
     the broadcaster runs, each going straight to its own stream.
-22. **Community M3U (Music Genres)**.
-23. **Xiph / Icecast Directory**: switched off to begin with.
-24. **SHOUTcast Directory**: the live Top 500, then 313 genres.
-25. **Live365**: about 5,500 independent stations, A to Z.
-26. **IPRD (Public Radio Directory)**: an open list of about 24,000 stations
+23. **Community M3U (Music Genres)**.
+24. **Xiph / Icecast Directory**: switched off to begin with.
+25. **SHOUTcast Directory**: the live Top 500, then 313 genres.
+26. **Live365**: about 5,500 independent stations, A to Z.
+27. **IPRD (Public Radio Directory)**: an open list of about 24,000 stations
     from every country, by country and by genre.
-27. **Quillin Sources**: only when an installed Quillin adds a source.
-28. **Radio Paradise**: including lossless FLAC.
-29. **Podcasts (Apple)**: your Subscriptions, then 16 national storefronts.
-30. **Podcast Index**.
-31. **Internet Archive**.
-32. **LibriVox Audiobooks**.
-33. **Project Gutenberg Audiobooks**.
-34. **AudioPub (Community Audio)**.
-35. **Audius (Independent Music)**.
-36. **Mixcloud (Shows & DJ Sets)**.
-37. **ccMixter (Creative Commons)**.
-38. **My Servers**: Icecast or SHOUTcast servers you add yourself.
-39. **Television (iptv.org)**.
-40. **YouTube**: channels, playlists and videos you save.
-41. **Explore (Wikidata)**: switched off to begin with.
+28. **Quillin Sources**: only when an installed Quillin adds a source.
+29. **Radio Paradise**: including lossless FLAC.
+30. **Podcasts (Apple)**: your Subscriptions, then 16 national storefronts.
+31. **Podcast Index**.
+32. **Internet Archive**.
+33. **LibriVox Audiobooks**.
+34. **Project Gutenberg Audiobooks**.
+35. **AudioPub (Community Audio)**.
+36. **Audius (Independent Music)**.
+37. **Mixcloud (Shows & DJ Sets)**.
+38. **ccMixter (Creative Commons)**.
+39. **My Servers**: Icecast or SHOUTcast servers you add yourself.
+40. **Television (iptv.org)**.
+41. **YouTube**: channels, playlists and videos you save.
+42. **Explore (Wikidata)**: switched off to begin with.
 
-That is 39 sources. A new installation shows 37 of them, because Xiph and
+That is 40 sources. A new installation shows 38 of them, because Xiph and
 Wikidata start switched off. Quillin Sources only appears when something adds
 to it. You can switch branches on and off with **Choose Browse Sources**,
 described later in this chapter.
@@ -2622,6 +2624,22 @@ described later in this chapter.
   other station.
 - **iHeart** opens into **By City** (317 markets) and then genres. Each genre
   opens into A to Z letter folders of stations.
+- **By Place** is for wandering by where, not by what. Open it and you hear a
+  list of countries. Open one and the first row is **Everywhere in** that
+  country (every station, then by region); after it come its larger cities,
+  such as Seattle, Washington or Lyon. Open a city and the first row is
+  **Random station from** that city, which says how many stations it chose
+  from and how far it looked. Open that and you get one station; press Enter
+  to play it, or go back and open it again for another. The rows after it are
+  every station around the city, most-listened first. Quill Radio never asks
+  where your computer is: you pick the place, so this is also how you hear
+  "near me", by choosing the city you are near. A city's stations are found
+  within 40 kilometres of its centre, widening to 120 when a small city has
+  few; only stations that publish where they are can be found this way, so a
+  city can have fewer stations here than **By Country** shows for its state.
+  The places come from Radio Browser, the free, open directory Quill Radio
+  already uses, and the list of cities is built in, so nothing is sent but
+  the one search. Radio Garden has no public interface and is not used.
 - **By Country, By Language, Trending Now** and **Recently Added or Changed**
   are different views of the same community directory. Trending and Popular
   often disagree, and that is fine: one is about today, the other about years.
@@ -4586,7 +4604,7 @@ Worth knowing:
 Each storefront under **Podcasts (Apple)** has Apple's categories, such as
 History, Comedy or News, and most have subcategories, such as Comedy Fiction.
 Open one and you get Apple's own top shows for that category, up to 200. Since
-3.2.0 these are full lists. Before, a category only held the few shows that
+4.0.0 these are full lists. Before, a category only held the few shows that
 made the storefront's overall chart, and some held none at all.
 
 You do not have to wait while you look around. When you arrow through a long
@@ -7549,7 +7567,7 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
-Help > About shows your version with a build number, such as 3.2.0 (build 5). The
+Help > About shows your version with a build number, such as 4.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
@@ -7589,26 +7607,26 @@ launch** in Preferences.
 A few older versions need a hand to update once. After that, every update
 installs itself.
 
-- **From 3.0.4 or earlier to 3.2.0.** Up to 3.0.4, the small program that
+- **From 3.0.4 or earlier to 4.0.0.** Up to 3.0.4, the small program that
   installs an update did not get the chance to run, so **Install and restart
-  now** closed Quill Radio and nothing else happened. That is fixed in 3.2.0,
+  now** closed Quill Radio and nothing else happened. That is fixed in 4.0.0,
   but the fix cannot reach you through the old version. So do this one update
-  yourself: download `Quill-Radio-Setup-Shared-3.2.0.exe` from the releases
+  yourself: download `Quill-Radio-Setup-Shared-4.0.0.exe` from the releases
   page and run it, or for a portable copy, unpack
-  `Quill-Radio-Portable-3.2.0.zip` over your folder as described next. Your
+  `Quill-Radio-Portable-4.0.0.zip` over your folder as described next. Your
   favorites, settings, recordings and history are not touched.
 - **A portable copy of 3.0.0, 3.0.1 or 3.0.2.** These three could not install
   their own portable update. They said "Could not install the update
   automatically" and left the zip in `data\updates`. Update them once by hand:
-  close Quill Radio, unzip `Quill-Radio-Portable-3.2.0.zip`, and copy
+  close Quill Radio, unzip `Quill-Radio-Portable-4.0.0.zip`, and copy
   everything in its `QuillRadio` folder over your copy's folder, replacing
   files when asked. The zip's own `data` folder holds only a short README and
   the note that marks the copy portable, so copying it over yours replaces
   those two files and leaves everything of yours alone.
 - **If Check for Updates keeps offering an update you already installed.** Up
   to 3.0.4, on a computer with several QuillVille apps, Quill Radio could read
-  the wrong version number, and then compared the wrong number. From 3.2.0 it
-  reads its own. Install 3.2.0 by hand as above, and the answer is right from
+  the wrong version number, and then compared the wrong number. From 4.0.0 it
+  reads its own. Install 4.0.0 by hand as above, and the answer is right from
   then on.
 
 ### Release channels: Stable, Beta and Dev

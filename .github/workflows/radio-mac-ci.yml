@@ -1,0 +1,48 @@
+name: radio-mac-ci
+
+# The Quill Radio for Mac core suite, on the platform it targets. Before this
+# the 250 tests in standalone/radio-mac had never run on a Mac or on Python
+# 3.14: macos-release.yml and macos-test-build.yml build QUILL, not Radio, and
+# standalone/radio-mac sits outside the repo's Python gates by design. Needs no
+# secrets and publishes nothing.
+
+on:
+  pull_request:
+    paths:
+      - "standalone/radio-mac/**"
+      - ".github/workflows/radio-mac-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "standalone/radio-mac/**"
+      - ".github/workflows/radio-mac-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: standalone/radio-mac
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install the package and its test dependency
+        # No wxPython: the core suite is wx-free by contract.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          python -m pip install --no-deps -e .
+
+      - name: Entry point answers
+        run: python -m quill_radio_mac --version
+
+      - name: Run the suite
+        run: python -m pytest -q
