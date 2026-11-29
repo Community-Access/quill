@@ -575,7 +575,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 344 audited sites (248 helped, 96 named-help).
+Control coverage: 342 audited sites (251 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -757,6 +757,8 @@ Control coverage: 344 audited sites (248 helped, 96 named-help).
 
 **Windows titled "About This Episode...".** Everything the feed says about one episode -- people, links, chapters, transcripts, funding -- as reviewable, copyable text.
 
+**Windows titled "Chapter List...".** This episode's chapters, title first and then the time. Enter plays from the start of the chapter; type a title to jump to it; Shift and Ctrl select several. The Applications key opens the things you can do with a chapter. The list stays open and follows playback.
+
 **Windows titled "Chapters...".** The chapter list of this episode. Enter jumps straight to the highlighted chapter; the player keeps playing from there.
 
 **Windows titled "Episode Filters...".** The rules that decide where this podcast's new episodes go: keep everything except what a rule matches, or keep only what one matches. Preview tries the rules against the 50 newest episodes you already have and changes nothing. A filtered episode is never deleted -- it stays in this podcast's episode list, played mark, position and download intact; it simply does not reach your Inbox or the Play Queue by itself.
@@ -835,6 +837,11 @@ Control coverage: 344 audited sites (248 helped, 96 named-help).
 - `skip_all`: Marks every suggestion Skip, so you can accept just a few.
 - `apply_btn`: Does every suggestion marked Accept, and nothing else.
 - `cancel`: Closes this window. Nothing changes.
+#### ChapterListWindow (`quill/ui/podcasts/chapter_list_window.py`)
+
+- `self.list`: This episode's chapters, title first and then the time. Enter plays from the start of the selected chapter. Type a title to jump to it. Shift and Ctrl select several. The Applications key opens the menu of things to do with the chapter. The list follows playback without moving your place.
+- `self._play_btn`: Plays from the start of the selected chapter.
+- `close_btn`: Closes the chapter list and returns to where you were.
 #### _FeedProgressWindow (`quill/ui/podcasts/check_run.py`)
 
 - `self.status`: Shows completed feed counts and the podcasts currently being checked. Window menu, Control Tab, and Alt Tab return to the library without stopping.
@@ -2122,7 +2129,7 @@ Control coverage: 110 audited sites (110 helped).
 #### WeatherSettingsDialog (`quill/ui/weather/settings_dialog.py`)
 
 - `self._temp`: The scale every temperature is shown and spoken in: Fahrenheit (the default) or Celsius. It applies everywhere -- current conditions, forecasts, and the Quick Weather line.
-- `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Miles per hour is the default.
+- `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Until you choose, it follows the country of your first saved place: metres per second in the Nordic, Baltic and several other countries, kilometres per hour in most of the rest, and miles per hour in the United States and United Kingdom.
 - `self._periods`: How many forecast periods the Weather Center's Forecast list holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
 - `self._daily_days`: How many days the Weather Center's extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
 - `self._hourly_hours`: How many hours the Weather Center's Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and wind. 0 removes the hourly section entirely.

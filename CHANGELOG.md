@@ -2,6 +2,14 @@
 
 ## 1.0.0
 
+### Quill Weather: wind starts in your country's own unit (2026-11-28)
+
+Wind is shown in meters per second where the national forecasters use it (Norway, Sweden,
+Finland, Denmark, Iceland, the Baltic states, Russia, Ukraine, Belarus, China, Japan, South
+Korea, the Netherlands), miles per hour in the United States and United Kingdom, and
+kilometers per hour elsewhere, following the first place you save until you choose a unit.
+A unit you have chosen is never changed. Table credit: Kelly Ford's WeatherFast (MIT).
+
 ### Small fixes from the November review (2026-11-28)
 
 - **Quill Converter and Quill Inkwell** no longer start over silently when their
