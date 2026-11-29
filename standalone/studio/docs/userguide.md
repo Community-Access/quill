@@ -1017,7 +1017,18 @@ Beside each recording:
 
 ### Recovering an unfinished recording
 
-If Studio or the computer stops in the middle of a recording, nothing is lost up to that point: Studio records in short pieces as it goes. The next time Studio starts it says so on the status line. Choose **Capture > Recover unfinished recordings** (Ctrl+Alt+Shift+N) to finish and check them; each becomes an ordinary recording with the same checks.
+If Studio or the computer stops in the middle of a recording, nothing is lost
+up to that point: Studio records in short pieces as it goes. The next time
+Studio starts, its status line names the recording, when it started and how
+much was captured. The same set is spoken once, rather than announced again at
+every launch.
+
+Choose **Capture > Recover unfinished recordings** (Ctrl+Alt+Shift+N). Each
+offer is named by the recording you chose: **Finish** joins, checks and saves
+it; **Discard** asks before permanently deleting its recorded pieces; **Skip**
+leaves it for later. A recording that was already saved but failed its check is
+not saved as a duplicate. If finishing fails, the pieces stay and the command
+can try again.
 
 ### Worked example: a screen reader demonstration for a blog post
 

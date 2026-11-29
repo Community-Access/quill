@@ -96,3 +96,13 @@ def test_a_radio_box_is_always_a_finding() -> None:
             self.mode = wx.RadioBox(self, label="Mode", choices=["a", "b"])
         """
     ) == ["wx.RadioBox: use GroupedRadioBox"]
+
+
+def test_a_built_runtime_is_not_scanned_as_source() -> None:
+    """``build.ps1 runtime`` leaves a second copy of ``quill`` under ``dist``.
+
+    Scanning it failed this gate on every machine that had built the runtime, and
+    on none that had not -- a clean checkout and CI never saw it.
+    """
+    rels = {p.relative_to(gate.REPO_ROOT).as_posix() for p in gate.module_paths(gate.SCOPE)}
+    assert not [r for r in rels if "/dist/" in r or r.startswith("build/")]

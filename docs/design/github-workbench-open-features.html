@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GitHub Workbench: what is still open, checked against
+main</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="github-workbench-what-is-still-open-checked-against-main">GitHub
+Workbench: what is still open, checked against main</h1>
+<p><strong>Checked:</strong> 2026-11-28, against
+<code>origin/main</code> at <code>deddac059</code>.
+<strong>Why:</strong> <code>report.md</code> item 18 lists GitHub
+Workbench code as open and says it gates QUILL Lite and QUILL. The list
+was written from memory of 2026-11-19, so every feature on it was
+re-read in the code and matched to a test before anyone builds it.
+<strong>Standing decisions (Jeff):</strong> nothing that needs GitHub
+Enterprise Cloud is built; organization-only features are tested in a
+test organization; all live testing waits until the code is done.</p>
+<p>Where it came from: the wave table in <a
+href="../planning/github-roadmap.md">github-roadmap.md</a> (GX01 to
+GX16), the <a
+href="../Product%20Requirement%20Documents%20and%20Specifications/github-workbench-prd.md">GitHub
+Workbench PRD</a> (sections 14, 16.7, 22.1, 22.11, 22.12 and Part E) and
+the <a
+href="../qa/github-workbench-requirement-audit-2026-11.md">requirement
+audit</a>. QUILL Lite opens the same shared Workbench frame
+(<code>quill/apps/lite_github_workbench.py</code>), so a feature built
+once reaches both editors; no row below needs a separate Lite build.</p>
+<h2 id="result-in-one-paragraph">Result in one paragraph</h2>
+<p>Most of the list has shipped. Of 49 rows, 27 are done, 18 are partly
+done, 2 are not started (Integration handoffs, GX14b, and the
+documentation pass) and 2 are obsolete. Several “done” rows still have a
+missing test, listed in slice K. The open work is small and spread out:
+the largest rows are the reviewer checklist and apply-a-suggestion
+(GX08), real attestation verification (GX10a), workflow authoring
+(action pinning, starter catalog) and the Workbench duplicate-issue
+check (GX05).</p>
+<p>States: <strong>Done</strong> (code and a named test on main),
+<strong>Partly</strong> (what is missing is stated), <strong>Not
+started</strong>, <strong>Obsolete or by design</strong> (why). Sizes: S
+is under a day, M is one to three days, L is more. Slice letters in the
+last column are defined after the table.</p>
+<h2 id="the-table">The table</h2>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Feature</th>
+<th>State</th>
+<th>Evidence on main</th>
+<th>Size</th>
+<th>Files a build would touch</th>
+<th>Conflicts with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GX01</td>
+<td>Open a GitHub reference</td>
+<td>Done</td>
+<td><code>references.py</code> <code>parse_github_reference</code>;
+<code>test_github_references.py::test_parses_supported_reference_shapes</code>,
+<code>::test_rejects_malformed_or_credential_bearing_references</code>;
+routing in <code>tests/unit/ui/test_github_reference_routing.py</code>.
+Gap: no test that an enterprise host gets a plain sentence</td>
+<td>S (test)</td>
+<td><code>tests/unit/core/test_github_references.py</code></td>
+<td>none (slice K)</td>
+</tr>
+<tr>
+<td>GX02</td>
+<td>Personal attention queue</td>
+<td>Done</td>
+<td><code>attention_queue.py</code>,
+<code>attention_queue_fetch.py</code>;
+<code>test_github_explore.py::test_attention_queue_combines_categories_and_deduplicates_by_url</code>,
+<code>::test_attention_queue_keeps_results_and_reports_a_failed_source</code>.
+Gap: nothing asserts a load never marks notifications read</td>
+<td>S (test)</td>
+<td><code>tests/unit/ui/test_github_attention_queue_dialog.py</code></td>
+<td>none (K)</td>
+</tr>
+<tr>
+<td>GX03</td>
+<td>Context-preserving navigation</td>
+<td>Partly</td>
+<td>Items-dialog history and recent locations
+(<code>navigation_state.py</code>,
+<code>test_github_navigation_state.py::test_recent_location_history_supports_back_forward_and_branching</code>);
+per-account place and row restore
+(<code>test_github_workbench_list_order.py::test_coming_back_to_a_list_lands_on_the_row_you_left</code>);
+draft recovery (<code>test_github_local_drafts.py</code>); Command Key
+as action search. Missing: the Workbench’s Back and Forward
+(<code>workbench_frame.py</code>) walk a node trail, not the saved
+history, with no Forward test; no Recent Locations list; saved views
+mean saved searches only (no saved columns, sort or filter views); no
+type-to-filter action finder</td>
+<td>M</td>
+<td><code>navigation_state.py</code>, <code>workbench_frame.py</code>,
+<code>workbench_frame_commands.py</code>,
+<code>workbench_view_menu.py</code>, <code>saved_items.py</code></td>
+<td>GX07 on <code>workbench_tree.py</code> only if a node is added; hot
+files (below)</td>
+</tr>
+<tr>
+<td>GX04</td>
+<td>CI diagnosis</td>
+<td>Partly</td>
+<td><code>run_failure_digest.py</code> (failed jobs and steps,
+annotations, bounded log tails, truncation flags); prior-attempt picker
+and run, attempt and SHA provenance in
+<code>github_workflow_jobs_dialog.py</code>; rerun is confirmed
+(<code>test_github_run_actions_ui.py::test_rerun_failed_cancel_and_approve_confirm_then_report_what_github_did</code>).
+Missing: <code>_run_in_background</code> has no in-flight guard, so
+duplicate activation can start duplicate work, and no test covers it;
+annotations carry no link beyond <code>file:line</code> text</td>
+<td>S</td>
+<td><code>quill/ui/github_items_dialog_run_actions.py</code>,
+<code>quill/ui/github_workbench_runs.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX05</td>
+<td>Issue intake and triage</td>
+<td>Partly</td>
+<td>Forms and templates with required-field validation
+(<code>test_github_issue_forms.py::test_required_answers_are_named</code>);
+drafts never publish; cross-links (<code>test_collab_links.py</code>);
+saved replies insert only; batch previews
+(<code>test_batch_merge.py</code>,
+<code>test_github_workbench_plain_batch.py</code>). Missing: <strong>the
+Workbench has no duplicate check</strong> (PRD agrees; only the classic
+dialog’s untested title search exists); no reusable local replies; no
+triage batch for labels, milestone and assignee beyond Plain-Language
+Batch</td>
+<td>M, L with the triage batch</td>
+<td><code>quill/core/github/</code> (new duplicates module),
+<code>items_provider.py</code>,
+<code>quill/ui/github_workbench_create.py</code>,
+<code>github_workbench_properties.py</code>,
+<code>appendix_ab_rows.py</code>, <code>comment_compose.py</code></td>
+<td>GH-R-082 on <code>comment_compose.py</code>; GX09 none</td>
+</tr>
+<tr>
+<td>GX06</td>
+<td>Projects and dependencies</td>
+<td>Done</td>
+<td><code>project_models.py</code> (blocked_by, blocking, sub-issue
+progress, <code>next_unblocked_work</code>);
+<code>test_github_projects.py::test_fetch_project_maps_fields_dependencies_and_next_unblocked_work</code>;
+<code>test_github_issue_relations_dialog.py</code>. Gap: the Next
+Unblocked button has no UI test</td>
+<td>S (test)</td>
+<td><code>tests/unit/ui/test_github_projects_dialog.py</code></td>
+<td>none (K)</td>
+</tr>
+<tr>
+<td>GX07</td>
+<td>Local repository continuity</td>
+<td>Partly</td>
+<td>Fork and upstream detection (<code>local_repo.py</code>);
+issue-to-worktree preflight with branch-name collision handling
+(<code>github_issue_worktree.py</code>;
+<code>test_github_issue_worktree_handoff.py</code>). Missing: one view
+of fork and upstream, dirty file names, ahead and behind, branches and
+worktrees; the preflight reports only a dirty count and checks no ahead
+or behind; no Workbench node</td>
+<td>M</td>
+<td><code>github_issue_worktree.py</code>, <code>local_repo.py</code>,
+<code>quill/core/git_worktree.py</code>, new core module,
+<code>workbench_tree.py</code>,
+<code>workbench_window_menu.py</code></td>
+<td><code>workbench_tree.py</code> and
+<code>workbench_window_menu.py</code> are hot files shared with E, H, I,
+J</td>
+</tr>
+<tr>
+<td>GX08</td>
+<td>Deep accessible review</td>
+<td>Partly</td>
+<td>Changed-since-my-review
+(<code>test_github_wave2_review_ui.py::test_changed_since_my_review_narrows_the_outline</code>);
+next unresolved thread
+(<code>test_github_pr_review_navigation.py</code>); pending review
+drafts
+(<code>test_github_wave2_review.py::test_review_with_pending_comments_is_one_request</code>);
+suggestion blocks can be authored. Missing: reviewer checklists; apply a
+suggestion with an exact patch preview and a current-content check;
+renames, deletions, binary and large files not shown to be honest</td>
+<td>L</td>
+<td><code>diff_lines.py</code>, new <code>review_checklist.py</code> and
+<code>suggestion_apply.py</code>,
+<code>github_pr_review_dialog.py</code>,
+<code>github_pr_review_extras.py</code>,
+<code>local_drafts.py</code></td>
+<td><code>github_pr_diff_dialog.py</code> is also touched by GX15
+(explain button)</td>
+</tr>
+<tr>
+<td>GX09a</td>
+<td>Why can’t I merge names the ruleset or CODEOWNERS rule</td>
+<td>Done</td>
+<td><code>merge_rules.py</code> <code>name_blockers</code> (ruleset by
+name, required checks, review counts, CODEOWNERS file, line and pattern,
+merge queue);
+<code>test_merge_rules.py::test_a_required_check_is_named_with_the_ruleset_that_wants_it</code>,
+<code>::test_the_codeowners_line_whose_owner_has_not_approved_is_named</code>.
+Other rule kinds (signed commits, linear history, deployments) get a
+generic line only</td>
+<td>S (optional)</td>
+<td><code>merge_rules.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX09b</td>
+<td>PR readiness watching on the exact revision</td>
+<td>Partly</td>
+<td><code>watches.py</code> <code>_check_ready</code>;
+<code>test_watch_readiness.py::test_it_learns_first_then_says_each_change_once</code>
+(says “as of commit abc1234”). Missing: state is not keyed on the head
+commit, so a push that leaves the PR mergeable is silent; no test for a
+head change with the same state</td>
+<td>S</td>
+<td><code>watches.py</code>,
+<code>tests/unit/core/github_workbench/test_watch_readiness.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX09c</td>
+<td>Batch merge</td>
+<td>Done</td>
+<td><code>batch_merge.py</code>;
+<code>test_batch_merge.py::test_merges_one_at_a_time_with_the_previewed_commit</code>,
+<code>::test_new_commits_since_the_preview_are_not_merged</code></td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX09d</td>
+<td>Merge queue and auto-merge state</td>
+<td>Done</td>
+<td><code>merge_readiness.py</code>, <code>merge_automation.py</code>,
+<code>merge_queue.py</code>;
+<code>test_merge_readiness.py::test_merged_closed_auto_merge_and_queue</code>.
+Gap: no direct test of <code>merge_automation.py</code> writes</td>
+<td>S (test)</td>
+<td><code>tests/unit/core/github_workbench/</code> (new file)</td>
+<td>none (K)</td>
+</tr>
+<tr>
+<td>GX10a</td>
+<td>Attestation verification</td>
+<td>Partly</td>
+<td><code>release_evidence.py</code> reads attestation records and says
+so (<code>VERIFY_NOTE</code>);
+<code>test_release_evidence.py::test_one_files_attestations_by_name</code>.
+Missing: it does not verify the signature, subject digest or signer
+identity. Needs a <code>gh attestation verify</code> call through
+<code>gh_bridge.py</code>, or a sigstore dependency</td>
+<td>M to L</td>
+<td><code>release_evidence.py</code>, <code>gh_bridge.py</code>,
+<code>github_workbench_evidence.py</code>, network egress audit if a
+dependency is added</td>
+<td><code>gh_bridge.py</code> is also used by gh sign-in (done,
+stable)</td>
+</tr>
+<tr>
+<td>GX10b</td>
+<td>Release digest check</td>
+<td>Done</td>
+<td><code>asset_digest.py</code>;
+<code>test_asset_digest.py::test_a_matching_file_is_said_to_match</code>,
+<code>::test_a_changed_file_is_said_not_to_match</code></td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX10c</td>
+<td>Release notes from an explicit range</td>
+<td>Done</td>
+<td><code>release_notes.py</code>;
+<code>test_github_items_provider.py::test_generate_release_notes_rejects_implicit_or_empty_ranges</code>.
+Range is tag to tag only</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX10d</td>
+<td>Deployments, checks and release history</td>
+<td>Done (history thin)</td>
+<td><code>release_evidence.py</code> <code>load_release_evidence</code>;
+<code>test_release_evidence.py::test_an_environments_deployments_each_with_its_latest_state</code>.
+No per-release timeline view</td>
+<td>S</td>
+<td><code>release_evidence.py</code>, <code>release_admin.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX10e</td>
+<td>Immutable releases</td>
+<td>Partly</td>
+<td><code>immutable_words</code> display only;
+<code>test_release_evidence.py::test_the_release_sheet_says_immutable_and_the_asset_sheet_its_digest</code>.
+Missing: publish-as-immutable guidance and the repository setting</td>
+<td>S to M</td>
+<td><code>release_evidence.py</code>, <code>release_admin.py</code>,
+<code>sheets_releases.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX11a</td>
+<td>Severity breakdown beyond 100 alerts</td>
+<td>Done (organization overview); repository list unverified</td>
+<td><code>every_page.py</code>, <code>quick_table_security.py</code>;
+<code>test_security_overview_paging.py::test_the_overview_counts_past_the_first_hundred_of_each_kind</code>,
+<code>::test_stopping_reads_no_further_page_and_says_how_far_it_got</code>.
+A single repository’s alert list was not shown to read every page</td>
+<td>S</td>
+<td>explore loaders, <code>quick_table_security.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX11b</td>
+<td>Alert export omits sensitive fields</td>
+<td>Done</td>
+<td><code>alert_export.py</code> <code>safe_rows</code>;
+<code>test_github_workbench_alert_export.py::test_a_repositorys_alerts_export_without_a_secret_or_a_token</code>,
+<code>::test_every_alert_list_is_redacted_and_no_other_list_is</code></td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX11c</td>
+<td>Code scanning and secret scanning views</td>
+<td>Done</td>
+<td><code>resource_specs_security.py</code>,
+<code>code_scanning_tools.py</code>;
+<code>test_security_quick.py</code>,
+<code>test_github_workbench_code_scanning.py</code></td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX11d</td>
+<td>Linked fixes</td>
+<td>Partly</td>
+<td>Code scanning Autofix and Dependency Review exist. Missing: the
+alert sheet’s Fix page is a static note; no link from a Dependabot alert
+to its security-update pull request, or from a code or secret alert to
+the fixing pull request or commit</td>
+<td>M</td>
+<td><code>sheets_security.py</code>, <code>alert_triage.py</code>,
+<code>items_provider.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX11e</td>
+<td>Evidence-based grouping</td>
+<td>Partly</td>
+<td><code>across_alerts.py</code> groups only inside Dismiss Everywhere
+(by advisory id, or rule and tool);
+<code>test_github_across_held_writes.py::test_dismiss_everywhere_matches_the_advisory_and_says_each_repository</code>.
+Missing: a group-by-advisory or package view in the repository and
+organization alert lists (“lodash, high: in 5 repositories”)</td>
+<td>M</td>
+<td><code>across_alerts.py</code>, <code>alert_triage.py</code>,
+<code>quick_table_security.py</code></td>
+<td>GX11d on <code>alert_triage.py</code></td>
+</tr>
+<tr>
+<td>GX11f</td>
+<td>Never auto-dismiss</td>
+<td>Done (by construction)</td>
+<td><code>alert_triage.py</code> dismiss needs an explicit reason and is
+confirmed from GitHub’s reply;
+<code>test_github_alert_triage.py::test_dismiss_patches_the_kind_endpoint_and_checks_the_state</code>.
+No negative test that nothing dismisses unasked</td>
+<td>S (test)</td>
+<td><code>tests/unit/core/test_github_alert_triage.py</code></td>
+<td>none (K)</td>
+</tr>
+<tr>
+<td>GX12</td>
+<td>Collaboration and knowledge</td>
+<td>Done</td>
+<td>Discussion answers (<code>discussion_actions.py</code>); wiki pages
+through a managed git copy (<code>wiki_pages.py</code>;
+<code>test_wiki_pages.py::test_a_refused_push_is_replayed_on_top_never_forced</code>);
+saved replies insert
+(<code>test_comment_compose.py::test_saved_replies_come_from_the_account</code>);
+discussion to issue to pull request (<code>collab_links.py</code>;
+<code>test_collab_links.py::test_pull_for_issue_links_a_branch_adds_one_empty_commit_and_opens_a_draft</code>).
+The wiki page list has no direct test. GitHub has no wiki API, so
+“listed without cloning” cannot be built</td>
+<td>S (test, PRD wording)</td>
+<td><code>tests/unit/ui/test_github_workbench_collab_drafts.py</code>,
+PRD lines about wiki</td>
+<td>PRD edits with slice L</td>
+</tr>
+<tr>
+<td>GX13</td>
+<td>Account and repository administration</td>
+<td>Done</td>
+<td>Account switching, host and account isolation
+(<code>accounts.py</code>;
+<code>test_github_account_isolation.py::test_the_etag_file_keeps_each_account_apart</code>);
+SSO and expiry (<code>auth_diagnostics.py</code>,
+<code>token_health.py</code>); Lite reaches the same frame
+(<code>test_lite_github_workbench.py::test_each_github_menu_row_opens_its_node_through_the_one_gate</code>).
+No per-feature Lite reachability test</td>
+<td>S optional</td>
+<td><code>tests/unit/apps/test_lite_github_workbench.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>GX14a</td>
+<td>Codespaces, github.dev and opt-in metrics</td>
+<td>Done</td>
+<td><code>codespaces.py</code> (cost asked first:
+<code>test_github_workbench_codespaces.py::test_open_in_a_codespace_asks_about_cost_first</code>);
+github.dev
+(<code>test_github_dev_opens_the_exact_file_or_pull_request</code>);
+metrics without ranking
+(<code>test_repository_metrics_say_the_review_bottleneck_without_naming_people</code>).
+github.dev is offered on file rows and pull requests only</td>
+<td>S (commit, branch)</td>
+<td><code>item_action_parts.py</code>,
+<code>github_workbench_collab.py</code></td>
+<td>hot file <code>item_action_parts.py</code></td>
+</tr>
+<tr>
+<td>GX14b</td>
+<td>Integration handoffs with exact context</td>
+<td>Not started</td>
+<td>No module; <code>core/github</code> has no handoff code beyond
+github.dev and Codespaces</td>
+<td>M</td>
+<td>new <code>core/github/handoffs.py</code>,
+<code>item_action_parts.py</code>,
+<code>github_workbench_collab.py</code>,
+<code>repository_views.py</code></td>
+<td>hot file <code>item_action_parts.py</code></td>
+</tr>
+<tr>
+<td>GX15</td>
+<td>Optional grounded assistance</td>
+<td>Partly</td>
+<td>Explain a diff (<code>diff_explanation.py</code>;
+<code>test_github_diff_explanation.py::test_diff_explanation_request_keeps_file_head_and_explicit_truncation</code>);
+thread summary; issue breakdown; release notes
+(<code>test_github_workbench_collab_drafts.py::test_release_notes_use_only_the_selected_rows</code>,
+<code>::test_declining_the_ai_connection_sends_nothing</code>). Missing:
+no test of the pull request description and reviewer brief builder; no
+test of <code>ai_context</code> truncation; the Explain button has no UI
+test; citations carry file and SHA but not line numbers or thread
+comment ids</td>
+<td>S for tests, M for line and thread citations</td>
+<td><code>ai_context.py</code>, <code>github_workbench_drafts.py</code>,
+<code>github_pr_diff_dialog.py</code>, new
+<code>tests/unit/core/github_workbench/test_ai_context.py</code></td>
+<td><code>github_pr_diff_dialog.py</code> with GX08</td>
+</tr>
+<tr>
+<td>GX16</td>
+<td>Category-first cross-repository browsing</td>
+<td>Done</td>
+<td><code>across.py</code>, <code>across_issue_fields.py</code>;
+<code>test_github_across.py::test_every_repository_answers_for_itself</code>;
+<code>test_github_workbench_across_ui.py::test_category_rows_keep_every_repository_and_enter_then_back_returns</code>,
+<code>::test_releases_are_latest_only_until_asked</code>. Gap: selection
+after View More is checked only indirectly</td>
+<td>S (test)</td>
+<td><code>tests/unit/ui/test_github_workbench_across_ui.py</code></td>
+<td>none (K)</td>
+</tr>
+<tr>
+<td>IF</td>
+<td>Editable Issue Fields page</td>
+<td>Done</td>
+<td><code>issue_fields_rows.py</code> wired in
+<code>sheets_items.py</code>, saved in
+<code>github_workbench_properties.py</code>;
+<code>test_issue_fields_edit.py::test_a_save_sends_issue_fields_own_request_and_is_checked</code>,
+<code>::test_without_triage_every_field_is_locked_with_the_reason</code>.
+Date, number, single select and text are editable; multi-choice is not.
+No dialog-level test; the live check is “needs Jeff”</td>
+<td>S (test)</td>
+<td><code>quill/ui/github_workbench_properties.py</code> tests</td>
+<td>none</td>
+</tr>
+<tr>
+<td>PLB</td>
+<td>Command Key rows for Plain-Language Batch</td>
+<td>Done</td>
+<td><code>command_catalogue/workbench.py</code>
+<code>_gh("plain_batch", ...)</code>;
+<code>test_command_key_workbench.py::test_every_row_is_on_its_windows_bar</code>,
+<code>::test_f11_in_the_wordpress_workbench_opens_its_plain_language_batch</code>.
+Gap: no test types a GitHub sentence into F11</td>
+<td>S (test)</td>
+<td><code>tests/unit/ui/test_command_key_workbench.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>ACC</td>
+<td>Compare Accounts, Act As, <code>gh</code> sign-in reuse</td>
+<td>Done</td>
+<td><code>act_as.py</code>, <code>role_reports.py</code>,
+<code>gh_sign_in.py</code>;
+<code>test_github_account_isolation.py::test_act_as_refuses_a_token_that_now_belongs_to_somebody_else</code>;
+<code>test_github_workbench_roles.py::test_compare_accounts_asks_each_account_with_its_own_sign_in</code>;
+<code>test_github_gh_sign_in.py::test_the_one_command_is_frozen</code></td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>WIKI/DISC</td>
+<td>Wiki and discussion to issue to pull request flows</td>
+<td>Done</td>
+<td>See GX12</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>RS-1</td>
+<td>Repository rulesets: create, edit, every rule kind, delete</td>
+<td>Done</td>
+<td><code>ruleset_new.py</code>, <code>rulesets.py</code>,
+<code>sheets_rules.py</code>;
+<code>test_rulesets_teams_roles.py::test_every_rule_github_returns_is_read_with_every_setting</code>;
+<code>test_lifecycle_branches.py::test_a_ruleset_changed_on_github_since_it_opened_is_a_conflict_and_nothing_is_sent</code>.
+Gap: no test of a single repository ruleset delete (organization delete
+is tested); bypass editing keeps teams and apps but adding a new bypass
+actor is unproven</td>
+<td>S (test)</td>
+<td><code>resource_specs_admin.py</code>, <code>rulesets.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>RS-2</td>
+<td>Organization rulesets</td>
+<td>Partly</td>
+<td>Open and save
+(<code>test_an_organization_ruleset_opens_from_its_row_and_saves_whole_to_the_org</code>),
+delete, and Promote create one. Missing: a stand-alone New Organization
+Ruleset (<code>ruleset_new.py</code> is repository only)</td>
+<td>M</td>
+<td><code>ruleset_new.py</code>, <code>resource_specs_admin.py</code>,
+<code>github_workbench_new_ruleset.py</code></td>
+<td>RS-3 on <code>sheets_rules.py</code></td>
+</tr>
+<tr>
+<td>RS-3</td>
+<td>Classic branch protection: create and remove</td>
+<td>Partly</td>
+<td>Read and whole write (<code>branch_protection.py</code>;
+<code>test_classic_protection_keeps_who_may_push_and_sends_signatures_apart</code>).
+Missing: create or remove protection from the Workbench (only the legacy
+provider can remove it)</td>
+<td>S to M</td>
+<td><code>branch_protection.py</code>, <code>sheets_rules.py</code></td>
+<td>RS-2</td>
+</tr>
+<tr>
+<td>WF</td>
+<td>Accessible workflow authoring</td>
+<td>Partly</td>
+<td>Triggers, jobs, steps, a needs graph in words, permissions, one
+starter, rejections found before saving
+(<code>workflow_authoring.py</code>, <code>workflow_checks.py</code>;
+<code>test_workflow_authoring.py::test_a_loop_of_needs_is_found_and_said_as_never</code>;
+<code>test_github_workbench_authoring.py::test_a_protected_branch_saves_through_a_pull_request</code>).
+Missing: a starter-workflow catalog (one local starter), action search
+with labelled inputs, pinning an action to a commit SHA in one choice,
+permissions per job, actionlint through Check This File; in-file
+comments are lost</td>
+<td>M to L</td>
+<td><code>workflow_authoring.py</code>, <code>workflow_checks.py</code>,
+<code>github_workflow_editor_dialog.py</code>,
+<code>template_catalog.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>DEP</td>
+<td>Dependabot configuration</td>
+<td>Partly</td>
+<td><code>dependabot_config.py</code>;
+<code>test_dependabot_codeowners.py::test_what_dependabot_refuses_is_found_first</code>.
+Sheet edits ecosystem, directories, schedule, limit, branch and labels.
+Groups, ignore, registries and cooldown are preserved and counted but
+not editable; reviewers missing</td>
+<td>M</td>
+<td><code>dependabot_config.py</code>, its sheet in
+<code>quill/ui</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>CO</td>
+<td>CODEOWNERS</td>
+<td>Done</td>
+<td><code>codeowners_table.py</code>, <code>codeowners_check.py</code>;
+<code>test_dependabot_codeowners.py::test_who_owns_this_is_the_last_matching_rule_as_github_decides</code>.
+No test of <code>check_owners</code> by itself</td>
+<td>S (test)</td>
+<td><code>tests/unit/core/github_workbench/</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>ACR-F</td>
+<td>Dependabot and CODEOWNERS across repositories</td>
+<td>Done</td>
+<td><code>across_files.py</code>;
+<code>test_github_across_files_people.py::test_a_file_is_made_the_same_by_one_pull_request_each_never_pushed</code>.
+Whole file only, no per-entry merge</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>BN</td>
+<td>By-name collections for the remaining kinds (GH-R-150, 151)</td>
+<td>Done, with two gaps</td>
+<td><code>HELD_BACK</code> in <code>across_scope_matrix.py</code> is
+empty; <code>test_held_back_writes_say_why_and_are_not_done</code>,
+<code>test_github_across_held_writes.py</code>. Not offered across
+repositories: Pages, and personal lists (saved replies, favorites, watch
+levels, stars), which are refused with a pointer</td>
+<td>M each</td>
+<td><code>across_scope_matrix.py</code>, <code>across_by_name.py</code>,
+<code>across_more_kinds.py</code>,
+<code>github_workbench_across_names.py</code></td>
+<td><code>workbench_tree_more.py</code> if a node is added</td>
+</tr>
+<tr>
+<td>BN-PKG</td>
+<td>Package visibility writes across repositories</td>
+<td>Obsolete</td>
+<td>GitHub’s REST API cannot change package visibility or access
+(<code>across_scope_matrix.py</code>; audit GH-R-150)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Y16</td>
+<td>PRD 16.7: Subscribe and Block, star lists, sponsor, block or leave
+an organization, reactions, commits</td>
+<td>Done except pronouns</td>
+<td><code>quick_table_you.py</code>;
+<code>test_you_rows_16_7.py::test_subscribe_sends_update_subscription_and_says_what_github_kept</code>,
+<code>::test_block_from_organization_asks_then_sends_the_block</code>,
+<code>::test_leaving_asks_first_and_cancel_sends_nothing</code>,
+<code>::test_react_to_a_comment_adds_or_takes_back_only_yours</code>;
+<code>test_star_lists.py</code>; <code>test_sponsors.py</code>. Profile
+pronouns: no code, and GitHub’s REST API has no such field (PRD 16.7 is
+silent about it)</td>
+<td>S (PRD note, Report row test)</td>
+<td>PRD 16.7,
+<code>tests/unit/core/github_workbench/test_you_rows_16_7.py</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Y16-P</td>
+<td>Own-profile pronouns</td>
+<td>Obsolete</td>
+<td>GitHub’s REST API has no pronouns field; say so in PRD 16.7</td>
+<td>S (PRD)</td>
+<td>PRD</td>
+<td>none</td>
+</tr>
+<tr>
+<td>R-115</td>
+<td>GH-R-115 key cards and guide as a book</td>
+<td>Partly (the audit says Met)</td>
+<td>Key card HTML and braille-ready text and the guide books are made by
+<code>python -m quill.tools.build_github_key_card</code> and
+<code>build_github_guide_book</code>, drift-gated; the spoken tour
+exists. Missing: no in-app Help &gt; Keys &gt; Make a Key Card command;
+no Word or DAISY editions; no recorded audio</td>
+<td>M</td>
+<td><code>quill/tools/build_github_key_card.py</code>,
+<code>workbench_menu.py</code></td>
+<td><code>workbench_menu.py</code> is a hot file</td>
+</tr>
+<tr>
+<td>R-082</td>
+<td>GH-R-082 composer checks (the audit says Met)</td>
+<td>Partly</td>
+<td><code>comment_compose.accessibility_findings</code> has several
+rules. Missing: the table-header check; the AI image description (both
+listed as planned in the PRD)</td>
+<td>S</td>
+<td><code>comment_compose.py</code>,
+<code>test_comment_compose.py</code></td>
+<td>GX05 on <code>comment_compose.py</code></td>
+</tr>
+<tr>
+<td>R-119</td>
+<td>GH-R-119 timed find-the-answer help sessions</td>
+<td>Partly (audit agrees)</td>
+<td>Session kit exists, <a
+href="../qa/github-help-sessions.md">github-help-sessions.md</a>. The
+sessions are with people, not code</td>
+<td>n/a</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>R-088</td>
+<td>GH-R-088 and 154: PRD 22.1 and 22.12 “each as the coverage gate
+schedules it”</td>
+<td>Done, PRD text stale</td>
+<td>Met because <code>api_coverage.json</code> has a planned ceiling of
+0 (rows reclassified out of scope: OIDC, migrations, LFS import). Part A
+still lists Git LFS, OpenID Connect, migrations, other branches’ merge
+queues and hiding whitespace as planned; hiding whitespace exists
+(<code>commit_review.whitespace_only</code>,
+<code>test_commit_review.py</code>)</td>
+<td>S (PRD)</td>
+<td>PRD Part A and section 22.1</td>
+<td>PRD edits with GX12 and Y16-P</td>
+</tr>
+<tr>
+<td>DOCS</td>
+<td>Documentation at the end of each batch</td>
+<td>Not started</td>
+<td>Guide chapters, PRD, generated references, changelog</td>
+<td>S per batch</td>
+<td><code>docs/user guide/github-guide/</code>,
+<code>CHANGELOG.md</code>, <code>docs/keyboard-reference.md</code>,
+<code>docs/f1-help-reference.md</code>,
+<code>docs/github/workbench-reference.md</code></td>
+<td>Every slice</td>
+</tr>
+</tbody>
+</table>
+<p>All other Should and May rows in PRD Part E (25 in all) were matched
+to the audit and spot-checked; only GH-R-082, GH-R-115 and GH-R-088 and
+154 differ, as the rows above say.</p>
+<h2 id="files-that-every-slice-tends-to-touch">Files that every slice
+tends to touch</h2>
+<p>These registries are edited by almost any new menu row, command or
+help line. Two sessions building at once will conflict in them even when
+their feature files differ. Agree an order, or make each session’s edit
+one appended row and rebase before merging.</p>
+<ul>
+<li><code>quill/core/github/workbench_window_menu.py</code>,
+<code>workbench_menu.py</code>, <code>item_action_parts.py</code>,
+<code>item_actions.py</code> (menu and action rows);</li>
+<li><code>quill/core/github/write_requirements.py</code> (every write
+needs a declared tier);</li>
+<li><code>quill/core/github/workbench_tree.py</code> and
+<code>workbench_tree_more.py</code> (tree nodes);</li>
+<li>the help catalogue and <code>docs/f1-help-reference.md</code>
+(GATE-GITHUB-HELP);</li>
+<li><code>quill/core/github/api_coverage.json</code>,
+<code>quill/tools/module_size_budgets.json</code>,
+<code>docs/keyboard-reference.md</code> and the settings inventory
+(generated or ratcheted, and they drift on every change).</li>
+</ul>
+<p>The generated references should be regenerated once, by the last
+session to merge (slice L), not by each.</p>
+<h2 id="slices-that-can-run-in-parallel">Slices that can run in
+parallel</h2>
+<p>Each slice touches different feature files. Slices K and L are the
+two that are not independent: K is new test files only, and L runs
+last.</p>
+<table>
+<thead>
+<tr>
+<th>Slice</th>
+<th>Rows</th>
+<th>Size</th>
+<th>Feature files (disjoint from every other slice)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Review</td>
+<td>GX08, GX09b, GX09a (generic rule lines, optional)</td>
+<td>L</td>
+<td><code>diff_lines.py</code>, <code>github_pr_review_dialog.py</code>,
+<code>github_pr_review_extras.py</code>, <code>local_drafts.py</code>,
+<code>watches.py</code>, <code>merge_rules.py</code>, new
+<code>review_checklist.py</code>, <code>suggestion_apply.py</code></td>
+<td>Owns <code>github_pr_diff_dialog.py</code> against slice I: A may
+not edit it; I adds its Explain test only</td>
+</tr>
+<tr>
+<td>B1. Releases</td>
+<td>GX10a, GX10d, GX10e</td>
+<td>M to L</td>
+<td><code>release_evidence.py</code>, <code>release_admin.py</code>,
+<code>sheets_releases.py</code>, <code>gh_bridge.py</code>,
+<code>github_workbench_evidence.py</code></td>
+<td>A sigstore dependency would need the network egress audit and a
+dependency review; prefer the <code>gh attestation verify</code>
+bridge</td>
+</tr>
+<tr>
+<td>B2. Security</td>
+<td>GX11a (repository list), GX11d, GX11e</td>
+<td>M</td>
+<td><code>sheets_security.py</code>, <code>alert_triage.py</code>,
+<code>across_alerts.py</code>, <code>quick_table_security.py</code>,
+explore loaders</td>
+<td></td>
+</tr>
+<tr>
+<td>C. Policy</td>
+<td>RS-2, RS-3, RS-1 bypass actor</td>
+<td>M</td>
+<td><code>ruleset_new.py</code>, <code>resource_specs_admin.py</code>,
+<code>github_workbench_new_ruleset.py</code>,
+<code>branch_protection.py</code>, <code>sheets_rules.py</code>,
+<code>rulesets.py</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D. Automation files</td>
+<td>WF, DEP</td>
+<td>M to L</td>
+<td><code>workflow_authoring.py</code>, <code>workflow_checks.py</code>,
+<code>github_workflow_editor_dialog.py</code>,
+<code>template_catalog.py</code>, <code>dependabot_config.py</code> and
+its sheet</td>
+<td></td>
+</tr>
+<tr>
+<td>E. Navigation</td>
+<td>GX03</td>
+<td>M</td>
+<td><code>navigation_state.py</code>, <code>workbench_frame.py</code>,
+<code>workbench_frame_commands.py</code>,
+<code>workbench_view_menu.py</code>, <code>saved_items.py</code></td>
+<td>Do not add a tree node; that keeps it clear of slice G</td>
+</tr>
+<tr>
+<td>F. Intake</td>
+<td>GX05, GX04 guard, R-082</td>
+<td>M</td>
+<td>new duplicates module, <code>items_provider.py</code>,
+<code>github_workbench_create.py</code>,
+<code>github_workbench_properties.py</code>,
+<code>comment_compose.py</code>,
+<code>github_items_dialog_run_actions.py</code>,
+<code>github_workbench_runs.py</code></td>
+<td>Largest row is the Workbench duplicate check</td>
+</tr>
+<tr>
+<td>G. Local repository</td>
+<td>GX07</td>
+<td>M</td>
+<td><code>github_issue_worktree.py</code>, <code>local_repo.py</code>,
+<code>quill/core/git_worktree.py</code>, new core module</td>
+<td>Adds one tree node: owns the <code>workbench_tree.py</code> edit for
+this wave</td>
+</tr>
+<tr>
+<td>H. Across repositories</td>
+<td>BN (Pages, personal lists)</td>
+<td>M each</td>
+<td><code>across_scope_matrix.py</code>, <code>across_by_name.py</code>,
+<code>across_more_kinds.py</code>,
+<code>github_workbench_across_names.py</code></td>
+<td>Optional: Pages and personal lists are defensible as per-repository
+and per-person by design; Jeff decides whether to build or accept</td>
+</tr>
+<tr>
+<td>I. Handoffs and AI</td>
+<td>GX14b, GX14a (commit, branch), GX15</td>
+<td>M</td>
+<td>new <code>handoffs.py</code>, <code>item_action_parts.py</code>,
+<code>github_workbench_collab.py</code>,
+<code>repository_views.py</code>, <code>ai_context.py</code>,
+<code>github_workbench_drafts.py</code></td>
+<td>Owns the Explain button test in
+<code>github_pr_diff_dialog.py</code></td>
+</tr>
+<tr>
+<td>J. Help and key cards</td>
+<td>R-115</td>
+<td>M</td>
+<td><code>build_github_key_card.py</code>,
+<code>workbench_menu.py</code> (one row), Word and DAISY export if
+wanted</td>
+<td>Word and DAISY editions are optional</td>
+</tr>
+<tr>
+<td>K. Test gaps</td>
+<td>GX01, GX02, GX06, GX09d, GX11f, GX12, GX13, GX16, IF, PLB, RS-1, CO,
+Y16</td>
+<td>S, one session</td>
+<td>new test files only, never an existing file another slice edits
+(<code>test_watch_readiness.py</code> and
+<code>test_comment_compose.py</code> belong to A and F)</td>
+<td>Can start now, and finishes the “evidence” half of the open
+list</td>
+</tr>
+<tr>
+<td>L. Docs and PRD (last, serial)</td>
+<td>DOCS, R-088, Y16-P, GX12 wording</td>
+<td>S per batch</td>
+<td>PRD, guide chapters, <code>CHANGELOG.md</code>, generated
+references</td>
+<td>Runs after the other slices merge; regenerates every generated
+document once</td>
+</tr>
+</tbody>
+</table>
+<p>Not code, and not in any slice: the live checks, the timed help
+sessions (R-119) and the screen-reader checks. They stay in
+<code>report2.md</code> and wait until the code is done.</p>
+<h2 id="how-a-slice-session-proves-it-is-done">How a slice session
+proves it is done</h2>
+<ol type="1">
+<li>The row’s state changes from Partly or Not started to Done in this
+file, with the test named.</li>
+<li>The new menu rows pass the accelerator, access key, help and Command
+Key gates; new writes declare a requirement and tier
+(GATE-GITHUB-PERM).</li>
+<li><code>python -m quill.tools.platform_report</code> and the Workbench
+tests under <code>tests/unit/core/github_workbench</code> and
+<code>tests/unit/ui</code> pass; the slice does not regenerate shared
+references (slice L does).</li>
+<li>Where a feature changes what Lite offers, nothing extra is built:
+Lite opens the same frame.</li>
+</ol>
+</main>
+</body>
+</html>

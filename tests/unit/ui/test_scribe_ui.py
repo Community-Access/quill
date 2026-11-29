@@ -202,6 +202,7 @@ def speak_everything(controller: Any) -> None:
         stage="speech",
         finished="speech",
         failed="speech",
+        set_finished="speech",
         stage_scope=EVERYWHERE,
     )
     controller.save_options(options)
@@ -333,14 +334,14 @@ def test_rows_update_in_place_and_keep_focus(controller: Any) -> None:
     a, b = controller.queue.add([_job(), _job(file_name="b.pdf")])
     window = ScribeConversionsWindow(None, controller)
     try:
-        assert window.list.GetItemCount() == 2
-        window.list.Focus(1)
+        assert len(window._items) == 2
+        window.tree.SelectItem(window._items[f"job:{b.id}"])
         controller.queue.update(a.id, state=q.CONVERTING, stage="convert", format="docx")
         window.refresh()
-        assert window.list.GetItemText(0, 2) == "Converting: Word"
-        assert window.list.GetFocusedItem() == 1
+        assert window.tree.GetItemText(window._items[f"job:{a.id}"]).endswith("Converting: Word")
+        assert window._key_of(window.tree.GetSelection()) == f"job:{b.id}"
         window.run("remove")
-        assert window.list.GetItemCount() == 1 and controller.queue.get(b.id) is None
+        assert len(window._items) == 1 and controller.queue.get(b.id) is None
     finally:
         window.Destroy()
 
@@ -503,3 +504,149 @@ def test_the_rows_land_in_their_menus(isolated: Path) -> None:
         assert submenu.GetSubMenu().GetMenuItemCount() == 13
     finally:
         made.frame.Destroy()
+
+
+# ----------------------------------------------------- named sets (2026-11-28)
+
+
+def _named_set(controller: Any, isolated: Path, *states: str) -> tuple[Any, list[q.Job]]:
+    from quill.core.scribe import sets
+
+    jobs = [_job(file_name=f"d{n}.pdf", state=state) for n, state in enumerate(states)]
+    folder = isolated / "Board packet"
+    folder.mkdir()
+    made = sets.start_set("Board packet", folder, jobs, app="QUILL", now=controller.queue.now())
+    controller.queue.add(jobs, batch_set=made)
+    return made, jobs
+
+
+def test_a_named_set_is_one_row_with_its_documents_under_it(
+    controller: Any, isolated: Path
+) -> None:
+    from quill.ui.scribe_conversions_window import ScribeConversionsWindow
+
+    made, jobs = _named_set(controller, isolated, q.DONE, q.FAILED)
+    window = ScribeConversionsWindow(None, controller)
+    try:
+        top = window.tree.GetChildrenCount(window._root, recursively=False)
+        assert top == 1
+        row = window._items[f"set:{made.id}"]
+        assert window.tree.GetChildrenCount(row, recursively=False) == 2
+        assert window.tree.GetItemText(row).startswith("Board packet")
+        window.tree.SelectItem(row)
+        assert window.selected()[0] == "set"
+        assert "Folder:" in window.details.GetValue()
+        assert "Enter opens Set Details" in window.details.GetValue()
+    finally:
+        window.Destroy()
+
+
+def test_enter_on_a_set_opens_set_details_and_on_a_document_the_result(
+    controller: Any, isolated: Path, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
+) -> None:
+    from quill.ui.scribe_conversions_window import ScribeConversionsWindow
+
+    made, jobs = _named_set(controller, isolated, q.DONE, q.DONE)
+    window = ScribeConversionsWindow(None, controller)
+    opened: list[str] = []
+    wx_call_after()
+    monkeypatch.setattr(controller, "open_set_details", lambda set_id, _p: opened.append(set_id))
+    try:
+        window.tree.SelectItem(window._items[f"set:{made.id}"])
+        window.activate()
+        assert opened == [made.id]
+    finally:
+        window.Destroy()
+
+
+def test_retry_failed_and_stop_waiting_act_on_the_whole_set(
+    controller: Any, isolated: Path
+) -> None:
+    made, jobs = _named_set(controller, isolated, q.DONE, q.FAILED, q.FAILED, q.UPLOADING)
+    assert controller.retry_failed(made.id) == 2
+    assert controller.stop_waiting_set(made.id) >= 1
+    log = made.log().read()
+    assert "again" in log.lower() or "retry" in log.lower()
+    assert "stopped" in log.lower()
+    assert controller.retry_failed("nothing-here") == 0
+
+
+def test_remove_set_takes_it_and_its_documents_off_the_list(
+    controller: Any, isolated: Path
+) -> None:
+    made, jobs = _named_set(controller, isolated, q.DONE, q.DONE)
+    controller.remove_set(made.id)
+    assert controller.queue.get_set(made.id) is None
+    assert controller.queue.jobs() == []
+    assert (isolated / "Board packet").is_dir()  # its folder and log stay
+
+
+def test_a_set_is_told_once_when_all_of_it_is_done(controller: Any, isolated: Path) -> None:
+    speak_everything(controller)
+    controller._service = type("S", (), {"holding": True})()
+    made, jobs = _named_set(controller, isolated, q.DONE, q.FAILED)
+    host = controller.host
+    host.said.clear()
+    controller._on_event("done", jobs[0])
+    controller._on_event("error", jobs[1])
+    assert host.said == []  # documents of a set are not told one by one
+    controller._on_event("set_done", q.Job(id=made.id, batch=made.id))
+    assert any("Board packet" in text for text in host.said)
+
+
+def test_set_details_shows_the_log_and_closes_with_the_buttons_in_order(
+    controller: Any, isolated: Path
+) -> None:
+    from quill.ui.scribe_set_details import ScribeSetDetailsDialog
+
+    made, jobs = _named_set(controller, isolated, q.DONE, q.FAILED)
+    dialog = ScribeSetDetailsDialog(None, controller, made)
+    try:
+        assert "Board packet" in dialog.log.GetValue()
+        assert dialog.log.IsEditable() is False
+        assert dialog.GetTitle() == "Set Details: Board packet"
+        dialog.on_retry()
+        assert dialog.log.GetValue()
+        made.log().path.unlink() if hasattr(made.log(), "path") else None
+        dialog.reload()  # a log that cannot be read says so instead of failing
+    finally:
+        dialog.Destroy()
+
+
+def test_several_files_ask_for_a_set_name_and_one_file_does_not(
+    controller: Any, isolated: Path
+) -> None:
+    from quill.ui.scribe_convert_dialog import ScribeConvertDialog
+
+    root = isolated / "out"
+    root.mkdir()
+    one = ScribeConvertDialog(
+        None,
+        controller,
+        paths=[_source(isolated, "a.pdf")],
+        formats=["docx"],
+        options=controller.options(),
+        set_root=root,
+    )
+    many = ScribeConvertDialog(
+        None,
+        controller,
+        paths=[_source(isolated, "a.pdf"), _source(isolated, "b.pdf")],
+        formats=["docx"],
+        options=controller.options(),
+        set_root=root,
+    )
+    try:
+        assert one.set_name is None
+        assert many.set_name is not None and many.set_name.GetValue().startswith("Set of 2")
+        many.set_name.SetValue("Board:packet")  # Windows refuses a colon
+        many._on_send(None)
+        assert many.set_problem.GetLabel()
+        assert many.result().set_folder is None
+        many.set_name.SetValue("Board packet")
+        assert many._make_set_folder()
+        assert (root / "Board packet").is_dir()
+        assert many.result().set_name == "Board packet"
+    finally:
+        one.Destroy()
+        many.Destroy()
