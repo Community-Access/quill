@@ -7,6 +7,10 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 ### Radio now closes promptly (2026-11-28)
 
 - **Exit no longer waits for a station-catalogue download.** After File > Exit the window went away but the program could stay running for 20 to 30 seconds while a catalogue refresh finished downloading. Closing now tells that refresh to stop at its next page and to leave your catalogue exactly as it was.
+### Find Streams: your catalogue first, and a sound when a long scan is done (2026-11-28)
+
+- **A station name is matched in your local station catalogue before anything is asked of the internet.** If the catalogue on this computer holds the station, Find Streams lists it at once and contacts nothing. Those rows say "Not checked" and that they came from the catalogue; Test checks one before you use it. If the catalogue holds nothing, or is switched off, the public directories are asked exactly as before.
+- **A scan that took six seconds or longer and found streams now ends with a short rising sound**, so you can start a scan, look away, and know it is finished. A short scan makes no sound, because the list arriving is the answer. It is the fourth Find Streams cue (Sound Scheme: "Find Streams finished a long scan and found streams") and follows the same *Play sounds while Find Streams searches* switch, which never silences a sentence.
 
 ### Browse by Place (2026-11-28)
 

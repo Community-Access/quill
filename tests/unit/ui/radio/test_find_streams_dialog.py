@@ -765,14 +765,16 @@ def _directory_hit(name: str = "KEXP 90.3") -> Any:
 def test_a_typed_name_is_looked_up_not_scanned_and_says_which_way(d: Any, monkeypatch: Any) -> None:
     seen: list[tuple[str, bool]] = []
 
-    def find(text: str, *, safe_mode: bool, fallback: bool, on_checked: Any) -> Any:
+    def find(text: str, *, safe_mode: bool, fallback: bool, on_checked: Any, **_kw: Any) -> Any:
         seen.append((text, fallback))
         return _directory_hit()
 
     monkeypatch.setattr("quill.ui.radio.find_streams_ways.io.find", find)
     d.dlg._url_ctrl.ChangeValue("kexp")
     d.dlg._on_scan(None)
-    assert d.dlg._status.GetLabel().startswith("Looking up kexp in the public directories")
+    assert d.dlg._status.GetLabel().startswith(
+        "Looking up kexp in your station catalogue and the public directories"
+    )
     task = d.dlg._task_manager.pending.pop()
     task["on_success"](None, task["func"]())
     assert seen == [("kexp", False)]
@@ -785,7 +787,7 @@ def test_a_typed_name_is_looked_up_not_scanned_and_says_which_way(d: Any, monkey
 def test_the_setting_reaches_the_scan(d: Any, monkeypatch: Any) -> None:
     seen: list[bool] = []
 
-    def find(text: str, *, safe_mode: bool, fallback: bool, on_checked: Any) -> Any:
+    def find(text: str, *, safe_mode: bool, fallback: bool, on_checked: Any, **_kw: Any) -> Any:
         seen.append(fallback)
         return _directory_hit()
 
@@ -903,3 +905,12 @@ def test_the_sort_menu_offers_size_date_and_format_only_for_files(d: Any) -> Non
     d.dlg._choose_order("date")
     assert d.said[-1] == "Sorted by date, newest first."
     assert _texts(d)[0].endswith("2021-04-02")
+
+
+def test_a_long_scan_that_finds_streams_ends_with_the_finish_cue(d: Any, monkeypatch: Any) -> None:
+    from quill.ui.radio import find_streams_cues
+
+    clock = iter([100.0, 100.0 + 7.0])
+    monkeypatch.setattr(find_streams_cues.time, "monotonic", lambda: next(clock))
+    _scan(d, _rows())
+    assert d.sounds[-1] == str(SoundEvent.RADIO_SEARCH_DONE)

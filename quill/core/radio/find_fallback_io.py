@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from quill.core import http_client, net_public
 from quill.core.radio import find_fallback as fb
@@ -23,7 +24,7 @@ from quill.core.radio import iprd, link_finder, live_check, radio_browser, radio
 from quill.core.radio.link_finder import PageScanResult
 from quill.core.radio.page_links import PageStreamCandidate
 
-__all__ = ["FoundResult", "find", "search_directories"]
+__all__ = ["FoundResult", "find", "search_catalogue", "search_directories"]
 
 _DIRECTORY_LIMIT = 60
 
@@ -57,6 +58,23 @@ def _garden_candidates(
         return []
     found = (radio_garden.resolve(hit, fetch) for hit in hits[: radio_garden.MAX_PLAYBACK_LOOKUPS])
     return [candidate for candidate in found if candidate is not None]
+
+
+def search_catalogue(query: str, store: Any) -> list[PageStreamCandidate]:
+    """Rows from the local station catalogue for *query*: no network, no check.
+
+    *store* is a ``CatalogStore`` (or anything with ``search``); a store that is
+    missing, empty or broken answers nothing, so the directories are asked as
+    they always were.
+    """
+    if store is None or not fb.compact(query):
+        return []
+    try:
+        rows = store.search(fb.name_query(query), limit=_DIRECTORY_LIMIT * 4)
+        stations = [row.to_station(source_label="catalogue") for row in rows]
+    except Exception:  # noqa: BLE001 - a catalogue that cannot answer finds nothing
+        return []
+    return fb.catalogue_candidates(stations, query)
 
 
 def search_directories(
@@ -111,8 +129,12 @@ def find(
     safe_mode: bool,
     fallback: bool,
     on_checked: Callable[[str, live_check.Verdict], None] | None = None,
+    catalogue: Callable[[], Any] | None = None,
 ) -> FoundResult:
     """Run Find Streams for what was typed, trying the ways in order.
+
+    *catalogue* returns the local station catalogue (or ``None``). A typed name is
+    matched there first, with no network, before any directory is asked.
 
     Raises what the website scanner raises when the page cannot be read **and**
     no other way found anything, so the listener hears the real reason.
@@ -154,8 +176,13 @@ def find(
         ),
         query=query,
         fallback=fallback,
+        search_catalogue=(
+            (lambda q: search_catalogue(q, catalogue()))
+            if catalogue is not None and not safe_mode
+            else None
+        ),
     )
-    if outcome.method == fb.METHOD_DIRECTORY:
+    if outcome.method in (fb.METHOD_DIRECTORY, fb.METHOD_CATALOGUE):
         scan = PageScanResult("", "", outcome.candidates, checked=True)
         return FoundResult(scan, fb.found_by_sentence(outcome))
     if scanned:

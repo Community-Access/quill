@@ -1059,12 +1059,14 @@ def generate_radio_resumed() -> None:
 
 
 def generate_find_streams_cues() -> None:
-    """Find Streams' three cues (an idea from StreamSift, 2026-11-27).
+    """Find Streams' four cues (an idea from StreamSift, 2026-11-27).
 
     * ``radio_search_working``: one small, high, very quiet bell, played every
       two seconds during a long scan. It must be easy to stop noticing, so it is
       short and soft, and a single note with nothing to resolve.
     * ``radio_search_empty``: two bells falling a minor third, "nothing there".
+    * ``radio_search_done``: two bells climbing, played only when a long scan
+      found streams, so a listener who looked away hears that it finished.
     * ``radio_search_failed``: a low glide that drops and stops short, with a
       little noise under it, so it reads as "it broke" and never as "nothing".
       It shares no pitch with the empty cue, so the two are tellable by ear.
@@ -1072,6 +1074,9 @@ def generate_find_streams_cues() -> None:
     write_wav("radio_search_working.wav", _bell(1319, 90), vol=0.18)
     empty = _concat(_bell(659, 90), _silence(40), _bell(523, 160))
     write_wav("radio_search_empty.wav", empty, vol=0.38)
+    # The opposite of empty: two bells climbing, "done, and there is something".
+    done = _concat(_bell(659, 90), _silence(40), _bell(988, 220))
+    write_wav("radio_search_done.wav", done, vol=0.38)
 
     def drop_env(i: int, n: int) -> float:
         return adsr(i, n, ms(6), ms(30), 0.6, ms(60))

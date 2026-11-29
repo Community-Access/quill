@@ -3244,7 +3244,7 @@ Control coverage: 413 audited sites (413 helped).
 
 **organization: Custom Property Values.** Custom Property Values: every repository and every custom property, a row a repository, with unset properties said as not set. Change a repository's on its Properties, or several at once with Set Repositories' Custom Property... on the organization.
 
-**organization: Rulesets.** Rulesets: the organization's rulesets, which apply across its repositories. Alt+Enter opens one's sheet, with the repositories it covers by name or property; Delete removes it from every repository after its name is typed.
+**organization: Rulesets.** Rulesets: the organization's rulesets, which apply across its repositories. Alt+Enter opens one's sheet, with the repositories it covers by name or property; Ctrl+N makes one; Delete removes it from every repository after its name is typed.
 
 **organization: Rule Insights.** Rule Insights: recent pushes the organization's rulesets passed, blocked or let through, in every repository.
 
@@ -3781,6 +3781,10 @@ Control coverage: 413 audited sites (413 helped).
 **Download Source.** Its files, as a zip or tar.gz.
 
 **Copy Name.** Copy the branch name.
+
+**Protect Branch.** Require a pull request before changes; blocks force pushes and deletion.
+
+**Remove Protection.** Take all classic protection off the branch; asks first.
 
 **Delete Branch.** Delete the branch on GitHub.
 

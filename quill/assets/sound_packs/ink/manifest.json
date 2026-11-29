@@ -109,6 +109,7 @@
     "radio_recording_stopped": "radio_recording_stopped.wav",
     "radio_reminder": "radio_reminder.wav",
     "radio_resumed": "radio_resumed.wav",
+    "radio_search_done": "radio_search_done.wav",
     "radio_search_empty": "radio_search_empty.wav",
     "radio_search_failed": "radio_search_failed.wav",
     "radio_search_working": "radio_search_working.wav",
