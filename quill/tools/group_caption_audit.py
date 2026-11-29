@@ -199,11 +199,21 @@ def scan_source(source: str, rel: str) -> list[Finding]:
     return findings
 
 
+#: Built output is a copy of the source, not source. ``standalone/runtime/dist``
+#: holds a whole second tree of ``quill`` after ``build.ps1 runtime`` (the helper's
+#: own path no longer matches, so it was flagged), which failed this gate on any
+#: machine that had built the runtime and on none that had not.
+_BUILD_OUTPUT_DIRS = frozenset({"dist"})
+
+
 def module_paths(globs: Sequence[str]) -> list[Path]:
     seen: dict[Path, None] = {}
     for pattern in globs:
         for path in sorted(REPO_ROOT.glob(pattern)):
-            if path.suffix == ".py" and "tests" not in path.relative_to(REPO_ROOT).parts:
+            parts = path.relative_to(REPO_ROOT).parts
+            if parts[0] == "build" or _BUILD_OUTPUT_DIRS.intersection(parts):
+                continue
+            if path.suffix == ".py" and "tests" not in parts:
                 seen.setdefault(path, None)
     return list(seen)
 
