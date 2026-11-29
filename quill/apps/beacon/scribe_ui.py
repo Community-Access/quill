@@ -238,7 +238,13 @@ class BeaconScribeMixin(AppScribeMixin):
 
         path = Path(res.primary_uri)
         format_id = str((res.metadata or {}).get("scribe_format") or "")
-        said = scribe_app_host.open_elsewhere(format_id, path) if format_id else ""
+        line = self._scribe_heading_line(b, path, format_id)
+        if not format_id:
+            said = ""
+        elif line:
+            said = scribe_app_host.open_elsewhere(format_id, path, line=line)
+        else:
+            said = scribe_app_host.open_elsewhere(format_id, path)
         if not said and format_id == "epub" and scribe_app_host.editor_name() != "QUILL":
             # Lite would show the zip bytes: the person's own ebook reader, or a sentence.
             from quill.ui.scribe_entry import open_with_default_app
@@ -260,6 +266,27 @@ class BeaconScribeMixin(AppScribeMixin):
                 return
         self.store.record_open(b.beacon_id)  # type: ignore[attr-defined]
         self.announcer.say(f"Opened {b.title}")  # type: ignore[attr-defined]
+
+    def _scribe_heading_line(self, b: Any, path: Path, format_id: str) -> int | None:
+        """The line of the heading the place was saved at, for a document QUILL
+        opens as text (Word, EPUB); ``None`` for the start or when it is not found.
+        QUILL Lite has no such option and opens at the top, as the HTML opens in
+        the browser."""
+        if format_id not in ("docx", "epub"):
+            return None
+        try:
+            beacon = self.store.get_beacon(b.beacon_id)  # type: ignore[attr-defined]
+            locations = list(getattr(beacon, "locations", None) or [])
+            heading = list(locations[0].heading_path) if locations else []
+            if not heading:
+                return None
+            from quill.core.scribe.headings import heading_line
+            from quill.io.open_read import read_open_document
+
+            document, _book = read_open_document(path, path.suffix.lower())
+            return heading_line(str(document.text), heading)
+        except Exception:  # noqa: BLE001 - the place still opens, at the start
+            return None
 
     def _scribe_follow_library(self, res: Any) -> bool:
         """The file was downloaded again since: point the place at it."""

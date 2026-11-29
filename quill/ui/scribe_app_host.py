@@ -129,9 +129,10 @@ def open_in_editor(path: Path, *, line: int | None = None) -> str:
     return "QUILL Lite"
 
 
-def open_elsewhere(format_id: str, path: Path) -> str:
+def open_elsewhere(format_id: str, path: Path, *, line: int | None = None) -> str:
     """Section 9, from an app that is not an editor: Word, HTML, EPUB and BRF in
-    the editor, MP3 and DAISY in Media Player. Returns what to say, or ``""``."""
+    the editor, MP3 and DAISY in Media Player. Returns what to say, or ``""``.
+    *line* puts QUILL's cursor there (a Beacon place's saved heading)."""
     from quill.core.scribe.results import default_action, opened_phrase
 
     action = default_action(format_id)
@@ -140,7 +141,7 @@ def open_elsewhere(format_id: str, path: Path) -> str:
     if format_id in _QUILL_ONLY and editor_name() != "QUILL":
         return ""  # QUILL Lite would show an EPUB's zip bytes; the sentence says so
     if action in ("editor", "braille"):
-        where = open_in_editor(path)
+        where = open_in_editor(path, line=line) if line else open_in_editor(path)
         return opened_phrase(format_id, where) if where else ""
     if action == "player" and send_to_player(format_id, path):
         return opened_phrase(format_id, "Media Player")
