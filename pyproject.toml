@@ -54,6 +54,10 @@ dependencies = [
     "tzdata>=2026.4",
     # Native .docx reading/writing without requiring Pandoc.
     "python-docx>=1.2.0",
+    # python-docx pulls lxml in. lxml 6.2.1 was published as a source archive only
+    # (no Windows wheel for Python 3.14), so every Windows install had to compile it
+    # and failed; 2026-11-29 that broke CI for every open pull request. Skip it.
+    "lxml>=3.1.0,!=6.2.1",
     # AES-GCM for Quill Beacon's encrypted sync (apps/beacon/quillsync/crypto.py)
     # and PuTTY private-key parsing (core/ssh/putty_key.py). Hard-imported by the
     # beacon sync module, so it is a base dependency, not an optional extra.
