@@ -274,6 +274,10 @@ class PositionStore:
         if position_ms < MIN_RESUME_MS or finished:
             entries.pop(media_id, None)
         else:
+            # Pop first: assigning to an existing key keeps its old place in the
+            # dict, and the cap evicts from the front, so the book being listened
+            # to would stay "oldest" and be dropped first.
+            entries.pop(media_id, None)
             entries[media_id] = ListeningPosition(
                 media_id=media_id,
                 position_ms=max(0, int(position_ms)),
@@ -301,6 +305,7 @@ class PositionStore:
 
     def put_record(self, entity_id: str, record: dict) -> None:
         entries = self._read()
+        entries.pop(entity_id, None)  # re-insert at the end: most recently used
         entries[entity_id] = dict(record)
         self._write(entries)
 
@@ -325,8 +330,16 @@ class PositionStore:
     def _write(self, entries: dict[str, object]) -> None:
         from quill.core.storage import write_json_atomic
 
-        while len(entries) > MAX_ENTRIES:
-            entries.pop(next(iter(entries)))
+        if len(entries) > MAX_ENTRIES:
+            # Least recently updated first. The file is written with sorted keys,
+            # so insertion order does not survive a round trip: ``updated_at``
+            # is the only record of recency. A stable sort keeps ties in place.
+            def _recency(key: str) -> str:
+                entry = entries[key]
+                return str(entry.get("updated_at", "")) if isinstance(entry, dict) else ""
+
+            for key in sorted(entries, key=_recency)[: len(entries) - MAX_ENTRIES]:
+                del entries[key]
         try:
             write_json_atomic(self._path, entries)
         except OSError:

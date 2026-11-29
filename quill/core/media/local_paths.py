@@ -53,12 +53,15 @@ def remember(data_dir: Path | str, media_id: str, path: Path | str) -> None:
     if not media_id:
         return
     entries = _read(data_dir)
+    # Pop first so an update moves to the end; assigning keeps the old slot and
+    # the book in progress would be the first evicted.
+    entries.pop(media_id, None)
     entries[media_id] = str(path)
     if len(entries) > MAX_ENTRIES:
-        # dicts keep insertion order, so the oldest are simply the first.
+        # dicts keep insertion order, so the least recently used are the first.
         entries = dict(list(entries.items())[-MAX_ENTRIES:])
     try:
-        write_json_atomic(sidecar_path(data_dir), entries)
+        write_json_atomic(sidecar_path(data_dir), entries, sort_keys=False)  # order is the data
     except (OSError, TypeError, ValueError):
         return
 
@@ -88,7 +91,7 @@ def forget(data_dir: Path | str, media_id: str) -> bool:
     if entries.pop(media_id, None) is None:
         return False
     try:
-        write_json_atomic(sidecar_path(data_dir), entries)
+        write_json_atomic(sidecar_path(data_dir), entries, sort_keys=False)  # order is the data
     except (OSError, TypeError, ValueError):
         return False
     return True

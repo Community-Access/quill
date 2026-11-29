@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import ssl
 import sys
 import tempfile
 import urllib.request
@@ -392,6 +393,26 @@ def _download_piper_voice_files(
     """
     context = verified_ssl_context()
     count = len(pairs)
+    staged: list[tuple[Path, Path]] = []
+    try:
+        _stream_piper_voice_files(pairs, progress, should_cancel, context, count, staged)
+        # Only now, with every file whole, do they take their final names: a
+        # cancel or a crash can never leave a half pair that looks installed.
+        for part, final in staged:
+            os.replace(part, final)
+    finally:
+        for part, _final in staged:
+            part.unlink(missing_ok=True)
+
+
+def _stream_piper_voice_files(
+    pairs: list[tuple[str, Path]],
+    progress: ProgressCallback | None,
+    should_cancel: Callable[[], bool] | None,
+    context: ssl.SSLContext,
+    count: int,
+    staged: list[tuple[Path, Path]],
+) -> None:
     for index, (url, path) in enumerate(pairs):
         if not url.lower().startswith("https://"):
             raise PiperInstallError("The Piper voice download must use a secure (HTTPS) address.")
@@ -404,19 +425,26 @@ def _download_piper_voice_files(
             ) as resp:
                 total = int(resp.headers.get("Content-Length", 0) or 0)
                 got = 0
-                chunks: list[bytes] = []
-                while True:
-                    if should_cancel is not None and should_cancel():
-                        raise PiperInstallError("Download cancelled.")
-                    chunk = resp.read(1 << 16)
-                    if not chunk:
-                        break
-                    chunks.append(chunk)
-                    got += len(chunk)
-                    if progress is not None and total:
-                        progress((index + got / total) / count, f"Downloading {path.name}...")
+                part = path.with_name(path.name + ".part")
+                staged.append((part, path))
+                with part.open("wb") as handle:
+                    while True:
+                        if should_cancel is not None and should_cancel():
+                            raise PiperInstallError("Download cancelled.")
+                        chunk = resp.read(1 << 16)
+                        if not chunk:
+                            break
+                        handle.write(chunk)
+                        got += len(chunk)
+                        if progress is not None and total:
+                            progress((index + got / total) / count, f"Downloading {path.name}...")
+                # A server that closes early with a clean FIN ends the loop with
+                # no error; the length it promised is the only way to know.
+                if total and got != total:
+                    raise PiperInstallError(
+                        "The voice download was cut short. Check your connection and try again."
+                    )
         except PiperInstallError:
             raise
         except Exception as exc:  # noqa: BLE001 - surface a clean message
             raise PiperInstallError(f"Could not download the Piper voice: {exc}") from exc
-        path.write_bytes(b"".join(chunks))

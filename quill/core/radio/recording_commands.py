@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 from quill.core import http_client
+from quill.core.safe_filename import safe_file_stem
 from quill.core.speech.ffmpeg import find_ffprobe
 from quill.stability.redaction import format_args_for_log
 
@@ -132,7 +133,10 @@ def _sanitize_filename_component(text: str) -> str:
     """Strip characters that are invalid in a filename on any of QUILL's
     supported platforms, collapsing whitespace runs to one space."""
     cleaned = re.sub(r'[\\/:*?"<>|]+', "", text)
-    return re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    # Control characters, trailing dots, device names (CON, NUL ...) and length:
+    # the same rules the song splitter applies, in one shared helper.
+    return safe_file_stem(cleaned, fallback="")
 
 
 def build_filename(pattern: str, *, station: str, when: datetime) -> str:

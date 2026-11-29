@@ -31,6 +31,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from quill.core.safe_filename import safe_file_stem
+
 #: Sources whose bounded media QUILL may save. Each is here for a stated reason,
 #: and adding one is a rights decision rather than a convenience.
 ALLOWED_SOURCES: dict[str, str] = {
@@ -206,7 +208,7 @@ def suggested_filename(station: Any, *, url: str = "") -> str:
     read.
     """
     name = _UNSAFE_NAME.sub("", str(getattr(station, "name", "") or "").strip())
-    name = " ".join(name.split())[:120] or "download"
+    name = safe_file_stem(" ".join(name.split()), fallback="download")
     address = (url or str(getattr(station, "stream_url", "") or "")).split("?", 1)[0]
     suffix = ""
     if "." in address.rsplit("/", 1)[-1]:

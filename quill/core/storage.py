@@ -110,7 +110,14 @@ def read_json(path: Path, default: Any) -> Any:
         return default
 
 
-def write_json_atomic(path: Path, data: Any, *, base: Path | None = None) -> None:
+def write_json_atomic(
+    path: Path, data: Any, *, base: Path | None = None, sort_keys: bool = True
+) -> None:
+    """Write *data* as JSON via a temp file and ``os.replace``.
+
+    *sort_keys* is on by default so files diff cleanly; pass False when the
+    order of the keys is itself the data (a least-recently-used list).
+    """
     if base is not None:
         # Write to the *resolved* path, not the caller's original: validating one
         # path and then writing another leaves a TOCTOU gap (a symlink/``..`` in
@@ -127,7 +134,7 @@ def write_json_atomic(path: Path, data: Any, *, base: Path | None = None) -> Non
     temp_path = Path(raw_temp)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as file_handle:
-            json.dump(data, file_handle, indent=2, sort_keys=True, ensure_ascii=False)
+            json.dump(data, file_handle, indent=2, sort_keys=sort_keys, ensure_ascii=False)
             file_handle.write("\n")
             file_handle.flush()
             os.fsync(file_handle.fileno())
