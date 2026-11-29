@@ -15,6 +15,7 @@ and is left to the author's judgement.
 from __future__ import annotations
 
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -111,6 +112,22 @@ def parse_loudnorm_json(stderr: str) -> dict[str, str] | None:
     return {key: str(data[key]) for key in _LOUDNORM_KEYS}
 
 
+def wav_sample_rate(path: Path) -> int | None:
+    """The sample rate in a PCM WAV's header, or None when it cannot be read.
+
+    ``loudnorm`` resamples to 192 kHz internally and hands that rate on, so the
+    callers pin the output back to the source's own rate (``-ar``).
+    """
+    import wave
+
+    try:
+        with wave.open(str(path), "rb") as handle:
+            rate = handle.getframerate()
+    except (wave.Error, EOFError, OSError):
+        return None
+    return rate if rate > 0 else None
+
+
 def build_loudnorm_apply_command(
     ffmpeg: str, src: Path, out: Path, measured: dict[str, str]
 ) -> list[str]:
@@ -139,6 +156,13 @@ def build_loudnorm_apply_command(
         "-y",
         str(out),
     ]
+
+
+def _pin_sample_rate(args: list[str], rate: int | None) -> list[str]:
+    """Insert ``-ar <rate>`` before the output path (the last argument)."""
+    if rate is None:
+        return args
+    return [*args[:-1], "-ar", str(rate), args[-1]]
 
 
 def normalize_wav_loudness(path: Path, *, timeout_seconds: float = 1800.0) -> bool:
@@ -182,6 +206,7 @@ def normalize_wav_loudness(path: Path, *, timeout_seconds: float = 1800.0) -> bo
                     "-y",
                     str(out),
                 ]
+            args = _pin_sample_rate(args, wav_sample_rate(path))
             completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
             if completed.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
                 return False
@@ -189,7 +214,7 @@ def normalize_wav_loudness(path: Path, *, timeout_seconds: float = 1800.0) -> bo
 
             shutil.copyfile(out, path)
         return True
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         return False
 
 
