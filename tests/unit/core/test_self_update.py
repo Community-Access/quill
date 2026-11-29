@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess as _subprocess
 import sys as _sys
 import zipfile
@@ -297,3 +298,124 @@ def test_portable_helper_batch_copies_and_preserves_data(tmp_path: Path) -> None
     assert (install / "QuillRadio.exe").read_text(encoding="utf-8") == "NEW"
     assert (install / "docs" / "readme.txt").read_text(encoding="utf-8") == "hello"
     assert (install / "data" / "favorites.json").read_text(encoding="utf-8") == "keep me"
+
+
+def test_helper_batch_switches_to_utf8_before_any_path(tmp_path: Path) -> None:
+    """cmd reads the file in the OEM code page; the paths are UTF-8 (#2319)."""
+    script = build_apply_update_script(
+        pid=1,
+        mode="portable",
+        install_dir=tmp_path / "José Müller",
+        exe_path=tmp_path / "José Müller" / "app.exe",
+        log_path=tmp_path / "José Müller" / "apply.log",
+        source_dir=tmp_path / "staging" / "app",
+    )
+    lines = script.splitlines()
+    assert lines[0] == "@echo off"
+    assert lines[1] == "@chcp 65001 >nul"
+    assert "José Müller" in script
+
+
+@pytest.mark.skipif(os.name != "nt", reason="cmd.exe")
+def test_helper_batch_finds_a_non_ascii_path_when_run_for_real(tmp_path: Path) -> None:
+    import subprocess
+
+    folder = tmp_path / "José Müller"
+    folder.mkdir()
+    log = folder / "apply.log"
+    relaunch = folder / "relaunch.cmd"
+    relaunch.write_text("@exit /b 0\r\n", encoding="utf-8")
+    install = folder / "install"
+    install.mkdir()
+    source = folder / "staging" / "app"
+    source.mkdir(parents=True)
+    (source / "app.exe").write_text("NEW", encoding="utf-8")
+    script = build_apply_update_script(
+        pid=999999,
+        mode="portable",
+        install_dir=install,
+        exe_path=relaunch,
+        log_path=log,
+        source_dir=source,
+    )
+    bat = tmp_path / "h.bat"
+    bat.write_text(script, encoding="utf-8")
+    subprocess.run(
+        ["cmd.exe", "/c", str(bat)],
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        timeout=60,
+        check=False,
+    )
+    assert (install / "app.exe").read_text(encoding="utf-8") == "NEW"
+    assert "[apply] done" in log.read_text(encoding="utf-8", errors="replace")
+
+
+def test_each_helper_gets_its_own_file_and_stale_ones_are_swept(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """A long-lived on-close helper must not be rewritten by the next update (#2322)."""
+
+    class _FakeSub:
+        CREATE_NO_WINDOW = 0x08000000
+
+        @staticmethod
+        def Popen(cmd, **kwargs):
+            return object()
+
+    monkeypatch.setattr(su, "subprocess", _FakeSub)
+    stale = tmp_path / "apply-update-1-deadbeef.bat"
+    stale.write_text("old", encoding="utf-8")
+    old = stale.stat().st_mtime - 3 * 86400
+    os.utime(stale, (old, old))
+    fresh = tmp_path / "apply-update-2-cafef00d.bat"
+    fresh.write_text("running", encoding="utf-8")
+
+    first = su.write_and_launch_helper("@echo off\n", tmp_path)
+    second = su.write_and_launch_helper("@echo off\n", tmp_path)
+
+    assert first != second
+    assert first.parent == tmp_path and first.name.startswith("apply-update-")
+    assert first.read_text(encoding="utf-8").startswith("@echo off")
+    assert not stale.exists()
+    assert fresh.read_text(encoding="utf-8") == "running"
+
+
+def test_portable_update_in_a_read_only_folder_is_a_plain_error(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """Preflight before the app closes (#2321)."""
+    install = tmp_path / "app"
+    install.mkdir()
+    monkeypatch.setattr(su, "install_root_and_exe", lambda: (install, install / "a.exe"))
+    monkeypatch.setattr(su, "_probe_writable", lambda folder: False)
+    launched: list[object] = []
+    monkeypatch.setattr(su, "write_and_launch_helper", lambda *a, **k: launched.append(a))
+    with pytest.raises(su.SelfUpdateError, match="can't change"):
+        su.begin_self_update(
+            download_path=tmp_path / "x.zip",
+            portable=True,
+            app_data_dir=tmp_path / "data",
+        )
+    assert not launched
+
+
+def test_an_oserror_while_staging_becomes_a_self_update_error(monkeypatch, tmp_path: Path) -> None:
+    install = tmp_path / "app"
+    install.mkdir()
+    monkeypatch.setattr(su, "install_root_and_exe", lambda: (install, install / "a.exe"))
+
+    def _boom(self, *a, **k):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(Path, "mkdir", _boom)
+    with pytest.raises(su.SelfUpdateError, match="could not be written"):
+        su.begin_self_update(
+            download_path=tmp_path / "x.exe",
+            portable=False,
+            app_data_dir=tmp_path / "data",
+        )
+
+
+def test_probe_writable_tells_a_writable_folder_from_a_missing_one(tmp_path: Path) -> None:
+    assert su._probe_writable(tmp_path)
+    assert not su._probe_writable(tmp_path / "nope")

@@ -132,6 +132,11 @@ Name: "runtime"; Description: "Shared QuillVille runtime (Python) -- installed o
 Name: "main"; Description: "{#AppName} (required)"; Types: full compact custom; Flags: fixed
 Name: "docs"; Description: "Documentation (User Guide)"; Types: full custom
 
+[INI]
+; The app's installed version, independent of whichever shared runtime is present.
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#AppVersion}"
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version_build"; String: "{#AppVersion}+{#AppBuild}"
+
 [Files]
 ; Audio Studio's own payload is tiny: just its icon, the per-app C
 ; launcher (the portable-mode anchor), and (optionally) its docs.
@@ -164,7 +169,7 @@ Source: "..\dist\QuillAudioStudio\docs\*"; DestDir: "{app}\docs"; Components: do
 ; shared runtime dir so `python -m quill.apps.studio` finds the per-app
 ; quill package at the shared location's sitecustomize path.
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillAudioStudio.exe"; IconFilename: "{app}\quill-audio-studio.ico"; AppUserModelID: "CommunityAccess.QuillAudioStudio"; Components: main
-Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.md"; Components: docs
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillAudioStudio.exe"; IconFilename: "{app}\quill-audio-studio.ico"; AppUserModelID: "CommunityAccess.QuillAudioStudio"; Check: WantsDesktopIcon; Components: main
 
