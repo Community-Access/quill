@@ -786,6 +786,8 @@ Bundling is what makes the feature real: chapters have to answer the first time
 somebody asks, and an engine that must be downloaded first means the first
 answer is always "no chapters could be found".
 
+Outside services, the credit each one asks for, and the ffmpeg MP3 decision for chapter and clip audio are recorded in `docs/design/data-sources-and-credits.md`.
+
 ## 17. The columns are the sentence (2.0)
 
 The counterpart of Quill Radio's section 13, on the same shared machinery
