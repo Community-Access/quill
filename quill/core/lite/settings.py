@@ -529,13 +529,11 @@ def export_portable(settings: Settings) -> tuple[dict[str, object], PortabilityR
 
 
 def import_portable(raw: object) -> tuple[Settings, PortabilityReport]:
-    """The settings in *raw* this build can use, and what was different.
-
-    Applied onto the defaults rather than onto the running settings, so an
-    import is a known state rather than a merge nobody can describe afterwards.
-    """
+    """The settings in *raw* this build can use, onto defaults, and what was different."""
     known = frozenset(spec.name for spec in fields(Settings))
-    values, report = portable_import(raw, known=known, local_fields=LOCAL_SETTINGS, app="quilllite")
+    values, report = portable_import(
+        raw, known=known, local_fields=LOCAL_SETTINGS, app="quilllite", strict=True
+    )
     settings = Settings()
     for name, value in values.items():
         coerced = _coerce(getattr(settings, name), value)

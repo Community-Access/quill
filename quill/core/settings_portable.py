@@ -36,6 +36,7 @@ from typing import Any
 
 __all__ = [
     "SCHEMA_VERSION",
+    "UNMARKED",
     "PortabilityReport",
     "portable_export",
     "portable_import",
@@ -45,6 +46,11 @@ __all__ = [
 #: Bumped only when the envelope changes, never when a setting is added or
 #: removed -- the whole design here is that those are survivable.
 SCHEMA_VERSION = 1
+
+#: ``PortabilityReport.foreign_app`` for a file that does not say which app wrote
+#: it, refused by an importer that asked for ``strict`` (a bare mapping could be
+#: any app's settings).
+UNMARKED = "unmarked"
 
 
 @dataclass(frozen=True)
@@ -135,6 +141,7 @@ def portable_import(
     known: frozenset[str] | set[str],
     local_fields: frozenset[str] | set[str] = frozenset(),
     app: str = "",
+    strict: bool = False,
 ) -> tuple[dict[str, Any], PortabilityReport]:
     """``(values, report)`` -- the settings in *raw* this build can use.
 
@@ -144,6 +151,11 @@ def portable_import(
     restore that quietly takes another app's choices is not one anybody asked
     for (plan.md, settings review). A bare mapping has no app to check.
 
+    With *strict* as well, a file that does not name its app (a bare mapping, or
+    an envelope without ``app``) is refused too, as :data:`UNMARKED`: a portable
+    copy imports only what its own app wrote (2026-11-28), and a bare list of
+    names that happen to match is not evidence of that.
+
     Accepts the wrapped envelope or a bare mapping, so a file written before
     there was an envelope still imports. Never raises: a file that is not a
     settings file yields nothing to apply and a report that says so, because the
@@ -151,6 +163,10 @@ def portable_import(
     laptop -- helps nobody.
     """
     payload: Any = raw
+    if strict and app:
+        marked = isinstance(payload, dict) and isinstance(payload.get("settings"), dict)
+        if not marked or not (isinstance(payload.get("app"), str) and payload.get("app")):
+            return {}, PortabilityReport(foreign_app=UNMARKED)
     if isinstance(payload, dict) and isinstance(payload.get("settings"), dict):
         source_app = payload.get("app")
         if app and isinstance(source_app, str) and source_app and source_app != app:

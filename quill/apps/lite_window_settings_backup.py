@@ -34,6 +34,7 @@ from pathlib import Path
 import wx
 
 from quill.core.lite.settings import LOCAL_SETTINGS, export_portable, import_portable
+from quill.core.settings_portable import UNMARKED
 
 __all__ = ["DocumentSettingsBackupMixin"]
 
@@ -114,6 +115,13 @@ class DocumentSettingsBackupMixin:
             self.control.SetFocus()
             return
         settings, report = import_portable(raw)
+        if report.foreign_app == UNMARKED:
+            self._announce(
+                f"{source.name} does not say which app it came from, so QUILL Lite will not "
+                "restore it. QUILL Lite restores only its own backups. Nothing was changed."
+            )
+            self.control.SetFocus()
+            return
         if report.foreign_app:
             # Refused, not imported (plan.md, settings review): another app's
             # choices under the same names are not a QUILL Lite configuration.
