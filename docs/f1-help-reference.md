@@ -761,6 +761,10 @@ Control coverage: 350 audited sites (259 helped, 91 named-help).
 
 **Windows titled "Chapters...".** The chapter list of this episode. Enter jumps straight to the highlighted chapter; the player keeps playing from there.
 
+**Windows titled "Clip Editor...".** Trim a clip. Start and End take a typed time; Left and Right move the edge a tenth of a second, Ctrl a second, Shift five; Up and Down move a word. S snaps to a pause, W to a word. Enter saves, Escape asks first.
+
+**Windows titled "Clips...".** The clips you have made, title first and then the time and length. Enter plays the selected clip; the Applications key opens loop, edit, save the audio, copy the transcript, the quote or the link, and delete.
+
 **Windows titled "Episode Filters...".** The rules that decide where this podcast's new episodes go: keep everything except what a rule matches, or keep only what one matches. Preview tries the rules against the 50 newest episodes you already have and changes nothing. A filtered episode is never deleted -- it stays in this podcast's episode list, played mark, position and download intact; it simply does not reach your Inbox or the Play Queue by itself.
 
 **Windows titled "Episodes to Keep...".** How many downloaded episodes of this one podcast to keep before the oldest are deleted. Zero keeps all of them, and it is the downloaded audio only -- nothing leaves the episode list.
@@ -3929,6 +3933,8 @@ Control coverage: 413 audited sites (413 helped).
 
 **Allow a Blocked Secret.** When push protection stopped your push, let that one secret through: give the placeholder id git push printed and say why.
 
+**Group Alerts by Package or Rule.** This repository's open alerts grouped by package (Dependabot), rule (code scanning) or kind of secret, worst first. It only reads; it dismisses nothing.
+
 **Copilot Agent Configuration.** How Copilot's cloud agent is set up in this repository.
 
 **Copilot Review Settings.** Whether Copilot reviews pull requests here on its own, and how.
@@ -4120,6 +4126,8 @@ Control coverage: 413 audited sites (413 helped).
 **Unfollow Organization.** Stop seeing this organization in your feed.
 
 **Security Overview.** Open Dependabot, code scanning and secret scanning alerts in every repository, counted by severity, worst first.
+
+**Group Alerts by Package or Rule.** Every repository's open alerts grouped by package (Dependabot), rule (code scanning) or kind of secret: "lodash, high: in 5 repositories". It only reads; it dismisses nothing.
 
 **Copilot Plan.** The organization's Copilot seats, who may have one, and its settings.
 

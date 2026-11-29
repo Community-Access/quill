@@ -72,6 +72,23 @@ def safe_dialog_filename(name: str, *, suffix: str = "", fallback: str = "Untitl
 _RUNNING_APP_DATA_DIR: Callable[[], Path] | None = None
 
 
+#: Set by a portable QUILL Lite: every question "where is QUILL's data folder"
+#: is answered from inside the bundle, never from the host's ``%APPDATA%\Quill``.
+_CONFINED_APP_DATA_DIR: Callable[[], Path] | None = None
+
+
+def confine_app_data_dir(provider: Callable[[], Path] | None) -> None:
+    """Make :func:`app_data_dir` answer with *provider*, whatever the storage mode.
+
+    A portable copy is restricted to its own data (decided 2026-11-28), so a
+    ``storage-mode.json`` in the bundle that says ``appdata`` or ``custom`` must
+    not send shared code (sound settings, App Sounds, family preferences) to the
+    installed app's folder. ``None`` lifts the confinement.
+    """
+    global _CONFINED_APP_DATA_DIR
+    _CONFINED_APP_DATA_DIR = provider
+
+
 def use_running_app_data_dir(provider: Callable[[], Path] | None) -> None:
     """Declare where the *running* app keeps its data. Called once, at startup.
 
@@ -117,6 +134,9 @@ def running_app_data_dir() -> Path:
 
 
 def app_data_dir() -> Path:
+    confined = _CONFINED_APP_DATA_DIR
+    if confined is not None:
+        return confined()
     override = os.environ.get("QUILL_DATA_DIR")
     if override and _DEV_BUILD:
         resolved = Path(override).expanduser().resolve()
