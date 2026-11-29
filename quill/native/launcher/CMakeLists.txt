@@ -105,11 +105,9 @@ if(WIN32)
     set(HAVE_PRODUCT_ICON OFF)
     if(DEFINED PRODUCT_ICON AND EXISTS "${PRODUCT_ICON}")
         set(HAVE_PRODUCT_ICON ON)
-        # Convert the path the user passed to a Windows backslash form
-        # for the .rc file. The .rc compiler is a Windows tool, so
-        # forward slashes work in practice, but backslashes are
-        # what RC expects in resource-string fields.
-        file(TO_NATIVE_PATH "${PRODUCT_ICON}" PRODUCT_ICON_PATH)
+        # A string in an .rc file is C-escaped: "D:\quill\standalone" loses its
+        # backslashes (RC2135, file not found). RC accepts forward slashes.
+        file(TO_CMAKE_PATH "${PRODUCT_ICON}" PRODUCT_ICON_PATH)
     endif()
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/version.rc.in
