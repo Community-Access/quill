@@ -44,7 +44,10 @@ def three_way_note(
     if not remote:
         return local, None
     merged_lines = list(difflib.ndiff(local.splitlines(), remote.splitlines()))
-    merged = "\n".join(_resolve_line(line) for line in merged_lines)
+    # ndiff's "? " lines are intra-line hints, not text: keeping them wrote a
+    # literal marker line into the note.
+    kept = [line for line in merged_lines if not line.startswith("? ")]
+    merged = "\n".join(_resolve_line(line) for line in kept)
     if "<<<<<<" in merged:
         conflict = Conflict(
             entity_id=entity_id,

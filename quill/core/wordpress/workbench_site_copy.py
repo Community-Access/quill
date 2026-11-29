@@ -43,6 +43,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.menu_swap import delete_menu_items, rolled_back_on_error
 from quill.core.wordpress.site import kind_route, raw_text, rendered
 from quill.core.wordpress.workbench_site_copy_order import ALREADY_THERE, ordered, term_id
 
@@ -550,33 +551,33 @@ def _copy_menu_links(
 ) -> None:
     if not menu_id:
         return
-    if line.action == "replace":
-        for old in _menu_items(target, menu_id):
-            target.delete(f"wp/v2/menu-items/{int(old.get('id', 0))}", force=True)
+    old = list(_menu_items(target, menu_id)) if line.action == "replace" else []
     made: dict[int, int] = {}
-    for item in _menu_items(source, int(raw.get("id", 0) or 0)):
-        body: dict[str, Any] = {
-            "title": _title(item),
-            "menus": menu_id,
-            "menu_order": int(item.get("menu_order", 0) or 0),
-            "status": "publish",
-            "parent": made.get(int(item.get("parent", 0) or 0), 0),
-        }
-        there = _menu_object(source, target, item)
-        if there:
-            body.update({
-                "type": item.get("type"),
-                "object": item.get("object"),
-                "object_id": there,
-            })
-        else:
-            body.update({
-                "type": "custom",
-                "url": rewrite_links(str(item.get("url", "") or ""), source_url, target_url),
-            })
-        answer = target.post("wp/v2/menu-items", body)
-        if isinstance(answer, dict):
-            made[int(item.get("id", 0) or 0)] = int(answer.get("id", 0) or 0)
+    with rolled_back_on_error(target, made):
+        for item in _menu_items(source, int(raw.get("id", 0) or 0)):
+            body: dict[str, Any] = {
+                "title": _title(item),
+                "menus": menu_id,
+                "menu_order": int(item.get("menu_order", 0) or 0),
+                "status": "publish",
+                "parent": made.get(int(item.get("parent", 0) or 0), 0),
+            }
+            there = _menu_object(source, target, item)
+            if there:
+                body.update({
+                    "type": item.get("type"),
+                    "object": item.get("object"),
+                    "object_id": there,
+                })
+            else:
+                body.update({
+                    "type": "custom",
+                    "url": rewrite_links(str(item.get("url", "") or ""), source_url, target_url),
+                })
+            answer = target.post("wp/v2/menu-items", body)
+            if isinstance(answer, dict):
+                made[int(item.get("id", 0) or 0)] = int(answer.get("id", 0) or 0)
+    delete_menu_items(target, old)
 
 
 def _menu_object(source: WordPressApi, target: WordPressApi, item: Mapping[str, Any]) -> int:

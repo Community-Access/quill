@@ -382,23 +382,38 @@ def menu_copy(
                 return Outcome(site, name, False, "the site did not make the menu")
         else:
             menu_id = int(mine.get("id", 0) or 0)
-            for item in mine.get("items") or []:
-                api.delete(f"wp/v2/menu-items/{item['id']}", force=True)
+        # The old items go last: if anything below fails, what the site had is
+        # still there (a failure used to leave the live menu empty or half-built).
+        old_ids = [int(item["id"]) for item in (mine.get("items") or [])] if mine else []
         new_ids: dict[int, int] = {}
-        for item in winner.get("items") or []:
-            body: dict[str, Any] = {
-                "title": item["title"],
-                "url": rehost(item["url"], str(winner.get("home", "")), target_home),
-                "type": "custom",
-                "status": "publish",
-                "menus": menu_id,
-                "menu_order": item["order"],
-            }
-            if item.get("parent") in new_ids:
-                body["parent"] = new_ids[item["parent"]]
-            made = api.post("wp/v2/menu-items", body)
-            if isinstance(made, dict) and made.get("id"):
-                new_ids[item["id"]] = int(made["id"])
+        try:
+            for item in winner.get("items") or []:
+                body: dict[str, Any] = {
+                    "title": item["title"],
+                    "url": rehost(item["url"], str(winner.get("home", "")), target_home),
+                    "type": "custom",
+                    "status": "publish",
+                    "menus": menu_id,
+                    "menu_order": item["order"],
+                }
+                if item.get("parent") in new_ids:
+                    body["parent"] = new_ids[item["parent"]]
+                made = api.post("wp/v2/menu-items", body)
+                if isinstance(made, dict) and made.get("id"):
+                    new_ids[item["id"]] = int(made["id"])
+        except (WordPressApiError, KeyError, TypeError, ValueError) as exc:
+            for created in new_ids.values():  # best effort: leave the old menu as it was
+                try:
+                    api.delete(f"wp/v2/menu-items/{created}", force=True)
+                except WordPressApiError:
+                    pass
+            if isinstance(exc, WordPressApiError):
+                raise
+            raise WordPressApiError(
+                f"the winner's menu has an item the site cannot take ({exc}); nothing was changed"
+            ) from exc
+        for old in old_ids:
+            api.delete(f"wp/v2/menu-items/{old}", force=True)
     except WordPressApiError as exc:
         return Outcome(site, name, False, exc.plain or str(exc))
     count = len(winner.get("items") or [])
