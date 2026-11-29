@@ -24,6 +24,8 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, render_template
 
+from app.models import FeatureFlag, db
+from app.prompts import CATALOGUE, SHIPPED_FEATURES
 from app.public_stats import gather
 
 bp = Blueprint("public", __name__)
@@ -33,6 +35,24 @@ bp = Blueprint("public", __name__)
 def landing():
     return render_template(
         "public/landing.html",
+        features=_features_on_offer(),
         stats=gather(current_app),
         connect_url=f"{current_app.config['PUBLIC_BASE_URL'].rstrip('/')}/connect",
     )
+
+
+def _features_on_offer() -> list[dict]:
+    """What the page lists under "What it does": the shipped features that are
+    switched on, from the same catalogue ``/v1/config`` gives the editors.
+
+    The page used to name five features by hand, which went stale as the list
+    grew to seventeen. One read of the small flags table; a feature with no row
+    is on, as in ``/v1/config``. A pause of the whole service is the banner's
+    job, not this list's.
+    """
+    flags = {row.feature: row.enabled for row in db.session.query(FeatureFlag)}
+    return [
+        CATALOGUE[feature]
+        for feature in SHIPPED_FEATURES
+        if feature in CATALOGUE and flags.get(feature, True)
+    ]

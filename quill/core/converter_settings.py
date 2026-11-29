@@ -119,9 +119,11 @@ def settings_path(data_dir: Path | None = None) -> Path:
 
 def load(data_dir: Path | None = None) -> ConverterSettings:
     """The remembered choices, or the defaults when there are none."""
-    from quill.core.storage import read_json
+    from quill.core.settings_recovery import read_json_keeping
 
-    return ConverterSettings.from_json(read_json(settings_path(data_dir), {}))
+    return ConverterSettings.from_json(
+        read_json_keeping(settings_path(data_dir), app="Quill Converter")
+    )
 
 
 def save(settings: ConverterSettings, data_dir: Path | None = None) -> bool:

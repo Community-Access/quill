@@ -10,7 +10,10 @@
 //     VERSIONINFO at the OS layer) and the AV-replacement identity
 //     (the heuristic that used to flag "repackaged pythonw.exe" sees
 //     a launcher with the right product name now) both depend on this.
-//   - An optional icon group, when -DPRODUCT_ICON points at a real .ico.
+//   - An optional icon group, when -DPRODUCT_ICON points at a real .ico
+//     (CMake turns that into HAVE_PRODUCT_ICON below: PRODUCT_ICON itself is a
+//     CMake variable, never a resource-compiler macro, so testing it here left
+//     every launcher without its icon).
 //     The icon is also visible in the taskbar / Alt-Tab and to bundlers
 //     that read the exe's embedded icon as the user-facing icon.
 //
@@ -49,7 +52,9 @@ BEGIN
     END
 END
 
-#ifdef PRODUCT_ICON
+// Defined by configure_file when the icon exists (see CMakeLists.txt).
+#cmakedefine HAVE_PRODUCT_ICON 1
+#ifdef HAVE_PRODUCT_ICON
 // ICON_GROUP resource: the user-facing icon shown in the taskbar,
 // Alt-Tab, the Explorer "type" column, and the Inno Setup installer's
 // source for the program icon. The numeric ID (101) is a stable

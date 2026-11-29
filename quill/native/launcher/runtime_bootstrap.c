@@ -257,12 +257,13 @@ int ql_bootstrap_runtime(const char *display_name, const char *runtime_url) {
     HRESULT hr = URLDownloadToFileW(NULL, wurl, dest, 0, &cb.iface);
     ql_progress_destroy(&progress);
     if (FAILED(hr)) {
+        DeleteFileW(dest); /* a partial download is not left in %TEMP% */
         MessageBoxA(NULL,
             "The QuillVille Runtime could not be downloaded. Please check your "
             "internet connection and try again, or install the runtime manually "
             "from the QuillVille releases page.",
             display_name, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
-        return 1;
+        return QL_BOOTSTRAP_REPORTED;
     }
 
     /* 3. Run the installer and wait. Inno shows its own accessible progress. */
@@ -274,7 +275,13 @@ int ql_bootstrap_runtime(const char *display_name, const char *runtime_url) {
     sei.lpFile = dest;
     sei.nShow = SW_SHOWNORMAL;
     if (!ShellExecuteExW(&sei) || !sei.hProcess) {
-        return 1;
+        DeleteFileW(dest); /* the installer could not run: do not leave it behind */
+        MessageBoxA(NULL,
+            "The QuillVille Runtime was downloaded but its installer could not "
+            "be started. Please try again, or install the runtime manually "
+            "from the QuillVille releases page.",
+            display_name, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+        return QL_BOOTSTRAP_REPORTED;
     }
     WaitForSingleObject(sei.hProcess, INFINITE);
     DWORD code = 1;

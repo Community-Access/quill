@@ -116,6 +116,10 @@ in either program works in both. It does nothing if QUILL is not installed.
 **Share QUILL's dictionary of taught words** is off. It works the same way for
 spelling: a word you teach in either editor is known to both.
 
+In the portable copy both switches are off and cannot be turned on. A portable
+copy keeps to its own folder, so it never reads or writes the QUILL on the
+computer you plug it into.
+
 #### Clipboard and updates
 
 **Keep everything I copy in the clip library** is off. Turn it on and every

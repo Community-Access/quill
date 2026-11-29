@@ -32,7 +32,7 @@ class DocumentWordsMixin:
         app = self.app  # type: ignore[attr-defined]
         document_path: Path | None = getattr(self, "path", None)
         personal_dir = spelling_mod.dictionary_dir(app.settings, app.data_dir)
-        shared = bool(getattr(app.settings, "share_quill_dictionary", False))
+        shared = spelling_mod.sharing_quill_dictionary(app.settings)
         lines: list[str] = []
         try:
             personal = len(load_scope_dictionary("personal", document_path, None, personal_dir))
