@@ -4,7 +4,8 @@ A mixin for :class:`quill.ui.radio.link_finder_dialog.LinkFinderDialog`, kept
 apart under GATE-11. The order and the sentences are
 :mod:`quill.core.radio.find_fallback`; this is the part that touches the window:
 
-* a name typed in the address box is looked up in the public directories
+* a name typed in the address box is matched in the local station catalogue
+  (no network), then looked up in the public directories if that holds nothing,
   instead of being sent to the website scanner;
 * when that name is one of the recent websites, it asks first whether to check
   that site again (Yes scans it, No looks the name up);
@@ -19,7 +20,10 @@ from typing import Any
 from quill.core.radio import find_fallback as fb
 from quill.core.radio import find_fallback_io as io
 
-LOOKING_UP = "Looking up {name} in the public directories and checking what it finds..."
+LOOKING_UP = (
+    "Looking up {name} in your station catalogue and the public directories "
+    "and checking what it finds..."
+)
 
 
 class WaysMixin:
@@ -65,4 +69,11 @@ class WaysMixin:
             safe_mode=self._safe_mode,
             fallback=self._fallback_on(),
             on_checked=on_checked,
+            catalogue=self._catalogue,
         )
+
+    def _catalogue(self) -> Any:
+        """The local station catalogue, or None when it is off or unavailable."""
+        from quill.ui.radio.catalog_ui import catalog_for
+
+        return catalog_for(self._host)

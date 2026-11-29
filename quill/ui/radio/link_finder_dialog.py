@@ -235,25 +235,6 @@ class LinkFinderDialog(FindMixin, LastResultsMixin, CuesMixin, WaysMixin, Tracks
             self._candidates, self._list.shown, self._page_title, self._favicon_url
         )
 
-    # -- saying things ----------------------------------------------------------
-
-    def _say(self, text: str) -> None:
-        """Show *text* in the status line and say it, once."""
-        self._status.SetLabel(text)
-        self._announce(text)
-
-    def _say_after(self, text: str, sound: str = "", *, show: bool = True) -> None:
-        """Say *text* once the focus change before it has been read; with
-        *show*, put it in the status line too (a scan sets its own, fuller one)."""
-        if not text:
-            return
-        if show:
-            self._status.SetLabel(text)
-        if sound:
-            self._wx.CallAfter(self._announce, text, sound=sound)
-        else:
-            self._wx.CallAfter(self._announce, text)
-
     # -- scanning ---------------------------------------------------------------
 
     def _on_scan(self, _event: object) -> None:
@@ -357,14 +338,26 @@ class LinkFinderDialog(FindMixin, LastResultsMixin, CuesMixin, WaysMixin, Tracks
             return
         self._candidates = candidates
         self._rows = view.distinct_rows(candidates)
-        self._refill(sentence, keep="", keep_selected=False, show=False)
+        self._refill(
+            sentence,
+            keep="",
+            keep_selected=False,
+            show=False,
+            sound=self._outcome_sound(failed=False, found=len(candidates)),
+        )
         # Remembered after the refill, so the list is read first (FUX-04).
         self._address.remember(self._page_url, candidates)
         self._remember_last()
         self._reopen_btn.Enable(True)
 
     def _refill(
-        self, sentence: str, *, keep: str, keep_selected: bool = True, show: bool = True
+        self,
+        sentence: str,
+        *,
+        keep: str,
+        keep_selected: bool = True,
+        show: bool = True,
+        sound: str = "",
     ) -> None:
         """Freeze, refill keeping *keep*, thaw, focus the list, then say *sentence*."""
         if self._wx.Window.FindFocus() is self._results and self._sort_btn.IsEnabled():
@@ -384,7 +377,7 @@ class LinkFinderDialog(FindMixin, LastResultsMixin, CuesMixin, WaysMixin, Tracks
         finally:
             self.dialog.Thaw()
         self._results.SetFocus()
-        self._say_after(sentence, show=show)
+        self._say_after(sentence, sound, show=show)
 
     # -- buttons that follow the rows --------------------------------------------
 

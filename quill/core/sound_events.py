@@ -174,6 +174,11 @@ class SoundEvent(StrEnum):
     RADIO_SEARCH_EMPTY = "radio_search_empty"
     RADIO_SEARCH_FAILED = "radio_search_failed"
     RADIO_SEARCH_WORKING = "radio_search_working"
+    #: A long Find Streams scan that found streams (2026-11-28): two bells
+    #: climbing, the opposite of RADIO_SEARCH_EMPTY, so a listener who started a
+    #: scan and moved on knows it is finished and worth coming back to. A short
+    #: scan makes no sound: the list arriving, focused, is its answer.
+    RADIO_SEARCH_DONE = "radio_search_done"
     CAST_EPISODE_FINISHED = "cast_episode_finished"
     #: The four outcomes of a one-key action in QUILL Cast (qc.md 18.7), under
     #: Cast's own action_feedback choice; failures use ERROR.
