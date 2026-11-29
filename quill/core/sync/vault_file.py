@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import base64
 import json
+import os
+import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -116,7 +118,25 @@ def create(remote_dir: Path | str, phrase: str) -> VaultInfo:
     envelope["version"] = VAULT_VERSION
     envelope["check"] = _check_value(key)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
+    # Written to a private name and linked into place: the target appears whole
+    # or not at all (a sync client never uploads half a vault), and os.link
+    # refuses to replace one, so two machines creating the same folder at the
+    # same moment cannot both win.
+    staged = path.with_name(f".{path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    staged.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
+    try:
+        os.link(staged, path)
+    except FileExistsError as error:
+        raise VaultError(
+            "That folder is already set up for syncing. Enter its recovery "
+            "phrase instead of making a new one."
+        ) from error
+    except OSError:
+        # A filesystem without hard links: fall back to an atomic replace.
+        os.replace(staged, path)
+        return VaultInfo(key=key, created=True)
+    finally:
+        staged.unlink(missing_ok=True)
     return VaultInfo(key=key, created=True)
 
 
