@@ -542,16 +542,14 @@ def test_a_named_set_is_one_row_with_its_documents_under_it(
 
 
 def test_enter_on_a_set_opens_set_details_and_on_a_document_the_result(
-    controller: Any, isolated: Path, monkeypatch: pytest.MonkeyPatch
+    controller: Any, isolated: Path, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
 ) -> None:
-    import wx
-
     from quill.ui.scribe_conversions_window import ScribeConversionsWindow
 
     made, jobs = _named_set(controller, isolated, q.DONE, q.DONE)
     window = ScribeConversionsWindow(None, controller)
     opened: list[str] = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a: fn(*a))
+    wx_call_after()
     monkeypatch.setattr(controller, "open_set_details", lambda set_id, _p: opened.append(set_id))
     try:
         window.tree.SelectItem(window._items[f"set:{made.id}"])
