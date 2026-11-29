@@ -1,4 +1,4 @@
-"""Alert-source health, per source and per place (Quill Weather 2.3.0).
+"""Alert-source health, per source and per place (Quill Weather 3.0.0).
 
 ``feed_health`` answers "could Quill Weather check this place for alerts at
 all?". When several services can speak for a place (the National Weather

@@ -1,4 +1,4 @@
-"""Reviewed egress for the keyless Weather sources (Quill Weather 2.3.0).
+"""Reviewed egress for the keyless Weather sources (Quill Weather 3.0.0).
 
 Split out of ``network_egress_entries`` under GATE-11 (extract, never rebaseline).
 The shared Weather chokepoint ``http_json`` keeps its entry there; the raw-reply

@@ -1,4 +1,4 @@
-"""Coverage routing and the general CAP reader (Quill Weather 2.3.0)."""
+"""Coverage routing and the general CAP reader (Quill Weather 3.0.0)."""
 
 from __future__ import annotations
 

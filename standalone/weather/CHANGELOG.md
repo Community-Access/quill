@@ -5,9 +5,14 @@ detailed version of this changelog lives in `docs/CHANGELOG.md` (and its HTML
 and EPUB twins) and ships with the app.
 
 Quill Weather shares weather code with Quill Radio, but the two release and
-update independently. This version history begins with 2.2.0.
+update independently. This version history begins with 2.2.0, a number that was never released; 3.0.0 is the first public release.
 
 ## Unreleased
+
+**Quill Weather 3.0.0 is the first public release.** The earlier 2.x numbers
+(2.2.0, 2.2.1 and 2.3.0) were used while the app was built and never released,
+so there is no 2.x history to upgrade from; the sections below that carry those
+numbers record how the app was built.
 
 - **Watch a whole US forecast zone or county** (2026-11-28). In **Add Location**,
   type a National Weather Service zone or county code such as `MDZ013` (a
