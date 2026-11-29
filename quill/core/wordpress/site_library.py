@@ -326,6 +326,17 @@ def _field(taxonomy: str) -> str:
     return "categories" if taxonomy == "category" else "tags"
 
 
+def _failed_count(answers: list[dict[str, Any]], count: int) -> int:
+    """How many of *count* batched requests did not come back 2xx."""
+    failed = 0
+    for index in range(count):
+        answer = answers[index] if index < len(answers) else {}
+        status = int(answer.get("status", 0) or 0)
+        if not 200 <= status < 300:
+            failed += 1
+    return failed
+
+
 def convert_term(api: WordPressApi, term: Term) -> tuple[Term, int]:
     """Category to tag, or tag to category: same name, same posts, old one deleted.
 
@@ -359,10 +370,17 @@ def convert_term(api: WordPressApi, term: Term) -> tuple[Term, int]:
             "path": f"/wp/v2/posts/{int(raw['id'])}",
             "body": {old_field: old_ids, new_field: new_ids},
         })
+    moved = len(requests)
     if requests:
-        api.batch(requests)
+        failed = _failed_count(api.batch(requests), len(requests))
+        if failed:
+            # Deleting the term now would strip it from the posts that did not move.
+            raise WordPressApiError(
+                f"{failed} of {len(requests)} posts could not be moved, so the old "
+                f"{term.taxonomy} was kept. Nothing was deleted."
+            )
     delete_term(api, term.taxonomy, term.id)
-    return new, len(requests)
+    return new, moved
 
 
 def unused(terms: list[Term], *, keep: int = 0) -> list[Term]:
@@ -373,14 +391,14 @@ def unused(terms: list[Term], *, keep: int = 0) -> list[Term]:
 def delete_terms(api: WordPressApi, terms: list[Term]) -> int:
     if not terms:
         return 0
-    api.batch([
+    answers = api.batch([
         {
             "method": "DELETE",
             "path": f"/{taxonomy_route(t.taxonomy, api)}/{t.id}?force=true",
         }
         for t in terms
     ])
-    return len(terms)
+    return len(terms) - _failed_count(answers, len(terms))
 
 
 def default_category(api: WordPressApi) -> int:

@@ -24,12 +24,13 @@ Pure model code -- no ``wx`` imports.
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.migration_backup import backup_before_migration, backup_corrupt_file
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -91,8 +92,14 @@ def load_with_migration[T](
     if not path.exists():
         return default()
     try:
-        raw = read_json(path, default=None)
-    except (ValueError, OSError):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except OSError:
+        # A sharing violation or antivirus lock is not a corrupt file: leave it
+        # exactly as it is (no quarantine, no canonical rewrite) and run on
+        # defaults in memory, so the real settings are still there next launch.
+        logger.warning("%s could not be read right now; using defaults this run", path)
+        return default()
+    except ValueError:
         raw = None
     if not isinstance(raw, dict):
         # A file that exists but does not parse (malformed JSON or the wrong

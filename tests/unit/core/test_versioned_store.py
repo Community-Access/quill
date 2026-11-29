@@ -67,3 +67,24 @@ def test_legacy_file_is_migrated_and_backed_up(
     backups = list((tmp_path / "migration-backups").glob("toy-v1-*.json"))
     assert len(backups) == 1
     assert json.loads(backups[0].read_text(encoding="utf-8")) == legacy
+
+
+def test_a_locked_file_is_not_treated_as_corrupt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # An antivirus/sync-client lock at startup must not quarantine the real
+    # settings or let defaults overwrite them (review #2233).
+    path = tmp_path / "toy.json"
+    path.write_text(json.dumps({"schema_version": 2, "value": 7}), encoding="utf-8")
+    real_read_text = Path.read_text
+
+    def locked(self: Path, *args: object, **kwargs: object) -> str:
+        if self == path:
+            raise PermissionError("sharing violation")
+        return real_read_text(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", locked)
+    assert _load(path) == 0  # defaults in memory this run
+    monkeypatch.undo()
+    assert json.loads(path.read_text(encoding="utf-8"))["value"] == 7  # file untouched
+    assert [p.name for p in tmp_path.iterdir()] == ["toy.json"]  # nothing quarantined

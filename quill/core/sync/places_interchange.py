@@ -153,7 +153,9 @@ def sync_interchange(
         try:
             from quill.core.podcasts.subscriptions import load_library
 
-            library = load_library(Path(data_dir))
+            # strict: a library that cannot be read is not an empty one -- an empty read
+            # would tombstone every subscription and unfollow them on every device.
+            library = load_library(Path(data_dir), strict=True)
         except Exception as error:  # noqa: BLE001 - a sentence, never a traceback
             report.problems.append(f"The podcast library could not be read: {error}")
             return report
