@@ -12,8 +12,6 @@ import os
 import subprocess
 from collections.abc import Mapping, Sequence
 
-from quill.stability.redaction import format_args_for_log
-
 logger = logging.getLogger(__name__)
 
 
@@ -62,7 +60,8 @@ def run_subprocess_safely(
     # H-1: log only the redacted form of the args list so secrets
     # (API keys, Authorization headers, etc.) never reach quill.log
     # and therefore never reach the crash bundle.
-    safe_args = format_args_for_log(arg_list)
+    # Executable name and argument count only: the arguments themselves never reach the log.
+    safe_args = f"{os.path.basename(str(arg_list[0]))} ({len(arg_list) - 1} args)"
     logger.info(
         "Running subprocess %s timeout=%s cwd=%s",
         safe_args,
@@ -139,7 +138,8 @@ def spawn_subprocess_safely(
         raise ValueError("spawn_subprocess_safely requires a non-empty args sequence")
     if cwd is not None and not os.path.isdir(cwd):
         raise ValueError(f"cwd must be an existing directory: {cwd!r}")
-    safe_args = format_args_for_log(arg_list)
+    # Executable name and argument count only: the arguments themselves never reach the log.
+    safe_args = f"{os.path.basename(str(arg_list[0]))} ({len(arg_list) - 1} args)"
     logger.info("Starting subprocess %s cwd=%s", safe_args, cwd)
     extra_kwargs: dict = {}
     if os.name == "nt":
