@@ -43,7 +43,9 @@ from typing import Any
 
 import wx
 
+from quill.apps.lite_cli import parse_args as _parse_args
 from quill.apps.lite_recovery import LiteRecoveryMixin
+from quill.apps.lite_scribe_send_to import LiteScribeSendToMixin
 from quill.apps.lite_services import LiteServicesMixin
 from quill.apps.lite_session import LiteSessionMixin
 from quill.apps.lite_settings_persistence import LiteSettingsPersistenceMixin
@@ -86,6 +88,7 @@ _INBOX_POLL_MS = 500
 class QuillLiteApp(
     LiteWindowsMixin,
     LiteRecoveryMixin,
+    LiteScribeSendToMixin,
     LiteSessionMixin,
     LiteServicesMixin,
     LiteSettingsPersistenceMixin,
@@ -97,9 +100,13 @@ class QuillLiteApp(
 
     app_name = APP_NAME
 
-    def __init__(self, paths: list[Path], mode: str | None) -> None:
+    def __init__(
+        self, paths: list[Path], mode: str | None, scribe_paths: list[Path] | None = None
+    ) -> None:
         self._init_startup_timing()
         self._initial_paths = paths
+        #: Files Explorer's Send To sent to Scribe for Documents (--scribe).
+        self._initial_scribe = list(scribe_paths or [])
         self._initial_mode = mode
         self.frames: list[DocumentFrame] = []
         self.active_frame: DocumentFrame | None = None
@@ -216,6 +223,8 @@ class QuillLiteApp(
         # Everything that opens from here on is somebody's doing, and says so.
         self.starting_up = False
         inbox_mod.claim_instance_marker()
+        for path in self._initial_scribe:
+            self.scribe_send_to_request(path)  # gathered into one Convert dialog
         self._startup_phase("editor ready")
         wx.CallLater(300, self.shell.say_if_empty)  # nothing opened: how to begin (FUX-09)
         call_after = getattr(wx, "CallAfter", None)
@@ -468,13 +477,18 @@ class QuillLiteApp(
             return
         for line in inbox_mod.read_requests():
             if self.shutting_down:
-                if line in {inbox_mod.NEW_DEFAULT, inbox_mod.NEW_RICH, inbox_mod.NEW_PLAIN}:
+                if line.startswith(inbox_mod.SCRIBE_PREFIX):
+                    sent = Path(line[len(inbox_mod.SCRIBE_PREFIX) :])
+                    inbox_mod.post_request([sent], None, scribe=True)
+                elif line in {inbox_mod.NEW_DEFAULT, inbox_mod.NEW_RICH, inbox_mod.NEW_PLAIN}:
                     mode = line.partition(":")[2] or None
                     inbox_mod.post_request([], mode)
                 else:
                     inbox_mod.post_request([Path(line)], None)
                 continue
-            if line == inbox_mod.NEW_DEFAULT:
+            if line.startswith(inbox_mod.SCRIBE_PREFIX):
+                self.scribe_send_to_request(Path(line[len(inbox_mod.SCRIBE_PREFIX) :]))
+            elif line == inbox_mod.NEW_DEFAULT:
                 self.new_window(self.settings.default_mode)
             elif line == inbox_mod.NEW_RICH:
                 self.new_window(RICH)
@@ -510,42 +524,6 @@ def _allow_foreground(pid: int) -> None:
         ctypes.windll.user32.AllowSetForegroundWindow(pid)
     except Exception:  # noqa: BLE001 - a focus courtesy must never block a launch
         pass
-
-
-def _parse_args(argv: list[str]) -> tuple[list[Path], str | None, bool, bool]:
-    """``(paths, mode, check, new_instance)`` from the command line."""
-    paths: list[Path] = []
-    mode: str | None = None
-    check = False
-    new_instance = False
-    for arg in argv:
-        if arg == "--check":
-            check = True
-        elif arg == "--rich":
-            mode = RICH
-        elif arg == "--plain":
-            mode = PLAIN
-        elif arg == "--new-instance":
-            new_instance = True
-        elif arg in {"-h", "--help", "/?"}:
-            print(_USAGE)
-            raise SystemExit(0)
-        else:
-            paths.append(Path(arg))
-    return paths, mode, check, new_instance
-
-
-_USAGE = f"""{APP_NAME} {APP_VERSION} -- a notepad-scale editor built for screen readers.
-
-  quill-lite [--rich | --plain] [file ...]
-
-  --rich    open a new rich text window as well as any files named
-  --plain   open a new plain text window as well as any files named
-  --check   write a diagnostic to the data folder and exit without a window
-  --new-instance
-            open a second QUILL Lite window with its own document numbering,
-            instead of handing the files to the copy that is already running
-"""
 
 
 def main() -> int:
@@ -590,7 +568,7 @@ def main() -> int:
     # somebody's queued change.
     apply_pending_at_launch()
 
-    paths, mode, check, new_instance = _parse_args(translate_notepad_argv(sys.argv[1:]))
+    paths, mode, check, new_instance, scribe = _parse_args(translate_notepad_argv(sys.argv[1:]))
     if check:
         from quill.apps.lite_check import run_check
 
@@ -601,7 +579,7 @@ def main() -> int:
     checker = wx.SingleInstanceChecker(f"{APP_ID}-{wx.GetUserId()}")
     if checker.IsAnotherRunning() and not new_instance:
         _allow_foreground(inbox_mod.running_instance_pid())
-        if inbox_mod.post_request(paths, mode):
+        if inbox_mod.post_request(paths, mode, scribe=scribe):
             return 0
         # The handover failed (a read-only or full profile). Opening a second
         # process is worse than nothing but far better than a launch that
@@ -613,7 +591,7 @@ def main() -> int:
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
-    app = QuillLiteApp(paths, mode)
+    app = QuillLiteApp([], mode, paths) if scribe else QuillLiteApp(paths, mode)
     try:
         app.MainLoop()
     finally:

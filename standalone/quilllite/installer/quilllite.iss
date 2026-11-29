@@ -214,6 +214,10 @@ Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Co
 Name: "{group}\{#AppName} GitHub Guide"; Filename: "{app}\docs\github-guide\lite-github-guide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillLite.exe"; IconFilename: "{app}\quill-lite.ico"; AppUserModelID: "CommunityAccess.QuillLite"; Check: WantsDesktopIcon; Components: main
+; Explorer's Send To > Convert with Scribe for Documents (Scribe PRD 8.10), opt-in:
+; QUILL Lite starts (or the one running comes forward) with the files and opens
+; the Convert dialog, which shows what will be sent and asks before anything is.
+Name: "{usersendto}\Convert with Scribe for Documents in {#AppName}"; Filename: "{app}\QuillLite.exe"; Parameters: "--scribe"; WorkingDir: "{app}"; IconFilename: "{app}\quill-lite.ico"; Check: WantsScribeSendTo; Components: main
 
 [Registry]
 ; QUILL Lite tells Windows it is a text editor that CAN open these types, on
@@ -292,6 +296,7 @@ Type: filesandordirs; Name: "{app}"
 var
   { Native checkboxes; see the note at the top of [Icons]. }
   DesktopIconCheck: TNewCheckBox;
+  ScribeSendToCheck: TNewCheckBox;
   LaunchCheck: TNewCheckBox;
 
 procedure InitializeWizard;
@@ -310,6 +315,22 @@ begin
   DesktopIconCheck.Width := TasksPage.SurfaceWidth;
   DesktopIconCheck.Caption := 'Create a &desktop icon';
   DesktopIconCheck.Checked := False;
+  ScribeSendToCheck := TNewCheckBox.Create(TasksPage);
+  ScribeSendToCheck.Parent := TasksPage.Surface;
+  ScribeSendToCheck.Left := 0;
+  ScribeSendToCheck.Top := DesktopIconCheck.Top + DesktopIconCheck.Height + ScaleY(8);
+  ScribeSendToCheck.Width := TasksPage.SurfaceWidth;
+  ScribeSendToCheck.Height := ScaleY(32);
+  ScribeSendToCheck.WordWrap := True;
+  ScribeSendToCheck.Caption :=
+    'Add "&Convert with Scribe for Documents in QUILL Lite" to Send To. It sends the files you ' +
+    'choose to an online service, and QUILL Lite shows what will be sent and asks first.';
+  ScribeSendToCheck.Checked := False;
+end;
+
+function WantsScribeSendTo(): Boolean;
+begin
+  Result := (ScribeSendToCheck <> nil) and ScribeSendToCheck.Checked;
 end;
 
 function WantsDesktopIcon(): Boolean;

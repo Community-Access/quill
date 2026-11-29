@@ -443,7 +443,13 @@ installed. QUILL Lite does not have it (Lite has no Beacon part,
 8.2).</li>
 <li><strong>Send To (8.10)</strong> is in QUILL’s installer, not the
 runtime installer, which has no page of choices; QUILL Lite’s installer
-does not have it yet (Lite has no command line for it).</li>
+has the same opt-in item (2026-11-29), which runs
+<code>QuillLite.exe --scribe &lt;files&gt;</code>: a running QUILL Lite
+hears the files through its inbox (<code>SCRIBE:</code> lines), they are
+gathered for 400 ms into one Convert dialog, an open dialog holds the
+request and says so once, and a turned-off Scribe area says how to turn
+it on and sends nothing
+(<code>quill/apps/lite_scribe_send_to.py</code>).</li>
 </ul></li>
 <li><strong>Tested on real Scribe output (2026-11-22).</strong> Pneuma’s
 corpus (<code>scribe-test-corpus-2026-11</code>: four sources, nine
@@ -522,10 +528,9 @@ back to the MP3 when the DAISY book fails and is never handed DAISY
 2.02, QUILL’s audio hand-off waits for its sentence, a failed hand-off
 names the right app, and a Beacon Scribe place points at the document
 and opens in the family app for its format.</li>
-<li><strong>Not built yet.</strong> QUILL Lite’s Send To item and its
-command line (8.10). Live testing against scribeit.io comes once the
-code is merged, and every new surface still needs its NVDA, JAWS and
-Narrator check (12).</li>
+<li><strong>Not built yet.</strong> Live testing against scribeit.io
+comes once the code is merged, and every new surface still needs its
+NVDA, JAWS and Narrator check (12).</li>
 </ul>
 <h2 id="3-what-scribe-provides-all-of-it-from-the-api-client-source">3.
 What Scribe provides (all of it, from the API client source)</h2>
@@ -2142,9 +2147,10 @@ with no braille view or page navigation</td>
 </tr>
 </tbody>
 </table>
-<p>Lite Send To and its command line are not built (PRD section 2, “Not
-built yet”). The <code>fix/scribe-followups</code> work on “Lite Send To
-timing” overlaps this.</p>
+<p>Lite Send To was built on 2026-11-29:
+<code>QuillLite.exe --scribe &lt;files&gt;</code>, an opt-in installer
+item, one Convert dialog for the files sent together, and no dialog
+opened over another (section 2).</p>
 <h3 id="quill-media-player">Quill Media Player</h3>
 <p>Audio opens in the Player itself, and only when the person is in the
 Player, with no dialog open and nothing playing

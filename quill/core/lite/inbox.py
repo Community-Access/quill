@@ -37,6 +37,7 @@ __all__ = [
     "NEW_DEFAULT",
     "NEW_PLAIN",
     "NEW_RICH",
+    "SCRIBE_PREFIX",
     "claim_instance_marker",
     "clear_instance_marker",
     "post_request",
@@ -48,9 +49,11 @@ __all__ = [
 NEW_DEFAULT = "NEW"
 NEW_RICH = "NEW:rich"
 NEW_PLAIN = "NEW:plain"
+#: A path the person sent to Scribe for Documents (Explorer's Send To), not one to open.
+SCRIBE_PREFIX = "SCRIBE:"
 
 
-def request_lines(paths: list[Path], mode: str | None) -> list[str]:
+def request_lines(paths: list[Path], mode: str | None, *, scribe: bool = False) -> list[str]:
     """The lines a launch with *paths* and *mode* should ask for.
 
     A launch with files asks for those files. A launch with none -- somebody
@@ -58,7 +61,13 @@ def request_lines(paths: list[Path], mode: str | None) -> list[str]:
     the alternative is a click that appears to do nothing. An explicit
     ``--rich``/``--plain`` always asks for a new window in that mode as well, so
     "open a rich document" is one command rather than two.
+
+    With *scribe* the paths are files to convert with Scribe for Documents, each
+    one line behind :data:`SCRIBE_PREFIX`; nothing is opened, and no new window
+    is asked for (Explorer's Send To, PRD 8.10).
     """
+    if scribe:
+        return [f"{SCRIBE_PREFIX}{Path(path).resolve()}" for path in paths]
     lines = [str(Path(path).resolve()) for path in paths]
     if mode is not None:
         lines.append(f"NEW:{mode}")
@@ -67,9 +76,15 @@ def request_lines(paths: list[Path], mode: str | None) -> list[str]:
     return lines
 
 
-def post_request(paths: list[Path], mode: str | None, *, directory: Path | None = None) -> bool:
+def post_request(
+    paths: list[Path],
+    mode: str | None,
+    *,
+    directory: Path | None = None,
+    scribe: bool = False,
+) -> bool:
     """Leave a request for the running instance. ``True`` when it was written."""
-    lines = request_lines(paths, mode)
+    lines = request_lines(paths, mode, scribe=scribe)
     if not lines:
         return False
     root = directory if directory is not None else inbox_dir()

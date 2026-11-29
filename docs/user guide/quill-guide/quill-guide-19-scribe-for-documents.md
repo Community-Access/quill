@@ -965,7 +965,7 @@ when you close it.
 
 To take the item off the Send To menu, run the installer again and uncheck
 it, or delete the shortcut from your Send To folder. QUILL Lite's installer
-does not add it yet.
+has the same choice, and its item sends the files to QUILL Lite instead.
 
 ## Scribe for Documents in the other QUILL apps
 

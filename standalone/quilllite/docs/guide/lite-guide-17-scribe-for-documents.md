@@ -413,6 +413,27 @@ PDF: press **Send and Convert**, type the password in **Password for** the
 file, and press it again. If it was wrong, the job waits in Conversions on This
 Computer; use **Enter Password...** there.
 
+## Sending files from File Explorer
+
+QUILL Lite's installer can add **Convert with Scribe for Documents in QUILL
+Lite** to File Explorer's Send To menu. It is a check box on the installer's page of options,
+and it is not checked until you check it. Select one or more files in File Explorer,
+open the context menu, choose Send To, then Convert with Scribe for Documents in QUILL Lite.
+
+QUILL Lite starts, or comes to the front if it is running, and the Convert
+dialog opens once for all the files you sent. It shows **What will be sent**
+and asks before anything is: choosing the item sends nothing by itself. Files
+Scribe does not take are named there, after "Not sent:".
+
+If a dialog is open in QUILL Lite when the files arrive, the Convert dialog does
+not open on top of it. You hear once, for example, "Convert with Scribe for
+Documents is waiting until you close Preferences.", and it opens when you close
+that window. If Scribe for Documents is turned off, nothing is sent, and you
+hear how to turn it on: Tools, Customize Features.
+
+To take the item off the Send To menu, run the installer again and clear its check box,
+or delete the shortcut from your Send To folder.
+
 ## Scribe for Documents in the other QUILL apps
 
 QUILL Lite shares Scribe for Documents with the rest of the QUILL family:
