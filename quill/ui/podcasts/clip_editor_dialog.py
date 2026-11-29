@@ -18,6 +18,7 @@ from typing import Any
 import wx
 
 from quill.core.podcasts import clips as cl
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 
 __all__ = ["edit_clip"]
@@ -68,6 +69,14 @@ class ClipEditorDialog(wx.Dialog):
             buttons.Add(button, 0, wx.RIGHT, 6)
         root.Add(buttons, 0, wx.ALL, 10)
         panel.SetSizer(root)
+        apply_modal_ids(
+            self,
+            affirmative_id=wx.ID_OK,
+            affirmative_label="Save",
+            cancel_id=wx.ID_CANCEL,
+            cancel_label="Cancel",
+            escape_id=wx.ID_CANCEL,
+        )
         root.Fit(self)
         self.SetMinSize(dip_size(self, 380, 220))
         self.preview_btn.Bind(wx.EVT_BUTTON, lambda _e: self._preview())
