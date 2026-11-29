@@ -99,6 +99,8 @@ SAMPLES: dict[tuple[str, str], tuple[Value, Value]] = {
     ("label", "colour"): ("ededed", "00ff00"),
     ("issue_type", "colour"): ("gray", "blue"),
     ("repository", "pages_source"): ("main /", "main /docs"),
+    ("ruleset", "bypass_others"): (("team 12",), ("team 12", "app 7 (pull requests only)")),
+    ("org_ruleset", "bypass_others"): (("team 12",), ("team 12", "app 7 (pull requests only)")),
 }
 
 #: Pickers whose API value is not a node id string (a team's parent is its numeric id).

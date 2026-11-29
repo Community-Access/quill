@@ -101,6 +101,13 @@ _BYPASS_PAGE = page(
         "as they are; they are listed below.",
         choices=tuple(name for name, _kind, _id in BYPASS_ROLES),
     ),
+    ed(
+        "bypass_others",
+        "Teams and apps that may bypass",
+        _K.LIST,
+        "One per entry, comma-separated: team 12 or app 7, the number GitHub gives it, with "
+        "(pull requests only) after it if that is all it may skip. Teams need an organization.",
+    ),
     ro(
         "bypass",
         "Everyone who may bypass",
@@ -115,6 +122,7 @@ _EDITABLE = (
     "include",
     "exclude",
     "bypass_roles",
+    "bypass_others",
     "rules",
     "approvals",
     "dismiss_stale",

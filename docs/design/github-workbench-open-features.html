@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>github-workbench-open-features</title>
+  <title>GitHub Workbench: what is still open, checked against
+main</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -180,8 +181,68 @@
       vertical-align: middle;
     }
   </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
 <h1 id="github-workbench-what-is-still-open-checked-against-main">GitHub
 Workbench: what is still open, checked against main</h1>
 <p><strong>Checked:</strong> 2026-11-28, against
@@ -204,9 +265,9 @@ audit</a>. QUILL Lite opens the same shared Workbench frame
 (<code>quill/apps/lite_github_workbench.py</code>), so a feature built
 once reaches both editors; no row below needs a separate Lite build.</p>
 <h2 id="result-in-one-paragraph">Result in one paragraph</h2>
-<p>Most of the list has shipped. Of 49 rows, 27 are done, 18 are partly
+<p>Most of the list has shipped. Of 49 rows, 29 are done, 16 are partly
 done, 2 are not started (Integration handoffs, GX14b, and the
-documentation pass) and 2 are obsolete. The "done" rows that lacked a
+documentation pass) and 2 are obsolete. The “done” rows that lacked a
 test were closed by slice K. The open work is small and spread out: the
 largest rows are the reviewer checklist and apply-a-suggestion (GX08),
 real attestation verification (GX10a), workflow authoring (action
@@ -271,7 +332,7 @@ load and the dialog load make no write call)</td>
 per-account place and row restore
 (<code>test_github_workbench_list_order.py::test_coming_back_to_a_list_lands_on_the_row_you_left</code>);
 draft recovery (<code>test_github_local_drafts.py</code>); Command Key
-as action search. Missing: the Workbench's Back and Forward
+as action search. Missing: the Workbench’s Back and Forward
 (<code>workbench_frame.py</code>) walk a node trail, not the saved
 history, with no Forward test; no Recent Locations list; saved views
 mean saved searches only (no saved columns, sort or filter views); no
@@ -311,7 +372,7 @@ saved replies insert only; batch previews
 (<code>test_batch_merge.py</code>,
 <code>test_github_workbench_plain_batch.py</code>). Missing: <strong>the
 Workbench has no duplicate check</strong> (PRD agrees; only the classic
-dialog's untested title search exists); no reusable local replies; no
+dialog’s untested title search exists); no reusable local replies; no
 triage batch for labels, milestone and assignee beyond Plain-Language
 Batch</td>
 <td>M, L with the triage batch</td>
@@ -381,7 +442,7 @@ renames, deletions, binary and large files not shown to be honest</td>
 </tr>
 <tr>
 <td>GX09a</td>
-<td>Why can't I merge names the ruleset or CODEOWNERS rule</td>
+<td>Why can’t I merge names the ruleset or CODEOWNERS rule</td>
 <td>Done</td>
 <td><code>merge_rules.py</code> <code>name_blockers</code> (ruleset by
 name, required checks, review counts, CODEOWNERS file, line and pattern,
@@ -400,7 +461,7 @@ generic line only</td>
 <td>Partly</td>
 <td><code>watches.py</code> <code>_check_ready</code>;
 <code>test_watch_readiness.py::test_it_learns_first_then_says_each_change_once</code>
-(says "as of commit abc1234"). Missing: state is not keyed on the head
+(says “as of commit abc1234”). Missing: state is not keyed on the head
 commit, so a push that leaves the PR mergeable is silent; no test for a
 head change with the same state</td>
 <td>S</td>
@@ -502,7 +563,7 @@ Missing: publish-as-immutable guidance and the repository setting</td>
 <td><code>every_page.py</code>, <code>quick_table_security.py</code>;
 <code>test_security_overview_paging.py::test_the_overview_counts_past_the_first_hundred_of_each_kind</code>,
 <code>::test_stopping_reads_no_further_page_and_says_how_far_it_got</code>.
-A single repository's alert list was not shown to read every page</td>
+A single repository’s alert list was not shown to read every page</td>
 <td>S</td>
 <td>explore loaders, <code>quick_table_security.py</code></td>
 <td>none</td>
@@ -535,7 +596,7 @@ A single repository's alert list was not shown to read every page</td>
 <td>Linked fixes</td>
 <td>Partly</td>
 <td>Code scanning Autofix and Dependency Review exist. Missing: the
-alert sheet's Fix page is a static note; no link from a Dependabot alert
+alert sheet’s Fix page is a static note; no link from a Dependabot alert
 to its security-update pull request, or from a code or secret alert to
 the fixing pull request or commit</td>
 <td>M</td>
@@ -551,7 +612,7 @@ the fixing pull request or commit</td>
 (by advisory id, or rule and tool);
 <code>test_github_across_held_writes.py::test_dismiss_everywhere_matches_the_advisory_and_says_each_repository</code>.
 Missing: a group-by-advisory or package view in the repository and
-organization alert lists ("lodash, high: in 5 repositories")</td>
+organization alert lists (“lodash, high: in 5 repositories”)</td>
 <td>M</td>
 <td><code>across_alerts.py</code>, <code>alert_triage.py</code>,
 <code>quick_table_security.py</code></td>
@@ -562,7 +623,7 @@ organization alert lists ("lodash, high: in 5 repositories")</td>
 <td>Never auto-dismiss</td>
 <td>Done (by construction)</td>
 <td><code>alert_triage.py</code> dismiss needs an explicit reason and is
-confirmed from GitHub's reply;
+confirmed from GitHub’s reply;
 <code>test_github_alert_triage.py::test_dismiss_patches_the_kind_endpoint_and_checks_the_state</code>.
 Closed by slice K:
 <code>test_github_alert_never_auto_dismissed.py</code> (finding,
@@ -584,7 +645,7 @@ saved replies insert
 discussion to issue to pull request (<code>collab_links.py</code>;
 <code>test_collab_links.py::test_pull_for_issue_links_a_branch_adds_one_empty_commit_and_opens_a_draft</code>).
 Closed by slice K: <code>test_wiki_page_list.py</code> (the wiki page
-list). GitHub has no wiki API, so "listed without cloning" cannot be
+list). GitHub has no wiki API, so “listed without cloning” cannot be
 built</td>
 <td>S (PRD wording)</td>
 <td>PRD lines about wiki</td>
@@ -679,8 +740,8 @@ pressed row stays selected after View More)</td>
 <code>::test_without_triage_every_field_is_locked_with_the_reason</code>.
 Date, number, single select and text are editable; multi-choice is not.
 Closed by slice K: <code>test_issue_fields_dialog.py</code> (a control
-of each field's type, an edit sends the request, a read-only account
-sends nothing); the live check is still "needs Jeff"</td>
+of each field’s type, an edit sends the request, a read-only account
+sends nothing); the live check is still “needs Jeff”</td>
 <td>none</td>
 <td>none</td>
 <td>none</td>
@@ -733,21 +794,29 @@ window)</td>
 <code>test_lifecycle_branches.py::test_a_ruleset_changed_on_github_since_it_opened_is_a_conflict_and_nothing_is_sent</code>.
 Closed by slice K: <code>test_repository_ruleset_delete.py</code> (the
 repository delete at its own path, a refusal is not reported done,
-adding a bypass role keeps teams and apps). Adding a team or app as a
-new bypass actor is not offered by the sheet and stays slice C's
-question</td>
-<td>S (slice C)</td>
+adding a bypass role keeps teams and apps). Bypass actor built in slice
+C (2026-11-28): the Bypass page has a Teams and apps that may bypass
+list (<code>team 12</code>, <code>app 7 (pull requests only)</code>);
+<code>test_github_policy_slice.py::test_adding_a_team_and_an_app_sends_them_and_keeps_the_roles</code>,
+<code>::test_a_bypass_line_that_is_not_a_team_or_an_app_is_refused_before_anything_is_sent</code></td>
+<td>S</td>
 <td><code>resource_specs_admin.py</code>, <code>rulesets.py</code></td>
 <td>none</td>
 </tr>
 <tr>
 <td>RS-2</td>
 <td>Organization rulesets</td>
-<td>Partly</td>
+<td>Done</td>
 <td>Open and save
 (<code>test_an_organization_ruleset_opens_from_its_row_and_saves_whole_to_the_org</code>),
-delete, and Promote create one. Missing: a stand-alone New Organization
-Ruleset (<code>ruleset_new.py</code> is repository only)</td>
+delete, and Promote create one. New Organization Ruleset built in slice
+C (2026-11-28): Ctrl+N in an organization’s Rulesets asks for the
+repositories it covers (every one, or by name pattern) and posts to
+<code>/orgs/{org}/rulesets</code>, said from GitHub’s reply;
+<code>test_github_policy_slice.py::test_an_organization_ruleset_is_posted_to_the_organization_and_said_from_the_answer</code>,
+<code>test_github_workbench_policy_ui.py::test_new_organization_ruleset_asks_which_repositories_then_posts_to_the_organization</code>.
+Tested against recorded fakes; a live run waits for Jeff’s test
+organization</td>
 <td>M</td>
 <td><code>ruleset_new.py</code>, <code>resource_specs_admin.py</code>,
 <code>github_workbench_new_ruleset.py</code></td>
@@ -756,11 +825,14 @@ Ruleset (<code>ruleset_new.py</code> is repository only)</td>
 <tr>
 <td>RS-3</td>
 <td>Classic branch protection: create and remove</td>
-<td>Partly</td>
+<td>Done</td>
 <td>Read and whole write (<code>branch_protection.py</code>;
 <code>test_classic_protection_keeps_who_may_push_and_sends_signatures_apart</code>).
-Missing: create or remove protection from the Workbench (only the legacy
-provider can remove it)</td>
+Create and remove built in slice C (2026-11-28): Protect Branch… and
+Remove Protection… on a branch’s row; removal re-reads first and is a
+conflict if the protection changed, and is confirmed by a second read;
+<code>test_github_policy_slice.py::test_protection_changed_since_it_was_read_is_a_conflict_and_nothing_is_sent</code>,
+<code>::test_removing_protection_confirms_from_a_second_read</code></td>
 <td>S to M</td>
 <td><code>branch_protection.py</code>, <code>sheets_rules.py</code></td>
 <td>RS-2</td>
@@ -840,7 +912,7 @@ levels, stars), which are refused with a pointer</td>
 <td>BN-PKG</td>
 <td>Package visibility writes across repositories</td>
 <td>Obsolete</td>
-<td>GitHub's REST API cannot change package visibility or access
+<td>GitHub’s REST API cannot change package visibility or access
 (<code>across_scope_matrix.py</code>; audit GH-R-150)</td>
 <td>none</td>
 <td>none</td>
@@ -857,7 +929,7 @@ an organization, reactions, commits</td>
 <code>::test_leaving_asks_first_and_cancel_sends_nothing</code>,
 <code>::test_react_to_a_comment_adds_or_takes_back_only_yours</code>;
 <code>test_star_lists.py</code>; <code>test_sponsors.py</code>. Profile
-pronouns: no code, and GitHub's REST API has no such field (PRD 16.7 is
+pronouns: no code, and GitHub’s REST API has no such field (PRD 16.7 is
 silent about it) Closed by slice K:
 <code>test_you_page_pronouns_absent.py</code> guards that no field or
 row offers pronouns</td>
@@ -869,7 +941,7 @@ row offers pronouns</td>
 <td>Y16-P</td>
 <td>Own-profile pronouns</td>
 <td>Obsolete</td>
-<td>GitHub's REST API has no pronouns field; say so in PRD 16.7</td>
+<td>GitHub’s REST API has no pronouns field; say so in PRD 16.7</td>
 <td>S (PRD)</td>
 <td>PRD</td>
 <td>none</td>
@@ -913,12 +985,12 @@ sessions are with people, not code</td>
 </tr>
 <tr>
 <td>R-088</td>
-<td>GH-R-088 and 154: PRD 22.1 and 22.12 "each as the coverage gate
-schedules it"</td>
+<td>GH-R-088 and 154: PRD 22.1 and 22.12 “each as the coverage gate
+schedules it”</td>
 <td>Done, PRD text stale</td>
 <td>Met because <code>api_coverage.json</code> has a planned ceiling of
 0 (rows reclassified out of scope: OIDC, migrations, LFS import). Part A
-still lists Git LFS, OpenID Connect, migrations, other branches' merge
+still lists Git LFS, OpenID Connect, migrations, other branches’ merge
 queues and hiding whitespace as planned; hiding whitespace exists
 (<code>commit_review.whitespace_only</code>,
 <code>test_commit_review.py</code>)</td>
@@ -947,7 +1019,7 @@ to the audit and spot-checked; only GH-R-082, GH-R-115 and GH-R-088 and
 tends to touch</h2>
 <p>These registries are edited by almost any new menu row, command or
 help line. Two sessions building at once will conflict in them even when
-their feature files differ. Agree an order, or make each session's edit
+their feature files differ. Agree an order, or make each session’s edit
 one appended row and rebase before merging.</p>
 <ul>
 <li><code>quill/core/github/workbench_window_menu.py</code>,
@@ -1101,7 +1173,7 @@ Y16</td>
 <td>new test files only, never an existing file another slice edits
 (<code>test_watch_readiness.py</code> and
 <code>test_comment_compose.py</code> belong to A and F)</td>
-<td>Can start now, and finishes the "evidence" half of the open
+<td>Can start now, and finishes the “evidence” half of the open
 list</td>
 </tr>
 <tr>
@@ -1121,7 +1193,7 @@ sessions (R-119) and the screen-reader checks. They stay in
 <h2 id="how-a-slice-session-proves-it-is-done">How a slice session
 proves it is done</h2>
 <ol type="1">
-<li>The row's state changes from Partly or Not started to Done in this
+<li>The row’s state changes from Partly or Not started to Done in this
 file, with the test named.</li>
 <li>The new menu rows pass the accelerator, access key, help and Command
 Key gates; new writes declare a requirement and tier
@@ -1133,5 +1205,6 @@ references (slice L does).</li>
 <li>Where a feature changes what Lite offers, nothing extra is built:
 Lite opens the same frame.</li>
 </ol>
+</main>
 </body>
 </html>

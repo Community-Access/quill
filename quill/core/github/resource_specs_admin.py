@@ -83,7 +83,7 @@ ADMIN_SPECS: tuple[ResourceSpec, ...] = (
         sentence=_ruleset,
         help="Rulesets: the organization's rulesets, which apply across its repositories. "
         "Alt+Enter opens one's sheet, with the repositories it covers by name or property; "
-        "Delete removes it from every repository after its name is typed.",
+        "Ctrl+N makes one; Delete removes it from every repository after its name is typed.",
         page="https://github.com/organizations/{target}/settings/rules",
         typed_delete=True,
     ),
