@@ -567,6 +567,16 @@ class PodcastsMixin(
 
         open_playing_chapter_list(self)
 
+    def podcast_make_clip(self) -> None:
+        from quill.ui.podcasts.clip_host import make_clip
+
+        make_clip(self)
+
+    def open_podcast_clips(self) -> None:
+        from quill.ui.podcasts.clips_window import open_clips
+
+        open_clips(self)
+
     def podcast_next_chapter(self) -> None:
         from quill.ui.podcasts.chapter_moves import step_chapter
 
@@ -993,6 +1003,8 @@ class PodcastsMixin(
                 self.analyze_podcast_chapters,
             ),
             ("podcasts.chapter_list", "Podcasts: Chapter List", self.open_podcast_chapter_list),
+            ("podcasts.make_clip", "Podcasts: Make Clip", self.podcast_make_clip),
+            ("podcasts.clips", "Podcasts: Clips", self.open_podcast_clips),
             ("podcasts.next_chapter", "Podcasts: Next Chapter", self.podcast_next_chapter),
             (
                 "podcasts.previous_chapter",

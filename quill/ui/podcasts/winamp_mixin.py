@@ -123,6 +123,10 @@ class CastWinampKeysMixin:
 
     def _on_winamp_char_hook(self, event: object) -> None:
         """The classic transport keys. Anything unmapped passes through."""
+        from quill.ui.podcasts import clip_keys
+
+        if clip_keys.handle(self, event):
+            return
         wx = self._winamp_wx()
         code = event.GetKeyCode()
         ctrl = bool(event.ControlDown())

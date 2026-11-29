@@ -21,6 +21,11 @@ def append_chapter_and_speed_rows(app: Any, episode_menu: Any, next_id: Any, pre
     chapter_list_id = wx.NewIdRef()
     app._area_row(episode_menu, "transcripts", chapter_list_id, "Chapter &List...\tCtrl+Alt+L")
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.open_podcast_chapter_list(), id=chapter_list_id)
+    make_clip_id, clips_id = wx.NewIdRef(), wx.NewIdRef()
+    app._area_row(episode_menu, "transcripts", make_clip_id, "Make C&lip...	Ctrl+Alt+Shift+M")
+    app._area_row(episode_menu, "transcripts", clips_id, "Clip&s...	Ctrl+Alt+Shift+P")
+    app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_make_clip(), id=make_clip_id)
+    app.frame.Bind(wx.EVT_MENU, lambda _e: app.open_podcast_clips(), id=clips_id)
     skip_fwd_id, skip_back_id = wx.NewIdRef(), wx.NewIdRef()
     app._area_row(episode_menu, "skipping", skip_fwd_id, "Skip &Forward\tCtrl+Right")
     app._area_row(episode_menu, "skipping", skip_back_id, "Skip &Back\tCtrl+Left")
@@ -38,5 +43,12 @@ def append_chapter_and_speed_rows(app: Any, episode_menu: Any, next_id: Any, pre
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_skip_back(), id=skip_back_id)
     # Held with the other menu ids so a rebuild does not recycle them.
     app._keep_menu_ids(
-        chapter_list_id, skip_fwd_id, skip_back_id, speed_up_id, speed_down_id, speed_reset_id
+        chapter_list_id,
+        make_clip_id,
+        clips_id,
+        skip_fwd_id,
+        skip_back_id,
+        speed_up_id,
+        speed_down_id,
+        speed_reset_id,
     )

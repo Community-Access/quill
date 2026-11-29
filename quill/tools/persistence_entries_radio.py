@@ -32,6 +32,9 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     # unknown version or an unreadable file is simply "no song changes"; losing
     # it costs only the chance to split that recording later, never the audio.
     "core/radio/recording_song_log.py::save_song_log": "cache",
+    # Cast's clips (<data>/podcast-clips.json): the start and end the listener
+    # marked in an episode. Version-stamped; an unreadable file is "no clips".
+    "core/podcasts/clips.py::save": "content",
 }
 
 __all__ = ["RADIO_LISTENER_ENTRIES"]

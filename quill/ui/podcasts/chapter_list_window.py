@@ -69,6 +69,14 @@ class ChapterListSource:
     submit: Callable[..., Any] | None = None
     #: The file-name pattern for saved chapters.
     file_pattern: Callable[[], str] = lambda: "{podcast} - {episode} - {chapter}"
+    #: Whether AI help is switched on; the AI menu is only offered when it is.
+    ai_on: Callable[[], bool] = lambda: False
+    #: ``ai_ask(prompt, on_answer)`` sends through Cast's shared AI; False if it may not run.
+    ai_ask: Callable[[str, Callable[[str], None]], bool] | None = None
+    #: Show an answer in the app's answer window: ``show_answer(title, text)``.
+    show_answer: Callable[[str, str], None] | None = None
+    #: "short" or "medium".
+    summary_length: Callable[[], str] = lambda: "short"
 
 
 class ChapterListWindow:
@@ -415,6 +423,32 @@ class ChapterListWindow:
             enabled=many,
         )
         menu.AppendSubMenu(audio, "&Audio")
+        if self._source.ai_on():
+            self._build_ai_menu(menu, many, rows, first)
+
+    def _build_ai_menu(self, menu: Any, many: bool, rows: list[Any], first: Any) -> None:
+        """AI: only offered when AI help is on; every answer is the AI's, and says so."""
+        from quill.ui.podcasts import chapter_list_ai as ai
+
+        sub = wx.Menu()
+        self._item(sub, "&Summarise the Selected Chapters", lambda: ai.summarise(self, rows))
+        self._item(
+            sub,
+            "Summarise the &Whole Episode",
+            lambda: ai.summarise(self, list(self._rows)),
+        )
+        self._item(
+            sub,
+            "&Ask About This Chapter...",
+            lambda: first and ai.ask_about(self, first),
+            enabled=not many,
+        )
+        self._item(
+            sub,
+            "&Suggest Titles for Untitled Chapters",
+            lambda: ai.suggest_titles(self, rows),
+        )
+        menu.AppendSubMenu(sub, "A&I")
 
     def _item(
         self, menu: Any, label: str, handler: Callable[[], None], *, enabled: bool = True
