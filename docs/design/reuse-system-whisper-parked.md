@@ -1,0 +1,13 @@
+# Reuse system Whisper resources (parked for future work)
+
+Parked on 2026-11-28 at Jeff's direction. This was item 23 of `report.md`. It is gated on Beta, so it was taken off the numbered list; this file keeps all of it. To resume, move it back into `report.md` as a numbered item.
+
+Former table row: 23 | Reuse system Whisper resources | Very large | New sessions | After Beta
+
+
+Save model and engine storage without making another project a hidden dependency.
+- **Keep the supported baseline:** CPU/int8 Faster Whisper stays fully supported; the automatic CUDA/float16 choice when CTranslate2 finds a usable GPU; no requirement for a GPU, CUDA, another Python or another app; never scan the whole disk or run an unexpected program found on `PATH`.
+- **Model discovery and adoption:** inspect only documented model-cache locations and folders the user selects; recognise only catalogued Faster Whisper CTranslate2 layouts (not any folder with a `model.bin`); verify family, revision or format, required files, size and recorded SHA-256; offer one explicit choice (reference the existing model, hard-link it where the file system allows, or copy it into QUILL-managed storage), explaining that reference mode breaks if the other project removes or changes it; keep a QUILL-owned metadata record per adopted model and revalidate before transcription; if it disappears or fails, disable it for the session and offer the managed download or CPU fallback.
+- **Optional external-engine detection:** only in an environment the user approves; probe a compatible `faster-whisper`, CTranslate2 and Python combination in an isolated process and never import it into QUILL's interpreter; verify version, ABI, device, model compatibility and exit behaviour; label it external and keep QUILL's managed engine as the repair path; never reuse an arbitrary `whisper` or `whisper.exe` command (whisper.cpp, open-source Whisper and Faster Whisper share no command contract).
+- **Consent and updates:** nothing is adopted or activated without an explicit user action; revalidate after QUILL, the other app, Python, CUDA or CTranslate2 changes; no silent network use while probing; QUILL removes only its own copies, links and metadata.
+- **Verification:** unit tests for layout validation, checksums, missing files, broken references, hard-link fallback, incompatible versions, CPU fallback and external-process failure; live Windows tests for installed and portable QUILL, CUDA and no CUDA, model removal during a session, and use alongside another Whisper project; measure download and engine footprint, duplication, startup, first and warm transcription and uninstall; document the external-resource risk and update the speech privacy and network audit before shipping.

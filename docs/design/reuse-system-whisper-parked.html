@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>reuse-system-whisper-parked</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">reuse-system-whisper-parked</h1>
+</header>
+<h1 id="reuse-system-whisper-resources-parked-for-future-work">Reuse
+system Whisper resources (parked for future work)</h1>
+<p>Parked on 2026-11-28 at Jeff's direction. This was item 23 of
+<code>report.md</code>. It is gated on Beta, so it was taken off the
+numbered list; this file keeps all of it. To resume, move it back into
+<code>report.md</code> as a numbered item.</p>
+<p>Former table row: 23 | Reuse system Whisper resources | Very large |
+New sessions | After Beta</p>
+<p>Save model and engine storage without making another project a hidden
+dependency.</p>
+<ul>
+<li><strong>Keep the supported baseline:</strong> CPU/int8 Faster
+Whisper stays fully supported; the automatic CUDA/float16 choice when
+CTranslate2 finds a usable GPU; no requirement for a GPU, CUDA, another
+Python or another app; never scan the whole disk or run an unexpected
+program found on <code>PATH</code>.</li>
+<li><strong>Model discovery and adoption:</strong> inspect only
+documented model-cache locations and folders the user selects; recognise
+only catalogued Faster Whisper CTranslate2 layouts (not any folder with
+a <code>model.bin</code>); verify family, revision or format, required
+files, size and recorded SHA-256; offer one explicit choice (reference
+the existing model, hard-link it where the file system allows, or copy
+it into QUILL-managed storage), explaining that reference mode breaks if
+the other project removes or changes it; keep a QUILL-owned metadata
+record per adopted model and revalidate before transcription; if it
+disappears or fails, disable it for the session and offer the managed
+download or CPU fallback.</li>
+<li><strong>Optional external-engine detection:</strong> only in an
+environment the user approves; probe a compatible
+<code>faster-whisper</code>, CTranslate2 and Python combination in an
+isolated process and never import it into QUILL's interpreter; verify
+version, ABI, device, model compatibility and exit behaviour; label it
+external and keep QUILL's managed engine as the repair path; never reuse
+an arbitrary <code>whisper</code> or <code>whisper.exe</code> command
+(whisper.cpp, open-source Whisper and Faster Whisper share no command
+contract).</li>
+<li><strong>Consent and updates:</strong> nothing is adopted or
+activated without an explicit user action; revalidate after QUILL, the
+other app, Python, CUDA or CTranslate2 changes; no silent network use
+while probing; QUILL removes only its own copies, links and
+metadata.</li>
+<li><strong>Verification:</strong> unit tests for layout validation,
+checksums, missing files, broken references, hard-link fallback,
+incompatible versions, CPU fallback and external-process failure; live
+Windows tests for installed and portable QUILL, CUDA and no CUDA, model
+removal during a session, and use alongside another Whisper project;
+measure download and engine footprint, duplication, startup, first and
+warm transcription and uninstall; document the external-resource risk
+and update the speech privacy and network audit before shipping.</li>
+</ul>
+</body>
+</html>
