@@ -26,6 +26,7 @@ jobs:
   open-monthly-issue:
     if: github.repository == 'Community-Access/quill'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Open this month's issue and close last month's
         env:

@@ -35,6 +35,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.text_units import native_length, text_index
+
 AUTOCORRECT_ENTRIES_COMMAND = "format.autocorrect_entries"
 
 
@@ -118,7 +120,9 @@ class TypingAssistMixin:
         finally:
             self._abbreviation_expansion_guard = False
         if typed == "\n":
-            editor.SetInsertionPoint(match.start + len(match.replacement) + len(between))
+            editor.SetInsertionPoint(
+                match.start + native_length(match.replacement) + native_length(between)
+            )
         self.document.set_text(editor.GetValue())
         record = getattr(self, "record_edit", None)
         if callable(record):
@@ -155,7 +159,8 @@ class TypingAssistMixin:
         """Inside a code span, a fenced block, or a web or email address."""
         from quill.core.spellcheck_live import live_alert_suppressed
 
-        return live_alert_suppressed(self.editor.GetValue(), start, end)
+        text = self.editor.GetValue()
+        return live_alert_suppressed(text, text_index(text, start), text_index(text, end))
 
     # -- AutoCorrect Entries --------------------------------------------------- #
 

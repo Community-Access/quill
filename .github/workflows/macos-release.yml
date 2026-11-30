@@ -17,6 +17,7 @@ jobs:
   # blocks signing/packaging, but surfaces failures on every tag and dispatch.
   test:
     runs-on: macos-26
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
@@ -50,6 +51,7 @@ jobs:
 
   build:
     runs-on: macos-26
+    timeout-minutes: 90
     environment: macos-release
     env:
       NOTARY_PROFILE: quill-notarytool
@@ -160,6 +162,7 @@ jobs:
   smoke:
     needs: build
     runs-on: macos-26
+    timeout-minutes: 90
     steps:
       - name: Download DMG artifact
         uses: actions/download-artifact@v8
@@ -231,6 +234,11 @@ jobs:
       - build
       - smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One release job per tag across both release workflows (#2309).
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - uses: actions/checkout@v7
@@ -239,24 +247,31 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Build release body from CHANGELOG
-        run: |
-          python scripts/extract_release_body.py \
-            --version "${{ github.ref_name }}" \
-            --output release-body.md \
-            --fallback-full
-
       - name: Download DMG artifact
         uses: actions/download-artifact@v8
         with:
           name: quill-dmg
           path: release-assets/dmg
 
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v3
+      - name: Read the release channel from the tag
+        id: channel
+        # The same rule windows-release.yml uses, because both workflows write
+        # the SAME GitHub release (#2309): this one only attaches the DMG and
+        # must never rename the release or flip its prerelease flag.
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${VERSION%-build.*}"
+          VERSION="${VERSION%.build.*}"
+          case "$VERSION" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Attach the DMG to the GitHub release
+        # No name: and no body_path: -- windows-release.yml owns both. Only the
+        # asset is added to whichever workflow created the release first.
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
-          name: "QUILL for All ${{ github.ref_name }} Beta (macOS)"
-          body_path: release-body.md
           files: |
             release-assets/dmg/Quill.dmg
-          prerelease: true
+          prerelease: ${{ steps.channel.outputs.prerelease == 'true' }}

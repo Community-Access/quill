@@ -17,6 +17,8 @@ from typing import Literal
 
 from quill.core.speech.batch_discovery import discover_files
 from quill.core.speech.batch_manifest import write_manifest
+from quill.core.speech.batch_output_plan import output_path_for as _output_path_for
+from quill.core.speech.batch_output_plan import plan_outputs
 from quill.core.speech.ffmpeg import AudioMetadata
 from quill.core.speech.pronunciation import PronunciationDictionary, apply_pronunciations
 from quill.core.speech.text_normalize import TextNormalizationOptions, normalize_for_tts
@@ -144,55 +146,11 @@ class BatchFileResult:
     error: str | None = None
     duration_s: float | None = None
     pronunciation_applied: int = 0  # §4.7.10 per-file substitution count
+    planned_output: Path | None = None  # set by plan_outputs: distinct per file
 
 
 ProgressFn = Callable[[int, int, "BatchFileResult"], None]
 """Called after each file: (done_count, total_count, updated_result)."""
-
-
-def _apply_template(stem: str, template: str, index: int, total: int) -> str:
-    """Render ``filename_template`` for one file, falling back to ``stem`` safely.
-
-    Recognized fields: ``{stem}``, ``{index}`` (1-based), ``{index0}`` (0-based),
-    ``{total}``. Zero-padded forms like ``{index:03d}`` work too. A malformed
-    template degrades to the original stem rather than raising.
-    """
-    if not template.strip():
-        return stem
-    try:
-        rendered = template.format(stem=stem, index=index, index0=index - 1, total=total).strip()
-    except (KeyError, IndexError, ValueError):
-        return stem
-    return rendered or stem
-
-
-def _output_path_for(
-    source: Path,
-    source_root: Path,
-    output_root: Path,
-    output_format: OutputFormat = "wav",
-    *,
-    flatten: bool = False,
-    filename_template: str = "",
-    index: int = 1,
-    total: int = 1,
-) -> Path:
-    """Resolve the output path for *source*.
-
-    Mirrors *source*'s relative tree under *output_root* (or flattens to a single
-    folder when ``flatten``), renames the stem via ``filename_template`` when set,
-    and applies the format suffix.
-    """
-    try:
-        rel = source.relative_to(source_root)
-    except ValueError:
-        rel = Path(source.name)
-    stem = _apply_template(rel.stem, filename_template, index, total)
-    if flatten:
-        target = output_root / stem
-    else:
-        target = output_root / rel.parent / stem
-    return target.with_suffix(f".{output_format}")
 
 
 def _synthesize_one(text: str, output_path: Path, opts: BatchExportOptions) -> None:
@@ -431,7 +389,7 @@ def _process_one(
 
     Updates *res* in place; never raises (per-file failures are recorded on *res*).
     """
-    out = _output_path_for(
+    out = res.planned_output or _output_path_for(
         res.source_path,
         options.source_folder,
         options.output_folder,
@@ -499,6 +457,7 @@ def run_batch_export(
     ``write_manifest`` is set, a manifest.json/.csv is written at the end.
     """
     total = len(results)
+    plan_outputs(options, results)
     workers = _effective_workers(options)
     if workers <= 1:
         _run_sequential(options, results, on_progress, cancel_event, total)

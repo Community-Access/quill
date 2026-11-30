@@ -63,6 +63,12 @@
 ; ("ffmpeg",)). shared-runtime.iss installs it unconditionally, so Make a
 ; Listening Version works whatever order the apps were installed in.
 #define ToolFfmpeg
+; The Node.js tools QUILL Lite uses (quill.core.lite.portable_needs: Navigate >
+; Code language servers, the WordPress Practice Site; ripgrep is excluded there).
+; Without these the installed copy reported them missing (#2503).
+#define ToolNode
+#define ToolLanguageServers
+#define ToolWpPlayground
 
 [Setup]
 #ifdef Sign
