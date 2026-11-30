@@ -64,13 +64,13 @@ def slice_chapter_opening(
         raise TranscodeError(f"ffmpeg is required to slice chapters. {INSTALL_HINT}")
     duration_ms = min(chapter.duration_ms, seconds * 1000)
     args = build_opening_slice_command(ffmpeg, book, chapter.start_ms, duration_ms, out_wav)
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=300.0)
-    except OSError as exc:
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+        completed = run_ffmpeg(args, timeout_seconds=300.0)
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0 or not out_wav.is_file():
         detail = (completed.stderr or "").strip()[:300]
         raise TranscodeError(f"ffmpeg could not slice the chapter. {detail}".strip())

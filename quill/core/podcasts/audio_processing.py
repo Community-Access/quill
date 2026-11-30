@@ -78,25 +78,25 @@ def normalize_downloaded_episode_loudness(path: Path, *, timeout_seconds: float 
     """Normalize *path* to the ACX loudness window in place, keeping its
     original format (unlike ``normalize_wav_loudness``, which assumes a
     PCM WAV). True on success; leaves *path* untouched on any failure."""
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.ffmpeg import find_ffmpeg
     from quill.core.speech.loudness import build_loudnorm_measure_command, parse_loudnorm_json
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None or not path.is_file():
         return False
     try:
-        measured_run = run_subprocess_safely(
+        measured_run = run_ffmpeg(
             build_loudnorm_measure_command(ffmpeg, path), timeout_seconds=timeout_seconds
         )
         measured = parse_loudnorm_json(measured_run.stderr or "")
         with tempfile.TemporaryDirectory(prefix="quill_podcast_loudnorm_") as tmp:
             out = Path(tmp) / f"normalized{path.suffix}"
             args = _build_apply_command(ffmpeg, path, out, measured)
-            completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
+            completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
             if completed.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
                 return False
             shutil.copyfile(out, path)
         return True
-    except OSError:
+    except (OSError, FfmpegRunError):
         return False

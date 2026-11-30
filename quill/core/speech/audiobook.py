@@ -186,8 +186,8 @@ def probe_stream_stats(path: Path, *, timeout_seconds: float = 60.0) -> StreamSt
     """Read *path*'s first audio stream shape via ffprobe (zeros when unknown)."""
     import json
 
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.ffmpeg import find_ffprobe
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     stats = StreamStats(path=path)
     ffprobe = find_ffprobe()
@@ -206,9 +206,9 @@ def probe_stream_stats(path: Path, *, timeout_seconds: float = 60.0) -> StreamSt
         str(path),
     ]
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
+        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
         data = json.loads(completed.stdout or "{}")
-    except (OSError, ValueError):
+    except (FfmpegRunError, ValueError):
         return stats
     streams = data.get("streams") or []
     if streams:
@@ -295,18 +295,18 @@ def read_m4b_chapters(path: Path, *, timeout_seconds: float = 60.0) -> list[Chap
     """Read the native MP4 chapter atoms from an M4B/M4A via ffprobe."""
     import json
 
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.chapters import Chapter
     from quill.core.speech.ffmpeg import find_ffprobe
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffprobe = find_ffprobe()
     if ffprobe is None or not path.is_file():
         return []
     args = [ffprobe, "-v", "error", "-show_chapters", "-of", "json", str(path)]
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
+        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
         data = json.loads(completed.stdout or "{}")
-    except (OSError, ValueError):
+    except (FfmpegRunError, ValueError):
         return []
     chapters: list[Chapter] = []
     for index, entry in enumerate(data.get("chapters") or []):
@@ -503,6 +503,7 @@ def build_audiobook(
     """
     import tempfile
 
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.audio_edit import prepare_chapter_files
     from quill.core.speech.chapters import (
         ChapterSection,
@@ -510,7 +511,6 @@ def build_audiobook(
         write_mp3_chapters,
     )
     from quill.core.speech.ffmpeg import build_ffmetadata, find_ffmpeg
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     fmt = output_format.strip().lower()
     if fmt not in OUTPUT_FORMATS:
@@ -591,14 +591,14 @@ def build_audiobook(
             acx_normalize=acx_normalize,
         )
         try:
-            completed = run_subprocess_safely(args, timeout_seconds=1800.0)
-        except OSError as exc:
-            raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+            completed = run_ffmpeg(args, timeout_seconds=1800.0)
+        except FfmpegRunError as exc:
+            output_path.unlink(missing_ok=True)
+            raise TranscodeError(exc.reason) from exc
 
     if completed.returncode != 0:
-        detail = (completed.stderr or "").strip()[:300]
         output_path.unlink(missing_ok=True)
-        raise TranscodeError(f"ffmpeg could not build the audiobook. {detail}".strip())
+        raise TranscodeError(f"ffmpeg could not build the audiobook. {completed.detail()}".strip())
     if not output_path.is_file():
         raise TranscodeError("ffmpeg produced no output.")
 
