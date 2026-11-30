@@ -73,9 +73,9 @@ def no_downgrade_urlopen(request: Request, *args: Any, **kwargs: Any) -> Any:
     For a client whose address starts as https: a published playlist or a
     browse tree must not be downgraded to plain text by a redirect.
     """
-    context = kwargs.pop("context", None)
-    handlers: list[Any] = [_StayOnHttps()]
-    if context is not None:
-        handlers.append(urllib.request.HTTPSHandler(context=context))
+    from quill.core.net import verified_ssl_context
+
+    context = kwargs.pop("context", None) or verified_ssl_context()
+    handlers: list[Any] = [_StayOnHttps(), urllib.request.HTTPSHandler(context=context)]
     opener = urllib.request.build_opener(*handlers)
     return opener.open(keep_credentials_here(request), *args, **kwargs)
