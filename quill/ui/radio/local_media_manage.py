@@ -19,7 +19,6 @@ Two rules from the rest of Quill Radio, kept here:
 from __future__ import annotations
 
 import copy
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -336,10 +335,10 @@ def show_in_folder(host: Any, item: MediaItem) -> None:
         return
     # The shared, tested argv (Radio Recordings' Open in Folder uses it): the
     # split "/select," form opens Documents instead of selecting the file.
-    from quill.core.file_manager import reveal_command
+    from quill.core.file_manager import reveal_in_file_manager
 
     try:
-        subprocess.Popen(reveal_command(Path(item.path)))  # noqa: S603
+        reveal_in_file_manager(Path(item.path))
     except OSError as error:
         ui.announce(host, f"File Explorer could not be opened: {error}.")
         return

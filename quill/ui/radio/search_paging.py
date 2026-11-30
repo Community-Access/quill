@@ -60,6 +60,7 @@ def more_arrived(host: Any, stations: list, error: BaseException | None) -> None
 
     if error is not None:
         host._status.SetLabel(f"Could not load more: {error}")
+        host._announce(f"Could not load more stations: {error}")
         host._more_btn.Enable(True)  # let the user try again
         return
     shown_before = list(host._search_results)

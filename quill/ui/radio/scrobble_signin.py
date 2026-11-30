@@ -56,7 +56,12 @@ def sign_in(
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         )
         if answer == wx.YES:
-            radio_credentials.save(service.session_target, "")
+            if not radio_credentials.save(service.session_target, ""):
+                app._announce(
+                    f"Could not sign out of {service.name}: the credential store "
+                    "refused to remove it. You are still signed in."
+                )
+                return
             if after is not None:
                 after()
             app._announce(f"Signed out of {service.name}.")

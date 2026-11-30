@@ -66,9 +66,7 @@ def reveal_episode_in_file_manager(
     Only meaningful once the episode is on disk; a streamed episode has no
     file to show, and saying so is better than opening an unrelated folder.
     """
-    import subprocess
-
-    from quill.core.file_manager import reveal_command
+    from quill.core.file_manager import reveal_in_file_manager
 
     if not episode.downloaded_path:
         announce("That episode is not downloaded, so there is no file to show.")
@@ -78,7 +76,7 @@ def reveal_episode_in_file_manager(
         announce("The downloaded file is no longer there. Download it again to get it back.")
         return False
     try:
-        subprocess.Popen(reveal_command(path))  # noqa: S603
+        reveal_in_file_manager(path)
     except OSError as error:  # noqa: BLE001 - reported, never raised at a menu
         announce(f"Could not open the file manager: {error}")
         return False

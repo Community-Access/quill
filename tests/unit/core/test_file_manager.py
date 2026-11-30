@@ -60,3 +60,23 @@ def test_a_string_path_is_accepted_too() -> None:
 def test_the_platform_defaults_to_this_machine() -> None:
     command = reveal_command(Path("anything.mp3"))
     assert command[0] in {"explorer", "open", "xdg-open"}
+
+
+def test_reveal_in_file_manager_runs_through_safe_subprocess(monkeypatch) -> None:
+    import subprocess
+
+    from quill.core import file_manager
+
+    seen: list[list[str]] = []
+    monkeypatch.setattr(
+        "quill.stability.safe_subprocess.run_subprocess_safely",
+        lambda argv, **_k: seen.append(list(argv)),
+    )
+    file_manager.reveal_in_file_manager("a.mp3")
+    assert seen and "a.mp3" in " ".join(seen[0])
+
+    def _slow(*_a, **_k):
+        raise subprocess.TimeoutExpired("explorer", 1)
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.run_subprocess_safely", _slow)
+    file_manager.reveal_in_file_manager("a.mp3")  # a window that stays open is success

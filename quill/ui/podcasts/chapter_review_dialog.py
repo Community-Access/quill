@@ -157,11 +157,9 @@ class ChapterReviewDialog:
         return index if 0 <= index < len(self._chapters) else -1
 
     def _on_select(self, _event: object) -> None:
-        index = self._selected()
-        if index >= 0:
-            self._announce(
-                chapter_edits.row_label(self._chapters[index], index, len(self._chapters))
-            )
+        # Deliberately silent: the list item's text is the row label, and the
+        # screen reader already reads it on every selection change (GATE-13).
+        return
 
     def _apply(self, rows: list[PodcastChapter], index: int, said: str) -> None:
         self._chapters = rows
