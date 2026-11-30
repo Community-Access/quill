@@ -32,6 +32,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -149,6 +150,9 @@ def parse_glow_manifest(payload: str) -> GlowUpdateManifest:
         )
         if not wheel.filename or not wheel.url or not wheel.sha256:
             raise ValueError("GLOW wheel entry is missing required fields")
+        # The name becomes a path under the staging folder: a plain wheel name only.
+        if not _WHEEL_FILENAME.fullmatch(wheel.filename):
+            raise ValueError(f"GLOW wheel filename is not a plain wheel name: {wheel.filename!r}")
         _validate_remote_url(wheel.url)
         wheels.append(wheel)
     manifest = GlowUpdateManifest(
@@ -164,6 +168,9 @@ def parse_glow_manifest(payload: str) -> GlowUpdateManifest:
     if not verify_glow_manifest_signature(manifest):
         raise ValueError("GLOW manifest signature verification failed")
     return manifest
+
+
+_WHEEL_FILENAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.whl")
 
 
 def verify_glow_manifest_signature(manifest: GlowUpdateManifest) -> bool:
