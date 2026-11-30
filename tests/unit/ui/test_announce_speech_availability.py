@@ -23,6 +23,12 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows speech 
 
 
 def _engine(monkeypatch, *, reader_active: bool):
+    # The service's transcript sink calls the app-wide announce handler. A handler
+    # left installed by an earlier test in the same worker speaks the message a
+    # second time through its own engine, which made these tests order-dependent.
+    from quill.platform.windows import sr_announce
+
+    monkeypatch.setattr(sr_announce, "_handler", None)
     monkeypatch.setattr(prism_bridge, "_probe_prism_backend", lambda: (None, None, "missing"))
     monkeypatch.setattr(prism_bridge, "_ao2_live_screen_reader", lambda: (None, None, None))
     monkeypatch.setattr(prism_bridge, "_screen_reader_active", lambda: reader_active)
