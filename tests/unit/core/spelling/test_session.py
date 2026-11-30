@@ -301,3 +301,23 @@ def test_an_ignore_list_that_raises_costs_the_filtering_not_the_review() -> None
 
     session = ReviewSession(text="brxwn", dictionary=set(), ignores=_Broken())
     assert [issue.word for issue in session._issues] == ["brxwn"]
+
+
+def test_undoing_a_document_scope_add_leaves_the_personal_dictionary_alone(
+    tmp_path, monkeypatch
+) -> None:
+    # The undo used to rebuild personal.json from the *personal* scope whatever
+    # scope the word went to, writing an empty list over the user's whole
+    # personal dictionary (review #2233).
+    from quill.core.spell_dictionaries import add_word_to_scope
+
+    personal = tmp_path / "data"
+    add_word_to_scope("keepme", "personal", None, None, personal)
+    document = tmp_path / "essay.txt"
+    session = ReviewSession(text="zzzword here", dictionary=set(SMALL_DICT))
+    session.add_to_dict("document", document, None, personal)
+    assert (tmp_path / "essay.txt.quill-dict.json").exists()
+    session.undo_last()
+    saved = (personal / "dictionaries" / "personal.json").read_text(encoding="utf-8")
+    assert "keepme" in saved
+    assert "zzzword" not in (tmp_path / "essay.txt.quill-dict.json").read_text(encoding="utf-8")

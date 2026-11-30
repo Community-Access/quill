@@ -75,6 +75,34 @@ def add_word_to_scope(
     return True
 
 
+def remove_word_from_scope(
+    word: str,
+    scope: str,
+    document_path: Path | None,
+    project_root: Path | None,
+    personal_dir: Path | None = None,
+) -> bool:
+    """Take *word* back out of *scope*'s file: the exact mirror of adding it.
+
+    Undo of "Add to Dictionary" used to rebuild the file from the *personal*
+    scope whatever scope the word went to, so undoing a "this document" add
+    wrote an empty list over the whole personal dictionary. This resolves the
+    same path :func:`add_word_to_scope` wrote, under the same lock, and never
+    writes when there is no such file or the word is not in it.
+    """
+    token = word.strip().lower()
+    path = _dictionary_path(scope, document_path, project_root, personal_dir)
+    if not token or path is None or not path.exists():
+        return False
+    with guarded_write(path):
+        existing = load_scope_dictionary(scope, document_path, project_root, personal_dir)
+        if token not in existing:
+            return False
+        existing.discard(token)
+        write_json_atomic(path, sorted(existing))
+    return True
+
+
 def load_combined_dictionary(
     document_path: Path | None,
     project_root: Path | None,

@@ -321,7 +321,7 @@ def test_convert_category_to_tag(wp, wp_site, wp_dialogs):
     _terms_site(wp_site, terms=[_term(1, "News", 4), _term(2, "Events", 1)])
     wp_site.on("POST", f"{API}/tags", _term(7, "Events", taxonomy="post_tag"))
     wp_site.on("GET", f"{API}/posts", [{"id": 30, "categories": [2, 1], "tags": [5]}])
-    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{}]})
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}]})
     wp_site.on("DELETE", f"{API}/categories/2", {"deleted": True})
     wp_dialogs.answer("ask_choice", 0)
     wp.cmd_manage_terms()
@@ -339,7 +339,7 @@ def test_convert_category_to_tag(wp, wp_site, wp_dialogs):
 
 def test_find_unused_deletes_them_together_but_never_the_default(wp, wp_site, wp_dialogs):
     _terms_site(wp_site, terms=[_term(1, "News", 0), _term(2, "Events", 0), _term(3, "Old", 0)])
-    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{}, {}]})
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}, {"status": 200}]})
     wp_dialogs.answer("ask_choice", 0).answer("confirm", True)
     wp.cmd_manage_terms()
     rows = wp_dialogs.press("Find Unused...", None)
