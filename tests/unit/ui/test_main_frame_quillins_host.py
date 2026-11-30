@@ -106,3 +106,40 @@ def test_ui_touching_services_marshal_onto_the_ui_thread() -> None:
     )
     assert frame.quiet_messages == ["counting"]
     assert frame.announced == ["done"]
+
+
+def test_quillin_fetch_does_not_follow_a_redirect() -> None:
+    """The allowlist judged the first URL; a 302 to another host must not be followed (#2395)."""
+    import http.server
+    import threading
+
+    hits: list[str] = []
+
+    class _Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            hits.append(self.path)
+            if self.path == "/start":
+                self.send_response(302)
+                self.send_header("Location", "/secret")
+                self.end_headers()
+            else:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"internal")
+
+        def log_message(self, *args: Any) -> None:
+            return None
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), _Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        result = _EditorHostServices(_FakeFrame()).fetch(
+            f"http://127.0.0.1:{port}/start", "GET", None
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert result["status"] == 302
+    assert "internal" not in result["body"]
+    assert hits == ["/start"]
