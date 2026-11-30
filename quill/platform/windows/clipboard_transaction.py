@@ -6,6 +6,15 @@ sequence-number change between write and restore means another application may
 own the clipboard, so restoration is refused rather than overwriting newer
 content.
 
+Two promises protect what the user had on the clipboard before the borrow
+(#2417): the snapshot carries **every** format that can be copied as bytes
+(a picture, copied files, rich text), and when the clipboard holds one that
+cannot be carried the transaction refuses (``UNSUPPORTED``) before it touches
+anything, rather than emptying the clipboard and putting back less. And the
+borrowed text is written with the do-not-record markers (#2426), so Windows
+clipboard history and the cloud clipboard never keep a private passage; the
+restore write is the user's own content again and stays plain.
+
 Windows-only, wx-free.
 """
 
@@ -17,6 +26,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
+
+from quill.core.private_clipboard import PRIVATE_MARKER_PAYLOADS
 
 __all__ = [
     "CF_UNICODETEXT",
@@ -34,12 +45,33 @@ _DEFAULT_MAX_BYTES = 1024 * 1024
 _DEFAULT_MAX_ATTEMPTS = 5
 _DEFAULT_RETRY_DELAY_S = 0.02
 
+_CF_TEXT = 1
+_CF_BITMAP = 2
+_CF_METAFILEPICT = 3
+_CF_OEMTEXT = 7
+_CF_DIB = 8
+_CF_PALETTE = 9
+_CF_ENHMETAFILE = 14
+_CF_DIBV5 = 17
+_CF_OWNERDISPLAY = 0x0080
+#: ``CF_DSPTEXT`` .. ``CF_DSPENHMETAFILE``: private display twins of the above.
+_CF_DSP_RANGE = range(0x0081, 0x008F)
+#: ``CF_GDIOBJFIRST`` .. ``CF_GDIOBJLAST``: GDI handles, not memory.
+_CF_GDIOBJ_RANGE = range(0x0300, 0x0400)
+
+#: Formats whose clipboard value is a handle to a GDI/metafile object rather
+#: than a block of memory; they cannot be copied as bytes and put back.
+_HANDLE_FORMATS = frozenset({_CF_METAFILEPICT, _CF_PALETTE, _CF_ENHMETAFILE, _CF_OWNERDISPLAY})
+
 
 class ClipboardStatus(StrEnum):
     """Outcome of one bounded clipboard transaction step."""
 
     READY = "ready"
     UNAVAILABLE = "unavailable"
+    #: The clipboard holds a format that cannot be carried and put back, so it
+    #: was left completely alone (#2417).
+    UNSUPPORTED = "unsupported"
     TOO_LARGE = "too_large"
     CHANGED = "changed"
     WRITTEN = "written"
@@ -63,6 +95,10 @@ class ClipboardSnapshot:
     items: tuple[ClipboardItem, ...]
     sequence_number: int
     owner: int = 0
+    #: False when the clipboard holds something the snapshot could not carry
+    #: (a handle-only format, or more than the byte bound). Restoring such a
+    #: snapshot would lose data, so the transaction refuses to start.
+    complete: bool = True
 
     def item(self, format_id: int) -> ClipboardItem | None:
         """Return the captured item for *format_id*, if present."""
@@ -81,7 +117,11 @@ class ClipboardPort(Protocol):
     """Small clipboard boundary used by the transaction and its tests."""
 
     def capture(self, format_ids: Sequence[int], *, max_bytes: int) -> ClipboardSnapshot | None:
-        """Capture requested formats, or return None when unavailable."""
+        """Capture requested formats, or return None when unavailable.
+
+        An empty *format_ids* means every copyable format on the clipboard; the
+        snapshot says ``complete=False`` when one could not be carried.
+        """
         ...
 
     def current_sequence(self) -> int:
@@ -93,7 +133,12 @@ class ClipboardPort(Protocol):
         ...
 
     def write(self, items: Sequence[ClipboardItem]) -> bool:
-        """Replace clipboard contents with the supplied formats."""
+        """Replace clipboard contents with the supplied formats.
+
+        A port may also offer ``write_private(items)``: the same write, marked
+        do-not-record for clipboard history and the cloud clipboard. The
+        transaction uses it for the borrowed text when it is there.
+        """
         ...
 
 
@@ -104,7 +149,7 @@ class ClipboardTransaction:
         self,
         clipboard: ClipboardPort,
         *,
-        format_ids: Sequence[int] = (CF_UNICODETEXT,),
+        format_ids: Sequence[int] = (),
         max_bytes: int = _DEFAULT_MAX_BYTES,
         timeout_s: float = 1.0,
         max_attempts: int = _DEFAULT_MAX_ATTEMPTS,
@@ -139,6 +184,8 @@ class ClipboardTransaction:
         for attempt in range(self._max_attempts):
             snapshot = self._clipboard.capture(self._format_ids, max_bytes=self._max_bytes)
             if snapshot is not None:
+                if not snapshot.complete:
+                    return ClipboardOutcome(ClipboardStatus.UNSUPPORTED)
                 if self._expired():
                     return ClipboardOutcome(ClipboardStatus.TIMEOUT)
                 self._before = snapshot
@@ -165,8 +212,9 @@ class ClipboardTransaction:
         before = self._before
         if not self._sequence_matches(before):
             return ClipboardOutcome(ClipboardStatus.CHANGED)
+        write = getattr(self._clipboard, "write_private", None) or self._clipboard.write
         for attempt in range(self._max_attempts):
-            if not self._clipboard.write((ClipboardItem(CF_UNICODETEXT, encoded),)):
+            if not write((ClipboardItem(CF_UNICODETEXT, encoded),)):
                 sequence = self._clipboard.current_sequence()
                 if sequence > 0 and sequence != before.sequence_number:
                     self._written_sequence = sequence
@@ -263,9 +311,12 @@ class WindowsClipboardPort:
         owner = _clipboard_owner()
         items: list[ClipboardItem] = []
         total = 0
+        complete = True
         try:
             win32clipboard.OpenClipboard()
             try:
+                if not format_ids:
+                    items, complete = _capture_every_format(win32clipboard, max_bytes)
                 for format_id in format_ids:
                     if not win32clipboard.IsClipboardFormatAvailable(int(format_id)):
                         continue
@@ -282,7 +333,7 @@ class WindowsClipboardPort:
         end_sequence = _clipboard_sequence()
         if start_sequence <= 0 or end_sequence <= 0 or start_sequence != end_sequence:
             return None
-        return ClipboardSnapshot(tuple(items), end_sequence, owner)
+        return ClipboardSnapshot(tuple(items), end_sequence, owner, complete)
 
     def current_sequence(self) -> int:
         return _clipboard_sequence()
@@ -291,6 +342,13 @@ class WindowsClipboardPort:
         return _clipboard_owner()
 
     def write(self, items: Sequence[ClipboardItem]) -> bool:
+        return self._write(items, private=False)
+
+    def write_private(self, items: Sequence[ClipboardItem]) -> bool:
+        """Write *items* marked do-not-record (history, cloud, monitors) (#2426)."""
+        return self._write(items, private=True)
+
+    def _write(self, items: Sequence[ClipboardItem], *, private: bool) -> bool:
         try:
             import win32clipboard  # noqa: PLC0415 - optional Windows dependency
         except ImportError:
@@ -302,11 +360,93 @@ class WindowsClipboardPort:
                 for item in items:
                     value = _clipboard_value_for_write(item)
                     win32clipboard.SetClipboardData(item.format_id, value)
+                if private:
+                    for name, payload in PRIVATE_MARKER_PAYLOADS:
+                        try:
+                            marker = win32clipboard.RegisterClipboardFormat(name)
+                            win32clipboard.SetClipboardData(marker, payload)
+                        except Exception:  # noqa: BLE001 - a missing marker must not fail the paste
+                            continue
             finally:
                 win32clipboard.CloseClipboard()
             return True
         except Exception:  # noqa: BLE001
             return False
+
+
+def _capture_every_format(
+    win32clipboard: object, max_bytes: int
+) -> tuple[list[ClipboardItem], bool]:
+    """Every copyable format on the open clipboard, and whether none was left out.
+
+    Formats Windows synthesizes from another (plain text from Unicode text, a
+    bitmap from a DIB) are skipped: they come back by themselves when the real
+    one is set. A handle-only format, or more bytes than *max_bytes*, makes the
+    snapshot incomplete -- the caller then refuses rather than restore less.
+    """
+    api = win32clipboard
+    available: list[int] = []
+    format_id = 0
+    while True:
+        format_id = int(api.EnumClipboardFormats(format_id))  # type: ignore[attr-defined]
+        if not format_id:
+            break
+        available.append(format_id)
+    present = set(available)
+    items: list[ClipboardItem] = []
+    total = 0
+    for format_id in available:
+        if format_id in (_CF_TEXT, _CF_OEMTEXT) and CF_UNICODETEXT in present:
+            continue
+        if format_id == _CF_BITMAP and present & {_CF_DIB, _CF_DIBV5}:
+            continue
+        if (
+            format_id in _HANDLE_FORMATS
+            or format_id in _CF_DSP_RANGE
+            or format_id in _CF_GDIOBJ_RANGE
+            or format_id == _CF_BITMAP
+        ):
+            return items, False
+        try:
+            if format_id == CF_UNICODETEXT:
+                data = _clipboard_value_bytes(
+                    format_id,
+                    api.GetClipboardData(format_id),  # type: ignore[attr-defined]
+                )
+            else:
+                data = _read_global_bytes(
+                    int(api.GetClipboardDataHandle(format_id)),  # type: ignore[attr-defined]
+                    max_bytes - total,
+                )
+        except Exception:  # noqa: BLE001
+            return items, False
+        if data is None or len(data) > max_bytes - total:
+            return items, False
+        items.append(ClipboardItem(format_id, data))
+        total += len(data)
+    return items, True
+
+
+def _read_global_bytes(handle: int, limit: int) -> bytes | None:
+    """Copy the memory block behind a clipboard *handle*; None past *limit*."""
+    if not handle:
+        return None
+    kernel32 = ctypes.windll.kernel32
+    kernel32.GlobalSize.restype = ctypes.c_size_t
+    kernel32.GlobalSize.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalLock.restype = ctypes.c_void_p
+    kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+    size = int(kernel32.GlobalSize(handle))
+    if size > limit:
+        return None
+    pointer = kernel32.GlobalLock(handle)
+    if not pointer:
+        return None
+    try:
+        return ctypes.string_at(pointer, size)
+    finally:
+        kernel32.GlobalUnlock(handle)
 
 
 def _clipboard_sequence() -> int:

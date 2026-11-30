@@ -73,6 +73,24 @@ def _clipboard_change_counter() -> int | None:
     return None
 
 
+def _clipboard_is_private() -> bool:
+    """Whether the clipboard owner asked that this copy not be recorded (#2647).
+
+    Password managers mark what they copy with ``ExcludeClipboardContentFrom
+    MonitorProcessing`` and friends; a collector that reads past the mark logs
+    the secret into a document and, with saving on, to disk. Windows only: the
+    marks are a Windows convention. A probe that cannot run says "not private".
+    """
+    if sys.platform != "win32":
+        return False
+    try:
+        from quill.platform.windows.clipboard_privacy import clipboard_is_private
+
+        return clipboard_is_private()
+    except Exception:  # noqa: BLE001 - a probe must never break collecting
+        return False
+
+
 class ClipboardCollectorMixin:
     """Collector mode: the toggle, the system watcher, and one append."""
 
@@ -163,6 +181,10 @@ class ClipboardCollectorMixin:
         if self._document_is_read_only():
             if announce_refusals:
                 self._announce("This document is read-only; nothing was collected.")
+            return
+        if _clipboard_is_private():
+            if announce_refusals:
+                self._announce("That copy is marked private, so it was not collected.")
             return
         clip = self._power_tools_clipboard_text()
         if not clip:

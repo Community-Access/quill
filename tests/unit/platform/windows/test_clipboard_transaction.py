@@ -8,6 +8,7 @@ from quill.platform.windows.clipboard_transaction import (
     ClipboardSnapshot,
     ClipboardStatus,
     ClipboardTransaction,
+    _capture_every_format,
 )
 
 
@@ -128,3 +129,123 @@ def test_owner_change_aborts_even_when_sequence_is_unchanged() -> None:
 
     assert outcome.status is ClipboardStatus.CHANGED
     assert not clipboard.writes
+
+
+CF_BITMAP = 2
+CF_HDROP = 15
+CF_ENHMETAFILE = 14
+HDROP_BYTES = b"\x14\x00\x00\x00C:\\a.txt\x00\x00"
+
+
+class RichClipboard(FakeClipboard):
+    """Holds a copied file (CF_HDROP) as well as text, and knows write_private."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.items = (
+            ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),
+            ClipboardItem(CF_HDROP, HDROP_BYTES),
+        )
+        self.private_writes: list[tuple[ClipboardItem, ...]] = []
+
+    def write_private(self, items: Sequence[ClipboardItem]) -> bool:
+        self.private_writes.append(tuple(items))
+        return self.write(items)
+
+
+def test_paste_restores_files_and_every_other_format() -> None:
+    # #2417: the borrow used to snapshot only text and restore less than it took.
+    clipboard = RichClipboard()
+    transaction = ClipboardTransaction(clipboard)
+
+    outcome = transaction.paste_and_restore("replacement", lambda: True)
+
+    assert outcome.status is ClipboardStatus.RESTORED
+    assert clipboard.items == (
+        ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),
+        ClipboardItem(CF_HDROP, HDROP_BYTES),
+    )
+
+
+def test_default_transaction_asks_for_every_format() -> None:
+    seen: list[tuple[int, ...]] = []
+    clipboard = FakeClipboard()
+    original = clipboard.capture
+
+    def capture(format_ids: Sequence[int], *, max_bytes: int) -> ClipboardSnapshot | None:
+        seen.append(tuple(format_ids))
+        return original(format_ids, max_bytes=max_bytes)
+
+    clipboard.capture = capture  # type: ignore[method-assign]
+    ClipboardTransaction(clipboard).capture()
+
+    assert seen == [()]  # empty means "every copyable format", not "only text"
+
+
+def test_clipboard_that_cannot_be_carried_is_left_alone() -> None:
+    clipboard = FakeClipboard()
+    clipboard.capture = lambda format_ids, *, max_bytes: ClipboardSnapshot(  # type: ignore[method-assign]
+        clipboard.items, clipboard.sequence, clipboard.owner, complete=False
+    )
+    transaction = ClipboardTransaction(clipboard, max_attempts=3, retry_delay_s=0)
+
+    outcome = transaction.paste_and_restore("replacement", lambda: True)
+
+    assert outcome.status is ClipboardStatus.UNSUPPORTED
+    assert not outcome.paste_completed
+    assert not clipboard.writes  # nothing was emptied, nothing was written
+
+
+def test_borrowed_text_is_private_and_the_restore_is_not() -> None:
+    # #2426: the borrow must carry the do-not-record markers; the restore is
+    # the user's own content again and stays a plain write.
+    clipboard = RichClipboard()
+    transaction = ClipboardTransaction(clipboard)
+
+    transaction.paste_and_restore("secret passage", lambda: True)
+
+    assert len(clipboard.private_writes) == 1
+    assert clipboard.private_writes[0][0].format_id == CF_UNICODETEXT
+    assert len(clipboard.writes) == 2  # the borrow (via write_private) and the restore
+    assert clipboard.items[0].data == b"before\x00\x00"
+    assert len(clipboard.private_writes) == 1  # the restore did not go private
+
+
+class _Win32:
+    """A stand-in for win32clipboard with one clipboard of named formats."""
+
+    def __init__(self, formats: dict[int, bytes | str]) -> None:
+        self.formats = formats
+
+    def EnumClipboardFormats(self, previous: int) -> int:  # noqa: N802
+        keys = list(self.formats)
+        if previous == 0:
+            return keys[0] if keys else 0
+        index = keys.index(previous) + 1
+        return keys[index] if index < len(keys) else 0
+
+    def GetClipboardData(self, format_id: int) -> object:  # noqa: N802
+        return self.formats[format_id]
+
+    def GetClipboardDataHandle(self, format_id: int) -> int:  # noqa: N802
+        raise AssertionError("memory formats are read through the handle in the real port")
+
+
+def test_enumeration_flags_a_handle_only_format_as_incomplete() -> None:
+    items, complete = _capture_every_format(
+        _Win32({CF_UNICODETEXT: "text", CF_ENHMETAFILE: b""}), 1024
+    )
+
+    assert not complete
+    assert [item.format_id for item in items] == [CF_UNICODETEXT]
+
+
+def test_enumeration_skips_formats_windows_synthesizes() -> None:
+    # CF_TEXT (1) and CF_OEMTEXT (7) come from Unicode text; CF_BITMAP from a DIB.
+    items, complete = _capture_every_format(
+        _Win32({CF_UNICODETEXT: "hello", 1: b"hello", 7: b"hello"}), 1024
+    )
+
+    assert complete
+    assert [item.format_id for item in items] == [CF_UNICODETEXT]
+    assert items[0].data == "hello".encode("utf-16-le") + b"\x00\x00"
