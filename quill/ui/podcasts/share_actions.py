@@ -47,11 +47,13 @@ def copy_show_link(show: PodcastShow, *, announce: Callable[[str], None]) -> boo
     if not show.feed_url:
         announce(f"{show.title} has no feed address to copy -- it is a local podcast.")
         return False
-    if wx.TheClipboard.Open():
-        try:
-            wx.TheClipboard.SetData(wx.TextDataObject(show.feed_url))
-        finally:
-            wx.TheClipboard.Close()
+    if not wx.TheClipboard.Open():
+        announce("Could not copy: the clipboard is in use by another program.")
+        return False
+    try:
+        wx.TheClipboard.SetData(wx.TextDataObject(show.feed_url))
+    finally:
+        wx.TheClipboard.Close()
     announce(f"Copied the feed link for {show.title}")
     return True
 

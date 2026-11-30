@@ -3500,8 +3500,9 @@ folder mirrors its own structure underneath this one.</li>
 <li><code>self._browse_btn</code>: Picks the output folder with the
 system folder chooser.</li>
 <li><code>self._conflict</code>: What happens when a converted file
-already exists at the destination: skip it (the default, which also
-makes re-runs resume), rename to keep both, or overwrite it.</li>
+already exists at the destination: rename to keep both (the default,
+which never overwrites), skip it so a re-run resumes, or overwrite
+it.</li>
 </ul>
 <h4
 id="folderfeeddialog-quilluiaudio_studiofeed_dialogpy">FolderFeedDialog

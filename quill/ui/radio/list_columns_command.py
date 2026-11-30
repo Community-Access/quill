@@ -39,8 +39,13 @@ def open_list_columns(host: Any) -> None:
         return
     try:
         save_radio_column_layouts(app_data_dir(), edited)
+        saved = True
     except Exception:  # noqa: BLE001 - a layout that could not be saved still applies now
-        pass
+        saved = False
     invalidate("radio")
     if callable(announce):
-        announce("Columns saved.")
+        announce(
+            "Columns saved."
+            if saved
+            else "Columns changed for this session, but could not be saved."
+        )

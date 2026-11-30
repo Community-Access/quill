@@ -49,7 +49,7 @@ class RiskDialog(wx.Dialog):  # type: ignore[misc]
         self._answer: RiskAnswer = "stay"
         label = channel_label(context.target)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        heading = wx.StaticText(self, label="&Before you move:")
+        heading = wx.StaticText(self, label="Be&fore you move:")
         sizer.Add(heading, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
         self._text = wx.TextCtrl(
             self,

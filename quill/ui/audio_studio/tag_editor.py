@@ -123,7 +123,7 @@ class TagPagePanel(wx.Panel):
             return
 
         style = wx.TE_MULTILINE if tag_field.kind == "multiline" else 0
-        size = wx.Size(-1, 90) if tag_field.kind == "multiline" else wx.DefaultSize
+        size = dip_size(self, -1, 90) if tag_field.kind == "multiline" else wx.DefaultSize
         ctrl = wx.TextCtrl(self, style=style, size=size)
         ctrl.SetHelpText(tag_field.help)
         set_accessible_name(ctrl, _plain(tag_field.label))

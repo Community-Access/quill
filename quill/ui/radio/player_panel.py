@@ -303,7 +303,7 @@ class PlayerPanel:
         # Station menu: this panel is "everything about what is playing", and
         # that is the one fact the decision turns on. One handler, two doors --
         # the label flips exactly as the menu item's does.
-        self._fav_btn = wx.Button(self._surface, label="Add to &Favorites")
+        self._fav_btn = wx.Button(self._surface, label="Add to Favorites")
         self._fav_btn.SetHelpText(
             "Saves the station that is playing right now to your favorites -- "
             "or removes it, when it is already there. The label says which."
@@ -455,7 +455,7 @@ class PlayerPanel:
             station = getattr(getattr(controller, "state", None), "station", None)
         favorites = getattr(self._host, "_radio_favorites", None)
         saved = bool(station is not None and favorites is not None and favorites.contains(station))
-        label = "Remove from &Favorites" if saved else "Add to &Favorites"
+        label = "Remove from Favorites" if saved else "Add to Favorites"
         if button.GetLabel() != label:
             button.SetLabel(label)
         button.SetName(
