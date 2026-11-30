@@ -162,7 +162,24 @@ class _LiveDictationServices:
 
         if event is FeedbackEvent.INSERTED and session is not None:
             self._settle_recovery(session)
+        elif event is FeedbackEvent.REVIEW and session is not None:
+            self._keep_deferred_transcript(session)
         self._frame._dictation_feedback(event, session)
+
+    def _keep_deferred_transcript(self, session: Any) -> None:
+        """Write the words down when they could not be inserted (#3315).
+
+        The controller tells the person "saved for review" and drops the session;
+        before this, only the audio had been written, so Dictation History showed
+        "(no transcript yet)" and the text was gone.
+        """
+        text = getattr(session, "transcript", None)
+        if not text:
+            return
+        try:
+            self._repository().save_transcript(session, text)
+        except Exception:  # noqa: BLE001 - the audio is still kept; never disturb the review
+            logger.warning("dictation: could not keep the deferred transcript", exc_info=True)
 
     def _settle_recovery(self, session: Any) -> None:
         """Record that the transcript landed, then drop the recording (#2359).

@@ -202,10 +202,15 @@ def year_in_review(
     if trimmed >= 60:
         lines.append(f"Trimming silence saved you another {spoken(trimmed)}.")
 
-    run = streaks(scoped, today=today)
-    if run.active_days_this_year:
+    # A past year's review is measured against that year's end, not against today
+    # (#3548): otherwise the days-listened line vanished and "current run" said 0.
+    reference = today or datetime.now().astimezone().date()
+    past = year != reference.year
+    run = streaks(scoped, today=date(year, 12, 31) if past else today)
+    active_days = len(_days(scoped)) if past else run.active_days_this_year
+    if active_days:
         lines.append("")
-        lines.append(f"You listened on {run.active_days_this_year} days this year.")
+        lines.append(f"You listened on {active_days} days {f'in {year}' if past else 'this year'}.")
         described = run.describe()
         if described:
             lines.append(described)

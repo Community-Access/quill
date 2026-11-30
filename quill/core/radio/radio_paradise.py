@@ -307,7 +307,16 @@ def _fetch(url: str) -> str:
             f"The Radio Paradise channel list is larger than {_MAX_BYTES} bytes, "
             "so it was not read."
         )
-    return payload.decode("utf-8", errors="replace")
+    text = payload.decode("utf-8", errors="replace")
+    # A captive portal or CDN error page answers 200 with HTML; saved, it would
+    # replace the last good list for hours (#3454). Only a non-empty JSON list is kept.
+    try:
+        channels = json.loads(text)
+    except ValueError:
+        channels = None
+    if not isinstance(channels, list) or not channels:
+        raise RadioParadiseError("Radio Paradise sent a reply that is not a channel list.")
+    return text
 
 
 def fetch_stations(*, safe_mode: bool = False, refresh: bool = False) -> list[RadioStation]:
@@ -338,6 +347,11 @@ def fetch_stations_with_age(
         refresh=refresh,
         empty="",
     )
+    if not payload:
+        error = RadioParadiseError("Radio Paradise could not be reached.")
+        # Read by browse_failure: unreachable, not "only Radio 2050 is on".
+        error.service_unreachable = True  # type: ignore[attr-defined]
+        raise error
     from quill.core.radio import source_options
 
     return parse_channels(
