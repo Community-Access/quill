@@ -143,7 +143,7 @@ class S3Transport(RemoteTransport):
         progress: ProgressCallback | None = None,
     ) -> DownloadResult:
         bucket = _bucket_name(self._site)
-        key = _normalise_prefix(remote_path)
+        key = (remote_path or "").strip().lstrip("/")  # an object key, not a listing prefix
         client = self._ensure_boto()
         start = time.monotonic()
         if client is not None:
@@ -185,7 +185,7 @@ class S3Transport(RemoteTransport):
         progress: ProgressCallback | None = None,
     ) -> DownloadResult:
         bucket = _bucket_name(self._site)
-        key = _normalise_prefix(remote_path)
+        key = (remote_path or "").strip().lstrip("/")  # an object key, not a listing prefix
         client = self._ensure_boto()
         start = time.monotonic()
         with open(local_path, "rb") as source:
