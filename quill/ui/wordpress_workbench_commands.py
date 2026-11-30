@@ -97,6 +97,18 @@ class WorkbenchRowCommands(
         rows = self.selected_rows() or ([row] if row is not None else [])
         return [r for r in rows if not kinds or r.kind in kinds]
 
+    def _single_site(self, rows: list[WbRow], verb: str) -> bool:
+        """False, saying so, when *rows* span sites: one api cannot act on both (#3798).
+
+        Rows gathered across sites (Needs My Attention) carry routes that are
+        only meaningful on their own site; sending them all through the first
+        row's api would act on a different item with the same number there.
+        """
+        if any(r.site != rows[0].site for r in rows):
+            self.say(f"{verb} items from one site at a time.")
+            return False
+        return True
+
     def _record(self, summary: str, undo: Callable[[], str] | None, target: str = "") -> None:
         self.history.record(Change(target or summary, summary, undo=undo))
 
@@ -236,6 +248,8 @@ class WorkbenchRowCommands(
         rows = self._rows(row)
         if not rows:
             return
+        if not self._single_site(rows, "Move to the Trash"):
+            return
         if rows[0].kind == "user":
             self.do_remove_user(ref, rows[0])  # type: ignore[attr-defined]
             return
@@ -290,6 +304,8 @@ class WorkbenchRowCommands(
         if not rows:
             self.say("Nothing selected is in the Trash.")
             return
+        if not self._single_site(rows, "Restore"):
+            return
         api = self.ctx(rows[0].site).api
 
         def done(results: list[Any]) -> None:
@@ -313,6 +329,8 @@ class WorkbenchRowCommands(
     def do_delete_permanently(self, ref: Any, row: WbRow | None) -> None:
         rows = self._rows(row)
         if not rows:
+            return
+        if not self._single_site(rows, "Delete permanently"):
             return
         if rows[0].kind == "user":
             self.do_remove_user(ref, rows[0])  # type: ignore[attr-defined]
@@ -352,6 +370,8 @@ class WorkbenchRowCommands(
         rows = self._rows(row, ("comment", "form_entry"))
         if not rows:
             self.say("Choose a comment or a form entry.")
+            return
+        if not self._single_site(rows, "Moderate"):
             return
         site = rows[0].site
         api = self.ctx(site).api

@@ -33,8 +33,7 @@ from quill.core.remote_sites import (
     delete_site,
     load_password,
     load_sites,
-    save_password,
-    upsert_site,
+    save_site_with_password,
 )
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
@@ -281,9 +280,7 @@ class RemoteSitesDialog(wx.Dialog):
     def _on_new_site(self, _event: wx.Event) -> None:
         with _SiteEditorDialog(self, site=None) as editor:
             if editor.ShowModal() == wx.ID_OK and editor.site is not None:
-                upsert_site(editor.site)
-                if editor.password:
-                    save_password(editor.site.id, editor.password)
+                save_site_with_password(editor.site, editor.password)
                 self._refresh_sites()
 
     def _on_edit_site(self, _event: wx.Event) -> None:
@@ -292,9 +289,7 @@ class RemoteSitesDialog(wx.Dialog):
             return
         with _SiteEditorDialog(self, site=current) as editor:
             if editor.ShowModal() == wx.ID_OK and editor.site is not None:
-                upsert_site(editor.site)
-                if editor.password:
-                    save_password(editor.site.id, editor.password)
+                save_site_with_password(editor.site, editor.password, previous=current)
                 self._refresh_sites()
 
     def _on_delete_site(self, _event: wx.Event) -> None:

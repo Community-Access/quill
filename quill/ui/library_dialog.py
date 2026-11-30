@@ -33,7 +33,6 @@ injectable, so the whole window is unit-testable with no network.
 
 from __future__ import annotations
 
-import webbrowser
 from collections.abc import Callable
 from pathlib import Path
 
@@ -455,7 +454,7 @@ class LibraryDialog(wx.Dialog):
         """
         from quill.ui.library_catalogs_dialog import LibraryCatalogsDialog
 
-        LibraryCatalogsDialog(self, data_dir=self._dest_dir, announce=self._announce).show()
+        LibraryCatalogsDialog(self, data_dir=self._data_dir, announce=self._announce).show()
         self._set_status("Catalog changes apply to your next search.")
 
     def _open_in_bard(self) -> None:
@@ -483,4 +482,6 @@ class LibraryDialog(wx.Dialog):
             )
         else:
             self._set_status(f"Opening {book.title} in your browser.")
-        webbrowser.open(book.site_url)
+        from quill.core.safe_url import open_with_notice
+
+        open_with_notice(book.site_url, self._set_status)

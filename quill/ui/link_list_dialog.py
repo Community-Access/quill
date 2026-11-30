@@ -199,8 +199,13 @@ class LinkListDialog:
             return False
         import webbrowser
 
+        from quill.core.safe_url import is_safe_external_url, open_external_url
+
+        if not is_safe_external_url(link.url):
+            self._announce("That link is not a web address, so it was not opened.")
+            return False
         try:
-            webbrowser.open(link.url)
+            open_external_url(link.url, opener=webbrowser.open)
         except Exception:  # noqa: BLE001 - a browser that will not start is an answer
             self._announce("That link could not be opened.")
             return False

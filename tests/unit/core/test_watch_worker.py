@@ -163,3 +163,64 @@ def test_start_stop_lifecycle() -> None:
     assert worker.start() is False  # already running
     worker.stop()
     assert worker.is_running is False
+
+
+class _SidecarAction:
+    """Writes ``<stem>.summarize.md`` beside its source, as the AI watch action does."""
+
+    action_id = "sidecar"
+    label = "Sidecar"
+    required_feature_id = ""
+    requires_consent = False
+
+    def __init__(self) -> None:
+        self.runs: list[Path] = []
+
+    def describe(self) -> str:
+        return "writes a sidecar"
+
+    def preview(self, item, options) -> str:
+        return "writes a sidecar"
+
+    def validate(self, options) -> list[str]:
+        return []
+
+    def run(self, item, options):
+        from quill.core.watch_actions import WatchActionOutcome
+
+        self.runs.append(item.source_path)
+        target = item.source_path.with_name(f"{item.source_path.stem}.summarize.md")
+        target.write_text("summary", encoding="utf-8")
+        return WatchActionOutcome.done("written", result_path=target)
+
+
+def test_output_written_into_the_watched_folder_is_not_queued_again(tmp_path: Path) -> None:
+    """#3794: an AI/convert result beside its source must not become a new queue item."""
+    from quill.core.watch_profiles import iter_matching_files
+
+    action = _SidecarAction()
+    registry = WatchActionRegistry()
+    registry.register(action)
+    profile = WatchProfile(
+        profile_id="p1",
+        folder_path=str(tmp_path),
+        suffixes=[".md", ".txt"],
+        action_id="sidecar",
+        post_action=POST_LEAVE,
+        min_age_seconds=0,
+    ).normalized()
+    queue = WatchQueue()
+    worker = _worker(queue, registry, {"p1": profile})
+
+    source = tmp_path / "note.txt"
+    source.write_text("body", encoding="utf-8")
+    assert queue.enqueue(source, "p1", "sidecar") is not None
+    assert worker.drain_once() is True
+
+    output = tmp_path / "note.summarize.md"
+    assert output.exists()
+    # Neither the queue (already claimed) nor the folder scan offers it again.
+    assert queue.enqueue(output, "p1", "sidecar") is None
+    assert output not in list(iter_matching_files(profile, now=1e12))
+    assert worker.drain_once() is False
+    assert action.runs == [source]

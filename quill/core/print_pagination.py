@@ -11,11 +11,14 @@ page numbers to actually print, in print order.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 __all__ = [
     "PageSetOption",
     "PrintPreview",
+    "wrap_line",
+    "wrap_lines",
     "describe_preview",
     "margins_text",
     "paginate_lines",
@@ -62,6 +65,48 @@ class PrintPreview:
     page_count: int
     paper_name: str
     margins_text: str
+
+
+def wrap_line(line: str, max_width: int, measure: Callable[[str], int]) -> list[str]:
+    """Break *line* into rows no wider than *max_width*, as *measure* sees them.
+
+    A DC's ``DrawText`` never wraps, so a paragraph held as one long line is
+    cut off at the page edge unless it is broken first. Breaks fall at spaces;
+    a single word wider than the page is split by characters. Leading
+    indentation stays on the first row. A blank line stays one blank row.
+    """
+    if not line.strip() or max_width < 1 or measure(line) <= max_width:
+        return [line]
+    rows: list[str] = []
+    indent = line[: len(line) - len(line.lstrip(" \t"))]
+    current = indent
+    for word in line.strip(" \t").split(" "):
+        candidate = f"{current} {word}" if current.strip() else f"{current}{word}"
+        if measure(candidate) <= max_width:
+            current = candidate
+            continue
+        if current.strip():
+            rows.append(current)
+            current = ""
+        # The word starts a row of its own; split it by characters if it is still too wide.
+        while word and measure(word) > max_width:
+            cut = 1
+            while cut < len(word) and measure(word[: cut + 1]) <= max_width:
+                cut += 1
+            rows.append(word[:cut])
+            word = word[cut:]
+        current = word
+    if current.strip() or not rows:
+        rows.append(current)
+    return rows
+
+
+def wrap_lines(lines: list[str], max_width: int, measure: Callable[[str], int]) -> list[str]:
+    """:func:`wrap_line` over every line, flattened."""
+    wrapped: list[str] = []
+    for line in lines:
+        wrapped.extend(wrap_line(line, max_width, measure))
+    return wrapped
 
 
 def paginate_lines(lines: list[str], lines_per_page: int) -> list[list[str]]:

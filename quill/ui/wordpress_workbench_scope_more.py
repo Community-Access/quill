@@ -76,44 +76,56 @@ class WorkbenchScopeMoreCommands:
         if code not in bb.CONVERTIBLE:
             self.say(bb.NO_BLOCK.get(code, f"{value} has no core block to become") + ".")
             return
-        scan = self.site_scan(row.site)
-        uses = [raw for raw in scan.items if f"[{code}" in bn._content(raw)]
-        if not uses:
-            self.say(f"Nothing the scan read uses [{code}].")
-            return
-        chosen = self._bn_pick_items(f"Convert [{code}] to Block", uses)
-        if chosen is None:
-            return
-        edits, left = bb.plan_convert(scan, value, chosen)
-        if not edits:
-            self.say(f"Nothing to convert: {left[0]}." if left else "Nothing to convert.")
-            return
-        self._bn_send(
-            row,
-            "Convert to Block...",
-            f"Each checked item's [{code}] becomes the {code} block."
-            + (f" {len(left)} uses stay shortcodes, such as {left[0]}." if left else ""),
-            edits,
-        )
+
+        def got(scan: Any) -> None:
+            uses = [raw for raw in scan.items if f"[{code}" in bn._content(raw)]
+            if not uses:
+                self.say(f"Nothing the scan read uses [{code}].")
+                return
+            chosen = self._bn_pick_items(f"Convert [{code}] to Block", uses)
+            if chosen is None:
+                return
+            edits, left = bb.plan_convert(scan, value, chosen)
+            if not edits:
+                self.say(f"Nothing to convert: {left[0]}." if left else "Nothing to convert.")
+                return
+            self._bn_send(
+                row,
+                "Convert to Block...",
+                f"Each checked item's [{code}] becomes the {code} block."
+                + (f" {len(left)} uses stay shortcodes, such as {left[0]}." if left else ""),
+                edits,
+            )
+
+        self._with_scan(row.site, got)
 
     # -- synced patterns ----------------------------------------------------------------
 
-    def _pattern_ref(self, row: WbRow | None, op: str) -> tuple[WbRow, int] | None:
+    def _with_scan(self, site: str, then: Callable[[Any], None]) -> None:
+        """Read the site's scan off the UI thread (it can page the whole site), then ``then``."""
+        self.background(f"reading {site}", lambda: self.site_scan(site), then)
+
+    def _pattern_ref(
+        self, row: WbRow | None, op: str, then: Callable[[WbRow, int, Any], None]
+    ) -> None:
         row = self._bn_row(row, op)
         if row is None:
-            return None
-        scan = self.site_scan(row.site)
-        ident = bn._pattern_id(scan, row.key)
-        if not ident:
-            self.say(f"{row.key} is not one of {row.site}'s synced patterns as read.")
-            return None
-        return row, ident
+            return
+
+        def got(scan: Any) -> None:
+            assert row is not None
+            ident = bn._pattern_id(scan, row.key)
+            if not ident:
+                self.say(f"{row.key} is not one of {row.site}'s synced patterns as read.")
+                return
+            then(row, ident, scan)
+
+        self._with_scan(row.site, got)
 
     def do_update_pattern(self, _ref: Any, row: WbRow | None) -> None:
-        found = self._pattern_ref(row, "update_all")
-        if found is None:
-            return
-        row, ident = found
+        self._pattern_ref(row, "update_all", self._update_pattern)
+
+    def _update_pattern(self, row: WbRow, ident: int, _scan: Any) -> None:
         api = self.ctx(row.site).api
         uses = int(row.cell("count") or 0)
 
@@ -152,11 +164,9 @@ class WorkbenchScopeMoreCommands:
         self.background(f"reading {row.key}", read, got)
 
     def do_detach_pattern(self, _ref: Any, row: WbRow | None) -> None:
-        found = self._pattern_ref(row, "detach")
-        if found is None:
-            return
-        row, ident = found
-        scan = self.site_scan(row.site)
+        self._pattern_ref(row, "detach", self._detach_pattern)
+
+    def _detach_pattern(self, row: WbRow, ident: int, scan: Any) -> None:
         uses = bb.pattern_items(scan, ident)
         if not uses:
             self.say(f"No page the scan read places {row.key}.")

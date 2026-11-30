@@ -283,3 +283,33 @@ def test_properties_writes_the_settings(forms, forms_host, forms_dialogs) -> Non
 
 
 # -- Responses --------------------------------------------------------------- #
+
+
+def test_saving_properties_leaves_conditional_confirmations_alone() -> None:
+    """#3696: only the confirmations the dialog shows are edited."""
+    from quill.ui.forms_commands import FormsCommands
+
+    save = FormsCommands._set_properties
+    conditional = {"id": "vip", "type": "message", "message": "VIP!", "when": {"field": "vip"}}
+    extra = {"id": "go", "type": "redirect", "url": "https://x.example/go", "props": {"a": 1}}
+    page = {"id": "thanks", "type": "page", "page_id": 9}
+    plain = {"id": "message", "type": "message", "message": "Thanks", "props": {"k": "v"}}
+    model = {"title": "T", "confirmations": [conditional, plain, extra, page]}
+
+    save(None, model, {"title": "T2", "message": "Thanks a lot", "url": "https://x.example/go"})
+    assert model["confirmations"] == [
+        conditional,
+        {"id": "message", "type": "message", "message": "Thanks a lot", "props": {"k": "v"}},
+        extra,
+        page,
+    ]
+
+    # Emptying the shown message removes only that one.
+    save(None, model, {"title": "T2", "message": "", "url": "https://x.example/go"})
+    assert model["confirmations"] == [conditional, extra, page]
+
+    # With only a conditional message, a typed success message is added beside it.
+    only = {"title": "T", "confirmations": [conditional]}
+    save(None, only, {"title": "T", "message": "Hi", "url": ""})
+    assert only["confirmations"][0] == conditional
+    assert only["confirmations"][1]["message"] == "Hi"

@@ -139,3 +139,41 @@ def test_load_reads_legacy_bare_list(monkeypatch, tmp_path) -> None:
     Path(remote_sites._sites_path()).write_text(json.dumps(legacy), encoding="utf-8")  # type: ignore[attr-defined]
     loaded = remote_sites.load_sites()
     assert [s.id for s in loaded] == ["a"]
+
+
+def test_new_site_named_like_existing_gets_own_id_and_no_inherited_password() -> None:
+    """#3796: a new 'Work' must not replace 'Work' nor read its saved password."""
+
+    first = RemoteSite(id="Work3796", name="Work", protocol=PROTOCOL_FTP, host="a.example")
+    remote_sites.save_site_with_password(first, "host-a-secret")
+    try:
+        second = RemoteSite(id="Work3796", name="Work", protocol=PROTOCOL_FTP, host="b.example")
+        saved = remote_sites.save_site_with_password(second, "")
+        assert saved.id != "Work3796"
+        assert {s.host for s in load_sites()} == {"a.example", "b.example"}
+        assert load_password(saved.id) == ""
+        assert load_password("Work3796") == "host-a-secret"
+    finally:
+        delete_password("Work3796")
+
+
+def test_editing_host_without_new_password_drops_the_old_password() -> None:
+    old = RemoteSite(id="edit-pw-3796", name="E", protocol=PROTOCOL_FTP, host="a.example")
+    remote_sites.save_site_with_password(old, "pw")
+    try:
+        moved = RemoteSite(id="edit-pw-3796", name="E", protocol=PROTOCOL_FTP, host="b.example")
+        remote_sites.save_site_with_password(moved, "", previous=old)
+        assert load_password("edit-pw-3796") == ""
+    finally:
+        delete_password("edit-pw-3796")
+
+
+def test_editing_without_host_change_keeps_password() -> None:
+    old = RemoteSite(id="keep-pw-3796", name="E", protocol=PROTOCOL_FTP, host="a.example")
+    remote_sites.save_site_with_password(old, "pw")
+    try:
+        renamed = RemoteSite(id="keep-pw-3796", name="E2", protocol=PROTOCOL_FTP, host="a.example")
+        remote_sites.save_site_with_password(renamed, "", previous=old)
+        assert load_password("keep-pw-3796") == "pw"
+    finally:
+        delete_password("keep-pw-3796")

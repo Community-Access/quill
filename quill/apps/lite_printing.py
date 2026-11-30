@@ -43,7 +43,11 @@ from quill.core.print_pagination import (
     paper_name,
 )
 from quill.ui.richedit_editing import RICH
-from quill.ui.richedit_printing import format_range_available, print_rich_document
+from quill.ui.richedit_printing import (
+    format_range_available,
+    print_rich_document,
+    print_rich_page,
+)
 
 #: A twip is 1/1440 inch and a millimetre is 1/25.4 inch, so one millimetre
 #: is 1440/25.4 twips. Page Setup stores millimetres; EM_FORMATRANGE wants
@@ -175,12 +179,17 @@ class _LitePrintout(wx.Printout):
     def _print_rich_page(self, dc: wx.DC, page: int) -> bool:
         """One page, drawn by the control itself so the formatting survives.
 
-        ``EM_FORMATRANGE`` is sequential: each call starts where the last one
-        stopped. Printers ask for pages in order in every normal case, so
-        drawing simply continues from wherever the previous page left the
-        control.
+        Each page is drawn from its own start offset (kept from the measuring
+        pass), so no state is carried between calls and a printer may ask for
+        pages in any order.
         """
-        print_rich_document(self._rich_hwnd, dc, margins_twips=self._margins_twips, draw=True)
+        starts = self._rich_page_starts
+        print_rich_page(
+            self._rich_hwnd,
+            dc,
+            margins_twips=self._margins_twips,
+            start=starts[page - 1] if 1 <= page <= len(starts) else 0,
+        )
         width, height = dc.GetSize()
         footer = f"{self._title}    Page {page} of {self._page_total()}"
         footer_width = dc.GetTextExtent(footer)[0]

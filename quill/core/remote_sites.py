@@ -192,6 +192,50 @@ def upsert_site(site: RemoteSite) -> list[RemoteSite]:
     return load_sites()
 
 
+def unique_site_id(wanted: str, existing_ids: set[str]) -> str:
+    """Return ``wanted`` if free, else ``wanted-2``, ``wanted-3``, ... (never an existing id)."""
+
+    base = wanted.strip() or "site"
+    if base not in existing_ids:
+        return base
+    counter = 2
+    while f"{base}-{counter}" in existing_ids:
+        counter += 1
+    return f"{base}-{counter}"
+
+
+def save_site_with_password(
+    site: RemoteSite, password: str, *, previous: RemoteSite | None = None
+) -> RemoteSite:
+    """Save a site from the editor without crossing credentials between sites.
+
+    A *new* site (``previous`` is None) never takes over an existing site's id,
+    so it cannot replace that site or inherit the password stored under it.
+    When an existing site is edited and the host, port, protocol or user
+    changed without a new password, the old password is dropped: it was saved
+    for a different server and must not be sent to this one. Returns the site
+    as saved (its id may differ from the one passed in).
+    """
+
+    if previous is None:
+        taken = {existing.id for existing in load_sites()}
+        site.id = unique_site_id(site.id or site.name, taken)
+    elif not password and (
+        previous.host.strip().lower() != site.host.strip().lower()
+        or previous.port != site.port
+        or previous.protocol != site.protocol
+        or previous.username.strip() != site.username.strip()
+    ):
+        try:
+            delete_password(site.id)
+        except Exception:  # noqa: BLE001 - cleanup must not block the save
+            pass
+    upsert_site(site)
+    if password:
+        save_password(site.id, password)
+    return site
+
+
 def delete_site(site_id: str) -> list[RemoteSite]:
     """Remove the site with ``site_id`` and return the surviving list."""
 

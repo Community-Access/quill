@@ -101,3 +101,21 @@ def test_margins_text_uniform_margins() -> None:
 
 def test_margins_text_asymmetric_margins() -> None:
     assert margins_text((10, 20), (30, 40)) == "margins 10/20/30/40mm (left/top/right/bottom)"
+
+
+def test_wrap_line_breaks_long_prose_to_the_page_width() -> None:
+    """#3792: DrawText never wraps, so a one-line paragraph must be broken first."""
+    from quill.core.print_pagination import paginate_lines, wrap_line, wrap_lines
+
+    measure = len  # one unit a character
+    text = "the quick brown fox jumps over the lazy dog " * 4
+    rows = wrap_line(text.strip(), 20, measure)
+    assert len(rows) > 1
+    assert all(measure(r) <= 20 for r in rows)
+    assert " ".join(rows) == text.strip()
+    assert wrap_line("", 20, measure) == [""]
+    assert wrap_line("short", 20, measure) == ["short"]
+    assert wrap_line("x" * 45, 20, measure) == ["x" * 20, "x" * 20, "x" * 5]
+    assert wrap_line("    indented words that wrap", 12, measure)[0].startswith("    ")
+    # The page count follows the wrapped rows, so preview and print agree.
+    assert len(paginate_lines(wrap_lines([text.strip()], 20, measure), 5)) > 1
