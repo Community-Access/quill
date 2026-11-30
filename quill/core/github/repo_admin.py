@@ -27,6 +27,7 @@ from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.github.auth_diagnostics import github_exception_hint
+from quill.core.github.dry_run import stop_if_dry
 from quill.core.github.github_provider import _get_gh_module, require_pygithub
 from quill.core.github.hosts import pygithub_host
 from quill.core.github.models import RemoteRepository
@@ -196,6 +197,7 @@ class GitHubRepoAdminProvider:
         :class:`GitHubRepoAdminError` if the name is taken, invalid, or the
         token lacks the ``repo`` scope.
         """
+        stop_if_dry("create a repository")
         chosen: dict[str, Any] = dict(options or {"private": private, "description": description})
         try:
             me = self._gh.get_user()
@@ -209,6 +211,7 @@ class GitHubRepoAdminProvider:
 
     def fork_repository(self, full_name: str, *, org: str = "") -> RemoteRepository:
         """Fork *full_name* into the authenticated account (or *org*)."""
+        stop_if_dry("fork a repository")
         repo = self._repo(full_name)
         try:
             if org:
@@ -225,6 +228,7 @@ class GitHubRepoAdminProvider:
 
     def rename_repository(self, full_name: str, new_name: str) -> RemoteRepository:
         """Rename a repository. GitHub redirects the old URL automatically."""
+        stop_if_dry("rename a repository")
         repo = self._repo(full_name)
         try:
             repo.edit(name=new_name)
@@ -235,6 +239,7 @@ class GitHubRepoAdminProvider:
 
     def set_visibility(self, full_name: str, *, private: bool) -> RemoteRepository:
         """Flip a repository between private and public."""
+        stop_if_dry("change a repository's visibility")
         repo = self._repo(full_name)
         try:
             repo.edit(private=private)
@@ -245,6 +250,7 @@ class GitHubRepoAdminProvider:
 
     def set_default_branch(self, full_name: str, branch: str) -> RemoteRepository:
         """Change the repository's default branch."""
+        stop_if_dry("change the default branch")
         repo = self._repo(full_name)
         try:
             repo.edit(default_branch=branch)
@@ -275,6 +281,7 @@ class GitHubRepoAdminProvider:
         (who may push, linear history, force pushes, deletion, the reviewers'
         own settings) is read first and sent back as it was, never reset.
         """
+        stop_if_dry("change branch protection")
         repo = self._repo(full_name)
         try:
             ref = repo.get_branch(branch)
@@ -292,6 +299,7 @@ class GitHubRepoAdminProvider:
 
     def remove_branch_protection(self, full_name: str, branch: str) -> None:
         """Remove all branch protection rules from *branch*."""
+        stop_if_dry("remove branch protection")
         repo = self._repo(full_name)
         try:
             ref = repo.get_branch(branch)
@@ -306,6 +314,7 @@ class GitHubRepoAdminProvider:
 
     def delete_branch(self, full_name: str, branch: str) -> None:
         """Delete *branch*. Irreversible on GitHub's side beyond its reflog."""
+        stop_if_dry("delete a branch")
         repo = self._repo(full_name)
         try:
             ref = repo.get_git_ref(f"heads/{branch}")
@@ -334,6 +343,7 @@ class GitHubRepoAdminProvider:
         fast-forward, so a diverged branch is refused rather than force-
         pushed over.
         """
+        stop_if_dry("commit files")
         if not files:
             raise GitHubRepoAdminError("commit_files: no files given.")
         repo = self._repo(full_name)
@@ -422,6 +432,7 @@ class GitHubRepoAdminProvider:
         generate_notes: bool = False,
         target_commitish: str = "",
     ) -> ReleaseInfo:
+        stop_if_dry("create a release")
         repo = self._repo(full_name)
         try:
             gh = _get_gh_module()

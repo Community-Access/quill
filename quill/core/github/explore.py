@@ -16,6 +16,7 @@ from quill.core.github.attention_queue_fetch import (
     fetch_attention_queue,
 )
 from quill.core.github.discussions import fetch_discussion, list_discussions
+from quill.core.github.dry_run import stop_if_dry
 from quill.core.github.explore_extra_views import (
     collapse_waits,
     explore_api_get,
@@ -487,6 +488,7 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
         return explore_api_get(self._provider.token, path, opener=opener)
 
     def set_watched(self, repo: str, watched: bool) -> None:
+        stop_if_dry("change watching")
         user = self._user()
         target = self._repo(repo)
         try:
@@ -502,6 +504,7 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
             raise GitHubExploreError(f"Could not mark notification read: {exc}") from exc
 
     def set_starred(self, repo: str, starred: bool) -> None:
+        stop_if_dry("change a star")
         user = self._user()
         target = self._repo(repo)
         try:
@@ -510,6 +513,7 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
             raise GitHubExploreError(f"Could not change star setting: {exc}") from exc
 
     def create_label(self, repo: str, name: str, color: str, description: str) -> None:
+        stop_if_dry("create a label")
         self._user()
         if (
             not name.strip()
@@ -523,6 +527,7 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
             raise GitHubExploreError(f"Could not create label: {exc}") from exc
 
     def delete_label(self, repo: str, name: str) -> None:
+        stop_if_dry("delete a label")
         self._user()
         try:
             self._repo(repo).get_label(name).delete()
@@ -530,6 +535,7 @@ class GitHubExploreClient(ExploreNotificationsMixin, GitHubGistsMixin):
             raise GitHubExploreError(f"Could not delete label {name}: {exc}") from exc
 
     def edit_label(self, repo: str, old_name: str, name: str, color: str, description: str) -> None:
+        stop_if_dry("edit a label")
         self._user()
         if (
             not name.strip()

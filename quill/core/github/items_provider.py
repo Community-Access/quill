@@ -884,8 +884,8 @@ class GitHubItemsProvider(
         reopen, labels and assignees added and removed. Each change's tier and
         requirement are in ``write_requirements``; the UI previews a batch and
         the Workbench's own batches go through ``quill.core.github.batch``.
-        Needs a signed-in session; one bad number never aborts the rest.
         """
+        stop_if_dry("change issues or pull requests in a batch")
         if not self._token:
             raise GitHubItemsError(
                 "Batch changes need a signed-in GitHub account; the anonymous viewer is read-only."
