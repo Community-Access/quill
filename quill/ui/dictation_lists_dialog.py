@@ -169,6 +169,10 @@ class RecentPhrasesDialog(wx.Dialog):
         if row is None:
             self._say("This session's phrases are not kept, so there is nothing to discard.")
             return
+        # These words may be the only copy of what was dictated; a mistyped
+        # access key must not destroy them (#3685). No is the default.
+        if not self._confirm("Discard these kept words? They have not been written anywhere else."):
+            return
         row.discard()
         del self._rows[int(index)]
         self.list.Delete(int(index))
@@ -199,6 +203,6 @@ class RecentPhrasesDialog(wx.Dialog):
         from quill.ui.dialog_contract import show_message_box
 
         answer = show_message_box(
-            question, "Clear Dictation History", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self
+            question, "Recent Phrases", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self
         )
         return answer == wx.YES

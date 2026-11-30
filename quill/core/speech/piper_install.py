@@ -301,30 +301,25 @@ def _extract_piper_from_zip(zip_path: Path, dest_dir: Path) -> Path:
     prefix. We strip that prefix and write the subtree flat into ``dest_dir``
     so piper.exe can find its DLLs and espeak-ng-data/ at runtime.
     """
+    from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
     piper_path: Path | None = None
-    dest_resolved = dest_dir.resolve()
+
+    def _strip_prefix(member: str) -> str | None:
+        parts = member.split("/", 1)
+        if len(parts) < 2 or not parts[1]:
+            return None  # the top-level "piper/" dir entry
+        return parts[1]
+
     try:
         with zipfile.ZipFile(zip_path) as zf:
-            for member in zf.namelist():
-                # Strip leading "piper/" prefix.
-                parts = member.split("/", 1)
-                if len(parts) < 2 or not parts[1]:
-                    continue  # skip the top-level "piper/" dir entry
-                rel = parts[1]
-                out_path = dest_dir / rel
-                # Zip-slip guard: reject any path that escapes dest_dir.
-                if not out_path.resolve().is_relative_to(dest_resolved):
-                    continue
-                if member.endswith("/"):
-                    out_path.mkdir(parents=True, exist_ok=True)
-                else:
-                    out_path.parent.mkdir(parents=True, exist_ok=True)
-                    with zf.open(member) as src, out_path.open("wb") as dst:
-                        shutil.copyfileobj(src, dst)
-                if rel.lower() == _PIPER_EXE:
+            for out_path in safe_extract_zip(zf, dest_dir, rename=_strip_prefix):
+                if out_path.relative_to(dest_dir).as_posix().lower() == _PIPER_EXE:
                     piper_path = out_path
     except zipfile.BadZipFile as exc:
         raise PiperInstallError("The downloaded Piper archive was not a valid zip.") from exc
+    except UnsafeArchiveError as exc:
+        raise PiperInstallError(f"The downloaded Piper archive was refused: {exc}") from exc
     if piper_path is None or not piper_path.exists():
         raise PiperInstallError("piper.exe was not found in the downloaded archive.")
     return piper_path

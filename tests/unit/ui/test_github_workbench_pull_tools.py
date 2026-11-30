@@ -35,7 +35,7 @@ REF = SimpleNamespace(instance="o/r")
 class _Window(GitHubWorkbenchPullToolsMixin):
     signed_in = True
 
-    def __init__(self, api: FakeApi, *, typed: str = "T", confirm: bool = False) -> None:
+    def __init__(self, api: FakeApi, *, typed: str = "T", confirm: bool | None = False) -> None:
         self.api = api
         self.said: list[str] = []
         self.asked: list[tuple[str, str]] = []
@@ -56,7 +56,7 @@ class _Window(GitHubWorkbenchPullToolsMixin):
         self.asked.append((title, kw.get("value", "")))
         return self.typed
 
-    def _confirm(self, title: str, question: str) -> bool:
+    def _confirm_or_cancel(self, title: str, question: str) -> bool | None:
         self.asked.append((title, question))
         return self.confirm
 
@@ -125,6 +125,22 @@ def test_revert_asks_title_and_draft_then_opens_it() -> None:
     sent = api.calls[-1][2]
     assert sent["title"] == "Revert the parser" and sent["draft"] is True
     assert window.said == ["Opened draft pull request #99, which reverts #8.", "(reloaded)"]
+
+
+def test_revert_dismissed_at_the_draft_question_opens_nothing() -> None:
+    """Escape on 'Open it as a draft?' is not 'No, ready for review' (#3778)."""
+    api = FakeApi(pull={"node_id": "PR_8", "merged": True})
+    window = _Window(api, typed="Revert it", confirm=None)
+    window._do_revert_pull(REF, _pull(state="closed", is_merged=True))
+    assert len(window.asked) == 2  # the title, then the draft question
+    assert api.calls == [] and window.said == []
+
+
+def test_revert_answered_no_opens_it_ready_for_review() -> None:
+    api = FakeApi(pull={"node_id": "PR_8", "merged": True, "title": "Add it"})
+    window = _Window(api, typed="Revert it", confirm=False)
+    window._do_revert_pull(REF, _pull(state="closed", is_merged=True))
+    assert api.calls[-1][2]["draft"] is False
 
 
 def test_revert_cancelled_at_the_title_sends_nothing() -> None:

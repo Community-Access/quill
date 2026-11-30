@@ -935,11 +935,17 @@ def extract_portable_update(
         max_total=max_total if max_total is not None else UPDATE_MAX_UNCOMPRESSED,
         max_ratio=max_ratio if max_ratio is not None else MAX_COMPRESSION_RATIO,
     ) as archive:
-        for member in archive.infolist():
-            member_path = (dest / member.filename).resolve()
-            if member_path != dest and dest not in member_path.parents:
-                raise ValueError(f"Refused to extract unsafe archive entry: {member.filename!r}")
-        archive.extractall(dest)
+        from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+        try:
+            safe_extract_zip(
+                archive,
+                dest,
+                max_total=max_total if max_total is not None else UPDATE_MAX_UNCOMPRESSED,
+                max_ratio=max_ratio if max_ratio is not None else MAX_COMPRESSION_RATIO,
+            )
+        except UnsafeArchiveError as exc:
+            raise ValueError(f"Refused to extract unsafe archive entry: {exc}") from exc
 
 
 def _validate_remote_url(url: str) -> None:

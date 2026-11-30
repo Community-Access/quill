@@ -14,6 +14,7 @@ unit-testable. Nothing here touches the network or any domain model.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from pathlib import Path
@@ -29,6 +30,8 @@ from quill.core.sync.protocol import (
     default_merge,
 )
 from quill.core.sync.transports import Transport
+
+logger = logging.getLogger(__name__)
 
 
 class SyncEngine:
@@ -59,9 +62,15 @@ class SyncEngine:
         if not self.log_path.exists():
             return []
         out = []
-        for line in self.log_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
+        for line in self.log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
                 out.append(Commit.from_dict(json.loads(line)))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                # A crash mid-append leaves a torn last line; one bad line must
+                # not stop head/commit/push/pull for good (review #2489).
+                logger.warning("sync log: skipped an unreadable line in %s", self.log_path)
         return out
 
     def _append_log(self, commit: Commit) -> None:
@@ -144,28 +153,47 @@ class SyncEngine:
             commit = transport.read_commit(cid)
             if commit is None:
                 continue
-            for entry in commit.entries:
-                conflicts.extend(self._apply_entry(transport, entry))
+            try:
+                for entry in commit.entries:
+                    conflicts.extend(self._apply_entry(transport, entry))
+            except (OSError, ValueError):
+                # An object another machine is still uploading, or one named by
+                # a bad hash: leave this commit out of the log so the next sync
+                # tries it again, and carry on with the rest.
+                logger.warning("sync: commit %s is not complete here yet", cid)
+                continue
             self._append_log(commit)
             applied += 1
         return applied, conflicts
 
     def _order_commits(self, transport: Transport, ids: set[str]) -> list[str]:
         # Walk each new commit's parent chain until we hit a known commit.
+        # Iterative (an explicit stack), so a long history never hits the
+        # recursion limit; each commit is read once.
         ordered: list[str] = []
         visited: set[str] = set()
+        parents: dict[str, str | None] = {}
 
-        def visit(cid: str) -> None:
-            if cid in visited or cid not in ids:
-                return
-            commit = transport.read_commit(cid)
-            if commit and commit.parent and commit.parent in ids:
-                visit(commit.parent)
-            visited.add(cid)
-            ordered.append(cid)
+        def parent_of(cid: str) -> str | None:
+            if cid not in parents:
+                commit = transport.read_commit(cid)
+                parents[cid] = commit.parent if commit else None
+            return parents[cid]
 
-        for cid in sorted(ids):
-            visit(cid)
+        for start in sorted(ids):
+            stack = [start]
+            while stack:
+                cid = stack[-1]
+                if cid in visited or cid not in ids:
+                    stack.pop()
+                    continue
+                parent = parent_of(cid)
+                if parent and parent in ids and parent not in visited and parent not in stack:
+                    stack.append(parent)
+                    continue
+                stack.pop()
+                visited.add(cid)
+                ordered.append(cid)
         return ordered
 
     def _apply_entry(self, transport: Transport, entry: ManifestEntry) -> list[Conflict]:

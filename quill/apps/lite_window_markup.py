@@ -432,19 +432,19 @@ class DocumentMarkupMixin:
             return
         target = ""
         if kind in {"Link", "Image"}:
-            target = (
-                ask_text(
-                    self,
-                    title=f"Insert {kind}",
-                    label="&Address:",
-                    help_text=(
-                        "Where the link points. Leave it as it is to put a "
-                        "placeholder in and fill it in later."
-                    ),
-                    value="https://",
-                )
-                or ""
-            ).strip()
+            answer = ask_text(
+                self,
+                title=f"Insert {kind}",
+                label="&Address:",
+                help_text=(
+                    "Where the link points. Leave it as it is to put a "
+                    "placeholder in and fill it in later."
+                ),
+                value="https://",
+            )
+            if answer is None:  # Escape or Cancel backs out (#3220)
+                return self.control.SetFocus()
+            target = answer.strip()
         selected = self.control.GetStringSelection()
         if kind == "Image":
             insert_markdown_image(self, target, selected)

@@ -31,6 +31,7 @@ from typing import Any
 import wx
 
 from quill.core.github import comment_compose as cc
+from quill.ui.cancel_prompts import confirm_discard
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
@@ -146,8 +147,24 @@ class CommentComposer(wx.Dialog):
         self.SetSizerAndFit(sizer)
         apply_modal_ids(self)
         post.Bind(wx.EVT_BUTTON, lambda _e: self.post())
+        self._opening_text = text
+        # Cancel, Escape and the close box all arrive as ID_CANCEL; typed
+        # words are not thrown away on a stray key (#3712).
+        self.Bind(wx.EVT_BUTTON, lambda _e: self.leave(), id=wx.ID_CANCEL)
         self.box.Bind(wx.EVT_KEY_DOWN, self._on_key)
         self.box.SetFocus()
+
+    def leave(self) -> bool:
+        """Cancel / Escape: close, but ask first when the box holds new words.
+
+        Returns True when the dialog was closed.
+        """
+        changed = self.text().strip() != self._opening_text.strip()
+        if not confirm_discard(self, "this comment", has_input=changed, title="Discard Comment?"):
+            self.box.SetFocus()
+            return False
+        self.EndModal(wx.ID_CANCEL)
+        return True
 
     # -- the box -----------------------------------------------------------------
 

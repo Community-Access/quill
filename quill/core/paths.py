@@ -331,3 +331,14 @@ def ensure_app_directories() -> None:
     root = app_data_dir()
     for relative in ("", "logs", "diagnostics", "backups", "autosave", "sessions"):
         (root / relative).mkdir(parents=True, exist_ok=True)
+
+
+def data_file_name(prefix: str, ident: str, suffix: str = ".json") -> str:
+    """A file name for a stored id: ``prefix + id + suffix`` with the id made safe.
+
+    A connection or record id read back from a data file is data, not a trusted
+    name (#3073): separators, ``..``, drive and stream characters cannot survive.
+    """
+    from quill.core.safe_paths import safe_filename
+
+    return f"{prefix}{safe_filename(ident, fallback='id')}{suffix}"

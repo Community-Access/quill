@@ -553,6 +553,25 @@ def _chaptered_output_path(src: Path, suffix: str, *, book_mode: bool) -> Path:
     return src.with_suffix(suffix)
 
 
+def _distinct_output(final: Path, src: Path, claimed: set[str]) -> Path:
+    """*final*, or ``name (ext).suffix`` when an earlier source in this run took it.
+
+    ``a.md`` and ``a.txt`` in one folder both name ``a.mp3``; the second would
+    overwrite (or, with "skip", be reported as already done) the first (#3652).
+    """
+    chosen = final
+    if str(chosen).casefold() in claimed:
+        ext = src.suffix.lstrip(".").lower() or "file"
+        base = f"{final.stem} ({ext})"
+        chosen = final.with_name(f"{base}{final.suffix}")
+        counter = 2
+        while str(chosen).casefold() in claimed:
+            chosen = final.with_name(f"{base} ({counter}){final.suffix}")
+            counter += 1
+    claimed.add(str(chosen).casefold())
+    return chosen
+
+
 def _make_temp_root(req: BatchSpeechRequest) -> Path:
     """Create and return this run's scratch root under the chosen (or system) temp dir."""
     import tempfile
@@ -865,6 +884,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
         sound_dir = Path(tempfile.mkdtemp(prefix="snd_", dir=str(temp_root)))
         chapter_sound = _resolve_chapter_sound_path(frame, sound_dir) if req.sound_enabled else None
         done = skipped = errors = total_chapters = total_subs = 0
+        claimed_outputs: set[str] = set()
         book_summary = ""
         cancelled = False
 
@@ -956,7 +976,9 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     finally:
                         shutil.rmtree(sep_work, ignore_errors=True)
                     continue
-                final = _chaptered_output_path(src, suffix, book_mode=book_mode)
+                final = _distinct_output(
+                    _chaptered_output_path(src, suffix, book_mode=book_mode), src, claimed_outputs
+                )
                 try:
                     cache_key = src.relative_to(req.source_folder).as_posix()
                 except ValueError:

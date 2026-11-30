@@ -82,6 +82,10 @@ class _PackReader(Protocol):
     def exists(self, name: str) -> bool: ...
 
 
+#: A sound pack is short WAV earcons; 128 MiB uncompressed is far above any real one.
+_MAX_PACK_UNCOMPRESSED = 128 * 1024 * 1024
+
+
 class _ZipReader:
     def __init__(self, zf: zipfile.ZipFile) -> None:
         self._zf = zf
@@ -99,10 +103,15 @@ class _DirReader:
         self._base = base
 
     def read(self, name: str) -> bytes:
-        return (self._base / name).read_bytes()
+        from quill.core.safe_paths import safe_join
+
+        return safe_join(self._base, name).read_bytes()
 
     def exists(self, name: str) -> bool:
-        return (self._base / name).is_file()
+        from quill.core.safe_paths import resolve_within
+
+        target = resolve_within(self._base, name)
+        return target is not None and target.is_file()
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +192,10 @@ def is_unsafe_path(wav_path: str) -> bool:
         return True
     if wav_path.startswith("/") or wav_path.startswith("\\"):
         return True
-    return False
+    # Drive-relative ("C:x"), UNC, stream and device-name parts (#2662).
+    from quill.core.safe_paths import is_unsafe_relative
+
+    return is_unsafe_relative(wav_path)
 
 
 # Internal alias kept so the loader's own validator (which lives in this module)
@@ -293,6 +305,12 @@ def load_sound_pack(path: Path) -> SoundPack:
         if not zipfile.is_zipfile(path):
             raise SoundPackError(f"{path}: not a ZIP archive and not a directory")
         with zipfile.ZipFile(path, "r") as zf:
+            from quill.core.safe_archive import DecompressionBombError, check_zip_safety
+
+            try:
+                check_zip_safety(zf, max_total=_MAX_PACK_UNCOMPRESSED)
+            except DecompressionBombError as exc:
+                raise SoundPackError(f"{path}: refused: {exc}") from exc
             return _load_from_reader(path, _ZipReader(zf))
     raise SoundPackError(f"{path}: does not exist")
 

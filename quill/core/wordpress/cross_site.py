@@ -31,6 +31,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 from urllib.request import Request
 
+from quill.core.safe_paths import resolve_within
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import Item, Term
 from quill.core.wordpress.site_media import MediaItem, upload_media
@@ -143,17 +144,42 @@ _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _ATTR = re.compile(r"\b(src|alt)\s*=\s*([\"'])(.*?)\2", re.I | re.S)
 
 
+_PICTURE_SUFFIXES = frozenset({
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".bmp",
+    ".svg",
+    ".tif",
+    ".tiff",
+})
+
+
 def _local(reference: str, base: Path | None) -> Path | None:
     ref = reference.strip()
     if re.match(r"^[a-z][a-z0-9+.-]*://", ref, re.I) and not ref.lower().startswith("file:"):
         return None
+    # A document is untrusted text: never reach a network share (UNC, file://host)
+    # or a non-picture file from it, and keep a relative picture inside its folder.
+    if ref.startswith(("\\\\", "//")):
+        return None
     if ref.lower().startswith("file:"):
-        local = unquote(urlparse(ref).path)
-        candidate = Path(local[1:] if re.match(r"^/[A-Za-z]:", local) else local)
+        parsed = urlparse(ref)
+        if parsed.netloc not in ("", "localhost"):
+            return None
+        local = unquote(parsed.path)
+        candidate: Path | None = Path(local[1:] if re.match(r"^/[A-Za-z]:", local) else local)
     else:
-        candidate = Path(unquote(ref))
-        if not candidate.is_absolute() and base is not None:
-            candidate = base / candidate
+        text = unquote(ref)
+        if text.startswith(("\\\\", "//")):
+            return None
+        candidate = Path(text)
+        if not candidate.is_absolute():
+            candidate = resolve_within(base, text) if base is not None else None
+    if candidate is None or candidate.suffix.lower() not in _PICTURE_SUFFIXES:
+        return None
     try:
         return candidate if candidate.is_file() else None
     except OSError:
