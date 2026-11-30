@@ -19,10 +19,16 @@ Threat model (read before widening any entry point):
   the wall-clock timeout. Callers that need a hard memory guarantee must not
   rely on this alone.
 
+Imported modules are handed over as shims of their public, non-module members
+(a real module reaches ``sys`` through ``dataclasses.sys``), and ``getattr`` and
+``hasattr`` are not offered (``getattr((), '__cl' + 'ass__')`` builds a dunder at
+run time). The child still has the user's file and network access: this is a
+**speed bump, not a security boundary**, and must not run code the user has not
+chosen to run.
+
 This is safe for user-authored snippets (the user already controls their own
-machine) and reasonably hardened against hostile AI/Quillin-authored code, but
-it is not a security boundary strong enough to run fully untrusted third-party
-code at scale. Keep both layers when editing: do not add builtins, widen
+machine), but it is not a security boundary strong enough to run hostile
+AI/Quillin-authored or third-party code. Keep both layers when editing: do not add builtins, widen
 ``ALLOWED_IMPORTS``, or relax the AST policy without re-checking this model.
 """
 
@@ -72,6 +78,7 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent(
     import os
     import sys
     import traceback
+    import types
 
     # SEC-14: the payload arrives on stdin (never the environment) so the
     # sandboxed program cannot read it back out of os.environ, and resource
@@ -84,7 +91,7 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent(
     outline = payload.get("outline")
 
 
-    def _apply_windows_memory_limit(limit_bytes):
+    def _apply_windows_memory_limit(limit_bytes, cpu_seconds=0):
         import ctypes
         from ctypes import wintypes
 
@@ -145,6 +152,10 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent(
             return False
         info = _EXT()
         info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY
+        if cpu_seconds > 0:
+            # 100 ns units; the OS ends the process when it has used this much CPU.
+            info.BasicLimitInformation.LimitFlags |= 0x00000002
+            info.BasicLimitInformation.PerProcessUserTimeLimit = cpu_seconds * 10000000
         info.ProcessMemoryLimit = limit_bytes
         if not kernel32.SetInformationJobObject(
             job, JobObjectExtendedLimitInformation, ctypes.byref(info), ctypes.sizeof(info)
@@ -165,7 +176,7 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent(
             if memory_limit_bytes > 0:
                 ok = False
                 try:
-                    ok = _apply_windows_memory_limit(memory_limit_bytes)
+                    ok = _apply_windows_memory_limit(memory_limit_bytes, cpu_limit_seconds)
                 except Exception:
                     ok = False
                 if not ok:
@@ -200,11 +211,46 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent(
     def _blocked(name: str, *_args, **_kwargs):
         raise PermissionError(f"{name} is not available in the sandbox")
 
+    # Names that turn a string into attribute access or evaluated code at run
+    # time, which reopens the dunder escape the AST check closes statically.
+    _withheld = {
+        "operator": {"attrgetter", "methodcaller"},
+        "string": {"Formatter"},
+        "typing": {"ForwardRef", "get_type_hints", "evaluate_forward_ref"},
+    }
+    _shims = {}
+
+    def _shim(module):
+        # Hand out a namespace of the module's public non-module members, not the
+        # module itself: ``dataclasses.sys.modules['os']`` and ``collections._sys``
+        # reach a real ``sys`` through the module object.
+        name = module.__name__
+        found = _shims.get(name)
+        if found is not None:
+            return found
+        space = types.SimpleNamespace()
+        _shims[name] = space
+        hidden = _withheld.get(name, ())
+        for member, value in vars(module).items():
+            if member.startswith("_") or member in hidden:
+                continue
+            if isinstance(value, types.ModuleType):
+                if value.__name__.startswith(name + "."):
+                    setattr(space, member, _shim(value))
+                continue
+            setattr(space, member, value)
+        return space
+
     def _guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
         root_name = name.split(".", 1)[0]
         if root_name not in allowed_modules:
             raise ImportError(f"Import of {root_name} is not allowed in the sandbox")
-        return original_import(name, globals, locals, fromlist, level)
+        module = original_import(name, globals, locals, fromlist, level)
+        _shims.clear()
+        if fromlist:
+            # ``from a.b import c`` receives the module the name resolves to.
+            return _shim(module)
+        return _shim(sys.modules[root_name])
 
     class _ProtectedGlobals(dict):
         # Silently ignores __builtins__ rewrites from user code.
@@ -224,8 +270,6 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent(
         "float": builtins.float,
         "format": builtins.format,
         "frozenset": builtins.frozenset,
-        "getattr": builtins.getattr,
-        "hasattr": builtins.hasattr,
         "hash": builtins.hash,
         "int": builtins.int,
         "isinstance": builtins.isinstance,
