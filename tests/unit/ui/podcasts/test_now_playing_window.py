@@ -410,14 +410,15 @@ def test_the_speed_choice_applies_the_speed_through_the_shared_verb(host, monkey
     assert applied == [1.5]
 
 
-def test_the_volume_slider_sets_the_volume_and_says_it(host) -> None:
+def test_the_volume_slider_sets_the_volume_and_leaves_speech_to_the_slider(host) -> None:
     window = _open(host)
     window._volume.SetValue(40)
+    before = list(host.announcements)
 
     window._on_volume()
 
     assert host._podcast_controller.volume_percent == 40
-    assert host.announcements[-1] == "Volume 40"
+    assert host.announcements == before, "the slider already speaks its own value"
 
 
 def test_the_favorite_button_names_its_object_and_toggles(host) -> None:
