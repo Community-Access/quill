@@ -93,7 +93,7 @@ def _high_water(state_dir: Path, app_key: str) -> int:
 
 
 def _remember(state_dir: Path, app_key: str, sequence: int, data: bytes, sig: str) -> None:
-    from quill.core.storage import write_json_atomic
+    from quill.core.storage import write_bytes_atomic, write_json_atomic, write_text_atomic
 
     try:
         path = state_dir / "feed-state.json"
@@ -112,8 +112,10 @@ def _remember(state_dir: Path, app_key: str, sequence: int, data: bytes, sig: st
         write_json_atomic(path, raw)
         cache = state_dir / "feed-cache"
         cache.mkdir(parents=True, exist_ok=True)
-        (cache / f"{app_key}.json").write_bytes(data)
-        (cache / f"{app_key}.json.sig").write_text(sig, encoding="utf-8", newline="\n")
+        # Atomic, so a torn pair cannot fail verification and lose the offline
+        # fallback (review #2413).
+        write_bytes_atomic(cache / f"{app_key}.json", data)
+        write_text_atomic(cache / f"{app_key}.json.sig", sig, newline="\n")
     except OSError:
         return
 

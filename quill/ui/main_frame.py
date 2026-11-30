@@ -553,6 +553,9 @@ class _DocumentTab:
     # files; in-memory only for untitled documents). The active tab's dict is
     # aliased to MainFrame._bookmarks while it is the current tab.
     bookmarks: dict[str, int] = field(default_factory=dict)
+    # Content anchors for those bookmarks (a slots dataclass has no __dict__, so an
+    # undeclared attribute assignment raised AttributeError).
+    bookmark_anchors: dict = field(default_factory=dict)
     # Single unnamed, one-shot jump point (temporary bookmark). Session-only:
     # never persisted to DocumentMemory, deliberately forgotten on restart.
     temp_bookmark: int | None = None

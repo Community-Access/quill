@@ -377,10 +377,15 @@ def parse_conflict_hunks(text: str) -> list[ConflictHunk]:
     return hunks
 
 
-def resolve_conflict_hunks(text: str, resolutions: Sequence[str]) -> str:
+#: ``"ours"``, ``"theirs"``, ``"both"``, or ``("manual", text)``. A bare string
+#: other than those three is still taken as literal replacement text.
+Resolution = str | tuple[str, str]
+
+
+def resolve_conflict_hunks(text: str, resolutions: Sequence[Resolution]) -> str:
     """Rewrite conflicted *text*, replacing each hunk (in order) with the
     matching entry in *resolutions* -- ``"ours"``, ``"theirs"``, ``"both"``,
-    or literal replacement text for a manual edit. Raises if the counts
+    ``("manual", text)``, or literal replacement text. Raises if the counts
     don't match, so a caller can never silently resolve the wrong hunk."""
     hunks = parse_conflict_hunks(text)
     if len(hunks) != len(resolutions):
@@ -392,7 +397,9 @@ def resolve_conflict_hunks(text: str, resolutions: Sequence[str]) -> str:
     cursor = 0
     for hunk, resolution in zip(hunks, resolutions, strict=True):
         out.extend(lines[cursor : hunk.start_line])
-        if resolution == "ours":
+        if isinstance(resolution, tuple):
+            out.extend(resolution[1].splitlines())
+        elif resolution == "ours":
             out.extend(hunk.ours)
         elif resolution == "theirs":
             out.extend(hunk.theirs)
