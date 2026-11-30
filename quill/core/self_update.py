@@ -36,6 +36,7 @@ from pathlib import Path
 
 from quill.core.app_command import GENERIC_INTERPRETERS
 from quill.core.error_codes import CodedError
+from quill.core.updater.apply_script import staging_cleanup_lines
 
 #: How many ~1s poll iterations the helper waits for the app to exit before
 #: proceeding anyway. The app is expected to exit within a second or two of
@@ -246,8 +247,7 @@ def build_apply_update_script(
             relaunch=f'start "" "{exe_path}" {arguments}'.rstrip() if relaunch else "",
         )
     if mode == "portable" and source_dir is not None:
-        # Delete the staging *parent* (…/staging) so a re-run starts clean.
-        lines.append(f'rmdir /S /Q "{source_dir.parent}" >>"%LOG%" 2>&1')
+        lines += staging_cleanup_lines(source_dir)
     lines += [
         'echo [apply] done >>"%LOG%" 2>&1',
         # Delete the running batch on exit (self-cleanup).

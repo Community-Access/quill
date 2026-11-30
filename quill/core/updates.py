@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 
 from quill.core import versioning as _versioning
 from quill.core.update_digest import asset_digest_for_url as _asset_digest_for_url
+from quill.core.update_redirect import open_validating_redirects as _open_validating_redirects
 
 DEFAULT_UPDATE_MANIFEST_URL = (
     "https://community-access.github.io/quill/updates/.quill-update-feed-v1.json"
@@ -857,7 +858,7 @@ def download_release_asset(
     final = Path(destination)
     partial = final.with_name(final.name + ".partial")
     try:
-        with urlopen(request, timeout=timeout, context=_ssl_context()) as response:
+        with _open_validating_redirects(request, timeout) as response:
             total = int(response.headers.get("Content-Length") or 0)
             done = 0
             if progress is not None:

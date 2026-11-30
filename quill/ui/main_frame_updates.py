@@ -742,13 +742,18 @@ class UpdatesMixin(QuietMomentMixin):
         # No digest published => the download was never checked (#2649): offer
         # only "Open folder", never a way to run or unpack it from here.
         verified = has_verified_digest(release)
-        suffix = target.suffix.lower() if verified else ""
-        runnable = suffix in {".exe", ".msi"} and sys.platform.startswith("win")
-        extractable = suffix == ".zip"
+        runnable = target.suffix.lower() in {".exe", ".msi"} and sys.platform.startswith("win")
+        extractable = target.suffix.lower() == ".zip"
         # On Windows, any real asset can be applied and relaunched in one click
         # (installed => silent installer; portable => copy-over helper). Non-Windows
         # keeps the older reveal/extract behavior.
-        applyable = sys.platform.startswith("win") and suffix in {".exe", ".msi", ".zip"}
+        applyable = sys.platform.startswith("win") and target.suffix.lower() in {
+            ".exe",
+            ".msi",
+            ".zip",
+        }
+        if not verified:
+            runnable = extractable = applyable = False
         if applyable:
             action_line = (
                 "Select 'Install and restart now' to update and relaunch "

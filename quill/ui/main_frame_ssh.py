@@ -40,7 +40,7 @@ def remote_temp_path(base: Path, endpoint: str, remote_path: str) -> Path:
     second (#2650). The directory is a hash of where the file lives; the file
     keeps its real name so the tab title and syntax detection stay right.
     """
-    key = hashlib.sha1(f"{endpoint}\n{remote_path}".encode(), usedforsecurity=False).hexdigest()
+    key = hashlib.sha256(f"{endpoint}\n{remote_path}".encode()).hexdigest()
     return base / key[:16] / (Path(remote_path).name or "remote-file")
 
 

@@ -269,7 +269,12 @@ def _perform_switch(
                 False, f"{name} stayed on {channel_label(plan.current.channel)}.", cancelled=True
             )
         if plan.kind == "return_now":
-            state = ChannelState(channel=target, set_by="you")
+            if target == STABLE:
+                state = ChannelState(channel=target, set_by="you")
+            else:
+                # Dev -> Beta: still on a pre-release channel, so the saved copy
+                # and the joined_* facts must survive for a later return (#2325).
+                state = replace(plan.current, channel=target, pending_return=False, set_by="you")
             message = f"{name} is back on {label}."
             detail = "Same version, so nothing was installed."
         else:

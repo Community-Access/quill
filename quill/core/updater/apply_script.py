@@ -87,6 +87,24 @@ def installer_lines(setup: Path, args: Sequence[str], *, label: str) -> list[str
     ]
 
 
+def staging_cleanup_lines(source_dir: Path) -> list[str]:
+    """Delete the staging folder so a re-run starts clean (#2326).
+
+    ``source_dir`` is ``updates/staging`` itself when the zip has the exe at its
+    root, or ``updates/staging/<top>`` when it is wrapped. Deleting
+    ``source_dir.parent`` unconditionally removed the whole updates folder in the
+    first case (apply-result.json, the started marker, the rollback installers).
+    Anything else is left alone rather than guessed at.
+    """
+    if source_dir.name == "staging":
+        staging = source_dir
+    elif source_dir.parent.name == "staging":
+        staging = source_dir.parent
+    else:
+        return []
+    return [f'rmdir /S /Q "{staging}" >>"%LOG%" 2>&1']
+
+
 def stop_lines(install_dir: Path) -> list[str]:
     """Stop every process still running from *install_dir* (the update that hung).
 

@@ -352,8 +352,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "nothing about the user is sent. Verified TLS; redirected only by the "
         "QUILL_UPDATE_API_URL rehearsal override."
     ),
-    "core/updates.py::download_release_asset": (
-        "User chooses to download an offered update; verified TLS, visible progress."
+    "core/update_redirect.py::open_validating_redirects": (
+        "User-chosen update download (download_release_asset); verified TLS, every "
+        "redirect hop re-checked for https and a trusted GitHub host."
     ),
     # Release channels, Phase 2 (2026-10-03). The same update checks as
     # _fetch_release_json above, reading the signed per-app v2 list first.

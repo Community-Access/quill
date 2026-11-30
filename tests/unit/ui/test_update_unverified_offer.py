@@ -64,10 +64,10 @@ def test_no_digest_offers_no_install(wx_session_app, monkeypatch) -> None:
     seen = _offer(monkeypatch, "")
     assert seen["has_install"] is False
     assert seen["has_later"] is False
-    assert "could not be verified" in seen["body"]
+    assert "published no checksum" in seen["body"]
 
 
 def test_digest_still_offers_install(wx_session_app, monkeypatch) -> None:
     seen = _offer(monkeypatch, _GOOD)
     assert seen["has_install"] is True
-    assert "could not be verified" not in seen["body"]
+    assert "published no checksum" not in seen["body"]
