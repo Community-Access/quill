@@ -56,8 +56,9 @@ def urlopen(request: Any, *, timeout: float = 30.0) -> Any:
     from urllib.request import urlopen as _open
 
     from quill.core.net import verified_ssl_context
+    from quill.core.safe_redirect import keep_credentials_here
 
-    return _open(request, timeout=timeout, context=verified_ssl_context())
+    return _open(keep_credentials_here(request), timeout=timeout, context=verified_ssl_context())
 
 
 def create_connection(url: str, headers: Mapping[str, str] | None = None) -> Any:

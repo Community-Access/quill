@@ -15,6 +15,7 @@ import wx
 from quill.core.clip_library import ClipLibrary
 from quill.core.fragment import FragmentFormat, render_fragment
 from quill.ui.dpi import dip_size
+from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 
 
 class ClipLibraryDialog:
@@ -237,10 +238,8 @@ class ClipLibraryDialog:
         if index is None:
             return
         text = render_fragment(self._library.entry(index).fragment, self._content_format)
-        if wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-            wx.TheClipboard.Close()
-        self._set_status("Copied to the system clipboard.")
+        copied = write_clipboard_text(wx, text)
+        self._set_status("Copied to the system clipboard." if copied else CLIPBOARD_FAILED)
 
     def _on_favorite(self, _event: object) -> None:
         index = self._selected_index()
@@ -291,10 +290,10 @@ class ClipLibraryDialog:
         if show_modal_dialog(dialog, "Combine Clips") == wx.ID_OK:
             separator = COMBINE_SEPARATORS[labels[dialog.GetSelection()]]
             text = self._library.combine(indexes, separator)
-            if wx.TheClipboard.Open():
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-                wx.TheClipboard.Close()
-            self._set_status(f"Combined {len(indexes)} clips onto the clipboard.")
+            copied = write_clipboard_text(wx, text)
+            self._set_status(
+                f"Combined {len(indexes)} clips onto the clipboard." if copied else CLIPBOARD_FAILED
+            )
         dialog.Destroy()
 
     def _on_save_as_abbreviation(self, _event: object) -> None:

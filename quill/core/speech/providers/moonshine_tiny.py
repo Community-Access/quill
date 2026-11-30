@@ -30,6 +30,7 @@ record, docs/design/2026-10-05-dictation-plan-and-status.md section 6).
 from __future__ import annotations
 
 import importlib.util
+import threading
 import wave
 from collections.abc import Callable
 from pathlib import Path
@@ -40,6 +41,7 @@ from quill.core.speech.provider import (
     ProgressCallback,
     ProviderInstallStatus,
     SizeEstimate,
+    SpeechCancelledError,
     SpeechError,
     SpeechModelInfo,
     TranscriptionRequest,
@@ -127,6 +129,7 @@ class MoonshineTinyProvider:
         self._transcriber = transcriber or _dictation_transcribe
         self._folder = folder or _bundled_folder
         self._sherpa_present = sherpa_present or _sherpa_present
+        self._cancel = threading.Event()
 
     # -- availability ----------------------------------------------------- #
 
@@ -197,6 +200,7 @@ class MoonshineTinyProvider:
             raise SpeechError(
                 "The built-in Moonshine tiny model is missing. Reinstalling QUILL puts it back."
             )
+        self._cancel.clear()
         samples, duration = read_wav_samples(request.source_path)
         if progress is not None:
             progress(0.1, "Recognizing...")
@@ -204,6 +208,8 @@ class MoonshineTinyProvider:
         texts: list[str] = []
         try:
             for start in range(0, max(len(samples), 1), piece):
+                if self._cancel.is_set():
+                    raise SpeechCancelledError("Transcription cancelled.")
                 chunk = samples[start : start + piece]
                 if len(chunk) == 0:
                     continue
@@ -228,7 +234,7 @@ class MoonshineTinyProvider:
         )
 
     def cancel(self) -> None:
-        return None
+        self._cancel.set()
 
     def unload(self) -> None:
         # The recogniser is live dictation's, and its idle unloader owns it.

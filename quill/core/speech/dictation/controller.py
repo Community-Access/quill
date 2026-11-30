@@ -434,7 +434,16 @@ class DictationController:
         self._set_state(DictationState.TRANSCRIBING)
         session.transcription_state = "running"
         self._services.feedback(FeedbackEvent.TRANSCRIBING, session)
-        self._safe(lambda: self._services.transcribe(session), "transcribe")
+        try:
+            self._services.transcribe(session)
+        except Exception as exc:  # noqa: BLE001 - a start fault must not wedge TRANSCRIBING
+            # Nothing else will ever report for this session: no worker started.
+            # Fail it so the audio stays in recovery and F9 works again (#3316).
+            logger.warning("dictation: transcribe failed to start: %s", exc)
+            session.transcription_state = "failed"
+            session.error = "could not start transcription"
+            self._services.feedback(FeedbackEvent.ERROR, session)
+            self._fail("could not start transcription")
 
     def _discard(self, reason: str) -> None:
         session = self._session

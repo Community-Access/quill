@@ -319,8 +319,9 @@ class StreamLinkParser(HTMLParser):
             self._in_script = True
             self._note_script(attr_map.get("src", ""))
         elif tag in ("audio", "source") and attr_map.get("src"):
-            url = urllib.parse.urljoin(self._base_url, attr_map["src"])
-            self._add(url, f"<{tag}> tag")
+            url = _absolute(self._base_url, attr_map["src"])
+            if url:
+                self._add(url, f"<{tag}> tag")
         elif tag == "iframe" and attr_map.get("src"):
             url = _absolute(self._base_url, attr_map["src"])
             if radio_co_stream(url):

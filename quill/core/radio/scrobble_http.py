@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import no_downgrade_urlopen
 
 _TIMEOUT_SECONDS = 20.0
 _MAX_BYTES = 1_000_000
@@ -66,7 +67,7 @@ def post(
         },
     )
     try:
-        with urllib.request.urlopen(
+        with no_downgrade_urlopen(
             request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
         ) as resp:
             payload: bytes = resp.read(_MAX_BYTES)

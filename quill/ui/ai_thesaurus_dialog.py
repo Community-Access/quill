@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive
 from quill.ui.dpi import dip, dip_size
+from quill.ui.outcome_announce import CLIPBOARD_FAILED, announce_result, write_clipboard_text
 
 
 class AIThesaurusDialog:
@@ -31,6 +32,8 @@ class AIThesaurusDialog:
         Called in a background thread when the user clicks Look Up.
     on_replace:
         Optional callback(replacement: str) to insert the chosen synonym.
+    announce:
+        Optional callback(text) that speaks a status change (copy outcome).
     """
 
     def __init__(
@@ -41,10 +44,12 @@ class AIThesaurusDialog:
         show_modal_dialog: Callable,
         on_lookup: Callable,
         on_replace: Callable[[str], None] | None = None,
+        announce: Callable[[str], object] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
+        self._announce_status = announce
         self._on_lookup = on_lookup
         self._on_replace = on_replace
         self._show_modal = show_modal_dialog
@@ -218,10 +223,12 @@ class AIThesaurusDialog:
     def _on_copy_clicked(self, event: object) -> None:
         wx = self._wx
         synonym = self._selected_synonym()
-        if synonym and wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(synonym))
-            wx.TheClipboard.Close()
-        self._status_label.SetLabel(f'Copied "{synonym}" to clipboard.')
+        if not synonym:
+            return
+        copied = write_clipboard_text(wx, synonym)
+        text = f'Copied "{synonym}" to clipboard.' if copied else CLIPBOARD_FAILED
+        self._status_label.SetLabel(text)
+        announce_result(self._announce_status, copied, text, text)
 
     def show(self) -> None:
         # the label is required (it names the modal region for screen readers).

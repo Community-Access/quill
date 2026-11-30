@@ -209,6 +209,29 @@ def test_cancel_stops_the_download_and_says_it_carries_on(
         dialog.Destroy()
 
 
+def test_focus_leaves_the_disabled_cancel_button_when_a_download_ends(
+    wx_app, dialog_module, monkeypatch
+) -> None:
+    """#3683: Cancel Download is disabled at the end; focus must not stay on it."""
+    from quill.core.windows_dictation import model_store
+
+    monkeypatch.setattr(model_store, "free_space_problem", lambda _m: "")
+    _questions(monkeypatch, dialog_module)
+    monkeypatch.setattr(model_store, "download", lambda model, **_kw: None)
+    said: list[str] = []
+    dialog = _open(dialog_module, said)
+    moved: list[object] = []
+    try:
+        for name in ("models", "use", "cancel_download"):
+            control = getattr(dialog, name)
+            monkeypatch.setattr(control, "SetFocus", lambda name=name: moved.append(name))
+        dialog._on_download(None)
+        assert moved[-1] in ("models", "use")
+        assert "cancel_download" not in moved[1:]
+    finally:
+        dialog.Destroy()
+
+
 def test_a_failed_download_is_its_sentence(wx_app, dialog_module, monkeypatch) -> None:
     from quill.core.windows_dictation import model_store
 
