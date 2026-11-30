@@ -44,6 +44,9 @@ logger = logging.getLogger(__name__)
 #: of dead entries in Task Scheduler that nobody would ever go and clean up.
 TASK_NAME = "QuillRadioScheduledRecordingWake"
 
+# ExecutionTimeLimit is PT0S (none) on purpose: when Radio is not already running
+# the task owns the process it launches, and a finite limit hard-terminates a
+# recording that outlasts it (#3427).
 _TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
@@ -71,7 +74,7 @@ _TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
     <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
     <Enabled>true</Enabled>
     <Hidden>false</Hidden>
-    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
     <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
   </Settings>
   <Actions Context="Author">

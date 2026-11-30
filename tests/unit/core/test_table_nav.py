@@ -146,3 +146,25 @@ def test_a_line_whose_only_pipe_is_escaped_is_not_a_table_row() -> None:
     assert grid is not None
     assert grid.row_count == 2  # the prose line above is not absorbed
     assert grid.rows[0][0].text == "aa"
+
+
+def test_a_key_press_in_a_large_table_free_document_does_not_scan_it_all() -> None:
+    """#3247: arrows and Tab ran splitlines over the whole buffer on every press."""
+    import time
+
+    big = "plain prose line without any bars\n" * 300_000  # ~10 MB, no table
+    middle = len(big) // 2
+    start = time.perf_counter()
+    for key in ("up", "down", "left", "right"):
+        for _ in range(50):
+            assert t.arrow_move(big, middle, key) is None
+    assert t.tab_move(big, middle) is None
+    assert time.perf_counter() - start < 1.0  # splitlines per press took ~minutes
+
+
+def test_a_table_deep_in_a_large_crlf_document_is_still_found() -> None:
+    table = "| a | b |\r\n| --- | --- |\r\n| c | d |\r\n"
+    doc = "filler\r\n" * 50_000 + table + "filler\r\n" * 50_000
+    grid = t.find_table_at(doc, doc.index("c |"))
+    assert grid is not None and grid.row_count == 2
+    assert grid.rows[1][1].text == "d"

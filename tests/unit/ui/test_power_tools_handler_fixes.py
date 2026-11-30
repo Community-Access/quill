@@ -35,7 +35,8 @@ class _IndentHarness(PowerToolsActionsMixin):
     class _Wx:
         YES_NO = 1
         ICON_QUESTION = 2
-        ID_YES = 100
+        YES = 2
+        ID_YES = 5103
 
     _wx = _Wx()
 
@@ -50,7 +51,7 @@ class _IndentHarness(PowerToolsActionsMixin):
 
 
 def test_infer_indent_adopts_indent_size_not_indent_width() -> None:
-    harness = _IndentHarness("    one\n    two\n", answer=_IndentHarness._Wx.ID_YES)
+    harness = _IndentHarness("    one\n    two\n", answer=_IndentHarness._Wx.YES)
     harness.infer_indent()
     assert harness.settings.indent_with_tabs is False
     assert harness.settings.indent_size == 4
@@ -59,9 +60,50 @@ def test_infer_indent_adopts_indent_size_not_indent_width() -> None:
 
 
 def test_infer_indent_adopts_tabs() -> None:
-    harness = _IndentHarness("\tone\n\ttwo\n", answer=_IndentHarness._Wx.ID_YES)
+    harness = _IndentHarness("\tone\n\ttwo\n", answer=_IndentHarness._Wx.YES)
     harness.infer_indent()
     assert harness.settings.indent_with_tabs is True
+
+
+class _RemoveHarness(PowerToolsActionsMixin):
+    """Answers like the real wx.MessageBox, which returns wx.YES not wx.ID_YES."""
+
+    def __init__(self, path: object, answer: int) -> None:
+        import wx
+
+        self._wx = wx
+        self.document = type("Doc", (), {"path": path})()
+        self._answer = answer
+        self.status: str | None = None
+
+    def _show_message_box(self, message: str, title: str, style: int) -> int:
+        return self._answer
+
+    def _set_status(self, message: str) -> None:
+        self.status = message
+
+    def _current_tab_index(self) -> int:
+        return -1
+
+
+def test_delete_current_file_removes_file_when_user_answers_yes(tmp_path) -> None:
+    import wx
+
+    target = tmp_path / "gone.txt"
+    target.write_text("x")
+    harness = _RemoveHarness(target, wx.YES)
+    harness.delete_current_file()
+    assert not target.exists()
+    assert harness.status == "Deleted gone.txt"
+
+
+def test_delete_current_file_keeps_file_when_user_answers_no(tmp_path) -> None:
+    import wx
+
+    target = tmp_path / "keep.txt"
+    target.write_text("x")
+    _RemoveHarness(target, wx.NO).delete_current_file()
+    assert target.exists()
 
 
 def test_infer_indent_decline_leaves_settings_unchanged() -> None:

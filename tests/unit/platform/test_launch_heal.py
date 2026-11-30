@@ -221,3 +221,9 @@ def test_heal_in_background_runs_every_healer_and_swallows_failures() -> None:
     launch_heal.heal_in_background(_Tasks(), _boom, lambda: ran.append("ok") or True)
     launch_heal.heal_in_background(None, _boom)
     assert ran == ["ok"]
+
+
+def test_wake_task_has_no_finite_execution_limit() -> None:
+    """#3427: Task Scheduler owns a Radio the wake started; it must not kill it."""
+    xml = recording_wake_task.task_xml(datetime(2026, 12, 1, 9, 0), "QuillRadio.exe")
+    assert "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>" in xml

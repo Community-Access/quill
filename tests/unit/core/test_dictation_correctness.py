@@ -73,6 +73,22 @@ def test_deferred_dictation_is_kept_for_the_user(tmp_path: Path) -> None:
     assert repo.audio_path(session.session_id).exists()
 
 
+def test_deferred_dictation_keeps_its_transcript_text(tmp_path: Path) -> None:
+    """#3315: review-deferred text is saved, not only the audio."""
+    repo = DictationRecoveryRepository(tmp_path / "rec")
+    session = _saved_session(repo, tmp_path)
+    session.transcript = "the words that missed their insert point"
+    session.insertion_state = "deferred"
+    services = hotkeys._LiveDictationServices(_Frame())  # type: ignore[arg-type]
+    services._repo = repo
+    services.feedback(FeedbackEvent.REVIEW, session)
+    (item,) = repo.list_incomplete()
+    assert item.session.insertion_state == "deferred"
+    assert repo.transcript_path(session.session_id).read_text(encoding="utf-8") == (
+        "the words that missed their insert point"
+    )
+
+
 def test_startup_sweeps_inserted_sessions_before_announcing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

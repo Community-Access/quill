@@ -28,6 +28,7 @@ from quill.ui.media.list_columns_view import fill_row
 from quill.ui.podcasts import volume_boost_ui
 from quill.ui.podcasts.episode_search import EpisodeSearchMixin
 from quill.ui.podcasts.manager_expired import ManagerExpiredMixin
+from quill.ui.podcasts.manager_lookups import item_key
 from quill.ui.podcasts.manager_search_everywhere import SearchEverywhereMixin
 from quill.ui.podcasts.say_status import say_status
 
@@ -188,7 +189,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
             count = len(self._virtual_pairs(view_id))
             text = f"{label} ({count})" if count else label
             item = self._tree.AppendItem(root, text)
-            key = item.GetID() if hasattr(item, "GetID") else id(item)
+            key = item_key(item)
             self._tree_item_virtual[key] = view_id
             if view_id == "inbox":
                 self._add_inbox_folder_children(item, None)
@@ -208,27 +209,27 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
         self._tree_item_playlists_root: int | None = None
         self._tree_item_playlist: dict[int, str] = {}
         parent = self._tree.AppendItem(root, "Playlists")
-        parent_key = parent.GetID() if hasattr(parent, "GetID") else id(parent)
+        parent_key = item_key(parent)
         self._tree_item_playlists_root = parent_key
         for playlist in sorted(self._library.playlists, key=lambda p: p.name.casefold()):
             count = len(resolve_playlist(self._library, playlist))
             kind_suffix = " (Smart)" if playlist.kind == "smart" else ""
             item = self._tree.AppendItem(parent, f"{playlist.name}{kind_suffix} ({count})")
-            key = item.GetID() if hasattr(item, "GetID") else id(item)
+            key = item_key(item)
             self._tree_item_playlist[key] = playlist.id
 
     def _selected_playlists_root(self) -> bool:
         item = self._tree.GetSelection()
         if not item.IsOk():
             return False
-        key = item.GetID() if hasattr(item, "GetID") else id(item)
+        key = item_key(item)
         return key == getattr(self, "_tree_item_playlists_root", None)
 
     def _selected_playlist(self) -> Playlist | None:
         item = self._tree.GetSelection()
         if not item.IsOk():
             return None
-        key = item.GetID() if hasattr(item, "GetID") else id(item)
+        key = item_key(item)
         playlist_id = getattr(self, "_tree_item_playlist", {}).get(key)
         return self._library.find_playlist(playlist_id) if playlist_id else None
 
@@ -245,7 +246,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
             show = shows_by_id[show_id]
             label = f"{show.title} ({counts[show_id]})"
             item = self._tree.AppendItem(parent_item, label)
-            key = item.GetID() if hasattr(item, "GetID") else id(item)
+            key = item_key(item)
             self._tree_item_virtual_show[key] = (view_id, show_id)
 
     def _add_inbox_folder_children(self, parent_item: object, parent_id: str | None) -> None:
@@ -258,7 +259,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
             count = len(inbox_pairs_in_folder(self._library, folder.id))
             label = f"{folder.name} ({count})" if count else folder.name
             item = self._tree.AppendItem(parent_item, label)
-            key = item.GetID() if hasattr(item, "GetID") else id(item)
+            key = item_key(item)
             self._tree_item_inbox_folder[key] = folder.id
             self._add_inbox_folder_children(item, folder.id)
 
@@ -266,14 +267,14 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
         item = self._tree.GetSelection()
         if not item.IsOk():
             return None
-        key = item.GetID() if hasattr(item, "GetID") else id(item)
+        key = item_key(item)
         return getattr(self, "_tree_item_virtual", {}).get(key)
 
     def _selected_inbox_folder_id(self) -> str | None:
         item = self._tree.GetSelection()
         if not item.IsOk():
             return None
-        key = item.GetID() if hasattr(item, "GetID") else id(item)
+        key = item_key(item)
         return getattr(self, "_tree_item_inbox_folder", {}).get(key)
 
     def _selected_virtual_show(self) -> PodcastShow | None:
@@ -283,7 +284,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
         item = self._tree.GetSelection()
         if not item.IsOk():
             return None
-        key = item.GetID() if hasattr(item, "GetID") else id(item)
+        key = item_key(item)
         entry = getattr(self, "_tree_item_virtual_show", {}).get(key)
         if entry is None:
             return None
@@ -383,7 +384,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
         virtual_show = self._selected_virtual_show()
         if virtual_show is not None:
             item = self._tree.GetSelection()
-            key = item.GetID() if hasattr(item, "GetID") else id(item)
+            key = item_key(item)
             view_id = self._tree_item_virtual_show[key][0]
             pairs = [
                 (show, episode)

@@ -30,7 +30,7 @@ def open_copy_sections(host: Any) -> None:
 
     from quill.ui.audio_studio.sections_dialog import CopySectionsDialog
 
-    player = getattr(host, "_player", None)
+    player = getattr(host, "_active_player", None)
 
     def _playhead() -> int:
         return int(player.playhead_ms()) if player is not None else 0
@@ -57,15 +57,12 @@ def open_copy_sections(host: Any) -> None:
 
 
 def _current_file(host: Any) -> Path | None:
-    """The audio file Audio Studio is working on, or ``None``."""
-    for attribute in ("_current_audio_path", "_current_book_path", "_loaded_path"):
-        value = getattr(host, attribute, None)
-        if value:
-            path = Path(str(value))
-            if path.exists():
-                return path
-    player = getattr(host, "_player", None)
-    value = getattr(player, "source_path", None) if player is not None else None
+    """The audio file Audio Studio is working on, or ``None``.
+
+    ``StudioAppFrame._on_player_ready`` keeps ``_active_book_path`` and
+    ``_active_player`` current while a book is open in the Chapter Workbench.
+    """
+    value = getattr(host, "_active_book_path", None)
     if value:
         path = Path(str(value))
         if path.exists():

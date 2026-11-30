@@ -211,6 +211,14 @@ def test_a_transcription_is_the_file_pipeline_with_paragraph_segments(tmp_path) 
     assert said == [0.5, 1.0]
 
 
+def test_a_recording_with_no_speech_is_an_empty_result_not_a_crash(tmp_path) -> None:
+    """#3349: silence-safe models emit no paragraphs; that must not raise."""
+    provider = _provider(tmp_path, run_file=lambda job, p, c: _transcript())
+    result = provider.transcribe_file(_request(tmp_path, model_id="parakeet"))
+    assert result.segments == () and result.full_text == ""
+    assert "No speech was found in this recording." in result.warnings
+
+
 def test_translation_goes_to_multilingual_whisper_and_others_refuse(tmp_path) -> None:
     jobs: list[FileJob] = []
     provider = _provider(tmp_path, run_file=lambda job, p, c: jobs.append(job) or _transcript("Hi"))

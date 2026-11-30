@@ -103,6 +103,7 @@ from quill.apps.lite_status_cells import (
     _clip_message,
     _widen_to_label,
     encoding_name,
+    first_shown_index,
     live_status_message,
     native_cell_labels,
     newline_name,
@@ -499,11 +500,10 @@ class DocumentStatusMixin:
         self._focus_cell(self._active_cell_index)
 
     def _focus_cell(self, index: int, step: int = 1) -> None:
-        index = max(0, min(index, len(CELLS) - 1))
-        if not self._status_buttons[CELLS[index].key].IsShown():  # a hidden Page cell
-            index = max(0, min(index + step, len(CELLS) - 1))
-        self._active_cell_index = index
-        self._status_buttons[CELLS[index].key].SetFocus()
+        found = first_shown_index(self._status_buttons, max(0, min(index, len(CELLS) - 1)), step)
+        if found is not None:
+            self._active_cell_index = found
+            self._status_buttons[CELLS[found].key].SetFocus()
 
     def _cell_index(self, key: str) -> int:
         for index, cell in enumerate(CELLS):
@@ -551,7 +551,7 @@ class DocumentStatusMixin:
         elif code == wx.WXK_HOME:
             self._focus_cell(0)
         elif code == wx.WXK_END:
-            self._focus_cell(len(CELLS) - 1)
+            self._focus_cell(len(CELLS) - 1, -1)
         elif code == wx.WXK_TAB:
             step = -1 if event.ShiftDown() else 1
             self._focus_cell(index + step, step)

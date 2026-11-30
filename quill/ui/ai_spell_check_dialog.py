@@ -381,14 +381,16 @@ class AISpellCheckInteractiveDialog:
         def _fetch():
             from quill.core.ai.spell_check import SpellCheckError, ai_spell_check
 
+            error = ""
             try:
                 corrections = ai_spell_check(
                     para, self._connection, self._api_key, markdown=self._markdown
                 )
             except SpellCheckError as exc:
-                wx.CallAfter(self._set_status_safely, f"Error: {exc}")
-                corrections = []
-            wx.CallAfter(self._on_paragraph_done, idx, corrections)
+                corrections, error = [], str(exc) or "the spell check failed"
+            except Exception as exc:  # noqa: BLE001 - a thread must always answer the dialog
+                corrections, error = [], str(exc) or type(exc).__name__
+            wx.CallAfter(self._on_paragraph_done, idx, corrections, error)
 
         t = __import__("threading").Thread(target=_fetch, daemon=True)
         t.start()
@@ -409,12 +411,20 @@ class AISpellCheckInteractiveDialog:
             return
         self._status.SetLabel(message)
 
-    def _on_paragraph_done(self, idx: int, corrections: list[SpellCorrection]) -> None:
+    def _on_paragraph_done(
+        self, idx: int, corrections: list[SpellCorrection], error: str = ""
+    ) -> None:
         if not dialog_alive(self.dialog):  # #1353
             return
         self._pending_corrections = corrections
         n = len(corrections)
-        if n == 0:
+        if error:
+            # A failed check is not a clean one: say so, never "no issues".
+            self._status.SetLabel(
+                f"Paragraph {idx + 1} could not be checked: {error}. "
+                "Press Next Paragraph to skip it and continue."
+            )
+        elif n == 0:
             self._status.SetLabel(
                 f"Paragraph {idx + 1}: no issues. Press Next Paragraph to continue."
             )
