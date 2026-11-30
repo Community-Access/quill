@@ -30,7 +30,9 @@ import re
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 
+from quill.core.storage import write_bytes_atomic
 from quill.core.table_nav import is_separator_row, is_table_row
 
 __all__ = [
@@ -102,8 +104,7 @@ def mark_header_rows_in_file(path: str) -> None:
         return
     marked = mark_header_rows(data.decode("latin-1")).encode("latin-1")
     if marked != data:
-        with open(path, "wb") as handle:
-            handle.write(marked)
+        write_bytes_atomic(Path(path), marked)  # atomic: never truncate a just-saved file
 
 
 @contextmanager

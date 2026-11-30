@@ -27,7 +27,10 @@ it.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from quill.core.heading_ladder import heading_level_for_font
+from quill.core.storage import write_bytes_atomic
 from quill.io.rtf_styles import heading_stylesheet
 
 __all__ = ["promote_heading_styles", "promote_heading_styles_in_file"]
@@ -223,12 +226,13 @@ def promote_heading_styles_in_file(path: str) -> None:
     is worth reporting everywhere.
     """
     try:
-        with open(path, encoding="latin-1") as handle:
+        with open(path, encoding="latin-1", newline="") as handle:
             original = handle.read()
         promoted = promote_heading_styles(original)
         if promoted == original:
             return
-        with open(path, "w", encoding="latin-1") as handle:
-            handle.write(promoted)
+        # Atomic: a crash or full disk here used to leave the document the user
+        # had just saved truncated, and the except below hid it (review #2884).
+        write_bytes_atomic(Path(path), promoted.encode("latin-1"))
     except (OSError, ValueError, UnicodeError):
         return
