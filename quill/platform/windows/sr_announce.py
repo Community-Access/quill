@@ -77,18 +77,21 @@ def _write_trace(message: str) -> None:
             handler = RotatingFileHandler(
                 path, maxBytes=TRACE_MAX_BYTES, backupCount=1, encoding="utf-8"
             )
-            handler.setFormatter(logging.Formatter("%(message)s"))
+            # The repo's one write-time redactor (quill.stability.logging_config):
+            # known secrets and token-shaped strings are removed from the finished
+            # line, as for quill.log.
+            from quill.stability.logging_config import RedactingFormatter
+
+            handler.setFormatter(RedactingFormatter("%(message)s"))
             _trace_logger = logging.getLogger("quill.announcement_trace")
             _trace_logger.propagate = False
             _trace_logger.setLevel(logging.INFO)
             _trace_logger.addHandler(handler)
             _trace_handler, _trace_handler_path = handler, path
-        # The trace file outlives the session: never put a secret the app
-        # has been told about (a key or password the person typed) on disk.
-        from quill.stability.redaction import redact_known_secrets
-
+        # The trace file outlives the session; the handler's RedactingFormatter
+        # keeps any secret the app has been told about off the disk.
         assert _trace_logger is not None
-        _trace_logger.info("%s", redact_known_secrets(message))
+        _trace_logger.info("%s", message)
     except Exception as exc:  # noqa: BLE001 - tracing must never cost a user their speech
         _close_trace_handler()
         _transcript_path = None
