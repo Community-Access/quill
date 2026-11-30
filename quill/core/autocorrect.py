@@ -67,6 +67,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 from quill.core.abbreviations import AUTOCORRECT_CATEGORY, Abbreviation, AbbreviationLibrary
+from quill.core.text_units import native_length, text_index
 
 __all__ = [
     "AUTOCORRECT_CATEGORY",
@@ -232,7 +233,12 @@ def match_case(typed: str, replacement: str) -> str | None:
 
 @dataclass(frozen=True, slots=True)
 class AutocorrectMatch:
-    """A correction to make: ``text[start:end]`` (*original*) becomes *replacement*."""
+    """A correction to make: ``text[start:end]`` (*original*) becomes *replacement*.
+
+    ``start`` and ``end`` are positions in the text control's own units (UTF-16
+    on Windows), the units ``GetRange`` and ``Replace`` count; an emoji earlier
+    in the window is two of them, so they are not code-point indices.
+    """
 
     start: int
     end: int
@@ -284,10 +290,13 @@ def find_correction(
         replacement = match_case(token, row.replacement)
     if replacement is None or replacement == token:
         return None
-    absolute = offset + start
-    if suppressed is not None and suppressed(absolute, absolute + len(token)):
+    # *before* is text, so *start* counts code points; the control counts its own
+    # units, and mixing the two ate the space before a word that followed an emoji.
+    absolute = offset + native_length(before[:start])
+    end = absolute + native_length(token)
+    if suppressed is not None and suppressed(absolute, end):
         return None
-    return AutocorrectMatch(absolute, absolute + len(token), token, replacement)
+    return AutocorrectMatch(absolute, end, token, replacement)
 
 
 def note_declined(
@@ -303,9 +312,12 @@ def note_declined(
     """
     if last is None:
         return False
-    rel_start = last.start - offset
+    native_start = last.start - offset
+    if native_start < 0:
+        return False
+    rel_start = text_index(before, native_start)
     rel_end = rel_start + len(last.original)
-    if rel_start < 0 or rel_end > len(before):
+    if rel_end > len(before):
         return False
     if before[rel_start:rel_end] != last.original:
         return False

@@ -48,6 +48,7 @@ jobs:
   decide:
     if: github.repository == 'Community-Access/quill'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # makes the rolling Dev release once, before the uploads start
     outputs:
@@ -87,6 +88,7 @@ jobs:
     needs: decide
     if: needs.decide.outputs.build == 'true'
     runs-on: windows-latest
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -191,6 +193,7 @@ jobs:
     # broken app must not keep the others' Dev builds off the release.
     if: ${{ always() && needs.decide.result == 'success' && needs.decide.outputs.build == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # uploads this app's files to the rolling Dev release
     strategy:
@@ -228,6 +231,7 @@ jobs:
     needs: [decide, publish]
     if: ${{ always() && needs.decide.result == 'success' && needs.decide.outputs.build == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # writes the release notes and removes old Dev files
     steps:

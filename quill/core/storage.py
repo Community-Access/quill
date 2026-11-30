@@ -155,6 +155,23 @@ def read_json_strict(path: Path, default: Any) -> Any:
         ) from exc
 
 
+def quarantine_damaged(path: Path) -> Path | None:
+    """Rename a damaged store to ``<name>.bad-<n>`` and return the new path.
+
+    For a caller that decides to start fresh after :class:`StoreUnreadableError`
+    with ``damaged=True``: the user's bytes are kept, never overwritten.
+    """
+    for number in range(1, 1000):
+        target = path.with_name(f"{path.name}.bad-{number}")
+        if not target.exists():
+            try:
+                path.replace(target)
+            except OSError:
+                return None
+            return target
+    return None
+
+
 def update_json_atomic(path: Path, default: Any, change: Callable[[Any], Any]) -> Any:
     """Read strictly, apply *change* to the value, write it back atomically.
 

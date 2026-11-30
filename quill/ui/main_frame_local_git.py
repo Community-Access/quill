@@ -402,17 +402,20 @@ class LocalGitMixin:
             return
         path = files[index]
         full_path = Path(root) / path
-        try:
-            text = full_path.read_text(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            self._set_status(f"Could not read {path}: {exc}")
-            return
-
+        from quill.core.conflict_file import read_conflict_file, write_conflict_file
         from quill.core.local_git import (
+            LocalGitError,
             mark_conflict_resolved,
             parse_conflict_hunks,
             resolve_conflict_hunks,
         )
+
+        try:
+            original = read_conflict_file(full_path)
+        except (OSError, LocalGitError) as exc:
+            self._set_status(f"Could not read {path}: {exc}")
+            return
+        text = original.text
         from quill.ui.local_git_dialogs import MergeConflictDialog
 
         hunks = parse_conflict_hunks(text)
@@ -426,7 +429,11 @@ class LocalGitMixin:
             self._set_status(f"Skipped {path}; {len(files) - index} file(s) still conflicted")
             return
         resolved_text = resolve_conflict_hunks(text, resolutions)
-        full_path.write_text(resolved_text, encoding="utf-8")
+        try:
+            write_conflict_file(full_path, resolved_text, original)
+        except OSError as exc:
+            self._set_status(f"Could not write {path}: {exc}")
+            return
         mark_conflict_resolved(root, path, runner=self._local_git_runner())
         self._local_git_resolve_next_conflict(root, files, index + 1)
 
@@ -519,17 +526,20 @@ class LocalGitMixin:
             return
         path = files[index]
         full_path = Path(root) / path
-        try:
-            text = full_path.read_text(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            self._set_status(f"Could not read {path}: {exc}")
-            return
-
+        from quill.core.conflict_file import read_conflict_file, write_conflict_file
         from quill.core.local_git import (
+            LocalGitError,
             mark_conflict_resolved,
             parse_conflict_hunks,
             resolve_conflict_hunks,
         )
+
+        try:
+            original = read_conflict_file(full_path)
+        except (OSError, LocalGitError) as exc:
+            self._set_status(f"Could not read {path}: {exc}")
+            return
+        text = original.text
         from quill.ui.local_git_dialogs import MergeConflictDialog
 
         hunks = parse_conflict_hunks(text)
@@ -543,7 +553,11 @@ class LocalGitMixin:
             self._set_status("Rebase left unresolved; run Interactive Rebase again to continue")
             return
         resolved_text = resolve_conflict_hunks(text, resolutions)
-        full_path.write_text(resolved_text, encoding="utf-8")
+        try:
+            write_conflict_file(full_path, resolved_text, original)
+        except OSError as exc:
+            self._set_status(f"Could not write {path}: {exc}")
+            return
         mark_conflict_resolved(root, path, runner=self._local_git_runner())
         self._local_git_resolve_next_rebase_conflict(root, files, index + 1)
 

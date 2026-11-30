@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from quill.core.conflict_choices import ConflictChoices
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
@@ -27,7 +28,7 @@ from quill.ui.spoken_name import set_spoken_name
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from quill.core.local_git import ConflictHunk, FileChange, RebaseTodoEntry
+    from quill.core.local_git import ConflictHunk, FileChange, RebaseTodoEntry, Resolution
 
 # ---------------------------------------------------------------------------
 # Uncommitted changes viewer
@@ -165,6 +166,9 @@ class UncommittedChangesDialog:
 # ---------------------------------------------------------------------------
 
 
+_CHOICE_LABELS = ("not decided yet", "your version", "their version", "both", "edit manually")
+
+
 class MergeConflictDialog:
     """Walk a conflicted file's hunks one at a time: "Conflict 1 of 3: your
     version says X, their version says Y" with keep-yours/keep-theirs/
@@ -183,7 +187,8 @@ class MergeConflictDialog:
         self._wx = wx
         self._path = path
         self._hunks = hunks
-        self._resolutions: list[str] = ["ours"] * len(hunks)
+        # No hunk starts answered: Apply All is refused until every one is.
+        self._choices = ConflictChoices(len(hunks))
         self._index = 0
         self._announce = announce_cb or (lambda _m: None)
         self._cancelled = False
@@ -215,7 +220,7 @@ class MergeConflictDialog:
         self._choice = GroupedRadioBox(
             panel,
             label="Keep",
-            choices=["Your version", "Their version", "Both", "Edit manually"],
+            choices=["Not decided yet", "Your version", "Their version", "Both", "Edit manually"],
         )
         self._choice.SetName("Which version to keep for this conflict")
         root.Add(self._choice, 0, wx.EXPAND | wx.ALL, 10)
@@ -248,6 +253,8 @@ class MergeConflictDialog:
         self._prev_btn.Bind(wx.EVT_BUTTON, lambda _e: self._move(-1))
         self._next_btn.Bind(wx.EVT_BUTTON, lambda _e: self._move(1))
         self._choice.Bind(wx.EVT_RADIOBOX, lambda _e: self._save_current_choice())
+        self._manual_ctrl.Bind(wx.EVT_TEXT, lambda _e: self._on_manual_text())
+        self._apply_btn.Bind(wx.EVT_BUTTON, self._on_apply)
 
         self._render_current()
 
@@ -256,23 +263,54 @@ class MergeConflictDialog:
         self._status.SetLabel(f"Conflict {self._index + 1} of {len(self._hunks)}")
         self._ours_box.SetValue("\n".join(hunk.ours))
         self._theirs_box.SetValue("\n".join(hunk.theirs))
-        current = self._resolutions[self._index]
-        selection = {"ours": 0, "theirs": 1, "both": 2}.get(current, 3)
-        self._choice.SetSelection(selection)
-        if selection == 3:
-            self._manual_ctrl.SetValue(current if current not in ("ours", "theirs", "both") else "")
-        self._announce(self._status.GetLabel())
+        answer = self._choices.answer(self._index)
+        if isinstance(answer, tuple):
+            selection = 4
+        else:
+            selection = {None: 0, "ours": 1, "theirs": 2, "both": 3}.get(answer, 0)
+        self._rendering = True  # filling the box is not typing in it
+        try:
+            self._choice.SetSelection(selection)
+            self._manual_ctrl.SetValue(self._choices.manual_text(self._index))
+        finally:
+            self._rendering = False
+        state = "not decided yet" if answer is None else _CHOICE_LABELS[selection]
+        self._announce(f"{self._status.GetLabel()}, {state}")
+
+    _rendering = False
 
     def _save_current_choice(self) -> None:
         selection = self._choice.GetSelection()
-        if selection == 0:
-            self._resolutions[self._index] = "ours"
-        elif selection == 1:
-            self._resolutions[self._index] = "theirs"
+        if selection == 1:
+            self._choices.keep(self._index, "ours")
         elif selection == 2:
-            self._resolutions[self._index] = "both"
+            self._choices.keep(self._index, "theirs")
+        elif selection == 3:
+            self._choices.keep(self._index, "both")
+        elif selection == 4:
+            self._choices.set_manual(self._index, self._manual_ctrl.GetValue())
         else:
-            self._resolutions[self._index] = self._manual_ctrl.GetValue()
+            self._choices.clear(self._index)
+
+    def _on_manual_text(self) -> None:
+        """Typing a replacement means "Edit manually", whatever the radio said."""
+        if self._rendering:
+            return
+        self._choice.SetSelection(4)
+        self._choices.set_manual(self._index, self._manual_ctrl.GetValue())
+
+    def _on_apply(self, event: object) -> None:
+        self._save_current_choice()
+        missing = self._choices.first_unresolved()
+        if missing is None:
+            event.Skip()  # type: ignore[attr-defined]
+            return
+        self._index = missing
+        self._render_current()
+        self._announce(
+            f"Conflict {missing + 1} of {len(self._hunks)} has no choice yet. "
+            "Choose a version before applying."
+        )
 
     def _move(self, delta: int) -> None:
         self._save_current_choice()
@@ -286,17 +324,16 @@ class MergeConflictDialog:
         self._index = new_index
         self._render_current()
 
-    def show(self) -> list[str] | None:
+    def show(self) -> list[Resolution] | None:
         """Returns the per-hunk resolutions in order, or None if cancelled."""
         wx = self._wx
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         try:
-            self._save_current_choice()
             answer = show_modal_dialog(self.dialog, "Resolve Conflicts")
             if answer != wx.ID_OK:
                 return None
             self._save_current_choice()
-            return list(self._resolutions)
+            return self._choices.resolutions()
         finally:
             self.dialog.Destroy()
 

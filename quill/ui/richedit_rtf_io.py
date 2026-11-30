@@ -62,11 +62,25 @@ class RtfIoMixin:
         from quill.io.rtf_tables import mark_header_rows_in_file
         from quill.ui import richedit_rtf_surface as surface
 
-        self._save_tom(path)
+        # Atomic: TOM's CREATE_ALWAYS truncates its target, and the two passes
+        # below rewrite it again, so doing this on the real path meant a failure
+        # part-way (disk full, a lock, a COM error) destroyed the last good copy.
+        # Build the file beside the target and replace it only when it is whole.
+        target = os.path.abspath(path)
+        folder, name = os.path.split(target)
+        temp = os.path.join(folder, f".{name}.{os.getpid()}.tmp")
         try:
-            mark_header_rows_in_file(path)
-        except OSError as exc:
-            raise surface.RichEditRtfError(f"Could not mark the table headers: {exc}") from exc
+            self._save_tom(temp)
+            try:
+                mark_header_rows_in_file(temp)
+            except OSError as exc:
+                raise surface.RichEditRtfError(f"Could not mark the table headers: {exc}") from exc
+            os.replace(temp, target)
+        finally:
+            try:
+                os.remove(temp)
+            except OSError:
+                pass
 
     def get_rtf(self) -> bytes:
         """The document as RTF bytes, tables as pipe rows (see the module doc)."""
