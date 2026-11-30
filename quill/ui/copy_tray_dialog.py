@@ -178,7 +178,7 @@ class CopyTrayDialog:
         self._status_label.SetLabel(msg)
 
     def _load_slot(self, n: int) -> None:
-        self._guard = True
+        self._guard, self._loaded_slot = True, n  # edits are flushed to the loaded slot
         slot = self._tray.slot(n)
         self._label_ctrl.SetValue(slot.label)
         self._content_ctrl.SetValue(slot.text)
@@ -192,7 +192,7 @@ class CopyTrayDialog:
     def _flush_edits(self) -> None:
         if self._guard:
             return
-        n = self._listbox.GetSelection() + 1
+        n = getattr(self, "_loaded_slot", 0)  # not the list row: that is already the new one
         if n < 1:
             return
         new_text = self._content_ctrl.GetValue()

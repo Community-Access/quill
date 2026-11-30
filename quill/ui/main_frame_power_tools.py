@@ -624,7 +624,7 @@ class PowerToolsActionsMixin(
             "Infer Indent",
             wx.YES_NO | wx.ICON_QUESTION,
         )
-        if answer == wx.ID_YES:
+        if answer == wx.YES:
             if unit == "\t":
                 self.settings.indent_with_tabs = True
             else:
@@ -818,7 +818,7 @@ class PowerToolsActionsMixin(
             "Delete File",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
         )
-        if answer != wx.ID_YES:
+        if answer != wx.YES:
             return
         try:
             path.unlink()

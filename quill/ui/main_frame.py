@@ -5403,7 +5403,7 @@ class MainFrame(
 
         from quill.core.batch_convert import BatchPlan as _BatchPlan
         from quill.core.batch_convert import BatchReport as _BatchReport
-        from quill.core.batch_convert import OverwriteRequired, run_batch
+        from quill.core.batch_convert import resolve_overwrite_decision, run_batch
         from quill.ui.batch_wizard import run_batch_wizard
 
         request = run_batch_wizard(
@@ -5436,25 +5436,12 @@ class MainFrame(
             ) as dialog:
                 return self._show_modal_dialog(dialog, "Overwrite files?") == wx.ID_YES
 
+        # Ask on this (UI) thread, once, before the worker starts: the worker
+        # must never touch wx, and run_batch only calls back per file.
+        ask_overwrite = resolve_overwrite_decision(plan, _confirm_overwrite_all)
+
         def _worker(progress) -> object:
-            try:
-                return run_batch(
-                    plan,
-                    progress=progress,
-                    ask_overwrite=_confirm_overwrite_all,
-                )
-            except OverwriteRequired as exc:
-                if not _confirm_overwrite_all(exc.outputs):
-                    return run_batch(
-                        plan,
-                        progress=progress,
-                        ask_overwrite=lambda _p: False,
-                    )
-                return run_batch(
-                    plan,
-                    progress=progress,
-                    ask_overwrite=lambda _p: True,
-                )
+            return run_batch(plan, progress=progress, ask_overwrite=ask_overwrite)
 
         def _on_done(result: object) -> None:
             if isinstance(result, _BatchReport):  # said and kept, no window (FUX-04)

@@ -230,6 +230,46 @@ def test_run_batch_overwrite_ask_with_callback(tmp_path: Path) -> None:
     assert (tmp_path / "Output" / "a.html").read_text(encoding="utf-8") == "existing"
 
 
+def _ask_plan(tmp_path: Path) -> batch_convert.BatchPlan:
+    _make_files(tmp_path, ("a.md", "b.md"))
+    (tmp_path / "Output").mkdir()
+    (tmp_path / "Output" / "a.html").write_text("existing", encoding="utf-8")
+    return batch_convert.BatchPlan(
+        root=tmp_path,
+        recursive=False,
+        source_format="markdown",
+        target_format="html",
+        output_layout="subfolder",
+        overwrite="ask",
+    )
+
+
+@pytest.mark.parametrize("answer", [True, False])
+def test_resolve_overwrite_decision_asks_once_with_all_pending(
+    tmp_path: Path, answer: bool
+) -> None:
+    plan = _ask_plan(tmp_path)
+    seen: list[tuple[Path, ...]] = []
+
+    def confirm(paths: tuple[Path, ...]) -> bool:
+        seen.append(paths)
+        return answer
+
+    ask = batch_convert.resolve_overwrite_decision(plan, confirm)
+    assert len(seen) == 1 and len(seen[0]) == 1
+    assert ask is not None
+    with mock.patch("quill.core.batch_convert.convert_file_with_pandoc", side_effect=_fake_pandoc):
+        report = batch_convert.run_batch(plan, ask_overwrite=ask)
+    assert report.failed == 0
+    assert (report.converted, report.skipped) == ((2, 0) if answer else (1, 1))
+
+
+def test_resolve_overwrite_decision_does_not_ask_without_collisions(tmp_path: Path) -> None:
+    plan = _ask_plan(tmp_path)
+    (tmp_path / "Output" / "a.html").unlink()
+    assert batch_convert.resolve_overwrite_decision(plan, lambda _p: 1 / 0) is None
+
+
 def test_run_batch_empty_folder(tmp_path: Path) -> None:
     plan = batch_convert.BatchPlan(
         root=tmp_path,

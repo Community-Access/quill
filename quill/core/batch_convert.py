@@ -166,6 +166,25 @@ def _pending_overwrite_outputs(plan: BatchPlan, sources: list[Path]) -> list[Pat
     return [output_path_for(src, plan) for src in sources if output_path_for(src, plan).exists()]
 
 
+def resolve_overwrite_decision(
+    plan: BatchPlan, confirm: Callable[[tuple[Path, ...]], bool]
+) -> Callable[[Path], bool] | None:
+    """Ask once, up front, whether to overwrite; return the ``ask_overwrite`` answer.
+
+    Meant to run on the caller's (UI) thread before the batch worker starts, so
+    no prompt is ever raised from the worker. ``None`` means nothing to ask.
+    """
+
+    if plan.overwrite != "ask":
+        return None
+    sources = list(iter_target_files(plan.root, plan.recursive, plan.source_format))
+    pending = _pending_overwrite_outputs(plan, sources)
+    if not pending:
+        return None
+    decision = bool(confirm(tuple(pending)))
+    return lambda _destination: decision
+
+
 def run_batch(
     plan: BatchPlan,
     *,

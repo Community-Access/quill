@@ -407,6 +407,21 @@ def native_cell_labels(values: Mapping[str, str]) -> list[str]:
     return ordered
 
 
+def first_shown_index(buttons: Mapping[str, Any], index: int, step: int) -> int | None:
+    """The first visible cell from *index* going by *step*, or ``None``.
+
+    Steps over every hidden cell, not just one: Workbench and Project are both
+    hidden by default and sit side by side, so a single step landed on a hidden
+    button and the key did nothing. ``None`` means nothing visible lies that way,
+    and the caller stays where it is.
+    """
+    while not buttons[CELLS[index].key].IsShown():
+        index += step
+        if not 0 <= index < len(CELLS):
+            return None
+    return index
+
+
 #: Cells shown only while they have something to say; hidden, they leave the
 #: row and the arrow keys step over them.
 SHOWN_ONLY_WITH_TEXT = frozenset({"page", "project", workbench_menu.STATUS_CELL_KEY})

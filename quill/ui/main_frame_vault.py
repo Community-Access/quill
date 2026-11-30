@@ -361,7 +361,7 @@ class VaultMixin:
                 "Follow Link",
                 wx.YES_NO | wx.ICON_QUESTION,
             )
-            != wx.ID_YES
+            != wx.YES
         ):
             self._set_status("No note created")
             return
@@ -668,7 +668,7 @@ class VaultMixin:
                 "Rename Note",
                 wx.YES_NO | wx.ICON_QUESTION,
             )
-            != wx.ID_YES
+            != wx.YES
         ):
             self._set_status("Rename cancelled")
             return

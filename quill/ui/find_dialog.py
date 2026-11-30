@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from quill.core.find_model import (
     NAMED_CHARACTERS,
@@ -529,9 +530,23 @@ def open_for_main_frame(controller: object, *, replace: bool) -> None:
         except RuntimeError:  # the wx dialog was destroyed under us
             controller._quill_find_dialog = None
 
-    editor = controller.editor
+    # The dialog is modeless and outlives tab switches, so the editor is looked
+    # up on every call (never captured once): a captured editor would keep
+    # editing the tab the dialog was opened from, and raise once that tab closed.
+    shown: dict[str, object] = {"dialog": None, "editor": controller.editor}
+
+    def _editor() -> Any:
+        current = controller.editor
+        if current is not shown["editor"]:
+            shown["editor"] = current
+            stale = shown["dialog"]
+            if stale is not None:  # match positions belong to the other document
+                stale._last_match = None  # type: ignore[attr-defined]
+                stale._peek_match = None  # type: ignore[attr-defined]
+        return current
 
     def _select(start: int, end: int) -> None:
+        editor = _editor()
         editor.SetSelection(start, end)
         editor.ShowPosition(start)
 
@@ -545,27 +560,31 @@ def open_for_main_frame(controller: object, *, replace: bool) -> None:
         )
 
     host = FindHost(
-        get_text=lambda: str(editor.GetValue()),
-        get_insertion_point=lambda: int(editor.GetInsertionPoint()),
+        get_text=lambda: str(_editor().GetValue()),
+        get_insertion_point=lambda: int(_editor().GetInsertionPoint()),
         select_range=_select,
-        replace_range=lambda start, end, value: editor.Replace(start, end, value),
+        replace_range=lambda start, end, value: _editor().Replace(start, end, value),
         announce=lambda message: controller._announce(message),
         is_read_only=lambda: bool(getattr(controller, "_document_is_read_only", lambda: False)()),
         remember_query=_remember,
     )
-    seed = str(editor.GetStringSelection()) or getattr(controller, "_last_find_query", "")
+    seed = str(_editor().GetStringSelection()) or getattr(controller, "_last_find_query", "")
     if "\n" in seed:  # a multi-line selection is context, not a query
         seed = ""
     dialog = QuillFindDialog(
         controller.frame, host, wx=controller._wx, replace=replace, initial_query=seed
     )
     controller._quill_find_dialog = dialog
+    shown["dialog"] = dialog
     original_close = dialog.close
 
     def _close_and_forget() -> None:
         controller._quill_find_dialog = None
         original_close()
-        editor.SetFocus()
+        try:
+            controller.editor.SetFocus()
+        except RuntimeError:  # the tab's editor was destroyed; the dialog is closed anyway
+            pass
 
     dialog.close = _close_and_forget  # type: ignore[method-assign]
     dialog.show()

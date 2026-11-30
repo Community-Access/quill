@@ -1574,8 +1574,12 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
                 f"({'OK' if result.loudness_ok else 'outside the ACX window'})",
                 f"True peak: {result.true_peak_db:.1f} dBFS "
                 f"({'OK' if result.peak_ok else 'too hot'})",
-                f"Noise floor: {result.noise_floor_db:.1f} dBFS "
-                f"({'OK' if result.noise_ok else 'too noisy'})",
+                (
+                    f"Noise floor: {result.noise_floor_db:.1f} dBFS "
+                    f"({'OK' if result.noise_ok else 'too noisy'})"
+                    if result.noise_measured
+                    else "Noise floor: not measured"
+                ),
                 "",
             ]
             if result.ok:

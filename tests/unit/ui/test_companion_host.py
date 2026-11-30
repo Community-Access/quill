@@ -110,3 +110,59 @@ def test_apply_replacement_uses_controller_primitive() -> None:
     host.apply_replacement("fixed")
     assert controller.editor.replaced == ["fixed"]
     assert controller.undo_snapshots == ["hello world"]
+
+
+class _PartialReviewController(FakeController):
+    """A reviewer who ticks only some hunks: the dialog hands back a partial text."""
+
+    accepted = "keep ONE only"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.inserted: list[str] = []
+        self.documents: list[str] = []
+
+    def _ai_insert_text(self, text: str) -> None:
+        self.inserted.append(text)
+
+    def _ai_set_document_text(self, text: str) -> None:
+        self.documents.append(text)
+
+    def open_ai_diff_review(self, original, revised, on_apply) -> None:
+        self.diff_calls.append((original, revised))
+        on_apply(self.accepted)
+
+
+class _Review:
+    original = "one two"
+
+    def accept_all(self) -> str:
+        return "ONE TWO"
+
+
+def test_apply_replacement_uses_the_hunks_the_reviewer_accepted() -> None:
+    controller = _PartialReviewController()
+    host = _CompanionEditorHost(controller, FakeWx())
+    assert host.preview_diff(_Review()) is True
+    host.apply_replacement("ONE TWO")  # the model's full proposal
+    assert controller.editor.replaced == ["keep ONE only"]
+
+
+def test_apply_document_text_and_insert_use_the_accepted_text() -> None:
+    controller = _PartialReviewController()
+    host = _CompanionEditorHost(controller, FakeWx())
+    host.preview_diff(_Review())
+    host.apply_document_text("ONE TWO")
+    host.preview_diff(_Review())
+    host.apply_insert("ONE TWO")
+    assert controller.documents == ["keep ONE only"]
+    assert controller.inserted == ["keep ONE only"]
+
+
+def test_accepted_text_is_used_once_then_the_given_text_applies() -> None:
+    controller = _PartialReviewController()
+    host = _CompanionEditorHost(controller, FakeWx())
+    host.preview_diff(_Review())
+    host.apply_replacement("ONE TWO")
+    host.apply_replacement("later edit without a preview")
+    assert controller.editor.replaced == ["keep ONE only", "later edit without a preview"]

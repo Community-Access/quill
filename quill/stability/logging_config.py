@@ -14,6 +14,22 @@ import logging.handlers
 import queue
 from pathlib import Path
 
+_LINE_FORMAT = "%(asctime)s %(levelname)s %(threadName)s %(name)s: %(message)s"
+
+
+class RedactingFormatter(logging.Formatter):
+    """Format a record, then remove secrets from the finished line before it reaches the file.
+
+    Redaction used to happen only when a bundle was saved or an e-mail sent, so
+    ``quill.log`` on disk held whatever a log call formatted into it. A secret QUILL
+    knows, URL ``user:password@`` and token-shaped strings are removed here, at write time.
+    """
+
+    def format(self, record: logging.LogRecord) -> str:
+        from quill.stability.redaction import redact_known_secrets, redact_source_tokens
+
+        return redact_source_tokens(redact_known_secrets(super().format(record)))
+
 
 def configure_logging(log_dir: Path) -> logging.handlers.QueueListener:
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -32,9 +48,7 @@ def configure_logging(log_dir: Path) -> logging.handlers.QueueListener:
         backupCount=5,
         encoding="utf-8",
     )
-    file_handler.setFormatter(
-        logging.Formatter("%(asctime)s %(levelname)s %(threadName)s %(name)s: %(message)s")
-    )
+    file_handler.setFormatter(RedactingFormatter(_LINE_FORMAT))
 
     listener = logging.handlers.QueueListener(
         log_queue,
@@ -67,9 +81,7 @@ def relocate_log(listener: logging.handlers.QueueListener, log_dir: Path) -> Non
             "Could not relocate the log to %s; keeping the current location.", log_dir
         )
         return
-    new_handler.setFormatter(
-        logging.Formatter("%(asctime)s %(levelname)s %(threadName)s %(name)s: %(message)s")
-    )
+    new_handler.setFormatter(RedactingFormatter(_LINE_FORMAT))
     old_handlers = list(listener.handlers)
     listener.stop()
     listener.handlers = (new_handler,)

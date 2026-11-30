@@ -132,8 +132,12 @@ class AcxResultDialog(wx.Dialog):
                 _("True peak: {peak:.1f} dBFS (max {max})").format(
                     peak=check.true_peak_db, max=-3.0
                 ),
-                _("Noise floor: {noise:.1f} dBFS (max {max})").format(
-                    noise=check.noise_floor_db, max=-60.0
+                (
+                    _("Noise floor: {noise:.1f} dBFS (max {max})").format(
+                        noise=check.noise_floor_db, max=-60.0
+                    )
+                    if check.noise_measured
+                    else _("Noise floor: not measured")
                 ),
             ]
             recs = check.recommendations()
