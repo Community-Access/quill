@@ -215,7 +215,8 @@ class SettingsGroups(VoiceSettingsMixin):
             settings.math,
             # What it does today (F7, Pneuma's corpus): no MathML in any format yet.
             "Scribe's beta setting for mathematics. Today it makes no MathML, on or off: "
-            "an equation comes as a picture whose alt text reads it in words.",
+            "an equation comes as a picture whose alt text reads it in words. Results may "
+            "differ with it on and off, and Scribe welcomes feedback on how it does.",
         )
         self.notify = self._check(
             box,
@@ -223,7 +224,8 @@ class SettingsGroups(VoiceSettingsMixin):
             settings.notify_when_complete,
             "Asks Scribe to email you when it finishes, one email for each format. It "
             "starts unchecked unless you checked it last time, because "
-            f"{app_name} already tells you when each result is ready.",
+            f"{app_name} already tells you when each result is ready. This applies to this "
+            "conversion only; it never changes your Scribe account's own email setting.",
         )
 
         self.touched = False

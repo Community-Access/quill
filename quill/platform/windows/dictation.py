@@ -17,12 +17,16 @@ def launch_windows_dictation() -> None:
         raise OSError("Windows dictation is only available on Windows")
 
     user32 = ctypes.windll.user32  # type: ignore[attr-defined]
-    for key_code, keyup in (
-        (VK_LWIN, False),
-        (VK_H, False),
-        (VK_H, True),
-        (VK_LWIN, True),
-    ):
-        ok = user32.keybd_event(key_code, 0, KEYEVENTF_KEYUP if keyup else 0, 0)
-        if ok != 0:
-            raise OSError(ctypes.GetLastError(), "Failed to send Windows dictation hotkey")
+    # keybd_event is a void API: there is no return value to test (#3412). Reading
+    # whatever was left in EAX as an error raised after the Windows key went down
+    # and left it held. The key-ups always go out, even if a send raises.
+    keybd_event = user32.keybd_event
+    keybd_event.restype = None
+    held: list[int] = []
+    try:
+        for key_code in (VK_LWIN, VK_H):
+            keybd_event(key_code, 0, 0, 0)
+            held.append(key_code)
+    finally:
+        for key_code in reversed(held):
+            keybd_event(key_code, 0, KEYEVENTF_KEYUP, 0)

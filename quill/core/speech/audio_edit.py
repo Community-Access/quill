@@ -20,7 +20,7 @@ _SAFE_FILENAME_RE = re.compile(r"[^\w\-. ]", re.UNICODE)
 
 
 def _run(args: list[str], out_path: Path, action: str, *, timeout_seconds: float = 1800.0) -> Path:
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     # ffmpeg writes a staged file (the last argument) that moves onto the target
@@ -30,10 +30,10 @@ def _run(args: list[str], out_path: Path, action: str, *, timeout_seconds: float
     if args and args[-1] == str(out_path):
         args = [*args[:-1], str(staged)]
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
-    except OSError as exc:
+        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+    except FfmpegRunError as exc:
         staged.unlink(missing_ok=True)
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+        raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0 or not staged.is_file():
         detail = (completed.stderr or "").strip()[:300]
         staged.unlink(missing_ok=True)

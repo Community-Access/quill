@@ -28,7 +28,6 @@ import json
 import os
 import shutil
 import tempfile
-import urllib.request
 import wave
 import zipfile
 from collections.abc import Iterable
@@ -54,6 +53,7 @@ PROVIDER_ID = "vosk"
 
 _VERIFIED_TLS = verified_ssl_context()
 _DOWNLOAD_TIMEOUT_S = 60.0
+_MAX_ARCHIVE_BYTES = 4 * 1024**3
 
 
 # --------------------------------------------------------------------------- #
@@ -199,8 +199,17 @@ class VoskProvider:
             raise SpeechError(f"No download is available for the '{model_id}' model.")
         target = _model_dir(model_id)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.mkdir(exist_ok=True)
-        _download_zip(info, target, progress)
+        # Extract beside the live copy and swap only on success: a failed
+        # re-download must not delete a model that already works (#3351).
+        work = target.with_name(f".{target.name}.new")
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir()
+        try:
+            _download_zip(info, work, progress)
+        finally:
+            if work.exists() and not any(work.iterdir()):
+                shutil.rmtree(work, ignore_errors=True)
+        _swap_into_place(work, target)
         installed = InstalledSpeechModel(
             id=model_id,
             display_name=info.display_name,
@@ -331,6 +340,21 @@ def _recognize(model: Any, audio: Path, progress: ProgressCallback | None) -> li
     return chunks
 
 
+def _swap_into_place(work: Path, target: Path) -> None:
+    """Make *work* the model folder, keeping the old one until the swap is done."""
+    backup = target.with_name(f".{target.name}.old")
+    shutil.rmtree(backup, ignore_errors=True)
+    if target.exists():
+        os.replace(target, backup)
+    try:
+        os.replace(work, target)
+    except OSError:
+        if backup.exists():
+            os.replace(backup, target)  # put the working copy back
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
+
+
 def _download_zip(
     info: SpeechModelInfo, model_dir: Path, progress: ProgressCallback | None
 ) -> None:
@@ -341,37 +365,35 @@ def _download_zip(
     HTTPS-only URL, is blocked in Safe Mode by the caller, MD5-verifies the
     archive against the catalog's pinned hash, and guards against zip-slip.
     """
+    from quill.core.download import DownloadError, download_to_file
+
     url = info.download_url or ""
     if not url.lower().startswith("https://"):
         raise SpeechError("Model downloads must use a secure (HTTPS) address.")
-    digest = hashlib.md5(usedforsecurity=False)  # integrity check vs. publisher MD5, not security
-    fd, raw_temp = tempfile.mkstemp(prefix=".vosk-", suffix=".zip", dir=str(model_dir.parent))
-    temp_path = Path(raw_temp)
-    request = urllib.request.Request(url, headers={"User-Agent": "QUILL"})
+    # The archive is fetched through the shared helper: a timeout, a size cap, a
+    # short-read check and no raw temp-file handle to leak when the request fails
+    # (#2886). The catalog pins an MD5 (the publisher's), checked below.
+    temp_path = model_dir.parent / f".vosk-{model_dir.name}.zip"
     if progress is not None:
         progress(0.02, f"Downloading {info.display_name}...")
+
+    def _report(done: int, total: int) -> None:
+        if progress is not None and total > 0:
+            progress(
+                min(0.02 + 0.7 * (done / total), 0.72),
+                f"Downloading {info.display_name}...",
+            )
+
     try:
-        with (
-            urllib.request.urlopen(  # noqa: S310 - HTTPS enforced above, verified TLS
-                request, timeout=_DOWNLOAD_TIMEOUT_S, context=_VERIFIED_TLS
-            ) as response,
-            os.fdopen(fd, "wb") as out,
-        ):
-            total = int(response.headers.get("Content-Length", 0) or 0)
-            read = 0
-            while True:
-                chunk = response.read(1 << 16)
-                if not chunk:
-                    break
-                out.write(chunk)
-                digest.update(chunk)
-                read += len(chunk)
-                if progress is not None and total > 0:
-                    progress(
-                        min(0.02 + 0.7 * (read / total), 0.72),
-                        f"Downloading {info.display_name}...",
-                    )
-        if info.md5 and digest.hexdigest().lower() != info.md5.lower():
+        download_to_file(
+            url,
+            temp_path,
+            max_bytes=_MAX_ARCHIVE_BYTES,
+            timeout=_DOWNLOAD_TIMEOUT_S,
+            headers={"User-Agent": "QUILL"},
+            progress=_report,
+        )
+        if info.md5 and _md5_of(temp_path).lower() != info.md5.lower():
             raise SpeechError("The downloaded model failed its integrity check. Try again.")
         if progress is not None:
             progress(0.8, f"Extracting {info.display_name}...")
@@ -380,8 +402,27 @@ def _download_zip(
     except SpeechError:
         shutil.rmtree(model_dir, ignore_errors=True)
         raise
+    except DownloadError as exc:
+        shutil.rmtree(model_dir, ignore_errors=True)
+        raise SpeechError(f"The model download failed: {exc}") from exc
     except Exception as exc:  # noqa: BLE001 - surface a clean message, clean up partial state
         shutil.rmtree(model_dir, ignore_errors=True)
         raise SpeechError(f"The model download failed: {exc}") from exc
     finally:
-        temp_path.unlink(missing_ok=True)
+        for leftover in (
+            temp_path,
+            temp_path.with_name(temp_path.name + ".part"),
+            temp_path.with_name(temp_path.name + ".part.meta"),
+        ):
+            try:
+                leftover.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def _md5_of(path: Path) -> str:
+    digest = hashlib.md5(usedforsecurity=False)  # integrity check vs. publisher MD5, not security
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()

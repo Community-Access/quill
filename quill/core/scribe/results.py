@@ -52,7 +52,7 @@ OPENED_NAME: dict[str, str] = {
     "mobi": "The Kindle book",
     "brf": "The braille",
     "mp3": "The MP3 audio",
-    "daisy": "The DAISY book",
+    "daisy": "The DAISY 3 book",  # Scribe's DAISY is always DAISY 3 (Pneuma, 2026-11-30)
 }
 
 
@@ -196,10 +196,14 @@ def result_notes(outputs: dict[str, str]) -> str:
 
 
 def daisy_entry(path: Path) -> Path | None:
-    """The navigation file of a DAISY result: its ``.ncx`` (DAISY 3) or
-    ``ncc.html`` (DAISY 2.02). A zip is unpacked beside itself first, into a
-    folder of the same name, never outside it. Which DAISY Scribe writes is
-    unconfirmed (PRD 16); both are looked for."""
+    """The navigation file of a DAISY result: its ``.ncx``. A zip is unpacked
+    beside itself first, into a folder of the same name, never outside it.
+
+    Scribe's DAISY is always DAISY 3 (confirmed by Pneuma, 2026-11-30). A label
+    in its metadata that says 2002 or 2.02 is a mistake they will fix, and it is
+    ignored here: nothing reads ``dc:format``; the files decide. ``ncc.html``
+    stays in the search only so a book that is genuinely DAISY 2.02 is found and
+    then refused by the Player, never reported as opened."""
     folder = path
     if path.is_file() and zipfile.is_zipfile(path):
         folder = path.with_suffix("")

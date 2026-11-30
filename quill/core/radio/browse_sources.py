@@ -242,6 +242,7 @@ ROOT_SOURCES: tuple[tuple[str, str], ...] = (
     # Directly under ACB Media, by Jeff's placement (2026-09-29): the blind
     # tech show's own round-the-clock channel, for exactly this audience.
     ("doubletap", "Double Tap Live"),
+    ("accessvoice", "Access Voice Radio"),
     ("nfb", "NFB Radio"),
     ("reading", "Radio Reading Services"),
     ("westwood", "Westwood One Sports"),

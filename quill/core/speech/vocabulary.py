@@ -229,12 +229,13 @@ def apply_custom_vocabulary(text: str, custom_words: list[str] | tuple[str, ...]
             if replacement is None:
                 continue
             # Trailing punctuation of the span's last word survives the swap.
-            last = window[-1]
+            first, last = window[0], window[-1]
             trailing = last[len(last.rstrip(".,;:!?)]}\"'")) :]
+            leading = first[: len(first) - len(first.lstrip("([{\"'"))]  # opening quote/bracket
             start_part = positions[token_index]
             end_part = positions[token_index + span - 1]
             out.extend(parts[consumed_until:start_part])
-            out.append(replacement + trailing)
+            out.append(leading + replacement + trailing)
             consumed_until = end_part + 1
             token_index += span
             matched = True

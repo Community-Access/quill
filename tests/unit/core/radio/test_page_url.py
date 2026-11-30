@@ -23,6 +23,7 @@ from quill.core.radio.page_url import looks_like_url, normalize_page_url
         "wnyc.org",
         "oj991.com",
         "www.oj991.com",
+        "192.168.1.5",
     ],
 )
 def test_addresses_are_recognised(text: str) -> None:
@@ -31,7 +32,17 @@ def test_addresses_are_recognised(text: str) -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ["Jazz FM", "news", "", "   ", "BBC Radio 1", "oj991.com and more", "trailing."],
+    [
+        "Jazz FM",
+        "news",
+        "",
+        "   ",
+        "BBC Radio 1",
+        "oj991.com and more",
+        "trailing.",
+        "107.5",
+        "98.1",
+    ],
 )
 def test_name_queries_are_not_addresses(text: str) -> None:
     """A station name is the common case, and must never be treated as a site."""

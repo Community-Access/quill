@@ -14,10 +14,37 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes
+import time
 from dataclasses import dataclass
 
 _user32 = ctypes.windll.user32
 _kernel32 = ctypes.windll.kernel32
+
+# A private handle on user32 so typing ``SendMessageTimeoutW`` (a 64-bit LPARAM
+# and a result pointer) does not retype the shared one other modules call.
+_user32_typed = ctypes.WinDLL("user32")
+_send_message_timeout = _user32_typed.SendMessageTimeoutW
+_send_message_timeout.restype = ctypes.c_ssize_t
+_send_message_timeout.argtypes = [
+    ctypes.wintypes.HWND,
+    ctypes.wintypes.UINT,
+    ctypes.wintypes.WPARAM,
+    ctypes.c_void_p,
+    ctypes.wintypes.UINT,
+    ctypes.wintypes.UINT,
+    ctypes.POINTER(ctypes.c_size_t),
+]
+
+_WM_GETTEXT = 0x000D
+_SMTO_ABORTIFHUNG = 0x0002
+#: How long a title read may wait on another process. The keyboard hook calls
+#: this on every key, and Windows drops a hook that overruns its (about 300 ms)
+#: budget -- so a hung window costs the title, never the hook (#2666).
+_TITLE_TIMEOUT_MS = 25
+#: Process names are cached per pid for this long: resolving one is an
+#: OpenProcess round trip, and the hook asks on every key.
+_PROCESS_NAME_TTL_S = 5.0
+_process_name_cache: dict[int, tuple[float, str]] = {}
 
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _MAX_PATH = 260
@@ -65,21 +92,52 @@ def foreground_window_info() -> ForegroundWindow:
         hwnd = int(_user32.GetForegroundWindow())
         if not hwnd:
             return ForegroundWindow()
-        title_buf = ctypes.create_unicode_buffer(512)
-        _user32.GetWindowTextW(hwnd, title_buf, 512)
         class_buf = ctypes.create_unicode_buffer(256)
         _user32.GetClassNameW(hwnd, class_buf, 256)
         pid = ctypes.wintypes.DWORD()
         _user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         return ForegroundWindow(
             hwnd=hwnd,
-            process_name=_process_name(int(pid.value)),
-            title=title_buf.value,
+            process_name=_cached_process_name(int(pid.value)),
+            title=_bounded_window_title(hwnd),
             window_class=class_buf.value,
             process_id=int(pid.value),
         )
     except Exception:  # noqa: BLE001
         return ForegroundWindow()
+
+
+def _bounded_window_title(hwnd: int) -> str:
+    """The window's title, or "" if its owner does not answer within the bound.
+
+    ``GetWindowTextW`` sends ``WM_GETTEXT`` to a window in another process and
+    waits as long as that process takes; a hung program would hold the caller
+    -- a low-level keyboard hook -- past Windows' hook timeout.
+    """
+    buf = ctypes.create_unicode_buffer(512)
+    result = ctypes.c_size_t(0)
+    answered = _send_message_timeout(
+        hwnd,
+        _WM_GETTEXT,
+        512,
+        ctypes.addressof(buf),
+        _SMTO_ABORTIFHUNG,
+        _TITLE_TIMEOUT_MS,
+        ctypes.byref(result),
+    )
+    return buf.value if answered else ""
+
+
+def _cached_process_name(pid: int) -> str:
+    now = time.monotonic()
+    cached = _process_name_cache.get(pid)
+    if cached is not None and now - cached[0] < _PROCESS_NAME_TTL_S:
+        return cached[1]
+    name = _process_name(pid)
+    if len(_process_name_cache) > 64:
+        _process_name_cache.clear()
+    _process_name_cache[pid] = (now, name)
+    return name
 
 
 def window_process_name(hwnd: int) -> str:

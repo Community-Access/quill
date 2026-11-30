@@ -494,10 +494,10 @@ class TranscribeCommandsMixin:
         stored = take_handoff(self._data_dir)
         if stored is None:
             return False
-        own_choice = self._settings.dictation.get("windows_dictation_share_family")
-        self._settings.dictation = dict(stored)
-        if own_choice is not None:  # sharing is this program's own choice (D-13)
-            self._settings.dictation["windows_dictation_share_family"] = own_choice
+        from quill.core.windows_dictation.anywhere import merge_handoff
+
+        # Consents, strict mode and sharing stay this program's own (#2893, D-13).
+        self._settings.dictation = merge_handoff(self._settings.dictation, stored)
         self._save()
         key = self._settings.dictation_hotkey
         self._announce(  # type: ignore[attr-defined]

@@ -35,7 +35,12 @@ def looks_like_url(text: str) -> bool:
     if value.lower().startswith(("http://", "https://")):
         return True
     host = value.split("/", 1)[0]
-    return "." in host and not host.endswith(".")
+    if "." not in host or host.endswith("."):
+        return False
+    # "107.5" and "98.1" are dial frequencies, the commonest radio query, not
+    # hosts: a numeric last label is an address only as a full dotted quad (#3610).
+    labels = host.split(":", 1)[0].split(".")
+    return not (labels[-1].isdigit() and len(labels) != 4)
 
 
 def normalize_page_url(text: str) -> str:

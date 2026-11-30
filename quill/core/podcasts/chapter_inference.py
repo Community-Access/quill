@@ -84,7 +84,10 @@ PODCAST_SILENCE = SilenceParams()
 
 # -- tier 3: timed transcript cues ---------------------------------------------
 
-_VTT_TIMING = re.compile(r"^(?P<h1>\d{1,2}):(?P<m1>\d{2}):(?P<s1>\d{2})[.,](?P<ms1>\d{1,3})\s*-->")
+# The hours are optional: WebVTT allows ``mm:ss.mmm`` and many tools write it.
+_VTT_TIMING = re.compile(
+    r"^(?:(?P<h1>\d{1,2}):)?(?P<m1>\d{1,2}):(?P<s1>\d{2})[.,](?P<ms1>\d{1,3})\s*-->"
+)
 _SRT_INDEX = re.compile(r"^\d+$")
 
 
@@ -98,7 +101,7 @@ class TimedCue:
 
 def _cue_start_ms(match: re.Match[str]) -> int:
     return (
-        int(match.group("h1")) * 3_600_000
+        int(match.group("h1") or 0) * 3_600_000
         + int(match.group("m1")) * 60_000
         + int(match.group("s1")) * 1000
         + int(match.group("ms1").ljust(3, "0"))

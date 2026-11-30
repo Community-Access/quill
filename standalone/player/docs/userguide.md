@@ -677,7 +677,7 @@ pay Scribe for your own pages; a new account has 100 free pages.
    while; use Scribe Status (Alt+Shift+F9) at any time.
 8. When it is done you hear one sentence, for example: "Scribe for Documents
    made Biology.mp3 and Biology.zip in Documents\Scribe for
-   Documents\Biology. The DAISY book is open in Media Player, 24 headings,
+   Documents\Biology. The DAISY 3 book is open in Media Player, 24 headings,
    at the start. Press Alt+A to play."
 9. Press Alt+A to play. The chapters are in the Chapters page, and resume
    and bookmarks work as for any book.

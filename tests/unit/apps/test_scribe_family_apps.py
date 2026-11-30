@@ -91,7 +91,7 @@ def test_the_daisy_book_wins_and_opens_quietly_with_how_to_play(tmp_path: Path) 
     job = q.Job(outputs={"mp3": str(mp3), "daisy": str(daisy)})
     said = host.scribe_open_result(job, "daisy", daisy)
     assert said == (
-        "The DAISY book is open in Media Player, 3 headings, at the start. Press Alt+A to play"
+        "The DAISY 3 book is open in Media Player, 3 headings, at the start. Press Alt+A to play"
     )
     assert frame.loaded[-1][0] == "daisy" and frame.loaded[-1][2] is True  # quiet
     only_mp3 = q.Job(outputs={"mp3": str(mp3)})

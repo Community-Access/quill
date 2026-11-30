@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import time
 
+import pytest
+
 from quill.io import ftp_transport
 from quill.io.ftp_transport import _ListingParser, _parse_mlsd_time
+from quill.io.remote_transport import RemoteTransportError
 
 
 def test_listing_parser_handles_ls_long_format() -> None:
@@ -113,3 +116,63 @@ def test_file_size_seeks_back_to_original_position() -> None:
     size = ftp_transport._file_size(handle)
     assert size == 10
     assert handle.tell() == 4
+
+
+class _FakeFtp:
+    """Just enough of ``ftplib.FTP`` for ``download``."""
+
+    def __init__(self, chunks: list[bytes], size: int | None) -> None:
+        self._chunks = chunks
+        self._size = size
+
+    def size(self, _path: str) -> int | None:
+        return self._size
+
+    def retrbinary(self, _cmd: str, callback, blocksize: int = 8192) -> None:  # type: ignore[no-untyped-def]
+        for chunk in self._chunks:
+            callback(chunk)
+        if self._chunks and self._chunks[-1] == b"BOOM":
+            raise OSError("connection reset")
+
+
+def _transport(fake: _FakeFtp):  # type: ignore[no-untyped-def]
+    from quill.core.remote_sites import RemoteSite
+
+    site = RemoteSite(id="t", name="t", protocol="ftp", host="example.test")
+    transport = ftp_transport.FtpTransport(site, password="")
+    transport._conn = fake  # type: ignore[assignment]
+    return transport
+
+
+def test_download_streams_to_part_then_renames(tmp_path) -> None:
+    dest = tmp_path / "out.bin"
+    result = _transport(_FakeFtp([b"ab", b"cd"], 4)).download("/f", str(dest))
+    assert dest.read_bytes() == b"abcd"
+    assert result.size == 4
+    assert not (tmp_path / "out.bin.part").exists()
+
+
+def test_download_failure_leaves_no_partial_file(tmp_path) -> None:
+    """#2776: a failed RETR used to leave an empty or partial file at the final name."""
+    dest = tmp_path / "out.bin"
+    with pytest.raises(OSError):
+        _transport(_FakeFtp([b"ab", b"BOOM"], None)).download("/f", str(dest))
+    assert not dest.exists()
+    assert not (tmp_path / "out.bin.part").exists()
+
+
+def test_download_short_transfer_is_an_error_and_keeps_the_old_file(tmp_path) -> None:
+    dest = tmp_path / "out.bin"
+    dest.write_bytes(b"old")
+    with pytest.raises(RemoteTransportError):
+        _transport(_FakeFtp([b"ab"], 10)).download("/f", str(dest))
+    assert dest.read_bytes() == b"old"
+
+
+def test_download_refuses_a_body_over_the_cap(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(ftp_transport, "_MAX_DOWNLOAD_BYTES", 3)
+    dest = tmp_path / "out.bin"
+    with pytest.raises(RemoteTransportError):
+        _transport(_FakeFtp([b"ab", b"cd"], None)).download("/f", str(dest))
+    assert not dest.exists()
+    assert not (tmp_path / "out.bin.part").exists()

@@ -514,13 +514,6 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "metered connection); a .part file is kept so a cancelled download resumes. "
         "Sends nothing but the fixed URL; no audio or QUILL data ever leaves."
     ),
-    "core/speech/piper_install.py::_stream_piper_voice_files": (
-        "The streaming half of the Piper voice fallback fetch above (the same "
-        "huggingface.co rhasspy/piper-voices URLs over verified HTTPS, only on an "
-        "explicit 'download voice' action). Writes each file to a .part, rejects a "
-        "body shorter than the server's length, and renames both files only when "
-        "both are whole, so a cut connection never installs a truncated voice."
-    ),
     "core/speech/piper_install.py::_download_zip": (
         "User-initiated optional Piper TTS engine download (#669) from the pinned "
         "rhasspy/piper GitHub release (piper_windows_amd64.zip). HTTPS enforced "
@@ -547,15 +540,6 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "non-https), verified TLS context, API key from the credential store, "
         "endpoint is always one of the vetted CLOUD_REST_SPECS (never arbitrary), "
         "blocked in Safe Mode, and only runs on explicit consented transcription."
-    ),
-    "core/speech/providers/vosk.py::_download_zip": (
-        "User-initiated offline Vosk speech-model download (#669) from the official "
-        "alphacephei.com model archive; HTTPS enforced (refuses non-https), verified "
-        "TLS context, visible progress, blocked in Safe Mode, MD5-verified against the "
-        "catalog's pinned hash, and zip-slip-guarded on extract. No silent downloads."
-    ),
-    "core/ai/model_manager.py::_download": (
-        "User-initiated local AI model download; verified TLS for HTTPS, visible progress callback."
     ),
     "core/lexical.py::_http_get_json": (
         "Consented online dictionary/thesaurus/encyclopedia lookups (DICT-1: Free "

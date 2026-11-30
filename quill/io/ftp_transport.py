@@ -22,8 +22,10 @@ Design notes
 
 from __future__ import annotations
 
+import contextlib
 import ftplib
 import io
+import os
 import socket
 import time
 from typing import IO
@@ -42,6 +44,10 @@ from quill.io.remote_transport import (
 )
 
 _LIST_LINE = "-rw-r--r--   1 quill   quill        1234 Jan 01 12:00 name.txt"
+
+
+#: Same ceiling as the HTTP and S3 transports.
+_MAX_DOWNLOAD_BYTES = 256 * 1024 * 1024
 
 
 class _ListingParser:
@@ -199,17 +205,44 @@ class FtpTransport(RemoteTransport):
             total = int(str(size)) if size is not None else None
         except ftplib.error_perm:
             total = None
-        with open(local_path, "wb") as dest:
-            source = io.BytesIO()
-            try:
-                conn.retrbinary(f"RETR {remote_path}", source.write, blocksize=64 * 1024)
-            except ftplib.error_perm as exc:
-                message = str(exc).strip()
-                if message.startswith("550"):
-                    raise RemoteNotFoundError(message) from exc
-                raise RemoteTransportError(message or "FTP RETR failed") from exc
-            source.seek(0)
-            written = chunked_copy(source, dest, total=total, progress=progress)
+        # Stream to "<local>.part" and rename on success (family #3846, #2776): a
+        # failed RETR never leaves a truncated file at the final name, nothing is
+        # held whole in memory, and a hostile server cannot fill the disk.
+        part = local_path + ".part"
+        written = 0
+        last_report = 0.0
+        try:
+            with open(part, "wb") as dest:
+
+                def _sink(chunk: bytes) -> None:
+                    nonlocal written, last_report
+                    written += len(chunk)
+                    if written > _MAX_DOWNLOAD_BYTES:
+                        raise RemoteTransportError(
+                            f"The remote file is larger than the {_MAX_DOWNLOAD_BYTES} byte limit."
+                        )
+                    dest.write(chunk)
+                    now = time.monotonic()
+                    if progress is not None and (
+                        now - last_report >= 0.05 or (total is not None and written >= total)
+                    ):
+                        progress(written, total)
+                        last_report = now
+
+                try:
+                    conn.retrbinary(f"RETR {remote_path}", _sink, blocksize=64 * 1024)
+                except ftplib.error_perm as exc:
+                    message = str(exc).strip()
+                    if message.startswith("550"):
+                        raise RemoteNotFoundError(message) from exc
+                    raise RemoteTransportError(message or "FTP RETR failed") from exc
+            if total is not None and written < total:
+                raise RemoteTransportError("The FTP transfer ended before the whole file arrived.")
+            os.replace(part, local_path)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.unlink(part)
+            raise
         return DownloadResult(
             path=local_path,
             size=written,

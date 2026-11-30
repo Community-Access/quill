@@ -49,9 +49,13 @@ def test_falls_back_to_upstream_when_not_mirrored(monkeypatch, tmp_path) -> None
             chunk, self._p = self._p, b""
             return chunk
 
-    monkeypatch.setattr(
-        piper_install.urllib.request, "urlopen", lambda *_a, **_k: _Resp(b"VOICE-BYTES")
-    )
+    from quill.core import download
+
+    class _Opener:
+        def open(self, _request, timeout=0.0):
+            return _Resp(b"VOICE-BYTES")
+
+    monkeypatch.setattr(download, "_https_only_opener", lambda: _Opener())
     download_piper_voice("en_US-amy-low", tmp_path)
     assert (tmp_path / "en_US-amy-low.onnx").read_bytes() == b"VOICE-BYTES"
     assert (tmp_path / "en_US-amy-low.onnx.json").read_bytes() == b"VOICE-BYTES"
