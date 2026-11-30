@@ -280,11 +280,13 @@ class PodcastStatsWindow:
 
     def _on_copy(self, _event: object) -> None:
         wx = self._wx
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(self._report.GetValue()))
-            finally:
-                wx.TheClipboard.Close()
+        if not wx.TheClipboard.Open():
+            self._announce("Could not copy: the clipboard is in use by another program.")
+            return
+        try:
+            wx.TheClipboard.SetData(wx.TextDataObject(self._report.GetValue()))
+        finally:
+            wx.TheClipboard.Close()
         self._announce("Report copied to the clipboard")
 
     def _on_export(self, _event: object) -> None:

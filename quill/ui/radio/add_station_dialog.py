@@ -120,7 +120,7 @@ class AddStationDialog:
         root.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
-        test_btn = wx.Button(self.dialog, label="&Test")
+        test_btn = wx.Button(self.dialog, label="Te&st")
         test_btn.SetName("Play this stream link now, before saving, to check it works")
         save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         save_btn.SetName("Save this custom station")

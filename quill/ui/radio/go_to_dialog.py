@@ -92,7 +92,12 @@ def open_popup(host: Any, layout: go_to.GoToLayout) -> str | None:
         # sees the key, because a ListBox treats a digit as type-ahead.
         code = event.GetKeyCode()
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            _choose(listbox.GetSelection())
+            # Enter picks the highlighted place only from the list; on Settings
+            # or Close it must press that button, not choose a place behind it.
+            if wx.Window.FindFocus() is listbox:
+                _choose(listbox.GetSelection())
+                return
+            event.Skip()
             return
         if not event.ControlDown() and not event.AltDown() and 0 <= code < 256:
             char = chr(code)

@@ -529,7 +529,7 @@ class WeatherCenterDialog:
         if speak and went:
             # After the screen reader has read the alert the reader landed on:
             # a focus change would cut the sentence off.
-            self._wx.CallLater(400, lambda: self._announce(speak) if self else None)
+            self._wx.CallLater(400, lambda: self._announce(speak) if self._win else None)
         elif speak:
             self._announce(speak)
         self._said_summary = said
