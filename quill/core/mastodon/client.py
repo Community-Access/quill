@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from quill import __version__
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import keep_credentials_here
 
 #: The app QUILL registers on the user's instance; shown as the post's source.
 CLIENT_NAME = "QUILL"
@@ -129,7 +130,9 @@ def _http_payload(
         headers["Content-Type"] = content_type  # a multipart upload (core/mastodon/media.py)
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, data=body, headers=headers, method=method)
+    request = keep_credentials_here(
+        urllib.request.Request(url, data=body, headers=headers, method=method)
+    )
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:

@@ -45,6 +45,7 @@ from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import keep_credentials_here
 
 logger = logging.getLogger(__name__)
 
@@ -168,7 +169,7 @@ def _request(
     headers = {"X-API-Key": api_key, "User-Agent": "QUILL"}
     if content_type:
         headers["Content-Type"] = content_type
-    request = urllib.request.Request(url, data=data, headers=headers)
+    request = keep_credentials_here(urllib.request.Request(url, data=data, headers=headers))
     open_fn = opener or _default_opener
     try:
         with open_fn(request, timeout) as response:

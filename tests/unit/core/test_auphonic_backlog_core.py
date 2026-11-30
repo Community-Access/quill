@@ -305,7 +305,7 @@ def wire(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         sent.append({
             "url": request.full_url,
             "method": request.get_method(),
-            "auth": request.headers.get("Authorization", ""),
+            "auth": request.get_header("Authorization", ""),
             "body": request.data,
         })
         url = request.full_url
