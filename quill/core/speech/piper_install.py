@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import ssl
 import sys
 import tempfile
 import urllib.request
@@ -53,6 +52,8 @@ PIPER_DOWNLOAD_URL = (
 PIPER_DOWNLOAD_SHA256 = "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea"
 _DOWNLOAD_TIMEOUT_S = 1800.0
 _PIPER_EXE = "piper.exe"
+#: A Piper voice is under 150 MB; this only stops a runaway body.
+_MAX_VOICE_FILE_BYTES = 512 * 1024 * 1024
 
 
 class PiperInstallError(CodedError):
@@ -385,66 +386,60 @@ def _download_piper_voice_files(
     progress: ProgressCallback | None,
     should_cancel: Callable[[], bool] | None,
 ) -> None:
-    """Stream the upstream Piper voice files over verified HTTPS.
+    """Fetch the upstream Piper voice files over verified HTTPS.
 
     GATE-9 / network-egress: the Piper-voice fallback fetch (used only for a voice
     that is not on QUILL's mirror). Runs only on an explicit user "download voice"
-    action, refuses non-HTTPS URLs, and uses a verified TLS context.
+    action. Each file goes through the shared ``download_to_file`` (HTTPS only,
+    timeout, size cap, short-read check); the files are staged under a scratch name
+    and take their final names only once every file is whole, ``.onnx.json`` first,
+    so a cancel or a crash never leaves a lone ``.onnx`` that looks installed
+    (#2717).
     """
-    context = verified_ssl_context()
+    from quill.core.download import DownloadError, DownloadIncomplete, download_to_file
+
     count = len(pairs)
     staged: list[tuple[Path, Path]] = []
     try:
-        _stream_piper_voice_files(pairs, progress, should_cancel, context, count, staged)
-        # Only now, with every file whole, do they take their final names: a
-        # cancel or a crash can never leave a half pair that looks installed.
-        for part, final in staged:
-            os.replace(part, final)
+        for index, (url, path) in enumerate(pairs):
+            if not url.lower().startswith("https://"):
+                raise PiperInstallError(
+                    "The Piper voice download must use a secure (HTTPS) address."
+                )
+            if should_cancel is not None and should_cancel():
+                raise PiperInstallError("Download cancelled.")
+            stage = path.with_name(path.name + ".stage")
+            staged.append((stage, path))
+
+            def _report(done: int, total: int, *, _i: int = index, _name: str = path.name) -> None:
+                if should_cancel is not None and should_cancel():
+                    raise PiperInstallError("Download cancelled.")
+                if progress is not None and total:
+                    progress((_i + done / total) / count, f"Downloading {_name}...")
+
+            try:
+                download_to_file(
+                    url,
+                    stage,
+                    max_bytes=_MAX_VOICE_FILE_BYTES,
+                    timeout=120,
+                    headers={"User-Agent": "QUILL"},
+                    progress=_report,
+                )
+            except PiperInstallError:
+                raise
+            except DownloadIncomplete as exc:
+                raise PiperInstallError(
+                    "The voice download was cut short. Check your connection and try again."
+                ) from exc
+            except DownloadError as exc:
+                raise PiperInstallError(f"Could not download the Piper voice: {exc}") from exc
+        # Only now, with every file whole, do they take their final names. The
+        # small config goes first: the model is what makes a voice look installed.
+        for stage, final in reversed(staged):
+            os.replace(stage, final)
     finally:
-        for part, _final in staged:
-            part.unlink(missing_ok=True)
-
-
-def _stream_piper_voice_files(
-    pairs: list[tuple[str, Path]],
-    progress: ProgressCallback | None,
-    should_cancel: Callable[[], bool] | None,
-    context: ssl.SSLContext,
-    count: int,
-    staged: list[tuple[Path, Path]],
-) -> None:
-    for index, (url, path) in enumerate(pairs):
-        if not url.lower().startswith("https://"):
-            raise PiperInstallError("The Piper voice download must use a secure (HTTPS) address.")
-        if should_cancel is not None and should_cancel():
-            raise PiperInstallError("Download cancelled.")
-        request = urllib.request.Request(url, headers={"User-Agent": "QUILL"})
-        try:
-            with urllib.request.urlopen(  # noqa: S310 - HTTPS enforced above
-                request, timeout=120, context=context
-            ) as resp:
-                total = int(resp.headers.get("Content-Length", 0) or 0)
-                got = 0
-                part = path.with_name(path.name + ".part")
-                staged.append((part, path))
-                with part.open("wb") as handle:
-                    while True:
-                        if should_cancel is not None and should_cancel():
-                            raise PiperInstallError("Download cancelled.")
-                        chunk = resp.read(1 << 16)
-                        if not chunk:
-                            break
-                        handle.write(chunk)
-                        got += len(chunk)
-                        if progress is not None and total:
-                            progress((index + got / total) / count, f"Downloading {path.name}...")
-                # A server that closes early with a clean FIN ends the loop with
-                # no error; the length it promised is the only way to know.
-                if total and got != total:
-                    raise PiperInstallError(
-                        "The voice download was cut short. Check your connection and try again."
-                    )
-        except PiperInstallError:
-            raise
-        except Exception as exc:  # noqa: BLE001 - surface a clean message
-            raise PiperInstallError(f"Could not download the Piper voice: {exc}") from exc
+        for stage, _final in staged:
+            stage.unlink(missing_ok=True)
+            stage.with_name(stage.name + ".part").unlink(missing_ok=True)
+            stage.with_name(stage.name + ".part.meta").unlink(missing_ok=True)

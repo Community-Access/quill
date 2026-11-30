@@ -28,7 +28,6 @@ import errno
 import heapq
 import http.client
 import logging
-import shutil
 import ssl
 import threading
 import time
@@ -43,6 +42,17 @@ from typing import Literal
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.podcasts import feed_auth, transport
+from quill.core.podcasts.download_support import (
+    content_length,
+    discard,
+    finish,
+    free_space_text,
+    log_failure,
+    range_start,
+    range_total,
+    read_text,
+    reason,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -102,17 +112,6 @@ class DownloadRefusedError(DownloadError):
 _RETRYABLE_HTTP = frozenset({408, 425, 429, 500, 502, 503, 504})
 
 
-def free_space_text(folder: Path) -> str:
-    """ "120 MB free" for the drive *folder* is on, or "" when it cannot be read."""
-    try:
-        free = shutil.disk_usage(folder if folder.exists() else folder.parent).free
-    except OSError:
-        return ""
-    if free >= 1024**3:
-        return f"{free / 1024**3:.1f} GB free"
-    return f"{free // 1024**2} MB free"
-
-
 @dataclass(slots=True)
 class DownloadItem:
     """One queued/in-flight/finished episode download."""
@@ -160,9 +159,18 @@ def _fetch_chunked(
     """
     if not transport.is_allowed(url):
         raise DownloadRefusedError("An episode link must start with https:// or http://.")
+    # Bytes go to "<episode>.part", renamed over the episode only when complete
+    # (#2421, #3679); a sidecar holds the ETag the partial belongs to and a resume
+    # sends it as If-Range, so a changed episode restarts instead of splicing (#3019).
+    part = destination.with_name(destination.name + ".part")
+    meta = part.with_name(part.name + ".meta")
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        resume_from = destination.stat().st_size if destination.exists() else 0
+        resume_from = part.stat().st_size if part.exists() else 0
+        validator = read_text(meta) if resume_from else ""
+        if resume_from and not validator:
+            discard(part, meta)  # nothing proves the partial is the same episode
+            resume_from = 0
     except OSError as error:
         raise _disk_error(destination, error) from error
     headers = {"User-Agent": http_client.podcast_user_agent()}
@@ -170,6 +178,7 @@ def _fetch_chunked(
         headers["Authorization"] = auth_header
     if resume_from:
         headers["Range"] = f"bytes={resume_from}-"
+        headers["If-Range"] = validator
     request = urllib.request.Request(url, headers=headers)
     from quill.core.net import verified_ssl_context
 
@@ -182,11 +191,26 @@ def _fetch_chunked(
             request, timeout=_TIMEOUT_SECONDS, context=context
         ) as resp:
             resumed = bool(resume_from) and getattr(resp, "status", 200) == 206
+            if resumed and range_start(resp.headers.get("Content-Range")) not in (
+                None,
+                resume_from,
+            ):
+                discard(part, meta)
+                raise DownloadError("The server resumed from the wrong place; starting over.")
             written = resume_from if resumed else 0
-            total = written + _content_length(resp.headers.get("Content-Length"))
+            declared = content_length(resp.headers.get("Content-Length"))
+            total = written + declared
             mode = "ab" if resumed else "wb"
             try:
-                handle = open(destination, mode)  # noqa: SIM115 - closed below
+                if not resumed:
+                    new_validator = (
+                        resp.headers.get("ETag") or resp.headers.get("Last-Modified") or ""
+                    ).strip()
+                    if new_validator:
+                        meta.write_text(new_validator, encoding="utf-8")
+                    else:
+                        meta.unlink(missing_ok=True)
+                handle = open(part, mode)  # noqa: SIM115 - closed below
             except OSError as error:
                 raise _disk_error(destination, error) from error
             with handle:
@@ -204,11 +228,30 @@ def _fetch_chunked(
                         raise _disk_error(destination, error) from error
                     written += len(chunk)
                     on_progress(written, total)
+        if declared and written < total:
+            # The connection closed early: not a finished episode. The .part and
+            # its validator stay, so the reconnect resumes where this stopped.
+            raise DownloadError("The download connection dropped before the episode finished.")
+        finish(part, meta, destination, _disk_error)
         return "completed"
     except DownloadError:
         raise
     except urllib.error.HTTPError as error:
-        _log_failure(url, destination, error, written, total, resume_from, resumed)
+        if error.code == 416 and resume_from:
+            # Range Not Satisfiable: the partial is as long as the file, or longer.
+            if range_total(error.headers) == resume_from:
+                finish(part, meta, destination, _disk_error)
+                return "completed"
+            discard(part, meta)
+            return _fetch_chunked(
+                url,
+                destination,
+                auth_header=auth_header,
+                pause_event=pause_event,
+                cancel_event=cancel_event,
+                on_progress=on_progress,
+            )
+        log_failure(url, destination, error, written, total, resume_from, resumed)
         if error.code in _RETRYABLE_HTTP:
             raise DownloadError(
                 f"The podcast's server was busy or failed (HTTP {error.code})."
@@ -224,21 +267,8 @@ def _fetch_chunked(
         OSError,
         http.client.HTTPException,
     ) as error:
-        _log_failure(url, destination, error, written, total, resume_from, resumed)
-        raise DownloadError(f"The download connection dropped: {_reason(error)}") from error
-
-
-def _content_length(value: str | None) -> int:
-    """A Content-Length header as a count; 0 (unknown) when absent or malformed."""
-    try:
-        return max(0, int(value)) if value else 0
-    except ValueError:
-        return 0
-
-
-def _reason(error: BaseException) -> str:
-    reason = getattr(error, "reason", None)
-    return str(reason or error) or type(error).__name__
+        log_failure(url, destination, error, written, total, resume_from, resumed)
+        raise DownloadError(f"The download connection dropped: {reason(error)}") from error
 
 
 def _disk_error(destination: Path, error: OSError) -> DownloadDiskError:
@@ -258,37 +288,6 @@ def _disk_error(destination: Path, error: OSError) -> DownloadDiskError:
     return DownloadDiskError(
         f"Could not save the episode on this computer: {error.strerror or error}"
         f"{f' ({free})' if free else ''}."
-    )
-
-
-def _log_failure(
-    url: str,
-    destination: Path,
-    error: BaseException,
-    written: int,
-    total: int,
-    resume_from: int,
-    resumed: bool,
-) -> None:
-    """Everything a dropped download report needs, in the diagnostic log.
-
-    The host only (never the path or query, which can carry a private feed's
-    token), the error's type and errno or HTTP status, how far it got, whether
-    the server honoured a resume, and the free space where it was writing.
-    """
-    host = urllib.parse.urlsplit(url).hostname or "?"
-    _log.warning(
-        "Podcast download stopped: host=%s error=%s errno=%s http=%s "
-        "bytes=%d of %s resume_from=%d resumed=%s %s",
-        host,
-        type(error).__name__,
-        getattr(error, "errno", None),
-        getattr(error, "code", None),
-        written,
-        total or "unknown",
-        resume_from,
-        resumed,
-        free_space_text(destination.parent) or "free space unknown",
     )
 
 
@@ -606,7 +605,7 @@ class PodcastDownloadQueue:
                     # resumes via Range, same as a manual Resume would.
                     continue
         except Exception as error:  # noqa: BLE001 - the slot must always be freed
-            item.error_message = f"The download stopped unexpectedly: {_reason(error)}"
+            item.error_message = f"The download stopped unexpectedly: {reason(error)}"
             item.error_kind = "network"
             _log.exception("Podcast download crashed for %s", item.item_id)
             result = "cancelled" if item._cancel_event.is_set() else "failed"

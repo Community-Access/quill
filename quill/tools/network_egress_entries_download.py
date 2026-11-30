@@ -13,6 +13,11 @@ DOWNLOAD_EGRESS: dict[str, str] = {
         "size cap, rejects short reads, verifies an optional SHA-256 before the "
         "atomic replace, resumes only with an If-Range validator, and sends "
         "only the headers its caller supplies. Callers keep their own Safe Mode "
-        "gate."
+        "gate. Callers that no longer carry a request of their own, and so have no "
+        "entry: ai/model_manager._download (pinned SHA-256 local AI model), "
+        "speech/piper_install._download_piper_voice_files (upstream Piper voice "
+        "fallback, both files whole before either is renamed into place) and "
+        "speech/providers/vosk._download_zip (alphacephei archive, MD5-checked "
+        "against the catalog and zip-slip-guarded)."
     ),
 }

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import threading
 import time
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -115,7 +116,8 @@ def test_fetch_chunked_cancel_event_preempts_before_any_write(
         on_progress=lambda _w, _t: None,
     )
     assert status == "cancelled"
-    assert dest.read_bytes() == b""
+    assert not dest.exists()  # nothing is ever written to the final name early
+    assert dest.with_name("e.mp3.part").read_bytes() == b""
 
 
 def test_fetch_chunked_pause_mid_transfer_stops_before_next_chunk(
@@ -140,14 +142,16 @@ def test_fetch_chunked_pause_mid_transfer_stops_before_next_chunk(
         on_progress=on_progress,
     )
     assert status == "paused"
-    assert dest.read_bytes() == b"chunk1"
+    assert not dest.exists()
+    assert dest.with_name("e.mp3.part").read_bytes() == b"chunk1"
 
 
 def test_fetch_chunked_resumes_from_partial_file_with_range_header(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     dest = tmp_path / "e.mp3"
-    dest.write_bytes(b"chunk1")
+    dest.with_name("e.mp3.part").write_bytes(b"chunk1")
+    dest.with_name("e.mp3.part.meta").write_text('"etag-1"', encoding="utf-8")
     captured_headers: dict[str, str] = {}
 
     def fake_urlopen(request: object, timeout: float, context: object) -> _FakeResponse:
@@ -165,6 +169,8 @@ def test_fetch_chunked_resumes_from_partial_file_with_range_header(
     assert status == "completed"
     assert dest.read_bytes() == b"chunk1chunk2"
     assert "Range" in captured_headers
+    assert captured_headers["If-range"] == '"etag-1"'
+    assert not dest.with_name("e.mp3.part").exists()
 
 
 def test_fetch_chunked_raises_on_network_error(
@@ -510,7 +516,7 @@ def test_a_full_disk_is_named_and_never_retried(
 
     def fake_open(path: object, mode: str = "r", *a: object, **k: object) -> object:
         handle = real_open(path, mode, *a, **k)  # type: ignore[call-overload]
-        return _FullHandle(handle) if "b" in mode and str(path).endswith(".mp3") else handle
+        return _FullHandle(handle) if "b" in mode and str(path).endswith(".mp3.part") else handle
 
     monkeypatch.setattr("builtins.open", fake_open)
     reconnects: list[int] = []
@@ -627,3 +633,135 @@ def test_progress_reaches_the_listener_a_few_times_a_second_not_once_a_chunk(
     assert progress[-1] == 2000  # the last byte is always reported
     item = queue.get("item1")
     assert item is not None and item.bytes_downloaded == 2000
+
+
+# -- family #3846: truncation, validator resume, 416 (#2421, #3019, #3679) --------
+
+
+class _Cut(_FakeResponse):
+    """Headers (and a validator) of a full episode, a body that ends early."""
+
+    def __init__(self, chunks: list[bytes], *, length: int, etag: str = "") -> None:
+        super().__init__(chunks, content_length=length)
+        if etag:
+            self.headers["ETag"] = etag
+
+
+def _go(dest: Path, monkeypatch: pytest.MonkeyPatch, opener) -> str:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(feed_auth, "urlopen_auth_safe", opener)
+    return _fetch_chunked(
+        "https://x/e.mp3",
+        dest,
+        pause_event=threading.Event(),
+        cancel_event=threading.Event(),
+        on_progress=lambda _w, _t: None,
+    )
+
+
+def test_a_connection_that_closes_early_is_not_a_finished_episode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#2421: 60 percent of the body used to be saved as 'completed'."""
+    dest = tmp_path / "e.mp3"
+    with pytest.raises(DownloadError):
+        _go(dest, monkeypatch, lambda *a, **k: _Cut([b"abc"], length=10, etag='"v1"'))
+    assert not dest.exists()
+    part = dest.with_name("e.mp3.part")
+    assert part.read_bytes() == b"abc"  # kept, so the reconnect resumes
+    assert dest.with_name("e.mp3.part.meta").read_text(encoding="utf-8") == '"v1"'
+
+
+def test_a_completed_download_replaces_an_older_episode_atomically(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "e.mp3"
+    dest.write_bytes(b"old complete copy")
+    seen: dict[str, str] = {}
+
+    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+        seen.update(dict(request.headers))  # type: ignore[attr-defined]
+        return _FakeResponse([b"new"], content_length=3)
+
+    assert _go(dest, monkeypatch, opener) == "completed"
+    assert dest.read_bytes() == b"new"
+    assert "Range" not in seen  # a file at the final name is never a prefix (#3019)
+    assert not dest.with_name("e.mp3.part").exists()
+    assert not dest.with_name("e.mp3.part.meta").exists()
+
+
+def test_a_partial_with_no_validator_restarts_instead_of_splicing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "e.mp3"
+    dest.with_name("e.mp3.part").write_bytes(b"yesterday")
+    seen: dict[str, str] = {}
+
+    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+        seen.update(dict(request.headers))  # type: ignore[attr-defined]
+        return _FakeResponse([b"today"], content_length=5)
+
+    assert _go(dest, monkeypatch, opener) == "completed"
+    assert "Range" not in seen
+    assert dest.read_bytes() == b"today"
+
+
+def test_a_changed_episode_answers_200_and_the_partial_is_not_appended(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3019: If-Range makes the server resend a changed file whole."""
+    dest = tmp_path / "e.mp3"
+    dest.with_name("e.mp3.part").write_bytes(b"old-rendition")
+    dest.with_name("e.mp3.part.meta").write_text('"old"', encoding="utf-8")
+    seen: dict[str, str] = {}
+
+    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+        seen.update(dict(request.headers))  # type: ignore[attr-defined]
+        return _FakeResponse([b"new-rendition"], status=200, content_length=13)
+
+    assert _go(dest, monkeypatch, opener) == "completed"
+    assert seen["If-range"] == '"old"'
+    assert dest.read_bytes() == b"new-rendition"
+
+
+def _http_416(content_range: str | None) -> urllib.error.HTTPError:
+    import email.message
+
+    headers = email.message.Message()
+    if content_range:
+        headers["Content-Range"] = content_range
+    return urllib.error.HTTPError("https://x/e.mp3", 416, "Range", headers, None)
+
+
+def test_416_on_a_partial_that_is_the_whole_file_completes_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3679: a finished file re-enqueued used to be 'server refused (HTTP 416)'."""
+    dest = tmp_path / "e.mp3"
+    dest.with_name("e.mp3.part").write_bytes(b"whole")
+    dest.with_name("e.mp3.part.meta").write_text('"v"', encoding="utf-8")
+
+    def opener(*_a: object, **_k: object) -> None:
+        raise _http_416("bytes */5")
+
+    assert _go(dest, monkeypatch, opener) == "completed"
+    assert dest.read_bytes() == b"whole"
+
+
+def test_416_on_a_stale_partial_restarts_the_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "e.mp3"
+    dest.with_name("e.mp3.part").write_bytes(b"x" * 50)
+    dest.with_name("e.mp3.part.meta").write_text('"v"', encoding="utf-8")
+    calls: list[bool] = []
+
+    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+        ranged = "Range" in request.headers  # type: ignore[attr-defined]
+        calls.append(ranged)
+        if ranged:
+            raise _http_416("bytes */20")
+        return _FakeResponse([b"y" * 20], content_length=20)
+
+    assert _go(dest, monkeypatch, opener) == "completed"
+    assert calls == [True, False]
+    assert dest.read_bytes() == b"y" * 20

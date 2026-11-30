@@ -196,3 +196,53 @@ def test_fasterwhisper_unmirrored_model_gives_manual_message(monkeypatch, tmp_pa
     monkeypatch.setattr(model_mirrors, "mirror_for", lambda _p, _m: None)
     with pytest.raises(SpeechError, match="too large"):
         fw._download_repo("Systran/faster-whisper-large-v3", tmp_path / "out", info, None)
+
+
+def test_a_failed_fasterwhisper_redownload_keeps_the_installed_model(monkeypatch, tmp_path) -> None:
+    """#3351: a failed repair while offline used to rmtree the working install."""
+    from quill.core.speech.provider import SpeechError
+
+    info = catalog.fw_model_by_id("small")
+    assert info is not None
+    monkeypatch.setattr(
+        model_mirrors, "mirror_for", lambda _p, _m: MirrorAsset("fw-small.zip", "e" * 64)
+    )
+    target = tmp_path / "models" / info.id
+    monkeypatch.setattr(fw, "_model_dir", lambda _id: target)
+    monkeypatch.setattr(fw.models, "record_installed_model", lambda _m: None)
+    target.mkdir(parents=True)
+    (target / "model.bin").write_bytes(b"working")
+
+    def _offline(_asset, _target, **_kwargs):
+        Path(_target).mkdir(parents=True, exist_ok=True)
+        (Path(_target) / "half.bin").write_bytes(b"x")
+        raise ReleaseAssetError("offline")
+
+    monkeypatch.setattr(model_mirrors, "fetch_mirror_archive", _offline)
+    with pytest.raises(SpeechError):
+        fw.FasterWhisperProvider().download_model(info.id)
+    assert (target / "model.bin").read_bytes() == b"working"
+    assert sorted(p.name for p in target.parent.iterdir()) == [target.name]
+
+
+def test_a_successful_fasterwhisper_redownload_swaps_the_folder(monkeypatch, tmp_path) -> None:
+    info = catalog.fw_model_by_id("small")
+    assert info is not None
+    monkeypatch.setattr(
+        model_mirrors, "mirror_for", lambda _p, _m: MirrorAsset("fw-small.zip", "e" * 64)
+    )
+    target = tmp_path / "models" / info.id
+    monkeypatch.setattr(fw, "_model_dir", lambda _id: target)
+    monkeypatch.setattr(fw.models, "record_installed_model", lambda _m: None)
+    target.mkdir(parents=True)
+    (target / "stale.bin").write_bytes(b"old")
+
+    def _fresh(_asset, _target, **_kwargs):
+        Path(_target).mkdir(parents=True, exist_ok=True)
+        (Path(_target) / "model.bin").write_bytes(b"new")
+        return _target
+
+    monkeypatch.setattr(model_mirrors, "fetch_mirror_archive", _fresh)
+    fw.FasterWhisperProvider().download_model(info.id)
+    assert [p.name for p in target.iterdir()] == ["model.bin"]
+    assert sorted(p.name for p in target.parent.iterdir()) == [target.name]
