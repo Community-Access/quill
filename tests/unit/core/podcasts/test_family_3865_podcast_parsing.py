@@ -37,3 +37,27 @@ def test_transcript_single_quotes_are_read() -> None:
 def test_transcript_with_no_url_is_ignored() -> None:
     xml = '<item><podcast:transcript type="text/vtt"/></item>'
     assert _episode_extra_tags(xml)[1:] == ("", "")
+
+
+def test_cast_does_not_replay_its_own_listening_record(tmp_path) -> None:
+    """#3529: a finished record Cast wrote itself must not undo "Mark unplayed" later."""
+    from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+    from quill.core.podcasts.radio_listens import _read, merge_radio_listens, record_listen
+    from quill.core.podcasts.subscriptions import PodcastLibrary
+
+    episode = PodcastEpisode(guid="g1", title="One", audio_url="https://a.example/1.mp3")
+    library = PodcastLibrary()
+    library.shows.append(
+        PodcastShow(id="s1", title="Show", feed_url="https://a.example/feed", episodes=[episode])
+    )
+    record_listen(
+        tmp_path,
+        feed_url="https://a.example/feed",
+        audio_url="https://a.example/1.mp3",
+        position_ms=3_600_000,
+        finished=True,
+        app="cast",
+    )
+    assert merge_radio_listens(tmp_path, library) == (0, 0)
+    assert not episode.played
+    assert len(_read(tmp_path)) == 1  # Radio still reads Cast's place from it
