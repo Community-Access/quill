@@ -363,12 +363,12 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             if pair is not None:
                 self._on_rename_episode(pair[1])  # type: ignore[attr-defined]
             return
-        if event.ControlDown() and wx.WXK_1 <= code <= wx.WXK_9 and selected is not None:
+        if event.ControlDown() and ord("1") <= code <= ord("9") and selected is not None:
             if selected[0] == "episode":
                 from quill.ui.podcasts.manager_menus import direct_key_action
 
                 actions = self._resolved_episode_actions()  # type: ignore[attr-defined]
-                resolved = direct_key_action(actions, code - wx.WXK_0)
+                resolved = direct_key_action(actions, code - ord("0"))
                 if resolved is None:
                     self._announce("No Quick Action on that key.")  # type: ignore[attr-defined]
                 elif not resolved.enabled:

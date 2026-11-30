@@ -24,7 +24,7 @@ from quill.core.weather import locations as loc_store
 from quill.core.weather import nws, render, report_extras
 from quill.core.weather import settings as settings_mod
 from quill.core.weather.models import WeatherLocation, WeatherReport
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
@@ -293,7 +293,7 @@ class WeatherCenterDialog:
             outer = wx.BoxSizer(wx.VERTICAL)
             outer.Add(self._surface, 1, wx.EXPAND)
             self._win.SetSizer(outer)
-
+        bind_close_button(self._win, close_btn, modeless=self._modeless)
         self._location_choice.Bind(wx.EVT_CHOICE, lambda _e: self._on_location_chosen())
         self._location_choice.Bind(wx.EVT_KEY_DOWN, self._on_location_key)
         self._remove_btn.Bind(wx.EVT_BUTTON, lambda _e: self._remove_location())

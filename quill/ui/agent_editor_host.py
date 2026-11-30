@@ -575,11 +575,21 @@ class _CompanionEditorHost:
     matching mutation through the correct ``_ai_*`` primitive. That keeps every
     mutation type correct without tracking an apply mode. Reviewing the whole
     proposed edit (accept/reject) rather than per-hunk is the Phase 1 trade-off.
+
+    The review dialog does offer per-hunk choices, so :meth:`preview_diff` keeps
+    the text the reviewer actually accepted and the next ``apply_*`` applies that,
+    never the model's full proposal (unchecked hunks must not reach the document).
     """
 
     def __init__(self, controller: Any, wx: Any) -> None:
         self._c = controller
         self._wx = wx
+        self._accepted_text: str | None = None
+
+    def _take_accepted(self, proposed: str) -> str:
+        """The reviewed text for the edit being applied, else *proposed* as given."""
+        accepted, self._accepted_text = self._accepted_text, None
+        return proposed if accepted is None else accepted
 
     # -- reads -------------------------------------------------------------
 
@@ -626,12 +636,15 @@ class _CompanionEditorHost:
         )
 
     def apply_replacement(self, text: str) -> None:
+        text = self._take_accepted(text)
         _run_on_ui(self._wx, lambda: self._c._ai_replace_selection(text))
 
     def apply_insert(self, text: str) -> None:
+        text = self._take_accepted(text)
         _run_on_ui(self._wx, lambda: self._c._ai_insert_text(text))
 
     def apply_document_text(self, text: str) -> None:
+        text = self._take_accepted(text)
         _run_on_ui(self._wx, lambda: self._c._ai_set_document_text(text))
 
     def run_command(self, command_id: str) -> None:
@@ -651,14 +664,17 @@ class _CompanionEditorHost:
         """Show the per-hunk review dialog; return whether the user approved.
 
         The gateway applies the matching mutation on its next step, so this only
-        reviews — it never edits the buffer itself.
+        reviews — it never edits the buffer itself. What the reviewer accepted is
+        remembered and applied by that step in place of the full proposal.
         """
 
         def show() -> bool:
             approved = {"v": False}
+            self._accepted_text = None
 
-            def on_apply(_accepted_text: str) -> None:
+            def on_apply(accepted_text: str) -> None:
                 approved["v"] = True
+                self._accepted_text = accepted_text
 
             self._c.open_ai_diff_review(review.original, review.accept_all(), on_apply)
             return approved["v"]
