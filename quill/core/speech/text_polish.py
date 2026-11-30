@@ -62,14 +62,14 @@ _CODE_FENCE_RE = re.compile(r"```[^\n]*\n.*?```", re.DOTALL)
 _INLINE_CODE_RE = re.compile(r"`([^`]+)`")
 # ATX headings — keep the text, drop the # markers.
 _HEADING_RE = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
-# Bold / italic — keep text.
-_BOLD_ITALIC_RE = re.compile(r"\*{1,3}(.+?)\*{1,3}|_{1,3}(.+?)_{1,3}")
+# Bold / italic — keep text; underscores only at word edges (my_var_name, #2881).
+_BOLD_ITALIC_RE = re.compile(r"\*{1,3}(.+?)\*{1,3}|(?<![\w])_{1,3}(?!\s)(.+?)(?<!\s)_{1,3}(?![\w])")
 # Markdown links — keep the label, drop URL.
 _MD_LINK_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)")
 # Horizontal rules and setext headings underlines.
 _HR_RE = re.compile(r"^[-=*]{3,}\s*$", re.MULTILINE)
-# HTML within Markdown.
-_HTML_TAG_RE = re.compile(r"<[^>]+>")
+# HTML within Markdown (tag-shaped only: "x < 10 and y > 3" is prose).
+_HTML_TAG_RE = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>", re.DOTALL)
 # Excess blank lines.
 _MULTI_BLANK_RE = re.compile(r"\n{3,}")
 

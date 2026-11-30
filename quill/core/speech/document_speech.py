@@ -261,7 +261,11 @@ def _wrap_with_failure_recording(
         try:
             synth(text, out)
         except Exception as exc:  # noqa: BLE001 - record then re-raise unchanged
-            blacklist.record_failure(engine, voice_id, str(exc))
+            # A network blip, timeout or full disk says nothing about the voice
+            # (an OSError, which covers sockets and timeouts): remembering it would
+            # silently drop the voice from every later run (#3318).
+            if not isinstance(exc, OSError):
+                blacklist.record_failure(engine, voice_id, str(exc))
             raise
 
     return _recorded
