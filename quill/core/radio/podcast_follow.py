@@ -68,7 +68,7 @@ def follow_feed(
     if not url:
         return FollowResult(added=False, title=name)
 
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     existing = library.find_show_by_feed_url(url)
     if existing is not None:
         return FollowResult(added=False, title=existing.title or name, already=True)
@@ -110,7 +110,7 @@ def unfollow_feed(data_dir: Path, feed_url: str) -> UnfollowResult:
     url = (feed_url or "").strip()
     if not url:
         return UnfollowResult(removed=False, title="")
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     show = library.find_show_by_feed_url(url)
     if show is None or not library.remove_show(show.id):
         return UnfollowResult(removed=False, title=url)
@@ -144,7 +144,7 @@ def create_podcast_folder(data_dir: Path, name: str, *, parent_folder_id: str | 
     cleaned = (name or "").strip()
     if not cleaned:
         return "A folder needs a name. Nothing was created."
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     if parent_folder_id and library.find_folder(parent_folder_id) is None:
         return "That folder no longer exists. Refresh and try again."
     folder = library.add_folder(cleaned, parent_folder_id=parent_folder_id)
@@ -161,7 +161,7 @@ def rename_podcast_folder(data_dir: Path, folder_id: str, name: str) -> str:
     cleaned = (name or "").strip()
     if not cleaned:
         return "A folder needs a name. Nothing was renamed."
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     folder = library.find_folder(folder_id)
     if folder is None:
         return "That folder no longer exists. Refresh and try again."
@@ -180,7 +180,7 @@ def delete_podcast_folder(data_dir: Path, folder_id: str) -> str:
     """
     from quill.core.podcasts.subscriptions import load_library, save_library
 
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     folder = library.find_folder(folder_id)
     if folder is None:
         return "That folder no longer exists. Refresh and try again."
@@ -199,7 +199,7 @@ def mark_show_played(data_dir: Path, feed_url: str) -> str:
     """
     from quill.core.podcasts.subscriptions import load_library, save_library
 
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     show = library.find_show_by_feed_url((feed_url or "").strip())
     if show is None:
         return "That show is not in your subscriptions."
@@ -290,7 +290,7 @@ def toggle_alert_for_feed(data_dir: Path, feed_url: str) -> str:
     from quill.core.podcasts import alert_toggle
     from quill.core.podcasts.subscriptions import load_library, save_library
 
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     show = library.find_show_by_feed_url((feed_url or "").strip())
     if show is None:
         return ""
@@ -310,7 +310,7 @@ def mark_episode_played(data_dir: Path, feed_url: str, audio_url: str, *, played
     """
     from quill.core.podcasts.subscriptions import load_library, save_library
 
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     show = library.find_show_by_feed_url((feed_url or "").strip())
     if show is None:
         return "That show is not in your subscriptions."
@@ -332,7 +332,7 @@ def move_show_to_folder(data_dir: Path, feed_url: str, folder_id: str | None) ->
     """File a subscribed show into a folder (None = the top level)."""
     from quill.core.podcasts.subscriptions import load_library, save_library
 
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     show = library.find_show_by_feed_url((feed_url or "").strip())
     if show is None:
         return "That show is not in your subscriptions."

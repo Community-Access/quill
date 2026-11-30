@@ -459,6 +459,11 @@ def run_outside_checkers(
             target = copy_dir / file_name
             target.write_text(text, encoding="utf-8", newline="")
         cwd = path.parent if path is not None and path.parent.is_dir() else target.parent
+        # The checkers run in the file's own folder: a project-local plugin or config must not
+        # find the stored cloud keys in its environment.
+        from quill.core.ai.harness_credentials import scrubbed_child_env
+
+        child_env = scrubbed_child_env()
         out_dir = scratch_dir / "out"
         out_dir.mkdir()
         for name, executable in found:
@@ -468,7 +473,7 @@ def run_outside_checkers(
                 for arg in tool.args
             ]
             try:
-                completed = run(argv, timeout_seconds=TIMEOUT_SECONDS, cwd=str(cwd))
+                completed = run(argv, timeout_seconds=TIMEOUT_SECONDS, cwd=str(cwd), env=child_env)
             except subprocess.TimeoutExpired:
                 notes.append(
                     f"{name} took longer than {int(TIMEOUT_SECONDS)} seconds and was stopped"
