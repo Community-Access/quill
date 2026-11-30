@@ -553,8 +553,19 @@ def build_audiobook(
         else:
             concat_paths = [p for c in speakable for p in c.all_paths if p.is_file()]
 
+        # Polish (tempo, trim, fades) changes file lengths, so markers computed
+        # from the original durations drift; re-probe the staged files (#2371).
+        durations = [c.duration_ms for c in speakable]
+        if want_polish:
+            from quill.core.speech.audio_edit import polished_durations
+
+            durations = polished_durations(speakable, concat_paths)
         computed = compute_chapters(
-            [ChapterSection(title=c.title, duration_ms=c.duration_ms) for c in speakable], gap_ms=0
+            [
+                ChapterSection(title=c.title, duration_ms=d)
+                for c, d in zip(speakable, durations, strict=True)
+            ],
+            gap_ms=0,
         )
         notes: list[str] = []
         output_path.parent.mkdir(parents=True, exist_ok=True)

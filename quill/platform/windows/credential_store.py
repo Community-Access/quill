@@ -89,8 +89,17 @@ def _read_store() -> dict[str, str]:
     if not path.exists():
         return {}
     try:
+        import json as _json
+
         from quill.core.storage import read_json
 
+        try:
+            _json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            # Unparseable: keep the bytes, or the next save writes a one-entry file over them.
+            from quill.core.migration_backup import backup_corrupt_file
+
+            backup_corrupt_file("keys-enc", path)
         data = read_json(path, default={})
         if isinstance(data, dict):
             creds = data.get("credentials", {})

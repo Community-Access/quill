@@ -538,7 +538,9 @@ def main() -> int:
     # A queued Data Folder move/import applies before a single data file is
     # read (mirrors quill.__main__.main).
     apply_pending_at_launch()
-    safe_mode = bool(os.environ.get("QUILL_SAFE_MODE"))
+    from quill.stability.safe_mode import should_enable_safe_mode
+
+    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
     start_in_tray = "--tray" in sys.argv
     # Positional args are files to queue (the Explorer verb passes the selection).
     initial_paths = [Path(arg) for arg in sys.argv[1:] if not arg.startswith("-")]

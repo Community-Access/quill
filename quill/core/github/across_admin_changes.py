@@ -191,34 +191,40 @@ def _ruleset_body(api: Any, body: Mapping[str, str]) -> dict[str, object]:
     return {k: data[k] for k in _RULESET_KEYS if data.get(k) is not None}
 
 
-def _protection_body(api: Any, body: Mapping[str, str]) -> dict[str, object]:
-    """PUT's shape from GET's: what protection requires, never who may push."""
+def _protection_body(
+    api: Any, body: Mapping[str, str], target: Mapping[str, Any] | None = None
+) -> dict[str, object]:
+    """PUT's shape: the target's own protection with only what the survey compares changed.
+
+    GitHub replaces protection whole on PUT, so a body built from the source alone would
+    reset every flag it omits (linear history, conversation resolution, lock, dismissal and
+    push restrictions) in each target. ``branch_protection.body`` round-trips the target.
+    """
+    from quill.core.github import branch_protection
+
     path = f"/repos/{body['source_repo']}/branches/{seg(body['source_id'])}/protection"
     data = api.rest("GET", path).data
     data = data if isinstance(data, Mapping) else {}
     checks = data.get("required_status_checks")
     reviews = data.get("required_pull_request_reviews")
     admins = data.get("enforce_admins")
-    return {
-        "required_status_checks": (
-            {"strict": bool(checks.get("strict")), "contexts": list(checks.get("contexts") or [])}
-            if isinstance(checks, Mapping)
-            else None
-        ),
+    edits: dict[str, object] = {
         "enforce_admins": bool(isinstance(admins, Mapping) and admins.get("enabled")),
-        "required_pull_request_reviews": (
-            {
-                "required_approving_review_count": int(
-                    reviews.get("required_approving_review_count") or 0
-                ),
-                "dismiss_stale_reviews": bool(reviews.get("dismiss_stale_reviews")),
-                "require_code_owner_reviews": bool(reviews.get("require_code_owner_reviews")),
-            }
+        "approvals": (
+            int(reviews.get("required_approving_review_count") or 0)
             if isinstance(reviews, Mapping)
-            else None
+            else 0
         ),
-        "restrictions": None,
+        "status_checks": (
+            tuple(checks.get("contexts") or ()) if isinstance(checks, Mapping) else ()
+        ),
     }
+    if isinstance(checks, Mapping):
+        edits["strict"] = bool(checks.get("strict"))
+    if isinstance(reviews, Mapping):
+        edits["dismiss_stale"] = bool(reviews.get("dismiss_stale_reviews"))
+        edits["code_owners"] = bool(reviews.get("require_code_owner_reviews"))
+    return branch_protection.body(target or {}, edits)
 
 
 def _check(api: Any, plan: Plan, step: Step) -> str:
@@ -253,7 +259,15 @@ def _run_admin(api: Any, plan: Plan, step: Step) -> Outcome:
     if step.action == "align_rules" and step.copy is not None:
         if plan.name.startswith(PROTECTION_PREFIX):
             path = f"/repos/{repo}/branches/{seg(step.copy.ident)}/protection"
-            api.rest("PUT", path, body=_protection_body(api, body))
+            try:
+                now = api.rest("GET", path).data
+            except Exception:  # noqa: BLE001 - an unprotected target has nothing to keep
+                now = {}
+            api.rest(
+                "PUT",
+                path,
+                body=_protection_body(api, body, now if isinstance(now, Mapping) else {}),
+            )
         else:
             path = f"/repos/{repo}/rulesets/{seg(step.copy.ident)}"
             api.rest("PUT", path, body=_ruleset_body(api, body))

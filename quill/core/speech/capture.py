@@ -8,6 +8,7 @@ capture loop is a thin wrapper around a ``sounddevice.RawInputStream``.
 
 from __future__ import annotations
 
+import os
 import tempfile
 import wave
 from pathlib import Path
@@ -24,6 +25,16 @@ class CaptureUnavailableError(CodedError):
     """Raised when microphone capture support is not installed."""
 
     code = "QUILL-SPEECH-CAPTURE-UNAVAILABLE"
+
+
+class CaptureWriteError(CodedError):
+    """Raised when the captured audio could not be written to a WAV file.
+
+    The recorder keeps the audio in memory when this is raised, so calling
+    :meth:`MicRecorder.stop` again retries the write (#2307).
+    """
+
+    code = "QUILL-SPEECH-CAPTURE-WRITE"
 
 
 def capture_available() -> bool:
@@ -147,6 +158,12 @@ class MicRecorder:
             )
             stream.start()
         except Exception as exc:  # noqa: BLE001
+            created = locals().get("stream")
+            if created is not None:  # a stream that never started still holds the device
+                try:
+                    created.close()
+                except Exception:  # noqa: BLE001 - cleanup must not mask the start failure
+                    pass
             raise CaptureUnavailableError(f"Could not start the microphone: {exc}") from exc
         self._stream = stream
 
@@ -161,11 +178,24 @@ class MicRecorder:
             except Exception:  # noqa: BLE001 - cleanup must not raise over the result
                 pass
         frames = b"".join(self._chunks)
+        # The audio stays in ``_chunks`` until it is safely on disk: clearing it
+        # first meant a full or locked temp volume lost the whole recording, and
+        # the recovery repository only protects audio that reached disk (#2307).
+        path: Path | None = None
+        try:
+            fd, raw = tempfile.mkstemp(prefix="quill-dictation-", suffix=".wav")
+            os.close(fd)
+            path = Path(raw)
+            write_wav_pcm16(path, frames)
+        except Exception as exc:  # noqa: BLE001 - re-raised as a coded error below
+            if path is not None:
+                try:
+                    path.unlink(missing_ok=True)  # no zero-byte leftovers
+                except OSError:
+                    pass
+            raise CaptureWriteError(
+                f"Could not save the recording ({exc}). The audio is still held in "
+                "memory; free some disk space and try again."
+            ) from exc
         self._chunks = []
-        fd, raw = tempfile.mkstemp(prefix="quill-dictation-", suffix=".wav")
-        import os
-
-        os.close(fd)
-        path = Path(raw)
-        write_wav_pcm16(path, frames)
         return path

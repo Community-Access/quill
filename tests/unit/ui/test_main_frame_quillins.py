@@ -190,3 +190,10 @@ def test_controls_parented_directly_on_dialog() -> None:
 def test_host_services_never_imports_wx_into_core() -> None:
     # The wx-using adapter lives in the UI module; core stays wx-free.
     assert "import wx" not in _QUILLINS  # wx is reached via self._wx, never imported here
+
+
+def test_consent_prompt_denies_on_escape_and_close() -> None:
+    """Dismissing a permission prompt must never grant it."""
+    consent = _QUILLINS[_QUILLINS.index("def _quillin_consent") :]
+    assert "escape_id=wx.ID_NO" in consent
+    assert "escape_id=wx.ID_YES" not in consent

@@ -20,6 +20,7 @@ No ``wx`` imports: pure model code.
 
 from __future__ import annotations
 
+import http.client
 import json
 import ssl
 import urllib.error
@@ -135,8 +136,10 @@ def _http_payload(
             return str(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise MastodonError(_describe_http_error(error)) from error
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError) as error:
+    except (urllib.error.URLError, OSError, http.client.HTTPException, ssl.SSLError) as error:
         raise MastodonError(f"Could not reach the server: {error}") from error
+    except (UnicodeError, ValueError) as error:
+        raise MastodonError(f"The server sent something QUILL could not read: {error}") from error
 
 
 def _http_json(

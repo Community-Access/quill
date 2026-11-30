@@ -148,7 +148,7 @@ Source: "..\dist\QuillWeather\docs\*"; DestDir: "{app}\docs"; Components: docs; 
 ; shared runtime dir so `python -m quill.apps.weather` finds the per-app
 ; quill package at the shared location's sitecustomize path.
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillWeather.exe"; IconFilename: "{app}\quill-weather.ico"; AppUserModelID: "CommunityAccess.QuillWeather"; Components: main
-Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.md"; Components: docs
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillWeather.exe"; IconFilename: "{app}\quill-weather.ico"; AppUserModelID: "CommunityAccess.QuillWeather"; Check: WantsDesktopIcon; Components: main
 

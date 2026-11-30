@@ -265,6 +265,47 @@ def test_build_audiobook_polish_tempo_only(tmp_path: Path, monkeypatch: pytest.M
     assert captured["kwargs"]["tempo"] == 0.9
 
 
+def test_build_audiobook_chapter_markers_use_polished_durations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#2371: tempo/trim change file lengths, so markers follow the staged files."""
+    src = tmp_path / "src"
+    src.mkdir()
+    chapters = []
+    for i in (1, 2):
+        f = src / f"0{i}.mp3"
+        f.write_bytes(b"")
+        chapters.append(AudiobookChapter(path=f, title=f"C{i}", duration_ms=9000))
+    out = tmp_path / "book.m4b"
+
+    def fake_prepare(paths, work, **kwargs):  # type: ignore[no-untyped-def]
+        work.mkdir(parents=True, exist_ok=True)
+        staged = []
+        for p in paths:
+            new = work / p.name
+            new.write_bytes(b"x")
+            staged.append(new)
+        return staged
+
+    monkeypatch.setattr("quill.core.speech.audio_edit.prepare_chapter_files", fake_prepare)
+    monkeypatch.setattr("quill.core.speech.ffmpeg.probe_duration_ms", lambda p, **k: 6000)
+    monkeypatch.setattr("quill.core.speech.ffmpeg.find_ffmpeg", lambda: "/usr/bin/ffmpeg")
+    meta: list[str] = []
+
+    def fake_run(args, **_kwargs):  # type: ignore[no-untyped-def]
+        for a in args:
+            if a.endswith(".ffmeta"):
+                meta.append(Path(a).read_text(encoding="utf-8"))
+            if a.endswith(".m4b"):
+                Path(a).write_bytes(b"x")
+        return _FakeCompleted(0, "", "")
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.run_subprocess_safely", fake_run)
+    build_audiobook(chapters, out, output_format="m4b", tempo=1.5)
+    assert "START=6000" in meta[0]
+    assert "START=9000" not in meta[0]
+
+
 class _FakeCompleted:
     """Minimal stand-in for subprocess.CompletedProcess returned by the stubbed runner."""
 

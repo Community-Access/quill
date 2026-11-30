@@ -56,10 +56,11 @@
 SignTool=quilltrusted
 SignedUninstaller=yes
 #endif
-; Same AppId as the legacy onedir installer: it is the same product, so
-; installing this variant upgrades an existing Inkwell in place rather
-; than sitting beside it.
-AppId={{7B0C2E14-9A3D-4F6B-B1E2-8C5D3A9F0E21}}
+; Inkwell's own AppId. It once carried Quill Weather's GUID (copied with the
+; rest of the block), so installing either replaced the other's uninstall entry
+; and folder (#2502). Never reuse an AppId for another product; the uniqueness
+; test in tests/unit/structure/test_installer_appids.py enforces it.
+AppId={{79279363-D560-49BF-9246-0CA5089F4DB2}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -114,6 +115,11 @@ Name: "runtime"; Description: "Shared QuillVille runtime (Python) -- installed o
 Name: "main"; Description: "{#AppName} (required)"; Types: full compact custom; Flags: fixed
 Name: "docs"; Description: "Documentation (User Guide, Release Notes, Product Requirements)"; Types: full custom
 
+[INI]
+; The app's installed version, independent of whichever shared runtime is present.
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#AppVersion}"
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version_build"; String: "{#AppVersion}+{#AppBuild}"
+
 [Files]
 ; Inkwell's own payload is tiny: just its icon, the per-app C launcher
 ; (the portable-mode anchor), and (optionally) its docs. The program
@@ -144,7 +150,7 @@ Source: "..\dist\QuillInkwell\docs\*"; DestDir: "{app}\docs"; Components: docs; 
 ; shared runtime dir so `python -m quill.apps.inkwell` finds the per-app
 ; quill package at the shared location's sitecustomize path.
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillInkwell.exe"; IconFilename: "{app}\quill-inkwell.ico"; AppUserModelID: "CommunityAccess.QuillInkwell"; Components: main
-Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.md"; Components: docs
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillInkwell.exe"; IconFilename: "{app}\quill-inkwell.ico"; AppUserModelID: "CommunityAccess.QuillInkwell"; Check: WantsDesktopIcon; Components: main
 
