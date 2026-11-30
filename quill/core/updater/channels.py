@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Literal
@@ -162,6 +163,11 @@ class ChannelsFile:
     #: Keys a newer build wrote that this one does not understand; kept and
     #: written back so an older app never erases a newer one's facts.
     extra: dict[str, object] = field(default_factory=dict)
+    #: True when the file exists but could not be read (a sharing violation, an
+    #: antivirus hold). Such a value is *not* "everything on Stable": writing
+    #: it back would erase every other app's channel, so :func:`save_channels`
+    #: refuses it (#2329).
+    read_failed: bool = False
 
     def state(self, app_key: str) -> ChannelState:
         return self.apps.get(app_key, ChannelState())
@@ -227,6 +233,10 @@ def channels_path() -> Path:
     return family_dir() / _FILE_NAME
 
 
+_READ_ATTEMPTS = 4
+_READ_RETRY_SECONDS = 0.05
+
+
 # -- reading and writing --------------------------------------------------------
 
 
@@ -237,12 +247,19 @@ def load_channels(path: Path | None = None) -> ChannelsFile:
     support email can still look at it, and read as everything on Stable.
     """
     target = path or channels_path()
-    try:
-        text = target.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return ChannelsFile()
-    except OSError:
-        return ChannelsFile()
+    text = ""
+    for attempt in range(_READ_ATTEMPTS):
+        try:
+            text = target.read_text(encoding="utf-8")
+            break
+        except FileNotFoundError:
+            return ChannelsFile()
+        except OSError:
+            # Another app's os.replace in flight, or a scanner holding the file:
+            # wait a moment and try again before believing anything.
+            if attempt + 1 == _READ_ATTEMPTS:
+                return ChannelsFile(read_failed=True)
+            time.sleep(_READ_RETRY_SECONDS)
     try:
         return ChannelsFile.from_json(json.loads(text))
     except (ValueError, TypeError):
@@ -257,6 +274,11 @@ def save_channels(data: ChannelsFile, path: Path | None = None) -> None:
     """Write ``channels.json`` atomically (temp file, then rename)."""
     from quill.core.storage import write_json_atomic
 
+    if data.read_failed:
+        raise OSError(
+            "channels.json could not be read just now, so it was not rewritten "
+            "(writing it would have forgotten the other apps' channels)."
+        )
     target = path or channels_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     write_json_atomic(target, data.to_json())

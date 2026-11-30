@@ -28,7 +28,6 @@ editor effects on the UI thread per the host services contract.
 
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +62,8 @@ from quill.core.quillins.smart_triggers import (
 from quill.plugins import THIRD_PARTY_PLUGINS_FEATURE
 from quill.ui.dpi import dip_size
 from quill.ui.main_frame_quillins_host import _EditorHostServices
+from quill.ui.quillin_event_runner import run_event_handler_async
+from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 _QUILLINS_WIZARD_COMMAND = "tools.quillin_wizard"
@@ -521,46 +522,19 @@ class QuillinsMenuMixin:
             self._run_quillin_event_handler_async(manifest, directory, handler, {})
 
     def _run_quillin_event_handler_async(
-        self, manifest: ExtensionManifest, directory: Path, handler_name: str, context: dict
+        self,
+        manifest: ExtensionManifest,
+        directory: Path,
+        handler_name: str,
+        context: dict,
+        *,
+        skip_if_running: bool = False,
     ) -> None:
-        """Invoke a Quillin event handler in a daemon thread.
+        """Invoke a Quillin event handler on a bounded daemon thread (#2658)."""
 
-        Storage is acquired before the thread starts (the dict is shared, but
-        the thread only reads/writes its own string-valued entries, which is
-        safe). Errors are marshalled back onto the UI thread.
-        """
-
-        if not hasattr(self, "_quillin_storage_data"):
-            self._quillin_storage_data = {}
-        storage = self._quillin_storage_data.setdefault(manifest.id, {})
-        wx = self._wx
-
-        def _worker() -> None:
-            services = _EditorHostServices(self)
-            host = ExtensionHost(
-                manifest, directory, services, consent=self._quillin_consent, storage=storage
-            )
-            try:
-                host.start()
-                host.load()
-                host.invoke_event(handler_name, dict(context))
-            except Exception as error:  # never crash; report on the UI thread
-                call_after = getattr(wx, "CallAfter", None)
-                if callable(call_after):
-                    call_after(
-                        self._set_status,
-                        f"Quillin event error: {user_facing_message(error)}",
-                    )
-            finally:
-                host.close()
-
-        thread = threading.Thread(  # GATE-40-OK: ad-hoc one-shot Quillin event/timer dispatch
-            target=_worker, daemon=True
+        run_event_handler_async(
+            self, manifest, directory, handler_name, context, skip_if_running=skip_if_running
         )
-        # A daemon thread is required so a slow out-of-process worker never blocks
-        # the UI; no cancellation is needed because the worker is killed when its
-        # ExtensionHost closes and the thread is daemonic (abandoned on shutdown).
-        thread.start()
 
     def fire_quillin_file_type_event(self, path: Path) -> None:
         """Fire registered file-type handlers for ``path`` (a specialized open)."""
@@ -614,7 +588,9 @@ class QuillinsMenuMixin:
         """A schedule timer fired: run its handler in a background thread."""
 
         context = {"timer_id": sched.id, "interval_seconds": sched.interval_seconds}
-        self._run_quillin_event_handler_async(manifest, directory, sched.handler, context)
+        self._run_quillin_event_handler_async(
+            manifest, directory, sched.handler, context, skip_if_running=True
+        )
 
     # -- snippet gallery (Part 3) --------------------------------------------
     def collect_snippet_gallery(self) -> list[tuple[str, str, SnippetGalleryEntry]]:
@@ -630,6 +606,9 @@ class QuillinsMenuMixin:
 
     def _quillin_consent(self, capability: str, detail: str) -> bool:
         wx = self._wx
+        if not is_ui_thread(wx):  # event/timer workers: ask on the UI thread, deny on timeout
+            ask = (wx, self._quillin_consent, capability, detail)
+            return bool(call_on_ui_thread(*ask, timeout=UI_DIALOG_TIMEOUT, default=False))
         from quill.ui.dialog_contract import apply_modal_ids  # local import to avoid cycles
 
         message = (

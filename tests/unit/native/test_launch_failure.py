@@ -374,8 +374,14 @@ def test_a_failure_the_bootstrap_already_reported_is_not_reported_twice() -> Non
     source = _BOOTSTRAP_C.read_text(encoding="utf-8")
     launcher = _LAUNCHER_C.read_text(encoding="utf-8")
     assert "#define QL_BOOTSTRAP_REPORTED" in header
-    # Both of its own dialogs return the marker...
-    assert source.count("return QL_BOOTSTRAP_REPORTED;") == 2
+    # Every path that returns the marker has shown a dialog of its own just
+    # before (ql_report): refused, no safe folder, bad URL, download, verify, launch...
+    marker = "return QL_BOOTSTRAP_REPORTED;"
+    assert source.count(marker) >= 2
+    start = 0
+    while (at := source.find(marker, start)) != -1:
+        assert "ql_report(" in source[max(0, at - 450) : at], source[at - 450 : at]
+        start = at + 1
     # ...and the launcher exits on it before fail_no_runtime can open a second.
     heal = launcher.index("ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME")
     assert launcher.index("== QL_BOOTSTRAP_REPORTED", heal) < launcher.index(

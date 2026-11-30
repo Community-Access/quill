@@ -76,6 +76,16 @@ if(NOT DEFINED PRODUCT_RUNTIME_URL)
         "https://github.com/Community-Access/quill/releases/download/runtime-3.14/QuillVille-Runtime-Setup.exe")
 endif()
 
+# Proof the self-heal checks before running the downloaded runtime installer:
+# SHA-256 digests (';'-separated) and/or the Authenticode publisher name. Empty
+# means the launcher refuses to download (fail closed).
+if(NOT DEFINED PRODUCT_RUNTIME_SHA256)
+    set(PRODUCT_RUNTIME_SHA256 "")
+endif()
+if(NOT DEFINED PRODUCT_RUNTIME_PUBLISHER)
+    set(PRODUCT_RUNTIME_PUBLISHER "")
+endif()
+
 # Generate product.h from product.h.in, with the values supplied at configure
 # time. This is the only template-style file in the project.
 configure_file(
@@ -143,6 +153,10 @@ if(WIN32)
         urlmon
         comctl32
         ole32
+        bcrypt
+        wintrust
+        crypt32
+        wininet
     )
     set_target_properties(${PRODUCT_NAME} PROPERTIES
         WIN32_EXECUTABLE TRUE
