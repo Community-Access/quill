@@ -89,6 +89,32 @@ def session_title(payload: dict[str, object], fallback: str) -> str:
     return fallback
 
 
+# (mtime_ns, size, title) per snapshot file. A snapshot holds every open
+# document's full text, so reading one just for its title is megabytes of JSON;
+# the menu rebuilds on every tab switch, open, close and save (#2652), so the
+# title is re-read only when the file actually changed on disk.
+_TITLE_CACHE: dict[str, tuple[int, int, str | None]] = {}
+
+
+def cached_session_title(path: Path, fallback: str) -> str:
+    """:func:`session_title` for the snapshot at *path*, re-read only when it changed."""
+    try:
+        stat = path.stat()
+    except OSError:
+        _TITLE_CACHE.pop(str(path), None)
+        return fallback
+    cached = _TITLE_CACHE.get(str(path))
+    if cached is not None and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
+        title = cached[2]
+    else:
+        raw = load_session(path).get("title")
+        title = raw.strip() if isinstance(raw, str) and raw.strip() else None
+        if len(_TITLE_CACHE) > 256:
+            _TITLE_CACHE.clear()
+        _TITLE_CACHE[str(path)] = (stat.st_mtime_ns, stat.st_size, title)
+    return title or fallback
+
+
 def documents_from_session(payload: dict[str, object]) -> list[Document]:
     """Reconstruct the document list saved with a session.
 

@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.library.model import LibraryHTTPError
 from quill.core.net import verified_ssl_context
 
@@ -55,9 +56,11 @@ def fetch_bytes(
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=timeout_s, context=context) as response:
-            data = response.read(_MAX_BYTES + 1)
-            return bytes(data[:_MAX_BYTES])
+            return read_bounded(response, _MAX_BYTES)
     except urllib.error.HTTPError as exc:
         raise LibraryHTTPError(f"{exc.code} fetching {url}") from exc
+    except DownloadError as exc:
+        # Over the cap or cut short: say so rather than hand back a truncated book.
+        raise LibraryHTTPError(f"could not fetch {url}: {exc}") from exc
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         raise LibraryHTTPError(f"could not fetch {url}: {exc}") from exc

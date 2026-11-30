@@ -36,4 +36,10 @@
  * the launcher's own slot. */
 #define PRODUCT_RUNTIME_URL  "@PRODUCT_RUNTIME_URL@"
 
+/* How the self-heal proves the downloaded installer is ours before running it
+ * (#2310): SHA-256 digests (hex, ';'-separated, one per runtime slot) and/or
+ * the Authenticode publisher. Both empty means the launcher never downloads. */
+#define PRODUCT_RUNTIME_SHA256    "@PRODUCT_RUNTIME_SHA256@"
+#define PRODUCT_RUNTIME_PUBLISHER "@PRODUCT_RUNTIME_PUBLISHER@"
+
 #endif /* QL_PRODUCT_H */

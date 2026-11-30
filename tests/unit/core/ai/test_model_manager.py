@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import quill.core.ai.model_manager as model_manager
+from quill.core import download
 from quill.core.ai.model_manager import MODELS, ModelSpec
 
 
@@ -42,12 +43,24 @@ class _FakeResponse:
         return self._payload
 
 
-def _patch_download(monkeypatch: pytest.MonkeyPatch, payload: bytes) -> None:
-    monkeypatch.setattr(
-        model_manager.urllib.request,
-        "urlopen",
-        lambda *_args, **_kwargs: _FakeResponse(payload),
-    )
+class _FakeOpener:
+    def __init__(self, response: object) -> None:
+        self._response = response
+        self.timeouts: list[float] = []
+
+    def open(self, _request: object, timeout: float = 0.0) -> object:
+        self.timeouts.append(timeout)
+        return self._response
+
+
+def _patch_opener(monkeypatch: pytest.MonkeyPatch, response: object) -> _FakeOpener:
+    opener = _FakeOpener(response)
+    monkeypatch.setattr(download, "_https_only_opener", lambda: opener)
+    return opener
+
+
+def _patch_download(monkeypatch: pytest.MonkeyPatch, payload: bytes) -> _FakeOpener:
+    return _patch_opener(monkeypatch, _FakeResponse(payload))
 
 
 def test_download_rejects_checksum_mismatch(
@@ -97,3 +110,29 @@ def test_ensure_model_verifies_pinned_checksum(
     with pytest.raises(RuntimeError) as excinfo:
         model_manager.ensure_model()
     assert "integrity check" in str(excinfo.value)
+
+
+def test_download_uses_a_timeout_and_rejects_a_short_body(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#2809 / #3846: no unbounded wait, and a truncated model is never installed."""
+    response = _FakeResponse(b"short")
+    response.headers = {"Content-Length": "500"}
+    opener = _patch_opener(monkeypatch, response)
+    target = tmp_path / "model.gguf"
+    with pytest.raises(RuntimeError):
+        model_manager._download("https://example/model.gguf", target, None, "")
+    assert opener.timeouts and opener.timeouts[0] > 0
+    assert not target.exists()
+    assert not target.with_name(target.name + ".part").exists()
+
+
+def test_failed_download_does_not_replace_an_existing_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _patch_download(monkeypatch, b"new bytes")
+    target = tmp_path / "model.gguf"
+    target.write_bytes(b"old good model")
+    with pytest.raises(RuntimeError):
+        model_manager._download("https://example/model.gguf", target, None, "0" * 64)
+    assert target.read_bytes() == b"old good model"

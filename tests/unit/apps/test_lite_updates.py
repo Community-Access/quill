@@ -118,6 +118,16 @@ def test_a_hand_edited_timestamp_does_not_silently_switch_checking_off():
     assert lite_updates.update_check_due("last Tuesday") is True
 
 
+def test_a_timestamp_in_the_future_does_not_switch_checking_off():
+    future = (datetime.now(UTC) + timedelta(days=900)).isoformat()
+    assert lite_updates.update_check_due(future) is True
+
+
+def test_a_timestamp_a_few_seconds_ahead_is_clock_jitter_not_due():
+    ahead = (datetime.now(UTC) + timedelta(seconds=30)).isoformat()
+    assert lite_updates.update_check_due(ahead) is False
+
+
 # -- what each answer does ------------------------------------------------
 
 

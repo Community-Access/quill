@@ -19,6 +19,7 @@ from collections.abc import Callable
 
 from quill.core.radio import (
     acb_media,
+    access_voice,
     double_tap,
     locus_sonus,
     nfb_media,
@@ -36,6 +37,7 @@ LOCAL_SOURCES = frozenset({
     "favorites",
     "acb",
     "doubletap",
+    "accessvoice",
     "nfb",
     "westwood",
     "networks",
@@ -54,6 +56,7 @@ FLAT: dict[str, Callable[[bool], list[RadioStation]]] = {
     "recent": lambda safe: radio_browser.recently_changed_stations(safe_mode=safe),
     "acb": lambda _safe: acb_media.acb_media_stations(),
     "doubletap": lambda _safe: double_tap.double_tap_stations(),
+    "accessvoice": lambda _safe: access_voice.access_voice_stations(),
     "nfb": lambda _safe: nfb_media.nfb_media_stations(),
     "westwood": lambda _safe: westwood_one.westwood_one_stations(),
     "reading": lambda safe: reading_services.list_reading_services(safe_mode=safe),

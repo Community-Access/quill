@@ -553,3 +553,73 @@ def test_a_blank_signoff_line_does_not_borrow_the_next_line(tmp_path: Path) -> N
         encoding="utf-8",
     )
     assert rf.signoff_problems("radio", "3.2.0", tmp_path) == []
+
+
+def _missing_key(_path):
+    raise SystemExit("No feed signing key at test")
+
+
+def _stage_build(tmp_path: Path, version: str) -> tuple[Path, dict[str, bytes]]:
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    files = {
+        f"Quill-Radio-Setup-Shared-{version}.exe": b"installer bytes",
+        f"Quill-Radio-Portable-{version}.zip": b"portable bytes",
+    }
+    for name, data in files.items():
+        (dist / name).write_bytes(data)
+    return dist, files
+
+
+def test_publish_reads_the_key_before_any_github_change(tmp_path: Path) -> None:
+    publish = _load("publish_release")
+    dist, files = _stage_build(tmp_path, "3.3.0")
+    gh = FakeGh(files)
+    with pytest.raises(SystemExit):
+        publish.run(
+            ["--app", "radio", "--version", "3.3.0", "--channel", "beta", "--dist", str(dist)],
+            gh=gh,
+            root=tmp_path,
+            now=T0,
+            seed_reader=_missing_key,
+            out=lambda _line: None,
+            authenticode=lambda _p: True,
+        )
+    assert not [c for c in gh.calls if c[:2] in (["release", "create"], ["release", "delete"])]
+
+
+def test_promote_reads_the_key_before_flipping_the_release(tmp_path: Path, key) -> None:
+    publish = _load("publish_release")
+    promote_script = _load("promote_release")
+    dist, files = _stage_build(tmp_path, "3.3.0")
+    gh = FakeGh(files)
+    seed = bytes(key)
+    code = publish.run(
+        ["--app", "radio", "--version", "3.3.0", "--channel", "beta", "--dist", str(dist)],
+        gh=gh,
+        root=tmp_path,
+        now=T0,
+        seed_reader=lambda _p: seed,
+        out=lambda _line: None,
+        authenticode=lambda _p: True,
+    )
+    assert code == 0
+    _changelog(tmp_path, "3.3.0")
+    _signoff(tmp_path, "3.3.0")
+    original = rf.feed_signature_ok
+    rf.feed_signature_ok = lambda path, keys=None: original(path, [bytes(key.verify_key)])  # type: ignore[assignment]
+    try:
+        with pytest.raises(SystemExit):
+            promote_script.run(
+                ["--app", "radio", "--version", "3.3.0+1", "--to", "stable"],
+                gh=gh,
+                root=tmp_path,
+                seed_reader=_missing_key,
+                docs_gate=lambda: True,
+                authenticode=lambda _p: True,
+                now=T0 + timedelta(days=8),
+                out=lambda _line: None,
+            )
+    finally:
+        rf.feed_signature_ok = original  # type: ignore[assignment]
+    assert not [c for c in gh.calls if c[:2] == ["release", "edit"]]

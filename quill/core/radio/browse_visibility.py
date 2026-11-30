@@ -92,6 +92,13 @@ BROWSE_SOURCES: tuple[BrowseSourceInfo, ...] = (
         group="Accessibility",
     ),
     BrowseSourceInfo(
+        "accessvoice",
+        "Access Voice Radio",
+        "A 24-hour station of podcasts about disability, with a low-data stream.",
+        network=False,
+        group="Accessibility",
+    ),
+    BrowseSourceInfo(
         "nfb",
         "NFB Radio",
         "The National Federation of the Blind's stream.",

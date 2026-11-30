@@ -7,6 +7,7 @@ for progress updates.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable
@@ -17,8 +18,12 @@ from typing import Literal
 
 from quill.core.speech.batch_discovery import discover_files
 from quill.core.speech.batch_manifest import write_manifest
+from quill.core.speech.batch_output_plan import (
+    discard_partial as _discard_partial,
+)
 from quill.core.speech.batch_output_plan import output_path_for as _output_path_for
 from quill.core.speech.batch_output_plan import plan_outputs
+from quill.core.speech.batch_output_plan import unique_path as _unique_path
 from quill.core.speech.ffmpeg import AudioMetadata
 from quill.core.speech.pronunciation import PronunciationDictionary, apply_pronunciations
 from quill.core.speech.text_normalize import TextNormalizationOptions, normalize_for_tts
@@ -326,19 +331,6 @@ def _synthesize_to_output(
             res.error = f"{fmt.upper()} encode failed ({exc}); saved WAV instead"
 
 
-def _unique_path(out: Path) -> Path:
-    """Return *out*, or the first free ``name (N).ext`` sibling if it exists."""
-    if not out.exists():
-        return out
-    parent, stem, suffix = out.parent, out.stem, out.suffix
-    counter = 2
-    while True:
-        candidate = parent / f"{stem} ({counter}){suffix}"
-        if not candidate.exists():
-            return candidate
-        counter += 1
-
-
 def _resolve_existing(out: Path, options: BatchExportOptions, res: BatchFileResult) -> Path | None:
     """Apply the existing-file policy; return the path to write, or None to skip.
 
@@ -404,6 +396,7 @@ def _process_one(
         return  # skipped by the existing-file policy; status already set
 
     t0 = time.monotonic()
+    existed_before = target.exists()
     try:
         text = extract_text(res.source_path)
         # §4.9.5: text normalization runs first (cleans typography; speaks
@@ -430,7 +423,13 @@ def _process_one(
     except UnsupportedFormatError as exc:
         res.status = "skipped"
         res.error = str(exc)
-    except Exception as exc:  # noqa: BLE001
+        _discard_partial(target, existed_before)
+    except BaseException as exc:
+        # A failed or cancelled file must not leave a partial output that the
+        # next run's "skip existing" would treat as already exported (#3295).
+        _discard_partial(target, existed_before)
+        if not isinstance(exc, Exception):
+            raise
         res.status = "error"
         res.error = str(exc)
 
@@ -467,8 +466,8 @@ def run_batch_export(
     if options.write_manifest:
         try:
             write_manifest(options.output_folder, results)
-        except OSError:
-            pass
+        except OSError as exc:
+            logging.getLogger(__name__).warning("Could not write the batch manifest: %s", exc)
 
 
 def _run_sequential(

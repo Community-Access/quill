@@ -335,3 +335,42 @@ def test_error_codes_are_stamped():
     assert LibraryHTTPError.code == "QUILL-LIBRARY-HTTP"
     assert LibraryParseError.code == "QUILL-LIBRARY-PARSE"
     assert "[QUILL-LIBRARY-HTTP]" in str(LibraryHTTPError("boom"))
+
+
+class _CappedResponse:
+    def __init__(self, body: bytes, declared: int | None = None) -> None:
+        self._body = body
+        self.headers = {} if declared is None else {"Content-Length": str(declared)}
+
+    def read(self, size: int = -1) -> bytes:
+        return self._body if size < 0 else self._body[:size]
+
+    def __enter__(self) -> _CappedResponse:
+        return self
+
+    def __exit__(self, *_a: object) -> None:
+        return None
+
+
+def test_fetch_bytes_raises_instead_of_truncating_an_over_cap_book(monkeypatch):
+    """#2407: an over-cap body used to be returned cut at the cap, as if whole."""
+    from quill.core.library import http as library_http
+
+    monkeypatch.setattr(library_http, "_MAX_BYTES", 10)
+    monkeypatch.setattr(
+        library_http.urllib.request, "urlopen", lambda *a, **k: _CappedResponse(b"x" * 50)
+    )
+    with pytest.raises(LibraryHTTPError):
+        fetch_bytes("https://example.org/book.epub")
+
+
+def test_fetch_bytes_raises_on_a_short_body(monkeypatch):
+    from quill.core.library import http as library_http
+
+    monkeypatch.setattr(
+        library_http.urllib.request,
+        "urlopen",
+        lambda *a, **k: _CappedResponse(b"abc", declared=100),
+    )
+    with pytest.raises(LibraryHTTPError):
+        fetch_bytes("https://example.org/book.epub")

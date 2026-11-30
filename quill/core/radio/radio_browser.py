@@ -21,6 +21,7 @@ HTTPS-only with a verified TLS context, disabled in Safe Mode via
 
 from __future__ import annotations
 
+import http.client
 import json
 import random
 import re
@@ -31,6 +32,7 @@ import urllib.parse
 import urllib.request
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.radio.models import RadioStation, _coerce_int, is_retired_somafm_station
 
@@ -39,6 +41,8 @@ _ALL_HOSTS = "all.api.radio-browser.info"
 #: click-count call -- see :func:`is_radio_browser_uuid`.
 _UUID_SHAPE = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 _TIMEOUT_SECONDS = 10.0
+#: Cap on one directory reply (a page of stations is well under this).
+_MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 _DEFAULT_LIMIT = 50
 
 _cached_mirrors: list[str] | None = None
@@ -121,16 +125,21 @@ def _http_json(url_path: str) -> object:
         context = verified_ssl_context()
         try:
             with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-                payload = resp.read().decode("utf-8")
-        except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+                payload = read_bounded(resp, _MAX_RESPONSE_BYTES).decode("utf-8")
+            # An unreadable reply (an HTML error page, bad JSON) is one sick
+            # mirror, not the end of the directory: try the next (#3450).
+            return json.loads(payload) if payload else []
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ssl.SSLError,
+            OSError,
+            http.client.HTTPException,
+            DownloadError,
+            ValueError,  # UnicodeDecodeError and JSONDecodeError are both ValueErrors
+        ) as error:
             last_error = error
             continue
-        try:
-            return json.loads(payload) if payload else []
-        except ValueError as error:
-            raise RadioBrowserError(
-                "The station directory returned an unreadable reply."
-            ) from error
     raise RadioBrowserError(f"Could not reach the station directory: {last_error}")
 
 

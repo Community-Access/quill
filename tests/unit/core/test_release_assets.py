@@ -244,3 +244,79 @@ def test_download_verified_moves_on_match_and_raises_on_mismatch(monkeypatch, tm
 
     with pytest.raises(ra.ReleaseAssetError):
         ra.download_verified(["https://x/f.bin"], tmp_path / "g.bin", sha256="0" * 64)
+
+
+def _http_416(content_range: str | None):
+    import email.message
+    import urllib.error
+
+    headers = email.message.Message()
+    if content_range:
+        headers["Content-Range"] = content_range
+    return urllib.error.HTTPError("https://x/f", 416, "Range", headers, None)
+
+
+def test_a_kept_partial_that_is_already_whole_is_not_downloaded_again(
+    monkeypatch, tmp_path
+) -> None:
+    """#2741: a 416 on a complete partial was retried four times, deleted, refetched."""
+    calls = {"n": 0}
+
+    def fake_urlopen(request, timeout, context=None):
+        calls["n"] += 1
+        raise _http_416("bytes */5")
+
+    monkeypatch.setattr(ra.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(ra.time, "sleep", lambda _s: pytest.fail("must not back off"))
+    dest = tmp_path / "f.bin"
+    dest.write_bytes(b"whole")
+    ra._download_resumable(["https://x/f"], dest, None, retries=4)
+    assert calls["n"] == 1
+    assert dest.read_bytes() == b"whole"
+
+
+def test_a_416_for_a_different_length_starts_over(monkeypatch, tmp_path) -> None:
+    class _Whole:
+        status = 200
+        headers = {"Content-Length": "3"}
+        _sent = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a):
+            return False
+
+        def read(self, _n):
+            if self._sent:
+                return b""
+            self._sent = True
+            return b"new"
+
+    def fake_urlopen(request, timeout, context=None):
+        if request.has_header("Range"):
+            raise _http_416("bytes */3")
+        return _Whole()
+
+    monkeypatch.setattr(ra.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(ra.time, "sleep", lambda _s: None)
+    dest = tmp_path / "f.bin"
+    dest.write_bytes(b"a stale and longer partial")
+    ra._download_resumable(["https://x/f"], dest, None, retries=3)
+    assert dest.read_bytes() == b"new"
+
+
+def test_a_cancel_during_the_retry_backoff_is_noticed(monkeypatch, tmp_path) -> None:
+    def fake_urlopen(request, timeout, context=None):
+        raise OSError("down")
+
+    monkeypatch.setattr(ra.urllib.request, "urlopen", fake_urlopen)
+    flips = iter([False, False, True, True, True, True])
+    with pytest.raises(ra.DownloadCancelled):
+        ra._download_resumable(
+            ["https://x/f"],
+            tmp_path / "f.bin",
+            None,
+            retries=4,
+            should_cancel=lambda: next(flips, True),
+        )

@@ -3,7 +3,9 @@ failover) -- no real network calls."""
 
 from __future__ import annotations
 
+import http.client
 import json
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -81,7 +83,7 @@ class _FakeResponse:
     def __init__(self, payload: bytes) -> None:
         self._payload = payload
 
-    def read(self) -> bytes:
+    def read(self, _size: int = -1) -> bytes:
         return self._payload
 
     def __enter__(self) -> _FakeResponse:
@@ -185,6 +187,56 @@ def test_http_json_fails_over_to_next_mirror(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(rb.urllib.request, "urlopen", fake_urlopen)
     stations = search_stations("ok")
     assert stations[0].name == "OK"
+
+
+class _BadMirror(_FakeResponse):
+    """A mirror whose body breaks after the headers (#3450)."""
+
+    def __init__(self, payload: bytes = b"", *, kind: str = "html") -> None:
+        super().__init__(payload)
+        self.headers: dict[str, str] = {}
+        self._kind = kind
+
+    def read(self, _size: int = -1) -> bytes:
+        if self._kind == "cut":
+            raise http.client.IncompleteRead(b"[{", 100)
+        if self._kind == "endless":
+            return b"x" * (_size if _size > 0 else 1)
+        return self._payload
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        _BadMirror(b"<html>502 Bad Gateway</html>"),
+        _BadMirror(b"\xff\xfe not utf-8"),
+        _BadMirror(kind="cut"),
+        _BadMirror(kind="endless"),
+    ],
+    ids=["html", "not-utf8", "cut-body", "endless"],
+)
+def test_http_json_fails_over_when_a_mirror_body_is_unreadable(
+    monkeypatch: pytest.MonkeyPatch, bad: _BadMirror
+) -> None:
+    _stub_mirrors(monkeypatch, ["bad.example.com", "good.example.com"])
+    payload = json.dumps([{"name": "OK", "url": "https://example.com/stream"}]).encode()
+
+    def fake_urlopen(request: object, timeout: float, context: object) -> _FakeResponse:
+        if urlsplit(request.full_url).hostname == "bad.example.com":  # type: ignore[attr-defined]
+            return bad
+        return _FakeResponse(payload)
+
+    monkeypatch.setattr(rb.urllib.request, "urlopen", fake_urlopen)
+    assert search_stations("ok")[0].name == "OK"
+
+
+def test_http_json_raises_radio_browser_error_when_every_mirror_is_unreadable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_mirrors(monkeypatch, ["a.example.com", "b.example.com"])
+    monkeypatch.setattr(rb.urllib.request, "urlopen", lambda *a, **k: _BadMirror(kind="cut"))
+    with pytest.raises(RadioBrowserError):
+        search_stations("anything")
 
 
 def test_http_json_raises_after_every_mirror_fails(monkeypatch: pytest.MonkeyPatch) -> None:

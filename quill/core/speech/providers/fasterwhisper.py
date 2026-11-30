@@ -171,7 +171,16 @@ class FasterWhisperProvider:
             raise SpeechError(f"No download is available for the '{model_id}' model.")
         target = _model_dir(model_id)
         target.parent.mkdir(parents=True, exist_ok=True)
-        _download_repo(info.download_url, target, info, progress)
+        # Unpack beside the live copy and swap only on success: a failed repair or
+        # re-download must not delete a model that already works (#3351).
+        work = target.with_name(f".{target.name}.new")
+        shutil.rmtree(work, ignore_errors=True)
+        try:
+            _download_repo(info.download_url, work, info, progress)
+        except BaseException:
+            shutil.rmtree(work, ignore_errors=True)
+            raise
+        _swap_into_place(work, target)
         installed = InstalledSpeechModel(
             id=model_id,
             display_name=info.display_name,
@@ -273,6 +282,21 @@ class FasterWhisperProvider:
     def unload(self) -> None:
         self._model = None
         self._loaded_model_id = None
+
+
+def _swap_into_place(work: Path, target: Path) -> None:
+    """Make *work* the model folder, keeping the old one until the swap is done."""
+    backup = target.with_name(f".{target.name}.old")
+    shutil.rmtree(backup, ignore_errors=True)
+    if target.exists():
+        os.replace(target, backup)
+    try:
+        os.replace(work, target)
+    except OSError:
+        if backup.exists():
+            os.replace(backup, target)  # put the working copy back
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
 
 
 def _download_repo(

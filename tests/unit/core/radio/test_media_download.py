@@ -176,3 +176,86 @@ def test_a_finished_partial_the_server_cannot_extend_is_completed(monkeypatch, t
     assert result == destination
     assert destination.read_bytes() == b"whole file"
     assert not partial.exists()
+
+
+class _Body:
+    """A urlopen() result: status, headers and a chunked body."""
+
+    def __init__(self, body: bytes, *, headers: dict[str, str] | None = None, status: int = 200):
+        self._body = body
+        self.status = status
+        self.headers = headers if headers is not None else {"Content-Length": str(len(body))}
+        self._pos = 0
+
+    def read(self, size: int = -1) -> bytes:
+        end = len(self._body) if size < 0 else self._pos + size
+        chunk = self._body[self._pos : end]
+        self._pos += len(chunk)
+        return chunk
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_a):
+        return False
+
+
+def _serve(monkeypatch, response):
+    monkeypatch.setattr(media_download.urllib.request, "urlopen", lambda *_a, **_k: response)
+
+
+def test_a_body_shorter_than_content_length_is_not_saved_as_complete(monkeypatch, tmp_path) -> None:
+    """#2430: a server that closed early used to leave a truncated 'finished' chapter."""
+    destination = tmp_path / "ch.mp3"
+    _serve(monkeypatch, _Body(b"abc", headers={"Content-Length": "10"}))
+    with pytest.raises(DownloadError):
+        media_download._fetch_to_file("https://a/ch.mp3", destination)
+    assert not destination.exists()
+    assert (tmp_path / "ch.mp3.part").read_bytes() == b"abc"  # kept, so a retry resumes
+
+
+def test_a_web_page_is_not_saved_as_a_chapter(monkeypatch, tmp_path) -> None:
+    """#3000: a captive portal's 200 text/html must not become the chapter."""
+    destination = tmp_path / "ch.mp3"
+    _serve(monkeypatch, _Body(b"<html>sign in</html>", headers={"Content-Type": "text/html"}))
+    with pytest.raises(DownloadError):
+        media_download._fetch_to_file("https://a/ch.mp3", destination)
+    assert not destination.exists()
+    assert not (tmp_path / "ch.mp3.part").exists()
+
+
+def test_the_size_cap_deletes_the_scratch_file(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(media_download, "MAX_FILE_BYTES", 4)
+    destination = tmp_path / "ch.mp3"
+    _serve(monkeypatch, _Body(b"abcdefgh"))
+    with pytest.raises(DownloadError):
+        media_download._fetch_to_file("https://a/ch.mp3", destination)
+    assert not destination.exists()
+    assert not (tmp_path / "ch.mp3.part").exists()
+
+
+def test_a_416_for_a_different_remote_length_discards_the_partial(monkeypatch, tmp_path) -> None:
+    import email.message
+    import urllib.error
+
+    headers = email.message.Message()
+    headers["Content-Range"] = "bytes */9999"
+    partial = tmp_path / "book.mp3.part"
+    partial.write_bytes(b"old partial")
+
+    def _refuse(*_a, **_k):
+        raise urllib.error.HTTPError("https://a/book.mp3", 416, "Range", headers, None)
+
+    monkeypatch.setattr(media_download.urllib.request, "urlopen", _refuse)
+    with pytest.raises(DownloadError):
+        media_download._fetch_to_file("https://a/book.mp3", tmp_path / "book.mp3")
+    assert not partial.exists()
+    assert not (tmp_path / "book.mp3").exists()
+
+
+def test_a_complete_body_is_saved(monkeypatch, tmp_path) -> None:
+    destination = tmp_path / "ch.mp3"
+    body = _Body(b"abcdef", headers={"Content-Type": "audio/mpeg", "Content-Length": "6"})
+    _serve(monkeypatch, body)
+    assert media_download._fetch_to_file("https://a/ch.mp3", destination) == destination
+    assert destination.read_bytes() == b"abcdef"

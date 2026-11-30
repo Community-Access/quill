@@ -210,9 +210,9 @@ def normalize_wav_loudness(path: Path, *, timeout_seconds: float = 1800.0) -> bo
             completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
             if completed.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
                 return False
-            import shutil
+            from quill.core.atomic_io import atomic_copy
 
-            shutil.copyfile(out, path)
+            atomic_copy(out, path)
         return True
     except (OSError, subprocess.TimeoutExpired):
         return False

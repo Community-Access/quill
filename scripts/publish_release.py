@@ -295,6 +295,11 @@ def run(
     for asset in assets:
         out(f"{asset.kind:10} {asset.name}  {asset.size} bytes  sha256 {asset.sha256}")
 
+    # The signing key is read BEFORE any irreversible GitHub change: a missing key
+    # used to abort after the release was created (so a retry failed on the tag)
+    # and after superseded Betas were deleted (#2323).
+    seed = None if (args.no_sign or args.dry_run) else seed_reader(args.key_file)
+
     if args.existing:
         # In the rolling release every build's licence files carry its tag, so
         # they cannot collide with another build's.
@@ -346,6 +351,7 @@ def run(
         reads_formats=reads,
         lossy_formats=lossy,
     )
+    superseded_now: list = []
     if not args.keep_superseded and args.channel == "beta":
         old = [
             r
@@ -354,10 +360,9 @@ def run(
             if any(f"/{rf.MAIN_REPO}/" in a.url for a in r.assets)
             and not any(f"/download/{dev_release.DEV_TAG}/" in a.url for a in r.assets)
         ]
+        superseded_now = old
         for release in old:
             out(f"Superseded: {release.version} (its release object goes; the tag stays)")
-            if not args.dry_run:
-                gh(["release", "delete", release.tag, "--repo", rf.MAIN_REPO, "--yes"])
         if old:
             keep = tuple(r for r in feed.releases if r not in old)
             feed = refresh(replace(feed, releases=keep), moment)
@@ -367,8 +372,12 @@ def run(
             feed_preview(feed)
         out(f"Dry run: {args.app} {version} would be listed on {args.channel}.")
         return 0
-    seed = None if args.no_sign else seed_reader(args.key_file)
     path = rf.write_feed(feed, seed=seed, root=root)
+    # Superseded Betas are deleted only now that the new feed is written, never
+    # before: the live feed still lists them until its PR merges, and deleting
+    # first made their download URLs 404 for the whole review window (#2323).
+    for release in superseded_now:
+        gh(["release", "delete", release.tag, "--repo", rf.MAIN_REPO, "--yes"])
     out(f"Listed {args.app} {version} on {args.channel}: {path} (sequence {feed.sequence})")
     if seed is None:
         out("Unsigned: run python scripts/feed_tool.py sign --app " + args.app)
