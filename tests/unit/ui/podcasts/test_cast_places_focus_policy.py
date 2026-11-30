@@ -159,3 +159,45 @@ def test_cancelling_large_place_opening_leaves_no_late_heading_or_focus() -> Non
     chunks.close()
     assert list(chunks) == []
     assert calls == [("show", "list")]
+
+
+class _CtrlKeyEvent(_KeyEvent):
+    def ControlDown(self) -> bool:
+        return True
+
+    def HasAnyModifiers(self) -> bool:
+        return True
+
+
+def _quick_action_host(ran: list[str], said: list[str]):
+    action = SimpleNamespace(enabled=True, run=lambda: ran.append("one"))
+    return SimpleNamespace(
+        _list_selected_data=lambda: ("episode", "show\x00ep"),
+        _resolved_episode_actions=lambda: [action],
+        _announce=said.append,
+        _back_from_show_in_place=lambda: False,
+    )
+
+
+def test_ctrl_digit_runs_the_numbered_quick_action(wx_app) -> None:
+    ran: list[str] = []
+    said: list[str] = []
+    host: Any = _quick_action_host(ran, said)
+    event = _CtrlKeyEvent(ord("1"))
+
+    CastPlacesHostMixin._on_content_list_key(host, event)
+
+    assert ran == ["one"]
+    assert not event.skipped
+
+    CastPlacesHostMixin._on_content_list_key(host, _CtrlKeyEvent(ord("3")))
+    assert said == ["No Quick Action on that key."]
+
+
+def test_other_ctrl_chords_fall_through_instead_of_raising(wx_app) -> None:
+    host: Any = _quick_action_host([], [])
+    event = _CtrlKeyEvent(ord("A"))
+
+    CastPlacesHostMixin._on_content_list_key(host, event)
+
+    assert event.skipped

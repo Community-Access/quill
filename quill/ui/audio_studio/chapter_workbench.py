@@ -48,6 +48,7 @@ from quill.ui.audio_studio.chapter_workbench_edits import (
     ChapterEditsMixin,
     build_chapter_edit_rows,
 )
+from quill.ui.audio_studio.chapter_workbench_save import PlayerSaveMixin
 from quill.ui.audio_studio.chapter_workbench_silence import (
     PROPOSE_LABEL,
     SilenceProposalMixin,
@@ -74,7 +75,7 @@ _EXPORT_LABELS: tuple[tuple[str, str], ...] = (
 )
 
 
-class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, wx.Dialog):
+class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, PlayerSaveMixin, wx.Dialog):
     """Edit an opened book's chapters and tags, with the player as the anchor."""
 
     def __init__(
@@ -663,8 +664,7 @@ class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, wx.Dialog)
                 return
             # Tags only: mutagen rewrites the atoms in place. No re-mux, no
             # second copy of the book, instant even on a long one.
-            self.player.shutdown()
-            self._run_save(
+            self._save_releasing_player(
                 str(_("Saving audiobook tags")),
                 lambda: self._write_all_tags(book.path, tags, book),
                 saved_result(book.path),
@@ -672,8 +672,7 @@ class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, wx.Dialog)
             )
             return
         # The player holds the file open; release it for the in-place rewrite.
-        self.player.shutdown()
-        self._run_save(
+        self._save_releasing_player(
             str(_("Saving audiobook tags")),
             lambda: self._save_mp3_with_tags(book, tags),
             saved_result(book.path),

@@ -514,3 +514,52 @@ def test_a_close_that_cannot_be_refused_never_asks(wx_app, tmp_path):
     finally:
         dlg.Destroy()
         frame.Destroy()
+
+
+class _RecordingPlayer:
+    """Remembers shutdown and load, so a save that strands the player is visible."""
+
+    def __init__(self, head: int) -> None:
+        self.head = head
+        self.calls: list[tuple] = []
+
+    def playhead_ms(self) -> int:
+        return self.head
+
+    def shutdown(self) -> None:
+        self.calls.append(("shutdown",))
+
+    def load(self, path, chapters, *, resume_ms=0, **_kw) -> bool:
+        self.calls.append(("load", path, resume_ms))
+        return True
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_save_brings_the_player_back_at_the_same_place(
+    wx_app, tmp_path, monkeypatch, wx_call_after, fails
+):
+    frame, dlg = _make(wx_app, tmp_path)
+    try:
+        real_player = dlg.player
+        recorder = _RecordingPlayer(42_000)
+        dlg.player = recorder
+        wx_call_after()  # run CallAfter inline
+
+        def write(*_a, **_k):
+            if fails:
+                raise OSError("disk full")
+            return dlg._book.path
+
+        monkeypatch.setattr(dlg, "_save_mp3_with_tags", write)
+        monkeypatch.setattr(dlg, "_say_saved", lambda *_a, **_k: None)
+        monkeypatch.setattr(dlg, "_error", lambda *_a, **_k: None)
+        dlg._tags_dirty = True
+
+        dlg._on_save()
+
+        assert recorder.calls[0] == ("shutdown",)
+        assert recorder.calls[-1] == ("load", str(dlg._book.path), 42_000)
+        dlg.player = real_player
+    finally:
+        dlg.Destroy()
+        frame.Destroy()
