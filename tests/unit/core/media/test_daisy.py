@@ -137,3 +137,16 @@ def test_resolve_multi_file() -> None:
     smils = {"ch1.smil": _SMIL, "part2.smil": _SMIL_MULTI}
     resolved = resolve_heading_times(headings, lambda name: smils.get(name))
     assert [(h.audio_src, h.time_ms) for h in resolved] == [("a.mp3", 0), ("part2.mp3", 5_000)]
+
+
+@pytest.mark.parametrize("text", ["inf", "1e999s", "infs", "nan", "-5s", "-1", "1e999ms", "inf:3"])
+def test_parse_clip_ms_rejects_non_finite_and_negative(text: str) -> None:
+    assert parse_clip_ms(text) is None
+
+
+def test_a_bad_clip_time_is_unresolved_not_an_exception() -> None:
+    from quill.core.media.daisy import smil_audio_clip
+
+    xml = '<smil><par id="x"><audio src="a.mp3" clipBegin="inf"/></par></smil>'
+    assert smil_audio_clip(xml, "x") == ("a.mp3", 0)
+    assert smil_clip_begin_ms(xml, "x") is None

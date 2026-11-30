@@ -43,6 +43,7 @@ from typing import TYPE_CHECKING, Any
 
 from quill.core.windows_dictation.correction_learning import CorrectionLearningMixin
 from quill.core.windows_dictation.history import DictatedPhrase, PhraseHistory
+from quill.core.windows_dictation.ports import position_length
 from quill.core.windows_dictation.preview import PreviewThrottle
 from quill.core.windows_dictation.vocabulary import Command
 
@@ -151,7 +152,7 @@ class LiveMixin(CorrectionLearningMixin):
                 DictatedPhrase(last.inserted, last.start, last.end, auto_period=False)
             )
             return
-        position = last.start + len(body) - 1
+        position = last.start + position_length(self._document, body[:-1])
         if self._document.text_between(position, position + 1) != body[-1]:
             return  # typed over since: leave it alone
         selection = self._document.selection()

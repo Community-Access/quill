@@ -81,6 +81,11 @@ def _trim(text: str) -> str:
 
 def recap_key(kind: str, ctx: ChapterContext) -> str:
     """The cache key for one ``chapter`` summary or ``recap`` of one place in one book."""
+    if kind == "recap":
+        # A recap is "where I am", so it is keyed by the minute of the playhead
+        # (the context ends there): an hour later in the chapter is a new place.
+        minute = (int(ctx.start_ms) + int(ctx.duration_ms)) // 60_000
+        return f"{kind}:{ctx.book_key}:{ctx.chapter_index}:{minute}"
     return f"{kind}:{ctx.book_key}:{ctx.chapter_index}"
 
 

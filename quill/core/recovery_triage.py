@@ -301,11 +301,17 @@ def saved_comparison(slot: Recoverable) -> str:
     key = (str(slot.content_path), slot.original_path, copied_at, saved_at)
     if key in _COMPARED:
         return _COMPARED[key]
-    text = _slot_text(slot, _RICH_READ_LIMIT)
+    from quill.core.recovery_naming import _COMPARE_LIMIT, compare_with_saved
+
+    # Compare the whole copy with the whole file (the opening-words preview is the
+    # only thing read short): a truncated copy would always look like it lost words.
+    try:
+        too_big = slot.content_path.stat().st_size > _COMPARE_LIMIT
+    except OSError:
+        too_big = True
+    text = None if too_big else _slot_text(slot, _COMPARE_LIMIT)
     said = ""
     if text is not None:
-        from quill.core.recovery_naming import compare_with_saved
-
         said = compare_with_saved(text, slot.original_path, copied_at)
     if len(_COMPARED) > 256:
         _COMPARED.clear()

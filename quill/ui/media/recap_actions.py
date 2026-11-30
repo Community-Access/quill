@@ -91,7 +91,9 @@ def _clip_audio(audio_path: str, start_ms: int, duration_ms: int) -> str:
     ffmpeg = find_ffmpeg()
     if not ffmpeg:
         raise RuntimeError("ffmpeg is not available for transcription.")
-    out = str(Path(tempfile.gettempdir()) / f"quill-recap-{os.getpid()}.wav")
+    # A unique name: a summary and a recap started together must not share a clip.
+    handle, out = tempfile.mkstemp(prefix="quill-recap-", suffix=".wav")
+    os.close(handle)
     start_s = max(0, int(start_ms)) / 1000.0
     span_ms = duration_ms if duration_ms > 0 else 300_000
     # Cap at five minutes so transcription stays quick.

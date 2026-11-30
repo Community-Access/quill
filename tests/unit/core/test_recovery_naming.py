@@ -206,3 +206,14 @@ def test_the_plan_says_the_file_on_disk_waits_for_a_save(tmp_path: Path) -> None
         "a file on disk changes only when you save it, and saving with Save As keeps the original"
         in plan
     )
+
+
+def test_a_copy_over_two_megabytes_is_compared_whole_not_truncated(tmp_path: Path) -> None:
+    body = "word " * 600_000  # about 3 MB
+    saved = tmp_path / "big.txt"
+    saved.write_text(body, encoding="utf-8")
+    content = tmp_path / "slot.txt"
+    content.write_text(body, encoding="utf-8")
+    os.utime(saved, (time.time() - 3600, time.time() - 3600))
+
+    assert saved_comparison(_Slot(content, str(saved))) == "the same as the saved file"

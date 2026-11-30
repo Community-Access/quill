@@ -41,11 +41,13 @@ _ABBREV_MAP: dict[str, str] = {
     r"\bi\.e\.": "that is",
     r"\ba\.k\.a\.": "also known as",
     r"\bapprox\.": "approximately",
-    r"\bmax\.": "maximum",
-    r"\bmin\.": "minimum",
-    r"\bno\.": "number",
-    r"\bvol\.": "volume",
-    r"\bfig\.": "figure",
+    # Ordinary words that end sentences ("He said no."): expand only before a
+    # number, so the word and its stop survive.
+    r"\bmax\.(?=\s*\d)": "maximum",
+    r"\bmin\.(?=\s*\d)": "minimum",
+    r"\bno\.(?=\s*\d)": "number",
+    r"\bvol\.(?=\s*\d)": "volume",
+    r"\bfig\.(?=\s*\d)": "figure",
 }
 
 # URL pattern — replace with "link" to avoid TTS spelling out h-t-t-p-s.

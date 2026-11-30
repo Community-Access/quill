@@ -196,6 +196,20 @@ def test_recap_covers_the_chapter_up_to_the_place(player, monkeypatch, transcrip
     assert player.shown[0].GetTitle() == "Recap"
 
 
+def test_recap_is_the_five_minutes_before_the_playhead_and_not_cached_across_places(
+    player, monkeypatch, transcripts
+) -> None:
+    _open_book(player, monkeypatch)
+    monkeypatch.setattr(player._player, "playhead_ms", lambda: 1_000_000)
+    player.cmd_player_recap()
+    # Not the chapter's opening five minutes: the five before the playhead.
+    assert transcripts == [("Treasure Island.mp3", 700_000, 300_000)]
+    monkeypatch.setattr(player._player, "playhead_ms", lambda: 1_090_000)
+    player.cmd_player_recap()
+    # A different place in the same chapter is asked again, not served from cache.
+    assert len(transcripts) == 2
+
+
 def test_the_voice_commands_reach_the_same_recaps(player, monkeypatch, transcripts) -> None:
     _open_book(player, monkeypatch)
     player.voice_summarize()

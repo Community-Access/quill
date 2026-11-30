@@ -12,9 +12,11 @@ document declaring a DTD or custom entities is refused, never expanded.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from xml.etree.ElementTree import Element
 
 from quill.core.media.errors import MediaError
@@ -121,19 +123,24 @@ def parse_clip_ms(text: str) -> int | None:
     value = (match.group(1) if match else text).strip()
     try:
         if value.endswith("ms"):
-            return int(float(value[:-2]))
-        if value.endswith("s"):
-            return int(round(float(value[:-1]) * 1000))
-        if ":" in value:
+            millis = float(value[:-2])
+        elif value.endswith("s"):
+            millis = float(value[:-1]) * 1000
+        elif ":" in value:
             parts = [float(p) for p in value.split(":")]
             if len(parts) > 3:
                 return None
             seconds = 0.0
             for part in parts:
                 seconds = seconds * 60 + part
-            return int(round(seconds * 1000))
-        return int(round(float(value) * 1000))
-    except (TypeError, ValueError):
+            millis = seconds * 1000
+        else:
+            millis = float(value) * 1000
+        # "inf" / "1e999s" are not times; a negative offset is not one either.
+        if not math.isfinite(millis) or millis < 0:
+            return None
+        return int(round(millis))
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -201,6 +208,35 @@ def first_audio_src(smil_xml: str | bytes) -> str | None:
     return None
 
 
+def resolve_within(root: Path, name: str) -> Path | None:
+    """Join a book-supplied relative *name* onto *root*, or ``None`` if it escapes.
+
+    NCX and SMIL ``src`` values come from the book, which may be downloaded or
+    shared. ``Path`` treats an absolute or UNC operand as replacing the base (so
+    ``//host/share/a.smil`` would reach an SMB share and send the user's
+    credentials) and ``..`` walks out of the folder. Rejects anything absolute,
+    with a drive or UNC part, or that resolves outside *root*.
+    """
+    if not isinstance(name, str) or not name.strip() or "\x00" in name:
+        return None
+    parsed = PureWindowsPath(name.replace("/", "\\"))
+    if parsed.drive or parsed.root or parsed.is_absolute() or PurePosixPath(name).is_absolute():
+        return None
+    try:
+        base = root.resolve()
+        candidate = (root / name).resolve()
+        if not candidate.is_relative_to(base):
+            return None
+    except (OSError, ValueError):
+        return None
+    return root / name
+
+
+def contained_headings(headings: list[DaisyHeading], root: Path) -> list[DaisyHeading]:
+    """The headings that have audio, and whose audio stays inside *root*."""
+    return [h for h in headings if h.audio_src and resolve_within(root, h.audio_src) is not None]
+
+
 def resolve_heading_times(
     headings: list[DaisyHeading], load_smil: Callable[[str], str | bytes | None]
 ) -> list[DaisyHeading]:
@@ -236,5 +272,7 @@ __all__ = [
     "parse_ncx",
     "smil_audio_clip",
     "resolve_heading_times",
+    "resolve_within",
+    "contained_headings",
     "smil_clip_begin_ms",
 ]

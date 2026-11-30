@@ -19,6 +19,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.windows_dictation.history import DictatedPhrase, PhraseHistory
+from quill.core.windows_dictation.ports import position_length
 from quill.core.windows_dictation.vocabulary import Command
 
 __all__ = ["EditingMixin"]
@@ -247,7 +248,9 @@ class EditingMixin:
             self._say(f"No {what} before the cursor.")
             return
         removed = before[cut:]
-        self._document.remove(end - window + cut, end)
+        # cut is a character index; a control's positions may count more than one
+        # per character (an emoji earlier in the window), so measure back from end.
+        self._document.remove(end - position_length(self._document, removed), end)
         self.history.clear()
         self._say(f"Deleted: {' '.join(removed.split()) or what}")
 

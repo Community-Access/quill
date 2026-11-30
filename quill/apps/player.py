@@ -32,6 +32,8 @@ from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
+from quill.core.media.daisy import contained_headings, resolve_within
+from quill.core.media.folder_book import open_folder_book
 from quill.core.media.playlist_availability import payload_path, play_payload
 from quill.core.media.progress_words import percent_phrase
 from quill.core.podcasts.chapter_words import chapter_report_line
@@ -393,12 +395,7 @@ class QuillMediaPlayerFrame(
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             folder = Path(picker.GetPath())
-        audio = sorted(
-            p for p in folder.iterdir() if p.suffix.lower() in {".mp3", ".m4a", ".m4b", ".flac"}
-        )
-        if audio:
-            self._load_book(audio[0])
-        else:
+        if not open_folder_book(self, folder):
             self._show_message_box("No audio files were found in that folder.", _TITLE)
 
     def _on_open_daisy(self, _event: Any) -> None:
@@ -423,8 +420,9 @@ class QuillMediaPlayerFrame(
         root_dir = ncx.parent
 
         def load_smil(name: str) -> str | None:
-            candidate = root_dir / name
-            if not candidate.is_file():
+            # The src is the book's own text: keep it inside the book folder (no UNC).
+            candidate = resolve_within(root_dir, name)
+            if candidate is None or not candidate.is_file():
                 return None
             return candidate.read_text(encoding="utf-8", errors="replace")
 
@@ -466,7 +464,7 @@ class QuillMediaPlayerFrame(
         """
         from quill.core.speech.chapters import Chapter
 
-        timed = [h for h in resolved if h.time_ms is not None and h.audio_src]
+        timed = [h for h in contained_headings(resolved, root_dir) if h.time_ms is not None]
         if not timed:
             return [], [], None
         multi = len({h.audio_src for h in timed}) > 1

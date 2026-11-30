@@ -326,7 +326,10 @@ class ExternalDocument:
     def remove(self, start: int, end: int) -> None:
         if self._where() != self._place or end != len(self._typed) or start > end:
             raise OSError("The focus has moved, so nothing was taken back.")
-        self._backspace(end - start)
+        if not self._backspace(end - start):
+            # A short send leaves part of the phrase on screen: do not pretend it
+            # is gone, and above all do not type a correction over it.
+            raise OSError("Windows did not accept all of the erasing.")
         self._typed = self._typed[:start]
         self._guard.wrote()
 

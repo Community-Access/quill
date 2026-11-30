@@ -75,6 +75,11 @@ class StudioStreamingMixin:
             for session in list_sessions():
                 if session.process_id in (0, os.getpid(), reader_pid) or session.system_sounds:
                     continue
+                if f"app-{session.name.lower()}" in sound:
+                    # One row per program: two processes of one exe (browser or
+                    # chat helpers) shared an id, so one was captured twice and
+                    # the other never.
+                    continue
                 add(
                     SoundSource(
                         "application",
@@ -218,21 +223,27 @@ class StudioStreamingMixin:
                 self._announce(refusal)
                 return
         archive = ""
-        if settings.archive:
-            name = (
-                f"Show - {settings.title or settings.name} - {datetime.now():%Y-%m-%d %H%M%S}.flac"
+        try:
+            if settings.archive:
+                name = (
+                    f"Show - {settings.title or settings.name} - "
+                    f"{datetime.now():%Y-%m-%d %H%M%S}.flac"
+                )
+                archive = str(unique_path(Path(settings.archive_folder) / name))
+                Path(settings.archive_folder).mkdir(parents=True, exist_ok=True)
+            stream = LiveStream(
+                settings,
+                password,
+                ffmpeg=ffmpeg,
+                sources=chosen,
+                on_event=lambda text, failure: wx.CallAfter(self._stream_event, text, failure),
+                archive_path=archive,
+                studio_pid=os.getpid(),
             )
-            archive = str(unique_path(Path(settings.archive_folder) / name))
-            Path(settings.archive_folder).mkdir(parents=True, exist_ok=True)
-        stream = LiveStream(
-            settings,
-            password,
-            ffmpeg=ffmpeg,
-            sources=chosen,
-            on_event=lambda text, failure: wx.CallAfter(self._stream_event, text, failure),
-            archive_path=archive,
-            studio_pid=os.getpid(),
-        )
+        except Exception as error:  # noqa: BLE001 - never leave the microphone held
+            self._release_demo_microphone(lock)
+            self._announce(f"Could not go live: {error}")
+            return
         self._announce_settled("Going live.")
         self._live_starting = True
 

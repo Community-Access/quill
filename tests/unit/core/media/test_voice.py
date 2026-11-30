@@ -100,3 +100,27 @@ def test_unrecognized(phrase: str) -> None:
 
 def test_non_string_is_none() -> None:
     assert parse_voice_command(None) is None  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("phrase", "action", "value"),
+    [
+        ("skip forward 2 minutes", "skip", 120_000),
+        ("jump back one minute", "skip", -60_000),
+        ("skip forward 45", "skip", 45_000),
+        ("rewind 90 seconds", "skip", -90_000),
+        ("rewind", "skip", -30_000),
+        ("skip ahead", "skip", 30_000),
+        ("sleep in one hour", "sleep", 60),
+        ("sleep for 1 hour", "sleep", 60),
+        ("sleep in thirty minutes", "sleep", 30),
+        ("sleep in 90 seconds", "sleep", 2),
+        ("sleep 20", "sleep", 20),
+    ],
+)
+def test_units_are_honoured(phrase: str, action: str, value: int) -> None:
+    assert parse_voice_command(phrase) == VoiceIntent(action, value)
+
+
+def test_go_ahead_is_not_a_command() -> None:
+    assert parse_voice_command("go ahead") is None

@@ -65,7 +65,10 @@ def _occurrences_between(
         if entry.last_fired_date and day.isoformat() <= entry.last_fired_date:
             day += timedelta(days=1)
             continue
-        occ = datetime(day.year, day.month, day.day, hour, minute, tzinfo=start_local.tzinfo)
+        # A named zone is DST-aware; a local-time entry stays naive so
+        # _to_absolute resolves the offset in force on *that* day (the fixed
+        # offset astimezone() hands back would be an hour off across a change).
+        occ = datetime(day.year, day.month, day.day, hour, minute, tzinfo=zone)
         occ_abs = _to_absolute(occ)
         if since_abs < occ_abs <= now_abs:
             occurrences.append(occ_abs)
