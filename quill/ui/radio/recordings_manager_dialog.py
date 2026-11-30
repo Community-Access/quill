@@ -192,7 +192,10 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         # this never rebuilds the list out from under a screen reader -- only
         # the changed cells move -- so the timer always runs (R1).
         self._timer = wx.Timer(self.dialog)
-        self.dialog.Bind(wx.EVT_TIMER, lambda _e: self._refresh(say_gone=True))
+        # Bound WITH the timer as source: embedded, ``self.dialog`` is the main
+        # frame, and a sourceless EVT_TIMER handler that never Skips would eat
+        # every other timer the frame owns (the mpv poll included, #3010).
+        self.dialog.Bind(wx.EVT_TIMER, lambda _e: self._refresh(say_gone=True), self._timer)
         self._timer.Start(_REFRESH_MS)
         self.dialog.Bind(wx.EVT_CLOSE, self._on_close)
 

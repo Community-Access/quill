@@ -93,3 +93,26 @@ def test_default_volume_with_no_resolver_and_no_prior_setting() -> None:
     controller._on_loaded(0)
     assert controller.state.volume_percent == 100
     assert fake.volume_calls[-1] == 100
+
+
+def test_loaded_applies_the_pending_resume_point_once() -> None:
+    """#3168: the saved place was stored but nothing ever sought to it."""
+    controller, fake = _make_controller()
+    seeks: list[int] = []
+    fake.seek = seeks.append  # type: ignore[attr-defined]
+    fake.is_bounded = lambda: True  # type: ignore[attr-defined]
+    fake.length_ms = lambda: 3_600_000  # type: ignore[attr-defined]
+    controller._pending_resume_ms = 90_000
+    controller._on_loaded(0)
+    assert seeks == [90_000]
+    controller._on_loaded(0)
+    assert seeks == [90_000]  # consumed: a second load does not resurrect it
+
+
+def test_loaded_without_a_resume_point_does_not_seek() -> None:
+    controller, fake = _make_controller()
+    seeks: list[int] = []
+    fake.seek = seeks.append  # type: ignore[attr-defined]
+    fake.is_bounded = lambda: True  # type: ignore[attr-defined]
+    controller._on_loaded(0)
+    assert seeks == []

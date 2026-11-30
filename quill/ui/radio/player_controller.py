@@ -1016,6 +1016,11 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
 
         self._engine.set_volume(self._effective_volume())
         self._engine.play()
+        # The saved place (resume point, described-audio switch) is applied now
+        # that the engine is loaded and can seek; consumed once (#3168).
+        resume_ms = self.take_pending_resume_ms()
+        if resume_ms:
+            self.seek_to(resume_ms)
         # A load that followed a dropped connection says so, once. Silence
         # after "Reconnecting..." would leave the listener unable to tell a
         # recovered stream from a stalled retry.
