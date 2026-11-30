@@ -31,3 +31,9 @@ CAST_EXTRAS_EGRESS: dict[str, str] = {
         "20 MB cap. Refused in Safe Mode."
     ),
 }
+
+# The shared download helper (family #3846) is merged here to keep the main
+# table under its GATE-11 budget.
+from quill.tools.network_egress_entries_download import DOWNLOAD_EGRESS  # noqa: E402
+
+CAST_EXTRAS_EGRESS = {**CAST_EXTRAS_EGRESS, **DOWNLOAD_EGRESS}
