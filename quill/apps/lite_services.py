@@ -237,7 +237,7 @@ class LiteServicesMixin:
 
     # -- keys -------------------------------------------------------------- #
 
-    def save_keymap(self) -> None:
+    def save_keymap(self) -> bool:
         """Persist the user's rebindings and put them on every window at once.
 
         Every window, not the one the editor was opened from: a menu bar showing
@@ -247,6 +247,8 @@ class LiteServicesMixin:
         A failed write is swallowed and reported, not raised. The bindings are
         already live in memory; a read-only profile costs the user the *next*
         session's keys, which is a smaller loss than an editor that cannot close.
+
+        Returns whether the file was written, so the caller can say so (#3163).
         """
         # The menus first, and unconditionally: the bindings are already live
         # in memory, so the windows must show them whether or not the disk
@@ -256,6 +258,8 @@ class LiteServicesMixin:
             keymap_mod.save_keymap(self.data_dir, self.keymap)
         except OSError:
             logger.warning("Could not write the keymap file", exc_info=True)
+            return False
+        return True
 
     def reset_keymap(self) -> None:
         """Put every key back to the one QUILL Lite ships with."""

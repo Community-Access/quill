@@ -453,7 +453,13 @@ class KeymapIoMixin:
         # Capture the prior bindings (self.keymap still holds them) so the
         # migration notice can offer a one-click Undo of the shortcut change, and
         # collect human reasons from both kinds of update for the notice.
-        applied_keymap = [u for u in RECOMMENDED_KEYMAP_UPDATES if u.id in keymap_newly]
+        # Only an update that actually moves a binding is news (#2878): a profile
+        # already on Ctrl+F is recorded as applied but never told it "changed".
+        applied_keymap = [
+            u
+            for u in RECOMMENDED_KEYMAP_UPDATES
+            if u.id in keymap_newly and self.keymap.get(u.command_id) != u.binding
+        ]
         applied_settings = [u for u in RECOMMENDED_SETTINGS_UPDATES if u.id in settings_newly]
         self._recommended_update_undo = {
             u.command_id: self.keymap.get(u.command_id, "") for u in applied_keymap

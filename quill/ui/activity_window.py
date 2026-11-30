@@ -27,6 +27,7 @@ from typing import Any
 from quill.core import activity
 from quill.core.activity import ActionResult
 from quill.ui.dpi import dip_size
+from quill.ui.outcome_announce import announce_result, write_clipboard_text
 
 TITLE = "Activity"
 
@@ -234,11 +235,10 @@ def show_activity(host: Any) -> None:
         text = current.details_text()
         copier = getattr(host, "_copy_text", None)
         if callable(copier):
-            copier(text)
-        elif wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-            wx.TheClipboard.Close()
-        host._announce("Details copied.")
+            copied = copier(text) is not False
+        else:
+            copied = write_clipboard_text(wx, text)
+        announce_result(host._announce, copied, "Details copied.", "Could not copy the details.")
 
     def _on_clear(_event: Any) -> None:
         removed = activity.LOG.clear()

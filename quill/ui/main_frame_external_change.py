@@ -100,14 +100,23 @@ class ExternalChangeMixin:
             file_name=self.document.path.name if self.document.path else "",
         )
         if decision.action == ReloadAction.RELOAD:
-            self._reload_from_disk_preserving_cursor()
-            self._announce(decision.announcement)
+            if self._reload_from_disk_preserving_cursor():
+                self._announce(decision.announcement)
+            else:
+                self._report_failed_auto_reload()
         elif decision.action == ReloadAction.KEEP_MINE:
             self._keep_my_version_of_external_change()
             self._announce(decision.announcement)
         elif decision.needs_prompt:
             self._announce(decision.announcement)
             self._show_external_change_prompt(decision.action)
+
+    def _report_failed_auto_reload(self) -> None:
+        """Say the reload failed, once, and stop the next tick repeating it (#2677)."""
+        if self._external_change_watcher is not None and self.document.path is not None:
+            self._external_change_watcher.prime(FileSnapshot.of(self.document.path))
+        name = self.document.path.name if self.document.path else "the file"
+        self._announce(f"Could not reload '{name}' from disk. Your version is kept.")
 
     def _stop_external_change_watcher(self) -> None:
         """Stop the FEAT-19 external file-change watcher."""
@@ -190,15 +199,18 @@ class ExternalChangeMixin:
             return None
         return loaded.text
 
-    def _reload_from_disk_preserving_cursor(self) -> None:
-        """Reload the document from disk, preserving the cursor and scroll position (FEAT-19)."""
+    def _reload_from_disk_preserving_cursor(self) -> bool:
+        """Reload the document from disk, preserving the cursor and scroll position (FEAT-19).
+
+        True only when the disk version was read and applied.
+        """
         if self.document.path is None:
-            return
+            return False
         # Save cursor position before the reload.
         caret = self.editor.GetInsertionPoint()
         reloaded_text = self._read_disk_version_text()
         if reloaded_text is None:
-            return
+            return False
         self.document.set_text(reloaded_text)
         self.document.modified = False
         self.editor.SetValue(reloaded_text)
@@ -210,6 +222,7 @@ class ExternalChangeMixin:
         if self._external_change_watcher is not None:
             self._external_change_watcher.prime(FileSnapshot.of(self.document.path))
         self._remember_disk_baseline(self._active_tab())
+        return True
 
     def _show_external_change_prompt(self, action: ReloadAction) -> None:
         """Show the FEAT-19 conflict or deleted-file dialog and act on the user's choice.
@@ -276,9 +289,11 @@ class ExternalChangeMixin:
         self._remember_external_change_answer(answer.remembered_value)
 
         if answer.action == RELOAD:
-            self._reload_from_disk_preserving_cursor()
-            self._announce("Reloaded from disk.")
-            self._set_status(f"Reloaded '{file_name}' from disk.")
+            if self._reload_from_disk_preserving_cursor():
+                self._announce("Reloaded from disk.")
+                self._set_status(f"Reloaded '{file_name}' from disk.")
+            else:
+                self._report_failed_auto_reload()
         elif answer.action == KEEP:
             # Prime with the current on-disk snapshot so the watcher doesn't re-fire
             # immediately; the user's edits will overwrite on next save.

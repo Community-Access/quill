@@ -516,15 +516,15 @@ class DocumentStatusMixin:
 
         The reader announces the button's own name and value by itself, so this
         adds nothing while arrowing along the row. What it cannot know is that
-        the row *is* the status bar -- moving from a text control to a strip of
-        buttons is described as "button" and nothing more -- so the region is
-        named on the F6 landing and the flag is cleared immediately.
+        the row *is* the status bar, so the region is named on the F6 landing
+        (with the full text for the clipped Message cell only, #3258).
         """
         self._active_cell_index = self._cell_index(key)
         entering = self._status_entry_pending
         self._status_entry_pending = False
         if entering:
-            self._announce(f"Status bar, {self._cell_reading(key)}")
+            said = f"Status bar, {self._cell_reading(key)}" if key == _MESSAGE else "Status bar"
+            self._announce(said)
         event.Skip()
 
     def _cell_reading(self, key: str) -> str:
