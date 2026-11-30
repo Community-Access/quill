@@ -34,6 +34,7 @@ from quill.core.ai.chatgpt_errors import (
     ChatGptUsageUnavailableError,
 )
 from quill.core.ai.retry_ladder import pause, wait_before_retry
+from quill.core.safe_redirect import urlopen as safe_urlopen
 
 __all__ = ["Opener", "StreamOpener", "get_json", "post_json", "stream_sse"]
 
@@ -73,7 +74,7 @@ def _context(url: str) -> ssl.SSLContext | None:
 
 def _real_opener(request: urllib.request.Request) -> tuple[int, bytes, Any]:
     try:
-        with urllib.request.urlopen(  # noqa: S310 - https enforced by _context
+        with safe_urlopen(  # noqa: S310 - https enforced by _context
             request, timeout=_TIMEOUT_SECONDS, context=_context(request.full_url)
         ) as response:
             return int(response.status or 200), response.read(), response.headers
@@ -83,7 +84,7 @@ def _real_opener(request: urllib.request.Request) -> tuple[int, bytes, Any]:
 
 def _real_stream_opener(request: urllib.request.Request) -> Iterator[bytes]:
     try:
-        response = urllib.request.urlopen(  # noqa: S310 - https enforced by _context
+        response = safe_urlopen(  # noqa: S310 - https enforced by _context
             request, timeout=_STREAM_TIMEOUT_SECONDS, context=_context(request.full_url)
         )
     except urllib.error.HTTPError as error:

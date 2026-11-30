@@ -27,9 +27,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
+from quill.core.safe_redirect import Request, urlopen
 
 ImageProvider = Literal["openai", "gemini"]
 
