@@ -51,19 +51,24 @@ _MAX_DOWNLOAD_BYTES = 256 * 1024 * 1024  # 256 MiB safety cap (documents are sma
 
 
 def _percent_encode_path(value: str) -> str:
-    return "/".join(
-        urllib.parse.quote(segment, safe="~-_.()'!*:&=,@")
-        for segment in value.split("/")
-        if segment
-    )
+    """The canonical URI for S3: the path as sent, each segment encoded exactly once.
+
+    The URL already carries percent-encoded segments, so decode first (encoding the
+    encoded form would turn ``%20`` into ``%2520``), then encode everything outside the
+    unreserved set. A leading ``/`` is part of the canonical URI.
+    """
+    decoded = (urllib.parse.unquote(segment) for segment in value.split("/"))
+    path = "/".join(urllib.parse.quote(segment, safe="~-_.") for segment in decoded)
+    return path if path.startswith("/") else "/" + path
 
 
 def _canonical_query(query: str) -> str:
     pairs: list[tuple[str, str]] = []
     if query:
         for raw_key, raw_value in urllib.parse.parse_qsl(query, keep_blank_values=True):
-            encoded_key = _uri_encode(raw_key, encode_slash=False)
-            encoded_value = _uri_encode(raw_value, encode_slash=False)
+            # SigV4 encodes "/" in query keys and values too ("delimiter=/" signs as %2F).
+            encoded_key = _uri_encode(raw_key, encode_slash=True)
+            encoded_value = _uri_encode(raw_value, encode_slash=True)
             pairs.append((encoded_key, encoded_value))
     pairs.sort()
     return "&".join(f"{key}={value}" for key, value in pairs)
@@ -184,6 +189,13 @@ def signed_request(
         headers["Content-Type"] = content_type
     if body is not None:
         headers["Content-Length"] = str(len(body))
+    if not (access_key and secret_key):
+        # A public bucket: an Authorization header built from empty keys is rejected.
+        headers = {
+            k: v
+            for k, v in headers.items()
+            if k in ("User-Agent", "Content-Type", "Content-Length")
+        }
     request = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
         response = urllib.request.urlopen(request, timeout=timeout, context=verified_ssl_context())
@@ -250,6 +262,8 @@ def signed_streaming_download(
         "x-amz-date": amz_date,
         "User-Agent": "QUILL/1.0",
     }
+    if not (access_key and secret_key):
+        headers = {"User-Agent": "QUILL/1.0"}
     request = urllib.request.Request(url, method="GET", headers=headers)
     try:
         response = urllib.request.urlopen(request, timeout=timeout, context=verified_ssl_context())
