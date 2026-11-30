@@ -370,7 +370,7 @@ def test_the_media_player_listens_to_a_document(world: World) -> None:
         frame.said.clear()
         controller.open_job_result(job)
         assert [p.name for p in loaded] == ["dtb.ncx"]
-        assert frame.said[0].startswith("The DAISY book is open in Media Player, 6 headings")
+        assert frame.said[0].startswith("The DAISY 3 book is open in Media Player, 6 headings")
 
 
 def test_converter_saves_beside_its_own_destination(world: World) -> None:

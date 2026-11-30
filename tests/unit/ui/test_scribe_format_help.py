@@ -57,3 +57,20 @@ def test_each_format_check_box_carries_its_note_in_f1_help(sync: Any, isolated: 
             assert FORMAT_NOTES.get(format_id, "") in help_text, format_id
     finally:
         dialog.Destroy()
+
+
+def test_the_email_and_mathematics_help_say_what_pneuma_confirmed() -> None:
+    """2026-11-30: a per-request setting never changes the account's defaults, and
+    the Mathematics (beta) setting is in beta so feedback is welcome."""
+    import inspect
+
+    from quill.ui import scribe_convert_settings
+
+    joined = re.sub(r'"\s*\n\s*f?"', "", inspect.getsource(scribe_convert_settings))
+    source = _words(joined)
+    assert "never changes your Scribe account's own email setting" in source
+    assert "Results may differ with it on and off" in source
+    for guide in GUIDES:
+        text = _words(guide.read_text(encoding="utf-8"))
+        assert "never changes your Scribe account's own email setting" in text, guide.name
+        assert "differ with it on and off" in text, guide.name
