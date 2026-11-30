@@ -148,15 +148,15 @@ def test_open_menu_editor_uses_notebook() -> None:
     assert "Menu customization tabs" in source
 
 
-def test_open_menu_editor_creates_all_three_tabs() -> None:
-    """The Menu Editor should create three tabs: top-level, items, and context."""
+def test_open_menu_editor_offers_only_the_tabs_that_do_something() -> None:
+    """Top-level and item tabs are offered; the placeholder context tab is not (#2693)."""
     source = inspect.getsource(MainFrame.open_menu_editor)
     assert "_build_top_menu_editor_tab" in source
     assert "_build_menu_items_editor_tab" in source
-    assert "_build_context_menu_editor_tab" in source
+    assert "_build_context_menu_editor_tab" not in source
     assert "Top-Level Menus" in source
     assert "Menu Items" in source
-    assert "Context Menu" in source
+    assert 'AddPage(context_panel, "Context Menu")' not in source
 
 
 def test_open_menu_editor_reconciles_item_keys() -> None:

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from quill.core.document import Document
 from quill.core.locations import LocationRing
+from quill.core.menu_text import escape_mnemonic
 from quill.core.sessions import (
     active_index_from_session,
     add_recent_session,
@@ -81,14 +82,18 @@ class SessionsMixin:
                 self._wx.ID_ANY, "(No open documents in workspace)"
             )
             item.Enable(False)
+            self._reapply_menu_routes()
             return
         for index, tab in enumerate(self._document_tabs):
             menu_id = self._wx.NewIdRef()
-            label = tab.document.name
+            label = escape_mnemonic(tab.document.name)
             if index == self._active_tab_index:
                 label = f"{label} (active)"
             self._open_documents_menu.Append(menu_id, label)
             self._session_menu_ids[int(menu_id)] = index
+        # These rows are rebuilt after the menu-bar pass (and on every tab
+        # open, close and switch), so without this they have no Alt route (#2695).
+        self._reapply_menu_routes()
 
     def _refresh_window_docs_menu(self) -> None:
         window_menu = getattr(self, "_window_menu", None)
@@ -118,7 +123,9 @@ class SessionsMixin:
             doc_id = self._wx.NewIdRef()
             binding = self._binding_for("window.go_to_document_1")
             accel = f" ({binding})" if binding else ""
-            window_menu.Append(doc_id, f"&1: {title or 'Untitled'}{accel} (active)")
+            window_menu.Append(
+                doc_id, f"&1: {escape_mnemonic(title or 'Untitled')}{accel} (active)"
+            )
             ids[int(doc_id)] = -1  # sentinel: the tabless single document
             self._window_doc_menu_ids = ids
             return
@@ -137,7 +144,7 @@ class SessionsMixin:
                 binding = self._binding_for(f"window.go_to_document_{i + 1}")
                 if binding:
                     accel = f" ({binding})"
-            window_menu.Append(doc_id, f"&{i + 1}: {name}{accel}{suffix}")
+            window_menu.Append(doc_id, f"&{i + 1}: {escape_mnemonic(str(name))}{accel}{suffix}")
             ids[int(doc_id)] = i
         self._window_doc_menu_ids = ids
 
@@ -181,7 +188,7 @@ class SessionsMixin:
             )
             return
         for path in recent_sessions:
-            label = cached_session_title(path, path.stem)
+            label = escape_mnemonic(cached_session_title(path, path.stem))
             menu_id = self._wx.NewIdRef()
             self._recent_sessions_menu.Append(menu_id, label)
             self._recent_session_menu_ids[int(menu_id)] = path
@@ -190,6 +197,7 @@ class SessionsMixin:
             self._id_clear_recent_sessions,
             "C&lear Recent Workspace Snapshots",
         )
+        self._reapply_menu_routes()
 
     def _on_session_menu(self, event: object) -> None:
         menu_id = event.GetId()
