@@ -11,6 +11,7 @@ from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.github.auth_diagnostics import github_exception_hint
+from quill.core.github.dry_run import stop_if_dry
 from quill.core.github.hosts import pygithub_host
 from quill.core.github.models import (
     RemoteAccount,
@@ -271,6 +272,7 @@ class GitHubRemoteProvider(RemoteProvider):
         message: str,
     ) -> str:
         """Commit updated *content* to *path* on *ref* and return the new SHA."""
+        stop_if_dry("commit a file to the repository")
         gh = _get_gh_module()
         try:
             repo = self._gh.get_repo(full_name)

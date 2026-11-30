@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from quill.core.github.auth_diagnostics import github_auth_hint
+from quill.core.github.dry_run import stop_request_if_dry
 from quill.core.github.project_models import GitHubProjectsError
 from quill.core.net import verified_ssl_context
 
@@ -47,6 +48,7 @@ def refusal_words(errors: object) -> str:
 def request_graphql(token: str, query: str, variables: dict[str, object]) -> dict[str, Any]:
     if not token.strip():
         raise GitHubProjectsError("Sign in to GitHub to view or update Projects.")
+    stop_request_if_dry("POST", "/graphql", {"query": query})
     request = Request(
         _graphql_address(token),
         data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
