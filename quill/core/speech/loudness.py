@@ -271,7 +271,9 @@ def measure_loudness(path: Path, *, timeout_seconds: float = 600.0) -> LoudnessS
 
 # ACX audition targets for the per-file compliance check (loudnorm analysis):
 # integrated loudness near -20 LUFS (±3), true peak at or under -3 dBTP, and a
-# gating threshold (approximating the noise floor) at or under -60 dB.
+# noise floor (RMS of the quietest windows, measured separately -- loudnorm's own
+# gating threshold sits about 10 LU under the programme and is NOT a noise floor,
+# #3332) at or under -60 dB.
 ACX_LUFS_TARGET = -20.0
 ACX_LUFS_RANGE = 3.0
 ACX_NOISE_MAX = -60.0
@@ -287,6 +289,7 @@ class AcxCheck:
     loudness_ok: bool
     peak_ok: bool
     noise_ok: bool
+    noise_measured: bool = True
 
     @property
     def ok(self) -> bool:
@@ -309,7 +312,7 @@ class AcxCheck:
                 f"True peak is {self.true_peak_db:.1f} dBFS (max {ACX_PEAK_MAX}). "
                 "Enable peak limiting or reduce the recording level."
             )
-        if not self.noise_ok:
+        if not self.noise_ok and self.noise_measured:
             recs.append(
                 f"Noise floor is {self.noise_floor_db:.1f} dBFS (max {ACX_NOISE_MAX}). "
                 "Record in a quieter environment or apply noise reduction."
@@ -317,8 +320,70 @@ class AcxCheck:
         return recs
 
 
-def acx_check_from_measurement(measured: dict[str, str]) -> AcxCheck:
-    """Build an :class:`AcxCheck` from parsed loudnorm-analysis JSON (pure)."""
+_RMS_LEVEL_RE = re.compile(r"lavfi\.astats\.Overall\.RMS_level=(-?inf|-?\d+(?:\.\d+)?)")
+_SILENT_DB = -120.0
+
+
+def build_noise_floor_command(ffmpeg: str, path: Path) -> list[str]:
+    """ffmpeg argv printing the RMS level of each 100 ms window of *path*."""
+    return [
+        ffmpeg,
+        "-hide_banner",
+        "-nostats",
+        "-i",
+        str(path),
+        "-vn",
+        "-af",
+        "asetnsamples=n=4410:p=0,astats=metadata=1:reset=1,"
+        "ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-",
+        "-f",
+        "null",
+        "-",
+    ]
+
+
+def parse_noise_floor(output: str) -> float | None:
+    """Noise floor (dBFS) from per-window RMS lines: the quietest windows' level.
+
+    A low percentile (not the single minimum) so one glitch cannot decide it;
+    digital silence counts as a very quiet floor. ``None`` with no windows.
+    """
+    levels: list[float] = []
+    for raw in _RMS_LEVEL_RE.findall(output or ""):
+        value = float(raw) if "inf" not in raw else _SILENT_DB
+        levels.append(max(value, _SILENT_DB))
+    if not levels:
+        return None
+    levels.sort()
+    return levels[len(levels) // 20]
+
+
+def measure_noise_floor(path: Path, *, timeout_seconds: float = 1800.0) -> float | None:
+    """Noise floor of *path* in dBFS (None when ffmpeg is missing or unreadable)."""
+    from quill.core.speech.ffmpeg import find_ffmpeg
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    ffmpeg = find_ffmpeg()
+    if ffmpeg is None or not path.is_file():
+        return None
+    try:
+        completed = run_subprocess_safely(
+            build_noise_floor_command(ffmpeg, path), timeout_seconds=timeout_seconds
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return parse_noise_floor((completed.stdout or "") + (completed.stderr or ""))
+
+
+def acx_check_from_measurement(
+    measured: dict[str, str], noise_floor_db: float | None = None
+) -> AcxCheck:
+    """Build an :class:`AcxCheck` from parsed loudnorm-analysis JSON (pure).
+
+    ``noise_floor_db`` is the separately measured room-tone level. Without it the
+    noise criterion is reported as not measured rather than judged from
+    ``input_thresh`` (loudnorm's gate, ~10 LU under the programme: #3332).
+    """
 
     def _f(key: str, fallback: float = -99.0) -> float:
         try:
@@ -328,9 +393,8 @@ def acx_check_from_measurement(measured: dict[str, str]) -> AcxCheck:
 
     lufs = _f("input_i")
     peak = _f("input_tp")
-    # input_thresh is loudnorm's gating threshold; it approximates the noise
-    # floor well enough for a compliance report.
-    noise = _f("input_thresh")
+    noise_measured = noise_floor_db is not None
+    noise = noise_floor_db if noise_floor_db is not None else _SILENT_DB
     return AcxCheck(
         integrated_lufs=lufs,
         true_peak_db=peak,
@@ -338,6 +402,7 @@ def acx_check_from_measurement(measured: dict[str, str]) -> AcxCheck:
         loudness_ok=abs(lufs - ACX_LUFS_TARGET) <= ACX_LUFS_RANGE,
         peak_ok=peak <= ACX_PEAK_MAX,
         noise_ok=noise <= ACX_NOISE_MAX,
+        noise_measured=noise_measured,
     )
 
 
@@ -362,4 +427,4 @@ def acx_check_file(path: Path, *, timeout_seconds: float = 1800.0) -> AcxCheck |
     measured = parse_loudnorm_json(completed.stderr or "")
     if measured is None:
         return None
-    return acx_check_from_measurement(measured)
+    return acx_check_from_measurement(measured, measure_noise_floor(path))

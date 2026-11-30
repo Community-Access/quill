@@ -66,6 +66,8 @@ PROMPT_UNSUPPORTED = (
     "This engine does not take an initial prompt, so the prompt was not used; "
     "your words in My Words and Phrases still correct the text."
 )
+#: Said when the file held no recognised speech (silence, music).
+NO_SPEECH_FOUND = "No speech was found in this recording."
 _TIER_ACCURACY = {"Lightweight": "medium", "Balanced": "high", "High accuracy": "highest"}
 
 FileRunner = Callable[[Any, Callable[[float | None, float], None], Callable[[], bool]], Any]
@@ -365,6 +367,11 @@ class SherpaSharedProvider:
         transcript: Any, request: TranscriptionRequest, warnings: list[str]
     ) -> tuple[TranscriptionSegment, ...]:
         paragraphs = list(transcript.paragraphs)
+        if not paragraphs:
+            # A silent or music-only file: the silence-safe models emit nothing.
+            # An empty result with a warning, not a strict-zip ValueError (#3349).
+            warnings.append(NO_SPEECH_FOUND)
+            return ()
         ends = [p.start for p in paragraphs[1:]] + [float(transcript.audio_seconds)]
         spans = [(p.start, max(p.start, end)) for p, end in zip(paragraphs, ends, strict=True)]
         labels = [""] * len(spans)
