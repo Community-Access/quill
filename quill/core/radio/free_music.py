@@ -47,6 +47,7 @@ from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.radio import directory_cache
 from quill.core.radio.models import RadioStation
+from quill.core.url_guard import web_url
 
 _TIMEOUT_SECONDS = 20.0
 _MAX_BYTES = 4_000_000
@@ -452,7 +453,7 @@ def parse_ccmixter(json_text: str) -> list[RadioStation]:
         for entry in upload.get("files", []) or []:
             if not isinstance(entry, dict):
                 continue
-            url = str(entry.get("download_url", "")).strip()
+            url = web_url(str(entry.get("download_url", "")))
             if url.lower().endswith((".mp3", ".ogg", ".flac", ".m4a")):
                 audio = url
                 break

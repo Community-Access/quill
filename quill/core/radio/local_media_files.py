@@ -224,17 +224,24 @@ def _resolve(line: str, base_dir: Path) -> str:
     if lowered.startswith("file:"):
         parsed = urlparse(text)
         local = unquote(parsed.path)
-        if parsed.netloc:  # file://server/share/x.mp3
-            local = f"//{parsed.netloc}{local}"
-        elif len(local) > 2 and local[0] == "/" and local[2] == ":":  # /C:/Music
+        if parsed.netloc and parsed.netloc.lower() != "localhost":
+            # file://server/share/x.mp3: statting it makes Windows send the
+            # user's NTLM hash to that server (review #3609).
+            return ""
+        if len(local) > 2 and local[0] == "/" and local[2] == ":":  # /C:/Music
             local = local[1:]
-        return str(Path(local))
+        return _not_unc(str(Path(local)))
     if "://" in text:
         return ""  # a stream address: Import Stations is where those go
     candidate = Path(text)
     if not candidate.is_absolute():
         candidate = base_dir / candidate
-    return os.path.normpath(str(candidate))
+    return _not_unc(os.path.normpath(str(candidate)))
+
+
+def _not_unc(path: str) -> str:
+    """*path*, or "" for a network (UNC) path: touching one leaks the NTLM hash."""
+    return "" if path.startswith(("\\\\", "//")) else path
 
 
 def _extinf(line: str) -> tuple[int, str]:
