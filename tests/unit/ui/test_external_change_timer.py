@@ -169,3 +169,33 @@ def test_lite_preferences_carry_the_four_settings_and_the_way_back(
     assert settings.external_change_auto_reload_when_clean is True
     assert settings.external_change_always_keep == []
     assert spoken == ["1 remembered file-format answer will be forgotten when you press OK."]
+
+
+@pytest.mark.machine_global
+def test_lite_preferences_make_ai_consent_durable_at_once(
+    application: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3165: granting or withdrawing AI consent saves then, whatever OK/Cancel does."""
+    from quill.apps import lite_preferences
+    from quill.core.ai.gateway_privacy import AGREEMENT_VERSION
+    from quill.core.lite.settings import Settings
+    from quill.ui import hosted_ai_dialogs
+
+    settings = Settings()
+    saved: list[int] = []
+    monkeypatch.setattr(hosted_ai_dialogs, "ask_ai_privacy_agreement", lambda _p: True)
+
+    def toggle_then_cancel(dialog: Any, _label: str) -> int:
+        box = _find(dialog, wx.CheckBox, "Use QUILL's free AI help")
+        for ticked in (True, False, True):
+            event = wx.CommandEvent(wx.wxEVT_CHECKBOX, box.GetId())
+            event.SetInt(int(ticked))  # Command() sets the box from the event
+            box.Command(event)
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(lite_preferences, "show_modal_dialog", toggle_then_cancel)
+    lite_preferences.edit_preferences(
+        None, settings, save=lambda: saved.append(settings.ai_privacy_accepted_version)
+    )
+    application.Yield()
+    assert saved == [AGREEMENT_VERSION, 0, AGREEMENT_VERSION]

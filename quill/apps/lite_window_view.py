@@ -118,6 +118,7 @@ class DocumentViewCommandsMixin:
             areas=AREAS,
             profiles=PROFILES,
             announce=self._announce,
+            save=self.app.save_settings,
         )
         self.control.SetFocus()
         if not result.changed:

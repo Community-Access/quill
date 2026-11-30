@@ -36,6 +36,7 @@ from typing import Any, NamedTuple
 import wx
 
 from quill.apps.lite_dialogs import _stack
+from quill.apps.lite_preferences_ai import add_ai_consent_row
 from quill.apps.lite_preferences_collector import CollectorSavePrefs
 from quill.apps.lite_preferences_files import FileChangePrefs
 from quill.apps.lite_preferences_note_cue import NoteLineCuePrefs
@@ -87,6 +88,7 @@ def edit_preferences(
     areas: Sequence[AppArea] = (),
     profiles: Sequence[AppProfile] = (),
     announce: Callable[[str], None] | None = None,
+    save: Callable[[], object] | None = None,
 ) -> PreferencesResult:
     """Edit the settings that have no menu item of their own.
 
@@ -105,6 +107,11 @@ def edit_preferences(
     the app on and off in one move, and the second half of
     :class:`PreferencesResult` says whether it did. Given none of them the
     window is exactly what it was.
+
+    *save*, when given, is called the moment consent is granted or withdrawn:
+    that one setting takes effect at once, so it must also be durable at once
+    (a withdrawal that only lived in memory came back from disk after a crash,
+    and Cancel never undid it).
     """
     dialog = wx.Dialog(parent, title="Preferences", style=wx.DEFAULT_DIALOG_STYLE)
     root = wx.BoxSizer(wx.VERTICAL)
@@ -467,44 +474,7 @@ def edit_preferences(
     # It is here as well as there because "where do I turn that off again" is a
     # question people answer by opening Preferences, whatever the app's own
     # opinion about where the switch lives.
-    from quill.core.ai.gateway_privacy import AGREEMENT_VERSION, SUMMARY, is_accepted
-
-    ai_accepted = is_accepted(int(getattr(settings, "ai_privacy_accepted_version", 0)))
-    ai_check = wx.CheckBox(dialog, label="Use QUILL's free A&I help")
-    ai_check.SetValue(ai_accepted)
-    ai_check.SetHelpText(SUMMARY + " Turning this on shows the full agreement first.")
-    root.Add(ai_check, 0, wx.ALL, _PAD)
-
-    ai_note = wx.StaticText(dialog, label=SUMMARY)
-    root.Add(ai_note, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
-
-    def _toggle_ai(_event: wx.CommandEvent) -> None:
-        """Checking it asks; unchecking it withdraws, and both take effect at once.
-
-        Not deferred to OK like the rest of this window. The other controls here
-        are preferences and a preference can wait; this is consent, and consent
-        recorded because somebody pressed OK on an unrelated dialog is consent
-        of a worse kind. Cancelling the agreement puts the check mark back where it
-        was rather than leaving a box that claims something untrue.
-        """
-        from quill.ui.hosted_ai_dialogs import ask_ai_privacy_agreement
-
-        speak = announce or (lambda _message: None)
-        if not ai_check.GetValue():
-            settings.ai_privacy_accepted_version = 0
-            speak("AI help is off. Nothing is sent anywhere.")
-            return
-        if ask_ai_privacy_agreement(dialog):
-            settings.ai_privacy_accepted_version = AGREEMENT_VERSION
-            return
-        # The check mark goes back by itself, and a checkbox changed in code is not a
-        # checkbox the reader announces -- so this is the one door where
-        # declining has to be spoken. It says what the box now says, not
-        # "cancelled": the state is the part that cannot be heard.
-        ai_check.SetValue(False)
-        speak("AI help stays off. Nothing is sent anywhere.")
-
-    ai_check.Bind(wx.EVT_CHECKBOX, _toggle_ai)
+    add_ai_consent_row(dialog, root, settings, announce=announce, save=save, pad=_PAD)
 
     file_prefs = FileChangePrefs(dialog, root, settings, announce=announce, pad=_PAD)
     if hasattr(parent, "cmd_toggle_notepad_replacement"):  # quill/ui/text_editor_prefs.py
