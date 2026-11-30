@@ -267,7 +267,7 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
         self._announce(f"Downloading {Path(result.path).name} from GitHub")
         threading.Thread(  # GATE-40-OK: GitHub open worker; bounded by size.
             target=self._open_worker,
-            args=(provider, result, identity),
+            args=(contextlib.closing(provider), result, identity),
             daemon=True,
         ).start()
 
