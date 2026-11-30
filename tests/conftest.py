@@ -847,7 +847,9 @@ def _real_outputs_only_for_machine_global(
     real_output_guard.quiet_launch_update_checks(monkeypatch)
     if request.node.get_closest_marker("machine_global") is not None:
         real_output_guard.restore_originals(monkeypatch)
+        worker_before = real_output_guard.speech_worker_started()
         yield
+        real_output_guard.settle_speech_worker(worker_before)
         return
     real_output_guard.drop_real_voice()
     real_output_guard.take_violations()  # a previous test's leftovers are not ours
