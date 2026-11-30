@@ -23,11 +23,13 @@ from pathlib import Path
 
 from .speech.formatters import to_markdown, to_plain_text, to_srt, to_vtt
 from .speech.provider import TranscriptionResult
+from .storage import write_text_atomic
 from .watch_actions import (
     WatchActionOutcome,
     WatchItem,
     _BaseAction,
     _humanize_action_error,
+    free_target,
 )
 
 logger = logging.getLogger(__name__)
@@ -73,9 +75,9 @@ def _maybe_make_action_document(
         text, error = run_action_by_id(transcript, action_id, backend)
         if error or not (text and text.strip()):
             return f" (could not create the {action_id} document)"
-        target = source_path.with_name(f"{source_path.stem}-{action_id}.md")
+        target = free_target(source_path.with_name(f"{source_path.stem}-{action_id}.md"))
         body = text if text.endswith("\n") else text + "\n"
-        target.write_text(body, encoding="utf-8")
+        write_text_atomic(target, body)
     except Exception:  # noqa: BLE001 - never fail the transcript over the action
         logger.exception("Transcript action %r failed for %s", action_id, source_path)
         return " (the AI action failed — kept the transcript)"
@@ -207,9 +209,9 @@ class WhispererTranscribeAction(_BaseAction):
         body, ext = _render_transcript(result, str(options.get("output_format", "txt")))
         if not body.endswith("\n"):
             body += "\n"
-        target = path.with_suffix(ext)
+        target = free_target(path.with_suffix(ext))
         try:
-            target.write_text(body, encoding="utf-8")
+            write_text_atomic(target, body)
         except OSError as error:
             return WatchActionOutcome.failed(f"Could not write transcript: {error}")
         extra = _maybe_make_action_document(path, to_plain_text(result), options)
@@ -309,10 +311,10 @@ class CloudTranscribeAction(_BaseAction):
             logger.exception("Cloud transcription crashed for %s", path)
             return WatchActionOutcome.failed(_humanize_action_error(self.action_id, exc))
 
-        target = path.with_suffix(self.output_suffix)
+        target = free_target(path.with_suffix(self.output_suffix))
         body = transcript if transcript.endswith("\n") else transcript + "\n"
         try:
-            target.write_text(body, encoding="utf-8")
+            write_text_atomic(target, body)
         except OSError as exc:
             return WatchActionOutcome.failed(f"Could not write transcript: {exc}")
 

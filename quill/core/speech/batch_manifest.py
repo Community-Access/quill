@@ -14,7 +14,7 @@ import io
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from quill.core.storage import write_json_atomic
+from quill.core.storage import write_json_atomic, write_text_atomic
 
 if TYPE_CHECKING:
     from quill.core.speech.batch_export import BatchFileResult
@@ -44,5 +44,5 @@ def write_manifest(output_folder: Path, results: list[BatchFileResult]) -> tuple
     writer.writeheader()
     writer.writerows(rows)
     csv_path = output_folder / "manifest.csv"
-    csv_path.write_text(buffer.getvalue(), encoding="utf-8", newline="")
+    write_text_atomic(csv_path, buffer.getvalue())
     return json_path, csv_path
