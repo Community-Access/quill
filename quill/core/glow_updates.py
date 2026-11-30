@@ -6,7 +6,10 @@ and apply a newer GLOW engine without waiting for a full QUILL release. It mirro
 the trust model of :mod:`quill.core.updates`:
 
 * every URL is HTTPS and host-allow-listed (reused validation),
-* the manifest is HMAC-signed and verified before any download,
+* the manifest carries an Ed25519 signature, verified against the pinned
+  feed public key (``quill/core/feed-pub.key``) before any download; there is
+  no shared secret and no fallback: an unsigned or unverifiable manifest is
+  rejected (fail closed),
 * every wheel is SHA-256 verified before it is installed,
 * nothing is fetched or installed without the caller's explicit consent.
 
@@ -28,6 +31,7 @@ Honesty notes:
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -51,8 +55,13 @@ from quill.core.updates import (
 DEFAULT_GLOW_MANIFEST_URL = (
     "https://community-access.github.io/quill/updates/.glow-update-feed-v1.json"
 )
-_GLOW_SIGNATURE_SALT = "quill-glow-update-signature-v1"
-_GLOW_MANIFEST_KEY_ENV = "QUILL_GLOW_UPDATE_MANIFEST_KEY"
+# Wheels may only come from the project's own publishing locations, never from
+# any github.com path (that would include any user's repository).
+_ALLOWED_WHEEL_URL_PREFIXES = (
+    "https://community-access.github.io/quill/updates/",
+    "https://github.com/community-access/quill/releases/download/",
+)
+_PIP_TIMEOUT_SECONDS = 600.0
 
 # A command runner is ``(args) -> returncode``. The default shells out to the
 # current interpreter's pip; tests inject a fake so installs stay hermetic.
@@ -154,6 +163,8 @@ def parse_glow_manifest(payload: str) -> GlowUpdateManifest:
         if not _WHEEL_FILENAME.fullmatch(wheel.filename):
             raise ValueError(f"GLOW wheel filename is not a plain wheel name: {wheel.filename!r}")
         _validate_remote_url(wheel.url)
+        if not wheel.url.lower().startswith(_ALLOWED_WHEEL_URL_PREFIXES):
+            raise ValueError(f"GLOW wheel URL is not a QUILL publishing location: {wheel.url!r}")
         wheels.append(wheel)
     manifest = GlowUpdateManifest(
         version=str(raw.get("version", "")).strip(),
@@ -173,9 +184,8 @@ def parse_glow_manifest(payload: str) -> GlowUpdateManifest:
 _WHEEL_FILENAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.whl")
 
 
-def verify_glow_manifest_signature(manifest: GlowUpdateManifest) -> bool:
-    """Constant-time HMAC-SHA256 check over the manifest's canonical form."""
-    canonical = json.dumps(
+def _canonical_glow_manifest(manifest: GlowUpdateManifest) -> str:
+    return json.dumps(
         {
             "component": manifest.component,
             "notes": manifest.notes,
@@ -189,9 +199,45 @@ def verify_glow_manifest_signature(manifest: GlowUpdateManifest) -> bool:
         separators=(",", ":"),
         sort_keys=True,
     )
-    key = os.getenv(_GLOW_MANIFEST_KEY_ENV, _GLOW_SIGNATURE_SALT).encode("utf-8")
-    expected = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(manifest.signature, expected)
+
+
+def _glow_public_key_b64() -> str:
+    """The pinned feed-signing public key (base64); shared with the main update feed."""
+    from quill.core.updates import _feed_public_key_b64
+
+    return _feed_public_key_b64()
+
+
+def glow_manifest_signature(manifest: GlowUpdateManifest, signing_key_b64: str) -> str:
+    """Publisher side: Ed25519-sign the canonical manifest (base64 seed in, base64 out)."""
+    from nacl import signing as nacl_signing
+
+    key = nacl_signing.SigningKey(base64.b64decode(signing_key_b64.strip()))
+    signed = key.sign(_canonical_glow_manifest(manifest).encode("utf-8"))
+    return base64.b64encode(signed.signature).decode("ascii")
+
+
+def verify_glow_manifest_signature(manifest: GlowUpdateManifest) -> bool:
+    """Verify the manifest's Ed25519 signature against the pinned public key.
+
+    Fails closed: a missing key, a missing PyNaCl, or any malformed input is
+    treated as a bad signature, never waved through. There is no shared secret
+    and no environment override, so nothing in the shipped source can forge it.
+    """
+    try:
+        from nacl import signing as nacl_signing
+
+        pub_b64 = _glow_public_key_b64()
+        if not pub_b64:
+            return False
+        verify_key = nacl_signing.VerifyKey(base64.b64decode(pub_b64))
+        verify_key.verify(
+            _canonical_glow_manifest(manifest).encode("utf-8"),
+            base64.b64decode(manifest.signature, validate=True),
+        )
+        return True
+    except Exception:  # noqa: BLE001 - any failure to verify means "not verified"
+        return False
 
 
 def check_for_glow_update(
@@ -253,7 +299,14 @@ def download_glow_wheels(
 
 
 def _default_runner(args: Sequence[str]) -> int:
-    completed = subprocess.run(list(args), check=False)
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    try:
+        completed = run_subprocess_safely(list(args), timeout_seconds=_PIP_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError("pip did not finish in time") from error
+    except (OSError, ValueError) as error:
+        raise RuntimeError(f"pip could not be started: {error}") from error
     return completed.returncode
 
 
@@ -375,6 +428,7 @@ __all__ = [
     "fetch_glow_manifest",
     "parse_glow_manifest",
     "verify_glow_manifest_signature",
+    "glow_manifest_signature",
     "check_for_glow_update",
     "download_glow_wheels",
     "install_glow_wheels",
