@@ -61,6 +61,7 @@ EXPORT_ONLY_SUFFIXES: frozenset[str] = frozenset({
     ".xlsx",
     ".sqlite",
     ".db",
+    ".ipynb",  # opens as a Markdown summary of the cells; saving that would destroy the notebook
 })
 
 

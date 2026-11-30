@@ -36,12 +36,15 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import shutil
+import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from quill.core.error_codes import CodedError
+from quill.core.storage import write_text_atomic
 from quill.core.windows_dictation.words_file import Entry, WordsFile, parse_words, render_words
 
 __all__ = [
@@ -158,9 +161,9 @@ def export_words(words: WordsFile, path: Path) -> int:
     """
     if path.suffix.lower() == ".csv":
         # A byte-order mark so a spreadsheet reads accented names correctly.
-        path.write_text(render_csv(words), encoding="utf-8-sig", newline="")
+        write_text_atomic(path, render_csv(words), encoding="utf-8-sig", newline="")
     else:
-        path.write_text(render_words(words), encoding="utf-8", newline="\n")
+        write_text_atomic(path, render_words(words), newline="\n")
     return len(words.entries())
 
 
@@ -274,5 +277,15 @@ def back_up(path: Path) -> Path | None:
     if not path.is_file():
         return None
     backup = path.with_name(BACKUP_NAME)
-    shutil.copyfile(path, backup)
+    # Copy beside the target and swap in (#2449): a crash mid-copy must not
+    # replace the previous good backup with half a file.
+    fd, raw = tempfile.mkstemp(prefix=f".{BACKUP_NAME}.", suffix=".tmp", dir=backup.parent)
+    os.close(fd)
+    temp = Path(raw)
+    try:
+        shutil.copyfile(path, temp)
+        os.replace(temp, backup)
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
     return backup

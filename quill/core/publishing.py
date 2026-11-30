@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ipaddress
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -727,23 +728,22 @@ def _validate_endpoint_security(site_url: str) -> str | None:
 
 
 def _is_local_host(hostname: str) -> bool:
+    """True only for ``localhost`` names and literal loopback/private addresses.
+
+    Parsed as an address, never matched by prefix: ``10.evil.com`` and
+    ``127.0.0.1.evil.net`` are public DNS names, and plain http to them would
+    send the WordPress application password in the clear.
+    """
     if not hostname:
         return False
-    if hostname in {"localhost", "::1"}:
+    host = hostname.strip("[]").lower()
+    if host == "localhost" or host.endswith(".localhost"):
         return True
-    if hostname.endswith(".localhost"):
-        return True
-    if hostname.startswith("127."):
-        return True
-    if hostname.startswith("10.") or hostname.startswith("192.168."):
-        return True
-    if hostname.startswith("172."):
-        try:
-            second_octet = int(hostname.split(".")[1])
-        except (IndexError, ValueError):
-            return False
-        return 16 <= second_octet <= 31
-    return False
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private
 
 
 def _display_host(site_url: str) -> str:

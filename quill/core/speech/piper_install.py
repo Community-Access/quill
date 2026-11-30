@@ -311,7 +311,7 @@ def _extract_piper_from_zip(zip_path: Path, dest_dir: Path) -> Path:
                 rel = parts[1]
                 out_path = dest_dir / rel
                 # Zip-slip guard: reject any path that escapes dest_dir.
-                if not str(out_path.resolve()).startswith(str(dest_resolved)):
+                if not out_path.resolve().is_relative_to(dest_resolved):
                     continue
                 if member.endswith("/"):
                     out_path.mkdir(parents=True, exist_ok=True)

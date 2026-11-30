@@ -12,6 +12,10 @@ from __future__ import annotations
 import fnmatch
 from pathlib import Path
 
+#: Sidecars the batch run itself writes next to the sources; reading them back
+#: would narrate a dry-run preview, a second copy of the text or a timing table.
+_OUTPUT_SIDECAR_SUFFIXES = (".spoken.txt", ".preview.txt", ".chapters.txt")
+
 
 def _split_globs(patterns: str) -> list[str]:
     """Split a ``;``/``,``-separated glob list into individual patterns."""
@@ -57,6 +61,8 @@ def discover_files(
 
     kept: list[Path] = []
     for path in found:
+        if path.name.lower().endswith(_OUTPUT_SIDECAR_SUFFIXES):
+            continue
         if includes and not _matches_any(path, folder, includes):
             continue
         if excludes and _matches_any(path, folder, excludes):

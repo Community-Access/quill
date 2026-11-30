@@ -136,7 +136,7 @@ Type: filesandordirs; Name: "{app}\python"
 ; needed now that migration protects the data.
 
 [Files]
-Source: "..\portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "docs\QUILL-PRD.md,tools\nodejs\*,tools\speech\piper\*,tools\speech\dectalk\*,_tool-download\*,_speech-download\*,*\__pycache__\*,tools\pandoc\*,tools\speech\espeak-ng\*,tools\speech\whispercpp\*,vendor\braille-pack\*,kokoro-models\*,speech-models-bundled\whispercpp\*,speech-models-bundled\piper\*,wheels\kokoro\*,wheels\faster-whisper\*,wheels\vosk\*,wheels\mp3\*"
+Source: "..\portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "docs\QUILL-PRD.md,tools\speech\piper\*,tools\speech\dectalk\*,_tool-download\*,_speech-download\*,*\__pycache__\*,tools\pandoc\*,tools\speech\espeak-ng\*,tools\speech\whispercpp\*,vendor\braille-pack\*,kokoro-models\*,speech-models-bundled\whispercpp\*,speech-models-bundled\piper\*,wheels\kokoro\*,wheels\faster-whisper\*,wheels\vosk\*,wheels\mp3\*"
 ; Only Quill's core bundle is installed. Every optional component --
 ; Pandoc, Piper, Node.js, the braille pack, whisper.cpp, Kokoro,
 ; and eSpeak-NG -- is fetched on demand to %APPDATA%\Quill (verified,
@@ -976,6 +976,35 @@ end;
 // INSIDE the folder the uninstaller deletes, so it must be read first --
 // otherwise the custom directory is silently orphaned on 'remove all data'.
 // JSON stores backslashes doubled, so they are collapsed after extraction.
+// Win32 UTF-8 decode (CP_UTF8 = 65001); Inno's String(AnsiString) would
+// use the ANSI code page instead.
+function MultiByteToWideChar(CodePage: Cardinal; Flags: Cardinal; Src: AnsiString; SrcLen: Integer; Dst: String; DstLen: Integer): Integer;
+  external 'MultiByteToWideChar@kernel32.dll stdcall';
+
+function Utf8ToString(const Raw: AnsiString): String;
+var
+  N: Integer;
+begin
+  Result := '';
+  if Length(Raw) = 0 then
+    Exit;
+  N := MultiByteToWideChar(65001, 0, Raw, Length(Raw), Result, 0);
+  if N <= 0 then
+  begin
+    Result := String(Raw);
+    Exit;
+  end;
+  SetLength(Result, N);
+  MultiByteToWideChar(65001, 0, Raw, Length(Raw), Result, N);
+end;
+
+// JSON writes a backslash in a path as a doubled backslash.
+function JsonUnescape(const S: String): String;
+begin
+  Result := S;
+  StringChangeEx(Result, '\\', '\', True);
+end;
+
 function ReadCustomDataDir(): String;
 var
   ModeFile: String;
@@ -989,7 +1018,9 @@ begin
     Exit;
   if not LoadStringFromFile(ModeFile, Raw) then
     Exit;
-  S := String(Raw);
+  // write_json_atomic writes UTF-8: decode it as such, not as the ANSI code
+  // page, or a path with an accented letter never matches DirExists.
+  S := Utf8ToString(Raw);
   // Only honour an explicit custom mode; appdata/portable have no path.
   if Pos('"custom"', S) = 0 then
     Exit;
@@ -1009,8 +1040,39 @@ begin
   if Q = 0 then
     Exit;
   S := Copy(S, 1, Q - 1);
-  StringChangeEx(S, '\\', '\', True);
-  Result := S;
+  Result := JsonUnescape(S);
+end;
+
+// A custom data folder is the user's, often a Dropbox or OneDrive root that
+// holds their own files. Remove only the entries QUILL itself creates in it
+// and never the folder, so nothing QUILL did not make is deleted (and a sync
+// client has nothing to propagate). Names are '|'-separated.
+function RemoveQuillOwnedEntries(Dir: String): Boolean;
+var
+  Names, Name, Path: String;
+  P: Integer;
+begin
+  Result := False;
+  Names := 'QuillVille|agents|ai|ai-activity|ai_audio_settings.json|audio-studio-recent-audiobooks.json|audio-studio-recent-source-folders.json|autosave|backups|bookmarks.json|browser-preview|browser-reader|cache|comtypes_gen|converter|crash-reports|custom-profiles.json|diagnostics|dictionaries|engine-packs|features.json|github-temp|github_documents|github_inbox_rules.json|header_footer.json|inbox|installed.json|ipc|keyboard-shortcuts|keymap.json|keys.enc|kokoro-models|library|logs|macros.json|media_bookmarks.json|menu_customization.json|mobi-pictures|models|new-install-marker-consumed.json|ocr|ocr_jobs|palette-usage.json|piper-models|podcast-chapter-ai|podcast-clips.json|podcasts|prompts.json|radio|radio_recordings|recent-pinned.json|recent.json|recovery|recovery_state.json|restore_points|running.pid|safety|scribe|search-history.json|sessions|settings.json|shared|skills|speech|speech-engine|speech-models|speech-providers|speech-settings.json|spell|ssh|ssh-temp|sticky-notes.json|studio-capture-ai.json|studio-capture-workspaces.json|studio-captures|studio-descriptions|tools|trusted_locations.json|undo|unlock_codes.json|updates|user-guide|vendor|voice-blacklist.json|watch|webview2|whats-new|storage-mode.json|pending-data-location.json|data-location-migration-notice.json|pending-legacy-import.json|legacy-import-declined.json' + '|';
+  while Names <> '' do
+  begin
+    P := Pos('|', Names);
+    Name := Copy(Names, 1, P - 1);
+    Names := Copy(Names, P + 1, Length(Names));
+    if Name = '' then
+      Continue;
+    Path := AddBackslash(Dir) + Name;
+    if DirExists(Path) then
+    begin
+      if DelTree(Path, True, True, True) then
+        Result := True;
+    end
+    else if FileExists(Path) then
+    begin
+      if DeleteFile(Path) then
+        Result := True;
+    end;
+  end;
 end;
 
 function NormalizedDir(Dir: String): String;
@@ -1128,7 +1190,7 @@ begin
     // Read the custom-location pointer BEFORE DataDir is deleted below.
     CustomDir := ReadCustomDataDir();
     HasCustom := (CustomDir <> '') and IsSafeCustomDataDir(CustomDir);
-    if DirExists(DataDir) or HasCustom then
+    if (DirExists(DataDir) or HasCustom) and not UninstallSilent then
     begin
       Prompt := 'Also remove your Quill data?' + #13#10 + #13#10 +
                 'This deletes your settings, dictionaries, autosaves, backups,' + #13#10 +
@@ -1136,14 +1198,14 @@ begin
       if DirExists(DataDir) then
         Prompt := Prompt + #13#10 + DataDir;
       if HasCustom then
-        Prompt := Prompt + #13#10 + CustomDir;
+        Prompt := Prompt + #13#10 + CustomDir + ' (only the files Quill created; the folder and anything else in it stay)';
       Prompt := Prompt + #13#10 + #13#10 +
                 'Choose No to keep your documents and settings for a future' + #13#10 +
                 'reinstall. Choose Yes to remove everything.';
-      if MsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      if SuppressibleMsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       begin
         if HasCustom then
-          DelTree(CustomDir, True, True, True);
+          RemoveQuillOwnedEntries(CustomDir);
         if DirExists(DataDir) then
           DelTree(DataDir, True, True, True);
       end;

@@ -119,8 +119,7 @@ def apply_listbox_activation(listbox: object, handler: Callable[[object], None])
     from quill.core.type_ahead import TypeAheadBuffer
 
     listbox.Bind(wx.EVT_LISTBOX_DCLICK, handler)
-    # Typing a row's name moves to it, spaces and all; Space opens the row only
-    # when no name is being typed (quill/core/type_ahead.py, 2026-10-16).
+    # Typing a name moves to the row; Space opens it only when none is being typed.
     typing = TypeAheadBuffer(open_suppression=0.0)
 
     def _on_key(event: object) -> None:
@@ -128,7 +127,8 @@ def apply_listbox_activation(listbox: object, handler: Callable[[object], None])
         if code == wx.WXK_SPACE and typing.typing(time.monotonic()):
             event.Skip()  # part of the name: EVT_CHAR carries it to _on_char
             return
-        has_selection = listbox.GetSelection() != wx.NOT_FOUND
+        marking = code == wx.WXK_SPACE and event.HasAnyModifiers()  # Ctrl/Shift+Space marks rows
+        has_selection = listbox.GetSelection() != wx.NOT_FOUND and not marking
         if has_selection and code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
             typing.reset()
             handler(event)

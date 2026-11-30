@@ -50,7 +50,6 @@ from quill.core.reveal_nav import (
     move_line,
     move_word,
     region_source,
-    splice_region,
 )
 from quill.ui.spoken_name import set_spoken_name
 
@@ -361,8 +360,13 @@ class RevealCodesPane:
         editor = getattr(self._host, "editor", None)
         if editor is not None and new_text != original:
             try:
-                markup = str(editor.GetValue())
-                editor.SetValue(splice_region(markup, region, new_text))
+                from quill.ui.atomic_edit import replace_as_one_undo
+
+                # Replace only the region: SetValue would wipe the undo history.
+                length = len(str(editor.GetValue()))
+                start = max(0, min(region.markup_start, length))
+                end = max(start, min(region.markup_end, length))
+                replace_as_one_undo(editor, start, end, new_text)
                 editor.SetInsertionPoint(region.markup_start + len(new_text))
             except Exception:  # noqa: BLE001
                 pass

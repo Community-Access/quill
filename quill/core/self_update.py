@@ -30,6 +30,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import uuid
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -125,6 +126,10 @@ def build_apply_update_script(
     data_dir = install_dir / data_dirname
     lines = [
         "@echo off",
+        # cmd reads a batch file in the console's OEM code page, not UTF-8, and
+        # the script is written as UTF-8 (#2319): without this a profile or
+        # install path with an accent ("José") is mojibake and nothing applies.
+        "@chcp 65001 >nul",
         "setlocal",
         # Put the real Windows tools first so tasklist/find/robocopy/ping/
         # powershell always resolve to System32, never a shadowing copy earlier
@@ -356,8 +361,24 @@ def stage_portable_update(zip_path: Path, staging_root: Path, *, exe_name: str) 
     raise SelfUpdateError(f"The downloaded update does not contain {exe_name}; not applying it.")
 
 
+def _remove_stale_helpers(helper_dir: Path, *, max_age_seconds: float = 86400.0) -> None:
+    """Delete ``apply-update-*.bat`` left over for more than a day (best effort)."""
+    import time
+
+    cutoff = time.time() - max_age_seconds
+    try:
+        for old in helper_dir.glob("apply-update-*.bat"):
+            try:
+                if old.stat().st_mtime < cutoff:
+                    old.unlink()
+            except OSError:
+                continue
+    except OSError:
+        return
+
+
 def write_and_launch_helper(script_text: str, helper_dir: Path) -> Path:
-    """Write ``apply-update.bat`` into ``helper_dir`` and launch it detached.
+    """Write ``apply-update-<pid>-<id>.bat`` into ``helper_dir`` and launch it detached.
 
     ``helper_dir`` MUST be outside the install directory (the system temp dir),
     so overwriting the install never clobbers the running helper. Launched with
@@ -365,7 +386,11 @@ def write_and_launch_helper(script_text: str, helper_dir: Path) -> Path:
     without popping a terminal.
     """
     helper_dir.mkdir(parents=True, exist_ok=True)
-    helper = helper_dir / "apply-update.bat"
+    _remove_stale_helpers(helper_dir)
+    # A name of its own (#2322): an "update when I close" helper lives for hours,
+    # and cmd reads a batch file by byte offset, so a second update rewriting one
+    # shared file would splice two scripts together under the first.
+    helper = helper_dir / f"apply-update-{os.getpid()}-{uuid.uuid4().hex[:8]}.bat"
     helper.write_text(script_text, encoding="utf-8")
     creationflags = 0
     if os.name == "nt":
@@ -460,6 +485,18 @@ def running_channel() -> str:
         return ""
 
 
+def _probe_writable(folder: Path) -> bool:
+    """True when a file can be created and removed in ``folder``."""
+    import tempfile
+
+    try:
+        with tempfile.NamedTemporaryFile(dir=folder, prefix=".quill-write-test-"):
+            pass
+    except OSError:
+        return False
+    return True
+
+
 def begin_self_update(
     *,
     download_path: Path,
@@ -482,12 +519,53 @@ def begin_self_update(
     app running. On success the caller closes the window; the helper waits for
     this process to exit before applying anything.
     """
+    try:
+        _begin_self_update(
+            download_path=download_path,
+            portable=portable,
+            app_data_dir=app_data_dir,
+            pid=pid,
+            when=when,
+            channel=channel,
+            version=version,
+            current_version=current_version,
+        )
+    except OSError as exc:
+        # A read-only data or updates folder is a plain sentence, not an
+        # unhandled exception in a UI callback (#2321).
+        raise SelfUpdateError(
+            f"A file could not be written ({exc.strerror or exc}). "
+            "Check that the app's data folder is not read-only."
+        ) from exc
+
+
+def _begin_self_update(
+    *,
+    download_path: Path,
+    portable: bool,
+    app_data_dir: Path,
+    pid: int | None,
+    when: str,
+    channel: str | None,
+    version: str,
+    current_version: str,
+) -> None:
     import tempfile
 
     target = install_root_and_exe()
     if target is None:
         raise SelfUpdateError("This is not a packaged build; nothing to update in place.")
     install_dir, exe_path = target
+    # A portable copy is swapped by renaming folders beside it, so both the
+    # install folder's parent and the folder itself must be ours to change.
+    # Probed before anything is staged or the app is asked to close: otherwise
+    # the helper fails after the window is gone and the old version reopens with
+    # no word of why (#2321).
+    if portable and not (_probe_writable(install_dir) and _probe_writable(install_dir.parent)):
+        raise SelfUpdateError(
+            "This copy is in a folder you can't change. Move it to your documents "
+            "folder, or use the installer."
+        )
     updates_dir = app_data_dir / "updates"
     # The helper appends to a log here; cmd cannot create the folder, and a
     # missing folder meant a failed update left no trace at all (2026-09-30).

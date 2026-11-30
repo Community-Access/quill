@@ -25,6 +25,7 @@ has to know the API speaks HTML.
 
 from __future__ import annotations
 
+import urllib.parse
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -280,7 +281,11 @@ def users_in_post(status: object, *, notification_type: str = "") -> list[Accoun
 def lookup_account(instance_url: str, token: str, acct: str) -> Account:
     base = client.normalize_instance_url(instance_url)
     handle = acct.strip().lstrip("@")
-    data = client._http_json("GET", f"{base}/api/v1/accounts/lookup?acct={handle}", token=token)
+    data = client._http_json(
+        "GET",
+        f"{base}/api/v1/accounts/lookup?acct={urllib.parse.quote(handle, safe='@')}",
+        token=token,
+    )
     account = account_from_json(data)
     if account is None:
         raise MastodonError(f"No account found for @{handle}.")

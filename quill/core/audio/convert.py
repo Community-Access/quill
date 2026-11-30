@@ -269,10 +269,14 @@ def _output_path(
 ) -> Path:
     """Compute the destination path for *source* (mirror or flatten under dest)."""
     stem = source.stem
-    name = (
-        filename_template.format(stem=stem, index=index0 + 1, index0=index0, total=total).strip()
-        or stem
-    )
+    try:
+        rendered = filename_template.format(stem=stem, index=index0 + 1, index0=index0, total=total)
+    except (KeyError, IndexError, ValueError):
+        rendered = stem  # a template with an unknown field must not sink the plan
+    # A template must never steer output outside the destination folder.
+    name = rendered.replace("/", "_").replace("\\", "_").strip()
+    if name.strip(".") == "":
+        name = stem
     filename = name + spec.output_extension()
     if flatten or root is None:
         return dest_dir / filename
@@ -296,8 +300,12 @@ def _resolve_conflict(
 
     if not taken(path):
         return path
-    if on_existing is OnExisting.OVERWRITE and path.resolve() not in sources:
-        return path
+    if (
+        on_existing is OnExisting.OVERWRITE
+        and path not in planned
+        and path.resolve() not in sources
+    ):
+        return path  # only a file already on disk; never one an earlier job will write
     if on_existing is OnExisting.SKIP:
         return None
     # RENAME: append " (n)" until free.

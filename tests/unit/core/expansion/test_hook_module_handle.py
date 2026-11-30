@@ -36,3 +36,12 @@ def test_hook_call_has_pointer_sized_prototypes() -> None:
     assert func.restype is ctypes.wintypes.HHOOK
     assert func.argtypes is not None
     assert func.argtypes[2] is ctypes.wintypes.HINSTANCE
+
+
+def test_call_next_hook_takes_a_pointer_sized_lparam() -> None:
+    from quill.platform.windows import expansion_hook
+
+    func = expansion_hook._user32.CallNextHookEx
+    assert func.argtypes is not None
+    assert func.argtypes[3] is ctypes.wintypes.LPARAM
+    assert func.restype is ctypes.c_ssize_t

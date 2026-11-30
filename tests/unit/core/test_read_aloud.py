@@ -1513,3 +1513,35 @@ def test_make_synthesizer_macos_raises_off_darwin() -> None:
     except DocumentSpeechError:
         return
     raise AssertionError("expected DocumentSpeechError off-darwin")
+
+
+def test_stop_then_start_does_not_revive_the_old_reader(monkeypatch) -> None:
+    """#2367: a stopped run must stay stopped when the next run starts."""
+    import threading
+    import time
+
+    spoken: list[str] = []
+    entered = threading.Event()
+
+    def slow_synth(text, output_path, *, voice="", rate=200, volume=1.0) -> None:
+        spoken.append(text)
+        entered.set()
+        time.sleep(0.6)
+        Path(output_path).write_bytes(b"")
+
+    monkeypatch.setattr(read_aloud_module, "synthesize_to_file_with_sapi5", slow_synth)
+    monkeypatch.setattr(read_aloud_module, "sapi5_available", lambda: True)
+    monkeypatch.setattr(read_aloud_module, "_winsound", None)
+
+    controller = ReadAloudController()
+    controller.start("One one. Two two. Three three.", 0, "v")
+    assert entered.wait(2)
+    old = controller._thread
+    controller.stop()
+    controller.start("Preview sample.", 0, "v")
+    new = controller._thread
+    assert old is not None and new is not None
+    old.join(timeout=5)
+    new.join(timeout=5)
+
+    assert spoken == ["One one.", "Preview sample."]

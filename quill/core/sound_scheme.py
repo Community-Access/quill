@@ -291,6 +291,21 @@ def user_schemes(data_dir: Path) -> list[UserScheme]:
     return found
 
 
+def _is_plain_event_name(event: str) -> bool:
+    """One file-name stem: no separators, drive, stream or parent segment.
+
+    A pack's manifest is untrusted, and an event key holding a parent-relative
+    path would otherwise write outside the scheme folder.
+    """
+    return (
+        bool(event) and event not in {".", ".."} and not any(c in event for c in _BAD_EVENT_CHARS)
+    )
+
+
+#: Characters that make an event key a path, a drive, an NTFS stream or a NUL.
+_BAD_EVENT_CHARS = "/" + chr(92) + ":" + chr(0)
+
+
 def save_scheme(
     draft: SchemeDraft,
     name: str,
@@ -325,6 +340,8 @@ def save_scheme(
             source = draft.source_for(event)
             if source is None:
                 continue  # removed, or a base entry whose file has gone
+            if not _is_plain_event_name(event):
+                raise SchemeError(f"'{event}' is not a sound name this scheme can store.")
             filename = f"{event}{source.suffix.lower() or '.wav'}"
             shutil.copyfile(source, staging / filename)
             events[event] = filename

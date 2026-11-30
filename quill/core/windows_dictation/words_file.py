@@ -29,6 +29,7 @@ window is the editor now. wx-free.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,6 +42,7 @@ from quill.core.speech.dictation_profile import (
     looks_like_prose,
 )
 from quill.core.speech.dictation_profile import _unescape as _profile_unescape
+from quill.core.storage import write_text_atomic
 
 __all__ = ["ContextList", "Entry", "WordsFile", "context_list", "load_words", "save_words"]
 
@@ -295,5 +297,7 @@ def load_words(path: Path) -> WordsFile:
 
 def save_words(path: Path, words: WordsFile) -> None:
     """Write *words* back. Raises ``OSError`` for the caller to say out loud."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_words(words), encoding="utf-8")
+    # Atomic (#2449): a crash mid-write must not leave a truncated list that the
+    # next load reads as empty and the next save then persists. The platform
+    # line ending is what ``Path.write_text`` always gave this file.
+    write_text_atomic(path, render_words(words), newline=os.linesep)

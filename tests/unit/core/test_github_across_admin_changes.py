@@ -143,6 +143,9 @@ def _rules_api() -> FakeApi:
         ("GET", "/repos/org/two/branches/main/protection"): RuntimeError("404 Not Found"),
         ("GET", "/repos/me/three/branches/main/protection"): {
             "required_pull_request_reviews": {"required_approving_review_count": 1},
+            "required_linear_history": {"enabled": True},
+            "required_conversation_resolution": {"enabled": True},
+            "restrictions": {"users": [{"login": "keeper"}], "teams": [], "apps": []},
         },
     })
 
@@ -169,7 +172,11 @@ def test_rulesets_and_protection_are_made_the_same_and_unprotecting_is_refused()
     done = apply_admin(api, plan_rules_same(found, protection, strict))
     put = {(m, p): b for m, p, b in api.sent}[("PUT", "/repos/me/three/branches/main/protection")]
     assert put["required_pull_request_reviews"]["required_approving_review_count"] == 2
-    assert put["restrictions"] is None and put["enforce_admins"] is True
+    assert put["enforce_admins"] is True
+    # What the survey never compares is the target's own, not reset by the PUT.
+    assert put["restrictions"]["users"] == ["keeper"]
+    assert put["required_linear_history"] is True
+    assert put["required_conversation_resolution"] is True
     assert any(r.ok for r in done)
 
 

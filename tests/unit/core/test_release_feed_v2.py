@@ -403,3 +403,28 @@ def test_a_live_radio_recording_marker_holds_downloads(tmp_path: Path, monkeypat
     save_marker(tmp_path, marker)
     assert background._radio_recording(tmp_path, now)
     assert not background._radio_recording(tmp_path, now + timedelta(hours=2))
+
+
+def test_a_missing_signature_file_never_falls_back_to_the_unsigned_path(
+    key, tmp_path: Path
+) -> None:
+    """The list is served but its .sig is a 404: not 'no list yet' (#2320)."""
+    data = _feed().to_bytes()
+
+    def get(url: str) -> bytes:
+        if url.endswith(".sig"):
+            raise FeedMissing(url)
+        return data
+
+    result = fetch_feed("radio", get=get, state_dir=tmp_path, keys=[bytes(key.verify_key)])
+    assert result.status == "invalid"
+    assert "not signed" in result.reason
+    with pytest.raises(FeedCheckFailed):
+        releases_for_check(
+            "radio",
+            lambda: [SimpleNamespace(version="9.9.9", prerelease=False)],
+            portable=False,
+            get=get,
+            state_dir=tmp_path,
+            keys=[bytes(key.verify_key)],
+        )

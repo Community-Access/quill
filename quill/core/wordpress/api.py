@@ -33,6 +33,7 @@ from urllib.parse import quote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
+from quill.core.safe_redirect import keep_credentials_here
 from quill.core.wordpress.workbench_practice import is_practice_address
 
 AuthKind = Literal["app_password", "bearer", "none"]
@@ -228,7 +229,9 @@ class WordPressApi:
             body = json.dumps(json_body).encode("utf-8")
             send_headers["Content-Type"] = "application/json"
         send_headers.update(headers or {})
-        request = Request(url, data=body, headers=send_headers, method=method.upper())
+        request = keep_credentials_here(
+            Request(url, data=body, headers=send_headers, method=method.upper())
+        )
         try:
             with self._opener(request, timeout=self.timeout, context=_context(url)) as response:
                 raw = response.read()

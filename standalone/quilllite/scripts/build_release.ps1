@@ -235,7 +235,7 @@ if ($LASTEXITCODE -ne 0) { throw "A bundle ships ffmpeg.exe without its licence 
 # Sign every exe/dll in the shared runtime and the portable app BEFORE they are
 # zipped or embedded in the installer. Opt-in via -Sign / QUILL_SIGN; else no-op.
 $signer = Join-Path $QuillRepo "scripts\code_signing.py"
-& $Python $signer sign-build $sharedRuntimeDist $appDir $installerLauncherDir --label "quilllite payload"
+& $Python $signer sign-build $sharedRuntimeDist $appDir $installerLauncherDir $dictationPython --label "quilllite payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
 # Release channels: a portable copy names its own version, as the installer's
