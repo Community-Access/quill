@@ -765,3 +765,19 @@ def test_416_on_a_stale_partial_restarts_the_download(
     assert _go(dest, monkeypatch, opener) == "completed"
     assert calls == [True, False]
     assert dest.read_bytes() == b"y" * 20
+
+
+def test_a_rename_that_fails_at_the_end_is_named_as_a_disk_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import errno
+
+    from quill.core.podcasts import download_support
+
+    def _full(_src: object, _dst: object) -> None:
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(download_support.os, "replace", _full)
+    dest = tmp_path / "e.mp3"
+    with pytest.raises(download_queue.DownloadDiskError):
+        _go(dest, monkeypatch, lambda *a, **k: _FakeResponse([b"abc"], content_length=3))

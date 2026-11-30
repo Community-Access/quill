@@ -232,7 +232,7 @@ def _fetch_chunked(
             # The connection closed early: not a finished episode. The .part and
             # its validator stay, so the reconnect resumes where this stopped.
             raise DownloadError("The download connection dropped before the episode finished.")
-        finish(part, meta, destination, _disk_error)
+        finish(part, meta, destination, lambda e: _disk_error(destination, e))
         return "completed"
     except DownloadError:
         raise
@@ -240,7 +240,7 @@ def _fetch_chunked(
         if error.code == 416 and resume_from:
             # Range Not Satisfiable: the partial is as long as the file, or longer.
             if range_total(error.headers) == resume_from:
-                finish(part, meta, destination, _disk_error)
+                finish(part, meta, destination, lambda e: _disk_error(destination, e))
                 return "completed"
             discard(part, meta)
             return _fetch_chunked(
