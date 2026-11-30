@@ -270,6 +270,10 @@ def run(
         skip_soak_reason=args.skip_soak,
         notes_summary=notes,
     )
+    # Read the signing key before flipping the GitHub release: a missing key used
+    # to abort after the release was promoted and marked Latest while the feed
+    # was not, and installed Radio/Lite read GitHub's prerelease flag (#2323).
+    seed = None if args.no_sign else seed_reader(args.key_file)
     tag = rf.tag_for(args.app, args.version)
     repo = rf.repo_of(feed, args.version)
     # The rolling Dev release holds every app's builds: it is never promoted,
@@ -281,7 +285,6 @@ def run(
         command = ["release", "edit", tag, "--repo", repo, "--prerelease=false", latest]
         command += ["--title", title, *(["--notes", rolled] if rolled else [])]
         gh(command)
-    seed = None if args.no_sign else seed_reader(args.key_file)
     rf.write_feed(feed, seed=seed, root=root)
     reason = f" (shortened soak: {args.skip_soak})" if args.skip_soak else ""
     rf.append_promotion_log(f"{args.app} {args.version} promoted to {args.to}{reason}", root=root)

@@ -47,6 +47,40 @@ def store(tmp_path: Path) -> SimpleNamespace:
 # -- channels.json -------------------------------------------------------------
 
 
+def test_a_transient_read_error_is_retried_not_read_as_empty(store, monkeypatch) -> None:
+    save_channels(ChannelsFile().with_state("radio", ChannelState(channel="beta")), store.channels)
+    real = Path.read_text
+    calls = {"n": 0}
+
+    def flaky(self, *args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise PermissionError("held by another process")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", flaky)
+    assert load_channels(store.channels).state("radio").channel == "beta"
+
+
+def test_a_persistent_read_error_never_overwrites_the_other_apps_channels(
+    store, monkeypatch
+) -> None:
+    save_channels(ChannelsFile().with_state("radio", ChannelState(channel="beta")), store.channels)
+
+    def locked(self, *args, **kwargs):
+        raise PermissionError("held by another process")
+
+    monkeypatch.setattr("quill.core.updater.channels._READ_RETRY_SECONDS", 0)
+    with monkeypatch.context() as m:
+        m.setattr(Path, "read_text", locked)
+        data = load_channels(store.channels)
+        assert data.read_failed
+        with pytest.raises(OSError):
+            update_states({"quill": ChannelState(channel="dev")}, store.channels)
+    # The file on disk still holds Radio's Beta.
+    assert load_channels(store.channels).state("radio").channel == "beta"
+
+
 def test_channels_round_trip_and_keep_what_a_newer_build_wrote(store) -> None:
     store.channels.write_text(
         json.dumps({
@@ -358,6 +392,26 @@ def test_returning_on_a_final_build_is_a_same_version_flip(tmp_path, store) -> N
     assert plan.kind == "return_now"
     outcome = _Fakes(tmp_path).run(plan, store)
     assert outcome.changed and state_for("quill", store.channels).channel == "stable"
+
+
+def test_dev_to_beta_keeps_the_saved_copy_and_joined_facts(tmp_path, store) -> None:
+    states = {
+        "quill": ChannelState(
+            channel="dev",
+            snapshot="C:/copies/quill-1.0.0",
+            joined_at="2026-10-01T00:00:00+00:00",
+            joined_from="1.0.0",
+        )
+    }
+    plan = _plan("quill", "beta", "1.1.0-beta.2", states=states)
+    assert plan.kind == "return_now"
+    outcome = _Fakes(tmp_path).run(plan, store)
+    assert outcome.changed
+    state = state_for("quill", store.channels)
+    assert state.channel == "beta"
+    assert state.snapshot == "C:/copies/quill-1.0.0"
+    assert state.joined_from == "1.0.0"
+    assert state.joined_at == "2026-10-01T00:00:00+00:00"
 
 
 def test_returning_on_a_beta_build_waits_for_stable(tmp_path, store) -> None:
