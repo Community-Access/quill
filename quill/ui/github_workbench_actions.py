@@ -62,6 +62,7 @@ from quill.ui.github_workbench_compare import (
 from quill.ui.github_workbench_gists import GitHubWorkbenchGistsMixin
 from quill.ui.github_workbench_help import HELP_VERBS
 from quill.ui.github_workbench_items import ITEM_REASONS, ITEM_VERBS, GitHubWorkbenchItemsMixin
+from quill.ui.github_workbench_prompts import GitHubWorkbenchPromptsMixin
 from quill.ui.github_workbench_pulls import GitHubWorkbenchPullsMixin
 from quill.ui.github_workbench_reading import (
     READING_REASONS,
@@ -220,6 +221,7 @@ def _kind(row: object) -> str:
 
 
 class GitHubWorkbenchActionsMixin(
+    GitHubWorkbenchPromptsMixin,
     GitHubWorkbenchWritesMixin,
     GitHubWorkbenchGistsMixin,
     GitHubWorkbenchItemsMixin,
@@ -350,17 +352,6 @@ class GitHubWorkbenchActionsMixin(
         if isinstance(row, ExploreRow):
             return row.url
         return str(getattr(row, "url", "") or getattr(row, "html_url", "") or "")
-
-    def _ask_text(
-        self, title: str, prompt: str, *, multiline: bool = False, value: str = ""
-    ) -> str:
-        wx = self.frame._wx
-        style = wx.OK | wx.CANCEL | (wx.TE_MULTILINE if multiline else 0)
-        with wx.TextEntryDialog(self.frame.frame, prompt, title, value, style=style) as dialog:
-            dialog.SetName(prompt.rstrip(":"))
-            if show_modal_dialog(dialog, title) != wx.ID_OK:
-                return ""
-            return str(dialog.GetValue()).strip()
 
     def _confirm(self, title: str, question: str) -> bool:
         wx = self.frame._wx

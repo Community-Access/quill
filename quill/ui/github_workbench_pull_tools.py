@@ -113,12 +113,14 @@ class GitHubWorkbenchPullToolsMixin:
         if not title:
             return
         target = row.base_branch or "the branch it went into"
-        draft = self._confirm(
+        draft = self._confirm_or_cancel(
             "Revert Pull Request",
             f"Open it as a draft? Yes opens a draft, which nobody can merge until it is "
-            f"marked ready. No opens it ready for review. Either way it undoes #{row.number} "
-            f"on {target} only when it is merged.",
+            f"marked ready. No opens it ready for review. Cancel opens nothing. Either way it "
+            f"undoes #{row.number} on {target} only when it is merged.",
         )
+        if draft is None:
+            return
         api, repository, number = self.github_api(), ref.instance, row.number
         self._background(
             f"revert #{number}",

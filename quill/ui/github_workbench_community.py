@@ -199,11 +199,19 @@ class GitHubWorkbenchCommunityMixin:
         color = lines[1].removeprefix("Color: #") if len(lines) > 1 else "ededed"
         about = lines[2] if len(lines) > 2 else ""
         title = "Edit Label"
-        name = self._ask_text(title, "Label name:", value=found.key)
+        name = self._ask_text_or_none(title, "Label name:", value=found.key)
         if not name:
             return
-        color = self._ask_text(title, "Six-digit color without #:", value=color) or color
-        about = self._ask_text(title, "Description (optional):", value=about)
+        # Cancel at any step abandons the edit; only an OK on an empty box
+        # clears the colour default or the description (#3764).
+        picked = self._ask_text_or_none(title, "Six-digit color without #:", value=color)
+        if picked is None:
+            return
+        color = picked or color
+        described = self._ask_text_or_none(title, "Description (optional):", value=about)
+        if described is None:
+            return
+        about = described
         old = found.key
         self._background(
             "edit the label",
