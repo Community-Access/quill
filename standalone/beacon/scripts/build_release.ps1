@@ -52,6 +52,14 @@ $Iscc = Resolve-QuillIscc -Preferred $Iscc
 # runtime carries; the installer records it and Windows shows X.Y.Z.B.
 $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $QuillRepo -Python $Python -App "beacon" -Version $version -Build $Build -Dev:([bool]$DevVersion) -OfflineOk:$SkipPublishedCheck
 
+# Authenticode code signing is opt-in (docs/code-signing.md). -Sign turns it on
+# for this run via QUILL_SIGN, read by QUILL\scripts\code_signing.py. Without it
+# the sign-build steps below are no-ops, so a plain build is unchanged. This
+# must come BEFORE Resolve-QuillSigning: that call clears QUILL_SIGN for a
+# Dev/Beta build, and setting it afterwards would undo that and re-enable
+# Inno's /DSign (the compile then fails at the last step).
+if ($Sign) { $env:QUILL_SIGN = "1" }
+
 # Beta and Dev builds are never code-signed (owner decision 2026-10-04). For a
 # -dev, -alpha, -beta or -rc version, or a Dev build, this says so in one line
 # and switches -Sign off for the whole build, Inno's /DSign included; a
@@ -60,11 +68,6 @@ $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $QuillRepo -Python $
 $null = Resolve-QuillSigning -QuillRepo $QuillRepo -Python $Python -Version $version -Dev:([bool]$DevVersion)
 Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("beacon") -Skip:$SkipPublishedCheck
 Assert-QuillBuildEnv -Python $Python -QuillRepo $QuillRepo
-
-# Authenticode code signing is opt-in (docs/code-signing.md). -Sign turns it on
-# for this run via QUILL_SIGN, read by QUILL\scripts\code_signing.py. Without it
-# the sign-build steps below are no-ops, so a plain build is unchanged.
-if ($Sign) { $env:QUILL_SIGN = "1" }
 
 # -- optional libmpv (the opt-in backend; NOT required) -----------------------
 if (-not $LibmpvDir) {

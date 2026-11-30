@@ -516,7 +516,10 @@ def test_uninstaller_offers_to_remove_custom_data_location() -> None:
     # Only an explicit custom mode is honoured (appdata/portable carry no path).
     assert "'\"custom\"'" in code
     assert "IsSafeCustomDataDir(CustomDir)" in code
-    assert "DelTree(CustomDir, True, True, True);" in code
+    # Only what QUILL created in the folder is removed, never the folder itself
+    # (it can be a synced folder holding the user's own files; #2651).
+    assert "RemoveQuillOwnedEntries(CustomDir);" in code
+    assert "DelTree(CustomDir" not in code
     # The pointer read must precede the %APPDATA%\Quill deletion, or the file
     # would already be gone when we try to read it.
     assert code.index("CustomDir := ReadCustomDataDir()") < code.index("DelTree(DataDir")
@@ -1238,6 +1241,7 @@ def test_stage_pip_wheelhouse_reuses_already_staged(monkeypatch, tmp_path: Path)
     target = portable_dir / "wheels" / "kokoro"
     target.mkdir(parents=True)
     (target / "existing-0.1-py3-none-any.whl").write_bytes(b"x")
+    (target / ".complete").write_text("existing-0.1-py3-none-any.whl\n", encoding="utf-8")
 
     def fail_if_called(*args, **kwargs):
         raise AssertionError("pip download should not run when already staged")

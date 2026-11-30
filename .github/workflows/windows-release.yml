@@ -36,7 +36,6 @@ jobs:
         # exclusion list; a genuinely hung test still fails, just later.
         run: |
           pytest -q --timeout=400 `
-            --ignore=tests\unit\core\test_net_tls.py `
             --ignore=tests\unit\core\test_thesaurus.py `
             --ignore=tests\unit\tools
       - name: Verify release corpus

@@ -19,7 +19,7 @@
 ; QuillConverter.Convert -- distinct from QUILL's own Quill.convert, so the two
 ; never remove each other's -- and the uninstaller removes it. The block is
 ; generated from the format catalogue (explorer-verb.isi,
-; scriptsuild_converter_verb_iss.py); a test keeps it current. Selecting many
+; scripts\build_converter_verb_iss.py); a test keeps it current. Selecting many
 ; files queues them all in one window (the IPC hand-over in the app).
 ;
 ; Build inputs (must exist before ISCC runs):

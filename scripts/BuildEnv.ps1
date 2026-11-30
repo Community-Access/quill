@@ -346,7 +346,7 @@ function Assert-QuillRuntimeHasModule {
     if (-not (Test-Path $exe)) {
         throw "Shared runtime not found at $exe -- build it before packaging."
     }
-    # quill.apps.lite -> quillpps\lite.py, the path inside the frozen tree.
+    # quill.apps.lite -> quill\apps\lite.py, the path inside the frozen tree.
     $relative = ($Module.Split('.') -join [System.IO.Path]::DirectorySeparatorChar) + '.py'
     $sourceFile = Join-Path (Join-Path $RuntimeDir "_internal") $relative
     if (-not (Test-Path $sourceFile)) {
@@ -359,8 +359,7 @@ The runtime carries its own frozen copy of the quill package, so one built
 before this app existed does not contain it -- and the installer would compile,
 install, and then fail on first launch with "No module named $Module".
 
-Rebuild it (standalone
-untimeuild_runtime.ps1), or drop -SkipSharedRuntime.
+Rebuild it (standalone\runtime\build_runtime.ps1), or drop -SkipSharedRuntime.
 "@
     }
     if (-not $SourceRoot) { $SourceRoot = $script:QuillBuildEnvRoot }

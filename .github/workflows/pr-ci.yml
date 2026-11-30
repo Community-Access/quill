@@ -150,7 +150,6 @@ jobs:
         run: |
           pytest tests\unit tests\accessibility -q -n 4 --dist=loadfile `
             --timeout=300 --timeout-method=thread `
-            --ignore=tests\unit\core\test_net_tls.py `
             --ignore=tests\unit\core\test_thesaurus.py `
             --ignore=tests\unit\ui\test_dialog_inventory.py `
             --ignore=tests\unit\ui\test_rich_heading_organizer.py `

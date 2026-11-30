@@ -148,9 +148,8 @@ jobs:
         run: |
           python -m quill.tools.check_banned_patterns
       - name: Static security invariant suites
-        # test_net_tls.py is excluded: it contains a known-hanging AST walk
-        # loop. TLS verification coverage is provided by the egress-audit
-        # gate (test_network_egress_audit.py) in the no-silent-network job.
+        # TLS verification coverage: test_net_tls.py (behaviour, runs in
+        # pr-ci) and test_tls_one_check.py (the package-wide scan).
         run: |
           pytest -q `
             tests\unit\core\test_diagnostics.py `
