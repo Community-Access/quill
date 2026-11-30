@@ -11,8 +11,12 @@ from tests.wx_session import shared_wx_app
 
 
 @pytest.fixture
-def tray_dialog(tmp_path):
+def tray_dialog(tmp_path, monkeypatch):
     shared_wx_app()
+    # Moving between slots enables the Paste Clipboard button from the real
+    # clipboard; on a CI runner that read can hang for minutes. These tests are
+    # about the slots, so the clipboard is empty and never touched.
+    monkeypatch.setattr(CopyTrayDialog, "_clipboard_text", lambda _self: "")
     tray = CopyTray(tmp_path)
     tray.copy_to(1, "A")
     tray.set_label(1, "first")
