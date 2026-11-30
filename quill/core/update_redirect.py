@@ -45,7 +45,7 @@ class ValidatingRedirectHandler(HTTPRedirectHandler):
 
 
 def open_validating_redirects(request: Request, timeout: float) -> Any:
-    from quill.core.updates import _ssl_context
+    from quill.core.net import verified_ssl_context
 
-    opener = build_opener(ValidatingRedirectHandler(), HTTPSHandler(context=_ssl_context()))
+    opener = build_opener(ValidatingRedirectHandler(), HTTPSHandler(context=verified_ssl_context()))
     return opener.open(request, timeout=timeout)
