@@ -110,6 +110,62 @@ def read_json(path: Path, default: Any) -> Any:
         return default
 
 
+class StoreUnreadableError(CodedError):
+    """A store file exists but cannot be read (locked, damaged, wrong shape).
+
+    Raised by :func:`read_json_strict` so a read-modify-write caller stops
+    instead of saving "nothing" over the user's real data (review #2799).
+    ``damaged`` is True when the bytes were read but are not valid (the caller
+    may quarantine the file); False for a read failure such as a sharing
+    violation (the file is fine -- leave it exactly as it is).
+    """
+
+    code = "QUILL-STORAGE-UNREADABLE"
+
+    def __init__(self, message: str, *, damaged: bool = False) -> None:
+        super().__init__(message)
+        self.damaged = damaged
+
+
+def read_json_strict(path: Path, default: Any) -> Any:
+    """Read JSON; *default* only when the file is absent.
+
+    Unlike :func:`read_json` a file that exists but cannot be read or parsed
+    raises :class:`StoreUnreadableError`, so the caller can refuse to write.
+    Use this for every read that is followed by a save of the same store.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return default
+    except UnicodeDecodeError as exc:
+        raise StoreUnreadableError(
+            f"{path.name} is not valid text; it was left as it is.", damaged=True
+        ) from exc
+    except OSError as exc:
+        raise StoreUnreadableError(
+            f"{path.name} could not be read right now ({exc.strerror or exc}); "
+            "it was left as it is.",
+        ) from exc
+    try:
+        return json.loads(text)
+    except ValueError as exc:
+        raise StoreUnreadableError(
+            f"{path.name} is damaged; it was left as it is.", damaged=True
+        ) from exc
+
+
+def update_json_atomic(path: Path, default: Any, change: Callable[[Any], Any]) -> Any:
+    """Read strictly, apply *change* to the value, write it back atomically.
+
+    Raises :class:`StoreUnreadableError` (nothing written) when the file exists
+    but cannot be read. Returns the value written.
+    """
+    new = change(read_json_strict(path, default))
+    write_json_atomic(path, new)
+    return new
+
+
 def write_json_atomic(
     path: Path, data: Any, *, base: Path | None = None, sort_keys: bool = True
 ) -> None:

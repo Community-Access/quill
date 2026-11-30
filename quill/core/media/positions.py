@@ -53,6 +53,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from quill.core.storage import StoreUnreadableError, read_json_strict
+
 #: How much of each end of the file feeds the identity digest. Enough that two
 #: different recordings never collide; small enough that identifying a 500 MB
 #: audiobook is a couple of reads rather than a full scan.
@@ -268,7 +270,9 @@ class PositionStore:
             local_paths.remember(self._path.parent, media_id, media)
         except Exception:  # noqa: BLE001 - a hint is never worth failing a save
             pass
-        entries = self._read()
+        entries = self._read_for_write()
+        if entries is None:
+            return
         entries.pop(_legacy_key(media), None)
         finished = duration_ms > 0 and position_ms >= duration_ms - END_MARGIN_MS
         if position_ms < MIN_RESUME_MS or finished:
@@ -289,7 +293,9 @@ class PositionStore:
 
     def forget(self, media: Path) -> None:
         """Drop the position for *media* (finished, or started again)."""
-        entries = self._read()
+        entries = self._read_for_write()
+        if entries is None:
+            return
         media_id = media_identity(media)
         changed = bool(entries.pop(_legacy_key(media), None))
         if media_id and entries.pop(media_id, None) is not None:
@@ -304,14 +310,16 @@ class PositionStore:
         return record if isinstance(record, dict) else None
 
     def put_record(self, entity_id: str, record: dict) -> None:
-        entries = self._read()
+        entries = self._read_for_write()
+        if entries is None:
+            return
         entries.pop(entity_id, None)  # re-insert at the end: most recently used
         entries[entity_id] = dict(record)
         self._write(entries)
 
     def delete_record(self, entity_id: str) -> None:
-        entries = self._read()
-        if entries.pop(entity_id, None) is not None:
+        entries = self._read_for_write()
+        if entries is not None and entries.pop(entity_id, None) is not None:
             self._write(entries)
 
     def entity_ids(self) -> list[str]:
@@ -319,6 +327,19 @@ class PositionStore:
         return list(self._read())
 
     # -- disk ----------------------------------------------------------------
+
+    def _read_for_write(self) -> dict[str, object] | None:
+        """The store to change, or None when it exists but cannot be read.
+
+        A save over a file that was only *momentarily* unreadable (a sync client
+        or antivirus lock) used to replace every saved place with one entry;
+        skipping this one save keeps all of them (review #2472, #2799).
+        """
+        try:
+            raw = read_json_strict(self._path, {})
+        except StoreUnreadableError:
+            return None
+        return raw if isinstance(raw, dict) else {}
 
     def _read(self) -> dict[str, object]:
         try:
