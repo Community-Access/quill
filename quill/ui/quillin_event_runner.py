@@ -1,0 +1,90 @@
+"""Run a Quillin event/timer handler on a bounded set of daemon threads.
+
+Extracted from ``main_frame_quillins`` (GATE-11). Each run spawns one
+out-of-process worker; without a bound a handler that hangs (or a timer that
+ticks faster than the handler finishes) piles up threads and python children
+(#2658). Two limits apply: at most :data:`MAX_CONCURRENT_RUNS` runs at once,
+and a timer tick is skipped while the previous run of the same handler is
+still alive. The host's own read deadline (``ExtensionHost``) is what ends a
+hung run, so a skipped tick is only ever skipped for a bounded time.
+"""
+
+from __future__ import annotations
+
+import threading
+from pathlib import Path
+from typing import Any
+
+from quill.core.error_codes import user_facing_message
+from quill.core.quillins import ExtensionManifest
+from quill.core.quillins.host import ExtensionHost
+from quill.ui.main_frame_quillins_host import _EditorHostServices
+
+#: Most handler workers allowed to be running at the same moment.
+MAX_CONCURRENT_RUNS = 8
+
+_lock = threading.Lock()
+_running: set[tuple[str, str]] = set()
+_active = 0
+
+
+def run_event_handler_async(
+    frame: Any,
+    manifest: ExtensionManifest,
+    directory: Path,
+    handler_name: str,
+    context: dict,
+    *,
+    skip_if_running: bool = False,
+) -> bool:
+    """Start the handler on a daemon thread. Returns False when it was skipped.
+
+    Storage is acquired before the thread starts (the dict is shared, but the
+    thread only reads/writes its own string-valued entries, which is safe).
+    Errors are marshalled back onto the UI thread.
+    """
+
+    global _active
+    key = (manifest.id, handler_name)
+    with _lock:
+        if _active >= MAX_CONCURRENT_RUNS or (skip_if_running and key in _running):
+            return False
+        _active += 1
+        _running.add(key)
+
+    if not hasattr(frame, "_quillin_storage_data"):
+        frame._quillin_storage_data = {}
+    storage = frame._quillin_storage_data.setdefault(manifest.id, {})
+    wx = frame._wx
+
+    def _worker() -> None:
+        global _active
+        host = ExtensionHost(
+            manifest,
+            directory,
+            _EditorHostServices(frame),
+            consent=frame._quillin_consent,
+            storage=storage,
+        )
+        try:
+            host.start()
+            host.load()
+            host.invoke_event(handler_name, dict(context))
+        except Exception as error:  # never crash; report on the UI thread
+            call_after = getattr(wx, "CallAfter", None)
+            if callable(call_after):
+                call_after(frame._set_status, f"Quillin event error: {user_facing_message(error)}")
+        finally:
+            host.close()
+            with _lock:
+                _active -= 1
+                _running.discard(key)
+
+    thread = threading.Thread(  # GATE-40-OK: ad-hoc one-shot Quillin event/timer dispatch
+        target=_worker, daemon=True
+    )
+    # A daemon thread is required so a slow out-of-process worker never blocks
+    # the UI; the worker is killed when its ExtensionHost closes (or times out)
+    # and the thread is daemonic (abandoned on shutdown).
+    thread.start()
+    return True
