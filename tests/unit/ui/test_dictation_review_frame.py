@@ -276,3 +276,18 @@ def test_with_ai_off_polish_is_greyed(wx_app, tmp_path: Path, monkeypatch) -> No
     finally:
         if made.frame:
             made.frame.Destroy()
+
+
+def test_ctrl_z_in_the_instruction_box_undoes_its_own_typing(
+    desk: ReviewDesk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3693: the frame-level Ctrl+Z must not reach the review text from there."""
+    desk.open("keep these words")
+    frame = desk.frame
+    assert frame is not None and frame.conversation is not None
+    undone: list[str] = []
+    monkeypatch.setattr(frame.instruction, "Undo", lambda: undone.append("instruction"))
+    monkeypatch.setattr(frame.conversation, "undo_change", lambda: undone.append("change"))
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: frame.instruction))
+    frame._undo()
+    assert undone == ["instruction"]

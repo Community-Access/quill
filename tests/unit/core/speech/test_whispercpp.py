@@ -408,6 +408,11 @@ def test_transcribe_runs_and_parses(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     import quill.stability.safe_subprocess as ssp
 
     monkeypatch.setattr(ssp, "run_subprocess_safely", _fake_run)
+    monkeypatch.setattr(
+        whispercpp,
+        "_run_cancellable",
+        lambda args, cancel, timeout_seconds=0.0: _fake_run(args, timeout_seconds=timeout_seconds),
+    )
     # Force the no-ffmpeg path so a .wav passes straight through to whisper.cpp
     # (deterministic regardless of whether ffmpeg is on the test machine's PATH).
     from quill.core.speech import ffmpeg as ffmpeg_tools
@@ -449,6 +454,11 @@ def test_transcribe_transcodes_non_wav_when_ffmpeg_available(
     import quill.stability.safe_subprocess as ssp
 
     monkeypatch.setattr(ssp, "run_subprocess_safely", _fake_run)
+    monkeypatch.setattr(
+        whispercpp,
+        "_run_cancellable",
+        lambda args, cancel, timeout_seconds=0.0: _fake_run(args, timeout_seconds=timeout_seconds),
+    )
 
     provider = whispercpp.WhisperCppProvider()
     result = provider.transcribe_file(TranscriptionRequest(source_path=audio, model_id="small"))

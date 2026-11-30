@@ -349,6 +349,10 @@ class DictationReviewFrame(wx.Frame):
         conversation = self.conversation
         if conversation is None:
             return
+        if wx.Window.FindFocus() is self.instruction:
+            # The instruction box keeps its own typing undo (#3693).
+            self.instruction.Undo()
+            return
         if conversation.session.changed or not self.text.CanUndo():
             conversation.undo_change()
             return

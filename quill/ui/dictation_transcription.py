@@ -70,11 +70,23 @@ def start_transcription(frame: Any, session: Any) -> None:
 
     wx = frame._wx
     cancel = threading.Event()
+    active_provider: list[Any] = []
+
+    def _cancel_requested() -> None:
+        # The flag stops engines that report progress; provider.cancel() stops
+        # the ones that do not (whisper.cpp's child process) -- #3356.
+        cancel.set()
+        for running in list(active_provider):
+            try:
+                running.cancel()
+            except Exception:  # noqa: BLE001 - cancel is best effort
+                logger.debug("dictation: provider cancel failed", exc_info=True)
+
     progress = AIProgressDialog(
         frame.frame,
         "Transcribing dictation",
         "Transcribing your dictation...",
-        on_cancel=cancel.set,
+        on_cancel=_cancel_requested,
         # Quiet mirroring so a minimized run isn't chatty; the controller's
         # state feedback announces the start and the inserted word count.
         status_fn=frame._set_status_quiet,
@@ -90,6 +102,7 @@ def start_transcription(frame: Any, session: Any) -> None:
     def _run() -> None:
         try:
             provider = frame._dictation_provider()
+            active_provider.append(provider)
             installed = provider.list_installed_models()
             if not installed:
                 wx.CallAfter(progress.close)

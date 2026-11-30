@@ -63,7 +63,11 @@ _INLINE_CODE_RE = re.compile(r"`([^`]+)`")
 # ATX headings — keep the text, drop the # markers.
 _HEADING_RE = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
 # Bold / italic — keep text; underscores only at word edges (my_var_name, #2881).
-_BOLD_ITALIC_RE = re.compile(r"\*{1,3}(.+?)\*{1,3}|(?<![\w])_{1,3}(?!\s)(.+?)(?<!\s)_{1,3}(?![\w])")
+# An asterisk run opens emphasis only when text follows it and closes only after
+# text, so a spaced operator ("5 * 3 * 2") is left alone (#3371).
+_BOLD_ITALIC_RE = re.compile(
+    r"(\*{1,3})(?![\s*])(.+?)(?<![\s*])\1|(?<![\w])_{1,3}(?!\s)(.+?)(?<!\s)_{1,3}(?![\w])"
+)
 # Markdown links — keep the label, drop URL.
 _MD_LINK_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)")
 # Horizontal rules and setext headings underlines.
@@ -118,7 +122,12 @@ def _clean_markdown(raw: str) -> str:
     # Images — keep alt text or drop.
     text = _MD_LINK_RE.sub(lambda m: m.group(1) or m.group(2) or "", text)
     # Bold / italic — keep text.
-    text = _BOLD_ITALIC_RE.sub(lambda m: m.group(1) or m.group(2) or "", text)
+    # Repeated so emphasis nested inside emphasis ("**a *b* c**") unwraps too.
+    for _ in range(3):
+        stripped = _BOLD_ITALIC_RE.sub(lambda m: m.group(2) or m.group(3) or "", text)
+        if stripped == text:
+            break
+        text = stripped
     # Remaining HTML tags.
     text = _HTML_TAG_RE.sub("", text)
     # Horizontal rules.

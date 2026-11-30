@@ -459,6 +459,11 @@ class SpeechModelsDialog(wx.Dialog):
             said = str(error.args[0]) if error.args else f"{model.name} could not be downloaded."
         self.progress.SetValue(said)
         self._refresh()
+        # Cancel Download is disabled now; focus must not stay on it (#3683).
+        if error is None and self.use.IsEnabled():
+            self.use.SetFocus()
+        else:
+            self.models.SetFocus()
         self._announce(said)
 
     # -- remove and use ----------------------------------------------------- #

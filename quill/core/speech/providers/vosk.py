@@ -28,9 +28,10 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 import wave
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -42,6 +43,7 @@ from quill.core.speech.provider import (
     ProgressCallback,
     ProviderInstallStatus,
     SizeEstimate,
+    SpeechCancelledError,
     SpeechError,
     SpeechModelInfo,
     TranscriptionRequest,
@@ -159,6 +161,7 @@ class VoskProvider:
     def __init__(self) -> None:
         self._model: Any = None
         self._loaded_model_id: str | None = None
+        self._cancel = threading.Event()
 
     # -- availability ----------------------------------------------------- #
 
@@ -285,12 +288,13 @@ class VoskProvider:
             warnings.append("Vosk does not label speakers; speaker turns were skipped.")
         if request.language and request.language.lower() not in ("en", "english"):
             warnings.append("This Vosk model is English; the language request was ignored.")
+        self._cancel.clear()
         model = self._ensure_model(request.model_id)
         if progress is not None:
             progress(0.1, "Transcribing...")
         with tempfile.TemporaryDirectory(prefix="quill-vosk-") as tmp:
             audio = self._prepare_audio(request.source_path, Path(tmp), progress)
-            chunks = _recognize(model, audio, progress)
+            chunks = _recognize(model, audio, progress, self._cancel.is_set)
         text, segments = result_from_vosk(chunks)
         duration = segments[-1].end_seconds if segments else None
         if progress is not None:
@@ -306,14 +310,19 @@ class VoskProvider:
         )
 
     def cancel(self) -> None:
-        return None
+        self._cancel.set()
 
     def unload(self) -> None:
         self._model = None
         self._loaded_model_id = None
 
 
-def _recognize(model: Any, audio: Path, progress: ProgressCallback | None) -> list[Any]:
+def _recognize(
+    model: Any,
+    audio: Path,
+    progress: ProgressCallback | None,
+    cancelled: Callable[[], bool] = lambda: False,
+) -> list[Any]:
     """Run the Kaldi recognizer over a 16 kHz mono WAV and collect result chunks."""
     from vosk import KaldiRecognizer
 
@@ -330,6 +339,8 @@ def _recognize(model: Any, audio: Path, progress: ProgressCallback | None) -> li
         total = wf.getnframes() or 1
         done = 0
         while True:
+            if cancelled():
+                raise SpeechCancelledError("Transcription cancelled.")
             data = wf.readframes(4000)
             if not data:
                 break
