@@ -10,10 +10,10 @@ import mimetypes
 import uuid
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import Request, urlopen
 
 TRANSCRIPTION_ENDPOINT = "https://api.openai.com/v1/audio/transcriptions"
 TRANSLATION_ENDPOINT = "https://api.openai.com/v1/audio/translations"

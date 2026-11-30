@@ -11,10 +11,10 @@ import mimetypes
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import Request, urlopen
 
 DEEPGRAM_ENDPOINT = "https://api.deepgram.com/v1/listen"
 MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024 * 1024  # 2 GB (Deepgram limit)

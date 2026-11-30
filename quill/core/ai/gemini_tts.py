@@ -22,7 +22,6 @@ import wave
 from collections.abc import Callable
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
 from quill.core.ai.tts import (
     TTSAuthError,
@@ -33,6 +32,7 @@ from quill.core.ai.tts import (
 from quill.core.ai.tts_chunk import chunk_text
 from quill.core.assistant_ai import gemini_model_id
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import Request, urlopen
 
 _HOST = "https://generativelanguage.googleapis.com"
 _ENDPOINT = _HOST + "/v1beta/models/{model}:generateContent"

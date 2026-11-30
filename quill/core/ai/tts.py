@@ -13,10 +13,10 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import Request, urlopen
 
 TTS_ENDPOINT = "https://api.openai.com/v1/audio/speech"
 TTS_CHUNK_CHARS = 4000  # leave 96-char headroom under the 4096 limit

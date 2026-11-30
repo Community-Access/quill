@@ -34,6 +34,7 @@ from quill.core.ai.chatgpt_errors import (
     ChatGptUsageUnavailableError,
 )
 from quill.core.ai.retry_ladder import pause, wait_before_retry
+from quill.core.safe_redirect import keep_credentials_here
 
 __all__ = ["Opener", "StreamOpener", "get_json", "post_json", "stream_sse"]
 
@@ -62,7 +63,7 @@ def _request(
         request.add_header("Content-Type", "application/json")
     if token:
         request.add_header("Authorization", f"Bearer {token}")
-    return request
+    return keep_credentials_here(request)  # a redirect must not replay the bearer token
 
 
 def _context(url: str) -> ssl.SSLContext | None:
