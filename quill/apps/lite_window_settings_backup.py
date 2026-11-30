@@ -35,6 +35,7 @@ import wx
 
 from quill.core.lite.settings import LOCAL_SETTINGS, export_portable, import_portable
 from quill.core.settings_portable import UNMARKED
+from quill.core.storage import write_text_atomic
 
 __all__ = ["DocumentSettingsBackupMixin"]
 
@@ -78,7 +79,7 @@ class DocumentSettingsBackupMixin:
             target = target.with_suffix(_SUFFIX)
         payload, report = export_portable(self.app.settings)
         try:
-            target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            write_text_atomic(target, json.dumps(payload, indent=2))
         except OSError as error:
             # Named, not swallowed: a backup that did not happen and did not say
             # so is worse than no backup, because you stop worrying about it.

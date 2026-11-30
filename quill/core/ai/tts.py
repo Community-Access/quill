@@ -14,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from urllib.error import HTTPError
 
+from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.safe_redirect import Request, urlopen
@@ -290,18 +291,17 @@ def export_to_mp3(
         raise TTSError("No text to export.")
     total = len(chunks)
     out = Path(output_path)
-    with out.open("wb") as f:
+    written = 0
+    # Written beside the target and moved into place only when every chunk
+    # arrived, so a cancel or a provider error never truncates an existing
+    # file or leaves partial audio (review #2923).
+    with atomic_output(out) as temp, temp.open("wb") as f:
         for i, chunk in enumerate(chunks):
             if cancel_event and cancel_event.is_set():
-                f.close()
-                try:
-                    out.unlink()
-                except OSError:
-                    pass
                 raise TTSCancelledError("Export cancelled by user.")
             mp3_bytes = request_speech(chunk, api_key, model=model, voice=voice, speed=speed)
-            f.write(mp3_bytes)
+            written += f.write(mp3_bytes)
             if on_progress:
                 on_progress(i + 1, total)
-    if not out.exists() or out.stat().st_size == 0:
-        raise TTSError("Export produced an empty file.")
+        if written == 0:
+            raise TTSError("Export produced an empty file.")

@@ -123,7 +123,7 @@ def test_cached_generator_uses_a_hard_link_when_available(
     def fail_copy(_source: Path, _destination: Path) -> None:
         raise AssertionError("same-volume cache hit should not copy audio bytes")
 
-    monkeypatch.setattr("quill.core.tts_cache.shutil.copyfile", fail_copy)
+    monkeypatch.setattr("quill.core.atomic_io.shutil.copyfile", fail_copy)
     out = tmp_path / "second.wav"
     gen("Repeated sentence.", out)
 

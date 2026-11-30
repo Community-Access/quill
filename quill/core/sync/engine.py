@@ -18,6 +18,7 @@ import os
 import time
 from pathlib import Path
 
+from quill.core.storage import write_bytes_atomic
 from quill.core.sync import crypto
 from quill.core.sync.protocol import (
     Commit,
@@ -92,7 +93,7 @@ class SyncEngine:
             dek = crypto.new_dek()
             blob = crypto.encrypt_json(dek, record)
             blob_hash = crypto.object_hash(blob)
-            self._local_object_path(blob_hash).write_bytes(blob)
+            write_bytes_atomic(self._local_object_path(blob_hash), blob)
             entries.append(
                 ManifestEntry(
                     eid,

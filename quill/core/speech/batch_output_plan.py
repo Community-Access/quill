@@ -106,3 +106,26 @@ def plan_outputs(options: Any, results: Sequence[Any]) -> None:
             )
         claimed.add(_key(chosen))
         res.planned_output = chosen
+
+
+def unique_path(out: Path) -> Path:
+    """Return *out*, or the first free ``name (N).ext`` sibling if it exists."""
+    if not out.exists():
+        return out
+    parent, stem, suffix = out.parent, out.stem, out.suffix
+    counter = 2
+    while True:
+        candidate = parent / f"{stem} ({counter}){suffix}"
+        if not candidate.exists():
+            return candidate
+        counter += 1
+
+
+def discard_partial(target: Path, existed_before: bool) -> None:
+    """Remove *target* when this run created it and then failed."""
+    if existed_before:
+        return
+    try:
+        target.unlink(missing_ok=True)
+    except OSError:
+        pass

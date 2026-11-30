@@ -674,3 +674,36 @@ def test_default_registry_registers_real_transcribe_action() -> None:
     assert isinstance(action, WhispererTranscribeAction)
     # No longer a placeholder: it is feature-ungated and consent-free (offline).
     assert registry.is_available("bw_transcribe")
+
+
+def test_python_transform_that_empties_the_text_leaves_the_file_alone(tmp_path: Path) -> None:
+    source = tmp_path / "doc.txt"
+    source.write_text("important words", encoding="utf-8")
+
+    def fake_runner(code: str, *, document_text: str, timeout_seconds: float):
+        return _FakeSandboxResult(succeeded=True, result="")
+
+    registry = WatchActionRegistry()
+    registry.register(RunPythonTransformAction(runner=fake_runner))
+    outcome = registry.run("run_python", _item(source), {"code": "result = ''"})
+    assert outcome.status == OUTCOME_FAILED
+    assert source.read_text(encoding="utf-8") == "important words"
+
+
+def test_python_transform_suffixed_output_never_replaces_an_existing_file(tmp_path: Path) -> None:
+    source = tmp_path / "doc.txt"
+    source.write_text("hello", encoding="utf-8")
+    (tmp_path / "doc.out.txt").write_text("keep me", encoding="utf-8")
+
+    def fake_runner(code: str, *, document_text: str, timeout_seconds: float):
+        return _FakeSandboxResult(succeeded=True, result="new")
+
+    registry = WatchActionRegistry()
+    registry.register(RunPythonTransformAction(runner=fake_runner))
+    outcome = registry.run(
+        "run_python", _item(source), {"code": "result = 'new'", "output_suffix": ".out"}
+    )
+    assert outcome.status == OUTCOME_DONE
+    assert (tmp_path / "doc.out.txt").read_text(encoding="utf-8") == "keep me"
+    assert outcome.result_path == tmp_path / "doc.out (2).txt"
+    assert outcome.result_path.read_text(encoding="utf-8") == "new"
