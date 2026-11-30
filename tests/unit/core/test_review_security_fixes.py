@@ -108,7 +108,6 @@ def test_ai_clients_send_their_keys_through_the_redirect_safe_urlopen() -> None:
         "ai/image_generation.py",
         "ai/gemini_tts.py",
         "ai/own_key_gemini.py",
-        "ai/chatgpt_http.py",
         "assistant_ai.py",
     ):
         text = (root / rel).read_text(encoding="utf-8")
@@ -116,3 +115,6 @@ def test_ai_clients_send_their_keys_through_the_redirect_safe_urlopen() -> None:
         assert "urllib.request.urlopen(" not in text, rel
     gateway = (root / "ai/gateway_client.py").read_text(encoding="utf-8")
     assert "keep_credentials_here(request)" in gateway
+    assert "keep_credentials_here(request)" in (root / "ai/chatgpt_http.py").read_text(
+        encoding="utf-8"
+    )

@@ -34,7 +34,7 @@ from quill.core.ai.chatgpt_errors import (
     ChatGptUsageUnavailableError,
 )
 from quill.core.ai.retry_ladder import pause, wait_before_retry
-from quill.core.safe_redirect import urlopen as safe_urlopen
+from quill.core.safe_redirect import keep_credentials_here
 
 __all__ = ["Opener", "StreamOpener", "get_json", "post_json", "stream_sse"]
 
@@ -63,7 +63,7 @@ def _request(
         request.add_header("Content-Type", "application/json")
     if token:
         request.add_header("Authorization", f"Bearer {token}")
-    return request
+    return keep_credentials_here(request)  # a redirect must not replay the bearer token
 
 
 def _context(url: str) -> ssl.SSLContext | None:
@@ -74,7 +74,7 @@ def _context(url: str) -> ssl.SSLContext | None:
 
 def _real_opener(request: urllib.request.Request) -> tuple[int, bytes, Any]:
     try:
-        with safe_urlopen(  # noqa: S310 - https enforced by _context
+        with urllib.request.urlopen(  # noqa: S310 - https enforced by _context
             request, timeout=_TIMEOUT_SECONDS, context=_context(request.full_url)
         ) as response:
             return int(response.status or 200), response.read(), response.headers
@@ -84,7 +84,7 @@ def _real_opener(request: urllib.request.Request) -> tuple[int, bytes, Any]:
 
 def _real_stream_opener(request: urllib.request.Request) -> Iterator[bytes]:
     try:
-        response = safe_urlopen(  # noqa: S310 - https enforced by _context
+        response = urllib.request.urlopen(  # noqa: S310 - https enforced by _context
             request, timeout=_STREAM_TIMEOUT_SECONDS, context=_context(request.full_url)
         )
     except urllib.error.HTTPError as error:
