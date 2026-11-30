@@ -251,17 +251,47 @@ def test_transient_failures_retry_politely_then_stop() -> None:
 
 
 def test_stop_closes_the_session() -> None:
+    import threading
+
     closed: list[bool] = []
+    opened = threading.Event()
 
     def endless():
         while True:
             yield _raw()
 
-    reader = reader_mod.ChatReader("u", opener=lambda _u: (endless(), lambda: closed.append(True)))
+    def opener(_u):
+        opened.set()
+        return endless(), lambda: closed.append(True)
+
+    reader = reader_mod.ChatReader("u", opener=opener)
     reader.start()
+    assert opened.wait(2.0)
     reader.stop(timeout=2.0)
     assert closed == [True]
     assert not reader.running
+
+
+def test_stop_during_open_still_closes_the_session() -> None:
+    """stop() that lands while the connection is opening must not leak the connection."""
+    import threading
+
+    closed: list[bool] = []
+    release = threading.Event()
+    opening = threading.Event()
+
+    def slow_open(_u):
+        opening.set()
+        release.wait(2.0)
+        return iter(()), lambda: closed.append(True)
+
+    reader = reader_mod.ChatReader("u", opener=slow_open)
+    reader.start()
+    assert opening.wait(2.0)
+    reader._stop.set()  # what stop() does first; the closer is not registered yet
+    release.set()
+    reader.stop(timeout=2.0)
+    assert closed == [True]
 
 
 def test_safe_mode_refuses_before_import(monkeypatch) -> None:

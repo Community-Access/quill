@@ -160,7 +160,14 @@ class ChatReader:
         attempt = 0
         while not self._stop.is_set():
             try:
-                stream, self._closer = self._opener(self.url)
+                stream, closer = self._opener(self.url)
+                self._closer = closer
+                if self._stop.is_set():
+                    # stop() ran while the connection was opening and found nothing
+                    # to close; close it here or it is never closed.
+                    self._closer = None
+                    closer()
+                    return
                 for raw in _iterate(stream):
                     if self._stop.is_set():
                         return
