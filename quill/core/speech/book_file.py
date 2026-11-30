@@ -114,7 +114,7 @@ def _read_mp3(path: Path) -> BookFile:
 
 
 def _read_mp4(path: Path) -> BookFile:
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffprobe = find_ffprobe()
     if ffprobe is None:
@@ -130,9 +130,9 @@ def _read_mp4(path: Path) -> BookFile:
         str(path),
     ]
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=120.0)
+        completed = run_ffmpeg(args, timeout_seconds=120.0)
         data = json.loads(completed.stdout or "{}")
-    except (OSError, ValueError) as exc:
+    except (FfmpegRunError, ValueError) as exc:
         raise BookReadError(f"Could not read the file: {exc}") from exc
     if completed.returncode != 0:
         raise BookReadError("Could not read the file with ffprobe.")
@@ -263,7 +263,7 @@ def save_m4b_book_as(book: BookFile, out_path: Path) -> Path:
     """
     import tempfile
 
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
@@ -281,10 +281,10 @@ def save_m4b_book_as(book: BookFile, out_path: Path) -> Path:
         staged.unlink(missing_ok=True)
         args = build_m4b_remux_command(ffmpeg, book.path, meta_path, staged)
         try:
-            completed = run_subprocess_safely(args, timeout_seconds=1800.0)
-        except OSError as exc:
+            completed = run_ffmpeg(args, timeout_seconds=1800.0)
+        except FfmpegRunError as exc:
             staged.unlink(missing_ok=True)
-            raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+            raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0 or not staged.is_file():
         detail = (completed.stderr or "").strip()[:300]
         staged.unlink(missing_ok=True)

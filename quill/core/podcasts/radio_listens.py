@@ -127,6 +127,13 @@ def merge_radio_listens(data_dir: Path, library: PodcastLibrary) -> tuple[int, i
         kept: list[dict] = []
         now = time.time()
         for row in records:
+            if str(row.get("app", "")) == "cast":
+                # Cast's own record of its own place: it is already in the library, and
+                # replaying it would undo a later "Mark unplayed" or a synced position
+                # (#3529). Radio still reads it for its latest place, so it is kept.
+                if now - float(row.get("at") or 0.0) <= _MAX_UNMATCHED_AGE_SECONDS:
+                    kept.append(row)
+                continue
             episode = _find_episode(library, str(row.get("feed", "")), str(row.get("audio", "")))
             if episode is None:
                 if now - float(row.get("at") or 0.0) <= _MAX_UNMATCHED_AGE_SECONDS:

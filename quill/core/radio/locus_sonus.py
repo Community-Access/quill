@@ -157,7 +157,16 @@ def _fetch(url: str) -> str:
         raise LocusSonusError(
             "The Locus Sonus Soundmap sent a reply larger than 1 MB, so it was not read."
         )
-    return payload.decode("utf-8", errors="replace")
+    text = payload.decode("utf-8", errors="replace")
+    # Not a JSON list means a portal or error page, not "no microphones on air":
+    # refuse it so the last good list is kept (#3454). An empty list is a real answer.
+    try:
+        listing = json.loads(text)
+    except ValueError:
+        listing = None
+    if not isinstance(listing, list):
+        raise LocusSonusError("The Locus Sonus Soundmap sent a reply that is not a list.")
+    return text
 
 
 def fetch_stations(*, safe_mode: bool = False, refresh: bool = False) -> list[RadioStation]:

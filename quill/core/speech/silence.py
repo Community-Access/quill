@@ -116,9 +116,9 @@ def detect_silence_chapters(
     Raises :class:`TranscodeError` when ffmpeg is unavailable, the file's
     duration cannot be read, or the scan fails.
     """
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.chapter_proposals import scan_timeout_seconds
     from quill.core.speech.ffmpeg import probe_duration_ms
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
@@ -127,16 +127,18 @@ def detect_silence_chapters(
     if total_ms <= 0:
         raise TranscodeError("Could not read the audio file's duration.")
     try:
-        completed = run_subprocess_safely(
+        completed = run_ffmpeg(
             build_silence_detect_command(
                 ffmpeg, path, noise_db=noise_db, min_silence_s=min_silence_s
             ),
             timeout_seconds=(
                 timeout_seconds if timeout_seconds is not None else scan_timeout_seconds(total_ms)
             ),
+            # Every silence in a long book is a line of this log; keep them all.
+            stderr_limit=32 * 1024 * 1024,
         )
-    except OSError as exc:
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
     silences = parse_silence_log(completed.stderr or "")
     return propose_chapters_from_silences(
         silences, total_ms, min_chapter_ms=min_chapter_ms, title_prefix=title_prefix
@@ -177,21 +179,21 @@ def trim_silence(
     source: Path, out_path: Path, *, noise_db: float = -45.0, min_silence_s: float = 0.35
 ) -> Path:
     """Write a head/tail silence-trimmed copy of *source* to *out_path*."""
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
         raise TranscodeError(f"ffmpeg is not installed. {INSTALL_HINT}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        completed = run_subprocess_safely(
+        completed = run_ffmpeg(
             build_silence_trim_command(
                 ffmpeg, source, out_path, noise_db=noise_db, min_silence_s=min_silence_s
             ),
             timeout_seconds=1800.0,
         )
-    except OSError as exc:
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0 or not out_path.is_file():
         detail = (completed.stderr or "").strip()[:300]
         out_path.unlink(missing_ok=True)

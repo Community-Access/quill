@@ -328,7 +328,11 @@ def _compile(entry: PronunciationEntry) -> re.Pattern[str] | None:
     flags = 0 if entry.case_sensitive else re.IGNORECASE
     pattern = entry.term if entry.regex else re.escape(entry.term)
     if entry.whole_word and not entry.regex:
-        pattern = rf"\b{pattern}\b"
+        # \b needs a word character at the edge; C++, C# and .NET end or start
+        # on a symbol, where it never matches (#2444).
+        before = r"(?<!\w)" if re.match(r"\w", entry.term) else ""
+        after = r"(?!\w)" if re.search(r"\w$", entry.term) else ""
+        pattern = f"{before}{pattern}{after}"
     try:
         return re.compile(pattern, flags)
     except re.error:

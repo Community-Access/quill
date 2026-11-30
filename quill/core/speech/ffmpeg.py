@@ -12,7 +12,7 @@ Design notes:
   QUILL-managed tool folders, then fall back to ``PATH``; cache the result. The
   basename must be on a narrow allowlist, so QUILL only ever launches a known
   ``ffmpeg`` / ``ffprobe`` binary.
-- **Safety**: runs go through :func:`run_subprocess_safely`, which sets
+- **Safety**: runs go through :func:`quill.core.media.ffmpeg_run.run_ffmpeg`, which sets
   ``CREATE_NO_WINDOW`` so no console window flashes (important for screen-reader
   users) and bounds every call with a timeout.
 - **Licensing**: ffmpeg is GPL/LGPL. QUILL does **not** bundle or redistribute
@@ -148,16 +148,16 @@ def build_probe_duration_command(ffprobe: str, path: Path) -> list[str]:
 
 def probe_duration_ms(path: Path, *, timeout_seconds: float = 60.0) -> int:
     """Return *path*'s audio duration in milliseconds via ffprobe (0 if unknown)."""
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffprobe = find_ffprobe()
     if ffprobe is None or not path.is_file():
         return 0
     try:
-        completed = run_subprocess_safely(
+        completed = run_ffmpeg(
             build_probe_duration_command(ffprobe, path), timeout_seconds=timeout_seconds
         )
-    except OSError:
+    except FfmpegRunError:
         return 0
     try:
         return int(round(float((completed.stdout or "").strip()) * 1000))
@@ -324,7 +324,7 @@ def transcode_audio(
     fails — callers in the batch pipeline catch this and fall back to WAV with a
     per-file note, never hard-failing the whole batch (§4.1, Risks table).
     """
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
@@ -337,9 +337,9 @@ def transcode_audio(
         ffmpeg, source_wav, out_path, fmt, mp3_vbr_quality=mp3_vbr_quality, metadata=metadata
     )
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
-    except OSError as exc:
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
         detail = (completed.stderr or "").strip()[:300]
         out_path.unlink(missing_ok=True)
@@ -439,7 +439,7 @@ def encode_m4b_with_chapters(
     """
     import tempfile
 
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
@@ -452,9 +452,9 @@ def encode_m4b_with_chapters(
         meta_path.write_text(build_ffmetadata(chapters, metadata), encoding="utf-8")
         args = build_m4b_command(ffmpeg, source, meta_path, out_m4b)
         try:
-            completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
-        except OSError as exc:
-            raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+            completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+        except FfmpegRunError as exc:
+            raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
         detail = (completed.stderr or "").strip()[:300]
         out_m4b.unlink(missing_ok=True)
@@ -515,7 +515,7 @@ def conform_wav(
     timeout_seconds: float = 600.0,
 ) -> Path:
     """Re-sample/down-mix ``source`` to ``out_wav`` (PCM s16le). Returns ``out_wav``."""
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
@@ -527,9 +527,9 @@ def conform_wav(
         ffmpeg, source, out_wav, sample_rate=sample_rate, channels=channels
     )
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
-    except OSError as exc:
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
         detail = (completed.stderr or "").strip()[:300]
         out_wav.unlink(missing_ok=True)
@@ -552,7 +552,7 @@ def transcode_to_wav(
     there (so the caller's temp dir handles cleanup); otherwise a temp file is
     created. Raises :class:`TranscodeError` if ffmpeg is missing or fails.
     """
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
@@ -574,9 +574,9 @@ def transcode_to_wav(
         progress(0.0, "Preparing audio...")
     args = build_transcode_command(ffmpeg, source, out_wav)
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
-    except OSError as exc:
-        raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
+        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
         detail = (completed.stderr or "").strip()[:300]
         out_wav.unlink(missing_ok=True)

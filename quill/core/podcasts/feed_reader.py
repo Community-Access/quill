@@ -60,11 +60,21 @@ _PERMANENT_REDIRECTS: frozenset[int] = frozenset({301, 308})
 _CHAPTERS_TAG_RE = re.compile(
     r"""<podcast:chapters\b[^>]*\burl\s*=\s*(?:"([^"]+)"|'([^']+)')""", re.IGNORECASE
 )
-_TRANSCRIPT_TAG_RE = re.compile(
-    r'<podcast:transcript\b[^>]*\burl\s*=\s*"([^"]+)"'
-    r'(?:[^>]*\btype\s*=\s*"([^"]*)")?',
-    re.IGNORECASE,
-)
+_TRANSCRIPT_TAG_RE = re.compile(r"<podcast:transcript\b([^>]*)>", re.IGNORECASE)
+_XML_ATTR_RE = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+
+
+def _transcript_tags(entry_xml: str) -> list[tuple[str, str]]:
+    """Every ``podcast:transcript`` tag as ``(url, type)``: any attribute order, either quote."""
+    found: list[tuple[str, str]] = []
+    for tag in _TRANSCRIPT_TAG_RE.finditer(entry_xml):
+        attrs = {
+            m.group(1).lower(): m.group(2) if m.group(2) is not None else (m.group(3) or "")
+            for m in _XML_ATTR_RE.finditer(tag.group(1))
+        }
+        if attrs.get("url"):
+            found.append((attrs["url"], attrs.get("type", "")))
+    return found
 
 
 class FeedReaderError(CodedError):
@@ -395,9 +405,7 @@ def _episode_extra_tags(entry_xml: str) -> tuple[str, str, str]:
     # ones carry cue times -- so taking whichever the publisher happened to
     # list first cost the timed reader, the chapter cascade's transcript tier
     # and Markdown timestamps, silently, on every episode of that show.
-    offered = [
-        (match.group(1), match.group(2) or "") for match in _TRANSCRIPT_TAG_RE.finditer(entry_xml)
-    ]
+    offered = _transcript_tags(entry_xml)
     transcript_url, transcript_type = transcript_choice.best(offered)
     return chapters_url, transcript_url, transcript_type
 

@@ -36,6 +36,8 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
+from quill.core.audio.convert_plan_guard import prior_output_root
+from quill.core.audio.convert_plan_guard import queue_from_paths as queue_from_paths
 from quill.core.audio.exact_optilab import ExactOptilab
 from quill.core.audio.formats import (
     AUDIO_EXTENSIONS,
@@ -185,7 +187,8 @@ def _probe_encoders(ffmpeg: str, runner: Callable[..., object] | None = None) ->
     except Exception:  # noqa: BLE001 - a probe failure means "assume nothing extra"
         text = ""
     names = parse_encoder_names(text)
-    _ENCODER_CACHE[ffmpeg] = names
+    if names:  # a failed probe is not cached, so one timeout cannot hide formats (#2959)
+        _ENCODER_CACHE[ffmpeg] = names
     return names
 
 
@@ -344,6 +347,7 @@ def plan_jobs(
     seen: set[Path] = set()
     inputs: list[tuple[Path, Path | None]] = []
     for entry, root in queue:
+        skip_dest = prior_output_root(entry, dest_dir, recurse=recurse)
         for src in discover_inputs(
             entry,
             recurse=recurse,
@@ -355,6 +359,8 @@ def plan_jobs(
             resolved = src.resolve()
             if resolved in seen:
                 continue
+            if skip_dest is not None and skip_dest in resolved.parents:
+                continue  # the previous run's outputs (#2954)
             seen.add(resolved)
             inputs.append((src, root))
 
@@ -638,17 +644,9 @@ class BatchResult:
 
 
 def _default_probe_runner(command: Sequence[str]) -> object:
-    from quill.stability.safe_subprocess import run_subprocess_safely
+    from quill.core.media.ffmpeg_run import run_ffmpeg
 
-    return run_subprocess_safely(list(command), timeout_seconds=30.0)
-
-
-def queue_from_paths(paths: Iterable[Path]) -> list[tuple[Path, Path | None]]:
-    """Build a plan_jobs queue from bare paths (files as-is, folders as roots)."""
-    out: list[tuple[Path, Path | None]] = []
-    for p in paths:
-        out.append((p, p if p.is_dir() else None))
-    return out
+    return run_ffmpeg(list(command), timeout_seconds=30.0)
 
 
 # The batch runner (convert_batch, extracted 2026-09-28) and the per-file

@@ -42,7 +42,10 @@ def cells(item: MediaItem, state: str = "", *, exists: bool | None = None) -> di
     """Every cell *item* could show, keyed by column id."""
     added = ""
     if item.added_at > 0:
-        added = datetime.fromtimestamp(item.added_at).strftime("%Y-%m-%d %H:%M")
+        try:
+            added = datetime.fromtimestamp(item.added_at).strftime("%Y-%m-%d %H:%M")
+        except (OverflowError, OSError, ValueError):
+            added = ""  # a corrupt timestamp must not stop the whole window refreshing
     return {
         "title": title_cell(item, state, exists=exists),
         "artist": item.artist,
