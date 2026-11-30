@@ -12,10 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlparse
-from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener, urlopen
+from urllib.request import Request, urlopen
 
 from quill.core import versioning as _versioning
 from quill.core.update_digest import asset_digest_for_url as _asset_digest_for_url
+from quill.core.update_redirect import open_validating_redirects as _open_validating_redirects
 
 DEFAULT_UPDATE_MANIFEST_URL = (
     "https://community-access.github.io/quill/updates/.quill-update-feed-v1.json"
@@ -939,36 +940,6 @@ def extract_portable_update(
             if member_path != dest and dest not in member_path.parents:
                 raise ValueError(f"Refused to extract unsafe archive entry: {member.filename!r}")
         archive.extractall(dest)
-
-
-#: Hosts GitHub redirects a release asset to, besides the trusted update hosts.
-_RELEASE_CDN_HOSTS = frozenset({
-    "release-assets.githubusercontent.com",
-    "objects.githubusercontent.com",
-    "github-releases.githubusercontent.com",
-})
-
-
-class _ValidatingRedirectHandler(HTTPRedirectHandler):
-    """Re-checks every redirect hop: https only, and a trusted or release-CDN host.
-
-    ``urlopen`` follows a 30x to any ``http``/``https`` URL, and the host check
-    used to run on the starting URL only (#2328).
-    """
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201
-        parsed = urlparse(newurl)
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme.lower() != "https":
-            raise ValueError("An update download was redirected to a non-HTTPS address.")
-        if host not in _RELEASE_CDN_HOSTS and host not in _trusted_update_hosts():
-            raise ValueError(f"An update download was redirected to an untrusted host: {host}")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def _open_validating_redirects(request: Request, timeout: float):  # noqa: ANN202
-    opener = build_opener(_ValidatingRedirectHandler(), HTTPSHandler(context=_ssl_context()))
-    return opener.open(request, timeout=timeout)
 
 
 def _validate_remote_url(url: str) -> None:

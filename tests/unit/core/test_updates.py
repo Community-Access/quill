@@ -892,7 +892,7 @@ def test_update_download_redirects_are_checked_on_every_hop() -> None:
 
     import pytest
 
-    from quill.core.updates import _ValidatingRedirectHandler
+    from quill.core.update_redirect import ValidatingRedirectHandler as _ValidatingRedirectHandler
 
     handler = _ValidatingRedirectHandler()
     request = Request("https://github.com/x/y/releases/download/v1/a.exe")
