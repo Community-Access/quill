@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import http.client
 import json
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -221,7 +222,7 @@ def test_http_json_fails_over_when_a_mirror_body_is_unreadable(
     payload = json.dumps([{"name": "OK", "url": "https://example.com/stream"}]).encode()
 
     def fake_urlopen(request: object, timeout: float, context: object) -> _FakeResponse:
-        if "bad.example.com" in request.full_url:  # type: ignore[attr-defined]
+        if urlsplit(request.full_url).hostname == "bad.example.com":  # type: ignore[attr-defined]
             return bad
         return _FakeResponse(payload)
 
