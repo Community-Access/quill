@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.net import context_for
+from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 #: Hard cap on a Quillin fetch response body (mirrors host.FETCH_MAX_BYTES).
 _FETCH_MAX_BYTES = 10 * 1024 * 1024  # 10 MiB
@@ -61,13 +62,29 @@ class _EditorHostServices:
             return
         func(*args)
 
+    def _ui(self, func: Any, *args: Any, dialog: bool = False, default: Any = None) -> Any:
+        """Run *func* on the UI thread and return its result (#2654, #2648).
+
+        Handlers run on daemon threads, and every service below that touches the
+        editor, the clipboard or a dialog must run where the widgets live. A
+        dialog waits long for the user and answers *default* (cancel) if the UI
+        never gets to it; anything else raises rather than hang the worker.
+        """
+        wx = getattr(self._frame, "_wx", None)
+        if dialog:
+            return call_on_ui_thread(wx, func, *args, timeout=UI_DIALOG_TIMEOUT, default=default)
+        return call_on_ui_thread(wx, func, *args)
+
     def get_text(self) -> str:
-        return str(self._frame.editor.GetValue())
+        return str(self._ui(lambda: self._frame.editor.GetValue()))
 
     def get_selection(self) -> str:
-        return str(self._frame.editor.GetStringSelection())
+        return str(self._ui(lambda: self._frame.editor.GetStringSelection()))
 
     def get_cursor(self) -> dict[str, int]:
+        return dict(self._ui(self._get_cursor_now))
+
+    def _get_cursor_now(self) -> dict[str, int]:
         editor = self._frame.editor
         position = int(editor.GetInsertionPoint())
         text = str(editor.GetValue())
@@ -77,16 +94,19 @@ class _EditorHostServices:
         return {"line": line, "column": column, "percent": percent}
 
     def get_cursor_offset(self) -> int:
-        return int(self._frame.editor.GetInsertionPoint())
+        return int(self._ui(lambda: self._frame.editor.GetInsertionPoint()))
 
     def get_selection_range(self) -> dict[str, int]:
-        start, end = self._frame.editor.GetSelection()
+        start, end = self._ui(lambda: self._frame.editor.GetSelection())
         return {"start": int(start), "end": int(end)}
 
     def insert_text(self, text: str) -> None:
-        self._frame.editor.WriteText(text)
+        self._ui(lambda: self._frame.editor.WriteText(text))
 
     def replace_selection(self, text: str) -> None:
+        self._ui(self._replace_selection_now, text)
+
+    def _replace_selection_now(self, text: str) -> None:
         editor = self._frame.editor
         start, end = editor.GetSelection()
         if start == end:
@@ -97,19 +117,26 @@ class _EditorHostServices:
     def set_text(self, text: str) -> None:
         """Replace the whole document as one undoable edit and sync the model."""
 
+        self._ui(self._set_text_now, text)
+
+    def _set_text_now(self, text: str) -> None:
         self._frame._replace_document_text(text)
         self._frame.document.set_text(text)
 
     def set_cursor(self, offset: int) -> None:
-        self._frame.editor.SetInsertionPoint(int(offset))
+        self._ui(lambda: self._frame.editor.SetInsertionPoint(int(offset)))
 
     def replace_range(self, start: int, end: int, text: str) -> None:
-        self._frame.editor.Replace(int(start), int(end), text)
+        self._ui(lambda: self._frame.editor.Replace(int(start), int(end), text))
 
     def open_buffer(self, text: str, title: str) -> None:
         """Open ``text`` in a new editor tab, leaving the current one untouched."""
 
-        self._frame._power_tools_open_text_in_new_buffer(text, title or "Opened Quillin result")
+        self._ui(
+            self._frame._power_tools_open_text_in_new_buffer,
+            text,
+            title or "Opened Quillin result",
+        )
 
     def announce(self, message: str) -> None:
         self._on_ui_thread(self._frame._announce, message)
@@ -121,7 +148,7 @@ class _EditorHostServices:
         return bool(getattr(settings, "verbosity_speech_enabled", True))
 
     def prompt(self, title: str, label: str, default: str) -> str | None:
-        return self._frame._power_tools_prompt_single(title, label, default)
+        return self._ui(self._frame._power_tools_prompt_single, title, label, default, dialog=True)
 
     def set_status(self, message: str) -> None:
         """Display *message* in the status bar. Display only -- never spoken.
@@ -143,6 +170,8 @@ class _EditorHostServices:
         wx = self._frame._wx if hasattr(self._frame, "_wx") else None
         if wx is None:
             return None
+        if not is_ui_thread(wx):  # build and show the dialog where the widgets live
+            return self._ui(self.show_choices, title, items, dialog=True)
         dialog = wx.SingleChoiceDialog(self._frame, title, title, items)
         try:
             if self._frame._show_modal_dialog(dialog, title) == wx.ID_OK:
@@ -183,7 +212,7 @@ class _EditorHostServices:
             return {"status": int(getattr(response, "status", 200)), "body": payload}
 
     def get_clipboard(self) -> str:
-        return str(self._frame._read_clipboard_text())
+        return str(self._ui(self._frame._read_clipboard_text))
 
     def set_clipboard(self, text: str) -> None:
-        self._frame._write_clipboard_text(text)
+        self._ui(self._frame._write_clipboard_text, text)
