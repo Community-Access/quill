@@ -290,21 +290,46 @@ def _rms(data: Any, frames: int) -> float:
     return float(np.sqrt(np.mean(samples.astype(np.float64) ** 2))) if frames else 0.0
 
 
+_live_lock = threading.Lock()
+_live_count = 0
+
+
+def _live_changed(gate: Any, delta: int) -> None:
+    """Keep ``gate.active`` true exactly while some capture is running (#2722)."""
+    global _live_count
+    with _live_lock:
+        _live_count = max(0, _live_count + delta)
+        gate.active = _live_count > 0
+
+
 def _capture(pid: int, name: str, gate: Any, stop: threading.Event) -> None:
     """One source, until it quits or *stop* is set. Its own MTA thread."""
     import comtypes
 
+    initialised = False
     try:
         comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
+        initialised = True
     except OSError:
         pass  # already initialised on this thread
+    try:
+        _capture_open(pid, name, gate, stop)
+    finally:
+        if initialised:
+            try:
+                comtypes.CoUninitialize()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _capture_open(pid: int, name: str, gate: Any, stop: threading.Event) -> None:
     try:
         client, capture = _open(pid)
     except Exception as exc:  # noqa: BLE001 - a source we cannot hear is left out
         logger.info("Not capturing %s (pid %d) for the dictation gate: %s", name, pid, exc)
         return
     logger.info("Capturing %s (pid %d) so dictation does not hear it", name, pid)
-    gate.active = True
+    _live_changed(gate, +1)
     if name in READER_PROCESSES:
         gate.readers.add(name)
     try:
@@ -325,6 +350,8 @@ def _capture(pid: int, name: str, gate: Any, stop: threading.Event) -> None:
             client.Stop()
         except Exception:  # noqa: BLE001
             pass
+        del capture, client  # drop the COM references so they Release
+        _live_changed(gate, -1)
 
 
 def _sources() -> dict[int, str]:
@@ -339,30 +366,64 @@ def _sources() -> dict[int, str]:
     return found
 
 
+_MAX_BACKOFF_S = 60.0
+
+
+def _scan_step(
+    running: dict[int, tuple[threading.Event, threading.Thread]],
+    backoff: dict[int, tuple[float, float]],
+    current: dict[int, str],
+    spawn: Any,
+    now: float,
+) -> None:
+    """One scan: stop what left, and (re)start what is missing or has died.
+
+    A capture thread that ended on its own (the open failed, or the audio
+    device was lost) is treated as absent so the next scan starts it again,
+    with a doubling delay so a reader that can never be opened is not retried
+    every few seconds forever (#2722). *backoff* maps pid to
+    ``(not_before, delay)``.
+    """
+    for pid, (stop, thread) in list(running.items()):
+        if pid not in current:
+            stop.set()
+            del running[pid]
+            backoff.pop(pid, None)
+        elif not thread.is_alive():
+            del running[pid]
+            _until, delay = backoff.get(pid, (0.0, _SCAN_S / 2))
+            delay = min(delay * 2, _MAX_BACKOFF_S)
+            backoff[pid] = (now + delay, delay)
+    for pid, name in current.items():
+        if pid in running or now < backoff.get(pid, (0.0, 0.0))[0]:
+            continue
+        stop = threading.Event()
+        thread = spawn(pid, name, stop)
+        running[pid] = (stop, thread)
+
+
 def start_reader_capture(gate: Any) -> threading.Thread:
     """Watch for screen readers and capture each one into *gate*. Daemon thread."""
 
+    def spawn(pid: int, name: str, stop: threading.Event) -> threading.Thread:
+        thread = threading.Thread(
+            target=_capture,
+            args=(pid, name, gate, stop),
+            name=f"reader-capture-{name}",
+            daemon=True,
+        )
+        thread.start()
+        return thread
+
     def scan() -> None:
-        running: dict[int, threading.Event] = {}
+        running: dict[int, tuple[threading.Event, threading.Thread]] = {}
+        backoff: dict[int, tuple[float, float]] = {}
         while True:
             try:
                 current = _sources()
             except Exception:  # noqa: BLE001 - try again next time round
                 current = {}
-            for pid, stop in list(running.items()):
-                if pid not in current:
-                    stop.set()
-                    del running[pid]
-            for pid, name in current.items():
-                if pid not in running:
-                    stop = threading.Event()
-                    running[pid] = stop
-                    threading.Thread(
-                        target=_capture,
-                        args=(pid, name, gate, stop),
-                        name=f"reader-capture-{name}",
-                        daemon=True,
-                    ).start()
+            _scan_step(running, backoff, current, spawn, time.monotonic())
             time.sleep(_SCAN_S)
 
     thread = threading.Thread(target=scan, name="reader-capture-scan", daemon=True)

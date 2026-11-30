@@ -294,11 +294,17 @@ def test_insert_is_the_only_way_in_and_it_carries_both_texts(tmp_path: Path) -> 
     assert not rescue.exists()
 
 
-def test_discard_asks_only_once_the_ai_has_changed_the_words(tmp_path: Path) -> None:
+def test_discard_asks_whenever_there_are_words_to_lose(tmp_path: Path) -> None:
+    # #3693: dictated words are asked about even when the AI changed nothing.
     conversation, port, ai = _talk(consented=True)
     port.yes = False
     conversation.discard()
-    assert port.asked == [] and port.closed == 1  # nothing changed: no question
+    assert port.asked[-1] == "Discard These Words" and port.closed == 0
+    conversation, port, ai = _talk(consented=True)
+    conversation.session.current = ""
+    port.yes = False
+    conversation.discard()
+    assert port.asked == [] and port.closed == 1  # nothing to lose: no question
     conversation, port, ai = _talk(consented=True)
     conversation.instruct("shorter")
     ai.reply("See you.")
