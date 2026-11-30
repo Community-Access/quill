@@ -228,6 +228,29 @@ def test_follow_appears_only_where_there_is_an_opinion_to_drop(wx_app) -> None:
         frame.Destroy()
 
 
+def test_follow_again_keeps_focus_on_the_row_it_rebuilt(wx_app) -> None:
+    """The Follow button is destroyed by the rebuild; focus must not fall to nowhere."""
+    library, show = _library()
+    set_value(library, _definition("queue_age_limit_days"), 120, level=LEVEL_SHOW, scope_id="s1")
+    frame = wx.Frame(None)
+    try:
+        dialog = ShowSettingsWindow(frame, library=library, show=show)
+        try:
+            built = _control_for(dialog, "queue_age_limit_days")
+            assert built is not None and built.follow_button is not None
+            built.follow_button.HasFocus = lambda: True
+            dialog._announce = lambda _m: None
+            landed: list[str] = []
+            real = dialog._restore_focus
+            dialog._restore_focus = lambda name: (landed.append(name), real(name))[1]
+            dialog._on_follow(built.definition)
+            assert landed == [built.definition.id]
+        finally:
+            dialog.frame.Destroy()
+    finally:
+        frame.Destroy()
+
+
 def test_the_window_carries_the_verbs_that_are_not_settings(wx_app) -> None:
     library, show = _library()
     frame = wx.Frame(None)
@@ -277,6 +300,32 @@ def test_a_list_shaped_setting_opens_its_own_editor(wx_app) -> None:
     from quill.core.podcasts.show_policy import title_rules
 
     assert [rule.pattern for rule in title_rules(library, show)] == ["Ep. *: "]
+
+
+def test_removing_the_last_entry_hands_focus_to_add(wx_app) -> None:
+    """Disabling the focused Remove button would drop focus to nowhere."""
+    from quill.ui.podcasts.show_list_editor import ListSettingDialog
+
+    library, show = _library()
+    frame = wx.Frame(None)
+    try:
+        dialog = ListSettingDialog(
+            frame, library=library, show=show, definition=_definition("labels")
+        )
+        try:
+            dialog._entries.append("news")
+            dialog._fill()
+            focused: list[str] = []
+            dialog._remove_btn.HasFocus = lambda: True
+            dialog._add_btn.SetFocus = lambda: focused.append("add")
+            dialog._list.SetSelection(0)
+            dialog._on_remove(None)
+            assert focused == ["add"]
+            assert not dialog._remove_btn.IsEnabled()
+        finally:
+            dialog.dialog.Destroy()
+    finally:
+        frame.Destroy()
 
 
 def test_labels_are_stored_beside_the_library_not_as_a_setting(wx_app) -> None:

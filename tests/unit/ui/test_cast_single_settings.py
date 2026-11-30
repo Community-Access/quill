@@ -133,6 +133,21 @@ def test_zero_means_keep_everything(show_and_host: tuple[PodcastShow, _Host]) ->
     assert "every downloaded episode" in host.said[-1]
 
 
+def test_saving_zero_leaves_delete_after_play_alone(
+    show_and_host: tuple[PodcastShow, _Host],
+) -> None:
+    """The box shows 0 for a rule that is neither end of it; Save unchanged must
+    not trade "delete after play" for "keep all"."""
+    show, host = show_and_host
+    host._library.settings.retention = "delete_after_play"  # a pre-switch settings file
+    host.answer = 0.0
+
+    actions.edit_keep_episodes(host, show)
+
+    assert host._library.effective_settings(show).retention == "delete_after_play"
+    assert "Delete after play" in host.said[-1]
+
+
 def test_setting_one_thing_does_not_reset_another(
     show_and_host: tuple[PodcastShow, _Host],
 ) -> None:

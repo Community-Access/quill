@@ -148,7 +148,7 @@ class FavoritesManagerDialog:
         root.Add(search_row, 0, wx.EXPAND | wx.ALL, 10)
 
         root.Add(
-            wx.StaticText(self._surface, label="Favorites and folders (&L)"),
+            wx.StaticText(self._surface, label="Favorites and folders (&T)"),
             0,
             wx.LEFT | wx.TOP,
             10,
@@ -209,13 +209,13 @@ class FavoritesManagerDialog:
         )
         self._below_btn = self._button(
             row2,
-            "Move Be&low",
+            "Move &Below",
             lambda: self._on_move_marked(False),
             "Place the marked station directly below the selected one, joining its folder",
         )
         self._new_folder_btn = self._button(
             row2,
-            "New Fol&der...",
+            "N&ew Folder...",
             self._on_new_folder,
             "Create a folder (Ctrl+Shift+E); you choose where it lives",
         )
@@ -228,13 +228,13 @@ class FavoritesManagerDialog:
         )
         self._delete_folder_btn = self._button(
             row2,
-            "Delete Fol&der...",
+            "De&lete Folder...",
             self._on_delete_folder,
             "Delete the selected folder; its stations return to the top level",
         )
         self._remove_all_btn = self._button(
             row2,
-            "Remove A&ll...",
+            "Remo&ve All...",
             self._on_remove_all,
             "Remove every favorite (folders are kept); a backup is saved so it can be undone",
         )

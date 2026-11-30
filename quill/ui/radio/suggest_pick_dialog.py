@@ -118,7 +118,7 @@ class _SuggestDialog:
             "written to support@community-access.org. Nothing is sent until you "
             "press Send there."
         )
-        cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cl&ose")
+        cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
         cancel.SetHelpText("Closes without sending anything.")
         buttons.AddStretchSpacer()
         buttons.Add(self._send, 0, wx.RIGHT, 6)

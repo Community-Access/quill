@@ -477,6 +477,13 @@ class AddPodcastWindow:
 
         report_outcome(self, "Follow", message, object_name=show.title)
         self._url_ctrl.SetValue("")
+        if result_index is not None and 0 <= result_index < self._results.GetItemCount():
+            # The follow finishes off the UI thread's turn: the Following cell and
+            # the Follow/Unfollow button must catch up with it, or the row still
+            # reads "not following" and the button still offers Follow.
+            from quill.ui.podcasts.add_podcast_actions import refresh_row_following
+
+            refresh_row_following(self, result_index, feed_url)
         self._return_focus_to_results(result_index)
 
     def _say_already_have(self, show: Any) -> None:

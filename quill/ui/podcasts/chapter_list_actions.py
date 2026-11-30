@@ -232,13 +232,16 @@ def save_chapters(window: Any, rows: list[cl.ChapterRow], *, fmt: str, join: boo
         def work(job: Job) -> Path:
             with_dir = Path(target).parent
             pieces: list[Path] = []
-            for step, row in enumerate(rows, 1):
-                if job.cancel.is_set():
-                    raise ca.ChapterAudioError("Cancelled.")
-                _say_later(window, f"Cutting chapter {step} of {len(rows)}: {row.title}.")
-                piece = with_dir / f".quill-part-{step}.{ext}"
-                pieces.append(ca.cut_chapter(audio, piece, row.start_ms, row.end_ms, fmt=fmt))
             try:
+                for step, row in enumerate(rows, 1):
+                    if job.cancel.is_set():
+                        raise ca.ChapterAudioError("Cancelled.")
+                    _say_later(window, f"Cutting chapter {step} of {len(rows)}: {row.title}.")
+                    piece = with_dir / f".quill-part-{step}.{ext}"
+                    # Listed before the cut: a cut that fails part-way leaves a
+                    # partial file, and cancelling must not leave scratch behind.
+                    pieces.append(piece)
+                    ca.cut_chapter(audio, piece, row.start_ms, row.end_ms, fmt=fmt)
                 tags = ca.ChapterTags(source.podcast_title, source.episode_title, label, 0, 0)
                 return ca.join_files(pieces, target, fmt=fmt, tags=tags)
             finally:

@@ -217,10 +217,28 @@ class ClipsWindow:
         chosen = self.selected()
         if not chosen:
             return
+        if not self._confirm_delete(chosen):
+            self._say("Nothing deleted")
+            return
         for clip in chosen:
             store(self._host).remove(clip.id)
         self.refresh()
         self._say(f"Deleted {len(chosen)} clip{'s' if len(chosen) != 1 else ''}")
+
+    def _confirm_delete(self, chosen: list[cl.Clip]) -> bool:
+        """Deleting clips cannot be undone, and Delete sits one key from Ctrl+A."""
+        from quill.ui.dialog_contract import show_message_box
+
+        what = f"Delete {chosen[0].title}?" if len(chosen) == 1 else f"Delete {len(chosen)} clips?"
+        answer = show_message_box(
+            f"{what} The audio is not touched; only the clip marks are removed, "
+            "and this cannot be undone.",
+            "Delete Clips",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.frame,
+            announce=self._say,
+        )
+        return bool(answer == wx.YES)
 
     def _copy(self, text: str, said: str) -> None:
         if not text:

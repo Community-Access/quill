@@ -36,7 +36,7 @@ def folder_items(
         ("&Play All Unplayed", lambda: folder_commands.play_folder(dialog, folder_id)),
         ("Add All to &Queue", lambda: folder_commands.add_folder_to_queue(dialog, folder_id)),
         ("Move &Up", lambda: folder_commands.reorder(dialog, folder_id, -1)),
-        ("Move Dow&n", lambda: folder_commands.reorder(dialog, folder_id, 1)),
+        ("Move &Down", lambda: folder_commands.reorder(dialog, folder_id, 1)),
     ]
     if settings:
         items.append((

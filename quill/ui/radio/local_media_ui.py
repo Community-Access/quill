@@ -303,9 +303,11 @@ def _place(
         announce(host, f"Added {noun} to the end of {playlist.name}.")
     else:
         announce(host, f"Inserted {noun} at {rows[0] + 1} of {len(playlist.items)}.")
+    # Tags first: the window that asked may have been closed during the scan, and
+    # whatever it does with the result must not be able to skip this.
+    read_tags_later(host, playlist.id, ids)
     if then is not None:
         then(playlist, ids)
-    read_tags_later(host, playlist.id, ids)
 
 
 def _remember_add(host: Any, playlist_id: str, ids: list[int], made: bool) -> None:
