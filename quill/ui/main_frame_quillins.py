@@ -647,7 +647,7 @@ class QuillinsMenuMixin:
         # focus return on close are all applied. The consent dialog
         # is the most privacy-sensitive surface in the product, so
         # skipping the contract here is a regression.
-        apply_modal_ids(dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_YES)
+        apply_modal_ids(dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_NO)
         try:
             return bool(self._show_modal_dialog(dialog, "Quillin Permission Request") == wx.ID_YES)
         finally:
