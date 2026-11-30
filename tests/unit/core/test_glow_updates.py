@@ -254,3 +254,15 @@ def test_apply_download_failure_reports_cleanly(
     result = gu.apply_glow_update(manifest, tmp_path / "staging", runner=lambda args: 0)
     assert result.applied is False
     assert "download failed" in result.message
+
+
+@pytest.mark.parametrize(
+    "name", ["..\\..\\x.whl", "../x.whl", "sub/x.whl", "C:x.whl", "x.exe", ".whl"]
+)
+def test_parse_rejects_a_wheel_name_that_is_not_a_plain_wheel_name(name: str) -> None:
+    """The filename becomes a path under the staging folder (#2397)."""
+    raw = _manifest_dict()
+    raw["wheels"][0]["filename"] = name
+    raw["signature"] = _sign(raw)
+    with pytest.raises(ValueError, match="plain wheel name"):
+        gu.parse_glow_manifest(json.dumps(raw))
