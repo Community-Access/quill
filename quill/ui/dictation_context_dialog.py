@@ -15,7 +15,7 @@ from typing import Any
 
 import wx
 
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
 from quill.ui.dpi import dip_size
 
 __all__ = ["DictationContextDialog"]
@@ -51,11 +51,12 @@ class DictationContextDialog(wx.Dialog):
         self.saved = wx.ListBox(self, choices=list(self._choices), style=wx.LB_SINGLE)
         self.saved.SetName("Start from a saved context")
         self.saved.SetHelpText(
-            "Your saved contexts, then a few to start from. Choosing one puts its words "
+            "Your saved contexts, then a few to start from. Arrow keys only browse; press "
+            "Enter or double-click to put the highlighted one's words "
             "in the box above, where you can change them. Saying dictation context and "
             "a name while dictating chooses one too."
         )
-        self.saved.Bind(wx.EVT_LISTBOX, self._on_choose)
+        apply_listbox_activation(self.saved, self._on_choose)
         root.Add(saved_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.saved, 0, wx.EXPAND | wx.ALL, _PAD)
 
@@ -100,6 +101,8 @@ class DictationContextDialog(wx.Dialog):
             return
         name = self.saved.GetString(row)
         self.about.SetValue(self._choices.get(name, ""))
+        # Focus lands on the box that just changed, so the reader speaks the new text.
+        self.about.SetFocus()
 
     def values(self) -> tuple[str, str]:
         """``(the context, the name to save it under or "")``."""

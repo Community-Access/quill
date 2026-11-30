@@ -115,6 +115,11 @@ class TranscribeFileDialog(wx.Dialog):
         self._models: list[FileModel] = []
         self._installed_models: list[Any] | None = None
         self._model_scan_pending = True
+        # Recording lengths are read on a worker (the container is parsed, a network
+        # path may block) and kept: path -> (is a file, seconds). #3691
+        self._durations: dict[Path, tuple[bool, float]] = {}
+        self._measuring: set[Path] = set()
+        self._typing: Any = None
         self._model_scan_error = ""
         self._selected_model_id: str | None = None
         self._weak = _weak_computer() if weak is None else weak
@@ -322,7 +327,50 @@ class TranscribeFileDialog(wx.Dialog):
         event.Skip()
         typed = self.file.GetValue().strip().strip('"')
         self._paths = [Path(typed)] if typed else []
-        self._describe()
+        # Wait for a pause in typing before looking at the disk for the new path.
+        if self._typing is not None:
+            self._typing.Stop()
+        self._typing = wx.CallLater(350, self._typed_pause)
+
+    def _typed_pause(self) -> None:
+        if self:
+            self._describe()
+
+    def _measure(self, paths: Sequence[Path]) -> None:
+        """Read the length of each of *paths* on a worker, then describe again."""
+        todo = [path for path in paths if path not in self._measuring]
+        if not todo:
+            return
+        self._measuring.update(todo)
+        from quill.ui.update_download import thread_submit
+
+        def work(**_kwargs: Any) -> list[tuple[Path, bool, float]]:
+            from quill.core.windows_dictation.audio_file import duration_of
+
+            found: list[tuple[Path, bool, float]] = []
+            for path in todo:
+                try:
+                    found.append(
+                        (path, True, duration_of(path)) if path.is_file() else (path, False, 0.0)
+                    )
+                except OSError:
+                    found.append((path, False, 0.0))
+            return found
+
+        def done(_name: str, result: Any) -> None:
+            wx.CallAfter(self._measured, list(result))
+
+        def failed(_name: str, _error: BaseException) -> None:
+            wx.CallAfter(self._measured, [(path, False, 0.0) for path in todo])
+
+        thread_submit("quill-transcribe-durations", work, on_success=done, on_failure=failed)
+
+    def _measured(self, found: list[tuple[Path, bool, float]]) -> None:
+        for path, is_file, seconds in found:
+            self._durations[path] = (is_file, seconds)
+            self._measuring.discard(path)
+        if self:
+            self._describe()
 
     def _on_browse(self, _event: Any) -> None:
         from quill.core.windows_dictation.audio_file import file_filter
@@ -394,8 +442,6 @@ class TranscribeFileDialog(wx.Dialog):
                 message += f"\nCould not check downloaded speech models: {self._model_scan_error}"
             self._set_about(message)
             return
-        from quill.core.windows_dictation.audio_file import duration_of
-
         lines = [model.description]
         if self._model_scan_pending:
             lines.append(
@@ -406,10 +452,16 @@ class TranscribeFileDialog(wx.Dialog):
                 "Could not check downloaded speech models; built-in models are available. "
                 f"{self._model_scan_error}"
             )
-        if len(self._paths) == 1 and self._paths[0].is_file():
-            lines.append(estimate_sentence(model, duration_of(self._paths[0]), weak=self._weak))
+        unknown = [path for path in self._paths if path not in self._durations]
+        if unknown:
+            self._measure(unknown)
+            lines.append("Working out how long this takes...")
+        elif len(self._paths) == 1 and self._durations[self._paths[0]][0]:
+            lines.append(
+                estimate_sentence(model, self._durations[self._paths[0]][1], weak=self._weak)
+            )
         elif len(self._paths) > 1:
-            total = sum(duration_of(path) for path in self._paths if path.is_file())
+            total = sum(self._durations[path][1] for path in self._paths)
             lines.append(estimate_sentence(model, total, weak=self._weak))
         if getattr(self, "first_minute", None) is not None:
             lines.extend(self.first_minute.lines())
@@ -519,7 +571,14 @@ class TranscribeFileDialog(wx.Dialog):
         """The length of every recording chosen, from their headers."""
         from quill.core.windows_dictation.audio_file import duration_of
 
-        return sum(duration_of(path) for path in self._paths if path.is_file())
+        total = 0.0
+        for path in self._paths:
+            known = self._durations.get(path)
+            if known is not None:
+                total += known[1]
+            elif path.is_file():  # asked for by a button press, not by typing
+                total += duration_of(path)
+        return total
 
 
 def _weak_computer() -> bool:

@@ -94,6 +94,7 @@ class AuphonicTagsDialog(wx.Dialog):
         single: bool,
         pick_cover: Callable[[wx.Window], str],
         refuse: Callable[[str], None],
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -103,6 +104,7 @@ class AuphonicTagsDialog(wx.Dialog):
         )
         self._pick_cover = pick_cover
         self._refuse = refuse
+        self._announce = announce
         self._cover_path = cover
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -206,6 +208,10 @@ class AuphonicTagsDialog(wx.Dialog):
         self._sync()
         if not path:
             self._choose.SetFocus()  # the Remove button just disabled itself
+        # The read-only field changes on a control that is not focused, so the
+        # reader says nothing: say which file was chosen, or that it was removed.
+        if self._announce is not None:
+            self._announce(f"Cover image: {Path(path).name}" if path else "Cover image removed.")
 
     def values(self) -> tuple[str, str, str, tuple[tuple[float, str], ...] | None]:
         """``(artist, album, cover, chapters)``; chapters ``None`` keeps the file's own."""
@@ -456,6 +462,7 @@ def edit_tags(
     source_chapters: tuple[tuple[float, str], ...],
     show_modal: Any,
     refuse: Callable[[str], None],
+    announce: Callable[[str], None] | None = None,
 ) -> AuphonicChoices:
     """Show Tags, Cover and Chapter Marks over *parent*; *extras* updated on OK."""
     dialog = AuphonicTagsDialog(
@@ -468,6 +475,7 @@ def edit_tags(
         single=single,
         pick_cover=pick_cover_file,
         refuse=refuse,
+        announce=announce,
     )
     values = _values_on_ok(dialog, TAGS_TITLE, show_modal)
     if values is None:

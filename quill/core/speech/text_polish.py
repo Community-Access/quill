@@ -35,6 +35,8 @@ _ABBREV_MAP: dict[str, str] = {
     r"\bProf\.": "Professor",
     r"\bSr\.": "Senior",
     r"\bJr\.": "Junior",
+    # At the end of a sentence "etc." keeps its stop, so the pause survives.
+    r"\betc\.(?=\s+(?-i:[A-Z])|[ \t]*(?:\r?\n|\Z))": "et cetera.",
     r"\betc\.": "et cetera",
     r"\bvs\.": "versus",
     r"\be\.g\.": "for example",
@@ -49,6 +51,17 @@ _ABBREV_MAP: dict[str, str] = {
     r"\bvol\.(?=\s*\d)": "volume",
     r"\bfig\.(?=\s*\d)": "figure",
 }
+
+# Titles are matched exactly as written: "Ms." is a title, "20 ms." is milliseconds.
+_CASE_SENSITIVE_ABBREVS = frozenset({
+    r"\bDr\.",
+    r"\bMr\.",
+    r"\bMrs\.",
+    r"\bMs\.",
+    r"\bProf\.",
+    r"\bSr\.",
+    r"\bJr\.",
+})
 
 # URL pattern — replace with "link" to avoid TTS spelling out h-t-t-p-s.
 _URL_RE = re.compile(
@@ -97,11 +110,14 @@ class _TextCollector(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list) -> None:
         if tag.lower() in self._SKIP_TAGS:
             self._skip_depth += 1
+        elif tag.lower() in {"br", "hr"} and not self._skip_depth:
+            # A void tag: a bare <br> never fires an end tag, so break here.
+            self._parts.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() in self._SKIP_TAGS and self._skip_depth:
             self._skip_depth -= 1
-        if tag.lower() in {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "br", "tr"}:
+        if tag.lower() in {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr"}:
             self._parts.append("\n")
 
     def handle_data(self, data: str) -> None:
@@ -321,7 +337,7 @@ class _HtmlSectionizer(HTMLParser):
 
     _SKIP_TAGS = _TextCollector._SKIP_TAGS
     _HEADINGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
-    _BREAKS = frozenset({"p", "div", "li", "br", "tr"})
+    _BREAKS = frozenset({"p", "div", "li", "tr"})
 
     def __init__(self) -> None:
         super().__init__()
@@ -349,6 +365,8 @@ class _HtmlSectionizer(HTMLParser):
             self._cur_level = int(t[1])  # "h3" -> 3
             self._in_heading = True
             self._heading_parts = []
+        elif t in {"br", "hr"} and not self._skip_depth:
+            (self._heading_parts if self._in_heading else self._cur_parts).append("\n")
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
@@ -599,7 +617,8 @@ def polish_for_tts(text: str) -> str:
     text = _URL_RE.sub("link", text)
     # Expand abbreviations.
     for pattern, replacement in _ABBREV_MAP.items():
-        text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
+        flags = 0 if pattern in _CASE_SENSITIVE_ABBREVS else re.IGNORECASE
+        text = re.sub(pattern, replacement, text, flags=flags)
     # Collapse excess whitespace within lines.
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
     text = "\n".join(lines)
