@@ -21,7 +21,6 @@ and Linux the system package manager is the right tool. wx-free.
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 import tempfile
 import zipfile
@@ -185,18 +184,26 @@ def _extract_ffmpeg_from_zip(zip_path: Path, dest_dir: Path) -> Path:
     ``<build>/bin/``, so we match on the basename and write them flat into
     ``dest_dir``. Returns the ffmpeg.exe path; raises if it is missing.
     """
+    from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
     extracted: dict[str, Path] = {}
+    picked: set[str] = set()
+
+    def _flat(member: str) -> str | None:
+        base = member.replace("\\", "/").rsplit("/", 1)[-1].lower()
+        if base in _WANTED and base not in picked:
+            picked.add(base)
+            return base
+        return None
+
     try:
         with zipfile.ZipFile(zip_path) as zf:
-            for member in zf.namelist():
-                base = member.rsplit("/", 1)[-1].lower()
-                if base in _WANTED and base not in extracted:
-                    out_path = dest_dir / base
-                    with zf.open(member) as src, out_path.open("wb") as dst:
-                        shutil.copyfileobj(src, dst)
-                    extracted[base] = out_path
+            for out_path in safe_extract_zip(zf, dest_dir, rename=_flat):
+                extracted[out_path.name.lower()] = out_path
     except zipfile.BadZipFile as exc:
         raise FFmpegInstallError("The downloaded ffmpeg archive was not a valid zip.") from exc
+    except UnsafeArchiveError as exc:
+        raise FFmpegInstallError(f"The downloaded ffmpeg archive was refused: {exc}") from exc
     if "ffmpeg.exe" not in extracted:
         raise FFmpegInstallError("ffmpeg.exe was not found in the downloaded archive.")
     return extracted["ffmpeg.exe"]

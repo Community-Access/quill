@@ -29,6 +29,7 @@ from urllib.parse import quote, unquote
 
 from quill.core.document import Document
 from quill.core.epub import book_language
+from quill.core.safe_paths import resolve_within
 from quill.io.mobi_html import HEADINGS_INFERRED_NOTE, kindle_html_to_markdown
 from quill.io.mobi_read import MobiBook, MobiPicture, read_mobi
 
@@ -156,11 +157,13 @@ def carry_pictures(text: str, source: Path | None, target: Path) -> str:
     if source is None or source.parent.resolve() == target.parent.resolve():
         return ""
     for name in sorted({unquote(m.group(2)) for m in _PICTURE_LINK.finditer(text)}):
-        folder = source.parent / name
-        if not folder.is_dir():
+        # %2F or %5C in the link unquotes to a separator: stay inside the folders (#2779).
+        folder = resolve_within(source.parent, name)
+        copy_to = resolve_within(target.parent, name)
+        if folder is None or copy_to is None or not folder.is_dir():
             continue
         try:
-            shutil.copytree(folder, target.parent / name, dirs_exist_ok=True)
+            shutil.copytree(folder, copy_to, dirs_exist_ok=True)
         except OSError:
             return (
                 f"The pictures could not be copied beside {target.name}; "
@@ -174,7 +177,9 @@ def absolute_pictures(text: str, base: Path) -> str:
     a converter that reads a copy of the text from somewhere else (Pandoc)."""
 
     def absolute(match: re.Match[str]) -> str:
-        path = base / unquote(match.group(2)) / unquote(match.group(3))
+        path = resolve_within(base, f"{unquote(match.group(2))}/{unquote(match.group(3))}")
+        if path is None:
+            return match.group(0)
         return f"![{match.group(1)}](<{path.resolve().as_posix()}>)"
 
     return _PICTURE_LINK.sub(absolute, text)

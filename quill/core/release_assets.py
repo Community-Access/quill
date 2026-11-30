@@ -451,8 +451,13 @@ def fetch_component(
         if progress is not None:
             progress(0.99, "Installing...")
         extract = tmp / "extract"
-        with zipfile.ZipFile(archive) as zf:
-            zf.extractall(extract)
+        from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+        try:
+            with zipfile.ZipFile(archive) as zf:
+                safe_extract_zip(zf, extract)
+        except UnsafeArchiveError as exc:
+            raise ReleaseAssetError(f"{asset.filename} was refused: {exc}") from exc
 
         source_dir = extract
         if asset.expect_member:

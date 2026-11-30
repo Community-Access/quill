@@ -36,6 +36,8 @@ from pathlib import Path
 
 from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
+from quill.core.safe_archive import DecompressionBombError, check_zip_safety
+from quill.core.safe_paths import is_unsafe_relative
 from quill.core.storage import write_bytes_atomic
 
 __all__ = [
@@ -271,12 +273,14 @@ def _safe_relative(name: str) -> str:
     cleaned = name.replace("\\", "/").strip()
     if not cleaned or cleaned.endswith("/"):
         return ""
-    if cleaned.startswith("/") or ":" in cleaned:
-        return ""
     parts = [part for part in cleaned.split("/") if part]
-    if any(part in {"..", "."} for part in parts):
-        return ""
+    if any(part in {"..", "."} for part in parts) or is_unsafe_relative(cleaned):
+        return ""  # also drive, UNC, stream and device-name parts (#3847)
     return "/".join(parts)
+
+
+#: Largest backup (uncompressed) a restore will unpack: episodes are real audio.
+_RESTORE_MAX_UNCOMPRESSED = 64 * 1024 * 1024 * 1024
 
 
 def restore_backup(
@@ -299,6 +303,10 @@ def restore_backup(
     try:
         with zipfile.ZipFile(Path(src)) as zf:
             _load_manifest(zf)  # validate before writing anything
+            try:
+                check_zip_safety(zf, max_total=_RESTORE_MAX_UNCOMPRESSED)
+            except DecompressionBombError as exc:
+                raise CastBackupError(f"The backup was refused: {exc}") from exc
             data_dir.mkdir(parents=True, exist_ok=True)
             for info in zf.infolist():
                 if info.is_dir():
