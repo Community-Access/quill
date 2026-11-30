@@ -13,6 +13,15 @@ from typing import Any
 __all__ = ["ScreenReaderVoice"]
 
 
+_FAILURE_WORDS = ("could not", "couldn't", "cannot", "can't", "unable", "failed", "error")
+
+
+def looks_like_failure(text: str) -> bool:
+    """Whether *text* reports something that did not work."""
+    lowered = text.lower()
+    return any(word in lowered for word in _FAILURE_WORDS)
+
+
 class ScreenReaderVoice:
     """Announcements, through a running screen reader and nowhere else.
 
@@ -85,11 +94,16 @@ class ScreenReaderVoice:
         """
         self._probed_at = 0.0
 
-    def speak(self, message: str, *, interrupt: bool = True) -> None:
+    def speak(self, message: str, *, interrupt: bool = True, urgent: bool | None = None) -> None:
         """Say *message* if a screen reader is listening. Never raises.
 
         ``interrupt=False`` is for a cue that accompanies the reader rather
         than replacing it -- see :mod:`quill.apps.lite_window_headings`.
+
+        ``urgent`` marks a failure, which the throttle never takes (the family
+        rule: an error is never suppressed). ``None`` infers it from the
+        wording, because most call sites pass a bare sentence; ``interrupt`` is
+        not the signal, since every ordinary message interrupts by default.
         """
         text = (message or "").strip()
         if not text or not self._reader_running():
@@ -102,7 +116,8 @@ class ScreenReaderVoice:
         # record, so nothing is lost that cannot be read back.
         if self.throttle_ms > 0:
             now = time.monotonic()
-            if (now - self._spoke_at) * 1000.0 < self.throttle_ms:
+            is_urgent = looks_like_failure(text) if urgent is None else urgent
+            if not is_urgent and (now - self._spoke_at) * 1000.0 < self.throttle_ms:
                 return
             self._spoke_at = now
         try:

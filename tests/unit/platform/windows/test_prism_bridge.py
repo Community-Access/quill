@@ -364,3 +364,24 @@ def test_exactly_one_leg_ever_delivers_a_message(monkeypatch) -> None:
     assert engine.state().active_backend == "accessible_output2"
     assert engine.announce("hello") is None
     assert deliveries == ["ao2"]
+
+
+def test_sapi_queue_keeps_few_stale_routine_items_and_urgent_clears_them() -> None:
+    """#3435: arrow-keying must not queue 128 readings; force_speech jumps the line."""
+    from quill.platform.windows import prism_bridge as pb
+    from quill.platform.windows import tts_queue
+
+    def _drain() -> None:
+        while not pb._tts_queue.empty():
+            pb._tts_queue.get_nowait()
+            pb._tts_queue.task_done()
+
+    _drain()
+    try:
+        for n in range(20):
+            pb._enqueue_tts(f"line {n}")
+        assert pb._tts_queue.qsize() <= tts_queue._TTS_ROUTINE_BACKLOG
+        pb._enqueue_tts("prefix", urgent=True)
+        assert list(pb._tts_queue.queue) == [("prefix", True)]
+    finally:
+        _drain()

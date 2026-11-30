@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import queue as _queue
 import sys
 import threading
 import time as _time
@@ -165,29 +164,14 @@ def flush_tts_for_tests(timeout: float = 2.0) -> None:
 # SAPI SpVoice.Speak flag: treat the text as plain, not XML markup (#doc-content).
 _SVSF_IS_NOT_XML = 16
 
-# Bound the queue so a wedged/slow SAPI worker cannot let announcements pile up
-# without limit (each is a live document-derived string). When full we drop the
-# oldest queued announcement rather than block the UI thread — the newest status
-# is the one worth speaking.
-_TTS_QUEUE_MAXSIZE = 128
-_tts_queue: _queue.Queue[str | None] = _queue.Queue(maxsize=_TTS_QUEUE_MAXSIZE)
+from quill.platform.windows.tts_queue import (  # noqa: E402
+    _SVSF_PURGE_BEFORE_SPEAK,
+    _enqueue_tts,
+    _tts_queue,
+)
+
 _tts_worker_started = False
 _tts_worker_lock = threading.Lock()
-
-
-def _enqueue_tts(message: str) -> None:
-    """Queue *message* for the worker, dropping the oldest item when full."""
-    while True:
-        try:
-            _tts_queue.put_nowait(message)
-            return
-        except _queue.Full:
-            try:
-                _tts_queue.get_nowait()
-                _tts_queue.task_done()
-            except _queue.Empty:
-                # Drained concurrently between the Full and here; retry the put.
-                continue
 
 
 def _ensure_tts_worker() -> None:
@@ -218,10 +202,11 @@ def _tts_worker_loop() -> None:
     global _tts_voice
     _tts_voice = _build_tts_voice()
     while True:
-        msg = _tts_queue.get()
-        if msg is None:
+        item = _tts_queue.get()
+        if item is None:
             _tts_queue.task_done()
             break
+        msg, urgent = item
         if _screen_reader_active():
             # A reader started while this message waited: never speak over it,
             # and drop what is still queued (it is stale by now).
@@ -238,7 +223,10 @@ def _tts_worker_loop() -> None:
                 # content and may begin with '<'. The default (0) makes SAPI
                 # parse them as XML markup, so a line like "<tag>" would be
                 # swallowed or mis-spoken; this flag forces plain-text speaking.
-                voice.Speak(msg, _SVSF_IS_NOT_XML)
+                voice.Speak(
+                    msg,
+                    _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if urgent else 0),
+                )
             except Exception:  # noqa: BLE001
                 pass
         _tts_queue.task_done()
@@ -425,7 +413,10 @@ class AnnouncementEngine:
                 # it on the caller (the UI thread) would block for that long on
                 # the first announcement of the session.
                 _ensure_tts_worker()
-                _enqueue_tts(message)
+                if force_speech:
+                    _enqueue_tts(message, urgent=True)
+                else:
+                    _enqueue_tts(message)
                 self._state = replace(
                     self._state,
                     active_backend="speech",
