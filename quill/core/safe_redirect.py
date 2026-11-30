@@ -12,11 +12,20 @@ leaking the secret.
 
 from __future__ import annotations
 
+import urllib.error
+import urllib.parse
+import urllib.request
 from typing import Any
 from urllib.request import Request
 from urllib.request import urlopen as _urlopen
 
-__all__ = ["CREDENTIAL_HEADERS", "Request", "keep_credentials_here", "urlopen"]
+__all__ = [
+    "CREDENTIAL_HEADERS",
+    "Request",
+    "keep_credentials_here",
+    "no_downgrade_urlopen",
+    "urlopen",
+]
 
 #: Header names (lower case) that carry a credential.
 CREDENTIAL_HEADERS = frozenset({
@@ -41,3 +50,32 @@ def keep_credentials_here(request: Request) -> Request:
 def urlopen(request: Request, *args: Any, **kwargs: Any) -> Any:
     """the standard ``urlopen`` after :func:`keep_credentials_here` -- a drop-in replacement."""
     return _urlopen(keep_credentials_here(request), *args, **kwargs)
+
+
+class _StayOnHttps(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to http(s), and never from https down to http."""
+
+    def redirect_request(  # type: ignore[no-untyped-def,override]
+        self, req, fp, code, msg, headers, newurl
+    ):
+        old = urllib.parse.urlsplit(req.full_url).scheme.lower()
+        new = urllib.parse.urlsplit(newurl).scheme.lower()
+        if new not in ("http", "https") or (old == "https" and new != "https"):
+            raise urllib.error.HTTPError(
+                req.full_url, code, "Refused a redirect to an insecure address", headers, fp
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def no_downgrade_urlopen(request: Request, *args: Any, **kwargs: Any) -> Any:
+    """Like :func:`urlopen`, and a redirect may not leave https or leave http(s).
+
+    For a client whose address starts as https: a published playlist or a
+    browse tree must not be downgraded to plain text by a redirect.
+    """
+    from quill.core.net import verified_ssl_context
+
+    context = kwargs.pop("context", None) or verified_ssl_context()
+    handlers: list[Any] = [_StayOnHttps(), urllib.request.HTTPSHandler(context=context)]
+    opener = urllib.request.build_opener(*handlers)
+    return opener.open(keep_credentials_here(request), *args, **kwargs)

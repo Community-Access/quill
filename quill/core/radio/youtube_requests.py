@@ -30,6 +30,7 @@ import os
 from collections.abc import Callable, Mapping
 
 from quill.core.error_codes import CodedError
+from quill.core.url_guard import web_url
 
 #: ``(target, extra_options) -> info dict``. What every caller injects in tests.
 Fetch = Callable[[str, Mapping[str, object]], dict[str, object]]
@@ -74,6 +75,16 @@ def base_options() -> dict[str, object]:
     return options
 
 
+def _refuse_local_target(target: str) -> None:
+    """yt-dlp opens file: and UNC paths too; only web addresses and searches go in."""
+    text = target.strip()
+    lowered = text.lower()
+    if lowered.startswith(("file:", "//")) or text.startswith(chr(92) * 2):
+        raise YouTubeRequestError("That address is not a web address.")
+    if "://" in text and not web_url(text):
+        raise YouTubeRequestError("That address is not a web address.")
+
+
 def extract(target: str, options: Mapping[str, object]) -> dict[str, object]:
     """Ask yt-dlp about *target* with *options* on top of :func:`base_options`.
 
@@ -81,6 +92,7 @@ def extract(target: str, options: Mapping[str, object]) -> dict[str, object]:
     downloaded: ``skip_download`` is in the base and ``download=False`` here.
     """
     refuse_in_safe_mode()
+    _refuse_local_target(target)
     try:
         import yt_dlp
     except ImportError as error:

@@ -35,6 +35,7 @@ _EGRESS_CALLEES = frozenset({
     "ElevenLabs",
     "create_connection",
     "urlopen_auth_safe",
+    "no_downgrade_urlopen",
     "YoutubeDL",
     "ChatDownloader",
 })
@@ -42,8 +43,7 @@ _EGRESS_CALLEES = frozenset({
 # Module-qualified HTTP egress: a call like ``requests.get(...)`` or
 # ``httpx.post(...)``. Matched on the *module + method* pair (never the bare
 # attribute) so an ordinary ``some_dict.get(...)`` is not mistaken for a network
-# call. Covers the high-level HTTP clients that do their own socket work
-# internally, so no ``urlopen`` ever appears at the call site.
+# call. Covers HTTP clients that do their own socket work (no ``urlopen`` at the call site).
 _EGRESS_HTTP_MODULES = frozenset({"requests", "httpx", "urllib3"})
 _EGRESS_HTTP_METHODS = frozenset({
     "get",
