@@ -329,6 +329,14 @@ class AnnouncementEngine:
     def state(self) -> AnnouncementBackendState:
         return self._state
 
+    def can_speak(self) -> bool:
+        """Whether announce() can reach a voice now; SAPI/UIA never set state first (#2664)."""
+        if self._runtime_backend is not None or self._ao2_speaker is not None:
+            return True
+        if sys.platform == "darwin" or (sys.platform == "win32" and _screen_reader_active()):
+            return True  # VoiceOver / NSSpeech, or the live reader's UIA channel
+        return self._state.requested_backend in {"auto", "prism"} and not _tts_engine_failed
+
     def announce(self, message: str, *, force_speech: bool = False) -> str | None:
         message = speakable_controls(message)  # never "form feed" mid-sentence (2026-10-17)
         if self._runtime_backend is None and self._ao2_speaker is not None:

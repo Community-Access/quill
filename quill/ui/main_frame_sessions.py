@@ -18,12 +18,12 @@ from quill.core.sessions import (
     active_index_from_session,
     add_recent_session,
     build_session_payload,
+    cached_session_title,
     caret_positions_from_session,
     clear_recent_sessions,
     documents_from_session,
     load_recent_sessions,
     load_session,
-    session_title,
 )
 from quill.core.sessions import (
     save_session as save_session_file,
@@ -181,8 +181,7 @@ class SessionsMixin:
             )
             return
         for path in recent_sessions:
-            payload = load_session(path)
-            label = session_title(payload, path.stem)
+            label = cached_session_title(path, path.stem)
             menu_id = self._wx.NewIdRef()
             self._recent_sessions_menu.Append(menu_id, label)
             self._recent_session_menu_ids[int(menu_id)] = path

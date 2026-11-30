@@ -8,6 +8,7 @@ file's original newline style.
 
 from __future__ import annotations
 
+import hashlib
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +30,18 @@ class _RemoteBinding:
     connection: SftpConnection
     remote_path: str
     newline: str
+
+
+def remote_temp_path(base: Path, endpoint: str, remote_path: str) -> Path:
+    """Local temp copy for one remote file: unique per (connection, remote path).
+
+    Keyed only by basename, two remote files called ``config.yml`` shared one
+    temp path and one binding, so saving the first uploaded its text over the
+    second (#2650). The directory is a hash of where the file lives; the file
+    keeps its real name so the tab title and syntax detection stay right.
+    """
+    key = hashlib.sha1(f"{endpoint}\n{remote_path}".encode(), usedforsecurity=False).hexdigest()
+    return base / key[:16] / (Path(remote_path).name or "remote-file")
 
 
 class SshEditingMixin:
@@ -124,6 +137,7 @@ class SshEditingMixin:
     def _on_ssh_connected(self, connection: SftpConnection, request: ConnectionRequest) -> None:
         connections, _bindings = self._ssh_state()
         connections.append(connection)
+        connection.endpoint = f"{request.username}@{request.host}:{request.port}"  # type: ignore[attr-defined]
         self._set_status(f"Connected to {request.host}")
         from quill.ui.ssh_dialogs import RemoteBrowserDialog
 
@@ -148,9 +162,9 @@ class SshEditingMixin:
             self._ssh_error(f"Could not read {remote_path}: {error}")
             return
         text, newline = remote_to_editor(data)
-        temp_dir = app_data_dir() / "ssh-temp"
-        temp_dir.mkdir(parents=True, exist_ok=True)
-        local_path = temp_dir / Path(remote_path).name
+        endpoint = str(getattr(connection, "endpoint", "") or f"connection-{id(connection)}")
+        local_path = remote_temp_path(app_data_dir() / "ssh-temp", endpoint, remote_path)
+        local_path.parent.mkdir(parents=True, exist_ok=True)
         local_path.write_text(text, encoding="utf-8", newline="")
         _connections, bindings = self._ssh_state()
         bindings[str(local_path)] = _RemoteBinding(connection, remote_path, newline)

@@ -41,10 +41,16 @@ class SpeechSink(BaseSink):
         speak: Callable[[str, bool], str | None],
         *,
         backend_name: Callable[[], str] | None = None,
+        can_speak: Callable[[], bool] | None = None,
     ) -> None:
         super().__init__()
         self._speak = speak
         self._backend_name = backend_name
+        #: The engine's own "can a voice be reached" answer. The backend name is
+        #: only updated by the call this sink gates, so when the engine can say
+        #: for itself, that wins (#2664): SAPI self-voice and Narrator's UIA
+        #: speech never show up as an active backend until they have spoken.
+        self._can_speak = can_speak
 
     def deliver(self, announcement: Announcement) -> None:
         error = self._speak(announcement.text, announcement.force_speech)
@@ -53,7 +59,9 @@ class SpeechSink(BaseSink):
             raise RuntimeError(error)
 
     def can_deliver(self) -> bool:
-        """A status-only backend speaks nothing, so say so rather than lie."""
+        """Whether speech can be reached; never inferred from a state ``deliver`` sets."""
+        if self._can_speak is not None:
+            return bool(self._can_speak())
         if self._backend_name is None:
             return True
         backend = self._backend_name()
@@ -61,7 +69,10 @@ class SpeechSink(BaseSink):
 
     def probe(self) -> SinkStatus:
         backend = self._backend_name() if self._backend_name is not None else ""
-        available = bool(backend) and backend.lower() not in {"status_only", "none"}
+        if self._can_speak is not None:
+            available = bool(self._can_speak())
+        else:
+            available = bool(backend) and backend.lower() not in {"status_only", "none"}
         return SinkStatus(
             channel=self.channel,
             available=available,

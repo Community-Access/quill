@@ -209,15 +209,20 @@ def offer_install(
     """
     version = str(getattr(release, "version", "") or "")
     announce(f"Update {version} downloaded")
-    applyable = str(target).lower().endswith((".exe", ".msi", ".zip")) and sys.platform.startswith(
-        "win"
+    from quill.core.update_digest import UNVERIFIED_UPDATE_WARNING, has_verified_digest
+
+    verified = has_verified_digest(release)
+    applyable = (
+        verified
+        and str(target).lower().endswith((".exe", ".msi", ".zip"))
+        and sys.platform.startswith("win")
     )
     action_line = (
         "Select 'Install and restart now' to update and relaunch automatically, "
         "or 'Install when I close' to keep using the app and update the next "
         "time you close it -- your settings and data are kept either way -- or "
         if applyable
-        else ""
+        else ("" if verified else f"{UNVERIFIED_UPDATE_WARNING}\n\n")
     )
     dialog = wx.Dialog(
         parent, title="Update downloaded", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
