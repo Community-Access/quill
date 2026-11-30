@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.spell_dictionaries import remove_word_from_scope
 from quill.core.spellcheck import (
     Misspelling,
     add_word_to_scope,
@@ -34,6 +35,9 @@ class _UndoRecord:
     doc_end_after: int = 0
     all_ranges: list[tuple[int, int, int, str]] = field(default_factory=list)
     scope: str = ""
+    document_path: Path | None = None
+    project_root: Path | None = None
+    personal_dir: Path | None = None
     # ignored_once: position that was skipped
     ignored_pos: int = -1
     # ignored_all: the word added to session ignore set
@@ -356,6 +360,9 @@ class ReviewSession:
                 kind=ActionKind.ADD_TO_DICT,
                 word=m.word,
                 scope=scope,
+                document_path=document_path,
+                project_root=project_root,
+                personal_dir=personal_dir,
             )
         )
         self._counters.added_to_dict += 1
@@ -412,16 +419,11 @@ class ReviewSession:
             self._dictionary.discard(rec.word.lower())
             # Remove from file-based dictionary too.
             try:
-                from quill.core.paths import app_data_dir
-                from quill.core.spellcheck import load_scope_dictionary
-                from quill.core.storage import write_json_atomic
-
-                path = app_data_dir() / "dictionaries" / "personal.json"
-                words = load_scope_dictionary(rec.scope, None, None)
-                words.discard(rec.word.lower())
-                write_json_atomic(path, sorted(words))
-            except Exception:  # noqa: BLE001
-                pass
+                remove_word_from_scope(
+                    rec.word, rec.scope, rec.document_path, rec.project_root, rec.personal_dir
+                )
+            except OSError:
+                pass  # the word stays taught on disk; the session already forgot it
             self._counters.added_to_dict -= 1
             self._counters.reviewed -= 1
             self._rescan(advance_past=None)

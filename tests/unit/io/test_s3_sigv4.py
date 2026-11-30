@@ -177,3 +177,53 @@ def _ensure_no_unused_imports() -> None:
     # module's "no unused imports" invariant in scope.
     _: Any = None
     assert _ is None
+
+
+def test_canonical_uri_is_encoded_once_and_starts_with_a_slash() -> None:
+    # The transport already percent-encodes the key into the URL; signing it again
+    # produced %2520 and S3 answered SignatureDoesNotMatch for any key with a space.
+    assert _percent_encode_path("/bucket/my%20doc.txt") == "/bucket/my%20doc.txt"
+    assert _percent_encode_path("/b/caf%C3%A9&x=1.txt") == "/b/caf%C3%A9%26x%3D1.txt"
+    assert _percent_encode_path("bucket/key") == "/bucket/key"
+
+
+def test_canonical_query_encodes_slash_in_values() -> None:
+    # ListObjectsV2 always sends delimiter=/; SigV4 wants %2F.
+    assert (
+        _canonical_query("list-type=2&prefix=a%2Fb&delimiter=/")
+        == "delimiter=%2F&list-type=2&prefix=a%2Fb"
+    )
+
+
+def test_anonymous_request_carries_no_authorization_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.io import s3_sigv4
+
+    seen: dict[str, object] = {}
+
+    class _Resp:
+        status = 200
+        headers: dict[str, str] = {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return None
+
+        def read(self, _n: int = -1) -> bytes:
+            return b"ok"
+
+    def _fake_urlopen(request, timeout=None, context=None):
+        seen["headers"] = dict(request.header_items())
+        return _Resp()
+
+    monkeypatch.setattr(s3_sigv4.urllib.request, "urlopen", _fake_urlopen)
+    s3_sigv4.signed_request(
+        method="GET",
+        url="https://bucket.s3.amazonaws.com/key",
+        access_key="",
+        secret_key="",
+        password="",
+        timeout=5,
+    )
+    assert "Authorization" not in seen["headers"]

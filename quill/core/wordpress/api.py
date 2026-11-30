@@ -322,7 +322,13 @@ class WordPressApi:
                 "batch/v1", {"validation": "require-all-validate", "requests": chunk}
             )
             responses = payload.get("responses", []) if isinstance(payload, dict) else []
-            answers.extend(item for item in responses if isinstance(item, dict))
+            # One answer per request, in order, even where WordPress sends null
+            # (require-all-validate nulls every request in a chunk that failed
+            # validation): dropping them would shift every later answer onto the
+            # wrong request. {} reads as "no status" -- a failure -- to callers.
+            chunk_answers = [item if isinstance(item, dict) else {} for item in responses]
+            chunk_answers.extend({} for _ in range(len(chunk) - len(chunk_answers)))
+            answers.extend(chunk_answers)
         return answers
 
 
