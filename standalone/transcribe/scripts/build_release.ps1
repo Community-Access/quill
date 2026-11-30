@@ -125,7 +125,7 @@ Copy-Item $modelsDir $portableModels -Recurse
 
 # -- code signing (payload) ---------------------------------------------------
 $signer = Join-Path $QuillRepo "scripts\code_signing.py"
-& $Python $signer sign-build $sharedRuntimeDist $appDir $installerLauncherDir --label "transcribe payload"
+& $Python $signer sign-build $sharedRuntimeDist $appDir $installerLauncherDir $dictationPython --label "transcribe payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
 # A portable copy names its own version, as the installer's quill-app-version.ini does.

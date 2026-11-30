@@ -983,6 +983,34 @@ def build_media_player_registry_lines() -> list[str]:
 #: subkeys. Another program's value -- QUILL Lite's included -- and
 #: Microsoft's own values are left alone. An event procedure, so it runs
 #: beside the data-removal prompt in the main CurUninstallStepChanged.
+# Top-level entries QUILL itself creates in its data folder. The uninstaller
+# removes only these from a user-chosen custom data folder (which can be a
+# Dropbox/OneDrive root holding the user's own files) and never the folder.
+QUILL_OWNED_DATA_NAMES: tuple[str, ...] = tuple(
+    (
+        "QuillVille agents ai ai-activity ai_audio_settings.json "
+        "audio-studio-recent-audiobooks.json audio-studio-recent-source-folders.json "
+        "autosave backups bookmarks.json browser-preview browser-reader cache "
+        "comtypes_gen converter crash-reports custom-profiles.json diagnostics "
+        "dictionaries engine-packs features.json github-temp github_documents "
+        "github_inbox_rules.json header_footer.json inbox installed.json ipc "
+        "keyboard-shortcuts keymap.json keys.enc kokoro-models library logs "
+        "macros.json media_bookmarks.json menu_customization.json mobi-pictures "
+        "models new-install-marker-consumed.json ocr ocr_jobs palette-usage.json "
+        "piper-models podcast-chapter-ai podcast-clips.json podcasts prompts.json "
+        "radio radio_recordings recent-pinned.json recent.json recovery "
+        "recovery_state.json restore_points running.pid safety scribe "
+        "search-history.json sessions settings.json shared skills speech "
+        "speech-engine speech-models speech-providers speech-settings.json spell "
+        "ssh ssh-temp sticky-notes.json studio-capture-ai.json "
+        "studio-capture-workspaces.json studio-captures studio-descriptions tools "
+        "trusted_locations.json undo unlock_codes.json updates user-guide vendor "
+        "voice-blacklist.json watch webview2 whats-new storage-mode.json "
+        "pending-data-location.json data-location-migration-notice.json "
+        "pending-legacy-import.json legacy-import-declined.json"
+    ).split()
+)
+
 _NOTEPAD_UNINSTALL_CODE: tuple[str, ...] = (
     "// -- Uninstall: put Notepad back, if QUILL replaced it ------------------------",
     "const",
@@ -1802,6 +1830,35 @@ def build_inno_setup_script(
         "// INSIDE the folder the uninstaller deletes, so it must be read first --",
         "// otherwise the custom directory is silently orphaned on 'remove all data'.",
         "// JSON stores backslashes doubled, so they are collapsed after extraction.",
+        "// Win32 UTF-8 decode (CP_UTF8 = 65001); Inno's String(AnsiString) would",
+        "// use the ANSI code page instead.",
+        "function MultiByteToWideChar(CodePage: Cardinal; Flags: Cardinal; Src: AnsiString; SrcLen: Integer; Dst: String; DstLen: Integer): Integer;",
+        "  external 'MultiByteToWideChar@kernel32.dll stdcall';",
+        "",
+        "function Utf8ToString(const Raw: AnsiString): String;",
+        "var",
+        "  N: Integer;",
+        "begin",
+        "  Result := '';",
+        "  if Length(Raw) = 0 then",
+        "    Exit;",
+        "  N := MultiByteToWideChar(65001, 0, Raw, Length(Raw), Result, 0);",
+        "  if N <= 0 then",
+        "  begin",
+        "    Result := String(Raw);",
+        "    Exit;",
+        "  end;",
+        "  SetLength(Result, N);",
+        "  MultiByteToWideChar(65001, 0, Raw, Length(Raw), Result, N);",
+        "end;",
+        "",
+        "// JSON writes a backslash in a path as a doubled backslash.",
+        "function JsonUnescape(const S: String): String;",
+        "begin",
+        "  Result := S;",
+        "  StringChangeEx(Result, '\\\\', '\\', True);",
+        "end;",
+        "",
         "function ReadCustomDataDir(): String;",
         "var",
         "  ModeFile: String;",
@@ -1815,7 +1872,9 @@ def build_inno_setup_script(
         "    Exit;",
         "  if not LoadStringFromFile(ModeFile, Raw) then",
         "    Exit;",
-        "  S := String(Raw);",
+        "  // write_json_atomic writes UTF-8: decode it as such, not as the ANSI code",
+        "  // page, or a path with an accented letter never matches DirExists.",
+        "  S := Utf8ToString(Raw);",
         "  // Only honour an explicit custom mode; appdata/portable have no path.",
         "  if Pos('\"custom\"', S) = 0 then",
         "    Exit;",
@@ -1835,8 +1894,39 @@ def build_inno_setup_script(
         "  if Q = 0 then",
         "    Exit;",
         "  S := Copy(S, 1, Q - 1);",
-        "  StringChangeEx(S, '\\\\', '\\', True);",
-        "  Result := S;",
+        "  Result := JsonUnescape(S);",
+        "end;",
+        "",
+        "// A custom data folder is the user's, often a Dropbox or OneDrive root that",
+        "// holds their own files. Remove only the entries QUILL itself creates in it",
+        "// and never the folder, so nothing QUILL did not make is deleted (and a sync",
+        "// client has nothing to propagate). Names are '|'-separated.",
+        "function RemoveQuillOwnedEntries(Dir: String): Boolean;",
+        "var",
+        "  Names, Name, Path: String;",
+        "  P: Integer;",
+        "begin",
+        "  Result := False;",
+        "  Names := '" + "|".join(QUILL_OWNED_DATA_NAMES) + "' + '|';",
+        "  while Names <> '' do",
+        "  begin",
+        "    P := Pos('|', Names);",
+        "    Name := Copy(Names, 1, P - 1);",
+        "    Names := Copy(Names, P + 1, Length(Names));",
+        "    if Name = '' then",
+        "      Continue;",
+        "    Path := AddBackslash(Dir) + Name;",
+        "    if DirExists(Path) then",
+        "    begin",
+        "      if DelTree(Path, True, True, True) then",
+        "        Result := True;",
+        "    end",
+        "    else if FileExists(Path) then",
+        "    begin",
+        "      if DeleteFile(Path) then",
+        "        Result := True;",
+        "    end;",
+        "  end;",
         "end;",
         "",
         "function NormalizedDir(Dir: String): String;",
@@ -1896,14 +1986,14 @@ def build_inno_setup_script(
         "      if DirExists(DataDir) then",
         "        Prompt := Prompt + #13#10 + DataDir;",
         "      if HasCustom then",
-        "        Prompt := Prompt + #13#10 + CustomDir;",
+        "        Prompt := Prompt + #13#10 + CustomDir + ' (only the files Quill created; the folder and anything else in it stay)';",
         "      Prompt := Prompt + #13#10 + #13#10 +",
         "                'Choose No to keep your documents and settings for a future' + #13#10 +",
         "                'reinstall. Choose Yes to remove everything.';",
         "      if SuppressibleMsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then",
         "      begin",
         "        if HasCustom then",
-        "          DelTree(CustomDir, True, True, True);",
+        "          RemoveQuillOwnedEntries(CustomDir);",
         "        if DirExists(DataDir) then",
         "          DelTree(DataDir, True, True, True);",
         "      end;",
@@ -3002,6 +3092,11 @@ def _stage_whisper_model(
     return target.exists()
 
 
+#: Written last into a staged folder, so "already staged" means "finished", not
+#: "something got there first" (#2663).
+STAGE_COMPLETE_MARKER = ".complete"
+
+
 def _stage_vosk_model(portable_dir: Path, model_id: str = "") -> bool:
     """Download + MD5 verify the small Vosk model into
     portable/speech-models-bundled/vosk/<model_id>/.
@@ -3030,7 +3125,14 @@ def _stage_vosk_model(portable_dir: Path, model_id: str = "") -> bool:
     if _vosk_model_staged(target):
         print(f"Vosk {wanted!r} model already staged; skipping.")
         return True
-    target.mkdir(parents=True, exist_ok=True)
+    # No completion marker: a half-extracted folder from an interrupted build
+    # (one that got past conf/) must not be reused. Extract into a sibling and
+    # rename on success, so the target is only ever absent or whole.
+    partial = target.parent / f"{wanted}.partial"
+    for stale in (partial, target):
+        if stale.exists():
+            shutil.rmtree(stale)
+    partial.mkdir(parents=True, exist_ok=True)
 
     print(f"Downloading Vosk {wanted!r} model from {info.download_url}...")
     with urllib.request.urlopen(info.download_url, timeout=300) as response:  # noqa: S310
@@ -3049,14 +3151,19 @@ def _stage_vosk_model(portable_dir: Path, model_id: str = "") -> bool:
         with zipfile.ZipFile(archive) as zf:
             # The same zip-slip refusal the runtime's own extractor performs. A
             # build machine is not a reason to trust an archive less carefully.
-            root = target.resolve()
+            root = partial.resolve()
             for member in zf.namelist():
                 resolved = (root / member).resolve()
                 if root not in resolved.parents and resolved != root:
                     raise RuntimeError(f"Unsafe path in the Vosk model archive: {member!r}")
             zf.extractall(root)
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
     finally:
         archive.unlink(missing_ok=True)
+    (partial / STAGE_COMPLETE_MARKER).write_text("complete\n", encoding="utf-8")
+    os.replace(partial, target)
     return _vosk_model_staged(target)
 
 
@@ -3068,6 +3175,9 @@ def _vosk_model_staged(target: Path) -> bool:
     shapes ``providers.vosk._vosk_model_root`` accepts at runtime.
     """
     if not target.is_dir():
+        return False
+    # Only a model whose extraction finished (marker written last) counts.
+    if not (target / STAGE_COMPLETE_MARKER).is_file():
         return False
     if (target / "conf").is_dir():
         return True
@@ -3165,9 +3275,15 @@ def _stage_pip_wheelhouse(
     """
     target = portable_dir / "wheels" / name
     target.mkdir(parents=True, exist_ok=True)
-    if any(target.glob("*.whl")):
+    marker = target / STAGE_COMPLETE_MARKER
+    if marker.is_file() and any(target.glob("*.whl")):
         print(f"{name} wheelhouse already staged; skipping.")
         return True
+    # Wheels without the marker are the remains of an interrupted or failed
+    # pip download (each wheel lands as it goes): reusing them would ship an
+    # Offline Edition missing dependencies. Start the folder clean.
+    for leftover in (*target.glob("*.whl"), marker):
+        leftover.unlink(missing_ok=True)
 
     base_command = [
         str(python_exe),
@@ -3184,14 +3300,23 @@ def _stage_pip_wheelhouse(
     if not exclude:
         print(f"Downloading {name} wheelhouse to {target}...")
         subprocess.run([*base_command, *requirements], check=True)
-        return any(target.glob("*.whl"))
+        return _mark_wheelhouse_complete(target)
 
     print(f"Downloading {name} wheelhouse to {target} (excluding {', '.join(exclude)})...")
     subprocess.run([*base_command, "--no-deps", *requirements], check=True)
     deps = _wheel_metadata_dependency_names(target) - {n.lower() for n in exclude}
     if deps:
         subprocess.run([*base_command, *sorted(deps)], check=True)
-    return any(target.glob("*.whl"))
+    return _mark_wheelhouse_complete(target)
+
+
+def _mark_wheelhouse_complete(target: Path) -> bool:
+    """Record a finished wheelhouse (every pip pass returned); True if it has wheels."""
+    wheels = sorted(path.name for path in target.glob("*.whl"))
+    if not wheels:
+        return False
+    (target / STAGE_COMPLETE_MARKER).write_text("\n".join(wheels) + "\n", encoding="utf-8")
+    return True
 
 
 #: Wheels from vendor/wheels that every bundled-Python build ships under
