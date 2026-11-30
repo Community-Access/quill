@@ -188,3 +188,20 @@ def test_editor_caret_moves_keep_the_pane_in_sync_any_movement(app) -> None:
     pane.sync_from_editor()
     assert pane._flow_view.cells[pane._caret].char in set(" world")
     frame.Destroy()
+
+
+def test_f2_commit_is_one_undo_step_not_a_wiped_history(app) -> None:
+    frame = wx.Frame(None)
+    host, editor, spoken = _make_host(frame, "**Hello** world")
+    pane = RevealCodesPane(wx, frame, host)
+    pane.rebuild()
+    pane._caret = next(i for i, c in enumerate(pane._flow_view.cells) if c.char == "H")
+    pane._on_flow_key(_FakeEvent(wx.WXK_F2))
+    pane._flow.SetValue("Goodbye")
+    pane._on_flow_key(_FakeEvent(wx.WXK_RETURN))
+    assert editor.GetValue() == "**Goodbye** world"
+
+    assert editor.CanUndo()  # SetValue used to leave nothing to undo
+    editor.Undo()
+    assert editor.GetValue() == "**Hello** world"
+    frame.Destroy()
