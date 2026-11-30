@@ -36,6 +36,16 @@ _REVIEWED_EGRESS: dict[str, str] = {
     **WEATHER_SOURCES_EGRESS,  # http_get and what it reaches
     **AGENT_HTTP_EGRESS,  # Ollama practice mode, loopback only
     **COMMAND_KEY_EGRESS,  # the Command Key's Jev call, beside this module
+    "core/safe_redirect.py::no_downgrade_urlopen": (
+        "The shared opener for radio directory, playlist and scrobble clients "
+        "(TuneIn, station playlists, ListenBrainz). It adds no network call of its "
+        "own: it performs the request its caller already built, and exists to make "
+        "that request safer -- a redirect may only go to http(s), never from https "
+        "down to http, and credential headers stay on the host they were built for. "
+        "What triggers it, what is sent and Safe Mode behaviour are those of each "
+        "caller's own reviewed entry (core/radio/tunein.py::_fetch, "
+        "core/radio/station_playlist.py::_fetch, core/radio/scrobble_http.py::post)."
+    ),
     "core/audio/url_import.py::_default_download": (
         "The Universal Audio Converter's optional URL import (#1255 §4.6): "
         "downloads the best-audio stream of a user-pasted http(s) link via yt-dlp "
