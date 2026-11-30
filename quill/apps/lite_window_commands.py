@@ -322,17 +322,16 @@ class DocumentCommandsMixin(
     def cmd_delete(self) -> None:
         """Notepad's Edit > Delete: remove the selection, or the next character.
 
-        The Del key already does this inside the control. The menu item exists
-        because a menu is how somebody finds out that it does, and because
-        Notepad has had the item since 1985.
+        The Del key already does this inside the control; the menu item is how
+        somebody finds out that it does.
         """
         from quill.core.sound_events import SoundEvent
 
         start, end = self.control.GetSelection()
-        if end > start:
-            self.control.Remove(start, end)
-        else:
-            self.control.Remove(start, min(start + 1, self.control.GetLastPosition()))
+        if end <= start and start >= self.control.GetLastPosition():
+            self._announce("Nothing to delete")  # #3205: no cue for a no-op
+            return
+        self.control.Remove(start, end if end > start else start + 1)
         self._action(SoundEvent.TEXT_DELETED, "Deleted")
 
     def cmd_select_all(self) -> None:

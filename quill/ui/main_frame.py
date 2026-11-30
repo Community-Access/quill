@@ -11318,6 +11318,7 @@ class MainFrame(
             show_modal_dialog=self._show_modal_dialog,
             on_lookup=_lookup,
             on_replace=self._ai_replace_selection,
+            announce=self._announce,
         )
         dlg.show()
 

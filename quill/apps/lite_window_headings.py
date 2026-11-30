@@ -402,6 +402,7 @@ class DocumentHeadingsMixin:
             self.control.SetFocus()
             return
         self._go_to(target)
+        self.sync_structure_announcer()
 
     def cmd_toggle_list_announcements(self) -> None:
         """Ctrl+Alt+F5: stop (or resume) saying what list the caret is in.

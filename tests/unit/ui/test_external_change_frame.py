@@ -162,6 +162,8 @@ class _PollHost:
     """The watcher tick, with every action it can take recorded."""
 
     _poll_external_change = MainFrame._poll_external_change
+    _report_failed_auto_reload = MainFrame._report_failed_auto_reload
+    reload_ok = True
 
     def __init__(self, path: Path, *, modified: bool) -> None:
         self.settings = Settings()
@@ -169,21 +171,28 @@ class _PollHost:
         self.document = Document(text="mine", path=path)
         self.document.modified = modified
         self.done: list[str] = []
+        self.said: list[str] = []
+        self.primed: list[object] = []
+        primed = self.primed
 
         class _Watcher:
             def poll(self) -> str:
                 return "modified"
 
+            def prime(self, snapshot: object) -> None:
+                primed.append(snapshot)
+
         self._external_change_watcher = _Watcher()
 
-    def _reload_from_disk_preserving_cursor(self) -> None:
+    def _reload_from_disk_preserving_cursor(self) -> bool:
         self.done.append("reload")
+        return self.reload_ok
 
     def _keep_my_version_of_external_change(self) -> None:
         self.done.append("keep")
 
-    def _announce(self, _text: str) -> None:
-        pass
+    def _announce(self, text: str) -> None:
+        self.said.append(text)
 
     def _show_external_change_prompt(self, action: object) -> None:
         self.done.append(f"ask:{getattr(action, 'name', action)}")
@@ -200,3 +209,14 @@ def test_a_remembered_reload_never_throws_away_unsaved_edits(tmp_path: Path) -> 
     host = _PollHost(tmp_path / "build.md", modified=True)
     host._poll_external_change()
     assert host.done == ["ask:PROMPT_CONFLICT"]
+
+
+def test_a_failed_auto_reload_is_reported_once_and_does_not_claim_success(tmp_path: Path) -> None:
+    """#2677: the old path said "reloaded" after a failed read, then repeated it every tick."""
+    path = tmp_path / "build.md"
+    path.write_text("disk", encoding="utf-8")
+    host = _PollHost(path, modified=False)
+    host.reload_ok = False
+    host._poll_external_change()
+    assert host.said == ["Could not reload 'build.md' from disk. Your version is kept."]
+    assert len(host.primed) == 1  # re-primed, so the next tick stays quiet

@@ -877,10 +877,10 @@ class QuillinsMenuMixin:
             finally:
                 confirm.Destroy()
             if approved:
-                remove_extension(item.id)
+                removed = remove_extension(item.id)
                 self._register_quillin_contributions()
                 self._build_menu()
-                self._announce(f"Removed {item.id}.")
+                self._announce(f"Removed {item.id}." if removed else f"Could not remove {item.id}.")
 
         def on_install(_event: object) -> None:
             with wx.DirDialog(
@@ -1052,10 +1052,10 @@ class QuillinsMenuMixin:
         apply_modal_ids(edlg, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         try:
             result = self._show_modal_dialog(edlg, f"Configure Events — {extension_id}")
-        finally:
             if result == wx.ID_OK:
                 for event_name, cb in checks:
                     set_event_enabled(extension_id, event_name, bool(cb.GetValue()))
+        finally:
             edlg.Destroy()
 
     def _quillin_detail_text(self, item: Any) -> str:
