@@ -24,6 +24,7 @@ import os
 import shutil
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from collections.abc import Callable, Sequence
@@ -282,6 +283,29 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _range_total(headers: object) -> int | None:
+    """N from a 416's ``Content-Range: bytes */N``, or None when not stated."""
+    getter = getattr(headers, "get", None)
+    raw = str(getter("Content-Range") or "") if getter else ""
+    tail = raw.strip().rpartition("/")[2]
+    return int(tail) if tail.isdigit() else None
+
+
+def _wait(seconds: float, should_cancel: Callable[[], bool] | None) -> None:
+    """Back off between retries, but notice a cancel within a quarter second."""
+    if should_cancel is None:
+        time.sleep(seconds)
+        return
+    deadline = time.monotonic() + seconds
+    while True:
+        if should_cancel():
+            raise DownloadCancelled("Download cancelled.")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return
+        time.sleep(min(0.25, remaining))
+
+
 def _download_resumable(
     urls: Sequence[str],
     dest: Path,
@@ -312,6 +336,7 @@ def _download_resumable(
         if not url.lower().startswith("https://"):
             raise ReleaseAssetError("Refusing a non-HTTPS download URL.")
         for attempt in range(retries):
+            have = 0
             try:
                 if should_cancel is not None and should_cancel():
                     raise DownloadCancelled("Download cancelled.")
@@ -348,6 +373,19 @@ def _download_resumable(
                 return
             except DownloadCancelled:
                 raise  # a cancel is never retried — surface it immediately
+            except urllib.error.HTTPError as exc:
+                if exc.code == 416 and have:
+                    # Range Not Satisfiable: the kept partial is as long as the
+                    # file (closed after the last byte, before hashing) -- or
+                    # longer. Do not retry the same impossible Range four times
+                    # and then delete a complete download (#2741). The caller's
+                    # SHA-256 check settles whether it is the whole file.
+                    remote = _range_total(exc.headers)
+                    if remote is None or remote == have:
+                        return
+                    dest.unlink(missing_ok=True)  # not the same file: start over
+                last_error = exc
+                _wait(min(2**attempt, 8), should_cancel)
             except OSError as exc:
                 if exc.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", -1)):
                     # A full disk comes back the same on every try, and the
@@ -357,11 +395,11 @@ def _download_resumable(
                         "Free some space and try again."
                     ) from exc
                 last_error = exc
-                time.sleep(min(2**attempt, 8))
+                _wait(min(2**attempt, 8), should_cancel)
                 continue
             except Exception as exc:  # noqa: BLE001 - retry transient network errors
                 last_error = exc
-                time.sleep(min(2**attempt, 8))
+                _wait(min(2**attempt, 8), should_cancel)
         # This URL is exhausted; drop any partial so the next mirror starts clean.
         if dest.exists():
             dest.unlink(missing_ok=True)

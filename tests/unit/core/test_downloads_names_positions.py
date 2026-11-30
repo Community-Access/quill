@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.client
+import os
 import threading
 from pathlib import Path
 from types import SimpleNamespace
@@ -248,14 +249,30 @@ def test_a_full_disk_is_reported_at_once(tmp_path: Path, monkeypatch: pytest.Mon
     assert calls["n"] == 1
 
 
+class _Opener:
+    """Stands in for the shared download helper's opener."""
+
+    def __init__(self, make) -> None:  # type: ignore[no-untyped-def]
+        self._make = make
+        self.urls: list[str] = []
+
+    def open(self, request: object, timeout: float = 0.0) -> _Resp:
+        self.urls.append(request.full_url)  # type: ignore[attr-defined]
+        return self._make()
+
+
+def _patch_helper(monkeypatch: pytest.MonkeyPatch, make) -> _Opener:  # type: ignore[no-untyped-def]
+    from quill.core import download
+
+    opener = _Opener(make)
+    monkeypatch.setattr(download, "_https_only_opener", lambda: opener)
+    return opener
+
+
 def test_a_truncated_piper_voice_is_not_installed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        piper_install.urllib.request,
-        "urlopen",
-        lambda *a, **k: _Resp([b"x" * 500], length="1000"),
-    )
+    _patch_helper(monkeypatch, lambda: _Resp([b"x" * 500], length="1000"))
     onnx = tmp_path / "v.onnx"
     meta = tmp_path / "v.onnx.json"
     with pytest.raises(piper_install.PiperInstallError, match="cut short"):
@@ -263,21 +280,68 @@ def test_a_truncated_piper_voice_is_not_installed(
             [("https://x/v.onnx", onnx), ("https://x/v.json", meta)], None, None
         )
     assert not onnx.exists()
-    assert not list(tmp_path.glob("*.part"))
+    assert not list(tmp_path.iterdir())
 
 
 def test_a_whole_piper_voice_lands_under_its_final_names(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        piper_install.urllib.request,
-        "urlopen",
-        lambda *a, **k: _Resp([b"x" * 10], length="10"),
-    )
+    _patch_helper(monkeypatch, lambda: _Resp([b"x" * 10], length="10"))
     onnx = tmp_path / "v.onnx"
     meta = tmp_path / "v.onnx.json"
     piper_install._download_piper_voice_files(
         [("https://x/v.onnx", onnx), ("https://x/v.json", meta)], None, None
     )
     assert onnx.read_bytes() == b"x" * 10 and meta.exists()
-    assert not list(tmp_path.glob("*.part"))
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["v.onnx", "v.onnx.json"]
+
+
+def test_a_failed_second_voice_file_leaves_no_half_installed_voice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#2717: the .onnx used to be in place when the .onnx.json request failed."""
+    answers = iter([_Resp([b"x" * 10], length="10"), _Resp([b"y"], length="50")])
+    _patch_helper(monkeypatch, lambda: next(answers))
+    with pytest.raises(piper_install.PiperInstallError):
+        piper_install._download_piper_voice_files(
+            [("https://x/v.onnx", tmp_path / "v.onnx"), ("https://x/v.json", tmp_path / "v.json")],
+            None,
+            None,
+        )
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_voice_config_takes_its_final_name_before_the_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _patch_helper(monkeypatch, lambda: _Resp([b"z" * 4], length="4"))
+    order: list[str] = []
+    real = os.replace
+    monkeypatch.setattr(
+        piper_install.os, "replace", lambda a, b: (order.append(Path(b).name), real(a, b))
+    )
+    piper_install._download_piper_voice_files(
+        [("https://x/v.onnx", tmp_path / "v.onnx"), ("https://x/v.json", tmp_path / "v.onnx.json")],
+        None,
+        None,
+    )
+    finals = [n for n in order if not n.endswith((".stage", ".part"))]
+    assert finals == ["v.onnx.json", "v.onnx"]
+
+
+def test_a_piper_voice_download_can_be_cancelled_and_leaves_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _patch_helper(monkeypatch, lambda: _Resp([b"x" * 10, b"x" * 10], length="20"))
+    with pytest.raises(piper_install.PiperInstallError, match="cancelled"):
+        piper_install._download_piper_voice_files(
+            [("https://x/v.onnx", tmp_path / "v.onnx")], None, lambda: True
+        )
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_non_https_piper_voice_address_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(piper_install.PiperInstallError, match="HTTPS"):
+        piper_install._download_piper_voice_files(
+            [("http://x/v.onnx", tmp_path / "v.onnx")], None, None
+        )

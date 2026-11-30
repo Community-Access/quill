@@ -124,8 +124,10 @@ def _fetch_to_file(
             # and is sending the whole file, so the partial must be discarded
             # rather than appended to -- which would corrupt it silently.
             resumed = bool(resume_from) and int(getattr(resp, "status", 200)) == 206
+            _refuse_a_page_instead_of_audio(resp)
             mode = "ab" if resumed else "wb"
             written = resume_from if resumed else 0
+            declared = _declared_length(resp)
             with partial.open(mode) as handle:
                 while True:
                     if cancel is not None and cancel.is_set():
@@ -135,10 +137,21 @@ def _fetch_to_file(
                         break
                     written += len(chunk)
                     if written > MAX_FILE_BYTES:
+                        handle.close()
+                        # Keeping the oversize scratch file would make every retry
+                        # resume past the cap and fail again (#3000).
+                        _discard(partial)
                         raise DownloadError("That file is larger than Quill Radio will download.")
                     handle.write(chunk)
                     if on_bytes is not None:
                         on_bytes(written)
+            # A body shorter than Content-Length is a connection that dropped,
+            # not a finished file (#2430): keep the .part so a retry resumes,
+            # and never promote it to the final name.
+            if declared is not None and written < (resume_from if resumed else 0) + declared:
+                raise DownloadError(
+                    "The connection closed before the file finished; it will resume next time."
+                )
     except DownloadError:
         raise
     except urllib.error.HTTPError as error:
@@ -147,6 +160,13 @@ def _fetch_to_file(
         # was interrupted before the rename. Without this, every retry asks the
         # same impossible Range and the file is stuck failing forever.
         if error.code == 416 and resume_from:
+            remote = _range_total(error)
+            if remote is not None and remote != resume_from:
+                # The remote file is not the one the partial belongs to (#3000).
+                _discard(partial)
+                raise DownloadError(
+                    "The saved part of that file is out of date; it will download again."
+                ) from error
             partial.replace(destination)
             return destination
         raise DownloadError(f"Could not download that file: {error}") from error
@@ -164,6 +184,42 @@ def _fetch_to_file(
 
     partial.replace(destination)
     return destination
+
+
+def _discard(path: Path) -> None:
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+def _declared_length(resp: Any) -> int | None:
+    raw = resp.headers.get("Content-Length") if getattr(resp, "headers", None) else None
+    try:
+        value = int(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        return None
+    return value if value is not None and value >= 0 else None
+
+
+def _range_total(error: urllib.error.HTTPError) -> int | None:
+    """N from a 416's ``Content-Range: bytes */N``, or None when not stated."""
+    headers = getattr(error, "headers", None)
+    raw = (headers.get("Content-Range") if headers else None) or ""
+    tail = raw.strip().rpartition("/")[2]
+    return int(tail) if tail.isdigit() else None
+
+
+_NOT_AUDIO = ("text/", "application/json", "application/xml", "application/xhtml")
+
+
+def _refuse_a_page_instead_of_audio(resp: Any) -> None:
+    """A captive portal or error page answers 200 text/html; saving it as the
+    chapter would lock in silence forever (#3000)."""
+    headers = getattr(resp, "headers", None)
+    kind = ((headers.get("Content-Type") if headers else None) or "").split(";")[0].strip().lower()
+    if kind.startswith(_NOT_AUDIO):
+        raise DownloadError("That address returned a web page, not audio.")
 
 
 def download_one(

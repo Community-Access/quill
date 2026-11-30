@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -141,3 +142,112 @@ def test_vosk_catalog_pins_md5_and_https() -> None:
         assert model.download_url.startswith("https://alphacephei.com/"), model.id
         assert model.md5 and len(model.md5) == 32, f"{model.id} must pin a 32-char MD5"
         assert model.language_mode == "english"
+
+
+# -- family #3846: download through the shared helper, never destroy a working model --
+
+
+class _ZipResponse:
+    def __init__(self, payload: bytes, *, declared: int | None = None) -> None:
+        self._payload = payload
+        self.status = 200
+        self.headers = {"Content-Length": str(len(payload) if declared is None else declared)}
+        self._sent = False
+
+    def __enter__(self) -> _ZipResponse:
+        return self
+
+    def __exit__(self, *_a: object) -> None:
+        return None
+
+    def read(self, _n: int = -1) -> bytes:
+        if self._sent:
+            return b""
+        self._sent = True
+        return self._payload
+
+
+def _patch_opener(monkeypatch: pytest.MonkeyPatch, make) -> None:  # type: ignore[no-untyped-def]
+    from quill.core import download
+
+    class _Opener:
+        def open(self, _request: object, timeout: float = 0.0) -> object:
+            return make()
+
+    monkeypatch.setattr(download, "_https_only_opener", lambda: _Opener())
+
+
+def _model_zip(tmp_path: Path, marker: bytes) -> bytes:
+    path = tmp_path / "m.zip"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("am/final.mdl", marker)
+    return path.read_bytes()
+
+
+def _pin(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, md5: str = "") -> Path:
+    info = catalog.vosk_model_by_id("vosk-model-small-en-us-0.15")
+    assert info is not None
+    monkeypatch.setattr(catalog, "vosk_model_by_id", lambda _i: replace(info, md5=md5))
+    models_root = tmp_path / "models"
+    monkeypatch.setattr(vk, "_model_dir", lambda model_id: models_root / model_id)
+    monkeypatch.setattr(vk.models, "record_installed_model", lambda _m: None)
+    return models_root / "vosk-model-small-en-us-0.15"
+
+
+def test_a_failed_vosk_request_reports_the_real_error_and_leaves_no_litter(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#2886: the leaked mkstemp handle turned 'offline' into a WinError 32."""
+    target = _pin(monkeypatch, tmp_path)
+
+    def _offline():  # type: ignore[no-untyped-def]
+        raise OSError("offline")
+
+    _patch_opener(monkeypatch, _offline)
+    with pytest.raises(SpeechError, match="offline"):
+        vk.VoskProvider().download_model("vosk-model-small-en-us-0.15")
+    assert not target.exists()
+    assert [p.name for p in (tmp_path / "models").iterdir()] == []
+
+
+def test_a_failed_vosk_redownload_keeps_the_working_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#3351: a network drop used to rmtree the installed model."""
+    target = _pin(monkeypatch, tmp_path)
+    target.mkdir(parents=True)
+    (target / "final.mdl").write_bytes(b"working")
+    _patch_opener(monkeypatch, lambda: _ZipResponse(b"PK-short", declared=999))
+    with pytest.raises(SpeechError):
+        vk.VoskProvider().download_model("vosk-model-small-en-us-0.15")
+    assert (target / "final.mdl").read_bytes() == b"working"
+    assert sorted(p.name for p in target.parent.iterdir()) == [target.name]
+
+
+def test_a_successful_vosk_redownload_replaces_the_old_files(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import hashlib
+
+    target = _pin(monkeypatch, tmp_path)
+    target.mkdir(parents=True)
+    (target / "stale-file").write_bytes(b"old")
+    payload = _model_zip(tmp_path, b"new")
+    md5 = hashlib.md5(payload, usedforsecurity=False).hexdigest()
+    _pin(monkeypatch, tmp_path, md5=md5)
+    _patch_opener(monkeypatch, lambda: _ZipResponse(payload))
+    vk.VoskProvider().download_model("vosk-model-small-en-us-0.15")
+    assert not (target / "stale-file").exists()  # old and new files are not mixed
+    assert (target / "am" / "final.mdl").read_bytes() == b"new"
+    assert sorted(p.name for p in target.parent.iterdir()) == [target.name]
+
+
+def test_a_vosk_archive_with_the_wrong_md5_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = _pin(monkeypatch, tmp_path, md5="0" * 32)
+    payload = _model_zip(tmp_path, b"x")
+    _patch_opener(monkeypatch, lambda: _ZipResponse(payload))
+    with pytest.raises(SpeechError, match="integrity"):
+        vk.VoskProvider().download_model("vosk-model-small-en-us-0.15")
+    assert not target.exists()
