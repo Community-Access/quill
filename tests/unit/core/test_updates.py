@@ -330,7 +330,7 @@ def test_download_release_asset_reports_streaming_progress(tmp_path, monkeypatch
             self._offset += len(chunk)
             return chunk
 
-    monkeypatch.setattr(updates, "urlopen", lambda *a, **k: _FakeResponse())
+    monkeypatch.setattr(updates, "_open_validating_redirects", lambda *a, **k: _FakeResponse())
     monkeypatch.setattr(updates, "_validate_remote_url", lambda url: None)
 
     seen: list[tuple[int, int]] = []
@@ -842,7 +842,9 @@ def test_download_release_asset_rejects_digest_mismatch(monkeypatch, tmp_path) -
         def __exit__(self, *args):
             return False
 
-    monkeypatch.setattr(updates_mod, "urlopen", lambda *a, **k: _FakeResponse(b"hello"))
+    monkeypatch.setattr(
+        updates_mod, "_open_validating_redirects", lambda *a, **k: _FakeResponse(b"hello")
+    )
     target = tmp_path / "asset.exe"
     with pytest.raises(ValueError, match="checksum"):
         updates_mod.download_release_asset(
@@ -872,7 +874,9 @@ def test_a_broken_download_leaves_no_half_installer_and_keeps_a_good_copy(
         def __exit__(self, *args):
             return False
 
-    monkeypatch.setattr(updates_mod, "urlopen", lambda *a, **k: _Dropped(b"half"))
+    monkeypatch.setattr(
+        updates_mod, "_open_validating_redirects", lambda *a, **k: _Dropped(b"half")
+    )
     target = tmp_path / "QUILL-Setup.exe"
     target.write_bytes(b"the good copy")
     with pytest.raises(OSError, match="stopped after 4 of 100 bytes"):
@@ -881,3 +885,32 @@ def test_a_broken_download_leaves_no_half_installer_and_keeps_a_good_copy(
         )
     assert target.read_bytes() == b"the good copy"
     assert list(tmp_path.iterdir()) == [target]
+
+
+def test_update_download_redirects_are_checked_on_every_hop() -> None:
+    from urllib.request import Request
+
+    import pytest
+
+    from quill.core.updates import _ValidatingRedirectHandler
+
+    handler = _ValidatingRedirectHandler()
+    request = Request("https://github.com/x/y/releases/download/v1/a.exe")
+
+    def hop(url: str):
+        return handler.redirect_request(request, None, 302, "Found", {}, url)
+
+    # GitHub's own release CDN is followed...
+    assert hop("https://release-assets.githubusercontent.com/github-production/a.exe") is not None
+    # ...plain http and a stranger's host are not.
+    with pytest.raises(ValueError, match="non-HTTPS"):
+        hop("http://github.com/x/y/a.exe")
+    with pytest.raises(ValueError, match="untrusted host"):
+        hop("https://evil.example.test/a.exe")
+
+
+def test_install_is_not_offered_for_a_download_with_no_digest() -> None:
+    from quill.ui import update_download
+
+    assert not update_download.can_apply_download("C:/dl/setup.exe", "")
+    assert not update_download.can_apply_download("C:/dl/setup.exe", "   ")

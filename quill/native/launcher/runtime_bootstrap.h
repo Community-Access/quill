@@ -30,9 +30,20 @@
  * screen-reader user has to dismiss twice. Any other nonzero value is a silent
  * failure (declined, no URL) the caller still has to explain.
  * Whatever it downloaded is deleted on every failure path.
+ *
+ * VERIFICATION (#2310). The installer is the code-execution root of every
+ * QuillVille app, so it is run only if (a) its SHA-256 is one of
+ * `allowed_sha256` (hex digests separated by ';' or ','; one per runtime slot),
+ * or (b) it carries a valid Authenticode signature whose signer is `publisher`.
+ * With neither configured nothing is downloaded and the person is told to
+ * reinstall (fail closed). The file is saved under a unique name in a per-user
+ * folder and held open read-only from the check until the installer starts.
+ * Close, Escape and the Cancel button abort the transfer; it also stops after
+ * thirty minutes.
  */
 #define QL_BOOTSTRAP_REPORTED 2
 
-int ql_bootstrap_runtime(const char *display_name, const char *runtime_url);
+int ql_bootstrap_runtime(const char *display_name, const char *runtime_url,
+                         const char *allowed_sha256, const char *publisher);
 
 #endif /* QL_RUNTIME_BOOTSTRAP_H */

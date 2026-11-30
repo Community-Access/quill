@@ -402,7 +402,8 @@ int wmain(int argc, wchar_t *wargv[])
             free(argv);
             return 2;
         }
-        int healed = ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME, heal_url);
+        int healed = ql_bootstrap_runtime(PRODUCT_DISPLAY_NAME, heal_url,
+                                         PRODUCT_RUNTIME_SHA256, PRODUCT_RUNTIME_PUBLISHER);
         if (healed == QL_BOOTSTRAP_REPORTED) {
             /* The bootstrap already said what went wrong: one dialog, not two. */
             for (int i = 0; i < argc; ++i) free(argv[i]);
