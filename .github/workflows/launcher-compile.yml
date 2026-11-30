@@ -1,0 +1,47 @@
+name: launcher-compile
+
+# Compile-only check for the native launcher (quill/native/launcher). Nothing
+# else in PR CI builds the C, so a compile error used to surface only at
+# release time, when it would break every app's build. No signing, no
+# publishing, no secrets. Builds both flavours: the installed launcher (with
+# the self-heal runtime URL) and the portable one (no URL).
+
+on:
+  pull_request:
+    paths:
+      - "quill/native/launcher/**"
+      - "scripts/build_native_launcher.py"
+      - ".github/workflows/launcher-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launcher-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Compile the installed launcher (QUILL)
+        shell: pwsh
+        run: |
+          python scripts/build_native_launcher.py --product quill --out dist/launcher-installed --require-toolchain
+          if ($LASTEXITCODE -ne 0) { throw "launcher build failed ($LASTEXITCODE)" }
+          if (-not (Get-ChildItem dist/launcher-installed -Filter *.exe)) { throw "no launcher exe produced" }
+
+      - name: Compile the portable launcher (QUILL, no runtime download)
+        shell: pwsh
+        run: |
+          python scripts/build_native_launcher.py --product quill --out dist/launcher-portable --no-runtime-download --require-toolchain
+          if ($LASTEXITCODE -ne 0) { throw "portable launcher build failed ($LASTEXITCODE)" }
+          if (-not (Get-ChildItem dist/launcher-portable -Filter *.exe)) { throw "no portable launcher exe produced" }

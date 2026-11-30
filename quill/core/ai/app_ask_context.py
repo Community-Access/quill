@@ -118,8 +118,9 @@ class AppFacts:
 
 # -- scrubbing --------------------------------------------------------------- #
 
-_WIN_PATH = re.compile(r"(?:[A-Za-z]:\\|\\\\)[^\s\"'<>|]*")
-_POSIX_PATH = re.compile(r"(?<![\w.])/(?:[\w.-]+/)+[\w.-]*")
+# Folder names may hold spaces (C:\Users\Jane Doe\Music); only the last part stops at one.
+_WIN_PATH = re.compile(r"(?:[A-Za-z]:\\|\\\\)(?:[^\\/:*?\"<>|\r\n]+[\\/])*[^\\/:*?\"<>|\s]*")
+_POSIX_PATH = re.compile(r"(?<![\w.:/])/(?:[\w.-]+/)+[\w.-]*")  # not the // of a URL
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _COORDS = re.compile(r"-?\d{1,3}\.\d{2,}\s*,\s*-?\d{1,3}\.\d{2,}")
 
