@@ -32,7 +32,16 @@ class ManifestEntry:
 
     @classmethod
     def from_dict(cls, d: dict) -> ManifestEntry:
-        return cls(**d)
+        # Only the known keys: a newer device's extra field must not stop every
+        # pull on an older one, and a missing key is "not here yet" (KeyError,
+        # which the readers already treat as a damaged commit).
+        return cls(
+            entity_id=d["entity_id"],
+            entity_type=d["entity_type"],
+            tombstone=bool(d["tombstone"]),
+            blob_hash=d["blob_hash"],
+            wrapped_dek=d["wrapped_dek"],
+        )
 
 
 @dataclass

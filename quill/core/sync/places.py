@@ -187,14 +187,23 @@ def _has_changed(engine: SyncEngine, ids: list[str]) -> bool:
         previous = ""
     if previous == current:
         return False
+    return True
+
+
+def _mark_committed(engine: SyncEngine, ids: list[str]) -> None:
+    """Remember what was committed, once the commit has actually been made.
+
+    Written after ``commit()`` returns, never before: a commit that fails must
+    be tried again next time, not skipped as "already done" (review #2489).
+    """
+    marker = engine.data_dir / "sync" / "last-commit.hash"
     try:
         marker.parent.mkdir(parents=True, exist_ok=True)
-        marker.write_text(current, encoding="utf-8")
+        marker.write_text(_fingerprint(engine, ids), encoding="utf-8")
     except OSError:
         # An unwritable marker means committing every time, which is wasteful
         # but correct. Never a reason to refuse to sync.
         pass
-    return True
 
 
 def sync_store(
@@ -234,6 +243,7 @@ def sync_store(
         # grow without bound for no gain. And no commit at all when nothing
         # changed -- syncing twice in a row must not manufacture history.
         engine.commit(f"{device}: {len(ids)} place(s)", ids)
+        _mark_committed(engine, ids)
 
     try:
         pulled, conflicts = engine.pull(transport)

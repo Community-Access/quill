@@ -130,3 +130,42 @@ def test_builtins_rebinding_blocked() -> None:
     assert builtins_type != "module", (
         f"__builtins__ was replaced with the real module; got type={builtins_type!r}"
     )
+
+
+def test_a_module_object_does_not_hand_over_sys() -> None:
+    # dataclasses.sys.modules['os'] reached a real os module through the module.
+    for snippet in (
+        "import dataclasses\nset_result(str(dataclasses.sys))",
+        "import collections\nset_result(str(collections._sys))",
+        "import datetime\nset_result(str(datetime.sys))",
+    ):
+        result = run_python_sandbox(snippet)
+        assert not result.succeeded, snippet
+
+
+def test_a_dunder_cannot_be_built_at_run_time() -> None:
+    result = run_python_sandbox("set_result(str(getattr((), '__cl' + 'ass__')))")
+    assert not result.succeeded
+    result = run_python_sandbox("set_result(str(hasattr((), 'x')))")
+    assert not result.succeeded
+
+
+def test_names_that_turn_text_into_attribute_access_are_withheld() -> None:
+    for snippet in (
+        "import operator\nset_result(str(operator.attrgetter('__class__')(())))",
+        "import string\nset_result(str(string.Formatter))",
+        "import typing\nset_result(str(typing.get_type_hints))",
+    ):
+        assert not run_python_sandbox(snippet).succeeded, snippet
+
+
+def test_ordinary_module_use_still_works() -> None:
+    result = run_python_sandbox(
+        "import collections.abc, json, re\n"
+        "from collections import Counter, OrderedDict\n"
+        "import datetime as dt\n"
+        "set_result(json.dumps([2, Counter('aab')['a'], bool(re.match('a', 'a')),"
+        " isinstance({}, collections.abc.Mapping), dt.date(2020, 1, 2).day]))"
+    )
+    assert result.succeeded, result.error
+    assert result.result == "[2, 2, true, true, 2]"

@@ -253,11 +253,13 @@ class GitHubWorkbenchProjectAdminMixin:
         )
         if not title:
             return
-        drafts = self._confirm(
+        drafts = self._confirm_or_cancel(
             "Copy Project",
             "Copy its draft issues too? Fields, views and workflows are always copied; issues and "
-            "pull requests are not.",
+            "pull requests are not. Cancel stops without copying.",
         )
+        if drafts is None:
+            return
 
         def work() -> str:
             url = copy_project(self._token(), project.key, owner, title, include_drafts=drafts)

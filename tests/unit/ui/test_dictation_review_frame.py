@@ -199,54 +199,36 @@ def test_with_ai_off_the_window_still_edits_and_inserts(
         frame.Destroy()
 
 
-def _answer(monkeypatch: pytest.MonkeyPatch, answer: int) -> list[str]:
-    asked: list[str] = []
-
-    def box(message, caption, style, parent=None, **_kw):  # type: ignore[no-untyped-def]
-        asked.append(message)
-        return answer
-
-    monkeypatch.setattr(frame_module, "show_message_box", box)
-    return asked
-
-
 def test_escape_discards_and_nothing_is_inserted(
     desk: ReviewDesk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    asked = _answer(monkeypatch, wx.YES)
+    monkeypatch.setattr(frame_module, "confirm_discard", lambda *_a, **_k: True)
     desk.open("throw this away")
     frame = desk.frame
     assert frame is not None
     frame._escape()
-    assert asked  # #3693: dictated words are never thrown away unasked
     assert not desk.is_open()
     assert desk.host.inserted == []
     assert desk.host.said[-1] == "Discarded. Nothing was written."
 
 
-def test_escape_keeps_the_words_when_the_answer_is_no(
+def test_escape_asks_before_discarding_words_the_ai_never_touched(
     desk: ReviewDesk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    asked = _answer(monkeypatch, wx.NO)
+    """Escape is the back-out key; declining keeps the window and the words (#3693)."""
+    asked: list[bool] = []
+
+    def decline(*_a: Any, has_input: bool, **_k: Any) -> bool:
+        asked.append(has_input)
+        return False
+
+    monkeypatch.setattr(frame_module, "confirm_discard", decline)
     desk.open("several dictated paragraphs")
     frame = desk.frame
     assert frame is not None
     frame._escape()
-    assert asked
-    assert desk.is_open()
-    assert frame.text.GetValue() == "several dictated paragraphs"
-
-
-def test_escape_on_an_empty_window_closes_without_asking(
-    desk: ReviewDesk, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    asked = _answer(monkeypatch, wx.NO)
-    desk.open("")
-    frame = desk.frame
-    assert frame is not None
-    frame._escape()
-    assert not asked
-    assert not desk.is_open()
+    assert asked == [True]
+    assert desk.is_open() and frame.text.GetValue() == "several dictated paragraphs"
 
 
 def test_dictation_into_the_box_is_one_undo_step_a_phrase(desk: ReviewDesk) -> None:
@@ -294,3 +276,18 @@ def test_with_ai_off_polish_is_greyed(wx_app, tmp_path: Path, monkeypatch) -> No
     finally:
         if made.frame:
             made.frame.Destroy()
+
+
+def test_ctrl_z_in_the_instruction_box_undoes_its_own_typing(
+    desk: ReviewDesk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3693: the frame-level Ctrl+Z must not reach the review text from there."""
+    desk.open("keep these words")
+    frame = desk.frame
+    assert frame is not None and frame.conversation is not None
+    undone: list[str] = []
+    monkeypatch.setattr(frame.instruction, "Undo", lambda: undone.append("instruction"))
+    monkeypatch.setattr(frame.conversation, "undo_change", lambda: undone.append("change"))
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: frame.instruction))
+    frame._undo()
+    assert undone == ["instruction"]

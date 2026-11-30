@@ -262,14 +262,10 @@ class ReviewConversation:
         self._port.insert(text, self.session.original)
 
     def discard(self, *, ask: bool = True) -> None:
-        """Throw the words away. Asks first when there are words to lose.
-
-        Dictated text is hard to reproduce and Escape reaches here, so any
-        non-empty text is confirmed, not only text the AI changed (#3693).
-        """
+        """Throw the words away. Asks first when the AI has changed them."""
         if (
             ask
-            and (self.session.changed or self.session.current.strip())
+            and self.session.changed
             and not self._port.ask_yes_no(
                 "Discard these words and every change to them? Nothing is written.",
                 "Discard These Words",
