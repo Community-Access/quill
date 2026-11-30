@@ -208,3 +208,16 @@ def test_studio_context_names_the_recording_and_the_book_but_never_a_path() -> N
     assert "Book open: Sea Stories" in text
     leaked = studio_context(book=r"C:\Users\me\Books\Sea Stories.m4b")
     assert "Users" not in facts_text(filter_facts(leaked))
+
+
+def test_scrub_keeps_profile_folder_names_with_spaces_out_of_the_text() -> None:
+    from quill.core.ai.app_ask_context import scrub
+
+    assert scrub("Open C:\\Users\\Jane Doe\\Music\\song.mp3 now") == "Open song.mp3 now"
+
+
+def test_scrub_leaves_a_url_intact_while_still_scrubbing_a_posix_path() -> None:
+    from quill.core.ai.app_ask_context import scrub
+
+    assert scrub("see https://example.com/a/b/c") == "see https://example.com/a/b/c"
+    assert "jane" not in scrub("file /home/jane/x/y.txt")

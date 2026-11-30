@@ -59,3 +59,26 @@ def test_relocate_log_bad_path_keeps_current_handler(tmp_path: Path) -> None:
         assert "still-logging" in (tmp_path / "quill.log").read_text(encoding="utf-8")
     finally:
         _drain_and_close(listener)
+
+
+def test_the_log_formatter_removes_a_remembered_value_and_a_url_password() -> None:
+    import logging
+
+    from quill.stability.logging_config import RedactingFormatter
+    from quill.stability.redaction import remember_secret
+
+    phrase = "correct-horse-battery-staple"
+    remember_secret(phrase)
+    record = logging.LogRecord(
+        "quill.test",
+        logging.ERROR,
+        __file__,
+        1,
+        "login with %s failed at https://jane:hunter22@host.example/x",
+        (phrase,),
+        None,
+    )
+    line = RedactingFormatter("%(message)s").format(record)
+    assert phrase not in line
+    assert "hunter22" not in line
+    assert "host.example" in line

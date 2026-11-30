@@ -42,7 +42,7 @@ from quill.core.speech.dictation_profile import (
     looks_like_prose,
 )
 from quill.core.speech.dictation_profile import _unescape as _profile_unescape
-from quill.core.storage import write_text_atomic
+from quill.core.storage import StoreUnreadableError, write_text_atomic
 
 __all__ = ["ContextList", "Entry", "WordsFile", "context_list", "load_words", "save_words"]
 
@@ -293,6 +293,23 @@ def load_words(path: Path) -> WordsFile:
         return parse_words(path.read_text(encoding="utf-8", errors="replace"))
     except OSError:
         return WordsFile()
+
+
+def load_words_strict(path: Path) -> WordsFile:
+    """Like :func:`load_words`, but an existing file that cannot be read raises.
+
+    For read-modify-write callers: a locked file read as "empty" and then saved
+    back replaced the user's whole My Words list (review #3586, #2799).
+    """
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return WordsFile()
+    except OSError as exc:
+        raise StoreUnreadableError(
+            f"{path.name} could not be read right now; it was left as it is."
+        ) from exc
+    return parse_words(text)
 
 
 def save_words(path: Path, words: WordsFile) -> None:
