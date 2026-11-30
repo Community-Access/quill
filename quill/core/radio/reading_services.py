@@ -31,6 +31,7 @@ from quill.core.paths import app_data_dir
 from quill.core.radio import radio_browser
 from quill.core.radio.models import RadioStation
 from quill.core.radio.radio_browser import RadioBrowserError, refuse_in_safe_mode
+from quill.core.storage import write_text_atomic
 
 _LOG = logging.getLogger(__name__)
 
@@ -76,9 +77,7 @@ def _is_reading_service(station: RadioStation) -> bool:
 
 
 def _cache_dir() -> Path:
-    path = app_data_dir() / "radio" / "reading-services-cache"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    return app_data_dir() / "radio" / "reading-services-cache"
 
 
 def _cache_path() -> Path:
@@ -130,14 +129,16 @@ def _read_cache() -> tuple[list[RadioStation], float] | None:
 
 
 def _write_cache(stations: list[RadioStation], generated_at: str) -> None:
-    path = _cache_path()
-    tmp = path.with_suffix(path.suffix + ".tmp")
     doc = {
         "generated_at": generated_at,
         "stations": [_station_to_cache_dict(s) for s in stations],
     }
-    tmp.write_text(json.dumps(doc), encoding="utf-8")
-    tmp.replace(path)
+    try:
+        write_text_atomic(_cache_path(), json.dumps(doc))
+    except OSError as exc:
+        # A cache that cannot be written only costs the next refresh; the list
+        # just fetched is still returned to the caller (review #3465).
+        _LOG.warning("Could not write the reading-services cache: %s", exc)
 
 
 def reading_services_path() -> Path:

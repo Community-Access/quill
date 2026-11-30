@@ -7,6 +7,7 @@ and unit-tested; runners raise :class:`TranscodeError` with speakable messages.
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -22,14 +23,22 @@ def _run(args: list[str], out_path: Path, action: str, *, timeout_seconds: float
     from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    # ffmpeg writes a staged file (the last argument) that moves onto the target
+    # only on success, so a failed run never deletes or truncates what was there.
+    staged = out_path.with_name(f".{out_path.stem}.part{out_path.suffix}")
+    staged.unlink(missing_ok=True)
+    if args and args[-1] == str(out_path):
+        args = [*args[:-1], str(staged)]
     try:
         completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
     except FfmpegRunError as exc:
+        staged.unlink(missing_ok=True)
         raise TranscodeError(exc.reason) from exc
-    if completed.returncode != 0 or not out_path.is_file():
+    if completed.returncode != 0 or not staged.is_file():
         detail = (completed.stderr or "").strip()[:300]
-        out_path.unlink(missing_ok=True)
+        staged.unlink(missing_ok=True)
         raise TranscodeError(f"ffmpeg could not {action}. {detail}".strip())
+    os.replace(staged, out_path)
     return out_path
 
 

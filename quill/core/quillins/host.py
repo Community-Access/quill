@@ -17,16 +17,19 @@ off for 1.0).
 
 from __future__ import annotations
 
-import ipaddress
-import socket
+import queue
 import subprocess
 import sys
+import threading
+import time
 import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
+from quill.core import quillin_settings
 from quill.core.quillins import protocol
+from quill.core.quillins.fetch_guard import blocked_fetch_reason as _blocked_fetch_reason
 from quill.core.quillins.model import (
     API_VERSION,
     CAP_CLIPBOARD_READ,
@@ -50,6 +53,14 @@ from quill.core.quillins.model import (
     ExtensionManifest,
     QuillinError,
 )
+
+#: Wall-clock budget for the worker to greet and to run ``register(api)``.
+LOAD_TIMEOUT_SECONDS = 10.0
+
+#: Wall-clock budget for one handler invocation. Time the host spends servicing
+#: the worker's own API calls (a prompt, a consent dialog the user is reading)
+#: is not counted -- only time spent waiting on the worker (#2658).
+INVOKE_TIMEOUT_SECONDS = 30.0
 
 # Maps each worker-callable API method to the capability it requires.
 _METHOD_CAPABILITY: dict[str, str] = {
@@ -119,74 +130,9 @@ ConsentCallback = Callable[[str, str], bool]
 #: streaming an unbounded body into memory even after consent is granted.
 FETCH_MAX_BYTES = 10 * 1024 * 1024  # 10 MiB
 
-_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
-
 
 def _always_deny(capability: str, detail: str) -> bool:
     return False
-
-
-def _resolve_addresses(host: str) -> list[str]:
-    """Best-effort resolve ``host`` to IP strings.
-
-    A literal IP resolves to itself; a hostname is resolved via DNS, and a
-    resolution failure returns ``[]`` (the actual fetch will then fail on its
-    own — we never *block* purely because DNS was unavailable, so offline unit
-    tests that pass a public hostname are unaffected).
-    """
-
-    try:
-        ipaddress.ip_address(host)
-        return [host]
-    except ValueError:
-        pass
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except OSError:
-        return []
-    return [str(info[4][0]) for info in infos]
-
-
-def _blocked_fetch_reason(url: str) -> str | None:
-    """Return why ``url`` is an unsafe Quillin fetch target, or ``None`` if safe.
-
-    SSRF hardening (finding: host.py fetch had no scheme/IP guards): require
-    https for any non-loopback host, and block private, link-local (incl. the
-    169.254.169.254 cloud-metadata address), loopback-masquerading, reserved and
-    multicast destinations. Loopback over http is allowed so a Quillin can reach
-    a genuine local helper service, matching the rest of QUILL's networking.
-    """
-
-    try:
-        parsed = urllib.parse.urlparse(url)
-    except ValueError:
-        return "malformed URL"
-    scheme = (parsed.scheme or "").lower()
-    host = parsed.hostname or ""
-    if not host:
-        return "URL has no host"
-    if scheme not in ("http", "https"):
-        return f"unsupported URL scheme {scheme!r} (only http/https allowed)"
-    is_loopback = host.lower() in _LOOPBACK_HOSTS
-    if scheme != "https" and not is_loopback:
-        return "a non-loopback fetch must use https"
-    for addr in _resolve_addresses(host):
-        try:
-            ip = ipaddress.ip_address(addr)
-        except ValueError:
-            continue
-        if is_loopback and ip.is_loopback:
-            continue
-        if (
-            ip.is_private
-            or ip.is_link_local
-            or ip.is_loopback
-            or ip.is_reserved
-            or ip.is_multicast
-            or ip.is_unspecified
-        ):
-            return f"host {host} resolves to a blocked address ({addr})"
-    return None
 
 
 class ApiDispatcher:
@@ -219,6 +165,10 @@ class ApiDispatcher:
         # inside this directory. Left None only by unit tests that drive the
         # dispatcher directly, which preserves their pass-through expectations.
         self._extension_dir: Path | None = extension_dir
+        self._quillin_id = manifest.id
+        # Settings of a manifest whose id the settings store refuses (tests,
+        # odd third-party ids) stay in memory rather than failing the call.
+        self._settings_fallback: dict[str, str] = {}
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any]:
         call_id = int(message.get("id", 0))
@@ -386,9 +336,17 @@ class ApiDispatcher:
             self._storage.pop(str(args[0]), None)
             return None
         if method == "get_setting":
-            return self._storage.get(str(args[0]))
+            # The Preferences dialog writes this store; storage is a separate
+            # namespace (#2661).
+            try:
+                return quillin_settings.get_setting(self._quillin_id, str(args[0]))
+            except ValueError:
+                return self._settings_fallback.get(str(args[0]))
         if method == "set_setting":
-            self._storage[str(args[0])] = str(args[1])
+            try:
+                quillin_settings.set_setting(self._quillin_id, str(args[0]), str(args[1]))
+            except ValueError:
+                self._settings_fallback[str(args[0])] = str(args[1])
             return None
         raise QuillinError(f"unhandled method: {method}")
 
@@ -423,7 +381,13 @@ class ExtensionHost:
         granted_capabilities: tuple[str, ...] | None = None,
         python_executable: str | None = None,
         storage: dict[str, str] | None = None,
+        load_timeout: float = LOAD_TIMEOUT_SECONDS,
+        invoke_timeout: float = INVOKE_TIMEOUT_SECONDS,
     ) -> None:
+        self._load_timeout = load_timeout
+        self._invoke_timeout = invoke_timeout
+        self._budget: float | None = None
+        self._lines: queue.Queue[str | None] = queue.Queue()
         self._manifest = manifest
         self._directory = directory
         self._dispatcher = ApiDispatcher(
@@ -460,7 +424,10 @@ class ExtensionHost:
             # never by inheriting the process's exported cloud API keys.
             env=scrubbed_child_env(),
         )
-        hello = self._read_message()
+        threading.Thread(  # GATE-40-OK: drains one worker's stdout so reads can time out
+            target=self._drain_stdout, args=(self._process, self._lines), daemon=True
+        ).start()
+        hello = self._read_message(self._load_timeout)
         if hello.get("type") != protocol.MSG_HELLO:
             raise QuillinError("worker did not greet with a hello message")
         worker_version = int(hello.get("api_version", 0))
@@ -472,6 +439,7 @@ class ExtensionHost:
     def load(self) -> tuple[str, ...]:
         assert self._manifest.main is not None
         self._send(protocol.load(self._manifest.main, list(self._manifest.capabilities)))
+        self._budget = self._load_timeout
         message = self._pump_until_result()
         commands = message.get("commands", [])
         if isinstance(commands, list):
@@ -482,6 +450,7 @@ class ExtensionHost:
         handler = self._handler_for(command_id)
         self._call_id += 1
         self._send(protocol.invoke(self._call_id, handler, context))
+        self._budget = self._invoke_timeout
         message = self._pump_until_result()
         return message.get("value")
 
@@ -497,6 +466,7 @@ class ExtensionHost:
             raise QuillinError("invoke_event requires a non-empty handler name")
         self._call_id += 1
         self._send(protocol.invoke(self._call_id, handler_name, context))
+        self._budget = self._invoke_timeout
         message = self._pump_until_result()
         return message.get("value")
 
@@ -531,10 +501,19 @@ class ExtensionHost:
         self.close()
 
     def _pump_until_result(self) -> dict[str, Any]:
-        """Service the worker's API calls until it reports a terminal result."""
+        """Service the worker's API calls until it reports a terminal result.
 
+        ``self._budget`` is the seconds the worker may keep us waiting in total; time
+        spent answering its API calls does not count. When it runs out the
+        worker is killed and a :class:`QuillinError` raised (#2658).
+        """
+
+        remaining = self._budget
         while True:
-            message = self._read_message()
+            waited_from = time.monotonic()
+            message = self._read_message(remaining)
+            if remaining is not None:
+                remaining -= time.monotonic() - waited_from
             kind = message.get("type")
             if kind == protocol.MSG_API_CALL:
                 self._send(self._dispatcher.handle(message))
@@ -555,14 +534,38 @@ class ExtensionHost:
         process = self._process
         if process is None or process.stdin is None:
             raise QuillinError("worker process is not running")
-        process.stdin.write(protocol.encode_message(message))
-        process.stdin.flush()
+        try:
+            process.stdin.write(protocol.encode_message(message))
+            process.stdin.flush()
+        except (OSError, ValueError) as error:
+            raise QuillinError("worker process closed the connection") from error
 
-    def _read_message(self) -> dict[str, Any]:
+    @staticmethod
+    def _drain_stdout(process: subprocess.Popen[str], lines: queue.Queue[str | None]) -> None:
+        """Move the worker's stdout lines onto a queue so reads can have a deadline."""
+
+        try:
+            stream = process.stdout
+            while stream is not None:
+                line = stream.readline()
+                if not line:
+                    break
+                lines.put(line)
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
+
+    def _read_message(self, timeout: float | None = None) -> dict[str, Any]:
         process = self._process
         if process is None or process.stdout is None:
             raise QuillinError("worker process is not running")
-        line = process.stdout.readline()
+        try:
+            line = self._lines.get(timeout=None if timeout is None else max(timeout, 0.0))
+        except queue.Empty:
+            # A hung worker must not freeze the editor or linger as a process.
+            process.kill()
+            raise QuillinError("the Quillin did not respond in time and was stopped") from None
         if not line:
             raise QuillinError("worker process closed the connection")
         return protocol.decode_message(line)

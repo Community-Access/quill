@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from quill.core.storage import write_text_atomic
+from quill.core.storage import write_bytes_atomic, write_text_atomic
 from quill.core.sync.protocol import Commit
 
 
@@ -71,7 +71,12 @@ class FolderTransport(Transport):
         path = self.root / "commits" / f"{commit_id}.json"
         if not path.exists():
             return None
-        return Commit.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        try:
+            return Commit.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, KeyError, TypeError):
+            # A commit another machine is still uploading (or a damaged one) is
+            # "not here yet", never an exception that stops the whole sync.
+            return None
 
     def list_commit_ids(self) -> list[str]:
         return sorted(p.stem for p in (self.root / "commits").glob("*.json"))
@@ -82,7 +87,7 @@ class FolderTransport(Transport):
     def write_object(self, blob_hash: str, data: bytes) -> None:
         path = self.root / "objects" / blob_hash
         if not path.exists():
-            path.write_bytes(data)
+            write_bytes_atomic(path, data)
 
     def read_object(self, blob_hash: str) -> bytes:
         return (self.root / "objects" / blob_hash).read_bytes()

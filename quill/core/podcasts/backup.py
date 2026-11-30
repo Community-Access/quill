@@ -34,7 +34,9 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
+from quill.core.storage import write_bytes_atomic
 
 __all__ = [
     "BACKUP_SUFFIX",
@@ -205,15 +207,19 @@ def create_backup(
     )
     dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
+        # Built beside the target and moved in whole: a half-written zip is
+        # worse than none (somebody would restore from it), and a failure must
+        # not delete the backup that was already there.
+        with (
+            atomic_output(dest) as staged,
+            zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as zf,
+        ):
             zf.writestr(_MANIFEST_NAME, manifest.to_json())
             for name in present:
                 zf.write(data_dir / name, _DATA_PREFIX + name)
             for path, relative in episode_files:
                 zf.write(path, _EPISODES_PREFIX + relative)
     except OSError as exc:
-        # A half-written zip is worse than none: somebody would restore from it.
-        dest.unlink(missing_ok=True)
         raise CastBackupError(f"Could not write the backup: {exc}") from exc
     return dest
 
@@ -301,7 +307,7 @@ def restore_backup(
                 if name.startswith(_DATA_PREFIX):
                     base = _safe_relative(name[len(_DATA_PREFIX) :])
                     if base in allowed:
-                        (data_dir / base).write_bytes(zf.read(info))
+                        write_bytes_atomic(data_dir / base, zf.read(info))
                         restored_data.append(base)
                 elif name.startswith(_EPISODES_PREFIX) and downloads_dir is not None:
                     relative = _safe_relative(name[len(_EPISODES_PREFIX) :])
@@ -309,7 +315,7 @@ def restore_backup(
                         continue
                     target = Path(downloads_dir) / relative
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(zf.read(info))
+                    write_bytes_atomic(target, zf.read(info))
                     restored_episodes.append(relative)
     except zipfile.BadZipFile as exc:
         raise CastBackupError("This file is not a valid QUILL Cast backup.") from exc

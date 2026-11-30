@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+from .storage import write_text_atomic
+
 if TYPE_CHECKING:
     from .speech.provider import TranscriptionResult
 
@@ -417,13 +419,19 @@ class RunPythonTransformAction(_BaseAction):
         output = getattr(result, "result", "") or getattr(result, "stdout", "")
         suffix = str(options.get("output_suffix", "")).strip()
         if suffix:
-            target = item.source_path.with_name(
-                item.source_path.stem + suffix + item.source_path.suffix
+            target = free_target(
+                item.source_path.with_name(item.source_path.stem + suffix + item.source_path.suffix)
             )
         else:
             target = item.source_path
+            if text.strip() and not str(output).strip():
+                # An in-place rewrite that would empty a file with content is a
+                # broken transform, not an edit (review #3118).
+                return WatchActionOutcome.failed(
+                    "The transform produced no text, so the file was left unchanged."
+                )
         try:
-            target.write_text(output, encoding="utf-8")
+            write_text_atomic(target, str(output))
         except OSError as error:
             return WatchActionOutcome.failed(f"Could not write transformed file: {error}")
         return WatchActionOutcome.done(f"Transformed {item.source_path.name}", result_path=target)
@@ -510,10 +518,10 @@ class OcrAction(_BaseAction):
         except Exception as error:  # surfaced as a failed outcome
             logger.exception("OCR watch action failed for %s", item.source_path)
             return WatchActionOutcome.failed(_humanize_action_error(self.action_id, error))
-        target = item.source_path.with_suffix(self.output_suffix)
+        target = free_target(item.source_path.with_suffix(self.output_suffix))
         body = text if text.endswith("\n") else text + "\n"
         try:
-            target.write_text(body, encoding="utf-8")
+            write_text_atomic(target, body)
         except OSError as error:
             return WatchActionOutcome.failed(f"Could not write recognized text: {error}")
         return WatchActionOutcome.done(

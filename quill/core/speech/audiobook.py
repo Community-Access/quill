@@ -16,6 +16,7 @@ feed, SFTP-publish, and metadata-lookup features are intentionally left out.
 
 from __future__ import annotations
 
+import os
 import re
 import threading
 from collections.abc import Callable
@@ -23,6 +24,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from quill.core.speech.audiobook_sidecars import (  # noqa: F401 - re-exported
+    chapter_report_text,
+    write_book_sidecars,
+)
 from quill.core.speech.ffmpeg import AudioMetadata, TranscodeError
 
 if TYPE_CHECKING:
@@ -361,47 +366,6 @@ def verify_audiobook(path: Path, *, expected_chapters: int | None = None) -> Ver
     return VerificationResult(ok=not issues, chapter_count=count, total_ms=total_ms, issues=issues)
 
 
-def chapter_report_text(chapters: list[AudiobookChapter], *, title: str = "") -> str:
-    """A plain-text chapter report (one readable line per chapter) for the output folder."""
-    from quill.core.speech.chapter_io import format_timestamp
-    from quill.core.speech.chapters import ChapterSection, compute_chapters
-
-    computed = compute_chapters([
-        ChapterSection(title=c.title, duration_ms=c.duration_ms) for c in chapters
-    ])
-    lines = [f"Chapter report{': ' + title if title else ''}", ""]
-    for c in computed:
-        lines.append(
-            f"{c.index + 1:3d}. {c.title} — starts {format_timestamp(c.start_ms)}, "
-            f"runs {format_timestamp(c.duration_ms)}"
-        )
-    total = computed[-1].end_ms if computed else 0
-    lines.extend(["", f"{len(computed)} chapter(s), {format_timestamp(total)} total."])
-    return "\n".join(lines) + "\n"
-
-
-def write_book_sidecars(
-    output_path: Path, chapters: list[AudiobookChapter], *, title: str = ""
-) -> list[Path]:
-    """Write the chapter report and Podcasting 2.0 ``…chapters.json`` next to the book.
-
-    Best-effort artifacts for the completion story: the report is a plain-text
-    listing anyone can read, the sidecar is the podcast-namespace chapters file
-    players and hosts consume. Returns the paths written.
-    """
-    from quill.core.speech.chapter_io import chapters_to_pod2
-    from quill.core.speech.chapters import ChapterSection, compute_chapters
-
-    computed = compute_chapters([
-        ChapterSection(title=c.title, duration_ms=c.duration_ms) for c in chapters
-    ])
-    report_path = output_path.with_suffix(".chapters.txt")
-    report_path.write_text(chapter_report_text(chapters, title=title), encoding="utf-8")
-    sidecar_path = output_path.with_suffix(".chapters.json")
-    sidecar_path.write_text(chapters_to_pod2(computed), encoding="utf-8")
-    return [report_path, sidecar_path]
-
-
 def _ffconcat_quote(path: Path) -> str:
     """Quote a path for the ffmpeg concat demuxer (single quotes are escaped)."""
     return "'" + str(path).replace("'", "'\\''") + "'"
@@ -580,10 +544,15 @@ def build_audiobook(
         # mutagen afterwards (ffmpeg does not write ID3 CHAP frames reliably).
         chapter_tuples = [(c.title, c.start_ms, c.end_ms) for c in computed] if fmt == "m4b" else []
         meta_path.write_text(build_ffmetadata(chapter_tuples, metadata), encoding="utf-8")
+        # ffmpeg writes beside the target and the result moves in only when it
+        # succeeded, so a failed build never deletes or truncates the book the
+        # person already had (review #2901).
+        staged_output = output_path.with_name(f".{output_path.stem}.part{output_path.suffix}")
+        staged_output.unlink(missing_ok=True)
         args = build_audiobook_command(
             ffmpeg,
             list_path,
-            output_path,
+            staged_output,
             fmt,
             ffmetadata=meta_path,
             cover=cover if (cover and cover.is_file()) else None,
@@ -593,14 +562,16 @@ def build_audiobook(
         try:
             completed = run_ffmpeg(args, timeout_seconds=1800.0)
         except FfmpegRunError as exc:
-            output_path.unlink(missing_ok=True)
+            staged_output.unlink(missing_ok=True)
             raise TranscodeError(exc.reason) from exc
 
     if completed.returncode != 0:
-        output_path.unlink(missing_ok=True)
+        staged_output.unlink(missing_ok=True)
         raise TranscodeError(f"ffmpeg could not build the audiobook. {completed.detail()}".strip())
-    if not output_path.is_file():
+    if not staged_output.is_file() or staged_output.stat().st_size == 0:
+        staged_output.unlink(missing_ok=True)
         raise TranscodeError("ffmpeg produced no output.")
+    os.replace(staged_output, output_path)
 
     if fmt == "mp3":
         if on_progress is not None:

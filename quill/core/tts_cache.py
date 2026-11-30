@@ -24,11 +24,12 @@ from __future__ import annotations
 
 import hashlib
 import os
-import shutil
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from pathlib import Path
+
+from quill.core.atomic_io import atomic_copy
 
 #: Default ceilings. A few hundred short sentences of WAV stay well under this.
 _DEFAULT_MAX_ENTRIES = 512
@@ -125,7 +126,7 @@ class TtsCache:
         with self._lock:
             try:
                 self._dir.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source, dest)
+                atomic_copy(source, dest)
                 size = dest.stat().st_size
             except OSError:
                 return source
@@ -188,7 +189,7 @@ def cached_sentence_generator(
             return True
         except OSError:
             try:
-                shutil.copyfile(hit, out)
+                atomic_copy(hit, out)
                 return True
             except OSError:
                 return False

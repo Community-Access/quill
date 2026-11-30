@@ -61,6 +61,21 @@ DEFAULT_RUNTIME_URL = (
 )
 
 
+def runtime_sha256() -> str:
+    """Digests (';'-separated hex) the self-heal accepts for the runtime installer."""
+    raw = os.environ.get("QUILL_RUNTIME_SHA256", "")
+    digests = [d.strip().lower() for d in re.split(r"[;,\s]+", raw) if d.strip()]
+    for d in digests:
+        if not re.fullmatch(r"[0-9a-f]{64}", d):
+            raise SystemExit(f"QUILL_RUNTIME_SHA256 holds a non-SHA-256 value: {d!r}")
+    return ";".join(digests)
+
+
+def runtime_publisher() -> str:
+    """Authenticode signer name the self-heal accepts (``QUILL_RUNTIME_PUBLISHER``)."""
+    return os.environ.get("QUILL_RUNTIME_PUBLISHER", "").strip().replace(";", "")
+
+
 @dataclass(frozen=True, slots=True)
 class Product:
     """One launcher build's identity.
@@ -478,6 +493,10 @@ def configure_args(
         f"-DPRODUCT_REPO={_REPO}",
         f"-DPRODUCT_APP_ID={product.app_id}",
         f"-DPRODUCT_RUNTIME_URL={runtime_url}",
+        # Proof the self-heal checks before it runs the downloaded installer
+        # (#2310). Empty when unset: the launcher then refuses to download.
+        f"-DPRODUCT_RUNTIME_SHA256={runtime_sha256()}",
+        f"-DPRODUCT_RUNTIME_PUBLISHER={runtime_publisher()}",
     ]
     if icon is not None:
         # Forward slashes: CMake treats a backslash as an escape in -D values.

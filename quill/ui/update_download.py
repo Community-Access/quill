@@ -191,6 +191,21 @@ def download_and_offer_install(
     submit("app-update-download", _download, on_success=_downloaded, on_failure=_failed)
 
 
+def can_apply_download(target: str, digest: str) -> bool:
+    """True when "Install and restart" may be offered for the downloaded file.
+
+    It must be something this platform can apply, and its bytes must have been
+    checked against a published SHA-256: an installer that runs as the user is
+    never offered on the strength of one unchecked redirect chain (#2328). With
+    no digest the person still gets "Open folder".
+    """
+    return (
+        target.lower().endswith((".exe", ".msi", ".zip"))
+        and sys.platform.startswith("win")
+        and bool(digest.strip())
+    )
+
+
 def offer_install(
     parent: wx.Window,
     *,
@@ -209,10 +224,17 @@ def offer_install(
     """
     version = str(getattr(release, "version", "") or "")
     announce(f"Update {version} downloaded")
-    applyable = str(target).lower().endswith((".exe", ".msi", ".zip")) and sys.platform.startswith(
-        "win"
+    digest = str(getattr(release, "download_digest", "") or "")
+    applyable = can_apply_download(str(target), digest)
+    no_digest_line = (
+        ""
+        if digest or not str(target).lower().endswith((".exe", ".msi", ".zip"))
+        else (
+            "This release published no checksum, so QUILL cannot confirm the file is "
+            "intact and will not run it for you. "
+        )
     )
-    action_line = (
+    action_line = no_digest_line + (
         "Select 'Install and restart now' to update and relaunch automatically, "
         "or 'Install when I close' to keep using the app and update the next "
         "time you close it -- your settings and data are kept either way -- or "

@@ -56,6 +56,9 @@ __all__ = [
 #: Hours between silent launch checks. A manual Ctrl+Alt+U always runs.
 CHECK_INTERVAL_HOURS = 24
 
+#: How far ahead of now a stored stamp may be before it is not believed.
+_CLOCK_SKEW_TOLERANCE = timedelta(minutes=10)
+
 
 def update_check_due(last_check: str, *, interval_hours: int = CHECK_INTERVAL_HOURS) -> bool:
     """True when enough time has passed since the last silent launch check.
@@ -72,7 +75,13 @@ def update_check_due(last_check: str, *, interval_hours: int = CHECK_INTERVAL_HO
         return True
     if previous.tzinfo is None:
         previous = previous.replace(tzinfo=UTC)
-    return datetime.now(UTC) - previous >= timedelta(hours=interval_hours)
+    elapsed = datetime.now(UTC) - previous
+    if elapsed < -_CLOCK_SKEW_TOLERANCE:
+        # Stamped in the future (dead CMOS battery, restored VM snapshot, a
+        # hand-set date): it would otherwise keep checking off until real time
+        # caught up. Treat it as due, like an unparseable stamp (#2327).
+        return True
+    return elapsed >= timedelta(hours=interval_hours)
 
 
 def _running_portable_build() -> bool:
