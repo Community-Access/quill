@@ -10,15 +10,30 @@ Network calls are isolated here so the engine stays pure and testable.
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
+
+_LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def require_secure_base(base_url: str) -> str:
+    """Return *base_url* when it is https (or a loopback address), else raise.
+
+    The device token and the magic-link token are bearer credentials; over plain
+    http they cross the network readable by anyone on the path.
+    """
+    parsed = urlparse(base_url)
+    if parsed.scheme == "https" or (parsed.scheme == "http" and parsed.hostname in _LOOPBACK):
+        return base_url
+    raise ValueError("The QuillSync server address must start with https://")
 
 
 class ServerClient:
     def __init__(
         self, base_url: str, device_token: str, *, session: requests.Session | None = None
     ) -> None:
-        self.base_url = base_url.rstrip("/")
+        self.base_url = require_secure_base(base_url).rstrip("/")
         self.device_token = device_token
         self.session = session or requests.Session()
 
@@ -28,6 +43,7 @@ class ServerClient:
     @staticmethod
     def request_magic_link(base_url: str, email: str, *, session=None) -> dict:
         s = session or requests
+        require_secure_base(base_url)
         r = s.post(f"{base_url.rstrip('/')}/auth/request", json={"email": email}, timeout=10)
         r.raise_for_status()
         return r.json()
@@ -37,9 +53,11 @@ class ServerClient:
         base_url: str, token: str, device: str = "device", *, session=None
     ) -> dict:
         s = session or requests
-        r = s.get(
+        require_secure_base(base_url)
+        # POST body, not a query string: the token must not land in server or proxy logs.
+        r = s.post(
             f"{base_url.rstrip('/')}/auth/verify",
-            params={"token": token, "device": device},
+            json={"token": token, "device": device},
             timeout=10,
         )
         r.raise_for_status()

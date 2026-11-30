@@ -31,6 +31,7 @@ from quill.core.ai.event_bridge import AnnouncementLevel, EventBridge
 from quill.core.ai.harness import AIContext
 from quill.core.ai.permissions import PermissionBroker, SafetyProfile
 from quill.core.ai.tool_gateway import AgentIdentity, SafeEditorToolGateway
+from quill.core.menu_text import escape_mnemonic
 
 __all__ = [
     "MainFrameEditorHost",
@@ -84,7 +85,9 @@ def append_agent_menu(controller: Any, ai_menu: Any) -> None:
     submenu = wx.Menu()
     for agent in _catalog_agents():
         item_id = wx.NewIdRef()
-        submenu.Append(item_id, agent.display_name, agent.description or agent.display_name)
+        submenu.Append(
+            item_id, escape_mnemonic(agent.display_name), agent.description or agent.display_name
+        )
         controller.frame.Bind(
             wx.EVT_MENU,
             lambda _e, agent_id=agent.id: run_agent(controller, agent_id),

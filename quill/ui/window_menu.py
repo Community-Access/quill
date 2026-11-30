@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.menu_text import escape_mnemonic
 from quill.ui.window_manager import WindowRegistry
 
 
@@ -368,7 +369,7 @@ class WindowManager:
         current = self.key_for(frame)
         for entry in self._registry.items():
             accel = f"\tCtrl+{entry.number}" if entry.number <= 9 else ""
-            label = f"&{entry.number} {entry.title}{accel}"
+            label = f"&{entry.number} {escape_mnemonic(entry.title)}{accel}"
             menu_item = menu.Append(wx.ID_ANY, label, "", wx.ITEM_CHECK)
             if entry.key == current:
                 menu_item.Check(True)

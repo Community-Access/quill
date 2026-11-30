@@ -47,6 +47,7 @@ from quill.core.github import workbench_menu
 from quill.core.lite.commands import SUBMENU_SEP, CommandRow, split_menu
 from quill.core.lite.format_kinds import FORMAT_COMMAND_KINDS, applies_to
 from quill.core.lite.keymap import default_aliases, resolved_commands
+from quill.core.menu_text import escape_mnemonic
 from quill.core.wordpress.keys import is_sequence
 from quill.ui.dimmed_row_keys import DimmedRowKeys
 from quill.ui.markdown_tag_row import HideableMenuRow, markdown_tag_row_shown
@@ -427,9 +428,10 @@ class DocumentMenuMixin:
             self._window_menu.Delete(item_id)
         self._window_menu_items = []
         for frame in sorted(self.app.frames, key=lambda f: f.number):
-            label = f"{frame.number}: {frame.document_name()}"
+            shown = escape_mnemonic(frame.document_name())
+            label = f"{frame.number}: {shown}"
             if frame.number <= MAX_NUMBERED:
-                label = f"&{frame.number} {frame.document_name()}	Alt+{frame.number}"
+                label = f"&{frame.number} {shown}	Alt+{frame.number}"
             item = self._window_menu.Append(wx.ID_ANY, label, kind=wx.ITEM_CHECK)
             item.Check(frame is self)
             self._window_menu_items.append(item.GetId())

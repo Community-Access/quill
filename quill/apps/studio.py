@@ -26,6 +26,7 @@ import wx
 from quill.apps import studio_first_task
 from quill.apps.studio_capture import StudioCaptureMixin
 from quill.apps.studio_library_window import ensure_library_window, enter_without_book
+from quill.apps.studio_recent_menu import fill_recent_submenu
 from quill.apps.studio_results import append_result_items, diagnostics_saved  # FUX-04
 from quill.apps.studio_scribe import StudioScribeMixin
 from quill.core.app_version import describe_version, installed_version
@@ -1156,17 +1157,9 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             empty.Enable(False)
             self._keep_menu_ids(empty.GetId())
             return
-        recent_ids: list[object] = []
-        for book in books:
-            item_id = wx.NewIdRef()
-            submenu.Append(item_id, book.title)
-            self.frame.Bind(
-                wx.EVT_MENU,
-                lambda _e, p=book.path: self._open_history_book(p),
-                id=item_id,
-            )
-            recent_ids.append(item_id)
-        self._keep_menu_ids(*recent_ids)
+        self._keep_menu_ids(
+            *fill_recent_submenu(wx, self.frame, submenu, books, self._open_history_book)
+        )
 
     def _open_history_book(self, path: str) -> None:
         p = Path(path)

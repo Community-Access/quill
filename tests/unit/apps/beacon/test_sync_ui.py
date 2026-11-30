@@ -154,7 +154,7 @@ def test_request_magic_link_no_server(tmp_path):
 
 def test_verify_magic_link_mocked(tmp_path):
     s, ctrl = _store_and_ctrl(tmp_path)
-    ctrl.save_config(SyncConfig(transport="server", server_url="http://x", device="d"))
+    ctrl.save_config(SyncConfig(transport="server", server_url="https://x.example", device="d"))
 
     def fake_verify(base_url, token, device="device", session=None):
         return {"device_id": "dev1", "device_token": "tok123", "account": "user@example.com"}
@@ -275,7 +275,9 @@ def test_fetch_hints_off_returns_error(tmp_path):
 def test_fetch_hints_mocked(tmp_path):
     s, ctrl = _store_and_ctrl(tmp_path)
     ctrl.save_config(
-        SyncConfig(transport="server", server_url="http://x", device="d", device_token="tok")
+        SyncConfig(
+            transport="server", server_url="https://x.example", device="d", device_token="tok"
+        )
     )
 
     def fake_hints(self):
@@ -289,7 +291,9 @@ def test_fetch_hints_mocked(tmp_path):
 def test_fetch_hints_unreachable_is_safe(tmp_path):
     s, ctrl = _store_and_ctrl(tmp_path)
     ctrl.save_config(
-        SyncConfig(transport="server", server_url="http://x", device="d", device_token="tok")
+        SyncConfig(
+            transport="server", server_url="https://x.example", device="d", device_token="tok"
+        )
     )
 
     def boom(self):
