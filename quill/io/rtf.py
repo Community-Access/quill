@@ -12,13 +12,13 @@ survive a round trip: headings, **bold**, *italic*, bullet lists, and links.
 
 from __future__ import annotations
 
-import codecs
 import re
 from pathlib import Path
 
 from quill.core.document import Document
 from quill.core.heading_ladder import HEADING_POINT_SIZES
 from quill.core.inline_markup import normalize_inline_markup
+from quill.io.rtf_chars import EXTRA_SKIP_DESTINATIONS, single_byte_codec, utf16_unit
 from quill.io.rtf_safety import RtfSafetyReport, scan_rtf_safety
 from quill.io.rtf_styles import (
     DEFAULT_HALF_POINTS,
@@ -40,18 +40,10 @@ _RTF_ENCODING = "cp1252"
 
 
 def _detect_rtf_encoding(path: Path) -> str:
-    """Return the code page named by \\ansicpg in the RTF header, or cp1252."""
+    """Return the code page named by ansicpg in the RTF header, or cp1252."""
     with path.open("rb") as fh:
         header = fh.read(512)
-    match = re.search(rb"\\ansicpg(\d+)", header)
-    if match:
-        cp = int(match.group(1))
-        try:
-            codecs.lookup(f"cp{cp}")
-            return f"cp{cp}"
-        except LookupError:
-            pass
-    return _RTF_ENCODING
+    return single_byte_codec(header.decode("latin-1"))
 
 
 # Private sentinels used to carry a parsed hyperlink through the tokenizer.
@@ -350,7 +342,8 @@ def _tokenize(rtf: str) -> list[tuple[str, object, object]]:
             elif nxt == "'":
                 hex_digits = rtf[index + 2 : index + 4]
                 try:
-                    tokens.append(("char", chr(int(hex_digits, 16)), None))
+                    byte = bytes([int(hex_digits, 16)])  # a code-page byte, not a code point
+                    tokens.append(("char", byte.decode(single_byte_codec(rtf), "replace"), None))
                 except ValueError:
                     pass
                 index += 4
@@ -639,7 +632,7 @@ class _RtfReader:
             self._ct_rgb = [0, 0, 0]
             self._ct_seen = False
             return
-        if word in _SKIP_DESTINATIONS:
+        if word in _SKIP_DESTINATIONS or word in EXTRA_SKIP_DESTINATIONS:
             self._skip_to_depth = self._depth
             return
         if word == "par":
@@ -736,7 +729,9 @@ class _RtfReader:
             self._append_text("\t")
         elif word == "u" and param is not None:
             code = param + 65536 if param < 0 else param
-            self._append_text(chr(code))
+            text, self._high = utf16_unit(code, getattr(self, "_high", None))
+            if text:
+                self._append_text(text)
             self._skip_chars = 1
 
 
