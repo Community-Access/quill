@@ -164,3 +164,23 @@ def test_sticky_error_decision_follows_a_replaced_settings_object(monkeypatch) -
     braille_sink.deliver(Announcement(text="Later note"))  # pended, not dropped
     clock.fire()
     assert shown == ["Could not save", "Later note"]
+
+
+def test_a_known_secret_never_reaches_the_trace_file(monkeypatch, tmp_path) -> None:
+    from quill.stability import redaction
+
+    secret = "hunter2-correct-horse"
+    monkeypatch.setattr(redaction, "_KNOWN_SECRETS", set(redaction._KNOWN_SECRETS))
+    redaction.register_secret(secret) if hasattr(redaction, "register_secret") else (
+        redaction._KNOWN_SECRETS.add(secret)
+    )
+    trace = tmp_path / "trace.log"
+    monkeypatch.setattr(sr_announce, "_handler", None)
+    monkeypatch.setattr(sr_announce, "_transcript_enabled", True)
+    monkeypatch.setattr(sr_announce, "_transcript_path", trace)
+    sr_announce.capture(f"Key is {secret}")
+    sr_announce._close_trace_handler()
+    text = trace.read_text(encoding="utf-8")
+    assert secret not in text
+    assert "[SECRET]" in text
+    sr_announce.clear_transcript()
