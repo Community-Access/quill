@@ -264,3 +264,23 @@ def test_group_by_puts_a_row_in_each_of_its_groups_and_none_last() -> None:
         ("ui", ["b"]),
         ("None", ["c"]),
     ]
+
+
+def test_change_history_keeps_long_repository_names_so_undo_can_use_them(tmp_path: Path) -> None:
+    path = tmp_path / "history.json"
+    log = ChangeLog.load(path)
+    repo = "octo/quill-accessibility-screen-reader-tools-2026"
+    log.record(
+        account="kelly",
+        kind="issue",
+        ident={"repo": repo, "number": "7"},
+        target="Issue #7",
+        summary="closed",
+        changes=[FieldChange("state", "State", repo, "closed")],
+        tier=0,
+        confirmed=True,
+        can_undo=True,
+    )
+    again = ChangeLog.load(path)
+    assert again.entries[0].ident["repo"] == repo
+    assert again.entries[0].fields[0].before == repo
