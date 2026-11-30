@@ -257,11 +257,42 @@ def _install_wheel(wheel_file: Path, dest: Path, module: str, dist: str) -> None
                 target.write_bytes(zf.read(member))
         if not (staging / module).is_dir():
             raise YtDlpRepairError(f"The downloaded wheel contains no {module} package.")
-        _remove_package(dest, module, dist)
-        for item in staging.iterdir():
-            item.replace(dest / item.name)
+        _swap_in(staging, dest, module, dist)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+
+
+def _swap_in(staging: Path, dest: Path, module: str, dist: str) -> None:
+    """Move the new package in, keeping the old one until the new one is whole.
+
+    The old copy is moved aside (not deleted); if anything fails -- a locked
+    file, a full disk -- the old copy is moved back, so a repair that cannot
+    finish leaves the working pack and can simply be retried (#2851, #3391).
+    """
+    prefix = _dist_prefix(dist)
+    aside = staging / ".old"
+    aside.mkdir()
+    moved_old: list[Path] = []
+    moved_new: list[Path] = []
+    try:
+        for old in list(dest.iterdir()):
+            if old.name == module or (
+                old.name.startswith(prefix) and old.name.endswith(".dist-info")
+            ):
+                old.replace(aside / old.name)
+                moved_old.append(old)
+        for item in [p for p in staging.iterdir() if p.name != ".old"]:
+            item.replace(dest / item.name)
+            moved_new.append(dest / item.name)
+    except OSError as exc:
+        for path in moved_new:
+            shutil.rmtree(path, ignore_errors=True)
+        for old in moved_old:
+            try:
+                (aside / old.name).replace(old)
+            except OSError:
+                pass
+        raise YtDlpRepairError(f"Could not install the new package: {exc}") from exc
 
 
 def _remove_package(dest: Path, module: str, dist: str) -> None:

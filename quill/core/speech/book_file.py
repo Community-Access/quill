@@ -14,6 +14,7 @@ Chapter Workbench drives this module.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -274,13 +275,19 @@ def save_m4b_book_as(book: BookFile, out_path: Path) -> Path:
     with tempfile.TemporaryDirectory(prefix="quill_book_") as tmp:
         meta_path = Path(tmp) / "meta.ffmeta"
         meta_path.write_text(build_ffmetadata(chapter_tuples, book.tags), encoding="utf-8")
-        args = build_m4b_remux_command(ffmpeg, book.path, meta_path, out_path)
+        # Staged beside the target and moved in on success (review #2901): a
+        # failed save never deletes the file the person chose to overwrite.
+        staged = out_path.with_name(f".{out_path.stem}.part{out_path.suffix}")
+        staged.unlink(missing_ok=True)
+        args = build_m4b_remux_command(ffmpeg, book.path, meta_path, staged)
         try:
             completed = run_subprocess_safely(args, timeout_seconds=1800.0)
         except OSError as exc:
+            staged.unlink(missing_ok=True)
             raise TranscodeError(f"Could not run ffmpeg: {exc}") from exc
-    if completed.returncode != 0 or not out_path.is_file():
+    if completed.returncode != 0 or not staged.is_file():
         detail = (completed.stderr or "").strip()[:300]
-        out_path.unlink(missing_ok=True)
+        staged.unlink(missing_ok=True)
         raise TranscodeError(f"ffmpeg could not save the book. {detail}".strip())
+    os.replace(staged, out_path)
     return out_path
