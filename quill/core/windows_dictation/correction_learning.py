@@ -34,7 +34,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from quill.core.windows_dictation.words_file import Entry, load_words, save_words
+from quill.core.storage import StoreUnreadableError
+from quill.core.windows_dictation.words_file import Entry, load_words_strict, save_words
 
 __all__ = [
     "ANSWER_SECONDS",
@@ -91,7 +92,10 @@ def offer_question(heard: str, written: str) -> str:
 
 def add_learned_correction(path: Path, heard: str, written: str) -> str:
     """Add "heard => written" to *path*'s Corrections; the sentence to say."""
-    words = load_words(path)
+    try:
+        words = load_words_strict(path)
+    except StoreUnreadableError:
+        return "Your words could not be read right now, so nothing was changed. Try again."
     if not words.add(Entry("correction", heard, written)):
         return f"{heard} already has a correction in My Words and Phrases."
     try:

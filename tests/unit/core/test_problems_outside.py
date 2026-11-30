@@ -302,7 +302,11 @@ def test_an_unsaved_buffer_is_checked_as_a_temporary_copy(tmp_path: Path) -> Non
     assert argv[1] == "--check"
     assert Path(argv[2]).name == "app.js" and Path(argv[2]) != saved
     assert run.saw_file == "let x = ;\n"
-    assert kwargs == {"timeout_seconds": TIMEOUT_SECONDS, "cwd": str(tmp_path)}
+    assert {k: v for k, v in kwargs.items() if k != "env"} == {
+        "timeout_seconds": TIMEOUT_SECONDS,
+        "cwd": str(tmp_path),
+    }
+    assert isinstance(kwargs["env"], dict)  # a scrubbed copy, asserted below
     assert not Path(argv[2]).exists(), "the temporary copy is deleted afterwards"
     assert [(p.line, p.column, p.message) for p in result.problems] == [
         (1, 9, "Unexpected token ';'")
@@ -382,3 +386,19 @@ def test_a_tool_that_fails_without_parsable_output_is_reported() -> None:
     assert result.notes == (
         "eslint could not check this file: Oops! Something went wrong: no config found",
     )
+
+
+def test_checkers_do_not_inherit_the_stored_cloud_keys(monkeypatch) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    run = _Run(code=0)
+    check_document(
+        "x = 1\n",
+        language="python",
+        path=None,
+        modified=True,
+        which=lambda name: name if name == "ruff" else None,
+        run=run,
+    )
+    assert run.calls, "the checker was not run"
+    env = run.calls[0][1]["env"]
+    assert "OPENAI_API_KEY" not in env
