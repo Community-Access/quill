@@ -371,3 +371,25 @@ def test_the_workbench_chords_reach_their_menu_rows(
     item = bench._menu_items[command(verb)]
     accel = item.GetAccel()
     assert accel is not None and accel.GetKeyCode() == ord(letter)
+
+
+def _row_on(site: str, kind: str = "item") -> WbRow:
+    return WbRow(kind, site, "7", {"title": "T"}, "T", route="wp/v2/posts/7", status="trash")
+
+
+def test_destructive_commands_refuse_rows_from_two_sites(bench, monkeypatch) -> None:
+    """#3798: rows from two sites must never all go through the first row's api."""
+    mixed = [_row_on(SITE), _row_on("https://other.example")]
+    monkeypatch.setattr(bench.provider, "selected_rows", lambda: mixed)
+    asked: list[str] = []
+    monkeypatch.setattr(bench.provider, "_confirm", lambda *a, **k: asked.append("c") or True)
+    for handler in ("do_trash", "do_restore", "do_delete_permanently"):
+        getattr(bench.provider, handler)(POSTS, mixed[0])
+        assert "one site at a time" in bench.said[-1], handler
+    comments = [_row_on(SITE, "comment"), _row_on("https://other.example", "comment")]
+    monkeypatch.setattr(bench.provider, "selected_rows", lambda: comments)
+    for handler in ("do_spam", "do_approve", "do_unapprove"):
+        getattr(bench.provider, handler)(POSTS, comments[0])
+        assert "one site at a time" in bench.said[-1], handler
+    assert asked == []
+    assert bench.api.writes == []

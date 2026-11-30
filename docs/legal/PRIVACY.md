@@ -5,7 +5,7 @@ This statement covers QUILL and every app in the QuillVille family: QUILL Lite, 
 ## Core privacy commitments
 
 1. QUILL is local-first by design. Your documents stay on your computer; nothing you write, dictate or record is sent anywhere unless you choose an action that sends it.
-2. QUILL does not persist AI chat session transcripts by default.
+2. QUILL saves Ask Quill writing sessions on your computer only, in the ai-sessions folder of its data folder, so you can resume and branch them. QUILL never sends those files anywhere, and deleting them removes the sessions.
 3. **QUILL contains no tracking, analytics or advertising, and nothing reports that you installed it, opened it, or what you did in it.** The one exception is QUILL's free AI service, which is off until you turn it on: connecting a computer to it creates an account with no name on it (a device token, shown to you as a Support ID), and the service records how many requests that account makes, how big they were, which features you used and what they cost. It never records what you wrote or what came back. See "QUILL's free AI service" below.
 4. QUILL does not store document content in API-key storage or credential vault records.
 5. A few features do contact the internet before you press anything, and they are listed under "Network requests you did not press a button for" below. QUILL used to claim here that it sent no network request without explicit user action; that was not true of every app in the family, and an unverifiable promise is worth less than an accurate list.
@@ -68,7 +68,7 @@ never involved.
 
 When you use cloud AI providers, the prompt content you choose to send is transmitted to that provider. Provider-side storage, retention, and policy behavior are controlled by that provider's terms and settings, not QUILL.
 
-QUILL does not persist Ask Quill chat transcripts or Writing Assistant interaction transcripts by default. If you explicitly copy output into a document, that content is then part of your document and saved according to your normal file and backup workflow.
+QUILL saves Ask Quill writing sessions on your computer (see above); it does not save Writing Assistant interaction transcripts by default. If you explicitly copy output into a document, that content is then part of your document and saved according to your normal file and backup workflow.
 
 ## Dictation
 

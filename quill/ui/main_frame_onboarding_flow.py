@@ -38,7 +38,9 @@ class OnboardingFlowMixin:
             "By selecting I accept, you confirm that:\n\n"
             "1. You are responsible for how AI outputs are used, reviewed, and shared.\n"
             "2. Cloud AI requests are user-initiated and subject to provider terms.\n"
-            "3. Quill does not persist chat session transcripts from AI interactions.\n"
+            "3. Ask Quill writing sessions are saved on this computer, in the ai-sessions "
+            "folder of the QUILL data folder, so you can resume and branch them. QUILL "
+            "does not send them anywhere else; delete the files to remove them.\n"
             f"4. {_key_storage_clause}\n\n"
             "Do you accept and want to continue?"
         )

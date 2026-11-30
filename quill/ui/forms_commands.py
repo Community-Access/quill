@@ -350,12 +350,8 @@ class FormsCommands(
             return
         model = doc.model
         settings = model.get("settings") or {}
-        message = next(
-            (c for c in model.get("confirmations") or [] if c.get("type") == "message"), {}
-        )
-        redirect = next(
-            (c for c in model.get("confirmations") or [] if c.get("type") == "redirect"), {}
-        )
+        message = _plain_confirmation(model, "message") or {}
+        redirect = _plain_confirmation(model, "redirect") or {}
         answers = fdlg.ask_properties(
             self.host.parent,
             self.host.show_modal,
@@ -438,23 +434,39 @@ class FormsCommands(
         _set(settings, "save_continue_enabled", True if answers.get("save") else None)
         if not settings:
             model.pop("settings", None)
-        kept = [
-            c
-            for c in model.get("confirmations") or []
-            if c.get("type") not in ("message", "redirect")
-        ]
-        if str(answers.get("message") or "").strip():
-            kept.append({
-                "id": "message",
-                "type": "message",
-                "message": str(answers["message"]).strip(),
-            })
-        if str(answers.get("url") or "").strip():
-            kept.append({"id": "redirect", "type": "redirect", "url": str(answers["url"]).strip()})
-        if kept:
-            model["confirmations"] = kept
+        # Only the unconditional message and redirect are shown in the dialog, so only
+        # those are touched; conditional ones (``when``), extra messages and page
+        # confirmations are authored elsewhere and stay exactly as they were.
+        confirmations: list[dict[str, Any]] = list(model.get("confirmations") or [])
+        for kind, field, entry_id in (
+            ("message", "message", "message"),
+            ("redirect", "url", "redirect"),
+        ):
+            text = str(answers.get(field) or "").strip()
+            current = _plain_confirmation(model, kind)
+            if current is not None:
+                if text:
+                    current[field] = text
+                else:
+                    confirmations = [c for c in confirmations if c is not current]
+            elif text:
+                confirmations.append({"id": entry_id, "type": kind, field: text})
+        if confirmations:
+            model["confirmations"] = confirmations
         else:
             model.pop("confirmations", None)
+
+
+def _plain_confirmation(model: fd.Model, kind: str) -> dict[str, Any] | None:
+    """The first confirmation of *kind* that has no condition: the one Form Properties edits."""
+    return next(
+        (
+            c
+            for c in model.get("confirmations") or []
+            if c.get("type") == kind and not c.get("when")
+        ),
+        None,
+    )
 
 
 def _set(table: dict[str, Any], key: str, value: Any) -> None:

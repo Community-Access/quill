@@ -291,8 +291,13 @@ class NotesReader:
         return True
 
     def _open(self, url: str, title: str) -> None:
+        from quill.core.safe_url import is_safe_external_url, open_external_url
+
+        if not is_safe_external_url(url):
+            self._announce(f"{title} is not a web address, so it was not opened.")
+            return
         try:
-            webbrowser.open(url)
+            open_external_url(url, opener=webbrowser.open)
         except Exception:  # noqa: BLE001 - a browser that will not start is an answer
             self._announce(f"{title} could not be opened.")
             return

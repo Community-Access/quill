@@ -136,11 +136,12 @@ def test_new_sources_offered(app, tmp_path):
 
 
 def test_open_in_bard_opens_site_url(app, tmp_path, monkeypatch):
-    from quill.ui import library_dialog
+    import webbrowser
+
     from quill.ui.library_dialog import LibraryDialog
 
     opened: list[str] = []
-    monkeypatch.setattr(library_dialog.webbrowser, "open", opened.append)
+    monkeypatch.setattr(webbrowser, "open", opened.append)
 
     book = Book(
         book_id="bard:DB55555",
@@ -230,3 +231,45 @@ def test_empty_query_is_announced(app, tmp_path):
         assert any("choose a book" in s.lower() for s in said)
     finally:
         dlg.Destroy()
+
+
+def test_catalog_added_in_the_catalogs_window_is_searched(app, tmp_path, monkeypatch):
+    """#3785: the Catalogs window and the search must read the same catalog file."""
+    from quill.core.library import catalogs as catalogs_module
+    from quill.ui import library_catalogs_dialog
+    from quill.ui.library_dialog import LibraryDialog
+
+    class FakeCatalogsDialog:
+        def __init__(self, _parent, *, data_dir, announce):
+            self._data_dir = Path(data_dir)
+
+        def show(self):
+            current = catalogs_module.load(self._data_dir)
+            catalogs_module.add(current, name="Mine", url="https://opds.example/feed")
+            catalogs_module.save(self._data_dir, current)
+            return 0
+
+    monkeypatch.setattr(library_catalogs_dialog, "LibraryCatalogsDialog", FakeCatalogsDialog)
+    seen: list[dict[str, str]] = []
+
+    def fake_search(query, *, sources, safe_mode=False, catalogs=None):
+        seen.append(dict(catalogs or {}))
+        return []
+
+    data_dir = tmp_path / "data"
+    dest_dir = data_dir / "library"
+    dlg = LibraryDialog(
+        None,
+        dest_dir=dest_dir,
+        data_dir=data_dir,
+        search_fn=fake_search,
+        download_fn=lambda *a, **k: dest_dir,
+        announce=lambda _t: None,
+    )
+    try:
+        dlg.open_catalogs()
+        dlg.query.SetValue("x")
+        dlg._on_search(None)
+    finally:
+        dlg.Destroy()
+    assert "https://opds.example/feed" in seen[-1].values()

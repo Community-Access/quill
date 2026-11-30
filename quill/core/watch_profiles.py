@@ -234,6 +234,17 @@ def _as_float(value: object, default: float) -> float:
         return default
 
 
+#: Names the AI and Convert actions give their sidecar output (``<stem>.converted.<ext>``,
+#: ``<stem>.summarize.md``). A watched folder must never feed these back to the same action.
+_GENERATED_MARKERS = (".converted", ".summarize", ".rewrite", ".tag")
+
+
+def is_generated_output_name(name: str) -> bool:
+    """True for a file name an earlier watch action wrote beside its source."""
+    stem = Path(name).stem.lower()
+    return stem.endswith(_GENERATED_MARKERS)
+
+
 def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> Iterable[Path]:
     """Yield files in ``profile``'s folder that pass its filters.
 
@@ -252,6 +263,8 @@ def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> I
     candidates: list[Path] = []
     for candidate in folder.glob(pattern):
         if not candidate.is_file():
+            continue
+        if is_generated_output_name(candidate.name):
             continue
         if candidate.suffix.lower() not in suffixes:
             continue

@@ -122,10 +122,30 @@ class WatchWorker:
         if not outcome.ok:
             self._queue.mark_failed(item.item_id, outcome.message or "Action failed.")
             return
+        self._claim_own_output(profile, outcome.result_path)
         result_path = self._apply_post_action(profile, Path(item.source_path), outcome.result_path)
         self._queue.mark_done(
             item.item_id, outcome.message, str(result_path) if result_path else ""
         )
+
+    def _claim_own_output(self, profile: WatchProfile, output: Path | None) -> None:
+        """Reserve an output written inside the watched folder so it is never re-queued.
+
+        An AI summary or a conversion lands beside its source; if the profile's
+        suffix filter matches it, the poller would treat it as a new file and
+        act on that too, without end (each AI turn costing the user's quota).
+        An output sent to a different folder is left alone, so a deliberate
+        chain of profiles (A moves into the folder B watches) still works.
+        """
+        if output is None:
+            return
+        try:
+            folder = Path(profile.folder_path).expanduser().resolve()
+            resolved = Path(output).resolve()
+        except OSError:
+            return
+        if resolved.is_relative_to(folder):
+            self._queue.prime(resolved)
 
     def _apply_post_action(
         self, profile: WatchProfile, source: Path, action_result: Path | None

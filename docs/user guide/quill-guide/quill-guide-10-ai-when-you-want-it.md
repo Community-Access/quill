@@ -2018,7 +2018,7 @@ Each message tells you what to do next:
 
 - The first time you run QUILL, it shows a trust and privacy consent
   acknowledgement.
-- QUILL does not keep AI chat transcripts by default.
+- QUILL saves Ask Quill writing sessions on your computer only, in the ai-sessions folder of its data folder; delete the files to remove them.
 - Nothing goes to a cloud service until you choose an AI action yourself.
 - API keys are stored in Windows Credential Manager when it is available,
   with DPAPI-encrypted storage as a fallback.
