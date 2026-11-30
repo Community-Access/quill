@@ -52,6 +52,7 @@ from quill.core.ai.gateway_errors import (
 )
 from quill.core.ai.retry_ladder import pause, wait_before_retry
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import keep_credentials_here
 
 __all__ = [
     "DEFAULT_BASE_URL",
@@ -296,6 +297,7 @@ def _urlopen_json(
         request.add_header("Content-Type", "application/json")
     if token:
         request.add_header("Authorization", f"Bearer {token}")
+    keep_credentials_here(request)  # a redirect must not replay the bearer token
 
     attempt = 0
     while True:

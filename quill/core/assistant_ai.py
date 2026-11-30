@@ -9,7 +9,6 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
 from quill.core.ai.endpoints import (
     chat_endpoint as chat_endpoint,
@@ -52,6 +51,7 @@ from quill.core.ai.providers import (
 )
 from quill.core.ai.retry_ladder import wait_after_failure
 from quill.core.paths import app_data_dir
+from quill.core.safe_redirect import Request, urlopen
 from quill.core.storage import read_json, write_json_atomic
 from quill.platform.windows.credential_store import (
     delete_secret as _cs_delete,
@@ -588,23 +588,23 @@ def _validate_endpoint_security(provider: str, host: str) -> str | None:
 
 
 def _is_local_host(hostname: str) -> bool:
+    """Loopback or private-network addresses only: a name is local only if it is a literal address.
+
+    A string prefix test ("10.", "127.") also matched ``10.evil.example`` and handed it
+    plain http and the API key.
+    """
+    import ipaddress
+
     if not hostname:
         return False
-    if hostname in {"localhost", "::1"}:
+    host = hostname.strip("[]").lower()
+    if host == "localhost" or host.endswith(".localhost"):
         return True
-    if hostname.endswith(".localhost"):
-        return True
-    if hostname.startswith("127."):
-        return True
-    if hostname.startswith("10.") or hostname.startswith("192.168."):
-        return True
-    if hostname.startswith("172."):
-        try:
-            second_octet = int(hostname.split(".")[1])
-        except (IndexError, ValueError):
-            return False
-        return 16 <= second_octet <= 31
-    return False
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private
 
 
 def _build_auth_headers(provider: str, host: str, api_key: str) -> dict[str, str]:

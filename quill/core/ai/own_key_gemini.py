@@ -31,7 +31,6 @@ from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
 from quill.core.ai.own_key import (
     GEMINI,
@@ -41,6 +40,7 @@ from quill.core.ai.own_key import (
     scrub,
 )
 from quill.core.ai.retry_ladder import pause, wait_before_retry
+from quill.core.safe_redirect import Request, urlopen
 
 __all__ = ["GEMINI_HOST", "KEY_PAGE_URL", "USAGE_URL", "stream_answer"]
 

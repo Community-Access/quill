@@ -180,3 +180,19 @@ def test_remove_a_redirect_everywhere_after_a_destructive_preview(bench, monkeyp
     bench.provider.do_remove_everywhere(None, _across("forms", "Contact", {SITE: {"id": 1}}))
     assert "delete it in Forms on each site" in bench.said[-1]
     assert len(bench.api.writes) == 1
+
+
+def test_scan_backed_commands_never_scan_on_the_ui_thread(bench, monkeypatch) -> None:
+    """#3799: Convert, Update and Detach hand the (possibly site-wide) scan to background."""
+    scanned: list[str] = []
+    queued: list[str] = []
+    monkeypatch.setattr(bench.provider, "site_scan", lambda site: scanned.append(site))
+    monkeypatch.setattr(bench.provider, "background", lambda label, *a, **k: queued.append(label))
+    bench.provider.do_convert_shortcode(None, _value("blocks", "[audio] shortcode"))
+    pattern = WbRow(
+        "value", SITE, "Footer", {"value": "Footer", "count": "1"}, "", subkind="patterns"
+    )
+    for handler in (bench.provider.do_update_pattern, bench.provider.do_detach_pattern):
+        handler(None, pattern)
+    assert scanned == []
+    assert len(queued) == 3

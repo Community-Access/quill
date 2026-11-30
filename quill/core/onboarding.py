@@ -13,7 +13,7 @@ _WATCH_FOLDER_ONBOARDING_STATE_FILE = "watch-folder-onboarding-complete.json"
 _GLOW_ONBOARDING_STATE_FILE = "glow-onboarding-complete.json"
 _TRUST_CONSENT_STATE_FILE = "trust-consent.json"
 _STARTUP_WIZARD_PROMPT_STATE_FILE = "startup-wizard-prompt.json"
-_TRUST_CONSENT_VERSION = 2
+_TRUST_CONSENT_VERSION = 3
 
 # Human-readable description of the changes introduced at each trust-consent
 # version.  The first entry is the empty string so the very first install
@@ -28,6 +28,12 @@ _TRUST_CONSENT_CHANGE_LOG: dict[int, str] = {
         "Quillin extension permission model; cloud AI transcripts continue to not "
         "be persisted, and API keys continue to be stored in Windows Credential "
         "Manager with a DPAPI-encrypted fallback."
+    ),
+    3: (
+        "Corrected: Ask Quill writing sessions are saved on this computer, in the "
+        "ai-sessions folder of the QUILL data folder, so you can resume and branch "
+        "them. The earlier text said chat transcripts were not persisted. QUILL does "
+        "not send saved sessions anywhere; delete the files to remove them."
     ),
 }
 

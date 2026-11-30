@@ -1146,9 +1146,9 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
 
     def _open_url(self, url: str, *, spotify: bool = False) -> None:
         """Open a station's web page in the default browser."""
-        import webbrowser
+        from quill.core.safe_url import open_with_notice
 
-        if url and webbrowser.open(url):
+        if open_with_notice(url, self._announce):
             self._announce("Opened in Spotify." if spotify else "Opened the station's website.")
 
     def _save_search_prefs(self) -> None:

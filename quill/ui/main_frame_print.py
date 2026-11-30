@@ -41,13 +41,17 @@ class PrintMixin:
         )
 
     def _paginate_for_dc(self, dc: object, lines: list[str]) -> list[list[str]]:
-        from quill.core.print_pagination import paginate_lines
+        from quill.core.print_pagination import paginate_lines, wrap_lines
 
         dc.SetFont(self._print_font())
-        _width, height = dc.GetSize()
+        width, height = dc.GetSize()
         line_height = dc.GetTextExtent("A")[1] + 2
         lines_per_page = max(1, (height - 2 * self._PRINT_MARGIN_PX) // line_height)
-        return paginate_lines(lines, lines_per_page)
+        # DrawText never wraps: break long lines to the printable width first, so the
+        # page count and the printout agree and nothing is cut off at the right edge.
+        usable = width - 2 * self._PRINT_MARGIN_PX
+        wrapped = wrap_lines(lines, usable, lambda text: dc.GetTextExtent(text)[0])
+        return paginate_lines(wrapped, lines_per_page)
 
     def _compute_print_preview(self, text: str) -> object:
         """A :class:`~quill.core.print_pagination.PrintPreview` for *text*.

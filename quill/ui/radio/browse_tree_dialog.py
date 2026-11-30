@@ -907,9 +907,9 @@ class BrowseTreeDialog:
             self._announce("Stream link copied.")
 
     def _open_url(self, url: str) -> None:
-        import webbrowser
+        from quill.core.safe_url import open_with_notice
 
-        if url and webbrowser.open(url):
+        if open_with_notice(url, self._announce):
             self._announce("Opened the station's website.")
 
     # -- volume -----------------------------------------------------------------

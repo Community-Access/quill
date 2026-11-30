@@ -35,7 +35,7 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-__all__ = ["format_range_available", "print_rich_document"]
+__all__ = ["format_range_available", "print_rich_document", "print_rich_page"]
 
 # richedit.h
 _EM_FORMATRANGE = 0x0400 + 57
@@ -119,11 +119,38 @@ def print_rich_document(
         return [0]
 
 
+def print_rich_page(
+    hwnd: int,
+    dc: Any,
+    *,
+    margins_twips: tuple[int, int, int, int],
+    start: int,
+) -> bool:
+    """Draw the one page that begins at character offset *start*.
+
+    *start* is that page's entry in the list :func:`print_rich_document` returned
+    from its measuring pass. Nothing survives between ``EM_FORMATRANGE`` calls
+    here, so a printer may ask for pages in any order (reverse, odd or even
+    only) and each still gets its own page, rather than the whole document laid
+    out again from character 0 on every sheet.
+    """
+    if not format_range_available(hwnd):
+        return False
+    try:
+        _paginate(hwnd, dc, margins_twips, True, start=max(0, int(start)), one_page=True)
+    except Exception:  # noqa: BLE001 - a printing failure is a message, not a crash
+        return False
+    return True
+
+
 def _paginate(  # pragma: no cover - needs a live HWND and a printer DC
     hwnd: int,
     dc: Any,
     margins: tuple[int, int, int, int],
     draw: bool,
+    *,
+    start: int = 0,
+    one_page: bool = False,
 ) -> list[int]:
     hdc = int(dc.GetHandle())
     pixels_x = int(dc.GetPPI().width) or 96
@@ -145,10 +172,18 @@ def _paginate(  # pragma: no cover - needs a live HWND and a printer DC
     fr.hdcTarget = hdc
     fr.rc = body
     fr.rcPage = page
-    fr.chrg.cpMin = 0
+    fr.chrg.cpMin = start
     fr.chrg.cpMax = -1  # to the end of the document
 
-    starts: list[int] = [0]
+    if one_page:
+        # One call formats and draws exactly the page that fits from *start*.
+        try:
+            _SendMessageW(hwnd, _EM_FORMATRANGE, 1 if draw else 0, ctypes.byref(fr))
+        finally:
+            _SendMessageW(hwnd, _EM_FORMATRANGE, 0, None)
+        return [start]
+
+    starts: list[int] = [start]
     try:
         while True:
             next_offset = int(

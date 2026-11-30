@@ -170,3 +170,28 @@ def test_print_studio_no_matching_pages_reports_status_without_printing(
     assert ran == []
     assert "No pages match" in frame.status[-1]
     frame.frame.Destroy()
+
+
+def test_paginate_for_dc_wraps_long_lines_instead_of_clipping_them() -> None:
+    """#3792: one long paragraph line must become several drawn rows, not be cut off."""
+    from types import SimpleNamespace
+
+    from quill.ui.main_frame_print import PrintMixin
+
+    class FakeDC:
+        def SetFont(self, _font) -> None:
+            pass
+
+        def GetSize(self) -> tuple[int, int]:
+            return (300, 400)  # 200 usable px across, 300 down at 50 px margins
+
+        def GetTextExtent(self, text: str) -> tuple[int, int]:
+            return (len(text) * 10, 18)  # 20 characters fit a row; 15 rows a page
+
+    fake_self = SimpleNamespace(_PRINT_MARGIN_PX=50, _print_font=lambda: None)
+    paragraph = "word " * 100  # 500 characters on one logical line
+    pages = PrintMixin._paginate_for_dc(fake_self, FakeDC(), [paragraph.strip()])
+    rows = [row for page in pages for row in page]
+    assert len(rows) > 20
+    assert all(len(row) <= 20 for row in rows)
+    assert len(pages) > 1

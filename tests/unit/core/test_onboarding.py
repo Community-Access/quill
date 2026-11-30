@@ -204,3 +204,21 @@ def test_trust_consent_change_log_has_entry_for_current_version() -> None:
     log = trust_consent_change_log()
     assert current in log
     assert log[current], "current version must have a non-empty delta"
+
+
+def test_consent_text_matches_session_persistence(tmp_path) -> None:
+    """#3790: the disclosure must not say transcripts are not persisted while they are."""
+    from quill.core.ai.sessions import record_exchange, sessions_dir
+    from quill.core.onboarding import trust_consent_change_log
+
+    session = record_exchange(None, "hello", "hi there", directory=tmp_path)
+    assert session is not None
+    assert list(sessions_dir(tmp_path).glob("*.json")), "Ask Quill sessions are written to disk"
+
+    root = Path(__file__).resolve().parents[3]
+    flow = (root / "quill" / "ui" / "main_frame_onboarding_flow.py").read_text(encoding="utf-8")
+    assert "does not persist chat session transcripts" not in flow
+    assert "writing sessions are saved on this computer" in flow
+    # Existing users accepted the old wording, so the version moved and says why.
+    assert current_trust_consent_version() >= 3
+    assert "ai-sessions" in trust_consent_change_log()[3]
