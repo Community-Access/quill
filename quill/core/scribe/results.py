@@ -23,6 +23,7 @@ or is only offered (7.7). wx-free.
 from __future__ import annotations
 
 import re
+import shutil
 import zipfile
 from pathlib import Path
 from urllib.parse import unquote
@@ -205,12 +206,14 @@ def daisy_entry(path: Path) -> Path | None:
         folder = path.with_suffix("")
         if not folder.exists():
             folder.mkdir(parents=True)
-            with zipfile.ZipFile(path) as archive:
-                for member in archive.infolist():
-                    target = (folder / member.filename).resolve()
-                    if folder.resolve() not in target.parents and target != folder.resolve():
-                        continue  # a name that would leave the folder
-                    archive.extract(member, folder)
+            from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+            try:
+                with zipfile.ZipFile(path) as archive:
+                    safe_extract_zip(archive, folder)
+            except (UnsafeArchiveError, zipfile.BadZipFile):
+                shutil.rmtree(folder, ignore_errors=True)  # never leave a half-unpacked book
+                return None
     if not folder.is_dir():
         return None
     for pattern in ("*.ncx", "ncc.html", "NCC.HTML", "*.opf"):
