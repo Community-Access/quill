@@ -213,6 +213,23 @@ class CopySectionsDialog:
             self._dialog.Destroy()
 
     def _refresh(self) -> None:
+        focused = self._wx.Window.FindFocus()
+        self._refresh_body()
+        # Disabling the button that has focus (Add to List, Remove) drops the
+        # keyboard to nowhere; hand it to the list of collected sections.
+        if focused is not None and focused is not self._list:
+            try:
+                lost = not focused.IsEnabled()
+            except RuntimeError:
+                lost = False
+            if lost:
+                self._list.SetFocus() if self._list.GetCount() else self._start_focus().SetFocus()
+
+    def _start_focus(self) -> Any:
+        """Where to land when there is no list to land on: the Add button's row."""
+        return self._preview_btn if self._preview_btn.IsEnabled() else self._dialog
+
+    def _refresh_body(self) -> None:
         self._marks_text.SetLabel(describe_marks(self._marks))
         selection = self._list.GetSelection()
         self._list.Set([

@@ -35,6 +35,7 @@ from quill.core.publish.destinations import (
 )
 from quill.core.speech.book_file import BookFile
 from quill.ui.audio_studio.pages_base import set_accessible_name
+from quill.ui.audio_studio.publish_support import PublishSupportMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
@@ -42,7 +43,7 @@ from quill.ui.spin_value import spin_value
 _log = logging.getLogger(__name__)
 
 
-class PublishDialog(wx.Dialog):
+class PublishDialog(PublishSupportMixin, wx.Dialog):
     """Publish *book* to a feed, a server, or Auphonic — one explicit action each."""
 
     def __init__(
@@ -67,6 +68,7 @@ class PublishDialog(wx.Dialog):
         self._run_background = run_background
         self._trust_first_use = trust_first_use
         self._store: DestinationStore = load_destinations(data_dir)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroyed)
 
         root = wx.BoxSizer(wx.VERTICAL)
         heading = wx.StaticText(
@@ -158,7 +160,7 @@ class PublishDialog(wx.Dialog):
         grid.Add(self._dest_port, 0)
         self._dest_user = self._field(
             grid,
-            _("&Username:"),
+            _("User&name:"),
             help_text="The account name the upload signs in to the server with.",
         )
         self._dest_dir = self._field(
@@ -308,12 +310,6 @@ class PublishDialog(wx.Dialog):
         if self._announce_fn is not None:
             self._announce_fn(text)
 
-    def _error(self, message: str) -> None:
-        show_message_box(message, str(_("Publish Audiobook")), wx.OK | wx.ICON_ERROR, self)
-
-    def _info(self, message: str) -> None:
-        show_message_box(message, str(_("Publish Audiobook")), wx.OK | wx.ICON_INFORMATION, self)
-
     def _run(
         self,
         title: str,
@@ -327,7 +323,7 @@ class PublishDialog(wx.Dialog):
         so transfer progress reaches the status bar and the task tracker.
         """
         if self._run_background is not None:
-            self._run_background(title, work, lambda result: self._announce(done(result)))
+            self._run_background(title, work, lambda result: self._finish(done, result))
             return
         try:
             result = work(lambda _message, _current, _total: None)
@@ -340,7 +336,10 @@ class PublishDialog(wx.Dialog):
         """A modeless announced progress dialog with a live Cancel button."""
         from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
-        dialog = AIProgressDialog(self, title, message, on_cancel=cancel.set)
+        # Parented to the window behind this one, not to this one: closing Publish
+        # mid-upload destroyed the progress dialog under the worker still driving it.
+        owner = self.GetParent() or self
+        dialog = AIProgressDialog(owner, title, message, on_cancel=cancel.set)
         dialog.show()
         return dialog
 
@@ -426,27 +425,19 @@ class PublishDialog(wx.Dialog):
         self._store.destinations.append(dest)
         save_destinations(self._data_dir, self._store)
         password = self._dest_password.GetValue()
-        if password:
-            self._save_password(dest, password)
+        stored = not password or self._save_password(dest, password)
         self._dest_pick.Set([d.name for d in self._store.destinations])
+        if not stored:
+            self._error(
+                str(
+                    _(
+                        "Saved destination {name}, but its password could not be stored in "
+                        "the Windows credential manager. You will be asked for it again."
+                    )
+                ).format(name=dest.name)
+            )
+            return
         self._announce(_("Saved destination {name}").format(name=dest.name))
-
-    def _load_password(self, dest: SftpDestination) -> str | None:
-        try:
-            from quill.platform.windows.credential_manager import load_generic_credential
-
-            credential = load_generic_credential(dest.credential_target)
-            return credential.secret if credential is not None else None
-        except Exception:  # noqa: BLE001 - no credential store on this platform
-            return None
-
-    def _save_password(self, dest: SftpDestination, password: str) -> None:
-        try:
-            from quill.platform.windows.credential_manager import save_generic_credential
-
-            save_generic_credential(dest.credential_target, password, user_name=dest.username)
-        except Exception:  # noqa: BLE001
-            _log.warning("Could not store the SFTP password in the credential manager")
 
     def _on_upload(self) -> None:
         from quill.core.publish.sftp_publish import companion_files, publish_files

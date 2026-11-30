@@ -21,7 +21,6 @@ that collects widgets into a :class:`ConvertRequest` and hands it off.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -31,16 +30,21 @@ from quill.core.audio import exact_optilab as exact_optilab_component
 from quill.core.audio.convert import (
     Channels,
     ConversionJob,
-    ConversionSpec,
     OnExisting,
     available_output_formats,
     default_destination,
     plan_jobs,
 )
-from quill.core.audio.dsp import DspOptions, build_dsp_filters, loudness_choices
+from quill.core.audio.dsp import DspOptions, loudness_choices
 from quill.core.audio.exact_optilab import ExactOptilab
 from quill.core.audio.formats import format_label, is_video_format, open_wildcard
-from quill.core.audio.presets import DEFAULT_PRESET_ID, preset_choices, preset_spec
+from quill.core.audio.presets import DEFAULT_PRESET_ID, preset_choices
+from quill.ui.audio_studio.convert_request import (  # noqa: F401 - re-exported API
+    ConvertRequest,
+    apply_advanced,
+    build_request,
+    discard_import,
+)
 from quill.ui.spoken_name import set_spoken_name
 
 _TITLE = "Convert Audio"
@@ -51,54 +55,6 @@ _CONFLICT_CHOICES: tuple[tuple[OnExisting, str], ...] = (
     (OnExisting.SKIP, "Skip files that already exist"),
     (OnExisting.OVERWRITE, "Overwrite existing files"),
 )
-
-
-@dataclass(frozen=True, slots=True)
-class ConvertRequest:
-    """The resolved user choices from the dialog, ready for :func:`plan_and_run`.
-
-    ``queue`` is the list of ``(entry, root)`` pairs plan_jobs expects: a file
-    (root ``None``) or a folder (root = itself, for source-tree mirroring).
-    """
-
-    queue: list[tuple[Path, Path | None]]
-    dest_dir: Path
-    spec: ConversionSpec
-    recurse: bool
-    on_existing: OnExisting
-    flatten: bool = False
-
-
-def build_request(
-    entries: list[tuple[Path, Path | None]],
-    *,
-    fmt: str,
-    preset_id: str,
-    dest_dir: Path,
-    recurse: bool,
-    on_existing: OnExisting,
-    flatten: bool = False,
-) -> ConvertRequest | None:
-    """Assemble a :class:`ConvertRequest` from raw dialog values (pure).
-
-    Returns ``None`` when the request is not runnable (no inputs or no
-    destination), so the caller can report a friendly "nothing to convert"
-    rather than start an empty run. The preset supplies the base spec; the
-    chosen output format overrides the preset's format.
-    """
-    if not entries or str(dest_dir).strip() in ("", "."):
-        return None
-    from dataclasses import replace
-
-    spec = replace(preset_spec(preset_id), fmt=fmt.strip().lower())
-    return ConvertRequest(
-        queue=list(entries),
-        dest_dir=Path(dest_dir),
-        spec=spec,
-        recurse=recurse,
-        on_existing=on_existing,
-        flatten=flatten,
-    )
 
 
 # Advanced-mode choice tables (§6). The first value in each is the neutral
@@ -142,37 +98,7 @@ _DEPTH_CHOICES: tuple[tuple[str, str], ...] = (
 )
 
 
-def apply_advanced(
-    base: ConversionSpec,
-    *,
-    bitrate_kbps: int | None = None,
-    sample_rate: int | None = None,
-    channels: Channels | None = None,
-    bit_depth: int | None = None,
-    dsp: DspOptions | None = None,
-    exact_optilab: ExactOptilab | None = None,
-) -> ConversionSpec:
-    """Layer Advanced overrides onto a preset's *base* spec (pure).
-
-    Every argument is optional: ``None`` (the neutral choice) leaves the preset's
-    value untouched, so Advanced only changes what the user explicitly set. The
-    DSP toggles compose into ``ConversionSpec.filters`` via
-    :func:`build_dsp_filters`, replacing any preset filters when *dsp* is given.
-    """
-    from dataclasses import replace
-
-    return replace(
-        base,
-        bitrate_kbps=bitrate_kbps if bitrate_kbps is not None else base.bitrate_kbps,
-        sample_rate=sample_rate if sample_rate is not None else base.sample_rate,
-        channels=channels if channels is not None else base.channels,
-        bit_depth=bit_depth if bit_depth is not None else base.bit_depth,
-        filters=build_dsp_filters(dsp) if dsp is not None else base.filters,
-        exact_optilab=exact_optilab if exact_optilab is not None else base.exact_optilab,
-    )
-
-
-def plan_and_run(host: Any, request: ConvertRequest) -> None:
+def plan_and_run(host: Any, request: ConvertRequest, *, discard: Path | None = None) -> None:
     """Plan jobs from *request* and run the batch off the UI thread (§8).
 
     Uses the host's ``_run_background_task`` (protected on close) so a long batch
@@ -188,6 +114,7 @@ def plan_and_run(host: Any, request: ConvertRequest) -> None:
 
     ffmpeg = find_ffmpeg()
     if not ffmpeg:
+        discard_import(discard)
         host._show_message_box(
             "Audio conversion needs FFmpeg. Install it from Help > Download Optional Components.",
             _TITLE,
@@ -203,6 +130,7 @@ def plan_and_run(host: Any, request: ConvertRequest) -> None:
         flatten=request.flatten,
     )
     if not jobs:
+        discard_import(discard)
         host._set_status("Nothing to convert.")
         host._announce("Nothing to convert.")
         return
@@ -215,7 +143,10 @@ def plan_and_run(host: Any, request: ConvertRequest) -> None:
             # tray tooltip AND the milestone announcements all update together.
             progress(f"Converting {done} of {total_jobs}: {job.source.name}", done, total_jobs)
 
-        return run_conversion_batch(ffmpeg, jobs, on_progress=on_progress)
+        try:
+            return run_conversion_batch(ffmpeg, jobs, on_progress=on_progress)
+        finally:
+            discard_import(discard)
 
     def on_success(result: Any) -> None:
         summary = result.summary(total)
@@ -238,6 +169,7 @@ def run_audio_conversion(
     *,
     initial_entries: list[tuple[Path, Path | None]] | None = None,
     include_video: bool = False,
+    discard: Path | None = None,
 ) -> None:
     """Open the Convert Audio dialog and run the chosen conversion (§9.2).
 
@@ -259,9 +191,10 @@ def run_audio_conversion(
         # show_modal_dialog only ShowModal()s; the caller owns teardown (A11Y-4).
         dialog.Destroy()
     if request is None:
+        discard_import(discard)
         host._set_status("Audio conversion cancelled.")
         return
-    plan_and_run(host, request)
+    plan_and_run(host, request, discard=discard)
 
 
 # yt-dlp reaches arbitrary media hosts; this is the one-time rights + consent
@@ -327,6 +260,7 @@ def _prompt_for_url(host: Any) -> str:
 
 def _download_then_convert(host: Any, url: str) -> None:
     """Install-if-needed + download off-thread, then seed the converter (§4.6)."""
+    import shutil
     import tempfile
 
     from quill.core.audio.url_import import ensure_and_download
@@ -334,11 +268,15 @@ def _download_then_convert(host: Any, url: str) -> None:
     dest_dir = Path(tempfile.mkdtemp(prefix="quill-url-import-"))
 
     def work(progress: Callable[[str, int, int], None]) -> Any:
-        return ensure_and_download(
-            url,
-            dest_dir,
-            progress=lambda fraction, message: progress(message, int(fraction * 100), 100),
-        )
+        try:
+            return ensure_and_download(
+                url,
+                dest_dir,
+                progress=lambda fraction, message: progress(message, int(fraction * 100), 100),
+            )
+        except BaseException:
+            shutil.rmtree(dest_dir, ignore_errors=True)  # a failed download leaves nothing
+            raise
 
     def on_success(downloaded: Any) -> None:
         path = Path(downloaded)
@@ -346,7 +284,7 @@ def _download_then_convert(host: Any, url: str) -> None:
             host.queue_downloaded(path)
             return
         host._set_status(f"Downloaded {path.name}. Choose how to convert it.")
-        run_audio_conversion(host, initial_entries=[(path, None)])
+        run_audio_conversion(host, initial_entries=[(path, None)], discard=path)
 
     host._run_background_task(
         "Downloading audio from the link",
@@ -501,6 +439,22 @@ class ConvertAudioDialog(wx.Dialog):
             self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL, affirmative_label="Convert"
         )
 
+    def _on_convert(self, event: wx.CommandEvent) -> None:
+        """Convert with nothing queued used to close the dialog and report that
+        the conversion was cancelled; say what is missing and stay put instead."""
+        if self._entries:
+            event.Skip()
+            return
+        from quill.ui.dialog_contract import show_message_box
+
+        show_message_box(
+            "Add at least one file or folder to convert first.",
+            _TITLE,
+            wx.OK | wx.ICON_INFORMATION,
+            self,
+        )
+        self._add_files_btn.SetFocus()
+
     def _build_advanced(self, set_accessible_name: Callable[[Any, str], None]) -> None:
         """Build the collapsed Advanced panel (§6): codec knobs + DSP toggles.
 
@@ -530,7 +484,7 @@ class ConvertAudioDialog(wx.Dialog):
             return ctrl
 
         self._adv_bitrate = labeled(
-            "Bit &rate:",
+            "Bit rate:",
             lambda: choice(
                 _BITRATE_CHOICES,
                 "Bit rate",
@@ -568,7 +522,7 @@ class ConvertAudioDialog(wx.Dialog):
             ),
         )
         self._adv_loudness = labeled(
-            "&Loudness:",
+            "Loudnes&s:",
             lambda: choice(
                 tuple(loudness_choices()),
                 "Loudness normalization",
@@ -602,7 +556,7 @@ class ConvertAudioDialog(wx.Dialog):
         )
         self._adv_gain.SetValue(0.0)  # 0 dB = no change
         self._adv_tempo = labeled(
-            "&Speed (tempo):",
+            "Speed (&tempo):",
             lambda: new_spin(
                 0.5,
                 2.0,
@@ -616,7 +570,7 @@ class ConvertAudioDialog(wx.Dialog):
         )
         self._adv_tempo.SetValue(1.0)  # 1.0x = unchanged; no pitch shift
         self._adv_fade_in = labeled(
-            "Fade &in (seconds):",
+            "Fade in (seconds):",
             lambda: new_spin(
                 0.0,
                 10.0,
@@ -628,7 +582,7 @@ class ConvertAudioDialog(wx.Dialog):
             ),
         )
         self._adv_fade_out = labeled(
-            "Fade &out (seconds):",
+            "Fade out (seconds):",
             lambda: new_spin(
                 0.0,
                 10.0,
@@ -645,7 +599,7 @@ class ConvertAudioDialog(wx.Dialog):
         # run without costing anything: the file is processed once, afterwards.
         exact_available = exact_optilab_component.available()
         self._adv_exact_optilab = labeled(
-            "Broadcast &polish:",
+            "Broadcast polish:",
             lambda: choice(
                 _EXACT_OPTILAB_CHOICES,
                 "Exact OptiLab broadcast polish",
@@ -667,8 +621,8 @@ class ConvertAudioDialog(wx.Dialog):
             )
 
         self._adv_highpass = wx.CheckBox(self, label="Remove low-frequency r&umble (high-pass)")
-        self._adv_trim = wx.CheckBox(self, label="&Trim leading and trailing silence")
-        self._adv_compressor = wx.CheckBox(self, label="Compress &dynamics (even out loud/quiet)")
+        self._adv_trim = wx.CheckBox(self, label="Trim leading and trailing silence")
+        self._adv_compressor = wx.CheckBox(self, label="Compress d&ynamics (even out loud/quiet)")
         self._adv_leveler = wx.CheckBox(self, label="Le&vel volume across the file")
         for cb, name in (
             (self._adv_highpass, "Remove low-frequency rumble"),

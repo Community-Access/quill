@@ -16,7 +16,7 @@ from quill.core.weather.settings import (
     WeatherSettings,
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.spin_value import spin_value
 
 _SEVERITY_LABELS = {
@@ -48,16 +48,23 @@ class WeatherSettingsDialog:
         self.dialog = wx.Dialog(
             parent, title="Weather Settings", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
+        # The ~35 controls scroll inside a panel, with Save and Cancel pinned
+        # beneath it: on a small or high-DPI screen the buttons used to fall
+        # off the bottom of an unscrollable dialog.
+        outer = wx.BoxSizer(wx.VERTICAL)
+        panel = wx.ScrolledWindow(self.dialog, style=wx.VSCROLL)
+        panel.SetScrollRate(0, 12)
+        self._body = panel
         root = wx.BoxSizer(wx.VERTICAL)
         grid = wx.FlexGridSizer(cols=2, vgap=8, hgap=10)
         grid.AddGrowableCol(1, 1)
 
         def label(text: str) -> None:
-            grid.Add(self._wx.StaticText(self.dialog, label=text), 0, wx.ALIGN_CENTER_VERTICAL)
+            grid.Add(self._wx.StaticText(panel, label=text), 0, wx.ALIGN_CENTER_VERTICAL)
 
         # units
         label("&Temperature unit:")
-        self._temp = wx.Choice(self.dialog, choices=["Fahrenheit", "Celsius"])
+        self._temp = wx.Choice(panel, choices=["Fahrenheit", "Celsius"])
         set_accessible_name(self._temp, "Temperature unit")
         self._temp.SetHelpText(
             "The scale every temperature is shown and spoken in: Fahrenheit "
@@ -68,7 +75,7 @@ class WeatherSettingsDialog:
         grid.Add(self._temp, 0, wx.EXPAND)
 
         label("&Wind unit:")
-        self._wind = wx.Choice(self.dialog, choices=list(WIND_UNITS))
+        self._wind = wx.Choice(panel, choices=list(WIND_UNITS))
         set_accessible_name(self._wind, "Wind speed unit")
         self._wind.SetHelpText(
             "The unit wind speeds are shown and spoken in, wherever wind "
@@ -86,9 +93,7 @@ class WeatherSettingsDialog:
 
         # forecast
         label("&Forecast periods to show:")
-        self._periods = wx.SpinCtrl(
-            self.dialog, min=1, max=14, initial=settings.forecast_period_count
-        )
+        self._periods = wx.SpinCtrl(panel, min=1, max=14, initial=settings.forecast_period_count)
         set_accessible_name(self._periods, "Number of forecast periods to show")
         self._periods.SetHelpText(
             "How many forecast periods the Weather Center's Forecast list "
@@ -99,9 +104,7 @@ class WeatherSettingsDialog:
         grid.Add(self._periods, 0)
 
         label("&Extended daily outlook (days, 0 = off):")
-        self._daily_days = wx.SpinCtrl(
-            self.dialog, min=0, max=16, initial=settings.daily_outlook_days
-        )
+        self._daily_days = wx.SpinCtrl(panel, min=0, max=16, initial=settings.daily_outlook_days)
         set_accessible_name(
             self._daily_days, "Extended daily outlook length in days, 0 turns it off"
         )
@@ -114,7 +117,7 @@ class WeatherSettingsDialog:
         grid.Add(self._daily_days, 0)
 
         label("Ho&urly forecast (hours, 0 = off):")
-        self._hourly_hours = wx.SpinCtrl(self.dialog, min=0, max=48, initial=settings.hourly_hours)
+        self._hourly_hours = wx.SpinCtrl(panel, min=0, max=48, initial=settings.hourly_hours)
         set_accessible_name(self._hourly_hours, "Hourly forecast length in hours, 0 turns it off")
         self._hourly_hours.SetHelpText(
             "How many hours the Weather Center's Hourly forecast covers, up "
@@ -124,9 +127,7 @@ class WeatherSettingsDialog:
         grid.Add(self._hourly_hours, 0)
 
         label("Alert &severity to show:")
-        self._severity = wx.Choice(
-            self.dialog, choices=[_SEVERITY_LABELS[s] for s in SEVERITY_FLOOR]
-        )
+        self._severity = wx.Choice(panel, choices=[_SEVERITY_LABELS[s] for s in SEVERITY_FLOOR])
         set_accessible_name(self._severity, "Minimum alert severity to show")
         self._severity.SetHelpText(
             "The least severe alert worth showing you. Show all alerts (the "
@@ -139,7 +140,7 @@ class WeatherSettingsDialog:
         grid.Add(self._severity, 0, wx.EXPAND)
 
         label("&Refresh every (minutes):")
-        self._refresh = wx.SpinCtrl(self.dialog, min=1, max=180, initial=settings.refresh_minutes)
+        self._refresh = wx.SpinCtrl(panel, min=1, max=180, initial=settings.refresh_minutes)
         set_accessible_name(self._refresh, "Auto-refresh interval in minutes")
         self._refresh.SetHelpText(
             "How many minutes pass between automatic re-fetches of the "
@@ -161,12 +162,12 @@ class WeatherSettingsDialog:
             settings.announce_alert_count_on_open,
         )
         self._refresh_open = self._check(
-            root, "Refresh &automatically when Weather Now opens", settings.refresh_on_open
+            root, "Refresh auto&matically when Weather Now opens", settings.refresh_on_open
         )
 
         root.Add(
             wx.StaticText(
-                self.dialog,
+                panel,
                 label="Current-conditions details to include (temperature and sky always show):",
             ),
             0,
@@ -175,20 +176,21 @@ class WeatherSettingsDialog:
         )
         self._detail_checks: dict[str, Any] = {}
         for attr, text in (
-            ("show_feels_like", "Feels-&like temperature"),
-            ("show_humidity", "H&umidity"),
-            ("show_dew_point", "Dew &point"),
-            ("show_wind", "&Wind and gusts"),
-            ("show_cloud_cover", "&Cloud cover"),
-            ("show_pressure", "Barometric pr&essure"),
-            ("show_visibility", "&Visibility"),
-            ("show_precip_chance", "Chance of pre&cipitation today"),
-            ("show_sunrise_sunset", "Sunrise and sun&set"),
-            ("show_moon", "&Moon phase, moonrise and moonset"),
-            ("show_uv_index", "Ultra&violet index"),
-            ("show_air_quality", "&Air quality"),
-            ("show_local_time", "Current local &time at the location"),
-            # No access keys: every letter is taken in this window (GATE-14).
+            ("show_feels_like", "Feels-like temperature"),
+            ("show_humidity", "Humidity"),
+            ("show_dew_point", "Dew point"),
+            ("show_wind", "Wind and gusts"),
+            ("show_cloud_cover", "Cloud cover"),
+            ("show_pressure", "&Barometric pressure"),
+            ("show_visibility", "Visibility"),
+            ("show_precip_chance", "Chance of precipitation today"),
+            ("show_sunrise_sunset", "Sunrise and sunset"),
+            ("show_moon", "M&oon phase, moonrise and moonset"),
+            ("show_uv_index", "Ultraviolet index"),
+            ("show_air_quality", "Air &quality"),
+            ("show_local_time", "Current local time at the location"),
+            # No access keys on these, nor on most of the list above: every letter is
+            # taken in this window (GATE-14), so the rest go without rather than share one.
             ("show_rain_soon", "Rain or snow starting soon"),
             ("show_glance_ahead", "The next four hours at a glance"),
             ("show_daylight_change", "Daylight today against yesterday"),
@@ -198,16 +200,16 @@ class WeatherSettingsDialog:
             self._detail_checks[attr] = self._check(root, text, getattr(settings, attr))
 
         root.Add(
-            wx.StaticText(self.dialog, label="Quick Weather line includes:"),
+            wx.StaticText(panel, label="Quick Weather line includes:"),
             0,
             wx.LEFT | wx.TOP,
             12,
         )
         self._q_feels = self._check(
-            root, "Feels-&like temperature", settings.quick_include_feels_like
+            root, "Feels-li&ke temperature", settings.quick_include_feels_like
         )
         self._q_wind = self._check(root, "Wi&nd", settings.quick_include_wind)
-        self._q_humidity = self._check(root, "&Humidity", settings.quick_include_humidity)
+        self._q_humidity = self._check(root, "Humidity", settings.quick_include_humidity)
         self._q_alerts = self._check(
             root, "Active alert &count", settings.quick_include_alert_count
         )
@@ -215,16 +217,16 @@ class WeatherSettingsDialog:
 
         # -- alert sound --
         self._alert_sound = self._check(
-            root, "Play a &sound when a new alert is announced", settings.alert_sound_enabled
+            root, "Pla&y a sound when a new alert is announced", settings.alert_sound_enabled
         )
         sound_row = wx.BoxSizer(wx.HORIZONTAL)
         sound_row.Add(
-            wx.StaticText(self.dialog, label="Alert soun&d:"),
+            wx.StaticText(panel, label="Alert sound:"),
             0,
             wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
             6,
         )
-        self._alert_sound_path = wx.TextCtrl(self.dialog, style=wx.TE_READONLY)
+        self._alert_sound_path = wx.TextCtrl(panel, style=wx.TE_READONLY)
         set_accessible_name(self._alert_sound_path, "Chosen alert sound file")
         self._alert_sound_path.SetHelpText(
             "The sound file that plays when a new alert is announced -- "
@@ -234,19 +236,19 @@ class WeatherSettingsDialog:
         self._alert_sound_path.SetValue(settings.alert_sound_path or "(default chime)")
         self._alert_sound_value = settings.alert_sound_path
         sound_row.Add(self._alert_sound_path, 1, wx.EXPAND | wx.RIGHT, 6)
-        choose_btn = wx.Button(self.dialog, label="C&hoose...")
+        choose_btn = wx.Button(panel, label="C&hoose...")
         choose_btn.SetHelpText(
             "Pick your own alert sound: a .wav file from anywhere on this "
             "computer. It is not copied -- moving or deleting the file "
             "later falls back to the default chime."
         )
-        play_btn = wx.Button(self.dialog, label="&Play")
+        play_btn = wx.Button(panel, label="&Play")
         play_btn.SetHelpText(
             "Hear the alert sound as it is currently set -- your chosen "
             "file or the default chime, repeated the number of times set "
             "below -- before you save. Press it again, or Escape, to stop it."
         )
-        default_btn = wx.Button(self.dialog, label="Use De&fault")
+        default_btn = wx.Button(panel, label="Use Defau&lt")
         default_btn.SetHelpText(
             "Forget the chosen sound file and go back to the built-in default chime."
         )
@@ -259,13 +261,13 @@ class WeatherSettingsDialog:
 
         repeat_row = wx.BoxSizer(wx.HORIZONTAL)
         repeat_row.Add(
-            wx.StaticText(self.dialog, label="P&lay the alert sound this many times:"),
+            wx.StaticText(panel, label="Play the alert sound this many t&imes:"),
             0,
             wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
             6,
         )
         self._alert_sound_repeat = wx.SpinCtrl(
-            self.dialog, min=1, max=10, initial=settings.alert_sound_repeat
+            panel, min=1, max=10, initial=settings.alert_sound_repeat
         )
         set_accessible_name(self._alert_sound_repeat, "Number of times to play the alert sound")
         self._alert_sound_repeat.SetHelpText(
@@ -278,14 +280,14 @@ class WeatherSettingsDialog:
 
         root.Add(
             wx.StaticText(
-                self.dialog,
-                label="Hide &these alert events (one per line, exact event name):",
+                panel,
+                label="Hide these alert e&vents (one per line, exact event name):",
             ),
             0,
             wx.LEFT | wx.TOP,
             12,
         )
-        self._muted = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE)
+        self._muted = wx.TextCtrl(panel, style=wx.TE_MULTILINE)
         set_accessible_name(self._muted, "Alert events to hide, one per line")
         self._muted.SetHelpText(
             "Alert events you never want to see or hear, one exact event "
@@ -298,9 +300,13 @@ class WeatherSettingsDialog:
         self._muted.SetMinSize(dip_size(self._muted, -1, 70))
         root.Add(self._muted, 1, wx.EXPAND | wx.ALL, 12)
 
+        panel.SetSizer(root)
+        root.Fit(panel)
+        outer.Add(panel, 1, wx.EXPAND)
+
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         btn_row.AddStretchSpacer()
-        ok = wx.Button(self.dialog, wx.ID_OK, "&Save")
+        ok = wx.Button(self.dialog, wx.ID_OK, "Save")
         ok.SetHelpText(
             "Save every setting in this window and close it. Changes apply "
             "immediately -- an open Weather Center re-renders with the new "
@@ -310,14 +316,19 @@ class WeatherSettingsDialog:
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel_btn.SetHelpText("Close without changing any setting. Escape does the same.")
         btn_row.Add(cancel_btn)
-        root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 12)
+        outer.Add(btn_row, 0, wx.EXPAND | wx.ALL, 12)
 
-        self.dialog.SetSizer(root)
-        root.Fit(self.dialog)
+        self.dialog.SetSizer(outer)
+        outer.Fit(self.dialog)
+        # Cap the height at what the screen can show; the body then scrolls.
+        cap = wx.Display(0).GetClientArea().GetHeight() * 4 // 5
+        size = self.dialog.GetSize()
+        if size.GetHeight() > cap:
+            self.dialog.SetSize(size.GetWidth() + dip(self.dialog, 24), cap)
         ok.Bind(wx.EVT_BUTTON, lambda _e: self._save())
 
     def _check(self, sizer: Any, text: str, value: bool) -> Any:
-        box = self._wx.CheckBox(self.dialog, label=text)
+        box = self._wx.CheckBox(self._body, label=text)
         box.SetValue(value)
         sizer.Add(box, 0, self._wx.LEFT | self._wx.TOP, 12)
         return box

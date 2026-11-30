@@ -239,5 +239,7 @@ def popup(
         if verb in CHECK_VERBS:
             item.Check(verb in checked)
         menu.Bind(wx.EVT_MENU, lambda _e, v=verb: run(v), id=item_id)
-    window._context_id_refs = [*getattr(window, "_context_id_refs", []), *refs]
+    # Replace, never append: each right-click builds a fresh menu, and the ids of
+    # every earlier one were being kept for the life of the window.
+    window._context_id_refs = refs
     return menu

@@ -83,7 +83,7 @@ def test_period_detail_is_fully_spelled_out() -> None:
     assert center_text._spell_out("gusts to 20 mph") == "gusts to 20 miles per hour"
 
 
-def test_remove_location_clears_when_it_was_the_last(app, tmp_path) -> None:
+def test_remove_location_clears_when_it_was_the_last(app, tmp_path, monkeypatch) -> None:
     from quill.core.weather import locations as loc_store
     from quill.core.weather.models import WeatherLocation
 
@@ -93,9 +93,38 @@ def test_remove_location_clears_when_it_was_the_last(app, tmp_path) -> None:
     dlg = WeatherCenterDialog(
         None, data_dir=tmp_path, task_manager=_FakeTaskManager(), safe_mode=False
     )
+    monkeypatch.setattr("quill.ui.dialog_contract.show_message_box", lambda *a, **k: wx.YES)
     dlg._remove_location()
     assert loc_store.load_locations(tmp_path).locations == []
     assert not dlg._daily_detail.IsShown()  # detail fields hidden again
+    dlg.dialog.Destroy()
+
+
+def test_remove_location_asks_first_and_no_keeps_it(app, tmp_path, monkeypatch) -> None:
+    """Delete on the Location drop-down used to remove the place at once."""
+    from quill.core.weather import locations as loc_store
+    from quill.core.weather.models import WeatherLocation
+
+    store = loc_store.WeatherLocationStore()
+    store.add(WeatherLocation("Home", 1.0, 2.0))
+    loc_store.save_locations(tmp_path, store)
+    said: list[str] = []
+    dlg = WeatherCenterDialog(
+        None,
+        data_dir=tmp_path,
+        task_manager=_FakeTaskManager(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    asked: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.dialog_contract.show_message_box",
+        lambda message, *a, **k: (asked.append(message), wx.NO)[1],
+    )
+    dlg._remove_location()
+    assert asked and "Home" in asked[0]
+    assert len(loc_store.load_locations(tmp_path).locations) == 1
+    assert said[-1] == "Kept the location."
     dlg.dialog.Destroy()
 
 
@@ -455,3 +484,71 @@ def test_a_cut_short_reply_or_a_failed_poll_still_arms_the_next_one(
     assert len(armed) == 2
     host.stop_weather_monitoring(announce=False)
     frame.Destroy()
+
+
+def _mnemonics(root) -> dict[str, list[str]]:
+    """Alt+letter claims among *root*'s descendants (labels read live)."""
+    import re
+
+    claims: dict[str, list[str]] = {}
+    stack = list(root.GetChildren())
+    while stack:
+        win = stack.pop()
+        stack.extend(win.GetChildren())
+        label = win.GetLabel() if isinstance(win, (wx.StaticText, wx.Button, wx.CheckBox)) else ""
+        for m in re.finditer(r"(?<!&)&([A-Za-z])", label):
+            claims.setdefault(m.group(1).lower(), []).append(label)
+    return claims
+
+
+def test_weather_settings_access_keys_are_unique_and_save_stays_reachable(app, tmp_path) -> None:
+    """GATE-14 could not see the loop-built labels: A, C, D, E, F, H, L, P, S, T, U,
+    V and W were each claimed twice. Save and Cancel also sit outside the scrolling body."""
+    dlg = WeatherSettingsDialog(None, settings=WeatherSettings(), data_dir=tmp_path)
+    try:
+        dupes = {k: v for k, v in _mnemonics(dlg.dialog).items() if len(v) > 1}
+        assert dupes == {}
+        assert dlg._body.GetParent() is dlg.dialog
+        assert isinstance(dlg._body, wx.ScrolledWindow)
+        ok = dlg.dialog.FindWindowById(wx.ID_OK)
+        assert ok.GetParent() is dlg.dialog and ok.GetLabel() == "Save"
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_a_place_that_could_not_be_saved_is_not_left_half_added(app, tmp_path, monkeypatch) -> None:
+    """A read-only or full data folder raised out of the click handler."""
+    from quill.core.weather import locations as loc_store
+
+    said: list[str] = []
+    store = loc_store.WeatherLocationStore()
+    dlg = AddLocationDialog(
+        None,
+        store=store,
+        data_dir=tmp_path,
+        task_manager=_FakeTaskManager(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    dlg._results = [
+        SimpleNamespace(
+            display_name="Springfield",
+            latitude=1.0,
+            longitude=2.0,
+            state="",
+            query="Springfield",
+            zone_id="",
+            country_code="US",
+        )
+    ]
+    dlg._results_list.Set(["Springfield"])
+    dlg._results_list.SetSelection(0)
+
+    def refuse(*_a, **_k):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(loc_store, "save_locations", refuse)
+    dlg._add_selected()  # must not raise
+    assert store.locations == [] and not dlg._added
+    assert any("Could not save Springfield" in s for s in said)
+    dlg.dialog.Destroy()

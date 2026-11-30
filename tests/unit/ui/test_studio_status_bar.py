@@ -146,3 +146,20 @@ def test_arrow_keys_still_move_cell_to_cell() -> None:
     bar._on_key_down(_KeyDownEvent(314), spec)  # Left
     assert focused == ["cell:3", "cell:1"], "arrows still move between cells"
     assert panel.navigations == [], "arrows never leave the bar"
+
+
+def test_focusing_a_cell_says_nothing_the_screen_reader_already_says() -> None:
+    """GATE-13: the button's own name carries the cell and its value."""
+    said: list[str] = []
+    bar = StudioStatusBar(_host(_announce=said.append))
+    bar._cells = [SimpleNamespace(spec=spec, button=object()) for spec in bar._specs]
+    skipped: list[bool] = []
+    bar._on_cell_focus(SimpleNamespace(Skip=lambda: skipped.append(True)), bar._specs[1])
+    assert said == [] and skipped == [True]
+    assert bar._active_index == 1
+
+
+def test_an_ampersand_in_a_cell_value_is_not_a_mnemonic() -> None:
+    bar = StudioStatusBar(_host(studio_activity_text=lambda: "Tom & Jerry"))
+    spec = next(s for s in bar._specs if s.key == "activity")
+    assert "Tom && Jerry" in bar._button_label(spec)

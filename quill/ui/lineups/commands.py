@@ -233,6 +233,15 @@ class LineupsCommandsMixin(LineupsCommandBase):
             if rule is not None
         )
         rules = tuple(Rule(**{**_fields(rule), "id": new_rule_id()}) for rule in rules)
+        # Read every setting before anything is created: a malformed value used to
+        # raise after the lineup was already saved, leaving a half-imported one.
+        try:
+            new_items = str(raw.get("new_items", "rule"))
+            skip_live = bool(raw.get("skip_live", False))
+            budget_minutes = max(0, int(raw.get("budget_minutes", 0) or 0))
+        except (TypeError, ValueError):
+            self._say("That file is not a lineup rules file.")
+            return
         outcome = self.apply(
             ops.create_lineup(str(raw.get("name") or "Imported lineup"), rules=rules)
         )
@@ -241,9 +250,9 @@ class LineupsCommandsMixin(LineupsCommandBase):
         self.apply(
             ops.set_settings(
                 outcome.lineup_id,
-                new_items=str(raw.get("new_items", "rule")),
-                skip_live=bool(raw.get("skip_live", False)),
-                budget_minutes=max(0, int(raw.get("budget_minutes", 0) or 0)),
+                new_items=new_items,
+                skip_live=skip_live,
+                budget_minutes=budget_minutes,
             )
         )
         self.reload(select_lineup=outcome.lineup_id, focus="lineups")

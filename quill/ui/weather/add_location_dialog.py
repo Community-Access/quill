@@ -257,7 +257,12 @@ class AddLocationDialog:
         if self._store.contains_point(result.latitude, result.longitude):
             self._announce(f"{result.display_name} is already saved; adding again.")
         self._store.add(location)
-        loc_store.save_locations(self._data_dir, self._store)
+        try:
+            loc_store.save_locations(self._data_dir, self._store)
+        except OSError as exc:  # a read-only or full data folder
+            self._store.remove(location.id)  # the list must match what is on disk
+            self._announce(f"Could not save {name}: {exc}. Nothing was added.")
+            return
         self._apply_wind_default(location)
         self._added = True
         self._announce(f"Added {name}.")
