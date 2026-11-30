@@ -68,6 +68,9 @@ class _Key:
     def GetUnicodeKey(self) -> int:  # noqa: N802
         return ord(self._char) if self._char else wx.WXK_NONE
 
+    def HasAnyModifiers(self) -> bool:  # noqa: N802
+        return False
+
     def ControlDown(self) -> bool:  # noqa: N802
         return False
 

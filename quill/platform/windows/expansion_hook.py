@@ -113,6 +113,15 @@ _user32.SetWindowsHookExW.argtypes = [
     ctypes.wintypes.DWORD,
 ]
 _user32.UnhookWindowsHookEx.argtypes = [ctypes.wintypes.HHOOK]
+# The hook procedure forwards a 64-bit LPARAM (the address of the key struct);
+# untyped, ctypes rejects it as 'int too long to convert'.
+_user32.CallNextHookEx.restype = ctypes.c_ssize_t
+_user32.CallNextHookEx.argtypes = [
+    ctypes.wintypes.HHOOK,
+    ctypes.c_int,
+    ctypes.wintypes.WPARAM,
+    ctypes.wintypes.LPARAM,
+]
 
 
 class ExpansionHook:
