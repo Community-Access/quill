@@ -60,6 +60,11 @@ def quill_base(account_defaults: ScribeSettings | None) -> dict[str, Any]:
     unless the person checks it here. Its account default is on, and it sends
     one email per format -- nine for a full run (F8, Pneuma's corpus README) --
     while QUILL already says when each result is ready.
+
+    Sending it off with a request is safe: a setting sent with one conversion
+    never changes the account's own defaults (Pneuma, Matt Campbell, 2026-11-30).
+    Only an explicit "save as my account defaults" writes them, and even then the
+    email setting is left out unless the person changed it (``Job.defaults_leave_out``).
     """
     base = (account_defaults or ScribeSettings()).to_dict()
     base["notify_when_complete"] = False
