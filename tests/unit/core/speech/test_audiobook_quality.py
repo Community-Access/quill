@@ -81,22 +81,47 @@ def test_chapter_report_text_reads_like_sentences() -> None:
 
 
 def test_acx_check_flags_and_recommendations() -> None:
-    good = acx_check_from_measurement({
-        "input_i": "-20.5",
-        "input_tp": "-3.5",
-        "input_thresh": "-70.0",
-    })
+    good = acx_check_from_measurement(
+        {
+            "input_i": "-20.5",
+            "input_tp": "-3.5",
+            "input_thresh": "-70.0",
+        },
+        noise_floor_db=-70.0,
+    )
     assert isinstance(good, AcxCheck)
     assert good.ok and good.recommendations() == []
 
-    bad = acx_check_from_measurement({
-        "input_i": "-12.0",
-        "input_tp": "-1.0",
-        "input_thresh": "-50.0",
-    })
+    bad = acx_check_from_measurement(
+        {
+            "input_i": "-12.0",
+            "input_tp": "-1.0",
+            "input_thresh": "-50.0",
+        },
+        noise_floor_db=-50.0,
+    )
     assert not bad.ok
     recs = bad.recommendations()
     assert len(recs) == 3
     assert any("quieter" in r for r in recs)
     assert any("True peak" in r for r in recs)
     assert any("Noise floor" in r for r in recs)
+
+
+def test_acx_noise_is_not_judged_from_loudnorm_gate() -> None:
+    """#3332: input_thresh (~-30 for a -20 LUFS file) is the gate, not the noise floor."""
+    realistic = {"input_i": "-20.0", "input_tp": "-3.5", "input_thresh": "-30.5"}
+    clean = acx_check_from_measurement(realistic, noise_floor_db=-68.0)
+    assert clean.ok and clean.recommendations() == []
+    unmeasured = acx_check_from_measurement(realistic)
+    assert unmeasured.ok and not unmeasured.noise_measured
+    assert not any("Noise floor" in r for r in unmeasured.recommendations())
+
+
+def test_parse_noise_floor_uses_quietest_windows() -> None:
+    from quill.core.speech.loudness import parse_noise_floor
+
+    out = "\n".join(f"lavfi.astats.Overall.RMS_level={v}" for v in [-12.0] * 30 + [-66.5] * 30)
+    assert parse_noise_floor(out) == -66.5
+    assert parse_noise_floor("lavfi.astats.Overall.RMS_level=-inf") == -120.0
+    assert parse_noise_floor("nothing") is None

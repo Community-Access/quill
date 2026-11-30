@@ -154,6 +154,16 @@ def _split_cells(line: str, line_start: int) -> list[tuple[str, int]]:
     return cells
 
 
+def _line_at(text: str, offset: int) -> tuple[int, int, str]:
+    """``(start, end, text)`` of the line holding ``offset`` (end includes its
+    newline; an offset at the very end belongs to the last line)."""
+    offset = min(offset, len(text) - 1)
+    start = text.rfind("\n", 0, offset) + 1
+    stop = text.find("\n", offset)
+    end = len(text) if stop < 0 else stop + 1
+    return start, end, text[start:end].rstrip("\n")
+
+
 def find_table_at(text: str, offset: int) -> TableGrid | None:
     """The pipe table whose character span contains ``offset``, or ``None``.
 
@@ -169,26 +179,34 @@ def find_table_at(text: str, offset: int) -> TableGrid | None:
         native = find_native_table_at(text, offset)
         if native is not None:
             return native
-    line_bounds: list[tuple[int, int, str]] = []
-    start = 0
-    for line in text.splitlines(keepends=True):
-        end = start + len(line)
-        line_bounds.append((start, end, line.rstrip("\n")))
-        start = end
-    # Which line holds the caret?
-    caret_line = next(
-        (i for i, (s, e, _) in enumerate(line_bounds) if s <= offset < e),
-        len(line_bounds) - 1 if line_bounds else -1,
-    )
-    if caret_line < 0 or not _is_table_row(line_bounds[caret_line][2]):
+    # Look only at the caret's line and its pipe-row neighbours, found with
+    # find/rfind on newlines: a key press must not split the whole document
+    # (#3247, the GATE-PERF budget). A CRLF file keeps its CR in the line text,
+    # as splitlines(keepends) + rstrip of the newline always did.
+    if not text:
         return None
-    # Grow up and down over consecutive pipe rows.
-    top = caret_line
-    while top - 1 >= 0 and _is_table_row(line_bounds[top - 1][2]):
-        top -= 1
-    bottom = caret_line
-    while bottom + 1 < len(line_bounds) and _is_table_row(line_bounds[bottom + 1][2]):
-        bottom += 1
+    caret = _line_at(text, offset)
+    if not _is_table_row(caret[2]):
+        return None
+    above: list[tuple[int, int, str]] = []
+    first = caret
+    while first[0] > 0:
+        prev = _line_at(text, first[0] - 1)
+        if not _is_table_row(prev[2]):
+            break
+        above.append(prev)
+        first = prev
+    below: list[tuple[int, int, str]] = []
+    last = caret
+    while last[1] < len(text):
+        nxt = _line_at(text, last[1])
+        if not _is_table_row(nxt[2]):
+            break
+        below.append(nxt)
+        last = nxt
+    line_bounds = [*reversed(above), caret, *below]
+    top = 0
+    bottom = len(line_bounds) - 1
     if bottom == top:
         return None  # a single pipe line is not a table
     rows: list[tuple[Cell, ...]] = []
