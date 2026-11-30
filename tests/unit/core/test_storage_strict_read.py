@@ -65,3 +65,16 @@ def test_update_json_atomic_creates_and_updates(tmp_path: Path) -> None:
     update_json_atomic(path, {}, lambda data: {**data, "a": 1})
     update_json_atomic(path, {}, lambda data: {**data, "b": 2})
     assert json.loads(path.read_text(encoding="utf-8")) == {"a": 1, "b": 2}
+
+
+def test_quarantine_keeps_the_damaged_bytes(tmp_path: Path) -> None:
+    from quill.core.storage import quarantine_damaged
+
+    path = tmp_path / "a.json"
+    path.write_bytes(b"junk")
+    kept = quarantine_damaged(path)
+    assert kept is not None and kept.read_bytes() == b"junk"
+    assert not path.exists()
+    path.write_bytes(b"more junk")
+    second = quarantine_damaged(path)
+    assert second is not None and second != kept

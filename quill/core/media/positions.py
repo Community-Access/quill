@@ -53,7 +53,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from quill.core.storage import StoreUnreadableError, read_json_strict
+from quill.core.storage import StoreUnreadableError, quarantine_damaged, read_json_strict
 
 #: How much of each end of the file feeds the identity digest. Enough that two
 #: different recordings never collide; small enough that identifying a 500 MB
@@ -337,8 +337,10 @@ class PositionStore:
         """
         try:
             raw = read_json_strict(self._path, {})
-        except StoreUnreadableError:
-            return None
+        except StoreUnreadableError as exc:
+            if not exc.damaged or quarantine_damaged(self._path) is None:
+                return None  # locked (or cannot be set aside): change nothing
+            return {}  # damaged: the bad file is kept as .bad-N, start fresh
         return raw if isinstance(raw, dict) else {}
 
     def _read(self) -> dict[str, object]:
