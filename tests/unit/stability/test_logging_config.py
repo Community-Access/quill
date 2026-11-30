@@ -59,3 +59,26 @@ def test_relocate_log_bad_path_keeps_current_handler(tmp_path: Path) -> None:
         assert "still-logging" in (tmp_path / "quill.log").read_text(encoding="utf-8")
     finally:
         _drain_and_close(listener)
+
+
+def test_the_log_file_never_holds_a_remembered_secret_or_a_url_password(tmp_path) -> None:
+    import logging
+
+    from quill.stability.logging_config import configure_logging
+    from quill.stability.redaction import remember_secret
+
+    secret = "correct-horse-battery-staple"
+    remember_secret(secret)
+    listener = configure_logging(tmp_path)
+    try:
+        logging.getLogger("quill.test").error(
+            "login with %s failed at https://jane:hunter22@host.example/x", secret
+        )
+    finally:
+        listener.stop()
+        for handler in listener.handlers:
+            handler.close()
+        logging.getLogger().handlers.clear()
+    text = (tmp_path / "quill.log").read_text(encoding="utf-8")
+    assert secret not in text
+    assert "hunter22" not in text

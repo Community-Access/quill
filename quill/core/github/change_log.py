@@ -48,14 +48,26 @@ def _clean(text: str) -> str:
     return redact_source_tokens(redact_known_secrets(text))
 
 
+def _keep(text: str) -> str:
+    """Names and undo values: only a secret QUILL actually holds is removed.
+
+    Token-shape redaction also rewrites a long repository or branch name
+    (``octo/quill-accessibility-screen-reader-tools-2026`` becomes ``octo/[TOKEN]``),
+    and Undo would then write the placeholder back to GitHub.
+    """
+    from quill.stability.redaction import redact_known_secrets
+
+    return redact_known_secrets(text)
+
+
 def _json_value(value: object) -> object:
     if isinstance(value, tuple):
-        return [_clean(str(item)) for item in value]
+        return [_keep(str(item)) for item in value]
     if isinstance(value, str):
-        return _clean(value)
+        return _keep(value)
     if isinstance(value, (bool, int)) or value is None:
         return value
-    return _clean(str(value))
+    return _keep(str(value))
 
 
 def _from_json(value: object) -> object:
@@ -152,7 +164,7 @@ def _raw(entry: LoggedChange) -> dict[str, object]:
         "when": entry.when,
         "account": entry.account,
         "kind": entry.kind,
-        "ident": {k: _clean(v) for k, v in entry.ident.items()},
+        "ident": {k: _keep(v) for k, v in entry.ident.items()},
         "target": _clean(entry.target),
         "summary": _clean(entry.summary),
         "fields": [
