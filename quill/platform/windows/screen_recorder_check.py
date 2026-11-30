@@ -126,16 +126,26 @@ def display_for(bounds: tuple[int, int, int, int]) -> tuple[str, tuple[int, int,
     return first.device, first.bounds
 
 
-def exclude_from_capture(handles: list[int], exclude: bool) -> None:
-    """Keep Studio's own windows out of a display recording (S4)."""
+def exclude_from_capture(handles: list[int], exclude: bool) -> list[int]:
+    """Keep Studio's own windows out of a display recording (S4).
+
+    Returns the handles the system refused: ``SetWindowDisplayAffinity`` reports
+    failure through its BOOL result (an invalid handle, a Windows build older
+    than 2004, a window being destroyed), never by raising, so the caller needs
+    the list to warn that those windows can still appear in the recording.
+    """
     user32 = ctypes.windll.user32
+    failed: list[int] = []
     for handle in handles:
         try:
-            user32.SetWindowDisplayAffinity(
+            applied = user32.SetWindowDisplayAffinity(
                 ctypes.c_void_p(handle), _WDA_EXCLUDEFROMCAPTURE if exclude else _WDA_NONE
             )
         except OSError:
-            continue
+            applied = 0
+        if not applied:
+            failed.append(handle)
+    return failed
 
 
 @dataclass
