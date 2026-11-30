@@ -155,7 +155,8 @@ def _source(relative: str) -> str:
         ("quill/ui/audio_studio/translated_speech_export.py", "&Translate with:"),
         ("quill/ui/updates/channel_risk_dialog.py", 'label="Be&fore you move:"'),
         ("quill/ui/radio/add_station_dialog.py", 'label="Te&st"'),
-        ("quill/ui/radio/player_panel.py", 'label="&Add to Favorites"'),
+        # No free letter is left on this crowded surface, so the loser gets none.
+        ("quill/ui/radio/player_panel.py", 'label="Add to Favorites"'),
         ("quill/ui/radio/caption_settings_dialog.py", 'wx.ID_OK, "Save"'),
     ],
 )

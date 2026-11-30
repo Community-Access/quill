@@ -1432,7 +1432,7 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self._preset`: A ready-made quality recipe -- bit rate, sample rate, channels -- applied to every file. The Advanced options below can override any part of it; anything you leave alone keeps the preset's value.
 - `self._dest`: Where the converted files land. Leave it blank to use a Converted folder next to the first queued item; a queued folder mirrors its own structure underneath this one.
 - `self._browse_btn`: Picks the output folder with the system folder chooser.
-- `self._conflict`: What happens when a converted file already exists at the destination: skip it (the default, which also makes re-runs resume), rename to keep both, or overwrite it.
+- `self._conflict`: What happens when a converted file already exists at the destination: rename to keep both (the default, which never overwrites), skip it so a re-run resumes, or overwrite it.
 #### FolderFeedDialog (`quill/ui/audio_studio/feed_dialog.py`)
 
 - `self._episode_list`: Every finished master found in the folder, numbered oldest first so the first row is episode 1. Selecting a row loads its title and description overrides into the fields below; a row marked (described) already has one.
