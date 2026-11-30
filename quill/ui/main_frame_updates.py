@@ -735,9 +735,13 @@ class UpdatesMixin(QuietMomentMixin):
         folder"/"Close", leaving a portable user to find and extract the ZIP
         themselves with no in-app help at all.
         """
+        from quill.core.update_digest import UNVERIFIED_UPDATE_WARNING, has_verified_digest
         from quill.ui.dialog_contract import apply_modal_ids
 
         wx = self._wx
+        # No digest published => the download was never checked (#2649): offer
+        # only "Open folder", never a way to run or unpack it from here.
+        verified = has_verified_digest(release)
         runnable = target.suffix.lower() in {".exe", ".msi"} and sys.platform.startswith("win")
         extractable = target.suffix.lower() == ".zip"
         # On Windows, any real asset can be applied and relaunched in one click
@@ -748,6 +752,8 @@ class UpdatesMixin(QuietMomentMixin):
             ".msi",
             ".zip",
         }
+        if not verified:
+            runnable = extractable = applyable = False
         if applyable:
             action_line = (
                 "Select 'Install and restart now' to update and relaunch "
@@ -758,7 +764,7 @@ class UpdatesMixin(QuietMomentMixin):
         elif extractable:
             action_line = "Select 'Extract now' to unzip it into a ready-to-run folder, or "
         else:
-            action_line = ""
+            action_line = "" if verified else f"{UNVERIFIED_UPDATE_WARNING}\n\n"
         plain = (
             f"Update {release.version} downloaded.\n\n"
             f"Saved to: {target}\n\n"

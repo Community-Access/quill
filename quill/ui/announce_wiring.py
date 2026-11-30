@@ -227,6 +227,7 @@ def _install_speech_and_braille(service: AnnouncementService, engine: Any, setti
         SpeechSink(
             lambda text, force: engine.announce(text, force_speech=force),
             backend_name=lambda: str(getattr(engine.state(), "active_backend", "")),
+            can_speak=getattr(engine, "can_speak", None),
         )
     )
     braille = getattr(engine, "braille", None)
