@@ -268,7 +268,8 @@ class PlayerFrame(wx.Frame):
         if not self.engine:
             return
         pos = self.engine.position_ms() + delta_ms
-        pos = max(0, min(pos, self.engine.length_ms() or 0))
+        length = self.engine.length_ms() or self._length_ms
+        pos = max(0, min(pos, length) if length else pos)  # unknown length: do not clamp to 0
         self.engine.seek(pos)
         self.announcer.say(media.fmt_time(pos), "verbose")
 

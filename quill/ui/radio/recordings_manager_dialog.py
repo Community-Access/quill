@@ -571,6 +571,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
     def _winamp_stop(self, message: str) -> None:
         """V (and Shift+V): stop playback. The engine has no fade, so Shift+V
         stops cleanly rather than pretending to fade."""
+        self._queue_row = -1  # a deliberate stop must not read as "it ended on its own"
         self._controller.stop()
         self._announce(message)
         self._on_selection_changed()
@@ -679,6 +680,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             return
         # One button, honest label: while this recording plays it reads Stop.
         if self._is_entry_playing(entry):
+            self._queue_row = -1
             self._controller.stop()
             self._announce("Playback stopped.")
         else:
