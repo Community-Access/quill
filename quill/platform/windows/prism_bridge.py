@@ -31,30 +31,15 @@ def _sapi_available() -> bool:
 
 _VALID_BACKENDS = {"auto", "prism", "status_only"}
 
-_sr_active_cache: bool | None = None
-_sr_cache_timestamp: float = 0.0
-_SR_CACHE_TTL = 30.0
-
 
 def _screen_reader_active() -> bool:
-    """Cached check for a running screen reader (so 'auto' TTS doesn't double-talk).
+    """Cached check for a running screen reader (so 'auto' TTS doesn't double-talk)."""
+    from quill.platform.windows.sr_detect import cached_screen_reader_active
 
-    Re-probes after _SR_CACHE_TTL seconds so that starting a screen reader while
-    QUILL is running stops self-voicing within the next announcement cycle.
-    """
-    global _sr_active_cache, _sr_cache_timestamp
-    now = _time.monotonic()
-    if _sr_active_cache is None or (now - _sr_cache_timestamp) > _SR_CACHE_TTL:
-        try:
-            from quill.platform.windows.sr_detect import detect_screen_reader
-
-            _sr_active_cache = bool(detect_screen_reader().detected)
-        except Exception:  # noqa: BLE001
-            _sr_active_cache = False
-        _sr_cache_timestamp = now
-    return _sr_active_cache
+    return cached_screen_reader_active()
 
 
+_SR_CACHE_TTL = 30.0  # macOS probe; Windows lives in sr_detect
 _macos_sr_active_cache: bool | None = None
 _macos_sr_cache_timestamp: float = 0.0
 
@@ -237,6 +222,11 @@ def _tts_worker_loop() -> None:
         if msg is None:
             _tts_queue.task_done()
             break
+        if _screen_reader_active():
+            # A reader started while this message waited: never speak over it,
+            # and drop what is still queued (it is stale by now).
+            _tts_queue.task_done()
+            continue
         if _tts_voice is None:
             _tts_voice = _build_tts_voice()
         voice = _tts_voice

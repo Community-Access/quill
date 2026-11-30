@@ -197,6 +197,41 @@ def perform_switch(
     history_path: Path | None = None,
     now: datetime | None = None,
 ) -> SwitchOutcome:
+    """Carry out *plan*; a folder that cannot be written is a plain outcome (#2321).
+
+    A portable copy keeps ``channels.json`` beside itself, so on a read-only
+    bundle the write raises; the person is told, and nothing has changed.
+    """
+    try:
+        return _perform_switch(
+            plan,
+            confirm_risk=confirm_risk,
+            confirm_wait=confirm_wait,
+            take_snapshot=take_snapshot,
+            version_of=version_of,
+            path=path,
+            history_path=history_path,
+            now=now,
+        )
+    except OSError as error:
+        return SwitchOutcome(
+            False,
+            "The channel could not be changed because its settings file could not be "
+            f"written ({error.strerror or error}). Nothing was changed.",
+        )
+
+
+def _perform_switch(
+    plan: SwitchPlan,
+    *,
+    confirm_risk: Callable[[RiskContext], bool],
+    confirm_wait: Callable[[SwitchPlan], bool],
+    take_snapshot: Callable[[str, str, str], Path],
+    version_of: Callable[[str], str],
+    path: Path | None = None,
+    history_path: Path | None = None,
+    now: datetime | None = None,
+) -> SwitchOutcome:
     """Carry out *plan*. Nothing changes unless every step before the write succeeds.
 
     ``take_snapshot(app_key, version, reason)`` returns the copy's path or

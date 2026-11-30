@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from quill.core.storage import write_text_atomic
 from quill.core.sync.protocol import Commit
 
 
@@ -62,7 +63,9 @@ class FolderTransport(Transport):
 
     def write_commit(self, commit: Commit) -> None:
         path = self.root / "commits" / f"{commit.commit_id}.json"
-        path.write_text(json.dumps(commit.to_dict(), indent=2), encoding="utf-8")
+        write_text_atomic(
+            path, json.dumps(commit.to_dict(), indent=2), encoding="utf-8", newline="\n"
+        )
 
     def read_commit(self, commit_id: str) -> Commit | None:
         path = self.root / "commits" / f"{commit_id}.json"

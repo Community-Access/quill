@@ -87,7 +87,7 @@ def node_executable_path() -> Path | None:
         return managed
     bundled = bundled_node_dir()
     if bundled is not None and (bundled / "node.exe").is_file():
-        return bundled
+        return bundled / "node.exe"
     found = shutil.which("node")
     return Path(found) if found else None
 

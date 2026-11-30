@@ -77,3 +77,20 @@ def test_large_input_exceeding_argv_limit_still_succeeds() -> None:
     )
     assert result.stdout.strip() == str(len(large_payload))
     assert result.returncode == 0
+
+
+def test_timeout_log_does_not_carry_the_raw_argv(caplog) -> None:
+    import logging
+    import sys
+
+    import pytest
+
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    secret = "hunter2-very-secret"
+    with caplog.at_level(logging.DEBUG), pytest.raises(Exception):  # noqa: B017
+        run_subprocess_safely(
+            [sys.executable, "-c", "import time; time.sleep(5)", "--token", secret],
+            timeout_seconds=0.2,
+        )
+    assert secret not in caplog.text

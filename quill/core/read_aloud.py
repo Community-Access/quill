@@ -1150,7 +1150,8 @@ class ReadAloudController:
         self._active_process: subprocess.Popen[bytes] | None = None
         self._active_wav_thread: threading.Thread | None = None
         self._wav_player = _LiveWavPlayer()
-        self._stop_event = threading.Event()
+        self._run_stop = threading.Event()
+        self._run_local = threading.local()
         self._pause_event = threading.Event()
         self._lock = threading.Lock()
         self._sentence_pause_ms = 0
@@ -1270,10 +1271,12 @@ class ReadAloudController:
         with self._lock:
             self._state = "playing"
             self._cursor = cursor
-        self._stop_event.clear()
+        run_stop = threading.Event()
+        self._run_stop = run_stop
         self._pause_event.clear()
 
         def worker() -> None:
+            self._run_local.stop = run_stop
             try:
                 if normalized_engine == "sapi5":
                     self._run_sapi5(
@@ -1346,6 +1349,8 @@ class ReadAloudController:
                         on_progress=on_progress,
                     )
             except Exception as exc:  # noqa: BLE001
+                if run_stop.is_set() and self._run_stop is not run_stop:
+                    return
                 with self._lock:
                     self._state = "idle"
                 if on_error is not None:
@@ -1354,6 +1359,8 @@ class ReadAloudController:
                     on_state_change("error")
                 return
 
+            if self._run_stop is not run_stop:
+                return  # a newer run owns the state now
             with self._lock:
                 if self._pause_event.is_set():
                     self._state = "paused"
@@ -1710,8 +1717,17 @@ class ReadAloudController:
             process.terminate()
         self._interrupt_wav()
 
+    @property
+    def _stop_event(self) -> threading.Event:
+        """The stop event of the run the calling thread belongs to.
+
+        Every start() gets a fresh event, bound to its worker thread, so a
+        stopped run can never be un-stopped by the next one (#2367).
+        """
+        return getattr(self._run_local, "stop", None) or self._run_stop
+
     def stop(self) -> None:
-        self._stop_event.set()
+        self._run_stop.set()
         self._pause_event.clear()
         process = self._active_process
         if process is not None and process.poll() is None:

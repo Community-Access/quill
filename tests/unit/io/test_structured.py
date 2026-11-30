@@ -646,3 +646,18 @@ def test_corrupt_xlsx_surfaces_actionable_error(monkeypatch, tmp_path: Path) -> 
     assert "save it again" in document.text
     assert "import not available" not in document.text
     assert document.source_metadata["engine"] == "unavailable"
+
+
+def test_a_notebook_opened_as_a_summary_cannot_be_saved_over_the_original(tmp_path: Path) -> None:
+    """The cell summary is not the notebook: Save must refuse rather than replace it."""
+    import pytest
+
+    from quill.io.export import UnsupportedSaveFormatError, write_document_as
+
+    target = tmp_path / "n.ipynb"
+    original = '{"cells": [], "metadata": {"k": 1}, "nbformat": 4}'
+    target.write_text(original, encoding="utf-8")
+    document = read_structured_document(target)
+    with pytest.raises(UnsupportedSaveFormatError):
+        write_document_as(document, target)
+    assert target.read_text(encoding="utf-8") == original

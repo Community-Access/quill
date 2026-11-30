@@ -449,8 +449,16 @@ def _default_runner(command: list[str], stdin_text: str, timeout: float) -> tupl
         input=stdin_text,
         capture_output=True,
         text=True,
+        # The JSONL protocol is UTF-8. Without this the child's output is read
+        # with the locale code page (cp1252), which garbles every non-ASCII
+        # character and raises UnicodeDecodeError on bytes cp1252 leaves
+        # undefined (review of the shared UI and platform layers).
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
         check=False,
+        # No console window from the GUI process: a screen reader reads its title.
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         # An engine that needs a key gets it through its own configuration,
         # never by inheriting QUILL's exported cloud API keys.
         env=scrubbed_child_env(),
@@ -495,6 +503,10 @@ def run_request(
     except OSError as error:
         return EngineResult(
             ok=False, error=f"Could not start the {config.engine_id} engine: {error}"
+        )
+    except ValueError as error:  # UnicodeError and friends: a bad reply, not a crash
+        return EngineResult(
+            ok=False, error=f"The {config.engine_id} engine sent unreadable output: {error}"
         )
 
     if returncode != 0:

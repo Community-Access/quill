@@ -71,3 +71,19 @@ def test_search_groups_many_matches_to_correct_lines_without_quadratic_scan(
     assert entry.lines[0].line_number == 1
     assert entry.lines[-1].line_number == line_count
     assert all(line.match_count == 1 for line in entry.lines)
+
+
+def test_search_and_replace_skip_files_that_are_not_text(tmp_path: Path) -> None:
+    root = tmp_path / "mixed"
+    root.mkdir()
+    (root / "a.txt").write_text("needle here\n", encoding="utf-8")
+    (root / "b.bin").write_bytes(b"\xff\xfe\x00needle\x80")
+    (root / "c.txt").write_text("another needle\n", encoding="utf-8")
+
+    report = search_files(root, "*", "needle", SearchOptions())
+    assert {e.path.name for e in report.entries} == {"a.txt", "c.txt"}
+
+    replaced = replace_files(root, "*", "needle", "pin", SearchOptions())
+    assert {e.path.name for e in replaced.entries} == {"a.txt", "c.txt"}
+    assert (root / "a.txt").read_text(encoding="utf-8") == "pin here\n"
+    assert (root / "b.bin").read_bytes() == b"\xff\xfe\x00needle\x80"

@@ -4,6 +4,7 @@ import contextlib
 import json
 import os
 import threading
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -168,8 +169,26 @@ def drain_open_requests(slot: str = "") -> list[OpenRequest | None]:
     queue_path = _queue_file_path(slot)
     if not queue_path.exists():
         return []
-    lines = queue_path.read_text(encoding="utf-8").splitlines()
-    queue_path.unlink(missing_ok=True)
+    # Claim the whole file atomically instead of read-then-delete: a request a
+    # second launch appended between the two used to be deleted unread. After
+    # the rename, a later append starts a fresh queue file that the next drain
+    # picks up. Windows refuses the rename while a writer has the file open, so
+    # retry briefly.
+    claimed = queue_path.with_name(f"{queue_path.name}.draining-{os.getpid()}")
+    for attempt in range(10):
+        try:
+            os.replace(queue_path, claimed)
+            break
+        except FileNotFoundError:
+            return []
+        except PermissionError:
+            if attempt == 9:
+                return []  # still busy: the next poll drains it
+            time.sleep(0.02)
+    try:
+        lines = claimed.read_text(encoding="utf-8").splitlines()
+    finally:
+        claimed.unlink(missing_ok=True)
     requests: list[OpenRequest | None] = []
     for line in lines:
         if not line.strip():
