@@ -18,7 +18,7 @@ import threading
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
-from .watch_actions import OUTCOME_SKIPPED, WatchActionRegistry, WatchItem
+from .watch_actions import OUTCOME_SKIPPED, WatchActionRegistry, WatchItem, free_target
 from .watch_profiles import POST_DELETE, POST_LEAVE, POST_MOVE, WatchProfile
 from .watch_queue import QueueItem, WatchQueue
 
@@ -153,7 +153,7 @@ class WatchWorker:
             if not destination.is_dir():
                 logger.warning("Watch post-action move destination missing: %s", destination)
                 return action_result or source
-            target = destination / source.name
+            target = free_target(destination / source.name)
             try:
                 moved = shutil.move(str(source), str(target))
             except OSError:

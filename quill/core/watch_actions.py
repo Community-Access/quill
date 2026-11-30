@@ -30,6 +30,22 @@ OUTCOME_FAILED = "failed"
 OUTCOME_SKIPPED = "skipped"
 
 
+def free_target(target: Path) -> Path:
+    """*target*, or ``name (2).ext``, ``name (3).ext`` ... when it is taken.
+
+    A watch folder runs unattended: two scans both called ``scan.pdf`` must not
+    have the second silently replace the first (``shutil.move`` falls back to
+    copy-then-delete on Windows, which overwrites).
+    """
+    if not target.exists():
+        return target
+    for number in range(2, 10_000):
+        candidate = target.with_name(f"{target.stem} ({number}){target.suffix}")
+        if not candidate.exists():
+            return candidate
+    return target
+
+
 def _humanize_action_error(action_id: str, error: BaseException) -> str:
     """Return a plain-language, screen-reader-friendly message for ``error``.
 
@@ -209,7 +225,7 @@ class MoveAction(_BaseAction):
         if problems:
             return WatchActionOutcome.failed(problems[0])
         destination = Path(str(options.get("destination", "")).strip()).expanduser()
-        target = destination / item.source_path.name
+        target = free_target(destination / item.source_path.name)
         try:
             moved = shutil.move(str(item.source_path), str(target))
         except Exception as error:  # surfaced as a failed outcome
@@ -249,7 +265,7 @@ class CopyAction(_BaseAction):
         if problems:
             return WatchActionOutcome.failed(problems[0])
         destination = Path(str(options.get("destination", "")).strip()).expanduser()
-        target = destination / item.source_path.name
+        target = free_target(destination / item.source_path.name)
         try:
             copied = shutil.copy2(str(item.source_path), str(target))
         except Exception as error:  # surfaced as a failed outcome

@@ -11,7 +11,6 @@ from datetime import UTC, datetime
 from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
-from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
@@ -21,6 +20,7 @@ from quill.core.publishing_providers import (
     provider_content_kind_label,
     publishing_provider_display_name,
 )
+from quill.core.safe_redirect import Request, urlopen
 
 _HTML_ENTITY_PATTERN = re.compile(r"&(?:#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);")
 _PRESERVE_HTML_ESCAPES = {"<", ">", "&"}
