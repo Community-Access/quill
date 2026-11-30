@@ -100,3 +100,37 @@ def test_save_requires_name_and_instructions(wx_app, tmp_path):
     finally:
         dlg.close()
         frame.Destroy()
+
+
+def test_preset_does_not_overwrite_typed_instructions_without_asking(wx_app, tmp_path, monkeypatch):
+    """#3506: arrowing the template Choice must not eat what was typed."""
+    import quill.ui.action_builder_dialog as mod
+
+    asked: list[str] = []
+
+    def no(message, *_a, **_k):
+        asked.append(message)
+        return wx.NO
+
+    monkeypatch.setattr(mod, "show_message_box", no)
+    frame, dlg, _store = _make(wx_app, tmp_path)
+    try:
+        dlg._instructions.SetValue("My own long instructions")
+        dlg._preset.SetSelection(1)
+        dlg._on_preset(None)
+        assert dlg._instructions.GetValue() == "My own long instructions"
+        assert dlg._preset.GetSelection() == 0
+        assert len(asked) == 1
+
+        monkeypatch.setattr(mod, "show_message_box", lambda *_a, **_k: wx.YES)
+        dlg._preset.SetSelection(1)
+        dlg._on_preset(None)
+        assert "meeting minutes" in dlg._instructions.GetValue().lower()
+
+        # A still-untouched template is replaced without a prompt.
+        monkeypatch.setattr(mod, "show_message_box", lambda *_a, **_k: pytest.fail("asked"))
+        dlg._preset.SetSelection(2)
+        dlg._on_preset(None)
+    finally:
+        dlg.close()
+        frame.Destroy()

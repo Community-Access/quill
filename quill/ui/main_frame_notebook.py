@@ -250,13 +250,19 @@ class NotebookUIMixin:
         dialog.SetSizer(outer)
         apply_modal_ids(dialog, affirmative_id=wx.ID_CLOSE, escape_id=wx.ID_CLOSE)
 
-        def _save_nb() -> None:
+        def _save_nb() -> bool:
+            """Write the notebook; say so (never swallow it) when that fails."""
             nb_path = getattr(nb, "path", None)
-            if nb_path is not None:
-                try:
-                    save_notebook(nb, nb_path)
-                except OSError:
-                    pass
+            if nb_path is None:
+                return True
+            try:
+                save_notebook(nb, nb_path)
+            except OSError as exc:
+                message = f"Could not save the notebook: {exc}"
+                self._set_status(message)
+                self._show_message_box(message, "Manage Versions", wx.OK | wx.ICON_WARNING)
+                return False
+            return True
 
         def on_rename(_event: object) -> None:
             idx = listbox.GetSelection()
@@ -273,19 +279,45 @@ class NotebookUIMixin:
                     return
                 new_name = name_dlg.GetValue().strip()
             if new_name and new_name != snap.name:
+                old_name = snap.name
                 snap.name = new_name
                 created = getattr(snap, "created", "")[:10]
+                if not _save_nb():
+                    snap.name = old_name  # the file still has the old name
+                    return
                 listbox.SetString(idx, f"{snap.name}  ({created})")
-                _save_nb()
+                listbox.SetSelection(idx)
+                self._set_status(f'Renamed to "{new_name}".')
 
         def on_delete(_event: object) -> None:
             idx = listbox.GetSelection()
             if idx == wx.NOT_FOUND:
                 return
             snap_id = listbox.GetClientData(idx)
-            if nb.remove_snapshot(snap_id):
-                listbox.Delete(idx)
-                _save_nb()
+            snap = nb.snapshot_by_id(snap_id)
+            if snap is None:
+                return
+            name = snap.name
+            answer = self._show_message_box(
+                f'Delete the version "{name}"? This cannot be undone.',
+                "Delete Version",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            )
+            if answer != wx.YES:
+                return
+            position = nb.snapshots.index(snap)
+            if not nb.remove_snapshot(snap_id):
+                return
+            if not _save_nb():
+                nb.snapshots.insert(position, snap)  # the file still has it
+                return
+            listbox.Delete(idx)
+            if listbox.GetCount() == 0:
+                listbox.Append("(No versions saved yet)", None)
+                btn_rename.Enable(False)
+                btn_delete.Enable(False)
+            listbox.SetSelection(min(idx, listbox.GetCount() - 1))
+            self._set_status(f'Deleted version "{name}".')
 
         btn_rename.Bind(wx.EVT_BUTTON, on_rename)
         btn_delete.Bind(wx.EVT_BUTTON, on_delete)
