@@ -268,7 +268,10 @@ def transcribe_rest(
         )
         headers["Content-Type"] = content_type
 
-    request = Request(url, data=body, headers=headers, method="POST")
+    from quill.core.safe_redirect import keep_credentials_here
+
+    # A redirect must not carry the provider key to another host (review #2718).
+    request = keep_credentials_here(Request(url, data=body, headers=headers, method="POST"))
     try:
         from quill.core.net import verified_ssl_context
 
