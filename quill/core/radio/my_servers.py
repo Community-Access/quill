@@ -49,7 +49,12 @@ from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.paths import app_data_dir
 from quill.core.radio.models import RadioStation
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 
 _TIMEOUT_SECONDS = 12.0
 _MAX_BYTES = 2_000_000
@@ -139,6 +144,18 @@ class ServerStore:
                 servers.append(Server(root=root, name=str(row.get("name", "")).strip()))
         return servers
 
+    def _servers_for_write(self) -> list[Server] | None:
+        """The stored servers, or None when the file exists but cannot be read.
+
+        A read failure used to look like "no servers", and the next change wrote
+        that over the listener's whole list (review #3438, #2799).
+        """
+        try:
+            read_json_strict(self._path(), [])
+        except StoreUnreadableError:
+            return None
+        return self.all()
+
     def add(self, url: str, name: str = "") -> Server | None:
         """Add a server. Returns the stored record, or ``None`` for a bad address.
 
@@ -148,7 +165,9 @@ class ServerStore:
         root = normalize_root(url)
         if not root:
             return None
-        servers = self.all()
+        servers = self._servers_for_write()
+        if servers is None:
+            return None  # unreadable right now: change nothing
         for existing in servers:
             if existing.root == root:
                 return existing
@@ -158,13 +177,17 @@ class ServerStore:
 
     def remove(self, root: str) -> None:
         wanted = normalize_root(root)
-        self._write([s for s in self.all() if s.root != wanted])
+        servers = self._servers_for_write()
+        if servers is not None:
+            self._write([s for s in servers if s.root != wanted])
 
     def rename(self, root: str, name: str) -> None:
         wanted = normalize_root(root)
-        self._write([
-            Server(root=s.root, name=name.strip()) if s.root == wanted else s for s in self.all()
-        ])
+        servers = self._servers_for_write()
+        if servers is not None:
+            self._write([
+                Server(root=s.root, name=name.strip()) if s.root == wanted else s for s in servers
+            ])
 
     def _write(self, servers: list[Server]) -> None:
         try:
