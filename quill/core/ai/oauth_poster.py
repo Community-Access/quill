@@ -36,19 +36,26 @@ __all__ = ["post_form", "Opener"]
 Opener = Callable[[Request], "tuple[int, bytes]"]
 
 _TIMEOUT_S = 30.0
+_MAX_BYTES = 1_000_000
+_LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 def _real_opener(request: Request) -> tuple[int, bytes]:
-    from urllib.request import urlopen  # noqa: PLC0415 - localized egress site
+    from urllib.parse import urlsplit  # noqa: PLC0415
 
+    from quill.core.safe_redirect import urlopen  # noqa: PLC0415 - localized egress site
+
+    parts = urlsplit(request.full_url)
+    if parts.scheme.lower() != "https" and (parts.hostname or "") not in _LOOPBACK:
+        raise ValueError("Sign-in requests are only sent over https.")
     context = verified_ssl_context() if request.full_url.lower().startswith("https") else None
     try:
         with urlopen(request, timeout=_TIMEOUT_S, context=context) as response:
-            return int(response.status or 200), response.read()
+            return int(response.status or 200), response.read(_MAX_BYTES)
     except HTTPError as error:
         # OAuth signals device-flow progress (e.g. authorization_pending) via an
         # HTTP error status with a JSON body; read it so the caller can classify.
-        return int(error.code), error.read()
+        return int(error.code), error.read(_MAX_BYTES)
 
 
 def post_form(url: str, fields: dict[str, str], *, opener: Opener | None = None) -> dict[str, Any]:

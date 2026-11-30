@@ -31,6 +31,7 @@ from collections.abc import Callable
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import keep_credentials_here
 from quill.core.spotify import auth
 from quill.core.spotify.models import (
     SavedItems,
@@ -197,7 +198,9 @@ class SpotifyClient:
         }
         if data is not None:
             headers["Content-Type"] = "application/json"
-        request = urllib.request.Request(url, data=data, method=method, headers=headers)
+        request = keep_credentials_here(
+            urllib.request.Request(url, data=data, method=method, headers=headers)
+        )
         if self._opener is not None:
             status, raw = self._opener(request)
         else:
