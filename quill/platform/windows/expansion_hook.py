@@ -375,7 +375,9 @@ class ExpansionHook:
         match = match_buffer(
             self._buffer,
             library,
-            self._get_clipboard_text(),
+            # A provider, not the text: the clipboard is opened only if the
+            # matched entry actually uses ${clipboard} (#2666).
+            self._get_clipboard_text,
             process_name=window.process_name,
             snippet_library=snippets,  # type: ignore[arg-type]
             snippet_context_provider=self._get_snippet_context,
@@ -471,7 +473,8 @@ class ExpansionHook:
         if entry is None:
             return False
         resolved, cursor_offset, has_cursor = resolve_expansion(
-            entry.expansion, self._get_clipboard_text()
+            entry.expansion,
+            self._get_clipboard_text() if "${clipboard}" in entry.expansion else "",
         )
         self._buffer.clear()
         self._work.put(

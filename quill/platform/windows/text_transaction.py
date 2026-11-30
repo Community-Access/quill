@@ -26,6 +26,7 @@ from quill.core.external_text import (
     TextCapability,
     TextReplacement,
 )
+from quill.platform.windows.clipboard_problems import CLIPBOARD_PROBLEMS
 from quill.platform.windows.clipboard_transaction import (
     ClipboardOutcome,
     ClipboardPort,
@@ -646,34 +647,7 @@ class TextTransaction:
         target: TargetSnapshot,
         capability: TextCapability,
     ) -> OperationResult | None:
-        messages = {
-            ClipboardStatus.UNAVAILABLE: (
-                OperationStatus.FAILED,
-                ExternalTextReason.ADAPTER_UNAVAILABLE,
-                "The clipboard could not be used for this operation.",
-            ),
-            ClipboardStatus.TOO_LARGE: (
-                OperationStatus.FAILED,
-                ExternalTextReason.FAILED,
-                "The replacement text exceeds the clipboard transaction limit.",
-            ),
-            ClipboardStatus.CHANGED: (
-                OperationStatus.STALE,
-                ExternalTextReason.CLIPBOARD_CHANGED,
-                "The clipboard changed during the operation; newer contents were preserved.",
-            ),
-            ClipboardStatus.TIMEOUT: (
-                OperationStatus.TIMEOUT,
-                ExternalTextReason.TIMEOUT,
-                "The clipboard operation exceeded its time limit.",
-            ),
-            ClipboardStatus.FAILED: (
-                OperationStatus.FAILED,
-                ExternalTextReason.FAILED,
-                "The clipboard operation failed before it completed.",
-            ),
-        }
-        message = messages.get(outcome.status)
+        message = CLIPBOARD_PROBLEMS.get(outcome.status)
         if message is None:
             return None
         status, reason, text = message

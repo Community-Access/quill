@@ -177,10 +177,17 @@ def _expand_snippet(
     return text, cursor_offset, has_cursor, tuple(values.items())
 
 
+def _read_clipboard(provider: Callable[[], str]) -> str:
+    try:
+        return provider() or ""
+    except Exception:  # noqa: BLE001 - an unreadable clipboard is an empty one
+        return ""
+
+
 def match_buffer(
     buffer: RingBuffer,
     library: AbbreviationLibrary,
-    clipboard_text: str = "",
+    clipboard_text: str | Callable[[], str] = "",
     *,
     process_name: str = "",
     snippet_library: SnippetLibrary | None = None,
@@ -206,6 +213,11 @@ def match_buffer(
     front. It is called **only after a snippet has matched**, because reading
     another process's selection is a cross-process round trip and doing it on
     every space would make typing feel heavy for a feature that fires rarely.
+
+    *clipboard_text* may be a provider: it is called **only** for an entry whose
+    body uses ``${clipboard}``, after that entry has matched. A keyboard hook
+    runs this for every word, and opening the clipboard each time (#2666) would
+    stall delayed-rendering owners and read a copied password on every space.
     """
     text = buffer.text()
     if len(text) < 2:
@@ -236,7 +248,10 @@ def match_buffer(
                 continue
         elif token.lower() != entry.abbreviation.lower():
             continue
-        resolved, cursor_offset, has_cursor = resolve_expansion(entry.expansion, clipboard_text)
+        clip = clipboard_text
+        if callable(clip):
+            clip = _read_clipboard(clip) if "${clipboard}" in entry.expansion else ""
+        resolved, cursor_offset, has_cursor = resolve_expansion(entry.expansion, clip)
         if not entry.case_sensitive:
             cased = apply_typed_case(token, resolved)
             # Case folding must not move the caret marker, so only take it when
