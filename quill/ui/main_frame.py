@@ -137,6 +137,7 @@ from quill.core.menu_customization import (
     MenuCustomization,
     load_menu_customization,
 )
+from quill.core.menu_text import escape_mnemonic
 from quill.core.metrics import RepeatPress, compute_document_stats, statistics_report
 from quill.core.multi_press import MultiPressDispatcher
 from quill.core.navigation import (
@@ -1764,7 +1765,10 @@ class MainFrame(
             skip()
 
     def _on_menu_close(self, event: object) -> None:
-        self._menu_open_depth = max(0, self._menu_open_depth - 1)
+        # wxMSW fires EVT_MENU_OPEN for every popup the menu bar enters (and each
+        # submenu) but EVT_MENU_CLOSE once, when the whole loop ends, so a count
+        # drifts up and froze every menu refresh (#2691). Close ends the loop.
+        self._menu_open_depth = 0
         if self._menu_open_depth == 0 and getattr(self, "_pending_menu_refresh", False):
             self._request_menu_refresh()
         # After the menu closes, wx may return focus to the splitter or panel
@@ -2860,7 +2864,7 @@ class MainFrame(
             open_link_id = wx.NewIdRef()
             copy_link_id = wx.NewIdRef()
             display_target = link_target if len(link_target) <= 60 else link_target[:57] + "..."
-            menu.Append(open_link_id, f'Open Link  "{display_target}"')
+            menu.Append(open_link_id, f'Open Link  "{escape_mnemonic(display_target)}"')
             menu.Append(copy_link_id, "Copy Link Address")
             menu.AppendSeparator()
             menu.Bind(wx.EVT_MENU, lambda _e: self.follow_link(), id=open_link_id)
@@ -3119,7 +3123,7 @@ class MainFrame(
         close_right_id = wx.NewIdRef()
         copy_path_id = wx.NewIdRef()
         reveal_id = wx.NewIdRef()
-        menu.Append(close_id, f'Close "{tab_label}"')
+        menu.Append(close_id, f'Close "{escape_mnemonic(tab_label)}"')
         menu.Append(close_others_id, "Close Other Tabs")
         menu.Append(close_right_id, "Close Tabs to the Right")
         menu.AppendSeparator()
