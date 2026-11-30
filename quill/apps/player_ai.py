@@ -171,7 +171,7 @@ class PlayerAiFeaturesMixin:
         """The chapter and the stretch of audio a recap is made from.
 
         A chapter summary covers the chapter; a recap covers the chapter's start
-        up to the current point (the transcript is capped at five minutes).
+        up to the current point (the transcript is capped at the last five minutes).
         """
         from quill.core.media import ChapterContext
 
@@ -185,6 +185,9 @@ class PlayerAiFeaturesMixin:
             duration = int(getattr(chapter, "duration_ms", 0))
         if kind == "recap":
             playhead = self._player.playhead_ms()  # type: ignore[attr-defined]
+            # The five minutes before the playhead (the transcript is capped at
+            # five minutes, so the window must end where the listener is).
+            start = max(start, playhead - 300_000)
             duration = max(1_000, playhead - start)
         book_path = self._book_path  # type: ignore[attr-defined]
         return ChapterContext(

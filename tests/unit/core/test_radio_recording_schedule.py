@@ -467,3 +467,24 @@ def test_scheduler_update_replaces_in_place_and_persists(tmp_path: Path) -> None
         assert reloaded[0].duration_minutes == 30
     finally:
         scheduler.shutdown()
+
+
+def test_local_time_occurrences_are_resolved_per_day_not_on_a_fixed_offset(monkeypatch) -> None:
+    """A local-time entry hands _to_absolute a naive wall-clock moment, so the
+    offset in force on that day (not on ``since``'s day) is applied across a DST
+    change. A fixed-offset tzinfo here made every later occurrence an hour off."""
+    from quill.core.radio import recording_missed
+
+    seen: list[datetime] = []
+    real = recording_missed._to_absolute
+
+    def spy(moment: datetime) -> datetime:
+        seen.append(moment)
+        return real(moment)
+
+    monkeypatch.setattr(recording_missed, "_to_absolute", spy)
+    entry = _entry(recurrence="daily", run_at="2026-07-14T08:00:00")
+    missed_occurrences([entry], since=datetime(2026, 7, 14, 7, 0), now=datetime(2026, 7, 16, 9, 0))
+    wall_clock = [m for m in seen if (m.hour, m.minute) == (8, 0)]
+    assert len(wall_clock) == 3
+    assert all(m.tzinfo is None for m in wall_clock)

@@ -96,3 +96,10 @@ def test_shared_cache_can_persist() -> None:
     # A fresh service sharing the same cache dict already has the answer.
     assert RecapService(cache=store).cached("chapter", ctx) == "S."
     assert store == {recap_key("chapter", ctx): "S."}
+
+
+def test_recap_key_moves_with_the_place_but_chapter_key_does_not() -> None:
+    early = ChapterContext(book_key="b", chapter_index=1, start_ms=0, duration_ms=60_000)
+    later = ChapterContext(book_key="b", chapter_index=1, start_ms=0, duration_ms=3_600_000)
+    assert recap_key("recap", early) != recap_key("recap", later)
+    assert recap_key("chapter", early) == recap_key("chapter", later)

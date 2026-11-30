@@ -115,6 +115,37 @@ def _parse_spoken_time(text: str) -> int | None:
     return total * 1000
 
 
+def _spoken_seconds(text: str, default_unit: int) -> int | None:
+    """Parse a spoken amount ("two minutes", "90 seconds", "5") into seconds.
+
+    A number followed by a unit word keeps that unit; a bare number is worth
+    ``default_unit`` seconds each (1 for skips, 60 for sleep). ``None`` when the
+    phrase holds no number at all.
+    """
+    total = 0
+    current = 0
+    pending = False
+    seen = False
+    for token in re.sub(r"[^a-z0-9\s-]", " ", text.lower()).replace("-", " ").split():
+        if token in _UNIT_SECONDS:
+            if pending:
+                total += current * _UNIT_SECONDS[token]
+                current = 0
+                pending = False
+        elif token in _TENS:
+            current += _TENS[token]
+            pending = seen = True
+        elif token in _ONES:
+            current += _ONES[token]
+            pending = seen = True
+        elif token.isdigit():
+            current += int(token)
+            pending = seen = True
+    if pending:
+        total += current * default_unit
+    return total if seen else None
+
+
 def parse_voice_command(text: str) -> VoiceIntent | None:
     """Parse a recognized phrase into a :class:`VoiceIntent`, or ``None``."""
     if not isinstance(text, str):
@@ -160,20 +191,25 @@ def parse_voice_command(text: str) -> VoiceIntent | None:
             return VoiceIntent("sleep", 0)
         if "chapter" in t:
             return VoiceIntent("sleep_eoc")
-        minutes = _words_to_int(re.sub(r"[^0-9a-z\s-]", " ", t).replace("sleep", ""))
-        if minutes:
-            return VoiceIntent("sleep", minutes)
+        seconds = _spoken_seconds(t.replace("sleep", " "), 60)
+        if seconds:
+            return VoiceIntent("sleep", -(-seconds // 60))
         return None
 
     skip = re.search(
         r"\b(skip|jump|go|rewind|fast forward)\b.*?\b(back\w*|forward\w*|ahead)\b(.*)", t
     )
+    # "go ahead" is ordinary speech, not a command: "ahead" only counts after
+    # "skip" or "jump".
+    if skip and skip.group(2) == "ahead" and skip.group(1) not in {"skip", "jump"}:
+        skip = None
     if skip:
-        seconds = _words_to_int(skip.group(3)) or _DEFAULT_SKIP_SECONDS
+        seconds = _spoken_seconds(skip.group(3), 1) or _DEFAULT_SKIP_SECONDS
         delta = seconds * 1000 * (-1 if "back" in skip.group(2) else 1)
         return VoiceIntent("skip", delta)
     if "rewind" in t:
-        return VoiceIntent("skip", -_DEFAULT_SKIP_SECONDS * 1000)
+        seconds = _spoken_seconds(t.split("rewind", 1)[1], 1) or _DEFAULT_SKIP_SECONDS
+        return VoiceIntent("skip", -seconds * 1000)
     if "fast forward" in t or "forward" in t:
         return VoiceIntent("skip", _DEFAULT_SKIP_SECONDS * 1000)
 

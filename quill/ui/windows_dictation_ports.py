@@ -195,6 +195,11 @@ class EditorDocument:
             return
         self._host._dictation_after_edit()
 
+    @staticmethod
+    def position_length(text: str) -> int:
+        """How many positions *text* takes in the control (an emoji is two on Windows)."""
+        return native_length(text)
+
     def text_between(self, start: int, end: int) -> str:
         return str(self._control.GetRange(max(0, start), end))
 

@@ -22,7 +22,14 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Protocol
 
-__all__ = ["DictationState", "DocumentPort", "FeedbackPort", "Moment", "RecognizerPort"]
+__all__ = [
+    "DictationState",
+    "DocumentPort",
+    "FeedbackPort",
+    "Moment",
+    "RecognizerPort",
+    "position_length",
+]
 
 
 class DictationState(StrEnum):
@@ -101,6 +108,17 @@ class DocumentPort(Protocol):
     def undo(self) -> bool:
         """Undo the last edit; ``False`` when there was nothing to undo."""
         ...
+
+
+def position_length(document: object, text: str) -> int:
+    """*text*'s length in the units *document*'s positions count.
+
+    A text control on Windows counts UTF-16 units (an emoji is two positions),
+    so an editor document says so through an optional ``position_length``; one
+    that does not is counted in characters.
+    """
+    counter = getattr(document, "position_length", None)
+    return int(counter(text)) if callable(counter) else len(text)
 
 
 class FeedbackPort(Protocol):

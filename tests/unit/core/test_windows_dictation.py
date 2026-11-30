@@ -876,3 +876,45 @@ def test_the_profile_is_reread_only_when_it_changes(tmp_path) -> None:
     rewrite = profile.rewriter(path)
     assert rewrite is not None
     assert rewrite("my email address please") == "someone@example.com please"
+
+
+class _Utf16Document(FakeDocument):
+    """A Windows text control: positions count UTF-16 units, so an emoji takes two."""
+
+    def __init__(self, text: str = "") -> None:
+        super().__init__(text)
+        self.caret = self.position_length(text)
+
+    @staticmethod
+    def position_length(text: str) -> int:
+        return len(text.encode("utf-16-le")) // 2
+
+    def _units(self) -> bytes:
+        return self.text.encode("utf-16-le")
+
+    def text_between(self, start: int, end: int) -> str:
+        return self._units()[max(0, start) * 2 : end * 2].decode("utf-16-le")
+
+    def remove(self, start: int, end: int) -> None:
+        units = self._units()
+        self.text = (units[: start * 2] + units[end * 2 :]).decode("utf-16-le")
+        self.caret = start
+        self.anchor = start
+
+    def context(self) -> tuple[str, str]:
+        return self.text_between(0, self.caret), ""
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ("delete word", "\U0001f600 One. Two"),
+        ("delete sentence", "\U0001f600 One."),
+    ],
+)
+def test_delete_back_counts_an_emoji_as_two_positions(command: str, expected: str) -> None:
+    text = "\U0001f600 One. Two three"
+    controller, _r, document, _f = _controller(_Utf16Document(text))
+    controller.start()
+    _hear(controller, command)
+    assert document.text == expected
