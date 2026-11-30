@@ -35,6 +35,7 @@ from typing import Any
 from urllib.parse import unquote, urljoin, urlparse
 
 from quill.core.counted import plural
+from quill.core.safe_paths import is_device_name, unique_name
 from quill.core.wordpress.api import WordPressApiError
 from quill.core.wordpress.site import rendered
 
@@ -89,7 +90,9 @@ def same_host(url: str, site_url: str) -> bool:
 
 def _slug(raw: Mapping[str, Any]) -> str:
     slug = _SAFE.sub("-", str(raw.get("slug") or "")).strip("-.")
-    return slug or f"item-{int(raw.get('id', 0) or 0)}"
+    if not slug or is_device_name(slug):
+        return f"item-{int(raw.get('id', 0) or 0)}"
+    return slug
 
 
 def _item_path(raw: Mapping[str, Any]) -> str:
@@ -99,13 +102,27 @@ def _item_path(raw: Mapping[str, Any]) -> str:
     return f"posts/{day + '-' if re.fullmatch(r'\d{4}-\d{2}-\d{2}', day) else ''}{_slug(raw)}.html"
 
 
+def assign_item_paths(items: list[dict[str, Any]]) -> list[str]:
+    """One distinct path per item: a second page with the same slug keeps its place
+    but takes ``name (2).html`` instead of overwriting the first (#3275)."""
+    used: dict[str, list[str]] = {}
+    paths: list[str] = []
+    for raw in items:
+        folder, _slash, name = _item_path(raw).partition("/")
+        names = used.setdefault(folder, [])
+        chosen = unique_name(name, names)
+        names.append(chosen)
+        paths.append(f"{folder}/{chosen}")
+    return paths
+
+
 def _media_path(url: str) -> str:
     """Where a fetched file goes: ``media/`` plus its path under uploads, made safe."""
     path = unquote(urlparse(url).path)
     _before, marker, after = path.partition("/wp-content/uploads/")
     tail = after if marker else path.lstrip("/")
     parts = [_SAFE.sub("-", p).strip(".") for p in tail.split("/") if p not in ("", ".", "..")]
-    parts = [p for p in parts if p] or ["file"]
+    parts = [f"_{p}" if is_device_name(p) else p for p in parts if p] or ["file"]
     return "media/" + "/".join(parts)
 
 
@@ -172,8 +189,11 @@ def archive_site(
         *_read_all(api, "wp/v2/pages", report),
         *_read_all(api, "wp/v2/posts", report),
     ]
+    item_paths = assign_item_paths(items)
     by_link = {
-        _key(str(raw.get("link") or "")): _item_path(raw) for raw in items if raw.get("link")
+        _key(str(raw.get("link") or "")): path
+        for raw, path in zip(items, item_paths, strict=True)
+        if raw.get("link")
     }
     fetched: dict[str, str] = {}  # url -> local path, or "" when it was not fetched
     folder.mkdir(parents=True, exist_ok=True)
@@ -219,8 +239,7 @@ def archive_site(
         return _ATTR.sub(one, content)
 
     listing: dict[str, list[str]] = {"page": [], "post": []}
-    for raw in items:
-        relative = _item_path(raw)
+    for raw, relative in zip(items, item_paths, strict=True):
         title = rendered(raw.get("title")) or f"Untitled {raw.get('type', 'item')}"
         content = raw.get("content")
         markup = str(content.get("rendered", "") if isinstance(content, dict) else content or "")

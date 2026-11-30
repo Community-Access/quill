@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from quill.core.browser_preview import render_preview_body
 from quill.core.html_to_markdown import html_to_markdown
-from quill.core.paths import app_data_dir
+from quill.core.paths import app_data_dir, data_file_name
 from quill.core.publishing_clients import (
     PublishingRemoteDocument,
     PublishingRemoteItemSummary,
@@ -677,7 +677,7 @@ def _should_fallback_to_raw_html(body_html: str) -> bool:
 
 
 def _publishing_secret_path(connection_id: str) -> Path:
-    return app_data_dir() / f"publishing-secret-{connection_id}.json"
+    return app_data_dir() / data_file_name("publishing-secret-", connection_id, ".json")
 
 
 def _credential_target(connection_id: str) -> str:

@@ -45,6 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.counted import Counted
+from quill.core.safe_archive import DecompressionBombError, check_zip_safety
 from quill.core.skipped_files import REASON_NOT_ON_THIS_COMPUTER, SkippedFile, classify_error
 
 __all__ = [
@@ -212,6 +213,10 @@ def export_setup_report(data_dir: Path, target: Path, *, app: str, stamped: str)
     )
 
 
+#: A setup file holds a few JSON stores; 256 MiB uncompressed is far past any real one.
+_IMPORT_MAX_UNCOMPRESSED = 256 * 1024 * 1024
+
+
 def read_manifest(source: Path) -> dict:
     """The manifest of a setup file, or ``{}`` when it is not one."""
     try:
@@ -251,6 +256,7 @@ def import_setup_report(
     failures: list[SkippedFile] = []
     try:
         with zipfile.ZipFile(source) as archive:
+            check_zip_safety(archive, max_total=_IMPORT_MAX_UNCOMPRESSED)
             names = set(archive.namelist())
             for item in ITEMS:
                 label = _capital(item.label)
@@ -274,7 +280,7 @@ def import_setup_report(
                     restored += 1
                 except OSError as exc:
                     failures.append(SkippedFile(label, classify_error(exc, target), str(exc)))
-    except (OSError, zipfile.BadZipFile):
+    except (OSError, zipfile.BadZipFile, DecompressionBombError):
         return TransferReport(
             Counted(
                 done=0, skipped=0, failed=1, nothing_because="that file is not a Quill setup file"

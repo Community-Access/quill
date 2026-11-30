@@ -357,7 +357,13 @@ def free_chapters(
 
 #: A WebVTT/SRT cue line: a sequence number, or a timing line. Anything else is
 #: spoken text to keep.
-_VTT_TIMING_RE = re.compile(r"^\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[.,]\d{3}")
+# The hours are optional ("00:04.000 --> 00:08.000" is real WebVTT) and cue
+# settings may follow the end time (#3353).
+_VTT_TIMING_RE = re.compile(
+    r"^(?:\d{1,2}:)?\d{1,2}:\d{2}[.,]\d{1,3}\s*-->\s*(?:\d{1,2}:)?\d{1,2}:\d{2}[.,]\d{1,3}"
+)
+_VTT_BLOCK_RE = re.compile(r"^(NOTE|STYLE|REGION)\b")
+_VTT_INLINE_TAG_RE = re.compile(r"</?[A-Za-z][^<>]*>")
 _SRT_INDEX_RE = re.compile(r"^\d+$")
 
 
@@ -372,13 +378,26 @@ def _parse_vtt_or_srt(text: str) -> str:
     everything else.
     """
     lines: list[str] = []
+    skipping_block = False  # inside a NOTE / STYLE / REGION block, up to a blank line
+    block_start = True  # the line opens a block (after a blank line)
     for raw_line in text.splitlines():
         line = raw_line.strip()
-        if not line or line == "WEBVTT":
+        if not line:
+            skipping_block = False
+            block_start = True
+            continue
+        opens_block = block_start
+        block_start = False
+        if skipping_block or line.startswith("WEBVTT"):
+            continue
+        if opens_block and _VTT_BLOCK_RE.match(line):
+            skipping_block = True
             continue
         if _VTT_TIMING_RE.match(line) or _SRT_INDEX_RE.match(line):
             continue
-        lines.append(line)
+        line = html.unescape(_VTT_INLINE_TAG_RE.sub("", line)).strip()  # <v Speaker>, <i>
+        if line:
+            lines.append(line)
     return "\n".join(lines)
 
 
@@ -423,6 +442,12 @@ def parse_transcript(raw_bytes: bytes, transcript_type: str) -> str:
                 f"That transcript file was not valid JSON: {error}"
             ) from error
         return _parse_podcast_json_transcript(data)
-    if mime in ("text/vtt", "application/srt", "text/srt", "application/x-subrip"):
+    # The same token logic as transcript_rank: any "vtt"/"srt"/"subrip" type, and a
+    # WEBVTT body whatever the declared type says.
+    if any(token in mime for token in ("vtt", "srt", "subrip")) or text.lstrip().startswith(
+        "WEBVTT"
+    ):
         return _parse_vtt_or_srt(text)
+    if "html" in mime:
+        return "\n".join(line.strip() for line in strip_markup(text).splitlines() if line.strip())
     return text.strip()

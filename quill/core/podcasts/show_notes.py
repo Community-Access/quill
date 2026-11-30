@@ -13,6 +13,7 @@ wx-free, strict-typed, pure (no I/O, no network).
 from __future__ import annotations
 
 import re
+from html import escape as html_escape
 from html.parser import HTMLParser
 
 from quill.core.display_text import clean_display_text, unwrap_escaped_html
@@ -83,15 +84,68 @@ def html_to_plain_text(html: str) -> str:
     return text.strip()
 
 
-_IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+#: The only tags a saved or rendered show-notes page keeps. Everything else is
+#: dropped (its text stays); the ones in _DROP_WITH_CONTENT lose their content too.
+_SAFE_TAGS = frozenset(
+    {"p", "a", "ul", "ol", "li", "em", "i", "strong", "b", "blockquote", "br", "code", "pre"}
+    | {"h1", "h2", "h3", "h4", "h5", "h6"}
+)
+_DROP_WITH_CONTENT = frozenset({"script", "style", "iframe", "object", "embed", "svg", "template"})
+_SAFE_SCHEMES = ("http://", "https://", "mailto:")
+
+
+class _SafeHtmlParser(HTMLParser):
+    """Rebuilds show-notes HTML from an allowlist (#2774).
+
+    A feed's description is untrusted: a saved copy opened in a browser must not
+    run its script or fetch its remote resources.  Attributes are dropped except
+    an ``http``/``https``/``mailto`` ``href`` on links.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._out: list[str] = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in _DROP_WITH_CONTENT:
+            self._skip_depth += 1
+        elif self._skip_depth == 0 and tag in _SAFE_TAGS:
+            href = ""
+            if tag == "a":
+                candidate = (dict(attrs).get("href") or "").strip()
+                if candidate.lower().startswith(_SAFE_SCHEMES):
+                    href = f' href="{html_escape(candidate, quote=True)}"'
+            self._out.append(f"<{tag}{href}>")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "br":
+            self._out.append("<br>")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _DROP_WITH_CONTENT:
+            self._skip_depth = max(0, self._skip_depth - 1)
+        elif self._skip_depth == 0 and tag in _SAFE_TAGS and tag != "br":
+            self._out.append(f"</{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth == 0:
+            self._out.append(html_escape(data, quote=False))
+
+    def result(self) -> str:
+        return "".join(self._out)
 
 
 def strip_html_images(html: str) -> str:
-    """Remove every ``<img>`` tag from *html* (pure string operation).
+    """Show-notes HTML reduced to a safe subset (pure string operation).
 
-    Used before handing show-notes HTML to a rich HTML view: an HTML
-    renderer that itself fetches ``<img src="...">`` would be a silent,
-    unreviewed network egress site invisible to a static audit of QUILL's
-    own ``urlopen``/``urlretrieve`` call sites.
+    The name is historical: it began as ``<img>`` removal.  A renderer that
+    fetches ``<img src>``, ``<iframe>``, stylesheets or poster images would be a
+    silent, unreviewed network egress site, and ``<script>`` in a saved file
+    would run with the page's own access, so every tag outside the allowlist is
+    dropped along with every attribute but a safe link target.
     """
-    return _IMG_TAG_RE.sub("", html)
+    parser = _SafeHtmlParser()
+    parser.feed(html)
+    parser.close()
+    return parser.result()

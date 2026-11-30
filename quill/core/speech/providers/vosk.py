@@ -130,12 +130,14 @@ def _vosk_model_root(model_dir: Path) -> Path | None:
 
 def _safe_extract(zf: zipfile.ZipFile, dest: Path) -> None:
     """Extract ``zf`` into ``dest``, refusing any member that escapes it (zip-slip)."""
-    dest_resolved = dest.resolve()
-    for member in zf.namelist():
-        target = (dest_resolved / member).resolve()
-        if dest_resolved not in target.parents and target != dest_resolved:
-            raise SpeechError("The model archive contains an unsafe path and was rejected.")
-    zf.extractall(dest_resolved)
+    from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+    try:
+        safe_extract_zip(zf, dest.resolve())
+    except UnsafeArchiveError as exc:
+        raise SpeechError(
+            f"The model archive contains an unsafe path or is too large and was rejected ({exc})."
+        ) from exc
 
 
 # --------------------------------------------------------------------------- #

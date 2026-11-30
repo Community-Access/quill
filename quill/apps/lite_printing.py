@@ -386,8 +386,15 @@ class DocumentPrintMixin:
         )
         from quill.core.sound_events import SoundEvent
 
-        self._cue(SoundEvent.PRINT_STARTED)
-        if printer.Print(self, printout, True):
+        try:
+            printed = printer.Print(self, printout, True)
+        finally:
+            printout.Destroy()
+        if printed:
+            # The cue follows the dialog, not the keypress: Cancel sends
+            # nothing, and a "print started" sound would claim a job that
+            # never left (#3186).
+            self._cue(SoundEvent.PRINT_STARTED)
             settings.print_data = wx.PrintData(printer.GetPrintDialogData().GetPrintData())
             # Handed to the spooler, which is as far as this app can see. The
             # cue says "it left here", which is the fact the user is waiting for.
@@ -401,7 +408,6 @@ class DocumentPrintMixin:
                 "The document could not be printed. Check that a printer is "
                 "installed and available, then try again.",
             )
-        printout.Destroy()
 
     def _print_rich_hwnd(self) -> int:
         """The Rich Edit to print through, or ``0`` to print the text version.

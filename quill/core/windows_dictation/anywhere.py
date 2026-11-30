@@ -35,7 +35,11 @@ from dataclasses import asdict, fields
 from pathlib import Path
 from typing import Any
 
-from quill.core.windows_dictation.settings_fields import DictationSettings, load_fields
+from quill.core.windows_dictation.settings_fields import (
+    FAMILY_LOCAL_FIELDS,
+    DictationSettings,
+    load_fields,
+)
 from quill.core.windows_dictation.vocabulary import Command
 
 __all__ = [
@@ -44,6 +48,7 @@ __all__ = [
     "SPOKEN_SUMMARY_COMMANDS",
     "dictation_fields",
     "external_refusal",
+    "merge_handoff",
     "settings_from",
     "spoken_summary",
     "stored_from",
@@ -170,8 +175,24 @@ def write_handoff(data_dir: Path, settings: object) -> Path:
     from quill.core.storage import write_json_atomic
 
     path = Path(data_dir) / HANDOFF_FILE
-    write_json_atomic(path, {"schema": 1, "dictation": dictation_fields(settings)})
+    shared = {k: v for k, v in dictation_fields(settings).items() if k not in FAMILY_LOCAL_FIELDS}
+    write_json_atomic(path, {"schema": 1, "dictation": shared})
     return path
+
+
+def merge_handoff(own: dict[str, Any] | None, stored: dict[str, Any]) -> dict[str, Any]:
+    """The receiver's dictation settings after taking an editor's hand-off (#2701, #2893).
+
+    The editor's choices arrive, except every field in ``FAMILY_LOCAL_FIELDS``:
+    a consent given in the editor is not a consent here, and strict mode and the
+    working tick are set differently on purpose in the other programs.  Those
+    keep this program's own value (or stay unset, so its default applies).
+    """
+    merged = {k: v for k, v in stored.items() if k not in FAMILY_LOCAL_FIELDS}
+    for name in FAMILY_LOCAL_FIELDS:
+        if own and name in own:
+            merged[name] = own[name]
+    return merged
 
 
 def take_handoff(data_dir: Path) -> dict[str, Any] | None:

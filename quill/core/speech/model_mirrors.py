@@ -409,8 +409,13 @@ def fetch_mirror_archive(
             label=label,
         )
         extract = tmp / "extract"
-        with zipfile.ZipFile(archive) as zf:
-            zf.extractall(extract)
+        from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+        try:
+            with zipfile.ZipFile(archive) as zf:
+                safe_extract_zip(zf, extract)
+        except UnsafeArchiveError as exc:
+            raise ReleaseAssetError(f"{asset.filename} was refused: {exc}") from exc
         source = extract
         if asset.archive_member:
             hits = list(extract.rglob(asset.archive_member))

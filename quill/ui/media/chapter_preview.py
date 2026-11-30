@@ -22,7 +22,6 @@ seek behaviour reaches both.
 
 from __future__ import annotations
 
-import subprocess
 import threading
 from pathlib import Path
 from typing import Any
@@ -140,13 +139,22 @@ class ChapterPreviewPlayer:
             "pcm_s16le",
             "-f",
             "wav",
-            "-",
         ]
+        # A file, not a pipe: the shared runner is text-mode and windowless, and
+        # a raw subprocess.run flashed a console window in the frozen app (#3171).
+        import tempfile
+
+        from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
+
         try:
-            completed = subprocess.run(argv, capture_output=True, timeout=30.0, check=False)
-        except (OSError, subprocess.SubprocessError):
+            with tempfile.TemporaryDirectory(prefix="quill_preview_") as tmp:
+                out = Path(tmp) / "slice.wav"
+                completed = run_ffmpeg([*argv, "-y", str(out)], timeout_seconds=30.0)
+                if not completed.ok or not out.is_file():
+                    return b""
+                return out.read_bytes()
+        except (FfmpegRunError, OSError):
             return b""
-        return completed.stdout if completed.returncode == 0 else b""
 
     def _play(self, wav: bytes, token: int) -> None:
         from quill.platform.sound_player import SoundPlayer

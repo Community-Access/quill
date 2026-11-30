@@ -186,14 +186,36 @@ def save_sections(
     leaves the destination exactly as it was -- either the file gains everything
     asked for or it gains nothing.
     """
-    from quill.core.radio.recording_join import join_recording_parts
-    from quill.core.speech.audio_edit import trim_file
-
     if not collection.sections:
         raise ValueError("There are no sections to save.")
 
+    created_dir = not work_dir.exists()
     work_dir.mkdir(parents=True, exist_ok=True)
     pieces: list[Path] = []
+    try:
+        return _save_into(collection, destination, work_dir, pieces, append)
+    finally:
+        # The pieces include a full copy of the append target; left behind they
+        # silently ate a recording's worth of disk beside the user's files (#2920).
+        for piece in pieces:
+            piece.unlink(missing_ok=True)
+        if created_dir:
+            try:
+                work_dir.rmdir()
+            except OSError:
+                pass  # not empty: it holds something that is not ours
+
+
+def _save_into(
+    collection: SectionCollection,
+    destination: Path,
+    work_dir: Path,
+    pieces: list[Path],
+    append: bool,
+) -> Path:
+    from quill.core.radio.recording_join import join_recording_parts
+    from quill.core.speech.audio_edit import trim_file
+
     if append and destination.exists():
         # The existing file is the first piece, copied rather than appended to,
         # so a failure cannot damage what is already there.
@@ -203,8 +225,8 @@ def save_sections(
 
     for index, section in enumerate(collection.sections, start=1):
         piece = work_dir / f"section{index}{section.source.suffix}"
+        pieces.append(piece)  # listed first, so a failed cut is cleaned up too
         trim_file(section.source, piece, start_ms=section.start_ms, end_ms=section.end_ms)
-        pieces.append(piece)
 
     if len(pieces) == 1:
         pieces[0].replace(destination)

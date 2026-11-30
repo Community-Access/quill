@@ -15,7 +15,6 @@ and is left to the author's judgement.
 from __future__ import annotations
 
 import re
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -175,14 +174,14 @@ def normalize_wav_loudness(path: Path, *, timeout_seconds: float = 1800.0) -> bo
     """
     import tempfile
 
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.ffmpeg import find_ffmpeg
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None or not path.is_file():
         return False
     try:
-        measured_run = run_subprocess_safely(
+        measured_run = run_ffmpeg(
             build_loudnorm_measure_command(ffmpeg, path), timeout_seconds=timeout_seconds
         )
         measured = parse_loudnorm_json(measured_run.stderr or "")
@@ -207,14 +206,14 @@ def normalize_wav_loudness(path: Path, *, timeout_seconds: float = 1800.0) -> bo
                     str(out),
                 ]
             args = _pin_sample_rate(args, wav_sample_rate(path))
-            completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
+            completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
             if completed.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
                 return False
             from quill.core.atomic_io import atomic_copy
 
             atomic_copy(out, path)
         return True
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, FfmpegRunError):
         return False
 
 
@@ -251,17 +250,17 @@ def measure_loudness(path: Path, *, timeout_seconds: float = 600.0) -> LoudnessS
     the UI thread. Returns ``None`` if ffmpeg is missing, the file is absent, or the
     output could not be parsed.
     """
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.ffmpeg import find_ffmpeg
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None or not path.is_file():
         return None
     try:
-        completed = run_subprocess_safely(
+        completed = run_ffmpeg(
             build_volumedetect_command(ffmpeg, path), timeout_seconds=timeout_seconds
         )
-    except OSError:
+    except FfmpegRunError:
         return None
     # volumedetect prints its histogram to stderr; safe_subprocess captures it.
     return parse_volumedetect(completed.stderr or "")
@@ -360,17 +359,19 @@ def parse_noise_floor(output: str) -> float | None:
 
 def measure_noise_floor(path: Path, *, timeout_seconds: float = 1800.0) -> float | None:
     """Noise floor of *path* in dBFS (None when ffmpeg is missing or unreadable)."""
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.ffmpeg import find_ffmpeg
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None or not path.is_file():
         return None
     try:
-        completed = run_subprocess_safely(
-            build_noise_floor_command(ffmpeg, path), timeout_seconds=timeout_seconds
+        completed = run_ffmpeg(
+            build_noise_floor_command(ffmpeg, path),
+            timeout_seconds=timeout_seconds,
+            stderr_limit=64 * 1024 * 1024,  # one RMS line per window: keep them all
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except FfmpegRunError:
         return None
     return parse_noise_floor((completed.stdout or "") + (completed.stderr or ""))
 
@@ -412,17 +413,17 @@ def acx_check_file(path: Path, *, timeout_seconds: float = 1800.0) -> AcxCheck |
     Runs loudnorm in analysis mode (decodes the whole file — background pool
     only) and folds the measurement into pass/fail flags plus recommendations.
     """
+    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
     from quill.core.speech.ffmpeg import find_ffmpeg
-    from quill.stability.safe_subprocess import run_subprocess_safely
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None or not path.is_file():
         return None
     try:
-        completed = run_subprocess_safely(
+        completed = run_ffmpeg(
             build_loudnorm_measure_command(ffmpeg, path), timeout_seconds=timeout_seconds
         )
-    except OSError:
+    except FfmpegRunError:
         return None
     measured = parse_loudnorm_json(completed.stderr or "")
     if measured is None:
