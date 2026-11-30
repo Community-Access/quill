@@ -138,6 +138,16 @@ def prompt_file_search(
         preview_before_replace.SetValue(True)
         root.Add(preview_before_replace, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+    def submit(_event: object) -> None:
+        # A blank Search text must not end the dialog: the message would come
+        # after the form was destroyed and the person would retype every
+        # field (#3694). Stay, say why, and put focus on the field.
+        if not query_ctrl.GetValue().strip():
+            show_message("Search text cannot be blank.", dialog_label, wx.ICON_ERROR | wx.OK)
+            query_ctrl.SetFocus()
+            return
+        dialog.EndModal(wx.ID_OK)
+
     buttons = dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
     if buttons is not None:
         # A StdDialogButtonSizer must be added with wx.EXPAND, not
@@ -147,12 +157,10 @@ def prompt_file_search(
         ok_button = dialog.FindWindowById(wx.ID_OK)
         if ok_button is not None:
             ok_button.SetDefault()
+            ok_button.Bind(wx.EVT_BUTTON, submit)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
     dialog.SetSizerAndFit(root)
-
-    def submit(_event: object) -> None:
-        dialog.EndModal(wx.ID_OK)
 
     query_ctrl.Bind(wx.EVT_TEXT_ENTER, submit)
     if replacement_ctrl is not None:
@@ -166,8 +174,7 @@ def prompt_file_search(
         if show_modal(dialog, dialog_label) != wx.ID_OK:
             return None
         query = query_ctrl.GetValue().strip()
-        if not query:
-            show_message("Search text cannot be blank.", dialog_label, wx.ICON_ERROR | wx.OK)
+        if not query:  # unreachable through the buttons; a test may end the modal itself
             return None
         mode = mode_choice.GetStringSelection()
         options = SearchOptions(

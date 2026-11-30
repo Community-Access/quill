@@ -441,6 +441,27 @@ def test_print_reports_a_real_failure_and_stays_quiet_on_cancel(
     assert win.failures and win.failures[0][0] == "Print failed"
 
 
+def test_cancelling_the_print_dialog_plays_no_started_cue(
+    lite_window, monkeypatch, stub_print_data, wx_app
+):
+    """The 'print started' sound follows the dialog, so Cancel never plays it (#3186)."""
+
+    class _Printer:
+        def __init__(self, *_a, **_k):
+            pass
+
+        def Print(self, *_a, **_k):  # noqa: N802 - wx API shape
+            return False
+
+        def GetLastError(self):  # noqa: N802 - wx API shape
+            return wx.PRINTER_CANCELLED
+
+    monkeypatch.setattr(wx, "Printer", _Printer)
+    win = lite_window("hello")
+    win.cmd_print()
+    assert win.cues == []
+
+
 def test_a_successful_print_announces_the_document_and_cues_twice(
     lite_window, monkeypatch, stub_print_data, wx_app
 ):
