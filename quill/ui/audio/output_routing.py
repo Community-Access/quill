@@ -124,9 +124,13 @@ def set_engine_output_device(engine: object, name: str) -> bool:
     except Exception:  # noqa: BLE001 - a refused device is not a crash
         return False
     reader = getattr(engine, "audio_device", None)
-    if not callable(reader):
+    if reader is None:
         return True  # no readback to check against; the call did not fail
     try:
-        return str(reader()) == name.strip()
+        # libmpv exposes the device as a method, the Windows Media engine as a
+        # property: calling a str raised, which read as "no readback" and so as
+        # success even when the device was refused.
+        current = reader() if callable(reader) else reader
+        return str(current) == name.strip()
     except Exception:  # noqa: BLE001 - no readback is not a failure
         return True

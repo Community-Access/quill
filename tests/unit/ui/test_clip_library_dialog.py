@@ -65,14 +65,64 @@ def test_favorite_toggle_updates_label_and_tag(wx_app, tmp_path: Path) -> None:
     frame.Destroy()
 
 
-def test_remove_deletes_the_selected_entry(wx_app, tmp_path: Path) -> None:
+def _answer(monkeypatch, result: int) -> list[str]:
+    asked: list[str] = []
+
+    def fake(message, caption, style, parent=None, **_k):
+        asked.append(message)
+        return result
+
+    monkeypatch.setattr("quill.ui.dialog_contract.show_message_box", fake)
+    return asked
+
+
+def test_remove_deletes_the_selected_entry(wx_app, tmp_path: Path, monkeypatch) -> None:
+    asked = _answer(monkeypatch, wx.YES)
     dlg, frame, lib = _dialog(wx_app, tmp_path)
     dlg._listbox.SetSelection(0)
     dlg._on_selection_changed(None)
     dlg._on_remove(None)
-    assert len(lib) == 1
+    assert len(lib) == 1 and asked
     dlg.dialog.Destroy()
     frame.Destroy()
+
+
+def test_remove_asks_first_and_no_keeps_the_clip(wx_app, tmp_path: Path, monkeypatch) -> None:
+    _answer(monkeypatch, wx.NO)
+    dlg, frame, lib = _dialog(wx_app, tmp_path)
+    dlg._listbox.SetSelection(0)
+    dlg._on_remove(None)
+    assert len(lib) == 2
+    dlg.dialog.Destroy()
+    frame.Destroy()
+
+
+def test_favorite_and_remove_keep_the_place_in_the_list(
+    wx_app, tmp_path: Path, monkeypatch
+) -> None:
+    """Every handler rebuilt the list and selected row 1: the next Remove hit the wrong clip."""
+    _answer(monkeypatch, wx.YES)
+    library = ClipLibrary(tmp_path)
+    for n in range(6):
+        library.remember(Fragment(markup=f"clip {n}", title=f"Clip {n}"))
+    frame = wx.Frame(None)
+    dlg = ClipLibraryDialog(frame, library)
+    try:
+        dlg._listbox.Deselect(0)  # a multi-select list: clear, then choose
+        dlg._listbox.SetSelection(3)
+        title = dlg._listbox.GetString(3)
+        dlg._on_favorite(None)
+        # Favorites may sort first, so the clip can move; the cursor goes with it.
+        (row,) = dlg._listbox.GetSelections()
+        assert title in dlg._listbox.GetString(row)
+        dlg._listbox.Deselect(row)
+        dlg._listbox.SetSelection(3)
+        dlg._on_remove(None)
+        assert list(dlg._listbox.GetSelections()) == [3]  # the neighbour that took its place
+        assert dlg._listbox.GetCount() == 5
+    finally:
+        dlg.dialog.Destroy()
+        frame.Destroy()
 
 
 def test_promote_calls_the_supplied_callback_with_the_real_index(wx_app, tmp_path: Path) -> None:

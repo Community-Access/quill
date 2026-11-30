@@ -46,9 +46,8 @@ class RulesDialog:
             window._win, title="Rules", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
         root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(
-            wx.StaticText(self.dialog, label=f"&Rules for {lineup.name}:"), 0, wx.LEFT | wx.TOP, 10
-        )
+        shown = lineup.name.replace("&", "&&")  # a name with & is not a mnemonic
+        root.Add(wx.StaticText(self.dialog, label=f"&Rules for {shown}:"), 0, wx.LEFT | wx.TOP, 10)
         self._list = wx.ListBox(self.dialog, size=dip_size(self.dialog, 640, 180))
         self._list.SetName(f"Rules for {lineup.name}")
         self._list.SetHelpText(

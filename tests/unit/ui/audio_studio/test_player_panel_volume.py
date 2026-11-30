@@ -122,3 +122,11 @@ def test_callbacks_fire_on_volume_mute_finished(app) -> None:
     p._on_engine_finished()
     assert finished == [True]
     parent.Destroy()
+
+
+def test_book_position_arrow_keys_move_seconds_not_one_millisecond(app) -> None:
+    """The slider is in milliseconds: with no line size an arrow key nudged 1 ms."""
+    p = _panel(app)
+    p._on_engine_loaded(3_600_000)
+    assert p._position.GetLineSize() == 5_000
+    assert p._position.GetPageSize() == 60_000

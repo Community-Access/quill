@@ -67,3 +67,24 @@ def fill_list(
     setattr(dialog, attr, keys)
     selection = int(listbox.GetSelection())
     return (selection if selection >= 0 else 0), (None if kept else wanted)
+
+
+def confirm_remove(wx: Any, parent: Any, label: str, announce: Any) -> bool:
+    """Ask before deleting a saved place: Delete is one stray key on a drop-down.
+
+    The default answer is No, so Enter and Escape both keep the place; keeping it
+    is said, because a dialog that closes and changes nothing sounds like a fault.
+    """
+    from quill.ui.dialog_contract import show_message_box
+
+    answer = show_message_box(
+        f"Remove {label} from your saved locations?",
+        "Remove Location",
+        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        parent,
+        announce=announce,
+    )
+    if answer != wx.YES:
+        announce("Kept the location.")
+        return False
+    return True

@@ -452,6 +452,8 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, wx.Panel):
 
             self._chapters = clamp_chapters(self._chapters, length_ms)
         self._position.SetRange(0, max(1, length_ms))
+        self._position.SetLineSize(5_000)  # an arrow key was 1 ms: now 5 s,
+        self._position.SetPageSize(60_000)  # and Page Up/Down a minute
         self._sync_enabled()
         resume = getattr(self, "_resume_ms", 0)
         if 0 < resume < length_ms and self._engine is not None:

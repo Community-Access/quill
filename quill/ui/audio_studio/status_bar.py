@@ -178,7 +178,7 @@ class StudioStatusBar:
     # -- navigation and activation --------------------------------------------
 
     def _button_label(self, spec: CellSpec) -> str:
-        value = spec.text()
+        value = spec.text().replace("&", "&&")  # a literal ampersand, not a mnemonic
         return f"{spec.name}: {value}" if value else spec.name
 
     def _button_name(self, spec: CellSpec) -> str:
@@ -262,16 +262,10 @@ class StudioStatusBar:
 
     def _on_cell_focus(self, event: Any, spec: CellSpec) -> None:
         self._active_index = self._cell_index(spec)
-        entering = self._entering
+        # No announcement: the button's own name already carries "<cell>, <value>",
+        # and the reader speaks that on focus (GATE-13) -- saying it again doubled it.
         self._entering = False
-        self._announce_cell(spec, with_region=entering)
         event.Skip()
-
-    def _announce_cell(self, spec: CellSpec, *, with_region: bool) -> None:
-        value = spec.text()
-        prefix = "Status bar, " if with_region else ""
-        message = f"{prefix}{spec.name}, {value}" if value else f"{prefix}{spec.name}"
-        _call(self._host, "_announce", message)
 
     def _on_key_down(self, event: Any, spec: CellSpec) -> None:
         wx = self._wx

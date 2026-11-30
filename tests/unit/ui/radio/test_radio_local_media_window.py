@@ -248,3 +248,24 @@ def test_the_item_menu_offers_paste_only_when_something_is_held(app, tmp_path: P
     letters = [label[label.index("&") + 1].lower() for _verb, label in menus.ITEM_POPUP if label]
     assert len(letters) == len(set(letters)), "the item menu's access keys are unique"
     window._win.Destroy()
+
+
+def test_the_empty_greeting_does_nothing_once_the_window_is_gone(app, monkeypatch) -> None:
+    """The 600 ms timers fire after a short visit: a closed window must not be touched."""
+    from quill.ui.radio import local_media_window as lmw
+
+    spoken: list[str] = []
+    monkeypatch.setattr(lmw.ui, "announce", lambda _host, text: spoken.append(text))
+    later: list[object] = []
+    window = _window(_Host(LocalMediaLibrary()))
+    monkeypatch.setattr(window._wx, "CallLater", lambda _ms, fn: later.append(fn))
+    window._greet()
+    assert len(later) == 1
+    later[0]()
+    assert spoken == [lmw.EMPTY_SENTENCE]
+    window._win.Destroy()
+    window._win = None  # a destroyed window is falsy; so is a dropped one
+    spoken.clear()
+    window._greet()  # must not raise on the dead window
+    later[0]()
+    assert spoken == []

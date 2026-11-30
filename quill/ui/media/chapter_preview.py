@@ -73,7 +73,7 @@ class ChapterPreviewPlayer:
             token = self._token
 
         def _work() -> None:
-            wav = self._cut(int(from_ms), span)
+            wav = self._cut(int(from_ms), span, token)
             # A second Preview press while the first was still cutting wins; the
             # earlier one is discarded rather than played late over the top.
             with self._lock:
@@ -108,7 +108,7 @@ class ChapterPreviewPlayer:
 
     # -- internals -------------------------------------------------------- #
 
-    def _cut(self, from_ms: int, span_ms: int) -> bytes:
+    def _cut(self, from_ms: int, span_ms: int, token: int | None = None) -> bytes:
         """The requested slice as WAV bytes, or ``b""``.
 
         ``-ss`` before ``-i`` so ffmpeg seeks rather than decoding from the top:
@@ -144,13 +144,19 @@ class ChapterPreviewPlayer:
         # a raw subprocess.run flashed a console window in the frozen app (#3171).
         import tempfile
 
-        from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
+        from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg_cancellable
+
+        def superseded() -> bool:
+            # A later Preview press, or Stop, bumps the token: stop decoding at once.
+            return token is not None and token != self._token
 
         try:
             with tempfile.TemporaryDirectory(prefix="quill_preview_") as tmp:
                 out = Path(tmp) / "slice.wav"
-                completed = run_ffmpeg([*argv, "-y", str(out)], timeout_seconds=30.0)
-                if not completed.ok or not out.is_file():
+                completed = run_ffmpeg_cancellable(
+                    [*argv, "-y", str(out)], timeout_seconds=30.0, cancelled=superseded
+                )
+                if completed is None or not completed.ok or not out.is_file():
                     return b""
                 return out.read_bytes()
         except (FfmpegRunError, OSError):

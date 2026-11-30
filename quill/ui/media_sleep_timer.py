@@ -29,7 +29,7 @@ from collections.abc import Callable
 import wx
 
 from quill.ui.podcasts.player_controller import PodcastPlayerController, PodcastPlayerState
-from quill.ui.radio.playback_state import RadioPlayerState
+from quill.ui.radio.playback_state import RESTARTABLE_STATES
 from quill.ui.radio.player_controller import RadioPlayerController
 
 #: Fade gently over the final stretch of the countdown, not the whole thing.
@@ -146,14 +146,10 @@ class SleepTimerController:
     def _active_controllers(self) -> list[tuple[str, object]]:
         pairs: list[tuple[str, object]] = []
         radio = self._get_radio_controller()
-        if radio is not None and radio.state.state in (
-            RadioPlayerState.PLAYING,
-            # A stall is not an exit. Without this, a sleep timer that came due
-            # while the stream was rebuffering would find no radio to stop and
-            # leave it playing all night.
-            RadioPlayerState.BUFFERING,
-            RadioPlayerState.PAUSED,
-        ):
+        # Every state with a station on the air or on its way to it: a stall is not
+        # an exit, and neither is a reconnect or a first connect. A timer that came
+        # due then found no radio to stop and left it playing all night.
+        if radio is not None and radio.state.state in RESTARTABLE_STATES:
             pairs.append(("radio", radio))
         podcast = self._get_podcast_controller()
         if podcast is not None and podcast.state.state in (

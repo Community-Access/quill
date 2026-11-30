@@ -209,3 +209,20 @@ def test_a_book_moved_to_a_folder_is_followed_there(app) -> None:
     build_library_tree(tree, state)
     assert _here(tree) == (("folder", "Fiction"), ("book", "a"))
     frame.Destroy()
+
+
+def test_the_shape_recorder_tags_rows_without_rewriting_the_list() -> None:
+    """A library refresh was quadratic in books: every SetItemData rebuilt every row."""
+    from quill.ui.audio_studio.library_tree import _Shape
+
+    shape = _Shape()
+    root = shape.AddRoot("root")
+    shape.SetItemData(root, ("root", ""))
+    items = []
+    for n in range(20_000):
+        item = shape.AppendItem(root, f"book {n}")
+        shape.SetItemData(item, ("book", str(n)))
+        items.append(item)
+    assert shape.rows[0] == (("root", ""), ("book", "0"), "book 0")
+    assert shape.rows[-1] == (("root", ""), ("book", "19999"), "book 19999")
+    assert len(shape.rows) == 20_000

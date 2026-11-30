@@ -315,11 +315,12 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
         cursor = None if select is not None else self.focused_ref()
         old_rows = self._items.GetFirstSelected()
         self._fill_items(lineup)
-        rows = [self._visible.index(ref) for ref in keep if ref in self._visible]
+        position = {ref: index for index, ref in enumerate(self._visible)}  # not .index() per row
+        rows = [position[ref] for ref in keep if ref in position]
         if not rows and keep and self._visible:
             rows = [min(max(old_rows, 0), len(self._visible) - 1)]  # the row that took its place
         # The cursor stays on the row it was on, not the first selected (review M3).
-        focus_row = self._visible.index(cursor) if cursor in self._visible else None
+        focus_row = position.get(cursor) if cursor is not None else None
         self._select_rows(rows, focus_row=focus_row)
         self._show_state(focus)
         self._update_status(lineup)
@@ -337,12 +338,14 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
             presence, facts = self.facts_for(row.ref)
             wanted.append(describe.row_text(row, facts, presence))
         name = lineup.name if lineup is not None else ""
-        label = f"I&tems in {name}:" if name else "I&tems:"
+        shown = name.replace("&", "&&")  # a name with & is not a mnemonic
+        label = f"I&tems in {shown}:" if name else "I&tems:"
         if lineup is not None and not lineup.rows:
-            label = f"I&tems in {name} (empty):"
+            label = f"I&tems in {shown} (empty):"
         if self._items_label.GetLabel() != label:
             self._items_label.SetLabel(label)
-            self._items.SetName(label.replace("&", "").rstrip(":"))
+            plain = label.replace("&&", "\x00").replace("&", "").replace("\x00", "&")
+            self._items.SetName(plain.rstrip(":"))
         old = len(self._row_text)
         # Only rows whose words changed are rewritten: rewriting an unchanged row
         # makes some readers re-announce it, and the cursor must not twitch.
@@ -358,9 +361,10 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
 
     def _select_rows(self, rows: list[int], *, focus_row: int | None = None) -> None:
         count = self._items.GetItemCount()
+        wanted = set(rows)
         row = self._items.GetFirstSelected()
         while row >= 0:
-            if row not in rows:
+            if row not in wanted:
                 self._items.Select(row, False)
             row = self._items.GetNextSelected(row)
         for row in rows:

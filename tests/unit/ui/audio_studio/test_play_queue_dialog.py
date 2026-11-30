@@ -45,3 +45,28 @@ def test_dialog_focusable_controls_have_names(app) -> None:
         assert close is not None and close.GetLabel()
     finally:
         dlg.Destroy()
+
+
+def _queue_dialog(monkeypatch, answer: int):
+    asked: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.audio_studio.play_queue_dialog.show_message_box",
+        lambda message, *a, **k: asked.append(message) or answer,
+    )
+    q = PlayQueue()
+    q.entries = [QueueEntry("a", "A"), QueueEntry("b", "B")]
+    return PlayQueueDialog(None, q), q, asked
+
+
+def test_clear_queue_asks_first_and_no_keeps_every_book(app, monkeypatch) -> None:
+    dlg, q, asked = _queue_dialog(monkeypatch, wx.NO)
+    dlg._on_clear(None)
+    assert len(q.entries) == 2 and "2 books" in asked[0]
+    dlg.Destroy()
+
+
+def test_clear_queue_empties_it_once_confirmed(app, monkeypatch) -> None:
+    dlg, q, _asked = _queue_dialog(monkeypatch, wx.YES)
+    dlg._on_clear(None)
+    assert q.entries == []
+    dlg.Destroy()

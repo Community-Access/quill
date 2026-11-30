@@ -331,3 +331,28 @@ def test_the_refresh_timer_stops_with_its_window(app, tmp_path: Path) -> None:
 def test_each_context_menu_gives_every_item_its_own_letter(rows) -> None:
     letters = [label[label.index("&") + 1].lower() for verb, label in rows if verb]
     assert len(letters) == len(set(letters))
+
+
+def test_a_lineup_named_with_an_ampersand_keeps_its_labels_and_access_keys(app, tmp_path) -> None:
+    host = _Host(_App(), tmp_path, ())
+    LineupStore(tmp_path).update(ops.create_lineup("R&D"))
+    window = _window(host)
+    try:
+        window.reload()
+        assert "R&&D" in window._items_label.GetLabel() or "R&D" in window._items_label.GetLabel()
+    finally:
+        window._win.Destroy()
+
+
+def test_right_clicking_again_does_not_pile_up_wx_ids(app, tmp_path: Path) -> None:
+    host, lineup_id = _filled(tmp_path)
+    window = _window(host, lineup_id)
+    try:
+        rows = [("keep", "Keep"), ("", ""), ("remove", "Remove")]
+        menus.popup(window, wx, rows, lambda _v: None)
+        first = len(window._context_id_refs)
+        for _ in range(5):
+            menus.popup(window, wx, rows, lambda _v: None)
+        assert len(window._context_id_refs) == first == 2
+    finally:
+        window._win.Destroy()

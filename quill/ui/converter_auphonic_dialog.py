@@ -561,6 +561,20 @@ class AuphonicWaitingDialog(wx.Dialog):
         index = self._list.GetSelection()
         if index == wx.NOT_FOUND or not 0 <= index < len(self._records):
             return
+        # This is the only local pointer to a production Auphonic already accepted:
+        # forgetting it by a stray Alt+D meant results could no longer be fetched.
+        from quill.ui.dialog_contract import show_message_box
+
+        answer = show_message_box(
+            "Forget this waiting production? It stays in your Auphonic account, but "
+            "Quill Converter will no longer offer to fetch its results. "
+            + self._records[index].describe(),
+            "Forget Production",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.YES:
+            return
         record = self._records.pop(index)
         self._dismiss(record)
         self._reload()

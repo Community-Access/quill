@@ -640,7 +640,7 @@ class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, PlayerSave
                 self._sync_save_button()
                 self._say_saved(done_message, where)
 
-            self._run_background(title, work, on_success)
+            self._run_background(title, work, self._live(on_success))
             return
         try:
             work()
@@ -870,7 +870,7 @@ class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, PlayerSave
                 self._announce(
                     str(_("Could not measure the book against ACX; check ffmpeg is installed."))
                 )
-                AcxResultDialog(self, check=None).ShowModal()
+                self._show_result(AcxResultDialog(self, check=None))
                 return
             assert isinstance(result, AcxCheck)
             self._announce(
@@ -880,10 +880,10 @@ class ChapterWorkbenchDialog(SilenceProposalMixin, ChapterEditsMixin, PlayerSave
                     )
                 )
             )
-            AcxResultDialog(self, check=result).ShowModal()
+            self._show_result(AcxResultDialog(self, check=result))
 
         if self._run_background is not None:
-            self._run_background(str(_("Checking against ACX")), work, on_success)
+            self._run_background(str(_("Checking against ACX")), work, self._live(on_success))
             return
         try:
             on_success(work())

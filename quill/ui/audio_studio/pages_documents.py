@@ -1009,7 +1009,7 @@ class OutputPage(StudioPage):
             "Blank (the default) uses the system temp folder -- point it at a "
             "roomier drive if that one is tight."
         )
-        tmp_browse = wx.Button(self, label=_("Browse temp&..."))
+        tmp_browse = wx.Button(self, label=_("Browse te&mp..."))
         tmp_browse.SetHelpText("Picks the temporary-files folder with the system folder chooser.")
         tmp_browse.Bind(wx.EVT_BUTTON, self._on_browse_temp)
         tmp_row.Add(self.temp_folder, 1, wx.EXPAND | wx.RIGHT, 6)
