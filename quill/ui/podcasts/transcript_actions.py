@@ -232,6 +232,9 @@ def fetch_then(host: Any, show: Any, episode: Any, consume: object) -> None:
         return text
 
     def _on_success(_op: str, text: str) -> None:
+        if not str(text or "").strip():
+            host._wx.CallAfter(host._announce, "That transcript has no text to use.")
+            return
         host._wx.CallAfter(consume, text)
 
     def _on_failure(_op: str, error: object) -> None:

@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from quill.core.menu_text import escape_mnemonic
 from quill.core.paths import app_data_dir
 from quill.core.sound_events import SoundEvent
 from quill.ui.main_frame_radio_callbacks import RadioCallbacksMixin
@@ -1224,6 +1225,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
             item_id = wx.NewIdRef()
             favorite = self._radio_favorites.find(station.station_uuid or station.stream_url)
             label = favorite.display_label if favorite is not None else station.display_name
+            label = escape_mnemonic(label)
             if position <= 9:
                 label = f"{label}\tAlt+Shift+{position}"
             sub.Append(item_id, label)

@@ -474,8 +474,8 @@ class ConvertAudioDialog(wx.Dialog):
         set_accessible_name(self._conflict, "On conflict")
         self._conflict.SetHelpText(
             "What happens when a converted file already exists at the "
-            "destination: skip it (the default, which also makes re-runs "
-            "resume), rename to keep both, or overwrite it."
+            "destination: rename to keep both (the default, which never "
+            "overwrites), skip it so a re-run resumes, or overwrite it."
         )
         sizer.Add(self._conflict, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 

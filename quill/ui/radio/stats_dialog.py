@@ -120,6 +120,8 @@ class RadioStatsDialog:
             finally:
                 wx.TheClipboard.Close()
             self._announce("Copied.")
+        else:
+            self._announce("Could not copy: the clipboard is in use by another program.")
 
     def _export(self) -> None:
         wx = self._wx

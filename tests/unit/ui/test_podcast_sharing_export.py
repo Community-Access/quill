@@ -109,7 +109,10 @@ def test_show_in_explorer_launches_the_shared_reveal_command(
     audio = tmp_path / "ep1.mp3"
     audio.write_bytes(b"audio")
     launched: list[list[str]] = []
-    monkeypatch.setattr("subprocess.Popen", lambda argv, **_k: launched.append(argv))
+    monkeypatch.setattr(
+        "quill.stability.safe_subprocess.run_subprocess_safely",
+        lambda argv, **_k: launched.append(argv),
+    )
     announced: list[str] = []
 
     assert (
@@ -122,7 +125,10 @@ def test_show_in_explorer_launches_the_shared_reveal_command(
 
 def test_a_streamed_episode_has_no_file_to_show(monkeypatch: pytest.MonkeyPatch) -> None:
     launched: list[list[str]] = []
-    monkeypatch.setattr("subprocess.Popen", lambda argv, **_k: launched.append(argv))
+    monkeypatch.setattr(
+        "quill.stability.safe_subprocess.run_subprocess_safely",
+        lambda argv, **_k: launched.append(argv),
+    )
     announced: list[str] = []
 
     assert reveal_episode_in_file_manager(_episode(), announce=announced.append) is False
@@ -134,7 +140,10 @@ def test_a_download_deleted_behind_our_back_is_reported(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     launched: list[list[str]] = []
-    monkeypatch.setattr("subprocess.Popen", lambda argv, **_k: launched.append(argv))
+    monkeypatch.setattr(
+        "quill.stability.safe_subprocess.run_subprocess_safely",
+        lambda argv, **_k: launched.append(argv),
+    )
     announced: list[str] = []
     missing = tmp_path / "gone.mp3"
 

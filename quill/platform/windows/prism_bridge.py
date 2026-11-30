@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import queue as _queue
 import sys
 import threading
 import time as _time
@@ -163,15 +164,60 @@ def flush_tts_for_tests(timeout: float = 2.0) -> None:
 
 # SAPI SpVoice.Speak flag: treat the text as plain, not XML markup (#doc-content).
 _SVSF_IS_NOT_XML = 16
+# SpVoice.Speak flag: cut off whatever this voice is still saying first.
+_SVSF_PURGE_BEFORE_SPEAK = 2
+# Routine messages older than this many are dropped when a newer one arrives:
+# speech that lags far behind the keystrokes that caused it is worse than none.
+_TTS_STALE_ROUTINE_CAP = 3
 
-from quill.platform.windows.tts_queue import (  # noqa: E402
-    _SVSF_PURGE_BEFORE_SPEAK,
-    _enqueue_tts,
-    _tts_queue,
-)
-
+# Bound the queue so a wedged/slow SAPI worker cannot let announcements pile up
+# without limit (each is a live document-derived string). When full we drop the
+# oldest queued announcement rather than block the UI thread — the newest status
+# is the one worth speaking.
+_TTS_QUEUE_MAXSIZE = 128
+_tts_queue: _queue.Queue[str | tuple[str, bool] | None] = _queue.Queue(maxsize=_TTS_QUEUE_MAXSIZE)
 _tts_worker_started = False
 _tts_worker_lock = threading.Lock()
+
+
+def _drain_tts(keep: int) -> None:
+    """Drop the oldest pending messages until at most *keep* are left."""
+    while _tts_queue.qsize() > keep:
+        try:
+            dropped = _tts_queue.get_nowait()
+        except _queue.Empty:
+            return
+        if dropped is None:  # the stop sentinel is never discarded
+            _tts_queue.put_nowait(None)
+            return
+        _tts_queue.task_done()
+
+
+def _enqueue_tts(message: str, interrupt: bool = False) -> None:
+    """Queue *message* for the worker, dropping the oldest item when full.
+
+    An *interrupt* message (``force_speech``) replaces everything still waiting
+    and purges the voice before it speaks; a routine one leaves only a few stale
+    neighbours, so a burst of status messages never plays out minutes late.
+    """
+    item: str | tuple[str, bool] = message
+    if interrupt:
+        _drain_tts(0)
+        item = (message, True)
+    else:
+        _drain_tts(_TTS_STALE_ROUTINE_CAP - 1)
+    message = item  # type: ignore[assignment]
+    while True:
+        try:
+            _tts_queue.put_nowait(message)
+            return
+        except _queue.Full:
+            try:
+                _tts_queue.get_nowait()
+                _tts_queue.task_done()
+            except _queue.Empty:
+                # Drained concurrently between the Full and here; retry the put.
+                continue
 
 
 def _ensure_tts_worker() -> None:
@@ -202,11 +248,10 @@ def _tts_worker_loop() -> None:
     global _tts_voice
     _tts_voice = _build_tts_voice()
     while True:
-        item = _tts_queue.get()
-        if item is None:
+        msg = _tts_queue.get()
+        if msg is None:
             _tts_queue.task_done()
             break
-        msg, urgent = item
         if _screen_reader_active():
             # A reader started while this message waited: never speak over it,
             # and drop what is still queued (it is stale by now).
@@ -215,6 +260,9 @@ def _tts_worker_loop() -> None:
         if _tts_voice is None:
             _tts_voice = _build_tts_voice()
         voice = _tts_voice
+        interrupt = False
+        if isinstance(msg, tuple):
+            msg, interrupt = msg
         if voice is not None:
             try:
                 # Synchronous Speak on this dedicated worker thread; the queue
@@ -223,10 +271,7 @@ def _tts_worker_loop() -> None:
                 # content and may begin with '<'. The default (0) makes SAPI
                 # parse them as XML markup, so a line like "<tag>" would be
                 # swallowed or mis-spoken; this flag forces plain-text speaking.
-                voice.Speak(
-                    msg,
-                    _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if urgent else 0),
-                )
+                voice.Speak(msg, _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if interrupt else 0))
             except Exception:  # noqa: BLE001
                 pass
         _tts_queue.task_done()
@@ -413,10 +458,7 @@ class AnnouncementEngine:
                 # it on the caller (the UI thread) would block for that long on
                 # the first announcement of the session.
                 _ensure_tts_worker()
-                if force_speech:
-                    _enqueue_tts(message, urgent=True)
-                else:
-                    _enqueue_tts(message)
+                _enqueue_tts(message, interrupt=force_speech)
                 self._state = replace(
                     self._state,
                     active_backend="speech",

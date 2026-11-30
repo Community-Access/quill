@@ -174,7 +174,7 @@ class SearchEverywhereDialog:
 
     def _on_recent_picked(self, event: object) -> None:
         """Run a search the listener has run before."""
-        index = int(getattr(event, "GetSelection", lambda: -1)() or -1)
+        index = int(getattr(event, "GetSelection", lambda: -1)())
         if not (0 <= index < len(self._recent)):
             return
         query = self._recent[index]
@@ -206,3 +206,7 @@ class SearchEverywhereDialog:
         if 0 <= index < len(self._results):
             self._result = self._results[index]
             self.dialog.EndModal(self._wx.ID_OK)
+            return
+        self._announce(
+            "Choose a result first." if self._results else "There are no results to go to yet."
+        )

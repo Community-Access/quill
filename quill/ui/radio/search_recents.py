@@ -50,7 +50,7 @@ class RecentSearchesMixin:
         would be left holding the sentence "jazz, tagged blues, in France",
         which is not a station name and finds nothing.
         """
-        index = int(getattr(event, "GetSelection", lambda: -1)() or -1)
+        index = int(getattr(event, "GetSelection", lambda: -1)())
         if not (0 <= index < len(self._recent_searches)):
             return
         query = self._recent_searches[index]

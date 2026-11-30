@@ -36,6 +36,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.menu_text import escape_mnemonic
+
 __all__ = [
     "DEFAULT_LIMIT",
     "LIMIT_MAX",
@@ -175,7 +177,10 @@ def menu_label(index: int, path: str | Path, *, pinned: bool = False) -> str:
     apart without the whole path being read before the name.
     """
     target = Path(path)
-    text = f"{target.name}  ({target.parent})" + (", pinned" if pinned else "")
+    # A file called "R&D.txt" must read "R&D.txt", not "RD.txt" with a stray access key.
+    text = f"{escape_mnemonic(target.name)}  ({escape_mnemonic(str(target.parent))})" + (
+        ", pinned" if pinned else ""
+    )
     if index <= NUMBERED:
         return f"&{index} {text}\tAlt+Shift+{index}"
     return text

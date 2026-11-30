@@ -148,7 +148,7 @@ class TranslatedSpeechExportDialog:
         remove.Bind(wx.EVT_BUTTON, lambda _e: self._on_remove())
         rm_row.Add(remove, 0, wx.RIGHT, 6)
         rm_row.Add(
-            wx.StaticText(self.dialog, label="Trans&late with:"), 0, wx.ALIGN_CENTER_VERTICAL
+            wx.StaticText(self.dialog, label="&Translate with:"), 0, wx.ALIGN_CENTER_VERTICAL
         )
         self._provider = wx.Choice(
             self.dialog, choices=["AI provider (cloud)", "LibreTranslate (local)"]

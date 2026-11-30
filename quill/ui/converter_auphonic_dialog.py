@@ -295,7 +295,9 @@ class AuphonicDialog(wx.Dialog):
 
         single = len(self._files) == 1 or self._mode.GetSelection() == 1
         source = self._source_chapters if len(self._files) == 1 else ()
-        self._extras = edit_tags(self, self._extras, single, source, self._show_modal, self._refuse)
+        self._extras = edit_tags(
+            self, self._extras, single, source, self._show_modal, self._refuse, self._announce
+        )
 
     def edit_more(self) -> None:
         """More Auphonic Options; OK keeps them for this submission."""

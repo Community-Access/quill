@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from quill.core.menu_text import escape_mnemonic
 from quill.core.paths import app_data_dir
 from quill.ui.main_frame_podcast_acquisition import PodcastAcquisitionMixin
 from quill.ui.main_frame_podcast_dialogs import PodcastDialogsMixin
@@ -398,10 +399,10 @@ class PodcastsMixin(
         if not played:
             return
         sub = wx.Menu()
-        for entry in played:
+        for number, entry in enumerate(played, start=1):
             item_id = wx.NewIdRef()
-            label = f"{entry.episode_title} ({entry.show_title})"
-            sub.Append(item_id, label)
+            label = escape_mnemonic(f"{entry.episode_title} ({entry.show_title})")
+            sub.Append(item_id, f"&{number} {label}" if number <= 9 else label)
             sub.Bind(
                 wx.EVT_MENU,
                 lambda _e, e=entry: self._play_recent_podcast_entry(e),

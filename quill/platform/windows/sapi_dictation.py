@@ -150,14 +150,37 @@ def _pick(tokens: Any, wanted: str) -> Any:
     31 characters and Windows speech does not.
     """
     wanted_name = wanted.strip().lower()
-    for index in range(int(tokens.Count)):
-        token = tokens.Item(index)
+    found = [tokens.Item(index) for index in range(int(tokens.Count))]
+    # An exact id or name first, across every token: a generic device named just
+    # "Microphone" must not win by being listed first.
+    for token in found:
         if str(token.Id) == wanted:
             return token
+    for token in found:
+        if wanted_name and str(token.GetDescription()).strip().lower() == wanted_name:
+            return token
+    prefixed = [
+        token
+        for token in found
+        if _prefix_match(str(token.GetDescription()).strip().lower(), wanted_name)
+    ]
+    # A prefix is only trusted when the shorter side is long enough to be a
+    # specific device, or when it picks exactly one.
+    if len(prefixed) == 1:
+        return prefixed[0]
+    for token in prefixed:
         name = str(token.GetDescription()).strip().lower()
-        if name and wanted_name and (name.startswith(wanted_name) or wanted_name.startswith(name)):
+        if min(len(name), len(wanted_name)) >= _MIN_PREFIX:
             return token
     return None
+
+
+#: The shortest name a prefix match is trusted on when several devices match.
+_MIN_PREFIX = 20
+
+
+def _prefix_match(name: str, wanted: str) -> bool:
+    return bool(name and wanted and (name.startswith(wanted) or wanted.startswith(name)))
 
 
 #: Windows' language ids (LCIDs, hexadecimal, as SAPI's ``Language`` attribute

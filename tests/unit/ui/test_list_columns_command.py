@@ -103,10 +103,24 @@ def test_a_save_that_fails_still_applies_for_this_session(
     monkeypatch.setattr("quill.core.radio.list_columns.save_radio_column_layouts", _explode)
     host = _Host()
     radio_command.open_list_columns(host)
-    # It still says it happened, because for this session it did: the cache is
-    # dropped either way, and refusing to apply a layout somebody just chose
-    # because it could not be written is the worse of the two failures.
-    assert host.said == ["Columns saved."]
+    # The layout still applies for this session (the cache is dropped either
+    # way: refusing a layout somebody just chose because it could not be written
+    # is the worse failure), but the spoken result must not claim it was saved.
+    assert host.said == ["Columns changed for this session, but could not be saved."]
+
+
+def test_cast_save_failure_is_not_reported_as_saved(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_dialog(monkeypatch, ColumnLayouts.defaults(CAST_SURFACES))
+
+    def _explode(*_args: object, **_kwargs: object) -> None:
+        raise OSError("the disk said no")
+
+    monkeypatch.setattr("quill.core.podcasts.list_columns.save_podcast_column_layouts", _explode)
+    host = _Host()
+    cast_command.open_list_columns(host)
+    assert host.said == ["Columns changed for this session, but could not be saved."]
 
 
 def test_cast_rebuilds_its_manager_when_one_is_open(

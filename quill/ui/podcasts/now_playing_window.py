@@ -485,7 +485,6 @@ class NowPlayingWindow:
             controller.set_volume(int(self._volume.GetValue()))
         except Exception:  # noqa: BLE001
             return
-        self._host._announce(f"Volume {int(self._volume.GetValue())}")
         refresh = getattr(self._host, "_refresh_statusbar", None)
         if callable(refresh):
             refresh()

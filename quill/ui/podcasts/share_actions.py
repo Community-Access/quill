@@ -47,11 +47,13 @@ def copy_show_link(show: PodcastShow, *, announce: Callable[[str], None]) -> boo
     if not show.feed_url:
         announce(f"{show.title} has no feed address to copy -- it is a local podcast.")
         return False
-    if wx.TheClipboard.Open():
-        try:
-            wx.TheClipboard.SetData(wx.TextDataObject(show.feed_url))
-        finally:
-            wx.TheClipboard.Close()
+    if not wx.TheClipboard.Open():
+        announce("Could not copy: the clipboard is in use by another program.")
+        return False
+    try:
+        wx.TheClipboard.SetData(wx.TextDataObject(show.feed_url))
+    finally:
+        wx.TheClipboard.Close()
     announce(f"Copied the feed link for {show.title}")
     return True
 
@@ -64,9 +66,7 @@ def reveal_episode_in_file_manager(
     Only meaningful once the episode is on disk; a streamed episode has no
     file to show, and saying so is better than opening an unrelated folder.
     """
-    import subprocess
-
-    from quill.core.file_manager import reveal_command
+    from quill.core.file_manager import reveal_in_file_manager
 
     if not episode.downloaded_path:
         announce("That episode is not downloaded, so there is no file to show.")
@@ -76,7 +76,7 @@ def reveal_episode_in_file_manager(
         announce("The downloaded file is no longer there. Download it again to get it back.")
         return False
     try:
-        subprocess.Popen(reveal_command(path))  # noqa: S603
+        reveal_in_file_manager(path)
     except OSError as error:  # noqa: BLE001 - reported, never raised at a menu
         announce(f"Could not open the file manager: {error}")
         return False

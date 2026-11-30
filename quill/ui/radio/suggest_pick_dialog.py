@@ -142,7 +142,9 @@ class _SuggestDialog:
         grid.Add(wx.StaticText(self.dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         style = wx.TE_MULTILINE if multiline else 0
         control = wx.TextCtrl(
-            self.dialog, style=style, size=(dip(self.dialog, 340), 66 if multiline else -1)
+            self.dialog,
+            style=style,
+            size=(dip(self.dialog, 340), dip(self.dialog, 66) if multiline else -1),
         )
         control.SetName(help_text)
         control.SetHelpText(help_text)
