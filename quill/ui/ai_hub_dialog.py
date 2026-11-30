@@ -470,7 +470,7 @@ class AIHubDialog:
             return ""
 
     def _on_save_auphonic_token(self, _event: object) -> None:
-        self._persist_auphonic_token()
+        AIHubDialog._persist_auphonic_token(self)
 
     def _persist_auphonic_token(self) -> bool:
         token = str(self._auphonic_token_ctrl.GetValue()).strip()
@@ -562,7 +562,7 @@ class AIHubDialog:
         self._services_status.SetLabel(str(status))
 
     def _on_save_services(self, _event: object) -> None:
-        self._persist_services()
+        AIHubDialog._persist_services(self)
 
     def _persist_services(self) -> bool:
         """Save the Services tab's Datalab fields; False when it refused (bad endpoint)."""
@@ -596,7 +596,7 @@ class AIHubDialog:
             )
         else:
             self._announce(str(_("Datalab service settings saved.")))
-        self._services_saved = self._services_snapshot()
+        self._services_saved = self._services_values()
         self._refresh_services_status()
         return True
 
