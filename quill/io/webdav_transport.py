@@ -35,6 +35,7 @@ from urllib.request import Request
 
 from quill.core.net import verified_ssl_context
 from quill.core.remote_sites import RemoteSite
+from quill.core.safe_redirect import keep_credentials_here
 from quill.core.safe_xml import Element as _SafeElement
 from quill.core.safe_xml import UnsafeXMLError as _SafeXmlError
 from quill.io.remote_transport import (
@@ -116,7 +117,9 @@ class WebDavTransport(RemoteTransport):
             merged_headers["Authorization"] = self._auth_header
         if headers:
             merged_headers.update(headers)
-        request = Request(url, data=body, method=method, headers=merged_headers)
+        request = keep_credentials_here(
+            Request(url, data=body, method=method, headers=merged_headers)
+        )
         try:
             response = urllib.request.urlopen(
                 request,
@@ -196,7 +199,9 @@ class WebDavTransport(RemoteTransport):
         *,
         progress: ProgressCallback | None = None,
     ) -> DownloadResult:
-        request = Request(self._url_for(remote_path), headers=self._common_headers())
+        request = keep_credentials_here(
+            Request(self._url_for(remote_path), headers=self._common_headers())
+        )
         start = time.monotonic()
         try:
             response = urllib.request.urlopen(

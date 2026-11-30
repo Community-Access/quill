@@ -75,7 +75,7 @@ def wire(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
             "url": request.full_url,
             "method": request.get_method(),
             "type": request.headers.get("Content-type", ""),
-            "auth": request.headers.get("Authorization", ""),
+            "auth": request.get_header("Authorization", ""),
             "body": data,
         })
         return _Response(json.dumps({"data": {"uuid": "Abc123XYZ"}}).encode())

@@ -30,6 +30,7 @@ from typing import BinaryIO
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
+from quill.core.safe_redirect import keep_credentials_here
 
 API_BASE = "https://auphonic.com/api"
 #: Windows Credential Manager target for the user's Auphonic API token.
@@ -179,7 +180,7 @@ def _request(
         # required when the body has no len().
         headers["Content-Length"] = str(len(data))
         body = _ProgressReader(data, on_bytes, is_cancelled)
-    request = urllib.request.Request(url, data=body, headers=headers)
+    request = keep_credentials_here(urllib.request.Request(url, data=body, headers=headers))
     from quill.core.net import verified_ssl_context
 
     context = verified_ssl_context()
