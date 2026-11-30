@@ -150,7 +150,12 @@ class S3Transport(RemoteTransport):
             try:
                 response = client.get_object(Bucket=bucket, Key=key)
             except _boto_not_found() as exc:
-                raise RemoteNotFoundError(f"s3://{bucket}/{key} not found") from exc
+                code = _boto_error_code(exc)
+                if code in _NOT_FOUND_CODES:
+                    raise RemoteNotFoundError(f"s3://{bucket}/{key} not found") from exc
+                if code in _DENIED_CODES:
+                    raise RemoteAuthError(f"S3 GET denied: {exc}") from exc
+                raise RemoteTransportError(f"S3 GET failed: {exc}") from exc
             except _boto_auth_error() as exc:
                 raise RemoteAuthError(f"S3 GET denied: {exc}") from exc
             except _boto_other_error() as exc:
@@ -286,6 +291,25 @@ def _boto_not_found() -> tuple[type[BaseException], ...]:
         return ()
 
 
+_NOT_FOUND_CODES = frozenset({"NoSuchKey", "NoSuchBucket", "NotFound", "404"})
+_DENIED_CODES = frozenset({
+    "AccessDenied",
+    "403",
+    "InvalidAccessKeyId",
+    "SignatureDoesNotMatch",
+    "ExpiredToken",
+})
+
+
+def _boto_error_code(exc: BaseException) -> str:
+    """The S3 error code on a botocore ``ClientError`` (empty when absent)."""
+    response = getattr(exc, "response", None)
+    if not isinstance(response, dict):
+        return ""
+    error = response.get("Error")
+    return str(error.get("Code", "")) if isinstance(error, dict) else ""
+
+
 def _boto_auth_error() -> tuple[type[BaseException], ...]:
     from botocore.exceptions import ClientError  # type: ignore[import-not-found]
 
@@ -339,8 +363,12 @@ def _signed_list_dir(
         # accepts an empty key set and emits an unsigned GET.
         access_key, secret_key = "", ""
     host = _endpoint_host(site)
-    url = f"https://{host}/?list-type=2&prefix={_percent_encode(prefix)}&delimiter=/"
-    try:
+    entries: list[RemoteEntry] = []
+    token = ""
+    for _page in range(10_000):  # a hard stop: a server that never ends the listing
+        url = f"https://{host}/?list-type=2&prefix={_percent_encode(prefix)}&delimiter=/"
+        if token:
+            url += f"&continuation-token={_percent_encode(token)}"
         status, _, body = signed_request(
             method="GET",
             url=url,
@@ -349,17 +377,33 @@ def _signed_list_dir(
             password=password,
             timeout=timeout,
         )
-    except RemoteAuthError:
-        raise
-    except RemoteTransportError:
-        raise
-    if status == 404:
-        raise RemoteNotFoundError(f"s3://{bucket}/{prefix} not found")
-    if status in (401, 403):
-        raise RemoteAuthError(f"S3 LIST denied (HTTP {status})")
-    if status >= 400:
-        raise RemoteTransportError(f"S3 LIST failed: HTTP {status}")
-    return _parse_list_objects_v2(body, prefix=prefix)
+        if status == 404:
+            raise RemoteNotFoundError(f"s3://{bucket}/{prefix} not found")
+        if status in (401, 403):
+            raise RemoteAuthError(f"S3 LIST denied (HTTP {status})")
+        if status >= 400:
+            raise RemoteTransportError(f"S3 LIST failed: HTTP {status}")
+        entries.extend(_parse_list_objects_v2(body, prefix=prefix))
+        token = _next_continuation_token(body)
+        if not token:
+            break
+    return entries
+
+
+def _next_continuation_token(body: bytes) -> str:
+    """The ``NextContinuationToken`` of a truncated listing, else empty."""
+    from quill.core.safe_xml import fromstring as _safe_fromstring
+
+    try:
+        root = _safe_fromstring(body)
+    except Exception:  # noqa: BLE001 - _parse_list_objects_v2 already reported it
+        return ""
+    ns = root.tag.split("}", 1)[0] + "}" if root.tag.startswith("{") else ""
+    truncated = root.find(f"{ns}IsTruncated")
+    if truncated is None or (truncated.text or "").strip().lower() != "true":
+        return ""
+    nxt = root.find(f"{ns}NextContinuationToken")
+    return (nxt.text or "").strip() if nxt is not None else ""
 
 
 def _signed_download(
