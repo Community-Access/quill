@@ -24,6 +24,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-26
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: standalone/radio-mac
