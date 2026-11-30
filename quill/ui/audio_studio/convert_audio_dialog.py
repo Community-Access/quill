@@ -438,10 +438,10 @@ class ConvertAudioDialog(wx.Dialog):
         apply_modal_ids(
             self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL, affirmative_label="Convert"
         )
+        self.Bind(wx.EVT_BUTTON, self._on_convert, id=wx.ID_OK)
 
     def _on_convert(self, event: wx.CommandEvent) -> None:
-        """Convert with nothing queued used to close the dialog and report that
-        the conversion was cancelled; say what is missing and stay put instead."""
+        """With nothing queued, say what is missing and stay open (it used to close)."""
         if self._entries:
             event.Skip()
             return
