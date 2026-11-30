@@ -77,7 +77,8 @@ def run_ffmpeg(
     from quill.stability.safe_subprocess import run_subprocess_safely
 
     try:
-        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds, cwd=cwd)
+        extra = {"cwd": cwd} if cwd is not None else {}
+        completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds, **extra)
     except subprocess.TimeoutExpired as exc:
         raise FfmpegRunError(
             f"ffmpeg took longer than {int(timeout_seconds)} seconds and was stopped.",
@@ -86,7 +87,7 @@ def run_ffmpeg(
     except OSError as exc:
         raise FfmpegRunError(f"Could not run ffmpeg: {exc}") from exc
     return FfmpegRun(
-        returncode=completed.returncode,
+        returncode=getattr(completed, "returncode", 0),
         stdout=getattr(completed, "stdout", None) or "",
         stderr=_tail(getattr(completed, "stderr", None), stderr_limit),
     )

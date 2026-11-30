@@ -79,7 +79,7 @@ def test_the_scan_uses_the_scaled_timeout(monkeypatch, tmp_path: Path) -> None:
     class _Done:
         stderr = "silence_start: 100\nsilence_end: 102\n"
 
-    def fake_run(args, *, timeout_seconds):
+    def fake_run(args, *, timeout_seconds, **_kw):
         seen["timeout"] = timeout_seconds
         return _Done()
 
