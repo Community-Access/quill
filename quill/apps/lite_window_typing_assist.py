@@ -32,6 +32,7 @@ from typing import Any
 
 from quill.core.abbreviations import AbbreviationLibrary
 from quill.core.sound_events import SoundEvent
+from quill.core.text_units import text_index
 from quill.ui.atomic_edit import replace_as_one_undo
 from quill.ui.richedit_editing import RICH
 
@@ -165,7 +166,8 @@ class DocumentTypingAssistMixin:
         """Inside a code span, a fenced block, or a web or email address."""
         from quill.core.spellcheck_live import live_alert_suppressed
 
-        return live_alert_suppressed(self.control.GetValue(), start, end)
+        text = self.control.GetValue()
+        return live_alert_suppressed(text, text_index(text, start), text_index(text, end))
 
     def cmd_autocorrect_entries(self) -> None:
         """Alt+Shift+9: QUILL's AutoCorrect Entries window, over this library."""

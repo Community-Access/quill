@@ -31,6 +31,7 @@ jobs:
   preflight:
     if: github.repository == 'Community-Access/quill' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       SOURCE_SHA: ${{ inputs.sha }}
       SKIP_SOAK: ${{ inputs.skip_soak }}
@@ -72,6 +73,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       inputs.dry_run == false
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: release-feed-signing
     permissions:
       contents: write

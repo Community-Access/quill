@@ -10,7 +10,10 @@ name: Build Community Picks
 
 on:
   issues:
-    types: [labeled, unlabeled, closed, edited]
+    # `edited` is deliberately absent (#2308): an author can edit an approved
+    # issue's body after review, and that edit must not be re-collected, signed
+    # and published without a maintainer seeing it.
+    types: [labeled, unlabeled, closed]
   push:
     branches: [main]
     paths:
@@ -36,8 +39,10 @@ jobs:
     # ordinary issue traffic does not spend a runner.
     if: >-
       github.event_name != 'issues' ||
-      contains(join(github.event.issue.labels.*.name, ','), 'pick:')
+      contains(join(github.event.issue.labels.*.name, ','), 'pick:') ||
+      startsWith(github.event.label.name, 'pick:')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 

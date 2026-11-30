@@ -86,14 +86,14 @@ class LiteSettingsPersistenceMixin:
             # --new-instance writes the same file, and saving our whole copy
             # undid its changes (qc.md F-11). Without a baseline -- a stub, or
             # before OnInit -- the plain whole-object write is the honest one.
-            if baseline is not None:
-                disk = settings_merge.load_if_present()
-                if disk is not None:
-                    to_write = settings_merge.merge_for_save(baseline, snapshot, disk)
             try:
+                if baseline is not None:
+                    disk = settings_merge.load_if_present()
+                    if disk is not None:
+                        to_write = settings_merge.merge_for_save(baseline, snapshot, disk)
                 with persistence_outcome.retry_with(self._retry_settings_save):
                     settings_mod.save(to_write)
-            except OSError:
+            except Exception:  # noqa: BLE001 - a writer that dies stops every later save
                 logger.warning("QUILL-LITE-SETTINGS-WRITE: settings storage unavailable")
                 if self._is_newest(generation):
                     self.settings_dirty = True
@@ -125,14 +125,21 @@ class LiteSettingsPersistenceMixin:
                 )
 
     def _save_settings_queue(self) -> None:
-        while True:
+        try:
+            while True:
+                with self._settings_order():
+                    item = self._settings_save_pending
+                    self._settings_save_pending = None
+                    if item is None:
+                        self._settings_save_future = None
+                        return
+                self._write_snapshot(*item)
+        except BaseException:
+            # Never leave a finished future parked: every later queued save would
+            # see it, store its snapshot and never submit a worker.
             with self._settings_order():
-                item = self._settings_save_pending
-                self._settings_save_pending = None
-                if item is None:
-                    self._settings_save_future = None
-                    return
-            self._write_snapshot(*item)
+                self._settings_save_future = None
+            raise
 
     def save_settings(self) -> bool:
         """Save now, in order with any queued write. ``False`` when it failed."""
@@ -155,7 +162,10 @@ class LiteSettingsPersistenceMixin:
         if executor is None:
             return
         if future is not None:
-            future.result()
+            try:
+                future.result()
+            except Exception:  # noqa: BLE001 - a failed write must not block shutdown
+                logger.warning("QUILL-LITE-SETTINGS-WRITE: a queued settings write failed")
         # Retire the executor *before* shutting it down: a save queued between
         # the two used to submit to a shut-down executor, raise, and leave its
         # snapshot pending for a writer that would never run.

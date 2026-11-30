@@ -65,6 +65,12 @@ class DocumentLineMixin:
         those terms. Passing a slice would make "the line above" mean "the line
         above within the selection", which is not what anybody means by it.
         """
+        if getattr(getattr(self, "editor", None), "mode", None) == RICH:
+            # Writing the whole rewritten document back would replace every run,
+            # heading, list and table with text in the first character's
+            # attributes, and "Moved line up" would still be announced.
+            self._announce("Line commands work in plain text documents")
+            return
         text = self.control.GetValue()
         cursor = self.control.GetInsertionPoint()
         changed, new_cursor = op(text, cursor)

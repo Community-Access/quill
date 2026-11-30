@@ -32,6 +32,13 @@
 ;   #define ToolDeno                      ; tools\deno\deno.exe + DENO-LICENSE.txt
 ;   #define ToolOptiLab                   ; quill-optilab.exe + its LICENSE/NOTICE
 ; (tools\copilot and tools\codex need no define: every runtime carries them.)
+; and, for an app whose features run on the bundled Node.js (#2503):
+;   #define ToolNode                     ; tools\nodejs (code language servers, WordPress Practice Site)
+;   #define ToolLanguageServers           ; tools\language-servers (a node_modules tree)
+;   #define ToolWpPlayground              ; tools\wp-playground-cli (WordPress Practice Site)
+;   #define ToolRipgrep                   ; tools\ripgrep (fast search)
+; The Studio Offline Edition (/DOffline) also packs tools\speech and the bundled
+; speech model, which the gated runtime wildcard skips.
 ; and its [Icons]/[Run] should launch the app via:
 ;   {code:RuntimeExe} -m <the app's module>     (e.g. -m quill.apps.radio)
 
@@ -131,6 +138,52 @@ Source: "{#RuntimeSourceDir}\tools\codex\CODEX-LICENSE.txt"; DestDir: "{code:Run
 Source: "{#RuntimeSourceDir}\tools\codex\CODEX-NOTICE.txt"; DestDir: "{code:RuntimeDir}\tools\codex"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall
+; Node.js and what runs on it, staged into every runtime by
+; standalone\runtime\stage_runtime_tools.ps1 and gated in runtime-inventory.json,
+; but excluded from the gated wildcard above like every tools\ folder -- so until
+; 2026-11-30 (#2503) an installed app never got them: Navigate > Code language
+; servers and the WordPress Practice Site reported their tools missing, though
+; the portable copies carried them. Per app, behind a define, so an app that
+; never starts a language server does not pack Node.js. The destination is the
+; runtime folder quill.core.lsp.servers and workbench_practice.find_cli search.
+#ifdef ToolNode
+#pragma message "shared-runtime: packing tools\nodejs"
+Source: "{#RuntimeSourceDir}\tools\nodejs\*"; DestDir: "{code:RuntimeDir}\tools\nodejs"; \
+  Components: runtime; \
+  Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
+#endif
+#ifdef ToolLanguageServers
+#pragma message "shared-runtime: packing tools\language-servers"
+Source: "{#RuntimeSourceDir}\tools\language-servers\*"; DestDir: "{code:RuntimeDir}\tools\language-servers"; \
+  Components: runtime; \
+  Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
+#endif
+#ifdef ToolWpPlayground
+#pragma message "shared-runtime: packing tools\wp-playground-cli"
+Source: "{#RuntimeSourceDir}\tools\wp-playground-cli\*"; DestDir: "{code:RuntimeDir}\tools\wp-playground-cli"; \
+  Components: runtime; \
+  Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
+#endif
+#ifdef ToolRipgrep
+#pragma message "shared-runtime: packing tools\ripgrep"
+Source: "{#RuntimeSourceDir}\tools\ripgrep\*"; DestDir: "{code:RuntimeDir}\tools\ripgrep"; \
+  Components: runtime; \
+  Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
+#endif
+; The Studio Offline Edition's whisper.cpp engine and starter model
+; (scripts\stage_offline_speech.py). tools\speech is excluded from the gated
+; wildcard and the model rides inside it, so without these entries
+; quill-audio-studio.iss -DOffline compiled an installer that never carried the
+; engine, and skipped the model whenever a runtime of the same build was there.
+#ifdef Offline
+#pragma message "shared-runtime: packing tools\speech and speech-models-bundled (Offline Edition)"
+Source: "{#RuntimeSourceDir}\tools\speech\*"; DestDir: "{code:RuntimeDir}\tools\speech"; \
+  Components: runtime; \
+  Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
+Source: "{#RuntimeSourceDir}\speech-models-bundled\*"; DestDir: "{code:RuntimeDir}\speech-models-bundled"; \
+  Components: runtime; \
+  Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
+#endif
 ; The OptiLab Core adapter sits beside QuillVilleRuntime.exe (where
 ; exact_optilab looks), so it used to ride inside the gated runtime wildcard
 ; and a second app skipped it -- exactly the install-order trap the tools had.
