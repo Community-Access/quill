@@ -513,13 +513,12 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "metered connection); a .part file is kept so a cancelled download resumes. "
         "Sends nothing but the fixed URL; no audio or QUILL data ever leaves."
     ),
-    "core/speech/piper_install.py::_download_piper_voice_files": (
-        "Fallback fetch of a Piper voice (.onnx + .onnx.json) from the upstream "
-        "rhasspy/piper-voices files over verified HTTPS, used only when the voice "
-        "is not on QUILL's own assets-v1 mirror (the mirror, SHA-verified via "
-        "release_assets, is preferred). Runs only on an explicit user 'download "
-        "voice' action; refuses non-HTTPS; verified TLS context. Shared by the "
-        "read-aloud UI and Audio Studio so the egress lives in one place."
+    "core/speech/piper_install.py::_stream_piper_voice_files": (
+        "The streaming half of the Piper voice fallback fetch above (the same "
+        "huggingface.co rhasspy/piper-voices URLs over verified HTTPS, only on an "
+        "explicit 'download voice' action). Writes each file to a .part, rejects a "
+        "body shorter than the server's length, and renames both files only when "
+        "both are whole, so a cut connection never installs a truncated voice."
     ),
     "core/speech/piper_install.py::_download_zip": (
         "User-initiated optional Piper TTS engine download (#669) from the pinned "

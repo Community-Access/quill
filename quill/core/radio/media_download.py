@@ -32,6 +32,7 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import http.client
 import ssl
 import threading
 import urllib.error
@@ -149,7 +150,14 @@ def _fetch_to_file(
             partial.replace(destination)
             return destination
         raise DownloadError(f"Could not download that file: {error}") from error
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,  # IncompleteRead: a transfer cut mid-body
+        ValueError,
+    ) as error:
         # The partial is deliberately left in place: the next attempt resumes
         # from it, which is the whole point of writing to one.
         raise DownloadError(f"Could not download that file: {error}") from error

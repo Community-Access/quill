@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import errno
 import heapq
+import http.client
 import logging
 import shutil
 import ssl
@@ -182,8 +183,7 @@ def _fetch_chunked(
         ) as resp:
             resumed = bool(resume_from) and getattr(resp, "status", 200) == 206
             written = resume_from if resumed else 0
-            content_length = resp.headers.get("Content-Length")
-            total = (written + int(content_length)) if content_length else 0
+            total = written + _content_length(resp.headers.get("Content-Length"))
             mode = "ab" if resumed else "wb"
             try:
                 handle = open(destination, mode)  # noqa: SIM115 - closed below
@@ -217,9 +217,23 @@ def _fetch_chunked(
             f"The podcast's server refused the episode (HTTP {error.code}"
             f"{', not found' if error.code == 404 else ''})."
         ) from error
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,
+    ) as error:
         _log_failure(url, destination, error, written, total, resume_from, resumed)
         raise DownloadError(f"The download connection dropped: {_reason(error)}") from error
+
+
+def _content_length(value: str | None) -> int:
+    """A Content-Length header as a count; 0 (unknown) when absent or malformed."""
+    try:
+        return max(0, int(value)) if value else 0
+    except ValueError:
+        return 0
 
 
 def _reason(error: BaseException) -> str:
@@ -561,40 +575,47 @@ class PodcastDownloadQueue:
                 self._on_status_changed(item)
 
         result: DownloadStatus = "failed"
-        while True:
-            try:
-                result = _fetch_chunked(
-                    item.url,
-                    item.destination,
-                    auth_header=item.auth_header,
-                    pause_event=item._pause_event,
-                    cancel_event=item._cancel_event,
-                    on_progress=progress,
-                )
-                break
-            except DownloadError as error:
-                item.error_message = str(error)
-                item.error_kind = error.kind
-                _log.warning(
-                    "Podcast download failed for %s (%s, attempt %d, %d active): %s",
-                    item.item_id,
-                    error.kind,
-                    item.reconnect_attempts + 1,
-                    self._active_count,
-                    error,
-                )
-                # A full disk or a refusal comes back the same on every try.
-                if error.kind != "network" or not self._maybe_reconnect(item):
-                    result = "cancelled" if item._cancel_event.is_set() else "failed"
+        try:
+            while True:
+                try:
+                    result = _fetch_chunked(
+                        item.url,
+                        item.destination,
+                        auth_header=item.auth_header,
+                        pause_event=item._pause_event,
+                        cancel_event=item._cancel_event,
+                        on_progress=progress,
+                    )
                     break
-                # Partial bytes stay on disk; the retried _fetch_chunked call
-                # resumes via Range, same as a manual Resume would.
-                continue
-        item.finished_at = _now_iso()
-        with self._lock:
-            self._set_status(item, result)
-            self._active_count = max(0, self._active_count - 1)
+                except DownloadError as error:
+                    item.error_message = str(error)
+                    item.error_kind = error.kind
+                    _log.warning(
+                        "Podcast download failed for %s (%s, attempt %d, %d active): %s",
+                        item.item_id,
+                        error.kind,
+                        item.reconnect_attempts + 1,
+                        self._active_count,
+                        error,
+                    )
+                    # A full disk or a refusal comes back the same on every try.
+                    if error.kind != "network" or not self._maybe_reconnect(item):
+                        result = "cancelled" if item._cancel_event.is_set() else "failed"
+                        break
+                    # Partial bytes stay on disk; the retried _fetch_chunked call
+                    # resumes via Range, same as a manual Resume would.
+                    continue
+        except Exception as error:  # noqa: BLE001 - the slot must always be freed
+            item.error_message = f"The download stopped unexpectedly: {_reason(error)}"
+            item.error_kind = "network"
+            _log.exception("Podcast download crashed for %s", item.item_id)
+            result = "cancelled" if item._cancel_event.is_set() else "failed"
+        finally:
+            item.finished_at = _now_iso()
+            with self._lock:
+                self._set_status(item, result)
+                self._active_count = max(0, self._active_count - 1)
+            self._wake.set()
         self._on_status_changed(item)
         if result == "completed":
             self._on_completed(item)
-        self._wake.set()

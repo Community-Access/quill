@@ -13,11 +13,11 @@ Nothing here touches a widget except :func:`_item_key`, which only asks a
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
+from quill.core.safe_filename import audio_suffix, safe_file_stem, short_discriminator
 
 __all__ = [
     "episode_destination",
@@ -28,14 +28,23 @@ __all__ = [
 
 
 def _slug(text: str) -> str:
-    slug = re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").lower()
-    return slug or "show"
+    return safe_file_stem(text, max_chars=80, fallback="show")
 
 
 def episode_destination(download_root: Path, show: PodcastShow, episode: PodcastEpisode) -> Path:
-    """Where a downloaded episode's file lands: ``<root>/<show-slug>/<episode-slug><ext>``."""
-    suffix = Path(episode.audio_url.split("?", 1)[0]).suffix or ".mp3"
-    return download_root / _slug(show.title) / f"{_slug(episode.title)}{suffix}"
+    """Where a downloaded episode's file lands:
+    ``<root>/<show>-<tag>/<episode>-<tag><ext>``.
+
+    Names keep any script (not only ASCII), and each carries a short tag taken
+    from the show's id or the episode's guid, so two episodes titled "Bonus" --
+    or two titles with no Latin letters at all -- never share a file. The
+    extension is the enclosure's own only when it is an audio or video one.
+    """
+    show_part = f"{_slug(show.title)}-{short_discriminator(show.id)}"
+    episode_part = (
+        f"{_slug(episode.title)}-{short_discriminator(episode.guid or episode.audio_url)}"
+    )
+    return download_root / show_part / f"{episode_part}{audio_suffix(episode.audio_url)}"
 
 
 def shows_in_folder_subtree(library: PodcastLibrary, folder_id: str) -> list[PodcastShow]:

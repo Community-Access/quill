@@ -18,6 +18,7 @@ it runs on an explicit user action and is blocked in Safe Mode. No ``wx`` import
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import os
 import shutil
@@ -339,9 +340,25 @@ def _download_resumable(
                             downloaded += len(chunk)
                             if progress is not None and total > 0:
                                 progress(min(downloaded / total, 0.99), label)
+                # A clean early close ends the loop with no error: http.client
+                # returns b"" for a short Content-Length body. Raise so the retry
+                # resumes with Range and the partial file is kept.
+                if total > 0 and downloaded < total:
+                    raise OSError("connection closed early")
                 return
             except DownloadCancelled:
                 raise  # a cancel is never retried — surface it immediately
+            except OSError as exc:
+                if exc.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", -1)):
+                    # A full disk comes back the same on every try, and the
+                    # partial it would delete is not the problem.
+                    raise ReleaseAssetError(
+                        "There is not enough free disk space for this download. "
+                        "Free some space and try again."
+                    ) from exc
+                last_error = exc
+                time.sleep(min(2**attempt, 8))
+                continue
             except Exception as exc:  # noqa: BLE001 - retry transient network errors
                 last_error = exc
                 time.sleep(min(2**attempt, 8))
