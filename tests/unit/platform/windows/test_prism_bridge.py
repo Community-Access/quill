@@ -345,7 +345,7 @@ def test_exactly_one_leg_ever_delivers_a_message(monkeypatch) -> None:
     )
     monkeypatch.setattr(
         "quill.platform.windows.prism_bridge._enqueue_tts",
-        lambda message: deliveries.append("sapi"),
+        lambda message, interrupt=False: deliveries.append("sapi"),
     )
 
     # With Prism live, every other leg -- ao2, UIA, SAPI -- must stay silent.
@@ -364,3 +364,39 @@ def test_exactly_one_leg_ever_delivers_a_message(monkeypatch) -> None:
     assert engine.state().active_backend == "accessible_output2"
     assert engine.announce("hello") is None
     assert deliveries == ["ao2"]
+
+
+def test_the_sapi_queue_keeps_only_a_few_stale_messages_and_force_speech_replaces_them(
+    monkeypatch,
+) -> None:
+    """#3435: speech must not lag behind; force_speech interrupts and purges."""
+    import queue
+
+    from quill.platform.windows import prism_bridge
+
+    monkeypatch.setattr(prism_bridge, "_tts_queue", queue.Queue(maxsize=128))
+    for index in range(10):
+        prism_bridge._enqueue_tts(f"status {index}")
+    assert list(prism_bridge._tts_queue.queue) == ["status 7", "status 8", "status 9"]
+    prism_bridge._enqueue_tts("Quill key", interrupt=True)
+    assert list(prism_bridge._tts_queue.queue) == [("Quill key", True)]
+
+
+def test_a_force_speech_message_is_spoken_with_the_purge_flag(monkeypatch) -> None:
+    from quill.platform.windows import prism_bridge
+
+    flags: list[int] = []
+
+    class _Voice:
+        def Speak(self, message: str, flag: int = 0) -> None:  # noqa: N802 - SAPI API name
+            flags.append(flag)
+
+    monkeypatch.setattr("quill.platform.windows.prism_bridge.sys.platform", "win32")
+    monkeypatch.setattr(prism_bridge, "_build_tts_voice", lambda: _Voice())
+    monkeypatch.setattr(prism_bridge, "_screen_reader_active", lambda: False)
+    prism_bridge.reset_tts_engine_for_tests()
+    prism_bridge._ensure_tts_worker()
+    prism_bridge._enqueue_tts("routine")
+    prism_bridge._enqueue_tts("urgent", interrupt=True)
+    prism_bridge.flush_tts_for_tests()
+    assert flags[-1] == 16 | 2

@@ -741,3 +741,18 @@ def test_every_new_control_explains_itself_on_f1(wx_app, tmp_path) -> None:
     finally:
         for window in (tags, more, history, account):
             window.Destroy()
+
+
+def test_choosing_and_removing_a_cover_is_announced(wx_app, tmp_path) -> None:
+    """#3678: the read-only cover field changes unfocused, so the window says so."""
+    cover = tmp_path / "art.png"
+    cover.write_bytes(b"png")
+    said: list[str] = []
+    dialog = _tags_dialog(pick_cover=lambda _p: str(cover), announce=said.append)
+    try:
+        dialog.choose_cover()
+        assert said == ["Cover image: art.png"]
+        dialog.set_cover("")
+        assert said[-1] == "Cover image removed."
+    finally:
+        dialog.Destroy()

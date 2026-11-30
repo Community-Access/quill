@@ -121,3 +121,11 @@ def test_options_round_trip() -> None:
 
 def test_empty_text() -> None:
     assert normalize_for_tts("", None) == ""
+
+
+def test_an_iso_date_is_not_read_as_a_resolution_number() -> None:
+    """#3380: only a bare year-number pair matches, never part of a dashed date."""
+    from quill.core.speech.text_normalize import normalize_for_tts
+
+    assert normalize_for_tts("Due 2025-12-31 today") == "Due 2025-12-31 today"
+    assert "2025 dash 2" in normalize_for_tts("Resolution 2025-02 passed")

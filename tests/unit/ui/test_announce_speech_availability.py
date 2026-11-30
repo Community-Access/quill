@@ -35,7 +35,9 @@ def _engine(monkeypatch, *, reader_active: bool):
     monkeypatch.setattr(prism_bridge, "_tts_engine_failed", False)
     queued: list[str] = []
     monkeypatch.setattr(prism_bridge, "_ensure_tts_worker", lambda: None)
-    monkeypatch.setattr(prism_bridge, "_enqueue_tts", queued.append)
+    monkeypatch.setattr(
+        prism_bridge, "_enqueue_tts", lambda message, interrupt=False: queued.append(message)
+    )
     engine = prism_bridge.AnnouncementEngine("auto")
     assert engine.state().active_backend == "status_only"
     return engine, queued

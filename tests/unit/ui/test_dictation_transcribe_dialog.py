@@ -62,6 +62,9 @@ def _wait_for_installed_models(dialog: Any) -> None:
         wx.Yield()
         time.sleep(0.005)
     assert not dialog._model_scan_pending
+    while dialog._measuring and time.monotonic() < deadline:  # lengths are read on a worker too
+        wx.Yield()
+        time.sleep(0.005)
     # The about text is written on a later UI turn than the scan's answer.
     while not dialog.about.GetValue() and time.monotonic() < deadline:
         wx.Yield()
@@ -291,3 +294,32 @@ def test_quill_saves_the_transcript_for_explicit_opening(tmp_path) -> None:
     assert transcript.read_text(encoding="utf-8") == "Hello there."
     assert host.tabs == []
     assert host._dictation_task_manager() is host._task_manager
+
+
+def test_the_recording_length_is_read_off_the_ui_thread_and_kept(
+    wx_app, models, tmp_path, monkeypatch
+) -> None:
+    """#3691: describing the window never parses a recording on the UI thread."""
+    from quill.core.windows_dictation import audio_file
+
+    seen: list[int] = []
+    real = audio_file.duration_of
+
+    def spy(path: Path) -> float:
+        seen.append(threading.get_ident())
+        return real(path)
+
+    monkeypatch.setattr(audio_file, "duration_of", spy)
+    recording = tmp_path / "talk.wav"
+    _write_wav(recording, seconds=2)
+    dialog, _warned = _dialog(paths=[recording])
+    try:
+        _wait_for_installed_models(dialog)
+        assert seen and all(ident != threading.get_ident() for ident in seen)
+        count = len(seen)
+        dialog.timestamps.SetValue(True)
+        dialog._describe()  # what the check box's event does
+        assert len(seen) == count  # kept, not read again
+        assert "The recording is 2 seconds long." in dialog.about.GetValue()
+    finally:
+        dialog.Destroy()

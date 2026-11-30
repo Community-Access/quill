@@ -169,7 +169,8 @@ _VOL = re.compile(r"\bVol\.\s*(\d+)")
 _NO = re.compile(r"\bNo\.\s*(\d+)")
 # A 4-digit year, a dash, then 1-3 digits (e.g. resolution "2025-02"). The number's
 # leading zero is dropped so it speaks as "2025 dash 2", not "2025 dash zero two".
-_RESOLUTION = re.compile(r"\b(20\d{2})-(\d{1,3})\b")
+# Not part of a longer dashed number: an ISO date such as 2025-12-31 is not one.
+_RESOLUTION = re.compile(r"(?<![\d-])\b(20\d{2})-(\d{1,3})\b(?!-\d)")
 
 
 def _resolution_repl(match: re.Match[str]) -> str:
