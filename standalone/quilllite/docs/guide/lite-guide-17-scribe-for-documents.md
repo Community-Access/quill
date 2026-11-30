@@ -275,7 +275,7 @@ Tab order:
 7. **Pictures and maths**: Describe the pictures, Mathematics (beta), and
    Email me when it is finished (Scribe's own email). Mathematics does not
    make MathML today: equations come as pictures whose alt text reads the
-   equation in words. The email, one for each format, starts unchecked unless you checked it last time.
+   equation in words. It is in beta at Scribe, so results may differ with it on and off, and Scribe welcomes feedback. The email, one for each format, starts unchecked unless you checked it last time, and it applies to that conversion only: it never changes your Scribe account's own email setting.
 8. **Also save as my Scribe account defaults**, off every time.
 9. **Password for** the file, only when a PDF needs one, with **Show
    password**.

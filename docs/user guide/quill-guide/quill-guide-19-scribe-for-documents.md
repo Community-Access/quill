@@ -400,11 +400,15 @@ Always shown.
   does not make MathML in any format: an equation comes through as a
   picture whose alt text reads the equation in words, such as "w subscript 0
   = [n, n - 1, ..., 2, 1]", and maths inside a sentence is plain text. That is
-  true with the setting on or off.
+  true with the setting on or off. It is in beta at Scribe, so results may
+  differ with it on and off, and Scribe welcomes feedback on how it does with
+  mathematics.
 - **Email me when it is finished (Scribe's own email)**: Scribe sends you
   its own email when the work is done, one email for each format. It starts
   unchecked, even when your Scribe account's default is to email you, unless
   you checked it last time: QUILL already tells you when each result is ready.
+  It applies to that conversion only and never changes your Scribe account's
+  own email setting.
 
 Language, picture descriptions, maths and large print shape the document
 from the start. So they are fixed when it is uploaded. When you make
@@ -1064,7 +1068,7 @@ different.
 7. You hear each stage, and each quarter of the way.
 8. When it is done, QUILL opens the book in Quill Media Player, with its
    chapters: "Scribe for Documents made Biology.zip in Documents\Scribe for
-   Documents\Biology. The DAISY book is open in Media Player."
+   Documents\Biology. The DAISY 3 book is open in Media Player."
 9. If it did not open, choose the row in Conversions on This Computer, press **Next
    Steps...** and choose **Send to Media Player (DAISY (text and audio))**.
 
