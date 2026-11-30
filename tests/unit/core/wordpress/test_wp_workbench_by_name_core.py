@@ -327,7 +327,9 @@ def test_menus_are_gathered_by_name_and_copied_as_links_to_each_site() -> None:
     outcome = ops.menu_copy(
         target, "B", "Footer", winner, {"id": 5, "items": [{"id": 51}]}, "https://b.example/blog"
     )
-    assert outcome.ok and target.writes[0] == ("DELETE", "wp/v2/menu-items/51", {"force": True})
+    # The old item goes last: a failure part-way must not leave the live menu empty.
+    assert outcome.ok and target.writes[-1] == ("DELETE", "wp/v2/menu-items/51", {"force": True})
+    assert target.writes[0][0] == "POST"
     made = [w[2] for w in target.writes if w[0] == "POST"]
     assert made[0]["url"] == "https://b.example/blog/about/" and made[0]["menus"] == 5
     assert made[1]["parent"] == 101  # the copy of About on the target
@@ -514,3 +516,19 @@ def test_application_passwords_are_gathered_for_you_and_whom_you_may_edit() -> N
 def test_the_leftover_cells(cell, supported, words) -> None:
     got = classify(*cell)
     assert got.supported is supported and words in got.reason
+
+
+def test_a_failed_menu_copy_leaves_the_sites_existing_menu_alone() -> None:
+    winner = {"home": "https://a.example", "items": [{"id": 1, "url": "https://a.example/x"}]}
+
+    class Failing(Api):
+        def post(self, route: str, body: object = None, **kwargs: object):  # type: ignore[override]
+            return super().post(route, body, **kwargs)
+
+    target = Failing()
+    outcome = ops.menu_copy(
+        target, "B", "Footer", winner, {"id": 5, "items": [{"id": 51}]}, "https://b.example"
+    )
+    # "title" is missing from the winner's item: nothing may have been deleted.
+    assert not outcome.ok
+    assert not [w for w in target.writes if w[0] == "DELETE" and "51" in w[1]]
