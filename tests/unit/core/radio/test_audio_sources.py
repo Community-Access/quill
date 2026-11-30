@@ -232,3 +232,25 @@ def test_an_archive_item_that_cannot_be_read_says_so_plainly() -> None:
 @pytest.mark.parametrize("bad", ["magnet:?xt=urn:btih:x", "https://x.example/a.torrent"])
 def test_torrents_and_web_seeds_are_not_audio(bad: str) -> None:
     assert src.track(bad, "x", reason="r") is None
+
+
+def test_unclosed_anchors_scan_in_linear_time() -> None:
+    """#3018: the anchor scan was cubic on unclosed anchors (12 KB took 20 s)."""
+    import time
+
+    page = "Index of /\n" + '<a href="a.mp3">' * 70_000  # ~1 MB, no closing tag
+    started = time.perf_counter()
+    rows = src.directory_tracks(page, "https://x.example/d/")
+    assert time.perf_counter() - started < 5.0
+    assert rows == []
+
+
+def test_directory_tracks_still_reads_well_formed_and_mixed_anchors() -> None:
+    page = (
+        "Index of /d\n"
+        '<a href="?C=N;O=D">Name</a>\n'
+        "<A HREF='one.mp3'>one.mp3</A> 2024-01-02 03:04 5M\n"
+        '<a class="x" href="two.mp3" >two</a >\n'
+    )
+    rows = src.directory_tracks(page, "https://x.example/d/")
+    assert [r.url for r in rows] == ["https://x.example/d/one.mp3", "https://x.example/d/two.mp3"]

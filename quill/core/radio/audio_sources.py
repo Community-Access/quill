@@ -66,7 +66,60 @@ AUDIO_FORMATS: dict[str, str] = {
     ".wav": "WAV",
 }
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
-_ANCHOR = re.compile(r"<a\s[^>]*?href\s*=\s*([\"'])(.*?)\1[^>]*>(.*?)</a\s*>", re.I | re.S)
+_ANCHOR_OPEN = re.compile(r"<a\s", re.I)
+_ANCHOR_CLOSE = re.compile(r"</a\s*>", re.I)
+_HREF = re.compile(r"""href\s*=\s*(["'])(.*?)\1""", re.I | re.S)
+_MAX_TAG = 2048
+_MAX_LABEL = 1024
+
+
+class _Anchor:
+    """One ``<a href>...</a>`` found by :func:`_anchors` (a regex-match stand-in)."""
+
+    __slots__ = ("_end", "_href", "_label", "_start")
+
+    def __init__(self, start: int, end: int, href: str, label: str) -> None:
+        self._start, self._end, self._href, self._label = start, end, href, label
+
+    def start(self) -> int:
+        return self._start
+
+    def end(self) -> int:
+        return self._end
+
+    def group(self, index: int) -> str:
+        return self._href if index == 2 else self._label
+
+
+def _anchors(page: str) -> list[_Anchor]:
+    """Complete anchors in *page*, found in linear time.
+
+    The page is untrusted. A single regex over whole anchors backtracked
+    cubically on unclosed ones (12 KB took 20 s, #3018), so each anchor is read
+    in bounded steps: the tag up to the next ``>``, then the label up to the
+    next ``</a>``. An anchor missing either within its bound is skipped.
+    """
+    found: list[_Anchor] = []
+    pos = 0
+    while True:
+        opener = _ANCHOR_OPEN.search(page, pos)
+        if opener is None:
+            return found
+        start = opener.start()
+        pos = opener.end()
+        gt = page.find(">", pos, start + _MAX_TAG)
+        if gt < 0:
+            continue
+        href = _HREF.search(page, pos, gt)
+        if href is None:
+            continue
+        closer = _ANCHOR_CLOSE.search(page, gt + 1, gt + 1 + _MAX_LABEL)
+        if closer is None:
+            continue
+        found.append(_Anchor(start, closer.end(), href.group(2), page[gt + 1 : closer.start()]))
+        pos = closer.end()
+
+
 _TAG = re.compile(r"<[^>]+>")
 _DATE_ISO = re.compile(r"\b(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
 _DATE_APACHE = re.compile(r"\b(\d{1,2})-([A-Za-z]{3})-(\d{4})(?:\s+(\d{2}:\d{2}))?")
@@ -221,7 +274,7 @@ def directory_tracks(page: str, base_url: str) -> list[PageStreamCandidate]:
     base = urllib.parse.urlsplit(base_url)
     rows: list[PageStreamCandidate] = []
     seen: set[str] = set()
-    matches = list(_ANCHOR.finditer(page))
+    matches = _anchors(page)
     for number, match in enumerate(matches):
         href = decode_entities(match.group(2)).strip()
         if not href or href.startswith(("?", "#", "/?")) or href.endswith("/"):
