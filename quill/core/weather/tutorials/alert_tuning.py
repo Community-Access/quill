@@ -111,7 +111,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "In the Preview group, Sample alert holds a Tornado Warning, a "
                     "Winter Weather Advisory and so on. Preview says in one "
                     "sentence what your choices would do with it for the selected "
-                    "place. Test Alert, beside it, plays the whole alert as a test."
+                    "place. Test Alert, beside it, plays the whole alert as a test, "
+                    "with the sound for that sample's severity."
                 ),
                 hear=(
                     "A Tornado Warning (Extreme) at Home would be spoken, "
@@ -192,14 +193,14 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Know which sound Test Alert plays",
                 body=(
-                    "Test Alert plays the one sound set in Settings, not these "
-                    "per-severity sounds. A real alert uses the sound for its own "
-                    "severity when you have set one. To hear a severity's sound, "
-                    "choose it, then listen for it when the next alert of that "
-                    "severity is issued."
+                    "The Test Alert button in this window plays the sound for the "
+                    "sample alert's severity, using the sounds as they stand here, "
+                    "saved or not. A real alert uses the sound for its own severity "
+                    "when you have set one, else the Settings sound. The Test Alert "
+                    "command in the Weather menu plays the Severe sound."
                 ),
                 command="weather.test_alert",
-                hear="The Settings alert sound, then the spoken test alert.",
+                hear="The sound for that severity, then the spoken test alert.",
             ),
             Step(
                 title="Turn on quiet hours",

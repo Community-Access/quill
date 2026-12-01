@@ -18,8 +18,8 @@ portable folder. To start it:
 
 1. Open Quill Weather. On the very first run there is no saved place yet, so the
    window opens with focus on a read-only line called **Getting started**. It
-   reads: "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a US
-   place by ZIP code, city or address, over the internet." The key in that line is
+   reads: "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a place
+   anywhere in the world by ZIP code, city or address, over the internet." The key in that line is
    the key your copy actually uses, so if you have rebound Add Location it says
    your key.
 2. Press **Ctrl+Alt+Shift+L**, or choose **Weather menu > Add Location...**, or
@@ -28,7 +28,9 @@ portable folder. To start it:
    first place is described step by step under "Adding a location" in the full
    reference below.
 4. The **Getting started** line disappears as soon as you have a place, and from
-   then on the window opens with focus on **Open Weather Center...**.
+   then on the window opens with focus on **Open Weather Center...**. Saving your
+   first place also starts the alert watch for it, even though the app is already
+   running (unless you have turned the watch off before, or Safe Mode is on).
 
 If Quill Weather starts hidden in the tray with no place saved, it says the same
 line once out loud, because there is no window to read it from.
@@ -64,8 +66,7 @@ Quill Weather is built to keep running.
 
   There is no key until you choose one. To choose it:
 
-  1. Open **File > Show and Hide Key...**. (Its menu row shows Ctrl+Alt+Shift+H, and the
-     chord opens it.)
+  1. Open **File > Show and Hide Key...** (Ctrl+Alt+Shift+H).
   2. In the **Show and Hide Key** window, type the key into the **Key** box, for
      example Ctrl+Alt+Shift+K, or press **Record Key...** (Alt+R), press the
      combination, and it is written into the box. Leave the box empty for no key.
@@ -145,7 +146,7 @@ To turn monitoring on:
    (Alt+M), or choose **Weather > Start Weather Monitoring**.
 3. You hear "Turning on weather monitoring for Tucson." and, a moment later, the
    start summary, such as "Weather monitoring on for Tucson. No active alerts
-   right now. Checking every 10 minutes, or every 1 minute(s) while an alert is
+   right now. Checking every 10 minutes, or every minute while an alert is
    active." If there is no place yet, you hear "No weather location yet." and Add
    Location opens instead.
 
@@ -154,9 +155,21 @@ you open the app. The very first time you open it with a saved place and no
 earlier choice, monitoring starts by itself. If you turned it off yourself, it
 stays off. Monitoring is off in Safe Mode, and Quill Weather says so.
 
+If the file that holds the alert-watch settings or the Weather settings is damaged
+(it is there but is not valid), Quill Weather does not write over it. It keeps a
+copy beside it named like `weather_monitor.damaged-20261130-101500.json`, uses the
+defaults, and says once, when it starts, "Some of your Quill Weather alert watch
+settings could not be read, so Quill Weather is using its defaults for them. Your
+file was kept as ..., in ...", naming the file and its folder (for the Weather
+settings file it says "settings" in place of "alert watch settings").
+
 The alert sound is set in **Weather > Settings...** (Ctrl+Alt+Shift+F): **Play a
 sound when a new alert is announced**, **Choose...** your own .wav file, **Play**
 to hear it, **Use Default**, and **Play the alert sound this many times** (1 to 10).
+The same window has two alert filters that the watch obeys as Weather Now does:
+**Alert severity to show**, and **Hide these alert events** (one exact event name
+per line). An alert either one excludes is not spoken, sounded or shown as a
+notification, and it is left out of the Weather Center's alert list and Quick Weather's count; Alert Feed Status counts it as hidden.
 Use **Weather > Test Alert (preview sound, tray, and dialog)** (Ctrl+Alt+Shift+T)
 to rehearse a whole alert: it speaks "Test weather alert", plays your sound, shows a
 tray notification marked [TEST] and opens a **Test Weather Alert** message you
@@ -168,8 +181,8 @@ town, all three are covered. Each place is checked on the same schedule, and eac
 new alert names its place when it is spoken and in its tray notification, so you
 always know where as well as what. When monitoring starts you hear one combined
 summary rather than a line per place -- for example, "Weather monitoring on for 3
-places: Tucson, Boston, and Reno. No active alerts right now. Checking every 10 minutes,
-or every 1 minute(s) while an alert is active." The status line and the main
+places: Tucson, Boston, and Reno. No active alerts right now. Checking every 10
+minutes, or every minute while an alert is active." The status line and the main
 window say either the one place's name or "for 3 places". (You can switch places
 off, snooze them and more in **Alert Choices**, below.)
 
@@ -177,7 +190,7 @@ off, snooze them and more in **Alert Choices**, below.)
 
 Silence from a weather watcher can mean two very different things: there are no
 alerts, or Quill Weather could not reach the National Weather Service. Quill
-Weather tells them apart, and it never says all clear after a check that failed.
+Weather tells them apart, and it never treats a check that failed as "no alerts".
 
 - **Weather menu > Alert Feed Status...** (Ctrl+Alt+8) first says one
   sentence, such as "The alert feed is working. The last successful check was at
@@ -258,7 +271,9 @@ To see what a choice would do before you rely on it, pick a **Sample alert** in 
 Preview box (for example Tornado Warning (Extreme)) and press **Preview** (Alt+P).
 It says, for the place selected on the Places page, whether that alert would be
 spoken, sounded or only listed, and why. **Test Alert** (Alt+T) plays the whole
-alert experience, marked as a test.
+alert experience, marked as a test, using the sound you set for the sample's
+severity on **How you are told** (even before you save it), so you can hear each
+severity's sound.
 
 **Places page.** Each row in the list says its own state, like "Home, watched" or
 "Cabin, not watched, switched off", so there is nothing to look for in a second
@@ -288,7 +303,7 @@ A snoozed place, or one outside its schedule, is still checked, but stays quiet
 like quiet hours. You can also switch places without opening the window:
 **Weather > Watch This Place** (Ctrl+Alt+Shift+U) switches your primary place on or
 off and says the summary sentence, and the tray's **Watched Places** submenu does it
-for any place. A change takes effect at once, without restarting monitoring.
+for any place. A change takes effect at once; you do not need to restart monitoring.
 
 **How you are told.** Choose how the alerts you chose are delivered: **As before:
 interrupt for urgent alerts, speak the rest**, **Speak and interrupt**, **Speak
@@ -304,8 +319,10 @@ on by default; unchecking it asks first, because nothing at all would then be
 spoken, tornado warnings included. The same rule applies to snoozed places and
 places outside their schedule.
 
-**Nothing is lost.** An alert your choices keep quiet still appears in Active
-Alerts and in Alert Feed Status, which says how many were hidden by your settings.
+**Nothing is lost.** An alert your Alert Choices keep quiet still appears in Active
+Alerts and in Alert Feed Status, which says how many were hidden by your settings. An
+alert that Weather Settings' severity floor or hidden-events list excludes is left out
+of the Weather Center's alert list, but Alert Feed Status still counts it as hidden.
 The start-watching summary says which places are not watched and why, and how many
 alerts your settings hid.
 
@@ -325,18 +342,25 @@ app to what you use:
 4. Close and reopen Quill Weather. An area you turned off no longer has its menu
    items: Alert Monitoring covers Start Weather Monitoring, Pause Alert Checks and
    the tray's Start/Stop Monitoring row; NOAA Weather Radio covers the two NOAA rows
-   on the Weather menu. Check the box again to bring them back. (This is the same
+   on the Weather menu, **Find your Local NOAA Weather Radio Station** (Ctrl+Alt+N)
+   and **Update NOAA Weather Radio Directory** (Ctrl+Alt+Shift+N), and their rows in
+   the Command Palette. Check the box again to bring them back. (This is the same
    customization Quill Radio offers.)
+
+**Find your Local NOAA Weather Radio Station** finds the NOAA transmitter nearest
+your primary place. Quill Weather has no radio player, so it only finds it: you
+hear "Finding your local NOAA Weather Radio station for ...", then a message names
+the station and tells you to open it in Quill Radio to listen. Quill Radio's and
+QUILL's own Weather menus play it ("Listen to your Local NOAA Weather Radio").
 
 ## Quillins
 
 **Quillins** -- QUILL's small, sandboxed, permission-gated add-ons -- are not
-loaded by Quill Weather yet, and this release has no Quillins menu. The groundwork
-is there: a Quillin can declare that it targets Quill Weather, and the bundled
-`weather-extra-alerts` sample shows the idea, an additional alert source whose
-alerts would be merged into the ones Weather Monitoring already watches. Until
-Quill Weather loads them, that sample does nothing here, and every alert you hear
-comes from the National Weather Service.
+loaded by Quill Weather. This app has no Quillins menu and does not load Quillin
+alert sources, so every alert you hear comes from the official alert services
+named in Alert Feed Status (the National Weather Service, Environment Canada, MET
+Norway, MeteoAlarm). A Quillin installed in Quill Radio or QUILL does not add
+alerts here.
 
 ## How Quill Weather talks to you
 
@@ -817,8 +841,9 @@ The report reads top to bottom in priority order:
 
 Press **Refresh** (Alt+R) at any time to pull the latest. **Close** closes the
 window and leaves any radio you are playing and the alert watch untouched.
-Weather Now does not refresh itself on a timer; it loads when it opens and when
-you press Refresh or choose another place.
+While the window is open it also refreshes itself every **Refresh every
+(minutes)** (Settings, default 15). That refresh is quiet: it redraws the lists
+and speaks only if the alerts changed. Your place in each list is kept.
 
 **If a refresh fails.** The status line says "Could not load weather for Home:
 the reason. Still showing the earlier reading, checked at 2:10 PM. Refresh
@@ -852,14 +877,16 @@ Step by step:
 2. A moment later it speaks the line. It always opens "Here is the weather for
    Home." and the temperature and sky. After that come only the parts you left
    on under **Quick Weather line includes** in Settings: feels-like (on by
-   default), wind (on), humidity (off by default) and the active-alert count
-   (on). Wind is left out when the air is calm. Unless you turned off **Current
+   default), wind (on), humidity (off by default), the active-alert count
+   (on) and the data age (on). Wind is left out when the air is calm. Unless you turned off **Current
    local time at the location**, the "Right now it is ..." time line follows.
 3. If it fails it says "Could not get weather." and the reason. Quick Weather
    does not fetch the hourly forecast, so it is quicker than Weather Now.
 
-Quick Weather counts every alert in force for the place. It does not apply the
-severity and hidden-event choices from Settings.
+The alert count follows the Settings **Alert severity to show** and **Hide these
+alert events**, as Weather Now does. By default the line ends with how old the
+reading is ("This reading is 12 minutes old.", or "from just now"); turn off
+**Data age** to leave it out.
 
 ### Next Few Hours, rain starting soon, and daylight
 
@@ -1092,8 +1119,10 @@ Choose one of three kinds:
   and **To** (Alt+T, starts today) dates as year-month-day, for example
   2024-06-01. Anything else says "The From date needs to be year-month-day, like
   2024-06-01." and focus goes to the field. A range is at most 366 days (a year);
-  a longer one is cut to its first 366 days without comment, and dates are
-  clipped to 1940 through today.
+  a longer one is cut to its first 366 days, and dates are clipped to 1940
+  through today. The Summary then starts by saying so ("A range can be at most 366
+  days, so only the first 366 days, 2020-01-01 to 2020-12-31, were looked up. Look
+  up the rest as a second range.").
 
 Only the fields the chosen kind uses are shown. Press **Look Up** (Alt+U, or
 Enter). It says "Looking up weather history for Home.", and when the answer
@@ -1325,7 +1354,10 @@ Save writes everything, says "Weather settings saved." and closes, and an open
 Weather Now redraws with the new choices. Cancel or Escape changes nothing. If the
 settings file cannot be written it says "Weather settings were not saved: the
 data folder could not be written. Your choices are still in this window." and
-stays open. In order, the controls are:
+stays open. If a Weather settings file (or the alert watch's settings file)
+exists but is not valid, Quill Weather keeps a copy beside it with ".damaged"
+and a date in its name, starts from the defaults, and says so once after it
+opens, instead of quietly overwriting it. In order, the controls are:
 
 - **Temperature unit** (Alt+T): Fahrenheit (the default) or Celsius.
   **Wind unit** (Alt+W): mph, km/h, kts or m/s (miles per hour, kilometers per
@@ -1345,18 +1377,19 @@ stays open. In order, the controls are:
   off)** (Alt+U, 0 to 48, default 24) -- 0 removes the hourly list.
 - **Alert severity to show** (Alt+S) -- **Show all alerts** (the default),
   **Minor and above**, **Moderate and above**, **Severe and above** or **Extreme
-  only**. Alerts below it are left out of the Weather Now alerts list and summary.
-  It does not change what the Weather Guardian speaks; that is decided in
-  Alert Choices.
-- **Refresh every (minutes)** (Alt+R, 1 to 180, default 15). This value is saved,
-  but Quill Weather does not currently refresh Weather Now on a timer, so
-  changing it has no visible effect yet; press Refresh to update. The alert
-  watch has its own cadence (see Weather monitoring).
+  only**. Alerts below it are left out of the Weather Now alerts list and summary,
+  the Quick Weather count, and what the Weather Guardian speaks, sounds and puts
+  in a tray notification. They stay in Alert Feed Status, which counts them as
+  hidden.
+- **Refresh every (minutes)** (Alt+R, 1 to 180, default 15) -- how often an
+  open Weather Now fetches fresh weather by itself. The refresh is quiet and
+  speaks only if the alerts change. The alert watch has its own cadence (see
+  Weather monitoring).
 - Three check boxes, all on by default: **Show detailed forecast text** (Alt+D),
   **Announce the summary when Weather Now opens** (Alt+A) and **Refresh
-  automatically when Weather Now opens** (Alt+M). The first is saved but does
-  not currently change anything: each forecast period's detailed text is always
-  shown. The second turns the spoken "Weather for Home. There are no active
+  automatically when Weather Now opens** (Alt+M). The first shows the box under the
+  Forecast list with the full text of the highlighted period (clear it to hide
+  that box; each period's one-line forecast stays). The second turns the spoken "Weather for Home. There are no active
   alerts..." line on or off, and the third turns the automatic load on opening
   off, leaving the lists empty until you press Refresh.
 - **Current-conditions details to include (temperature and sky always show)**,
@@ -1371,8 +1404,10 @@ stays open. In order, the controls are:
   letters in this window; the rest are reached with Tab or the arrow keys.
 - **Quick Weather line includes**: Feels-like temperature (Alt+K, on), Wind
   (Alt+N, on), Humidity (off by default), Active alert count (Alt+C, on) and
-  Data age (Alt+G, on). Data age is saved but Quick Weather does not currently
-  say how old the reading is, so it changes nothing yet.
+  Data age (Alt+G, on). Data age ends the line with how old the reading is
+  ("This reading is 12 minutes old."). The alert count follows Alert severity
+  to show and Hide these alert events.
+  Every check box in this window answers F1 with a sentence about what it does.
 - **Play a sound when a new alert is announced** (Alt+Y, on by default), then
   the read-only **Alert sound** box (it reads "(default chime)" until you
   choose a file) with three buttons: **Choose...** (Alt+H) picks a `.wav` file
@@ -1389,8 +1424,9 @@ stays open. In order, the controls are:
 - **Hide these alert events (one per line, exact event name)** (Alt+V) -- a
   multi-line box, empty by default. Type each event name exactly as it appears
   in the alerts list, such as `Rip Current Statement`; case does not matter.
-  Those events are left out of the Weather Now alerts list and summary. They
-  are still spoken by the Weather Guardian unless Alert Choices says otherwise.
+  Those events are left out of the Weather Now alerts list and summary, the
+  Quick Weather count, and what the Weather Guardian speaks, sounds and puts in a
+  tray notification. They stay in Alert Feed Status.
 
 ### The hourly forecast, the moon, and local time
 
@@ -1431,8 +1467,8 @@ a notification in the system tray for each new alert, so you can see it there.
    The item then reads **Stop Weather Monitoring**. It says "Turning on weather
    monitoring for Home." (or "... for 3 places: Tucson, Boston, and Reno.").
 2. After its first check it speaks one summary: "Weather monitoring on for
-   Home. No active alerts right now. Checking every 10 minutes, or every 1
-   minute(s) while an alert is active." With alerts it says how many and at which
+   Home. No active alerts right now. Checking every 10 minutes, or every
+   minute while an alert is active." With alerts it says how many and at which
    place, how many your Alert Choices held back, and which places are not being
    watched and why. A place whose first check failed is never counted as clear:
    the summary says "Could not check Reno just now, so its alerts are unknown."
@@ -1451,7 +1487,11 @@ a notification in the system tray for each new alert, so you can see it there.
 If you have no saved place it says "No weather location to monitor yet. Opening
 Add Location." If every place is switched off it says "None of your places is
 being watched. Open Alert Choices to switch one on." In Safe Mode it shows the
-Safe Mode message. In the Quill Weather app, the Start/Stop Weather Monitoring
+Safe Mode message. In the Quill Weather app the first place you save, even
+while the app is running, starts the watch for you (when you have never changed
+the watch yourself), and says so. Quill Weather does not load Quillins, so it
+watches only the official services described in this guide; it has no way to add
+alert sources from Quillins. In the Quill Weather app, the Start/Stop Weather Monitoring
 and Pause Alert Checks items appear only while the **Alert Monitoring** area is
 on in Options > Customize Features (on by default).
 
@@ -1494,7 +1534,9 @@ speech, a tray notification titled "[TEST] Weather alert" appears, and a
 **Test Weather Alert** message box opens with sample severity, urgency and
 certainty values and "Instructions: This is only a test." Press **OK** (or
 Enter or Escape) to close it. It works in Safe Mode, because it uses no
-network. Alert Choices has a button that runs the same test.
+network. In Alert Choices, the **Test Alert** button runs the same test with the severity
+of the sample alert chosen there, and plays the sound you set for that severity
+(as it is in that window now, saved or not), so you can hear each one.
 
 ### Alert Feed Status
 
@@ -1560,7 +1602,8 @@ their internet re-streams:
   update simply layers fresher data on top, and the bundled copy always remains
   as the floor. Both commands are off in Safe Mode. In the Quill Weather app they
   appear only while the **NOAA Weather Radio** area is on in Options > Customize
-  Features (on by default); the next launch applies a change.
+  Features (on by default); the next launch applies a change, and both also
+  leave the Command Palette when the area is off.
 - **In Quill Radio, Browse Stations > Weather / NOAA** -- the same directory as
   a browsable state-by-state tree; see the Station menu chapter of the Quill
   Radio User Guide. Quill Weather itself has no Browse Stations window.

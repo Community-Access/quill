@@ -98,8 +98,9 @@ PURPOSES: dict[str, str] = {
         "speech and a sound for each severity; Quiet hours holds back everything below "
         "Extreme, unless you let Extreme alerts break through. Alerts these choices hide "
         "are never lost: they stay in the alert list and in Alert Feed Status. Preview says "
-        "what would happen to a sample alert, and Save keeps your choices; Cancel changes "
-        "nothing."
+        "what would happen to a sample alert, Test Alert plays the whole alert for the "
+        "sample's severity with the sound you set for it, and Save keeps your choices; "
+        "Cancel changes nothing."
     ),
     "Alert Feed Status": (
         "Whether Quill Weather can reach the services that give it alerts, and the last "
@@ -114,8 +115,10 @@ PURPOSES: dict[str, str] = {
         "period forecast, the hourly forecast, and the extended daily "
         "outlook. Each list pairs with a read-only detail box below it that "
         "follows your selection, so arrowing a list reads the full official "
-        "text; a box with nothing to show is hidden. The Location chooser "
-        "switches places, Refresh re-pulls, Remove Location (or Delete in the "
+        "text; a box with nothing to show is hidden, and the period box is also "
+        "hidden when Show detailed forecast text is cleared in Settings. The "
+        "Location chooser switches places, Refresh re-pulls (and it refreshes "
+        "quietly by itself at the Settings interval), Remove Location (or Delete in the "
         "chooser) asks first and keeps the place unless you answer Yes, and Add "
         "Location and Settings open their own windows."
     ),
@@ -177,8 +180,9 @@ PURPOSES: dict[str, str] = {
     # -- the shared shell dialogs, as this app titles them -----------------------
     "Customize Quill Weather Features": (
         "Turn whole areas of Quill Weather on or off -- alert monitoring, "
-        "NOAA Weather Radio. Turning one off removes its menu items at the "
-        "next launch; nothing you have saved is deleted."
+        "NOAA Weather Radio. Turning one off removes its menu items and "
+        "Command Palette rows at the next launch; nothing you have saved is "
+        "deleted."
     ),
 }
 

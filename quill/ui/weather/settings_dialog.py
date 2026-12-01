@@ -185,8 +185,9 @@ class WeatherSettingsDialog:
             "The least severe alert worth showing you. Show all alerts (the "
             "default) includes everything the weather service "
             "issues; each step up hides the tiers below it, so Extreme only "
-            "keeps just the worst. Hidden alerts are filtered from the "
-            "Weather Center and from spoken announcements alike."
+            "keeps just the worst. Hidden alerts are left out of the "
+            "Weather Center, and the alert watch does not speak, sound or show "
+            "a notification for them."
         )
         self._severity.SetSelection(SEVERITY_FLOOR.index(settings.alert_severity_floor))
         grid.Add(self._severity, 0, wx.EXPAND)
@@ -218,7 +219,7 @@ class WeatherSettingsDialog:
             root,
             "&Announce the summary when Weather Now opens",
             settings.announce_alert_count_on_open,
-            "Say a short summary when Weather Now opens or refreshes: the place, "
+            "Say a short summary when Weather Now opens or you press Refresh: the place, "
             "how many alerts are active, and the temperature and sky.",
         )
         self._refresh_open = self._check(
@@ -386,9 +387,10 @@ class WeatherSettingsDialog:
         self._muted.SetHelpText(
             "Alert events you never want to see or hear, one exact event "
             "name per line -- for example Rip Current Statement. The name "
-            "must match what the National Weather Service issues, as shown "
-            "in the Weather Center's alerts list. Empty (the default) hides "
-            "nothing."
+            "must match what the alert service issues, as shown in the "
+            "Weather Center's alerts list. Hidden events are left out of the "
+            "Weather Center and are not spoken, sounded or notified. Empty "
+            "(the default) hides nothing."
         )
         self._muted.SetValue("\n".join(settings.muted_events))
         self._muted.SetMinSize(dip_size(self._muted, -1, 70))

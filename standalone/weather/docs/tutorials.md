@@ -21,7 +21,7 @@ The keys here are the ones Quill Weather comes with. If you have changed a key, 
   - Snooze, schedule and group your places (6 minutes)
   - Check that alerts can get through (6 minutes)
   - Keep the watch running (5 minutes)
-  - NOAA Weather Radio, out loud (3 minutes)
+  - Find your local NOAA Weather Radio (3 minutes)
 - **Looking further**: The weather on other days, around you and in the forecasters' own words, and the extras you can add to a report.
   - Weather on a past date (8 minutes)
   - Weather History: the same day over the years (5 minutes)
@@ -99,7 +99,7 @@ The Weather Center, top to bottom, in the order it is written to be read: what i
 4. **Notice the two clocks.** The report leads with the local day and time where you searched, the time where you are, and when the reading was taken -- checked just now, or the exact minute in your own clock for an older one. When both are in the same zone it says so once instead of repeating itself.
    - You should hear: Right now it is Thursday, 9:51 AM in Tucson, and 6:51 AM where you are.
 
-5. **Walk the forecast.** The National Weather Service period forecast -- This Afternoon, Tonight, and on. Arrow the list and each period's full text appears below, led by its day and temperature so it stands alone when read out of order.
+5. **Walk the forecast.** The National Weather Service period forecast -- This Afternoon, Tonight, and on. Arrow the list and each period's full text appears below, led by its day and temperature so it stands alone when read out of order. Settings can hide the box with Show detailed forecast text.
    - Keys: Down arrow
    - You should hear: Each period's name, then its detail in the box below.
 
@@ -111,7 +111,7 @@ The Weather Center, top to bottom, in the order it is written to be read: what i
    - Keys: Tab
    - You should hear: The office and the station, by name.
 
-8. **Refresh, and leave.** Refresh pulls the latest at any time. Close leaves the alert watch untouched: monitoring keeps running whether or not the Weather Center is open.
+8. **Refresh, and leave.** Refresh pulls the latest at any time, and while the window is open it refreshes itself on the Refresh every (minutes) setting, quietly, speaking only if the alerts change. Close leaves the alert watch untouched: monitoring keeps running whether or not the Weather Center is open.
    - Keys: Alt+R, Escape
    - You should hear: Loading weather for the place, then the summary again. On Escape, Exited Weather Center.
    - Worth knowing: If a refresh fails the window keeps the earlier reading and its status line says so: Could not load weather, Still showing the earlier reading, and that Refresh tries again.
@@ -128,13 +128,13 @@ Quick Weather speaks a summary of your primary place without opening a window --
 
 1. **Ask, and listen.** One key, one sentence, no window. This is the key to keep in your fingers: it is the answer to the question people actually ask twenty times a day.
    - Keys: Ctrl+Shift+Q
-   - You should hear: Getting weather for Tucson. Then: Here is the weather for Tucson, Arizona. It is 96 degrees Fahrenheit and mostly clear. It feels like 101 degrees. The wind is blowing from the west-northwest at 5 miles per hour. There is 1 active alert. The most urgent is a Heat Advisory. Then the local time.
+   - You should hear: Getting weather for Tucson. Then: Here is the weather for Tucson, Arizona. It is 96 degrees Fahrenheit and mostly clear. It feels like 101 degrees. The wind is blowing from the west-northwest at 5 miles per hour. There is 1 active alert. The most urgent is a Heat Advisory. This reading is 12 minutes old. Then the local time.
    - Worth knowing: With no place saved you hear: No weather location yet. Opening Add Location.
 
-2. **Hear the alert count in it.** When something is active, the line says how many alerts there are and names the most urgent. That is deliberate: the quick answer should never be the one that leaves out the warning. With none it says: There are no active alerts.
+2. **Hear the alert count in it.** When something is active, the line says how many alerts there are and names the most urgent. That is deliberate: the quick answer should never be the one that leaves out the warning. With none it says: There are no active alerts. The count follows your Settings severity floor and hidden events, as Weather Now does.
    - You should hear: There is 1 active alert. The most urgent is an Excessive Heat Warning.
 
-3. **Decide what the line says.** Settings has a Quick Weather line includes section: feels-like, wind, humidity, the active-alert count and the data age can each be switched on or off. Humidity is off until you switch it on. A one-line answer that takes eight seconds to speak is not a quick answer.
+3. **Decide what the line says.** Settings has a Quick Weather line includes section: feels-like, wind, humidity, the active-alert count and the data age can each be switched on or off. Humidity is off until you switch it on; data age, such as This reading is 12 minutes old, is on. A one-line answer that takes eight seconds to speak is not a quick answer.
    - Keys: Ctrl+Alt+Shift+F
    - You should hear: Each check box read with its state as you reach it, then, on Save: Weather settings saved.
 
@@ -158,8 +158,8 @@ Turn on Weather Monitoring, hear what it says as it starts, and know precisely w
 
 1. **Turn it on.** Weather Monitoring -- the Weather Guardian -- watches your saved places' official watches, warnings and advisories and speaks each new one the moment it is issued. The same key turns it off, and the menu item says which it will do.
    - Keys: Ctrl+Alt+Shift+M
-   - You should hear: At once: Turning on weather monitoring for 3 places: Tucson, Boston, and Reno. A moment later, one combined summary: Weather monitoring on for 3 places, No active alerts right now, and how often it checks.
-   - Worth knowing: With no place saved you hear: No weather location to monitor yet. Opening Add Location. If every place is switched off: None of your places is being watched. Open Alert Choices to switch one on. In Safe Mode the watch is off.
+   - You should hear: At once: Turning on weather monitoring for 3 places: Tucson, Boston, and Reno. A moment later, one combined summary: Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now. Then how often it checks.
+   - Worth knowing: With no place saved you hear: No weather location to monitor yet. Opening Add Location. If every place is switched off: None of your places is being watched. Open Alert Choices to switch one on. In Safe Mode the watch is off. The first place you save in a running Quill Weather starts the watch for you, unless you have turned it off before.
 
 2. **Know that it watches all of them.** Every saved place is watched at once, with no setup: home, work and family are all covered. Each alert names its place when it is spoken and in its tray notification, so you never have to work out which town a warning is for.
    - You should hear: Each alert names its place: New weather alert for Boston, then the event and its headline.
@@ -192,7 +192,7 @@ See and hear exactly what a real warning will be like, at a moment of your choos
 
 *4 steps, about 3 minutes.*
 
-1. **Send yourself a test.** Test Alert shows you the whole thing: the spoken words, the sound using your own sound settings, a system-tray notification, and the alert window. All of it clearly marked as a test.
+1. **Send yourself a test.** Test Alert shows you the whole thing: the spoken words, the sound for a Severe alert (the one you set for Severe in Alert Choices, else your Settings sound), a system-tray notification, and the alert window. All of it clearly marked as a test.
    - Keys: Ctrl+Alt+Shift+T
    - You should hear: The alert sound, then: Test weather alert. This is a TEST of Quill Weather alerts. No action is needed. A tray notice marked [TEST] appears, then a window called Test Weather Alert.
 
@@ -203,7 +203,7 @@ See and hear exactly what a real warning will be like, at a moment of your choos
 3. **Know what it did not do.** It sends nothing over the internet and does not touch your real monitoring. Nothing you do here can cost you a genuine warning, which is what makes it safe to try whenever you like.
    - You should hear: Nothing: this is the promise behind the button.
 
-4. **Try it again after changing the sound.** This is also the right way to audition an alert sound: change it in Settings, come back and test, and hear it in the exact form a real alert will use, repeats included. Test Alert uses the one sound set in Settings; a different sound for each severity is auditioned in Alert Choices.
+4. **Try it again after changing the sound.** This is also the right way to audition an alert sound: change it in Settings, come back and test, and hear it in the exact form a real alert will use, repeats included. The test plays the Severe sound; the Test Alert button inside Alert Choices plays the sound for the sample alert you picked.
    - Keys: Ctrl+Alt+Shift+F
    - You should hear: Your chosen sound, the number of times you asked for.
 
@@ -225,10 +225,10 @@ Severity, event names, the sound and how often it repeats -- the four settings t
    - Keys: Ctrl+Alt+Shift+F
    - You should hear: The Weather Settings window opens on the units.
 
-3. **Set the severity floor.** Alert severity to show: Show all alerts, Minor and above, Moderate and above, Severe and above, or Extreme only. Somewhere on the coast a Small Craft Advisory is news; two hundred miles inland it is noise, and the app cannot know which you are. Unlike Alert Choices, this floor also hides the alert from the Weather Center's list.
+3. **Set the severity floor.** Alert severity to show: Show all alerts, Minor and above, Moderate and above, Severe and above, or Extreme only. Somewhere on the coast a Small Craft Advisory is news; two hundred miles inland it is noise, and the app cannot know which you are. This floor holds back the speech, sound and tray notice, and leaves the alert out of the Weather Center's list; Alert Feed Status still lists it.
    - You should hear: The severity choice read back as you change it.
 
-4. **Hide the events you never want.** Hide these alert events is a box of specific event names, one per line, spelled as the Weather Service spells them, for example Rip Current Statement. This is the finer tool: keep every severity but never hear about one event again, without dropping the floor and losing something else.
+4. **Hide the events you never want.** Hide these alert events is a box of specific event names, one per line, spelled as the Weather Service spells them, for example Rip Current Statement. This is the finer tool: keep every severity but never hear about one event again, without dropping the floor and losing something else. Alerts held back here are not spoken, sounded or shown in a tray notice.
    - You should hear: Nothing spoken: the effect shows up the next time one of those is issued.
 
 5. **Choose the sound, and hear it.** Play a sound when a new alert is announced switches the sound off. Choose picks a .wav file of your own; Play lets you hear it before committing (press it again to stop it); Use Default goes back to the built-in chime.
@@ -237,7 +237,7 @@ Severity, event names, the sound and how often it repeats -- the four settings t
 6. **Decide how insistent it is.** Play the alert sound this many times is one to ten. Once is polite; five is what you want if you are in another room and the tornado siren is the point of owning this app.
    - You should hear: The repeat count read back as you change it.
 
-7. **Know when the report refreshes.** The Weather Center refreshes when you press Refresh, and when it opens if Refresh automatically when Weather Now opens is checked. Settings also holds a Refresh every (minutes) number, 1 to 180, but the Weather Center does not refresh itself on a timer. Alert checking is the watch's own job and runs regardless. Save keeps everything.
+7. **Know when the report refreshes.** The Weather Center refreshes when you press Refresh, when it opens if Refresh automatically when Weather Now opens is checked, and while it is open every Refresh every (minutes), 1 to 180, 15 at first. That refresh is quiet: it speaks only if the alerts change. Alert checking is the watch's own job and runs regardless. Save keeps everything.
    - You should hear: Weather settings saved.
 
 A watch you have tuned is a watch you leave on. That is the only measure that matters here.
@@ -272,7 +272,7 @@ Pick a ready-made set of alerts or build your own by type, kind and severity, an
 6. **Narrow by kind and severity.** Kinds are Warnings, Watches, Advisories, and Statements and other notices; Severity is Extreme, Severe, Moderate and Minor. Each is a check box. This severity and above is a shortcut that checks one severity and every more serious one. Leaving every box checked, or none, means all of them.
    - You should hear: Severities set.
 
-7. **Ask what would happen before you save.** In the Preview group, Sample alert holds a Tornado Warning, a Winter Weather Advisory and so on. Preview says in one sentence what your choices would do with it for the selected place. Test Alert, beside it, plays the whole alert as a test.
+7. **Ask what would happen before you save.** In the Preview group, Sample alert holds a Tornado Warning, a Winter Weather Advisory and so on. Preview says in one sentence what your choices would do with it for the selected place. Test Alert, beside it, plays the whole alert as a test, with the sound for that sample's severity.
    - You should hear: A Tornado Warning (Extreme) at Home would be spoken, interrupting your screen reader, with the alert sound. Or: would not be spoken or sounded because of your alert choices. It would still appear in the alert list.
 
 8. **Save, and hear it said back.** Save keeps every page and says what you chose in one sentence. Escape or Cancel closes without changing anything. A saved change reaches the running watch at once, with no restart.
@@ -300,9 +300,9 @@ Decide whether an alert interrupts or waits, give each severity its own sound, a
 3. **Give each severity its own sound.** Below, Extreme, Severe, Moderate and Minor each show their sound: Standard alert sound, or the path of a .wav file. Choose Extreme sound... opens a file chooser; Standard Extreme puts the standard sound back. The repeat count still comes from Settings.
    - You should hear: Extreme sound chosen. Or: Using the standard sound for Extreme alerts.
 
-4. **Know which sound Test Alert plays.** Test Alert plays the one sound set in Settings, not these per-severity sounds. A real alert uses the sound for its own severity when you have set one. To hear a severity's sound, choose it, then listen for it when the next alert of that severity is issued.
+4. **Know which sound Test Alert plays.** The Test Alert button in this window plays the sound for the sample alert's severity, using the sounds as they stand here, saved or not. A real alert uses the sound for its own severity when you have set one, else the Settings sound. The Test Alert command in the Weather menu plays the Severe sound.
    - Keys: Ctrl+Alt+Shift+T
-   - You should hear: The Settings alert sound, then the spoken test alert.
+   - You should hear: The sound for that severity, then the spoken test alert.
 
 5. **Turn on quiet hours.** On the Quiet hours page, Use quiet hours switches it on. Start and End are 24-hour times, 22:00 and 07:00 to begin with, and may run past midnight. During quiet hours nothing below Extreme is spoken or sounded; it stays in the alert list.
    - Keys: Ctrl+Tab
@@ -394,7 +394,7 @@ The tray, the global key, starting with Windows, and the background check that w
    - Keys: Ctrl+W
    - You should hear: Quill Weather is monitoring in the system tray.
 
-2. **Get it back from anywhere.** Quill Weather has no show and hide key until you choose one, so it never takes a key another program needs. Show and Hide Key, in the File menu, asks for the key you want, typed or recorded. After that, the key shows and hides Quill Weather from any program.
+2. **Get it back from anywhere.** Quill Weather has no show and hide key until you choose one, so it never takes a key another program needs. Show and Hide Key, in the File menu (Ctrl+Alt+Shift+H), asks for the key you want, typed or recorded. After that, the key shows and hides Quill Weather from any program.
    - You should hear: A Show and Hide Key box asking you to type the key, and saying what it is now. After OK: the key, now shows and hides Quill Weather.
    - Worth knowing: If another QuillVille app already uses the key you type, Quill Weather says whose it is and asks again. Until you choose one, the tray icon brings the window back.
 
@@ -418,23 +418,23 @@ The tray, the global key, starting with Windows, and the background check that w
 
 Between the tray, the startup entry and the background task, there is no state of your computer in which the watch quietly is not running without your having chosen that.
 
-Next: NOAA Weather Radio, out loud.
+Next: Find your local NOAA Weather Radio.
 
-### NOAA Weather Radio, out loud
+### Find your local NOAA Weather Radio
 
 Find the National Weather Service's own broadcast voice for your area, hear it in Quill Radio, and know what it is and is not a substitute for.
 
 *6 steps, about 3 minutes.*
 
-1. **Find your local transmitter.** One command finds the transmitter covering your primary place: your county's first, or the nearest one whose coverage includes you. If you have not saved a place yet it says so and opens Add Location instead of failing silently.
+1. **Find your local transmitter.** Find your Local NOAA Weather Radio Station, in the Weather menu, finds the transmitter covering your primary place: your county's first, or the nearest one whose coverage includes you. If you have not saved a place yet it says so and opens Add Location instead of failing silently.
    - Keys: Ctrl+Alt+N
    - You should hear: Finding your local NOAA Weather Radio station for the place. Then a box called NOAA Weather Radio: Your nearest NOAA Weather Radio station is the station's name.
-   - Worth knowing: If none is found: Could not find a NOAA Weather Radio station near the place. The commands are in the Weather menu only while Customize Features has NOAA Weather Radio on.
+   - Worth knowing: If none is found: Could not find a NOAA Weather Radio station near the place. This command and Update NOAA Weather Radio Directory are in the Weather menu and the Command Palette only while Customize Features has NOAA Weather Radio on.
 
-2. **Know that Quill Weather finds it and Quill Radio plays it.** Quill Weather has no audio player. The box says that playing it needs the radio engine and tells you to open it in Quill Radio. In Quill Radio the same Weather menu command plays the station at once, and offers to add it to your Favorites.
+2. **Know that Quill Weather finds it and Quill Radio plays it.** Quill Weather has no audio player. The box says that playing it needs the radio engine and tells you to open it in Quill Radio. In Quill Radio the same command is called Listen to your Local NOAA Weather Radio, and plays the station at once, and offers to add it to your Favorites.
    - You should hear: In Quill Radio: Playing, then the station's name, then Add the station to Favorites?
 
-3. **Open Quill Radio from here.** The QuillVille menu and the tray menu both list Quill Radio. If it is not installed, Quill Weather offers to download and install it, and asks first.
+3. **Open Quill Radio from here.** The QuillVille menu (Open Quill Radio) and the tray menu both list Quill Radio. If it is not installed, Quill Weather offers to download and install it, and asks first.
    - Keys: Alt+Q
    - You should hear: The other apps, listed by name.
 
@@ -516,8 +516,8 @@ Compare today, or any date, with the same date in earlier years, or summarize a 
 3. **Choose another date.** Set Kind of lookup to Another date, over the years. Month and Day appear, and Years to look back stays. Pick the month, set the day from 1 to 31, and press Look Up.
    - You should hear: Or, for a day that does not exist: April has no day 31.
 
-4. **Look up a date range.** Set Kind of lookup to A date range. From and To appear, as year-month-day, like 2024-06-01 and 2024-06-30; a range can be up to a year. The fields for years and day are hidden, so Tab never stops on one that does nothing.
-   - You should hear: Or: The From date needs to be year-month-day, like 2024-06-01.
+4. **Look up a date range.** Set Kind of lookup to A date range. From and To appear, as year-month-day, like 2024-06-01 and 2024-06-30; a range can be up to 366 days, from 1940 to today. A range that is longer, or reaches outside those dates, is cut and the answer says so first. The fields for years and day are hidden, so Tab never stops on one that does nothing.
+   - You should hear: Or: The From date needs to be year-month-day, like 2024-06-01. Or, for a cut range: A range can be at most 366 days, so only the first 366 days were looked up.
 
 5. **Read the summary and the days.** Summary says it in plain words: how the day compares with normal, the records, and how often it rained or snowed. Day by day lists one row a day with Date, Conditions, High, Low and Precipitation, newest first. The data credits are under it.
    - Keys: Tab, Down arrow
