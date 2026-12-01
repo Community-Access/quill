@@ -2015,7 +2015,7 @@ Control coverage: 44 audited sites (44 helped).
 
 ## Quill Weather
 
-Control coverage: 109 audited sites (109 helped).
+Control coverage: 114 audited sites (114 helped).
 
 ### Every window, and what it is for
 
@@ -2063,6 +2063,8 @@ Control coverage: 109 audited sites (109 helped).
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
+**Windows titled "Weather Alert...".** A weather alert, in the issuer's own words, opened the moment the watch found it -- also when Quill Weather is in the tray, and at startup for an alert issued while it was closed. Read the text field with the arrow keys; Previous and Next move between alerts when there are several, newest first. Close or Escape closes it, and the watch keeps running.
+
 ### Every authored control help sentence
 
 #### AddLocationDialog (`quill/ui/weather/add_location_dialog.py`)
@@ -2105,6 +2107,14 @@ Control coverage: 109 audited sites (109 helped).
 - `self._groups`: Names that let you watch or stop watching several places together.
 - `self._group_pick`: Pick a group, then use the buttons below.
 - `self._place_choice`: Same as everywhere uses the choices on the first page. The others give this place its own ready-made choices.
+#### WeatherAlertWindow (`quill/ui/weather/alert_window.py`)
+
+- `self._label`: Which alert this is, when there is more than one.
+- `self.text`: The whole alert as the weather service issued it: event, area, severity, times, headline, description and instructions. Read it with the arrow keys.
+- `self.prev_btn`: Show the alert before this one, which is the newer one. Available when there is more than one alert.
+- `self.next_btn`: Show the next alert. Available when there is more than one alert.
+- `self.copy_btn`: Copy this alert's whole text to the clipboard.
+- `self.close_btn`: Close this window. Escape does the same. Weather keeps watching for alerts.
 #### FeedStatusDialog (`quill/ui/weather/feed_status_dialog.py`)
 
 - `self._box`: A read-only report. For each watched place it gives the state of the alert feed, the last successful check, the last attempt, what went wrong in plain words, and the last alerts the service provided, marked last known when they are old. Use the arrow keys to read it.

@@ -576,6 +576,7 @@
   "quill.ui.vosk_retirement_notice": "reachable",
   "quill.ui.weather.add_location_dialog": "reachable",
   "quill.ui.weather.alert_choices_dialog": "reachable",
+  "quill.ui.weather.alert_window": "reachable",
   "quill.ui.weather.feed_status_dialog": "reachable",
   "quill.ui.weather.history_dialog": "reachable",
   "quill.ui.weather.past_date_dialog": "reachable",

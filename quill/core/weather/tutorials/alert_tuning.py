@@ -200,7 +200,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "command in the Weather menu plays the Severe sound."
                 ),
                 command="weather.test_alert",
-                hear="The sound for that severity, then the spoken test alert.",
+                hear="The sound for that severity, then the Weather Alert window.",
             ),
             Step(
                 title="Turn on quiet hours",

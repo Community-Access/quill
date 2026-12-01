@@ -50,6 +50,8 @@ class PollPlan:
     hidden: list[Decision] = field(default_factory=list)
     #: Alerts that are told and active right now (for the start summary).
     active_told: int = 0
+    #: Those same alerts, most severe first, so the start summary can name them.
+    told_alerts: list[WeatherAlert] = field(default_factory=list)
     #: Every alert the user chose to hear about has gone and none remain.
     cleared: bool = False
 
@@ -94,20 +96,28 @@ def plan_poll(
     silenced: str = "",
     passes: SettingsFilter | None = None,
 ) -> PollPlan:
-    """Decide each alert of a successful poll. Never called for a failed one."""
+    """Decide each alert of a successful poll. Never called for a failed one.
+
+    A baseline's ``new_alerts`` are the active alerts never told in an earlier
+    session (``monitor.apply_poll``'s ``told_before``). They are decided and
+    delivered exactly as newly issued ones are, so the same choices, quiet
+    hours, silenced places and Settings filters hold them back."""
     plan = PollPlan()
     decisions = {a.id: _decide(a, place_id, choices, at, silenced, passes) for a in current if a.id}
     told_now = {i for i, d in decisions.items() if not d.hidden}
     plan.active_told = len(told_now)
+    plan.told_alerts = sorted(
+        (d.alert for d in decisions.values() if not d.hidden), key=lambda a: a.tier_rank
+    )
     plan.hidden = [d for d in decisions.values() if d.hidden]
-    if update.is_baseline:
-        state.told_ids = told_now
-        return plan
     for alert in update.new_alerts:
         d = decisions.get(alert.id)
         if d is None or d.hidden:
             continue
         (plan.speak if d.speaks else plan.sound_only).append(d)
+    if update.is_baseline:
+        state.told_ids = told_now
+        return plan
     # "Cleared" means everything that was told is gone, and nothing is active.
     plan.cleared = update.all_cleared and bool(state.told_ids)
     state.told_ids = (state.told_ids | told_now) & {a.id for a in current}

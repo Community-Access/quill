@@ -1536,6 +1536,7 @@
   "quill/ui/weather/alert_choices_places.py::AlertChoicesPlaces._build_places::wx.TextCtrl": "modal-hook",
   "quill/ui/weather/alert_choices_places.py::AlertChoicesPlaces._build_places::wx.TextCtrl#2": "modal-hook",
   "quill/ui/weather/alert_choices_places.py::AlertChoicesPlaces._build_places::wx.TextCtrl#3": "modal-hook",
+  "quill/ui/weather/alert_window.py::WeatherAlertWindow.__init__::wx.TextCtrl": "named",
   "quill/ui/weather/feed_status_dialog.py::FeedStatusDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/weather/history_dialog.py::WeatherHistoryDialog.__init__::wx.Choice": "modal-hook",
   "quill/ui/weather/history_dialog.py::WeatherHistoryDialog.__init__::wx.Choice#2": "modal-hook",

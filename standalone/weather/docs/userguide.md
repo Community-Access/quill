@@ -191,8 +191,8 @@ Left-double-click the icon to bring the window back.
 ## Weather Monitoring (Weather Guardian)
 
 **Weather menu > Start Weather Monitoring** (Ctrl+Alt+Shift+M) watches your saved
-places' official alerts and speaks each new one as it is issued, with a system-tray
-notification and the alert sound. The same row then reads **Stop Weather
+places' official alerts and shows each new one as it is issued in the **Weather
+Alert** window, with the alert sound. The same row then reads **Stop Weather
 Monitoring**. **Weather > Pause Alert Checks** (Ctrl+Alt+Shift+P) pauses the checks
 without turning monitoring off, and then reads **Resume Alert Checks**; it is
 greyed out until monitoring is on. By default it checks every 10 minutes, and every
@@ -214,6 +214,55 @@ you open the app. The very first time you open it with a saved place and no
 earlier choice, monitoring starts by itself. If you turned it off yourself, it
 stays off. Monitoring is off in Safe Mode, and Quill Weather says so.
 
+**Alerts already in effect when the watch starts.** An alert issued while Quill
+Weather was closed -- a Wind Advisory sent at 2 AM when you open the app at 6 --
+is new to you, so it is shown exactly like a new alert: the alert sound plays and
+the **Weather Alert** window opens with it. An alert Quill Weather already told you
+about in an earlier session is not shown again; the start summary names it
+instead, with when it ends: "Weather monitoring on for Tucson. Active: Wind
+Advisory until 11 AM Wednesday. Checking every 10 minutes, or every minute while
+an alert is active." With several places it says "Active at Tucson: ..." for each
+place that has alerts, and after three alerts at one place it says "and 2 more".
+The start summary waits about a second and a half, so your screen reader first
+says the window you are in, and when an alert window is open it waits until you
+close it. It is said also when Quill Weather starts in the tray. Your Alert
+Choices, the Settings alert filters, quiet hours and snoozed places hold these
+alerts back exactly as they hold back new ones.
+
+**The Weather Alert window.** Each alert the watch would tell you about opens one
+window, also when Quill Weather is in the tray (the main window stays where it
+is). It comes to the front with focus in a large read-only text field, so your
+screen reader says the title, such as "Weather Alert: Wind Advisory", and the text;
+Quill Weather speaks nothing over it. The text is the alert in the issuer's own
+words, never reworded, in the order you need it when reading line by line: the
+event and your watched place ("Watched place: Tucson"); the headline and when the
+hazard ends; the full description; the instructions; and then the area, the
+severity, urgency and certainty, when it was issued, takes effect, begins and when
+the message expires (in the time of the place the alert is for), and who sent it.
+A blank line separates the paragraphs. Read it with the arrow keys.
+
+- **Several alerts share one window**, newest first. The field is then named
+  "Alert 1 of 3", and **Previous** (Alt+P) and **Next** (Alt+N) move between them;
+  they are unavailable when there is only one. Alerts found by the same check
+  (for two of your places, say) arrive together. A new alert that arrives later,
+  while the window is open, goes first without moving you: the page and the line
+  you are reading stay where they are, and you hear "New alert: Tornado Warning,
+  alert 1 of 2. Previous, Alt+P, goes back to it."
+- **Copy** (Alt+C) puts the alert's whole text on the clipboard.
+- **Close**, or Escape, closes the window. The watch keeps running. For half a
+  second after the window comes to the front Escape is ignored, so a key you meant
+  for the program you were in cannot close an alert you have not read.
+- If Windows will not let the window come to the front (another program is
+  holding the foreground), you hear "Weather alert for Tucson: Wind Advisory. Its
+  window is open behind this one; press Alt+Tab to find Weather Alert.", and a
+  tray notification is shown as well.
+- A start summary held while the alert window is open is said when you close it,
+  unless more than a minute has passed.
+- If the window cannot be shown at all, the alert is spoken and shown as a
+  system-tray notification instead, as before. The background check that runs
+  with no Quill Weather window open (see below) always uses a notification.
+- All-clear messages ("Weather alerts for Tucson have cleared.") are still spoken.
+
 If the file that holds the alert-watch settings or the Weather settings is damaged
 (it is there but is not valid), Quill Weather does not write over it. It keeps a
 copy beside it named like `weather_monitor.damaged-20261130-101500.json`, uses the
@@ -230,15 +279,16 @@ The same window has two alert filters that the watch obeys as Weather Now does:
 per line). An alert either one excludes is not spoken, sounded or shown as a
 notification, and it is left out of the Weather Center's alert list and Quick Weather's count; Alert Feed Status counts it as hidden.
 Use **Weather > Test Alert (preview sound, tray, and dialog)** (Ctrl+Alt+Shift+T)
-to rehearse a whole alert: it speaks "Test weather alert", plays your sound, shows a
-tray notification marked [TEST] and opens a **Test Weather Alert** message you
-close with OK. It uses no network and does not touch the real watch.
+to rehearse a whole alert: it plays your sound and opens the **Weather Alert**
+window with a sample alert titled "Weather Alert: Test Alert", marked as a test,
+which you close with Close or Escape. It uses no network and does not touch the
+real watch.
 
 **Every place you have saved is watched, not just one.** You do not have to
 choose or configure anything: if you have added home, work, and your daughter's
 town, all three are covered. Each place is checked on the same schedule, and each
-new alert names its place when it is spoken and in its tray notification, so you
-always know where as well as what. When monitoring starts you hear one combined
+new alert names its place in the Weather Alert window ("Watched place: Reno"), so
+you always know where as well as what. When monitoring starts you hear one combined
 summary rather than a line per place -- for example, "Weather monitoring on for 3
 places: Tucson, Boston, and Reno. No active alerts right now. Checking every 10
 minutes, or every minute while an alert is active." The status line and the main
@@ -1551,27 +1601,33 @@ Weather Now (and the Weather Center) show three more things:
 ### Weather monitoring (Weather Guardian)
 
 **Weather menu > Start Weather Monitoring** (or **Ctrl+Alt+Shift+M**) watches your
-saved locations' official watches, warnings, and advisories and **speaks each new
-one the moment it is issued** -- with interrupting speech for the most serious
-events (tornado, flash flood) -- and tells you when they all clear. It also drops
-a notification in the system tray for each new alert, so you can see it there.
+saved locations' official watches, warnings, and advisories and **opens each new
+one in the Weather Alert window the moment it is issued**, in front of whatever
+you are doing, even from the tray -- and tells you when they all clear.
 
 1. Choose **Weather > Start Weather Monitoring** or press **Ctrl+Alt+Shift+M**.
    The item then reads **Stop Weather Monitoring**. It says "Turning on weather
    monitoring for Home." (or "... for 3 places: Tucson, Boston, and Reno.").
-2. After its first check it speaks one summary: "Weather monitoring on for
-   Home. No active alerts right now. Checking every 10 minutes, or every
-   minute while an alert is active." With alerts it says how many and at which
-   place, how many your Alert Choices held back, and which places are not being
-   watched and why. A place whose first check failed is never counted as clear:
-   the summary says "Could not check Reno just now, so its alerts are unknown."
-3. From then on it speaks only changes: "New weather alert for Home: Heat
-   Warning for ... " (or "2 new weather alerts for Home: ..., The most urgent
-   is a ...") and "Weather alerts for Home have cleared. No active alerts
-   now." A new alert at the Urgent tier or above interrupts whatever is being
-   spoken. Each new alert also plays your alert sound (Settings, or the
-   sound you gave that severity in Alert Choices) and puts a "Weather alert:
-   <event>" notification in the tray.
+2. After its first check, an alert in effect that no earlier session told you
+   about (one issued while Quill Weather was closed) opens the Weather Alert
+   window with the alert sound, like a new alert. Then, about a second and a half
+   later -- or once you close the alert window -- it speaks one summary:
+   "Weather monitoring on for Home. No active alerts right now. Checking every
+   10 minutes, or every minute while an alert is active." With alerts it names
+   them and when they end ("Active: Wind Advisory until 11 AM Wednesday.", or
+   "Active at Tucson: ..." per place), how many your Alert Choices held back,
+   and which places are not being watched and why. A place whose first check
+   failed is never counted as clear: the summary says "Could not check Reno
+   just now, so its alerts are unknown."
+3. From then on it tells you only changes. Each new alert plays your alert sound
+   (Settings, or the sound you gave that severity in Alert Choices) and opens the
+   **Weather Alert** window (see "The Weather Alert window" above): its title,
+   such as "Weather Alert: Heat Warning", and the alert's own text are what your
+   screen reader says, and several alerts share the one window. When everything
+   clears it says "Weather alerts for Home have cleared. No active alerts now."
+   Only if the window cannot be shown is the alert spoken instead ("New weather
+   alert for Home: Heat Warning for ..."), interrupting other speech at the
+   Urgent tier or above, with a "Weather alert: <event>" notification in the tray.
 4. If a place cannot be reached for a while you hear one notice that alerts may
    be missing, and one more when it recovers; see Alert Feed Status.
 5. **Stop Weather Monitoring** says "Weather monitoring off for Home." and turns
@@ -1589,8 +1645,8 @@ and Pause Alert Checks items appear only while the **Alert Monitoring** area is
 on in Options > Customize Features (on by default).
 
 - **Every saved location is watched at once**, with no setup: home, work, and
-  family are all covered. Each alert names its place when it is spoken and in its
-  tray notification. Starting the watch speaks a single combined summary across
+  family are all covered. Each alert names its place in the Weather Alert window
+  ("Watched place: Tucson"). Starting the watch speaks a single combined summary across
   the places ("3 places: Tucson, Boston, and Reno. No active alerts right now."), and
   turning it off or reading the status line says either the one place's name or
   "for 3 places". Choosing a subset of your saved places is in **Alert Choices**.
@@ -1615,18 +1671,20 @@ on in Options > Customize Features (on by default).
 ### Test Alert
 
 **Weather menu > Test Alert** shows you exactly what a real alert is like -- the
-spoken words, the sound (using your sound settings), a system-tray notification,
-and the alert window -- all clearly marked as a **test** and dismissable with OK.
-It sends nothing over the internet and does not touch your real monitoring.
+sound (using your sound settings) and the Weather Alert window -- clearly marked
+as a **test**. It sends nothing over the internet and does not touch your real
+monitoring.
 
 Choose **Weather > Test Alert (preview sound, tray, and dialog)** or press
-**Ctrl+Alt+Shift+T**. In order: your alert sound plays (unless you turned it
-off in Settings), the alert earcon leads and it says "Test weather alert. This
-is a TEST of Quill Weather alerts. No action is needed." interrupting any other
-speech, a tray notification titled "[TEST] Weather alert" appears, and a
-**Test Weather Alert** message box opens with sample severity, urgency and
-certainty values and "Instructions: This is only a test." Press **OK** (or
-Enter or Escape) to close it. It works in Safe Mode, because it uses no
+**Ctrl+Alt+Shift+T**. Your alert sound plays (unless you turned it off in
+Settings) and the **Weather Alert** window opens in front, titled "Weather Alert:
+Test Alert", with focus in its text: "Test Alert", the area "Your area (test)",
+sample severity, urgency and certainty values, "This is a TEST of Quill Weather
+alerts. No action is needed.", a description of what a real alert shows, and
+"Instructions: This is only a test." Close it with **Close** or Escape. If no
+window can be shown, the old preview runs instead: "Test weather alert. ..." is
+spoken, a tray notification titled "[TEST] Weather alert" appears and a **Test
+Weather Alert** message box opens. It works in Safe Mode, because it uses no
 network. In Alert Choices, the **Test Alert** button runs the same test with the severity
 of the sample alert chosen there, and plays the sound you set for that severity
 (as it is in that window now, saved or not), so you can hear each one.

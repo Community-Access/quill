@@ -288,6 +288,7 @@ def alerts_from_json(data: object) -> list[WeatherAlert]:
                 expires=str(props.get("expires", "") or ""),
                 ends=str(props.get("ends", "") or ""),
                 sender_name=str(props.get("senderName", "") or ""),
+                sent=str(props.get("sent", "") or ""),
             )
         )
     alerts.sort(key=lambda a: a.tier_rank)

@@ -146,7 +146,9 @@ class WeatherChoicesMixin:
                 self._weather_monitor_unchecked[location.id] = location.label  # type: ignore[attr-defined]
             return None
         self._weather_monitor_unchecked.pop(location.id, None)  # type: ignore[attr-defined]
-        update = monitor.apply_poll(state, result)  # type: ignore[arg-type]
+        # A baseline reports the alerts no earlier session told (2026-12-01).
+        told = None if state.primed else self._weather_told_before()
+        update = monitor.apply_poll(state, result, told)  # type: ignore[arg-type]
         plan = alert_delivery.plan_poll(
             update,
             result,  # type: ignore[arg-type]
@@ -159,19 +161,40 @@ class WeatherChoicesMixin:
         )
         return update, plan
 
+    def _weather_told_before(self) -> set[str]:
+        """The alerts an earlier session surfaced, read once per watch -- before
+        the first poll overwrites the record -- and kept for every place's baseline."""
+        told = getattr(self, "_weather_monitor_told_before", None)
+        if told is None:
+            from quill.core.weather import monitor
+
+            told = monitor.load_notified_ids(self._weather_data_dir())
+            self._weather_monitor_told_before = told
+        return told
+
     def _weather_deliver(self, location: Any, update: Any, plan: Any) -> None:
-        """Speak, sound and toast what the plan says; nothing else."""
+        """Sound, show and speak what the plan says; nothing else.
+
+        An alert to tell opens the Weather Alert window, in front even from the
+        tray; the screen reader reads its title and text, so nothing is spoken
+        over it (GATE-13) and the earcon plays alone. Only when no window can be
+        shown does the old toast and spoken line carry the alert."""
         from quill.core.sound_events import SoundEvent
         from quill.core.weather import monitor
 
-        if update.is_baseline:
-            return
         cue = ""
         if plan.sounds:
             top = plan.sounds[0].alert
             self._play_weather_alert_sound(top.severity)  # type: ignore[attr-defined]
             cue = SoundEvent.WEATHER_ALERT
         if plan.speak:
+            opener = getattr(self, "_weather_open_alert_window", None)
+            alerts = [d.alert for d in plan.speak]
+            if opener is not None and opener(alerts, location.label, interrupt=plan.interrupt):
+                from quill.ui.companion_cues import post_cue
+
+                post_cue(cue)
+                return
             top = plan.speak[0].alert
             self._show_weather_toast(  # type: ignore[attr-defined]
                 f"Weather alert: {top.event}",
