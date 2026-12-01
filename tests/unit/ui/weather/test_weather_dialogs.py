@@ -373,7 +373,7 @@ def test_weather_menu_has_test_alert_and_pause(app) -> None:
     frame.Destroy()
 
 
-def test_test_alert_fires_every_channel(app) -> None:
+def _test_alert_host():
     from quill.ui.main_frame_weather import WeatherMixin
 
     class _Host(WeatherMixin, _MenuHost):
@@ -386,6 +386,28 @@ def test_test_alert_fires_every_channel(app) -> None:
     host._show_weather_toast = lambda t, b: calls.append(f"toast:{t}")  # type: ignore[method-assign]
     host._announce = lambda m, **k: calls.append(f"speak:{m}")  # type: ignore[method-assign]
     host._show_message_box = lambda m, c, s: calls.append(f"dialog:{c}") or 0  # type: ignore[method-assign]
+    return frame, host, calls
+
+
+def test_test_alert_opens_the_weather_alert_window(app, monkeypatch) -> None:
+    from quill.platform.windows import foreground
+
+    monkeypatch.setattr(foreground, "force_foreground_window", lambda _h: None)
+    frame, host, calls = _test_alert_host()
+    host.weather_test_alert()
+    window = host._weather_alert_window
+    try:
+        assert calls == ["sound"]  # the window speaks for itself (GATE-13)
+        assert window.frame.GetTitle() == "Weather Alert: Test Alert"
+        assert "This is a TEST" in window.text.GetValue()
+    finally:
+        window.frame.Destroy()
+        frame.Destroy()
+
+
+def test_test_alert_without_a_window_fires_every_fallback_channel(app, monkeypatch) -> None:
+    frame, host, calls = _test_alert_host()
+    monkeypatch.setattr(host, "_weather_open_alert_window", lambda *a, **k: False)
     host.weather_test_alert()
     assert "sound" in calls
     assert any(c.startswith("toast:[TEST]") for c in calls)

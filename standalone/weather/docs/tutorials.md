@@ -156,13 +156,13 @@ Turn on Weather Monitoring, hear what it says as it starts, and know precisely w
 
 *7 steps, about 5 minutes.*
 
-1. **Turn it on.** Weather Monitoring -- the Weather Guardian -- watches your saved places' official watches, warnings and advisories and speaks each new one the moment it is issued. The same key turns it off, and the menu item says which it will do.
+1. **Turn it on.** Weather Monitoring -- the Weather Guardian -- watches your saved places' official watches, warnings and advisories and opens each new one in the Weather Alert window the moment it is issued, in front even from the tray. An alert issued while Quill Weather was closed opens it too when the watch starts; one it told you about before is named in the start summary instead. The same key turns it off, and the menu item says which it will do.
    - Keys: Ctrl+Alt+Shift+M
-   - You should hear: At once: Turning on weather monitoring for 3 places: Tucson, Boston, and Reno. A moment later, one combined summary: Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now. Then how often it checks.
+   - You should hear: At once: Turning on weather monitoring for 3 places: Tucson, Boston, and Reno. A moment later, one combined summary: Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now. Then how often it checks. With an alert in effect it names it: Active: Wind Advisory until 11 AM Wednesday.
    - Worth knowing: With no place saved you hear: No weather location to monitor yet. Opening Add Location. If every place is switched off: None of your places is being watched. Open Alert Choices to switch one on. In Safe Mode the watch is off. The first place you save in a running Quill Weather starts the watch for you, unless you have turned it off before.
 
-2. **Know that it watches all of them.** Every saved place is watched at once, with no setup: home, work and family are all covered. Each alert names its place when it is spoken and in its tray notification, so you never have to work out which town a warning is for.
-   - You should hear: Each alert names its place: New weather alert for Boston, then the event and its headline.
+2. **Know that it watches all of them.** Every saved place is watched at once, with no setup: home, work and family are all covered. Each alert names its place in the Weather Alert window, so you never have to work out which town a warning is for.
+   - You should hear: The window's title, such as Weather Alert: Winter Storm Warning, then its text: the event, Watched place: Boston, the headline, and the alert in the Weather Service's own words.
 
 3. **Hear what an urgent one sounds like.** The most serious events -- a tornado warning, a flash flood warning -- interrupt whatever your screen reader is saying. Everything else waits its turn. That distinction is the whole reason interrupting speech exists, and it is used sparingly on purpose.
    - You should hear: The alert sound, an announcement that interrupts your screen reader, and a tray notice titled Weather alert.
@@ -192,12 +192,12 @@ See and hear exactly what a real warning will be like, at a moment of your choos
 
 *4 steps, about 3 minutes.*
 
-1. **Send yourself a test.** Test Alert shows you the whole thing: the spoken words, the sound for a Severe alert (the one you set for Severe in Alert Choices, else your Settings sound), a system-tray notification, and the alert window. All of it clearly marked as a test.
+1. **Send yourself a test.** Test Alert shows you the whole thing: the sound for a Severe alert (the one you set for Severe in Alert Choices, else your Settings sound) and the Weather Alert window, in front, with focus in the alert's text. It is clearly marked as a test.
    - Keys: Ctrl+Alt+Shift+T
-   - You should hear: The alert sound, then: Test weather alert. This is a TEST of Quill Weather alerts. No action is needed. A tray notice marked [TEST] appears, then a window called Test Weather Alert.
+   - You should hear: The alert sound, then the window: Weather Alert: Test Alert, and its text: Test Alert, then the headline, This is a TEST of Quill Weather alerts. Arrow down for the description and the instructions.
 
-2. **Dismiss it the way you will dismiss a real one.** The window closes with OK, Enter or Escape. Practising that once, calmly, is worth more than reading about it -- the real one arrives while you are doing something else.
-   - Keys: Enter, Escape
+2. **Dismiss it the way you will dismiss a real one.** The window closes with Close or Escape. Practising that once, calmly, is worth more than reading about it -- the real one arrives while you are doing something else.
+   - Keys: Escape
    - You should hear: The window closing, and focus back where you were.
 
 3. **Know what it did not do.** It sends nothing over the internet and does not touch your real monitoring. Nothing you do here can cost you a genuine warning, which is what makes it safe to try whenever you like.
@@ -302,7 +302,7 @@ Decide whether an alert interrupts or waits, give each severity its own sound, a
 
 4. **Know which sound Test Alert plays.** The Test Alert button in this window plays the sound for the sample alert's severity, using the sounds as they stand here, saved or not. A real alert uses the sound for its own severity when you have set one, else the Settings sound. The Test Alert command in the Weather menu plays the Severe sound.
    - Keys: Ctrl+Alt+Shift+T
-   - You should hear: The sound for that severity, then the spoken test alert.
+   - You should hear: The sound for that severity, then the Weather Alert window.
 
 5. **Turn on quiet hours.** On the Quiet hours page, Use quiet hours switches it on. Start and End are 24-hour times, 22:00 and 07:00 to begin with, and may run past midnight. During quiet hours nothing below Extreme is spoken or sounded; it stays in the alert list.
    - Keys: Ctrl+Tab
@@ -735,7 +735,7 @@ Add the places you care about, switch between them, and know which of them the w
    - Keys: Ctrl+Shift+Q
    - You should hear: The primary place, named at the start of the line.
 
-4. **Know which ones the watch covers.** All of them, unless you switch one off in Alert Choices or with Watch This Place. Starting the watch says so as one sentence across the places -- Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now -- and every alert names its own place when it speaks.
+4. **Know which ones the watch covers.** All of them, unless you switch one off in Alert Choices or with Watch This Place. Starting the watch says so as one sentence across the places -- Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now -- and every alert names its own place in the Weather Alert window.
    - You should hear: The combined summary, naming each place.
 
 5. **Remove one you no longer need.** Select it in the Location chooser and press Remove Location (Alt+M), or the Delete key in the list. You are asked first, and the answer is No unless you choose Yes, so Enter or Escape keeps the place. The watch stops covering a place you remove.

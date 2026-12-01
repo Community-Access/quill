@@ -300,4 +300,5 @@ def cap_to_alert(
         onset=display.onset,
         expires=display.expires,
         sender_name=sender or display.sender_name or message.sender,
+        sent=message.sent,
     )

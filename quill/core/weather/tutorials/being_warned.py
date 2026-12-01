@@ -27,15 +27,21 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Weather Monitoring -- the Weather Guardian -- watches your "
                     "saved places' official watches, warnings and advisories and "
-                    "speaks each new one the moment it is issued. The same key "
-                    "turns it off, and the menu item says which it will do."
+                    "opens each new one in the Weather Alert window the moment it "
+                    "is issued, in front even from the tray. An alert issued while "
+                    "Quill Weather was closed opens it too when the watch starts; "
+                    "one it told you about before is named in the start summary "
+                    "instead. The same key turns it off, and the menu item says "
+                    "which it will do."
                 ),
                 command="weather.monitor_toggle",
                 hear=(
                     "At once: Turning on weather monitoring for 3 places: Tucson, "
                     "Boston, and Reno. A moment later, one combined summary: "
                     "Weather monitoring on for 3 places: Tucson, Boston, and Reno. "
-                    "No active alerts right now. Then how often it checks."
+                    "No active alerts right now. Then how often it checks. With "
+                    "an alert in effect it names it: Active: Wind Advisory until "
+                    "11 AM Wednesday."
                 ),
                 note=(
                     "With no place saved you hear: No weather location to monitor "
@@ -52,12 +58,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Every saved place is watched at once, with no setup: home, "
                     "work and family are all covered. Each alert names its place "
-                    "when it is spoken and in its tray notification, so you never "
-                    "have to work out which town a warning is for."
+                    "in the Weather Alert window, so you never have to work out "
+                    "which town a warning is for."
                 ),
                 hear=(
-                    "Each alert names its place: New weather alert for Boston, "
-                    "then the event and its headline."
+                    "The window's title, such as Weather Alert: Winter Storm "
+                    "Warning, then its text: the event, Watched place: Boston, "
+                    "the headline, and the alert in the Weather Service's own words."
                 ),
             ),
             Step(
@@ -153,27 +160,27 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Send yourself a test",
                 body=(
-                    "Test Alert shows you the whole thing: the spoken words, the "
-                    "sound for a Severe alert (the one you set for Severe in Alert "
-                    "Choices, else your Settings sound), a system-tray "
-                    "notification, and the alert window. All of it clearly marked "
-                    "as a test."
+                    "Test Alert shows you the whole thing: the sound for a Severe "
+                    "alert (the one you set for Severe in Alert Choices, else your "
+                    "Settings sound) and the Weather Alert window, in front, with "
+                    "focus in the alert's text. It is clearly marked as a test."
                 ),
                 command="weather.test_alert",
                 hear=(
-                    "The alert sound, then: Test weather alert. This is a TEST of "
-                    "Quill Weather alerts. No action is needed. A tray notice "
-                    "marked [TEST] appears, then a window called Test Weather Alert."
+                    "The alert sound, then the window: Weather Alert: Test Alert, "
+                    "and its text: Test Alert, then the headline, This is a TEST of "
+                    "Quill Weather alerts. Arrow down for the description and "
+                    "the instructions."
                 ),
             ),
             Step(
                 title="Dismiss it the way you will dismiss a real one",
                 body=(
-                    "The window closes with OK, Enter or Escape. Practising that "
+                    "The window closes with Close or Escape. Practising that "
                     "once, calmly, is worth more than reading about it -- the real "
                     "one arrives while you are doing something else."
                 ),
-                keys=("Enter", "Escape"),
+                keys=("Escape",),
                 hear="The window closing, and focus back where you were.",
             ),
             Step(

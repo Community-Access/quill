@@ -270,6 +270,7 @@ def test_3937_test_alert_plays_the_sound_chosen_for_its_severity(
     )
     monkeypatch.setattr(weather, "_show_weather_toast", lambda *a, **k: None)
     monkeypatch.setattr(weather, "_show_message_box", lambda *a, **k: 0)
+    monkeypatch.setattr(weather, "_weather_open_alert_window", lambda *a, **k: True)
     weather.weather_test_alert("Extreme", {"Extreme": "siren.wav", "Minor": "chime.wav"})
     assert played and played[0][0] == "siren.wav"
     played.clear()
@@ -284,6 +285,7 @@ def test_3937_the_plain_menu_test_alert_still_uses_the_settings_sound(weather, m
     monkeypatch.setattr(alert_sound, "play_alert_sound", lambda path, repeat=1: played.append(path))
     monkeypatch.setattr(weather, "_show_weather_toast", lambda *a, **k: None)
     monkeypatch.setattr(weather, "_show_message_box", lambda *a, **k: 0)
+    monkeypatch.setattr(weather, "_weather_open_alert_window", lambda *a, **k: True)
     weather.weather_test_alert()
     assert played == [""]
 

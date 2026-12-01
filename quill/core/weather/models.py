@@ -211,6 +211,9 @@ class WeatherAlert:
     #: issuer, when it was issued, a link, a disclaimer). Shown in the alert's
     #: details, never in place of the issuer's own text.
     credit: str = ""
+    #: When the issuer sent this message (ISO 8601, with its UTC offset); "" when
+    #: the source does not say. Shown as "Issued" in the alert window.
+    sent: str = ""
 
     @property
     def tier(self) -> str:

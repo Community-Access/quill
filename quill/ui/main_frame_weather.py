@@ -21,6 +21,7 @@ from quill.ui.main_frame_weather_more import WeatherMoreMixin
 from quill.ui.main_frame_weather_noaa import WeatherNoaaMixin
 from quill.ui.main_frame_weather_quick import WeatherQuickMixin
 from quill.ui.main_frame_weather_sources import WeatherSourcesMixin
+from quill.ui.main_frame_weather_watch import WeatherWatchMixin
 
 _SAFE_MODE_WEATHER = (
     "Weather is a network service and is turned off in Safe Mode. "
@@ -29,6 +30,7 @@ _SAFE_MODE_WEATHER = (
 
 
 class WeatherMixin(
+    WeatherWatchMixin,
     WeatherHealthMixin,
     WeatherCuesMixin,
     WeatherChoicesMixin,
@@ -303,6 +305,8 @@ class WeatherMixin(
         self._weather_monitor_config = config
         self._weather_monitor_paused = False
         self._weather_monitor_baseline_counts = {}
+        # Read before the baseline overwrites it: which alerts an earlier session told.
+        self._weather_monitor_told_before = monitor.load_notified_ids(data_dir)
         config.enabled = True
         config.location_ids = [loc.id for loc in locations]
         config.location_id = locations[0].id
@@ -383,118 +387,3 @@ class WeatherMixin(
             return
         if config.enabled and not self._safe_mode:
             self.start_weather_monitoring(announce=False)
-
-    def _on_weather_monitor_timer(self, _event: object) -> None:
-        self._weather_monitor_poll()
-
-    def _schedule_next_monitor_poll(self, has_active_alerts: bool) -> None:
-        """Arm the one-shot timer for the next poll, tightening the cadence when
-        an alert is active (severe-weather mode)."""
-        timer = getattr(self, "_weather_monitor_timer", None)
-        config = getattr(self, "_weather_monitor_config", None)
-        if timer is None or config is None:
-            return  # monitoring was stopped
-        timer.StartOnce(self._weather_poll_seconds(config, has_active_alerts) * 1000)
-
-    def _weather_monitor_poll(self) -> None:
-        locations = getattr(self, "_weather_monitor_locations", [])
-        if not locations or getattr(self, "_weather_monitor_paused", False):
-            return
-        from quill.core.weather import alert_source_registry, alert_sources
-
-        locations = self._weather_locations_to_poll(locations)  # snoozes, schedules, ends
-        if not locations:
-            self._schedule_next_monitor_poll(False)
-            return
-        # One round = one fetch per watched location. The round-pending counter
-        # lets the last poll to return arm the next tick exactly once (so N
-        # locations never spawn N overlapping timers).
-        self._weather_monitor_round_pending = len(locations)
-        self._weather_monitor_round_active = False
-
-        def _make_work(loc: Any) -> Any:
-            def _work(**_kwargs: Any) -> object:
-                try:
-                    found = alert_sources.fetch_alerts(
-                        loc.latitude,
-                        loc.longitude,
-                        safe_mode=self._safe_mode,
-                        data_dir=self._weather_data_dir(),
-                        zone=getattr(loc, "zone_id", ""),
-                    )
-                    return alert_source_registry.merge_into(found)  # Quillins' too (#3933)
-                except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
-                    return exc
-
-            return _work
-
-        for location in locations:
-            loc = location
-
-            def _ok(_op: str, result: object, loc: Any = loc) -> None:
-                self._wx.CallAfter(self._weather_monitor_poll_done, loc, result)
-
-            # A failure still completes the round, or the next tick is never armed.
-            self._task_manager.submit(
-                "weather-monitor", _make_work(loc), on_success=_ok, on_failure=_ok
-            )
-
-    def _weather_monitor_poll_done(self, location: Any, result: object) -> None:
-        from quill.core.weather import monitor
-
-        states = getattr(self, "_weather_monitor_states", {})
-        state = states.get(getattr(location, "id", None))
-        if state is None:
-            return  # monitoring was stopped/reconfigured while the poll was in flight
-        if getattr(self, "_weather_monitor_paused", False):
-            return  # paused mid-flight: stay quiet, do not re-arm
-        try:
-            # A failure is *never* an empty answer: it is recorded as a failure and
-            # leaves the last known alerts alone, so no all-clear is spoken.
-            handled = self._weather_handle_poll(location, result, state)
-            if handled is None:
-                return  # a missed poll, never the end; try again next tick
-            update, plan = handled
-            # Persist the union of every watched place's seen ids, so the
-            # OS-scheduled background check never re-toasts an alert this window
-            # already spoke (alert ids are globally unique across locations).
-            seen: set[str] = set()
-            for st in states.values():
-                seen |= st.known_alert_ids
-            monitor.save_notified_ids(self._weather_data_dir(), seen)
-            if result:
-                self._weather_monitor_round_active = True
-            if update.is_baseline:
-                # Each place's baseline count (alerts the user chose to hear about);
-                # the combined "monitoring on" line speaks once, when the last lands.
-                self._weather_monitor_baseline_counts[location.label] = plan.active_told
-                self._weather_monitor_hidden += len(plan.hidden)
-            else:
-                self._weather_deliver(location, update, plan)
-        finally:
-            self._weather_monitor_round_pending -= 1
-            if self._weather_monitor_round_pending <= 0:
-                self._finish_weather_monitor_round()
-
-    def _finish_weather_monitor_round(self) -> None:
-        """Called once per poll round after every location has returned: speak the
-        one-time combined baseline summary (if this was the start round) and arm
-        the next tick with a single timer."""
-        from quill.core.weather import monitor
-
-        config = getattr(self, "_weather_monitor_config", None)
-        counts = self._weather_monitor_baseline_counts
-        failed = dict(self._weather_monitor_unchecked)
-        if (counts or failed) and config is not None:
-            # Every place answered or failed its first check -> the start round.
-            # Speak it once; a place that could not be checked is never counted clear.
-            notes = self._weather_health_unchecked_notes(failed) if failed else None
-            summary = monitor.start_summary_multi(
-                dict(counts), config, notes, hidden=self._weather_monitor_hidden
-            )
-            self._announce(summary + self._weather_not_watched_note())
-            self._weather_monitor_hidden = 0
-            self._weather_monitor_baseline_counts = {}
-            self._weather_monitor_unchecked = {}
-        self._weather_health_round_end()
-        self._schedule_next_monitor_poll(self._weather_monitor_round_active)

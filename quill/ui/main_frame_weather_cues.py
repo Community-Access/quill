@@ -30,13 +30,26 @@ class WeatherCuesMixin:
         self, severity: str = "Severe", sounds: dict[str, str] | None = None
     ) -> None:
         """Weather > Test Alert: let the user preview exactly what a real alert
-        does -- the spoken/shown text, the sound, a system-tray toast, and the
-        alert dialog -- all clearly marked as a TEST and dismissable. Does not
-        touch the network or the monitor's real state."""
+        does -- the sound and the Weather Alert window -- clearly marked as a
+        TEST. Does not touch the network or the monitor's real state. Where no
+        window can be shown, the spoken line, toast and message box stand in,
+        as they do for a real alert."""
         headline = "This is a TEST of Quill Weather alerts. No action is needed."
         # 1) The sound cue (honoring the user's enable + custom-file choice, so
         #    the test reflects what they have actually configured).
         self._play_weather_alert_sound(severity, sounds)
+        # The Weather Alert window, exactly as a real alert opens it (2026-12-01);
+        # the screen reader reads its title and text, so nothing is spoken over it.
+        opener = getattr(self, "_weather_open_alert_window", None)
+        if opener is not None:
+            from quill.core.weather import alert_text
+
+            if opener([alert_text.sample_test_alert(severity)], "", test=True):
+                from quill.ui.companion_cues import post_cue
+
+                post_cue(SoundEvent.WEATHER_ALERT)
+                return
+        # No window here -- the fallback a real alert gets.
         # 2) Spoken, forced so it interrupts like a real urgent alert would,
         #    led by the same earcon a real new alert posts (#1302) -- the
         #    point of the preview is that it sounds exactly like the real thing.

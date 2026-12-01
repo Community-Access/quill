@@ -195,6 +195,15 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "This is the help window itself: the purpose of the window you were "
         "in, then the control you were on. Escape returns you to it.",
     ),
+    (
+        # "Weather Alert: Wind Advisory", "Weather Alert: Wind Advisory, 2 of 3".
+        "Weather Alert",
+        "A weather alert, in the issuer's own words, opened the moment the watch "
+        "found it -- also when Quill Weather is in the tray, and at startup for an "
+        "alert issued while it was closed. Read the text field with the arrow keys; "
+        "Previous and Next move between alerts when there are several, newest "
+        "first. Close or Escape closes it, and the watch keeps running.",
+    ),
 )
 
 #: The honest fallback for a surface the catalogue does not know. The gate

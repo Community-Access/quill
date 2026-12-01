@@ -71,10 +71,19 @@ def _alert(alert_id: str, event: str = "Tornado Warning") -> WeatherAlert:
     )
 
 
-def test_the_baseline_poll_never_cues(host: _Host) -> None:
+def test_the_baseline_never_cues_an_alert_already_told(host: _Host) -> None:
+    monitor.save_notified_ids(host._data_dir, {"a1"})  # told in an earlier session
     host.poll([_alert("a1")])
-    assert host.spoken == []  # baseline announces nothing at all
+    assert host.spoken == []  # the start summary names it, later (no cue)
     assert host.alert_sounds == 0
+
+
+def test_the_baseline_cues_an_alert_no_session_told(host: _Host) -> None:
+    # Issued while Quill Weather was closed (2026-12-01): delivered like a new one.
+    # This host has no wx, so the toast and the spoken line stand in for the window.
+    host.poll([_alert("a1")])
+    assert [sound for _msg, sound in host.spoken] == [SoundEvent.WEATHER_ALERT]
+    assert host.alert_sounds == 1
 
 
 def test_a_new_alert_cues_the_weather_alert_earcon(host: _Host) -> None:

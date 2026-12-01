@@ -141,24 +141,37 @@ class MonitorState:
 class MonitorUpdate:
     """What one poll changed, relative to the prior state."""
 
+    #: Newly issued alerts -- and, on a baseline that was given ``told_before``,
+    #: the active alerts the user has never been told about.
     new_alerts: list[WeatherAlert] = field(default_factory=list)
     all_cleared: bool = False  # there were alerts, now there are none
     is_baseline: bool = False  # the first poll of the session
 
 
-def apply_poll(state: MonitorState, current: list[WeatherAlert]) -> MonitorUpdate:
+def apply_poll(
+    state: MonitorState, current: list[WeatherAlert], told_before: set[str] | None = None
+) -> MonitorUpdate:
     """Fold a fresh alert list into the watch state and report what changed.
 
     The first poll of a session is a *baseline*: it records the current alerts
-    without flagging them all as "new" (that would spam every active alert on
-    startup). Subsequent polls flag only alerts whose id was not seen before,
-    and note when a previously-alerting location has gone quiet.
+    without re-announcing the ones the user already heard about. ``told_before``
+    is the persisted record of alerts surfaced in an earlier session, read
+    before this session overwrites it. An active alert *not* in it was never
+    told -- it was issued while Quill Weather was closed -- so the baseline
+    reports it in ``new_alerts``, to be delivered like a new one. Without
+    ``told_before`` a baseline reports nothing new (the old behaviour).
+    Subsequent polls flag only alerts whose id was not seen before, and note
+    when a previously-alerting location has gone quiet.
     """
     current_ids = {a.id for a in current if a.id}
     if not state.primed:
         state.known_alert_ids = current_ids
         state.primed = True
-        return MonitorUpdate(is_baseline=True)
+        untold: list[WeatherAlert] = []
+        if told_before is not None:
+            untold = [a for a in current if a.id and a.id not in told_before]
+            untold.sort(key=lambda a: a.tier_rank)
+        return MonitorUpdate(new_alerts=untold, is_baseline=True)
     fresh = [a for a in current if a.id and a.id not in state.known_alert_ids]
     all_cleared = bool(state.known_alert_ids) and not current_ids
     state.known_alert_ids = current_ids
@@ -191,6 +204,7 @@ def start_summary_multi(
     config: MonitorConfig,
     unchecked: dict[str, str] | None = None,
     hidden: int = 0,
+    named: dict[str, list[str]] | None = None,
 ) -> str:
     """The one-time spoken line when monitoring several places at once.
 
@@ -198,23 +212,55 @@ def start_summary_multi(
     currently has. Names the places, says which are clear and which are not, and
     ends with the cadence -- one warm sentence, however many places you watch.
 
+    ``named`` maps a label to the names of its active alerts ("Wind Advisory
+    until 11 AM Wednesday", from ``alert_text.named_phrases``). A place given
+    names is said as "Active: ..." instead of a bare count: a count tells a
+    listener there is something without telling them what.
+
     ``unchecked`` maps the label of each place whose check *failed* to a short
     note about its last good check ("" when there was none). A failed place is
     never counted as clear: the summary says it could not be checked, and a line
     that would have said "all clear" says so only for the places that answered.
     """
-    text = _start_summary_core(active_counts, config, unchecked)
+    text = _start_summary_core(active_counts, config, unchecked, named or {})
     if hidden:
         plural = "" if hidden == 1 else "s"
         text += f" {hidden} alert{plural} hidden by your settings, still in the alert list."
     return text
 
 
+def _named_list(names: list[str]) -> str:
+    """'A', 'A and B', 'A; B; and 2 more' -- an alert name can hold a comma."""
+    if len(names) <= 2:
+        return " and ".join(names)
+    last = names[-1] if names[-1].startswith("and ") else f"and {names[-1]}"
+    return "; ".join([*names[:-1], last])
+
+
+def _active_sentence(
+    active_counts: dict[str, int], named: dict[str, list[str]], *, single: bool
+) -> str:
+    """'Active: Wind Advisory until 11 AM Wednesday.' for one place, else one
+    'Active at <place>: ...' per alerting place; a place without names falls
+    back to its count."""
+    parts = []
+    for label, count in active_counts.items():
+        if count <= 0:
+            continue
+        names = named.get(label)
+        said = _named_list(names) if names else f"{count} alert{'' if count == 1 else 's'}"
+        parts.append(f"Active: {said}." if single else f"Active at {label}: {said}.")
+    return " ".join(parts)
+
+
 def _start_summary_core(
-    active_counts: dict[str, int], config: MonitorConfig, unchecked: dict[str, str] | None
+    active_counts: dict[str, int],
+    config: MonitorConfig,
+    unchecked: dict[str, str] | None,
+    named: dict[str, list[str]],
 ) -> str:
     if unchecked:
-        return _start_summary_with_failures(active_counts, config, unchecked)
+        return _start_summary_with_failures(active_counts, config, unchecked, named)
     labels = list(active_counts)
     if not labels:
         return "Weather monitoring is on, but no locations are set to watch yet."
@@ -224,6 +270,9 @@ def _start_summary_core(
         cadence = config.cadence_phrase()
         if active_counts[only] == 0:
             return f"Weather monitoring on for {only}. No active alerts right now. {cadence}."
+        if named.get(only):
+            active = _active_sentence(active_counts, named, single=True)
+            return f"Weather monitoring on for {only}. {active} {cadence}."
         n = active_counts[only]
         plural = "" if n == 1 else "s"
         return f"Weather monitoring on for {only}. {n} active alert{plural} right now. {cadence}."
@@ -236,6 +285,9 @@ def _start_summary_core(
             f"Weather monitoring on for {len(labels)} places: {places}. "
             f"No active alerts right now. {cadence}."
         )
+    if any(named.get(lbl) for lbl in alerting):
+        active = _active_sentence(active_counts, named, single=False)
+        return f"Weather monitoring on for {len(labels)} places: {places}. {active} {cadence}."
     total = sum(active_counts.values())
     plural = "" if total == 1 else "s"
     where = _join_places(alerting)
@@ -246,7 +298,10 @@ def _start_summary_core(
 
 
 def _start_summary_with_failures(
-    active_counts: dict[str, int], config: MonitorConfig, unchecked: dict[str, str]
+    active_counts: dict[str, int],
+    config: MonitorConfig,
+    unchecked: dict[str, str],
+    named: dict[str, list[str]] | None = None,
 ) -> str:
     """The start line when at least one place could not be checked."""
     cadence = config.cadence_phrase()
@@ -262,6 +317,12 @@ def _start_summary_with_failures(
         )
     ok_labels = list(active_counts)
     total = sum(active_counts.values())
+    if total and any(named and named.get(lbl) for lbl in ok_labels):
+        active = _active_sentence(active_counts, named or {}, single=False)
+        return (
+            f"Weather monitoring is on. {active} Could not check {_join_places(failed)} "
+            f"just now, so its alerts are unknown. {notes + ' ' if notes else ''}{cadence}."
+        )
     if total:
         plural = "" if total == 1 else "s"
         alerting = _join_places([lbl for lbl, n in active_counts.items() if n > 0])
