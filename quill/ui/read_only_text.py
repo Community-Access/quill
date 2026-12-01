@@ -154,6 +154,29 @@ def add_reading_field(sizer: Any, ctrl: Any, *, flag: int | None = None, border:
     return sizer.Add(ctrl, 1, sides | wx.EXPAND, border)
 
 
+def _needed_size(window: Any) -> wx.Size:
+    """The size *window* needs to show everything in it.
+
+    ``GetBestSize`` answers that only for a window with a sizer of its own; a
+    frame holding one panel answers with the panel's current size instead, so
+    the panel is asked, plus the frame's border and title bar.
+    """
+    import wx
+
+    best = window.GetBestSize()
+    if window.GetSizer() is not None:
+        return best
+    children = [c for c in window.GetChildren() if not isinstance(c, wx.TopLevelWindow)]
+    children = [c for c in children if not isinstance(c, (wx.MenuBar, wx.StatusBar, wx.ToolBar))]
+    if len(children) != 1:
+        return best
+    inner = children[0].GetBestSize()
+    frame = window.GetSize() - window.GetClientSize()
+    return wx.Size(
+        max(best.width, inner.width + frame.width), max(best.height, inner.height + frame.height)
+    )
+
+
 def size_window_for_reading(
     window: Any,
     *,
@@ -173,7 +196,9 @@ def size_window_for_reading(
         return
     width = min(int(area[0] * share), dip(window, largest[0]))
     height = min(int(area[1] * share), dip(window, largest[1]))
-    best = window.GetBestSize()
+    best = _needed_size(window)
+    floor = wx.Size(min(best.width, area[0]), min(best.height, area[1]))
+    window.SetMinSize(floor)  # dragged smaller than this, its buttons would be cut off
     width = min(max(width, best.width), area[0])
     height = min(max(height, best.height), area[1])
     window.SetSize(wx.Size(width, height))

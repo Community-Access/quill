@@ -18,8 +18,8 @@ from collections.abc import Callable
 import wx
 
 from quill.core.ai.writing_tools import ACTION_TITLES
-from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _close_row, _read_only, focus_on
+from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["AiResultFrame"]
 
@@ -61,6 +61,7 @@ class AiResultFrame(wx.Frame):
             text,
             "What the AI sent back. Read-only -- use Replace My Selection or "
             "Insert Below to put it into your document.",
+            lines=10,
         )
 
         extra: list[wx.Button] = []
@@ -138,8 +139,7 @@ class AiResultFrame(wx.Frame):
                 grow=False,
             )
 
-        self.SetInitialSize(dip_size(self, 620, 460))
-        self.Centre()
+        size_window_for_reading(self)
         # Focus lands on the answer, so the reader reads it. Nothing is
         # announced on top of that (GATE-13): the window title and the focused
         # field are both things it already says.

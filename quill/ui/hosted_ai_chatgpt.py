@@ -36,7 +36,6 @@ import wx
 
 from quill.core.ai.chatgpt_account import USAGE_URL, ChatGptAccount
 from quill.ui.accessible_names import set_accessible_name
-from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import (
     _PAD,
     _close_row,
@@ -45,6 +44,7 @@ from quill.ui.hosted_ai_dialogs import (
     show_problem,
     take_focus,
 )
+from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["TITLE", "ChatGptFrame", "chatgpt_about_text"]
 
@@ -104,8 +104,7 @@ class ChatGptFrame(wx.Frame):
         self._sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(self._sizer)
         self._panel = panel
-        self.SetInitialSize(dip_size(self, 620, 520))
-        self.Centre()
+        size_window_for_reading(self)
         if account.signed_in:
             self._show_signed_in()
         else:
@@ -222,6 +221,8 @@ class ChatGptFrame(wx.Frame):
             "Status",
             "Opening your browser on OpenAI's sign-in page...",
             "What is happening. This window says when the sign-in is done.",
+            grow=False,
+            lines=4,
         )
         cancel = wx.Button(panel, label="&Stop Waiting")
         cancel.SetHelpText("Stops waiting for the browser. Nothing is changed; you can try again.")
