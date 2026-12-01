@@ -193,6 +193,9 @@ class NotificationsWindow:
         event.Skip()
 
     def _on_context(self, event: Any) -> None:
+        from quill.ui.podcasts.context_row import select_row_under_pointer
+
+        select_row_under_pointer(self._list, event, wx)
         notice = self._current()
         if notice is None:
             return

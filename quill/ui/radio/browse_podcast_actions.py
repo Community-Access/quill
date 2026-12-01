@@ -17,6 +17,26 @@ from pathlib import Path
 from typing import Any
 
 
+def selected_name(dialog: Any) -> str:
+    """The selected folder's or show's own name, without its count suffix.
+
+    The tree text is ``"Name (3)"``; ``split(" (")[0]`` truncated a folder called
+    ``Tech (news)`` to ``Tech``. The node data carries the plain label, which is
+    preferred; otherwise only a *trailing* parenthesised suffix is dropped.
+    """
+    tree = dialog._tree
+    node = tree.GetSelection()
+    text = str(tree.GetItemText(node))
+    getter = getattr(dialog, "_node_data", None)
+    data = getter(node) if callable(getter) else None
+    label = str(data.get("label") or "") if isinstance(data, dict) else ""
+    if label and (text == label or text.startswith(label + " (")):
+        return label
+    if text.endswith(")") and " (" in text:
+        return text.rsplit(" (", 1)[0]
+    return text
+
+
 def new_podcast_folder(dialog: Any, kind: str, args: list[str]) -> None:
     """New Folder... on the Subscriptions root, or inside a library folder."""
     wx = dialog._wx
@@ -38,7 +58,7 @@ def rename_podcast_folder(dialog: Any, args: list[str]) -> None:
     wx = dialog._wx
     if not args:
         return
-    current = dialog._tree.GetItemText(dialog._tree.GetSelection()).split(" (")[0]
+    current = selected_name(dialog)
     with wx.TextEntryDialog(  # dialog_button_contract: exempt
         dialog._win, "New name:", "Rename Folder", value=current
     ) as entry:
@@ -62,7 +82,7 @@ def delete_podcast_folder(dialog: Any, args: list[str]) -> None:
         return
     from quill.ui.dialog_contract import show_message_box
 
-    name = dialog._tree.GetItemText(dialog._tree.GetSelection()).split(" (")[0]
+    name = selected_name(dialog)
     answer = show_message_box(
         f"Delete the folder {name}? Its podcasts and subfolders move up a "
         "level; nothing is unsubscribed.",
@@ -134,7 +154,7 @@ def mark_all_played(dialog: Any, args: list[str]) -> None:
     from quill.ui.radio import browse_reveal
 
     count = unheard_for_feed(app_data_dir(), args[0])
-    name = dialog._tree.GetItemText(dialog._tree.GetSelection()).split(" (")[0]
+    name = selected_name(dialog)
     if not confirm_mark_all_played(
         dialog._win,
         message=f"Mark all {count} unplayed episode(s) of {name} as played?",

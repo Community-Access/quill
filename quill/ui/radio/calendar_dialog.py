@@ -267,6 +267,9 @@ class _CalendarWindow:
         # (6.6). A verb reachable only by right-click is a verb half the
         # audience does not have.
         self._verb_buttons: list[tuple[str, Any]] = []
+        #: Each verb button's authored F1 text, kept so a disabled row's
+        #: "Not available" sentence is undone when the row is available again.
+        self._verb_help: dict[str, str] = {}
         for action_id, label, help_text in (
             (
                 calendar_actions.PLAY,
@@ -452,8 +455,11 @@ class _CalendarWindow:
                 # Play while the channel is on is the bug this fixes.
                 button.SetLabel(action.label)
             button.Enable(action is not None and action.enabled)
+            original = self._verb_help.setdefault(action_id, button.GetHelpText())
             if action is not None and not action.enabled:
                 button.SetHelpText(f"Not available: {action.reason}.")
+            else:
+                button.SetHelpText(original)
 
     # -- verbs ------------------------------------------------------------------
 

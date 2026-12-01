@@ -176,7 +176,7 @@ class ClipsWindow:
         ):
             item = menu.Append(wx.ID_ANY, label)
             item.Enable(not (single and many) and bool(self.selected()))
-            self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), item)
+            menu.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), item)
         return menu
 
     # -- verbs -----------------------------------------------------------------

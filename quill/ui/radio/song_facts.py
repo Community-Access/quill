@@ -82,5 +82,8 @@ def request(host: Any, song: Any, show: Any = None) -> None:
 def _arrived(host: Any, song: Any, facts: Any, show: Any) -> None:
     said = describe(song, facts)
     if show is not None:
-        show(said)
+        try:
+            show(said)
+        except RuntimeError:
+            pass  # the dialog that asked was closed before the lookup returned
     host._announce(said)

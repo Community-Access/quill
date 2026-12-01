@@ -294,3 +294,17 @@ def test_up_and_down_arrows_are_consumed_and_move_cells_too() -> None:
     assert focused == ["cell:3", "cell:1"], "Up and Down move between cells like Left and Right"
     assert not up.skipped and not down.skipped, "consumed -- never handed to wx navigation"
     assert panel.navigations == []
+
+
+def test_focusing_a_cell_does_not_announce_it_again() -> None:
+    """The screen reader already says the focused button's name (GATE-13, #3806)."""
+    said: list[str] = []
+    bar = RadioStatusBar(_host(_announce=said.append))
+    bar._wx = _wx_key_stub()
+    bar._cells = [SimpleNamespace(spec=spec, button=object()) for spec in bar._specs]
+    skipped: list[bool] = []
+    event = SimpleNamespace(Skip=lambda: skipped.append(True))
+    bar._on_cell_focus(event, bar._specs[1])
+    assert said == []
+    assert skipped == [True]
+    assert bar._active_index == 1

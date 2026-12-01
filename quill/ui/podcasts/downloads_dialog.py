@@ -67,6 +67,9 @@ class DownloadsDialog:
         self._on_free_space = on_free_space
         self._storage_jobs = storage_jobs
         self._reader: ReadJob | None = None
+        #: The removal check is its own job: a filter change refreshes the list
+        #: and must not cancel it, or Free Up Space and Remove stay disabled.
+        self._removal_reader: ReadJob | None = None
         self._render: TurnJob | None = None
         self._usage: StorageUsage | None = None
         self._closed = False
@@ -384,7 +387,9 @@ class DownloadsDialog:
 
             self._storage_jobs.run("show", completed, show_id=show.show_id, allowed=plan.downloads)
 
-        self._reader = self._storage_jobs.prepare_removal(show.show_id, prepared, self._failed)
+        self._removal_reader = self._storage_jobs.prepare_removal(
+            show.show_id, prepared, self._failed
+        )
 
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy
@@ -406,6 +411,8 @@ class DownloadsDialog:
         self._lifetime.invalidate()
         if self._reader is not None:
             self._reader.cancel()
+        if self._removal_reader is not None:
+            self._removal_reader.cancel()
         if self._render is not None:
             self._render.cancel()
 

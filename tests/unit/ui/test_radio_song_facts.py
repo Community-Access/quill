@@ -113,3 +113,15 @@ def test_no_task_manager_is_not_a_crash() -> None:
     host = _Host(None)
     song_facts.request(host, _Song(), lambda _t: None)
     assert any("unavailable" in m for m in host.said)
+
+
+def test_a_lookup_that_returns_after_the_dialog_closed_still_speaks() -> None:
+    """Writing into a destroyed text control raised RuntimeError (#3806)."""
+    said: list[str] = []
+    host = type("H", (), {"_announce": staticmethod(said.append)})()
+
+    def gone(_text: str) -> None:
+        raise RuntimeError("wrapped C/C++ object of type TextCtrl has been deleted")
+
+    song_facts._arrived(host, _Song(), RecordingFacts(), gone)
+    assert len(said) == 1

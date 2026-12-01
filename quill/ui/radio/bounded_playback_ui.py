@@ -40,10 +40,6 @@ GO_TO_POSITION_TITLE = "Go to Position"
 #: The forward/back step is no longer one number: see quill.core.radio.tiered_seek
 #: (12 seconds a tap, a minute for two, five for three or more, 5 a repeat held).
 
-#: The speed steps, so stepping up and down lands on round, speakable values
-#: rather than drifting by a multiplier.
-SPEED_STEPS: tuple[float, ...] = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0)
-
 
 def spoken_duration(ms: int) -> str:
     """A duration as words: "5 minutes 31 seconds".
@@ -252,79 +248,6 @@ def go_to_position(host: Any) -> None:
         dialog.Destroy()
     controller.seek_to(target)
     host._announce(clamped or describe_position(controller))
-
-
-# -- speed -------------------------------------------------------------------
-
-
-def _step_speed(host: Any, direction: int) -> None:
-    controller = _controller(host)
-    current = controller.playback_rate()
-    # Land on the neighbouring step rather than multiplying, so the spoken
-    # value stays a round number the listener can predict.
-    candidates = [s for s in SPEED_STEPS if (s > current if direction > 0 else s < current)]
-    if not candidates:
-        host._announce(f"Already at {current:g} times speed.")
-        return
-    target = min(candidates) if direction > 0 else max(candidates)
-    applied = controller.set_playback_rate(target)
-    if controller.is_seekable():
-        # A podcast episode's chosen speed is remembered per show (Radio-side
-        # store; see episode_profile). "" for everything else, so ordinary
-        # videos and recordings speak exactly as before.
-        from quill.ui.radio import episode_profile
-
-        # announce-punctuation: exempt -- the sentence ends before the suffix,
-        # and remember_speed_choice returns either "" or its own full sentence.
-        host._announce(
-            f"{applied:g} times speed.{episode_profile.remember_speed_choice(controller)}"
-        )
-    else:
-        # Still remembered for the next video -- say so, rather than looking
-        # like the key did nothing.
-        host._announce(f"{applied:g} times speed, for videos. Live radio plays at normal speed.")
-
-
-def speed_up(host: Any) -> None:
-    """Next speed step up (0.25x-4x)."""
-    _step_speed(host, 1)
-
-
-def slow_down(host: Any) -> None:
-    """Next speed step down (0.25x-4x)."""
-    _step_speed(host, -1)
-
-
-def reset_speed(host: Any) -> None:
-    """Back to normal speed."""
-    controller = _controller(host)
-    controller.set_playback_rate(1.0)
-    from quill.ui.radio import episode_profile
-
-    # announce-punctuation: exempt -- see _step_speed.
-    host._announce(f"Normal speed.{episode_profile.remember_speed_choice(controller)}")
-
-
-def toggle_skip_silence(host: Any) -> None:
-    """Skip Silence on or off, heard immediately (11.7).
-
-    The engine has always been able to shorten long pauses -- it is the same
-    Smart Speed clause Quill Cast passes -- so this is a flag on a filter
-    graph that already exists, applied live on the mpv engine with no
-    interruption. The state is remembered across sessions.
-    """
-    controller = _controller(host)
-    from quill.core.radio import bounded_prefs
-
-    enabled = controller.set_skip_silence(not controller.skip_silence())
-    history = getattr(host, "_radio_history", None)
-    if history is not None:
-        history.skip_silence = enabled
-        from quill.ui.radio.history_save import save_history_async
-
-        save_history_async(host, history)
-    station = getattr(getattr(controller, "_state", None), "station", None)
-    host._announce(bounded_prefs.describe_skip_silence(enabled, bounded_prefs.kind_for(station)))
 
 
 # -- chapters ----------------------------------------------------------------
@@ -591,3 +514,14 @@ def open_chapters(host: Any) -> None:
         length_ms=_length_ms(controller),
     )
     dialog.show()
+
+
+# Speed and Skip Silence live in bounded_speed_ui; re-exported so every caller and
+# the key table keep importing them from here.
+from quill.ui.radio.bounded_speed_ui import (  # noqa: E402
+    SPEED_STEPS,  # noqa: F401
+    reset_speed,  # noqa: F401
+    slow_down,  # noqa: F401
+    speed_up,  # noqa: F401
+    toggle_skip_silence,  # noqa: F401
+)

@@ -142,17 +142,17 @@ def open_context_menu(dialog: Any, index: int) -> None:
     menu.Enable(copy_site_id, bool(homepage))
     menu.Enable(open_site_id, bool(homepage))
 
-    dialog.frame.Bind(wx.EVT_MENU, lambda _e: dialog._on_follow_action(), id=follow_id)
-    dialog.frame.Bind(wx.EVT_MENU, lambda _e: dialog._on_preview_selected(), id=preview_id)
-    dialog.frame.Bind(
+    menu.Bind(wx.EVT_MENU, lambda _e: dialog._on_follow_action(), id=follow_id)
+    menu.Bind(wx.EVT_MENU, lambda _e: dialog._on_preview_selected(), id=preview_id)
+    menu.Bind(
         wx.EVT_MENU,
         lambda _e: _copy(dialog, result.feed_url, "Feed address copied"),
         id=copy_feed_id,
     )
-    dialog.frame.Bind(
+    menu.Bind(
         wx.EVT_MENU, lambda _e: _copy(dialog, homepage, "Website address copied"), id=copy_site_id
     )
-    dialog.frame.Bind(wx.EVT_MENU, lambda _e: _open_site(dialog, homepage), id=open_site_id)
+    menu.Bind(wx.EVT_MENU, lambda _e: _open_site(dialog, homepage), id=open_site_id)
 
     try:
         dialog._results.PopupMenu(menu)

@@ -111,3 +111,23 @@ def test_an_ordinary_stream_link_never_asks_for_youtube_consent(wx_app) -> None:
     finally:
         dialog.dialog.Destroy()
         frame.Destroy()
+
+
+def test_validation_errors_are_announced_not_only_written_to_the_label(wx_app) -> None:
+    """A status label changing on an unfocused control is not read by the reader (#3807)."""
+    said: list[str] = []
+    frame = wx.Frame(None)
+    dialog = AddStationDialog(
+        frame, controller=_StubController(), youtube_consent_cb=None, announce_cb=said.append
+    )
+    try:
+        assert dialog._build_station() is None
+        _fill(dialog, name="Radio", url="ftp://example.com/stream")
+        assert dialog._build_station() is None
+    finally:
+        dialog.dialog.Destroy()
+        frame.Destroy()
+    assert said == [
+        "A station name and a stream URL are both required.",
+        "The stream URL should start with http:// or https://",
+    ]

@@ -687,6 +687,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             self._controller.play_station(station)
             # Joins the queue, so shuffle/repeat decide what follows it too.
             self._queue_row = self._list.GetFirstSelected()
+            self._queue_token = getattr(self._controller, "play_token", None)
             self._announce(with_ignored_note(self, f"Playing recording {entry.name}."))
         self._on_selection_changed()
 
