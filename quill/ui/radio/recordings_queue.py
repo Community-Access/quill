@@ -37,6 +37,10 @@ class RecordingsQueueMixin:
     #: The row the queue believes is playing, so a recording that ends on its
     #: own can be followed by the next. -1 = nothing queued.
     _queue_row: int = -1
+    #: The controller's ``play_token`` when that row started. A Stop from
+    #: anywhere else (the main window, a media key) moves the token on, which
+    #: is how a deliberate stop is told from "it ended on its own".
+    _queue_token: Any = None
 
     def _play_row(self, row: int) -> None:
         """Select *row*, play it, and remember it as the queue's position."""
@@ -46,6 +50,7 @@ class RecordingsQueueMixin:
         station = RadioStation(name=entry.name, stream_url=str(entry.path))
         self._controller.play_station(station)
         self._queue_row = row
+        self._queue_token = getattr(self._controller, "play_token", None)
         self._announce(f"Playing recording {entry.name}.")
         self._on_selection_changed()
 
@@ -121,6 +126,10 @@ class RecordingsQueueMixin:
         if state is None or state.state is not RadioPlayerState.STOPPED:
             return
         finished, self._queue_row = self._queue_row, -1
+        token = getattr(self._controller, "play_token", None)
+        started = getattr(self, "_queue_token", None)
+        if started is not None and token is not None and token != started:
+            return  # stopped on purpose elsewhere: do not start the next one
         rows = self._playable_rows()
         if not rows:
             return

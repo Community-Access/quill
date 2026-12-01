@@ -445,12 +445,13 @@ class NowPlayingWindow:
 
     def _custom_speed(self) -> None:
         from quill.core.podcasts.models_settings import SPEED_MAX, SPEED_MIN
+        from quill.ui.podcasts.speed import prompt_speed
 
         dialog = wx.TextEntryDialog(
             self.frame,
             f"Speed, from {SPEED_MIN:g} to {SPEED_MAX:g} (1 is normal):",
             "Custom Speed",
-            value=f"{self._speeds[max(0, self._speed.GetSelection() - 1)]:g}",
+            value=f"{prompt_speed(self._host):g}",
         )
         try:
             shower = getattr(self._host, "_show_modal_dialog", None)

@@ -36,10 +36,17 @@ def open_queue(host: Any) -> None:
         show_modal_dialog=getattr(host, "_show_modal_dialog", None),
         open_preferences=getattr(host, "radio_download_preferences", None),
         transport_host=host,
+        # Standalone Radio supplies a WindowManager: the queue is then a peer
+        # window (the modeless branch was unreachable because nothing passed it).
+        windows=windows,
+        on_closed=lambda: setattr(host, "_download_monitor", None),
     )
     # Held while it is open so the runner can refresh it as transfers move on;
     # cleared afterwards so a finished transfer never calls into a dead window.
     host._download_monitor = dialog
+    if windows is not None:
+        dialog.show()  # returns at once; its close handler clears the monitor
+        return
     try:
         dialog.show()
     finally:

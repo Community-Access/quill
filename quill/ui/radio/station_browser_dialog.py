@@ -587,9 +587,8 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         close_id = wx.NewIdRef()
         surface_menu.Append(close_id, "&Close\tCtrl+W")
         self._win.Bind(wx.EVT_MENU, lambda _e: self._win.Close(), id=close_id)
-        menu_bar.Append(surface_menu, "&Go")
-        # The app's own Station commands, so Alt+S opens the same menu here it
-        # opens in the main window -- see surface_app_menu for the report.
+        menu_bar.Append(surface_menu, "&Radio")  # not &Go: &Genre owns G
+        # The app's Station menu on Alt+A here: this window's Stop button owns S.
         from quill.ui.radio import surface_app_menu
 
         self._menu_id_refs.extend(
@@ -599,6 +598,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 menu_bar=menu_bar,
                 wx=wx,
                 skip=("open_internet_radio",),
+                title="St&ation",
             )
         )
         self._windows.install(self._win, menu_bar)
@@ -688,10 +688,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         def _do_refresh(**_kwargs: Any) -> int:
             from quill.core.radio import iheart
 
-            try:
-                index = iheart.fetch_station_index(safe_mode=self._safe_mode)
-            except iheart.IHeartError:
-                index = []
+            # A failure reaches on_failure and never replaces a good cached index.
+            index = iheart.fetch_station_index(safe_mode=self._safe_mode)
+            if not index:
+                raise iheart.IHeartError("The directory returned no stations.")
             self._iheart_index_cache = index
             return len(index)
 
@@ -704,10 +704,9 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
 
     def _on_refresh_done(self, count: int, error: BaseException | None) -> None:
         self._refresh_btn.Enable(True)
-        if error is not None:
-            self._status.SetLabel(f"Could not refresh the directory: {error}")
-            return
         message = f"iHeart directory refreshed: {count} stations."
+        if error is not None:
+            message = f"Could not refresh the directory: {error}"
         self._status.SetLabel(message)
         self._announce(message)
 

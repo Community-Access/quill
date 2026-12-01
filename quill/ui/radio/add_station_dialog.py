@@ -155,11 +155,17 @@ class AddStationDialog:
             self._open = False
             self.dialog.Destroy()
 
+    def _refuse(self, text: str) -> None:
+        """Show a validation error *and* say it: a label that changes on an
+        unfocused control is exactly what the screen reader does not read."""
+        self._status.SetLabel(text)
+        self._announce(text)
+
     def _build_station(self) -> RadioStation | None:
         name = self._name_ctrl.GetValue().strip()
         url = self._url_ctrl.GetValue().strip()
         if not name or not url:
-            self._status.SetLabel("A station name and a stream URL are both required.")
+            self._refuse("A station name and a stream URL are both required.")
             return None
         # A Live365 player/station link (or bare a##### id) isn't itself a
         # playable stream; rewrite it to the canonical stream URL so it plays.
@@ -170,7 +176,7 @@ class AddStationDialog:
             self._url_ctrl.ChangeValue(url)
             self._status.SetLabel("Recognized a Live365 link -- using its stream URL.")
         if not (url.startswith("http://") or url.startswith("https://")):
-            self._status.SetLabel("The stream URL should start with http:// or https://")
+            self._refuse("The stream URL should start with http:// or https://")
             return None
         source = ""
         if is_youtube_url(url):
@@ -180,7 +186,7 @@ class AddStationDialog:
             # time the station plays or records. Playing one reaches YouTube via
             # yt-dlp, so it needs the one-time consent first.
             if self._youtube_consent is None or not self._youtube_consent():
-                self._status.SetLabel("YouTube links need the one-time yt-dlp consent to play.")
+                self._refuse("YouTube links need the one-time yt-dlp consent to play.")
                 return None
             url = canonical_youtube_url(url)
             self._url_ctrl.ChangeValue(url)
