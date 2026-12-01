@@ -67,6 +67,7 @@ class CopySectionsDialog:
         self._work_dir = work_dir
         self._marks = SectionMarks()
         self._collection = SectionCollection()
+        self._saving = False
 
         self._dialog = wx.Dialog(
             parent,
@@ -239,8 +240,10 @@ class CopySectionsDialog:
             self._list.SetSelection(selection)
         self._total.SetLabel(self._collection.describe())
         has_rows = bool(self._collection.sections)
-        for button in (self._save_btn, self._append_btn, self._play_btn, self._remove_btn):
+        for button in (self._play_btn, self._remove_btn):
             button.Enable(has_rows)
+        for button in (self._save_btn, self._append_btn):
+            button.Enable(has_rows and not self._saving)
         self._up_btn.Enable(has_rows)
         self._down_btn.Enable(has_rows)
         self._add_btn.Enable(self._marks.section() is not None)
@@ -321,6 +324,9 @@ class CopySectionsDialog:
     def save(self, *, append: bool) -> None:
         """Write the collected sections out, to a new file or onto an existing one."""
         wx = self._wx
+        if getattr(self, "_saving", False):
+            self._announce("A save is already running.")
+            return
         if not self._collection.sections:
             self._announce("Mark a section and add it to the list first.")
             return
@@ -339,18 +345,55 @@ class CopySectionsDialog:
             destination = Path(picker.GetPath())
 
         work_dir = self._work_dir or destination.parent / ".quill-sections"
-        self._announce("Saving...")
-        try:
-            written = save_sections(self._collection, destination, work_dir=work_dir, append=append)
-        except Exception as error:  # noqa: BLE001 - reported, never raised at a listener
+        from quill.ui.off_thread import run_off_thread
+
+        # A snapshot: the list stays editable while the encoder runs, and the
+        # worker must not see it change under it.
+        snapshot = SectionCollection(sections=list(self._collection.sections))
+        self._set_saving(True)
+
+        def finished(written: Path) -> None:
+            self._set_saving(False)
+            self._report_saved(snapshot, written, append)
+
+        def failed(error: BaseException) -> None:
+            self._set_saving(False)
             self._announce(f"The sections could not be saved. {error}")
+
+        run_off_thread(
+            lambda: save_sections(snapshot, destination, work_dir=work_dir, append=append),
+            finished,
+            failed=failed,
+            name="studio-save-sections",
+            announce=self._announce,
+            busy="Saving...",
+        )
+
+    def _dialog_alive(self) -> bool:
+        try:
+            return bool(self._dialog) and not self._dialog.IsBeingDeleted()
+        except (RuntimeError, AttributeError):
+            return False
+
+    def _set_saving(self, saving: bool) -> None:
+        """Lock the save buttons for the length of a save: one encoder at a time."""
+        self._saving = saving
+        if not self._dialog_alive():
             return
+        if saving:
+            self._save_btn.Enable(False)
+            self._append_btn.Enable(False)
+        else:
+            self._refresh_body()
+
+    def _report_saved(self, snapshot: SectionCollection, written: Path, append: bool) -> None:
         from quill.core.action_feedback import place_of
         from quill.ui.outcome_report import report_outcome
 
+        count = len(snapshot.sections)
         said = (
-            f"{len(self._collection.sections)} section"
-            f"{'' if len(self._collection.sections) == 1 else 's'} "
+            f"{count} section"
+            f"{'' if count == 1 else 's'} "
             f"{'added to' if append else 'saved as'} {place_of(written)}. "  # and where (FUX-04)
             "The original file is unchanged."
         )

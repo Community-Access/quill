@@ -212,6 +212,8 @@ def test_the_device_switches_live_and_a_name_windows_lacks_is_ignored(wx_app, ca
         audio_device=devices[-1][0],
     )
     try:
+        # The endpoint query runs off the UI thread; the device lands when it answers.
+        _run_until(wx_app, lambda: engine.audio_device == devices[-1][0], 8)
         assert engine.audio_device == devices[-1][0]
         engine.set_volume(0)
         engine.load(str(CORPUS_MP3))
@@ -219,11 +221,16 @@ def test_the_device_switches_live_and_a_name_windows_lacks_is_ignored(wx_app, ca
         engine.play()
         _run_until(wx_app, lambda: engine.position_ms() > 200, 5)
         engine.set_audio_device(devices[0][0])
-        _run_until(wx_app, lambda: False, 0.5)
+        _run_until(wx_app, lambda: engine.audio_device == devices[0][0], 8)
         assert engine.audio_device == devices[0][0]
         assert engine.is_playing()  # the switch did not stop the sound
         with caplog.at_level(logging.WARNING, logger="quill.ui.audio.winrt_engine"):
             engine.set_audio_device("wasapi/{00000000-0000-0000-0000-000000000000}")
+            _run_until(
+                wx_app,
+                lambda: any("no device named" in r.message for r in caplog.records),
+                8,
+            )
         assert engine.audio_device == devices[0][0]  # kept the previous one
         assert any("no device named" in r.message for r in caplog.records)
         engine.set_audio_device("")

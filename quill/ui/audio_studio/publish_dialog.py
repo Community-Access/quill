@@ -356,42 +356,6 @@ class PublishDialog(PublishSupportMixin, wx.Dialog):
             url_base=self._dest_url.GetValue().strip(),
         )
 
-    def _on_write_feed(self) -> None:
-        from quill.core.publish.rss import FeedItem, write_rss
-        from quill.core.speech.ffmpeg import probe_duration_ms
-
-        media_url = self._media_url.GetValue().strip()
-        if not media_url:
-            dest = self.collect_destination()
-            from quill.core.publish.sftp_publish import public_url
-
-            media_url = public_url(dest, self._book.path.name)
-        if not media_url:
-            self._error(str(_("Give the public URL where the audio will live (or a URL base).")))
-            return
-        item = FeedItem(
-            path=self._book.path,
-            media_url=media_url,
-            title=self._book.tags.album or self._book.path.stem,
-            duration_s=probe_duration_ms(self._book.path) // 1000,
-            has_chapters=self._book.path.with_suffix(".chapters.json").is_file(),
-        )
-        out = self._book.path.with_suffix(".rss")
-        try:
-            written = write_rss([item], self._book.tags, out, feed_url=media_url)
-        except OSError as exc:
-            self._error(str(_("Could not write the feed: {error}").format(error=exc)))
-            return
-        self._announce(_("Wrote {name} next to the book").format(name=written.name))
-        self._info(
-            str(
-                _(
-                    "Wrote {name}. Upload it (and the audio) to your server, then"
-                    " subscribe to its public URL in any podcast app."
-                ).format(name=written.name)
-            )
-        )
-
     def _on_folder_feed(self) -> None:
         """Manage the whole folder as a show: every master an episode."""
         from quill.ui.audio_studio.feed_dialog import FolderFeedDialog

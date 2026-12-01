@@ -47,6 +47,8 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+from quill.ui.off_thread import run_off_thread
+
 _log = logging.getLogger(__name__)
 
 __all__ = [
@@ -228,6 +230,7 @@ class WinRtMediaEngine:
         self._player.auto_play = False
         self._session = self._player.playback_session
         self._generation = 0
+        self._device_request = 0
         self._terminated = False
         self._loaded = False
         self._finish_fired = False
@@ -289,6 +292,8 @@ class WinRtMediaEngine:
         Windows gives this app). Takes effect live on a playing stream. A name
         Windows does not offer is logged and leaves the previous device."""
         name = (name or "").strip()
+        self._device_request += 1
+        request = self._device_request  # a newer request retires a slow enumeration
         if not name:
             try:
                 self._player.audio_device = None
@@ -298,26 +303,34 @@ class WinRtMediaEngine:
             self._device = ""
             return
         guid = device_guid(name)
-        device = None
-        if guid:
+
+        def find() -> Any:
             try:
-                for candidate in _enumerate():
-                    match = _ENDPOINT_GUID.search(candidate.id)
-                    if match is not None and match.group(1).lower() == guid:
-                        device = candidate
-                        break
+                hits = (d for d in (_enumerate() if guid else ()) if guid in d.id.lower())
+                return next(hits, None)
             except Exception:  # noqa: BLE001
                 _log.exception("Windows audio device enumeration failed")
-        if device is None:
-            _log.warning("Windows Media has no device named %r; keeping the previous one", name)
-            return
-        try:
-            self._player.audio_device = device
-        except Exception:  # noqa: BLE001 - a refused device keeps the previous one
-            _log.exception("Windows Media refused audio device %r", name)
-            return
-        self._device = name
-        _log.info("Windows Media output device: %s (%s)", device.name, name)
+                return None
+
+        def apply(device: Any) -> None:
+            if device is None:
+                _log.warning("Windows Media has no device named %r; keeping the previous one", name)
+                return
+            try:
+                self._player.audio_device = device
+            except Exception:  # noqa: BLE001 - a refused device keeps the previous one
+                _log.exception("Windows Media refused audio device %r", name)
+                return
+            self._device = name
+
+        run_off_thread(
+            find,
+            apply,
+            name="winrt-audio-device",
+            alive=lambda: not self._terminated,
+            current=lambda: request == self._device_request,
+            call_after=_dispatch,
+        )
 
     @property
     def audio_device(self) -> str:

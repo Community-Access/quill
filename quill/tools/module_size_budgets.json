@@ -718,7 +718,7 @@
     "quill/ui/audio_studio/chapter_workbench.py": 1006,
     "quill/ui/audio_studio/pages_documents.py": 1035,
     "quill/ui/audio_studio/player_panel.py": 630,
-    "quill/ui/audio_studio/publish_dialog.py": 724,
+    "quill/ui/audio_studio/publish_dialog.py": 679,
     "_rebaseline_2026_07_18_kokoro_readiness_unification": "batch_speech_runner.py 1207 -> 1213 (+6): _engine_available now reports Kokoro via kokoro_engine_ready (files + importable package) instead of the files-only kokoro_onnx_ready, matching the Speech Hub and the editor engine map so all three agree on whether Kokoro can actually synthesize. The added lines are the documented rationale for using the true-readiness check.",
     "_rebaseline_2026_07_18_audio_studio_download_ux_fixes": "Live-QA fixes to the built Audio Studio's download/preview flow. batch_speech_runner.py 1213 -> 1237: a pre-run engine-readiness guard (a not-ready engine like Kokoro-without-package now offers to install instead of failing on every chunk) plus getattr-hardened _engine_available. main_frame_speech_downloads.py 1930 -> 1965: the Kokoro download installs the kokoro_onnx package too (readiness now matches what was delivered, so the row leaves 'Download'); Piper/DECtalk/eSpeak already-installed early-returns call on_done so the components hub reopens instead of dumping the user home; audio_extras/non-voice Test shows a result dialog instead of a silent status flash. voice_browser_dialog.py 729 -> 738: _apply_preview_settings pushes the live rate/speed/volume controls into the shared settings so Preview reflects unsaved adjustments.",
     "quill/ui/batch_speech_runner.py": 1237,

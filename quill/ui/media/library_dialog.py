@@ -15,6 +15,14 @@ import wx
 
 from quill.core.media.librivox import LibriVoxBook
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, set_accessible_name
+from quill.ui.off_thread import LatestOnly
+
+
+def _announce(message: str) -> None:
+    from quill.platform.sr_announce import announce
+
+    announce(message)
+
 
 SearchFn = Callable[[str], list[LibriVoxBook]]
 
@@ -26,6 +34,7 @@ class LibraryDialog(wx.Dialog):
         super().__init__(parent, title="Book Library")
         self._search_fn = search_fn
         self._books: list[LibriVoxBook] = []
+        self._latest = LatestOnly()
 
         outer = wx.BoxSizer(wx.VERTICAL)
 
@@ -75,6 +84,7 @@ class LibraryDialog(wx.Dialog):
 
     def _reset_results(self) -> None:
         """Emptying the search field empties the results list (search_reset.py)."""
+        self._latest.issue()  # a search still in flight must not refill the list
         if not self._books:
             return
         self._books = []
@@ -85,14 +95,35 @@ class LibraryDialog(wx.Dialog):
         query = self._query.GetValue().strip()
         if not query:
             return
+        from quill.ui.off_thread import run_off_thread
+
+        # The catalog request runs on a worker: the dialog keeps painting and
+        # Cancel stays live. Only the newest search may fill the list.
         self._status.SetLabel("Searching LibriVox...")
-        wx.SafeYield()
+        run_off_thread(
+            lambda: self._search_fn(query),
+            self._show_results,
+            failed=self._search_failed,
+            name="librivox-search",
+            announce=_announce,
+            busy="Searching LibriVox",
+            alive=self._alive,
+            current=self._latest.issue(),
+        )
+
+    def _alive(self) -> bool:
         try:
-            self._books = self._search_fn(query)
-        except Exception as error:  # noqa: BLE001 - surfaced in the status line
-            self._books = []
-            self._status.SetLabel(f"Search failed: {error}")
-            return
+            return not self.IsBeingDeleted()
+        except RuntimeError:
+            return False
+
+    def _search_failed(self, error: BaseException) -> None:
+        self._books = []
+        self._status.SetLabel(f"Search failed: {error}")
+        _announce(f"Search failed: {error}")
+
+    def _show_results(self, books: list[LibriVoxBook]) -> None:
+        self._books = books
         self._results.Clear()
         from quill.core.media.playlist_availability import librivox_row
 
