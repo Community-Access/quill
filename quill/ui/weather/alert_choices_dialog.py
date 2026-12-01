@@ -45,7 +45,7 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         data_dir: Path,
         places: list[tuple[str, str]],
         announce_cb: Callable[[str], None] | None = None,
-        test_alert_cb: Callable[[], None] | None = None,
+        test_alert_cb: Callable[..., None] | None = None,
     ) -> None:
         import wx
 

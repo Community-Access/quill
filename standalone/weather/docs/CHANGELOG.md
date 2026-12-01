@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 **Quill Weather 3.0.0 is the first public release.** The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is no earlier version to update from and nothing here is a change from something you had. This section is the complete record of the app, grouped by what you do with it. Each feature is described once, as it works in 3.0.0; fixes are collected under Fixes at the end.
 
+### Fixes after the first guide pass
+
+- **The start summary never says "all clear".** With several places and no alerts it says
+  "No active alerts right now", as it already did for one place: an alert app does not claim
+  certainty it does not have.
+- **A settings or watch file that is not valid JSON is kept, not overwritten.** It is copied
+  beside itself as a `.damaged` file and Quill Weather says so once, instead of resetting to
+  defaults and replacing it on the next save.
+- **The live watch counts alerts a Quillin contributes**, as the background check already did.
+  Quill Weather itself does not host Quillins yet, so this applies where they are hosted.
+- **NOAA commands follow Customize Features.** With NOAA Weather Radio turned off, its
+  commands are no longer in the Command Palette.
+- **Quill Weather says "Find", not "Listen".** It has no radio engine, so Weather > Find your
+  Local NOAA Weather Radio Station (Ctrl+Alt+N) names the station and says where to hear it.
+  Quill Radio and QUILL still say Listen.
+- **Test Alert in Alert Choices plays the sound for the sample's severity**, using the sounds
+  as set in that window, saved or not.
+- **The first place saved in a running Quill Weather starts the watch**, as one saved before
+  launch always did, unless you had turned it off.
+
 ### Alerts you can trust
 
 #### Alert Feed Status, and "no alerts" is never confused with "could not reach the service"
@@ -30,7 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 #### Weather Guardian watches every place you have saved
 
-- Monitoring covers every location in your list, with no extra setup. Each place is checked on the same schedule, and each new alert is spoken with its place named ("A Tornado Warning is in effect for Tucson, Arizona"), plays the alert sound and drops its own tray notification. When monitoring starts, one summary covers all of them ("3 places: Tucson, Boston, and Reno. All clear right now.").
+- Monitoring covers every location in your list, with no extra setup. Each place is checked on the same schedule, and each new alert is spoken with its place named ("A Tornado Warning is in effect for Tucson, Arizona"), plays the alert sound and drops its own tray notification. When monitoring starts, one summary covers all of them ("3 places: Tucson, Boston, and Reno. No active alerts right now.").
 - It interrupts speech for the most serious events (tornado, flash flood), announces the all-clear, keeps watching while minimized to the tray, resumes on launch, checks as often as once a minute while a warning is live and eases off when the sky clears.
 - **Start Weather Monitoring** (Ctrl+Alt+Shift+M) and **Pause Alert Checks** (Ctrl+Alt+Shift+P) are on the Weather menu.
 - **Test Alert** (Ctrl+Alt+Shift+T) rehearses the whole experience (words, sound, tray notification and alert window), clearly marked as a test, and sends nothing over the internet.

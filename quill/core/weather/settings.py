@@ -176,14 +176,18 @@ def load_settings(data_dir: Path) -> WeatherSettings:
     than raising while the app is being built (plan.md, settings review); the
     file is kept beside itself and Quill Weather says so once it is up.
     """
-    import json
     import math
 
-    try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return WeatherSettings()
+    from quill.core.settings_recovery import keep_damaged, read_json_keeping
+
+    # A file that is there but is not JSON is kept beside itself and said once;
+    # the next save must not silently write defaults over it (#3932).
+    raw = read_json_keeping(_store_path(data_dir), app="Quill Weather")
     if not isinstance(raw, dict):
+        if raw != {}:
+            keep_damaged(_store_path(data_dir), app="Quill Weather")
+        return WeatherSettings()
+    if not raw:  # no file, or one that was kept aside: a new user, not an old file
         return WeatherSettings()
     s = WeatherSettings()
     for f in (

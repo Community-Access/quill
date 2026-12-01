@@ -1,11 +1,16 @@
 """Process-wide registry of Quillin-supplied weather alert sources.
 
-A Quillin running in Quill Weather may contribute a ``weather.alerts`` source
-that returns extra active alerts (a regional feed, a bundled community advisory).
+A Quillin may contribute a ``weather.alerts`` source that returns extra active
+alerts (a regional feed, a bundled community advisory).
 :class:`~quill.core.quillins.app_host.QuillinAppHost` populates this registry
-from every enabled source contribution, and
-:func:`quill.core.weather.headless_check.run_check` (and the live in-app watch)
-merges the contributed alerts with the built-in NWS feed.
+from every enabled source contribution, and both
+:func:`quill.core.weather.headless_check.run_check` (the background check) and the
+live in-app watch (``_weather_monitor_poll``) merge the contributed alerts with
+the feeds' own through :func:`merge_into`.
+
+The registry is only ever filled by an app that hosts Quillins (``QuillinsAppMixin``:
+Quill Radio and Quill Cast). The standalone Quill Weather app does not host them yet,
+so there it stays empty and merging changes nothing (#3933).
 
 The registry is deliberately tiny and wx-free: a source is a callable
 ``() -> list[dict]`` returning alert rows (``{"id", "event", ...}``). The handler
@@ -90,6 +95,20 @@ def _row_to_alert(row: dict[str, str]) -> WeatherAlert | None:
         return None
     extra = {field: str(row.get(field, "")) for field in _ALERT_STR_FIELDS}
     return WeatherAlert(id=alert_id, event=event, **extra)
+
+
+def merge_into(alerts: list[WeatherAlert]) -> list[WeatherAlert]:
+    """*alerts* with the registered sources' alerts added, skipping any id already
+    present. A new list; with no sources registered it is equal to *alerts*."""
+
+    merged = list(alerts)
+    seen = {a.id for a in merged if a.id}
+    for extra in alerts_from_sources():
+        if extra.id in seen:
+            continue
+        seen.add(extra.id)
+        merged.append(extra)
+    return merged
 
 
 def alerts_from_sources() -> list[WeatherAlert]:

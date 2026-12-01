@@ -229,7 +229,7 @@ def _start_summary_core(
     if not alerting:
         return (
             f"Weather monitoring on for {len(labels)} places: {places}. "
-            f"All clear right now. {cadence}."
+            f"No active alerts right now. {cadence}."
         )
     total = sum(active_counts.values())
     plural = "" if total == 1 else "s"
@@ -351,14 +351,16 @@ def save_notified_ids(data_dir: Path, ids: set[str]) -> None:
 
 def load_config(data_dir: Path) -> MonitorConfig:
     """Read the monitor config (absent or broken reads as disabled defaults)."""
-    import json
     import math
 
-    try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return MonitorConfig()
+    from quill.core.settings_recovery import keep_damaged, read_json_keeping
+
+    # A file that is there but is not JSON is kept beside itself and said once;
+    # the next save must not silently write defaults over it (#3932).
+    raw = read_json_keeping(_store_path(data_dir), app="Quill Weather", what="alert watch settings")
     if not isinstance(raw, dict):
+        if raw != {}:
+            keep_damaged(_store_path(data_dir), app="Quill Weather", what="alert watch settings")
         return MonitorConfig()
     config = MonitorConfig()
     if isinstance(raw.get("enabled"), bool):

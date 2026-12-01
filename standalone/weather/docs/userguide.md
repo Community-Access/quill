@@ -169,7 +169,7 @@ town, all three are covered. Each place is checked on the same schedule, and eac
 new alert names its place when it is spoken and in its tray notification, so you
 always know where as well as what. When monitoring starts you hear one combined
 summary rather than a line per place -- for example, "Weather monitoring on for 3
-places: Tucson, Boston, and Reno. All clear right now. Checking every 10 minutes,
+places: Tucson, Boston, and Reno. No active alerts right now. Checking every 10 minutes,
 or every 1 minute(s) while an alert is active." The status line and the main
 window say either the one place's name or "for 3 places". (You can switch places
 off, snooze them and more in **Alert Choices**, below.)
@@ -1460,7 +1460,7 @@ on in Options > Customize Features (on by default).
 - **Every saved location is watched at once**, with no setup: home, work, and
   family are all covered. Each alert names its place when it is spoken and in its
   tray notification. Starting the watch speaks a single combined summary across
-  the places ("3 places: Tucson, Boston, and Reno. All clear right now."), and
+  the places ("3 places: Tucson, Boston, and Reno. No active alerts right now."), and
   turning it off or reading the status line says either the one place's name or
   "for 3 places". Choosing a subset of your saved places is in **Alert Choices**.
 - It keeps working while the app is **minimized to the tray**, and in the Quill
@@ -1539,8 +1539,8 @@ continuous forecasts, conditions, and warnings from real VHF (very high frequenc
 Quill Radio carries the authoritative directory of those transmitters and
 their internet re-streams:
 
-- **Weather menu > Listen to your Local NOAA Weather Radio**
-  (**Ctrl+Alt+N**) -- finds the transmitter covering your primary Weather
+- **Weather menu > Find your Local NOAA Weather Radio Station**
+  (**Ctrl+Alt+N**; Quill Radio and QUILL call it Listen, because they play it) -- finds the transmitter covering your primary Weather
   location: your county's transmitter first, or the nearest one whose coverage
   includes you. It says "Finding your local NOAA Weather Radio station for
   Home..." If you have not set a Weather location yet it says so and opens Add

@@ -34,7 +34,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear=(
                     "At once: Turning on weather monitoring for 3 places: Tucson, "
                     "Boston, and Reno. A moment later, one combined summary: "
-                    "Weather monitoring on for 3 places, All clear right now, and "
+                    "Weather monitoring on for 3 places, No active alerts right now, and "
                     "how often it checks."
                 ),
                 note=(

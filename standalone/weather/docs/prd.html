@@ -1003,9 +1003,9 @@ other advisories remain active.</p>
 told about has gone and none remain, the watch says “Weather alerts for
 <place> have cleared. No active alerts now.” Alerts that Alert Choices
 held back are never counted, and a failed check never produces it
-(section 33.5). The first summary after the watch starts says “All clear
-right now.” for places with nothing active; that wording predates this
-rule and is the one place the product says “all clear”.</p>
+(section 33.5). The first summary after the watch starts says “No active
+alerts right now.” for places with nothing active; that wording predates
+this rule and is the one place the product says “all clear”.</p>
 </blockquote>
 <h3 id="66-continuous-weather-channel">6.6 Continuous weather
 channel</h3>
@@ -1054,8 +1054,8 @@ unless switched off. In Alert Choices &gt; Places, a place can be given
 <strong>groups</strong> (such as Family or Travel) that can be watched
 or stopped together, and the combined start summary names the places and
 how many alerts each has (“Weather monitoring on for 3 places: Tucson,
-Boston, and Reno. All clear right now.”). Shared voice profiles, quiet
-hours per group and a spoken scan are planned.</p>
+Boston, and Reno. No active alerts right now.”). Shared voice profiles,
+quiet hours per group and a spoken scan are planned.</p>
 </blockquote>
 <h3 id="68-travel-mode">6.8 Travel mode</h3>
 <p>Travel mode can monitor:</p>
@@ -4486,14 +4486,14 @@ one next timer rather than N overlapping ones, per-location
 sound/toast/announcement, and a unioned save of notified alert ids so
 the OS-scheduled background check never re-toasts an alert the window
 already spoke. The baseline round speaks <strong>one</strong> combined
-summary (“3 places: Tucson, Boston, and Reno. All clear right now.”),
-collapsing to the natural single-place wording for one location; start,
-stop, and status wording say either the place name or “N places”. Which
-places are watched is chosen in <strong>Weather &gt; Alert Choices… &gt;
-Places</strong> (section 33.4): a place can be switched off, snoozed,
-watched until a time, put on a schedule, or grouped, and the monitor
-config keeps the list of switched-off places (<code>muted_ids</code>)
-beside the watch list.</p></li>
+summary (“3 places: Tucson, Boston, and Reno. No active alerts right
+now.”), collapsing to the natural single-place wording for one location;
+start, stop, and status wording say either the place name or “N places”.
+Which places are watched is chosen in <strong>Weather &gt; Alert
+Choices… &gt; Places</strong> (section 33.4): a place can be switched
+off, snoozed, watched until a time, put on a schedule, or grouped, and
+the monitor config keeps the list of switched-off places
+(<code>muted_ids</code>) beside the watch list.</p></li>
 <li><p><strong>Announcements on every channel the app can
 reach.</strong> Quill Weather MUST deliver each announcement through the
 shared announcement service rather than straight to speech: speech, a

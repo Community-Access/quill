@@ -434,7 +434,7 @@ When an alert is cancelled or expires:
 
 > The Severe Thunderstorm Warning for Maricopa County has expired. Two other advisories remain active.
 
-> **Status in 3.0.0.** When every alert the listener was told about has gone and none remain, the watch says "Weather alerts for <place> have cleared. No active alerts now." Alerts that Alert Choices held back are never counted, and a failed check never produces it (section 33.5). The first summary after the watch starts says "All clear right now." for places with nothing active; that wording predates this rule and is the one place the product says "all clear".
+> **Status in 3.0.0.** When every alert the listener was told about has gone and none remain, the watch says "Weather alerts for <place> have cleared. No active alerts now." Alerts that Alert Choices held back are never counted, and a failed check never produces it (section 33.5). The first summary after the watch starts says "No active alerts right now." for places with nothing active; that wording predates this rule and is the one place the product says "all clear".
 
 ### 6.6 Continuous weather channel
 
@@ -475,7 +475,7 @@ Example:
 
 > Family Weather Scan. Phoenix has one warning. Tucson has no active alerts. Austin has a Heat Advisory.
 
-> **Status in 3.0.0.** Multi-location *monitoring* is shipped; spoken group feeds are not. Every saved place is watched unless switched off. In Alert Choices > Places, a place can be given **groups** (such as Family or Travel) that can be watched or stopped together, and the combined start summary names the places and how many alerts each has ("Weather monitoring on for 3 places: Tucson, Boston, and Reno. All clear right now."). Shared voice profiles, quiet hours per group and a spoken scan are planned.
+> **Status in 3.0.0.** Multi-location *monitoring* is shipped; spoken group feeds are not. Every saved place is watched unless switched off. In Alert Choices > Places, a place can be given **groups** (such as Family or Travel) that can be watched or stopped together, and the combined start summary names the places and how many alerts each has ("Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now."). Shared voice profiles, quiet hours per group and a spoken scan are planned.
 
 ### 6.8 Travel mode
 
@@ -2919,7 +2919,7 @@ from the shared weather feature set above.
    than N overlapping ones, per-location sound/toast/announcement, and a unioned
    save of notified alert ids so the OS-scheduled background check never
    re-toasts an alert the window already spoke. The baseline round speaks **one**
-   combined summary ("3 places: Tucson, Boston, and Reno. All clear right now."),
+   combined summary ("3 places: Tucson, Boston, and Reno. No active alerts right now."),
    collapsing to the natural single-place wording for one location; start, stop,
    and status wording say either the place name or "N places". Which
    places are watched is chosen in **Weather > Alert Choices... > Places**

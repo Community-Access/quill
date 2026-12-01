@@ -20,6 +20,7 @@
   ["QUILL", "ui/main_frame_weather.py Active Alerts...", "Ctrl+Shift+Alt+A"],
   ["QUILL", "ui/main_frame_weather.py Add Location...", "Ctrl+Alt+Shift+L"],
   ["QUILL", "ui/main_frame_weather.py Alert Feed Status...", "Ctrl+Alt+Shift+H"],
+  ["QUILL", "ui/main_frame_weather.py Find your Local NOAA Weather Radio Station", "Ctrl+Alt+N"],
   ["QUILL", "ui/main_frame_weather.py Listen to your Local NOAA Weather Radio", "Ctrl+Alt+N"],
   ["QUILL", "ui/main_frame_weather.py Open the Quill Weather App", "Ctrl+Alt+Shift+W"],
   ["QUILL", "ui/main_frame_weather.py Pause Alert Checks", "Ctrl+Alt+Shift+P"],

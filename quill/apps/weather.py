@@ -70,6 +70,8 @@ WEATHER_AREAS: tuple[AppArea, ...] = (
 class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherAiMixin):
     """A tray-resident window whose job is to keep the alert watch running."""
 
+    _NOAA_CAN_PLAY = False  # no radio engine: it finds the NOAA station, never plays it
+
     def __init__(self, *, safe_mode: bool = False) -> None:
         self._init_app_shell(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 460, 300), app_id="weather"

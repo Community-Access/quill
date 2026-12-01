@@ -36,10 +36,17 @@ _SAME = "Same as everywhere"
 
 
 class AlertChoicesPages:
+    def _run_test_alert(self) -> None:
+        """Test Alert with the chosen sample's severity and the sounds as they are set
+        in this window now (saved or not), so each severity's sound can be heard (#3937)."""
+        if self._test_alert is not None:
+            _event, severity = _SAMPLES[max(0, self._sample.GetSelection())]
+            self._test_alert(severity, dict(self.collect().sounds))
+
     _wx: Any
     dialog: Any
     _book: Any
-    _test_alert: Callable[[], None] | None
+    _test_alert: Callable[..., None] | None
 
     # -- building ----------------------------------------------------------------
 
@@ -339,8 +346,9 @@ class AlertChoicesPages:
                 self._button(
                     inner,
                     "&Test Alert",
-                    "Play the whole alert experience, marked as a test.",
-                    self._test_alert,
+                    "Play the whole alert experience, marked as a test, with the sound you "
+                    "chose for the sample alert's severity.",
+                    self._run_test_alert,
                 )
             )
         box.Add(row, 0, wx.EXPAND | wx.ALL, 6)

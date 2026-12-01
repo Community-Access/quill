@@ -62,7 +62,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "All of them, unless you switch one off in Alert Choices or "
                     "with Watch This Place. Starting the watch says so as one "
                     "sentence across the places -- Weather monitoring on for 3 "
-                    "places: Tucson, Boston, and Reno. All clear right now -- and "
+                    "places: Tucson, Boston, and Reno. No active alerts right now -- and "
                     "every alert names its own place when it speaks."
                 ),
                 hear="The combined summary, naming each place.",
