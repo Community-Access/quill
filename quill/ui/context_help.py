@@ -174,6 +174,9 @@ class ContextHelpDialog(wx.Dialog):
             name="context_help",
         )
         self._user_guide_opener = user_guide_opener
+        # F1 inside the help must not stack a second help window describing the
+        # read-only help field (#2730); the dialog_contract F1 hook skips it.
+        self._quill_owns_f1 = True
         # A window with a guide of its own (the GitHub windows' GitHub Guide)
         # names it here; otherwise the button is the user guide's, when the
         # topic names a section of it.
