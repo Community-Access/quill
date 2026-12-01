@@ -12,7 +12,7 @@ so there is no 2.x history to upgrade from; the sections below that carry those
 numbers record how the app was built.
 
 - **Fixes found while writing the 3.0.0 guide** (2026-11-30).
-  - **Alert Feed Status is now Ctrl+Alt+Shift+R.** It shared Ctrl+Alt+Shift+H with
+  - **Alert Feed Status is now Ctrl+Alt+8.** It shared Ctrl+Alt+Shift+H with
     File > Show and Hide Key, so one of the two never answered the key.
   - **Refresh every (minutes) now works.** While Weather Now is open it refreshes on that
     interval, quietly: it says nothing while it loads, and speaks only if the alerts change.
@@ -175,7 +175,7 @@ numbers record how the app was built.
   background check shows the same as a notification, and the tray tooltip shows
   the state. When monitoring starts, a place that could not be checked is named
   as unchecked rather than counted as clear.
-- **Weather menu > Alert Feed Status** (Ctrl+Alt+Shift+R) is a new report, with
+- **Weather menu > Alert Feed Status** (Ctrl+Alt+8) is a new report, with
   Copy, of how the alert feed is doing for each place you watch: the state, the
   last successful check, the last attempt, what went wrong in plain words, and
   the last alerts the service provided, marked last known when they are old. In

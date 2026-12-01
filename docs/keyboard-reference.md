@@ -930,6 +930,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Ctrl+Alt+8 | Feed status | `weather.feed_status` |
 | Ctrl+Alt+D | Weather on a Past Date... | `weather.past_date` |
 | Ctrl+Alt+F1 | Tutorials | `weather.tutorials` |
 | Ctrl+Alt+N | Noaa listen | `weather.noaa_listen` |
@@ -945,7 +946,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+N | Noaa update | `weather.noaa_update` |
 | Ctrl+Alt+Shift+O | Right Now at the Station | `weather.right_now` |
 | Ctrl+Alt+Shift+P | Monitor pause | `weather.monitor_pause` |
-| Ctrl+Alt+Shift+R | Feed status | `weather.feed_status` |
 | Ctrl+Alt+Shift+S | Severe Storm Outlook | `weather.severe_outlook` |
 | Ctrl+Alt+Shift+T | Test alert | `weather.test_alert` |
 | Ctrl+Alt+Shift+U | Watch place | `weather.watch_place` |

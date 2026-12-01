@@ -25,11 +25,12 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.add_location": "Ctrl+Alt+Shift+L",
     "weather.settings": "Ctrl+Alt+Shift+F",
     "weather.test_alert": "Ctrl+Alt+Shift+T",
-    # Alert Feed Status (R for reach: it says whether Weather can reach each
-    # source). Not H: the shared Show and Hide Key item in the File menu owns
-    # Ctrl+Alt+Shift+H in every app, and a chord claimed twice in one menu bar
-    # means one of the pair never fires.
-    "weather.feed_status": "Ctrl+Alt+Shift+R",
+    # Alert Feed Status. Not H: the shared Show and Hide Key item in the File menu owns
+    # Ctrl+Alt+Shift+H in every app, and a chord claimed twice in one menu bar means one of
+    # the pair never fires. Every Ctrl+Alt+Shift letter is taken somewhere in the family (R, Q
+    # and F12 are the show/hide keys, F11 opens QUILL Transcribe), and a once-a-year report
+    # gets *a* key, not a short one (rule 9): Ctrl+Alt+8 is free everywhere.
+    "weather.feed_status": "Ctrl+Alt+8",
     "weather.alert_choices": "Ctrl+Alt+Shift+C",
     "weather.watch_place": "Ctrl+Alt+Shift+U",
     "weather.monitor_toggle": "Ctrl+Alt+Shift+M",

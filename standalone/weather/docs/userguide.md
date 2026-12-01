@@ -95,7 +95,7 @@ Silence from a weather watcher can mean two very different things: there are no
 alerts, or Quill Weather could not reach the National Weather Service. Quill
 Weather tells them apart, and it never says all clear after a check that failed.
 
-- **Weather menu > Alert Feed Status** (Ctrl+Alt+Shift+R) opens a report you can read
+- **Weather menu > Alert Feed Status** (Ctrl+Alt+8) opens a report you can read
   with the arrow keys and copy. For each place you watch it gives the state (working,
   having trouble, cannot be reached, not checked yet), the last successful check, the
   last attempt, what went wrong in plain words, and the last alerts the service

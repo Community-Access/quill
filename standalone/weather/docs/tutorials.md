@@ -153,7 +153,7 @@ Turn on Weather Monitoring, hear what it says as it starts, and know precisely w
    - You should hear: Alert checks paused -- and the menu item now offering to resume.
 
 6. **Know the difference between quiet and cannot reach.** Alert Feed Status says whether Quill Weather can reach the National Weather Service, when the last check worked, and the last alerts it was given. A check that failed is never treated as no alerts: if checks keep failing you are told once that alerts may be missing, and told again when it recovers.
-   - Keys: Ctrl+Alt+Shift+R
+   - Keys: Ctrl+Alt+8
    - You should hear: A one-sentence state, then the report: the last successful check, per place.
 
 7. **Know that it comes back by itself.** Monitoring keeps running while the window is in the tray, and starts again automatically the next time you launch. Choosing Stop Weather Monitoring is what turns it off for good.
