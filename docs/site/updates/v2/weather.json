@@ -2,10 +2,64 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 1,
-  "generated_at": "2026-11-25T06:13:37Z",
-  "expires_at": "2027-02-23T06:13:37Z",
+  "sequence": 2,
+  "generated_at": "2026-12-01T22:34:31Z",
+  "expires_at": "2027-03-01T22:34:31Z",
   "security_floor": "",
-  "channels": {},
-  "releases": []
+  "channels": {
+    "beta": {
+      "current": "3.0.0+1"
+    }
+  },
+  "releases": [
+    {
+      "version": "3.0.0+1",
+      "tag": "quill-weather-v3.0.0-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-01T22:34:31Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-01T22:34:31Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.1",
+      "notes_summary": "# The Twelve Days of QUILLMas: Quill Weather 3.0.0\n\n## Download Quill Weather 3.0.0 (build 1)\n\nFree for **Windows 10 and later, 64-bit**. Both editions are digitally signed.\n\n- **[Installer — 295 MiB](https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Setup-Shared-3.0.0.exe):** includes the shared QuillVille Runtime, a Start menu entry, and an uninstaller. Run it to install Weather.\n- **[Portable ZIP — 113 MiB](https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Portable-3.0.0.zip):** extract the ZIP completely, open its `QuillWeather` folder, and run `QuillWeather.exe`. Settings and saved places live in its `data` folder. No installation is needed.\n\nThe program and runtime are included; forecasts and official alerts need internet access. Optional AI runs only when you choose an AI command. Weather Guardian does not use AI.\n\n### Already using a development preview?\n\nBack up your copy before upgrading. The earlier Weather downloads were development previews, including the 2.3.0 and 3.0.0 Dev builds.\n\n- **Installed:** close Weather and run the new installer over the existing installation, keeping the same installation location. The installer retains the same Weather application identity.\n- **Portable:** close Weather and back up its whole folder, including `data`. Extract 3.0.0 into a new folder, copy your existing `data` folder into the new `QuillWeather` folder, then start the new executable. Check your places, settings and alert choices before discarding the old copy.\n- **Check for Updates (Ctrl+Alt+U):** the first signed listing is on Beta, so existing previews on Dev or Beta can receive 3.0.0; Stable-channel copies can use the direct downloads while Stable feed promotion awaits its screen-reader sign-off. Check your channel under **Help > Release Channel**.\n- **Verified against the real previews:** the updater sources inside the November 28, 29 and 30 portable downloads were verified against their published hashes. All three selected the matching installer and portable ZIP; their actual helper code passed data preservation, failed-start rollback and installer update tests in disposable folders. No live user settings were changed by these tests.\n- **November 28 and 29 exception:** update manually if your Windows user name or Weather folder contains accented or other non-English characters. Those previews predate the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run only one update at a time. A screen-reader test of the real menu-driven upgrade remains outstanding.\n\nQuill Weather and Quill Radio update independently.\n\n### Learn Weather\n\n- [The Twelve Days of QUILLMas](https://quillforall.org/weather/)\n- [User guide](https://quillforall.org/docs/weather-userguide.html)\n- [Guided tutorials](https://quillforall.org/docs/weather-tutorials.html)\n- [Detailed release notes](https://quillforall.org/docs/weather-release-notes.html)\n- [Accessibility progress](https://quillforall.org/docs/accessibility-progress.html)\n\nFor support, use **Help > Get Help from Support** in Weather or email **support@community-access.org**.\n\n### SHA-256\n\n```text\nabb9db191691f1951ebd8c6882388d6cdf948e86f7550e1c1aafa71862c13a67  Quill-Weather-Setup-Shared-3.0.0.exe\nf6c390aa74c6eb3db0398f97b6fcf2fd241a9e894525e34929d99d6516ab6e0b  Quill-Weather-Portable-3.0.0.zip\n```\n\n### Source and licences\n\nThis build uses QUILL commit `1e1eb0e95cfe9c52bce0747f43fa39ff8bade8ba`, plus the installer-launcher signing correction from `e90b928b118457809c5afe8bd0283001c2dc7662`. The binaries have not been rebuilt during release preparation. Licence notices and the source inventory are attached alongside the downloads.\n\n\nSomewhere at the North Pole, a very busy elf has just asked a very important question: “Santa, what’s the weather along the way?”\n\nSanta checks his list. The reindeer check their harnesses. And Quill Weather is rea",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Portable-3.0.0.zip",
+          "size": 118653771,
+          "sha256": "f6c390aa74c6eb3db0398f97b6fcf2fd241a9e894525e34929d99d6516ab6e0b"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Setup-Shared-3.0.0.exe",
+          "size": 309095936,
+          "sha256": "abb9db191691f1951ebd8c6882388d6cdf948e86f7550e1c1aafa71862c13a67"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [],
+      "min_safe_downgrade": "",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    }
+  ]
 }
