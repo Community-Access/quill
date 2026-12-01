@@ -166,3 +166,18 @@ def test_the_encoding_dialog_is_refused_in_rich_text(lite_window, lite_dialogs) 
     assert "rich text document has its own format" in win.announcements[-1]
     assert lite_dialogs.names() == []
     assert win.modified is False
+
+
+def test_the_throttle_never_drops_a_failure() -> None:
+    """#2719: 'Saved' then 'Could not save' 100 ms later must both be spoken."""
+    from quill.apps.lite_voice import ScreenReaderVoice
+
+    voice = ScreenReaderVoice()
+    said: list[str] = []
+    voice._reader_running = lambda: True  # type: ignore[method-assign]
+    voice._engine = type("E", (), {"announce": lambda _s, text, **_k: said.append(text)})()
+    voice.throttle_ms = 60_000
+    voice.speak("Saved")
+    voice.speak("Could not save: disk full")
+    voice.speak("Chatter")
+    assert said == ["Saved", "Could not save: disk full"]

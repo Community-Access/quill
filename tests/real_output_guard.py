@@ -343,6 +343,35 @@ def drop_real_voice() -> None:
         prism_bridge._tts_voice = None
 
 
+def speech_worker_started() -> bool:
+    prism_bridge = _optional("quill.platform.windows.prism_bridge")
+    return bool(getattr(prism_bridge, "_tts_worker_started", False))
+
+
+def settle_speech_worker(started_before: bool, timeout: float = 15.0) -> None:
+    """Wait for a self-voice worker that is still starting up to finish doing so.
+
+    The worker builds its SAPI voice on its own thread, and building one takes
+    seconds on a cold machine. A machine_global test that started the worker
+    hands the real ``_build_tts_voice`` back when it ends; if the worker is
+    still inside it, its ``create_voice`` lookup lands after the patches are
+    back and is charged to whichever test is running by then. Waiting here, with
+    the real outputs still in place, keeps the work with the test that asked
+    for it.
+    """
+    import time
+
+    prism_bridge = _optional("quill.platform.windows.prism_bridge")
+    # Only a worker this very test started can still be inside its first build.
+    if prism_bridge is None or started_before or not speech_worker_started():
+        return
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if prism_bridge._tts_voice is not None or prism_bridge._tts_engine_failed:
+            return
+        time.sleep(0.05)
+
+
 def restore_originals(monkeypatch: pytest.MonkeyPatch) -> None:
     """Give a machine_global test the real outputs for its own duration."""
     for module, name, original, _replacement in _INSTALLED:
@@ -385,6 +414,8 @@ __all__ = [
     "quiet_launch_update_checks",
     "real_launch_update_check",
     "restore_originals",
+    "settle_speech_worker",
+    "speech_worker_started",
     "spoken_during",
     "take_violations",
 ]
