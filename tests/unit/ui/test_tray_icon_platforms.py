@@ -29,6 +29,7 @@ class _StubAdv:
     def __init__(self, sink: list[_StubTaskBarIcon]) -> None:
         self._sink = sink
         # Event-type constants the constructor path binds against.
+        self.EVT_TASKBAR_LEFT_UP = object()
         self.EVT_TASKBAR_LEFT_DCLICK = object()
         self.EVT_TASKBAR_RIGHT_UP = object()
 
@@ -103,10 +104,10 @@ def test_ensure_tray_icon_constructs_on_windows(monkeypatch) -> None:
 
     assert len(constructed) == 1
     assert frame._status == []
-    # The icon was set and the two mouse handlers were bound — the original
-    # Windows/Linux behaviour is preserved.
+    # The icon was set and the mouse handlers were bound: one click and a
+    # double click restore (2026-12-01), the right click opens the menu.
     assert constructed[0].icon_set is not None
-    assert len(constructed[0].bindings) == 2
+    assert len(constructed[0].bindings) == 3
 
 
 def test_ensure_tray_icon_constructs_on_linux(monkeypatch) -> None:

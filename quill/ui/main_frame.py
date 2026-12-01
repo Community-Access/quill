@@ -6606,6 +6606,10 @@ class MainFrame(
         self.frame.Show(True)
         self.frame.Iconize(False)
         self.frame.Raise()
+        if sys.platform.startswith("win"):  # Raise alone loses to focus-stealing prevention
+            from quill.platform.windows.foreground import force_foreground_window
+
+            force_foreground_window(int(self.frame.GetHandle()))
         self.frame.RequestUserAttention()
         self._set_status(f"Restored from {_TRAY_NOUN}")
 
@@ -6694,7 +6698,8 @@ class MainFrame(
         taskbar_icon = wx.adv.TaskBarIcon()
         icon = wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
         taskbar_icon.SetIcon(icon, "Quill")
-        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda _e: self._restore_from_tray())
+        for click in (wx.adv.EVT_TASKBAR_LEFT_UP, wx.adv.EVT_TASKBAR_LEFT_DCLICK):  # one click
+            taskbar_icon.Bind(click, lambda _e: wx.CallAfter(self._restore_from_tray))
         taskbar_icon.Bind(wx.adv.EVT_TASKBAR_RIGHT_UP, self._on_tray_right_click)
         self._tray_icon = taskbar_icon
 
