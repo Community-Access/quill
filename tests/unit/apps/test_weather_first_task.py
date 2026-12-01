@@ -72,7 +72,10 @@ def test_the_window_coming_back_looks_again(weather, wx_call_after) -> None:
 
     calls = wx_call_after(lambda fn, *a: None)
     weather_first_task._on_activate(weather, wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
-    assert [fn for fn, _args, _kw in calls.calls] == [weather_first_task.refresh]
+    assert [fn for fn, _args, _kw in calls.calls] == [
+        weather_first_task.refresh,
+        weather_first_task.start_for_first_place,
+    ]
 
 
 def test_from_the_tray_with_no_place_the_line_is_said(weather, monkeypatch) -> None:

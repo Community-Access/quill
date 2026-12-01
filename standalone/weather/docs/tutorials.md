@@ -158,7 +158,7 @@ Turn on Weather Monitoring, hear what it says as it starts, and know precisely w
 
 1. **Turn it on.** Weather Monitoring -- the Weather Guardian -- watches your saved places' official watches, warnings and advisories and speaks each new one the moment it is issued. The same key turns it off, and the menu item says which it will do.
    - Keys: Ctrl+Alt+Shift+M
-   - You should hear: At once: Turning on weather monitoring for 3 places: Tucson, Boston, and Reno. A moment later, one combined summary: Weather monitoring on for 3 places, All clear right now, and how often it checks.
+   - You should hear: At once: Turning on weather monitoring for 3 places: Tucson, Boston, and Reno. A moment later, one combined summary: Weather monitoring on for 3 places, No active alerts right now, and how often it checks.
    - Worth knowing: With no place saved you hear: No weather location to monitor yet. Opening Add Location. If every place is switched off: None of your places is being watched. Open Alert Choices to switch one on. In Safe Mode the watch is off.
 
 2. **Know that it watches all of them.** Every saved place is watched at once, with no setup: home, work and family are all covered. Each alert names its place when it is spoken and in its tray notification, so you never have to work out which town a warning is for.
@@ -735,7 +735,7 @@ Add the places you care about, switch between them, and know which of them the w
    - Keys: Ctrl+Shift+Q
    - You should hear: The primary place, named at the start of the line.
 
-4. **Know which ones the watch covers.** All of them, unless you switch one off in Alert Choices or with Watch This Place. Starting the watch says so as one sentence across the places -- Weather monitoring on for 3 places: Tucson, Boston, and Reno. All clear right now -- and every alert names its own place when it speaks.
+4. **Know which ones the watch covers.** All of them, unless you switch one off in Alert Choices or with Watch This Place. Starting the watch says so as one sentence across the places -- Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active alerts right now -- and every alert names its own place when it speaks.
    - You should hear: The combined summary, naming each place.
 
 5. **Remove one you no longer need.** Select it in the Location chooser and press Remove Location (Alt+M), or the Delete key in the list. You are asked first, and the answer is No unless you choose Yes, so Enter or Escape keeps the place. The watch stops covering a place you remove.

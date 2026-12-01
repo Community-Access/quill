@@ -15,13 +15,11 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from quill.core.radio import wxindex
-from quill.core.radio.models import RadioStation
-from quill.core.radio.wxindex_models import local_noaa_radio_station
 from quill.ui.main_frame_weather_choices import WeatherChoicesMixin
 from quill.ui.main_frame_weather_cues import WeatherCuesMixin
 from quill.ui.main_frame_weather_health import WeatherHealthMixin
 from quill.ui.main_frame_weather_more import WeatherMoreMixin
+from quill.ui.main_frame_weather_noaa import WeatherNoaaMixin
 from quill.ui.main_frame_weather_sources import WeatherSourcesMixin
 
 _SAFE_MODE_WEATHER = (
@@ -31,7 +29,12 @@ _SAFE_MODE_WEATHER = (
 
 
 class WeatherMixin(
-    WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, WeatherMoreMixin, WeatherSourcesMixin
+    WeatherHealthMixin,
+    WeatherCuesMixin,
+    WeatherChoicesMixin,
+    WeatherMoreMixin,
+    WeatherSourcesMixin,
+    WeatherNoaaMixin,
 ):
     # Attributes provided by the host frame.
     frame: Any
@@ -88,7 +91,12 @@ class WeatherMixin(
         self._append_weather_sources_items(menu)
         if self._weather_area_enabled("noaa_radio"):
             menu.AppendSeparator()
-            menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
+            if self._NOAA_CAN_PLAY:
+                menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
+            else:  # no radio engine here: it finds the station and says where to hear it
+                menu.Append(
+                    noaa_listen_id, "Find your Local NOAA Weather &Radio Station\tCtrl+Alt+N"
+                )
             menu.Append(noaa_update_id, "&Update NOAA Weather Radio Directory\tCtrl+Alt+Shift+N")
             self.frame.Bind(
                 wx.EVT_MENU, lambda _e: self.listen_local_noaa_radio(), id=noaa_listen_id
@@ -261,108 +269,6 @@ class WeatherMixin(
                 if local_time:
                     line = f"{line} {local_time}"
             self._announce(line)
-
-    # -- NOAA Weather Radio -------------------------------------------------
-
-    def listen_local_noaa_radio(self) -> None:
-        """Weather > Listen to your Local NOAA Weather Radio: resolve the
-        nearest station for the saved (primary) location and play it through
-        the shared Internet Radio controller, offering to pin it to
-        Favorites. Opens Add Location when no location is saved yet."""
-        if self._weather_blocked_in_safe_mode():
-            return
-        from quill.core.weather import locations as loc_store
-
-        data_dir = self._weather_data_dir()
-        store = loc_store.load_locations(data_dir)
-        location = store.primary()
-        if location is None:
-            self._announce("No weather location yet. Opening Add Location.")
-            self.open_weather_add_location()
-            return
-        self._announce(f"Finding your local NOAA Weather Radio station for {location.label}...")
-
-        def _work(**_kwargs: Any) -> object:
-            return local_noaa_radio_station(
-                latitude=location.latitude,
-                longitude=location.longitude,
-                safe_mode=self._safe_mode,
-            )
-
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._play_local_noaa_station, result, location.label)
-
-        self._task_manager.submit("weather-noaa-local", _work, on_success=_ok, on_failure=None)
-
-    def _play_local_noaa_station(self, result: object, location_label: str) -> None:
-        if not isinstance(result, RadioStation):
-            self._show_message_box(
-                f"Could not find a NOAA Weather Radio station near {location_label}.",
-                "NOAA Weather Radio",
-                self._wx.OK | self._wx.ICON_INFORMATION,
-            )
-            return
-        controller = getattr(self, "_radio_controller", None)
-        if controller is None:
-            # A host without the radio engine (e.g. the standalone Quill Weather
-            # app) can find the station but cannot play it -- say so rather than
-            # letting the menu item do nothing.
-            self._show_message_box(
-                f"Your nearest NOAA Weather Radio station is {result.name}. "
-                "Playing it needs the radio engine, which this app does not include -- "
-                "open it in Quill Radio to listen.",
-                "NOAA Weather Radio",
-                self._wx.OK | self._wx.ICON_INFORMATION,
-            )
-            return
-        controller.play_station(result)
-        self._announce(f"Playing {result.name}")
-        favorites = getattr(self, "_radio_favorites", None)
-        if favorites is None or favorites.contains(result):
-            return
-        answer = self._show_message_box(
-            f"Add {result.name} to Favorites?",
-            "NOAA Weather Radio",
-            self._wx.YES_NO | self._wx.ICON_QUESTION,
-        )
-        if answer == self._wx.YES:
-            favorites.add(result)
-            save_favorites = getattr(self, "_save_radio_favorites", None)
-            if save_favorites is not None:
-                save_favorites()
-            self._announce(f"Added {result.name} to Favorites")
-
-    def update_noaa_radio_directory(self) -> None:
-        """Weather > Update NOAA Weather Radio Directory: force a live pull of
-        the whole WeatherIndex directory (states + stations) off-thread, then
-        announce the refreshed counts. Errors are reported honestly rather
-        than silently falling back to a stale cache (matches
-        ``wxindex.refresh_directory``'s own contract)."""
-        if self._weather_blocked_in_safe_mode():
-            return
-        self._announce("Updating the NOAA Weather Radio directory...")
-
-        def _work(**_kwargs: Any) -> object:
-            try:
-                return wxindex.refresh_directory(safe_mode=self._safe_mode)
-            except wxindex.WxIndexError as exc:
-                return exc
-
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._noaa_radio_directory_updated, result)
-
-        self._task_manager.submit(
-            "weather-noaa-directory-update", _work, on_success=_ok, on_failure=None
-        )
-
-    def _noaa_radio_directory_updated(self, result: object) -> None:
-        if isinstance(result, wxindex.RefreshResult):
-            self._announce(
-                f"NOAA Weather Radio directory updated: {result.station_count} stations, "
-                f"{result.state_count} states, as of {result.generated_at}."
-            )
-            return
-        self._announce(f"Could not update the NOAA Weather Radio directory. {result}")
 
     # -- Weather monitoring (Weather Guardian, US alerts) -------------------
 
@@ -545,7 +451,7 @@ class WeatherMixin(
         locations = getattr(self, "_weather_monitor_locations", [])
         if not locations or getattr(self, "_weather_monitor_paused", False):
             return
-        from quill.core.weather import alert_sources
+        from quill.core.weather import alert_source_registry, alert_sources
 
         locations = self._weather_locations_to_poll(locations)  # snoozes, schedules, ends
         if not locations:
@@ -560,13 +466,14 @@ class WeatherMixin(
         def _make_work(loc: Any) -> Any:
             def _work(**_kwargs: Any) -> object:
                 try:
-                    return alert_sources.fetch_alerts(
+                    found = alert_sources.fetch_alerts(
                         loc.latitude,
                         loc.longitude,
                         safe_mode=self._safe_mode,
                         data_dir=self._weather_data_dir(),
                         zone=getattr(loc, "zone_id", ""),
                     )
+                    return alert_source_registry.merge_into(found)  # Quillins' too (#3933)
                 except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
                     return exc
 

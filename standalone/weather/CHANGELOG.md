@@ -14,6 +14,23 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were never released.
 
 ### Fixes after the first guide pass
 
+- **The start summary never says "all clear".** With several places and no alerts it says
+  "No active alerts right now", as it already did for one place: an alert app does not claim
+  certainty it does not have.
+- **A settings or watch file that is not valid JSON is kept, not overwritten.** It is copied
+  beside itself as a `.damaged` file and Quill Weather says so once, instead of resetting to
+  defaults and replacing it on the next save.
+- **The live watch counts alerts a Quillin contributes**, as the background check already did.
+  Quill Weather itself does not host Quillins yet, so this applies where they are hosted.
+- **NOAA commands follow Customize Features.** With NOAA Weather Radio turned off, its
+  commands are no longer in the Command Palette.
+- **Quill Weather says "Find", not "Listen".** It has no radio engine, so Weather > Find your
+  Local NOAA Weather Radio Station (Ctrl+Alt+N) names the station and says where to hear it.
+  Quill Radio and QUILL still say Listen.
+- **Test Alert in Alert Choices plays the sound for the sample's severity**, using the sounds
+  as set in that window, saved or not.
+- **The first place saved in a running Quill Weather starts the watch**, as one saved before
+  launch always did, unless you had turned it off.
 - **Alert Feed Status is now Ctrl+Alt+8.** It shared Ctrl+Alt+Shift+H with File > Show and
   Hide Key, so one of the two never answered the key.
 - **Refresh every (minutes) now works.** While Weather Now is open it refreshes on that

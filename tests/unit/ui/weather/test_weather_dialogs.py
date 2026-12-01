@@ -375,7 +375,7 @@ def test_test_alert_fires_every_channel(app) -> None:
     frame = wx.Frame(None)
     host = _Host(frame, wx)
     calls: list[str] = []
-    host._play_weather_alert_sound = lambda: calls.append("sound")  # type: ignore[method-assign]
+    host._play_weather_alert_sound = lambda *_a: calls.append("sound")  # type: ignore[method-assign]
     host._show_weather_toast = lambda t, b: calls.append(f"toast:{t}")  # type: ignore[method-assign]
     host._announce = lambda m, **k: calls.append(f"speak:{m}")  # type: ignore[method-assign]
     host._show_message_box = lambda m, c, s: calls.append(f"dialog:{c}") or 0  # type: ignore[method-assign]

@@ -48,6 +48,7 @@ def _on_activate(host: Any, event: Any) -> None:
         import wx
 
         wx.CallAfter(refresh, host)
+        wx.CallAfter(start_for_first_place, host)  # a first place also starts the watch
 
 
 def say_if_hidden(host: Any) -> None:
@@ -73,6 +74,18 @@ def refresh(host: Any) -> None:
         return
     text = "" if _has_place(host) else line_text(host)
     line.update(text, then_focus=getattr(host, "_open_center_btn", None))
+
+
+def start_for_first_place(host: Any) -> None:
+    """A first place saved while the app is running gets the same first-run default as
+    one saved before launch: the alert watch starts for it (#3938). Only while no watch setting
+    has ever been saved (starting writes one), so a watch the user turned off stays off."""
+    if host._safe_mode or not _has_place(host):
+        return
+    from quill.core.weather import monitor
+
+    if host._app_area_enabled("monitoring") and not monitor.config_exists(host._weather_data_dir()):
+        host.start_weather_monitoring(announce=True)
 
 
 def focus_initial(host: Any) -> None:
