@@ -19,6 +19,7 @@ from quill.core.updater.wording import history_title
 from quill.core.versioning import display_version
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["UpdateHistoryDialog", "details_text"]
 
@@ -73,12 +74,9 @@ class UpdateHistoryDialog(wx.Dialog):  # type: ignore[misc]
         sizer.Add(self._list, 1, wx.EXPAND | wx.ALL, 12)
         details_label = wx.StaticText(self, label="&Details:")
         sizer.Add(details_label, 0, wx.LEFT | wx.RIGHT, 12)
-        self._details = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2, size=dip_size(self, -1, 90)
-        )
-        self._details.SetName("Details")
+        self._details = reading_field(self, name="Details", min_lines=10, rich=True)
         self._details.SetHelpText("Every detail of the row selected above. Read-only.")
-        sizer.Add(self._details, 0, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(sizer, self._details, border=12)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
         close = wx.Button(self, wx.ID_CANCEL, label="Close")
@@ -88,7 +86,6 @@ class UpdateHistoryDialog(wx.Dialog):  # type: ignore[misc]
         buttons.Add(close, 0)
         sizer.Add(buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         self.SetSizerAndFit(sizer)
-        self.SetSize(dip_size(self, 640, 480))
         apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_select)
         if self._list.GetItemCount():

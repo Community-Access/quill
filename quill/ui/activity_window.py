@@ -26,8 +26,8 @@ from typing import Any
 
 from quill.core import activity
 from quill.core.activity import ActionResult
-from quill.ui.dpi import dip_size
 from quill.ui.outcome_announce import announce_result, write_clipboard_text
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 TITLE = "Activity"
 
@@ -134,7 +134,6 @@ def show_activity(host: Any) -> None:
     results = activity.LOG.recent()
     parent = getattr(host, "frame", None) or getattr(host, "_ai_parent", lambda: None)()
     dialog = wx.Dialog(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    dialog.SetSize(dip_size(dialog, 760, 520))
     root = wx.BoxSizer(wx.VERTICAL)
 
     summary_label = wx.StaticText(dialog, label=_summary(results))
@@ -149,16 +148,12 @@ def show_activity(host: Any) -> None:
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 8)
 
     root.Add(wx.StaticText(dialog, label="&Details:"), 0, wx.LEFT | wx.RIGHT, 8)
-    details = wx.TextCtrl(
-        dialog,
-        size=dip_size(dialog, -1, 110),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-    )
+    details = reading_field(dialog, name="Details", min_lines=10)
     details.SetHelpText(
         "Everything about the selected result: the full sentence, the reason, "
         "when it happened and what you can do. Read only."
     )
-    root.Add(details, 0, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(root, details, border=8)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
     buttons: dict[str, Any] = {}
@@ -179,6 +174,7 @@ def show_activity(host: Any) -> None:
         row.Add(button, 0, wx.RIGHT, 6)
     root.Add(row, 0, wx.ALL, 8)
     dialog.SetSizer(root)
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, affirmative_id=close_btn.GetId(), escape_id=close_btn.GetId())
 
     live: list[ActionResult] = list(results)

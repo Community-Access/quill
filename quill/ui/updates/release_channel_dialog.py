@@ -24,6 +24,7 @@ from quill.core.updater.wording import chooser_title
 from quill.ui.accessible_group import GroupedRadioBox, describe_group
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["ReleaseChannelDialog", "SiblingRow"]
 
@@ -74,17 +75,14 @@ class ReleaseChannelDialog(wx.Dialog):  # type: ignore[misc]
 
         meaning_label = wx.StaticText(self, label="&What this means:")
         sizer.Add(meaning_label, 0, wx.LEFT | wx.RIGHT, 12)
-        self._meaning = wx.TextCtrl(
-            self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, -1, 150),
+        self._meaning = reading_field(
+            self, name="What this means", min_lines=6, min_chars=60, rich=True
         )
-        self._meaning.SetName("What this means")
         self._meaning.SetHelpText(
             "What the selected channel means, and exactly what choosing Switch "
             "would do for this app. Read-only."
         )
-        sizer.Add(self._meaning, 1, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(sizer, self._meaning, border=12)
 
         if siblings:
             group = wx.StaticBoxSizer(

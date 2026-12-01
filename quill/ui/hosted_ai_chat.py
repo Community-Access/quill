@@ -60,9 +60,9 @@ from quill.ui.ai_conversation_tools import (
     export_conversation_to_file,
     show_message_list,
 )
-from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
+from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
 
@@ -120,6 +120,7 @@ class AiChatFrame(wx.Frame):
             self._conversation.transcript(),
             "Everything said so far, newest at the end. Read-only -- each reply is "
             "also read aloud as it arrives.",
+            lines=10,
         )
 
         self._add_before_message(panel, sizer)  # an app's quick list (hosted_ai_app_ask)
@@ -192,8 +193,7 @@ class AiChatFrame(wx.Frame):
 
         self.recent = RecentMessageReader(self._pairs, self._announce)
         bind_recent_message_keys(self, self.recent)
-        self.SetInitialSize(dip_size(self, 680, 640))
-        self.Centre()
+        size_window_for_reading(self)
         focus_on(self, self._message)
         if first_message.strip():
             self._message.SetValue(first_message)

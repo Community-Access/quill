@@ -42,7 +42,7 @@ import wx as _wx_default
 
 from quill.core.text_utils import strip_md_to_plain
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = [
     "CLOSE_LABEL",
@@ -175,25 +175,18 @@ def present_release_notes(
     """
     wx = wx_module or _wx_default
     dialog = wx.Dialog(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    dialog.SetSize(dip_size(dialog, 560, 520))
     sizer = wx.BoxSizer(wx.VERTICAL)
     if header:
         heading = wx.StaticText(dialog, label=header)
         sizer.Add(heading, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
     notes_label = wx.StaticText(dialog, label="What's &new:")
     sizer.Add(notes_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-    body = wx.TextCtrl(
-        dialog,
-        value=notes_plain,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL | wx.TE_RICH2,
-        name="release_notes",
-    )
-    body.SetName("What's new")
+    body = reading_field(dialog, notes_plain, name="What's new", rich=True, urls=True)
     body.SetHelpText(
         "What changed in this release, read-only. Arrow through it like a "
         "document. Tab moves on to the buttons."
     )
-    sizer.Add(body, 1, wx.EXPAND | wx.ALL, 12)
+    add_reading_field(sizer, body, border=12)
     btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
     btn_sizer.AddStretchSpacer()
     for label, return_id in buttons:
@@ -204,6 +197,7 @@ def present_release_notes(
         btn_sizer.Add(button, 0, wx.RIGHT, 6)
     sizer.Add(btn_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
     dialog.SetSizer(sizer)
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, affirmative_id=affirmative_id, escape_id=escape_id)
     # Land focus on the notes so screen-reader users enter on the text, not on
     # a button that reads its own label and says nothing about the release.

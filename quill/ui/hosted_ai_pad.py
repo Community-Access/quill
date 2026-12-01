@@ -33,13 +33,13 @@ from quill.core.ai.writing_tools import (
     LANGUAGES,
 )
 from quill.ui.accessible_names import set_accessible_name
-from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
 from quill.ui.hosted_ai_pad_catalogue import PadRowsMixin
 
 # The result window lives in its own module (GATE-11); exported from here
 # because this is where the shared commands and the tests look it up.
 from quill.ui.hosted_ai_result import AiResultFrame
+from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["ACTIONS", "AiPadFrame", "AiResultFrame"]
 
@@ -112,6 +112,7 @@ class AiPadFrame(PadRowsMixin, wx.Frame):
             "What will be sent",
             "",
             "Exactly the text QUILL will send. Nothing else from your document is sent.",
+            lines=10,
         )
 
         self._scopes = ctx.scopes_available(document_text, selection, position)
@@ -208,8 +209,7 @@ class AiPadFrame(PadRowsMixin, wx.Frame):
         self._on_action_changed()
         self._refresh_preview()
 
-        self.SetInitialSize(dip_size(self, 640, 620))
-        self.Centre()
+        size_window_for_reading(self)
         # Focus on the preview: the reader reads it, which is what somebody
         # wants to hear first, and nothing is announced on top (GATE-13). The
         # Chat Key opens on a typed row with the question box focused instead,

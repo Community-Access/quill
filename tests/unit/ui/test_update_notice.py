@@ -115,6 +115,17 @@ class _FakeWx:
 def fake_wx(monkeypatch):
     fake = _FakeWx()
     monkeypatch.setattr(update_notice, "apply_modal_ids", lambda *a, **k: None)
+    # The notes box is a reading field (quill.ui.read_only_text); here it is
+    # the fake's TextCtrl, so the test can see what it holds.
+    fake.reading_fields: list[str] = []
+
+    def reading_field(parent, value="", *, name, **_kw):
+        fake.reading_fields.append(name)
+        return fake.TextCtrl(parent, value=value)
+
+    monkeypatch.setattr(update_notice, "reading_field", reading_field)
+    monkeypatch.setattr(update_notice, "add_reading_field", lambda *a, **k: None)
+    monkeypatch.setattr(update_notice, "size_window_for_reading", lambda _w: None)
     return fake
 
 
@@ -138,6 +149,18 @@ def test_a_companion_app_offers_exactly_update_and_close(fake_wx):
         wx_module=fake_wx,
     )
     assert [label for label, _id in fake_wx.buttons] == ["Close", "Update"]
+
+
+def test_the_notes_are_a_reading_field(fake_wx):
+    update_notice.show_update_available(
+        None,
+        app_name="Quill Weather",
+        current_version="1.0.0",
+        release=_release(),
+        show_modal_dialog=lambda _d, _t: _FakeWx.ID_CANCEL,
+        wx_module=fake_wx,
+    )
+    assert fake_wx.reading_fields == ["What's new"]
 
 
 def test_the_dialog_shows_what_changed(fake_wx):

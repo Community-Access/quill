@@ -22,7 +22,7 @@ from quill.core.updater.channels import BETA, DEV, channel_label
 from quill.core.updater.switch import RiskContext
 from quill.core.updater.wording import risk_confirm_label, risk_text, risk_title
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = ["RiskAnswer", "RiskDialog", "TICK_FIRST"]
 
@@ -51,18 +51,12 @@ class RiskDialog(wx.Dialog):  # type: ignore[misc]
         sizer = wx.BoxSizer(wx.VERTICAL)
         heading = wx.StaticText(self, label="Be&fore you move:")
         sizer.Add(heading, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        self._text = wx.TextCtrl(
-            self,
-            value=risk_text(context),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, -1, 300),
-        )
-        self._text.SetName("Before you move")
+        self._text = reading_field(self, risk_text(context), name="Before you move", rich=True)
         self._text.SetHelpText(
             f"What {label} means, what could go wrong, how your settings are "
             "protected, and how to come back. Read-only; arrow through it like a document."
         )
-        sizer.Add(self._text, 1, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(sizer, self._text, border=12)
         self._understood = wx.CheckBox(self, label=risk_confirm_label(context.target))
         self._understood.SetHelpText(
             f"Check this to say you have read the warning. Move to {label} does "
@@ -91,7 +85,7 @@ class RiskDialog(wx.Dialog):  # type: ignore[misc]
         sizer.Add(buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         self.SetSizerAndFit(sizer)
-        self.SetSize(dip_size(self, 600, -1))
+        size_window_for_reading(self)
         apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self._text.SetFocus()
 

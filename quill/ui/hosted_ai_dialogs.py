@@ -40,9 +40,15 @@ from typing import Any
 
 import wx
 
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import (
+    READING_CHARS,
+    READING_LINES,
+    add_reading_field,
+    reading_field,
+    size_window_for_reading,
+)
 
 __all__ = [
     "AiSignInFrame",
@@ -52,6 +58,9 @@ __all__ = [
 ]
 
 _PAD = 8
+
+#: How many characters wide a short, unstretched read-only field is at its smallest.
+_SHORT_CHARS = 40
 
 
 def focus_on(frame: wx.Frame, control: wx.Window) -> None:
@@ -123,8 +132,10 @@ def _read_only(
     help_text: str,
     *,
     grow: bool = True,
+    lines: int | None = None,
+    chars: int | None = None,
 ):
-    """A labelled, read-only, multi-line field.
+    """A labelled, read-only, multi-line field, built by :func:`reading_field`.
 
     Read-only but **not** a static label, and the difference matters: a text
     control can be arrowed through character by character, selected and copied,
@@ -132,16 +143,30 @@ def _read_only(
     never lands on it -- so every sentence these windows have to say lives in
     one of these, the short ones too (reported 2026-09-25: "everything should
     be tabbable so people can get to all text"). *grow* False is for those short
-    ones: a few lines high, and not stretched.
+    ones: a few lines high, and not stretched. A growing one shows *lines* lines
+    at its smallest (:data:`READING_LINES` when omitted), *chars* characters
+    wide (80, or 40 for a short one), and grows with its
+    window, so an answer or an agreement is not read through a slot
+    (reported 2026-12-01). It stays RichEdit, as it always was here.
     """
     static = wx.StaticText(parent, label=label)
-    field = wx.TextCtrl(parent, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
-    set_accessible_name(field, label.replace("&", "").rstrip(": "))
+    if lines is None:
+        lines = READING_LINES if grow else 3
+    field = reading_field(
+        parent,
+        value,
+        name=label.replace("&", "").rstrip(": "),
+        min_lines=lines,
+        # A short one never makes its window wider than it was.
+        min_chars=chars or (READING_CHARS if grow else _SHORT_CHARS),
+        rich=True,
+    )
     field.SetHelpText(help_text)
     sizer.Add(static, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-    if not grow:
-        field.SetMinSize((-1, field.GetCharHeight() * 3 + _PAD))
-    sizer.Add(field, 1 if grow else 0, wx.EXPAND | wx.ALL, _PAD)
+    if grow:
+        add_reading_field(sizer, field, border=_PAD)
+    else:
+        sizer.Add(field, 0, wx.EXPAND | wx.ALL, _PAD)
     return field
 
 
@@ -247,7 +272,7 @@ class AiSignInFrame(wx.Frame):
         panel.SetSizer(self._sizer)
         self._panel = panel
 
-        self.SetInitialSize(dip_size(self, 560, 440))
+        self.SetInitialSize(dip_size(self, 640, 480))
         self.Centre()
         if service.signed_in:
             self._show_connected(service.support_id, already=True)
@@ -288,6 +313,7 @@ class AiSignInFrame(wx.Frame):
             code.user_code,
             "The code to type into the web page. Use the arrow keys to hear it "
             "one character at a time.",
+            grow=False,
         )
         _read_only(
             panel,
@@ -354,6 +380,8 @@ class AiSignInFrame(wx.Frame):
             "is left, or to sign this computer out again.",
             "Confirms this computer is connected, and gives the support ID to "
             "quote if you ever contact support.",
+            lines=8,
+            chars=_SHORT_CHARS,
         )
         close = _close_row(self, self._sizer)
         panel.Layout()
@@ -372,6 +400,8 @@ class AiSignInFrame(wx.Frame):
             "Could not connect",
             message,
             "What went wrong, and what to do about it.",
+            lines=8,
+            chars=_SHORT_CHARS,
         )
         retry = wx.Button(self._panel, label="&Get a New Code")
         retry.SetHelpText("Asks QUILL for a fresh code and tries again.")
@@ -457,8 +487,7 @@ def ask_ai_privacy_agreement(parent: wx.Window, *, accepted: bool = False) -> bo
     sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, _PAD)
 
     dialog.SetSizer(sizer)
-    dialog.SetInitialSize(dip_size(dialog, 620, 520))
-    dialog.Centre()
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
     # Focus the text, not the button: the reader then reads the agreement rather
     # than announcing "I Agree" to somebody who has not heard it yet. Deferred,
@@ -492,8 +521,7 @@ def _review_agreement(dialog: wx.Dialog, sizer: wx.Sizer, buttons: wx.BoxSizer, 
     sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, _PAD)
 
     dialog.SetSizer(sizer)
-    dialog.SetInitialSize(dip_size(dialog, 620, 520))
-    dialog.Centre()
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL)
     wx.CallAfter(body.SetFocus)
     try:
