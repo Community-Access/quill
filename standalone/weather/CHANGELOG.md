@@ -12,6 +12,13 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were never released.
 
 **Quill Weather 3.0.0 is the first public release.** The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is no earlier version to update from and nothing here is a change from something you had. This section is the complete record of the app, grouped by what you do with it. Each feature is described once, as it works in 3.0.0; fixes are collected under Fixes at the end.
 
+### Release-day Weather usability and reliability
+
+- The home window now opens on the selected place's readable forecast, with a Location chooser and Places menu. Settings are named groups, Ctrl+Comma opens them, and startup can show the report, Weather Center or tray. Quick Weather returns a spoken result or plain-language failure, including from the tray; App Sounds On is clearly a switch; Exit no longer adds redundant speech.
+- The Weather Alert window opens for a new alert or one issued while Weather was closed that has never been told. It holds the issuer's full text, keeps focus and caret where the reader is, groups simultaneous alerts with Previous and Next, and offers Copy and Close. A previously told active alert is named in the delayed start summary instead. Filters, quiet hours, snoozes and Safe Mode still govern delivery; Test Alert uses the same window.
+- Shared Ask, help, tutorial, About and update reading fields are generously sized, word-wrapped and given spoken names. First-run Ask opens Choose Your AI and saves the recommended model, avoiding the extra sign-in and missing-model error.
+- A second launch returns to the running copy, and a single click on the tray icon restores the window with focus. Bare ZIP searches prefer real US postcodes and identify the country. The cross-app QuillVille menu, open-app keys and tray links to other apps are removed, while feature hand-offs remain.
+
 ### Alerts you can trust
 
 #### Alert Feed Status, and "no alerts" is never confused with "could not reach the service"

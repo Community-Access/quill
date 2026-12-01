@@ -2,6 +2,17 @@
 
 Quill Weather 3.0.0 is its first public release. It tells "no alerts" apart from "could not reach the service", lets you choose which places and alerts you hear about, and covers Canada, Norway and Europe as well as the United States.
 
+## The forecast, first
+
+- The main window is a readable weather report with a Location chooser (Alt+L). Ctrl+Page Up and Ctrl+Page Down switch places; Ctrl+Comma opens Settings. Settings are named groups, and you choose whether startup shows the report, the Weather Center or the tray.
+- Quick Weather now speaks a result or explains why it could not get one, even from the tray. Read-only answers, F1 help, tutorials and update details have room to read line by line.
+- One click on the tray icon restores the window with focus, and starting Weather a second time returns to the running copy. The QuillVille cross-app menu, open-app keys and tray links to other apps are removed; the NOAA Weather Radio hand-off remains.
+- A bare US ZIP search lists real postcodes first and identifies the country. First-run Ask opens Choose Your AI, signs in once and saves a recommended model before the first question.
+
+## Alerts you have not heard yet
+
+- An alert already in effect when Weather starts is shown if Weather has never told you about it. The Weather Alert window also opens for new alerts while Weather is in the tray, with the issuer's complete text in a large read-only field. Previous, Next, Copy and Close are available; Escape closes it without stopping the watch. Previously told alerts are named in the start summary instead of opening again. Test Alert lets you rehearse the same window.
+
 ## Alerts you can trust
 
 - **Alert Feed Status (Ctrl+Alt+8)** reports how the alert feed is doing for each place. If checks keep failing, Quill Weather says so once and never says all clear.
