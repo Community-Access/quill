@@ -48,6 +48,8 @@ _OBJID_CLIENT = 0xFFFFFFFC
 _provider_cache: Any | None = None
 _provider_hwnd: int = 0
 _unavailable = False  # latched after a hard setup failure; retried per session
+#: Outcome of the last raise (S_OK, an HRESULT, or why none was made): diagnostics.
+last_result = ""
 
 
 def available() -> bool:
@@ -56,7 +58,8 @@ def available() -> bool:
 
 
 def reset_for_tests() -> None:
-    global _provider_cache, _provider_hwnd, _unavailable
+    global _provider_cache, _provider_hwnd, _unavailable, last_result
+    last_result = ""
     _provider_cache = None
     _provider_hwnd = 0
     _unavailable = False
@@ -70,12 +73,13 @@ def announce(message: str, *, important: bool = False) -> bool:
     interrupts the reader's current utterance (internal-state narration);
     routine announcements queue behind it.
     """
-    global _unavailable
+    global _unavailable, last_result
     if not message or sys.platform != "win32" or _unavailable:
         return False
     try:
         provider = _own_window_provider()
         if provider is None:
+            last_result = "no window provider"
             return False
         uia = ctypes.WinDLL("uiautomationcore", use_last_error=True)
         processing = _PROCESSING_IMPORTANT_MOST_RECENT if important else _PROCESSING_MOST_RECENT
@@ -86,8 +90,10 @@ def announce(message: str, *, important: bool = False) -> bool:
             ctypes.c_wchar_p(message),
             ctypes.c_wchar_p("quill.announce"),
         )
+        last_result = "S_OK" if int(result) == 0 else f"HRESULT 0x{int(result) & 0xFFFFFFFF:08X}"
         return int(result) == 0  # S_OK
     except Exception as exc:  # noqa: BLE001 - the channel is best-effort
+        last_result = f"raised {type(exc).__name__}"
         logger.debug("Narrator UIA notification failed: %s", exc)
         _unavailable = True
         return False
