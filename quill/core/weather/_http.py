@@ -15,6 +15,7 @@ from typing import Any
 
 from quill.core import http_client
 from quill.core.net import verified_ssl_context
+from quill.core.net_read import read_capped
 
 # NWS asks every client to identify itself; a contact URL is the documented
 # convention, and http_client.user_agent carries the project site. Reused for
@@ -33,7 +34,7 @@ def http_json(url: str, *, accept: str = "application/json") -> Any:
     )
     context = verified_ssl_context()
     with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-        payload = resp.read().decode("utf-8", errors="replace")
+        payload = read_capped(resp).decode("utf-8", errors="replace")
     return json.loads(payload)
 
 
@@ -63,7 +64,7 @@ def http_get(url: str, *, accept: str = "*/*") -> HttpResponse:
     )
     context = verified_ssl_context()
     with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-        body = resp.read()
+        body = read_capped(resp)
         headers = {k.lower(): v for k, v in resp.headers.items()}
         return HttpResponse(int(resp.status), body, headers)
 

@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from quill.core import versioning as _versioning
+from quill.core.net_read import read_capped
 from quill.core.update_digest import asset_digest_for_url as _asset_digest_for_url
 from quill.core.update_redirect import open_validating_redirects as _open_validating_redirects
 
@@ -93,7 +94,7 @@ def _fetch_release_json(api_url: str, timeout: int) -> list[object]:
             headers={"Accept": "application/vnd.github+json", "User-Agent": "Quill-Updater"},
         )
         with urlopen(request, timeout=timeout, context=_ssl_context()) as response:
-            payload = response.read().decode("utf-8", errors="strict")
+            payload = read_capped(response).decode("utf-8", errors="strict")
             next_url = _next_page_url(response, url)
         raw = json.loads(payload)
         if not isinstance(raw, list):
@@ -182,7 +183,7 @@ def fetch_update_manifest(
     url = url or resolve_manifest_url()
     _validate_remote_url(url)
     with urlopen(url, timeout=timeout, context=_ssl_context()) as response:
-        payload = response.read().decode("utf-8", errors="strict")
+        payload = read_capped(response).decode("utf-8", errors="strict")
     return parse_update_manifest(payload)
 
 

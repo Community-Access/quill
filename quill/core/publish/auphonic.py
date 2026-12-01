@@ -30,6 +30,7 @@ from typing import BinaryIO
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
+from quill.core.net_read import read_capped
 from quill.core.safe_redirect import keep_credentials_here
 
 API_BASE = "https://auphonic.com/api"
@@ -206,7 +207,7 @@ def _request(
                     if on_bytes is not None:
                         on_bytes(count, total)
                 return bytes(received)
-            return bytes(resp.read())
+            return read_capped(resp)
     except urllib.error.HTTPError as error:
         detail = ""
         try:

@@ -19,11 +19,14 @@ from typing import Any
 from urllib.request import Request
 from urllib.request import urlopen as _urlopen
 
+from quill.core.net_read import read_capped
+
 __all__ = [
     "CREDENTIAL_HEADERS",
     "Request",
     "keep_credentials_here",
     "no_downgrade_urlopen",
+    "read_capped",
     "urlopen",
 ]
 
