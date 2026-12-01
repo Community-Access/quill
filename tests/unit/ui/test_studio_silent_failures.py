@@ -10,6 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.wx_session import patch_call_after
+
 
 def test_feed_dialog_close_saves_the_show_settings(monkeypatch) -> None:
     from quill.ui.audio_studio import feed_dialog
@@ -116,7 +118,7 @@ def test_a_failed_document_count_replaces_counting_with_the_reason(monkeypatch, 
     said: list[str] = []
     monkeypatch.setattr(batch_export, "discover_files", boom)
     monkeypatch.setattr(background, "run_one_shot", lambda fn, name: fn())
-    monkeypatch.setattr(pages_documents.wx, "CallAfter", lambda fn, *a: fn(*a))
+    patch_call_after(monkeypatch)
     monkeypatch.setattr(pages_documents, "spin_value", lambda c: 10)
     page = SimpleNamespace(
         source=SimpleNamespace(GetValue=lambda: str(tmp_path)),
