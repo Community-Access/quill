@@ -186,10 +186,16 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Set Kind of lookup to A date range. From and To appear, as "
                     "year-month-day, like 2024-06-01 and 2024-06-30; a range can be "
-                    "up to a year. The fields for years and day are hidden, so Tab "
+                    "up to 366 days, from 1940 to today. A range that is longer, or "
+                    "reaches outside those dates, is cut and the answer says so "
+                    "first. The fields for years and day are hidden, so Tab "
                     "never stops on one that does nothing."
                 ),
-                hear=("Or: The From date needs to be year-month-day, like 2024-06-01."),
+                hear=(
+                    "Or: The From date needs to be year-month-day, like 2024-06-01. "
+                    "Or, for a cut range: A range can be at most 366 days, so only "
+                    "the first 366 days were looked up."
+                ),
             ),
             Step(
                 title="Read the summary and the days",

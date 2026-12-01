@@ -386,20 +386,22 @@ and kept inside Open-Meteo’s free allowance (section 33.7).</li>
 <li><strong>Wind in the unit the country’s forecasters use</strong>,
 until the listener chooses one (section 33.8).</li>
 <li><strong>Damaged-settings recovery</strong>: a Weather settings or
-alert-watch file with unusable numbers is kept beside itself, the app
-starts safely, and says so once (section 33.9).</li>
+alert-watch file that is not valid JSON, or has numbers the app cannot
+use, is kept beside itself, the app starts safely, and says so once
+(section 33.9).</li>
 <li><strong>FUX-09 and FUX-13 wording</strong>: a first-place line shown
 while there is no saved place, and a failed refresh that says what the
 window still shows and from when (section 33.10).</li>
 <li><strong>Weather Guardian (§5.2)</strong> – background monitoring
 that <strong>speaks newly-issued watches and warnings</strong>
 (interrupting speech for Urgent and above, quiet speech for the rest,
-unless Alert Choices say otherwise), says when the alerts it told have
-cleared, shows a system-tray toast, keeps running while minimized to the
-tray, and resumes on launch. A <strong>severe-weather mode</strong>
-tightens the check while an alert is active (default 60 s, never below
-the 30-second courtesy floor) and relaxes afterward – the free-API
-approximation of push latency. <strong>Pause/Resume Alert
+unless Alert Choices say otherwise; the severity floor and hidden events
+in Settings hold back speech, sound and toast too), says when the alerts
+it told have cleared, shows a system-tray toast, keeps running while
+minimized to the tray, and resumes on launch. A <strong>severe-weather
+mode</strong> tightens the check while an alert is active (default 60 s,
+never below the 30-second courtesy floor) and relaxes afterward – the
+free-API approximation of push latency. <strong>Pause/Resume Alert
 Checks</strong> snoozes it without turning it off. The watch covers
 <strong>every saved location at once</strong> by default, one monitor
 state per place, with a single combined baseline summary; which places
@@ -432,8 +434,9 @@ experience (text, sound, tray, dialog), marked as a test.</li>
 <li><strong>AI, text only</strong>: Ask… and Should I Go Out? in the AI
 menu, with the Weather Service’s own alert words always put in front of
 the answer (never paraphrased by a model).</li>
-<li><strong>Tutorials</strong> (Help &gt; Tutorials…, three lessons) and
-<strong>every Weather verb by name</strong> in the Command Palette.</li>
+<li><strong>Tutorials</strong> (Help &gt; Tutorials…, twenty-five
+lessons in four tracks) and <strong>every Weather verb by name</strong>
+in the Command Palette.</li>
 <li><strong>Two complete Windows editions</strong> – a shared-runtime
 installer and a self-contained portable ZIP. Both contain current
 Weather code and bundled documentation; Check for Updates chooses the
@@ -815,14 +818,16 @@ Explorer</h3>
 <li>Receiver-node information, when applicable</li>
 </ul>
 <blockquote>
-<p><strong>Status in 3.0.0.</strong> Weather &gt; Listen to your Local
-NOAA Weather Radio (Ctrl+Alt+N) and Weather &gt; Update NOAA Weather
+<p><strong>Status in 3.0.0.</strong> Weather &gt; Find your Local NOAA
+Weather Radio Station (Ctrl+Alt+N) and Weather &gt; Update NOAA Weather
 Radio Directory (Ctrl+Alt+Shift+N) are shipped, through the WeatherIndex
-directory of section 18.5; both belong to the <strong>NOAA Weather
-Radio</strong> area of Options &gt; Customize Features…. Quill Weather
-finds the station for the primary place but has no audio engine, so it
-tells the listener the station and sends them to Quill Radio to play it.
-The searchable Explorer itself is Quill Radio’s Browse tree.</p>
+directory of section 18.5; both, and their Command Palette rows, belong
+to the <strong>NOAA Weather Radio</strong> area of Options &gt;
+Customize Features… and disappear when it is off. Quill Weather has no
+audio engine, so Find says which station is nearest the primary place
+and sends the listener to Quill Radio to play it (Quill Radio’s own row
+says Listen and plays it). The searchable Explorer itself is Quill
+Radio’s Browse tree.</p>
 </blockquote>
 <p>QUILL must clearly differentiate:</p>
 <ul>
@@ -871,11 +876,11 @@ app with no place speaks the line once. Add Location accepts a ZIP code,
 city, county, address, a bare <code>latitude,longitude</code>, or a zone
 or county code; it presents the matches, and the first place saved
 becomes primary. Sample data, “current location” and NOAA call-sign
-search are not built. A launch that finds a saved place and no watch
-settings yet starts monitoring by itself; a first run with no place has
-no watch until one exists (Start Weather Monitoring, or the next
-launch). Start Quill Weather with Windows stays off until the listener
-checks it.</p>
+search are not built. While no watch setting has ever been saved, the
+alert watch starts by itself for a saved place, whether it was saved
+before launch or is the first place saved in the running app; a watch
+the listener has turned off stays off. Start Quill Weather with Windows
+stays off until the listener checks it.</p>
 </blockquote>
 <h3 id="62-quick-weather">6.2 Quick Weather</h3>
 <p>A configurable global command speaks:</p>
@@ -902,8 +907,12 @@ updated 6 minutes ago.</p>
 window; with no place it opens Add Location. What the line includes is
 chosen in Settings under “Quick Weather line includes”: feels-like
 temperature, wind, humidity (off by default), active alert count and
-data age. The local time at the place is added when “Current local time
-at the location” is on. It skips the hourly pull.</p>
+data age. The alert count and the most urgent alert follow the same
+severity floor and hidden events as Weather Now. The data age comes last
+(“This reading is from just now.”, “This reading is 12 minutes old.”),
+from the station’s own observation time when there is one. The local
+time at the place is added when “Current local time at the location” is
+on. It skips the hourly pull.</p>
 </blockquote>
 <h3 id="63-active-alert-arrival">6.3 Active alert arrival</h3>
 <p>When a new alert arrives:</p>
@@ -1002,10 +1011,10 @@ other advisories remain active.</p>
 <p><strong>Status in 3.0.0.</strong> When every alert the listener was
 told about has gone and none remain, the watch says “Weather alerts for
 <place> have cleared. No active alerts now.” Alerts that Alert Choices
-held back are never counted, and a failed check never produces it
-(section 33.5). The first summary after the watch starts says “No active
-alerts right now.” for places with nothing active; that wording predates
-this rule and is the one place the product says “all clear”.</p>
+or the Settings filters held back are never counted, and a failed check
+never produces it (section 33.5). The summary after the watch starts
+says “No active alerts right now.” for places with nothing active; Quill
+Weather never says “all clear”.</p>
 </blockquote>
 <h3 id="66-continuous-weather-channel">6.6 Continuous weather
 channel</h3>
@@ -1487,9 +1496,10 @@ guidance not to request alert updates more frequently.</p>
 <blockquote>
 <p><strong>Status in 3.0.0.</strong> The 30 seconds is a floor, not the
 default. Quill Weather checks every <strong>10 minutes</strong> (the
-watch settings file keeps the interval, 5 to 120 minutes; it has no
-control in the Settings window) and, while any alert is active, every
-<strong>60 seconds</strong> (never below 30). The OS-scheduled
+watch settings file keeps the interval, 5 to 120 minutes; no window sets
+it, and the start summary says it as “every 10 minutes”) and, while any
+alert is active, every <strong>60 seconds</strong> (the start summary
+says “every minute”; never below 30 seconds). The OS-scheduled
 background check follows the same interval. Active alerts for a point,
 and for a county or forecast zone by code, are shipped; alerts for a
 state, individual alert retrieval and alert type metadata are not
@@ -1887,9 +1897,11 @@ strict-typed, HTTPS-only through one shared request chokepoint
 (<code>_http.py</code>), refused in Safe Mode, and each with a recorded
 health. The one contribution point that exists is
 <code>alert_source_registry.py</code>, a registry for alert sources
-contributed by a Quillin (<code>weather.alerts</code>); Quill Weather
-does not host Quillins in 3.0.0, so it is empty there, and only the
-background check reads it (it makes no network call of its own).</p>
+contributed by a Quillin (<code>weather.alerts</code>); both the live
+watch and the background check merge what it holds. Only an app that
+hosts Quillins (Quill Radio and Quill Cast) fills it; Quill Weather does
+not host Quillins yet, so there it is empty and nothing in Quill Weather
+promises Quillin alert sources.</p>
 </blockquote>
 <h3 id="113-normalized-weather-model">11.3 Normalized weather model</h3>
 <p>QUILL stores:</p>
@@ -2246,10 +2258,15 @@ critical override (Let Extreme alerts break through quiet hours),
 speech, sound (a bundled chime, your own .wav, a repeat count of 1 to
 10, and a different sound per severity), OS notifications (the toast).
 Not built: relay settings, urgency and certainty filters, repeat
-intervals, acknowledgment, tray flashing, history retention. A subtlety
-worth knowing: the Settings window’s severity floor and hidden events
-filter the Weather Center’s lists, while what the watch speaks, sounds
-and toasts is decided by Alert Choices.</p>
+intervals, acknowledgment, tray flashing, history retention. The
+Settings window’s severity floor and hidden events apply first: an alert
+they exclude is left out of Weather Now and Quick Weather and is held
+back from speech, sound and toast, staying in the alert list and in
+Alert Feed Status; Alert Choices then decide what is told of the rest.
+<strong>Refresh every (minutes)</strong> re-fetches an open Weather
+Center on that interval (1 to 180, 15 to begin with), quietly: it speaks
+only if the alerts changed. <strong>Show detailed forecast text</strong>
+shows or hides the selected period’s detail box.</p>
 </blockquote>
 <h3 id="134-speech">13.4 Speech</h3>
 <ul>
@@ -3024,8 +3041,8 @@ Supportability</h2>
 </ul>
 <blockquote>
 <p><strong>Status in 3.0.0.</strong> Weather &gt; Alert Feed Status…
-(Ctrl+Alt+Shift+H) is Source Status. It first says a one-line summary,
-then opens a read-only report you read with the arrow keys and copy with
+(Ctrl+Alt+8) is Source Status. It first says a one-line summary, then
+opens a read-only report you read with the arrow keys and copy with
 <strong>Copy</strong>. The report has, for each place being checked: the
 state (Working, Having trouble, Cannot be reached, Network checks are
 off, or Not checked yet), the last successful check, the last attempt,
@@ -3057,8 +3074,8 @@ or not built.</p>
 are excluded by default and require explicit inclusion.</p>
 <blockquote>
 <p><strong>Status in 3.0.0.</strong> Not built for Weather specifically.
-The family’s Get Help form (Help &gt; Get Help) is how a listener
-reaches a person, and the logs are the shared ones.</p>
+The family’s Get Help form (Help &gt; Get Help from Support…) is how a
+listener reaches a person, and the logs are the shared ones.</p>
 </blockquote>
 <h3 id="213-raw-data-inspector">21.3 Raw data inspector</h3>
 <p>Expert users and developers can inspect:</p>
@@ -3788,8 +3805,8 @@ here is not shipped.</p>
 <tr>
 <td>Help</td>
 <td><code>surface_help.py</code> (the authored F1 text),
-<code>tutorials/</code> (three lessons: getting started, being warned,
-making it yours)</td>
+<code>tutorials/</code> (twenty-five lessons in four tracks: your first
+ten minutes, being warned, looking further, making it yours)</td>
 </tr>
 </tbody>
 </table>
@@ -3852,7 +3869,7 @@ Palette…, Ctrl+Shift+P) with the id and key below; the keys are those of
 <tr>
 <td><code>weather.feed_status</code></td>
 <td>Alert Feed Status…</td>
-<td>Ctrl+Alt+Shift+H</td>
+<td>Ctrl+Alt+8</td>
 </tr>
 <tr>
 <td><code>weather.alert_choices</code></td>
@@ -3926,7 +3943,8 @@ Palette…, Ctrl+Shift+P) with the id and key below; the keys are those of
 </tr>
 <tr>
 <td><code>weather.noaa_listen</code></td>
-<td>Listen to your Local NOAA Weather Radio</td>
+<td>Find your Local NOAA Weather Radio Station (Quill Radio says Listen
+to your Local NOAA Weather Radio)</td>
 <td>Ctrl+Alt+N</td>
 </tr>
 <tr>
@@ -3966,10 +3984,10 @@ Weather Monitoring and Pause/Resume Alert Checks (only when the Alert
 Monitoring area is on). The Pause row says “Resume” while paused.</p>
 <p>The other menus:</p>
 <ul>
-<li><strong>File:</strong> Minimize to Tray (Ctrl+W); Show and Hide
-Key…, the system-wide key that shows and hides the app, which is empty
-until the listener chooses one (§“Standalone Quill Weather app” item 7);
-Exit (Ctrl+Q).</li>
+<li><strong>File:</strong> Minimize to Tray (Ctrl+W); Show and Hide Key…
+(Ctrl+Alt+Shift+H), the system-wide key that shows and hides the app,
+which is empty until the listener chooses one (§“Standalone Quill
+Weather app” item 7); Exit (Ctrl+Q).</li>
 <li><strong>Options:</strong> Start Quill Weather with Windows
 (Ctrl+Alt+W, a check item); Start minimized when Windows starts
 (Ctrl+Alt+L); Start minimized to the tray (Ctrl+Alt+M); Close button
@@ -3978,17 +3996,18 @@ background (even when Quill Weather is closed) (Ctrl+Alt+B); Customize
 Features… (Ctrl+Alt+F); App Sounds (Alt+Shift+M); App Sounds Play On…
 (Ctrl+Shift+S). A portable copy shows the startup and background choices
 as unavailable and says why.</li>
-<li><strong>AI:</strong> Ask… (Ctrl+Shift+8), Which AI Am I Using
-(Ctrl+F8), Choose Your AI… (Ctrl+Shift+F8), Should I Go Out?
-(Ctrl+Shift+G), Use My ChatGPT Subscription… (Alt+F5), Use My Own AI
-Key… (Alt+F2), AI Usage… (Ctrl+Alt+Shift+F2) and Privacy Agreement…
+<li><strong>AI:</strong> Ask… (Ctrl+Shift+8), Should I Go Out?
+(Ctrl+Shift+G), Which AI Am I Using (Ctrl+F8), Choose Your AI…
+(Ctrl+Shift+F8), and an <strong>Accounts and Usage</strong> submenu with
+Use My Own AI Key… (Alt+F2), Use My ChatGPT Subscription… (Alt+F5), AI
+Usage… (Ctrl+Alt+Shift+F2) and Privacy Agreement…
 (Ctrl+Alt+Shift+K).</li>
 <li><strong>Help:</strong> Tutorials… (Ctrl+Alt+F1), User Guide…
 (Ctrl+Alt+G), Release Notes… (Ctrl+Alt+R), What’s New (Ctrl+Shift+F1),
 Product Requirements… (Alt+Shift+F1, this document), Activity…
 (Shift+F9), Repeat Last Result (F9), Command Palette… (Ctrl+Shift+P),
-Check for Updates… (Ctrl+Alt+U), Get Help, and About Quill Weather
-(Ctrl+Alt+A).</li>
+Check for Updates… (Ctrl+Alt+U), Release Channel…, Get Help from
+Support… (Ctrl+Alt+F2), and About Quill Weather (Ctrl+Alt+A).</li>
 </ul>
 <p>The window itself has three buttons – <strong>Open Weather
 Center…</strong>, <strong>Start Monitoring</strong> or <strong>Stop
@@ -4058,9 +4077,11 @@ running. A MeteoAlarm place’s country is found once (the area list is a
 codes remembered.</p>
 <p>The <strong>Quillin alert-source registry</strong>
 (<code>alert_source_registry.py</code>) lets a Quillin contribute extra
-active alerts as rows with no network call of its own. In 3.0.0 Quill
-Weather does not host Quillins, so the registry is empty there; the
-background check merges it, and the live watch does not read it.</p>
+active alerts as rows with no network call of its own; the live watch
+and the background check both merge what it holds, skipping an id
+already present. Quill Weather does not host Quillins yet, so the
+registry is empty in it and nothing here promises Quillin alert
+sources.</p>
 <h3 id="334-alert-rules-alert-choices-and-the-watched-places">33.4 Alert
 rules, Alert Choices and the watched places</h3>
 <p>Weather &gt; Alert Choices… (Ctrl+Alt+Shift+C) opens one window with
@@ -4113,7 +4134,9 @@ seven examples (Tornado Warning, Severe Thunderstorm Warning, Flash
 Flood Watch, Winter Weather Advisory, Heat Advisory, Wind Advisory,
 Special Weather Statement); <strong>Preview</strong> says in one
 sentence what the current choices would do with it for the selected
-place, and <strong>Test Alert</strong> runs the full rehearsal.</li>
+place, and <strong>Test Alert</strong> runs the full rehearsal, playing
+the sound set for that sample’s severity as the window now shows it,
+saved or not.</li>
 <li><strong>Save</strong> writes the choices, the places’ watch rules
 and the list of switched-off places, and says one sentence of what was
 chosen; if the data folder cannot be written it says so and keeps the
@@ -4122,7 +4145,8 @@ nothing.</li>
 </ul>
 <p>Two promises are enforced in <code>alert_rules.decide</code> and
 nowhere else, so they cannot drift. <strong>Nothing is lost:</strong> an
-alert the choices hide from speech is still in the alert list and in
+alert the choices, or the severity floor and hidden events in Settings,
+hide from speech, sound and toast is still in the alert list and in
 Alert Feed Status, and the start summary counts it (“2 alerts hidden by
 your settings, still in the alert list”). <strong>Extreme is never
 hidden by accident:</strong> while the always-tell option is on, an
@@ -4248,7 +4272,9 @@ Up</strong>, <strong>Go to Date…</strong>; then a <em>Summary</em> box
 date), a <em>Day by day</em> list (Date, Conditions, High, Low,
 Precipitation), <strong>Copy</strong> and <strong>Close</strong>. Enter
 or Ctrl+G on a day opens it in Weather on a Past Date. A range is at
-most a year.</p>
+most 366 days; when the range typed reaches before 1940 or past today,
+or runs past that length, the answer begins by saying what was left out
+and why.</p>
 <p><strong>Weather &gt; Weather on a Past Date…</strong> (Ctrl+Alt+D)
 reads one past day like the current report: a <em>Date</em> field that
 takes plain words, a <em>Weather that day</em> box, an <em>Hour by
@@ -4306,12 +4332,13 @@ file written before the rule counts as a choice already made.</p>
 <h3 id="339-settings-files-and-damaged-settings-recovery">33.9 Settings
 files and damaged-settings recovery</h3>
 <p>State is held in the files listed in section 16.1, each written
-atomically. A settings file that is readable JSON but holds a value the
-app cannot use – a number such as <code>1e309</code> or <code>NaN</code>
-for the refresh time, a length or a repeat count – used to raise an
-error while the window was being built. Now
-<code>weather_settings.json</code> and <code>weather_monitor.json</code>
-keep the default for that value, the file is copied aside as
+atomically. <code>weather_settings.json</code> and
+<code>weather_monitor.json</code> are checked as they are read. A file
+that is not valid JSON, or is JSON of the wrong shape, starts from
+defaults; a file that is readable but holds a value the app cannot use –
+a number such as <code>1e309</code> or <code>NaN</code> for the refresh
+time, a length or a repeat count – keeps the default for that value. In
+both cases the file is copied aside as
 <code>&lt;name&gt;.damaged-&lt;date&gt;-&lt;time&gt;.json</code> (once
 per file per launch, before anything can save over it), and when the
 window is up Quill Weather says once: “Some of your Quill Weather
@@ -4329,12 +4356,12 @@ the main window used to open on Open Weather Center and speak “Add a
 weather location to begin monitoring.” as it was being built, where the
 screen reader’s own reading cut it, naming no key. Now a line above the
 buttons, shown only while there is no place, says so with the live key –
-“No weather location yet. Add Location (Alt+A) finds a US place by ZIP
-code, city or address, over the internet.” – takes launch focus and is
-read as a normal control; the first place hides it and focus goes to
-Open Weather Center. Started in the tray with no place, the line is
-spoken once. The empty Weather Center says the same with the same
-key.</p>
+“No weather location yet. Add Location (Alt+A) finds a place anywhere in
+the world by ZIP code, city or address, over the internet.” – takes
+launch focus and is read as a normal control; the first place hides it
+and focus goes to Open Weather Center. Started in the tray with no
+place, the line is spoken once. The empty Weather Center says the same
+with the same key.</p>
 <p><strong>FUX-13, a failed refresh.</strong> A failed refresh keeps the
 last report, never calls it current, and says so: “Could not load
 weather for <place>: <reason>. Still showing the earlier reading,
@@ -4452,15 +4479,15 @@ disabled area’s menu is omitted.</p></li>
 local transmitter but, having no audio engine, cannot play it; directs
 the user to Quill Radio for playback.</p></li>
 <li><p><strong>Global show/hide hotkey.</strong> A system-wide key,
-chosen by the listener in <strong>File &gt; Show and Hide Key…</strong>,
-toggles the app between showing and hidden-to-tray from any application,
-even without focus – hiding tucks the window away while alert monitoring
-keeps running, showing restores and focuses it, and the app speaks
-“hidden to the tray” or “shown”. <strong>There is none by
-default</strong> (2026-10-05): Ctrl+Alt+Shift+W, the key until then, is
-a menu key in other QuillVille apps, and a registered hotkey takes it
-from all of them. The picker refuses any key a family app uses as a
-command or as its own show/hide key, in one sentence naming the app
+chosen by the listener in <strong>File &gt; Show and Hide Key…</strong>
+(Ctrl+Alt+Shift+H), toggles the app between showing and hidden-to-tray
+from any application, even without focus – hiding tucks the window away
+while alert monitoring keeps running, showing restores and focuses it,
+and the app speaks “hidden to the tray” or “shown”. <strong>There is
+none by default</strong> (2026-10-05): Ctrl+Alt+Shift+W, the key until
+then, is a menu key in other QuillVille apps, and a registered hotkey
+takes it from all of them. The picker refuses any key a family app uses
+as a command or as its own show/hide key, in one sentence naming the app
 (<code>quill/core/family_chords.py</code>), and a listener who had the
 old key is moved to none and told once at the next launch
 (<code>quill/core/show_hide_keys.py</code>). Windows-only, via

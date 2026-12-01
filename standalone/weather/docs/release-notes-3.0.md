@@ -8,7 +8,7 @@ The most important change in this release is trust. Quill Weather now tells "the
 
 ## Alerts you can trust
 
-- **"No alerts" is never confused with "could not reach the service".** If checks keep failing for about ten minutes, Quill Weather says so once, with the time of the last good check, and says once when it recovers. **Weather > Alert Feed Status** (Ctrl+Alt+Shift+H) is a report, with Copy, of how the feed is doing for each place you watch.
+- **"No alerts" is never confused with "could not reach the service".** If checks keep failing for about ten minutes, Quill Weather says so once, with the time of the last good check, and says once when it recovers. **Weather > Alert Feed Status** (Ctrl+Alt+8) is a report, with Copy, of how the feed is doing for each place you watch.
 - **Alert Choices** (Ctrl+Alt+Shift+C) lets you switch places on or off and pick Everything, Essentials, Safety or your own alerts by category, kind and severity, with a way to hear each one (speak and interrupt, speak quietly, sound only, or list only) and quiet hours. If you never open it, nothing changes, and Extreme alerts always get through unless you turn that off.
 - **Snooze, schedule and group places.** Snooze a place for 1, 4 or 12 hours or until tomorrow morning, watch it until a date and time, give it a schedule such as weekdays 8 to 6, or group places such as Family and Travel. **Watch This Place** (Ctrl+Alt+Shift+U) and the tray's Watched Places submenu switch places quickly.
 - **Weather Guardian watches every saved place**, names the place in each alert, and gives one summary when monitoring starts.
@@ -24,6 +24,9 @@ The most important change in this release is trust. Quill Weather now tells "the
 - **Weather Around Me** (Ctrl+Shift+R) is a spoken stand-in for radar: the weather 25 and 50 miles away in eight directions, and whether it is moving toward you or away. It is a rough guide, and says so.
 - **Forecast Sources** has seven more commands, such as the Forecast Discussion and Severe Storm Outlook, each with a key and a name in the Command Palette.
 - **Wind starts in your country's unit**: meters per second where the national forecasters use it, miles per hour in the United States and United Kingdom, kilometers per hour elsewhere, until you choose a unit in Settings.
+- **Settings that you choose are kept.** Refresh every (minutes) refreshes an open Weather Now quietly, the severity and hidden-event choices hold back spoken alerts, sounds and toasts as well as the list, and a damaged settings file is kept beside itself and reported once.
+- **The start summary never says "all clear"**; with no alerts it says "No active alerts right now".
+- **NOAA Weather Radio:** Weather > Find your Local NOAA Weather Radio Station (Ctrl+Alt+N) names your nearest station and says where to hear it; Quill Radio plays it.
 - Places are called by the friendly name you gave them, such as Home or Summer Home.
 
 ## History
@@ -66,4 +69,4 @@ Quill Weather and Quill Radio share weather code but update independently. For s
 
 - Weather Around Me is a rough guide, not radar. History before 1940 is not available, and station records and normals are US only.
 - Pollen is Europe only; the zone and county codes are US only.
-- Ctrl+Alt+Shift+H is shared by Alert Feed Status and File > Show and Hide Key; reach either from its menu until it is fixed.
+- Quill Weather does not host Quillins yet, so it loads no Quillin alert sources.

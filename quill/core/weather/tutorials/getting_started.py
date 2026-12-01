@@ -195,7 +195,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "The National Weather Service period forecast -- This "
                     "Afternoon, Tonight, and on. Arrow the list and each period's "
                     "full text appears below, led by its day and temperature so it "
-                    "stands alone when read out of order."
+                    "stands alone when read out of order. Settings can hide the box "
+                    "with Show detailed forecast text."
                 ),
                 keys=("Down arrow",),
                 hear="Each period's name, then its detail in the box below.",
@@ -229,7 +230,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Refresh, and leave",
                 body=(
-                    "Refresh pulls the latest at any time. Close leaves the alert "
+                    "Refresh pulls the latest at any time, and while the window is "
+                    "open it refreshes itself on the Refresh every (minutes) "
+                    "setting, quietly, speaking only if the alerts change. Close "
+                    "leaves the alert "
                     "watch untouched: monitoring keeps running whether or not the "
                     "Weather Center is open."
                 ),
@@ -275,8 +279,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Tucson, Arizona. It is 96 degrees Fahrenheit and mostly "
                     "clear. It feels like 101 degrees. The wind is blowing from "
                     "the west-northwest at 5 miles per hour. There is 1 active "
-                    "alert. The most urgent is a Heat Advisory. Then the local "
-                    "time."
+                    "alert. The most urgent is a Heat Advisory. This reading is 12 "
+                    "minutes old. Then the local time."
                 ),
                 note=(
                     "With no place saved you hear: No weather location yet. Opening Add Location."
@@ -288,7 +292,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "When something is active, the line says how many alerts there "
                     "are and names the most urgent. That is deliberate: the quick "
                     "answer should never be the one that leaves out the warning. "
-                    "With none it says: There are no active alerts."
+                    "With none it says: There are no active alerts. The count "
+                    "follows your Settings severity floor and hidden events, as "
+                    "Weather Now does."
                 ),
                 hear="There is 1 active alert. The most urgent is an Excessive Heat Warning.",
             ),
@@ -298,7 +304,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Settings has a Quick Weather line includes section: "
                     "feels-like, wind, humidity, the active-alert count and the "
                     "data age can each be switched on or off. Humidity is off until "
-                    "you switch it on. A one-line answer that takes eight seconds "
+                    "you switch it on; data age, such as This reading is 12 minutes "
+                    "old, is on. A one-line answer that takes eight seconds "
                     "to speak is not a quick answer."
                 ),
                 command="weather.settings",

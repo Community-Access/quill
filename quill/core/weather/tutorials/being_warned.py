@@ -34,14 +34,16 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear=(
                     "At once: Turning on weather monitoring for 3 places: Tucson, "
                     "Boston, and Reno. A moment later, one combined summary: "
-                    "Weather monitoring on for 3 places, No active alerts right now, and "
-                    "how often it checks."
+                    "Weather monitoring on for 3 places: Tucson, Boston, and Reno. "
+                    "No active alerts right now. Then how often it checks."
                 ),
                 note=(
                     "With no place saved you hear: No weather location to monitor "
                     "yet. Opening Add Location. If every place is switched off: "
                     "None of your places is being watched. Open Alert Choices to "
-                    "switch one on. In Safe Mode the watch is off."
+                    "switch one on. In Safe Mode the watch is off. The first place "
+                    "you save in a running Quill Weather starts the watch for you, "
+                    "unless you have turned it off before."
                 ),
                 check="monitoring-on",
             ),
@@ -152,7 +154,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Send yourself a test",
                 body=(
                     "Test Alert shows you the whole thing: the spoken words, the "
-                    "sound using your own sound settings, a system-tray "
+                    "sound for a Severe alert (the one you set for Severe in Alert "
+                    "Choices, else your Settings sound), a system-tray "
                     "notification, and the alert window. All of it clearly marked "
                     "as a test."
                 ),
@@ -187,9 +190,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "This is also the right way to audition an alert sound: change "
                     "it in Settings, come back and test, and hear it in the exact "
-                    "form a real alert will use, repeats included. Test Alert uses "
-                    "the one sound set in Settings; a different sound for each "
-                    "severity is auditioned in Alert Choices."
+                    "form a real alert will use, repeats included. The test plays "
+                    "the Severe sound; the Test Alert button inside Alert Choices "
+                    "plays the sound for the sample alert you picked."
                 ),
                 command="weather.settings",
                 hear="Your chosen sound, the number of times you asked for.",
@@ -244,8 +247,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Moderate and above, Severe and above, or Extreme only. "
                     "Somewhere on the coast a Small Craft Advisory is news; two "
                     "hundred miles inland it is noise, and the app cannot know "
-                    "which you are. Unlike Alert Choices, this floor also hides "
-                    "the alert from the Weather Center's list."
+                    "which you are. This floor holds back the speech, sound and "
+                    "tray notice, and leaves the alert out of the Weather Center's "
+                    "list; Alert Feed Status still lists it."
                 ),
                 hear="The severity choice read back as you change it.",
             ),
@@ -256,7 +260,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "per line, spelled as the Weather Service spells them, for "
                     "example Rip Current Statement. This is the finer tool: keep "
                     "every severity but never hear about one event again, without "
-                    "dropping the floor and losing something else."
+                    "dropping the floor and losing something else. Alerts held "
+                    "back here are not spoken, sounded or shown in a tray notice."
                 ),
                 hear="Nothing spoken: the effect shows up the next time one of those is issued.",
             ),
@@ -285,12 +290,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Know when the report refreshes",
                 body=(
-                    "The Weather Center refreshes when you press Refresh, and when "
-                    "it opens if Refresh automatically when Weather Now opens is "
-                    "checked. Settings also holds a Refresh every (minutes) number, "
-                    "1 to 180, but the Weather Center does not refresh itself on a "
-                    "timer. Alert checking is the watch's own job and runs "
-                    "regardless. Save keeps everything."
+                    "The Weather Center refreshes when you press Refresh, when it "
+                    "opens if Refresh automatically when Weather Now opens is "
+                    "checked, and while it is open every Refresh every (minutes), "
+                    "1 to 180, 15 at first. That refresh is quiet: it speaks only "
+                    "if the alerts change. Alert checking is the watch's own job "
+                    "and runs regardless. Save keeps everything."
                 ),
                 hear="Weather settings saved.",
             ),
@@ -327,7 +332,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Quill Weather has no show and hide key until you choose one, so "
                     "it never takes a key another program needs. Show and Hide Key, "
-                    "in the File menu, asks for the key you want, typed or recorded. "
+                    "in the File menu (Ctrl+Alt+Shift+H), asks for the key you "
+                    "want, typed or recorded. "
                     "After that, the key shows and hides Quill Weather from any "
                     "program."
                 ),
@@ -418,7 +424,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
     ),
     Tutorial(
         slug="noaa-radio-voice",
-        title="NOAA Weather Radio, out loud",
+        title="Find your local NOAA Weather Radio",
         track="watch",
         minutes=3,
         surfaces=("Quill Weather",),
@@ -431,7 +437,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Find your local transmitter",
                 body=(
-                    "One command finds the transmitter covering your primary "
+                    "Find your Local NOAA Weather Radio Station, in the Weather menu, "
+                    "finds the transmitter covering your primary "
                     "place: your county's first, or the nearest one whose coverage "
                     "includes you. If you have not saved a place yet it says so "
                     "and opens Add Location instead of failing silently."
@@ -444,7 +451,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 note=(
                     "If none is found: Could not find a NOAA Weather Radio station "
-                    "near the place. The commands are in the Weather menu only "
+                    "near the place. This command and Update NOAA Weather Radio "
+                    "Directory are in the Weather menu and the Command Palette only "
                     "while Customize Features has NOAA Weather Radio on."
                 ),
             ),
@@ -453,7 +461,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Quill Weather has no audio player. The box says that playing "
                     "it needs the radio engine and tells you to open it in Quill "
-                    "Radio. In Quill Radio the same Weather menu command plays the "
+                    "Radio. In Quill Radio the same command is called Listen to your "
+                    "Local NOAA Weather Radio, and plays the "
                     "station at once, and offers to add it to your Favorites."
                 ),
                 hear=(
@@ -464,7 +473,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Quill Radio from here",
                 body=(
-                    "The QuillVille menu and the tray menu both list Quill Radio. "
+                    "The QuillVille menu (Open Quill Radio) and the tray menu both "
+                    "list Quill Radio. "
                     "If it is not installed, Quill Weather offers to download and "
                     "install it, and asks first."
                 ),

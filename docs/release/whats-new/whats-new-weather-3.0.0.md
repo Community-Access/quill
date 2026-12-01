@@ -4,7 +4,7 @@ Quill Weather 3.0.0 is its first public release. It tells "no alerts" apart from
 
 ## Alerts you can trust
 
-- **Alert Feed Status (Ctrl+Alt+Shift+H)** reports how the alert feed is doing for each place. If checks keep failing, Quill Weather says so once and never says all clear.
+- **Alert Feed Status (Ctrl+Alt+8)** reports how the alert feed is doing for each place. If checks keep failing, Quill Weather says so once and never says all clear.
 - **Alert Choices (Ctrl+Alt+Shift+C)**: switch places on or off and choose Everything, Essentials, Safety or your own alerts, with quiet hours. Snooze, schedule and group places; **Watch This Place (Ctrl+Alt+Shift+U)** switches one quickly.
 - **Canada, Norway and most of Europe** get their own services' alerts, with no setup. In Add Location, type a US zone or county code such as MDZ013 to watch a whole area.
 
@@ -15,6 +15,7 @@ Quill Weather 3.0.0 is its first public release. It tells "no alerts" apart from
 - **Weather on a Past Date (Ctrl+Alt+D)** and **Weather History (Ctrl+Shift+T)**: any day since 1940, and how a date compares with normal and with records.
 - **Report Fields (Ctrl+Shift+E)** adds up to 21 extra details. Pollen in Europe and sea conditions on the coast appear in Weather Now.
 - **Forecast Sources** has seven more commands, such as the Forecast Discussion and Severe Storm Outlook.
+- **Settings you choose are kept:** Refresh every works, alert filters apply to spoken alerts, and a damaged settings file is kept and reported. The start summary never says all clear.
 - **Wind starts in your country's own unit**, until you choose one in Settings.
 
 ## Everyday use

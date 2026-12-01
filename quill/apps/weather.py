@@ -61,8 +61,8 @@ WEATHER_AREAS: tuple[AppArea, ...] = (
     AppArea(
         "noaa_radio",
         "NOAA Weather Radio",
-        "Listen to your local NOAA Weather Radio transmitter and update the "
-        "transmitter directory. (Playback needs Quill Radio.)",
+        "Find your local NOAA Weather Radio station and update the transmitter "
+        "directory. (Listening to it needs Quill Radio.)",
     ),
 )
 

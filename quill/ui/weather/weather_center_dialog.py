@@ -195,7 +195,7 @@ class WeatherCenterDialog:
             "The official forecast, one line per period -- Today, Tonight, "
             "and so on -- with its temperature and a short summary. Arrowing "
             "to a period fills the read-only box below with its full "
-            "detailed forecast. Settings chooses how many periods appear."
+            "detailed forecast. Settings chooses how many periods appear and can hide it."
         )
         root.Add(self._forecast_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._period_detail_label = wx.StaticText(
