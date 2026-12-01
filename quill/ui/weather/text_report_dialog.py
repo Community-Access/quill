@@ -17,7 +17,8 @@ from quill.ui.dialog_contract import (
     set_accessible_name,
     show_modal_dialog,
 )
-from quill.ui.dpi import dip, dip_size
+from quill.ui.dpi import dip
+from quill.ui.weather import reading_box
 
 
 class TextReportDialog:
@@ -48,9 +49,9 @@ class TextReportDialog:
         self._box = wx.TextCtrl(
             dlg,
             value=self._text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(dlg, 560, 260),
+            style=reading_box.style(wx),
         )
+        reading_box.fit(self._box)  # room to read, not a slot
         set_accessible_name(self._box, box_name)
         self._box.SetHelpText(box_help)
         root.Add(self._box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, gap)
@@ -65,6 +66,7 @@ class TextReportDialog:
         root.Add(row, 0, wx.EXPAND | wx.ALL, gap)
         dlg.SetSizer(root)
         root.Fit(dlg)
+        reading_box.size_window(dlg)
         copy_btn.Bind(wx.EVT_BUTTON, lambda _e: self.copy())
         bind_close_button(dlg, close_btn, modeless=False)
         self._box.SetInsertionPoint(0)

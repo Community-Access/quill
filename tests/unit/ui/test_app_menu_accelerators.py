@@ -58,6 +58,10 @@ APP_MENU_FILES = (
     # Its AI menu, appended to that bar (codex.md Phase 3, 2026-11-01).
     "transcribe_ai.py",
     "weather.py",
+    # Quill Weather's Places menu, built by its home screen (2026-12-01). Its
+    # labels come from a table and its place rows are f-strings, so the walk in
+    # tests/unit/apps/test_weather_home.py checks the real bar instead.
+    "weather_home.py",
     "converter.py",
     "beacon/app.py",
     # Its Assist menu: the three local helpers, then the AI rows (codex.md

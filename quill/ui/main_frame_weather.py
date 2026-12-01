@@ -12,7 +12,6 @@ and ``self._show_message_box``.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 
 from quill.ui.main_frame_weather_choices import WeatherChoicesMixin
@@ -20,6 +19,7 @@ from quill.ui.main_frame_weather_cues import WeatherCuesMixin
 from quill.ui.main_frame_weather_health import WeatherHealthMixin
 from quill.ui.main_frame_weather_more import WeatherMoreMixin
 from quill.ui.main_frame_weather_noaa import WeatherNoaaMixin
+from quill.ui.main_frame_weather_quick import WeatherQuickMixin
 from quill.ui.main_frame_weather_sources import WeatherSourcesMixin
 
 _SAFE_MODE_WEATHER = (
@@ -35,6 +35,7 @@ class WeatherMixin(
     WeatherMoreMixin,
     WeatherSourcesMixin,
     WeatherNoaaMixin,
+    WeatherQuickMixin,
 ):
     # Attributes provided by the host frame.
     frame: Any
@@ -217,58 +218,6 @@ class WeatherMixin(
             data_dir=data_dir,
             announce_cb=self._announce,
         ).show()
-
-    def weather_quick(self) -> None:
-        """Speak/announce a one-line summary for the primary location, without
-        opening a window (PRD 6.2). Opens Add Location if none exist yet."""
-        if self._weather_blocked_in_safe_mode():
-            return
-        from quill.core.weather import locations as loc_store
-        from quill.core.weather import nws
-        from quill.core.weather import settings as settings_mod
-
-        data_dir = self._weather_data_dir()
-        store = loc_store.load_locations(data_dir)
-        location = store.primary()
-        if location is None:
-            self._announce("No weather location yet. Opening Add Location.")
-            self.open_weather_add_location()
-            return
-        settings = settings_mod.load_settings(data_dir)
-        self._announce(f"Getting weather for {location.label}.")
-
-        def _work(**_kwargs: Any) -> object:
-            try:
-                return nws.fetch_report_worldwide(
-                    location,
-                    safe_mode=self._safe_mode,
-                    hourly_hours=0,  # Quick Weather is a one-liner; skip the hourly pull
-                    temperature_unit=settings.temperature_unit,
-                    data_dir=data_dir,
-                )
-            except nws.WeatherError as exc:
-                return exc
-
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._weather_quick_done, result, settings)
-
-        self._task_manager.submit("weather-quick", _work, on_success=_ok, on_failure=None)
-
-    def _weather_quick_done(self, result: object, settings: Any) -> None:
-        from quill.core.weather import nws, render
-        from quill.core.weather.models import WeatherReport
-
-        if isinstance(result, nws.WeatherError):
-            self._announce(f"Could not get weather. {result}")
-            return
-        if isinstance(result, WeatherReport):
-            line = render.quick_weather_line(result, settings)
-            if settings.show_local_time and result.time_zone:
-                place = result.location.label
-                local_time = render.time_summary(datetime.now(UTC), result.time_zone, place=place)
-                if local_time:
-                    line = f"{line} {local_time}"
-            self._announce(line)
 
     # -- Weather monitoring (Weather Guardian, US alerts) -------------------
 

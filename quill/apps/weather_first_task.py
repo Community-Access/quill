@@ -4,9 +4,9 @@ With no saved place, the window opened on Open Weather Center and spoke "Add a
 weather location to begin monitoring." as it was being built, where the
 screen reader's own reading of the window cut it, and it named no key and
 did not say that finding a place uses the internet.
-Now a line above the buttons, shown while there is no place, says so with the
+Now a line at the top, shown while there is no place, says so with the
 live key and takes launch focus; the first place hides it, and focus goes to
-Open Weather Center as before.
+the weather report (``weather_home.py``).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ ADD_LOCATION = NextAction(
     "Add Location",
     "weather.add_location",
     "finds a place anywhere in the world by ZIP code, city or address, over the internet",
-    key="Alt+A",
+    key="Ctrl+Alt+Shift+L",  # the menu key; the window has no Add Location button now
 )
 
 
@@ -31,7 +31,7 @@ def line_text(host: Any) -> str:
 
 
 def build(host: Any, parent: Any, sizer: Any) -> None:
-    """The line, made before the buttons so it is first in the Tab order."""
+    """The line, made before the report so it is first in the Tab order."""
     import wx
 
     line = EmptyStateLine(parent, name="Getting started")
@@ -47,6 +47,9 @@ def _on_activate(host: Any, event: Any) -> None:
     if event.GetActive():
         import wx
 
+        on_activate = getattr(host, "_home_on_activate", None)
+        if on_activate is not None:
+            wx.CallAfter(on_activate)  # places saved elsewhere reach the report first
         wx.CallAfter(refresh, host)
         wx.CallAfter(start_for_first_place, host)  # a first place also starts the watch
 
@@ -73,7 +76,7 @@ def refresh(host: Any) -> None:
     if line is None:
         return
     text = "" if _has_place(host) else line_text(host)
-    line.update(text, then_focus=getattr(host, "_open_center_btn", None))
+    line.update(text, then_focus=getattr(host, "_home_report", None))
 
 
 def start_for_first_place(host: Any) -> None:
@@ -89,13 +92,13 @@ def start_for_first_place(host: Any) -> None:
 
 
 def focus_initial(host: Any) -> None:
-    """The line while there is no place; Open Weather Center otherwise."""
+    """The line while there is no place; the weather report otherwise."""
     line = getattr(host, "_first_task_line", None)
     if line is not None and line.focus():
         return
-    btn = getattr(host, "_open_center_btn", None)
-    if btn is not None:
+    report = getattr(host, "_home_report", None)
+    if report is not None and report.IsShown():
         try:
-            btn.SetFocus()
+            report.SetFocus()
         except Exception:  # noqa: BLE001 - initial focus is best-effort
             pass

@@ -14,6 +14,7 @@ from quill.core.weather import alert_rules as ar
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.weather import reading_box
 
 _AND_ABOVE = (
     ("Choose a shortcut...", None),
@@ -353,9 +354,8 @@ class AlertChoicesPages:
             )
         box.Add(row, 0, wx.EXPAND | wx.ALL, 6)
         box.Add(wx.StaticText(inner, label="What would happen:"), 0, wx.LEFT | wx.TOP, 6)
-        self._preview_text = wx.TextCtrl(
-            inner, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(inner, -1, 48)
-        )
+        self._preview_text = wx.TextCtrl(inner, style=reading_box.style(wx))
+        reading_box.fit(self._preview_text, columns=60, lines=3)  # one sentence, whole
         set_accessible_name(self._preview_text, "What would happen to the sample alert")
         self._preview_text.SetHelpText("The result of Preview, in one sentence.")
         box.Add(self._preview_text, 0, wx.EXPAND | wx.ALL, 6)

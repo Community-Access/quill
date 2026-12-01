@@ -26,9 +26,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Open Add Location",
                 body=(
                     "On a fresh installation there is no saved place yet, so this "
-                    "is the first thing to do. The main window is deliberately "
-                    "small -- a status line and three buttons -- and everything "
-                    "else lives on the menu bar."
+                    "is the first thing to do. The main window is the weather "
+                    "report for one of your places, and every command lives on "
+                    "the menu bar."
                 ),
                 command="weather.add_location",
                 hear=("The Add Weather Location window opens with focus in the search field."),

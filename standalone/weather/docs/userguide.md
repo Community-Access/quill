@@ -22,41 +22,94 @@ portable folder. To start it:
    anywhere in the world by ZIP code, city or address, over the internet." The key in that line is
    the key your copy actually uses, so if you have rebound Add Location it says
    your key.
-2. Press **Ctrl+Alt+Shift+L**, or choose **Weather menu > Add Location...**, or
-   Tab to the **Add Location...** button (Alt+A) and press Enter.
+2. Press **Ctrl+Alt+Shift+L**, or choose **Weather menu > Add Location...**.
 3. Search by ZIP code, city, county, or address, and choose a result. Adding your
    first place is described step by step under "Adding a location" in the full
    reference below.
 4. The **Getting started** line disappears as soon as you have a place, and from
-   then on the window opens with focus on **Open Weather Center...**. Saving your
+   then on the window opens on that place's **Weather report**. Saving your
    first place also starts the alert watch for it, even though the app is already
    running (unless you have turned the watch off before, or Safe Mode is on).
 
 If Quill Weather starts hidden in the tray with no place saved, it says the same
 line once out loud, because there is no window to read it from.
 
-The main window is small on purpose. From top to bottom it holds:
+The main window is the weather itself. From top to bottom it holds:
 
+- the **Getting started** line, only while there is no saved place;
+- **Location** (Alt+L), a list of your saved places;
+- **Weather report** (Alt+R), a read-only box with the weather for the place
+  chosen in Location, which you read line by line with the arrow keys;
 - a status line, "Quill Weather -- monitoring is on for Tucson." or "...is off.",
   which says "for 3 places" when you watch several;
-- the **Getting started** line, only while there is no saved place;
-- **Open Weather Center...** (Alt+C), which opens the full text report;
-- **Start Monitoring** or **Stop Monitoring** (Alt+M), a single button whose label
-  always says what pressing it will do;
-- **Add Location...** (Alt+A);
 - a read-only **AI** line saying which AI is in use (see "Asking the AI about the
   weather").
 
-Everything else is on the menu bar: **File**, **Weather**, **Options**, **AI**,
-**QuillVille**, **Help** and **Window**. Alt plus the underlined letter opens each.
+Every command is on the menu bar: **File**, **Places**, **Weather**, **Options**,
+**AI**, **QuillVille**, **Help** and **Window**. Alt plus the underlined letter
+opens each.
+
+## The weather report and the Places menu
+
+When Quill Weather opens, focus is in the **Weather report** for your primary
+place, and it says one short sentence when the weather arrives, such as
+"Tucson: 96 degrees Fahrenheit, clear. No alerts." It never reads the whole
+report to you; the report is there to read at your own pace. It is laid out for
+reading, with a title line and a blank line before each part:
+
+1. **Weather for Tucson.**
+2. **Active alerts** -- "Active alerts: none in effect." or "Active alerts: 2 in
+   effect.", then each alert as its own paragraph: "Alert 1 of 2:", the event,
+   the area and its tier, then the full official text with its instructions.
+3. **Current conditions** -- the local time, then the conditions as one
+   paragraph, with the details you chose in Settings.
+4. **Forecast** -- one paragraph per period ("Tonight: 55 degrees Fahrenheit.
+   Clear, with a low around 55."), then the hourly forecast and the daily
+   outlook, one line each.
+5. Where the report came from.
+
+Settings decides what the report includes and in what order (see "Settings").
+
+**Changing places.** Arrow in **Location** and the weather for that place loads
+at once. Your screen reader already says the place's name, so Quill Weather says
+nothing more until the weather arrives, and then only the short sentence. From
+anywhere in the window:
+
+- **Ctrl+Page Down** and **Ctrl+Page Up** move to the next or previous saved
+  place, round the list, and say "Getting weather for Denver." first;
+- **Alt+1** to **Alt+9** go straight to the first nine places.
+
+Looking at a place never changes your **primary place**, the one Quick Weather
+follows. Every saved place is watched for alerts either way.
+
+The **Places** menu (Alt+P) holds:
+
+- **Next Place** (Ctrl+PgDn) and **Previous Place** (Ctrl+PgUp);
+- **Refresh** (F5) -- fetches the weather again and says the short sentence;
+- **Make This the Primary Place** (Ctrl+Alt+Shift+Home) -- says "Denver is now
+  your primary place. Quick Weather follows it.";
+- **Remove This Place...** (Ctrl+Shift+Del, or Delete in Location) -- asks
+  first, and No is the default;
+- **Open in Weather Center...** (Ctrl+Shift+C) -- the same weather as lists,
+  each with a detail box (see "Weather Now");
+- one row per saved place, **1** to **9**, with a mark on the one showing and
+  "(primary)" after your primary place.
+
+While the window is open the report refreshes itself at the **Refresh every**
+interval in Settings, quietly: it speaks only when the alerts change. If a fetch
+fails it says why, for example "Could not load weather for Tucson: the service
+did not answer. Refresh (F5) tries again.", and keeps showing the last report.
+In Safe Mode the report says that weather is turned off in Safe Mode.
 
 ## The window, the tray, and starting at login
 
 Quill Weather is built to keep running.
 
 - **Minimize to Tray** (File menu, or Ctrl+W) tucks the window into the system
-  tray; monitoring keeps going. Quill Weather says "Quill Weather is monitoring in
-  the system tray."
+  tray; monitoring keeps going. Your screen reader says where focus went, so
+  Quill Weather says only what it cannot: "Still watching, in the tray." (or "In
+  the tray." when monitoring is off). **Exit** says nothing: the window simply
+  closes.
 - **A key to show and hide Quill Weather from anywhere.** You can choose one
   key that works from any program, even when Quill Weather does not have focus.
   Press it once to hide the window to the tray (monitoring keeps running); press
@@ -83,11 +136,14 @@ Quill Weather is built to keep running.
   monitoring in the tray** (Ctrl+Alt+C); it says "Closing the window will keep
   monitoring in the tray." or "Closing the window will exit Quill Weather."
 - **Options > Start Quill Weather with Windows** (Ctrl+Alt+W) launches the app at
-  sign-in. Two more rows decide how it comes up:
-  **Options > Start minimized when Windows starts** (Ctrl+Alt+L, on by default)
-  applies only to that sign-in launch, and **Options > Start minimized to the
-  tray** (Ctrl+Alt+M) applies every time you start the app, however you start
-  it. With either one on, it comes up already watching, with no window.
+  sign-in. **Options > Start minimized when Windows starts** (Ctrl+Alt+L, on
+  by default) applies only to that sign-in launch. What every other launch
+  shows is **When Quill Weather starts, show** in **Weather Settings > General**:
+  **The weather report** (the default), **The Weather Center (lists)**, or
+  **Nothing: stay in the tray**. With the tray, it comes up already watching,
+  with no window, and says "Quill Weather started in the tray." If you had
+  turned on the old Start minimized to the tray option, it becomes Nothing:
+  stay in the tray.
 - **Options > Check for alerts in the background (even when Quill Weather is
   closed)** (Ctrl+Alt+B) registers a Windows scheduled task that checks for new
   alerts every 10 minutes (the monitor interval) and shows a notification, with
@@ -114,8 +170,11 @@ bottom, are:
 1. **Show Quill Weather** (Alt+S) -- brings the window back.
 2. **Monitoring: on** or **Monitoring: off** -- a status line you can read but not
    choose.
-3. **Open Weather Center** -- shows the window and opens the Weather Center.
+3. **Show the Weather Report** -- shows the window with focus in the weather
+   report.
 4. **Quick Weather** -- speaks the one-line summary for your primary place.
+   With the window hidden it also shows the line as a notification, which your
+   screen reader reads, so it is heard even when no Quill Weather window is open.
 5. **Start Monitoring** or **Stop Monitoring** -- present unless you turned Alert
    Monitoring off in Customize Features.
 6. **Watched Places** -- present once you have a saved place. It is a submenu with
@@ -397,7 +456,7 @@ Change them once in QUILL and Quill Weather follows.
 
 Quill Weather makes short sounds of its own, such as the one that marks a new weather alert. You choose where they play, and you can turn them off.
 
-- **Alt+Shift+M** turns Quill Weather's sounds off. Press it again and they come back, on the same sound card as before. You hear a short sound as they go off, and another where they now play when they come back on, and both are spoken too. **Options > App Sounds** has a check mark that shows whether they are on.
+- **Alt+Shift+M** turns Quill Weather's sounds off. Press it again and they come back, on the same sound card as before. You hear a short sound as they go off, and another where they now play when they come back on, and both are spoken too. **Options > App Sounds On** is that same switch, with a check mark that shows whether they are on; it opens no window.
 - **Options > App Sounds Play On... (Ctrl+Shift+S)** lets you pick where they play:
   - **System default**. This is where it starts. The sounds go where Windows sends sound.
   - **None (no sounds)**. Quill Weather makes no sounds at all. Everything it tells you is still spoken.
@@ -766,10 +825,19 @@ When the last place is removed the window empties and says how to add one.
 
 ### Weather Now
 
-**Weather menu > Weather Now...** (or **Ctrl+Shift+W**) opens the **Weather
-Center** window. In the Quill Weather app and in Quill Radio it is an ordinary
-window, not a modal dialog: **Escape** or **Ctrl+W** closes it, saying
-"Exited Weather Center". (In QUILL it is a dialog and Escape closes it too.)
+In the Quill Weather app, **Weather menu > Weather Now** (or **Ctrl+Shift+W**)
+brings the window forward with focus in the **Weather report** (see "The weather
+report and the Places menu"), and fetches again when the report is older than
+the refresh interval. The **Weather Center** described here is still there, as
+**Places > Open in Weather Center...** (Ctrl+Shift+C), for when you would rather
+arrow through lists, and Settings can open it at start.
+
+In Quill Radio, **Weather Now...** opens the **Weather Center** window. There it
+is an ordinary window, not a modal dialog: **Escape** or **Ctrl+W** closes it.
+(In QUILL it is a dialog and Escape closes it too.) It says "Exited Weather
+Center" only if you have turned on announcements of entering and leaving
+windows; otherwise your screen reader's own report of where focus lands is all
+you hear.
 
 1. If you have no places yet, it says "No weather location yet." and names its
    **Add Location...** button (Alt+A), and focus goes to that button.
@@ -1334,7 +1402,9 @@ The same credits are in Help > About Quill Weather.
 
 ### Active Alerts
 
-**Weather menu > Active Alerts...** (**Ctrl+Shift+Alt+A**) opens Weather Now with
+In the Quill Weather app, **Weather menu > Active Alerts** (**Ctrl+Shift+Alt+A**)
+puts focus in the weather report on its "Active alerts" line, so the next
+Down Arrow reads the first alert. In Quill Radio and QUILL it opens Weather Now with
 focus already on the alerts list, so you can review warnings with the fewest
 keystrokes. It is the same window as Weather Now, so it loads the primary place
 first ("Loading weather for Home.") and then says the alert summary; arrow
@@ -1348,17 +1418,39 @@ Safe Mode message.
 
 **Weather menu > Settings...** (**Ctrl+,**, the key that opens settings in
 every QuillVille app, or the **Settings...**
-button in Weather Now, Alt+S) opens **Weather Settings**. It works in Safe Mode
-too. About forty controls scroll inside the window, so on a small or
-high-zoom screen the **Save** and **Cancel** buttons stay in view at the bottom.
-Save writes everything, says "Weather settings saved." and closes, and an open
-Weather Now redraws with the new choices. Cancel or Escape changes nothing. If the
+button in the Weather Center, Alt+S) opens **Weather Settings**. It works in Safe
+Mode too. It is laid out like a web browser's settings: a **Categories** list
+(Alt+C) on the left, and the settings of the chosen category beside it, as a
+group named for the category, so moving into it says where you are. Focus
+starts in the list; arrow to a category, then Tab into its settings.
+**Ctrl+Tab** and **Ctrl+Shift+Tab** (or **Ctrl+Page Down** and **Ctrl+Page Up**)
+move to the next or previous category from anywhere and put focus on its first
+setting. The categories are:
+
+1. **General** -- Temperature unit, Wind unit and, in the Quill Weather app,
+   **When Quill Weather starts, show** (Alt+O).
+2. **Report and Forecast** -- Forecast periods to show, Show detailed forecast
+   text, Hourly forecast, Extended daily outlook, Refresh every, Refresh
+   automatically when the weather is opened, and Announce a short summary when
+   the weather loads.
+3. **Current Conditions** -- the details the report's current conditions
+   include.
+4. **Quick Weather** -- what the one-line Quick Weather summary includes. These
+   are a separate choice from Current Conditions: Feels-like temperature can be
+   on in the report and off in Quick Weather.
+5. **Alerts** -- Alert severity to show, and Hide these alert events.
+6. **Alert Sound** -- Play a sound when a new alert is announced, the sound
+   file, and how many times it plays.
+
+Each page scrolls on its own, and **Save** and **Cancel** stay at the bottom.
+Save writes every page at once, says "Weather settings saved." and closes, and
+the weather report redraws with the new choices. Cancel or Escape changes nothing. If the
 settings file cannot be written it says "Weather settings were not saved: the
 data folder could not be written. Your choices are still in this window." and
 stays open. If a Weather settings file (or the alert watch's settings file)
 exists but is not valid, Quill Weather keeps a copy beside it with ".damaged"
 and a date in its name, starts from the defaults, and says so once after it
-opens, instead of quietly overwriting it. In order, the controls are:
+opens, instead of quietly overwriting it. Category by category, the controls are:
 
 - **Temperature unit** (Alt+T): Fahrenheit (the default) or Celsius.
   **Wind unit** (Alt+W): mph, km/h, kts or m/s (miles per hour, kilometers per
@@ -1387,8 +1479,8 @@ opens, instead of quietly overwriting it. In order, the controls are:
   speaks only if the alerts change. The alert watch has its own cadence (see
   Weather monitoring).
 - Three check boxes, all on by default: **Show detailed forecast text** (Alt+D),
-  **Announce the summary when Weather Now opens** (Alt+A) and **Refresh
-  automatically when Weather Now opens** (Alt+M). The first shows the box under the
+  **Announce a short summary when the weather loads** (Alt+A) and **Refresh
+  automatically when the weather is opened** (Alt+M). The first shows the box under the
   Forecast list with the full text of the highlighted period (clear it to hide
   that box; each period's one-line forecast stays). The second turns the spoken "Weather for Home. There are no active
   alerts..." line on or off, and the third turns the automatic load on opening
@@ -1397,14 +1489,14 @@ opens, instead of quietly overwriting it. In order, the controls are:
   a check box each, all on by default: Feels-like temperature, Humidity, Dew
   point, Wind and gusts, Cloud cover, Barometric pressure (Alt+B), Visibility,
   Chance of precipitation today, Sunrise and sunset, Moon phase, moonrise and
-  moonset (Alt+O), Ultraviolet index, Air quality (Alt+Q), and Current local time
+  moonset, Ultraviolet index, Air quality (Alt+Q), and Current local time
   at the location. Five more cover the next-hours lines and the rest: Rain or
   snow starting soon, The next four hours at a glance, Daylight today against
   yesterday, Pollen (Europe only), and Sea conditions (coastal places only).
   Only some of these have an access key, because there are not enough free
   letters in this window; the rest are reached with Tab or the arrow keys.
 - **Quick Weather line includes**: Feels-like temperature (Alt+K, on), Wind
-  (Alt+N, on), Humidity (off by default), Active alert count (Alt+C, on) and
+  (Alt+N, on), Humidity (off by default), Active alert count (on) and
   Data age (Alt+G, on). Data age ends the line with how old the reading is
   ("This reading is 12 minutes old."). The alert count follows Alert severity
   to show and Hide these alert events.

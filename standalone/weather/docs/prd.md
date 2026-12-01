@@ -1337,7 +1337,7 @@ Keyboard-accessible commands:
 
 Destructive or safety-relevant commands include confirmation and a clear status announcement.
 
-> **Status in 3.0.0.** The tray menu is: **Monitoring: on** or **off** (a disabled readout), **Open Weather Center**, **Quick Weather**, **Start Monitoring** or **Stop Monitoring** (when the Alert Monitoring area is on), **Watched Places** (a submenu with a check mark on each watched place; choosing one switches it on or off and says who is now watched), then the sibling QuillVille apps. Pause, Source Status, Settings and Exit are on the app's own menus, not the tray menu.
+> **Status in 3.0.0.** The tray menu is: **Monitoring: on** or **off** (a disabled readout), **Show the Weather Report**, **Quick Weather**, **Start Monitoring** or **Stop Monitoring** (when the Alert Monitoring area is on), **Watched Places** (a submenu with a check mark on each watched place; choosing one switches it on or off and says who is now watched), then the sibling QuillVille apps. Pause, Source Status, Settings and Exit are on the app's own menus, not the tray menu.
 
 ### 12.3 Accessible notifications
 
@@ -1386,7 +1386,7 @@ Settings include:
 
 ## 13. Settings
 
-> **Status in 3.0.0.** Settings are spread over six surfaces, each with F1 help written beside its controls: **Weather > Settings...** (Weather Settings: units, the forecast lengths, which current-conditions details show, the Quick Weather line, the alert sound, the plain severity floor and hidden events); **Weather > Alert Choices...** (section 33.4); **Weather > Report Fields...**; **Options** (startup, tray, background check, Customize Features, App Sounds); **File > Show and Hide Key...**; and the family AI menu. The lists below are the specification; the subsections say which of them exist. The Weather settings file is `weather_settings.json`; its portable export leaves out the alert sound file, which is a file on this computer.
+> **Status in 3.0.0.** Settings are spread over six surfaces, each with F1 help written beside its controls: **Weather > Settings...** (Weather Settings, in six categories -- General, Report and Forecast, Current Conditions, Quick Weather, Alerts, Alert Sound: units and the startup view, the forecast lengths, which current-conditions details show, the Quick Weather line, the plain severity floor and hidden events, the alert sound); **Weather > Alert Choices...** (section 33.4); **Weather > Report Fields...**; **Options** (startup, tray, background check, Customize Features, App Sounds); **File > Show and Hide Key...**; and the family AI menu. The lists below are the specification; the subsections say which of them exist. The Weather settings file is `weather_settings.json`; its portable export leaves out the alert sound file, which is a file on this computer.
 
 ### 13.1 General
 
@@ -2747,11 +2747,13 @@ The Weather menu groups these with separators: the three ways to read the weathe
 The other menus:
 
 - **File:** Minimize to Tray (Ctrl+W); Show and Hide Key... (Ctrl+Alt+Shift+H), the system-wide key that shows and hides the app, which is empty until the listener chooses one (§"Standalone Quill Weather app" item 7); Exit (Ctrl+Q).
-- **Options:** Start Quill Weather with Windows (Ctrl+Alt+W, a check item); Start minimized when Windows starts (Ctrl+Alt+L); Start minimized to the tray (Ctrl+Alt+M); Close button keeps monitoring in the tray (Ctrl+Alt+C); Check for alerts in the background (even when Quill Weather is closed) (Ctrl+Alt+B); Customize Features... (Ctrl+Alt+F); App Sounds (Alt+Shift+M); App Sounds Play On... (Ctrl+Shift+S). A portable copy shows the startup and background choices as unavailable and says why.
+- **Options:** Start Quill Weather with Windows (Ctrl+Alt+W, a check item); Start minimized when Windows starts (Ctrl+Alt+L); Close button keeps monitoring in the tray (Ctrl+Alt+C); Check for alerts in the background (even when Quill Weather is closed) (Ctrl+Alt+B); Customize Features... (Ctrl+Alt+F); App Sounds On (Alt+Shift+M, a check item); App Sounds Play On... (Ctrl+Shift+S). A portable copy shows the startup and background choices as unavailable and says why.
 - **AI:** Ask... (Ctrl+Shift+8), Should I Go Out? (Ctrl+Shift+G), Which AI Am I Using (Ctrl+F8), Choose Your AI... (Ctrl+Shift+F8), and an **Accounts and Usage** submenu with Use My Own AI Key... (Alt+F2), Use My ChatGPT Subscription... (Alt+F5), AI Usage... (Ctrl+Alt+Shift+F2) and Privacy Agreement... (Ctrl+Alt+Shift+K).
 - **Help:** Tutorials... (Ctrl+Alt+F1), User Guide... (Ctrl+Alt+G), Release Notes... (Ctrl+Alt+R), What's New (Ctrl+Shift+F1), Product Requirements... (Alt+Shift+F1, this document), Activity... (Shift+F9), Repeat Last Result (F9), Command Palette... (Ctrl+Shift+P), Check for Updates... (Ctrl+Alt+U), Release Channel..., Get Help from Support... (Ctrl+Alt+F2), and About Quill Weather (Ctrl+Alt+A).
 
-The window itself has three buttons -- **Open Weather Center...**, **Start Monitoring** or **Stop Monitoring**, and **Add Location...** (Alt+A) -- a status line ("Quill Weather -- monitoring is on for 3 places."), and the AI line. The tray menu is described in section 12.2.
+- **Places:** Next Place (Ctrl+PgDn); Previous Place (Ctrl+PgUp); Refresh (F5); Make This the Primary Place (Ctrl+Alt+Shift+Home); Remove This Place... (Ctrl+Shift+Del); Open in Weather Center... (Ctrl+Shift+C); then one radio row per saved place, 1 to 9 (Alt+1 to Alt+9), marked "(primary)" on the primary place.
+
+The window itself is the weather: a **Location** chooser of the saved places (Alt+L), the read-only, multi-line **Weather report** (Alt+R) for the chosen place -- active alerts, current conditions, forecast, hourly, daily outlook and source, each with a title line -- a status line ("Quill Weather -- monitoring is on for 3 places."), and the AI line. Choosing a place fetches it off the UI thread and says one headline when it lands; it never changes the primary place, which only Places > Make This the Primary Place does. Weather Now and Active Alerts focus the report. What a launch shows is Weather Settings > General > When Quill Weather starts, show (`app_startup_view`: report, center or tray; a file with only `app_start_in_tray` set migrates to tray). The tray menu is described in section 12.2.
 
 ### 33.3 The alert pipeline: several services, one list
 

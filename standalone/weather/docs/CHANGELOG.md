@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 **Quill Weather 3.0.0 is the first public release.** The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is no earlier version to update from and nothing here is a change from something you had. This section is the complete record of the app, grouped by what you do with it. Each feature is described once, as it works in 3.0.0; fixes are collected under Fixes at the end.
 
+### The window is the weather
+
+- **The main window shows the weather.** It opens on a **Weather report** for your primary place: active alerts first, then current conditions and the forecasts, as text you read line by line, with a title and a blank line before each part and one forecast period to a paragraph. A **Location** box (Alt+L) above it switches between your saved places at once, and so do **Ctrl+Page Down** / **Ctrl+Page Up** and **Alt+1** to **Alt+9** from anywhere. When the weather arrives it says one short sentence ("Tucson: 96 degrees Fahrenheit, clear. No alerts."), never the whole report. Looking at a place does not change your primary place; **Places > Make This the Primary Place** (Ctrl+Alt+Shift+Home) does. Every command is on the menu bar, with the place commands in a **Places** menu (Refresh is F5).
+- **Weather Now** (Ctrl+Shift+W) and **Active Alerts** (Ctrl+Shift+Alt+A) put focus in the report (Active Alerts on its alerts line). The Weather Center, with its lists and detail boxes, is **Places > Open in Weather Center...** (Ctrl+Shift+C).
+- **Weather Settings is in categories**, like a browser's settings: General, Report and Forecast, Current Conditions, Quick Weather, Alerts and Alert Sound, each a named group, with Ctrl+Tab between them. The report's details and the Quick Weather line are separate pages, so a check box such as Feels-like temperature always says which one it belongs to.
+- **Choose what Quill Weather shows when it starts**, in Settings > General: the weather report, the Weather Center, or nothing (it stays in the tray).
+- Read-only text boxes (the report, the Weather Center's detail boxes, Weather Around Me, Alert Feed Status, Weather History, Weather on a Past Date, Report Fields) are sized to show about 80 characters by many lines, measured from the font, and their windows open at three quarters of the screen.
+
 ### Alerts you can trust
 
 #### Alert Feed Status, and "no alerts" is never confused with "could not reach the service"
@@ -163,6 +171,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The shared runtime includes PyMuPDF under AGPL-3.0 through the shared GLOW dependency; Weather does not itself expose GLOW. Its exact source, and that of every other GPL, LGPL or AGPL part, is published with each release, and the portable edition leaves it out. See Licences and Notices.
 
 ### Fixes
+
+- Quick Weather always says something: the line, why the weather could not be had (also for errors that were not the weather service's own), or that there is no place yet. From the tray, with no window open, it also shows the line as a notification, which the screen reader reads.
+- Exit, and closing to the tray, no longer speak what the screen reader already says. Exit says nothing and no longer shows a hidden window on its way out; closing to the tray says only "Still watching, in the tray." Closing the Weather Center says "Exited Weather Center" only when announcements of entering and leaving windows are on.
+- **Options > App Sounds On** (Alt+Shift+M) is named for what it is, a switch that says "Quill Weather's sounds on" or "off"; **App Sounds Play On...** (Ctrl+Shift+S) is the window that chooses where they play.
 
 #### Alerts
 

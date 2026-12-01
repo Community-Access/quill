@@ -20,6 +20,7 @@ import wx
 
 from quill.apps import release_channel_menu, weather_first_task
 from quill.apps.weather_ai import WeatherAiMixin
+from quill.apps.weather_home import WeatherHomeMixin
 from quill.apps.weather_options import WeatherOptionsMixin
 from quill.core import http_client
 from quill.core.app_features import AppArea, load_app_features
@@ -67,14 +68,16 @@ WEATHER_AREAS: tuple[AppArea, ...] = (
 )
 
 
-class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherAiMixin):
+class WeatherAppFrame(
+    AppShellFrame, WeatherHomeMixin, WeatherMixin, WeatherOptionsMixin, WeatherAiMixin
+):
     """A tray-resident window whose job is to keep the alert watch running."""
 
     _NOAA_CAN_PLAY = False  # no radio engine: it finds the NOAA station, never plays it
 
     def __init__(self, *, safe_mode: bool = False) -> None:
         self._init_app_shell(
-            _TITLE, safe_mode=safe_mode, size=dip_size(None, 460, 300), app_id="weather"
+            _TITLE, safe_mode=safe_mode, size=dip_size(None, 640, 560), app_id="weather"
         )
         # F1 context help with Weather's authored purpose catalogue. The app
         # shell already activated the shared engine (provider + dialog-contract
@@ -105,6 +108,7 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         # Resume/start the alert watch once the frame and task manager are up
         # (deferred: it touches the network); then say any damaged file it kept.
         wx.CallAfter(self._weather_app_startup_monitoring)
+        wx.CallAfter(self._home_start)  # the report for the primary place
         wx.CallAfter(announce_later, "Quill Weather", self._announce, wx.CallAfter)
         # Repair "start with Windows" and the background check if an older
         # build wrote them as the bare runtime exe (launch_heal, 2026-09-27).
@@ -137,9 +141,12 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._exit_application(), id=exit_id)
         menu_bar.Append(file_menu, "&File")
 
+        # Places: switch the home report between saved places (weather_home.py).
+        self._append_places_menu(menu_bar)
         # The shared Weather menu (Weather Now, Quick Weather, Active Alerts,
         # Add Location, Settings, NOAA radio, and the Monitoring toggle).
         self._append_weather_menu(menu_bar)
+        self._home_relabel_weather_menu(menu_bar)  # Weather Now opens no window here
 
         options_menu = wx.Menu()
         append_windows_startup_items(  # and Start minimized when Windows starts, Ctrl+Alt+L
@@ -150,16 +157,8 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
             start_checked=weather_startup.is_launch_at_startup_enabled(),
             on_start=self._set_launch_at_startup,
         )
-        self._start_tray_item_id = wx.NewIdRef()
-        options_menu.AppendCheckItem(
-            self._start_tray_item_id, "Start &minimized to the tray\tCtrl+Alt+M"
-        )
-        options_menu.Check(self._start_tray_item_id, settings.app_start_in_tray)
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda e: self._set_app_pref("app_start_in_tray", e.IsChecked()),
-            id=self._start_tray_item_id,
-        )
+        # What a launch shows (the report, Weather Center, or the tray) is
+        # Settings > General now, so it is set in one place, not two.
         self._close_tray_item_id = wx.NewIdRef()
         options_menu.AppendCheckItem(
             self._close_tray_item_id, "&Close button keeps monitoring in the tray\tCtrl+Alt+C"
@@ -192,12 +191,13 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         )
         from quill.ui import app_sounds  # Alt+Shift+M, the same item in every app
 
-        app_sounds.append_menu_item(self, options_menu)
+        # "On" says it is a switch, not a door: it toggles; Play On... opens.
+        app_sounds.append_menu_item(self, options_menu, label="App &Sounds On")
         self._sounds_chooser_id = app_sounds.append_chooser_item(self, options_menu, "Ctrl+Shift+S")
         menu_bar.Append(options_menu, "&Options")
 
         # Ask, Which AI, Choose Your AI, Should I Go Out? and the accounts
-        # (codex.md Phase 3). A&I, not &AI: Alt+A is Add Location's button.
+        # (codex.md Phase 3). A&I, not &AI, as across the family.
         self._append_app_ai_menu(menu_bar, "A&I")
 
         from quill.ui.quillville_menu import build_quillville_menu
@@ -278,7 +278,6 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
             tray_id,
             exit_id,
             self._startup_item_id,
-            self._start_tray_item_id,
             self._close_tray_item_id,
             self._background_item_id,
             self._features_item_id,
@@ -298,35 +297,12 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
     def _build_main_panel(self) -> None:
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
+        weather_first_task.build(self, panel, root)  # FUX-09: first, while no place
+        # The weather itself, for a chosen place; every verb is on the menu bar.
+        self._build_home(panel, root)
         self._status_text = wx.StaticText(panel, label="Quill Weather")
         set_accessible_name(self._status_text, "Weather monitoring status")
-        root.Add(self._status_text, 0, wx.ALL, 12)
-
-        weather_first_task.build(self, panel, root)  # FUX-09: first, while no place
-        self._open_center_btn = wx.Button(panel, label="Open Weather &Center...")
-        self._open_center_btn.SetHelpText(
-            "Open the Weather Center: the full text report for a saved "
-            "location -- active alerts, current conditions, and the "
-            "forecasts. Monitoring keeps running whether or not it is open."
-        )
-        self._toggle_monitor_btn = wx.Button(panel, label="Start/Stop &Monitoring")
-        self._toggle_monitor_btn.SetHelpText(
-            "Turn the background alert watch on or off. On, Quill Weather "
-            "polls the National Weather Service for your saved locations and "
-            "speaks each new alert as it is issued; the label always shows "
-            "which way the button will turn it."
-        )
-        self._add_location_btn = wx.Button(panel, label="&Add Location...")
-        self._add_location_btn.SetHelpText(
-            "Add a place to watch, by ZIP code, city, county, address, or zone code. "
-            "The first location you add becomes the primary one the alert "
-            "watch follows."
-        )
-        for btn in (self._open_center_btn, self._toggle_monitor_btn, self._add_location_btn):
-            root.Add(btn, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
-        self._open_center_btn.Bind(wx.EVT_BUTTON, lambda _e: self.open_weather_center())
-        self._toggle_monitor_btn.Bind(wx.EVT_BUTTON, lambda _e: self._toggle_and_refresh())
-        self._add_location_btn.Bind(wx.EVT_BUTTON, lambda _e: self.open_weather_add_location())
+        root.Add(self._status_text, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         # Which AI is in use (codex.md decision 19); Enter opens Choose Your AI.
         self._build_ai_line(panel, root, border=12)
 
@@ -352,9 +328,6 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
             status_ctrl.SetLabel(
                 f"Quill Weather -- monitoring is {'on' if active else 'off'}{where}."
             )
-        toggle_btn = getattr(self, "_toggle_monitor_btn", None)
-        if toggle_btn is not None:
-            toggle_btn.SetLabel("Stop &Monitoring" if active else "Start &Monitoring")
         weather_first_task.refresh(self)  # a first place hides the line (FUX-09)
 
     def _toggle_and_refresh(self) -> None:
@@ -368,7 +341,7 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         status_id, center_id, quick_id, toggle_id = (wx.NewIdRef() for _ in range(4))
         menu.Append(status_id, f"Monitoring: {'on' if active else 'off'}")
         menu.Enable(status_id, False)
-        menu.Append(center_id, "Open Weather Center")
+        menu.Append(center_id, "Show the Weather Report")
         menu.Bind(wx.EVT_MENU, lambda _e: self._open_center_from_tray(), id=center_id)
         menu.Append(quick_id, "Quick Weather")
         menu.Bind(wx.EVT_MENU, lambda _e: self.weather_quick(), id=quick_id)
@@ -384,9 +357,23 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         self._restore_from_tray()
         self.open_weather_center()
 
-    def _send_to_tray(self) -> None:
+    def _send_to_tray(self, *, at_launch: bool = False) -> None:
+        """Hide to the tray. The reader says the window went; it cannot say the
+        app is still running, so that -- and only that -- is said, briefly."""
         self.frame.Hide()
-        self._announce("Quill Weather is monitoring in the system tray.")
+        if at_launch:
+            self._announce("Quill Weather started in the tray.")
+        elif self._weather_monitoring_active():
+            self._announce("Still watching, in the tray.")
+        else:
+            self._announce("In the tray.")
+
+    def _exit_application(self) -> None:
+        """File or tray Exit: close, saying nothing. Unlike the shared Exit this
+        does not show a hidden window first: Weather has no shutdown UI, and a
+        window flashed up only to close made the reader read it on the way out."""
+        self._exit_requested = True
+        self.frame.Close()
 
     # -- single instance (#1152) ------------------------------------------------
 
@@ -498,6 +485,7 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         persisting it off (so a clean exit resumes next launch), stop the IPC
         timer, and shut the task manager and tray down."""
         self.stop_weather_monitoring(announce=False, persist=False)
+        self._home_auto.stop()  # the report's refresh timer
         timer = getattr(self, "_ipc_timer", None)
         if timer is not None:
             try:
@@ -567,6 +555,19 @@ def _show_alert_toast(title: str, body: str) -> None:
         logging.getLogger(__name__).info("Weather alert (toast unavailable): %s -- %s", title, body)
 
 
+def _present(frame: WeatherAppFrame, view: str) -> None:
+    """Show what Settings > General chose for a launch: the weather report, the
+    Weather Center over it, or nothing (the tray). ``--tray``/``--window`` win."""
+    if starts_in_tray(view == "tray"):
+        frame._send_to_tray(at_launch=True)  # come up hidden; the watch still runs
+        return
+    frame.frame.Show()
+    frame.frame.Raise()
+    wx.CallAfter(frame._focus_initial_control)
+    if view == "center" and not frame._safe_mode and frame._home_location() is not None:
+        wx.CallAfter(frame.open_weather_center_lists)
+
+
 def main() -> int:
     from quill.core.data_location import apply_pending_at_launch
 
@@ -602,12 +603,7 @@ def main() -> int:
     app = wx.App()
     frame = WeatherAppFrame(safe_mode=safe_mode)
     frame._log_listener = log_listener
-    if starts_in_tray(settings_mod.load_settings(app_data_dir()).app_start_in_tray):
-        frame._send_to_tray()  # come up hidden; the watch still runs
-    else:
-        frame.frame.Show()
-        frame.frame.Raise()
-        wx.CallAfter(frame._focus_initial_control)
+    _present(frame, settings_mod.load_settings(app_data_dir()).app_startup_view)
     try:
         app.MainLoop()
     finally:

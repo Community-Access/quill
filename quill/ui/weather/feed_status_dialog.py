@@ -17,7 +17,7 @@ from quill.ui.dialog_contract import (
     set_accessible_name,
     show_modal_dialog,
 )
-from quill.ui.dpi import dip_size
+from quill.ui.weather import reading_box
 
 
 class FeedStatusDialog:
@@ -53,9 +53,9 @@ class FeedStatusDialog:
         self._box = wx.TextCtrl(
             self.dialog,
             value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self.dialog, 560, 320),
+            style=reading_box.style(wx),
         )
+        reading_box.fit(self._box)  # room to read, not a slot
         set_accessible_name(self._box, box_name)
         self._box.SetHelpText(
             "A read-only report. For each watched place it gives the state of the "
@@ -77,6 +77,7 @@ class FeedStatusDialog:
         root.Add(row, 0, wx.EXPAND | wx.ALL, 12)
         self.dialog.SetSizer(root)
         root.Fit(self.dialog)
+        reading_box.size_window(self.dialog)
         copy_btn.Bind(wx.EVT_BUTTON, lambda _e: self._copy())
         bind_close_button(self.dialog, close_btn, modeless=False)
 

@@ -157,9 +157,7 @@ class WeatherCenterDialog:
             self._surface, label="Selected aler&t (read-only):"
         )
         root.Add(self._alert_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._alert_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._alert_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._alert_detail, "Selected alert, full official text")
         self._alert_detail.SetHelpText(
             "The full official text of the alert highlighted in the list "
@@ -173,9 +171,7 @@ class WeatherCenterDialog:
         root.Add(
             wx.StaticText(self._surface, label="&Current conditions:"), 0, wx.LEFT | wx.RIGHT, 10
         )
-        self._current = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._current = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._current, "Current conditions")
         self._current.SetHelpText(
             "The weather right now at this location, as one readable block: "
@@ -184,7 +180,6 @@ class WeatherCenterDialog:
             "and more. Read-only and copyable, with the observation time at "
             "the end."
         )
-        self._current.SetMinSize(dip_size(self._current, -1, 150))
         root.Add(self._current, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- forecast --
@@ -202,16 +197,13 @@ class WeatherCenterDialog:
             self._surface, label="Selected &period (read-only):"
         )
         root.Add(self._period_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._period_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._period_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._period_detail, "Selected forecast period, details")
         self._period_detail.SetHelpText(
             "The full detailed forecast for the period highlighted in the "
             "list above, with abbreviations spelled out for speech. "
             "Read-only and copyable; it follows the list selection."
         )
-        self._period_detail.SetMinSize(dip_size(self._period_detail, -1, 72))
         root.Add(self._period_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- hourly forecast (NWS forecastHourly) --
@@ -228,16 +220,13 @@ class WeatherCenterDialog:
             self._surface, label="Selected &hour (read-only):"
         )
         root.Add(self._hourly_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._hourly_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._hourly_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._hourly_detail, "Selected hour, full details")
         self._hourly_detail.SetHelpText(
             "The highlighted hour's line as read-only, copyable text that "
             "wraps instead of scrolling off the edge. It follows the hourly "
             "list's selection."
         )
-        self._hourly_detail.SetMinSize(dip_size(self._hourly_detail, -1, 48))
         root.Add(self._hourly_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- extended daily outlook (Open-Meteo, past the NWS 7 days) --
@@ -257,16 +246,13 @@ class WeatherCenterDialog:
         root.Add(self._daily_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._daily_detail_label = wx.StaticText(self._surface, label="Selected &day (read-only):")
         root.Add(self._daily_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._daily_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._daily_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._daily_detail, "Selected day, full details")
         self._daily_detail.SetHelpText(
             "The highlighted day's line as read-only, copyable text that "
             "wraps instead of scrolling off the edge. It follows the daily "
             "outlook's selection."
         )
-        self._daily_detail.SetMinSize(dip_size(self._daily_detail, -1, 60))
         root.Add(self._daily_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- status + close --
@@ -322,6 +308,7 @@ class WeatherCenterDialog:
         ):
             control.Hide()
 
+        follow.size_for_reading(self)  # boxes that show their text, a roomy window
         self._reload_location_choice()
 
     # -- lifecycle --------------------------------------------------------------
@@ -348,7 +335,7 @@ class WeatherCenterDialog:
         self._auto.stop()
         previous = self._windows.previous_key(self._win)
         self._windows.unregister(self._win)
-        self._announce("Exited Weather Center")
+        follow.say_closed(self._announce)  # only if transition cues are on (GATE-13)
         event.Skip()
         self._win.Destroy()
         if previous:

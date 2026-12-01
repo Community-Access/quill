@@ -20,7 +20,14 @@ from typing import Any
 
 from quill.ui.list_stay_still import refill_listbox
 
-__all__ = ["fill_list", "set_text", "sync_choice"]
+__all__ = [
+    "fill_list",
+    "reading_style",
+    "say_closed",
+    "set_text",
+    "size_for_reading",
+    "sync_choice",
+]
 
 
 def sync_choice(choice: Any, labels: list[str], index: int) -> None:
@@ -88,3 +95,39 @@ def confirm_remove(wx: Any, parent: Any, label: str, announce: Any) -> bool:
         announce("Kept the location.")
         return False
     return True
+
+
+def say_closed(announce: Any) -> None:
+    """Closing the Weather Center: "Exited Weather Center." only for a listener
+    who turned the transition cues on. It was said every time, and the screen
+    reader already says where focus lands, so it was heard as noise on close."""
+    from quill.ui.dialog_contract import announce_surface_exit
+
+    announce_surface_exit("Weather Center", announce)
+
+
+def reading_style(wx: Any) -> int:
+    """The Weather Center's read-only boxes: rich and word-wrapped (``reading_box``)."""
+    from quill.ui.weather import reading_box
+
+    return reading_box.style(wx)
+
+
+def size_for_reading(center: Any) -> None:
+    """Size the Weather Center's detail boxes by their font, and the window to
+    three quarters of the screen, so a box shows its text rather than a slot.
+
+    The lines each box gets follow what it holds: an alert's official text is
+    long, a period or an hour is a sentence or two.
+    """
+    from quill.ui.weather import reading_box
+
+    for box, lines in (
+        (center._alert_detail, 10),
+        (center._current, 8),
+        (center._period_detail, 5),
+        (center._hourly_detail, 3),
+        (center._daily_detail, 3),
+    ):
+        reading_box.fit(box, lines=lines)
+    reading_box.size_window(center._win)
