@@ -40,7 +40,7 @@ from quill.ui.spoken_name import set_spoken_name
 _TITLE = "Quill Radio"
 from quill.core.app_version import describe_version, installed_version  # noqa: E402
 
-_VERSION = "4.0.0"
+_VERSION = "3.0.4"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 #: Two downloads since 3.0.0 (installer, portable zip): Check for Updates asks "portable,
