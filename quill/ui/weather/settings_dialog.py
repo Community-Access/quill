@@ -25,9 +25,10 @@ from quill.core.weather.settings import (
     WIND_UNITS,
     WeatherSettings,
 )
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 from quill.ui.weather.settings_text import (
     _SEVERITY_LABELS,
     CATEGORIES,
@@ -70,7 +71,7 @@ class WeatherSettingsDialog:
         side = wx.BoxSizer(wx.VERTICAL)
         side.Add(wx.StaticText(dlg, label="&Categories:"), 0, wx.BOTTOM, dip(dlg, 4))
         self._categories = wx.ListBox(dlg, choices=[name for _key, name in CATEGORIES])
-        set_accessible_name(self._categories, "Settings categories")
+        set_spoken_name(self._categories, "Settings categories")
         self._categories.SetHelpText(
             "The groups of weather settings. Arrow to one and its settings appear "
             "to the right; Tab moves into them. Ctrl+Tab and Ctrl+Shift+Tab move "
@@ -126,6 +127,10 @@ class WeatherSettingsDialog:
     # -- pages ------------------------------------------------------------------
 
     def _add_row(self, group: Any, label: str, control: Any) -> None:
+        """A label and its control on one line. The control is built first, so on
+        wxMSW its accessible name would come from whatever static text was built
+        before it (the previous row's label): every control placed here gets its
+        name from set_spoken_name instead (GATE-CTLLABEL)."""
         wx = self._wx
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.Add(wx.StaticText(self._body, label=label), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
@@ -135,7 +140,7 @@ class WeatherSettingsDialog:
     def _build_general(self, group: Any) -> None:
         wx, settings = self._wx, self._settings
         self._temp = wx.Choice(self._body, choices=["Fahrenheit", "Celsius"])
-        set_accessible_name(self._temp, "Temperature unit")
+        set_spoken_name(self._temp, "Temperature unit")
         self._temp.SetHelpText(
             "The scale every temperature is shown and spoken in: Fahrenheit "
             "(the default) or Celsius. It applies everywhere -- current "
@@ -145,7 +150,7 @@ class WeatherSettingsDialog:
         self._add_row(group, "&Temperature unit:", self._temp)
 
         self._wind = wx.Choice(self._body, choices=list(WIND_UNITS))
-        set_accessible_name(self._wind, "Wind speed unit")
+        set_spoken_name(self._wind, "Wind speed unit")
         self._wind.SetHelpText(
             "The unit wind speeds are shown and spoken in, wherever wind "
             "appears: current conditions, forecasts, and the Quick Weather "
@@ -165,7 +170,7 @@ class WeatherSettingsDialog:
             self._startup = wx.Choice(
                 self._body, choices=[STARTUP_LABELS[v] for v in STARTUP_VIEWS]
             )
-            set_accessible_name(self._startup, "When Quill Weather starts, show")
+            set_spoken_name(self._startup, "When Quill Weather starts, show")
             self._startup.SetHelpText(
                 "What Quill Weather shows when it starts: the weather report for "
                 "your primary place (the default), the Weather Center with its "
@@ -180,7 +185,7 @@ class WeatherSettingsDialog:
         self._periods = wx.SpinCtrl(
             self._body, min=1, max=14, initial=settings.forecast_period_count
         )
-        set_accessible_name(self._periods, "Number of forecast periods to show")
+        set_spoken_name(self._periods, "Number of forecast periods to show")
         self._periods.SetHelpText(
             "How many forecast periods the report's Forecast holds, 1 to 14. "
             "The National Weather Service issues two periods per day (Today, "
@@ -195,7 +200,7 @@ class WeatherSettingsDialog:
             "keep one short line per period.",
         )
         self._hourly_hours = wx.SpinCtrl(self._body, min=0, max=48, initial=settings.hourly_hours)
-        set_accessible_name(self._hourly_hours, "Hourly forecast length in hours, 0 turns it off")
+        set_spoken_name(self._hourly_hours, "Hourly forecast length in hours, 0 turns it off")
         self._hourly_hours.SetHelpText(
             "How many hours the Hourly forecast covers, up to 48 -- one line per "
             "hour with temperature, sky, and chance of rain. 0 removes the "
@@ -205,9 +210,7 @@ class WeatherSettingsDialog:
         self._daily_days = wx.SpinCtrl(
             self._body, min=0, max=16, initial=settings.daily_outlook_days
         )
-        set_accessible_name(
-            self._daily_days, "Extended daily outlook length in days, 0 turns it off"
-        )
+        set_spoken_name(self._daily_days, "Extended daily outlook length in days, 0 turns it off")
         self._daily_days.SetHelpText(
             "How many days the extended Daily outlook covers, up to 16 -- one "
             "summary line per day, reaching past the week the period forecast "
@@ -215,7 +218,7 @@ class WeatherSettingsDialog:
         )
         self._add_row(group, "&Extended daily outlook (days, 0 = off):", self._daily_days)
         self._refresh = wx.SpinCtrl(self._body, min=1, max=180, initial=settings.refresh_minutes)
-        set_accessible_name(self._refresh, "Auto-refresh interval in minutes")
+        set_spoken_name(self._refresh, "Auto-refresh interval in minutes")
         self._refresh.SetHelpText(
             "How many minutes pass between automatic re-fetches of the weather "
             "while its window is open, 1 to 180. The default of 15 is plenty "
@@ -307,7 +310,7 @@ class WeatherSettingsDialog:
         self._severity = wx.Choice(
             self._body, choices=[_SEVERITY_LABELS[s] for s in SEVERITY_FLOOR]
         )
-        set_accessible_name(self._severity, "Minimum alert severity to show")
+        set_spoken_name(self._severity, "Minimum alert severity to show")
         self._severity.SetHelpText(
             "The least severe alert worth showing you. Show all alerts (the "
             "default) includes everything the weather service "
@@ -327,7 +330,7 @@ class WeatherSettingsDialog:
             6,
         )
         self._muted = wx.TextCtrl(self._body, style=wx.TE_MULTILINE)
-        set_accessible_name(self._muted, "Alert events to hide, one per line")
+        set_spoken_name(self._muted, "Alert events to hide, one per line")
         self._muted.SetHelpText(
             "Alert events you never want to see or hear, one exact event "
             "name per line -- for example Rip Current Statement. The name "
@@ -356,7 +359,7 @@ class WeatherSettingsDialog:
             6,
         )
         self._alert_sound_path = wx.TextCtrl(self._body, style=wx.TE_READONLY)
-        set_accessible_name(self._alert_sound_path, "Chosen alert sound file")
+        set_spoken_name(self._alert_sound_path, "Chosen alert sound file")
         self._alert_sound_path.SetHelpText(
             "The sound file that plays when a new alert is announced -- "
             "read-only; use Choose to pick a different .wav file. It reads "
@@ -392,7 +395,7 @@ class WeatherSettingsDialog:
         self._alert_sound_repeat = wx.SpinCtrl(
             self._body, min=1, max=10, initial=settings.alert_sound_repeat
         )
-        set_accessible_name(self._alert_sound_repeat, "Number of times to play the alert sound")
+        set_spoken_name(self._alert_sound_repeat, "Number of times to play the alert sound")
         self._alert_sound_repeat.SetHelpText(
             "How many times the alert sound plays in a row when a new alert "
             "arrives, 1 to 10. The default is once; more repeats make an "
