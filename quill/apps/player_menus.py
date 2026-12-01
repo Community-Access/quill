@@ -218,15 +218,6 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         # A&I, not &AI: Alt+A is Play/Pause's button in the main window.
         self._append_app_ai_menu(menu_bar, "A&I")
 
-        from quill.ui.quillville_menu import build_quillville_menu
-
-        menu_bar.Append(
-            build_quillville_menu(
-                wx, self.frame, self._launch_sibling, exclude="player", retain=self._keep_menu_ids
-            ),
-            "&QuillVille",
-        )
-
         help_menu = wx.Menu()
         updates_id, about_id = wx.NewIdRef(), wx.NewIdRef()
         help_menu.Append(updates_id, "Check for &Updates...\tCtrl+Alt+U")

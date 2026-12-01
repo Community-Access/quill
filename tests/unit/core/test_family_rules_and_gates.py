@@ -143,7 +143,7 @@ UNBOUND_WITH_REASON: dict[str, str] = {
     "app.announcement_self_test": "Reached another way: Help, where somebody goes "
     "when they suspect nothing is reaching them. Once in a lifetime.",
     "app.open_media_player": "Rule 7: launching another app is not an editor chord. "
-    "The QuillVille menu and its launcher F-keys reach it.",
+    "Tools > Media > Media Player reaches it.",
     "edit.set_named_mark": "Reached another way: the mark family's own window, where "
     "naming a mark means typing the name anyway.",
     "edit.jump_to_named_mark": "As set_named_mark: the list is the front door, and it "

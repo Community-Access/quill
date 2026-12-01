@@ -66,8 +66,8 @@ The portable bundle is a genuine, unmodified CPython embeddable runtime with a s
 
 > **Not part of the public QUILL 1.0 product.** The standalone Audio Studio app
 > is one of the five companion apps gated behind `RELEASED_APPS`
-> (`quill/core/app_launcher.py`) for QUILL 1.0.0; its QuillVille launcher is
-> hidden in a public build.
+> (`quill/core/app_launcher.py`) for QUILL 1.0.0, so QUILL's hand-offs do not
+> offer it in a public build.
 >
 > The *editor-embedded* audio tooling is **not** gated and stays fully documented
 > in QUILL's public user guide and PRD: **Tools > Speech > Audiobook & Batch

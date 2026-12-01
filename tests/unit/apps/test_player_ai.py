@@ -123,10 +123,10 @@ def transcripts(monkeypatch):
     return asked
 
 
-def test_the_ai_menu_sits_before_quillville_on_the_fallback_keys(player) -> None:
+def test_the_ai_menu_sits_before_help_on_the_fallback_keys(player) -> None:
     bar = player.frame.GetMenuBar()
     titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
-    assert titles.index("A&I") == titles.index("&QuillVille") - 1
+    assert titles.index("A&I") == titles.index("&Help") - 1
     labels = [i.GetItemLabel() for i in _menu(player, "AI").GetMenuItems() if not i.IsSeparator()]
     assert labels == [
         "&Ask...\tCtrl+Shift+8",

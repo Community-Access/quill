@@ -24,24 +24,22 @@ layout.
 
 ---
 
-## GATE-01 — QuillVille app switcher lists only the public apps
+## GATE-01 — No QuillVille app switcher
 
-*What & why.* The QuillVille switcher is how a user launches sibling apps. In a
-public build it must offer only the three that ship.
+*What & why.* The QuillVille menu, which opened the other family apps, was removed
+on 2026-12-01. No public or gated app may be opened from a QUILL menu or tray row.
 
 **Before you start**
 - Public build, QUILL open.
 
 **Do this**
-1. Open the **QuillVille menu** (from the menu bar, **Alt** then across to
-   **QuillVille**), or run the app switcher command from the Command Palette
-   (**Ctrl+Shift+P**, type "QuillVille").
-2. Read every entry with your screen reader.
+1. Press **Alt** and arrow across the whole menu bar.
+2. In the Command Palette (**Ctrl+Shift+P**), type **Open Quill**.
+3. Open QUILL's tray menu, if QUILL is in the tray.
 
 **You should see and hear**
-- The list contains **only**: Open QUILL, Quill Radio, Quill Weather. **Cast,
-  Studio, Converter, and Beacon are absent** (per the `RELEASED_APPS` allowlist).
-  Nothing hints at a hidden app.
+- There is **no QuillVille menu**, no palette command that opens another app, and
+  no tray row that opens another app. Nothing hints at a hidden app.
 
 **Sign off** — `[ ] Pass  [ ] Fail  [ ] Blocked  [ ] N/A`
 `[ ] Works` `[ ] Surface-exact` `[ ] Accessible`  · Notes: ____________________
@@ -78,7 +76,8 @@ with the editor-embedded **Audiobook & Batch Speech…** wizard
 - Public build, QUILL open.
 
 **Do this**
-1. In the QuillVille switcher (GATE-01), confirm no **Studio** launcher.
+1. In the Command Palette, type **`Studio`** and confirm no command opens the
+   standalone Audio Studio.
 2. Under **Tools ▸ Speech**, find **Audiobook & Batch Speech…** and confirm it
    **is** present and opens.
 
@@ -100,9 +99,8 @@ Windows Explorer shell integration.
 - Public build. Have a document file visible in File Explorer.
 
 **Do this**
-1. Confirm no Cast / Converter / Beacon in the QuillVille switcher (GATE-01).
-2. In the Command Palette, type **`Cast`**, then **`Converter`**, then **`Beacon`**.
-3. In File Explorer, right-click a document and read the context menu.
+1. In the Command Palette, type **`Cast`**, then **`Converter`**, then **`Beacon`**.
+2. In File Explorer, right-click a document and read the context menu.
 
 **You should see and hear**
 - No launcher, **no command-palette commands**, and **no "Convert with Quill"**
@@ -183,13 +181,13 @@ developer flag must bring them all back — that is what proves the gate works.
 
 **Do this**
 1. Relaunch with `QUILL_DEV_BUILD=1`.
-2. Re-check GATE-01, GATE-02, and GATE-05: the QuillVille switcher, the Media
-   Player, and the `Tools ▸ Media` submenu with Podcasts / Internet Radio / Book
-   Library.
+2. Re-check GATE-02 and GATE-05: the Media Player, and the `Tools ▸ Media`
+   submenu with Podcasts / Internet Radio / Book Library. (GATE-01 does not
+   change: there is no QuillVille menu with the flag on either.)
 
 **You should see and hear**
-- With the flag on, the gated apps and the `Tools ▸ Media` submenu **reappear** and
-  are reachable. Quitting and relaunching **without** the flag hides them again.
+- With the flag on, the gated features and the `Tools ▸ Media` submenu **reappear**
+  and are reachable. Quitting and relaunching **without** the flag hides them again.
   This confirms 1.0 gating is a runtime switch, and the public build genuinely has
   the flag off.
 

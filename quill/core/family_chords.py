@@ -66,10 +66,7 @@ __all__ = [
 SHOW_HIDE_DEFAULTS: dict[str, str] = {
     "quill": "Ctrl+Alt+Shift+Q",
     "radio": "Ctrl+Alt+Shift+R",
-    # A function key nothing else in the family uses as a command. It is also
-    # the key on Quill Cast's own QuillVille row in every other app
-    # (app_keymaps.SIBLING_APP_FIXED_ACCELERATORS), so one key means Cast
-    # wherever you are.
+    # A function key nothing else in the family uses as a command.
     "cast": "Ctrl+Alt+Shift+F12",
     "weather": "",
     "converter": "",
@@ -163,11 +160,7 @@ def default_system_wide_keys() -> list[SystemKey]:
 
 
 def _table_chords() -> list[FamilyChord]:
-    from quill.core.app_keymaps import (
-        APP_KEYMAPS,
-        SIBLING_APP_ACCELERATORS,
-        SIBLING_APP_FIXED_ACCELERATORS,
-    )
+    from quill.core.app_keymaps import APP_KEYMAPS
     from quill.core.keymap import DEFAULT_ALIASES, DEFAULT_KEYMAP
     from quill.core.lite.commands import COMMANDS
     from quill.core.lite.keymap import default_aliases
@@ -185,14 +178,6 @@ def _table_chords() -> list[FamilyChord]:
         found += [
             FamilyChord(_title(app_id), f"{app_id} {cid}", chord) for cid, chord in table.items()
         ]
-    found += [
-        FamilyChord("every QuillVille app", f"QuillVille launcher row {index}", chord)
-        for index, chord in enumerate(SIBLING_APP_ACCELERATORS, start=1)
-    ]
-    found += [
-        FamilyChord("every QuillVille app", f"QuillVille launcher: Open {_title(app)}", chord)
-        for app, chord in SIBLING_APP_FIXED_ACCELERATORS.items()
-    ]
     return found
 
 

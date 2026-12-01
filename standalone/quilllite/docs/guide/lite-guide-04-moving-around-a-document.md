@@ -184,8 +184,7 @@ window again. As soon as you start an ordinary Find (**Ctrl+F**) or Replace
 
 QUILL and QUILL Lite share this window and work the same way, and it is in the
 same place in both: the **Edit** menu, under Replace. The key differs by one
-chord: QUILL uses **Ctrl+Shift+F10**, because in QUILL Ctrl+Alt+Shift+F8 opens
-Quill Weather.
+chord: QUILL uses **Ctrl+Shift+F10**.
 
 ### Searching a whole folder of files
 

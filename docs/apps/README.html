@@ -244,20 +244,21 @@
 <main id="main-content" tabindex="-1">
 <h1 id="companion-apps-that-are-not-part-of-public-quill-10">Companion
 apps that are not part of public QUILL 1.0</h1>
-<p>QUILL 1.0.0 opens these companion apps from its QuillVille menu:
-<strong>Quill Radio</strong>, <strong>Quill Weather</strong>,
-<strong>Quill Inkwell</strong>, <strong>Quill Converter</strong> and
-<strong>QUILL Transcribe</strong> (checked against the code on
-2026-10-23). The apps documented in this folder are not among them:
-QUILL hides them, and the 1.0.0 sign-off checks only that they are
-<em>absent</em> from QUILL’s public surfaces
+<p>QUILL 1.0.0’s released companion apps are <strong>Quill
+Radio</strong>, <strong>Quill Weather</strong>, <strong>Quill
+Inkwell</strong>, <strong>Quill Converter</strong> and <strong>QUILL
+Transcribe</strong> (checked against the code on 2026-10-23; QUILL’s
+QuillVille menu, which opened them, was removed on 2026-12-01). The apps
+documented in this folder are not among them: QUILL hides them, and the
+1.0.0 sign-off checks only that they are <em>absent</em> from QUILL’s
+public surfaces
 (<code>docs/planning/signoff/QUILL-1.0.0-SIGNOFF.md</code>, section
 G).</p>
 <p>The gate is <code>RELEASED_APPS</code> in
 <code>quill/core/app_launcher.py</code>
 (<code>{"quill", "radio", "weather", "inkwell", "converter", "transcribe"}</code>),
 plus <code>QUILL_DEV_BUILD=1</code> for developers. With the flag off,
-QUILL’s QuillVille menu, command palette and Explorer shell verb do not
+QUILL’s hand-offs to companion apps and its Explorer shell verb do not
 offer an app outside it. The gate is QUILL’s own: it does not stop an
 app having an installer of its own, and the family build
 (<code>build-quill-apps.ps1 all</code>) makes installers for Quill Cast,

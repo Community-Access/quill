@@ -1337,7 +1337,7 @@ Keyboard-accessible commands:
 
 Destructive or safety-relevant commands include confirmation and a clear status announcement.
 
-> **Status in 3.0.0.** The tray menu is: **Monitoring: on** or **off** (a disabled readout), **Show the Weather Report**, **Quick Weather**, **Start Monitoring** or **Stop Monitoring** (when the Alert Monitoring area is on), **Watched Places** (a submenu with a check mark on each watched place; choosing one switches it on or off and says who is now watched), then the sibling QuillVille apps. Pause, Source Status, Settings and Exit are on the app's own menus, not the tray menu.
+> **Status in 3.0.0.** The tray menu is: **Monitoring: on** or **off** (a disabled readout), **Show the Weather Report**, **Quick Weather**, **Start Monitoring** or **Stop Monitoring** (when the Alert Monitoring area is on), and **Watched Places** (a submenu with a check mark on each watched place; choosing one switches it on or off and says who is now watched). It has no cross-app launcher rows. Pause, Source Status, Settings and Exit are on the app's own menus, not the tray menu.
 
 ### 12.3 Accessible notifications
 
@@ -2710,7 +2710,7 @@ The windows are: Weather Center (`weather_center_dialog.py`, with `center_text.p
 
 ### 33.2 The menus, the keys and the command ids
 
-The Quill Weather menu bar is **File**, **Weather**, **Options**, **AI**, **QuillVille**, **Help**, and the Window menu. Every Weather verb is also a Command Palette command (Help > Command Palette..., Ctrl+Shift+P) with the id and key below; the keys are those of `APP_KEYMAPS["weather"]` and appear on the menu rows.
+The Quill Weather menu bar is **File**, **Weather**, **Options**, **AI**, **Help**, and the Window menu. Every Weather verb is also a Command Palette command (Help > Command Palette..., Ctrl+Shift+P) with the id and key below; the keys are those of `APP_KEYMAPS["weather"]` and appear on the menu rows.
 
 | Command id | Weather menu row | Key |
 | --- | --- | --- |
@@ -2874,19 +2874,13 @@ from the shared weather feature set above.
    Quill Radio share weather code but release independently. Quill Weather
    participates in the shared **QuillVille Runtime** distribution model, with a
    portable edition and a full (shared-runtime) installer, detailed below.
-4. **Sibling interoperability, through the shared QuillVille menu.** Quill
-   Weather carries the family's top-level **QuillVille** menu -- the same menu,
-   in the same place, in every QuillVille app -- listing "Open <app>" for each
-   released sibling, each launching it in its own window (Alt+Q opens the menu and
-   one more letter opens the app); the tray menu offers the released siblings too.
-   Only released apps are listed. The QuillVille menu is
-   deliberately the *family-navigation* menu rather than a functional one, which
-   is what a brand name should label; functional menus keep descriptive names.
-   Opening a sibling that is **not installed** must not dead-end: on a build that
-   can add one, the app offers to download and install it, runs the verified
-   download off the UI thread, and opens it on success, falling back to the web
-   release page on failure and to an honest "not installed" message when running
-   from source. On one machine the apps share a data store.
+4. **No sibling launcher.** Quill Weather has no menu or tray row that opens
+   another QuillVille app. Until 2026-12-01 it carried the family's top-level
+   **QuillVille** menu (Alt+Q, "Open <app>" for each released sibling, with the
+   Ctrl+Alt+Shift+F7 to F11 keys) and tray rows for QUILL, Quill Radio and QUILL
+   Transcribe; Jeff removed them across the family that day. The listener opens
+   each app from the Start menu or its shortcut. On one machine the apps share a
+   data store.
 5. **Feature customization.** Switchable areas (Alert Monitoring, NOAA Weather
    Radio) via Options > Customize Features..., using the shared
    `core/app_features` model and dialog; a disabled area's menu is omitted.

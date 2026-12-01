@@ -56,8 +56,8 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     **Ctrl+Alt+F1 is Tutorials** as of 2026-08-27, and the **PRD moved out one
     notch to Alt+Shift+F1** -- the same reasoning that put the PRD on Ctrl+Alt+F1
     in the first place, applied again now there is something newer that is
-    reached for far more often. Ctrl+Alt+Shift+F1 was not available: it is a
-    QuillVille launcher (``SIBLING_APP_ACCELERATORS``).
+    reached for far more often. Ctrl+Alt+Shift+F1 was not available: it was
+    then a QuillVille launcher.
 
     **Ctrl+Shift+F1 is What's New** (2026-10-25): the changelog as HTML in the
     browser, on the key every standalone QuillVille app gives it

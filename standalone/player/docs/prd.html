@@ -319,19 +319,19 @@ part, is published with each release of the host.</p>
 <strong>and</strong> the standalone <code>Quill Media Player</code> app
 — see Section 9.11) <strong>Status:</strong> Current authority. Phases 1
 to 5 of section 16 are built and in the 1.0.0 testing build (build 2),
-which is not published yet; see the <a
-href="CHANGELOG.md">changelog</a>. Phase 6 is in part: the Book Library
-(LibriVox) and folders opened as books are built; the cross-source
-shelves are not in the changelog. Phase 7 (protected BARD playback)
-waits on the BARD 2.0 contract, and protected BARD content is refused
-until then. Updated 2026-11-20 <strong>Owners:</strong> Community Access
-<strong>Date:</strong> 2026-08-04 <strong>Related:</strong>
-<code>bard.md</code> (BARD 2.0 integration + Secrets/Token Manager); the
-user guide alongside this PRD (<code>userguide.md</code>)
-<strong>Scope:</strong> One rich, accessible media and audiobook player
-inside the QUILL ecosystem — for local files, the QUILL library sources,
-podcasts, and BARD Digital Talking Books (see <code>bard.md</code> Part
-A, Service 3).</p>
+which is not published yet; see the changelog
+(<code>CHANGELOG.md</code>, beside this document). Phase 6 is in part:
+the Book Library (LibriVox) and folders opened as books are built; the
+cross-source shelves are not in the changelog. Phase 7 (protected BARD
+playback) waits on the BARD 2.0 contract, and protected BARD content is
+refused until then. Updated 2026-11-20 <strong>Owners:</strong>
+Community Access <strong>Date:</strong> 2026-08-04
+<strong>Related:</strong> <code>bard.md</code> (BARD 2.0 integration +
+Secrets/Token Manager); the user guide alongside this PRD
+(<code>userguide.md</code>) <strong>Scope:</strong> One rich, accessible
+media and audiobook player inside the QUILL ecosystem — for local files,
+the QUILL library sources, podcasts, and BARD Digital Talking Books (see
+<code>bard.md</code> Part A, Service 3).</p>
 <blockquote>
 <p><strong>Design stance:</strong> This is not a new player built from
 scratch. QUILL already has a mature, shared audio stack (engine layer,
@@ -1289,9 +1289,10 @@ standalone reads and writes the same stores under
 a book you start in QUILL continues in the standalone app and vice versa
 — same position, same bookmarks, same preferences.</li>
 <li><strong>Install &amp; launch.</strong> Start-Menu entry and an
-optional desktop icon via the installer; part of the QuillVille
-cross-app launcher (launch, or offer to download-install if absent, via
-<code>core/companion_install.py</code>), with <strong>independent
+optional desktop icon via the installer; QUILL’s Tools menu launches it
+(or offers to download-install it if absent, via
+<code>core/companion_install.py</code>); the family-wide QuillVille menu
+that also did so was removed on 2026-12-01. It has <strong>independent
 per-app updates</strong> off the shared
 <code>Community-Access/quill</code> releases
 (<code>updates.fetch_app_releases</code>).</li>

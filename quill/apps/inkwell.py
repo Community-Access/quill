@@ -228,19 +228,6 @@ class QuillInkwellFrame(
         # (codex.md Phase 3, inkwell_ai.py). A&I, not &AI: Alt+A is Abbreviations.
         self._append_app_ai_menu(menu_bar, "A&I")
 
-        from quill.ui.quillville_menu import build_quillville_menu
-
-        menu_bar.Append(
-            build_quillville_menu(
-                wx,
-                self.frame,
-                self._launch_sibling,
-                exclude="inkwell",
-                retain=self._keep_menu_ids,
-            ),
-            "&QuillVille",
-        )
-
         help_menu = wx.Menu()
         updates_id, about_id = wx.NewIdRef(), wx.NewIdRef()
         help_menu.Append(updates_id, "Check for &Updates...\tCtrl+Alt+U")
@@ -309,7 +296,6 @@ class QuillInkwellFrame(
             id=toggle_id,
         )
         self._append_held_tray_rows(menu)  # only while dictation is paused (D-15)
-        self._append_sibling_app_tray_items(menu, exclude="inkwell")
         self._keep_menu_ids(quick_id, toggle_id)
 
     # -- main panel --------------------------------------------------------------

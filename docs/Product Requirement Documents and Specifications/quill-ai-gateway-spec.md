@@ -428,8 +428,9 @@ very providers it exists to make unnecessary.
   `Ctrl+Alt+Z` (ask about this document) and `Ctrl+Alt+Shift+K` (the agreement).
   All three were free on QUILL's side, so family rule 2 applied with nothing to
   arbitrate. **Usage and Sign In could not keep theirs**: `Ctrl+Alt+Shift+F7` to
-  `F12` are the six QuillVille sibling launchers in QUILL
-  (`app_keymaps.SIBLING_APP_ACCELERATORS`), and QUILL Lite — being the editor on
+  `F12` were the six QuillVille sibling launchers in QUILL
+  (`app_keymaps.SIBLING_APP_ACCELERATORS`, removed with the QuillVille menu on
+  2026-12-01), and QUILL Lite — being the editor on
   its own — has none to launch, so F9 and F10 are free over there and spoken for
   here. QUILL uses `Ctrl+Alt+Shift+F2` and `F4`, and both divergences carry a
   `DIVERGENCES` row in `lite/parity.py` plus a comment in `keymap.py` (rule 11).

@@ -39,7 +39,6 @@ def test_player_guide_promises_only_what_its_menus_show(
             "&Playback",
             "&View",
             "A&I",
-            "&QuillVille",
             "&Help",
             "&Window",
         ]

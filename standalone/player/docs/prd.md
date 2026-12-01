@@ -10,7 +10,7 @@ the host.
 `Quill Media Player` app — see Section 9.11)
 **Status:** Current authority. Phases 1 to 5 of section 16 are built and in the
 1.0.0 testing build (build 2), which is not published yet; see the
-[changelog](CHANGELOG.md). Phase 6 is in part: the Book Library (LibriVox) and
+changelog (`CHANGELOG.md`, beside this document). Phase 6 is in part: the Book Library (LibriVox) and
 folders opened as books are built; the cross-source shelves are not in the
 changelog. Phase 7 (protected BARD playback) waits on the BARD 2.0 contract,
 and protected BARD content is refused until then. Updated
@@ -686,8 +686,9 @@ that QUILL hosts, so every feature and fix is shared, never forked.
   settings), so a book you start in QUILL continues in the standalone app and vice versa —
   same position, same bookmarks, same preferences.
 - **Install & launch.** Start-Menu entry and an optional desktop icon via the installer;
-  part of the QuillVille cross-app launcher (launch, or offer to download-install if
-  absent, via `core/companion_install.py`), with **independent per-app updates** off the
+  QUILL's Tools menu launches it (or offers to download-install it if absent, via
+  `core/companion_install.py`); the family-wide QuillVille menu that also did so was
+  removed on 2026-12-01. It has **independent per-app updates** off the
   shared `Community-Access/quill` releases (`updates.fetch_app_releases`).
 - **Handoff.** "Open in Media Player" from QUILL hands a file/book to the standalone (or
   plays in-app) — one playback session, never double audio.

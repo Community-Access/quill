@@ -18,15 +18,6 @@ from quill.ui.translated_speech_runner import run_translated_speech_export
 
 
 class MenuBindingsMixin:
-    def open_companion_app(self, key: str) -> None:
-        """Tools > Companion Apps: launch Quill Radio or Quill Weather in its own
-        window and process. If it is already running, it just comes forward
-        (each is single-instance); if it isn't installed, offer to get it.
-        Best-effort; never disrupts QUILL."""
-        from quill.ui.companion_offer import try_open_or_offer
-
-        try_open_or_offer(self, key)
-
     def _bind_menu_events(self) -> None:
         wx = self._wx
 

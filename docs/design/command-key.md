@@ -528,7 +528,7 @@ Each pattern below lists example phrases, which tier usually settles it, and the
 
 ### 8.8 Cross-app requests
 
-- **Examples:** "Radio, pause", "Weather, any alerts", "pause the radio", "Cast, play the next episode", "open Quill Radio".
+- **Examples:** "Radio, pause", "Weather, any alerts", "pause the radio", "Cast, play the next episode".
 - **Settled by:** a local match on the app name at the start ("Radio", "the radio", "podcasts" for Cast). Jev's `target_app` is used only when no app is named and none is in front.
 - **The route:** the request goes to the target app through the request file Dictate Here already uses. The target app builds its own candidate list and resolves the request itself (section 9.7).
 
@@ -665,7 +665,7 @@ The alternative suggestion is Ctrl+Alt+PageUp.
 For the system-wide key or the command phrase:
 
 1. **A family app is in front.** That app and its focused window's list.
-2. **Otherwise, the request starts with an app's name.** "Radio, pause" and "Weather, any alerts" go to that app's main window list, if the app is running. If it isn't, the only command offered is "open Quill Radio".
+2. **Otherwise, the request starts with an app's name.** "Radio, pause" and "Weather, any alerts" go to that app's main window list, if the app is running. If it isn't, the request is refused; nothing here opens the app (the "Open Quill Radio" row went with the QuillVille menu on 2026-12-01).
 3. **Otherwise,** one sentence: "Say which app, for example 'Radio, pause'."
 
 Transcribe only hears and routes. It sends the text to the target app through the request file (`send_request`, with a new `command` request kind), and the target app resolves it against its own list. Transcribe never resolves another app's commands, so the list is always the target window's. The result is spoken by the target app through its announcement service.
@@ -1027,7 +1027,6 @@ Transcribe's window commands are commands. Its dictation keys stay on dictation'
 | Resume Held Words | chosen | Type the held words | No |
 | Discard Held Words | chosen | Throw the held words away | Yes |
 | Show or hide the window | chosen | Bring Transcribe up, or away | No |
-| Open a family app | none | "Open Quill Radio" (system-wide) | No |
 
 Never by sentence in Transcribe:
 

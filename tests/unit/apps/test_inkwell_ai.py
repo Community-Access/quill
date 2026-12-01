@@ -125,11 +125,11 @@ def _answers(monkeypatch, frame, *, pick, send=True, review=None) -> list[str]:
     return asked
 
 
-def test_the_ai_menu_sits_before_quillville_on_the_fallback_keys(inkwell) -> None:
+def test_the_ai_menu_sits_before_help_on_the_fallback_keys(inkwell) -> None:
     bar = inkwell.frame.GetMenuBar()
     titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
     assert titles.index("A&I") == titles.index("&Dictation") + 1
-    assert titles.index("&QuillVille") == titles.index("A&I") + 1
+    assert titles.index("&Help") == titles.index("A&I") + 1
     labels = [i.GetItemLabel() for i in _menu(inkwell, "AI").GetMenuItems() if not i.IsSeparator()]
     assert labels == [
         "&Ask...\tCtrl+Shift+8",

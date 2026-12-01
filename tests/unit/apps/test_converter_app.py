@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from quill.core import app_launcher as al
-from quill.ui import quillville_menu as qv
 
 _CONVERTER = Path(__file__).resolve().parents[3] / "quill" / "apps" / "converter.py"
 
@@ -28,10 +27,9 @@ def test_build_launch_argv_from_source_runs_the_module(monkeypatch) -> None:
     assert argv[1:] == ["-m", "quill.apps.converter"]
 
 
-def test_converter_is_ordered_and_released() -> None:
-    # Released publicly with 1.0.0 (2026-09-27): siblings advertise it.
-    assert "converter" in qv.QUILLVILLE_APP_ORDER
-    assert "converter" in qv.RELEASED_APPS
+def test_converter_is_released() -> None:
+    # Released publicly with 1.0.0 (2026-09-27).
+    assert "converter" in al.RELEASED_APPS
 
 
 # --------------------------------------------------------------------------- #

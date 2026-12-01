@@ -57,7 +57,7 @@ deliberately focused on conversion.
   never replace the live in-memory list.
 - R-4. The app frame is hosted on the shared `AppShellFrame`, which supplies
   announcements, the status bar, the accessible modal-dialog path, the tray,
-  the QuillVille menu, F1 help, and the per-app update check.
+  F1 help, and the per-app update check.
 - R-5. Every long job -- a batch, a Join, a preview render, File Properties'
   probe -- runs off the UI thread and reports back through `wx.CallAfter`.
 
@@ -275,14 +275,15 @@ In scope for 1.0.0:
 - **Remembered choices.** Format, presets, effect, custom effects, keep from /
   keep until, the Chapter marks choice, the Advanced Options (and whether they are
   shown) and output folder persist between runs.
-- **Menus.** File, Queue, View, Convert, QuillVille, Help and Window.
+- **Menus.** File, Queue, View, Convert, AI, Help and Window.
 - **Tray.** Minimize to tray (Ctrl+W), the shared tray menu, and a system-wide
   show/hide key the listener chooses in File > Show and Hide Key...
   (Ctrl+Alt+Shift+H), claimed best-effort. None by default since 2026-10-05:
   Ctrl+Alt+Shift+C, the key until then, is a menu key in other QuillVille apps
   (`quill/core/family_chords.py`).
-- **Family.** The shared QuillVille menu lists the released siblings, and the
-  siblings list Quill Converter.
+- **Family.** No menu opens the other apps, and none of them has a row that
+  opens Quill Converter: the QuillVille menu (Alt+U here) and its
+  Ctrl+Alt+Shift+F7 to F11 keys were removed across the family on 2026-12-01.
 - **Help.** The family Help menu, on Quill Radio's and QUILL Lite's keys: F1
   help for the window and control, User Guide, Release Notes, What's New (the
   changelog),

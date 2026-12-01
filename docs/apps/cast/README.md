@@ -4,8 +4,8 @@
 > apps gated behind `RELEASED_APPS` (`quill/core/app_launcher.py`) for QUILL
 > 1.0.0, and the editor-embedded **Podcasts** feature it shares its code with is
 > dev-build-only for the same release. Neither is reachable in a public build:
-> the QuillVille menu lists only QUILL, Quill Radio, and Quill Weather, and the
-> Podcasts commands, dialogs, status-bar cell, and tray section are gated with
+> no QUILL menu opens Quill Cast (the QuillVille menu was removed on
+> 2026-12-01), and the Podcasts commands, dialogs, status-bar cell, and tray section are gated with
 > them.
 >
 > This file is the home of every piece of Podcasts / Quill Cast documentation

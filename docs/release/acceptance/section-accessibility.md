@@ -311,7 +311,7 @@ editor **and** in the standalone Quill Radio app.
 **Do this**
 1. In the editor, fire an announcing action — **Ctrl+S** on an edited `plain.txt`, or
    **Toggle Line Endings**. Read the braille display.
-2. Launch **Quill Radio** (QuillVille switcher). Perform an announcing action there
+2. Launch **Quill Radio** (from the Start menu). Perform an announcing action there
    (e.g. play/stop, or change station); read the braille display.
 3. **Cast:** the **Quill Cast** app is **gated out of the public 1.0 build** — mark
    the Cast leg **N/A** on a public build. On a dev/admin build (`QUILL_DEV_BUILD=1`)

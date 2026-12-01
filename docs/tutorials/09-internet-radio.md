@@ -7,8 +7,7 @@ hear.
 
 Internet radio has its own app in the QUILL family, called **Quill Radio**. It
 is free. If you don't have it yet, [download Quill Radio](/radio.html) and
-install it first. If you have QUILL, you can also find it on QUILL's
-QuillVille menu.
+install it first.
 
 ## 1. Play your first station
 

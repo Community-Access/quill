@@ -23,8 +23,8 @@ is new since they were written.
   "QUILL Transcribe Into Other Programs" below must be checked, with NVDA, JAWS
   and Narrator, before the 1.0.0 packages are published. QUILL Transcribe is in
   `RELEASED_APPS` on the branch from 2026-10-16, so a build made now already
-  shows it on every QuillVille menu and shows Dictate Here in Quill Cast and
-  Quill Radio; that does not make the pass optional. The checks under "QUILL
+  shows Dictate Here in Quill Cast and Quill Radio; that does not make the
+  pass optional. The checks under "QUILL
   Transcribe in the Rest of the Family" are part of the same pass.
 
 ## Still to do in the code
@@ -1058,22 +1058,10 @@ QUILL Transcribe joins the public family on 1 November 2026. These checks are
 for the places the other apps now offer it. Use a build made without
 `QUILL_DEV_BUILD`, so you meet what the public will.
 
-- [ ] In QUILL, press Alt+Q. The QuillVille menu reads five rows, each with its
-  key: Open Quill Radio (Ctrl+Alt+Shift+F7), Open Quill Weather (F8), Open
-  Quill Converter (F9), Open Quill Inkwell (F10) and Open QUILL Transcribe
-  (Ctrl+Alt+Shift+F11). Press T: QUILL Transcribe opens, or comes to the front.
-- [ ] In Quill Radio, Alt+Q reads four rows, ending with Open QUILL Transcribe
-  (Ctrl+Alt+Shift+F10); there is no Inkwell row.
-- [ ] In Quill Weather, Quill Converter (Alt+U) and Quill Inkwell, the last row
-  is Open QUILL Transcribe on Ctrl+Alt+Shift+F11. In QUILL Transcribe's own
-  menu the five rows are QUILL, Radio, Weather, Converter and Inkwell, and it
-  does not list itself.
-- [ ] The tray menus of Quill Radio, Quill Weather and Quill Inkwell read Open
-  QUILL Transcribe after the other Open rows.
-- [ ] On a computer without QUILL Transcribe, a portable copy of QUILL: Alt+Q,
-  T asks whether to download it. Before 1 November 2026 there is nothing to
-  download, so after Yes you hear that it could not be fetched and are offered
-  the download page. Nothing is downloaded until you say Yes.
+- [ ] No app has a QuillVille menu (removed 2026-12-01): the menu bars of QUILL,
+  Quill Radio, Quill Weather, Quill Converter, Quill Inkwell and QUILL Transcribe
+  have none, and the tray menus of Quill Radio, Quill Weather and Quill Inkwell
+  list no other app.
 - [ ] In Quill Cast and Quill Radio, Edit reads Dictate Here, Ctrl+F11. On a
   computer without QUILL Transcribe, Ctrl+F11 in Search Stations says "Dictate
   Here needs QUILL Transcribe, which is not installed with this copy." once,

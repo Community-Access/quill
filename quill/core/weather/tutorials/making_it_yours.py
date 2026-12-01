@@ -188,20 +188,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=4,
         surfaces=("Quill Weather",),
         summary=(
-            "Reaching QUILL and Quill Radio, turning off whole areas you never "
-            "use, keeping the app current, and where its help lives."
+            "Turning off whole areas you never use, keeping the app current, "
+            "and where its help lives."
         ),
         steps=(
-            Step(
-                title="Open the family",
-                body=(
-                    "The QuillVille menu opens the other apps -- QUILL, Quill "
-                    "Radio, and the rest -- and none of them takes another's keys. "
-                    "Quill Weather never launches something you did not ask for."
-                ),
-                keys=("Alt+Q",),
-                hear="The other apps, listed by name.",
-            ),
             Step(
                 title="Turn off an area you never use",
                 body=(
@@ -257,7 +247,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         ),
         closing=(
             "Quill Weather is deliberately small. Everything it does not do, "
-            "another app in the family does -- and it will open that app for you."
+            "another app in the family does, and each one opens on its own from "
+            "the Start menu."
         ),
     ),
 )

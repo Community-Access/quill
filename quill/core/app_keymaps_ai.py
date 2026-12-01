@@ -143,7 +143,7 @@ AGENT_TASK_KEYMAPS["radio"].update({
 #: Ctrl+Shift+F5, Stop Describing the Folder Alt+Shift+F5, Describe Again
 #: Ctrl+Alt+F5 and Save Described Copies Ctrl+Alt+F6. All four were free on
 #: Studio's bar; Ctrl+Alt+Shift+F5 is its Screenshot Active Window, and
-#: Ctrl+Alt+Shift+F7 to F12 belong to the QuillVille launchers. Studio-only
+#: Ctrl+Alt+Shift+F12 is Quill Cast's show/hide key. Studio-only
 #: commands, so no other app's chord moves.
 AGENT_TASK_KEYMAPS["studio"].update({
     "studio.describe_folder": "Ctrl+Shift+F5",

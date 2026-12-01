@@ -46,7 +46,7 @@ The main window is the weather itself. From top to bottom it holds:
   weather").
 
 Every command is on the menu bar: **File**, **Places**, **Weather**, **Options**,
-**AI**, **QuillVille**, **Help** and **Window**. Alt plus the underlined letter
+**AI**, **Help** and **Window**. Alt plus the underlined letter
 opens each.
 
 ## The weather report and the Places menu
@@ -182,9 +182,7 @@ bottom, are:
    Choosing a row switches that place on or off, the same as **Weather > Watch
    This Place** does for your primary place, and says a sentence like "Watching 2
    of 3 places."
-7. **Open QUILL**, **Open Quill Radio** and **Open QUILL Transcribe** -- open the
-   other apps (the tray lists only these three).
-8. **Exit Quill Weather** (Alt+E) -- quits for real.
+7. **Exit Quill Weather** (Alt+E) -- quits for real.
 
 Left-double-click the icon to bring the window back.
 
@@ -522,33 +520,14 @@ Which sounds you hear comes from the family's sound scheme, and two come with it
 
 ## Reaching the other apps
 
-Quill Weather and the other QuillVille apps are separate apps that can open each
-other. The top-level **QuillVille** menu (Alt+Q) lists the others, and each opens
-in its own window; if it is already running, it simply comes to the front. Every
-row has its own letter, so Alt+Q and then one letter opens an app with nothing
-held down:
+Quill Weather and the other QuillVille apps are separate apps. Quill Weather
+has no menu or tray row that opens another app: open each one yourself, from
+the Start menu or its desktop shortcut. If Quill Radio is already running, its
+own system-wide key, Ctrl+Alt+Shift+R, brings it to the front from anywhere.
 
-- **Open QUILL**: Alt+Q, then Q (or Ctrl+Alt+Shift+F7)
-- **Open Quill Radio**: Alt+Q, then R (or Ctrl+Alt+Shift+F8)
-- **Open Quill Converter**: Alt+Q, then V (or Ctrl+Alt+Shift+F9)
-- **Open Quill Inkwell**: Alt+Q, then I (or Ctrl+Alt+Shift+F10)
-- **Open QUILL Transcribe**: Alt+Q, then T (or Ctrl+Alt+Shift+F11). QUILL
-  Transcribe types what you say into any program.
-
-For example, to dictate a note about tomorrow's forecast into your email, press
-Ctrl+Alt+Shift+F11 to open QUILL Transcribe, then go to your email and press its
-start and stop key (Alt+Shift+Backslash unless you changed it). Every
-QuillVille app carries the same menu in the same place, so getting from one to
-another is the same keystrokes everywhere.
-
-The tray menu offers a shorter list: **Open QUILL**, **Open Quill Radio** and
-**Open QUILL Transcribe**.
-
-If the app you pick is not installed yet, Quill Weather does not just tell you
-so. It asks whether you would like to download and install it, and if you say
-yes it fetches and verifies it in the background and opens it when it is ready.
-If the download cannot be reached, it offers the web release page instead.
-Nothing is downloaded without your yes.
+For example, to dictate a note about tomorrow's forecast into your email, open
+QUILL Transcribe from the Start menu, then go to your email and press its start
+and stop key (Alt+Shift+Backslash unless you changed it).
 
 On the same machine the QuillVille apps share one data store, so a location you
 saved in one is there in the others.

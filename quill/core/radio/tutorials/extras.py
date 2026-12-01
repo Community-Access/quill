@@ -238,7 +238,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "in search."
                 ),
                 hear=(
-                    "Nothing. The menu bar goes from QuillVille straight to Help, and that "
+                    "Nothing. The menu bar goes from Community straight to Help, and that "
                     "is how it should be."
                 ),
                 note=(

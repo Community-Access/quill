@@ -301,15 +301,14 @@ def test_the_show_hide_keys_come_from_the_one_table() -> None:
     assert owners[chord_identity("Ctrl+Alt+Shift+F12")] == "cast"
 
 
-def test_the_scan_reaches_launchers_runtime_menus_and_numbered_rows() -> None:
-    """The places a key hides from a plain table walk: the QuillVille launchers,
-    menus built from row tables at runtime (Local Media), QUILL's own Weather
-    menu, and the numbered Alt+Shift+1..9 recent rows."""
+def test_the_scan_reaches_runtime_menus_and_numbered_rows() -> None:
+    """The places a key hides from a plain table walk: menus built from row
+    tables at runtime (Local Media), QUILL's own Weather menu, and the numbered
+    Alt+Shift+1..9 recent rows."""
     rows = _every_default_chord()
     where = " | ".join(place for place, _chord in rows)
     chords = {(place.split(" ")[0], chord) for place, chord in rows}
-    assert "QuillVille launcher row 1" in where
-    assert "QuillVille launcher: Open QUILL Cast" in where
+    assert "QuillVille launcher" not in where  # removed 2026-12-01
     assert any(place.startswith("ui/radio/local_media_window_menu.py") for place, _ in rows)
     assert any(place.startswith("ui/main_frame_weather.py") for place, _ in rows)
     assert ("core/recent_documents.py", "Alt+Shift+8") in chords

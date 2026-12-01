@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10.1" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Checks to Try With Your Screen Reader, October 2026</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -36,11 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -53,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -86,8 +91,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -111,7 +119,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -128,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -171,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -259,10 +266,9 @@ Chrome and Firefox box under “QUILL Transcribe Into Other Programs”
 below must be checked, with NVDA, JAWS and Narrator, before the 1.0.0
 packages are published. QUILL Transcribe is in
 <code>RELEASED_APPS</code> on the branch from 2026-10-16, so a build
-made now already shows it on every QuillVille menu and shows Dictate
-Here in Quill Cast and Quill Radio; that does not make the pass
-optional. The checks under “QUILL Transcribe in the Rest of the Family”
-are part of the same pass.</li>
+made now already shows Dictate Here in Quill Cast and Quill Radio; that
+does not make the pass optional. The checks under “QUILL Transcribe in
+the Rest of the Family” are part of the same pass.</li>
 </ul>
 <h2 id="still-to-do-in-the-code">Still to do in the code</h2>
 <ul>
@@ -1556,27 +1562,11 @@ checks are for the places the other apps now offer it. Use a build made
 without <code>QUILL_DEV_BUILD</code>, so you meet what the public
 will.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />In QUILL, press Alt+Q. The
-QuillVille menu reads five rows, each with its key: Open Quill Radio
-(Ctrl+Alt+Shift+F7), Open Quill Weather (F8), Open Quill Converter (F9),
-Open Quill Inkwell (F10) and Open QUILL Transcribe (Ctrl+Alt+Shift+F11).
-Press T: QUILL Transcribe opens, or comes to the front.</label></li>
-<li><label><input type="checkbox" />In Quill Radio, Alt+Q reads four
-rows, ending with Open QUILL Transcribe (Ctrl+Alt+Shift+F10); there is
-no Inkwell row.</label></li>
-<li><label><input type="checkbox" />In Quill Weather, Quill Converter
-(Alt+U) and Quill Inkwell, the last row is Open QUILL Transcribe on
-Ctrl+Alt+Shift+F11. In QUILL Transcribe’s own menu the five rows are
-QUILL, Radio, Weather, Converter and Inkwell, and it does not list
-itself.</label></li>
-<li><label><input type="checkbox" />The tray menus of Quill Radio, Quill
-Weather and Quill Inkwell read Open QUILL Transcribe after the other
-Open rows.</label></li>
-<li><label><input type="checkbox" />On a computer without QUILL
-Transcribe, a portable copy of QUILL: Alt+Q, T asks whether to download
-it. Before 1 November 2026 there is nothing to download, so after Yes
-you hear that it could not be fetched and are offered the download page.
-Nothing is downloaded until you say Yes.</label></li>
+<li><label><input type="checkbox" />No app has a QuillVille menu
+(removed 2026-12-01): the menu bars of QUILL, Quill Radio, Quill
+Weather, Quill Converter, Quill Inkwell and QUILL Transcribe have none,
+and the tray menus of Quill Radio, Quill Weather and Quill Inkwell list
+no other app.</label></li>
 <li><label><input type="checkbox" />In Quill Cast and Quill Radio, Edit
 reads Dictate Here, Ctrl+F11. On a computer without QUILL Transcribe,
 Ctrl+F11 in Search Stations says “Dictate Here needs QUILL Transcribe,
@@ -2218,10 +2208,8 @@ first.</li>
 words.</li>
 </ol>
 <ul class="task-list">
-<li><p><label><input type="checkbox" />All seven with
-NVDA.</label></p></li>
-<li><p><label><input type="checkbox" />All seven with
-JAWS.</label></p></li>
+<li><label><input type="checkbox" />All seven with NVDA.</label></li>
+<li><label><input type="checkbox" />All seven with JAWS.</label></li>
 </ul>
 <h3
 id="word-level-review-ai-retries-the-note-line-cue-and-browse-m-and-f-2026-10-17">Word-level
@@ -2389,12 +2377,10 @@ mark two rows with period and press Delete: one question, then “Deleted
 rows can be marked.</li>
 </ol>
 <ul class="task-list">
-<li><p><label><input type="checkbox" />All seven with
-NVDA.</label></p></li>
-<li><p><label><input type="checkbox" />All seven with
-JAWS.</label></p></li>
-<li><p><label><input type="checkbox" />Checks 2, 4 and 7 with
-Narrator.</label></p></li>
+<li><label><input type="checkbox" />All seven with NVDA.</label></li>
+<li><label><input type="checkbox" />All seven with JAWS.</label></li>
+<li><label><input type="checkbox" />Checks 2, 4 and 7 with
+Narrator.</label></li>
 </ul>
 <h2
 id="choose-your-ai-which-ai-and-ai-usage-quill-and-quill-lite-codexmd-10a-2026-10-31">Choose
@@ -2436,12 +2422,12 @@ line says “Asking … about this document.” Each reply is spoken and
 brailled.</li>
 </ol>
 <ul class="task-list">
-<li><p><label><input type="checkbox" />All ten with NVDA, in both
-editors.</label></p></li>
-<li><p><label><input type="checkbox" />All ten with JAWS, in both
-editors.</label></p></li>
-<li><p><label><input type="checkbox" />Checks 1, 3, 5 and 8 with
-Narrator.</label></p></li>
+<li><label><input type="checkbox" />All ten with NVDA, in both
+editors.</label></li>
+<li><label><input type="checkbox" />All ten with JAWS, in both
+editors.</label></li>
+<li><label><input type="checkbox" />Checks 1, 3, 5 and 8 with
+Narrator.</label></li>
 </ul>
 <h2
 id="github-copilot-codex-own-key-tasks-plan-options-and-do-a-document-task-quill-and-quill-lite-codexmd-10a12-10a13-62-2026-11-01">GitHub
@@ -2499,12 +2485,12 @@ and you hear “Stopped. …” once. Escape in the window closes it and stops
 a task.</li>
 </ol>
 <ul class="task-list">
-<li><p><label><input type="checkbox" />All eleven with NVDA, in both
-editors.</label></p></li>
-<li><p><label><input type="checkbox" />All eleven with JAWS, in both
-editors.</label></p></li>
-<li><p><label><input type="checkbox" />Checks 2, 3, 9 and 10 with
-Narrator.</label></p></li>
+<li><label><input type="checkbox" />All eleven with NVDA, in both
+editors.</label></li>
+<li><label><input type="checkbox" />All eleven with JAWS, in both
+editors.</label></li>
+<li><label><input type="checkbox" />Checks 2, 3, 9 and 10 with
+Narrator.</label></li>
 </ul>
 <h2
 id="choose-your-ai-ask-and-pictures-quill-radio-and-quill-cast-codexmd-phase-3-2026-11-01">Choose
