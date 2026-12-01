@@ -146,3 +146,42 @@ def test_launch_app_swallows_spawn_errors(monkeypatch) -> None:
 
     monkeypatch.setattr("subprocess.Popen", _boom)
     assert app_launcher.launch_app("weather") is False  # error -> False, not a crash
+
+
+def test_a_sibling_does_not_inherit_the_fault_handler_or_our_identity(monkeypatch) -> None:
+    """Open Quill Radio from Quill Weather's tray did nothing (2026-12-01).
+
+    The native launcher sets PYTHONFAULTHANDLER=1 for the app it starts. A
+    sibling spawned detached has no stderr, and with nowhere to write the
+    interpreter exits 1 before any QUILL code runs, so the sibling silently
+    never appeared.
+    """
+    monkeypatch.setattr(sys, "frozen", False, raising=False)
+    monkeypatch.setenv("PYTHONFAULTHANDLER", "1")
+    monkeypatch.setenv("QUILL_PRODUCT_NAME", "QuillWeather")
+    monkeypatch.setenv("QUILL_PRODUCT_DISPLAY", "Quill Weather")
+    monkeypatch.setenv("QUILL_PRODUCT_VERSION", "3.0.0")
+    monkeypatch.setenv("QUILL_PORTABLE", "1")
+    spawned: dict = {}
+
+    class _FakePopen:
+        def __init__(self, argv, **kwargs):
+            spawned.update(kwargs)
+
+    monkeypatch.setattr("subprocess.Popen", _FakePopen)
+    assert app_launcher.launch_app("radio") is True
+    env = spawned["env"]
+    for name in (
+        "PYTHONFAULTHANDLER",
+        "QUILL_PRODUCT_NAME",
+        "QUILL_PRODUCT_DISPLAY",
+        "QUILL_PRODUCT_VERSION",
+    ):
+        assert name not in env
+    assert env["QUILL_PORTABLE"] == "1"  # a portable family stays portable
+
+
+def test_sibling_environment_leaves_the_caller_environment_alone() -> None:
+    base = {"PYTHONFAULTHANDLER": "1", "PATH": "x"}
+    assert app_launcher.sibling_environment(base) == {"PATH": "x"}
+    assert base == {"PYTHONFAULTHANDLER": "1", "PATH": "x"}
