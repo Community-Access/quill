@@ -53,7 +53,9 @@ def setup_fault_handler() -> Path:
     handle = dump_file.open("a", encoding="utf-8")
     _OPEN_HANDLES.append(handle)
     faulthandler.enable(file=handle, all_threads=True)
-    faulthandler.dump_traceback_later(30, repeat=True, file=handle, exit=False)
+    # No dump_traceback_later(repeat=True): it wrote every thread's stack every
+    # 30 s for the whole session into a log nothing prunes (review #2497). A hang
+    # is the wx heartbeat watchdog's job; a crash is faulthandler.enable's.
     return dump_file
 
 

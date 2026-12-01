@@ -18,6 +18,8 @@ which prints an updated ``CONTRIBUTORS`` tuple to paste back here (requires the
 
 from __future__ import annotations
 
+from quill.core.net_read import read_capped
+
 # (display name, GitHub profile URL), human contributors only, most
 # contributions first. Generated from the GitHub contributors API.
 # elettrona (Elena Brescacin, the Italian translation, PR #826) is listed
@@ -68,7 +70,7 @@ def fetch_contributors() -> tuple[tuple[str, str], ...]:
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(request, timeout=15, context=verified_ssl_context()) as response:  # noqa: S310 - fixed GitHub host
-        payload = json.loads(response.read().decode("utf-8"))
+        payload = json.loads(read_capped(response).decode("utf-8"))
 
     contributors: list[tuple[str, str]] = []
     for entry in payload:

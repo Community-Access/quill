@@ -32,6 +32,7 @@ from pathlib import Path
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.net_read import read_capped
 from quill.core.paths import app_data_dir
 
 ProgressCallback = Callable[[float, str], None]
@@ -167,7 +168,7 @@ def _fetch_node_zip_url(timeout_seconds: float) -> tuple[str, str]:
         with urllib.request.urlopen(  # noqa: S310 - HTTPS: _SHASUMS_URL is a hardcoded constant
             req, timeout=timeout_seconds, context=context
         ) as response:
-            shasums_text = response.read().decode("utf-8", errors="replace")
+            shasums_text = read_capped(response).decode("utf-8", errors="replace")
     except Exception as exc:  # noqa: BLE001
         raise NodeInstallError(f"Could not fetch the Node.js release index: {exc}") from exc
     return _resolve_zip_url_from_shasums(shasums_text)

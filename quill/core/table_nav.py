@@ -28,7 +28,7 @@ from dataclasses import dataclass
 #: At least one dash: a row of empty cells ("|  |  |") is pipes and spaces too,
 #: and until 2026-10-25 it was skipped as a separator, so every blank row of a
 #: new table (or of a Word table with an empty row) was missing from the grid.
-_SEPARATOR = re.compile(r"^\s*\|?(?=.*-)[\s:\-|]+\|?\s*$")
+_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,8 +212,8 @@ def find_table_at(text: str, offset: int) -> TableGrid | None:
     rows: list[tuple[Cell, ...]] = []
     for i in range(top, bottom + 1):
         line_start, _, raw = line_bounds[i]
-        if _SEPARATOR.match(raw):
-            continue  # structural separator, not a navigable row
+        if i == top + 1 and _SEPARATOR.match(raw):
+            continue  # the separator under the header; a later dash row is data (#3102)
         row_index = len(rows)
         cells = tuple(
             Cell(row_index, col, cell_text, cell_offset)
