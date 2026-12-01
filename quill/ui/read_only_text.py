@@ -26,8 +26,9 @@ constructor fixes all of them at the source:
 - **Word-wrapped.** No horizontal scroll bar unless the caller asks for one
   (``wrap=False``) for text whose columns matter: a diff, code, a log.
 - **Named.** The accessible name goes through
-  :func:`quill.ui.accessible_names.set_accessible_name`, because the label
-  before a ``TextCtrl`` is not associated with it on Windows.
+  :func:`quill.ui.spoken_name.set_spoken_name`, which reaches the Windows
+  accessibility layer even when a caller has no visible label before the
+  ``TextCtrl``. The existing window name stays available for F1 help.
 
 ``rich`` chooses the native control. ``False`` (the default) is the plain
 multi-line EDIT control that most of these boxes already were; JAWS reads it
@@ -43,6 +44,7 @@ from typing import TYPE_CHECKING, Any
 
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dpi import dip, work_area
+from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
     import wx
@@ -135,6 +137,7 @@ def reading_field(
     style = reading_style(rich=rich, urls=urls, wrap=wrap) | extra_style
     ctrl = wx.TextCtrl(parent, value=value, style=style)
     set_accessible_name(ctrl, name)
+    set_spoken_name(ctrl, name)
     if monospace:
         font = ctrl.GetFont()
         ctrl.SetFont(wx.Font(wx.FontInfo(font.GetPointSize()).Family(wx.FONTFAMILY_TELETYPE)))

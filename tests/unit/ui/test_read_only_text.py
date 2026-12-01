@@ -46,9 +46,12 @@ def test_rich_urls_and_no_wrap_are_opt_in() -> None:
     assert unwrapped & wx.HSCROLL and not unwrapped & wx.TE_WORDWRAP
 
 
-def test_the_accessible_name_comes_from_a_visible_label(frame: Any) -> None:
+def test_the_accessible_name_is_spoken_and_keeps_the_help_name(frame: Any) -> None:
+    from quill.ui.spoken_name import spoken_name
+
     ctrl = reading_field(frame, name="&Details:")
     assert ctrl.GetName() == "Details"
+    assert spoken_name(ctrl) == "Details"
 
 
 def test_minimum_size_is_measured_in_characters_from_the_font(
