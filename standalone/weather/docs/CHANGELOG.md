@@ -27,13 +27,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   as set in that window, saved or not.
 - **The first place saved in a running Quill Weather starts the watch**, as one saved before
   launch always did, unless you had turned it off.
+- **Alert Feed Status is now Ctrl+Alt+8.** It shared Ctrl+Alt+Shift+H with File > Show and
+  Hide Key, so one of the two never answered the key.
+- **Refresh every (minutes) now works.** While Weather Now is open it refreshes on that
+  interval, quietly: it says nothing while it loads, and speaks only if the alerts change.
+- **Show detailed forecast text now works.** Clear it to hide the detail box under the
+  Forecast list.
+- **Quick Weather ends with how old the reading is** when Data age is checked (it is, by
+  default). Its alert count and the most urgent alert now follow Alert severity to show and
+  Hide these alert events, the same as Weather Now.
+- **Alert severity to show and Hide these alert events now apply to spoken alerts, sounds and
+  toasts**, as their help always said. A hidden alert stays in the alert list and in Alert
+  Feed Status.
+- **The start summary** says "every minute" and "every 2 minutes", not "every 1 minute(s)".
+- **Weather History says when a long range was cut.** A range over 366 days, or reaching
+  before 1940 or past today, now begins by saying what was left out.
+- **Wording:** nothing says Weather is US-only any more, and the hourly forecast help no
+  longer promises wind in each row.
+- **F1 help** on every check box in Settings.
 
 ### Alerts you can trust
 
 #### Alert Feed Status, and "no alerts" is never confused with "could not reach the service"
 
 - A failed check is never treated as "no alerts". It does not clear the alerts you already had and never says all clear. If checks keep failing for about ten minutes (sooner while an alert is active), Quill Weather says once, "Quill Weather cannot reach the National Weather Service. Alerts may be missing. The last successful check was at 3:12 PM, and it found no alerts." It repeats only after about half an hour of still failing, and says once when it recovers. The background check shows the same as a notification, and the tray tooltip shows the state. When monitoring starts, a place that could not be checked is named as unchecked rather than counted as clear.
-- **Weather menu > Alert Feed Status** (Ctrl+Alt+Shift+H) is a report, with Copy, of how the alert feed is doing for each place you watch: the state, the last successful check, the last attempt, what went wrong in plain words, and the last alerts the service provided, marked last known when they are old. It also lists the data feeds behind history, the next few hours, pollen and sea conditions. In Safe Mode it says network checks are off, not that the service is unreachable.
+- **Weather menu > Alert Feed Status** (Ctrl+Alt+8) is a report, with Copy, of how the alert feed is doing for each place you watch: the state, the last successful check, the last attempt, what went wrong in plain words, and the last alerts the service provided, marked last known when they are old. It also lists the data feeds behind history, the next few hours, pollen and sea conditions. In Safe Mode it says network checks are off, not that the service is unreachable.
 - The File > Show and Hide Key item shows the same chord until issue 3920 is fixed; use the Weather menu to be sure of reaching Alert Feed Status.
 
 #### Alert Choices: which places and which alerts

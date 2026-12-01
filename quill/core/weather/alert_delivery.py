@@ -9,12 +9,33 @@ and keep it in the alert list. Nothing is dropped.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import time
 
 from quill.core.weather.alert_rules import AlertChoices, Decision, Delivery, decide
 from quill.core.weather.models import WeatherAlert
 from quill.core.weather.monitor import MonitorState, MonitorUpdate
+
+#: Whether an alert clears the user's Settings filters (alert severity to show,
+#: hidden events): ``WeatherSettings.alert_passes`` applied to one alert.
+SettingsFilter = Callable[[WeatherAlert], bool]
+
+
+def _decide(
+    alert: WeatherAlert,
+    place_id: str,
+    choices: AlertChoices,
+    at: time | None,
+    silenced: str,
+    passes: SettingsFilter | None,
+) -> Decision:
+    """``decide``, after the Settings filters: an alert the user's severity floor
+    or hidden-events list excludes is held back from speech and sound exactly as
+    it is hidden from Weather Now, and stays in the list."""
+    if passes is not None and not passes(alert):
+        return Decision(alert, Delivery.LIST, hidden=True, reason="your Settings alert filters")
+    return decide(alert, place_id, choices, at, silenced)
 
 
 @dataclass(slots=True)
@@ -55,9 +76,12 @@ def hidden_ids(
     choices: AlertChoices,
     at: time | None,
     silenced: str = "",
+    passes: SettingsFilter | None = None,
 ) -> set[str]:
     """Ids of the active alerts the choices would hold back right now."""
-    return {a.id for a in current if a.id and decide(a, place_id, choices, at, silenced).hidden}
+    return {
+        a.id for a in current if a.id and _decide(a, place_id, choices, at, silenced, passes).hidden
+    }
 
 
 def plan_poll(
@@ -68,10 +92,11 @@ def plan_poll(
     choices: AlertChoices,
     at: time | None,
     silenced: str = "",
+    passes: SettingsFilter | None = None,
 ) -> PollPlan:
     """Decide each alert of a successful poll. Never called for a failed one."""
     plan = PollPlan()
-    decisions = {a.id: decide(a, place_id, choices, at, silenced) for a in current if a.id}
+    decisions = {a.id: _decide(a, place_id, choices, at, silenced, passes) for a in current if a.id}
     told_now = {i for i, d in decisions.items() if not d.hidden}
     plan.active_told = len(told_now)
     plan.hidden = [d for d in decisions.values() if d.hidden]

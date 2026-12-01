@@ -64,9 +64,8 @@ Quill Weather is built to keep running.
 
   There is no key until you choose one. To choose it:
 
-  1. Open **File > Show and Hide Key...**. (Its menu row shows Ctrl+Alt+Shift+H,
-     but Alert Feed Status currently answers that chord instead -- a known
-     problem being fixed -- so use the menu: Alt+F, then H.)
+  1. Open **File > Show and Hide Key...**. (Its menu row shows Ctrl+Alt+Shift+H, and the
+     chord opens it.)
   2. In the **Show and Hide Key** window, type the key into the **Key** box, for
      example Ctrl+Alt+Shift+K, or press **Record Key...** (Alt+R), press the
      combination, and it is written into the box. Leave the box empty for no key.
@@ -180,11 +179,10 @@ Silence from a weather watcher can mean two very different things: there are no
 alerts, or Quill Weather could not reach the National Weather Service. Quill
 Weather tells them apart, and it never says all clear after a check that failed.
 
-- **Weather menu > Alert Feed Status...** (Ctrl+Alt+Shift+H) first says one
+- **Weather menu > Alert Feed Status...** (Ctrl+Alt+8) first says one
   sentence, such as "The alert feed is working. The last successful check was at
   3:12 PM, and it found no alerts.", then opens an **Alert Feed Status** window with
-  a read-only report. File > Show and Hide Key currently shows the same chord, so if
-  the key does not open the report, use the Weather menu (Alt+W, then F).
+  a read-only report.
   To read it:
   1. Open the report. Focus is in the report box, which you read with the arrow
      keys.
@@ -1500,7 +1498,7 @@ network. Alert Choices has a button that runs the same test.
 
 ### Alert Feed Status
 
-**Weather > Alert Feed Status...** (**Ctrl+Alt+Shift+H**) says a one-sentence
+**Weather > Alert Feed Status...** (**Ctrl+Alt+8**) says a one-sentence
 state of the alert feed and opens the **Alert Feed Status** report: a read-only
 box you read with the arrow keys, with **Copy** (Alt+C) and **Close**. It lists,
 for each watched place, whether alerts could be reached, the last successful
@@ -1509,10 +1507,8 @@ provided (marked last known when old); the places not watched and why; the alert
 service for each place; and a **Data feeds** section for the Open-Meteo,
 RCC-ACIS, National Weather Service and storm-center services you have used (Weather
 History, Past Date, Around Me, pollen, sea and the Forecast Sources). It works in
-Safe Mode, where it says that network requests are off. The chord
-Ctrl+Alt+Shift+H is at present also claimed by File > Show and Hide Key in the
-Quill Weather app (a known problem, being fixed), so the menu item is the sure
-route until that is fixed.
+Safe Mode, where it says that network requests are off. Its chord is Ctrl+Alt+8;
+Ctrl+Alt+Shift+H belongs to File > Show and Hide Key.
 
 ### The Quill Weather app -- alerts even when everything else is closed
 

@@ -3,7 +3,7 @@
 With no saved place, the window opened on Open Weather Center and spoke "Add a
 weather location to begin monitoring." as it was being built, where the
 screen reader's own reading of the window cut it, and it named no key and
-did not say that finding a place uses the internet and covers US places only.
+did not say that finding a place uses the internet.
 Now a line above the buttons, shown while there is no place, says so with the
 live key and takes launch focus; the first place hides it, and focus goes to
 Open Weather Center as before.
@@ -21,7 +21,7 @@ __all__ = ["ADD_LOCATION", "build", "focus_initial", "line_text", "refresh", "sa
 ADD_LOCATION = NextAction(
     "Add Location",
     "weather.add_location",
-    "finds a US place by ZIP code, city or address, over the internet",
+    "finds a place anywhere in the world by ZIP code, city or address, over the internet",
     key="Alt+A",
 )
 

@@ -28,6 +28,58 @@ _SEVERITY_LABELS = {
 }
 
 
+#: What F1 says on each current-conditions check box in Settings.
+DETAIL_HELP: dict[str, str] = {
+    "show_feels_like": (
+        "Include the feels-like temperature (heat index or wind chill) in Weather "
+        "Now's current conditions. It appears only when the station reports one."
+    ),
+    "show_humidity": ("Include the relative humidity, as a percent, in current conditions."),
+    "show_dew_point": (
+        "Include the dew point in current conditions. The higher it is, the muggier the air feels."
+    ),
+    "show_wind": ("Include the wind direction, speed and any gusts in current conditions."),
+    "show_cloud_cover": (
+        "Include how much of the sky is covered by cloud, as a percent, in current conditions."
+    ),
+    "show_pressure": ("Include the barometric pressure in current conditions."),
+    "show_visibility": ("Include how far you can see, in miles, in current conditions."),
+    "show_precip_chance": ("Include today's chance of precipitation in current conditions."),
+    "show_sunrise_sunset": ("Include today's sunrise and sunset times in current conditions."),
+    "show_moon": (
+        "Include the moon's phase, how much of it is lit, and moonrise and moonset in "
+        "current conditions."
+    ),
+    "show_uv_index": ("Include today's ultraviolet index and how careful to be in the sun."),
+    "show_air_quality": (
+        "Include the air quality index and its category, such as Good or Unhealthy, "
+        "in current conditions."
+    ),
+    "show_local_time": (
+        "Start current conditions with the time where the weather is, the time where "
+        "you are, and when the reading was checked."
+    ),
+    "show_rain_soon": (
+        "Say when rain or snow is about to start at this place within the next few hours."
+    ),
+    "show_glance_ahead": (
+        "Add a short summary of the next four hours: how the temperature, sky and "
+        "rain chance are heading."
+    ),
+    "show_daylight_change": (
+        "Say whether today has more or less daylight than yesterday, and by how much."
+    ),
+    "show_pollen": (
+        "Include pollen counts. Pollen is available only for places in Europe; "
+        "elsewhere this has no effect."
+    ),
+    "show_marine": (
+        "Include sea conditions, such as wave height. Available only for coastal "
+        "places that have marine data."
+    ),
+}
+
+
 class WeatherSettingsDialog:
     def __init__(
         self,
@@ -121,7 +173,7 @@ class WeatherSettingsDialog:
         set_accessible_name(self._hourly_hours, "Hourly forecast length in hours, 0 turns it off")
         self._hourly_hours.SetHelpText(
             "How many hours the Weather Center's Hourly forecast covers, up "
-            "to 48 -- one line per hour with temperature, sky, and wind. "
+            "to 48 -- one line per hour with temperature, sky, and chance of rain. "
             "0 removes the hourly section entirely."
         )
         grid.Add(self._hourly_hours, 0)
@@ -144,9 +196,10 @@ class WeatherSettingsDialog:
         set_accessible_name(self._refresh, "Auto-refresh interval in minutes")
         self._refresh.SetHelpText(
             "How many minutes pass between automatic re-fetches of the "
-            "weather data, 1 to 180. A shorter interval is fresher; the "
-            "default of 15 is plenty for observations that update about "
-            "hourly."
+            "weather data while the Weather Center is open, 1 to 180. A "
+            "shorter interval is fresher; the default of 15 is plenty for "
+            "observations that update about hourly. The refresh is quiet: it "
+            "speaks only if the alerts change."
         )
         grid.Add(self._refresh, 0)
 
@@ -154,15 +207,26 @@ class WeatherSettingsDialog:
 
         # checkboxes
         self._detailed = self._check(
-            root, "Show &detailed forecast text", settings.show_detailed_forecast
+            root,
+            "Show &detailed forecast text",
+            settings.show_detailed_forecast,
+            "Show the box under the Forecast list that holds the full detailed "
+            "forecast for the highlighted period. Clear it to hide that box; the "
+            "one-line forecast for each period stays.",
         )
         self._announce_open = self._check(
             root,
             "&Announce the summary when Weather Now opens",
             settings.announce_alert_count_on_open,
+            "Say a short summary when Weather Now opens or refreshes: the place, "
+            "how many alerts are active, and the temperature and sky.",
         )
         self._refresh_open = self._check(
-            root, "Refresh auto&matically when Weather Now opens", settings.refresh_on_open
+            root,
+            "Refresh auto&matically when Weather Now opens",
+            settings.refresh_on_open,
+            "Fetch fresh weather as soon as Weather Now opens. Clear it to open "
+            "with nothing loaded until you press Refresh.",
         )
 
         root.Add(
@@ -197,7 +261,9 @@ class WeatherSettingsDialog:
             ("show_pollen", "Pollen (Europe only)"),
             ("show_marine", "Sea conditions (coastal places only)"),
         ):
-            self._detail_checks[attr] = self._check(root, text, getattr(settings, attr))
+            self._detail_checks[attr] = self._check(
+                root, text, getattr(settings, attr), DETAIL_HELP[attr]
+            )
 
         root.Add(
             wx.StaticText(panel, label="Quick Weather line includes:"),
@@ -206,18 +272,46 @@ class WeatherSettingsDialog:
             12,
         )
         self._q_feels = self._check(
-            root, "Feels-li&ke temperature", settings.quick_include_feels_like
+            root,
+            "Feels-li&ke temperature",
+            settings.quick_include_feels_like,
+            "Add the feels-like temperature to the Quick Weather line.",
         )
-        self._q_wind = self._check(root, "Wi&nd", settings.quick_include_wind)
-        self._q_humidity = self._check(root, "Humidity", settings.quick_include_humidity)
+        self._q_wind = self._check(
+            root,
+            "Wi&nd",
+            settings.quick_include_wind,
+            "Add the wind direction, speed and gusts to the Quick Weather line.",
+        )
+        self._q_humidity = self._check(
+            root,
+            "Humidity",
+            settings.quick_include_humidity,
+            "Add the relative humidity to the Quick Weather line.",
+        )
         self._q_alerts = self._check(
-            root, "Active alert &count", settings.quick_include_alert_count
+            root,
+            "Active alert &count",
+            settings.quick_include_alert_count,
+            "Add how many alerts are active, and the most urgent one, to the "
+            "Quick Weather line. The count follows Alert severity to show and "
+            "Hide these alert events, as Weather Now does.",
         )
-        self._q_age = self._check(root, "Data a&ge", settings.quick_include_data_age)
+        self._q_age = self._check(
+            root,
+            "Data a&ge",
+            settings.quick_include_data_age,
+            "End the Quick Weather line with how old the reading is, such as "
+            "12 minutes old, so you know how much to trust it.",
+        )
 
         # -- alert sound --
         self._alert_sound = self._check(
-            root, "Pla&y a sound when a new alert is announced", settings.alert_sound_enabled
+            root,
+            "Pla&y a sound when a new alert is announced",
+            settings.alert_sound_enabled,
+            "Play a sound as well when the alert watch announces a new alert. "
+            "The alert is still shown and spoken when this is off.",
         )
         sound_row = wx.BoxSizer(wx.HORIZONTAL)
         sound_row.Add(
@@ -327,8 +421,10 @@ class WeatherSettingsDialog:
             self.dialog.SetSize(size.GetWidth() + dip(self.dialog, 24), cap)
         ok.Bind(wx.EVT_BUTTON, lambda _e: self._save())
 
-    def _check(self, sizer: Any, text: str, value: bool) -> Any:
-        box = self._wx.CheckBox(self._body, label=text)
+    def _check(self, sizer: Any, text: str, value: bool, help_text: str) -> Any:
+        wx = self._wx
+        box = wx.CheckBox(self._body, label=text)
+        box.SetHelpText(help_text)
         box.SetValue(value)
         sizer.Add(box, 0, self._wx.LEFT | self._wx.TOP, 12)
         return box

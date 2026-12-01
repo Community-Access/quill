@@ -10,6 +10,8 @@ never drift apart.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from quill.core.weather.models import CurrentConditions, DailyOutlook, WeatherReport
 from quill.core.weather.settings import WeatherSettings
 
@@ -369,9 +371,40 @@ def current_conditions_line(current: CurrentConditions, settings: WeatherSetting
     return ", ".join(parts) if parts else "No current observation is available."
 
 
-def quick_weather_line(report: WeatherReport, settings: WeatherSettings) -> str:
+def reading_age_phrase(report: WeatherReport, now: datetime | None = None) -> str:
+    """How old the reading is, in words ('' when the report carries no time).
+
+    Uses the station's own observation time when there is one, else when the
+    report was fetched. Under 90 seconds is "just now", as the local-time line
+    says."""
+    from datetime import UTC
+
+    stamp = (report.current.observed_at if report.current else "") or report.retrieved_at
+    if not stamp:
+        return ""
+    try:
+        taken = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if taken.tzinfo is None:
+        taken = taken.replace(tzinfo=UTC)
+    moment = now or datetime.now(UTC)
+    seconds = max(0.0, (moment - taken).total_seconds())
+    if seconds < 90:
+        return "This reading is from just now."
+    minutes = round(seconds / 60)
+    if minutes < 60:
+        return f"This reading is {minutes} minutes old."
+    hours = round(minutes / 60)
+    return f"This reading is {hours} hour{'' if hours == 1 else 's'} old."
+
+
+def quick_weather_line(
+    report: WeatherReport, settings: WeatherSettings, now: datetime | None = None
+) -> str:
     """The one-line Quick Weather summary (PRD 6.2), composed per the user's
-    include-toggles -- friendly and fully spoken."""
+    include-toggles -- friendly and fully spoken. The alert count follows the
+    same severity floor and hidden events as Weather Now."""
     place = report.location.label
     bits: list[str] = [f"Here is the weather for {place}."]
     current = report.current
@@ -393,16 +426,20 @@ def quick_weather_line(report: WeatherReport, settings: WeatherSettings) -> str:
     if settings.quick_include_humidity and current and current.humidity_percent is not None:
         bits.append(f"The humidity is {int(current.humidity_percent)} percent.")
     if settings.quick_include_alert_count:
-        count = report.active_alert_count
+        shown = filtered_alerts(report, settings)
+        count = len(shown)
         if count == 0:
             bits.append("There are no active alerts.")
         else:
             verb = "is" if count == 1 else "are"
             plural = "" if count == 1 else "s"
             bits.append(
-                f"There {verb} {count} active alert{plural}. "
-                f"The most urgent is a {report.alerts[0].event}."
+                f"There {verb} {count} active alert{plural}. The most urgent is a {shown[0].event}."
             )
+    if settings.quick_include_data_age:
+        age = reading_age_phrase(report, now)
+        if age:
+            bits.append(age)
     return " ".join(bits)
 
 

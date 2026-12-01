@@ -112,7 +112,12 @@ class MonitorConfig:
         if not self.fast_when_active:
             return f"Checking {base}"
         secs = self.fast_interval_seconds
-        fast = f"every {secs} seconds" if secs % 60 else f"every {secs // 60} minute(s)"
+        if secs % 60:
+            fast = f"every {secs} seconds"
+        elif secs == 60:
+            fast = "every minute"
+        else:
+            fast = f"every {secs // 60} minutes"
         return f"Checking {base}, or {fast} while an alert is active"
 
 

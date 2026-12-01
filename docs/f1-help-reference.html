@@ -5275,16 +5275,17 @@ reaching past the week the period forecast covers. 0 removes the outlook
 section entirely.</li>
 <li><code>self._hourly_hours</code>: How many hours the Weather Center’s
 Hourly forecast covers, up to 48 – one line per hour with temperature,
-sky, and wind. 0 removes the hourly section entirely.</li>
+sky, and chance of rain. 0 removes the hourly section entirely.</li>
 <li><code>self._severity</code>: The least severe alert worth showing
 you. Show all alerts (the default) includes everything the weather
 service issues; each step up hides the tiers below it, so Extreme only
 keeps just the worst. Hidden alerts are filtered from the Weather Center
 and from spoken announcements alike.</li>
 <li><code>self._refresh</code>: How many minutes pass between automatic
-re-fetches of the weather data, 1 to 180. A shorter interval is fresher;
-the default of 15 is plenty for observations that update about
-hourly.</li>
+re-fetches of the weather data while the Weather Center is open, 1 to
+180. A shorter interval is fresher; the default of 15 is plenty for
+observations that update about hourly. The refresh is quiet: it speaks
+only if the alerts change.</li>
 <li><code>self._alert_sound_path</code>: The sound file that plays when
 a new alert is announced – read-only; use Choose to pick a different
 .wav file. It reads (default chime) when no file of your own is
@@ -5361,8 +5362,8 @@ appear.</li>
 period highlighted in the list above, with abbreviations spelled out for
 speech. Read-only and copyable; it follows the list selection.</li>
 <li><code>self._hourly_list</code>: Hour-by-hour forecast, one line per
-hour with time, temperature, sky, and wind. Settings chooses how many
-hours it covers, up to 48, or turns the section off.</li>
+hour with time, temperature, sky, and chance of rain. Settings chooses
+how many hours it covers, up to 48, or turns the section off.</li>
 <li><code>self._hourly_detail</code>: The highlighted hour’s line as
 read-only, copyable text that wraps instead of scrolling off the edge.
 It follows the hourly list’s selection.</li>
