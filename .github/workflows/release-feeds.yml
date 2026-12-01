@@ -19,6 +19,10 @@ on:
         description: "Optional: exact version and build to list on Beta (for example 3.0.0+1)"
         type: string
         default: ""
+      pause_app:
+        description: "Optional: withdraw every update offer for this app while a replacement is prepared"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ concurrency:
 env:
   LIST_APP: ${{ inputs.list_app }}
   LIST_VERSION: ${{ inputs.list_version }}
+  PAUSE_APP: ${{ inputs.pause_app }}
 
 jobs:
   preflight:
@@ -48,6 +53,7 @@ jobs:
       - name: Validate optional listing inputs
         run: |
           python -c 'import os; from quill.core.release_catalog import BY_KEY; from quill.core.versioning import ReleaseVersion; app=os.environ["LIST_APP"]; version=os.environ["LIST_VERSION"]; assert bool(app) == bool(version), "Supply both list_app and list_version"; assert not app or (app in BY_KEY and BY_KEY[app].channels_enabled and ReleaseVersion.parse(version).build > 0), "Name a channel-enabled app and an exact build"'
+          python -c 'import os; from quill.core.release_catalog import BY_KEY; app=os.environ["PAUSE_APP"]; assert not app or (app in BY_KEY and BY_KEY[app].channels_enabled and not os.environ["LIST_APP"]), "Pause a channel-enabled app separately from listing a build"'
       - name: Check the catalogue and migration plan
         if: ${{ inputs.list_version == '' }}
         env:
@@ -109,6 +115,23 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' > release-notes.txt
           python scripts/publish_release.py --app "$LIST_APP" --version "$LIST_VERSION" \
             --channel beta --existing --keep-superseded --notes-file release-notes.txt
+      - name: Withdraw update offers for the paused app and sign the result
+        if: ${{ inputs.pause_app != '' }}
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import UTC, datetime
+          from quill.core.updater.feed_publish import revoke
+          from quill.tools import release_feed as rf
+          feed = rf.load_feed(os.environ["PAUSE_APP"])
+          for release in tuple(feed.releases):
+              if not release.revoked:
+                  feed = revoke(feed, release.version, reason="Update offers paused by the repository owner pending a replacement build.", now=datetime.now(UTC))
+          rf.write_feed(feed, seed=rf.read_seed(None))
+          print(f"Paused update offers for {feed.app}; sequence {feed.sequence}.")
+          PY
       - name: Verify every feed and the signed index
         run: python scripts/feed_tool.py verify
       - name: Open the signed feed pull request
