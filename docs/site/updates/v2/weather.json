@@ -2,15 +2,11 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 2,
-  "generated_at": "2026-12-01T22:34:31Z",
-  "expires_at": "2027-03-01T22:34:31Z",
+  "sequence": 3,
+  "generated_at": "2026-12-01T23:37:00Z",
+  "expires_at": "2027-03-01T23:37:00Z",
   "security_floor": "",
-  "channels": {
-    "beta": {
-      "current": "3.0.0+1"
-    }
-  },
+  "channels": {},
   "releases": [
     {
       "version": "3.0.0+1",
@@ -56,8 +52,8 @@
       "can_roll_back_to": [],
       "min_safe_downgrade": "",
       "min_upgrade_from": "",
-      "revoked": false,
-      "revoked_reason": "",
+      "revoked": true,
+      "revoked_reason": "Update offers paused by the repository owner pending a replacement build.",
       "replacement": "",
       "advisories": []
     }
