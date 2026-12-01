@@ -23,7 +23,6 @@ from quill.core.assistant_ai import (
     default_host_for_provider,
     default_model_for_provider,
     filter_model_names,
-    list_assistant_models,
     load_assistant_api_key,
     load_assistant_connection_settings,
     load_provider_model,
@@ -44,9 +43,11 @@ from quill.core.assistant_ai import (
 from quill.core.commands import CommandRegistry
 from quill.core.features import FeatureManager
 from quill.core.python_sandbox import PythonSandboxResult, run_python_sandbox
+from quill.ui.ai_connection_offload import discover_models, verify_connection
 from quill.ui.ai_diff_review_dialog import DiffReviewDialog  # noqa: F401 - re-export
 from quill.ui.dialog_contract import (
     apply_modal_ids,
+    dialog_alive,
     set_accessible_name,
     show_message_box,
     show_modal_dialog,
@@ -846,7 +847,16 @@ class AIHubDialog:
     def _on_verify(self, _event: object) -> None:
         self._settings = load_assistant_connection_settings()
         self._api_key = load_assistant_api_key()
-        ok, message = verify_assistant_connection(self._settings, self._api_key)
+        self.status.SetLabel("Verifying the connection...")
+        verify_connection(
+            self._settings,
+            self._api_key,
+            self._finish_verify,
+            announce=self._announce,
+            alive=lambda: dialog_alive(self.dialog),
+        )
+
+    def _finish_verify(self, ok: bool, message: str) -> None:
         self.status.SetLabel(message)
         self._refresh_summary(verification=message)
         self._announce(message)
@@ -858,33 +868,20 @@ class AIHubDialog:
     def _on_list_models(self, _event: object) -> None:
         self._settings = load_assistant_connection_settings()
         self._api_key = load_assistant_api_key()
-        models, error = list_assistant_models(self._settings, self._api_key)
-        if error is not None:
-            self.status.SetLabel(error)
-            show_message_box(
-                error,
-                "AI Hub Models",
-                self._wx.ICON_WARNING | self._wx.OK,
-                self.dialog,
-                announce=self._announce,
-            )
-            return
-        if not models:
-            message = "No models were returned by the endpoint."
-            self.status.SetLabel(message)
-            show_message_box(
-                message,
-                "AI Hub Models",
-                self._wx.ICON_INFORMATION | self._wx.OK,
-                self.dialog,
-                announce=self._announce,
-            )
-            return
-        picker = SearchableModelPickerDialog(self.dialog, models)
-        selected = picker.show_modal_and_get_selection()
-        if not selected:
-            self.status.SetLabel("Model selection cancelled.")
-            return
+        discover_models(
+            self.dialog,
+            self._wx,
+            self._settings,
+            self._api_key,
+            title="AI Hub Models",
+            empty_message="No models were returned by the endpoint.",
+            set_status=self.status.SetLabel,
+            chosen=self._model_chosen,
+            announce=self._announce,
+            alive=lambda: dialog_alive(self.dialog),
+        )
+
+    def _model_chosen(self, selected: str, _models: list[str]) -> None:
         self._settings.model = selected
         save_assistant_connection_settings(self._settings)
         self.status.SetLabel(f"Selected model: {selected}")
@@ -950,6 +947,7 @@ class AssistantConnectionDialog:
         self._api_key_revealed = False
         self.last_verification_ok: bool | None = None
         self.last_verification_message: str = "Not checked"
+        self.on_verified: Callable[[bool, str], None] | None = None
 
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(
@@ -1276,31 +1274,30 @@ class AssistantConnectionDialog:
                 message, "Model Discovery", self._wx.ICON_WARNING | self._wx.OK, self.dialog
             )
             return
-        models, error = list_assistant_models(settings, self.api_key.GetValue())
-        if error is not None:
-            self.connection_status.SetLabel(error)
-            show_message_box(
-                error, "Model Discovery", self._wx.ICON_WARNING | self._wx.OK, self.dialog
-            )
-            return
-        if not models:
-            message = "Connection succeeded, but the endpoint returned no models."
-            self.connection_status.SetLabel(message)
-            show_message_box(
-                message, "Model Discovery", self._wx.ICON_INFORMATION | self._wx.OK, self.dialog
-            )
-            return
+        discover_models(
+            self.dialog,
+            self._wx,
+            settings,
+            self.api_key.GetValue(),
+            title="Model Discovery",
+            empty_message="Connection succeeded, but the endpoint returned no models.",
+            set_status=self.connection_status.SetLabel,
+            chosen=lambda selected, models: self._model_picked(settings, selected, models),
+            alive=lambda: dialog_alive(self.dialog),
+        )
 
-        picker = SearchableModelPickerDialog(self.dialog, models)
-        selected = picker.show_modal_and_get_selection()
-        if selected:
-            self._set_model_choices(
-                self._model_choices_for_provider(settings.provider) + list(models),
-                preferred=selected,
-            )
-            self.connection_status.SetLabel(f"Selected model: {selected}")
-        else:
-            self.connection_status.SetLabel("Model selection cancelled.")
+    def _model_picked(
+        self, settings: AssistantConnectionSettings, selected: str, models: list[str]
+    ) -> None:
+        self._set_model_choices(
+            self._model_choices_for_provider(settings.provider) + list(models), preferred=selected
+        )
+        self.connection_status.SetLabel(f"Selected model: {selected}")
+
+    def _record_verification(self, ok: bool, message: str) -> None:
+        self.last_verification_ok, self.last_verification_message = ok, message
+        if self.on_verified is not None:
+            self.on_verified(ok, message)
 
     def _on_recommend_model(self, _event: object) -> None:
         settings = self._current_settings()
@@ -1431,10 +1428,11 @@ class AssistantConnectionDialog:
             # Persist per-provider (key + default model) and make it active so the
             # generation path uses it immediately.
             set_active_provider(settings, api_key)
-            ok, message = verify_assistant_connection(settings, api_key)
-            self.last_verification_ok = ok
-            self.last_verification_message = message
-            self.connection_status.SetLabel(message)
+            # Off-thread: the dialog is gone before a slow endpoint answers, so the
+            # outcome goes to on_verified, not to a label that no longer exists.
+            self.last_verification_ok = False
+            self.last_verification_message = "Checking the connection..."
+            verify_connection(settings, api_key, self._record_verification)
 
             # Save vision prompt library settings, onto the window's own copy
             from quill.core.live_settings import change_and_save

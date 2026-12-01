@@ -127,40 +127,23 @@ class ImageAltMixin:
     def _run_vision_describe(
         self, conn: object, api_key: str, path: Path, prompt: str
     ) -> tuple[str | None, str | None]:
-        """Run the blocking describe_image call on a worker thread with progress."""
-        import threading
-
+        """Run the blocking describe_image call on a worker, behind a cancellable progress."""
         from quill.core.ai.vision import describe_image as _describe
+        from quill.ui.cancellable_progress import run_cancellable
 
-        wx = self._wx
-        outcome: dict[str, tuple[str | None, str | None]] = {}
-
-        def _worker() -> None:
-            try:
-                outcome["result"] = _describe(conn, api_key, path, prompt=prompt)
-            except Exception as exc:  # pragma: no cover - network/runtime guard
-                outcome["result"] = (None, f"AI description failed: {exc}")
-
-        # GATE-40-OK below: one-shot describe with its own modal progress; the
-        # outcome dict is polled on the UI thread and the dialog is the cancel.
-        thread = threading.Thread(target=_worker, daemon=True)  # GATE-40-OK: see above
-        progress = wx.ProgressDialog(
+        self._announce("Asking AI to describe this image")
+        result, error, cancelled = run_cancellable(
+            self._wx,
+            self.frame,
             "Describing image",
             "Asking AI to describe this image...",
-            maximum=100,
-            parent=self.frame,
-            style=wx.PD_APP_MODAL | wx.PD_ELAPSED_TIME,
+            lambda: _describe(conn, api_key, path, prompt=prompt),
         )
-        try:
-            thread.start()
-            while thread.is_alive():
-                progress.Pulse()
-                wx.MilliSleep(80)
-                wx.SafeYield(self.frame, onlyIfNeeded=True)
-            thread.join(timeout=1.0)
-        finally:
-            progress.Destroy()
-        return outcome.get("result", (None, "AI description did not complete."))
+        if cancelled:
+            return None, "Image description cancelled."
+        if error is not None:
+            return None, f"AI description failed: {error}"
+        return result
 
     def describe_image_at_cursor(self) -> None:
         text = self.editor.GetValue()
