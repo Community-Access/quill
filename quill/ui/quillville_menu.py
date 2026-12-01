@@ -52,12 +52,13 @@ QUILLVILLE_APP_ORDER: tuple[str, ...] = (
     "transcribe",
 )
 
-#: The siblings a tray menu offers, a shorter list than the menu bar's: the
-#: three apps that have always been there, and QUILL Transcribe (2026-11-01),
-#: whose own home is the tray -- a listener who reaches for dictation from the
-#: notification area should find it beside the others. Gated like the menu bar
-#: (:func:`is_app_released`), so a public build never offers an unreleased app.
-TRAY_APP_ORDER: tuple[str, ...] = ("quill", "radio", "weather", "transcribe")
+#: The siblings a tray menu offers, a shorter list than the menu bar's: Quill
+#: Radio and Quill Weather, the two apps that live in the tray and reach for each
+#: other (NOAA Weather Radio). QUILL and QUILL Transcribe left the tray menus on
+#: 2026-12-01 (Jeff): the menu bar's QuillVille menu still lists every app.
+#: Gated like the menu bar (:func:`is_app_released`), so a public build never
+#: offers an unreleased app.
+TRAY_APP_ORDER: tuple[str, ...] = ("radio", "weather")
 
 #: ``RELEASED_APPS`` is re-exported from ``quill.core.app_launcher`` (the single
 #: source of truth). Gating uses :func:`is_app_released`, which also honors a

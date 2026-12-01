@@ -380,7 +380,9 @@ class AppShellFrame(
         taskbar_icon = wx.adv.TaskBarIcon()
         icon = self._app_icon or wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
         taskbar_icon.SetIcon(icon, tooltip)
-        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda _e: self._restore_from_tray())
+        # One click restores (2026-12-01: only a double click did).
+        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_UP, lambda _e: self._on_tray_left_click())
+        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda _e: self._on_tray_left_click())
         taskbar_icon.Bind(
             wx.adv.EVT_TASKBAR_RIGHT_UP, lambda _e: self._on_tray_right_click(build_menu)
         )
@@ -505,14 +507,17 @@ class AppShellFrame(
             pass
 
     def _restore_from_tray(self) -> None:
-        self.frame.Show()
-        self.frame.Iconize(False)
-        self.frame.Raise()
+        from quill.ui.tray_restore import restore_window
+
+        restore_window(self.frame, getattr(self, "_focus_initial_control", None))
+
+    def _on_tray_left_click(self) -> None:
+        wx.CallAfter(self._restore_from_tray)  # after the shell's notification returns
 
     def _append_sibling_app_tray_items(self, menu: wx.Menu, *, exclude: str) -> None:
-        """Add 'Open QUILL / Quill Radio / Quill Weather / QUILL Transcribe' items
-        (``quillville_menu.TRAY_APP_ORDER``, released apps only) so the sibling
-        apps are always one click apart -- each opens in its own window and tray.
+        """Add the 'Open Quill Radio / Quill Weather' items
+        (``quillville_menu.TRAY_APP_ORDER``, released apps only) so the tray
+        apps are one click apart -- each opens in its own window and tray.
         ``exclude`` is this app's own key, which is left off the list."""
         from quill.ui.quillville_menu import append_sibling_items
 
