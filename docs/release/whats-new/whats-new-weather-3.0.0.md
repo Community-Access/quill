@@ -2,16 +2,15 @@
 
 Quill Weather 3.0.0 is its first public release. It tells "no alerts" apart from "could not reach the service", lets you choose which places and alerts you hear about, and covers Canada, Norway and Europe as well as the United States.
 
-## The forecast, first
+## Easier everyday use
 
-- The main window is a readable weather report with a Location chooser (Alt+L). Ctrl+Page Up and Ctrl+Page Down switch places; Ctrl+Comma opens Settings. Settings are named groups, and you choose whether startup shows the report, the Weather Center or the tray.
-- Quick Weather now speaks a result or explains why it could not get one, even from the tray. Read-only answers, F1 help, tutorials and update details have room to read line by line.
-- One click on the tray icon restores the window with focus, and starting Weather a second time returns to the running copy. The QuillVille cross-app menu, open-app keys and tray links to other apps are removed; the NOAA Weather Radio hand-off remains.
-- A bare US ZIP search lists real postcodes first and identifies the country. First-run Ask opens Choose Your AI, signs in once and saves a recommended model before the first question.
+- The main window is a readable forecast with Location (Alt+L). Ctrl+Comma opens grouped Settings; choose the report, Weather Center or tray at startup. Quick Weather speaks a result or plain-language failure, even from the tray.
+- One click on the tray icon restores focus; a second launch returns to the running app. ZIP search lists real US postcodes first. First-run Ask opens Choose Your AI, signs in once and saves a model.
+- Help, answers, tutorials and update details have larger named reading fields. Cross-app menus, tray links and open-app keys are gone; the NOAA Weather Radio hand-off remains.
 
-## Alerts you have not heard yet
+## Alerts missed while closed
 
-- An alert already in effect when Weather starts is shown if Weather has never told you about it. The Weather Alert window also opens for new alerts while Weather is in the tray, with the issuer's complete text in a large read-only field. Previous, Next, Copy and Close are available; Escape closes it without stopping the watch. Previously told alerts are named in the start summary instead of opening again. Test Alert lets you rehearse the same window.
+- An untold active alert opens the Weather Alert window at startup or from the tray, with the issuer's full text, Previous, Next, Copy and Close. Escape closes it without stopping the watch. Previously told alerts are named in the start summary. Test Alert uses the same window.
 
 ## Alerts you can trust
 
