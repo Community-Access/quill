@@ -142,3 +142,52 @@ def test_the_size_note_never_prices_and_warns_only_when_true() -> None:
     assert "read at once" not in big
     huge = size_note("word " * 200_000, "gpt-6", free_limit_tokens=1500)
     assert "read at once" in huge
+
+
+class _NewAccount(_Account):
+    """A first sign-in: no model saved yet."""
+
+    def __init__(self) -> None:
+        super().__init__(model="")
+        self.saved: list[str] = []
+
+    def set_model(self, model: str) -> None:
+        self.saved.append(model)
+        self.model = model
+
+
+def test_no_saved_model_uses_and_saves_the_recommended_one(sent, monkeypatch) -> None:
+    """MODELS_FAILED promises "The recommended model is used"; this keeps it."""
+    from quill.core.ai import chatgpt_client
+    from quill.core.ai.chatgpt_client import ChatGptModel
+
+    listed: list[str] = []
+
+    def list_models(token: str, **_k: Any) -> list[ChatGptModel]:
+        listed.append(token)
+        return [ChatGptModel("gpt-first", "GPT First"), ChatGptModel("gpt-second", "GPT Second")]
+
+    monkeypatch.setattr(chatgpt_client, "list_models", list_models)
+    account = _NewAccount()
+
+    ask_with_chatgpt(account, "ask", "Hello")
+    ask_with_chatgpt(account, "ask", "Again")
+
+    assert [call["model"] for call in sent] == ["gpt-first", "gpt-first"]
+    assert account.saved == ["gpt-first"]
+    assert listed == ["tok"], "the list is read once; the saved model does the rest"
+
+
+def test_an_unreadable_model_list_keeps_the_no_model_sentence(sent, monkeypatch) -> None:
+    from quill.core.ai import chatgpt_client
+
+    def list_models(_token: str, **_k: Any) -> list[Any]:
+        raise OSError("offline")
+
+    monkeypatch.setattr(chatgpt_client, "list_models", list_models)
+    account = _NewAccount()
+
+    ask_with_chatgpt(account, "ask", "Hello")
+
+    assert sent[0]["model"] == ""  # chatgpt_client.respond then says "No model is chosen"
+    assert account.saved == []

@@ -50,6 +50,7 @@ from quill.core.ai.app_ask_context import (
 from quill.core.ai.family_prompt_catalogue import QuickPrompt, labelled
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.hosted_ai_chat import AiChatFrame, _direct_service, _talk_to_it
+from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD
 
 __all__ = [
@@ -291,9 +292,13 @@ def open_app_ask(
     """Open (or raise) an app's Ask from its ``HostedAiMixin`` adapter.
 
     The same readiness rules as the editors' Ask: the area, the agreement where
-    the free AI is concerned, a connection in use that can do text, and the
-    free AI's Connect step when this computer is not connected yet.
+    the free AI is concerned, and a connection in use that can do text. When the
+    free AI is in use and this computer is not connected yet, Choose Your AI
+    opens on its row first -- before QUILL's agreement, which is only about the
+    free AI and is asked by that row's Connect if that is the AI chosen.
     """
+    if choose_first(host):
+        return
     if not host._ai_ready() or not host._ai_capable("text"):
         return
     already = getattr(host, "_ai_windows", {}).get("ask")
@@ -308,7 +313,7 @@ def open_app_ask(
             "This computer is not connected to QUILL's free AI. Choose Your AI "
             "connects it, or chooses another."
         )
-        host._ai_open_connect()
+        host._ai_open_connect()  # an app that stores no choice yet
         return
     service.refresh_limits()
     store = app_sessions_folder(host, app)

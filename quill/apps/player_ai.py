@@ -145,7 +145,7 @@ class PlayerAiFeaturesMixin:
         if recap_actions.is_protected(ctx.book_key):
             self._announce(recap_actions.BARD_REFUSAL)  # type: ignore[attr-defined]
             return
-        if not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
             return
         title = CHAPTER_SUMMARY_TITLE if kind == "chapter" else RECAP_TITLE
         service = recap_actions.recap_service()

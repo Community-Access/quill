@@ -151,7 +151,7 @@ class ConverterAiFeaturesMixin:
         if not self._entries:  # type: ignore[attr-defined]
             self._announce("The queue is empty. Add files first, then ask.")  # type: ignore[attr-defined]
             return
-        if not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
             return
         device = self._converter_ask_device()
         if device is None:

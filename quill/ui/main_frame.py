@@ -10604,7 +10604,7 @@ class MainFrame(
             from quill.ui.chosen_route_sender import install
 
             install(self)
-        if not self._ai_ready() or not self._ai_capable(capability):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable(capability):
             return None
         return chosen_route.route_settings(), ""
 
