@@ -258,6 +258,13 @@ class _MenuHost:
     def _show_message_box(self, *_a) -> None:
         pass
 
+    def _menu_label(self, title: str, command_id: str) -> str:
+        """AppShellFrame's: the label plus the Weather app's default key."""
+        from quill.core.app_keymaps import APP_KEYMAPS
+
+        binding = APP_KEYMAPS["weather"].get(command_id)
+        return f"{title}\t{binding}" if binding else title
+
 
 def test_weather_menu_appends_with_expected_items(app) -> None:
     from quill.ui.main_frame_weather import WeatherMixin

@@ -135,7 +135,7 @@ Quick Weather speaks a summary of your primary place without opening a window --
    - You should hear: There is 1 active alert. The most urgent is an Excessive Heat Warning.
 
 3. **Decide what the line says.** Settings has a Quick Weather line includes section: feels-like, wind, humidity, the active-alert count and the data age can each be switched on or off. Humidity is off until you switch it on; data age, such as This reading is 12 minutes old, is on. A one-line answer that takes eight seconds to speak is not a quick answer.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: Each check box read with its state as you reach it, then, on Save: Weather settings saved.
 
 4. **Jump straight to the alerts instead.** Active Alerts opens the Weather Center with focus already on the alerts list, which is the fewest keystrokes between you and the official text of a warning.
@@ -204,7 +204,7 @@ See and hear exactly what a real warning will be like, at a moment of your choos
    - You should hear: Nothing: this is the promise behind the button.
 
 4. **Try it again after changing the sound.** This is also the right way to audition an alert sound: change it in Settings, come back and test, and hear it in the exact form a real alert will use, repeats included. The test plays the Severe sound; the Test Alert button inside Alert Choices plays the sound for the sample alert you picked.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: Your chosen sound, the number of times you asked for.
 
 Rehearse once when you set the app up, and again any time you change the sound or the severity filter.
@@ -222,7 +222,7 @@ Severity, event names, the sound and how often it repeats -- the four settings t
    - You should hear: The Alert Choices window opens on its Which alerts page. The three lessons after this one go through it.
 
 2. **Open Settings.** Four things here decide what an alert costs you. Everything else in this window is about how the weather reads; this is about how it interrupts. The window scrolls, and Save and Cancel stay at the bottom.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: The Weather Settings window opens on the units.
 
 3. **Set the severity floor.** Alert severity to show: Show all alerts, Minor and above, Moderate and above, Severe and above, or Extreme only. Somewhere on the coast a Small Craft Advisory is news; two hundred miles inland it is noise, and the app cannot know which you are. This floor holds back the speech, sound and tray notice, and leaves the alert out of the Weather Center's list; Alert Feed Status still lists it.
@@ -554,7 +554,7 @@ Hear whether rain or snow is about to start, how the next four hours look, and w
    - You should hear: 10 hours 15 minutes of daylight today, 2 minutes less than yesterday.
 
 5. **Choose which lines the Weather Center carries.** Settings has three check boxes -- Rain or snow starting soon, The next four hours at a glance, and Daylight today against yesterday -- all checked at first. They decide which of these lines end your Weather Center reading. The Next Few Hours command always says all three.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: Each box and its state as you reach it.
 
 6. **Know what a failure sounds like.** If the forecast service cannot be reached, it says so and that this is not the same as no data. A missing line is never a silent all clear.
@@ -628,7 +628,7 @@ Hear the pollen count in Europe and the state of the sea on the coast, and know 
    - You should hear: Nothing: this is why an inland place says nothing about the sea.
 
 2. **Check they are switched on.** Settings has Pollen (Europe only) and Sea conditions (coastal places only), both checked at first, among the current conditions details. Uncheck one to drop it from every reading.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: Each box and its state as you reach it.
 
 3. **Read them in the Weather Center.** Open the Weather Center. Pollen and Sea are sentences at the end of Current conditions, after the other extras.
@@ -701,7 +701,7 @@ Read the hour-by-hour forecast, choose how many hours it covers, and find the mo
    - You should hear: 4 PM: 77 degrees Fahrenheit, partly cloudy. 20 percent chance of precipitation.
 
 3. **Choose how many hours.** In Settings, Hourly forecast (hours, 0 = off) takes 0 to 48, 24 at first. At 0 the list and its box disappear. After saving, press Refresh to fetch the new length.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: The number as you change it, then Weather settings saved.
 
 4. **Find the moon in the daily outlook.** Each line of Daily outlook (extended), Alt+O, includes that day's moon phase and how full it is, and moonrise and moonset, after the sunrise and sunset.
@@ -753,7 +753,7 @@ Units, how much forecast, and which details are in the paragraph -- the settings
 *5 steps, about 5 minutes.*
 
 1. **Open Settings and start with units.** Temperature in Fahrenheit or Celsius; wind in miles per hour, kilometres per hour, knots or metres per second. Set these first, because every other number in the app is read in them. Settings is one long window that scrolls, with Save and Cancel always at the bottom.
-   - Keys: Ctrl+Alt+Shift+F
+   - Keys: Ctrl+,
    - You should hear: Each unit read back as you reach it.
 
 2. **Decide how much forecast you want.** Forecast periods to show (1 to 14), extended daily outlook in days (0 to 16) and hourly forecast in hours (0 to 48). Setting the outlook or the hourly forecast to 0 turns that list off entirely rather than leaving an empty control to arrow past.
@@ -811,7 +811,7 @@ Hear wind in the unit your own forecaster uses, know why your first place chose 
    - You should hear: After you add the place: Wind is shown in meters per second for this country. Nothing is said when the unit stays as it was.
 
 2. **Open Settings and look at Wind unit.** Wind unit offers mph, km/h, kts and m/s, which are miles per hour, kilometres per hour, knots and metres per second. It applies everywhere wind is spoken: the Weather Center, the hourly forecast, Quick Weather and Next Few Hours.
-   - Keys: Ctrl+Alt+Shift+F, Alt+W
+   - Keys: Ctrl+,, Alt+W
    - You should hear: Wind speed unit, and its current value.
 
 3. **Choose your own and keep it.** Pick a unit and press Save. Choosing one, even the one already showing, ends the country default for good: a later place in another country never changes it. Wind unit is in Settings whenever you want to change it again.

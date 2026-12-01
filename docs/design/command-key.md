@@ -954,7 +954,7 @@ Never by sentence in Studio: `record_discard`, `record_emergency_stop`, `record_
 | `weather.now`, `quick`, `alerts` | Ctrl+Shift+W, Ctrl+Shift+Q, Ctrl+Shift+Alt+A | Weather now; short version; any alerts | No |
 | `weather.monitor_toggle`, `monitor_pause`, `test_alert` | Ctrl+Alt+Shift+M, Ctrl+Alt+Shift+P, Ctrl+Alt+Shift+T | Alerts on or off; "pause alerts for an hour"; test | No |
 | `weather.noaa_listen` | Ctrl+Alt+N | NOAA weather radio (when installed) | No |
-| `weather.add_location`, `weather.settings` | Ctrl+Alt+Shift+L, Ctrl+Alt+Shift+F | Add a place (typed in the dialog); settings | No |
+| `weather.add_location`, `weather.settings` | Ctrl+Alt+Shift+L, Ctrl+, | Add a place (typed in the dialog); settings | No |
 
 Never by sentence in Weather: `weather.noaa_update`. Locations are matched locally, never sent.
 

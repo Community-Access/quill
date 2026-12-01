@@ -23,7 +23,10 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.quick": "Ctrl+Shift+Q",
     "weather.alerts": "Ctrl+Shift+Alt+A",
     "weather.add_location": "Ctrl+Alt+Shift+L",
-    "weather.settings": "Ctrl+Alt+Shift+F",
+    # Settings on Ctrl+, -- the key that opens settings in every app in the
+    # family (qc.md X-01). It was Ctrl+Alt+Shift+F until 2026-12-01. Free on
+    # this bar, and only Quill Weather builds the Weather menu now.
+    "weather.settings": "Ctrl+,",
     "weather.test_alert": "Ctrl+Alt+Shift+T",
     # Alert Feed Status. Not H: the shared Show and Hide Key item in the File menu owns
     # Ctrl+Alt+Shift+H in every app, and a chord claimed twice in one menu bar means one of
