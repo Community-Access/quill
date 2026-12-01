@@ -1,6 +1,16 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.0. This is Quill Weather's first public release. The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is nothing to update from. Help > About shows the exact build you have.*
+*Version 3.0.0 (build 1), Quill Weather's first public release. Earlier 2.x and 3.0.0 Dev downloads were development previews. Help > About shows the exact build you have.*
+
+## Updating a development preview
+
+The November 28, 29 and 30 previews use the same signed feed format and can select the matching 3.0.0 installer or portable ZIP with **Help > Check for Updates** (Ctrl+Alt+U). The first signed listing is on Beta: previews on Dev or Beta can receive it; copies set to Stable can use the direct downloads while Stable feed promotion awaits its screen-reader sign-off. **Help > Release Channel** shows your current channel.
+
+The actual updater code shipped in all three previews was checked, and its portable data preservation, failed-start rollback and installer helper were exercised in disposable folders. This is verification of the update mechanism, not a screen-reader sign-off of the Weather application.
+
+**For the November 28 and 29 previews, update manually if your Windows user name or Weather folder contains accented or other non-English characters.** Their helper predates the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run one update at a time.
+
+For a manual installed update, close Weather and run the new installer over the same installation. For a manual portable update, back up the whole old folder, extract the new ZIP into a new folder, and copy your existing `data` folder into the new `QuillWeather` folder before starting it. Check your places, settings and alert choices before discarding the old copy. [Downloads, release notes and checksums](https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.1).
 
 Quill Weather watches the sky for you and speaks up when it matters. It is built for screen-reader use: every report is plain text you can read with the arrow keys, every command has a key and a name in the Command Palette, and everything it says also reaches a braille display.
 
@@ -62,7 +72,7 @@ The AI menu (Alt+I) does nothing until you use it.
 
 ## Two complete editions
 
-- **The installer** runs per user with no administrator prompt and includes the runtime it needs. **The portable ZIP** keeps settings and places in its own `data` folder and runs fully offline. Neither downloads anything on first launch.
+- **The installer** runs per user with no administrator prompt and includes the runtime it needs. **The portable ZIP** keeps settings and places in its own `data` folder. Both include the program and runtime; weather reports and alerts need an internet connection.
 - **Check for Updates** offers a portable copy the portable ZIP and an installed copy the installer.
 - A portable copy never adds a Windows startup entry or a background task; install Weather to use those two Windows features.
 - Text stays sharp at 125, 150 and 200 percent display scaling, and Weather has its own sun-and-cloud icon.
