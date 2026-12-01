@@ -67,7 +67,10 @@ OFF_MENU_KEYS: tuple[tuple[str, str, str], ...] = (
     # Search menu it no longer has (it is Go), and sent two windows to Alt+S.
     ("Every window", "Alt+S", "The Station menu"),
     ("Browse Stations", "Alt+B", "This window's Browse menu"),
-    ("Find Stations", "Alt+G", "This window's Go menu"),
+    ("Find Stations", "Alt+R", "This window's Radio menu"),
+    # Its Stop button owns S, so its Station menu moved to A (see
+    # station_browser_dialog._build_surface_menu_bar).
+    ("Find Stations", "Alt+A", "Station menu here, not Alt+S"),
     ("Player", "Alt+P", "This window's Player menu"),
     ("Favorites Manager", "Alt+F", "This window's Favorites menu"),
     ("Recordings", "Alt+R", "This window's Recordings menu"),

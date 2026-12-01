@@ -94,6 +94,7 @@ def install(
     menu_bar: Any,
     wx: Any,
     skip: tuple[str, ...] = (),
+    title: str = "&Station",
 ) -> list[Any]:
     """Append a **&Station** menu to *menu_bar*, bound on *win*.
 
@@ -121,5 +122,5 @@ def install(
         ids.append(item_id)
     if not ids:
         return []
-    menu_bar.Append(menu, "&Station")
+    menu_bar.Append(menu, title)
     return ids

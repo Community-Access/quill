@@ -68,7 +68,10 @@ def _shared_sources() -> str:
     implemented there is implemented for both apps at once. That neutrality is
     asserted below rather than trusted -- it is the reason a verb can be
     honoured in Cast with no ``podcast_*`` method of its own."""
-    return _text("quill/ui/radio/bounded_playback_ui.py")
+    # Speed and Skip Silence live in bounded_speed_ui, re-exported from here.
+    return _text("quill/ui/radio/bounded_playback_ui.py") + _text(
+        "quill/ui/radio/bounded_speed_ui.py"
+    )
 
 
 @pytest.mark.parametrize("command", tc.COMMANDS, ids=lambda c: c.id)

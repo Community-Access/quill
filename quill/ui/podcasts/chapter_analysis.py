@@ -184,18 +184,20 @@ def _review(
     from quill.ui.podcasts.chapter_review_dialog import ChapterReviewDialog
 
     player = ChapterPreviewPlayer(audio_path)
-    dialog = ChapterReviewDialog(
-        host.frame,
-        episode_title=str(getattr(episode, "title", "") or "This episode"),
-        chapters=chapters,
-        total_ms=total_ms,
-        preview_seconds=preview_seconds,
-        summary=describe(answer),
-        play_range=player.play_range if player.is_available else None,
-        stop_preview=player.stop,
-        announce_cb=getattr(host, "_announce", None),
-    )
     try:
+        # Built inside the try: a constructor failure must still close the
+        # preview player, or its handle stays open for the session.
+        dialog = ChapterReviewDialog(
+            host.frame,
+            episode_title=str(getattr(episode, "title", "") or "This episode"),
+            chapters=chapters,
+            total_ms=total_ms,
+            preview_seconds=preview_seconds,
+            summary=describe(answer),
+            play_range=player.play_range if player.is_available else None,
+            stop_preview=player.stop,
+            announce_cb=getattr(host, "_announce", None),
+        )
         # The review dialog runs its own modal contract (label, OK/Cancel ids)
         # and answers with the chapters kept. Handing the wrapper to
         # host._show_modal_dialog was the #1616 crash shape: no label, a

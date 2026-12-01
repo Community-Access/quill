@@ -455,7 +455,7 @@ class ChapterListWindow:
     ) -> None:
         item = menu.Append(wx.ID_ANY, label)
         item.Enable(enabled)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: handler(), item)
+        menu.Bind(wx.EVT_MENU, lambda _e: handler(), item)
 
     def _on_close_event(self, event: Any) -> None:
         self._timer.Stop()

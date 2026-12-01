@@ -83,6 +83,13 @@ def run_test(
     while process.poll() is None:
         if stop.is_set() or time.monotonic() > deadline:
             process.terminate()
+            # Let it let go of the file, so a stopped run's folder can be removed.
+            wait = getattr(process, "wait", None)
+            if callable(wait):
+                try:
+                    wait(timeout=5)
+                except Exception:  # noqa: BLE001 - a stuck process is the OS's to reap
+                    pass
             break
         time.sleep(0.2)
     return time.monotonic() - began
@@ -233,6 +240,10 @@ class TestRecordingControls:
                 error: BaseException | None = None
             except BaseException as exc:  # noqa: BLE001 - said on the UI thread
                 outcome, error = None, exc
+            if stop.is_set():
+                # Stopped, or the window closed first: "Nothing was kept" must be
+                # true, and close() cannot remove a folder ffmpeg still held open.
+                shutil.rmtree(folder, ignore_errors=True)
             wx.CallAfter(self._finished, stop, name, fmt, kbps, fingerprint, outcome, error)
 
         threading.Thread(  # GATE-40-OK: one 30-second ffmpeg run; Stop terminates it
@@ -302,9 +313,21 @@ class TestRecordingControls:
         self._playing = True
         self.hear_button.SetLabel("Stop &Hearing")
         length = _seconds_of(wav) or float(TEST_SECONDS)
-        wx.CallLater(int(length * 1000) + 300, self._sound_ended, wav)
+        self._cancel_end_timer()
+        self._end_timer = wx.CallLater(int(length * 1000) + 300, self._sound_ended, wav)
+
+    def _cancel_end_timer(self) -> None:
+        """A stale timer must not reset the label and state of a newer playback."""
+        timer = getattr(self, "_end_timer", None)
+        self._end_timer = None
+        if timer is not None:
+            try:
+                timer.Stop()
+            except RuntimeError:
+                pass  # already fired, or the window is gone
 
     def _sound_ended(self, _wav: Path) -> None:
+        self._end_timer = None
         if self._playing:
             self._playing = False
             try:
@@ -316,6 +339,7 @@ class TestRecordingControls:
         if not self._playing:
             return
         self._playing = False
+        self._cancel_end_timer()
         try:
             import winsound
 
@@ -338,6 +362,7 @@ class TestRecordingControls:
         if self._stop is not None:
             self._stop.set()
             self._stop = None
+        self._cancel_end_timer()
         if self._playing:
             try:
                 import winsound

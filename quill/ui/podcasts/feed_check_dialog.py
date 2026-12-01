@@ -332,10 +332,10 @@ class FeedCheckWindow:
         menu.Enable(find_id, self._can_find(row))
         menu.Enable(schedule_id, not row.is_local and self._change_schedule is not None)
         menu.Enable(copy_id, bool(row.feed_url))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_retry(), id=retry_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_find_new_feed(), id=find_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_change_schedule(), id=schedule_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_copy(), id=copy_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_retry(), id=retry_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_find_new_feed(), id=find_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_change_schedule(), id=schedule_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_copy(), id=copy_id)
         try:
             self._list.PopupMenu(menu)
         finally:
