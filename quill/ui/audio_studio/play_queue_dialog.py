@@ -178,6 +178,18 @@ class PlayQueueDialog(wx.Dialog):
         self._persist(select=sel)
 
     def _on_clear(self, event: wx.CommandEvent) -> None:
+        count = len(self._queue.entries)
+        if count == 0:
+            return
+        # One press used to empty a queue somebody had spent time building.
+        answer = show_message_box(
+            str(_("Remove all {count} books from the play queue?")).format(count=count),
+            str(_("Clear Queue")),
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.YES:
+            return
         queue_clear(self._queue)
         self._persist()
 

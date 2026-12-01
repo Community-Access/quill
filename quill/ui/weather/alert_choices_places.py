@@ -80,7 +80,7 @@ class AlertChoicesPlaces:
             row.Add(self._button(page, label, help_text, handler), 0, wx.RIGHT, 6)
         sizer.Add(row, 0, wx.LEFT | wx.BOTTOM, 8)
 
-        self._add_label(page, sizer, "S&nooze the selected place:")
+        self._add_label(page, sizer, "Snoo&ze the selected place:")
         self._snooze = wx.Choice(page, choices=[*place_watch.SNOOZE_CHOICES, _ENDS])
         self._snooze.SetHelpText(
             "A snoozed place is still checked, but stays quiet until the snooze ends. An "
@@ -98,7 +98,7 @@ class AlertChoicesPlaces:
         )
         self._add_control(sizer, self._until, "Watch the selected place until")
         sizer.Add(
-            self._button(page, "Set watch &until", "Apply the time above.", self._apply_until),
+            self._button(page, "Set watch until", "Apply the time above.", self._apply_until),
             0,
             wx.LEFT,
             8,
@@ -115,7 +115,7 @@ class AlertChoicesPlaces:
         )
         self._add_control(sizer, self._schedule, "Schedule for the selected place")
         sizer.Add(
-            self._button(page, "Set sche&dule", "Apply the schedule above.", self._apply_schedule),
+            self._button(page, "Set schedule", "Apply the schedule above.", self._apply_schedule),
             0,
             wx.LEFT,
             8,
@@ -131,7 +131,7 @@ class AlertChoicesPlaces:
         )
         self._add_control(sizer, self._groups, "Groups for the selected place")
         sizer.Add(
-            self._button(page, "Set &groups", "Apply the groups above.", self._apply_groups),
+            self._button(page, "Set groups", "Apply the groups above.", self._apply_groups),
             0,
             wx.LEFT,
             8,
@@ -155,13 +155,13 @@ class AlertChoicesPlaces:
         grow.Add(
             self._button(
                 page,
-                "Stop watching the gro&up",
+                "Stop &watching the group",
                 "Switch off every place in the group.",
                 lambda: self._group_watch(False),
             )
         )
         sizer.Add(grow, 0, wx.LEFT | wx.BOTTOM, 8)
-        self._add_label(page, sizer, "Alert choices for the selected &place:")
+        self._add_label(page, sizer, "Alert &choices for the selected place:")
         self._place_choice = wx.Choice(
             page, choices=[_SAME, *[ar.PRESET_LABELS[p] for p in _PRESETS]]
         )

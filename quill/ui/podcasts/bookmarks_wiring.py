@@ -90,7 +90,7 @@ def _play_episode(host: Any, anchor: str, mark: MediaBookmark) -> str:
     # Started at the bookmark rather than at the stored resume point: somebody
     # who chose a bookmark chose a place, and resuming somewhere else would be
     # the app overruling the more specific instruction.
-    start_episode_playback(
+    started = start_episode_playback(
         controller,
         library,
         show,
@@ -98,6 +98,10 @@ def _play_episode(host: Any, anchor: str, mark: MediaBookmark) -> str:
         resume_ms=max(0, int(mark.position_ms)),
         announce=lambda _m: None,
     )
+    if not started:
+        return (
+            f"{episode.title} has nothing to play: it is not downloaded and has no audio address."
+        )
     return f"Playing {episode.title} from {bookmark_ops.spoken_position(mark.position_ms)}."
 
 

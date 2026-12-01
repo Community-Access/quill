@@ -42,7 +42,9 @@ def open_copy_sections(host: Any) -> None:
         # one that lets you stop it yourself.
         if player is None:
             return
-        player.seek_to(int(start_ms))
+        # The dialog says "Playing the marked section"; the panel's own timestamp
+        # on top of it was a second sentence for one action.
+        player.seek_to(int(start_ms), announce=False)
         player.play()
 
     dialog = CopySectionsDialog(

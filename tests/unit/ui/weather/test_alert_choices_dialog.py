@@ -182,3 +182,33 @@ def test_places_page_bulk_snooze_schedule_groups_and_until(app, tmp_path: Path) 
         assert "cabin" in dlg._muted
     finally:
         dlg.dialog.Destroy()
+
+
+def test_no_access_key_is_claimed_twice_on_any_page(app, tmp_path: Path) -> None:
+    """The buttons outside the pages (Preview, Test Alert) share a key space with
+    whichever page is showing; the tab labels carry no key themselves."""
+    import re
+
+    from tests.unit.ui.weather.test_weather_dialogs import _mnemonics
+
+    dlg = _make(tmp_path)
+    try:
+        save = dlg.dialog.FindWindowById(wx.ID_OK)
+        assert not re.search(r"&", save.GetLabel())  # OK/Cancel carry no access key
+        everything = _mnemonics(dlg.dialog)
+        for index in range(dlg._book.GetPageCount()):
+            # Pages never show together, so: what is outside every page, plus this page.
+            other_pages = set()
+            for other in range(dlg._book.GetPageCount()):
+                if other != index:
+                    for k, labs in _mnemonics(dlg._book.GetPage(other)).items():
+                        other_pages.update((k, lab) for lab in labs)
+            merged: dict[str, list[str]] = {}
+            for k, labs in everything.items():
+                for lab in labs:
+                    if (k, lab) not in other_pages:
+                        merged.setdefault(k, []).append(lab)
+            for key, labels in merged.items():
+                assert len(labels) == 1, (index, key, labels)
+    finally:
+        dlg.dialog.Destroy()

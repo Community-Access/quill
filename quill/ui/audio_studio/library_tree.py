@@ -166,6 +166,7 @@ class _Shape:
     def __init__(self) -> None:
         self.rows: list[tuple[object, object, str]] = []
         self._tags: dict[int, object] = {}
+        self._at: dict[int, int] = {}  # item -> its row, so a tag lands in O(1)
         self._next = 0
 
     def AddRoot(self, _label: str) -> int:  # noqa: N802 - wx shape
@@ -173,14 +174,18 @@ class _Shape:
 
     def AppendItem(self, parent: int, label: str) -> int:  # noqa: N802
         item = self._new(None)
+        self._at[item] = len(self.rows)
         self.rows.append((self._tags.get(parent), item, label))
         return item
 
     def SetItemData(self, item: int, tag: object) -> None:  # noqa: N802
         self._tags[item] = tag
-        self.rows = [
-            (parent, tag if own == item else own, label) for parent, own, label in self.rows
-        ]
+        # One row per item: rewriting the whole list for every book made a library
+        # refresh quadratic in the number of books.
+        at = self._at.get(item)
+        if at is not None:
+            parent, _own, label = self.rows[at]
+            self.rows[at] = (parent, tag, label)
 
     def ExpandAll(self) -> None:  # noqa: N802
         return None

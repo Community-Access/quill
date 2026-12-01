@@ -305,7 +305,11 @@ def test_acx_check_passes_announces_and_shows_dialog(wx_app, tmp_path, monkeypat
         def ShowModal(self):
             return wx.ID_OK
 
+        def Destroy(self):
+            pass
+
     monkeypatch.setattr(cwb, "AcxResultDialog", _CaptureDialog)
+    monkeypatch.setattr("quill.ui.dialog_contract.show_modal_dialog", lambda d, _t: d.ShowModal())
 
     announces: list[str] = []
     frame, dlg = _make(wx_app, tmp_path, announces)
@@ -340,7 +344,11 @@ def test_acx_check_failing_announces_fail(wx_app, tmp_path, monkeypatch):
         def ShowModal(self):
             return wx.ID_OK
 
+        def Destroy(self):
+            pass
+
     monkeypatch.setattr(cwb, "AcxResultDialog", _CaptureDialog)
+    monkeypatch.setattr("quill.ui.dialog_contract.show_modal_dialog", lambda d, _t: d.ShowModal())
 
     announces: list[str] = []
     frame, dlg = _make(wx_app, tmp_path, announces)
@@ -372,7 +380,11 @@ def test_acx_check_none_shows_no_measurement_dialog(wx_app, tmp_path, monkeypatc
         def ShowModal(self):
             return wx.ID_OK
 
+        def Destroy(self):
+            pass
+
     monkeypatch.setattr(cwb, "AcxResultDialog", _CaptureDialog)
+    monkeypatch.setattr("quill.ui.dialog_contract.show_modal_dialog", lambda d, _t: d.ShowModal())
 
     frame, dlg = _make(wx_app, tmp_path)
     try:

@@ -2181,7 +2181,7 @@ Control coverage: 110 audited sites (110 helped).
 - `self._location_choice`: Which saved place this whole window reports on. Choosing one makes it the primary location -- the one the alert watch and Quick Weather follow -- and fetches its weather right away. Delete removes the chosen place.
 - `self._refresh_btn`: Fetch this location's weather again right now -- alerts, conditions, and every forecast. The status line at the bottom says where the data came from and how fresh it is.
 - `self._add_btn`: Open Add Weather Location: search by ZIP code, city, county, or address and save a new place. It joins the Location chooser as soon as it is added.
-- `self._remove_btn`: Delete the place chosen in the Location list, immediately and without a confirmation. Pressing Delete in the Location list does the same.
+- `self._remove_btn`: Delete the place chosen in the Location list, after asking you to confirm (the default answer keeps it). Pressing Delete in the Location list does the same.
 - `self._settings_btn`: Open Weather Settings: units, how much forecast to show, alert filtering, refresh cadence, and the alert sound. Saved changes re-render this window immediately.
 - `self._alerts_list`: Every alert in effect for this location right now, one line each: the event, the area, and its tier. Arrowing to a row fills the read-only box below with the full official text -- headline, instructions, and timing.
 - `self._alert_detail`: The full official text of the alert highlighted in the list above: headline, severity, area, timing, instructions, and description, exactly as issued. Read-only and copyable; it follows the list selection.

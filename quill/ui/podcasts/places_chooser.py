@@ -154,6 +154,9 @@ class PlacesChooser:
             self._announce(f"{name} moved to {target + 1} of {len(visible_ids)}.")
             return
         if key == "hide":
+            if all(row.id in self._layout.hidden or row.id == entry.id for row in self._rows()):
+                self._announce("Keep at least one place shown. Cast needs somewhere to start.")
+                return
             self._layout = places_model.hide(self._layout, entry.id)
             self._fill(keep=index)
             self._announce(f"{name} hidden.")

@@ -533,8 +533,12 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
 
     def _greet(self) -> None:
         """Say the empty-state sentence once: it is not on any focusable control."""
-        if self.is_empty():
-            self._wx.CallLater(600, lambda: ui.announce(self._host, EMPTY_SENTENCE))
+        # Both timers fire after the window may have been closed (a short visit to
+        # an empty window): a destroyed window is falsy, and touching it raises.
+        if self._win and self.is_empty():
+            self._wx.CallLater(
+                600, lambda: ui.announce(self._host, EMPTY_SENTENCE) if self._win else None
+            )
 
     def _teardown(self) -> None:
         self._torn_down = True

@@ -122,9 +122,9 @@ class WeatherCenterDialog:
         )
         self._remove_btn = wx.Button(self._surface, label="Re&move Location")
         self._remove_btn.SetHelpText(
-            "Delete the place chosen in the Location list, immediately and "
-            "without a confirmation. Pressing Delete in the Location list "
-            "does the same."
+            "Delete the place chosen in the Location list, after asking "
+            "you to confirm (the default answer keeps it). Pressing Delete "
+            "in the Location list does the same."
         )
         self._settings_btn = wx.Button(self._surface, label="&Settings...")
         self._settings_btn.SetHelpText(
@@ -452,9 +452,7 @@ class WeatherCenterDialog:
         self._shown_alerts = alerts
         rows = [(a.id, _alert_list_label(a)) for a in alerts]
         at, gone = follow.fill_list(self, "alerts", self._alerts_list, rows, "No active alerts.")
-        self._alerts_label.SetLabel(
-            f"Active &Alerts ({len(alerts)}):" if alerts else "Active &Alerts (none):"
-        )
+        self._alerts_label.SetLabel(f"Act&ive Alerts ({len(alerts) or 'none'}):")
         follow.set_text(self._alert_detail, _alert_detail_text(alerts[at]) if alerts else "")
         # Skip an empty read-only field in the tab order (no alert -> no box).
         self._show_field(self._alert_detail_label, self._alert_detail, bool(alerts))
@@ -598,6 +596,8 @@ class WeatherCenterDialog:
             self._announce("There is no location to remove.")
             return
         label = location.label
+        if not follow.confirm_remove(self._wx, self._win, label, self._announce):
+            return
         self._store.remove(location.id)
         loc_store.save_locations(self._data_dir, self._store)
         self._reload_location_choice()

@@ -14,8 +14,8 @@ class _Player:
     def playhead_ms(self) -> int:
         return 7_000
 
-    def seek_to(self, ms: int) -> None:
-        self.calls.append(("seek", ms))
+    def seek_to(self, ms: int, *, announce: bool = True) -> None:
+        self.calls.append(("seek", ms) if not announce else ("seek+say", ms))
 
     def play(self) -> None:
         self.calls.append(("play",))
@@ -54,7 +54,7 @@ def test_opens_for_the_book_open_in_the_workbench(tmp_path, monkeypatch) -> None
     assert seen["source"] == book
     assert seen["playhead_ms"]() == 7_000  # the real player, not zero
     seen["play_range"](3_000, 5_000)
-    assert player.calls == [("seek", 3_000), ("play",)]
+    assert player.calls == [("seek", 3_000), ("play",)]  # the dialog speaks once, not the panel too
     assert seen["shown"]
 
 
@@ -62,3 +62,28 @@ def test_says_to_open_a_file_when_no_book_is_open() -> None:
     host = _host(None, None)
     sections_command.open_copy_sections(host)
     assert host.said == [sections_command.NOTHING_PLAYING]
+
+
+def test_adding_a_section_keeps_keyboard_focus_in_the_dialog(tmp_path, monkeypatch) -> None:
+    """Add to List clears the marks and disables itself: focus must go to the list."""
+    from tests.wx_session import shared_wx_app
+
+    shared_wx_app()
+    book = tmp_path / "book.m4b"
+    book.write_bytes(b"x")
+    pos = {"ms": 1_000}
+    dlg = sections_dialog.CopySectionsDialog(
+        None, source=book, playhead_ms=lambda: pos["ms"], announce=lambda _m: None
+    )
+    try:
+        dlg.mark_start()
+        pos["ms"] = 4_000
+        dlg.mark_end()
+        landed: list[str] = []
+        monkeypatch.setattr(dlg._wx.Window, "FindFocus", staticmethod(lambda: dlg._add_btn))
+        monkeypatch.setattr(dlg._list, "SetFocus", lambda: landed.append("list"), raising=False)
+        dlg.add_marked()
+        assert not dlg._add_btn.IsEnabled()
+        assert landed == ["list"]
+    finally:
+        dlg._dialog.Destroy()

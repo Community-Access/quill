@@ -55,4 +55,23 @@ def reveal_command(path: Path | str, *, platform: str | None = None) -> list[str
     return ["xdg-open", folder or target]
 
 
-__all__ = ["reveal_command"]
+def reveal_in_file_manager(path: Path | str, *, timeout_seconds: float = 10.0) -> None:
+    """Show *path* in the file manager through ``safe_subprocess``.
+
+    Bounded by a timeout and logged like every other child process, instead of
+    a bare ``Popen`` started on the UI thread. Explorer exits non-zero even on
+    success, so the exit code is deliberately ignored; only a failure to launch
+    raises :class:`OSError`.
+    """
+    import subprocess
+
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    try:
+        run_subprocess_safely(reveal_command(path), timeout_seconds=timeout_seconds)
+    except subprocess.TimeoutExpired:
+        # The file manager is up and simply has not exited; that is success.
+        return
+
+
+__all__ = ["reveal_command", "reveal_in_file_manager"]

@@ -85,7 +85,7 @@ class AlertChoicesPages:
 
         self._custom_box = wx.StaticBoxSizer(wx.VERTICAL, page, "Custom choices")
         inner = self._custom_box.GetStaticBox()
-        self._add_label(inner, self._custom_box, "Alert &types you want, by category:")
+        self._add_label(inner, self._custom_box, "Alert t&ypes you want, by category:")
         self._cat_list = wx.ListBox(inner, size=dip_size(inner, 260, 90))
         self._cat_list.SetHelpText(
             "The categories you will be told about. Use the chooser below to add one and "
@@ -298,7 +298,7 @@ class AlertChoicesPages:
         self._quiet_end.SetHelpText("When quiet hours end, as hours and minutes.")
         self._add_control(sizer, self._quiet_end, "Quiet hours end time")
         self._quiet_extreme = wx.CheckBox(
-            page, label="Let &Extreme alerts break through quiet hours"
+            page, label="Let Extreme alerts &break through quiet hours"
         )
         set_accessible_name(self._quiet_extreme, "Let Extreme alerts break through quiet hours")
         self._quiet_extreme.SetHelpText(

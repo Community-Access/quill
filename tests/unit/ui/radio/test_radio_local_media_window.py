@@ -318,3 +318,24 @@ def test_an_undeletable_song_log_does_not_skip_the_refresh_and_undo_offer(
     recordings_delete.remove_selected(dialog)
 
     assert refreshed == [True] and said and "Removed recording show" in said[0]
+
+
+def test_the_empty_greeting_does_nothing_once_the_window_is_gone(app, monkeypatch) -> None:
+    """The 600 ms timers fire after a short visit: a closed window must not be touched."""
+    from quill.ui.radio import local_media_window as lmw
+
+    spoken: list[str] = []
+    monkeypatch.setattr(lmw.ui, "announce", lambda _host, text: spoken.append(text))
+    later: list[object] = []
+    window = _window(_Host(LocalMediaLibrary()))
+    monkeypatch.setattr(window._wx, "CallLater", lambda _ms, fn: later.append(fn))
+    window._greet()
+    assert len(later) == 1
+    later[0]()
+    assert spoken == [lmw.EMPTY_SENTENCE]
+    window._win.Destroy()
+    window._win = None  # a destroyed window is falsy; so is a dropped one
+    spoken.clear()
+    window._greet()  # must not raise on the dead window
+    later[0]()
+    assert spoken == []
