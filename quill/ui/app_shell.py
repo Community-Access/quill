@@ -1023,7 +1023,7 @@ class AppShellFrame(
             show_message_box=self._show_message_box,
             show_modal_dialog=self._show_modal_dialog,
             submit=self._task_manager.submit,
-            close_app=self.frame.Close,
+            close_app=self._exit_application,
         )
 
     def _apply_update_and_restart(self, release: object, target: Path) -> None:
@@ -1037,7 +1037,7 @@ class AppShellFrame(
             portable=self._running_portable_build(),
             announce=self._announce,
             show_message_box=self._show_message_box,
-            close_app=self.frame.Close,
+            close_app=self._exit_application,
         )
 
     # -- calling back into full QUILL ----------------------------------------

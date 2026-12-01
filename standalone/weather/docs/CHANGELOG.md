@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [3.0.0] - Unreleased
 
-**Quill Weather 3.0.0 is the first public release.** The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is no earlier version to update from and nothing here is a change from something you had. This section is the complete record of the app, grouped by what you do with it. Each feature is described once, as it works in 3.0.0; fixes are collected under Fixes at the end.
+**Quill Weather 3.0.0** brings together the complete app, grouped by what you do with it. Earlier 2.x and development copies exist; use the migration instructions in the 3.0 release notes when updating them.
+
+### Build 2: applying updates exits completely
+
+- Immediate updates use the deliberate application Exit action, so close-to-tray cannot leave the helper waiting for Weather to finish. Failed staging keeps the app open.
+- The per-user installer and current shared helper do not force administrator elevation. The legacy shared runtime used during a 2.2.0 portable test did; it also selected Setup for a portable copy. Older copies need a one-time manual update to build 2.
+- Family tracking and remaining end-to-end verification: [#3964](https://github.com/Community-Access/quill/issues/3964). A successful download or helper-only test is not a passing real upgrade.
 
 ### Release-day Weather usability and reliability
 

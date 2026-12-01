@@ -249,13 +249,25 @@ href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="300---unreleased">[3.0.0] - Unreleased</h2>
-<p><strong>Quill Weather 3.0.0 is the first public release.</strong> The
-numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and
-were never released, so there is no earlier version to update from and
-nothing here is a change from something you had. This section is the
-complete record of the app, grouped by what you do with it. Each feature
-is described once, as it works in 3.0.0; fixes are collected under Fixes
-at the end.</p>
+<p><strong>Quill Weather 3.0.0</strong> brings together the complete
+app, grouped by what you do with it. Earlier 2.x and development copies
+exist; use the migration instructions in the 3.0 release notes when
+updating them.</p>
+<h3 id="build-2-applying-updates-exits-completely">Build 2: applying
+updates exits completely</h3>
+<ul>
+<li>Immediate updates use the deliberate application Exit action, so
+close-to-tray cannot leave the helper waiting for Weather to finish.
+Failed staging keeps the app open.</li>
+<li>The per-user installer and current shared helper do not force
+administrator elevation. The legacy shared runtime used during a 2.2.0
+portable test did; it also selected Setup for a portable copy. Older
+copies need a one-time manual update to build 2.</li>
+<li>Family tracking and remaining end-to-end verification: <a
+href="https://github.com/Community-Access/quill/issues/3964">#3964</a>.
+A successful download or helper-only test is not a passing real
+upgrade.</li>
+</ul>
 <h3 id="release-day-weather-usability-and-reliability">Release-day
 Weather usability and reliability</h3>
 <ul>
