@@ -166,7 +166,7 @@ def test_sticky_error_decision_follows_a_replaced_settings_object(monkeypatch) -
     assert shown == ["Could not save", "Later note"]
 
 
-def test_a_known_secret_never_reaches_the_trace_file(monkeypatch, tmp_path) -> None:
+def test_the_trace_file_never_holds_announced_words(monkeypatch, tmp_path) -> None:
     from quill.stability import redaction
 
     secret = "hunter2-correct-horse"
@@ -182,5 +182,6 @@ def test_a_known_secret_never_reaches_the_trace_file(monkeypatch, tmp_path) -> N
     sr_announce._close_trace_handler()
     text = trace.read_text(encoding="utf-8")
     assert secret not in text
-    assert "[SECRET]" in text
+    assert "Key is" not in text  # the file holds metadata, never the words
+    assert "length=" in text
     sr_announce.clear_transcript()

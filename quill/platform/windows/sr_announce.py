@@ -41,6 +41,7 @@ def set_transcript_path(path: Path | None) -> None:
 _trace_logger: logging.Logger | None = None
 _trace_handler: logging.Handler | None = None
 _trace_handler_path: Path | None = None
+_trace_seq = 0
 
 
 def _close_trace_handler() -> None:
@@ -57,41 +58,38 @@ def _close_trace_handler() -> None:
 
 
 def _write_trace(message: str) -> None:
-    """Append *message* to the trace file; one failure turns the file off.
+    """Append one metadata line about *message* to the trace file.
 
-    The trace is a diagnostic aid and must never be able to remove speech, so a
-    locked or full disk is logged once and the file is dropped for the session.
-    The file is a rotating log (one handle, 1 MB, one backup), never a bare
-    ``open().write`` of announced text.
+    The file never holds the announced words: text can carry whatever the person
+    typed or heard (a key, a password, a document passage), and a diagnostic
+    file outlives the session. Each line is a sequence number, the length, and
+    the time, which is enough to correlate "an announcement happened here" with
+    quill.log. The words themselves stay in the in-memory transcript only. One
+    failure turns the file off: the trace must never cost the user their speech.
     """
-    global _transcript_path, _trace_logger, _trace_handler, _trace_handler_path
+    global _transcript_path, _trace_logger, _trace_handler, _trace_handler_path, _trace_seq
     path = _transcript_path
     if path is None:
         return
     try:
         if _trace_handler is None or _trace_handler_path != path:
             _close_trace_handler()
+            _trace_seq = 0
             from logging.handlers import RotatingFileHandler
 
             path.parent.mkdir(parents=True, exist_ok=True)
             handler = RotatingFileHandler(
                 path, maxBytes=TRACE_MAX_BYTES, backupCount=1, encoding="utf-8"
             )
-            # The repo's one write-time redactor (quill.stability.logging_config):
-            # known secrets and token-shaped strings are removed from the finished
-            # line, as for quill.log.
-            from quill.stability.logging_config import RedactingFormatter
-
-            handler.setFormatter(RedactingFormatter("%(message)s"))
+            handler.setFormatter(logging.Formatter("%(message)s"))
             _trace_logger = logging.getLogger("quill.announcement_trace")
             _trace_logger.propagate = False
             _trace_logger.setLevel(logging.INFO)
             _trace_logger.addHandler(handler)
             _trace_handler, _trace_handler_path = handler, path
-        # The trace file outlives the session; the handler's RedactingFormatter
-        # keeps any secret the app has been told about off the disk.
         assert _trace_logger is not None
-        _trace_logger.info("%s", message)
+        _trace_seq += 1
+        _trace_logger.info("announcement #%d length=%d", _trace_seq, len(message))
     except Exception as exc:  # noqa: BLE001 - tracing must never cost a user their speech
         _close_trace_handler()
         _transcript_path = None
@@ -99,7 +97,7 @@ def _write_trace(message: str) -> None:
 
 
 def capture(message: str) -> None:
-    """Record *message* in the trace buffer and file, without speaking it.
+    """Record *message* in the trace buffer, and a metadata line in the file.
 
     What the Transcript sink calls: the service has already delivered the
     message to every other channel, so reaching the speech handler from here

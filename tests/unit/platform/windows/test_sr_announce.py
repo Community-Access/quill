@@ -43,4 +43,4 @@ def test_transcript_file_never_holds_a_remembered_secret(tmp_path: Path) -> None
         sr_announce.enable_transcript_capture(False)
     written = path.read_text(encoding="utf-8")
     assert "hunter2-is-my-password" not in written
-    assert "[SECRET]" in written
+    assert "Saved key" not in written  # no announced words on disk at all
