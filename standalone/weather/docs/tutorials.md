@@ -362,7 +362,7 @@ Use Alert Feed Status to tell the difference between a quiet sky and a watch tha
 *6 steps, about 6 minutes.*
 
 1. **Open Alert Feed Status.** It first says one sentence about the state of the alert feed, then opens a read-only report with Copy and Close buttons. The report is for the places being watched right now.
-   - Keys: Ctrl+Alt+Shift+H
+   - Keys: Ctrl+Alt+8
    - You should hear: A sentence, then the Alert Feed Status window with focus in the report.
 
 2. **Read the one-sentence state.** The feed is working, with the time of the last good check and how many alerts it found; the last check failed and it is trying again; it cannot reach the service so alerts may be missing; it has not checked yet; or network checks are off because of Safe Mode.
