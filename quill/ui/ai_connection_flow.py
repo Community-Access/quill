@@ -12,22 +12,26 @@ from typing import Any
 __all__ = ["open_ai_connection"]
 
 
+def _report(frame: Any, ok: bool, message: str) -> None:
+    frame._set_ai_menu_status_badge(ok, message)
+    detail = frame._compact_ai_status_detail(frame._plain_language_ai_status_detail(message))
+    outcome = "Ready." if ok else "Needs attention."
+    summary = f"Updated AI connection settings. {outcome} {detail}"
+    frame._set_status(summary)
+    frame._announce(summary)  # the check finishes after the dialog closed
+
+
 def open_ai_connection(frame: Any) -> None:
-    """Run the AI connection dialog on *frame* (a ``MainFrame``)."""
+    """Run the AI connection dialog on *frame* (a ``MainFrame``).
+
+    The connection check runs off the UI thread once the dialog closes (#3593),
+    so the outcome arrives through ``on_verified`` rather than on return.
+    """
     from quill.ui.assistant_tools import AssistantConnectionDialog
 
     dialog = AssistantConnectionDialog(frame.frame)
+    dialog.on_verified = lambda ok, message: _report(frame, ok, message)
     if dialog.show_modal():
-        frame._set_ai_menu_status_badge(
-            dialog.last_verification_ok,
-            dialog.last_verification_message,
-        )
-        detail = frame._compact_ai_status_detail(
-            frame._plain_language_ai_status_detail(dialog.last_verification_message)
-        )
-        if dialog.last_verification_ok:
-            frame._set_status(f"Updated AI connection settings. Ready. {detail}")
-        else:
-            frame._set_status(f"Updated AI connection settings. Needs attention. {detail}")
+        frame._set_status("Updated AI connection settings. Checking the connection...")
     else:
         frame._set_status("AI connection settings cancelled")

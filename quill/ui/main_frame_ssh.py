@@ -152,15 +152,38 @@ class SshEditingMixin:
             connections.remove(connection)
             self._set_status("SSH browse cancelled")
             return
-        self._ssh_open_remote_file(connection, remote_path)
+        self._ssh_fetch_remote_file(connection, remote_path)
 
     # ------------------------------------------------------------- open / save
-    def _ssh_open_remote_file(self, connection: SftpConnection, remote_path: str) -> None:
-        try:
-            data = connection.service.read_file(remote_path)
-        except Exception as error:  # noqa: BLE001
-            self._ssh_error(f"Could not read {remote_path}: {error}")
-            return
+    def _ssh_fetch_remote_file(self, connection: SftpConnection, remote_path: str) -> None:
+        """Read the remote file on a worker (a big file or slow link must not freeze QUILL)."""
+        name = Path(remote_path).name
+
+        def work(_progress: object) -> tuple[bytes | None, str]:
+            try:
+                return connection.service.read_file(remote_path), ""
+            except Exception as error:  # noqa: BLE001 - shown in the SSH error box below
+                return None, f"Could not read {remote_path}: {error}"
+
+        def landed(outcome: object) -> None:
+            data, problem = outcome  # type: ignore[misc]
+            if data is None:
+                self._ssh_error(problem)
+            else:
+                self._ssh_open_remote_file(connection, remote_path, data)
+
+        self._announce(f"Reading {name}")
+        self._run_background_task(f"Reading {name} over SSH", work, landed)
+
+    def _ssh_open_remote_file(
+        self, connection: SftpConnection, remote_path: str, data: bytes | None = None
+    ) -> None:
+        if data is None:
+            try:
+                data = connection.service.read_file(remote_path)
+            except Exception as error:  # noqa: BLE001
+                self._ssh_error(f"Could not read {remote_path}: {error}")
+                return
         text, newline = remote_to_editor(data)
         endpoint = str(getattr(connection, "endpoint", "") or f"connection-{id(connection)}")
         local_path = remote_temp_path(app_data_dir() / "ssh-temp", endpoint, remote_path)
@@ -181,19 +204,34 @@ class SshEditingMixin:
         binding = bindings.get(str(path))
         if binding is None:
             return
-        try:
-            data = editor_to_remote(self.document.text, binding.newline)
-            backup = binding.connection.service.write_file(
-                binding.remote_path, data, make_backup=True
-            )
-        except Exception as error:  # noqa: BLE001
-            self._ssh_error(f"Saved locally but could not upload to {binding.remote_path}: {error}")
-            return
-        if backup:
-            message = f"Uploaded to {binding.remote_path} (backup {Path(backup).name})"
-        else:
-            message = f"Uploaded to {binding.remote_path}"
-        self._set_status(message)
+        # Take the text now (the user may keep typing); the transfer runs on a worker.
+        data = editor_to_remote(self.document.text, binding.newline)
+        remote_path = binding.remote_path
+
+        def work(_progress: object) -> tuple[str | None, str]:
+            try:
+                backup = binding.connection.service.write_file(remote_path, data, make_backup=True)
+            except Exception as error:  # noqa: BLE001 - shown in the SSH error box below
+                return None, (
+                    f"Saved locally but could not upload to {remote_path}: {error}. "
+                    "Save again to retry the upload."
+                )
+            return backup, ""
+
+        def uploaded(outcome: object) -> None:
+            backup, problem = outcome  # type: ignore[misc]
+            if problem:
+                self._ssh_error(problem)
+                return
+            if backup:
+                message = f"Uploaded to {remote_path} (backup {Path(str(backup)).name})"
+            else:
+                message = f"Uploaded to {remote_path}"
+            self._set_status(message)
+            self._announce(message)
+
+        self._announce(f"Uploading to {remote_path}")
+        self._run_background_task(f"Uploading to {remote_path}", work, uploaded)
 
     def close_ssh_connections(self) -> None:
         """Close any open SSH connections (best effort, e.g. on app shutdown)."""

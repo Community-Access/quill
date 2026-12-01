@@ -401,3 +401,128 @@ class _FakeChoiceDialog:
 
     def __exit__(self, *exc: object) -> None:
         return None
+
+
+# ---------------------------------------------------------------------------
+# #2681: staging runs off the UI thread, refreshes the list and says the outcome
+# ---------------------------------------------------------------------------
+
+
+class _DeferredHost(_Host):
+    """A host whose background tasks wait until the test lets them run."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.pending: list[tuple[Any, Any]] = []
+
+    def _run_background_task(self, label: str, work: Any, on_success: Any, **_kw: Any) -> None:
+        self.background_tasks.append((label, work))
+        self.pending.append((work, on_success))
+
+    def drain(self) -> None:
+        pending, self.pending = self.pending, []
+        for work, on_success in pending:
+            on_success(work(lambda *_a: None))
+
+
+def test_stage_does_not_run_git_in_the_handler_and_refreshes_the_list(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    host = _DeferredHost()
+    ran: list[str] = []
+    monkeypatch.setattr(
+        "quill.core.local_git.stage_file", lambda root, path, *, runner: ran.append(path)
+    )
+    left = SimpleNamespace(path="b.txt")
+    monkeypatch.setattr(
+        "quill.core.local_git.get_status",
+        lambda root, *, runner: SimpleNamespace(changes=(left,), conflicts=()),
+    )
+    refreshed: list[Any] = []
+    dialog = SimpleNamespace(refresh=refreshed.append)
+
+    host._local_git_stage(str(tmp_path), "a.txt", dialog)
+    assert ran == [] and refreshed == []  # nothing ran in the button handler
+    host.drain()
+    assert ran == ["a.txt"] and refreshed == [[left]]
+    assert host.statuses == ["Staged a.txt"]
+    assert host.announcements == ["Staged a.txt. 1 changed file left."]
+
+
+def test_stage_all_and_unstage_refresh_too(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    host = _DeferredHost()
+    calls: list[str] = []
+    monkeypatch.setattr(
+        "quill.core.local_git.stage_all", lambda root, *, runner: calls.append("all")
+    )
+    monkeypatch.setattr(
+        "quill.core.local_git.unstage_file", lambda root, path, *, runner: calls.append(path)
+    )
+    monkeypatch.setattr(
+        "quill.core.local_git.get_status",
+        lambda root, *, runner: SimpleNamespace(changes=(), conflicts=()),
+    )
+    refreshed: list[Any] = []
+    dialog = SimpleNamespace(refresh=refreshed.append)
+    host._local_git_stage_all(str(tmp_path), dialog)
+    host._local_git_unstage(str(tmp_path), "a.txt", dialog)
+    host.drain()
+    assert calls == ["all", "a.txt"] and refreshed == [[], []]
+    assert host.announcements[0] == "Staged all changes. 0 changed files left."
+
+
+def test_failed_stage_is_left_to_the_background_runner_not_the_event_loop(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from quill.core.local_git import LocalGitError
+
+    host = _DeferredHost()
+
+    def locked(root: str, path: str, *, runner: Any) -> None:
+        raise LocalGitError("index.lock exists")
+
+    monkeypatch.setattr("quill.core.local_git.stage_file", locked)
+    host._local_git_stage(str(tmp_path), "a.txt", SimpleNamespace(refresh=lambda _c: None))
+    work, _done = host.pending[0]
+    with pytest.raises(LocalGitError):
+        work(lambda *_a: None)  # raised on the worker; the runner reports it with Retry
+    assert host.statuses == []  # no false "Staged" claim
+
+
+def test_uncommitted_dialog_loads_the_diff_off_thread_and_keeps_the_latest(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.ui import off_thread
+    from quill.ui.local_git_dialogs import UncommittedChangesDialog
+    from tests.wx_session import patch_call_after
+
+    queued: list[Any] = []
+
+    class _Pool:
+        def submit(self, name: str, func: Any, *, on_success: Any, on_failure: Any) -> None:
+            queued.append((name, func, on_success))
+
+    monkeypatch.setattr(off_thread, "shared_task_manager", lambda: _Pool())
+    monkeypatch.setattr("quill.ui.local_git_dialogs.dialog_alive", lambda _d: True)
+    patch_call_after(monkeypatch)
+
+    shown = SimpleNamespace(text="")
+    shown.SetValue = lambda v: setattr(shown, "text", v)
+    fetched: list[str] = []
+    dlg = UncommittedChangesDialog.__new__(UncommittedChangesDialog)
+    dlg.dialog = object()
+    dlg._details = shown
+    dlg._latest_diff = off_thread.LatestOnly()
+    dlg._diff_provider = lambda path: fetched.append(path) or (f"head-{path}", f"work-{path}")
+    selection = {"i": 0}
+    dlg._changes = [SimpleNamespace(path="a.txt"), SimpleNamespace(path="b.txt")]
+    dlg._list = SimpleNamespace(GetFirstSelected=lambda: selection["i"])
+
+    dlg._on_select(None)
+    selection["i"] = 1
+    dlg._on_select(None)
+    assert fetched == [] and shown.text == "Loading differences..."  # handler did not block
+    for _name, func, ok in queued:
+        ok("diff", func(cancellation_token=None, operation_id="x", progress_callback=None))
+    assert fetched == ["a.txt", "b.txt"]
+    assert "b.txt" in shown.text and "a.txt" not in shown.text  # the stale one never painted

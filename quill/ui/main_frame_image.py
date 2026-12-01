@@ -419,39 +419,25 @@ class ImageCaptureMixin:
                 current_style_id, custom_prompts=custom_prompts, overrides=builtin_overrides
             )
 
-            progress_state: dict[str, object] = {"done": False, "text": None, "error": None}
+            from quill.ui.cancellable_progress import run_cancellable
 
-            def run_describe(
-                _prompt: str = active_prompt,
-                _state: dict[str, object] = progress_state,
-            ) -> None:
-                try:
-                    text, error = describe_image(connection, api_key, image_path, prompt=_prompt)
-                    _state["text"] = text
-                    _state["error"] = error
-                except Exception as exc:  # noqa: BLE001
-                    _state["error"] = str(exc)
-                finally:
-                    _state["done"] = True
-
-            worker = threading.Thread(  # GATE-40-OK: image describe worker
-                target=run_describe, name="describe-image", daemon=True
-            )
-            worker.start()
-            progress = wx.ProgressDialog(
+            self._announce("Asking the model to describe the image")
+            outcome, failure, cancelled = run_cancellable(
+                wx,
+                self.frame,
                 _TITLE,
                 "Asking the model to describe the image...",
-                maximum=100,
-                parent=self.frame,
-                style=wx.PD_APP_MODAL | wx.PD_AUTO_HIDE | wx.PD_ELAPSED_TIME,
+                lambda _p=active_prompt: describe_image(connection, api_key, image_path, prompt=_p),
             )
-            try:
-                while not progress_state["done"]:
-                    progress.Pulse("Asking the model to describe the image...")
-                    wx.MilliSleep(100)
-                worker.join()
-            finally:
-                progress.Destroy()
+            if cancelled:
+                self._set_status("Image description cancelled")
+                self._announce("Image description cancelled")
+                if fallback_description is None:
+                    return
+                outcome = (fallback_description, None)
+            elif failure is not None:
+                outcome = (None, str(failure))
+            progress_state = {"text": outcome[0], "error": outcome[1]}
 
             error = progress_state["error"]
             if error:

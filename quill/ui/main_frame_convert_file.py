@@ -10,6 +10,7 @@ unchanged (``self.settings``, ``self._wx``, ``self._task_manager``,
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from quill.core.external_tools import copyable_install_command, get_external_tool_status
@@ -160,68 +161,84 @@ class ConvertFileMixin:
                 return
             engine = "pandoc"
 
-        substitute = ""
-        if engine == "markitdown":
-            self._set_status(f"Converting {request.source_path.name} with MarkItDown...")
-            try:
-                text, substitute = markitdown_or_own_reader(request.source_path)
-                with target.open("w", encoding="utf-8", newline="\n") as handle:
-                    handle.write(text)
-            except (ImportError, ValueError, RuntimeError, OSError) as error:
-                self._show_message_box(
-                    f"Conversion failed: {error}",
-                    "Convert File",
-                    wx.ICON_ERROR | wx.OK,
-                )
-                self._set_status("Conversion failed")
-                return
-        else:
-            from_format = convert_formats.reader_for_path(str(request.source_path))
-            self._set_status(
-                f"Converting {request.source_path.name} to "
-                f"{convert_formats.label_for(request.output_token)}..."
-            )
-            try:
-                convert_file_with_pandoc(
-                    request.source_path,
-                    target,
-                    from_format=from_format,
-                    to_format=request.output_token,
-                    tool_status=status,
-                    resolve_writer=False,
-                )
-            except (PandocUnavailableError, PandocConversionError, ValueError) as error:
-                self._show_message_box(
-                    f"Conversion failed: {error}",
-                    "Convert File",
-                    wx.ICON_ERROR | wx.OK,
-                )
-                self._set_status("Conversion failed")
-                return
+        from_format = convert_formats.reader_for_path(str(request.source_path))
+        source_name = request.source_path.name
+        # Written beside the target and moved into place on success, so a failure
+        # after "Replace it?" never leaves a half-written file where the old one was.
+        partial = target.with_name(f".{target.stem}.quill-tmp{target.suffix}")
 
-        self._remember_convert_file_choices(request.output_dir, request.output_token)
+        def work(_progress: object) -> tuple[str | None, str]:
+            try:
+                substitute = ""
+                if engine == "markitdown":
+                    text, substitute = markitdown_or_own_reader(request.source_path)
+                    with partial.open("w", encoding="utf-8", newline="\n") as handle:
+                        handle.write(text)
+                else:
+                    convert_file_with_pandoc(
+                        request.source_path,
+                        partial,
+                        from_format=from_format,
+                        to_format=request.output_token,
+                        tool_status=status,
+                        resolve_writer=False,
+                    )
+                os.replace(partial, target)
+            except (
+                ImportError,
+                ValueError,
+                RuntimeError,
+                OSError,
+                PandocUnavailableError,
+                PandocConversionError,
+            ) as error:
+                partial.unlink(missing_ok=True)
+                return None, f"Conversion failed: {error}"
+            return substitute, ""
+
+        def landed(outcome: object) -> None:
+            substitute, problem = outcome  # type: ignore[misc]
+            if problem:
+                self._show_message_box(problem, "Convert File", wx.ICON_ERROR | wx.OK)
+                self._set_status("Conversion failed")
+                return
+            # MarkItDown cannot run in a shipped build (magika needs onnxruntime,
+            # which the shared runtime leaves out), so the reader that stood in is
+            # named rather than letting the user think MarkItDown made this file.
+            reason = (
+                f"MarkItDown could not run here, so {substitute} read the file instead."
+                if substitute
+                else ""
+            )
+            self._convert_file_finished(request, target, reason)
+
+        how = "MarkItDown" if engine == "markitdown" else "Pandoc"
+        self._announce(f"Converting {source_name} ({how})")
+        self._run_background_task(f"Converting {source_name}", work, landed)
+
+    def _convert_file_finished(self, request: object, target: Path, reason: str) -> None:
+        """The conversion landed on disk: remember it, report it, offer to open it."""
+        from quill.core import convert_formats
+
+        wx = self._wx
+        self._remember_convert_file_choices(request.output_dir, request.output_token)  # type: ignore[attr-defined]
         self._record_recent(target)
-        # MarkItDown cannot run in a shipped build (magika needs onnxruntime,
-        # which the shared runtime leaves out), so the reader that stood in is
-        # named rather than letting the user think MarkItDown made this file.
         # The file and its folder, kept in Activity with Open Folder (FUX-04).
         self._report_written(
             "Convert File",
             "Converted",
             target,
-            reason=f"MarkItDown could not run here, so {substitute} read the file instead."
-            if substitute
-            else "",
+            reason=reason,
         )
 
-        if request.action == "open":
+        if request.action == "open":  # type: ignore[attr-defined]
             self.open_file(path=target)
             self._set_status(f"Converted and opened {target.name}")
             return
 
         # Convert File (save) action: offer to open the result when it is a
         # text format QUILL can edit; binary outputs just land on disk.
-        if convert_formats.is_text_output(request.output_token):
+        if convert_formats.is_text_output(request.output_token):  # type: ignore[attr-defined]
             if (
                 self._show_message_box(
                     f"Conversion complete. Open {target.name} now?",

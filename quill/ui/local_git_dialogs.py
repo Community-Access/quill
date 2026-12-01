@@ -20,9 +20,10 @@ from typing import TYPE_CHECKING
 
 from quill.core.conflict_choices import ConflictChoices
 from quill.ui.accessible_group import GroupedRadioBox
-from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_view import render_pull_file_diff
+from quill.ui.off_thread import LatestOnly, run_off_thread
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -59,6 +60,7 @@ class UncommittedChangesDialog:
         self._on_unstage = on_unstage
         self._on_stage_all = on_stage_all
         self._announce = announce_cb or (lambda _m: None)
+        self._latest_diff = LatestOnly()
 
         self.dialog = wx.Dialog(
             parent, title="Uncommitted Changes", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -125,11 +127,22 @@ class UncommittedChangesDialog:
         change = self._selected_change()
         if change is None:
             return
-        head_text, working_text = self._diff_provider(change.path)
-        rendered = render_pull_file_diff(
-            change.path, head_text, working_text, base_label="HEAD", head_label="working copy"
+        # `git show` for HEAD can be slow in a big repo: fetch off the UI thread, and
+        # let only the most recent selection paint (arrowing down the list is fast).
+        path = change.path
+        self._details.SetValue("Loading differences...")
+        run_off_thread(
+            lambda: self._diff_provider(path),
+            lambda texts: self._details.SetValue(
+                render_pull_file_diff(
+                    path, texts[0], texts[1], base_label="HEAD", head_label="working copy"
+                )
+            ),
+            failed=lambda e: self._details.SetValue(f"Could not load the differences: {e}"),
+            name="local-git-diff",
+            alive=lambda: dialog_alive(self.dialog),
+            current=self._latest_diff.issue(),
         )
-        self._details.SetValue(rendered)
 
     def _stage_selected(self) -> None:
         change = self._selected_change()
