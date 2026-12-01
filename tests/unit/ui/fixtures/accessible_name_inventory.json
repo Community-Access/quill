@@ -1191,6 +1191,7 @@
   "quill/ui/radio/youtube_video_window.py::YouTubeVideoWindow._build::wx.ListBox": "named",
   "quill/ui/radio/youtube_video_window.py::YouTubeVideoWindow._build::wx.TextCtrl": "named",
   "quill/ui/radio/youtube_video_window.py::show_text::wx.TextCtrl": "named",
+  "quill/ui/read_only_text.py::reading_field::wx.TextCtrl": "named",
   "quill/ui/recent_documents_dialog.py::RecentDocumentsWindow.__init__::wx.ListBox": "named",
   "quill/ui/recent_documents_dialog.py::RecentDocumentsWindow.__init__::wx.SpinCtrl": "named",
   "quill/ui/recovery_dialog.py::ask_recovery::wx.TextCtrl": "named",
