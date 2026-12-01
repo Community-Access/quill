@@ -42,6 +42,9 @@ _DYLIB_NAMES = ("libmpv.2.dylib", "libmpv.dylib")
 _HOMEBREW_LIB_DIRS = (Path("/opt/homebrew/lib"), Path("/usr/local/lib"))
 _POLL_MS = 200
 
+# Consecutive idle polls (while a load is pending) that mean the load failed.
+_IDLE_POLLS_BEFORE_FAILURE = 3
+
 # libmpv client API constants (client.h).
 _MPV_FORMAT_STRING = 1
 _MPV_FORMAT_FLAG = 3
@@ -301,6 +304,7 @@ class MpvAudioEngine:
         self._terminated = False
         self._eof_fired = False
         self._length_ms = 0
+        self._idle_polls = 0
         self._timer = wx.Timer(parent)
         parent.Bind(wx.EVT_TIMER, self._on_poll, self._timer)
         parent.Bind(wx.EVT_WINDOW_DESTROY, self._on_parent_destroyed)
@@ -311,6 +315,7 @@ class MpvAudioEngine:
         self._loaded = False
         self._eof_fired = False
         self._length_ms = 0
+        self._idle_polls = 0
         try:
             self._set_pause(True)
             self._mpv.command("loadfile", path, "replace")
@@ -437,6 +442,18 @@ class MpvAudioEngine:
                     self._length_ms = int(duration * 1000)
                     self._set_pause(True)
                     self._on_loaded(self._length_ms)
+                    return
+                # ``loadfile`` is accepted asynchronously, so a missing,
+                # corrupt or unsupported file still made load() return True.
+                # mpv falls back to idle when the load fails: after a few
+                # consecutive idle polls the load is over and it failed.
+                if self._mpv.get_flag("idle-active"):
+                    self._idle_polls += 1
+                    if self._idle_polls >= _IDLE_POLLS_BEFORE_FAILURE:
+                        self._stop_timer()
+                        self._on_error("This file could not be loaded for playback.")
+                else:
+                    self._idle_polls = 0
                 return
             if not self._eof_fired and self._mpv.get_flag("eof-reached"):
                 self._eof_fired = True

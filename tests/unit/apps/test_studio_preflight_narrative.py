@@ -483,6 +483,19 @@ def _narrative(host: Any, approver: _Approver, ctx: _Ctx | None = None, **kw: An
     return _registry(tools, approver, "studio-narrative")
 
 
+def test_transcript_excerpt_reads_captions_saved_in_the_ansi_code_page(tmp_path) -> None:
+    video = _recording(tmp_path, captions=False)
+    ansi = "1\n00:00:05,000 --> 00:00:08,000\nCafé au lait\n"
+    (tmp_path / "demo.srt").write_bytes(ansi.encode("cp1252"))
+    host = _studio_host(tmp_path, _studio_last_verification=SimpleNamespace(path=str(video)))
+    registry = _narrative(host, _Approver(ApprovalChoice.DENY))
+
+    result = registry.call("studio_transcript_excerpt", {"start": "0:00", "end": "0:30"})
+
+    assert result.ok
+    assert "Café au lait" in result.text
+
+
 def test_transcript_excerpt_reads_the_captions_beside_the_last_recording(tmp_path) -> None:
     video = _recording(tmp_path)
     host = _studio_host(tmp_path, _studio_last_verification=SimpleNamespace(path=str(video)))
