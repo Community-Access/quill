@@ -190,3 +190,36 @@ def test_open_recording_settings_saves_what_ok_chose(
     assert host._radio_recording_settings is chosen
     assert saved == [chosen, chosen]
     assert host.said[-1] == "Recording settings saved."
+
+
+def test_stopping_the_hearing_cancels_its_end_timer() -> None:
+    """A stale end timer reset the label and state of a newer playback (#3806)."""
+    stopped: list[bool] = []
+    controls = object.__new__(trc.TestRecordingControls)
+    controls._playing = True
+    controls._end_timer = SimpleNamespace(Stop=lambda: stopped.append(True))
+    controls.hear_button = SimpleNamespace(SetLabel=lambda _t: None)
+    controls._stop_hearing()
+    assert stopped == [True]
+    assert controls._end_timer is None
+
+
+def test_a_stopped_run_waits_for_ffmpeg_to_let_go() -> None:
+    import threading
+
+    events: list[str] = []
+
+    class _Process:
+        def poll(self) -> None:
+            return None
+
+        def terminate(self) -> None:
+            events.append("terminate")
+
+        def wait(self, timeout: float | None = None) -> None:
+            events.append("wait")
+
+    stop = threading.Event()
+    stop.set()
+    trc.run_test(["ffmpeg"], stop, popen=lambda *_a, **_k: _Process())
+    assert events == ["terminate", "wait"]

@@ -142,6 +142,9 @@ def create_folder_prompt(
 
     folders = sorted(library.folders, key=lambda f: f.name.casefold())
     choices = [TOP_LEVEL_CHOICE, *(f.name for f in folders)]
+    # Chosen by position, not by name: folders are not unique by name, and a
+    # second "Shows" would always resolve to the first one.
+    chosen = 0
     picker = wx.SingleChoiceDialog(
         parent,
         "Where should the new folder live?",
@@ -150,19 +153,15 @@ def create_folder_prompt(
     )
     try:
         if initial_parent_id:
-            names = [f.name for f in folders]
-            match = next((f for f in folders if f.id == initial_parent_id), None)
-            if match is not None:
-                picker.SetSelection(names.index(match.name) + 1)
+            ids = [f.id for f in folders]
+            if initial_parent_id in ids:
+                picker.SetSelection(ids.index(initial_parent_id) + 1)
         if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
             return False
-        location = picker.GetStringSelection()
+        chosen = int(picker.GetSelection())
     finally:
         picker.Destroy()
-    parent_id = None
-    if location != TOP_LEVEL_CHOICE:
-        match = next((f for f in folders if f.name == location), None)
-        parent_id = match.id if match is not None else None
+    parent_id = folders[chosen - 1].id if 1 <= chosen <= len(folders) else None
     from quill.ui.podcasts.folder_prompt import folder_name_prompt
 
     name = folder_name_prompt(parent, announce=announce)

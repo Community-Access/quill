@@ -113,14 +113,20 @@ def _cut_then_compose(
 
     def work(_job: Any) -> Path:
         act._say_later(window, "Cutting the clip.")
-        return ca.cut_chapter(
-            audio,
-            target,
-            render.start_ms,
-            render.end_ms,
-            tags=tags,
-            audio_filter=render.audio_filter(),
-        )
+        try:
+            return ca.cut_chapter(
+                audio,
+                target,
+                render.start_ms,
+                render.end_ms,
+                tags=tags,
+                audio_filter=render.audio_filter(),
+            )
+        except BaseException:
+            # done() never runs for a failed or cancelled cut, so the scratch
+            # folder (and any partial MP3) would be left behind for good.
+            shutil.rmtree(scratch, ignore_errors=True)
+            raise
 
     def done(path: Path) -> None:
         try:

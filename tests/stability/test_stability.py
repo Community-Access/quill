@@ -388,7 +388,7 @@ def test_run_subprocess_safely_times_out(monkeypatch) -> None:
     def fake_run(*_args, **_kwargs):
         raise subprocess.TimeoutExpired(cmd=["echo"], timeout=0.1)
 
-    monkeypatch.setattr("subprocess.run", fake_run)
+    monkeypatch.setattr("quill.stability.safe_subprocess._run_killing_tree", fake_run)
 
     with pytest.raises(subprocess.TimeoutExpired):
         run_subprocess_safely(["echo", "hello"], timeout_seconds=0.1)
@@ -569,7 +569,7 @@ def test_run_subprocess_safely_does_not_log_secrets(caplog, monkeypatch) -> None
     def fake_run(*_args, **_kwargs):
         return subprocess.CompletedProcess(args=["fake"], returncode=0, stdout="", stderr="")
 
-    monkeypatch.setattr("subprocess.run", fake_run)
+    monkeypatch.setattr("quill.stability.safe_subprocess._run_killing_tree", fake_run)
 
     with caplog.at_level(logging.INFO):
         run_subprocess_safely([

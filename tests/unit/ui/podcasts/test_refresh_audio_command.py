@@ -49,3 +49,17 @@ def test_an_episode_the_feed_dropped_is_left_alone(tmp_path: Path) -> None:
     host = _host(tmp_path, [])
     assert not refresh_audio_command.finish(host, show, episode, "", ask=False)
     assert "no longer lists Ep" in host.said[-1]
+
+
+def test_the_redownload_is_queued_under_the_episode_guid(tmp_path: Path, monkeypatch) -> None:
+    """Every other path looks an item up by guid; a show-prefixed id hid it from them (#3809)."""
+    ids: list[object] = []
+    monkeypatch.setattr(
+        "quill.ui.podcasts.show_actions.enqueue_episode_download",
+        lambda _q, _root, _show, _episode, **k: ids.append(k.get("item_id")),
+    )
+    show = PodcastShow(id="s", title="Show", feed_url="https://feed.example/rss")
+    episode = PodcastEpisode(guid="g", title="Ep", audio_url="https://old.example/a.mp3")
+    host = _host(tmp_path, [])
+    assert refresh_audio_command.finish(host, show, episode, "https://new.example/a.mp3", ask=False)
+    assert ids == ["g"]

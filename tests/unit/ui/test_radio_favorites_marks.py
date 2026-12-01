@@ -192,3 +192,27 @@ def test_the_menu_shows_the_keys_and_one_claimant_for_delete() -> None:
         "&Remove 2 Marked...\tDelete",
         "&Clear Marks\tCtrl+Shift+Delete",
     ]
+
+
+def test_marking_keeps_a_filtered_rows_match_reason_and_folder() -> None:
+    """With a search active the row says why it matched and where it lives (#3809)."""
+    from types import SimpleNamespace
+
+    from quill.core.radio.row_marks import MARK_SUFFIX
+
+    texts = {"row": "Station 1, matched on tag News, in News/Morning"}
+    item = SimpleNamespace(IsOk=lambda: True)
+    tree = SimpleNamespace(
+        GetSelection=lambda: item,
+        GetItemData=lambda _i: ("station", "k1"),
+        GetItemText=lambda _i: texts["row"],
+        SetItemText=lambda _i, text: texts.__setitem__("row", text),
+    )
+    favorite = SimpleNamespace(key="k1", display_label="Station 1")
+    store = SimpleNamespace(find=lambda _k: favorite)
+    marks = RowMarks()
+    said: list[str] = []
+    favorites_marks.toggle_selected(tree, marks, store, announce=said.append)
+    assert texts["row"] == "Station 1, matched on tag News, in News/Morning" + MARK_SUFFIX
+    favorites_marks.toggle_selected(tree, marks, store, announce=said.append)
+    assert texts["row"] == "Station 1, matched on tag News, in News/Morning"

@@ -23,6 +23,7 @@ from typing import Any
 
 from quill.core.radio.favorites import RadioFavoritesStore
 from quill.core.radio.row_marks import (
+    MARK_SUFFIX,
     RowMarks,
     delete_question,
     deleted_sentence,
@@ -88,7 +89,12 @@ def toggle_selected(
     if favorite is None:
         return False
     now_marked = marks.toggle(favorite.key)
-    tree.SetItemText(item, marked_label(favorite.display_label, now_marked))
+    # Keep the row's current text and only move the mark: while a search filter
+    # is active the row reads "Name, matched on tag X, in News/Morning", and
+    # rebuilding it from display_label dropped the reason and the folder.
+    current = str(tree.GetItemText(item))
+    base = current[: -len(MARK_SUFFIX)] if current.endswith(MARK_SUFFIX) else current
+    tree.SetItemText(item, marked_label(base or favorite.display_label, now_marked))
     announce(marks.toggle_sentence(now_marked))
     return True
 

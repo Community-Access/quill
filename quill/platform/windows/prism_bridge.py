@@ -10,6 +10,10 @@ from importlib import import_module
 from typing import Any
 
 from quill.core.speakable import speakable_controls
+from quill.platform.macos.sr_detect import (
+    cached_screen_reader_active as _macos_screen_reader_active,
+)
+from quill.platform.windows import speech_route
 from quill.platform.windows.braille_output import (
     braille_via_accessible_output2,
     braille_via_prism,
@@ -37,31 +41,6 @@ def _screen_reader_active() -> bool:
     from quill.platform.windows.sr_detect import cached_screen_reader_active
 
     return cached_screen_reader_active()
-
-
-_SR_CACHE_TTL = 30.0  # macOS probe; Windows lives in sr_detect
-_macos_sr_active_cache: bool | None = None
-_macos_sr_cache_timestamp: float = 0.0
-
-
-def _macos_screen_reader_active() -> bool:
-    """Cached check for VoiceOver on macOS (mirrors :func:`_screen_reader_active`).
-
-    Used by the darwin announce path to decide between posting to VoiceOver (when
-    it is running) and self-voicing via ``NSSpeechSynthesizer`` (when it is not),
-    so the two paths never double-talk.
-    """
-    global _macos_sr_active_cache, _macos_sr_cache_timestamp
-    now = _time.monotonic()
-    if _macos_sr_active_cache is None or (now - _macos_sr_cache_timestamp) > _SR_CACHE_TTL:
-        try:
-            from quill.platform.macos.sr_detect import detect_screen_reader as _macos_detect
-
-            _macos_sr_active_cache = bool(_macos_detect().detected)
-        except Exception:  # noqa: BLE001
-            _macos_sr_active_cache = False
-        _macos_sr_cache_timestamp = now
-    return _macos_sr_active_cache
 
 
 def normalize_backend_name(value: str | None) -> str:
@@ -271,6 +250,7 @@ def _tts_worker_loop() -> None:
                 # content and may begin with '<'. The default (0) makes SAPI
                 # parse them as XML markup, so a line like "<tag>" would be
                 # swallowed or mis-spoken; this flag forces plain-text speaking.
+                speech_route.note_self_voice(_screen_reader_active())
                 voice.Speak(msg, _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if interrupt else 0))
             except Exception:  # noqa: BLE001
                 pass
@@ -386,6 +366,7 @@ class AnnouncementEngine:
             # #1283: the same message to the braille display. After speech,
             # and never in a way that can prevent it.
             self._braille(message, self._ao2_output, kind="ao2")
+            speech_route.record("accessible_output2", "live reader bridge")
             return None
         if self._runtime_backend is None:
             # macOS: when VoiceOver is running, hand the announcement to it via
@@ -437,6 +418,7 @@ class AnnouncementEngine:
                     from quill.platform.windows import narrator_announce
 
                     if narrator_announce.announce(message, important=force_speech):
+                        speech_route.record("uia_notification", "reader detected, no bridge")
                         self._state = replace(
                             self._state,
                             active_backend="uia_notification",
@@ -446,6 +428,7 @@ class AnnouncementEngine:
                         return None
                 except Exception as exc:  # noqa: BLE001 - fall through to status bar
                     logger.debug("UIA notification announce failed: %s", exc)
+                speech_route.record("status_bar_only", "reader detected, UIA failed")
                 return None  # status bar only; no double talk (#966)
             if (
                 self._state.requested_backend in {"auto", "prism"}
@@ -459,6 +442,7 @@ class AnnouncementEngine:
                 # the first announcement of the session.
                 _ensure_tts_worker()
                 _enqueue_tts(message, interrupt=force_speech)
+                speech_route.record("sapi_self_voice", "no screen reader detected")
                 self._state = replace(
                     self._state,
                     active_backend="speech",
@@ -485,6 +469,7 @@ class AnnouncementEngine:
             return error
         # #1283: mirror to the braille display when the backend supports it.
         self._braille(message, self._runtime_backend, kind="prism")
+        speech_route.record(f"prism:{self._state.backend_name}", "live reader bridge")
         return None
 
     def braille(self, message: str) -> str:
@@ -539,6 +524,7 @@ class AnnouncementEngine:
             "announcement_braille_enabled": self._braille_enabled,
             "announcement_braille_supported": self.braille_supported(),
             "announcement_braille_active": self._braille_enabled and self.braille_supported(),
+            **speech_route.diagnostics_block(),
         }
 
 

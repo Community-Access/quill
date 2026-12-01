@@ -177,3 +177,29 @@ def test_weather_gone_alert_timer_checks_a_real_closed_flag() -> None:
     # A destroyed wx window is falsy; the old guard tested the plain-Python
     # dialog object, which is always truthy.
     assert "if self._win else None" in source
+
+
+def test_station_browser_menu_titles_do_not_share_a_letter_with_its_controls() -> None:
+    """&Go vs &Genre and &Station vs Stop: the menu won, the control went dead (#3809)."""
+    import re
+    from pathlib import Path
+
+    import quill.ui.radio.station_browser_dialog as module
+
+    text = Path(module.__file__).read_text(encoding="utf-8")
+    controls = set()
+    for label in re.findall(r'(?:label=|SetLabel\(|\()"([^"]*&[A-Za-z][^"]*)"', text):
+        if "\\t" in label or label.startswith("&Close"):
+            continue
+        controls.add(label[label.index("&") + 1].upper())
+    menus = {"R", "A", "W"}
+    assert '"&Radio"' in text and 'title="St&ation"' in text
+    assert not controls & menus, controls & menus
+
+
+def test_change_shortcuts_opens_the_editor_after_the_sheet_has_gone() -> None:
+    """The editor was opened from inside the dying sheet's own handler (#3809)."""
+    source = _source("quill/ui/radio/cheat_sheet_dialog.py")
+    assert "wx.CallAfter(opener)" in source
+    assert "\n            opener()" not in source
+    assert "\n        opener()" not in source

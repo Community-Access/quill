@@ -68,15 +68,17 @@ class AddLocationDialog:
         self._query.SetHelpText(
             "The place to look up. Any of these forms works: a ZIP code "
             "(56301), a city (Saint Cloud MN), a county, or a street "
-            "address. A bare latitude,longitude pair (45.56,-94.16) is used "
+            "address, or a forecast zone code (MDZ013). A bare "
+            "latitude,longitude pair (45.56,-94.16) is used "
             "exactly as typed, with no search. Enter searches; clearing the "
             "field clears the results."
         )
         search_row.Add(self._query, 1, wx.EXPAND | wx.RIGHT, 6)
         self._search_btn = wx.Button(self.dialog, label="&Search")
         self._search_btn.SetHelpText(
-            "Look the typed place up in the free OpenStreetMap US search "
-            "and fill the results list with the matching places. The search "
+            "Look the typed place up in the free OpenStreetMap search, "
+            "anywhere in the world, and fill the results list with the "
+            "matching places. The search "
             "runs in the background; the status line below reports progress."
         )
         search_row.Add(self._search_btn, 0)

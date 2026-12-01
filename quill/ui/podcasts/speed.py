@@ -70,6 +70,18 @@ def current_speed(host: Any) -> float:
     return own or float(getattr(settings, "speed", 1.0) or 1.0)
 
 
+def prompt_speed(host: Any) -> float:
+    """What the Custom Speed prompt starts at: the speed playing now, else normal.
+
+    The chooser's own selection cannot say -- the Custom row is already selected
+    when the prompt opens, and it used to pre-fill the top preset instead.
+    """
+    try:
+        return float(current_speed(host))
+    except Exception:  # noqa: BLE001 - nothing playing or no settings: normal speed
+        return 1.0
+
+
 def speed_not_in_force(host: Any, saved: float, show: Any = None) -> float | None:
     """The rate actually playing, when a speed just saved did not reach it (FUX-04).
 

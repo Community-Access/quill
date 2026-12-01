@@ -296,6 +296,13 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     def state(self) -> RadioPlaybackState:
         return self._state
 
+    @property
+    def play_token(self) -> int:
+        """Moves on with every play and every stop, and not when a file simply
+        ends -- so a list that remembers it can tell a deliberate stop from a
+        recording that finished on its own."""
+        return self._play_token
+
     def play_station(self, station: RadioStation) -> None:
         """Start (or switch to) playing *station*.
 

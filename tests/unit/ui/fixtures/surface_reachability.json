@@ -234,6 +234,7 @@
   "quill.ui.main_frame_hygiene": "reachable",
   "quill.ui.main_frame_image": "reachable",
   "quill.ui.main_frame_key_cheatsheet": "reachable",
+  "quill.ui.main_frame_keymap_import": "reachable",
   "quill.ui.main_frame_keymap_io": "reachable",
   "quill.ui.main_frame_library": "reachable",
   "quill.ui.main_frame_list_manager": "reachable",

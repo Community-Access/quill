@@ -11,6 +11,7 @@ import logging
 import os
 import subprocess
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -71,8 +72,10 @@ def run_subprocess_safely(
     extra_kwargs: dict = {}
     if os.name == "nt":
         extra_kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    else:
+        extra_kwargs["start_new_session"] = True  # its own group, so a timeout can kill it all
     try:
-        result = subprocess.run(
+        result = _run_killing_tree(
             arg_list,
             cwd=cwd,
             text=True,
@@ -115,6 +118,67 @@ def run_subprocess_safely(
             error.errno,
         )
         raise OSError(f"Could not run {arg_list[0]!r}: {error}") from error
+
+
+def _kill_tree(process: subprocess.Popen[str]) -> None:
+    """Kill *process* and everything it started (Pandoc -> pdflatex, a shell, ...)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(  # noqa: S603 - fixed argv, no shell
+                ["taskkill", "/PID", str(process.pid), "/T", "/F"],  # noqa: S607
+                capture_output=True,
+                timeout=10,
+                check=False,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+        else:
+            import signal
+
+            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        process.kill()
+    except OSError:
+        pass
+
+
+def _run_killing_tree(
+    arg_list: Sequence[str],
+    *,
+    timeout: float,
+    check: bool = False,
+    input: str | None = None,  # noqa: A002 - mirrors subprocess.run
+    capture_output: bool = True,
+    **popen_kwargs: Any,
+) -> subprocess.CompletedProcess[str]:
+    """``subprocess.run`` whose timeout kills the whole process tree.
+
+    ``subprocess.run`` kills only the direct child, then ``communicate()`` blocks
+    until a grandchild that still holds the pipes closes them, so the "timeout"
+    never returned (review #2497).
+    """
+    del check, capture_output  # always captured, never checked, as the caller asked
+    with subprocess.Popen(  # noqa: S603 - argv list from a trusted caller, no shell
+        arg_list,
+        stdin=subprocess.PIPE if input is not None else None,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        **popen_kwargs,
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(input, timeout=timeout)
+        except subprocess.TimeoutExpired as expired:
+            _kill_tree(process)
+            try:
+                process.communicate(timeout=5)
+            except (subprocess.TimeoutExpired, OSError, ValueError):
+                pass
+            raise subprocess.TimeoutExpired(arg_list, timeout) from expired
+        except BaseException:
+            _kill_tree(process)
+            raise
+        return subprocess.CompletedProcess(arg_list, process.returncode, stdout, stderr)
 
 
 def spawn_subprocess_safely(

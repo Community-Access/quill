@@ -231,3 +231,18 @@ def test_previous_chapter_announces_too() -> None:
     )
     ui.previous_chapter(host)
     assert host.said == ["Intro, chapter 1 of 2."]
+
+
+@pytest.mark.parametrize(
+    "verb",
+    [ui.speed_up, ui.slow_down, ui.reset_speed, ui.toggle_skip_silence],
+)
+def test_speed_and_skip_silence_with_no_player_say_so_instead_of_raising(verb) -> None:
+    """A modeless surface can have no player; _controller documents None (#3809)."""
+    said: list[str] = []
+
+    class _Host:
+        _announce = staticmethod(said.append)
+
+    verb(_Host())
+    assert said == ["Nothing is playing."]

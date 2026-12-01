@@ -2021,11 +2021,13 @@ Control coverage: 110 audited sites (110 helped).
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
-**Add Weather Location.** Save a new place to watch. Type a ZIP code, city, county, or address and press Search; the matching places come back as a list so same-named towns are told apart, and Add Selected saves the one you choose. A bare latitude,longitude pair resolves to that exact point with no search.
+**Add Weather Location.** Save a new place to watch. Type a ZIP code, city, county, address, or a forecast zone code such as MDZ013 and press Search; the matching places, anywhere in the world, come back as a list so same-named towns are told apart, and Add Selected saves the one you choose. A bare latitude,longitude pair resolves to that exact point with no search.
 
-**Alert Choices.** Choose which saved places Weather Guardian watches, which alerts it tells you about, how it tells you, and when it stays quiet. Which alerts picks a ready-made set (Everything, Essentials, Safety) or your own; Places switches places on or off, snoozes them, watches one for a while, or sets a schedule; How you are told chooses speech and a sound for each severity; Quiet hours holds back everything below Extreme. Alerts these choices hide are never lost: they stay in the alert list and in Alert Feed Status. Preview says what would happen to a sample alert.
+**Alert Choices.** Choose which saved places Weather Guardian watches, which alerts it tells you about, how it tells you, and when it stays quiet. Which alerts picks a ready-made set (Everything, Essentials, Safety) or your own; Places switches places on or off, snoozes them, watches one for a while, or sets a schedule; How you are told chooses speech and a sound for each severity; Quiet hours holds back everything below Extreme, unless you let Extreme alerts break through. Alerts these choices hide are never lost: they stay in the alert list and in Alert Feed Status. Preview says what would happen to a sample alert, and Save keeps your choices; Cancel changes nothing.
 
-**Alert Feed Status.** Whether Quill Weather can reach each of its alert sources (the National Weather Service, Environment Canada, MeteoAlarm and others), and the last alerts it was given. For each place you watch it says the state, the last successful check, the last attempt and, when a check failed, what went wrong in plain words. A check that failed is never the same as no alerts: alerts shown from before are marked last known. Copy puts the report on the clipboard.
+**Alert Feed Status.** Whether Quill Weather can reach the services that give it alerts, and the last alerts it was given. For each place you watch it says the state, the last successful check, the last attempt and, when a check failed, what went wrong in plain words. A check that failed is never the same as no alerts: alerts shown from before are marked last known. Copy puts the report on the clipboard.
+
+**Area Forecast Discussion.** The forecasters' own written discussion of the forecast, from the National Weather Service office for your primary place, cleaned up to read aloud. Read it with the arrow keys; Copy puts it on the clipboard.
 
 **Ask.** A conversation about the weather, on whichever AI is in use: your primary place's name, never its coordinates, the current conditions, the next hours, the forecast and any active alerts by their official names go with every message. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Do I need a coat at 5? and a few more.
 
@@ -2033,13 +2035,15 @@ Control coverage: 110 audited sites (110 helped).
 
 **Customize Quill Weather Features.** Turn whole areas of Quill Weather on or off -- alert monitoring, NOAA Weather Radio. Turning one off removes its menu items at the next launch; nothing you have saved is deleted.
 
-**Quill Weather.** The main window of the weather watcher. Its real work happens in the background: it monitors official National Weather Service alerts for your saved locations and speaks new warnings as they are issued, even from the system tray. The three buttons open the full Weather Center, start or stop the watch, and add a place to watch; closing the window keeps monitoring in the tray by default.
+**Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
+
+**Quill Weather.** The main window of the weather watcher. Its real work happens in the background: it monitors official weather alerts for your saved locations and speaks new warnings as they are issued, even from the system tray. The three buttons open the full Weather Center, start or stop the watch, and add a place to watch. Until you have a place, a line above the buttons says how to add one; closing the window keeps monitoring in the tray by default.
 
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
-**Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in.
+**Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in. Add puts a field on the list, Move Up and Move Down reorder it, Remove takes one out, and OK saves.
 
-**Save Weather for a Date Range.** Save every day between two dates as a spreadsheet file (CSV) or as plain text, in your units, with the data credits.
+**Save Weather for a Date Range.** Save every day between two dates, up to a year, as a spreadsheet file (CSV) or as plain text, in your units, with the data credits. Save asks where to put the file; Close leaves without saving.
 
 **Should I Go Out?.** The AI's answer to Should I Go Out?, in plain words, from the forecast for your primary place. Any active alert comes first, in the Weather Service's own words, never reworded by the AI. Copy puts the answer on the clipboard.
 
@@ -2047,15 +2051,15 @@ Control coverage: 110 audited sites (110 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
-**Weather Around Me.** Rain and snow within about 50 miles of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
+**Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
 
-**Weather Center.** The full text weather report for one location at a time, in reading order: active alerts first, then current conditions, the period forecast, the hourly forecast, and the extended daily outlook. Each list pairs with a read-only detail box below it that follows your selection, so arrowing a list reads the full official text. The Location chooser switches places, Refresh re-pulls, and Add Location and Settings open their own windows.
+**Weather Center.** The full text weather report for one location at a time, in reading order: active alerts first, then current conditions, the period forecast, the hourly forecast, and the extended daily outlook. Each list pairs with a read-only detail box below it that follows your selection, so arrowing a list reads the full official text; a box with nothing to show is hidden. The Location chooser switches places, Refresh re-pulls, Remove Location (or Delete in the chooser) asks first and keeps the place unless you answer Yes, and Add Location and Settings open their own windows.
 
-**Weather History.** The weather of the past for one of your places: today's date over many years, another date over many years, or a date range, with a summary in plain words of how it compares with normal and the records. Every day looked up is saved on your computer, so a second look needs no internet.
+**Weather History.** The weather of the past for one of your places: today's date over many years, another date over many years, or a date range, with a summary in plain words of how it compares with normal and the records. Look Up runs it; Go to Date (Ctrl+G) opens one day from the list hour by hour. Every day looked up is saved on your computer, so a second look needs no internet.
 
-**Weather Settings.** Every weather preference in one place: temperature and wind units, how much forecast to show, which alert severities matter, how often to refresh, what the Quick Weather line includes, and the alert sound. Save applies everything at once; Cancel changes nothing.
+**Weather Settings.** Every weather preference in one place: temperature and wind units, how much forecast to show, which alert severities matter, how often to refresh, which details Weather Now includes, what the Quick Weather line includes, the alert sound, and alert events to hide. The settings scroll while Save and Cancel stay at the bottom. Save applies everything at once; Cancel changes nothing.
 
-**Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field, then move a day, a week, a month or a year at a time with the keys the menu bar and buttons name.
+**Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field and press Enter, then move a day, a week, a month or a year at a time with the buttons or the keys their help names; Ctrl+G returns to the Date field and Ctrl+S saves a range.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
@@ -2063,8 +2067,8 @@ Control coverage: 110 audited sites (110 helped).
 
 #### AddLocationDialog (`quill/ui/weather/add_location_dialog.py`)
 
-- `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address. A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
-- `self._search_btn`: Look the typed place up in the free OpenStreetMap US search and fill the results list with the matching places. The search runs in the background; the status line below reports progress.
+- `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address, or a forecast zone code (MDZ013). A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
+- `self._search_btn`: Look the typed place up in the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. The search runs in the background; the status line below reports progress.
 - `self._results_list`: The places that matched your search, each with enough of its state and county to tell same-named towns apart. Arrow to the one you mean; Enter or Add Selected saves it.
 - `self._name`: What Quill Weather should call this place -- Home, Work, Mom's -- in lists, reports, and spoken alerts. Optional: left empty, the place's own name from the search result is used.
 - `self._add_btn`: Save the highlighted place to your locations and close this window. Enabled once the results list has something chosen; the first location you save becomes the primary one.
@@ -2085,7 +2089,7 @@ Control coverage: 110 audited sites (110 helped).
 - `self._skip_list`: Alert types you asked never to hear about.
 - `self._shortcut`: A shortcut that selects this severity and every more serious one.
 - `self._delivery`: As before interrupts for urgent alerts and speaks the rest. Alerts you did not choose are never lost: they stay in the alert list and in Alert Feed Status.
-- `self._quiet_on`: During quiet hours Weather Guardian does not speak or sound alerts below Extreme. They stay in the alert list.
+- `self._quiet_on`: During quiet hours Weather Guardian does not speak or sound alerts below Extreme (Extreme ones still do while the box below is on). They stay in the alert list.
 - `self._quiet_start`: When quiet hours begin, as hours and minutes.
 - `self._quiet_end`: When quiet hours end, as hours and minutes.
 - `self._quiet_extreme`: On by default. Turned off, nothing at all is spoken during quiet hours, Extreme tornado warnings included.
@@ -2162,7 +2166,7 @@ Control coverage: 110 audited sites (110 helped).
 - `self._periods`: How many forecast periods the Weather Center's Forecast list holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
 - `self._daily_days`: How many days the Weather Center's extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
 - `self._hourly_hours`: How many hours the Weather Center's Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and chance of rain. 0 removes the hourly section entirely.
-- `self._severity`: The least severe alert worth showing you. Show all alerts (the default) includes everything the National Weather Service issues; each step up hides the tiers below it, so Extreme only keeps just the worst. Hidden alerts are filtered from the Weather Center and from spoken announcements alike.
+- `self._severity`: The least severe alert worth showing you. Show all alerts (the default) includes everything the weather service issues; each step up hides the tiers below it, so Extreme only keeps just the worst. Hidden alerts are filtered from the Weather Center and from spoken announcements alike.
 - `self._refresh`: How many minutes pass between automatic re-fetches of the weather data while the Weather Center is open, 1 to 180. A shorter interval is fresher; the default of 15 is plenty for observations that update about hourly. The refresh is quiet: it speaks only if the alerts change.
 - `self._alert_sound_path`: The sound file that plays when a new alert is announced -- read-only; use Choose to pick a different .wav file. It reads (default chime) when no file of your own is set.
 - `choose_btn`: Pick your own alert sound: a .wav file from anywhere on this computer. It is not copied -- moving or deleting the file later falls back to the default chime.
@@ -2178,7 +2182,7 @@ Control coverage: 110 audited sites (110 helped).
 - `close_btn`: Close this window. Escape does the same.
 #### WeatherCenterDialog (`quill/ui/weather/weather_center_dialog.py`)
 
-- `self._location_choice`: Which saved place this whole window reports on. Choosing one makes it the primary location -- the one the alert watch and Quick Weather follow -- and fetches its weather right away. Delete removes the chosen place.
+- `self._location_choice`: Which saved place this whole window reports on. Choosing one makes it the primary location -- the one the alert watch and Quick Weather follow -- and fetches its weather right away. Delete removes the chosen place, after asking you to confirm.
 - `self._refresh_btn`: Fetch this location's weather again right now -- alerts, conditions, and every forecast. The status line at the bottom says where the data came from and how fresh it is.
 - `self._add_btn`: Open Add Weather Location: search by ZIP code, city, county, or address and save a new place. It joins the Location chooser as soon as it is added.
 - `self._remove_btn`: Delete the place chosen in the Location list, after asking you to confirm (the default answer keeps it). Pressing Delete in the Location list does the same.
@@ -2192,13 +2196,13 @@ Control coverage: 110 audited sites (110 helped).
 - `self._hourly_detail`: The highlighted hour's line as read-only, copyable text that wraps instead of scrolling off the edge. It follows the hourly list's selection.
 - `self._daily_list`: A longer-range outlook, one summary line per day, reaching past the week the period forecast covers. Settings chooses how many days it holds, up to 16, or turns the section off.
 - `self._daily_detail`: The highlighted day's line as read-only, copyable text that wraps instead of scrolling off the edge. It follows the daily outlook's selection.
-- `self._status`: Where this report came from and how it is doing: the National Weather Service office and zone, the observing station, and any note about data that could not be fetched. Read-only; it updates with every refresh.
+- `self._status`: Where this report came from and how it is doing: the National Weather Service office and zone (or Open-Meteo, outside the United States), the observing station, and any note about data that could not be fetched. Read-only; it updates with every refresh.
 - `close_btn`: Close the Weather Center. Escape does the same, and alert monitoring keeps running without it.
 #### WeatherAppFrame (`quill/apps/weather.py`)
 
 - `self._open_center_btn`: Open the Weather Center: the full text report for a saved location -- active alerts, current conditions, and the forecasts. Monitoring keeps running whether or not it is open.
 - `self._toggle_monitor_btn`: Turn the background alert watch on or off. On, Quill Weather polls the National Weather Service for your saved locations and speaks each new alert as it is issued; the label always shows which way the button will turn it.
-- `self._add_location_btn`: Add a place to watch, by ZIP code, city, county, or address. The first location you add becomes the primary one the alert watch follows.
+- `self._add_location_btn`: Add a place to watch, by ZIP code, city, county, address, or zone code. The first location you add becomes the primary one the alert watch follows.
 
 ## Quill Converter
 

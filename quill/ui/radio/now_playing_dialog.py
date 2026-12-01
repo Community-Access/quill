@@ -28,6 +28,11 @@ def open_window() -> NowPlayingDialog | None:
     return _OPEN
 
 
+def _character_count(text: str) -> str:
+    """The "N characters" line under the field, kept in step on refresh."""
+    return f"{len(text):,} characters"
+
+
 class NowPlayingDialog:
     """Read-only, copyable view of the current now-playing text.
 
@@ -156,8 +161,8 @@ class NowPlayingDialog:
         set_spoken_name(self._field, "Now playing")
         root.Add(self._field, 1, wx.EXPAND | wx.ALL, 8)
 
-        char_label = wx.StaticText(self._surface, label=f"{len(self._text):,} characters")
-        root.Add(char_label, 0, wx.LEFT | wx.BOTTOM, 8)
+        self._char_label = wx.StaticText(self._surface, label=_character_count(self._text))
+        root.Add(self._char_label, 0, wx.LEFT | wx.BOTTOM, 8)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._copy_btn = wx.Button(self._surface, label="&Copy")
@@ -220,6 +225,7 @@ class NowPlayingDialog:
         self._title = title
         self._field.SetValue(text)
         self._field.SetInsertionPoint(0)
+        self._char_label.SetLabel(_character_count(text))
         self._copy_btn.Enable(bool(text))
         self._win.SetTitle(title)
         if self._modeless and self._windows is not None:
