@@ -399,3 +399,14 @@ def test_a_failed_download_or_installer_launch_leaves_no_temp_file() -> None:
     assert failed_launch.index("DeleteFileW(dest)") < failed_launch.index(
         "return QL_BOOTSTRAP_REPORTED"
     )
+
+
+def test_an_unlogged_child_starts_without_the_fault_handler() -> None:
+    """The second launch's child has no stderr (the running instance holds the
+    log). With PYTHONFAULTHANDLER=1 pythonw.exe then exits 1 before the
+    single-instance hand-off can run (2026-12-01), so the launcher clears it on
+    exactly that path."""
+    launcher = _LAUNCHER_C.read_text(encoding="utf-8")
+    unlogged = launcher.split("if (hLog != INVALID_HANDLE_VALUE) {", 1)[1].split("ULONGLONG", 1)[0]
+    assert "} else {" in unlogged
+    assert 'SetEnvironmentVariableA("PYTHONFAULTHANDLER", NULL);' in unlogged
