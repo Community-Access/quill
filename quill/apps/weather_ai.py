@@ -65,7 +65,7 @@ class WeatherAiFeaturesMixin:
 
     def cmd_weather_go_out(self) -> None:
         """Should I Go Out? (Ctrl+Shift+G): the forecast, in plain words."""
-        if not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
             return
         self._weather_ai_with_report(self._weather_go_out_with)
 
@@ -164,7 +164,7 @@ class WeatherAiMixin(WeatherAiFeaturesMixin, AppAiMixin):
 
     def _ai_app_ask(self) -> None:
         """Ask (Ctrl+Shift+8): fetch the forecast first when there is none yet."""
-        if not self._ai_ready() or not self._ai_capable("text"):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return
         self._weather_ai_with_report(lambda _report: AppAiMixin._ai_app_ask(self))
 

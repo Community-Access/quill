@@ -48,7 +48,7 @@ class CastDomainAiMixin(CastAskMixin):
 
     def _cast_ask(self, prompt: str, on_answer: Any, *, working: str = "Working.") -> bool:
         """Send *prompt* through the shared service, if AI may run. True if sent."""
-        if not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
             return False
         service = self._ai_service()  # type: ignore[attr-defined]
         self._announce(working)  # type: ignore[attr-defined]

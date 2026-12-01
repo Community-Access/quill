@@ -162,7 +162,7 @@ class InkwellAiFeaturesMixin:
 
     def cmd_inkwell_suggest(self) -> None:
         """Suggest Abbreviations from a Document (Ctrl+Shift+A)."""
-        if not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):  # type: ignore[attr-defined]
             return
         path = self._inkwell_pick_document()
         if path is None:

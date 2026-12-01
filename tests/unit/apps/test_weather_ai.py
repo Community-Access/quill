@@ -187,6 +187,32 @@ def test_ask_sends_the_forecast_by_place_name(weather) -> None:
     assert "32.2217" not in facts
 
 
+def test_a_first_ask_opens_choose_your_ai_rather_than_quills_sign_in(weather, monkeypatch) -> None:
+    """The 3.0.0 report: a fresh install is on the free AI, not connected. Ask
+    showed QUILL's agreement and QUILL's own sign-in for an AI nobody had picked.
+    Now it opens Choose Your AI on the free row and asks nothing yet: the
+    agreement is the free row's Connect step, if that is the AI chosen."""
+    from quill.core.ai.connection_words import CHOOSE_FIRST
+    from quill.ui.hosted_ai_commands import HostedAiMixin
+    from quill.ui.hosted_ai_connections import ChooseAiFrame
+
+    asked: list[int] = []
+    monkeypatch.setattr(HostedAiMixin, "_ask_ai_privacy", lambda self: bool(asked.append(1)))
+    weather._ai_service()._chatgpt = _Account(signed_in=False)
+    weather._ai_host().settings.ai_connection = "free"
+    _fresh(weather)
+
+    weather.cmd_ai_chat_key()
+
+    choose = weather._ai_windows["choose"]
+    assert isinstance(choose, ChooseAiFrame)
+    assert choose._selected_row().connection == "free"
+    assert "ask" not in weather._ai_windows and "sign_in" not in weather._ai_windows
+    assert asked == []
+    assert weather.said[-1] == CHOOSE_FIRST
+    assert weather.sent == []
+
+
 def test_safe_mode_refuses_every_ai_command(weather) -> None:
     weather._safe_mode = True
     for command in (

@@ -371,7 +371,7 @@ class AppAiMixin(HostedAiMixin):
         service asks again before anything leaves). A failure is said, never
         retried and never switched.
         """
-        if not self._ai_ready() or not self._ai_capable("text"):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return False
         service = self._ai_service()
         self._announce(working)  # type: ignore[attr-defined]

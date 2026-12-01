@@ -34,6 +34,7 @@ from quill.core.ai.own_key_providers import CUSTOM as _CUSTOM
 
 __all__ = [
     "ACTION_LABELS",
+    "CHOOSE_FIRST",
     "CODEX_MODEL",
     "COMMAND_NEEDS",
     "first_request_question",
@@ -166,6 +167,9 @@ CODEX_MODEL = "Codex chooses the model"
 SIGN_IN_FOR_MODELS = "Sign in to see the models"
 NOT_AVAILABLE_MODELS = "Not available yet"
 MODELS_FAILED = "Could not read the model list. The recommended model is used."
+#: Said when an AI command opens Choose Your AI because the free AI is not
+#: connected on this computer yet: the first Ask is the choice itself.
+CHOOSE_FIRST = "Choose which AI to use. Your choice is remembered."
 
 
 def model_items(labels: list[str]) -> list[str]:
