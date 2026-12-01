@@ -216,3 +216,72 @@ def test_air_quality_none_on_failure(monkeypatch) -> None:
 
     monkeypatch.setattr(open_meteo, "get_json", boom)
     assert open_meteo.air_quality(1, 2) is None
+
+
+# -- A bare postal code searched worldwide (2026-12-01, "85746") -------------
+
+
+def _row(lat: str, lon: str, display: str, address: dict, **extra: str) -> dict:
+    return {"lat": lat, "lon": lon, "display_name": display, "address": address, **extra}
+
+
+def test_a_bare_zip_keeps_postcodes_puts_the_us_first_and_names_the_country() -> None:
+    data = [
+        _row(
+            "48.1",
+            "11.6",
+            "85746, Bavaria, Germany",
+            {"postcode": "85746", "state": "Bavaria", "country": "Germany", "country_code": "de"},
+            addresstype="postcode",
+        ),
+        _row(
+            "40.0",
+            "-75.0",
+            "85746 Some Road, Elsewhere, United States",
+            {
+                "road": "85746 Some Road",
+                "state": "Pennsylvania",
+                "country": "United States",
+                "country_code": "us",
+            },
+            addresstype="road",
+        ),
+        _row(
+            "32.147",
+            "-111.025",
+            "85746, Pima County, Arizona, United States",
+            {
+                "postcode": "85746",
+                "city": "Tucson",
+                "county": "Pima County",
+                "state": "Arizona",
+                "country": "United States",
+                "country_code": "us",
+            },
+            addresstype="postcode",
+        ),
+    ]
+    results = geocoding.results_from_nominatim(data, "85746")
+    assert [r.display_name for r in results] == [
+        "85746 - Tucson, Pima County, Arizona, United States",
+        "85746 - Bavaria, Germany",
+    ]
+    assert [r.country_code for r in results] == ["US", "DE"]
+
+
+def test_a_bare_zip_with_no_postcode_match_keeps_every_row() -> None:
+    data = [
+        _row("1.0", "2.0", "Road A", {"road": "85746 A", "country_code": "us"}, addresstype="road"),
+        _row("3.0", "4.0", "Road B", {"road": "85746 B", "country_code": "fr"}, addresstype="road"),
+    ]
+    results = geocoding.results_from_nominatim(data, "85746")
+    assert [r.display_name for r in results] == ["Road A", "Road B"]
+
+
+def test_a_city_search_is_left_in_the_providers_order() -> None:
+    data = [
+        _row("1.0", "2.0", "Springfield, Illinois", {"city": "Springfield", "country_code": "us"}),
+        _row("3.0", "4.0", "Springfield, Ontario", {"town": "Springfield", "country_code": "ca"}),
+    ]
+    results = geocoding.results_from_nominatim(data, "Springfield")
+    assert [r.display_name for r in results] == ["Springfield, Illinois", "Springfield, Ontario"]
