@@ -2015,7 +2015,7 @@ Control coverage: 44 audited sites (44 helped).
 
 ## Quill Weather
 
-Control coverage: 110 audited sites (110 helped).
+Control coverage: 109 audited sites (109 helped).
 
 ### Every window, and what it is for
 
@@ -2037,7 +2037,7 @@ Control coverage: 110 audited sites (110 helped).
 
 **Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
 
-**Quill Weather.** The main window of the weather watcher. Its real work happens in the background: it monitors official weather alerts for your saved locations and speaks new warnings as they are issued, even from the system tray. The three buttons open the full Weather Center, start or stop the watch, and add a place to watch. Until you have a place, a line above the buttons says how to add one; closing the window keeps monitoring in the tray by default.
+**Quill Weather.** The weather for one of your saved places, as text you read line by line: active alerts first, then current conditions and the forecasts. The Location box switches places (so do Ctrl+Page Down and Ctrl+Page Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a place your primary one or removes it. Every other command is on the menu bar. In the background it watches official alerts for every saved place and speaks new warnings, even from the system tray. Until you have a place, a line at the top says how to add one; closing the window keeps monitoring in the tray by default.
 
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
@@ -2057,7 +2057,7 @@ Control coverage: 110 audited sites (110 helped).
 
 **Weather History.** The weather of the past for one of your places: today's date over many years, another date over many years, or a date range, with a summary in plain words of how it compares with normal and the records. Look Up runs it; Go to Date (Ctrl+G) opens one day from the list hour by hour. Every day looked up is saved on your computer, so a second look needs no internet.
 
-**Weather Settings.** Every weather preference in one place: temperature and wind units, how much forecast to show, which alert severities matter, how often to refresh, which details Weather Now includes, what the Quick Weather line includes, the alert sound, and alert events to hide. The settings scroll while Save and Cancel stay at the bottom. Save applies everything at once; Cancel changes nothing.
+**Weather Settings.** Every weather preference, in categories: the list on the left holds General (units, and in Quill Weather what it shows when it starts), Report and Forecast, Current Conditions, Quick Weather, Alerts and Alert Sound, and the chosen category's settings appear beside it as a named group. Ctrl+Tab and Ctrl+Shift+Tab move between categories from anywhere. Save applies every page at once; Cancel changes nothing.
 
 **Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field and press Enter, then move a day, a week, a month or a year at a time with the buttons or the keys their help names; Ctrl+G returns to the Date field and Ctrl+S saves a range.
 
@@ -2161,21 +2161,23 @@ Control coverage: 110 audited sites (110 helped).
 - `close_btn`: Close without saving. Escape does the same.
 #### WeatherSettingsDialog (`quill/ui/weather/settings_dialog.py`)
 
+- `self._categories`: The groups of weather settings. Arrow to one and its settings appear to the right; Tab moves into them. Ctrl+Tab and Ctrl+Shift+Tab move between categories from anywhere in this window.
+- `ok`: Save every setting, on every page of this window, and close it. Changes apply immediately: the weather report is drawn again with the new preferences.
+- `cancel_btn`: Close without changing any setting. Escape does the same.
 - `self._temp`: The scale every temperature is shown and spoken in: Fahrenheit (the default) or Celsius. It applies everywhere -- current conditions, forecasts, and the Quick Weather line.
 - `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Until you choose, it follows the country of your first saved place: metres per second in the Nordic, Baltic and several other countries, kilometres per hour in most of the rest, and miles per hour in the United States and United Kingdom.
-- `self._periods`: How many forecast periods the Weather Center's Forecast list holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
-- `self._daily_days`: How many days the Weather Center's extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
-- `self._hourly_hours`: How many hours the Weather Center's Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and chance of rain. 0 removes the hourly section entirely.
-- `self._severity`: The least severe alert worth showing you. Show all alerts (the default) includes everything the weather service issues; each step up hides the tiers below it, so Extreme only keeps just the worst. Hidden alerts are left out of the Weather Center, and the alert watch does not speak, sound or show a notification for them.
-- `self._refresh`: How many minutes pass between automatic re-fetches of the weather data while the Weather Center is open, 1 to 180. A shorter interval is fresher; the default of 15 is plenty for observations that update about hourly. The refresh is quiet: it speaks only if the alerts change.
+- `self._periods`: How many forecast periods the report's Forecast holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
+- `self._hourly_hours`: How many hours the Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and chance of rain. 0 removes the hourly section entirely.
+- `self._daily_days`: How many days the extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
+- `self._refresh`: How many minutes pass between automatic re-fetches of the weather while its window is open, 1 to 180. The default of 15 is plenty for observations that update about hourly. The refresh is quiet: it speaks only if the alerts change.
+- `self._severity`: The least severe alert worth showing you. Show all alerts (the default) includes everything the weather service issues; each step up hides the tiers below it, so Extreme only keeps just the worst. Hidden alerts are left out of the report, and the alert watch does not speak, sound or show a notification for them.
+- `self._muted`: Alert events you never want to see or hear, one exact event name per line -- for example Rip Current Statement. The name must match what the alert service issues, as the report shows it. Hidden events are left out of the report and are not spoken, sounded or notified. Empty (the default) hides nothing.
 - `self._alert_sound_path`: The sound file that plays when a new alert is announced -- read-only; use Choose to pick a different .wav file. It reads (default chime) when no file of your own is set.
 - `choose_btn`: Pick your own alert sound: a .wav file from anywhere on this computer. It is not copied -- moving or deleting the file later falls back to the default chime.
 - `play_btn`: Hear the alert sound as it is currently set -- your chosen file or the default chime, repeated the number of times set below -- before you save. Press it again, or Escape, to stop it.
 - `default_btn`: Forget the chosen sound file and go back to the built-in default chime.
 - `self._alert_sound_repeat`: How many times the alert sound plays in a row when a new alert arrives, 1 to 10. The default is once; more repeats make an alert harder to miss from another room.
-- `self._muted`: Alert events you never want to see or hear, one exact event name per line -- for example Rip Current Statement. The name must match what the alert service issues, as shown in the Weather Center's alerts list. Hidden events are left out of the Weather Center and are not spoken, sounded or notified. Empty (the default) hides nothing.
-- `ok`: Save every setting in this window and close it. Changes apply immediately -- an open Weather Center re-renders with the new preferences.
-- `cancel_btn`: Close without changing any setting. Escape does the same.
+- `self._startup`: What Quill Weather shows when it starts: the weather report for your primary place (the default), the Weather Center with its lists of alerts and forecast periods, or nothing at all -- it stays in the tray and keeps watching for alerts.
 #### TextReportDialog (`quill/ui/weather/text_report_dialog.py`)
 
 - `copy_btn`: Copy the whole report to the clipboard.
@@ -2198,11 +2200,6 @@ Control coverage: 110 audited sites (110 helped).
 - `self._daily_detail`: The highlighted day's line as read-only, copyable text that wraps instead of scrolling off the edge. It follows the daily outlook's selection.
 - `self._status`: Where this report came from and how it is doing: the National Weather Service office and zone (or Open-Meteo, outside the United States), the observing station, and any note about data that could not be fetched. Read-only; it updates with every refresh.
 - `close_btn`: Close the Weather Center. Escape does the same, and alert monitoring keeps running without it.
-#### WeatherAppFrame (`quill/apps/weather.py`)
-
-- `self._open_center_btn`: Open the Weather Center: the full text report for a saved location -- active alerts, current conditions, and the forecasts. Monitoring keeps running whether or not it is open.
-- `self._toggle_monitor_btn`: Turn the background alert watch on or off. On, Quill Weather polls the National Weather Service for your saved locations and speaks each new alert as it is issued; the label always shows which way the button will turn it.
-- `self._add_location_btn`: Add a place to watch, by ZIP code, city, county, address, or zone code. The first location you add becomes the primary one the alert watch follows.
 
 ## Quill Converter
 

@@ -515,8 +515,9 @@ def test_weather_settings_access_keys_are_unique_and_save_stays_reachable(app, t
     try:
         dupes = {k: v for k, v in _mnemonics(dlg.dialog).items() if len(v) > 1}
         assert dupes == {}
-        assert dlg._body.GetParent() is dlg.dialog
-        assert isinstance(dlg._body, wx.ScrolledWindow)
+        # Each category page scrolls on its own; Save stays outside every page.
+        assert all(isinstance(page, wx.ScrolledWindow) for page in dlg._pages)
+        assert all(page.GetParent() is dlg.dialog for page in dlg._pages)
         ok = dlg.dialog.FindWindowById(wx.ID_OK)
         assert ok.GetParent() is dlg.dialog and ok.GetLabel() == "Save"
     finally:

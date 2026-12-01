@@ -368,10 +368,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Start Quill Weather with Windows launches it when you sign in. "
                     "Pair it with Start minimized when Windows starts and the watch "
                     "is on from the moment you sit down, with no window in your "
-                    "way. Start minimized to the tray does the same for every "
-                    "launch, not only the one at sign-in."
+                    "way. For every other launch, Weather Settings, General, "
+                    "When Quill Weather starts, show chooses the weather report, "
+                    "the Weather Center, or nothing at all (the tray)."
                 ),
-                keys=("Ctrl+Alt+W", "Ctrl+Alt+L", "Ctrl+Alt+M"),
+                keys=("Ctrl+Alt+W", "Ctrl+Alt+L"),
                 hear=(
                     "Quill Weather will start with Windows. Quill Weather will "
                     "start minimized to the tray when Windows starts."

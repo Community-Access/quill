@@ -164,7 +164,7 @@ def test_tray_menu_reflects_monitoring_state(app, data_dir) -> None:
             menu.FindItemByPosition(i).GetItemLabelText() for i in range(menu.GetMenuItemCount())
         ]
         assert any("Monitoring: off" in t for t in labels)  # not started in Safe Mode
-        assert any("Open Weather Center" in t for t in labels)
+        assert any("Show the Weather Report" in t for t in labels)
         assert any("Start Monitoring" in t for t in labels)
     finally:
         _dispose(frame)

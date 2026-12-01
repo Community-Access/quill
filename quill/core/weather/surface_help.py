@@ -47,13 +47,15 @@ PURPOSES: dict[str, str] = {
     ),
     # -- the windows -------------------------------------------------------------
     "Quill Weather": (
-        "The main window of the weather watcher. Its real work happens in "
-        "the background: it monitors official weather alerts for your saved "
-        "locations and speaks new warnings as they are issued, even from the "
-        "system tray. The three buttons open the full Weather Center, start or "
-        "stop the watch, and add a place to watch. Until you have a place, a "
-        "line above the buttons says how to add one; closing the window keeps "
-        "monitoring in the tray by default."
+        "The weather for one of your saved places, as text you read line by "
+        "line: active alerts first, then current conditions and the forecasts. "
+        "The Location box switches places (so do Ctrl+Page Down and Ctrl+Page "
+        "Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a "
+        "place your primary one or removes it. Every other command is on the "
+        "menu bar. In the background it watches official alerts for every saved "
+        "place and speaks new warnings, even from the system tray. Until you "
+        "have a place, a line at the top says how to add one; closing the "
+        "window keeps monitoring in the tray by default."
     ),
     "Ask": (
         "A conversation about the weather, on whichever AI is in use: your primary "
@@ -130,12 +132,12 @@ PURPOSES: dict[str, str] = {
         "latitude,longitude pair resolves to that exact point with no search."
     ),
     "Weather Settings": (
-        "Every weather preference in one place: temperature and wind units, "
-        "how much forecast to show, which alert severities matter, how "
-        "often to refresh, which details Weather Now includes, what the Quick "
-        "Weather line includes, the alert sound, and alert events to hide. The "
-        "settings scroll while Save and Cancel stay at the bottom. Save applies "
-        "everything at once; Cancel changes nothing."
+        "Every weather preference, in categories: the list on the left holds "
+        "General (units, and in Quill Weather what it shows when it starts), "
+        "Report and Forecast, Current Conditions, Quick Weather, Alerts and "
+        "Alert Sound, and the chosen category's settings appear beside it as a "
+        "named group. Ctrl+Tab and Ctrl+Shift+Tab move between categories from "
+        "anywhere. Save applies every page at once; Cancel changes nothing."
     ),
     "Weather History": (
         "The weather of the past for one of your places: today's date over many "

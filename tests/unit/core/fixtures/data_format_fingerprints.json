@@ -1889,6 +1889,7 @@
             "refresh_on_open": "bool",
             "app_close_to_tray": "bool",
             "app_start_in_tray": "bool",
+            "app_startup_view": "str",
             "quick_include_feels_like": "bool",
             "quick_include_wind": "bool",
             "quick_include_humidity": "bool",
@@ -1896,10 +1897,10 @@
             "quick_include_data_age": "bool"
           }
         },
-        "function:quill.core.weather.settings:save_settings": "sha256:05cdbdd54d2d9568"
+        "function:quill.core.weather.settings:save_settings": "sha256:719fc3d469630251"
       },
       "classification": "additive, compatible",
-      "note": "Additive: wind_unit_chosen. An older build ignores it; a file without it reads as a chosen unit."
+      "note": "adds app_startup_view (what a launch shows); app_start_in_tray is still written, kept in step with it, so an older build reads the tray choice and ignores the new key"
     }
   }
 }

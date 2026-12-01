@@ -20,6 +20,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip, dip_size
+from quill.ui.weather import reading_box
 
 
 class ReportFieldsDialog:
@@ -89,9 +90,9 @@ class ReportFieldsDialog:
         root.Add(wx.StaticText(dlg, label="Mea&ning:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, gap)
         self._meaning = wx.TextCtrl(
             dlg,
-            style=wx.TE_READONLY | wx.TE_MULTILINE | wx.TE_NO_VSCROLL,
-            size=dip_size(dlg, 420, 48),
+            style=reading_box.style(wx),
         )
+        reading_box.fit(self._meaning, lines=4)  # a sentence or two, never cut off
         set_accessible_name(self._meaning, "Meaning")
         self._meaning.SetHelpText(
             "What the field chosen in Field to add, or selected in the list, means."

@@ -1,4 +1,4 @@
-"""Quill Weather's Options menu: the four switches, and what each one says.
+"""Quill Weather's Options menu: its switches, and what each one says.
 
 Extracted from ``quill/apps/weather.py`` under GATE-11 (extract, never
 rebaseline). They are one family: every one of them is a persisted preference
@@ -15,10 +15,6 @@ from typing import Any
 
 #: What each preference says when it is turned on, and when it is turned off.
 _SAID: dict[str, tuple[str, str]] = {
-    "app_start_in_tray": (
-        "Quill Weather will start minimized to the tray.",
-        "Quill Weather will start with its window open.",
-    ),
     "app_close_to_tray": (
         "Closing the window will keep monitoring in the tray.",
         "Closing the window will exit Quill Weather.",
@@ -96,10 +92,7 @@ def set_app_pref(host: Any, field: str, value: bool) -> None:
     try:
         settings_mod.save_settings(data_dir, settings)
     except OSError:
-        item_id = {
-            "app_start_in_tray": "_start_tray_item_id",
-            "app_close_to_tray": "_close_tray_item_id",
-        }.get(field)
+        item_id = {"app_close_to_tray": "_close_tray_item_id"}.get(field)
         if item_id is not None:
             _check_menu_item(host, getattr(host, item_id), previous)
         host._announce("Weather could not save that setting. Check the data folder and try again.")

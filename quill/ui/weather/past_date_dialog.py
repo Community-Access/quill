@@ -38,6 +38,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip, dip_size
 from quill.ui.surface_lifetime import surface_tasks
+from quill.ui.weather import reading_box
 from quill.ui.weather.past_date_lists import PastDateListsMixin, short_note
 
 _HOUR_COLUMNS = (
@@ -153,9 +154,9 @@ class PastDateDialog(PastDateListsMixin):
         root.Add(wx.StaticText(dlg, label="&Weather that day:"), 0, wx.ALL, gap)
         self._view = wx.TextCtrl(
             dlg,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(dlg, 620, 150),
+            style=reading_box.style(wx),
         )
+        reading_box.fit(self._view, lines=12)  # the hour list below shares the window
         set_accessible_name(self._view, "Weather that day")
         self._view.SetHelpText(
             "The day read like the current report: the sky, high and low, feels like, "
@@ -247,6 +248,7 @@ class PastDateDialog(PastDateListsMixin):
         dlg.SetMinSize(dip_size(dlg, 680, 640))
         self._show_span(False)
         root.Fit(dlg)
+        reading_box.size_window(dlg)
 
         self._date.Bind(wx.EVT_TEXT_ENTER, lambda _e: self.go())
         self._go.Bind(wx.EVT_BUTTON, lambda _e: self.go())

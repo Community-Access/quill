@@ -256,6 +256,42 @@ nothing here is a change from something you had. This section is the
 complete record of the app, grouped by what you do with it. Each feature
 is described once, as it works in 3.0.0; fixes are collected under Fixes
 at the end.</p>
+<h3 id="the-window-is-the-weather">The window is the weather</h3>
+<ul>
+<li><strong>The main window shows the weather.</strong> It opens on a
+<strong>Weather report</strong> for your primary place: active alerts
+first, then current conditions and the forecasts, as text you read line
+by line, with a title and a blank line before each part and one forecast
+period to a paragraph. A <strong>Location</strong> box (Alt+L) above it
+switches between your saved places at once, and so do <strong>Ctrl+Page
+Down</strong> / <strong>Ctrl+Page Up</strong> and <strong>Alt+1</strong>
+to <strong>Alt+9</strong> from anywhere. When the weather arrives it
+says one short sentence (“Tucson: 96 degrees Fahrenheit, clear. No
+alerts.”), never the whole report. Looking at a place does not change
+your primary place; <strong>Places &gt; Make This the Primary
+Place</strong> (Ctrl+Alt+Shift+Home) does. Every command is on the menu
+bar, with the place commands in a <strong>Places</strong> menu (Refresh
+is F5).</li>
+<li><strong>Weather Now</strong> (Ctrl+Shift+W) and <strong>Active
+Alerts</strong> (Ctrl+Shift+Alt+A) put focus in the report (Active
+Alerts on its alerts line). The Weather Center, with its lists and
+detail boxes, is <strong>Places &gt; Open in Weather Center…</strong>
+(Ctrl+Shift+C).</li>
+<li><strong>Weather Settings is in categories</strong>, like a browser’s
+settings: General, Report and Forecast, Current Conditions, Quick
+Weather, Alerts and Alert Sound, each a named group, with Ctrl+Tab
+between them. The report’s details and the Quick Weather line are
+separate pages, so a check box such as Feels-like temperature always
+says which one it belongs to.</li>
+<li><strong>Choose what Quill Weather shows when it starts</strong>, in
+Settings &gt; General: the weather report, the Weather Center, or
+nothing (it stays in the tray).</li>
+<li>Read-only text boxes (the report, the Weather Center’s detail boxes,
+Weather Around Me, Alert Feed Status, Weather History, Weather on a Past
+Date, Report Fields) are sized to show about 80 characters by many
+lines, measured from the font, and their windows open at three quarters
+of the screen.</li>
+</ul>
 <h3 id="alerts-you-can-trust">Alerts you can trust</h3>
 <h4
 id="alert-feed-status-and-no-alerts-is-never-confused-with-could-not-reach-the-service">Alert
@@ -699,6 +735,21 @@ with each release, and the portable edition leaves it out. See Licences
 and Notices.</li>
 </ul>
 <h3 id="fixes">Fixes</h3>
+<ul>
+<li>Quick Weather always says something: the line, why the weather could
+not be had (also for errors that were not the weather service’s own), or
+that there is no place yet. From the tray, with no window open, it also
+shows the line as a notification, which the screen reader reads.</li>
+<li>Exit, and closing to the tray, no longer speak what the screen
+reader already says. Exit says nothing and no longer shows a hidden
+window on its way out; closing to the tray says only “Still watching, in
+the tray.” Closing the Weather Center says “Exited Weather Center” only
+when announcements of entering and leaving windows are on.</li>
+<li><strong>Options &gt; App Sounds On</strong> (Alt+Shift+M) is named
+for what it is, a switch that says “Quill Weather’s sounds on” or “off”;
+<strong>App Sounds Play On…</strong> (Ctrl+Shift+S) is the window that
+chooses where they play.</li>
+</ul>
 <h4 id="alerts">Alerts</h4>
 <ul>
 <li>Alert monitoring used to stop for good, without a word, after one

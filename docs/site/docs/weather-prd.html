@@ -2107,7 +2107,7 @@ clear status announcement.</p>
 <blockquote>
 <p><strong>Status in 3.0.0.</strong> The tray menu is:
 <strong>Monitoring: on</strong> or <strong>off</strong> (a disabled
-readout), <strong>Open Weather Center</strong>, <strong>Quick
+readout), <strong>Show the Weather Report</strong>, <strong>Quick
 Weather</strong>, <strong>Start Monitoring</strong> or <strong>Stop
 Monitoring</strong> (when the Alert Monitoring area is on),
 <strong>Watched Places</strong> (a submenu with a check mark on each
@@ -2167,9 +2167,11 @@ pending alert speech.</p>
 <blockquote>
 <p><strong>Status in 3.0.0.</strong> Settings are spread over six
 surfaces, each with F1 help written beside its controls: <strong>Weather
-&gt; Settings…</strong> (Weather Settings: units, the forecast lengths,
-which current-conditions details show, the Quick Weather line, the alert
-sound, the plain severity floor and hidden events); <strong>Weather &gt;
+&gt; Settings…</strong> (Weather Settings, in six categories – General,
+Report and Forecast, Current Conditions, Quick Weather, Alerts, Alert
+Sound: units and the startup view, the forecast lengths, which
+current-conditions details show, the Quick Weather line, the plain
+severity floor and hidden events, the alert sound); <strong>Weather &gt;
 Alert Choices…</strong> (section 33.4); <strong>Weather &gt; Report
 Fields…</strong>; <strong>Options</strong> (startup, tray, background
 check, Customize Features, App Sounds); <strong>File &gt; Show and Hide
@@ -3984,36 +3986,49 @@ Weather Monitoring and Pause/Resume Alert Checks (only when the Alert
 Monitoring area is on). The Pause row says “Resume” while paused.</p>
 <p>The other menus:</p>
 <ul>
-<li><strong>File:</strong> Minimize to Tray (Ctrl+W); Show and Hide Key…
-(Ctrl+Alt+Shift+H), the system-wide key that shows and hides the app,
-which is empty until the listener chooses one (§“Standalone Quill
-Weather app” item 7); Exit (Ctrl+Q).</li>
-<li><strong>Options:</strong> Start Quill Weather with Windows
+<li><p><strong>File:</strong> Minimize to Tray (Ctrl+W); Show and Hide
+Key… (Ctrl+Alt+Shift+H), the system-wide key that shows and hides the
+app, which is empty until the listener chooses one (§“Standalone Quill
+Weather app” item 7); Exit (Ctrl+Q).</p></li>
+<li><p><strong>Options:</strong> Start Quill Weather with Windows
 (Ctrl+Alt+W, a check item); Start minimized when Windows starts
-(Ctrl+Alt+L); Start minimized to the tray (Ctrl+Alt+M); Close button
-keeps monitoring in the tray (Ctrl+Alt+C); Check for alerts in the
-background (even when Quill Weather is closed) (Ctrl+Alt+B); Customize
-Features… (Ctrl+Alt+F); App Sounds (Alt+Shift+M); App Sounds Play On…
-(Ctrl+Shift+S). A portable copy shows the startup and background choices
-as unavailable and says why.</li>
-<li><strong>AI:</strong> Ask… (Ctrl+Shift+8), Should I Go Out?
+(Ctrl+Alt+L); Close button keeps monitoring in the tray (Ctrl+Alt+C);
+Check for alerts in the background (even when Quill Weather is closed)
+(Ctrl+Alt+B); Customize Features… (Ctrl+Alt+F); App Sounds On
+(Alt+Shift+M, a check item); App Sounds Play On… (Ctrl+Shift+S). A
+portable copy shows the startup and background choices as unavailable
+and says why.</p></li>
+<li><p><strong>AI:</strong> Ask… (Ctrl+Shift+8), Should I Go Out?
 (Ctrl+Shift+G), Which AI Am I Using (Ctrl+F8), Choose Your AI…
 (Ctrl+Shift+F8), and an <strong>Accounts and Usage</strong> submenu with
 Use My Own AI Key… (Alt+F2), Use My ChatGPT Subscription… (Alt+F5), AI
 Usage… (Ctrl+Alt+Shift+F2) and Privacy Agreement…
-(Ctrl+Alt+Shift+K).</li>
-<li><strong>Help:</strong> Tutorials… (Ctrl+Alt+F1), User Guide…
+(Ctrl+Alt+Shift+K).</p></li>
+<li><p><strong>Help:</strong> Tutorials… (Ctrl+Alt+F1), User Guide…
 (Ctrl+Alt+G), Release Notes… (Ctrl+Alt+R), What’s New (Ctrl+Shift+F1),
 Product Requirements… (Alt+Shift+F1, this document), Activity…
 (Shift+F9), Repeat Last Result (F9), Command Palette… (Ctrl+Shift+P),
 Check for Updates… (Ctrl+Alt+U), Release Channel…, Get Help from
-Support… (Ctrl+Alt+F2), and About Quill Weather (Ctrl+Alt+A).</li>
+Support… (Ctrl+Alt+F2), and About Quill Weather (Ctrl+Alt+A).</p></li>
+<li><p><strong>Places:</strong> Next Place (Ctrl+PgDn); Previous Place
+(Ctrl+PgUp); Refresh (F5); Make This the Primary Place
+(Ctrl+Alt+Shift+Home); Remove This Place… (Ctrl+Shift+Del); Open in
+Weather Center… (Ctrl+Shift+C); then one radio row per saved place, 1 to
+9 (Alt+1 to Alt+9), marked “(primary)” on the primary place.</p></li>
 </ul>
-<p>The window itself has three buttons – <strong>Open Weather
-Center…</strong>, <strong>Start Monitoring</strong> or <strong>Stop
-Monitoring</strong>, and <strong>Add Location…</strong> (Alt+A) – a
-status line (“Quill Weather – monitoring is on for 3 places.”), and the
-AI line. The tray menu is described in section 12.2.</p>
+<p>The window itself is the weather: a <strong>Location</strong> chooser
+of the saved places (Alt+L), the read-only, multi-line <strong>Weather
+report</strong> (Alt+R) for the chosen place – active alerts, current
+conditions, forecast, hourly, daily outlook and source, each with a
+title line – a status line (“Quill Weather – monitoring is on for 3
+places.”), and the AI line. Choosing a place fetches it off the UI
+thread and says one headline when it lands; it never changes the primary
+place, which only Places &gt; Make This the Primary Place does. Weather
+Now and Active Alerts focus the report. What a launch shows is Weather
+Settings &gt; General &gt; When Quill Weather starts, show
+(<code>app_startup_view</code>: report, center or tray; a file with only
+<code>app_start_in_tray</code> set migrates to tray). The tray menu is
+described in section 12.2.</p>
 <h3 id="333-the-alert-pipeline-several-services-one-list">33.3 The alert
 pipeline: several services, one list</h3>
 <p><code>alert_sources.fetch_alerts(lat, lon, ...)</code> is the only

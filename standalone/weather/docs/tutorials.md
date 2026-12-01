@@ -48,7 +48,7 @@ Search for somewhere by ZIP code, town, county or address, pick the right one ou
 
 *6 steps, about 4 minutes.*
 
-1. **Open Add Location.** On a fresh installation there is no saved place yet, so this is the first thing to do. The main window is deliberately small -- a status line and three buttons -- and everything else lives on the menu bar.
+1. **Open Add Location.** On a fresh installation there is no saved place yet, so this is the first thing to do. The main window is the weather report for one of your places, and every command lives on the menu bar.
    - Keys: Ctrl+Alt+Shift+L
    - You should hear: The Add Weather Location window opens with focus in the search field.
    - Worth knowing: With no place saved, the main window shows a Getting started line first. It names this same key and says that finding a place uses the internet.
@@ -402,8 +402,8 @@ The tray, the global key, starting with Windows, and the background check that w
    - Keys: Ctrl+Alt+C
    - You should hear: Closing the window will keep monitoring in the tray, or Closing the window will exit Quill Weather.
 
-4. **Start watching at sign-in.** Start Quill Weather with Windows launches it when you sign in. Pair it with Start minimized when Windows starts and the watch is on from the moment you sit down, with no window in your way. Start minimized to the tray does the same for every launch, not only the one at sign-in.
-   - Keys: Ctrl+Alt+W, Ctrl+Alt+L, Ctrl+Alt+M
+4. **Start watching at sign-in.** Start Quill Weather with Windows launches it when you sign in. Pair it with Start minimized when Windows starts and the watch is on from the moment you sit down, with no window in your way. For every other launch, Weather Settings, General, When Quill Weather starts, show chooses the weather report, the Weather Center, or nothing at all (the tray).
+   - Keys: Ctrl+Alt+W, Ctrl+Alt+L
    - You should hear: Quill Weather will start with Windows. Quill Weather will start minimized to the tray when Windows starts.
    - Worth knowing: A portable copy refuses both and says so; Windows may also refuse: Windows did not allow that startup change.
 
