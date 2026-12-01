@@ -144,6 +144,9 @@ def search(query: str, *, limit: int = 10, safe_mode: bool = False) -> list[Geoc
         "format": "jsonv2",
         "limit": limit,
         "addressdetails": 1,
+        # Names in English, as the rest of the app speaks: without this a German
+        # postcode came back as "..., Bayern, Deutschland" and read as garbage.
+        "accept-language": "en",
     })
     try:
         data = http_json(url)
@@ -152,11 +155,24 @@ def search(query: str, *, limit: int = 10, safe_mode: bool = False) -> list[Geoc
     return results_from_nominatim(data, text)
 
 
+#: A bare postal code: digits only, as typed for a US ZIP or most countries' codes.
+_POSTCODE_RE = re.compile(r"^\s*(\d{4,6})\s*$")
+
+
 def results_from_nominatim(data: object, query: str) -> list[GeocodeResult]:
-    """Parse a Nominatim search response into candidates (pure, testable)."""
-    results: list[GeocodeResult] = []
+    """Parse a Nominatim search response into candidates (pure, testable).
+
+    A bare postal code ("85746") is searched worldwide, so it also matched other
+    countries' postcodes and things that merely contain the number (a road, a
+    building), listed as if they were the same kind of place (2026-12-01). For
+    such a query: only real postcode matches are kept (everything is kept if
+    none is), US results come first, and each says its country plainly.
+    """
+    parsed: list[tuple[GeocodeResult, bool]] = []
     if not isinstance(data, list):
-        return results
+        return []
+    postcode = _POSTCODE_RE.match(query or "")
+    wanted = postcode.group(1) if postcode else ""
     for item in data:
         if not isinstance(item, dict):
             continue
@@ -176,18 +192,45 @@ def results_from_nominatim(data: object, query: str) -> list[GeocodeResult]:
             or item.get("name")
             or ""
         ).strip()
-        results.append(
+        full_name = str(item.get("display_name", "")).strip()
+        is_code = bool(wanted) and _is_postcode_match(item, addr, wanted)
+        if is_code:
+            full_name = _postcode_label(wanted, addr) or full_name
+        parsed.append((
             GeocodeResult(
                 latitude=lat,
                 longitude=lon,
                 name=name,
                 state=str(addr.get("state", "")).strip(),
                 query=query,
-                full_name=str(item.get("display_name", "")).strip(),
+                full_name=full_name,
                 country_code=str(addr.get("country_code", "")).strip().upper()[:2],
-            )
-        )
-    return results
+            ),
+            is_code,
+        ))
+    if not wanted:
+        return [result for result, _code in parsed]
+    matches = [result for result, code in parsed if code] or [result for result, _ in parsed]
+    # US first (a five-digit number is most often a ZIP here); otherwise the
+    # provider's own order is kept, because sorted() is stable.
+    return sorted(matches, key=lambda result: result.country_code != "US")
+
+
+def _is_postcode_match(item: dict[str, object], addr: dict[str, object], wanted: str) -> bool:
+    """Whether a Nominatim row is the postal code *wanted* itself."""
+    kind = str(item.get("addresstype") or item.get("type") or "").lower()
+    code = re.sub(r"\s+", "", str(addr.get("postcode", "")))
+    return kind == "postcode" or code == wanted
+
+
+def _postcode_label(wanted: str, addr: dict[str, object]) -> str:
+    """ "85746 - Tucson, Pima County, Arizona, United States": code, place, country."""
+    parts: list[str] = []
+    for key in ("city", "town", "village", "hamlet", "suburb", "county", "state", "country"):
+        value = str(addr.get(key, "") or "").strip()
+        if value and value not in parts:
+            parts.append(value)
+    return f"{wanted} - {', '.join(parts)}" if parts else ""
 
 
 def _zippopotam(url: str, query: str) -> GeocodeResult:
