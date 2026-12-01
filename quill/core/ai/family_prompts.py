@@ -48,9 +48,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from quill.core import file_lock
 from quill.core.error_codes import CodedError
 from quill.core.prompt_fill import PROMPTS_FILE, fill_prompt
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.prompt_library import validate_prompt_store_data
+from quill.core.storage import StoreUnreadableError, read_json, read_json_strict, write_json_atomic
 
 __all__ = [
     "META_FILE",
@@ -140,6 +142,39 @@ class FamilyPromptStore:
         data = read_json(self.meta_path, default={})
         return data if isinstance(data, dict) else {}
 
+    def _raw_for_write(self) -> dict[str, Any]:
+        data = self._object_for_write(self.path)
+        try:
+            validate_prompt_store_data(self.path, data)
+        except StoreUnreadableError as error:
+            raise FamilyPromptError(
+                "Your prompts could not be read safely, so nothing was changed."
+            ) from error
+        return data
+
+    def _meta_for_write(self) -> dict[str, Any]:
+        data = self._object_for_write(self.meta_path)
+        if ("needs" in data and not isinstance(data["needs"], dict)) or (
+            "migration" in data and not isinstance(data["migration"], dict)
+        ):
+            raise FamilyPromptError(
+                "Your prompt details could not be read safely, so nothing was changed."
+            )
+        return data
+
+    def _object_for_write(self, path: Path) -> dict[str, Any]:
+        try:
+            data = read_json_strict(path, {})
+        except StoreUnreadableError as error:
+            raise FamilyPromptError(
+                "Your prompts could not be read safely, so nothing was changed."
+            ) from error
+        if not isinstance(data, dict):  # guarded by read_json_strict's shape check
+            raise FamilyPromptError(
+                "Your prompts could not be read safely, so nothing was changed."
+            )
+        return data
+
     def prompts(self) -> list[FamilyPrompt]:
         """Every user prompt (built-ins are the Prompt Library's, not the family's)."""
         needs_by_id = self.meta().get("needs", {})
@@ -192,10 +227,14 @@ class FamilyPromptStore:
         """Add or replace *prompts* by id in one write, keeping everything else."""
         if not prompts:
             return
-        data = self._raw()
+        with file_lock.guarded_write(self.path, require_lock=True, stale_after_s=60.0):
+            self._add_many(prompts)
+
+    def _add_many(self, prompts: Sequence[FamilyPrompt]) -> None:
+        data = self._raw_for_write()
         items = [i for i in data.get("user_prompts", []) if isinstance(i, dict)]
         index = {str(i.get("id", "")): n for n, i in enumerate(items)}
-        meta = self.meta()
+        meta = self._meta_for_write()
         raw_needs = meta.get("needs")
         needs: dict[str, Any] = raw_needs if isinstance(raw_needs, dict) else {}
         for prompt in prompts:
@@ -239,14 +278,18 @@ class FamilyPromptStore:
         return prompt
 
     def remove(self, prompt_id: str) -> bool:
-        data = self._raw()
+        with file_lock.guarded_write(self.path, require_lock=True, stale_after_s=60.0):
+            return self._remove(prompt_id)
+
+    def _remove(self, prompt_id: str) -> bool:
+        data = self._raw_for_write()
         items = [i for i in data.get("user_prompts", []) if isinstance(i, dict)]
         kept = [i for i in items if str(i.get("id", "")) != prompt_id]
         if len(kept) == len(items):
             return False
+        meta = self._meta_for_write()
         data["user_prompts"] = kept
         self._write_prompts(data)
-        meta = self.meta()
         if isinstance(meta.get("needs"), dict):
             meta["needs"].pop(prompt_id, None)
             self._write_meta(meta)
@@ -254,9 +297,10 @@ class FamilyPromptStore:
 
     def record(self, key: str, value: Mapping[str, Any]) -> None:
         """Keep a migration record under *key* in the sidecar."""
-        meta = self.meta()
-        meta[key] = dict(value)
-        self._write_meta(meta)
+        with file_lock.guarded_write(self.path, require_lock=True, stale_after_s=60.0):
+            meta = self._meta_for_write()
+            meta[key] = dict(value)
+            self._write_meta(meta)
 
 
 # -- the old stores ------------------------------------------------------------ #

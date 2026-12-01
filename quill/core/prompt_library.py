@@ -31,6 +31,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from quill.core import file_lock
+from quill.core.storage import StoreUnreadableError, read_json_strict
+
 CATEGORIES: tuple[str, ...] = ("Editing", "Writing", "Structure", "Research", "Custom")
 PQP_SCHEMA = "quill.prompt-pack/1"
 
@@ -249,6 +252,56 @@ BUILTIN_PROMPTS: list[Prompt] = [
 ]
 
 
+def validate_prompt_store_data(path: Path, data: dict[str, Any]) -> None:
+    """Validate the shared Prompt Library document before a caller rewrites it."""
+    prompts = data.get("user_prompts", [])
+    overrides = data.get("builtin_overrides", {})
+    if (
+        not isinstance(prompts, list)
+        or any(not isinstance(item, dict) for item in prompts)
+        or not isinstance(overrides, dict)
+        or any(not isinstance(item, dict) for item in overrides.values())
+    ):
+        raise StoreUnreadableError(
+            f"{path.name} has the wrong JSON shape; it was left as it is.",
+            damaged=True,
+        )
+    fields = set(Prompt.__dataclass_fields__)
+    for item in prompts:
+        try:
+            prompt = Prompt(**{key: value for key, value in item.items() if key in fields})
+        except TypeError as error:
+            raise StoreUnreadableError(
+                f"{path.name} contains an invalid prompt; it was left as it is.",
+                damaged=True,
+            ) from error
+        if (
+            not all(
+                isinstance(value, str)
+                for value in (prompt.id, prompt.name, prompt.text, prompt.category)
+            )
+            or not isinstance(prompt.shortcut, str)
+            or not isinstance(prompt.source, str)
+            or not isinstance(prompt.enabled, bool)
+            or not isinstance(prompt.is_builtin, bool)
+            or prompt.is_builtin
+        ):
+            raise StoreUnreadableError(
+                f"{path.name} contains an invalid prompt; it was left as it is.",
+                damaged=True,
+            )
+    for override in overrides.values():
+        if (
+            set(override) - {"text", "enabled"}
+            or ("text" in override and not isinstance(override["text"], str))
+            or ("enabled" in override and not isinstance(override["enabled"], bool))
+        ):
+            raise StoreUnreadableError(
+                f"{path.name} contains an invalid prompt override; it was left as it is.",
+                damaged=True,
+            )
+
+
 class PromptLibrary:
     """Load, persist, and query AI prompts."""
 
@@ -256,8 +309,7 @@ class PromptLibrary:
         self._path = path
         self._prompts: dict[str, Prompt] = {}
         self._quillin_prompts: list[Prompt] = []
-        for p in BUILTIN_PROMPTS:
-            self._prompts[p.id] = Prompt(**asdict(p))
+        self._prompts = self._builtin_prompts()
         if path.exists():
             self._load()
 
@@ -290,16 +342,19 @@ class PromptLibrary:
     # -- mutation -------------------------------------------------------------
 
     def add(self, name: str, text: str, category: str, shortcut: str = "") -> Prompt:
-        p = Prompt(
-            id=str(uuid.uuid4()),
-            name=name,
-            text=text,
-            category=category if category in CATEGORIES else "Custom",
-            shortcut=shortcut,
-            source="user",
-        )
-        self._prompts[p.id] = p
-        self._save()
+        with file_lock.guarded_write(self._path, require_lock=True, stale_after_s=60.0):
+            prompts, data = self._read_prompts()
+            p = Prompt(
+                id=str(uuid.uuid4()),
+                name=name,
+                text=text,
+                category=category if category in CATEGORIES else "Custom",
+                shortcut=shortcut,
+                source="user",
+            )
+            prompts[p.id] = p
+            self._save(prompts, data)
+            self._prompts = prompts
         return p
 
     def upsert_external(
@@ -319,39 +374,48 @@ class PromptLibrary:
         reversible. Refuses to overwrite a built-in prompt. The prompt is
         persisted immediately.
         """
-        existing = self._prompts.get(id)
-        if existing is not None and existing.is_builtin:
-            raise ValueError("Built-in prompts cannot be overwritten.")
-        p = Prompt(
-            id=id,
-            name=name,
-            text=text,
-            category=category if category in CATEGORIES else "Custom",
-            shortcut=shortcut,
-            source=source,
-        )
-        self._prompts[id] = p
-        self._save()
+        with file_lock.guarded_write(self._path, require_lock=True, stale_after_s=60.0):
+            prompts, data = self._read_prompts()
+            existing = prompts.get(id)
+            if existing is not None and existing.is_builtin:
+                raise ValueError("Built-in prompts cannot be overwritten.")
+            p = Prompt(
+                id=id,
+                name=name,
+                text=text,
+                category=category if category in CATEGORIES else "Custom",
+                shortcut=shortcut,
+                source=source,
+            )
+            prompts[id] = p
+            self._save(prompts, data)
+            self._prompts = prompts
         return p
 
     def update(self, prompt_id: str, **kwargs: Any) -> None:
-        p = self._prompts.get(prompt_id)
-        if p is None:
-            raise KeyError(prompt_id)
-        allowed = {"name", "text", "category", "shortcut", "enabled"}
-        for k, v in kwargs.items():
-            if k in allowed:
-                setattr(p, k, v)
-        self._save()
+        with file_lock.guarded_write(self._path, require_lock=True, stale_after_s=60.0):
+            prompts, data = self._read_prompts()
+            p = prompts.get(prompt_id)
+            if p is None:
+                raise KeyError(prompt_id)
+            allowed = {"name", "text", "category", "shortcut", "enabled"}
+            for k, v in kwargs.items():
+                if k in allowed:
+                    setattr(p, k, v)
+            self._save(prompts, data)
+            self._prompts = prompts
 
     def remove(self, prompt_id: str) -> None:
-        p = self._prompts.get(prompt_id)
-        if p is None:
-            raise KeyError(prompt_id)
-        if p.is_builtin:
-            raise ValueError("Built-in prompts cannot be removed.")
-        del self._prompts[prompt_id]
-        self._save()
+        with file_lock.guarded_write(self._path, require_lock=True, stale_after_s=60.0):
+            prompts, data = self._read_prompts()
+            p = prompts.get(prompt_id)
+            if p is None:
+                raise KeyError(prompt_id)
+            if p.is_builtin:
+                raise ValueError("Built-in prompts cannot be removed.")
+            del prompts[prompt_id]
+            self._save(prompts, data)
+            self._prompts = prompts
 
     def enable(self, prompt_id: str) -> None:
         self.update(prompt_id, enabled=True)
@@ -419,44 +483,76 @@ class PromptLibrary:
 
     # -- persistence ----------------------------------------------------------
 
-    def _save(self) -> None:
+    def _save(self, prompts: dict[str, Prompt], original: dict[str, Any]) -> None:
         from quill.core.storage import write_json_atomic
 
-        user_prompts = [asdict(p) for p in self._prompts.values() if not p.is_builtin]
-        builtin_overrides = {
-            p.id: {"text": p.text, "enabled": p.enabled}
-            for p in self._prompts.values()
-            if p.is_builtin and self._is_overridden(p)
+        original_rows = {
+            str(item.get("id", "")): item
+            for item in original.get("user_prompts", [])
+            if isinstance(item, dict)
         }
-        write_json_atomic(
-            self._path,
-            {
-                "user_prompts": user_prompts,
-                "builtin_overrides": builtin_overrides,
-            },
-        )
+        user_prompts = []
+        for prompt in prompts.values():
+            if prompt.is_builtin:
+                continue
+            row = dict(original_rows.get(prompt.id, {}))
+            row.update(asdict(prompt))
+            user_prompts.append(row)
+        original_overrides = original.get("builtin_overrides", {})
+        builtin_overrides = {
+            **(original_overrides if isinstance(original_overrides, dict) else {}),
+        }
+        for prompt in prompts.values():
+            if not prompt.is_builtin:
+                continue
+            if self._is_overridden(prompt):
+                builtin_overrides[prompt.id] = {
+                    **(
+                        builtin_overrides.get(prompt.id, {})
+                        if isinstance(builtin_overrides, dict)
+                        else {}
+                    ),
+                    "text": prompt.text,
+                    "enabled": prompt.enabled,
+                }
+            else:
+                builtin_overrides.pop(prompt.id, None)
+        data = dict(original)
+        data["user_prompts"] = user_prompts
+        data["builtin_overrides"] = builtin_overrides
+        write_json_atomic(self._path, data)
 
     def _load(self) -> None:
         try:
-            data = json.loads(self._path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
+            self._prompts, _data = self._read_prompts()
+        except StoreUnreadableError:
             return
+
+    def _read_prompts(self) -> tuple[dict[str, Prompt], dict[str, Any]]:
+        data = read_json_strict(self._path, {})
+        if not isinstance(data, dict):  # guarded by read_json_strict
+            raise StoreUnreadableError(
+                f"{self._path.name} has the wrong JSON shape; it was left as it is.",
+                damaged=True,
+            )
+        validate_prompt_store_data(self._path, data)
+        prompts = self._builtin_prompts()
         fields = {f for f in Prompt.__dataclass_fields__}
         for item in data.get("user_prompts", []):
-            if not isinstance(item, dict):
-                continue
-            try:
-                p = Prompt(**{k: v for k, v in item.items() if k in fields})
-                self._prompts[p.id] = p
-            except (TypeError, KeyError):
-                continue
+            p = Prompt(**{key: value for key, value in item.items() if key in fields})
+            prompts[p.id] = p
         for pid, override in data.get("builtin_overrides", {}).items():
-            if pid in self._prompts and isinstance(override, dict):
-                p = self._prompts[pid]
+            if pid in prompts and isinstance(override, dict):
+                p = prompts[pid]
                 if "text" in override:
-                    p.text = str(override["text"])
+                    p.text = override["text"]
                 if "enabled" in override:
-                    p.enabled = bool(override["enabled"])
+                    p.enabled = override["enabled"]
+        return prompts, data
+
+    @staticmethod
+    def _builtin_prompts() -> dict[str, Prompt]:
+        return {prompt.id: Prompt(**asdict(prompt)) for prompt in BUILTIN_PROMPTS}
 
     def _is_overridden(self, p: Prompt) -> bool:
         orig = next((b for b in BUILTIN_PROMPTS if b.id == p.id), None)

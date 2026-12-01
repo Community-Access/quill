@@ -9,6 +9,7 @@ import pytest
 
 from quill.core.storage import (
     StoreUnreadableError,
+    read_json_or_default,
     read_json_strict,
     update_json_atomic,
 )
@@ -22,6 +23,27 @@ def test_a_good_file_reads(tmp_path: Path) -> None:
     path = tmp_path / "a.json"
     path.write_text(json.dumps({"k": 2}), encoding="utf-8")
     assert read_json_strict(path, {}) == {"k": 2}
+
+
+def test_read_json_or_default_is_explicitly_lenient(tmp_path: Path) -> None:
+    path = tmp_path / "a.json"
+    path.write_bytes(b"{truncated")
+    assert read_json_or_default(path, {"fallback": True}) == {"fallback": True}
+
+
+def test_strict_read_rejects_a_wrong_top_level_shape(tmp_path: Path) -> None:
+    path = tmp_path / "a.json"
+    path.write_text("[]", encoding="utf-8")
+    with pytest.raises(StoreUnreadableError) as caught:
+        read_json_strict(path, {})
+    assert caught.value.damaged
+    assert path.read_text(encoding="utf-8") == "[]"
+
+
+def test_strict_read_accepts_an_explicit_expected_shape(tmp_path: Path) -> None:
+    path = tmp_path / "a.json"
+    path.write_text("42", encoding="utf-8")
+    assert read_json_strict(path, None, expected_type=int) == 42
 
 
 @pytest.mark.parametrize("raw", [b"{not json", b"", b"\xff\xfe\x00bad"])
@@ -74,6 +96,7 @@ def test_quarantine_keeps_the_damaged_bytes(tmp_path: Path) -> None:
     path.write_bytes(b"junk")
     kept = quarantine_damaged(path)
     assert kept is not None and kept.read_bytes() == b"junk"
+    assert kept.name.startswith("a.json.bad-")
     assert not path.exists()
     path.write_bytes(b"more junk")
     second = quarantine_damaged(path)
