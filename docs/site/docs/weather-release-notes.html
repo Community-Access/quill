@@ -244,77 +244,115 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-30--release-notes">Quill Weather 3.0 — Release
 Notes</h1>
-<p><em>Version 3.0.0, November 2026. This is Quill Weather’s first
-public release. The 2.x numbers it carried while it was built were never
-released. Help &gt; About shows the exact build you have.</em></p>
-<p>Quill Weather now calls a saved place by the friendly name you gave
-it. If you save one place as <strong>Home</strong> and another as
-<strong>Summer Home</strong>, Current conditions and Quick Weather name
-the right place instead of leading with a ZIP code, town, or county. The
-local-time sentence uses that name too. If you leave the friendly name
-empty, Weather continues to use the place name from the search
-result.</p>
-<h2 id="what-youll-notice">What you’ll notice</h2>
+<p><em>Version 3.0.0. This is Quill Weather’s first public release. The
+numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and
+were never released, so there is nothing to update from. Help &gt; About
+shows the exact build you have.</em></p>
+<p>Quill Weather watches the sky for you and speaks up when it matters.
+It is built for screen-reader use: every report is plain text you can
+read with the arrow keys, every command has a key and a name in the
+Command Palette, and everything it says also reaches a braille
+display.</p>
+<p>The most important change in this release is trust. Quill Weather now
+tells “there are no alerts” apart from “I could not reach the service”,
+lets you choose which places and which alerts you hear about, and gets
+alerts for Canada, Norway and most of Europe as well as the United
+States.</p>
+<h2 id="alerts-you-can-trust">Alerts you can trust</h2>
 <ul>
-<li><strong>Friendly names throughout weather reports.</strong> The
-Location chooser, loading message, current conditions, Quick Weather,
-local-time sentence, and alert monitoring now consistently use your
-saved name.</li>
-<li><strong>Settings tell you what happened.</strong> If Windows refuses
-a startup or background task change, or Weather cannot save a tray
-preference, the menu reflects the actual state and Weather explains the
-problem.</li>
-<li><strong>Tutorials and commands.</strong> Help &gt; Tutorials opens
-guided lessons. Weather commands are also available by name in the
-Command Palette.</li>
-<li><strong>Results you can revisit.</strong> Help &gt; Activity
-(Shift+F9) lists recent results and any available retry. Help &gt;
-Repeat Last Result (F9) speaks the latest important result again, as in
-the other Quill apps.</li>
-<li><strong>Show and hide key by choice.</strong> Weather no longer
-reserves a system-wide key by default. Choose one under File &gt; Show
-and Hide Key if you want it.</li>
-<li><strong>Your own sounds, where you want them.</strong>
-<strong>Options &gt; App Sounds Play On…</strong> (Ctrl+Shift+S) sends
-Weather’s own sounds to the system default, any sound card or headset by
-name, or nowhere; <strong>Alt+Shift+M</strong> turns them off and
-on.</li>
-<li><strong>QUILL Transcribe on the QuillVille menu.</strong> The
-QuillVille menu and the tray list QUILL Transcribe, new this month: it
-types what you say into any program.</li>
+<li><strong>“No alerts” is never confused with “could not reach the
+service”.</strong> If checks keep failing for about ten minutes, Quill
+Weather says so once, with the time of the last good check, and says
+once when it recovers. <strong>Weather &gt; Alert Feed Status</strong>
+(Ctrl+Alt+Shift+H) is a report, with Copy, of how the feed is doing for
+each place you watch.</li>
+<li><strong>Alert Choices</strong> (Ctrl+Alt+Shift+C) lets you switch
+places on or off and pick Everything, Essentials, Safety or your own
+alerts by category, kind and severity, with a way to hear each one
+(speak and interrupt, speak quietly, sound only, or list only) and quiet
+hours. If you never open it, nothing changes, and Extreme alerts always
+get through unless you turn that off.</li>
+<li><strong>Snooze, schedule and group places.</strong> Snooze a place
+for 1, 4 or 12 hours or until tomorrow morning, watch it until a date
+and time, give it a schedule such as weekdays 8 to 6, or group places
+such as Family and Travel. <strong>Watch This Place</strong>
+(Ctrl+Alt+Shift+U) and the tray’s Watched Places submenu switch places
+quickly.</li>
+<li><strong>Weather Guardian watches every saved place</strong>, names
+the place in each alert, and gives one summary when monitoring
+starts.</li>
+<li><strong>Canada, Norway and Europe.</strong> Places in Canada
+(Environment Canada), Norway (MET Norway) and most of Europe
+(MeteoAlarm) get their own services’ alerts, with no setup or account. A
+place no service covers is told so, never shown as all clear.</li>
+<li><strong>Watch a whole US zone or county.</strong> In Add Location,
+type a code such as MDZ013 or MDC031 to get the alerts issued for the
+whole area.</li>
 </ul>
-<h2 id="under-the-hood">Under the hood</h2>
+<h2 id="weather-reports">Weather reports</h2>
 <ul>
-<li><strong>Sharp at any display scaling.</strong> Quill Weather handles
-each monitor’s scaling itself, so text stays sharp at 125, 150 and 200
-percent, and the Weather Center’s status line has a spoken name.</li>
-<li><strong>Two complete editions.</strong> This release has a
-self-contained portable ZIP and a shared-runtime installer. The
-installer includes the runtime it needs; the portable ZIP keeps settings
-and saved places in its own <code>data</code> folder. Neither edition
-needs a first-launch runtime download.</li>
-<li><strong>A cleaner Windows install.</strong> The installer runs per
-user without an administrator prompt and records Weather’s own installed
-version, so About and Check for Updates do not mistake another app’s
-runtime version for yours.</li>
-<li><strong>Portable copies stay portable.</strong> A portable copy does
-not add a Windows startup entry or a scheduled background task. Install
-Weather to use those two Windows features. The portable launcher runs
-fully offline.</li>
-<li><strong>Updates follow your edition.</strong> Check for Updates
-offers the portable ZIP to a portable copy and the shared installer to
-an installed copy. The shared installer is checked against current
-Weather code during the build.</li>
-<li><strong>A distinct Weather icon.</strong> The sun-and-cloud icon
-distinguishes Weather from Radio in the taskbar, tray, and Alt+Tab.</li>
-<li><strong>What’s New.</strong> Help &gt; What’s New (Ctrl+Shift+F1)
-opens the changelog in your browser, on the same key as every other
-QuillVille app. Help also has the Command Palette (Ctrl+Shift+P) and
-Product Requirements (Alt+Shift+F1).</li>
+<li><strong>Weather Now</strong> (Ctrl+Shift+W) opens the Weather
+Center: alerts with their official instructions, current conditions, an
+hourly forecast, the period forecast, a daily outlook of up to 16 days,
+and the moon. <strong>Quick Weather</strong> (Ctrl+Shift+Q) speaks one
+line.</li>
+<li><strong>Next Few Hours</strong> (Ctrl+Shift+U) speaks the next four
+hours, whether rain or snow is starting in the next two hours, and how
+much more or less daylight there is than yesterday.</li>
+<li><strong>Report Fields</strong> (Ctrl+Shift+E) adds up to 21 extra
+details, such as wind gusts, dew point and UV, to Weather Now, in the
+order you choose.</li>
+<li><strong>Pollen</strong> for places in Europe and <strong>sea
+conditions</strong> for coastal places appear in Weather Now, and can be
+turned off in Settings.</li>
+<li><strong>Weather Around Me</strong> (Ctrl+Shift+R) is a spoken
+stand-in for radar: the weather 25 and 50 miles away in eight
+directions, and whether it is moving toward you or away. It is a rough
+guide, and says so.</li>
+<li><strong>Forecast Sources</strong> has seven more commands, such as
+the Forecast Discussion and Severe Storm Outlook, each with a key and a
+name in the Command Palette.</li>
+<li><strong>Wind starts in your country’s unit</strong>: meters per
+second where the national forecasters use it, miles per hour in the
+United States and United Kingdom, kilometers per hour elsewhere, until
+you choose a unit in Settings.</li>
+<li>Places are called by the friendly name you gave them, such as Home
+or Summer Home.</li>
+</ul>
+<h2 id="history">History</h2>
+<ul>
+<li><strong>Weather on a Past Date</strong> (Ctrl+Alt+D) shows any day
+since 1940 for a saved place, hour by hour, and how it compared with
+normal. Type the date in plain words, such as March 14, 2011 or 3 days
+ago, and move by day, week, month or year with the keys it
+describes.</li>
+<li><strong>Weather History</strong> (Ctrl+Shift+T) says how today’s
+date, or any date or range up to 85 years back, compares with normal and
+what the records are, from NOAA station records and Copernicus
+ERA5.</li>
+</ul>
+<h2 id="everyday-use">Everyday use</h2>
+<ul>
+<li><strong>Before your first place</strong>, the window says how to add
+one, with the key.</li>
+<li><strong>Settings keep Save and Cancel in view</strong> on a small or
+high-magnification screen, <strong>Remove Location asks first</strong>
+(default No), and a failed refresh says what the window is still showing
+and when it was checked.</li>
+<li><strong>Help &gt; Tutorials</strong> (Ctrl+Alt+F1) holds guided
+lessons; <strong>Command Palette</strong> (Ctrl+Shift+P) finds any
+command by name; <strong>Activity</strong> (Shift+F9) lists recent
+results and <strong>Repeat Last Result</strong> (F9) says the latest
+again; F1 in any window explains it.</li>
+<li><strong>Your own sounds, where you want them.</strong>
+<strong>Options &gt; App Sounds Play On</strong> (Ctrl+Shift+S) sends
+Weather’s sounds to the system default, any sound card or headset by
+name, or nowhere; Alt+Shift+M turns them off and on.</li>
+<li><strong>No system-wide show and hide key</strong> until you choose
+one, under File &gt; Show and Hide Key.</li>
 </ul>
 <h2 id="ai-when-you-ask-for-it">AI, when you ask for it</h2>
-<p>Quill Weather now has an AI (artificial intelligence) menu (Alt+I),
-and it does nothing until you use it.</p>
+<p>The AI menu (Alt+I) does nothing until you use it.</p>
 <ul>
 <li><strong>Should I Go Out?</strong> (Ctrl+Shift+G) answers in plain
 words from the forecast for your primary place. Any active alert comes
@@ -323,11 +361,23 @@ one.</li>
 <li><strong>Ask</strong> (Ctrl+Shift+8) lets you ask about the forecast.
 Your place’s name goes with the question, never its coordinates.</li>
 <li><strong>Choose Your AI</strong> (Ctrl+Shift+F8) picks the free AI,
-your ChatGPT subscription (Alt+F5) or your own key (Alt+F2). A line in
-the main window says which AI is in use; press Enter on it to change
-it.</li>
-<li>Text only: no radar or maps. The alert watch never uses AI, nothing
-runs on a timer, and Safe Mode turns every AI command off.</li>
+your ChatGPT subscription (Alt+F5) or your own key (Alt+F2).</li>
+<li>Text only: no radar or maps. The alert watch never uses AI, and Safe
+Mode turns every AI command off.</li>
+</ul>
+<h2 id="two-complete-editions">Two complete editions</h2>
+<ul>
+<li><strong>The installer</strong> runs per user with no administrator
+prompt and includes the runtime it needs. <strong>The portable
+ZIP</strong> keeps settings and places in its own <code>data</code>
+folder and runs fully offline. Neither downloads anything on first
+launch.</li>
+<li><strong>Check for Updates</strong> offers a portable copy the
+portable ZIP and an installed copy the installer.</li>
+<li>A portable copy never adds a Windows startup entry or a background
+task; install Weather to use those two Windows features.</li>
+<li>Text stays sharp at 125, 150 and 200 percent display scaling, and
+Weather has its own sun-and-cloud icon.</li>
 </ul>
 <h2 id="download-and-install">Download and install</h2>
 <ul>
@@ -335,15 +385,20 @@ runs on a timer, and Safe Mode turns every AI command off.</li>
 <code>QuillWeather\QuillWeather.exe</code> from the extracted
 folder.</li>
 <li><code>Quill-Weather-Setup-Shared-3.0.0.exe</code>: run the installer
-for a Start Menu entry, uninstaller, and shared QuillVille Runtime.</li>
+for a Start Menu entry, uninstaller and shared QuillVille Runtime.</li>
 </ul>
-<p>Your existing saved locations keep their names when you update. Quill
-Weather and Quill Radio share weather features but update
-independently.</p>
-<p>For setup and everyday use, open <strong>Help &gt; User
-Guide</strong>. The earlier build notes remain in
-<code>release-notes-2.2.md</code>, for history; those versions were
-never released.</p>
+<p>Quill Weather and Quill Radio share weather code but update
+independently. For setup and everyday use, open <strong>Help &gt; User
+Guide</strong>. For the complete record, open <strong>Help &gt; What’s
+New</strong>.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>Weather Around Me is a rough guide, not radar. History before 1940
+is not available, and station records and normals are US only.</li>
+<li>Pollen is Europe only; the zone and county codes are US only.</li>
+<li>Ctrl+Alt+Shift+H is shared by Alert Feed Status and File &gt; Show
+and Hide Key; reach either from its menu until it is fixed.</li>
+</ul>
 </main>
 </body>
 </html>

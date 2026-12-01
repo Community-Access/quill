@@ -105,7 +105,7 @@ class WeatherCenterDialog:
             "Which saved place this whole window reports on. Choosing one "
             "makes it the primary location -- the one the alert watch and "
             "Quick Weather follow -- and fetches its weather right away. "
-            "Delete removes the chosen place."
+            "Delete removes the chosen place, after asking you to confirm."
         )
         loc_row.Add(self._location_choice, 1, wx.EXPAND | wx.RIGHT, 6)
         self._refresh_btn = wx.Button(self._surface, label="&Refresh")
@@ -273,9 +273,9 @@ class WeatherCenterDialog:
         set_spoken_name(self._status, "Weather source and freshness status")
         self._status.SetHelpText(
             "Where this report came from and how it is doing: the National "
-            "Weather Service office and zone, the observing station, and "
-            "any note about data that could not be fetched. Read-only; it "
-            "updates with every refresh."
+            "Weather Service office and zone (or Open-Meteo, outside the "
+            "United States), the observing station, and any note about data "
+            "that could not be fetched. Read-only; it updates with every refresh."
         )
         root.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         btn_row = wx.BoxSizer(wx.HORIZONTAL)

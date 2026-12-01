@@ -316,7 +316,7 @@ class WeatherAppFrame(AppShellFrame, WeatherMixin, WeatherOptionsMixin, WeatherA
         )
         self._add_location_btn = wx.Button(panel, label="&Add Location...")
         self._add_location_btn.SetHelpText(
-            "Add a place to watch, by ZIP code, city, county, or address. "
+            "Add a place to watch, by ZIP code, city, county, address, or zone code. "
             "The first location you add becomes the primary one the alert "
             "watch follows."
         )

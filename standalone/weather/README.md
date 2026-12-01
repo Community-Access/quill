@@ -46,4 +46,4 @@ python -m quill.apps.weather --tray
 
 ## Versioning and releases
 
-Quill Weather and Quill Radio use the same underlying weather code, but have **separate release cadences and update feeds**. Quill Weather 3.0.0, its first public release, brings friendly location names and offers a shared installer and portable zip. See `docs/release-notes-3.0.md` for this release.
+Quill Weather and Quill Radio use the same underlying weather code, but have **separate release cadences and update feeds**. Quill Weather 3.0.0, its first public release, brings alert choices and feed health, alerts from Canada, Norway and Europe, weather history, Weather Around Me and more, and offers a shared installer and a portable zip. See `docs/release-notes-3.0.md` for this release and `docs/CHANGELOG.md` for the full record.
