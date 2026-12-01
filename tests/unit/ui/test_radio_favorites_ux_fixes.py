@@ -48,7 +48,7 @@ def test_a_lazily_resolved_station_can_be_favorited_from_browse() -> None:
 
 def test_favorites_manager_offers_remove_all() -> None:
     dialog = _read("quill/ui/radio/favorites_manager_dialog.py")
-    assert '"Remove A&ll..."' in dialog
+    assert '"Remo&ve All..."' in dialog
     assert "def _on_remove_all(" in dialog
     actions = _read("quill/ui/radio/favorite_actions.py")
     assert "def remove_all_favorites(" in actions

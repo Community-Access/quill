@@ -79,7 +79,7 @@ def actions_for(
     on_this_channel = acb_calendar.same_stream(stream, playing_stream)
 
     if on_this_channel:
-        play_label = "&Stop"
+        play_label = "S&top"
     elif started:
         play_label = "&Play Now"
     else:

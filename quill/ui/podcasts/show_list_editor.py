@@ -181,6 +181,10 @@ class ListSettingDialog:
                 max(0, min(wanted if wanted >= 0 else 0, len(self._entries) - 1))
             )
         for button in (self._edit_btn, self._remove_btn):
+            # Disabling the focused button drops focus to nowhere and the reader
+            # goes quiet, so hand focus to a control that still works first.
+            if not self._entries and button.HasFocus():
+                self._add_btn.SetFocus()
             button.Enable(bool(self._entries))
 
     def _selected(self) -> int:

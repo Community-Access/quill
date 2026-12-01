@@ -105,12 +105,9 @@ def show_upcoming(host: Any) -> None:
         is_reminder = current is not None and isinstance(current[1], rem.Reminder)
         snooze_btn.Enable(is_reminder)
         dismiss_btn.Enable(is_reminder)
+        # The buttons' authored F1 help already says a recording is not theirs to
+        # snooze or dismiss; overwriting it here made the text stick for every row.
         open_btn.Enable(current is not None)
-        if current is not None and not is_reminder:
-            snooze_btn.SetHelpText("Not available: a scheduled recording has a start time to keep.")
-            dismiss_btn.SetHelpText(
-                "Not available: cancel a recording in Schedule Recording, where it was made."
-            )
 
     def _on_snooze(_event: Any) -> None:
         current = _selected()

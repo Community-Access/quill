@@ -128,3 +128,30 @@ def test_the_folder_field_and_browse_button_have_help() -> None:
     assert 'label="Sa&ve in folder:"' in source
     assert "self._folder_ctrl.SetHelpText(" in source
     assert "self._browse_btn.SetHelpText(" in source
+
+
+def test_every_schedule_edit_re_asks_the_os_wake_even_in_a_modeless_window() -> None:
+    """``show()`` returns at once for a modeless window, so a refresh after it ran
+    before any edit; the wake must follow each add, update and remove."""
+    refreshed: list[str] = []
+
+    class _Host:
+        def _refresh_radio_wake_task(self) -> None:
+            refreshed.append("wake")
+
+        def _update_sleep_inhibitor(self) -> None:
+            refreshed.append("sleep")
+
+    dialog = ScheduleRecordingDialog(
+        None,
+        app_host=_Host(),
+        entries=[],
+        on_add=lambda _e: True,
+        on_remove=lambda _id: True,
+        on_update=lambda _e: True,
+    )
+    try:
+        assert dialog._on_remove("x") is True
+        assert refreshed == ["wake", "sleep"]
+    finally:
+        dialog._win.Destroy()

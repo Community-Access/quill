@@ -20,3 +20,71 @@ from __future__ import annotations
 def escape_mnemonic(text: str) -> str:
     """Double every ampersand so *text* shows literally and claims no access key."""
     return text.replace("&", "&&")
+
+
+def _plain_letter(label: str) -> str:
+    """The access-key letter one label claims (``&&`` is not one), upper-cased."""
+    index = 0
+    while True:
+        index = label.find("&", index)
+        if index < 0 or index + 1 >= len(label):
+            return ""
+        if label[index + 1] == "&":
+            index += 2
+            continue
+        return label[index + 1].upper()
+
+
+def _drop_key(label: str) -> str:
+    """Remove the single-ampersand access key from *label*, keeping ``&&``."""
+    out: list[str] = []
+    index = 0
+    while index < len(label):
+        if label[index] == "&":
+            if index + 1 < len(label) and label[index + 1] == "&":
+                out.append("&&")
+                index += 2
+                continue
+            index += 1
+            continue
+        out.append(label[index])
+        index += 1
+    return "".join(out)
+
+
+def _rekey(plain: str, taken: set[str]) -> str:
+    """Put an access key on a free letter of *plain*, preferring word initials."""
+    initials = [
+        i for i, c in enumerate(plain) if c.isalnum() and (i == 0 or not plain[i - 1].isalnum())
+    ]
+    others = [i for i, c in enumerate(plain) if c.isalnum() and i not in initials]
+    for i in [*initials, *others]:
+        if plain[i].upper() not in taken:
+            return plain[:i] + "&" + plain[i:]
+    return plain
+
+
+def unique_access_keys(labels: list[str]) -> list[str]:
+    """Return *labels* with no access key claimed twice, in one menu.
+
+    The first claimant keeps its key. A later one moves to a free letter of its
+    own text (a word initial before any other letter) and gives its key up
+    altogether when it has none -- a duplicate advertises a key that may not
+    work, silence only costs the arrow keys. Separators (empty labels) and a
+    trailing ``\\tAccelerator`` are left alone.
+    """
+    taken = {_plain_letter(label.partition("\t")[0]) for label in labels}
+    taken.discard("")
+    seen: set[str] = set()
+    out: list[str] = []
+    for label in labels:
+        title, tab, accel = label.partition("\t")
+        letter = _plain_letter(title)
+        if letter and letter in seen:
+            title = _rekey(_drop_key(title), taken)
+            letter = _plain_letter(title)
+            taken.add(letter)
+        if letter:
+            seen.add(letter)
+        out.append(title + tab + accel)
+    return out

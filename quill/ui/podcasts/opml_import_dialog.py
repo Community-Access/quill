@@ -47,7 +47,7 @@ class OpmlImportDialog:
     """Runs one OPML import end to end and reports what happened."""
 
     TITLE = "Import OPML"
-    MENU_TITLE = "&Import"
+    MENU_TITLE = "I&mport"
 
     def __init__(
         self,

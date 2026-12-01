@@ -356,3 +356,31 @@ def test_playing_a_block_brings_it_to_the_front_in_order(queue_dialog) -> None:
     group.play_selection(dialog)
 
     assert _order(library)[:2] == ["c", "e"]
+
+
+def test_clear_queue_asks_first_and_declining_keeps_the_order(queue_dialog) -> None:
+    dialog, library, said = queue_dialog
+    asked: list[str] = []
+    dialog._confirm_clear = lambda question: asked.append(question) or False
+
+    dialog._on_clear()
+
+    assert _order(library) == ["a", "b", "c", "d", "e"]
+    assert "5 items" in asked[0] and said[-1] == "The queue was left as it was."
+
+
+def test_clear_queue_empties_it_once_confirmed(queue_dialog) -> None:
+    dialog, library, said = queue_dialog
+    dialog._confirm_clear = lambda question: True
+
+    dialog._on_clear()
+
+    assert library.queue == [] and "5 item" in said[-1]
+
+
+def test_changing_group_by_on_an_empty_queue_does_not_raise(queue_dialog) -> None:
+    dialog, library, _said = queue_dialog
+    library.queue = []
+    dialog._reload()
+
+    dialog._on_group_changed()

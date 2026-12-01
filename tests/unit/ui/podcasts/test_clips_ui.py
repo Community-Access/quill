@@ -146,6 +146,10 @@ def test_the_clips_window_lists_title_first_and_copies_the_quote(
         win.copy_quote()
         assert copied[0] == "https://e.example/ep#t=754"
         assert copied[1].endswith("(Pod, Thursday, 12:34)")
+        win._confirm_delete = lambda chosen: False
+        win.delete()
+        assert win.list.GetCount() == 1 and host.said[-1] == "Nothing deleted"
+        win._confirm_delete = lambda chosen: True
         win.delete()
         assert win.list.GetCount() == 0 and host.said[-1] == "Deleted 1 clip"
     finally:

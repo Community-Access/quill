@@ -60,7 +60,12 @@ def remove_selected(dialog: Any) -> None:
             dialog._announce(f"Could not delete the file: {error}.")
             return
         for log in logs:
-            log.unlink(missing_ok=True)
+            try:
+                log.unlink(missing_ok=True)
+            except OSError:
+                # The recording is gone; a song log that will not go must not skip
+                # the refresh and the undo offer below.
+                continue
 
     def _undo() -> None:
         undo_last_ui.restore(held)

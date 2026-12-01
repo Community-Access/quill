@@ -528,7 +528,7 @@ def test_the_verb_says_stop_when_that_channel_is_on() -> None:
         for action in calendar_actions.actions_for(_event(), NOW, playing_stream="ACB Media 4")
     }
 
-    assert actions[calendar_actions.PLAY].label == "&Stop"
+    assert actions[calendar_actions.PLAY].label == "S&top"
 
 
 def test_the_verb_says_play_for_any_other_channel() -> None:

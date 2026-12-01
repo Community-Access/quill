@@ -136,7 +136,7 @@ class ChapterListDialog:
             row.Add(stop_btn, 0, wx.RIGHT, 6)
             self._preview_btn.Bind(wx.EVT_BUTTON, lambda _e: self._preview_mark())
             stop_btn.Bind(wx.EVT_BUTTON, lambda _e: self._stop_preview())
-        close_btn = wx.Button(panel, wx.ID_CLOSE, label="C&lose")
+        close_btn = wx.Button(panel, wx.ID_CLOSE, label="Close")
         close_btn.SetHelpText("Closes the chapter list without moving playback.")
         row.Add(close_btn, 0, wx.RIGHT, 6)
         root.Add(row, 0, wx.ALL, 8)
@@ -159,6 +159,9 @@ class ChapterListDialog:
 
         self._go_btn.Bind(wx.EVT_BUTTON, lambda _e: self._jump())
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._jump())
+        # The hint promises Enter jumps; the dialog's default button is Close, so
+        # without this Enter on the list closed the window instead.
+        self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
         close_btn.Bind(wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))
 
         # Land on the chapter actually playing, not row one: opening this
@@ -168,6 +171,15 @@ class ChapterListDialog:
         if self._chapters:
             self._list.SetSelection(start)
         wx.CallAfter(self._list.SetFocus)
+
+    def _on_list_key(self, event: Any) -> None:
+        wx = self._wx
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and not (
+            event.HasAnyModifiers()
+        ):
+            self._jump()
+            return
+        event.Skip()
 
     def _labels(self) -> list[str]:
         return [

@@ -55,6 +55,11 @@ def edit_keep_episodes(host: Any, show: Any) -> None:
     if chosen is None:
         return
     count = int(chosen)
+    if count == 0 and current.retention == "delete_after_play":
+        # The box showed 0 for a rule that is neither of its two ends; saving it
+        # unchanged must not quietly trade "delete after play" for "keep all".
+        host._announce("Delete after play is still in effect for this podcast.")
+        return
     host._library.apply_show_override(
         show,
         retention="keep_last_n" if count > 0 else "keep_all",

@@ -273,6 +273,7 @@ class ShowSettingsWindow:
         seventy invisible controls is worse than one that rebuilds.
         """
         wx = self._wx
+        keep_focus = self._focused_setting_name()
         self._panel.DestroyChildren()
         self._controls = []
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
@@ -297,6 +298,28 @@ class ShowSettingsWindow:
         self._panel.SetSizer(grid)
         self._panel.Layout()
         self._panel.FitInside()
+        self._restore_focus(keep_focus)
+
+    def _focused_setting_name(self) -> str:
+        """The field whose control or Follow button has focus now, or ``""``.
+
+        Rebuilding destroys the focused widget, and focus then falls to nowhere:
+        the screen reader goes silent in the middle of a form.
+        """
+        for built in self._controls:
+            for widget in (built.control, built.follow_button):
+                if widget is not None and widget.HasFocus():
+                    return built.definition.id
+        return ""
+
+    def _restore_focus(self, name: str) -> None:
+        if not name or not self._controls:
+            return
+        for built in self._controls:
+            if built.definition.id == name:
+                built.control.SetFocus()
+                return
+        self._controls[0].control.SetFocus()
 
     def _on_category(self, _event: object) -> None:
         self._fill_panel()

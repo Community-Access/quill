@@ -91,3 +91,22 @@ def describe_next(host: Any) -> str:
         return describe(_entries(host), datetime.now())
     except Exception:  # noqa: BLE001
         return "No recordings are scheduled."
+
+
+def refreshing_after(host: Any, callback: Any) -> Any:
+    """Wrap a schedule edit so the OS wake is re-asked after every one.
+
+    A modeless Schedule Recording window returns from ``show()`` at once, so a
+    refresh placed after it ran before any edit and the wake task kept pointing
+    at the old next recording.
+    """
+
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        result = callback(*args, **kwargs)
+        for name in ("_refresh_radio_wake_task", "_update_sleep_inhibitor"):
+            refresh = getattr(host, name, None)
+            if callable(refresh):
+                refresh()
+        return result
+
+    return wrapped
