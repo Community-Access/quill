@@ -202,6 +202,11 @@ def test_saved_sections_name_the_file_and_folder(monkeypatch, tmp_path):
     destination = tmp_path / "Clips" / "Talk sections.mp3"
     monkeypatch.setattr(sections_dialog, "save_sections", lambda *_a, **_k: destination)
     spoken = []
+    # The save runs on a worker; run it inline so the outcome is observable here.
+    monkeypatch.setattr(
+        "quill.ui.off_thread.run_off_thread",
+        lambda work, done, **_kw: done(work()),
+    )
     dialog = object.__new__(sections_dialog.CopySectionsDialog)
     dialog._wx = SimpleNamespace(
         FileDialog=_Picker(destination), FD_OPEN=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4, ID_OK=wx.ID_OK

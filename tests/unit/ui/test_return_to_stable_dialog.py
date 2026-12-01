@@ -143,3 +143,36 @@ def test_no_saved_list_means_the_old_waiting_path(wx_app, monkeypatch) -> None:
         )
         is None
     )
+
+
+def test_a_missing_stable_download_leaves_the_saved_copy_unrestored(
+    wx_app, tmp_path: Path, monkeypatch
+) -> None:
+    """#3828: the copy is put back only once Stable can really be installed."""
+    monkeypatch.setenv("QUILL_FAMILY_DIR", str(tmp_path / "family"))
+    copy = tmp_path / "radio-3.2.0-joined-beta.qrbackup"
+    copy.write_bytes(b"x")
+    state = ChannelState(channel="beta", snapshot=str(copy), joined_at="2026-10-03T10:00:00Z")
+    save_channels(load_channels().with_state("radio", state))
+    monkeypatch.setattr("quill.core.updater.feed_fetch.cached_feed", lambda app_key, **_k: _feed(1))
+    monkeypatch.setattr("quill.core.updater.feed_fetch.offers_from_feed", lambda *_a, **_k: [])
+    monkeypatch.setattr(going_back_flow, "_portable", lambda _key: False)
+    monkeypatch.setattr(ReturnToStableDialog, "answer", lambda self: "restore")
+    restored: list[object] = []
+    monkeypatch.setattr(
+        "quill.core.updater.snapshots.restore_snapshot", lambda *a, **k: restored.append(a)
+    )
+    told: list[str] = []
+    monkeypatch.setattr(going_back_flow, "_tell", lambda _p, message, *_a: told.append(message))
+    plan = plan_switch(SwitchRequest("radio", "stable", "3.3.0-beta.2"), states={"radio": state})
+    outcome = going_back_flow.go_back(
+        None,
+        plan,
+        show_modal=lambda _d, _t: wx.ID_OK,
+        announce=lambda _m: None,
+        install_release=lambda _r: None,
+        wait=lambda: SwitchOutcome(False, "waited"),
+    )
+    assert restored == []  # the person's files were never touched
+    assert outcome is not None and not outcome.changed
+    assert told and "nothing changed" in told[0]

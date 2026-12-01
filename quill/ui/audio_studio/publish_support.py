@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from pathlib import Path
 
 import wx
 
@@ -72,3 +73,55 @@ class PublishSupportMixin:
             _log.warning("Could not store the SFTP password in the credential manager")
             return False
         return True
+
+    def _on_write_feed(self) -> None:
+        from quill.core.publish.rss import FeedItem, write_rss
+        from quill.core.speech.ffmpeg import probe_duration_ms
+
+        media_url = self._media_url.GetValue().strip()
+        if not media_url:
+            dest = self.collect_destination()
+            from quill.core.publish.sftp_publish import public_url
+
+            media_url = public_url(dest, self._book.path.name)
+        if not media_url:
+            self._error(str(_("Give the public URL where the audio will live (or a URL base).")))
+            return
+        out = self._book.path.with_suffix(".rss")
+        if out.exists():
+            answer = show_message_box(
+                str(_("{name} already exists next to the book. Replace it?")).format(name=out.name),
+                str(_("Write feed file")),
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                self,
+            )
+            if answer != wx.YES:
+                return
+        book = self._book
+        self._announce(str(_("Writing {name}").format(name=out.name)))
+
+        def work(_progress: Callable[[str, int, int], None]) -> object:
+            # ffprobe is a subprocess: it runs on the background pool, not in
+            # the button handler.
+            item = FeedItem(
+                path=book.path,
+                media_url=media_url,
+                title=book.tags.album or book.path.stem,
+                duration_s=probe_duration_ms(book.path) // 1000,
+                has_chapters=book.path.with_suffix(".chapters.json").is_file(),
+            )
+            return write_rss([item], book.tags, out, feed_url=media_url)
+
+        def done(result: object) -> str:
+            name = result.name if isinstance(result, Path) else out.name
+            self._info(
+                str(
+                    _(
+                        "Wrote {name}. Upload it (and the audio) to your server, then"
+                        " subscribe to its public URL in any podcast app."
+                    ).format(name=name)
+                )
+            )
+            return str(_("Wrote {name} next to the book").format(name=name))
+
+        self._run(str(_("Write feed file")), work, done)

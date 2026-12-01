@@ -317,12 +317,9 @@ def _run(
     out_dir: Path,
     stem: str,
 ) -> None:
-    from quill.core.speech.chapter_assemble import ChapterAssembleOptions
-    from quill.core.speech.voice_blacklist import load_blacklist, save_blacklist
+    from quill.core.speech.voice_blacklist import load_blacklist
     from quill.ui.batch_speech_runner import (
         _build_translator,
-        _export_translations,
-        confirm_cloud_cost,
     )
 
     s = frame.settings
@@ -343,14 +340,58 @@ def _run(
         frame._set_status("No translation targets selected")
         return
 
+    # The character count parses the whole document (docx/html/markdown) and the
+    # blacklist reads a file: both run on the background pool, then the cost is
+    # confirmed on the UI thread and the export starts (#3828).
+    def prepare(_progress: Any) -> object:
+        try:
+            from quill.core.speech.text_polish import extract_text
+
+            char_count = len(extract_text(read_source))
+        except Exception:  # noqa: BLE001 - estimate is best-effort
+            char_count = 0
+        return char_count, load_blacklist()
+
+    def prepared(result: object) -> None:
+        char_count, voice_blacklist = result  # type: ignore[misc]
+        _confirm_and_export(
+            frame,
+            request,
+            req,
+            for_language,
+            read_source=read_source,
+            base_final=base_final,
+            suffix=suffix,
+            char_count=int(char_count),
+            voice_blacklist=voice_blacklist,
+        )
+
+    frame._run_background_task(
+        "Preparing translated speech export",
+        prepare,
+        prepared,
+    )
+
+
+def _confirm_and_export(
+    frame: Any,
+    request: TranslatedSpeechRequest,
+    req: Any,
+    for_language: Any,
+    *,
+    read_source: Path,
+    base_final: Path,
+    suffix: str,
+    char_count: int,
+    voice_blacklist: Any,
+) -> None:
+    from quill.core.speech.chapter_assemble import ChapterAssembleOptions
+    from quill.core.speech.voice_blacklist import save_blacklist
+    from quill.ui.batch_speech_runner import _export_translations, confirm_cloud_cost
+
+    s = frame.settings
     # Cost surfacing: the document character count is known exactly here, so the
     # combined translation + TTS estimate is precise. Confirm before metered work.
-    try:
-        from quill.core.speech.text_polish import extract_text
-
-        char_count = len(extract_text(read_source))
-    except Exception:  # noqa: BLE001 - estimate is best-effort
-        char_count = 0
     if not confirm_cloud_cost(
         frame,
         translation_provider=request.translation_provider,
@@ -374,8 +415,6 @@ def _run(
             tail_padding_ms=int(s.batch_speech_tail_padding_ms),
             max_chunk_chars=DEFAULT_CHUNK_CHARS,
         )
-
-    voice_blacklist = load_blacklist()
 
     def work(_progress: Any) -> object:
         chapters = _export_translations(

@@ -9,6 +9,7 @@ import wx
 
 from quill.core.i18n import _
 from quill.ui.audio_studio.pages_base import StudioPage
+from quill.ui.audio_studio.pages_book_lookup import BookLookupMixin
 from quill.ui.audio_studio.request import (
     BOOK_FORMAT_INDEX,
     BOOK_FORMATS,
@@ -31,7 +32,7 @@ def with_book_suffix(path: Path, fmt: str) -> Path:
     return path.with_name(f"{path.name}.{fmt}")
 
 
-class BookPage(StudioPage):
+class BookPage(BookLookupMixin, StudioPage):
     """The book: tags, cover, format, mastering, and the review step.
 
     For the combine-audio journey the assembly toggle is forced on (that journey
@@ -116,6 +117,8 @@ class BookPage(StudioPage):
         lookup_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_lookup())
         self.sizer.Add(lookup_btn, 0, wx.LEFT | wx.TOP, 12)
         self._lookup_consented = False
+        self._lookup_token = 0
+        self._cover_token = 0
 
         self.add_label(_("Cover ima&ge (auto-detected from the folder; optional):"))
         cover_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -286,112 +289,6 @@ class BookPage(StudioPage):
         on = self.make_book.GetValue()
         for ctrl in self._book_controls:
             ctrl.Enable(on)
-
-    def _on_lookup(self) -> None:
-        """Fill the fields from Open Library / MusicBrainz (consented, explicit)."""
-        title = self.title.GetValue().strip()
-        if not title:
-            show_message_box(
-                str(_("Type the book's title first, then look it up.")),
-                str(_("Look up book details")),
-                wx.OK | wx.ICON_INFORMATION,
-                self,
-            )
-            return
-        if not self._lookup_consented:
-            answer = show_message_box(
-                str(
-                    _(
-                        "QUILL will contact Open Library and MusicBrainz — free, public"
-                        " book catalogs — to search for this title. Only the title and"
-                        " author you typed are sent. Continue?"
-                    )
-                ),
-                str(_("Look up book details")),
-                wx.YES_NO | wx.ICON_QUESTION,
-                self,
-            )
-            if answer != wx.YES:
-                return
-            self._lookup_consented = True
-        from quill.core.metadata_lookup import search
-
-        busy = wx.BusyCursor()
-        try:
-            results = search(title, self.author.GetValue().strip())
-        finally:
-            del busy
-        if not results:
-            show_message_box(
-                str(_("No matches were found for that title.")),
-                str(_("Look up book details")),
-                wx.OK | wx.ICON_INFORMATION,
-                self,
-            )
-            return
-        with wx.SingleChoiceDialog(
-            self,
-            str(_("Choose the matching book; its details fill the form:")),
-            str(_("Look up book details")),
-            [r.display for r in results],
-        ) as picker:
-            if picker.ShowModal() != wx.ID_OK:  # GATE-42-OK: native chooser
-                return
-            chosen = results[picker.GetSelection()]
-        self.title.SetValue(chosen.title or title)
-        if chosen.author:
-            self.author.SetValue(chosen.author)
-        if chosen.genre:
-            self.genre.SetValue(chosen.genre)
-        if chosen.year:
-            self.year.SetValue(chosen.year)
-        if chosen.cover_id and not self.cover.GetValue().strip():
-            self._offer_cover(chosen.cover_id)
-
-    def _cover_target(self) -> Path | None:
-        """Where the fetched jacket should land: cover.jpg beside the sources."""
-        if self._source_provider is None:
-            return None
-        try:
-            folder = self._source_provider().source_folder
-        except Exception:  # noqa: BLE001 - a half-filled wizard must not crash lookup
-            return None
-        if not str(folder) or str(folder) == ".":
-            return None
-        return Path(folder) / "cover.jpg"
-
-    def _offer_cover(self, cover_id: int) -> None:
-        """One more consented fetch: the chosen match's jacket as cover.jpg."""
-        from quill.core.metadata_lookup import LookupError_, fetch_cover
-
-        target = self._cover_target()
-        if target is None:
-            return
-        answer = show_message_box(
-            str(
-                _(
-                    "The chosen match has a cover image on Open Library."
-                    " Download it as {name} next to your audio and use it"
-                    " for the book?"
-                ).format(name=target.name)
-            ),
-            str(_("Download cover art")),
-            wx.YES_NO | wx.ICON_QUESTION,
-            self,
-        )
-        if answer != wx.YES:
-            return
-        busy = wx.BusyCursor()
-        try:
-            written = fetch_cover(cover_id, target)
-        except LookupError_ as exc:
-            show_message_box(
-                str(exc), str(_("Download cover art")), wx.OK | wx.ICON_INFORMATION, self
-            )
-            return
-        finally:
-            del busy
-        self.cover.SetValue(str(written))
 
     def current_format(self) -> str:
         idx = self.format.GetSelection()
