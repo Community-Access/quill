@@ -292,7 +292,7 @@ def test_a_folder_row_offers_the_folder_verbs_the_guide_teaches() -> None:
         "&Play All Unplayed",
         "Add All to &Queue",
         "Move &Up",
-        "Move Dow&n",
+        "Move &Down",
         "&Export This Folder as OPML...",
     ]
     assert "Folder &Settings..." not in labels, "QUILL's Manager only"
@@ -313,7 +313,7 @@ def test_the_folder_verbs_act_on_the_folder() -> None:
     assert [item.episode_guid for item in library.queue] == ["e1"]
     assert host.said[-1] == "Added 1 episode to the queue."
 
-    entries["Move Dow&n"]()
+    entries["Move &Down"]()
     assert host.said[-1] == "News, 2 of 2."
     entries["Move &Up"]()
     assert host.said[-1] == "News, 1 of 2."
