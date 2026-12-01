@@ -38,6 +38,10 @@ class MediaListenMixin:
     _listen_timer: Any
     _listen_menu_item: Any
     _listen_last_toggle: float
+    # Which press the pending lead-in belongs to, and whether the microphone
+    # is actually recording yet. Class defaults: the frame need not set them.
+    _listen_epoch: int = 0
+    _listen_capturing: bool = False
 
     def _on_listen_command(self, _event: Any) -> None:
         """Toggle push-to-talk listening (first press starts, second stops).
@@ -72,20 +76,25 @@ class MediaListenMixin:
         # spoken cue so the reader's own "Listening" is not recorded.
         self._player.duck(_DUCK_LEVEL)
         self._listening = True
+        self._listen_capturing = False
+        self._listen_epoch += 1
         self._sync_listen_check()
         self._voice_event(
             VoiceCommandEvent.LISTENING_START,
             "Listening. Press Control Shift L again to stop.",
         )
-        wx.CallLater(_CAPTURE_LEAD_MS, self._begin_capture)
+        wx.CallLater(_CAPTURE_LEAD_MS, self._begin_capture, self._listen_epoch)
 
-    def _begin_capture(self) -> None:
+    def _begin_capture(self, epoch: int | None = None) -> None:
         from quill.ui.media.voice_capture import VoiceCommandEvent
 
         if not self._listening:  # stopped during the lead-in
             return
+        if epoch is not None and epoch != self._listen_epoch:
+            return  # a stale lead-in from a press that was toggled off and on again
         try:
             self._voice_services.start_recording()
+            self._listen_capturing = True
         except Exception as error:  # noqa: BLE001 - surfaced as a clean announcement
             self._listening = False
             self._sync_listen_check()
@@ -108,6 +117,14 @@ class MediaListenMixin:
             self._listen_timer.Stop()
         self._listening = False
         self._sync_listen_check()
+        if not self._listen_capturing:
+            # Toggled off during the lead-in: nothing was recorded, so there is
+            # nothing to transcribe. Invalidate the pending capture and stop.
+            self._listen_epoch += 1
+            self._player.unduck()
+            self._voice_event(VoiceCommandEvent.CANCELLED, "Listening cancelled.")
+            return
+        self._listen_capturing = False
         self._voice_event(VoiceCommandEvent.TRANSCRIBING, "Working.")
         services = self._voice_services
 

@@ -209,8 +209,13 @@ def studio_narrative_tools(
             )
         part = stretch(args, path)
         try:
-            text = captions.read_text(encoding="utf-8")
-        except OSError as error:
+            raw = captions.read_bytes()
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                # Captions saved by Windows tools are often in the ANSI code page.
+                text = raw.decode("cp1252", errors="replace")
+        except (OSError, ValueError) as error:
             raise ToolError(f"{captions.name} could not be read: {error}") from error
         excerpt = transcript_excerpt(text, part)
         if not excerpt:

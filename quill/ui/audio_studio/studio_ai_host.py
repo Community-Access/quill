@@ -128,8 +128,8 @@ class StudioAiHost:
             from quill.core.ai.model_manager import load_ai_enabled
 
             return bool(load_ai_enabled())
-        except Exception:  # noqa: BLE001 - unreadable is the default, on
-            return True
+        except Exception:  # noqa: BLE001 - an Off switch that cannot be read stays off
+            return False
 
     @property
     def features(self) -> StudioAiHost:

@@ -201,3 +201,46 @@ def test_closing_the_client_during_a_worker_call_waits_for_it_to_return(monkeypa
     assert lib.mpv_terminate_destroy.call_count == 1, "destroyed once the call returned"
     with pytest.raises(OSError):
         client.get_double("time-pos")
+
+
+def _poll_engine(idle_sequence):
+    """A bare engine whose mpv reports ``idle-active`` from a script."""
+    from types import SimpleNamespace
+
+    errors: list[str] = []
+    stopped: list[bool] = []
+    idle = iter(idle_sequence)
+    mpv = SimpleNamespace(
+        get_double=lambda name: None,
+        get_flag=lambda name: next(idle),
+    )
+    engine = SimpleNamespace(
+        _terminated=False,
+        _loaded=False,
+        _eof_fired=False,
+        _idle_polls=0,
+        _mpv=mpv,
+        _on_error=errors.append,
+        _stop_timer=lambda: stopped.append(True),
+    )
+    return engine, errors, stopped
+
+
+def test_a_failed_load_is_reported_instead_of_polling_forever() -> None:
+    from quill.ui.audio.mpv_engine import MpvAudioEngine
+
+    engine, errors, stopped = _poll_engine([True, True, True])
+    for _ in range(3):
+        MpvAudioEngine._on_poll(engine, None)
+    assert errors == ["This file could not be loaded for playback."]
+    assert stopped == [True]
+
+
+def test_a_load_still_in_progress_is_not_reported_as_failed() -> None:
+    from quill.ui.audio.mpv_engine import MpvAudioEngine
+
+    engine, errors, stopped = _poll_engine([True, False, True, False, True])
+    for _ in range(5):
+        MpvAudioEngine._on_poll(engine, None)
+    assert errors == []
+    assert stopped == []
