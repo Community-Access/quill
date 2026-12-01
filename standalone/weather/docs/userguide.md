@@ -10,7 +10,7 @@ are the same ones documented in the Quill Radio User Guide's Weather section
 Launch **Quill Weather** from the Start Menu, or run `QuillWeather.exe` from the
 portable folder. On first run there is no saved location yet, so the window
 opens with focus on a line called **Getting started**, which reads "No weather
-location yet. Add Location (Ctrl+Alt+Shift+L) finds a US place by ZIP code,
+location yet. Add Location (Ctrl+Alt+Shift+L) finds a place anywhere in the world by ZIP code,
 city or address, over the internet." Choose **Weather menu > Add Location...**
 (or the **Add Location...** button, Alt+A) and search by ZIP code, city,
 county, or address. The line goes away once you have a place, and the window
@@ -95,7 +95,7 @@ Silence from a weather watcher can mean two very different things: there are no
 alerts, or Quill Weather could not reach the National Weather Service. Quill
 Weather tells them apart, and it never says all clear after a check that failed.
 
-- **Weather menu > Alert Feed Status** (Ctrl+Alt+Shift+H) opens a report you can read
+- **Weather menu > Alert Feed Status** (Ctrl+Alt+Shift+R) opens a report you can read
   with the arrow keys and copy. For each place you watch it gives the state (working,
   having trouble, cannot be reached, not checked yet), the last successful check, the
   last attempt, what went wrong in plain words, and the last alerts the service

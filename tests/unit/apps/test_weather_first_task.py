@@ -34,8 +34,8 @@ def test_no_place_yet_names_add_location_its_key_and_the_internet(weather) -> No
     line = weather._first_task_line
     assert line.shown
     assert line.text == (
-        "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a US place by "
-        "ZIP code, city or address, over the internet."
+        "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a place anywhere "
+        "in the world by ZIP code, city or address, over the internet."
     )
 
 
@@ -60,8 +60,8 @@ def test_weather_center_names_its_own_add_location_key() -> None:
     from quill.ui.weather.center_text import NO_LOCATIONS
 
     assert NO_LOCATIONS == (
-        "No weather location yet. Add Location (Alt+A) finds a US place by ZIP code, "
-        "city or address, over the internet."
+        "No weather location yet. Add Location (Alt+A) finds a place anywhere in the world "
+        "by ZIP code, city or address, over the internet."
     )
 
 

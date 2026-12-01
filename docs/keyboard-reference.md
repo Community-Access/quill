@@ -939,13 +939,13 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+F | Settings | `weather.settings` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+G | Tropical Storms | `weather.tropical_storms` |
-| Ctrl+Alt+Shift+H | Feed status | `weather.feed_status` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+Alt+Shift+L | Add location | `weather.add_location` |
 | Ctrl+Alt+Shift+M | Monitor toggle | `weather.monitor_toggle` |
 | Ctrl+Alt+Shift+N | Noaa update | `weather.noaa_update` |
 | Ctrl+Alt+Shift+O | Right Now at the Station | `weather.right_now` |
 | Ctrl+Alt+Shift+P | Monitor pause | `weather.monitor_pause` |
+| Ctrl+Alt+Shift+R | Feed status | `weather.feed_status` |
 | Ctrl+Alt+Shift+S | Severe Storm Outlook | `weather.severe_outlook` |
 | Ctrl+Alt+Shift+T | Test alert | `weather.test_alert` |
 | Ctrl+Alt+Shift+U | Watch place | `weather.watch_place` |

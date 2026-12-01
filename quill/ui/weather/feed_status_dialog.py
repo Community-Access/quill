@@ -45,8 +45,9 @@ class FeedStatusDialog:
         intro_label = wx.StaticText(
             self.dialog,
             label=intro
-            or "Whether Quill Weather can reach the National Weather Service, "
-            "and the last alerts it provided.",
+            or "Whether Quill Weather can reach each of its alert sources (the National "
+            "Weather Service, Environment Canada, MeteoAlarm and others), and the last "
+            "alerts it provided.",
         )
         root.Add(intro_label, 0, wx.ALL, 12)
         self._box = wx.TextCtrl(

@@ -89,7 +89,10 @@ NO_LOCATIONS = first_task_line(
     (
         NextAction(
             "Add Location",
-            does="finds a US place by ZIP code, city or address, over the internet",
+            does=(
+                "finds a place anywhere in the world by ZIP code, city or address, "
+                "over the internet"
+            ),
             key="Alt+A",
         ),
     ),
@@ -130,3 +133,18 @@ def failed_status(error: object, *, checked: object, shown_place: str, place: st
         whose = "" if shown_place == place else f" for {shown_place}"
         said += f" Still showing the earlier reading{whose}{when}."
     return f"{said} Refresh (Alt+R) tries again."
+
+
+def status_line(report: Any) -> str:
+    """The source line under the Weather Center: where this report came from."""
+    bits = [
+        f"Source: National Weather Service office {report.office}"
+        if report.office
+        else "Source: Open-Meteo forecast"
+    ]
+    if report.forecast_zone:
+        bits.append(f"zone {report.forecast_zone}")
+    if report.current and report.current.station_id:
+        bits.append(f"observed at {report.current.station_id}")
+    bits.extend(report.notes)
+    return " -- ".join(bits)

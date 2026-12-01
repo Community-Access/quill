@@ -14,6 +14,27 @@ update independently. This version history begins with 2.2.0, a number that was 
 so there is no 2.x history to upgrade from; the sections below that carry those
 numbers record how the app was built.
 
+- **Fixes found while writing the 3.0.0 guide** (2026-11-30).
+  - **Alert Feed Status is now Ctrl+Alt+Shift+R.** It shared Ctrl+Alt+Shift+H with
+    File > Show and Hide Key, so one of the two never answered the key.
+  - **Refresh every (minutes) now works.** While Weather Now is open it refreshes on that
+    interval, quietly: it says nothing while it loads, and speaks only if the alerts change.
+  - **Show detailed forecast text now works.** Clear it to hide the detail box under the
+    Forecast list.
+  - **Quick Weather ends with how old the reading is** when Data age is checked (it is, by
+    default). Its alert count and the most urgent alert now follow Alert severity to show
+    and Hide these alert events, the same as Weather Now.
+  - **Alert severity to show and Hide these alert events now apply to spoken alerts,
+    sounds and toasts**, as their help always said. A hidden alert stays in the alert list
+    and in Alert Feed Status.
+  - **The start summary** says "every minute" and "every 2 minutes", not "every 1 minute(s)".
+  - **Weather History says when a long range was cut.** A range over 366 days, or reaching
+    before 1940 or past today, now begins by saying what was left out.
+  - **Wording:** nothing says Weather is US-only any more (place search is worldwide, and
+    alerts come from more than the National Weather Service), and the hourly forecast help
+    no longer promises wind in each row.
+  - **F1 help** on every check box in Settings.
+
 - **Wind starts in your country's own unit** (2026-11-28). A new Quill Weather
   now shows wind in meters per second where that is what the national forecasters
   use (Norway, Sweden, Finland, Denmark, Iceland, the Baltic states, Russia,

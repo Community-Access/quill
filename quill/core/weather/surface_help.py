@@ -99,8 +99,9 @@ PURPOSES: dict[str, str] = {
         "in Alert Feed Status. Preview says what would happen to a sample alert."
     ),
     "Alert Feed Status": (
-        "Whether Quill Weather can reach the National Weather Service, and the last alerts "
-        "it was given. For each place you watch it says the state, the last successful "
+        "Whether Quill Weather can reach each of its alert sources (the National Weather "
+        "Service, Environment Canada, MeteoAlarm and others), and the last alerts it was "
+        "given. For each place you watch it says the state, the last successful "
         "check, the last attempt and, when a check failed, what went wrong in plain words. "
         "A check that failed is never the same as no alerts: alerts shown from before are "
         "marked last known. Copy puts the report on the clipboard."

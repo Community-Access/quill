@@ -95,6 +95,14 @@ class WeatherChoicesMixin:
             loc for loc in locations if place_watch.state_of(loc.id, muted, watches, now).checked
         ]
 
+    def _weather_settings_filter(self) -> Any:
+        """The Settings alert filters (severity to show, hidden events) as a test
+        on one alert, so speech and sound obey them as Weather Now does."""
+        from quill.core.weather import settings as settings_mod
+
+        settings = settings_mod.load_settings(self._weather_data_dir())  # type: ignore[attr-defined]
+        return lambda alert: settings.alert_passes(alert.severity, alert.event)
+
     def _weather_silenced_reason(self, place_id: str) -> str:
         from quill.core.weather import place_watch
 
@@ -125,8 +133,9 @@ class WeatherChoicesMixin:
 
         silenced = self._weather_silenced_reason(location.id)
         choices, at = self._weather_alert_choices(), datetime.now().time()
+        passes = self._weather_settings_filter()
         hidden = (
-            alert_delivery.hidden_ids(result, location.id, choices, at, silenced)
+            alert_delivery.hidden_ids(result, location.id, choices, at, silenced, passes)
             if isinstance(result, list)
             else ()
         )
@@ -136,7 +145,16 @@ class WeatherChoicesMixin:
             return None
         self._weather_monitor_unchecked.pop(location.id, None)  # type: ignore[attr-defined]
         update = monitor.apply_poll(state, result)  # type: ignore[arg-type]
-        plan = alert_delivery.plan_poll(update, result, state, location.id, choices, at, silenced)  # type: ignore[arg-type]
+        plan = alert_delivery.plan_poll(
+            update,
+            result,  # type: ignore[arg-type]
+            state,
+            location.id,
+            choices,
+            at,
+            silenced,
+            passes,
+        )
         return update, plan
 
     def _weather_deliver(self, location: Any, update: Any, plan: Any) -> None:
