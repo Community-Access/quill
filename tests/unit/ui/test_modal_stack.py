@@ -149,3 +149,47 @@ def test_the_helpers_that_open_their_own_dialogs_ask_the_host() -> None:
     for name in ("output_device_ui.py", "playlist_export_ui.py", "youtube_ui.py"):
         src = (_UI / "radio" / name).read_text(encoding="utf-8")
         assert "modal_stack.parent_window(" in src, name
+
+
+def test_closing_an_inner_modal_does_not_pull_focus_to_the_editor() -> None:
+    """#2726: with an outer dialog still open, focus belongs to it, not the editor."""
+    from quill.ui import main_frame as mf
+    from quill.ui import modal_stack as ms
+
+    class _Editor:
+        focused = 0
+
+        def SetFocus(self) -> None:
+            self.focused += 1
+
+    class _Wx:
+        @staticmethod
+        def CallAfter(fn) -> None:
+            fn()
+
+    class _Tracker:
+        def enter(self, name) -> None:
+            pass
+
+        def exit(self, name) -> None:
+            pass
+
+    class _Host:
+        _wx = _Wx
+        settings = None
+        _region_tracker = _Tracker()
+
+    host = _Host()
+    host.editor = _Editor()
+    outer = _Win("outer")
+    ms.stack_of(host).push(outer)
+    original = mf.show_modal_dialog
+    mf.show_modal_dialog = lambda *_a, **_k: 0
+    try:
+        mf.MainFrame._show_modal_dialog(host, _Win("inner"), "Inner")
+        assert host.editor.focused == 0, "the outer dialog is still open"
+        ms.stack_of(host).pop(outer)
+        mf.MainFrame._show_modal_dialog(host, _Win("last"), "Last")
+        assert host.editor.focused == 1
+    finally:
+        mf.show_modal_dialog = original

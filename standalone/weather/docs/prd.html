@@ -318,89 +318,157 @@ the manifest), and portable builds leave GLOW out. See the PyMuPDF
 licensing record and Licences and Notices.</p>
 <p>This is the complete, authoritative product-requirements document for
 the QUILL Weather feature set – the weather code shared by the
-standalone <strong>Quill Weather</strong> app, <strong>Quill
-Radio</strong>, and <strong>QUILL</strong>. It moved here from the Quill
-Radio PRD when Quill Weather became its own app (2.2.0). For what is
-specific to Quill Weather <em>as a standalone app</em> (its own process,
-tray, run-at-login, independent distribution), see the app-specific
-notes at the end of this document.</p>
+standalone <strong>Quill Weather</strong> app and <strong>Quill
+Radio</strong>, which carries the same Weather menu. It moved here from
+the Quill Radio PRD when Quill Weather became its own app, and 3.0.0 is
+that app’s first public release. For what is specific to Quill Weather
+<em>as a standalone app</em> (its own process, tray, run-at-login,
+independent distribution), see the app-specific notes at the end of this
+document.</p>
 <h2 id="implementation-status-300">Implementation status (3.0.0)</h2>
-<p>Much of this roadmap is now shipped. As of 3.0.0 the following are
-<strong>delivered</strong>:</p>
+<p>Quill Weather 3.0.0 is the first public release of the standalone
+app. The numbers 2.2.0, 2.2.1 and 2.3.0 were used while it was being
+built and were never released, so nothing in this document is “shipped
+in 2.x”: it describes 3.0.0 and what is planned after it. Requirement
+ids are unchanged. Where a section below describes more than 3.0.0
+builds, a <strong>Status in 3.0.0</strong> note says what exists and
+what does not, and section 33 maps this specification onto the code as
+it now stands.</p>
+<p><strong>Delivered in 3.0.0:</strong></p>
 <ul>
-<li><p><strong>Saved friendly names in reports</strong> — Current
-conditions, Quick Weather, and local-time text use the listener’s saved
-name for a place, with the resolved place name as the fallback. The
-Location chooser and alert monitoring use the same label.</p></li>
-<li><p><strong>Two complete Windows editions</strong> — a shared-runtime
-installer and a self-contained portable ZIP. Both contain current
-Weather code and bundled documentation; Check for Updates chooses the
-matching edition.</p></li>
-<li><p><strong>Weather Center</strong> with current conditions, the NWS
-period forecast, the extended daily outlook, active alerts, and air
-quality (2.1.0), plus, new in 2.2.0, the <strong>Hourly
-forecast</strong> pane (§ “Hourly Conditions”), a locally-computed
+<li><strong>Weather Center</strong> (Weather &gt; Weather Now…,
+Ctrl+Shift+W) with active alerts, current conditions, the NWS period
+forecast (up to 14 periods), the <strong>Hourly forecast</strong> (up to
+48 hours, United States places), the extended <strong>Daily
+outlook</strong> (up to 16 days), air quality, a locally-computed
 <strong>moon almanac</strong> (phase, illumination, moonrise, moonset),
 and a <strong>two-clock time summary</strong>
 (<code>render.time_summary</code>) that speaks the local time <strong>at
 the searched location</strong>, the local time <strong>where the
 reviewer is</strong>, and <strong>when the reading was checked</strong>
-— collapsing to a single clock, with “the same time zone”, when both
-share a UTC offset.</p></li>
-<li><p><strong>Weather Guardian (§5.2)</strong> — background monitoring
-of US alerts that <strong>speaks newly-issued watches/warnings</strong>
-(forced/interrupting speech for Urgent-and-above), announces all-clear,
-shows a system-tray toast, keeps running while minimized to the tray,
-and auto-resumes on launch. A <strong>severe-weather mode</strong>
-tightens the poll (down to the NWS 30-second courtesy floor, default 60
-s) while an alert is active and relaxes afterward — the free-API
-approximation of push latency. <strong>Pause/Resume</strong> snoozes it
-without turning it off. Since 2.2.0 the watch covers <strong>every saved
-location at once</strong> by default (§“Standalone Quill Weather app”
-item 8), one monitor state per place, with a single combined baseline
-summary; per-location <em>selection</em> UI is still to come.</p></li>
-<li><p><strong>Announcement delivery on multiple channels</strong> —
+– collapsing to a single clock, with “the same time zone”, when both
+share a UTC offset.</li>
+<li><strong>Saved friendly names in reports</strong> – Current
+conditions, Quick Weather, and local-time text use the listener’s saved
+name for a place, with the resolved place name as the fallback. The
+Location chooser and alert monitoring use the same label.</li>
+<li><strong>One alert pipeline for four services</strong> (section
+33.3): the National Weather Service for the United States, Environment
+Canada for Canada, MET Norway for Norway and MeteoAlarm for the
+countries of Europe it covers, plus a National Weather Service
+<strong>forecast zone or county</strong> watched directly by its code
+(such as MDZ013 or MDC031). A service is asked only about places it
+covers. A failed check is never reported as “no alerts”. A place no
+service covers is said to be uncovered.</li>
+<li><strong>Alert Choices</strong> (Weather &gt; Alert Choices…) and
+<strong>Watch This Place</strong> – which saved places are watched,
+which alerts are told (Everything, Essentials, Safety or Custom, with
+Extreme always told unless turned off), how they are delivered, an alert
+sound per severity, quiet hours, and per-place snooze, watch-until,
+schedule and groups (section 33.4).</li>
+<li><strong>Alert Feed Status</strong> (Weather &gt; Alert Feed Status…)
+and the health tracking behind it: per place, per alert service and per
+data feed, so that “nothing to report” and “could not reach the service”
+are never the same sentence (section 33.5).</li>
+<li><strong>Open-Meteo extras and the keyless forecaster
+sources</strong>: rain or snow starting soon, the next four hours at a
+glance, daylight against yesterday, pollen (Europe) and sea conditions
+(coast), <strong>Report Fields</strong>, <strong>Weather Around
+Me</strong>, <strong>Next Few Hours</strong>, and the <strong>Forecast
+Sources</strong> submenu – the station reading, the forecasters’ own
+discussion and hazardous weather outlook, UV, warmer or colder than
+usual, the severe storm outlook and tropical storms (section 33.6).</li>
+<li><strong>Weather History and Weather on a Past Date</strong> (Weather
+&gt; Weather History…, Weather &gt; Weather on a Past Date…): the same
+date over up to 85 years, a date range, or one past day hour by hour; US
+station records and 1991-2020 normals from RCC-ACIS; cached permanently
+and kept inside Open-Meteo’s free allowance (section 33.7).</li>
+<li><strong>Wind in the unit the country’s forecasters use</strong>,
+until the listener chooses one (section 33.8).</li>
+<li><strong>Damaged-settings recovery</strong>: a Weather settings or
+alert-watch file with unusable numbers is kept beside itself, the app
+starts safely, and says so once (section 33.9).</li>
+<li><strong>FUX-09 and FUX-13 wording</strong>: a first-place line shown
+while there is no saved place, and a failed refresh that says what the
+window still shows and from when (section 33.10).</li>
+<li><strong>Weather Guardian (§5.2)</strong> – background monitoring
+that <strong>speaks newly-issued watches and warnings</strong>
+(interrupting speech for Urgent and above, quiet speech for the rest,
+unless Alert Choices say otherwise), says when the alerts it told have
+cleared, shows a system-tray toast, keeps running while minimized to the
+tray, and resumes on launch. A <strong>severe-weather mode</strong>
+tightens the check while an alert is active (default 60 s, never below
+the 30-second courtesy floor) and relaxes afterward – the free-API
+approximation of push latency. <strong>Pause/Resume Alert
+Checks</strong> snoozes it without turning it off. The watch covers
+<strong>every saved location at once</strong> by default, one monitor
+state per place, with a single combined baseline summary; which places
+are watched is chosen in Alert Choices &gt; Places.</li>
+<li><strong>Announcement delivery on multiple channels</strong> –
 announcements travel through the shared announcement service, reaching
 speech, a connected <strong>braille display</strong> (with burst
 coalescing and sticky errors), and the status line’s message slot, with
-each channel isolated from the others’ failures. The shared
-<strong>Repeat Last Announcement</strong> and <strong>Announcement
-Self-Test</strong> commands exist in the shell but are <strong>not yet
-surfaced</strong> in Quill Weather (§“Standalone Quill Weather app” item
-9).</p></li>
-<li><p><strong>Runs while the app is closed</strong> — the standalone
+each channel isolated from the others’ failures. <strong>Repeat Last
+Announcement</strong> and <strong>Announcement Self-Test</strong> are in
+the Command Palette (Help &gt; Command Palette…, Ctrl+Shift+P); Help
+also has <strong>Activity…</strong> (Shift+F9) and <strong>Repeat Last
+Result</strong> (F9) (§“Standalone Quill Weather app” item 9).</li>
+<li><strong>Runs while the app is closed</strong> – the standalone
 <strong>Quill Weather</strong> tray app (<code>apps/weather.py</code>)
-runs the watch as its own process; <strong>Start Quill Weather with
-Windows</strong> (per-user Run key + start-in-tray) watches from login;
-and an <strong>OS-scheduled background check</strong>
-(<code>platform/windows/scheduled_task.py</code> +
+runs the watch as its own process; <strong>Options &gt; Start Quill
+Weather with Windows</strong> (per-user Run key, with <strong>Start
+minimized when Windows starts</strong>) watches from login; and an
+<strong>OS-scheduled background check</strong> (Options &gt; Check for
+alerts in the background;
+<code>platform/windows/scheduled_task.py</code> +
 <code>core/weather/headless_check.py</code>) runs a short-lived
 <code>quill-weather --check-once</code> with <strong>no persistent
-process</strong>, toasting new alerts.</p></li>
-<li><p><strong>An alert sounder</strong> — a bundled chime with settings
-to disable it, choose a custom <code>.wav</code> (with Play preview),
-and set the repeat count (1–10) — plus a <strong>Test Alert</strong>
-that previews the whole experience (text, sound, tray, dialog), marked
-as a test.</p></li>
+process</strong>, toasting new alerts under the same Alert Choices.</li>
+<li><strong>An alert sounder</strong> – a bundled chime with settings to
+disable it, choose a custom <code>.wav</code> (with Play preview), set
+the repeat count (1-10), and, in Alert Choices, a different sound per
+severity – plus a <strong>Test Alert</strong> that previews the whole
+experience (text, sound, tray, dialog), marked as a test.</li>
+<li><strong>AI, text only</strong>: Ask… and Should I Go Out? in the AI
+menu, with the Weather Service’s own alert words always put in front of
+the answer (never paraphrased by a model).</li>
+<li><strong>Tutorials</strong> (Help &gt; Tutorials…, three lessons) and
+<strong>every Weather verb by name</strong> in the Command Palette.</li>
+<li><strong>Two complete Windows editions</strong> – a shared-runtime
+installer and a self-contained portable ZIP. Both contain current
+Weather code and bundled documentation; Check for Updates chooses the
+matching edition.</li>
 </ul>
-<p><strong>Still planned / not yet shipped:</strong> the full
-<strong>Voice Studio (§9)</strong> per-feed voices and earcons;
-<strong>Weather Channels (§5.3)</strong> continuous generated audio; the
-<strong>QUILL Alert Relay (§17)</strong> NWWS push source (evaluated and
-deferred — it needs per-user NWS credentials and an XMPP feed for only a
-marginal gain over the shipped fast poll); condition-change monitoring
-(announce “now raining”); and a pure OS-level <em>service</em> (no
-process at all until an alert). The sections below remain the
-authoritative spec for those.</p>
+<p><strong>Still planned / not shipped:</strong> the full <strong>Voice
+Studio (§9)</strong> – per-feed voices, pronunciation dictionaries and
+earcons beyond the single alert cue; <strong>Weather Channels
+(§5.3)</strong> and continuous generated audio; the <strong>QUILL Alert
+Relay (§17)</strong> NWWS push source (evaluated and deferred – it needs
+per-user NWS credentials and an XMPP feed for only a marginal gain over
+the shipped fast check); condition-change monitoring (announce “now
+raining”); a pure OS-level <em>service</em> (no process at all until an
+alert); the <strong>Alert Center</strong> as a searchable history with a
+revision graph, acknowledgment and delivery history (§5.4, §10.5,
+§19.3); location groups as spoken feeds and a combined spoken scan
+(§6.7), and Travel mode (§6.8); a local SQLite database (§16 – 3.0.0
+keeps small JSON files); QuilleSync and macOS; alerts for places outside
+the United States, Canada, Norway and the MeteoAlarm countries; settings
+search (§19.5); a Weather-specific diagnostic package and raw data
+inspector (§21.2, §21.3); and extension-contributed alert sources inside
+Quill Weather (the registry exists in the shared code, but the app does
+not host Quillins in 3.0.0). The sections below remain the authoritative
+specification for those.</p>
 <h2 id="quill-weather">QUILL Weather</h2>
 <h3 id="product-requirements-document">Product Requirements
 Document</h3>
 <p><strong>Working title:</strong> QUILL Weather<br />
 <strong>Ecosystem:</strong> QUILL / QuillVille<br />
-<strong>Document status:</strong> Product definition and
-implementation-ready working draft<br />
-<strong>Version:</strong> 1.0<br />
-<strong>Date:</strong> July 19, 2026<br />
+<strong>Document status:</strong> Product definition and working
+specification; revised for Quill Weather 3.0.0, the first public
+release<br />
+<strong>Version:</strong> 1.0 (specification), as implemented in Quill
+Weather 3.0.0<br />
+<strong>Date:</strong> July 19, 2026; revised November 30, 2026<br />
 <strong>Primary platforms:</strong> Windows first; macOS next; iOS
 considered in later phases<br />
 <strong>Product posture:</strong> Accessibility-first,
@@ -592,6 +660,27 @@ inference as source data.</li>
 <p>The Weather Center will use a simple semantic structure with
 predictable headings, lists, property views, and command menus. Users
 can choose a compact view or detailed view.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The Weather Center is one window,
+opened by Weather &gt; Weather Now… (Ctrl+Shift+W) or, with focus on the
+alerts, by Weather &gt; Active Alerts… (Ctrl+Shift+Alt+A). From the top
+it holds a <strong>Location</strong> chooser with
+<strong>Refresh</strong> (Alt+R), <strong>Add Location…</strong>
+(Alt+A), <strong>Remove Location</strong> and <strong>Settings…</strong>
+(Alt+S) buttons; the <strong>Active Alerts</strong> list with the
+selected alert’s full official text beneath it; <strong>Current
+conditions</strong>; the <strong>Forecast</strong> list with the
+selected period’s detail; the <strong>Hourly forecast</strong>; the
+<strong>Daily outlook (extended)</strong>; and a read-only source and
+freshness status line. Each list keeps the reader’s row across a
+refresh. In the Quill Weather app (and in Quill Radio, which carries the
+same Weather menu) it is an ordinary window listed in the Window menu; a
+host with no Window menu shows it as a dialog. Saved Locations is the
+Location chooser, and Source and System Status is Weather &gt; Alert
+Feed Status…. Location Groups as a section, Weather Feeds, Alert
+History, Voice Studio, Diagnostics and a compact/detailed switch are
+planned and not shipped.</p>
+</blockquote>
 <h3 id="52-weather-guardian">5.2 Weather Guardian</h3>
 <p>A lightweight background process responsible for:</p>
 <ul>
@@ -611,6 +700,21 @@ can choose a compact view or detailed view.</p>
 It does not require administrator privileges.</p>
 <p>Closing the Weather Center does not close Weather Guardian. Exiting
 Weather Guardian requires an explicit Exit Monitoring command.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Closing the Weather Center never
+stops the watch. In Quill Weather the Weather Guardian is the app
+itself: its Close button tucks the window into the tray and keeps
+monitoring while <strong>Options &gt; Close button keeps monitoring in
+the tray</strong> (Ctrl+Alt+C) is checked (it is by default),
+<strong>File &gt; Minimize to Tray</strong> (Ctrl+W) does the same on
+request, and only <strong>File &gt; Exit</strong> (Ctrl+Q), or the Close
+button while that option is off, quits it. Turning the watch off without
+quitting is <strong>Weather &gt; Stop Weather Monitoring</strong>
+(Ctrl+Alt+Shift+M). It starts with Windows only when <strong>Options
+&gt; Start Quill Weather with Windows</strong> (Ctrl+Alt+W) is checked,
+and never needs administrator rights. Relay connectivity and delivery
+history, in the list above, are not built.</p>
+</blockquote>
 <h3 id="53-weather-channels">5.3 Weather Channels</h3>
 <p>A Weather Channel is a generated audio feed assembled from selected
 structured content.</p>
@@ -629,6 +733,12 @@ structured content.</p>
 </ol>
 <p>Channels can be played on demand or continuously. New alerts can
 interrupt or queue according to the channel’s alert policy.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not shipped. Quill Weather has no
+generated audio channel; what it says is routed through the user’s
+screen reader and braille display by the shared announcement
+service.</p>
+</blockquote>
 <h3 id="54-alert-center">5.4 Alert Center</h3>
 <p>A complete, searchable history and current-state view for all
 monitored locations.</p>
@@ -649,6 +759,16 @@ monitored locations.</p>
 </ul>
 <p>The Alert Center preserves alert revisions and clearly identifies
 what changed.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The shipped counterpart is the
+Weather Center’s <strong>Active Alerts</strong> list (one line per
+alert: event, area, tier) with the full official text under it, and
+Weather &gt; Alert Feed Status…, which keeps the last alerts each
+service provided, marked last known when old. A new alert and a cleared
+alert are the only lifecycle events Quill Weather distinguishes in
+3.0.0. A searchable history, revisions and the other lifecycle events in
+the list above are planned.</p>
+</blockquote>
 <h3 id="55-voice-studio">5.5 Voice Studio</h3>
 <p>The configuration surface for weather speech scenarios.</p>
 <p>Voice Studio allows the user to assign voices and behaviors by:</p>
@@ -668,6 +788,13 @@ what changed.</p>
 <li>Headphones or speakers, where supported</li>
 <li>Routine, important, urgent, or critical priority</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not shipped as a Voice Studio.
+Alert Choices (section 33.4) decide <em>whether and how loudly</em> an
+alert is told – speak and interrupt, speak quietly, sound only, or list
+only, with a different sound for each severity – but the voice itself is
+the user’s screen reader’s.</p>
+</blockquote>
 <h3 id="56-noaa-weather-radio-explorer">5.6 NOAA Weather Radio
 Explorer</h3>
 <p>A searchable transmitter and stream catalog containing:</p>
@@ -687,6 +814,16 @@ Explorer</h3>
 <li>Official or community provenance</li>
 <li>Receiver-node information, when applicable</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Weather &gt; Listen to your Local
+NOAA Weather Radio (Ctrl+Alt+N) and Weather &gt; Update NOAA Weather
+Radio Directory (Ctrl+Alt+Shift+N) are shipped, through the WeatherIndex
+directory of section 18.5; both belong to the <strong>NOAA Weather
+Radio</strong> area of Options &gt; Customize Features…. Quill Weather
+finds the station for the primary place but has no audio engine, so it
+tells the listener the station and sends them to Quill Radio to play it.
+The searchable Explorer itself is Quill Radio’s Browse tree.</p>
+</blockquote>
 <p>QUILL must clearly differentiate:</p>
 <ul>
 <li>Official NWR transmitter metadata</li>
@@ -725,6 +862,21 @@ ambiguities such as multiple cities with the same name.</p>
 </ul>
 <p>The user is then offered an optional, clearly explained choice to
 enable Weather Guardian at sign-in.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> While there is no saved place, the
+main window shows a line above its buttons – “No weather location yet.”
+followed by the Add Location key (Alt+A) and what it needs – and takes
+launch focus (FUX-09); the first saved place hides it. A tray-started
+app with no place speaks the line once. Add Location accepts a ZIP code,
+city, county, address, a bare <code>latitude,longitude</code>, or a zone
+or county code; it presents the matches, and the first place saved
+becomes primary. Sample data, “current location” and NOAA call-sign
+search are not built. A launch that finds a saved place and no watch
+settings yet starts monitoring by itself; a first run with no place has
+no watch until one exists (Start Weather Monitoring, or the next
+launch). Start Quill Weather with Windows stays off until the listener
+checks it.</p>
+</blockquote>
 <h3 id="62-quick-weather">6.2 Quick Weather</h3>
 <p>A configurable global command speaks:</p>
 <ul>
@@ -744,6 +896,15 @@ miles per hour. One Excessive Heat Warning is active. Conditions were
 updated 6 minutes ago.</p>
 </blockquote>
 <p>The quick response must be deterministic and configurable.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Weather &gt; Quick Weather
+(Ctrl+Shift+Q) speaks one line for the primary place without opening a
+window; with no place it opens Add Location. What the line includes is
+chosen in Settings under “Quick Weather line includes”: feels-like
+temperature, wind, humidity (off by default), active alert count and
+data age. The local time at the place is added when “Current local time
+at the location” is on. It skips the hourly pull.</p>
+</blockquote>
 <h3 id="63-active-alert-arrival">6.3 Active alert arrival</h3>
 <p>When a new alert arrives:</p>
 <ol type="1">
@@ -769,6 +930,19 @@ Details command for the complete official message.</p>
 <p>For warnings where the official message contains instructions, the
 user must be able to hear those instructions immediately without
 navigating through unrelated details.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> When the watch finds a new alert it
+plays the alert sound for its severity, speaks “New weather alert for
+<place>: <event> for <area>. <headline>” (interrupting for Urgent and
+above; several new alerts are spoken as a count and the most urgent),
+shows a tray toast titled “Weather alert: <event>”, and updates the tray
+tooltip. The full official text, instructions first, is in the Weather
+Center’s Selected alert box. Acknowledge, Snooze repeats, “Alert
+Details” and “Repeat” commands per alert are not built; <strong>Help
+&gt; Repeat Last Result</strong> (F9) and the Command Palette’s Repeat
+Last Announcement repeat what was said, and a <em>place</em> can be
+snoozed in Alert Choices.</p>
+</blockquote>
 <h3 id="64-alert-update">6.4 Alert update</h3>
 <p>An update must not be treated as a duplicate merely because the event
 name is unchanged.</p>
@@ -803,6 +977,13 @@ Instructions remain unchanged.</p>
 <li>Entire updated alert</li>
 <li>Silent log for low-priority updates</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> An alert is recognised by its
+identifier: an update that carries a new identifier is announced as a
+new alert, and a repeat of one already told is not announced again.
+Field-by-field comparison and the announcement styles above are not
+built.</p>
+</blockquote>
 <h3 id="65-all-clear-behavior">6.5 All-clear behavior</h3>
 <p>When an alert is cancelled or expires:</p>
 <ul>
@@ -816,6 +997,15 @@ that interpretation.</li>
 <blockquote>
 <p>The Severe Thunderstorm Warning for Maricopa County has expired. Two
 other advisories remain active.</p>
+</blockquote>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> When every alert the listener was
+told about has gone and none remain, the watch says “Weather alerts for
+<place> have cleared. No active alerts now.” Alerts that Alert Choices
+held back are never counted, and a failed check never produces it
+(section 33.5). The first summary after the watch starts says “All clear
+right now.” for places with nothing active; that wording predates this
+rule and is the one place the product says “all clear”.</p>
 </blockquote>
 <h3 id="66-continuous-weather-channel">6.6 Continuous weather
 channel</h3>
@@ -833,6 +1023,9 @@ only changed content needs to be spoken on every cycle.</p>
 </ul>
 <p>Critical alerts default to immediate interruption, but the user
 retains control.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not shipped (see section 5.3).</p>
+</blockquote>
 <h3 id="67-multi-location-monitoring">6.7 Multi-location monitoring</h3>
 <p>A user creates a group named “Family” containing:</p>
 <ul>
@@ -854,6 +1047,16 @@ retains control.</p>
 <p>Family Weather Scan. Phoenix has one warning. Tucson has no active
 alerts. Austin has a Heat Advisory.</p>
 </blockquote>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Multi-location <em>monitoring</em>
+is shipped; spoken group feeds are not. Every saved place is watched
+unless switched off. In Alert Choices &gt; Places, a place can be given
+<strong>groups</strong> (such as Family or Travel) that can be watched
+or stopped together, and the combined start summary names the places and
+how many alerts each has (“Weather monitoring on for 3 places: Tucson,
+Boston, and Reno. All clear right now.”). Shared voice profiles, quiet
+hours per group and a spoken scan are planned.</p>
+</blockquote>
 <h3 id="68-travel-mode">6.8 Travel mode</h3>
 <p>Travel mode can monitor:</p>
 <ul>
@@ -864,6 +1067,14 @@ alerts. Austin has a Heat Advisory.</p>
 </ul>
 <p>Current location is sampled only with permission. Precise location
 history is not retained unless the user explicitly enables it.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Travel mode as such is not built.
+The nearest shipped features are Alert Choices &gt; Places &gt;
+<strong>Watch the selected place until</strong> (a switched-off place is
+watched for a while and then ends by itself and says so once) and the
+schedule per place. Quill Weather never reads the operating system’s
+location.</p>
+</blockquote>
 <hr />
 <h2 id="7-location-model">7. Location Model</h2>
 <h3 id="71-location-types">7.1 Location types</h3>
@@ -884,6 +1095,15 @@ history is not retained unless the user explicitly enables it.</p>
 <li>Custom latitude and longitude</li>
 <li>Location group</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Shipped as saved places: a city,
+ZIP code, county or address (through the search), custom latitude and
+longitude, and a United States <strong>forecast zone or county</strong>
+typed as its code (two letters, Z or C, three digits: MDZ013, MDC031).
+Fire and marine zones, state or territory, current location, temporary
+location, NWR transmitter and location group as place types are not
+separate types in 3.0.0.</p>
+</blockquote>
 <h3 id="72-location-record">7.2 Location record</h3>
 <p>Each saved location includes:</p>
 <div class="sourceCode" id="cb1"><pre
@@ -915,6 +1135,18 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>Actual provider URLs are stored as provider-owned metadata and can be
 refreshed.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> A saved place
+(<code>weather_locations.json</code>) holds an id, the friendly name,
+the resolved name, latitude and longitude, state, what was typed, an
+optional <code>zone_id</code> and an ISO country code. The country code
+picks the default wind unit (section 33.8); the zone id makes the alert
+check ask for the whole zone or county. Time zone, office, grid and
+station metadata are looked up on each report rather than stored. Places
+keep their order, one is primary (the one Quick Weather, the Weather
+Center and the Open-Meteo commands start from), and the Weather Center’s
+Location chooser picks the primary.</p>
+</blockquote>
 <h3 id="73-location-resolution">7.3 Location resolution</h3>
 <p>The NWS API requires latitude and longitude for point metadata and
 does not provide general address geocoding. QUILL therefore uses a
@@ -933,6 +1165,16 @@ endpoint.</li>
 stations.</li>
 <li>Resolve NWR transmitter coverage separately.</li>
 </ol>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The geocoder is OpenStreetMap’s
+keyless Nominatim search, worldwide, with ambiguous matches listed for
+the listener to choose; a bare <code>latitude,longitude</code> is used
+as typed with no request; a zone or county code is looked up once at the
+Weather Service. Forecasts for places in the United States come from the
+Weather Service point lookup; everywhere else the Open-Meteo forecast is
+used, and the report says which source it came from in its status line.
+Alerts come from whichever service covers the place (section 33.3).</p>
+</blockquote>
 <h3 id="74-location-privacy">7.4 Location privacy</h3>
 <ul>
 <li>No current-location access without explicit permission.</li>
@@ -949,9 +1191,26 @@ point.</li>
 <li>Removing a location offers to remove its weather history and cached
 coordinate metadata.</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Local-first with no account; no
+continuous location history; saved places are plain data in the user’s
+data folder, not in operating-system secure storage. Removing a location
+(the Weather Center’s <strong>Remove Location</strong> button, or Delete
+in the Location list) asks first – “Remove <place> from your saved
+locations?”, with <strong>No</strong> as the default, so Enter and
+Escape both keep it and “Kept the location.” is said – and does not yet
+offer to remove cached history.</p>
+</blockquote>
 <hr />
 <h2 id="8-weather-feed-model">8. Weather Feed Model</h2>
 <h3 id="81-feed-definition">8.1 Feed definition</h3>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Weather Feeds (sections 8 and 9)
+are specification only: nothing in Quill Weather 3.0.0 builds a feed,
+segment, per-feed voice or speech scenario. The shipped reports (Weather
+Now, Quick Weather, Next Few Hours, Weather Around Me, the Forecast
+Sources) are the content that segments would later reuse.</p>
+</blockquote>
 <p>A feed is a named weather experience containing one or more locations
 and one or more content segments.</p>
 <p>Example feed types:</p>
@@ -1225,6 +1484,68 @@ API</h4>
 </ul>
 <p>The default local polling interval is 30 seconds, matching NWS
 guidance not to request alert updates more frequently.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The 30 seconds is a floor, not the
+default. Quill Weather checks every <strong>10 minutes</strong> (the
+watch settings file keeps the interval, 5 to 120 minutes; it has no
+control in the Settings window) and, while any alert is active, every
+<strong>60 seconds</strong> (never below 30). The OS-scheduled
+background check follows the same interval. Active alerts for a point,
+and for a county or forecast zone by code, are shipped; alerts for a
+state, individual alert retrieval and alert type metadata are not
+used.</p>
+</blockquote>
+<h4 id="sources-in-300">Sources in 3.0.0</h4>
+<p>Quill Weather asks only the services that cover a place
+(<code>quill/core/weather/coverage.py</code>), in this order, and shows
+each one’s required credit in About, in the alert’s own details and in
+the user guide:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Covers</th>
+<th>Words and format</th>
+<th>How often</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>National Weather Service (<code>nws.py</code>)</td>
+<td>The United States and its territories, and a forecast zone or county
+typed as a code</td>
+<td>CAP fields as issued; Extreme, Severe, Moderate, Minor</td>
+<td>Every watch check</td>
+</tr>
+<tr>
+<td>Environment Canada (<code>eccc.py</code>)</td>
+<td>Canada (a coarse outline of the border)</td>
+<td>The alert’s words exactly as issued, English or French by the system
+language; severity from the alert’s colour and stated impact</td>
+<td>Remembered for a minute</td>
+</tr>
+<tr>
+<td>MET Norway (<code>met_no.py</code>)</td>
+<td>Norway, Svalbard and Jan Mayen</td>
+<td>Norwegian or English by the system language, with each alert’s CAP
+file fetched once</td>
+<td>Never faster than every 10 minutes (its terms)</td>
+</tr>
+<tr>
+<td>MeteoAlarm (<code>meteoalarm.py</code>)</td>
+<td>Europe’s national services, except Norway</td>
+<td>The issuer’s own words in the language chosen, naming the national
+service and when it was issued, with the MeteoAlarm disclaimer</td>
+<td>Every 5 minutes while a MeteoAlarm place is watched, and only while
+Quill Weather is running</td>
+</tr>
+</tbody>
+</table>
+<p>A shared CAP 1.2 reader (<code>cap.py</code>, using the safe XML
+parser) turns every non-NWS message into the same alert the National
+Weather Service produces; test and exercise messages, cancellations and
+expired alerts are never shown as live. The merging and the failure
+rules are in section 33.3.</p>
 <h4 id="optional-fast-source-quill-alert-relay">Optional fast source:
 QUILL Alert Relay</h4>
 <p>The relay can receive NOAA Weather Wire Service products through
@@ -1272,6 +1593,11 @@ modes</h3>
 <li>Local cache for continuity</li>
 <li>Independent periodic checks to detect missed messages</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Local mode only. There is no relay,
+no relay mode and no hybrid mode; the shipped fast check (section 10.1)
+is the approximation. No account is needed for any of it.</p>
+</blockquote>
 <h3 id="103-alert-normalization">10.3 Alert normalization</h3>
 <p>The normalized alert model must preserve at least:</p>
 <div class="sourceCode" id="cb4"><pre
@@ -1326,6 +1652,17 @@ developers and users can verify interpretation.</p>
 discrepancy and follows a configurable conservative policy. Default
 behavior favors notifying the user rather than suppressing a potentially
 relevant warning.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> A saved point is matched by asking
+the service for the alerts that cover that point (the Weather Service by
+point; Environment Canada by testing the point against each alert’s
+areas; MeteoAlarm by the area codes of the place’s country, found once
+and remembered); a place saved as a zone or county code is asked by that
+code. SAME codes, fire and marine zone matching and a discrepancy record
+are not built. Where the Weather Service says a point is out of bounds
+(near the Canadian border the coarse outlines overlap), that is read as
+“not covered”, remembered for a month, and never shown as a failure.</p>
+</blockquote>
 <h3 id="105-alert-lifecycle-and-deduplication">10.5 Alert lifecycle and
 deduplication</h3>
 <p>QUILL uses:</p>
@@ -1343,6 +1680,14 @@ deduplication</h3>
 <p>A revision graph links all related alert versions.</p>
 <p>A repeated provider response with no meaningful change is not
 reannounced unless the user selected periodic reminders.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Alerts are deduplicated per place
+by the issuer’s identifier, and the first check after the watch starts
+is a silent baseline that is summarised once. The list of alert ids
+already told is saved (<code>weather_notified.json</code>) so the
+OS-scheduled check never toasts an alert the window already spoke. There
+is no revision graph and no periodic reminder.</p>
+</blockquote>
 <h3 id="106-alert-priority-model">10.6 Alert priority model</h3>
 <p>QUILL does not reduce urgency, severity, and certainty to a single
 hidden number. It preserves all three.</p>
@@ -1369,6 +1714,18 @@ hidden number. It preserves all three.</p>
 <li>Time of day</li>
 <li>Lifecycle event</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The tier is computed by
+<code>WeatherAlert.tier</code> from severity and urgency alone and never
+suppresses: <strong>Critical</strong> (Extreme and Immediate or
+Expected), <strong>Urgent</strong> (Severe and Immediate or Expected),
+<strong>Important</strong> (other Extreme or Severe),
+<strong>Advisory</strong> (Moderate) and <strong>Informational</strong>.
+The Active Alerts list is ordered by it and shows it on each row. There
+is no Test tier; the Test Alert command marks itself in words. Event
+type and the user’s choices act on delivery through Alert Choices, not
+on the tier.</p>
+</blockquote>
 <h3 id="107-notification-actions">10.7 Notification actions</h3>
 <p>An accessible notification can offer:</p>
 <ul>
@@ -1384,6 +1741,13 @@ hidden number. It preserves all three.</p>
 <li>Switch to affected location</li>
 <li>Start the related weather feed</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The notification is a Windows toast
+with the event as its title and the headline as its text, shown by the
+tray app and by the background check; the actions above are not offered
+on it. The window and the Active Alerts list are the way to the full
+text.</p>
+</blockquote>
 <h3 id="108-quiet-hours-and-interruption-safety">10.8 Quiet hours and
 interruption safety</h3>
 <p>Users can configure:</p>
@@ -1408,6 +1772,18 @@ interruption safety</h3>
 </ul>
 <p>A “Silence all critical alerts” action requires explicit
 confirmation, states the consequence, and can be time-limited.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Quiet hours are in Alert Choices
+&gt; Quiet hours (start and end in 24-hour time, spanning midnight if
+need be). Alerts held back during them stay in the list, and <strong>Let
+Extreme alerts break through quiet hours</strong> is checked by default.
+Turning that off, or turning off <strong>Always tell me about Extreme
+alerts</strong>, asks a plain-words question first (“Silence Extreme
+alerts during quiet hours?”), with the default answer No. A place that
+is snoozed or outside its schedule is quiet in exactly the same way. The
+confirmation is not time-limited. Headphone-only, earcon-only and repeat
+limits are not built.</p>
+</blockquote>
 <h3 id="109-authoritative-text-and-summaries">10.9 Authoritative text
 and summaries</h3>
 <p>For life-safety alerts:</p>
@@ -1420,6 +1796,14 @@ interpretation.</li>
 instructions.</li>
 <li>The user can always access the raw source message.</li>
 </ol>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The alert text shown and spoken is
+the issuer’s own, in the Selected alert box and the toast; the feed
+status keeps the last alerts. Deterministic “changes only” summaries are
+not built. The AI menu’s Should I Go Out? puts each active alert’s own
+words ahead of the model’s answer and forbids rewording it; no AI is
+involved in the alert watch.</p>
+</blockquote>
 <hr />
 <h2 id="11-weather-data-architecture">11. Weather Data Architecture</h2>
 <h3 id="111-primary-nws-data-flow">11.1 Primary NWS data flow</h3>
@@ -1439,6 +1823,21 @@ instructions.</li>
 <li>store source time, receipt time, and freshness.</li>
 <li>Render views and speech.</li>
 </ol>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> For a place in the United States
+the Weather Center’s fetch (<code>nws.fetch_report</code>) resolves the
+point (the lookup is cached, because it changes rarely), then asks for
+the forecast periods, the hourly forecast (up to 48 hours), the nearest
+observation and the active alerts, and adds the Open-Meteo extended
+daily outlook; each sub-request that fails becomes a note on the status
+line rather than blanking the window. For any other place the whole
+report comes from Open-Meteo, and alerts come from the service that
+covers the place. Gridpoint time-series data and a stored list of nearby
+stations are not used; the station reading (Forecast Sources &gt; Right
+Now at the Station) tries the nearest stations in order and the first
+one that reports a temperature wins. The Area Forecast Discussion and
+Hazardous Weather Outlook are fetched only when asked for.</p>
+</blockquote>
 <h3 id="112-provider-interfaces">11.2 Provider interfaces</h3>
 <pre class="text"><code>WeatherProvider
   get_capabilities()
@@ -1480,6 +1879,18 @@ WeatherAudioStreamProvider
   get_provenance()</code></pre>
 <p>Providers register capabilities through stable contribution points.
 Provider provenance is available in text and speech.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The interfaces above are a design
+target, not classes. The shipped providers are functions in
+<code>quill/core/weather/</code> (section 33.1), each wx-free,
+strict-typed, HTTPS-only through one shared request chokepoint
+(<code>_http.py</code>), refused in Safe Mode, and each with a recorded
+health. The one contribution point that exists is
+<code>alert_source_registry.py</code>, a registry for alert sources
+contributed by a Quillin (<code>weather.alerts</code>); Quill Weather
+does not host Quillins in 3.0.0, so it is empty there, and only the
+background check reads it (it makes no network call of its own).</p>
+</blockquote>
 <h3 id="113-normalized-weather-model">11.3 Normalized weather model</h3>
 <p>QUILL stores:</p>
 <ul>
@@ -1523,6 +1934,16 @@ second</li>
 </ul>
 <p>The user can set units globally, by feed, or by content type.</p>
 <p>The source value is never destroyed when converted.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Settings holds one global
+<strong>Temperature unit</strong> (Fahrenheit or Celsius) and one
+<strong>Wind unit</strong> (mph, km/h, kts or m/s). Rainfall, snowfall,
+distance and similar values follow the temperature choice: Fahrenheit is
+United States units, Celsius is metric. Units are not chosen per feed or
+per content type. The wind unit starts from the country of the first
+place saved (section 33.8). The history cache stores metric and converts
+for display, so changing a unit never empties it.</p>
+</blockquote>
 <h3 id="116-observations">11.6 Observations</h3>
 <p>Observation station selection considers:</p>
 <ul>
@@ -1560,6 +1981,15 @@ second</li>
 stale. The forecast was updated 18 minutes ago.</p>
 </blockquote>
 <p>QUILL must not hide stale data behind a generic “updated” label.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The Weather Center’s status line
+gives the source (the Weather Service office, or “Open-Meteo forecast”),
+the zone, the observing station and any note, and the current conditions
+end with “Observed <time>”. The local-time line says when the reading
+was checked (FUX-13). The alert feed treats data older than 15 minutes
+as needing an “as of” time. The Quick Weather line includes the age of
+the data unless that is turned off.</p>
+</blockquote>
 <h3 id="118-caching">11.8 Caching</h3>
 <p>QUILL honors:</p>
 <ul>
@@ -1573,6 +2003,26 @@ stale. The forecast was updated 18 minutes ago.</p>
 <p>The client avoids cache-busting query parameters.</p>
 <p>Point-to-grid mapping is cached long-term and refreshed on provider
 errors, source changes, or a scheduled maintenance interval.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> A small shared cache
+(<code>source_cache.py</code>, <code>weather_source_cache.json</code>,
+at most 400 entries and about 900 KB, written atomically, a damaged file
+reading as empty) lets a background check that is a new process every
+few minutes avoid asking again for what the last one knew. An entry past
+its age is <em>stale</em> and is still available, so a source can say
+“as of 3:12 PM” when the service cannot be reached. Environment Canada
+is remembered for a minute; MET Norway’s feed for at least ten minutes
+and each CAP file once; MeteoAlarm’s areas once per country and a
+place’s area codes once; a point the Weather Service called out of
+bounds for a month. Open-Meteo is held to <strong>2,500 calls a
+day</strong> per install (a request for many places counts once per
+place) and, after a “too many requests” answer, nothing more is sent
+until the back-off ends (the service’s own Retry-After, else 15 minutes,
+doubling up to six hours); both refusals are spoken as “could not
+reach”, never as “no data”. Weather History keeps every day permanently
+(section 33.7). Conditional requests (ETag, If-Modified-Since) are not
+used; MET Norway’s Expires is honoured.</p>
+</blockquote>
 <h3 id="119-failure-and-fallback">11.9 Failure and fallback</h3>
 <p>When a request fails:</p>
 <ol type="1">
@@ -1585,6 +2035,18 @@ errors, source changes, or a scheduled maintenance interval.</p>
 <li>Keep alert monitoring prioritized over routine refreshes.</li>
 <li>Record errors in diagnostics.</li>
 </ol>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The last successful report stays on
+screen after a failed refresh, with a sentence that says it is not
+current: “Could not load weather for <place>: <reason>. Still showing
+the earlier reading, checked at <time>. Refresh (Alt+R) tries again.”
+(FUX-13; it names the other place when the window still shows one). A
+failed alert check is recorded as a failure and changes nothing else –
+no alert is cleared and no all-clear is said – and the next check comes
+on the normal schedule; there is no exponential back-off for alerts, and
+no secondary provider is used to fill a gap. When several services cover
+a place, one failing does not hide the others’ alerts.</p>
+</blockquote>
 <hr />
 <h2 id="12-system-tray-and-background-experience">12. System Tray and
 Background Experience</h2>
@@ -1600,6 +2062,15 @@ Background Experience</h2>
 <li>QUILL Weather: relay disconnected, local monitoring active</li>
 </ul>
 <p>Visual icons may differ, but text state is authoritative.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The tray tooltip is honest text
+from the alert feed: “Quill Weather: alert checks working”, “Quill
+Weather: cannot reach <service>. Alerts may be missing”, “Quill Weather:
+last alert check failed, trying again”, “Quill Weather: network checks
+are off (Safe Mode)” or “Quill Weather: no alert check yet”. It does not
+yet carry the alert count or a paused state; the main window’s status
+line says “monitoring is on” or “off” and for how many places.</p>
+</blockquote>
 <h3 id="122-tray-menu">12.2 Tray menu</h3>
 <p>Keyboard-accessible commands:</p>
 <ul>
@@ -1621,6 +2092,17 @@ Background Experience</h2>
 </ul>
 <p>Destructive or safety-relevant commands include confirmation and a
 clear status announcement.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The tray menu is:
+<strong>Monitoring: on</strong> or <strong>off</strong> (a disabled
+readout), <strong>Open Weather Center</strong>, <strong>Quick
+Weather</strong>, <strong>Start Monitoring</strong> or <strong>Stop
+Monitoring</strong> (when the Alert Monitoring area is on),
+<strong>Watched Places</strong> (a submenu with a check mark on each
+watched place; choosing one switches it on or off and says who is now
+watched), then the sibling QuillVille apps. Pause, Source Status,
+Settings and Exit are on the app’s own menus, not the tray menu.</p>
+</blockquote>
 <h3 id="123-accessible-notifications">12.3 Accessible notifications</h3>
 <p>Notifications must:</p>
 <ul>
@@ -1657,8 +2139,33 @@ clear status announcement.</p>
 <li>Confirm before exiting monitoring</li>
 <li>Resume pending alert speech after restart</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Shipped: Start Quill Weather with
+Windows, Start minimized when Windows starts, Start minimized to the
+tray, Close button keeps monitoring in the tray, check alerts
+immediately (the baseline check runs as the watch starts), and the
+OS-scheduled background check. Portable Weather must not register a
+startup entry or a scheduled task on its host; its menu choices say so
+and show their actual disabled state. Not built: Restore last feed,
+Speak startup status as a setting, Confirm before exiting, Resume
+pending alert speech.</p>
+</blockquote>
 <hr />
 <h2 id="13-settings">13. Settings</h2>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Settings are spread over six
+surfaces, each with F1 help written beside its controls: <strong>Weather
+&gt; Settings…</strong> (Weather Settings: units, the forecast lengths,
+which current-conditions details show, the Quick Weather line, the alert
+sound, the plain severity floor and hidden events); <strong>Weather &gt;
+Alert Choices…</strong> (section 33.4); <strong>Weather &gt; Report
+Fields…</strong>; <strong>Options</strong> (startup, tray, background
+check, Customize Features, App Sounds); <strong>File &gt; Show and Hide
+Key…</strong>; and the family AI menu. The lists below are the
+specification; the subsections say which of them exist. The Weather
+settings file is <code>weather_settings.json</code>; its portable export
+leaves out the alert sound file, which is a file on this computer.</p>
+</blockquote>
 <h3 id="131-general">13.1 General</h3>
 <ul>
 <li>Primary location</li>
@@ -1675,6 +2182,14 @@ clear status announcement.</p>
 <li>Offline cache size</li>
 <li>Diagnostic logging level</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Shipped: primary location (the
+Weather Center’s Location chooser), start at sign-in and start minimized
+(Options), unit system (Temperature unit, Wind unit). Time format,
+language (alerts follow the system language; <code>QUILL_LANGUAGE</code>
+overrides it), default section, compact mode and retention settings are
+not exposed.</p>
+</blockquote>
 <h3 id="132-location">13.2 Location</h3>
 <p>Per location:</p>
 <ul>
@@ -1693,6 +2208,13 @@ clear status announcement.</p>
 <li>Voice profile</li>
 <li>Alert profile</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Per place: the friendly name (Add
+Location), monitoring on or off, a snooze, a watch-until time, a weekly
+schedule, groups, and its own alert preset – all in Alert Choices &gt;
+Places. The place’s zone policy is its saved zone or county code. The
+rest are not built.</p>
+</blockquote>
 <h3 id="133-alerts">13.3 Alerts</h3>
 <ul>
 <li>Polling interval, constrained by provider rules</li>
@@ -1715,6 +2237,20 @@ clear status announcement.</p>
 <li>Tray flashing or animation, when accessible</li>
 <li>Alert history retention</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Shipped: event filters and severity
+filters (Alert Choices, and the plainer Alert severity to show and Hide
+these alert events in Settings), test alert behaviour (the Test Alert
+command), update announcement style (none: see 6.4), quiet hours,
+critical override (Let Extreme alerts break through quiet hours),
+speech, sound (a bundled chime, your own .wav, a repeat count of 1 to
+10, and a different sound per severity), OS notifications (the toast).
+Not built: relay settings, urgency and certainty filters, repeat
+intervals, acknowledgment, tray flashing, history retention. A subtlety
+worth knowing: the Settings window’s severity floor and hidden events
+filter the Weather Center’s lists, while what the watch speaks, sounds
+and toasts is decided by Alert Choices.</p>
+</blockquote>
 <h3 id="134-speech">13.4 Speech</h3>
 <ul>
 <li>Default provider</li>
@@ -1741,6 +2277,13 @@ clear status announcement.</p>
 <li>Self-voicing mode</li>
 <li>Combined mode</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> None of these exist. Quill Weather
+has no speech engine of its own (section 2.2, “The user controls the
+voice”): it announces through the screen reader and braille display the
+listener already uses. <strong>Options &gt; App Sounds Play On…</strong>
+and the shared App Sounds switch choose where its sounds play.</p>
+</blockquote>
 <h3 id="135-feeds">13.5 Feeds</h3>
 <ul>
 <li>Segment selection</li>
@@ -1760,6 +2303,9 @@ clear status announcement.</p>
 <li>Output device</li>
 <li>Resume behavior</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not built (section 5.3).</p>
+</blockquote>
 <h3 id="136-privacy-and-sync">13.6 Privacy and sync</h3>
 <ul>
 <li>Local-only mode</li>
@@ -1773,6 +2319,12 @@ clear status announcement.</p>
 <li>Delete cloud copy</li>
 <li>Relay subscription privacy</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Quill Weather is local-only; no
+settings are synced by it, and there is no cloud copy. The family’s Data
+Folder setting moves where its files live, and Export Settings is the
+shared portable export.</p>
+</blockquote>
 <h3 id="137-advanced">13.7 Advanced</h3>
 <ul>
 <li>Provider selection</li>
@@ -1789,6 +2341,13 @@ clear status announcement.</p>
 <li>Simulated alert testing</li>
 <li>Import/export</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The only item present is Weather
+&gt; Alert Feed Status… (the request diagnostics, by service and by
+place) and the Test Alert preview, which does not touch the network or
+the watch’s state. Provider selection, raw data, cache controls and a
+developer mode are not built.</p>
+</blockquote>
 <hr />
 <h2 id="14-accessibility-requirements">14. Accessibility
 Requirements</h2>
@@ -1868,6 +2427,23 @@ available.</li>
 <li>Clear distinction between current, forecast, and historical
 information</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> What is enforced by the
+repository’s gates rather than by intent: every control has an
+accessible name and F1 help written beside it (GATE-WEATHER-HELP,
+<code>quill/tools/weather_help_audit.py</code>); no two controls in one
+window share an access key (GATE-14 – Weather Settings, for one, leaves
+most of its check boxes without a letter rather than share one); every
+menu item shows a working key (<code>test_menu_accelerators.py</code>);
+sizes are DPI-aware (GATE-DPI); announcements are also brailled
+(GATE-BRAILLE) and never repeat what the screen reader already says
+(GATE-13); a window’s Close button is bound so it works whether the
+window is modal or not. Weather Settings keeps its body scrollable with
+Save and Cancel pinned beneath, so a small or high-DPI screen never
+pushes them off the bottom. Weather Center lists keep the reader’s row
+on refresh, and a refresh never takes focus. No chart or map exists;
+Weather Around Me is the spoken stand-in for radar.</p>
+</blockquote>
 <hr />
 <h2 id="15-safety-trust-and-integrity">15. Safety, Trust, and
 Integrity</h2>
@@ -1879,6 +2455,11 @@ About:</p>
 Delivery can be delayed or interrupted by network, device, provider, or
 software failures. Do not rely on QUILL Weather as your only source of
 emergency information.</p>
+</blockquote>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The notice is in the user guide. It
+is not yet in About or shown during first launch; About carries the
+credits each service’s licence requires instead.</p>
 </blockquote>
 <h3 id="152-source-attribution">15.2 Source attribution</h3>
 <p>Every weather object has:</p>
@@ -1893,6 +2474,14 @@ emergency information.</p>
 </ul>
 <p>Generated audio identifies itself as QUILL-generated weather using
 official data.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Every non-Weather-Service alert
+shows who issued it and any text its licence requires beside it
+(Environment Canada, MET Norway and MeteoAlarm; section 33.3), and the
+Weather Center’s status line names the source of the report. Weather
+History and Past Date credit Open-Meteo, Copernicus ERA5 and NOAA
+RCC-ACIS under their results.</p>
+</blockquote>
 <h3 id="153-no-silent-transformation">15.3 No silent transformation</h3>
 <p>QUILL does not silently:</p>
 <ul>
@@ -1916,9 +2505,43 @@ official data.</p>
 <p>Users can choose to announce, log, or ignore provider-designated
 tests, but development simulation mode cannot impersonate an actual
 alert without a persistent simulation label.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Weather &gt; Test Alert (preview
+sound, tray, and dialog) (Ctrl+Alt+Shift+T) rehearses an alert: it plays
+the alert sound, speaks “Test weather alert. This is a TEST of Quill
+Weather alerts. No action is needed.” with interruption, shows a tray
+toast titled “[TEST] Weather alert” and a dialog titled “Test Weather
+Alert” that says it is a test and shows sample values. It does not use
+the network or the watch’s real state. Alert Choices &gt; Preview and
+Test Alert say what <em>would</em> happen to a sample alert under the
+current choices. A unique earcon and a history classification are not
+built; provider-designated tests are never shown as live alerts (the CAP
+reader drops them).</p>
+</blockquote>
 <hr />
 <h2 id="16-data-storage">16. Data Storage</h2>
 <h3 id="161-local-database">16.1 Local database</h3>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> There is no SQLite database. Each
+piece of state is a small JSON file in the data folder, written
+atomically (a temporary file, then a rename) so a crash cannot leave
+half a file: <code>weather_locations.json</code> (places and the
+primary), <code>weather_settings.json</code>,
+<code>weather_monitor.json</code> (whether the watch is on, its
+interval, the places switched off),
+<code>weather_alert_choices.json</code>,
+<code>weather_place_watch.json</code> (snoozes, watch-until times,
+schedules, groups), <code>weather_notified.json</code> (alert ids
+already told), <code>weather_feed_health.json</code>,
+<code>weather_source_health.json</code>,
+<code>weather_data_feed_health.json</code>,
+<code>weather_source_cache.json</code>,
+<code>weather_recent_dates.json</code>,
+<code>weather_tutorials.json</code> (lesson progress), and one history
+file per place under <code>weather_history/</code>. A file that cannot
+be read starts that part from safe defaults (section 33.9). Everything
+below is the specification.</p>
+</blockquote>
 <p>SQLite is recommended for:</p>
 <ul>
 <li>Locations</li>
@@ -1977,9 +2600,22 @@ alert without a persistent simulation label.</p>
 <li>Diagnostics: 14 days</li>
 </ul>
 <p>All are configurable within safe storage limits.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Retention is by bound rather than
+by age: the source cache holds at most 400 entries, the feed trackers
+keep the most recent 50 places and 25 alerts per place, the recent-dates
+list the last ten dates, and the history cache keeps days for good (the
+newest seven days are fetched again after six hours, station records
+after 30 days). No retention setting exists.</p>
+</blockquote>
 <hr />
 <h2 id="17-quill-alert-relay">17. QUILL Alert Relay</h2>
 <h3 id="171-purpose">17.1 Purpose</h3>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not shipped; there is no QUILL
+Alert Relay, and Quill Weather neither connects to one nor holds NWWS
+credentials. Section 17 stays the design for a later phase.</p>
+</blockquote>
 <p>The relay exists to improve speed, scalability, and resilience—not to
 make local weather dependent on the cloud.</p>
 <h3 id="172-responsibilities">17.2 Responsibilities</h3>
@@ -2226,6 +2862,16 @@ Information Architecture</h2>
 <li>Next meaningful forecast</li>
 <li>Quick actions</li>
 </ol>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The Weather Center reads, top to
+bottom: the Location chooser and its buttons, Active Alerts (with the
+selected alert’s text), Current conditions, Forecast, Hourly forecast,
+Daily outlook, then the status line. The Current conditions block opens
+“Weather for <place>.”, then the two-clock time line, then the details
+switched on in Settings, then “Observed <time>.”, then the extra lines
+from Report Fields, rain soon, the glance ahead, daylight, pollen and
+the sea, and the forecasters’ lines that have something to say.</p>
+</blockquote>
 <h3 id="192-active-alerts-list">19.2 Active Alerts list</h3>
 <p>Default sort:</p>
 <ol type="1">
@@ -2239,6 +2885,13 @@ Information Architecture</h2>
 <blockquote>
 <p>Tornado Warning. Pima County. Immediate, extreme, observed. Updated 2
 minutes ago. Expires at 4:45 PM.</p>
+</blockquote>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The list is sorted most severe tier
+first, and each row is “<event> – <area> – <tier>”. The Selected alert
+box gives the headline, “Severity, urgency, certainty”, the area, “In
+effect <start> to <end>”, the instructions, the description and the
+issuer or credit. Update time and a revision history are not shown.</p>
 </blockquote>
 <h3 id="193-alert-details">19.3 Alert details</h3>
 <p>Headings:</p>
@@ -2256,6 +2909,13 @@ minutes ago. Expires at 4:45 PM.</p>
 <li>Delivery history</li>
 <li>Raw message</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The Selected alert box holds
+headline, severity-urgency-certainty, area, timing, instructions,
+description and source, in one read-only box with the arrow keys and
+Copy from the clipboard. The remaining headings (what changed, revision
+and delivery history, raw message) are not built.</p>
+</blockquote>
 <h3 id="194-forecast-timeline">19.4 Forecast timeline</h3>
 <p>Accessible list alternatives:</p>
 <ul>
@@ -2268,6 +2928,14 @@ minutes ago. Expires at 4:45 PM.</p>
 <li>Hazard windows</li>
 </ul>
 <p>A visual chart may be included but never replaces the list.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Period-by-period (the Forecast
+list) and hour-by-hour (the Hourly forecast list, plus Weather &gt; Next
+Few Hours for the next four hours in one sentence) are shipped, along
+with the extended Daily outlook and Weather on a Past Date for
+hour-by-hour history. The other views (meaningful changes, trend,
+precipitation, wind and hazard windows) are not built.</p>
+</blockquote>
 <h3 id="195-settings-search">19.5 Settings search</h3>
 <p>All settings are searchable by plain language.</p>
 <p>Example search terms:</p>
@@ -2283,6 +2951,13 @@ minutes ago. Expires at 4:45 PM.</p>
 <li>provider status</li>
 </ul>
 <p>Search results explain the setting path and current value.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not built. The nearest thing is F1,
+which answers in every Weather window with that window’s purpose and
+then the focused control’s own help
+(<code>docs/f1-help-reference.md</code> lists all of it), and the
+Command Palette, which finds any Weather verb by name.</p>
+</blockquote>
 <hr />
 <h2 id="20-commands-and-extensibility">20. Commands and
 Extensibility</h2>
@@ -2321,6 +2996,15 @@ convention, such as:</p>
 <p>An extension cannot silently suppress critical alerts. Any
 suppression capability requires explicit user authorization and is
 visible in diagnostics.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Every Weather verb is registered by
+name for the Command Palette, with the key its menu row shows. The ids
+differ from the suggestions above; the list as built is in section 33.2.
+Pause and resume are one toggle (<code>weather.monitor_pause</code>),
+and there is no stop-speech command of its own (the screen reader’s own
+stop applies). Extensions: Quill Weather does not host Quillins in 3.0.0
+(section 11.2).</p>
+</blockquote>
 <hr />
 <h2 id="21-diagnostics-and-supportability">21. Diagnostics and
 Supportability</h2>
@@ -2338,6 +3022,22 @@ Supportability</h2>
 <li>Is a feed playing?</li>
 <li>Are notifications permitted by the OS?</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Weather &gt; Alert Feed Status…
+(Ctrl+Alt+Shift+H) is Source Status. It first says a one-line summary,
+then opens a read-only report you read with the arrow keys and copy with
+<strong>Copy</strong>. The report has, for each place being checked: the
+state (Working, Having trouble, Cannot be reached, Network checks are
+off, or Not checked yet), the last successful check, the last attempt,
+what went wrong in plain words, and the last alerts the service
+provided, marked last known when old; then a line for places that are
+not being watched and why; then <strong>Alert services by place</strong>
+(which service is having trouble, and which places no service covers);
+then <strong>Data feeds</strong> (history, records, nowcast, pollen,
+sea, UV, normals, the storm outlook and the hurricane center). Relay,
+voice, feed playback and OS notification permission are not applicable
+or not built.</p>
+</blockquote>
 <h3 id="212-diagnostic-package">21.2 Diagnostic package</h3>
 <p>The user can create a privacy-reviewed support bundle containing:</p>
 <ul>
@@ -2355,6 +3055,11 @@ Supportability</h2>
 </ul>
 <p>Precise coordinates, addresses, alert text, and account identifiers
 are excluded by default and require explicit inclusion.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not built for Weather specifically.
+The family’s Get Help form (Help &gt; Get Help) is how a listener
+reaches a person, and the logs are the shared ones.</p>
+</blockquote>
 <h3 id="213-raw-data-inspector">21.3 Raw data inspector</h3>
 <p>Expert users and developers can inspect:</p>
 <ul>
@@ -2369,6 +3074,9 @@ are excluded by default and require explicit inclusion.</p>
 </ul>
 <p>The inspector is fully accessible and supports copying selected
 sections.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Not built.</p>
+</blockquote>
 <hr />
 <h2 id="22-performance-requirements">22. Performance Requirements</h2>
 <ul>
@@ -2388,6 +3096,15 @@ seconds.</li>
 checks run asynchronously.</li>
 <li>Alert processing has priority over routine forecast work.</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> All requests run on the shared task
+manager, never on the interface thread, and the result returns by
+<code>wx.CallAfter</code>; a window ignores a slower earlier answer once
+a newer one has been asked for (FUX-06), and a window’s tasks end with
+the window. The alert poll is a round: one fetch per watched place, one
+timer for the next round, however many places. The numeric targets are
+not measured by a gate.</p>
+</blockquote>
 <hr />
 <h2 id="23-security-requirements">23. Security Requirements</h2>
 <ul>
@@ -2408,6 +3125,18 @@ checks run asynchronously.</li>
 clients.</li>
 <li>QuilleSync encryption keys are not stored in plaintext.</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> HTTPS only, through one request
+chokepoint with verified TLS, an identifying User-Agent and a bounded
+wait; Safe Mode (<code>QUILL_SAFE_MODE=1</code>) turns every Weather
+network request off and says so rather than reporting failure; CAP and
+Atom XML is read with the safe parser, so a hostile feed cannot use
+entity tricks; alert text is plain text in read-only boxes, never HTML;
+keys, relay credentials and QuilleSync do not exist in Quill Weather,
+which asks for no account or key anywhere. The network-egress audit
+lists every outbound call site, and a new service needs an entry
+there.</p>
+</blockquote>
 <hr />
 <h2 id="24-testing-strategy">24. Testing Strategy</h2>
 <h3 id="241-unit-tests">24.1 Unit tests</h3>
@@ -2428,6 +3157,20 @@ clients.</li>
 <li>Retry behavior</li>
 <li>Stale thresholds</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The unit tests for the weather core
+are in <code>tests/unit/core/test_weather_*.py</code> (domain,
+providers, extended data, hourly and moon, local time and sound,
+monitor, alert rules, place watch, alert delivery through the choices,
+feed health, coverage and CAP, Environment Canada and MET Norway,
+MeteoAlarm, zones, sources and the registry, nowcast, sea and pollen,
+report fields, Weather Around Me, history, past date, country units,
+headless check, and malformed files), with the interface in
+<code>tests/unit/ui/weather/</code> and
+<code>tests/unit/apps/test_weather_*.py</code>, the platform pieces in
+<code>tests/unit/platform/test_weather_*.py</code>, and a fake clock
+throughout so every threshold is testable.</p>
+</blockquote>
 <h3 id="242-contract-tests">24.2 Contract tests</h3>
 <p>Saved fixtures for:</p>
 <ul>
@@ -2445,6 +3188,16 @@ clients.</li>
 <li>Malformed payloads</li>
 <li>Provider errors</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Saved fixtures are in
+<code>tests/unit/core/fixtures/weather_sources/</code> (Environment
+Canada GeoJSON, MET Norway RSS and CAP, MeteoAlarm Atom, CAP and
+geocodes, Weather Service points, stations, observation, zone and
+county, discussion and outlook products, Storm Prediction Center
+outlooks, Hurricane Center storms, Open-Meteo UV). The tests never touch
+the network, and a damaged or malformed file for each store has a test
+(<code>test_weather_malformed_files.py</code>).</p>
+</blockquote>
 <h3 id="243-alert-simulation-laboratory">24.3 Alert simulation
 laboratory</h3>
 <p>A built-in developer and QA laboratory can simulate:</p>
@@ -2467,6 +3220,12 @@ laboratory</h3>
 <li>Audio device change</li>
 </ul>
 <p>Every simulation is unmistakably marked as a simulation.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The built-in simulation laboratory
+is not built. Test Alert (section 15.4) and the Alert Choices Preview
+are the listener-facing rehearsals, and the fetchers are injected in
+tests for outage, duplicate and malformed-reply cases.</p>
+</blockquote>
 <h3 id="244-accessibility-tests">24.4 Accessibility tests</h3>
 <p>Test with:</p>
 <ul>
@@ -2498,6 +3257,12 @@ laboratory</h3>
 <li>Multiple simultaneous alerts</li>
 <li>Alert flood during a major event</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The open screen-reader checks are
+tracked outside this document in the repository’s QA notes and the issue
+for the 3.0.0 documentation pass. What is automated is listed in section
+33.11.</p>
+</blockquote>
 <hr />
 <h2 id="25-acceptance-criteria">25. Acceptance Criteria</h2>
 <h3 id="251-location-and-forecast">25.1 Location and forecast</h3>
@@ -2529,6 +3294,14 @@ laboratory</h3>
 <li>Acknowledgment does not delete the alert.</li>
 <li>Test alerts are unmistakable.</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Met, with these exceptions:
+revisions are not linked; instructions are one action away (select the
+alert) rather than a command; expiry produces the factual cleared
+sentence of section 6.5 and never a false one; acknowledgment does not
+exist. Default polling is far inside the Weather Service’s 30-second
+guidance.</p>
+</blockquote>
 <h3 id="254-speech">25.4 Speech</h3>
 <ul>
 <li>User can assign a voice per feed.</li>
@@ -2555,6 +3328,19 @@ inspection.</li>
 <h2 id="26-delivery-phases">26. Delivery Phases</h2>
 <h3 id="phase-0-architecture-and-prototypes">Phase 0: Architecture and
 prototypes</h3>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The phases below are the original
+delivery plan. Phase 1 (the Windows minimum lovable product) is
+<strong>delivered in 3.0.0</strong>, without “basic per-content voices”
+(Quill Weather uses the screen reader’s voice) and with the Weather
+Center, saved places, current conditions, forecast and hourly forecast,
+direct alert polling, Weather Guardian, tray, notifications, Quick
+Weather, the alert list, freshness and feed status, and local-only
+operation. Beyond Phase 1, 3.0.0 also delivered parts of Phase 6 (air
+quality, sunrise and sunset, tropical products, a spoken stand-in for
+radar) and alert services outside the United States. Phases 2 to 5 are
+not shipped.</p>
+</blockquote>
 <ul>
 <li>Normalized weather schema</li>
 <li>NWS provider prototype</li>
@@ -2732,6 +3518,17 @@ Shape</h2>
     macos/
   storage/
   tests/</code></pre>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The shipped shape, in the layers
+the repository enforces: <code>quill/core/weather/</code> (wx-free,
+strict-typed logic and text), <code>quill/ui/weather/</code> (the
+dialogs) with <code>quill/ui/main_frame_weather*.py</code> (the Weather
+menu as feature mixins), <code>quill/apps/weather*.py</code> (the
+standalone app, its Options menu, commands, first-task line, help and
+AI), <code>quill/platform/windows/</code> (the startup entry and
+scheduled task), and <code>standalone/weather/</code> (packaging only).
+Section 33.1 lists the modules.</p>
+</blockquote>
 <h3 id="282-threading-and-process-model">28.2 Threading and process
 model</h3>
 <ul>
@@ -2745,6 +3542,13 @@ model</h3>
 <li>Crashes do not corrupt alert state or settings.</li>
 <li>Restart recovery checks active alerts immediately.</li>
 </ul>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> The watch runs in the Quill Weather
+process (a tray app) and, when the listener chooses, as a separate
+short-lived <code>--check-once</code> process under Task Scheduler. Both
+read and write the same data folder, which is why alert ids already told
+are saved to disk. Restart recovery is the baseline check at launch.</p>
+</blockquote>
 <h3 id="283-speech-dispatcher-priorities">28.3 Speech dispatcher
 priorities</h3>
 <ol type="1">
@@ -2759,6 +3563,11 @@ priorities</h3>
 </ol>
 <p>The user can modify the mapping, but the dispatcher always exposes
 the active queue and allows immediate stop.</p>
+<blockquote>
+<p><strong>Status in 3.0.0.</strong> Quill Weather does not own a speech
+dispatcher. Each announcement carries a force flag (set for Urgent and
+above) that the shared announcement service honours.</p>
+</blockquote>
 <hr />
 <h2 id="29-example-built-in-profiles">29. Example Built-In Profiles</h2>
 <h3 id="291-calm-and-complete">29.1 Calm and complete</h3>
@@ -2905,16 +3714,699 @@ service:</p>
 trust</li>
 </ul>
 <hr />
+<h2 id="33-as-built-architecture-quill-weather-300">33. As-Built
+Architecture (Quill Weather 3.0.0)</h2>
+<p>This section is written from the code, not from the specification
+above. It says what 3.0.0 does and where it does it, so that the
+sections above can stay a statement of intent. Anything not mentioned
+here is not shipped.</p>
+<h3 id="331-where-the-code-lives">33.1 Where the code lives</h3>
+<p>The layering is the repository’s: logic with no window code in
+<code>quill/core/weather/</code> (strict-typed), windows in
+<code>quill/ui/weather/</code>, the Weather menu as mixins in
+<code>quill/ui/main_frame_weather*.py</code>, the app in
+<code>quill/apps/weather*.py</code>, and
+<code>standalone/weather/</code> as packaging only.</p>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Modules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alert pipeline</td>
+<td><code>alert_sources.py</code> (the one entry,
+<code>fetch_alerts</code>), <code>coverage.py</code>,
+<code>nws.py</code>, <code>eccc.py</code>, <code>met_no.py</code>,
+<code>meteoalarm.py</code>, <code>cap.py</code>, <code>zones.py</code>,
+<code>source_cache.py</code>, <code>alert_source_registry.py</code>
+(Quillin-contributed sources)</td>
+</tr>
+<tr>
+<td>Which alerts are told</td>
+<td><code>alert_rules.py</code>, <code>alert_rules_store.py</code>,
+<code>alert_rules_text.py</code>, <code>alert_delivery.py</code>,
+<code>place_watch.py</code>, <code>monitor.py</code></td>
+</tr>
+<tr>
+<td>Health</td>
+<td><code>feed_health.py</code>, <code>feed_health_store.py</code>,
+<code>source_health.py</code>, <code>data_feed_health.py</code></td>
+</tr>
+<tr>
+<td>The report</td>
+<td><code>models.py</code>, <code>render.py</code>, <code>nws.py</code>,
+<code>open_meteo.py</code>, <code>astronomy.py</code>,
+<code>report_extras.py</code>, <code>nowcast.py</code>,
+<code>sea_and_pollen.py</code>, <code>around.py</code>,
+<code>area_sources.py</code>, <code>nws_extra.py</code>,
+<code>open_meteo_extra.py</code>, <code>severe_outlook.py</code></td>
+</tr>
+<tr>
+<td>History and a past day</td>
+<td><code>history.py</code>, <code>history_cache.py</code>,
+<code>history_service.py</code>, <code>history_text.py</code>,
+<code>past_day.py</code>, <code>past_day_service.py</code>,
+<code>past_day_text.py</code>, <code>date_query.py</code>,
+<code>recent_dates.py</code>, <code>acis.py</code>,
+<code>open_meteo_limits.py</code></td>
+</tr>
+<tr>
+<td>Places and units</td>
+<td><code>locations.py</code>, <code>geocoding.py</code>,
+<code>geo.py</code>, <code>zones.py</code>,
+<code>country_units.py</code>, <code>settings.py</code></td>
+</tr>
+<tr>
+<td>Background</td>
+<td><code>headless_check.py</code>, with
+<code>quill/platform/windows/scheduled_task.py</code> and
+<code>weather_startup.py</code></td>
+</tr>
+<tr>
+<td>Help</td>
+<td><code>surface_help.py</code> (the authored F1 text),
+<code>tutorials/</code> (three lessons: getting started, being warned,
+making it yours)</td>
+</tr>
+</tbody>
+</table>
+<p>The windows are: Weather Center
+(<code>weather_center_dialog.py</code>, with <code>center_text.py</code>
+and <code>center_follow.py</code>), Add Weather Location, Weather
+Settings, Alert Choices (<code>alert_choices_dialog.py</code>,
+<code>_pages.py</code>, <code>_places.py</code>), Alert Feed Status
+(<code>feed_status_dialog.py</code>, which also shows the forecasters’
+text), Weather History, Weather on a Past Date, Save Weather for a Date
+Range, Report Fields, and the read-only text report used by Weather
+Around Me.</p>
+<h3 id="332-the-menus-the-keys-and-the-command-ids">33.2 The menus, the
+keys and the command ids</h3>
+<p>The Quill Weather menu bar is <strong>File</strong>,
+<strong>Weather</strong>, <strong>Options</strong>, <strong>AI</strong>,
+<strong>QuillVille</strong>, <strong>Help</strong>, and the Window menu.
+Every Weather verb is also a Command Palette command (Help &gt; Command
+Palette…, Ctrl+Shift+P) with the id and key below; the keys are those of
+<code>APP_KEYMAPS["weather"]</code> and appear on the menu rows.</p>
+<table>
+<thead>
+<tr>
+<th>Command id</th>
+<th>Weather menu row</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weather.now</code></td>
+<td>Weather Now…</td>
+<td>Ctrl+Shift+W</td>
+</tr>
+<tr>
+<td><code>weather.quick</code></td>
+<td>Quick Weather</td>
+<td>Ctrl+Shift+Q</td>
+</tr>
+<tr>
+<td><code>weather.alerts</code></td>
+<td>Active Alerts…</td>
+<td>Ctrl+Shift+Alt+A</td>
+</tr>
+<tr>
+<td><code>weather.add_location</code></td>
+<td>Add Location…</td>
+<td>Ctrl+Alt+Shift+L</td>
+</tr>
+<tr>
+<td><code>weather.settings</code></td>
+<td>Settings…</td>
+<td>Ctrl+Alt+Shift+F</td>
+</tr>
+<tr>
+<td><code>weather.test_alert</code></td>
+<td>Test Alert (preview sound, tray, and dialog)</td>
+<td>Ctrl+Alt+Shift+T</td>
+</tr>
+<tr>
+<td><code>weather.feed_status</code></td>
+<td>Alert Feed Status…</td>
+<td>Ctrl+Alt+Shift+H</td>
+</tr>
+<tr>
+<td><code>weather.alert_choices</code></td>
+<td>Alert Choices…</td>
+<td>Ctrl+Alt+Shift+C</td>
+</tr>
+<tr>
+<td><code>weather.watch_place</code></td>
+<td>Watch This Place (a check item for the primary place)</td>
+<td>Ctrl+Alt+Shift+U</td>
+</tr>
+<tr>
+<td><code>weather.past_date</code></td>
+<td>Weather on a Past Date…</td>
+<td>Ctrl+Alt+D</td>
+</tr>
+<tr>
+<td><code>weather.history</code></td>
+<td>Weather History…</td>
+<td>Ctrl+Shift+T</td>
+</tr>
+<tr>
+<td><code>weather.next_hours</code></td>
+<td>Next Few Hours</td>
+<td>Ctrl+Shift+U</td>
+</tr>
+<tr>
+<td><code>weather.report_fields</code></td>
+<td>Report Fields…</td>
+<td>Ctrl+Shift+E</td>
+</tr>
+<tr>
+<td><code>weather.around</code></td>
+<td>Weather Around Me…</td>
+<td>Ctrl+Shift+R</td>
+</tr>
+<tr>
+<td><code>weather.right_now</code></td>
+<td>Forecast Sources &gt; Right Now at the Station</td>
+<td>Ctrl+Alt+Shift+O</td>
+</tr>
+<tr>
+<td><code>weather.forecast_discussion</code></td>
+<td>Forecast Sources &gt; Forecast Discussion…</td>
+<td>Ctrl+Alt+Shift+D</td>
+</tr>
+<tr>
+<td><code>weather.hazard_outlook</code></td>
+<td>Forecast Sources &gt; Hazardous Weather Outlook…</td>
+<td>Ctrl+Alt+Shift+Z</td>
+</tr>
+<tr>
+<td><code>weather.uv_index</code></td>
+<td>Forecast Sources &gt; UV Index Today</td>
+<td>Ctrl+Alt+Shift+V</td>
+</tr>
+<tr>
+<td><code>weather.usual_temperature</code></td>
+<td>Forecast Sources &gt; Warmer or Colder Than Usual</td>
+<td>Ctrl+Alt+Shift+E</td>
+</tr>
+<tr>
+<td><code>weather.severe_outlook</code></td>
+<td>Forecast Sources &gt; Severe Storm Outlook</td>
+<td>Ctrl+Alt+Shift+S</td>
+</tr>
+<tr>
+<td><code>weather.tropical_storms</code></td>
+<td>Forecast Sources &gt; Tropical Storms</td>
+<td>Ctrl+Alt+Shift+G</td>
+</tr>
+<tr>
+<td><code>weather.noaa_listen</code></td>
+<td>Listen to your Local NOAA Weather Radio</td>
+<td>Ctrl+Alt+N</td>
+</tr>
+<tr>
+<td><code>weather.noaa_update</code></td>
+<td>Update NOAA Weather Radio Directory</td>
+<td>Ctrl+Alt+Shift+N</td>
+</tr>
+<tr>
+<td><code>weather.monitor_toggle</code></td>
+<td>Start Weather Monitoring / Stop Weather Monitoring</td>
+<td>Ctrl+Alt+Shift+M</td>
+</tr>
+<tr>
+<td><code>weather.monitor_pause</code></td>
+<td>Pause Alert Checks / Resume Alert Checks (disabled while monitoring
+is off)</td>
+<td>Ctrl+Alt+Shift+P</td>
+</tr>
+<tr>
+<td><code>weather.tutorials</code></td>
+<td>(Help) Tutorials…</td>
+<td>Ctrl+Alt+F1</td>
+</tr>
+<tr>
+<td><code>weather.ai_go_out</code></td>
+<td>(AI) Should I Go Out?</td>
+<td>Ctrl+Shift+G</td>
+</tr>
+</tbody>
+</table>
+<p>The Weather menu groups these with separators: the three ways to read
+the weather, then places and alerts (Add Location through Watch This
+Place), then the on-demand reports (Past Date through Weather Around Me
+and the Forecast Sources submenu), then NOAA Weather Radio (only when
+that area is on in Options &gt; Customize Features…), then Start/Stop
+Weather Monitoring and Pause/Resume Alert Checks (only when the Alert
+Monitoring area is on). The Pause row says “Resume” while paused.</p>
+<p>The other menus:</p>
+<ul>
+<li><strong>File:</strong> Minimize to Tray (Ctrl+W); Show and Hide
+Key…, the system-wide key that shows and hides the app, which is empty
+until the listener chooses one (§“Standalone Quill Weather app” item 7);
+Exit (Ctrl+Q).</li>
+<li><strong>Options:</strong> Start Quill Weather with Windows
+(Ctrl+Alt+W, a check item); Start minimized when Windows starts
+(Ctrl+Alt+L); Start minimized to the tray (Ctrl+Alt+M); Close button
+keeps monitoring in the tray (Ctrl+Alt+C); Check for alerts in the
+background (even when Quill Weather is closed) (Ctrl+Alt+B); Customize
+Features… (Ctrl+Alt+F); App Sounds (Alt+Shift+M); App Sounds Play On…
+(Ctrl+Shift+S). A portable copy shows the startup and background choices
+as unavailable and says why.</li>
+<li><strong>AI:</strong> Ask… (Ctrl+Shift+8), Which AI Am I Using
+(Ctrl+F8), Choose Your AI… (Ctrl+Shift+F8), Should I Go Out?
+(Ctrl+Shift+G), Use My ChatGPT Subscription… (Alt+F5), Use My Own AI
+Key… (Alt+F2), AI Usage… (Ctrl+Alt+Shift+F2) and Privacy Agreement…
+(Ctrl+Alt+Shift+K).</li>
+<li><strong>Help:</strong> Tutorials… (Ctrl+Alt+F1), User Guide…
+(Ctrl+Alt+G), Release Notes… (Ctrl+Alt+R), What’s New (Ctrl+Shift+F1),
+Product Requirements… (Alt+Shift+F1, this document), Activity…
+(Shift+F9), Repeat Last Result (F9), Command Palette… (Ctrl+Shift+P),
+Check for Updates… (Ctrl+Alt+U), Get Help, and About Quill Weather
+(Ctrl+Alt+A).</li>
+</ul>
+<p>The window itself has three buttons – <strong>Open Weather
+Center…</strong>, <strong>Start Monitoring</strong> or <strong>Stop
+Monitoring</strong>, and <strong>Add Location…</strong> (Alt+A) – a
+status line (“Quill Weather – monitoring is on for 3 places.”), and the
+AI line. The tray menu is described in section 12.2.</p>
+<h3 id="333-the-alert-pipeline-several-services-one-list">33.3 The alert
+pipeline: several services, one list</h3>
+<p><code>alert_sources.fetch_alerts(lat, lon, ...)</code> is the only
+way the watch, the background check and Weather Now ask for a place’s
+alerts. It asks the services that
+<code>coverage.alert_sources_for</code> says cover the place (in the
+order National Weather Service, Environment Canada, MET Norway,
+MeteoAlarm), folds what they return into one list of
+<code>WeatherAlert</code> sorted by tier, and records each service’s
+outcome with <code>source_health</code>. Three rules, in this order of
+importance:</p>
+<ol type="1">
+<li><strong>A failure is never “no alerts”.</strong> If a service that
+covers the place could not be reached and no other service answered, the
+check raises an error naming the service (“Could not check Environment
+Canada for alerts: …”), and the caller records a failed check. In the
+Weather Center a report with no reachable alert service carries a note,
+“Active alerts could not be checked from <service> – try Refresh.”</li>
+<li><strong>Outside coverage is silent.</strong> A service is asked only
+about places it covers. The outlines are deliberately coarse (about 20
+km), so the service has the last word: the National Weather Service
+answering “out of bounds” is read as “not covered”, remembered for a
+month, and never shown as a failure. MeteoAlarm answering that a place
+is in none of its areas is the same.</li>
+<li><strong>One answer is enough to speak, not to be silent.</strong>
+Where two services cover a place, one failing does not hide the other’s
+alerts; the failure is still recorded for Alert Feed Status.</li>
+</ol>
+<p>A place no service covers is said so, in these words: “Quill Weather
+does not have a weather alert service for this place yet. That is not
+the same as no alerts: check your national weather service.” It appears
+as a note on the Weather Center report and in Alert Feed Status.
+Watching a <strong>zone or county by code</strong> (for example MDZ013,
+a forecast zone, or MDC031, a county) always asks the National Weather
+Service, by the code, instead of by the point in the middle: the alerts
+are written for those areas, and a point near a boundary can miss one
+that applies a mile away. The code is looked up once, when the place is
+added, for its name and a point (so the forecast and observations still
+work).</p>
+<p>The issuers’ own words are never rewritten. Environment Canada’s text
+is passed through exactly as issued, in English or French by the system
+language; MET Norway’s is Norwegian or English; MeteoAlarm’s is the
+issuing national service’s own words in the language chosen, with its
+name, the time it was issued and the MeteoAlarm disclaimer in the
+alert’s credit line. Only the <em>sorting key</em> that Alert Choices
+use (the National Weather Service style event name,
+<code>event_key</code>) and the severity are mapped: Environment
+Canada’s colour (red, orange, yellow) and stated impact give Extreme,
+Severe or Moderate. Test and exercise messages, cancellations and
+expired alerts are never shown as live. The attribution each licence
+asks for is one list (<code>coverage.ATTRIBUTIONS</code>) used by About,
+the user guide and the alert text.</p>
+<p>MET Norway’s terms limit polling to once every ten minutes, and each
+CAP file is fetched once; the watch still checks on its own cadence, and
+the answer comes from the cache until it expires. MeteoAlarm asks for
+delivery within five minutes on average, so while a MeteoAlarm place is
+watched the watch’s next check is never later than five minutes away,
+and Quill Weather says plainly that it cannot check while it is not
+running. A MeteoAlarm place’s country is found once (the area list is a
+30 MB download, kept thinned to a few hundred kilobytes) and its area
+codes remembered.</p>
+<p>The <strong>Quillin alert-source registry</strong>
+(<code>alert_source_registry.py</code>) lets a Quillin contribute extra
+active alerts as rows with no network call of its own. In 3.0.0 Quill
+Weather does not host Quillins, so the registry is empty there; the
+background check merges it, and the live watch does not read it.</p>
+<h3 id="334-alert-rules-alert-choices-and-the-watched-places">33.4 Alert
+rules, Alert Choices and the watched places</h3>
+<p>Weather &gt; Alert Choices… (Ctrl+Alt+Shift+C) opens one window with
+four pages and a Preview. A saved choice applies to the very next check
+without restarting the watch; with no saved places the command opens Add
+Location first.</p>
+<ul>
+<li><strong>Which alerts.</strong> <em>Which alerts do you want to hear
+about?</em> is <strong>Everything</strong> (every alert issued for your
+places; the default), <strong>Essentials</strong> (Tornado, Severe
+Thunderstorm and Flash Flood warnings, and anything Extreme),
+<strong>Safety</strong> (all warnings, and watches that are Extreme or
+Severe) or <strong>Custom</strong>. <em>Always tell me about Extreme
+alerts</em> is checked by default; unchecking it asks first (“Stop
+always telling you about Extreme alerts?”, default No). Custom choices
+are alert types by category (Tornado; Severe thunderstorm; Flash flood
+and flood; Winter weather; Heat and cold; Wind; Fire weather; Hurricane
+and tropical; Coastal and marine; Air quality; Other), with <em>Include
+this type</em> and <em>Skip this type</em> for single alert types,
+<strong>Kinds</strong> (Warnings, Watches, Advisories, Statements and
+other notices) and <strong>Severity</strong> (Extreme, Severe, Moderate,
+Minor, with a <em>This severity and above</em> shortcut). They use lists
+with an add chooser and a Remove button, not check boxes inside a
+list.</li>
+<li><strong>Places.</strong> A list whose rows say their own state
+(“Home, watched”; “Cabin, not watched, switched off”); Space switches
+the focused place. <strong>Watch all</strong>, <strong>Watch
+none</strong>, <strong>Invert</strong>, <strong>Switch this
+place</strong>; <em>Snooze the selected place</em> (1 hour, 4 hours, 12
+hours, Until tomorrow morning, End the snooze); <em>Watch the selected
+place until</em> (a date and time such as 2026-12-03 18:00);
+<em>Schedule for the selected place</em> (such as Mon-Fri 08:00-18:00);
+<em>Groups for the selected place</em> (such as Family, Travel) with
+<strong>Watch the group</strong> and <strong>Stop watching the
+group</strong>; and <em>Alert choices for the selected place</em> (Same
+as everywhere, Everything, Essentials, Safety). Every saved place is
+watched unless switched off.</li>
+<li><strong>How you are told.</strong> <em>How should an alert you chose
+be delivered?</em> – <strong>As before: interrupt for urgent alerts,
+speak the rest</strong> (the default), <strong>Speak and
+interrupt</strong>, <strong>Speak quietly</strong>, <strong>Sound
+only</strong>, or <strong>Show in the list only</strong> – and a sound
+for each severity (Choose <severity> sound…, Standard <severity>).</li>
+<li><strong>Quiet hours.</strong> <em>Use quiet hours</em> (off by
+default), a start and end in 24-hour time (22:00 and 07:00 to begin
+with), and <em>Let Extreme alerts break through quiet hours</em>
+(checked; unchecking asks first, default No).</li>
+<li><strong>Preview and Test Alert.</strong> <em>Sample alert</em> lists
+seven examples (Tornado Warning, Severe Thunderstorm Warning, Flash
+Flood Watch, Winter Weather Advisory, Heat Advisory, Wind Advisory,
+Special Weather Statement); <strong>Preview</strong> says in one
+sentence what the current choices would do with it for the selected
+place, and <strong>Test Alert</strong> runs the full rehearsal.</li>
+<li><strong>Save</strong> writes the choices, the places’ watch rules
+and the list of switched-off places, and says one sentence of what was
+chosen; if the data folder cannot be written it says so and keeps the
+window open with the choices in it. <strong>Cancel</strong> changes
+nothing.</li>
+</ul>
+<p>Two promises are enforced in <code>alert_rules.decide</code> and
+nowhere else, so they cannot drift. <strong>Nothing is lost:</strong> an
+alert the choices hide from speech is still in the alert list and in
+Alert Feed Status, and the start summary counts it (“2 alerts hidden by
+your settings, still in the alert list”). <strong>Extreme is never
+hidden by accident:</strong> while the always-tell option is on, an
+Extreme alert is told whatever the selection says, and it is never
+list-only. A place that is snoozed or outside its schedule is
+<em>checked</em> but quiet exactly as quiet hours are quiet, and Extreme
+breaks through under the same rule; a place that is switched off, or
+whose watch-until has run out, is not checked at all, and says so once
+when a snooze or temporary watch ends. <strong>Watch This Place</strong>
+(the check item on the Weather menu) switches the primary place on or
+off without opening the window, and says who is now watched.</p>
+<p>The same rules run in the OS-scheduled background check
+(<code>headless_check.py</code>), so a toast follows the same choices;
+an alert the choices hold back is recorded as seen but not toasted.</p>
+<h3 id="335-feed-health-nothing-to-report-is-not-could-not-reach">33.5
+Feed health: “nothing to report” is not “could not reach”</h3>
+<p>A watcher that says nothing when the service is down sounds exactly
+like one that has nothing to report. Three trackers, built on one
+bookkeeping class, keep the two apart, and none of them ever produces an
+all-clear or touches the last known alerts when a check fails:</p>
+<ul>
+<li><strong>Per place</strong> (<code>feed_health.py</code>,
+<code>weather_feed_health.json</code>): last successful check, last
+attempt, failures in a row and why, and the last alerts provided. A
+service is called unreachable after about 10 minutes and at least 3
+failed attempts in a row, sooner (2 minutes and 2 attempts) when an
+alert was active at the last good check. The listener is told
+<strong>once</strong> (“Quill Weather cannot reach <service>. Alerts may
+be missing. The last successful check was at 3:12 PM, and it found no
+alerts.”), reminded only after 30 minutes, and told once when it
+recovers (“Weather alerts are back”). In Safe Mode network checks are
+off by choice and are reported as such, never as “unreachable”. Data
+older than 15 minutes is spoken with an “as of” time. The watch speaks
+the notice and shows a toast; the background check toasts it.</li>
+<li><strong>Per service and place</strong>
+(<code>source_health.py</code>,
+<code>weather_source_health.json</code>): which of the National Weather
+Service, Environment Canada, MET Norway and MeteoAlarm is having trouble
+for which place, and which places no service covers. It is the “Alert
+services by place” section of Alert Feed Status.</li>
+<li><strong>Per data feed</strong> (<code>data_feed_health.py</code>,
+<code>weather_data_feed_health.json</code>): thirteen feeds, each
+registered once (Open-Meteo recent days, history, nowcast, UV, normals,
+pollen, marine and “around you”; the Weather Service’s station readings
+and forecast discussion; NOAA RCC-ACIS; the Storm Prediction Center
+outlook; the Hurricane Center storms). A failure is spoken as “Quill
+Weather could not get this from <service>: <reason>. This is not the
+same as no data. Try again in a few minutes.”</li>
+</ul>
+<p>The tray tooltip is rebuilt from the first tracker after every round
+(section 12.1), and the start summary says which places “could not be
+checked just now” and how long ago the last good check was, instead of
+counting them clear.</p>
+<h3 id="336-open-meteo-extras-and-the-keyless-sources">33.6 Open-Meteo
+extras and the keyless sources</h3>
+<p>All Open-Meteo requests go through one gate
+(<code>open_meteo_limits.get_json</code>): a budget of 2,500 calls a day
+per install, and a back-off on “too many requests”. Each extra is
+optional and reports to the data feed tracker.</p>
+<ul>
+<li><strong>Rain soon, the glance ahead and daylight</strong>
+(<code>nowcast.py</code>): one request. Rain or snow in the next two
+hours from 15-minute data (“Light rain starting in about 30 minutes.”;
+Open-Meteo has true 15-minute data only over North America and central
+Europe, and elsewhere the sentence says the steps are estimated); the
+next four hours (the temperature now and where it is heading, any change
+in the sky, the highest chance of precipitation, strong wind); and
+today’s daylight against yesterday’s. <strong>Weather &gt; Next Few
+Hours</strong> speaks only these. In Weather Now they follow the
+conditions when <strong>Rain or snow starting soon</strong>, <strong>The
+next four hours at a glance</strong> and <strong>Daylight today against
+yesterday</strong> are checked in Settings (all are by default).</li>
+<li><strong>Report Fields</strong>
+(<code>Weather &gt; Report Fields...</code>, Ctrl+Shift+E): choose extra
+current-weather fields from a catalogue, in the order read, with
+<strong>Add</strong>, <strong>Move Up</strong>, <strong>Move
+Down</strong>, <strong>Remove</strong> and a <em>Meaning</em> box;
+<strong>OK</strong> saves them and says how many were chosen,
+<strong>Cancel</strong> changes nothing. Each is formatted from the unit
+Open-Meteo says it sent.</li>
+<li><strong>Pollen and sea</strong> (<code>sea_and_pollen.py</code>):
+pollen only in Europe (Copernicus CAMS), because an empty line elsewhere
+would read as “no pollen”; the sea line only where Open-Meteo has marine
+data, an inland place being remembered for the session so it is not
+asked again.</li>
+<li><strong>Weather Around Me</strong> (<code>around.py</code>,
+Ctrl+Shift+R): a spoken stand-in for radar. One multi-location request
+samples the place and eight compass points on two rings (about 25 and 50
+miles out), and each wet point becomes a line – what it is, how far, and
+whether it is moving toward the place, judged from the surface wind at
+that point, which the report says once is only a rough guide.</li>
+<li><strong>Forecast Sources</strong> (<code>area_sources.py</code>,
+<code>nws_extra.py</code>, <code>open_meteo_extra.py</code>,
+<code>severe_outlook.py</code>): Right Now at the Station (the first of
+the nearest stations that reports a temperature, with its age); Forecast
+Discussion and Hazardous Weather Outlook (the forecasters’ text, cleaned
+to read aloud, in a read-only report window with Copy); UV Index Today
+(the strongest hour and the stretch at UV 3 and above); Warmer or Colder
+Than Usual (today’s forecast high against the usual one, worked out once
+per place from fifteen years and kept); Severe Storm Outlook (the Storm
+Prediction Center’s three-day outlook, five levels from marginal to
+high, always called an outlook and a risk, never a warning); Tropical
+Storms (the Hurricane Center’s active storms, with distance and
+direction). The last two apply to United States places. In Weather Now
+each appears only when it has something to say, and a source that cannot
+be reached says so.</li>
+<li><strong>Air quality, the moon and the time</strong> come with the
+report: air quality from Open-Meteo, the moon’s phase, illumination,
+moonrise and moonset computed locally (rise and set can be a few minutes
+off), and the two-clock time line.</li>
+</ul>
+<h3 id="337-weather-history-and-weather-on-a-past-date">33.7 Weather
+History and Weather on a Past Date</h3>
+<p><strong>Weather &gt; Weather History…</strong> (Ctrl+Shift+T) answers
+“how does this compare?” in words first. Fields: <em>Place</em>,
+<em>Kind of lookup</em> (<strong>On this day, over the years</strong>;
+<strong>Another date, over the years</strong>; <strong>A date
+range</strong>), <em>Month</em> and <em>Day</em>, <em>Years to look
+back</em> (1 to 85; the starting value is 20, and the last value used is
+kept), <em>From</em> and <em>To</em> (year-month-day), <strong>Look
+Up</strong>, <strong>Go to Date…</strong>; then a <em>Summary</em> box
+(how it compares with normal, the records, how often it rains on this
+date), a <em>Day by day</em> list (Date, Conditions, High, Low,
+Precipitation), <strong>Copy</strong> and <strong>Close</strong>. Enter
+or Ctrl+G on a day opens it in Weather on a Past Date. A range is at
+most a year.</p>
+<p><strong>Weather &gt; Weather on a Past Date…</strong> (Ctrl+Alt+D)
+reads one past day like the current report: a <em>Date</em> field that
+takes plain words, a <em>Weather that day</em> box, an <em>Hour by
+hour</em> list, <em>Days in this span</em> when a year or a month was
+typed, and the last ten dates (<em>Recent dates</em>). The date field
+reads <code>2011-03-14</code>, <code>14 March 2011</code>,
+<code>March 14, 2011</code>, <code>3/14/2011</code> or
+<code>14/3/2011</code> (in the order the system writes dates, and it
+says which it read), <code>today</code>, <code>yesterday</code>,
+<code>3 days ago</code>, <code>last week</code>,
+<code>a year ago today</code>, a year alone, or a month and year. It
+says why a day cannot be used: in the future, or before 1940. The
+buttons are <strong>Go</strong>, <strong>Back a Day</strong>,
+<strong>Forward a Day</strong>, <strong>Same Day Last Year</strong>,
+<strong>Same Day Next Year</strong>, <strong>Copy Day</strong>,
+<strong>Save Range…</strong> and <strong>Close</strong>. Keys: Alt+Left
+and Alt+Right move a day (add Shift for a week); Page Up and Page Down a
+day outside the reading box, the lists and the Place list; Ctrl+Page Up
+and Ctrl+Page Down a month; Ctrl+Shift+Page Up and Ctrl+Shift+Page Down
+a year; Ctrl+G returns to the Date field; Ctrl+S is Save Range.
+<strong>Save Range…</strong> opens <em>Save Weather for a Date
+Range</em> (<em>From</em>, <em>To</em>, <em>Format</em>: Spreadsheet
+(CSV) or Plain text, <strong>Save…</strong>).</p>
+<p>How it gets the data. The last 92 days come from Open-Meteo’s
+forecast service with <code>past_days</code>, with no delay; anything
+older comes from the historical-weather service, Copernicus ERA5
+reanalysis, which runs from 1940 to about five days ago, and the newest
+days are filled from the recent data. A day is one small request, five
+at a time; every answer is kept for good in one JSON file per place
+under <code>weather_history/</code> (coordinates rounded to about a
+kilometre; values stored in metric so changing the temperature unit
+never empties it), so a second look at a date costs no request. The
+newest seven days are fetched again after six hours. For United States
+places the comparison uses the nearest good station’s 1991-2020 normals
+and its records for that calendar day from NOAA RCC-ACIS (records
+refetched after 30 days); everywhere else the comparison is with the
+years looked up and the summary says so – a “record” from twenty years
+of reanalysis is never called one. A failed request leaves its dates
+listed as failed: “could not reach” is never mistaken for “no data”. The
+credits (Open-Meteo, Copernicus ERA5, NOAA RCC-ACIS) are shown under
+every result.</p>
+<h3 id="338-wind-unit-by-country">33.8 Wind unit by country</h3>
+<p>Wind is not simply metric or imperial. The wind unit starts from the
+country of the first place saved, and only while the listener has never
+chosen one: metres per second for Norway, Sweden, Finland, Denmark,
+Iceland, Estonia, Latvia, Lithuania, Russia, Ukraine, Belarus, China,
+Japan, South Korea and the Netherlands (the countries whose national
+services publish it); miles per hour for the United States and the
+United Kingdom; kilometres per hour everywhere else. It is applied when
+the first place becomes primary, announced (“Wind is shown in kilometers
+per hour for this country.”), and never from coordinates alone: a bare
+latitude and longitude changes nothing. Choosing any unit in Settings,
+even the one already showing, ends the default for good, and a settings
+file written before the rule counts as a choice already made.</p>
+<h3 id="339-settings-files-and-damaged-settings-recovery">33.9 Settings
+files and damaged-settings recovery</h3>
+<p>State is held in the files listed in section 16.1, each written
+atomically. A settings file that is readable JSON but holds a value the
+app cannot use – a number such as <code>1e309</code> or <code>NaN</code>
+for the refresh time, a length or a repeat count – used to raise an
+error while the window was being built. Now
+<code>weather_settings.json</code> and <code>weather_monitor.json</code>
+keep the default for that value, the file is copied aside as
+<code>&lt;name&gt;.damaged-&lt;date&gt;-&lt;time&gt;.json</code> (once
+per file per launch, before anything can save over it), and when the
+window is up Quill Weather says once: “Some of your Quill Weather
+settings could not be read, so Quill Weather is using its defaults for
+them. Your file was kept as <name>, in <folder>.” (for the watch file,
+“alert watch settings”). If the copy cannot be made the sentence says
+the file was left where it is. Every other store reads a missing or
+unreadable file as empty or default (alert choices, place watch, health
+trackers, the source cache and the recent dates), and a tolerant reader
+clamps each value into its legal range.</p>
+<h3 id="3310-the-first-place-and-a-failed-refresh-fux-09-fux-13">33.10
+The first place and a failed refresh (FUX-09, FUX-13)</h3>
+<p><strong>FUX-09, the first-place line.</strong> With no saved place,
+the main window used to open on Open Weather Center and speak “Add a
+weather location to begin monitoring.” as it was being built, where the
+screen reader’s own reading cut it, naming no key. Now a line above the
+buttons, shown only while there is no place, says so with the live key –
+“No weather location yet. Add Location (Alt+A) finds a US place by ZIP
+code, city or address, over the internet.” – takes launch focus and is
+read as a normal control; the first place hides it and focus goes to
+Open Weather Center. Started in the tray with no place, the line is
+spoken once. The empty Weather Center says the same with the same
+key.</p>
+<p><strong>FUX-13, a failed refresh.</strong> A failed refresh keeps the
+last report, never calls it current, and says so: “Could not load
+weather for <place>: <reason>. Still showing the earlier reading,
+checked at <time>. Refresh (Alt+R) tries again.” When the window is
+showing another place’s reading it says “for <that place>”. The Weather
+Center also records when each reading was fetched, so the local-time
+line says “checked just now” only for a reading that was.</p>
+<p><strong>Stale answers and focus.</strong> A slower earlier fetch
+never fills a window once a newer one has been asked for; a refresh
+keeps the reader on their own row in all four lists (an alert by its id,
+a period by its name, an hour by its time, a day by its date) and, when
+the alert being read has gone, says so once. The Location chooser is
+rewritten only where it differs, so it is not read again.</p>
+<h3 id="3311-tests-and-gates">33.11 Tests and gates</h3>
+<ul>
+<li><strong>Unit tests</strong> under <code>tests/unit/</code> cover the
+weather core, the dialogs, the app frame and the Windows startup and
+scheduled-task code, as listed in section 24, with the contract fixtures
+in <code>tests/unit/core/fixtures/weather_sources/</code>.</li>
+<li><strong>GATE-WEATHER-HELP</strong>
+(<code>quill/tools/weather_help_audit.py</code>, in
+<code>platform_report</code> as <code>weather-help</code>;
+<code>tests/unit/tools/test_weather_help_audit.py</code>): every Weather
+window answers F1 with its purpose and then the focused control’s own
+help, written inline beside the control; a new control fails the build
+until it has a sentence. The authored text is
+<code>quill/core/weather/surface_help.py</code>, rendered into
+<code>docs/f1-help-reference.md</code>.</li>
+<li><strong>GATE-DOCMENU for Weather</strong>
+(<code>tests/unit/docs/test_documented_menus_weather.py</code>): the
+changelog and user guide are read against the real menu bar built from
+an empty data folder, so a document cannot send people to a menu a new
+install lacks. With the shared chord gates
+(<code>test_documentation_chords.py</code>,
+<code>test_documented_chord_ownership.py</code>) a key a document
+teaches must be bound to what it names.</li>
+<li><strong>Menu and window gates:</strong>
+<code>test_menu_accelerators.py</code> (every item shows a working key,
+no key claimed twice), GATE-14 access keys, GATE-DPI, GATE-REACH (every
+window reachable from an app entry point), GATE-BRAILLE, GATE-13
+(nothing the screen reader already says is announced), and GATE-EC
+(every error class carries a <code>QUILL-WEATHER-...</code> code).</li>
+<li><strong>Safety of data:</strong> the network-egress audit lists
+every outbound call site; Safe Mode refuses every Weather request; a
+wording gate keeps “update” and “check” in place of the older words for
+a check box.</li>
+</ul>
+<h3 id="3312-limits-worth-stating">33.12 Limits worth stating</h3>
+<ul>
+<li>The coverage outlines are about 20 km coarse; a place on a border is
+decided by the service’s own answer.</li>
+<li>The hourly forecast exists only for United States places; elsewhere
+the report is the Open-Meteo forecast and daily outlook.</li>
+<li>Alerts exist for the United States, Canada, Norway and the
+MeteoAlarm countries of Europe; for the rest of the world Quill Weather
+says it has no service for the place and that this is not the same as no
+alerts.</li>
+<li>Quill Weather is an additional tool. Delivery can be delayed or
+interrupted by the network, the computer, a service or the software, and
+it must not be a listener’s only source of emergency information.</li>
+</ul>
+<hr />
 <h2 id="standalone-quill-weather-app--requirements">Standalone Quill
 Weather app – requirements</h2>
 <p>These requirements are specific to Quill Weather <strong>as its own
 app</strong>, distinct from the shared weather feature set above.</p>
 <ol type="1">
-<li><strong>Own process, own window, own tray icon.</strong> A separate,
-single-instance app (IPC slot <code>weather</code>), distinct from
-QUILL, Quill Radio, and Quill Cast, so all can run at once without
-blocking each other.</li>
-<li><strong>Persistent, low-footprint watch.</strong> No audio, AI,
+<li><p><strong>Own process, own window, own tray icon.</strong> A
+separate, single-instance app (IPC slot <code>weather</code>), distinct
+from QUILL, Quill Radio, and Quill Cast, so all can run at once without
+blocking each other.</p></li>
+<li><p><strong>Persistent, low-footprint watch.</strong> No audio, AI,
 transcription, braille, or speech-synthesis <em>stacks</em> are bundled
 – a much smaller download than Quill Radio. (Announcements still reach
 speech and a braille display, via the user’s screen reader; see item 9.
@@ -2924,8 +4416,8 @@ rule would otherwise force in – the i18n build tool, PDF stack,
 data-science, imaging, and video libraries. It keeps the alert watch
 running while minimized to the tray, resumes on launch, and offers a
 run-at-login option and an OS-scheduled background check (no persistent
-process required).</li>
-<li><strong>Independent distribution and updates.</strong> Its own
+process required).</p></li>
+<li><p><strong>Independent distribution and updates.</strong> Its own
 installer and portable build. Update checking uses the <strong>one
 shared Quill release feed</strong>, from which each app resolves
 <strong>only its own release asset</strong>
@@ -2936,39 +4428,39 @@ a Quill Weather update and no app needs a separate repository. Quill
 Weather and Quill Radio share weather code but release independently.
 Quill Weather participates in the shared <strong>QuillVille
 Runtime</strong> distribution model, with a portable edition and a full
-(shared-runtime) installer, detailed below.</li>
-<li><strong>Sibling interoperability, through the shared QuillVille
+(shared-runtime) installer, detailed below.</p></li>
+<li><p><strong>Sibling interoperability, through the shared QuillVille
 menu.</strong> Quill Weather carries the family’s top-level
 <strong>QuillVille</strong> menu – the same menu, in the same place, in
-every QuillVille app – listing “Open QUILL” and “Open Quill Radio”, each
-launching a sibling in its own window; the tray menu offers the same
-list, and Quill Radio’s Weather menu offers “Open the Quill Weather App”
-in return. Only released apps are listed. The QuillVille menu is
-deliberately the <em>family-navigation</em> menu rather than a
-functional one, which is what a brand name should label; functional
-menus keep descriptive names. Opening a sibling that is <strong>not
-installed</strong> must not dead-end: on a build that can add one, the
-app offers to download and install it, runs the verified download off
-the UI thread, and opens it on success, falling back to the web release
-page on failure and to an honest “not installed” message when running
-from source. On one machine the apps share a data store.</li>
-<li><strong>Feature customization.</strong> Switchable areas (Alert
+every QuillVille app – listing “Open <app>” for each released sibling,
+each launching it in its own window (Alt+Q opens the menu and one more
+letter opens the app); the tray menu offers the released siblings too.
+Only released apps are listed. The QuillVille menu is deliberately the
+<em>family-navigation</em> menu rather than a functional one, which is
+what a brand name should label; functional menus keep descriptive names.
+Opening a sibling that is <strong>not installed</strong> must not
+dead-end: on a build that can add one, the app offers to download and
+install it, runs the verified download off the UI thread, and opens it
+on success, falling back to the web release page on failure and to an
+honest “not installed” message when running from source. On one machine
+the apps share a data store.</p></li>
+<li><p><strong>Feature customization.</strong> Switchable areas (Alert
 Monitoring, NOAA Weather Radio) via Options &gt; Customize Features…,
 using the shared <code>core/app_features</code> model and dialog; a
-disabled area’s menu is omitted.</li>
-<li><strong>NOAA Weather Radio caveat.</strong> Finds the user’s local
-transmitter but, having no audio engine, cannot play it; directs the
-user to Quill Radio for playback.</li>
-<li><strong>Global show/hide hotkey.</strong> A system-wide key, chosen
-by the listener in <strong>File &gt; Show and Hide Key…</strong>
-(Ctrl+Alt+Shift+H), toggles the app between showing and hidden-to-tray
-from any application, even without focus – hiding tucks the window away
-while alert monitoring keeps running, showing restores and focuses it,
-and the app speaks “hidden to the tray” or “shown”. <strong>There is
-none by default</strong> (2026-10-05): Ctrl+Alt+Shift+W, the key until
-then, is a menu key in other QuillVille apps, and a registered hotkey
-takes it from all of them. The picker refuses any key a family app uses
-as a command or as its own show/hide key, in one sentence naming the app
+disabled area’s menu is omitted.</p></li>
+<li><p><strong>NOAA Weather Radio caveat.</strong> Finds the user’s
+local transmitter but, having no audio engine, cannot play it; directs
+the user to Quill Radio for playback.</p></li>
+<li><p><strong>Global show/hide hotkey.</strong> A system-wide key,
+chosen by the listener in <strong>File &gt; Show and Hide Key…</strong>,
+toggles the app between showing and hidden-to-tray from any application,
+even without focus – hiding tucks the window away while alert monitoring
+keeps running, showing restores and focuses it, and the app speaks
+“hidden to the tray” or “shown”. <strong>There is none by
+default</strong> (2026-10-05): Ctrl+Alt+Shift+W, the key until then, is
+a menu key in other QuillVille apps, and a registered hotkey takes it
+from all of them. The picker refuses any key a family app uses as a
+command or as its own show/hide key, in one sentence naming the app
 (<code>quill/core/family_chords.py</code>), and a listener who had the
 old key is moved to none and told once at the next launch
 (<code>quill/core/show_hide_keys.py</code>). Windows-only, via
@@ -2979,8 +4471,8 @@ tray icon still shows and hides the window. Implemented in
 <code>quill/ui/app_shell.py</code> (<code>_register_tray_hotkey</code>,
 <code>toggle_window_to_tray</code>) with a shared wx-free chord parser
 in <code>quill/ui/tray_hotkey.py</code>, wired for Quill Weather in
-<code>quill/apps/weather.py</code>.</li>
-<li><strong>Multi-location alert monitoring, on by default.</strong>
+<code>quill/apps/weather.py</code>.</p></li>
+<li><p><strong>Multi-location alert monitoring, on by default.</strong>
 Weather Guardian MUST watch every saved location unless an explicit
 watch list narrows it, so a dedicated weather watcher covers home, work,
 and family out of the box rather than the primary location alone. The
@@ -2996,20 +4488,23 @@ the OS-scheduled background check never re-toasts an alert the window
 already spoke. The baseline round speaks <strong>one</strong> combined
 summary (“3 places: Tucson, Boston, and Reno. All clear right now.”),
 collapsing to the natural single-place wording for one location; start,
-stop, and status wording say either the place name or “N places”. A
-fine-grained per-location selection dialog is a follow-up and warrants
-its own screen-reader validation before it ships.</li>
-<li><strong>Announcements on every channel the app can reach.</strong>
-Quill Weather MUST deliver each announcement through the shared
-announcement service rather than straight to speech: speech, a connected
-<strong>braille display</strong>, the status line’s message slot, and
-the accessibility test capture. A failing channel MUST be isolated – a
-display unplugged mid-sentence or a screen reader that went away costs
-that channel only, never the message. Braille MUST be written through
-the screen-reader bridge (the app bundles no braille stack of its own),
-MUST coalesce a burst of differing messages into one write per short
-window so a display is not flashed faster than it can be read, and MUST
-hold an error rather than let the next routine message wipe it. The
+stop, and status wording say either the place name or “N places”. Which
+places are watched is chosen in <strong>Weather &gt; Alert Choices… &gt;
+Places</strong> (section 33.4): a place can be switched off, snoozed,
+watched until a time, put on a schedule, or grouped, and the monitor
+config keeps the list of switched-off places (<code>muted_ids</code>)
+beside the watch list.</p></li>
+<li><p><strong>Announcements on every channel the app can
+reach.</strong> Quill Weather MUST deliver each announcement through the
+shared announcement service rather than straight to speech: speech, a
+connected <strong>braille display</strong>, the status line’s message
+slot, and the accessibility test capture. A failing channel MUST be
+isolated – a display unplugged mid-sentence or a screen reader that went
+away costs that channel only, never the message. Braille MUST be written
+through the screen-reader bridge (the app bundles no braille stack of
+its own), MUST coalesce a burst of differing messages into one write per
+short window so a display is not flashed faster than it can be read, and
+MUST hold an error rather than let the next routine message wipe it. The
 governing preferences (braille on/off, braille style, dedupe window,
 sticky errors, sound cues in apps) are shared settings edited in QUILL
 and honored here, since the family shares one settings store per
@@ -3020,7 +4515,36 @@ commands through its Command Palette. Its Help menu also exposes
 Result</strong> (F9), using the shared session result log.
 <strong>What’s New</strong> (Ctrl+Shift+F1) opens the app’s changelog as
 HTML in the browser through the family’s shared
-<code>quill.ui.whats_new</code>, as in every QuillVille app.</li>
+<code>quill.ui.whats_new</code>, as in every QuillVille app.</p></li>
+<li><p><strong>Alerts from every service that covers the place, and a
+failure is never “no alerts”.</strong> Quill Weather MUST ask the
+National Weather Service, Environment Canada, MET Norway and MeteoAlarm
+only about the places each covers, fold the answers into one alert list,
+show each issuer’s own words and the credit its licence requires, and
+record each service’s outcome. A service that cannot be reached MUST be
+reported as unreachable, naming it, and MUST NOT clear an alert or
+produce an all-clear; one service failing MUST NOT hide another’s
+alerts; a place no service covers MUST be said to be uncovered, not
+clear (section 33.3).</p></li>
+<li><p><strong>Choices never lose an alert, and Extreme is never hidden
+by accident.</strong> Whatever Alert Choices hide from speech MUST stay
+in the alert list and in Alert Feed Status. An Extreme alert MUST be
+told whatever the selection says, unless the listener has deliberately
+turned that off after being told what it means; the same holds for quiet
+hours, snoozes and schedules (section 33.4).</p></li>
+<li><p><strong>A damaged settings file is kept, not silently
+overwritten.</strong> A readable settings or watch file with unusable
+values MUST be copied aside before anything can save over it, the app
+MUST start safely, and it MUST say so once, naming the copy (section
+33.9).</p></li>
+<li><p><strong>Wind starts in the unit the country’s forecasters
+use</strong>, only until the listener chooses one, and never over a
+choice (section 33.8).</p></li>
+<li><p><strong>Free services are used politely.</strong> Open-Meteo
+requests MUST go through one gate with a daily budget and a back-off on
+“too many requests”; a refusal MUST be reported as “could not reach”,
+never as “no data”; history MUST be cached for good so that looking at a
+date again costs no request (sections 11.8 and 33.7).</p></li>
 </ol>
 <h3
 id="distribution-model-editions-and-the-quillville-runtime">Distribution
@@ -3070,8 +4594,9 @@ MUST be the official, unmodified build. Earlier builds used a renamed
 and modified copy of Python’s <code>pythonw.exe</code> as the launcher,
 a pattern some antivirus engines flagged as a false positive; that
 pattern is eliminated. This reduces spurious antivirus detections across
-the whole QuillVille family and complements (but does not replace) the
-still-planned code-signing work.</p>
+the whole QuillVille family and complements (but does not replace) code
+signing: Authenticode signing is an opt-in step of the release build, so
+a build made without it is unsigned.</p>
 </main>
 </body>
 </html>

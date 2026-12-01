@@ -57,6 +57,7 @@ class SpeechSink(BaseSink):
         if error:
             self.note_error(str(error))
             raise RuntimeError(error)
+        self.clear_error()
 
     def can_deliver(self) -> bool:
         """Whether speech can be reached; never inferred from a state ``deliver`` sets."""
@@ -133,6 +134,7 @@ class BrailleSink(BaseSink):
         if error:
             self.note_error(str(error))
             raise RuntimeError(error)
+        self.clear_error()
 
     def can_deliver(self) -> bool:
         """No display connected means nothing to write to (#1297)."""

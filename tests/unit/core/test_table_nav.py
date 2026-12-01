@@ -168,3 +168,20 @@ def test_a_table_deep_in_a_large_crlf_document_is_still_found() -> None:
     grid = t.find_table_at(doc, doc.index("c |"))
     assert grid is not None and grid.row_count == 2
     assert grid.rows[1][1].text == "d"
+
+
+def test_a_dash_data_row_is_data_not_a_separator() -> None:
+    """A '| - | - |' placeholder row must stay in the grid (review #3102)."""
+    text = "| a | b |\n| --- | --- |\n| - | - |\n| 1 | 2 |\n"
+    grid = t.find_table_at(text, 0)
+    assert grid is not None
+    assert grid.row_count == 3
+    assert [cell.text for cell in grid.rows[1]] == ["-", "-"]
+    assert grid.header is True
+
+
+def test_only_the_line_under_the_header_is_the_separator() -> None:
+    text = "| a | b |\n| --- | --- |\n| x | y |\n| --- | --- |\n"
+    grid = t.find_table_at(text, 0)
+    assert grid is not None
+    assert grid.row_count == 3

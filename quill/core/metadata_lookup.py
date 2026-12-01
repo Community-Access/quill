@@ -27,6 +27,7 @@ from pathlib import Path
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.net_read import read_capped
 
 _MB_BASE = "https://musicbrainz.org/ws/2"
 _OL_BASE = "https://openlibrary.org"
@@ -80,7 +81,7 @@ def _http_json(url: str) -> dict[str, object]:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            payload = resp.read().decode("utf-8")
+            payload = read_capped(resp).decode("utf-8")
         parsed = json.loads(payload) if payload else {}
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, ValueError) as error:
         raise LookupError_(f"Could not reach the catalog: {error}") from error
@@ -201,7 +202,7 @@ def fetch_cover(cover_id: int, target: Path) -> Path:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            payload = bytes(resp.read())
+            payload = read_capped(resp)
     except (urllib.error.URLError, TimeoutError, ssl.SSLError) as error:
         raise LookupError_(f"Could not fetch the cover: {error}") from error
     if len(payload) < _MIN_COVER_BYTES:

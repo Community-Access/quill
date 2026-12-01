@@ -131,7 +131,7 @@ class WeatherSettingsDialog:
         set_accessible_name(self._severity, "Minimum alert severity to show")
         self._severity.SetHelpText(
             "The least severe alert worth showing you. Show all alerts (the "
-            "default) includes everything the National Weather Service "
+            "default) includes everything the weather service "
             "issues; each step up hides the tiers below it, so Extreme only "
             "keeps just the worst. Hidden alerts are filtered from the "
             "Weather Center and from spoken announcements alike."

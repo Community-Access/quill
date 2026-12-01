@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>What's new in Quill Weather 2.2.1</title>
+  <title>What's new in Quill Weather 3.0.0</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,66 +242,70 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="whats-new-in-quill-weather-221">What’s new in Quill Weather
-2.2.1</h1>
-<p>Quill Weather now calls your places by the names you gave them, can
-tell you whether to go out, and keeps out of the way until you ask. Your
-saved places and settings come with you.</p>
-<h2 id="your-places-by-name">Your places, by name</h2>
+<h1 id="whats-new-in-quill-weather-300">What’s new in Quill Weather
+3.0.0</h1>
+<p>Quill Weather 3.0.0 is its first public release. It tells “no alerts”
+apart from “could not reach the service”, lets you choose which places
+and alerts you hear about, and covers Canada, Norway and Europe as well
+as the United States.</p>
+<h2 id="alerts-you-can-trust">Alerts you can trust</h2>
 <ul>
-<li><strong>Save a place as Home or Summer Home</strong>, and Current
-conditions, Quick Weather, the local time and the alert watch all use
-that name instead of a ZIP code or county. Leave the name empty and
-Weather uses the place name from the search.</li>
+<li><strong>Alert Feed Status (Ctrl+Alt+Shift+H)</strong> reports how
+the alert feed is doing for each place. If checks keep failing, Quill
+Weather says so once and never says all clear.</li>
+<li><strong>Alert Choices (Ctrl+Alt+Shift+C)</strong>: switch places on
+or off and choose Everything, Essentials, Safety or your own alerts,
+with quiet hours. Snooze, schedule and group places; <strong>Watch This
+Place (Ctrl+Alt+Shift+U)</strong> switches one quickly.</li>
+<li><strong>Canada, Norway and most of Europe</strong> get their own
+services’ alerts, with no setup. In Add Location, type a US zone or
+county code such as MDZ013 to watch a whole area.</li>
+</ul>
+<h2 id="new-reports">New reports</h2>
+<ul>
+<li><strong>Next Few Hours (Ctrl+Shift+U)</strong>: the next four hours,
+rain or snow starting soon, and the daylight change.</li>
+<li><strong>Weather Around Me (Ctrl+Shift+R)</strong>: a spoken stand-in
+for radar, 25 and 50 miles out in eight directions.</li>
+<li><strong>Weather on a Past Date (Ctrl+Alt+D)</strong> and
+<strong>Weather History (Ctrl+Shift+T)</strong>: any day since 1940, and
+how a date compares with normal and with records.</li>
+<li><strong>Report Fields (Ctrl+Shift+E)</strong> adds up to 21 extra
+details. Pollen in Europe and sea conditions on the coast appear in
+Weather Now.</li>
+<li><strong>Forecast Sources</strong> has seven more commands, such as
+the Forecast Discussion and Severe Storm Outlook.</li>
+<li><strong>Wind starts in your country’s own unit</strong>, until you
+choose one in Settings.</li>
+</ul>
+<h2 id="everyday-use">Everyday use</h2>
+<ul>
+<li>Before your first place, the window says how to add one. Settings
+keep Save and Cancel in view, Remove Location asks first, and a failed
+refresh says what is still showing.</li>
+<li><strong>Help &gt; Tutorials (Ctrl+Alt+F1)</strong>: 25 guided
+lessons, 9 of them about the alert watch; <strong>Command Palette
+(Ctrl+Shift+P)</strong>, <strong>Activity (Shift+F9)</strong> and
+<strong>Repeat Last Result (F9)</strong>; F1 in any window explains
+it.</li>
+<li><strong>App Sounds Play On (Ctrl+Shift+S)</strong> sends sounds to
+any sound card or nowhere; Alt+Shift+M turns them off and on. There is
+no system-wide show and hide key until you choose one.</li>
 </ul>
 <h2 id="ai-when-you-ask-for-it">AI, when you ask for it</h2>
 <ul>
-<li><strong>Should I Go Out? (Ctrl+Shift+G)</strong> answers in plain
-words from the forecast for your primary place. Any active alert comes
-first, in the Weather Service’s own words; the AI never rewords
-one.</li>
-<li><strong>Ask (Ctrl+Shift+8)</strong> about the forecast. Your place’s
-name goes with the question, never its coordinates.</li>
-<li><strong>Choose Your AI (Ctrl+Shift+F8)</strong> picks the free AI,
-your ChatGPT subscription (Alt+F5) or your own key (Alt+F2). A line in
-the main window says which AI is in use.</li>
-<li>Text only, no radar or maps. The alert watch never uses AI, nothing
-runs on a timer, and Safe Mode turns every AI command off.</li>
+<li><strong>Should I Go Out? (Ctrl+Shift+G)</strong> and <strong>Ask
+(Ctrl+Shift+8)</strong> answer from the forecast; <strong>Choose Your AI
+(Ctrl+Shift+F8)</strong> picks the free AI, your ChatGPT subscription or
+your own key. Any alert comes first, in the Weather Service’s own words.
+Safe Mode turns every AI command off.</li>
 </ul>
 <h2 id="two-complete-editions">Two complete editions</h2>
 <ul>
-<li><strong>The installer</strong> runs per user with no administrator
-prompt and brings the shared runtime it needs. <strong>The portable
-zip</strong> keeps its settings and places in its own data folder.
-Neither downloads anything on first launch.</li>
-<li><strong>Updates follow your edition</strong>: Check for Updates
-offers a portable copy the portable zip and an installed copy the
-installer.</li>
-<li>A portable copy never adds a Windows startup entry or a background
-task. Install Weather if you want those.</li>
-</ul>
-<h2 id="finding-your-way">Finding your way</h2>
-<ul>
-<li><strong>Help &gt; Tutorials (Ctrl+Alt+F1)</strong>: eleven guided
-lessons, five of them about the alert watch.</li>
-<li><strong>Help &gt; Command Palette (Ctrl+Shift+P)</strong> finds any
-Weather command by name.</li>
-<li><strong>Activity (Shift+F9)</strong> lists recent results, and
-<strong>F9</strong> repeats the last one.</li>
-<li><strong>Help &gt; What’s New (Ctrl+Shift+F1)</strong> opens the full
-changelog in your browser.</li>
-</ul>
-<h2 id="also-in-221">Also in 2.2.1</h2>
-<ul>
-<li><strong>No system-wide key by default.</strong> Choose a show and
-hide key under File &gt; Show and Hide Key if you want one.</li>
-<li><strong>App Sounds Play On (Ctrl+Shift+S)</strong> sends Weather’s
-own sounds to any sound card or nowhere; Alt+Shift+M turns them off and
-on.</li>
-<li>Sharp text at 150 and 200 percent display scaling, and the Weather
-Center’s status line has a spoken name.</li>
-<li>A sun-and-cloud icon tells Weather apart from Radio, and QUILL
-Transcribe is on the QuillVille menu.</li>
+<li>The installer runs per user with no administrator prompt; the
+portable zip keeps its settings in its own data folder. Neither
+downloads anything on first launch, and Check for Updates offers the
+matching one.</li>
 </ul>
 <p>The full release notes: Help &gt; Release Notes. Stuck? Help &gt; Get
 Help from Support, or <a

@@ -1760,10 +1760,9 @@ def export_keymap(target: Path, keymap: dict[str, str]) -> None:
 
 
 def import_keymap(source: Path) -> dict[str, str]:
-    raw = read_json(source, default={})
-    merged = merge_keymaps(raw)
-    save_keymap(merged)
-    return merged
+    from quill.core.keymap_import import import_validated
+
+    return import_validated(source)  # ValueError, nothing written, on a bad file
 
 
 def reset_keymap() -> dict[str, str]:

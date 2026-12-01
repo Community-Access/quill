@@ -92,6 +92,10 @@ class BaseSink:
     def note_error(self, error: str) -> None:
         self._last_error = error
 
+    def clear_error(self) -> None:
+        """Forget the last failure once the channel has delivered again (#3267)."""
+        self._last_error = ""
+
     def deliver(self, announcement: Announcement) -> None:  # pragma: no cover - abstract
         raise NotImplementedError
 

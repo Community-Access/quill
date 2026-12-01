@@ -23,7 +23,6 @@ from quill.core.keymap import (
     export_keyboard_pack,
     export_keymap,
     import_keyboard_pack,
-    import_keymap,
     keyboard_pack_description,
     reset_keymap,
     save_keymap,
@@ -36,9 +35,10 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.keymap_migration_notice import migration_message
+from quill.ui.main_frame_keymap_import import KeymapImportMixin
 
 
-class KeymapIoMixin:
+class KeymapIoMixin(KeymapImportMixin):
     def _set_keyboard_pack(self, pack_name: str) -> None:
         self.settings.keyboard_pack = pack_name
         save_settings(self.settings)
@@ -324,22 +324,6 @@ class KeymapIoMixin:
         notes = list(package.warnings) + list(outcome.warnings)
         if notes:
             self._show_message_box("\n".join(notes), "Import notes", wx.ICON_INFORMATION | wx.OK)
-
-    def import_keymap_file(self) -> None:
-        wx = self._wx
-        with wx.FileDialog(
-            self.frame,
-            "Import keymap",
-            wildcard="JSON files (*.json)|*.json|All files (*.*)|*.*",
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as dialog:
-            if self._show_modal_dialog(dialog, "Import keymap") != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-        self.keymap = import_keymap(source)
-        self._mark_keyboard_pack_custom()
-        self._reload_shortcuts_from_keymap()
-        self._set_status(f"Imported keymap from {source.name}")
 
     def export_keyboard_pack_file(self) -> None:
         wx = self._wx

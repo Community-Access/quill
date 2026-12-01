@@ -20,7 +20,7 @@ from quill.core.publishing_providers import (
     provider_content_kind_label,
     publishing_provider_display_name,
 )
-from quill.core.safe_redirect import Request, urlopen
+from quill.core.safe_redirect import Request, read_capped, urlopen
 
 _HTML_ENTITY_PATTERN = re.compile(r"&(?:#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);")
 _PRESERVE_HTML_ESCAPES = {"<", ">", "&"}
@@ -145,7 +145,7 @@ class WordPressPublishingClient:
             with urlopen(
                 request, timeout=timeout_seconds, context=_context_for(endpoint)
             ) as response:
-                payload = json.loads(response.read().decode("utf-8", errors="replace"))
+                payload = json.loads(read_capped(response).decode("utf-8", errors="replace"))
         except HTTPError as exc:
             if exc.code == 401:
                 return (
@@ -427,7 +427,7 @@ def _request_json(
     )
     try:
         with urlopen(request, timeout=timeout_seconds, context=_context_for(endpoint)) as response:
-            return json.loads(response.read().decode("utf-8", errors="replace"))
+            return json.loads(read_capped(response).decode("utf-8", errors="replace"))
     except HTTPError as exc:
         if exc.code == 401:
             raise _PublishingRequestError(

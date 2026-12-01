@@ -239,7 +239,7 @@ section back to 1.0.0). Commit `docs/site/updates/v2` and push.
 - After one full release cycle with every app on channels, remove the old v1
   feed key from CI (RELEASE.md, "The old v1 list and its CI key").
 
-## Quill Converter 1.0.0 and Quill Weather 2.2.1
+## Quill Converter 1.0.0 and Quill Weather 3.0.0
 
 These two follow the same steps, with their own "What's new" notes. Use the
 build number Help > About shows on the build you publish.
@@ -252,12 +252,12 @@ python scripts/publish_release.py --app converter --version 1.0.0 --build <n> --
 python scripts/promote_release.py --app converter --version 1.0.0+<n> --to stable `
     --notes-file docs/release/whats-new/whats-new-converter-1.0.0.md
 
-python scripts/publish_release.py --app weather --version 2.2.1 --build <n> --channel beta `
-    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-2.2.1.md --dry-run
-python scripts/publish_release.py --app weather --version 2.2.1 --build <n> --channel beta `
-    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-2.2.1.md
-python scripts/promote_release.py --app weather --version 2.2.1+<n> --to stable `
-    --notes-file docs/release/whats-new/whats-new-weather-2.2.1.md
+python scripts/publish_release.py --app weather --version 3.0.0 --build <n> --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.0.0.md --dry-run
+python scripts/publish_release.py --app weather --version 3.0.0 --build <n> --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.0.0.md
+python scripts/promote_release.py --app weather --version 3.0.0+<n> --to stable `
+    --notes-file docs/release/whats-new/whats-new-weather-3.0.0.md
 ```
 
 ## QUILL 1.0.0
