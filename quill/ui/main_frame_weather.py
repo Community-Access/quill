@@ -83,7 +83,7 @@ class WeatherMixin(
         menu.AppendSeparator()
         test_id, feed_id = wx.NewIdRef(), wx.NewIdRef()
         menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
-        menu.Append(settings_id, "&Settings...\tCtrl+Alt+Shift+F")
+        menu.Append(settings_id, self._menu_label("&Settings...", "weather.settings"))
         menu.Append(test_id, "&Test Alert (preview sound, tray, and dialog)\tCtrl+Alt+Shift+T")
         menu.Append(feed_id, "Alert &Feed Status...\tCtrl+Alt+8")
         self._append_weather_choice_items(menu)

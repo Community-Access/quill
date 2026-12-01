@@ -14,6 +14,9 @@ editor dictation command to exactly one of the first and the last:
 * :data:`ALIASES` -- the key each of those had in QUILL Transcribe 1.0, kept as
   a second key rather than moved (rule 5): it is in the 1.0 user guide, and
   nothing else here wants it. The menu shows one key; both work.
+* :data:`MENU_KEYS` -- the shared commands whose menu row shows a family key
+  instead of the editors' chord. The editors' chord is then the second key
+  (:func:`second_keys`), so it still works.
 * :data:`DIVERGENCES` -- the editors' dictation commands QUILL Transcribe does
   not have, each with the reason, in words (rule 11). The chord stays free.
 
@@ -22,7 +25,16 @@ wx-free.
 
 from __future__ import annotations
 
-__all__ = ["ALIASES", "DIVERGENCES", "PREFERENCES_OFF", "SHARED_COMMANDS", "chord"]
+__all__ = [
+    "ALIASES",
+    "DIVERGENCES",
+    "MENU_KEYS",
+    "PREFERENCES_OFF",
+    "SHARED_COMMANDS",
+    "chord",
+    "menu_key",
+    "second_keys",
+]
 
 #: The shared dictation settings QUILL Transcribe always runs with switched
 #: off, and why. Empty since D-9 (2026-10-15): every setting is the editors',
@@ -68,8 +80,16 @@ SHARED_COMMANDS: dict[str, str] = {
 #: QUILL Transcribe method -> the key it had in 1.0, still answered (rule 5).
 ALIASES: dict[str, str] = {
     "start_or_stop_from_here": "Ctrl+D",
-    "edit_dictation_settings": "Ctrl+,",
     "transcribe_a_recording": "Ctrl+O",
+}
+
+#: Shared command id -> the key its menu row shows instead of the editors' chord.
+#: Dictation Settings is QUILL Transcribe's settings window, and Ctrl+, opens
+#: settings in every app in the family (qc.md X-01). It was 1.0's second key
+#: until 2026-12-01; now it is the one shown, and the editors' Alt+Shift+F6 is
+#: the second key, so both still work.
+MENU_KEYS: dict[str, str] = {
+    "tools.windows_dictation_settings": "Ctrl+,",
 }
 
 #: The editors' dictation commands that QUILL Transcribe does not have, and why.
@@ -96,3 +116,20 @@ def chord(command_id: str) -> str:
     from quill.core.keymap import DEFAULT_KEYMAP
 
     return str(DEFAULT_KEYMAP[command_id])
+
+
+def menu_key(command_id: str) -> str:
+    """The key *command_id*'s menu row shows: its :data:`MENU_KEYS` key, else the editors'."""
+    return MENU_KEYS.get(command_id) or chord(command_id)
+
+
+def second_keys() -> dict[str, str]:
+    """QUILL Transcribe method -> the key that also runs it without being shown.
+
+    The 1.0 keys (:data:`ALIASES`), plus the editors' chord for every command
+    whose row shows a :data:`MENU_KEYS` key instead.
+    """
+    keys = dict(ALIASES)
+    for command_id in MENU_KEYS:
+        keys[SHARED_COMMANDS[command_id]] = chord(command_id)
+    return keys

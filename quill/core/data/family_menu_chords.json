@@ -26,7 +26,6 @@
   ["QUILL", "ui/main_frame_weather.py Pause Alert Checks", "Ctrl+Alt+Shift+P"],
   ["QUILL", "ui/main_frame_weather.py Quick Weather", "Ctrl+Shift+Q"],
   ["QUILL", "ui/main_frame_weather.py Resume Alert Checks", "Ctrl+Alt+Shift+P"],
-  ["QUILL", "ui/main_frame_weather.py Settings...", "Ctrl+Alt+Shift+F"],
   ["QUILL", "ui/main_frame_weather.py Test Alert (preview sound, tray, and dialog)", "Ctrl+Alt+Shift+T"],
   ["QUILL", "ui/main_frame_weather.py Update NOAA Weather Radio Directory", "Ctrl+Alt+Shift+N"],
   ["QUILL", "ui/main_frame_weather.py Weather Now...", "Ctrl+Shift+W"],

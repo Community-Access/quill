@@ -2718,7 +2718,7 @@ The Quill Weather menu bar is **File**, **Weather**, **Options**, **AI**, **Quil
 | `weather.quick` | Quick Weather | Ctrl+Shift+Q |
 | `weather.alerts` | Active Alerts... | Ctrl+Shift+Alt+A |
 | `weather.add_location` | Add Location... | Ctrl+Alt+Shift+L |
-| `weather.settings` | Settings... | Ctrl+Alt+Shift+F |
+| `weather.settings` | Settings... | Ctrl+, |
 | `weather.test_alert` | Test Alert (preview sound, tray, and dialog) | Ctrl+Alt+Shift+T |
 | `weather.feed_status` | Alert Feed Status... | Ctrl+Alt+8 |
 | `weather.alert_choices` | Alert Choices... | Ctrl+Alt+Shift+C |

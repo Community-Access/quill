@@ -8,15 +8,16 @@
 lesson step names, the frame method it runs, and its key. The menu reads its
 keys from here, the Tutorials window's Try It runs the method, and the book
 renders the key -- one table, so the three cannot disagree. The editors'
-dictation commands QUILL Transcribe shares keep the editors' ids and chords
-(:mod:`quill.core.transcribe.parity`).
+dictation commands QUILL Transcribe shares keep the editors' ids and chords,
+except where its menu shows a family key instead (Ctrl+, for Dictation
+Settings; :mod:`quill.core.transcribe.parity`).
 
 wx-free.
 """
 
 from __future__ import annotations
 
-from quill.core.transcribe.parity import SHARED_COMMANDS, chord
+from quill.core.transcribe.parity import SHARED_COMMANDS, menu_key
 from quill.core.tutorials.model import Track, TutorialSet
 from quill.core.tutorials.transcribe_lessons import transcribe_lessons
 
@@ -51,7 +52,7 @@ def key_for(command_id: str) -> str:
     if command_id in LOCAL_COMMANDS:
         return LOCAL_COMMANDS[command_id][1]
     if command_id in SHARED_COMMANDS:
-        return chord(command_id)
+        return menu_key(command_id)
     return ""
 
 

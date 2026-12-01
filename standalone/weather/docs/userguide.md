@@ -163,7 +163,7 @@ settings could not be read, so Quill Weather is using its defaults for them. You
 file was kept as ..., in ...", naming the file and its folder (for the Weather
 settings file it says "settings" in place of "alert watch settings").
 
-The alert sound is set in **Weather > Settings...** (Ctrl+Alt+Shift+F): **Play a
+The alert sound is set in **Weather > Settings...** (Ctrl+,): **Play a
 sound when a new alert is announced**, **Choose...** your own .wav file, **Play**
 to hear it, **Use Default**, and **Play the alert sound this many times** (1 to 10).
 The same window has two alert filters that the watch obeys as Weather Now does:
@@ -1346,7 +1346,8 @@ Safe Mode message.
 
 ### Settings
 
-**Weather menu > Settings...** (**Ctrl+Alt+Shift+F**, or the **Settings...**
+**Weather menu > Settings...** (**Ctrl+,**, the key that opens settings in
+every QuillVille app, or the **Settings...**
 button in Weather Now, Alt+S) opens **Weather Settings**. It works in Safe Mode
 too. About forty controls scroll inside the window, so on a small or
 high-zoom screen the **Save** and **Cancel** buttons stay in view at the bottom.
