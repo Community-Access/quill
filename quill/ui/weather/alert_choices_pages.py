@@ -201,7 +201,7 @@ class AlertChoicesPages:
         for sev in ar.SEVERITIES:
             box = wx.CheckBox(sevs.GetStaticBox(), label=sev)
             set_accessible_name(box, f"Include {sev} severity")
-            box.SetHelpText(f"Tell me about alerts the National Weather Service rates {sev}.")
+            box.SetHelpText(f"Tell me about alerts the weather service rates {sev}.")
             sevs.Add(box, 0, wx.ALL, 6)
             self._sev_boxes[sev] = box
             describe_group(sevs, box)
@@ -285,8 +285,8 @@ class AlertChoicesPages:
         self._quiet_on = wx.CheckBox(page, label="Use &quiet hours")
         set_accessible_name(self._quiet_on, "Use quiet hours")
         self._quiet_on.SetHelpText(
-            "During quiet hours Weather Guardian does not speak or sound alerts below Extreme. "
-            "They stay in the alert list."
+            "During quiet hours Weather Guardian does not speak or sound alerts below Extreme "
+            "(Extreme ones still do while the box below is on). They stay in the alert list."
         )
         sizer.Add(self._quiet_on, 0, wx.ALL, 8)
         self._add_label(page, sizer, "&Start (24-hour, like 22:00):")
