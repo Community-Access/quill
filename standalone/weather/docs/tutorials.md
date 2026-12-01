@@ -412,7 +412,7 @@ The tray, the global key, starting with Windows, and the background check that w
    - You should hear: Quill Weather will check for alerts in the background, even when closed. Turning it off says: Background alert checks are off.
    - Worth knowing: A portable copy cannot add a scheduled task and says so. Windows may also refuse: Windows did not allow that background check change.
 
-6. **Know what the tray menu holds.** Press Windows+B to reach the notification area, arrow to the Quill Weather icon, then press Shift+F10 or the Applications key. The menu holds the monitoring status, Open Weather Center, Quick Weather, Start or Stop Monitoring, a Watched Places list with a check mark on each place being watched, the other QuillVille apps, Show and Exit.
+6. **Know what the tray menu holds.** Press Windows+B to reach the notification area, arrow to the Quill Weather icon, then press Shift+F10 or the Applications key. The menu holds the monitoring status, Open Weather Center, Quick Weather, Start or Stop Monitoring, a Watched Places list with a check mark on each place being watched, Show and Exit.
    - Keys: Windows+B, Shift+F10
    - You should hear: The menu, led by Monitoring: on or Monitoring: off.
 
@@ -434,9 +434,8 @@ Find the National Weather Service's own broadcast voice for your area, hear it i
 2. **Know that Quill Weather finds it and Quill Radio plays it.** Quill Weather has no audio player. The box says that playing it needs the radio engine and tells you to open it in Quill Radio. In Quill Radio the same command is called Listen to your Local NOAA Weather Radio, and plays the station at once, and offers to add it to your Favorites.
    - You should hear: In Quill Radio: Playing, then the station's name, then Add the station to Favorites?
 
-3. **Open Quill Radio from here.** The QuillVille menu (Open Quill Radio) and the tray menu both list Quill Radio. If it is not installed, Quill Weather offers to download and install it, and asks first.
-   - Keys: Alt+Q
-   - You should hear: The other apps, listed by name.
+3. **Open Quill Radio yourself.** Quill Radio is its own app, and Quill Weather has no menu row that opens it. Open it from the Start menu or its desktop shortcut. If it is already running, Ctrl+Alt+Shift+R shows it from anywhere in Windows.
+   - You should hear: Nothing in Quill Weather. Quill Radio's own window opens.
 
 4. **Know it works offline.** The complete directory -- 1,035 transmitters across every state and territory -- ships inside the app, so finding your transmitter works with no internet at all.
    - You should hear: Nothing: this is what you will not notice going wrong.
@@ -825,28 +824,24 @@ Temperature has its own unit beside it, Fahrenheit or Celsius, and neither one c
 
 ### Weather beside the other apps
 
-Reaching QUILL and Quill Radio, turning off whole areas you never use, keeping the app current, and where its help lives.
+Turning off whole areas you never use, keeping the app current, and where its help lives.
 
-*5 steps, about 4 minutes.*
+*4 steps, about 4 minutes.*
 
-1. **Open the family.** The QuillVille menu opens the other apps -- QUILL, Quill Radio, and the rest -- and none of them takes another's keys. Quill Weather never launches something you did not ask for.
-   - Keys: Alt+Q
-   - You should hear: The other apps, listed by name.
-
-2. **Turn off an area you never use.** Customize Features, in the Options menu, leaves out a whole area and every command under it: Alert Monitoring, or NOAA Weather Radio if you never listen. Nothing is deleted; check it again and it comes back.
+1. **Turn off an area you never use.** Customize Features, in the Options menu, leaves out a whole area and every command under it: Alert Monitoring, or NOAA Weather Radio if you never listen. Nothing is deleted; check it again and it comes back.
    - Keys: Ctrl+Alt+F
    - You should hear: Each area with a short description of what it covers. After saving: Feature settings saved. Menu changes take effect the next time you open Quill Weather.
 
-3. **Find the help that is already here.** The User Guide and the Release Notes ship beside the app and open from the Help menu, as do What's New and Product Requirements. They open in your browser, so the app can be closed to the tray meanwhile.
+2. **Find the help that is already here.** The User Guide and the Release Notes ship beside the app and open from the Help menu, as do What's New and Product Requirements. They open in your browser, so the app can be closed to the tray meanwhile.
    - Keys: Ctrl+Alt+G, Ctrl+Alt+R
    - You should hear: The document opening in your browser.
 
-4. **Press F1 wherever you are standing.** F1 answers for the control under focus: what this window is for, then what this control does and how to drive it, in a field you can arrow through and copy. Escape puts you back exactly where you were.
+3. **Press F1 wherever you are standing.** F1 answers for the control under focus: what this window is for, then what this control does and how to drive it, in a field you can arrow through and copy. Escape puts you back exactly where you were.
    - Keys: F1
    - You should hear: The window's purpose, then the control's own help.
 
-5. **Stay current.** Check for Updates, in the Help menu, compares your version with the newest Quill Weather release and, when there is one, downloads it with spoken progress and offers to install it. Being current matters more here than in most apps: this one is watching for warnings.
+4. **Stay current.** Check for Updates, in the Help menu, compares your version with the newest Quill Weather release and, when there is one, downloads it with spoken progress and offers to install it. Being current matters more here than in most apps: this one is watching for warnings.
    - Keys: Ctrl+Alt+U
    - You should hear: Checking for updates, then either what is available or that you are up to date.
 
-Quill Weather is deliberately small. Everything it does not do, another app in the family does -- and it will open that app for you.
+Quill Weather is deliberately small. Everything it does not do, another app in the family does, and each one opens on its own from the Start menu.

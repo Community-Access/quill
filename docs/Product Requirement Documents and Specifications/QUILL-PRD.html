@@ -4243,8 +4243,9 @@ Lite).</strong> Asked for on QUILLVille by Chris Nova, who used
 NoteTab’s find and replace across a hundred open files.
 <code>Ctrl+Shift+F10</code> (Edit &gt; Find in Open Documents…; QUILL
 Lite: the same Edit row since 2026-10-16, on
-<code>Ctrl+Alt+Shift+F8</code>, because in QUILL that key is the
-QuillVille launcher for Quill Weather) opens one shared window
+<code>Ctrl+Alt+Shift+F8</code>, because in QUILL that key was the
+QuillVille launcher for Quill Weather until that menu was removed on
+2026-12-01) opens one shared window
 (<code>quill/ui/open_documents_find.py</code>) over the wx-free model in
 <code>quill/core/open_documents_search.py</code>, which matches with the
 same <code>find_model</code> both editors’ Find already use. It searches
@@ -11258,9 +11259,10 @@ quietly.
 `Ctrl+Alt+Z` (ask about this document) and `Ctrl+Alt+Shift+K` (the agreement) are
 QUILL Lite&#39;s, unchanged: all three were free on QUILL&#39;s side, so family rule 2
 applied with nothing to arbitrate. **Usage and Sign In diverge**, and carry a
-`DIVERGENCES` row each: `Ctrl+Alt+Shift+F7` to `F12` are the six QuillVille
-sibling launchers in QUILL (`app_keymaps.SIBLING_APP_ACCELERATORS`) and QUILL Lite
-has no siblings to launch, so QUILL uses `Ctrl+Alt+Shift+F2` and `F4`. Same
+`DIVERGENCES` row each: `Ctrl+Alt+Shift+F7` to `F12` were the six QuillVille
+sibling launchers in QUILL (`app_keymaps.SIBLING_APP_ACCELERATORS`, removed with
+the QuillVille menu on 2026-12-01) and QUILL Lite has no siblings to launch, so
+QUILL uses `Ctrl+Alt+Shift+F2` and `F4`, and keeps them. Same
 modifiers, same finger shape, and both are rule 9 commands either way — and a
 chord claimed twice means one of the pair silently never fires, which is the
 argument `cmd_spelling_voice_settings` already made about these same six keys.
@@ -11750,8 +11752,8 @@ ownership, usage, and cost visible to the user.
 **developer-build-only** in the public 1.0.0 build (gated with `QUILL_DEV_BUILD`,
 exactly like Podcasts): no `Tools &gt; Media` radio items, palette `radio.*`
 commands, status-bar mini-player, or tray radio controls. Internet radio ships
-to users as the standalone **Quill Radio** app (§5.89e), one keystroke from QUILL
-via the QuillVille switcher — which is unchanged. The rest of this section
+to users as the standalone **Quill Radio** app (§5.89e), opened on its own (QUILL&#39;s
+QuillVille menu, which used to open it, was removed on 2026-12-01). The rest of this section
 describes the feature as it stands in a developer build and in that standalone
 app.
 

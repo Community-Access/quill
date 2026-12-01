@@ -67,9 +67,8 @@ key wherever it sits.
 
 QUILL Lite has every command in this table, so anything you learn in one editor
 you have learned in both, and all but two of the keys are the same. Usage and
-Connect differ: in QUILL, `Ctrl+Alt+Shift+F7` to `F12` open the other
-QuillVille apps, so QUILL uses `F2` and `F4` for those two, while QUILL Lite,
-which has no apps to open, uses `Ctrl+Alt+Shift+F9` and `F10`. Choose Your AI,
+Connect differ: QUILL uses `Ctrl+Alt+Shift+F2` and `F4` for those two, while
+QUILL Lite uses `Ctrl+Alt+Shift+F9` and `F10`. Choose Your AI,
 Which AI Am I Using and Do a Document Task (`Ctrl+4`, `Ctrl+8` and `Ctrl+3`)
 are on the same keys in both.
 

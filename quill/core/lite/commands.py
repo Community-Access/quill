@@ -1012,7 +1012,7 @@ COMMANDS: list[CommandRow] = [
     # Tools > Dictation, shared with QUILL; each key's reason is in commands_dictation.py.
     *DICTATION_ROWS,
     # Companion launch, not an editing chord (family rules 7 and 9).
-    # Alt+T, Q reaches it without stealing a QuillVille key already used here.
+    # Alt+T, Q reaches it; no chord of its own (rule 9).
     ("&Tools", "Open &QUILL Studio", "", "cmd_open_studio", ""),
     ("&Tools|&Change Case", "&UPPERCASE", "Ctrl+Shift+U", "cmd_upper_case", ""),
     ("&Tools|&Change Case", "&lowercase", "Ctrl+Shift+K", "cmd_lower_case", ""),

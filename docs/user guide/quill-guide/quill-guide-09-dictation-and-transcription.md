@@ -2009,8 +2009,8 @@ done, you can turn it into minutes or notes with a Transcript Action (see
 Dictation does not have to stay inside QUILL. **Dictate Anywhere** lets you
 dictate into your email, a web form, a chat window, almost anything with a
 place to type. It is run by Quill Inkwell, QUILL's free companion app for
-abbreviations, so Inkwell needs to be on your computer (QUILL's **Open Quill
-Inkwell**, `Ctrl+Alt+Shift+F11`, offers to fetch it if it is not).
+abbreviations, or by QUILL Transcribe, so one of them needs to be on your
+computer (install it as you would any program).
 
 **Setting it up the easy way:**
 

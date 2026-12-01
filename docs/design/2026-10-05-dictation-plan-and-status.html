@@ -2194,12 +2194,12 @@ window is in the Lite help audit’s glob. Nothing is said on opening
 <p><strong>Keys.</strong> Review Dictation,
 <code>tools.windows_dictation_review</code>, is
 <strong>Shift+F4</strong> in both editors and QUILL Transcribe’s window
-(rule 2). Every F11 chord is taken, Ctrl+Alt+Shift+F11 is a QuillVille
-launcher row (<code>SIBLING_APP_ACCELERATORS</code>), Ctrl+Alt+F4 was
-passed over before for being one missed Control from Alt+F4, and F4
-alone is unbound in both, so a missed Shift does nothing. It takes the
-last phrase while dictating, else opens empty (or with the kept
-words).</p>
+(rule 2). Every F11 chord is taken, Ctrl+Alt+Shift+F11 was a QuillVille
+launcher row (<code>SIBLING_APP_ACCELERATORS</code>; removed
+2026-12-01), Ctrl+Alt+F4 was passed over before for being one missed
+Control from Alt+F4, and F4 alone is unbound in both, so a missed Shift
+does nothing. It takes the last phrase while dictating, else opens empty
+(or with the kept words).</p>
 <p><strong>Rescue.</strong> An open review is written atomically to
 <code>dictation-review.json</code> in the editor’s data folder (QUILL
 Transcribe: <code>transcribe-dictation-review.json</code>, because it
@@ -4295,9 +4295,10 @@ tray list (<code>TRAY_APP_ORDER</code>), and the companion-install offer
 covers it. No sixth QuillVille launcher key: public menus show at most
 five rows, and only a developer build shows keyless rows past the fifth
 (<code>app_keymaps.py</code>, beside
-<code>SIBLING_APP_ACCELERATORS</code>). Nothing has been tagged or
-published. The screen-reader pass in Outlook, Word, Notepad and the
-browsers is Jeff’s and is a release blocker
+<code>SIBLING_APP_ACCELERATORS</code>). (The QuillVille menu, its
+launcher keys and the tray’s app list were removed on 2026-12-01.)
+Nothing has been tagged or published. The screen-reader pass in Outlook,
+Word, Notepad and the browsers is Jeff’s and is a release blocker
 (<code>docs/qa/screen-reader-checks-2026-10.md</code>).</li>
 <li>A “Restore my settings from before sharing” command over
 <code>before-sharing-&lt;app&gt;.json</code>; today that file is

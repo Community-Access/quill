@@ -13,6 +13,10 @@ The Unreleased and later-version changes below are not part of this release.
 
 ## [Unreleased] - 2026-11-07
 
+### No more QuillVille menu (2026-12-01)
+
+- **The QuillVille menu (Alt+Q) and the tray's Open Quill Weather row are gone**, with the menu's Ctrl+Alt+Shift+F7 to F11 keys. Open the other QuillVille apps from the Start menu. Features that hand a job to another app, such as Dictate Here, are unchanged.
+
 ### Radio now closes promptly (2026-11-28)
 
 - **Exit no longer waits for a station-catalogue download.** After File > Exit the window went away but the program could stay running for 20 to 30 seconds while a catalogue refresh finished downloading. Closing now tells that refresh to stop at its next page and to leave your catalogue exactly as it was.

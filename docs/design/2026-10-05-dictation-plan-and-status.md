@@ -1173,7 +1173,7 @@ text through `bind_field_dictation`.
 
 **Keys.** Review Dictation, `tools.windows_dictation_review`, is **Shift+F4**
 in both editors and QUILL Transcribe's window (rule 2). Every F11 chord is
-taken, Ctrl+Alt+Shift+F11 is a QuillVille launcher row (`SIBLING_APP_ACCELERATORS`),
+taken, Ctrl+Alt+Shift+F11 was a QuillVille launcher row (`SIBLING_APP_ACCELERATORS`; removed 2026-12-01),
 Ctrl+Alt+F4 was passed over before for being one missed Control from Alt+F4,
 and F4 alone is unbound in both, so a missed Shift does nothing. It takes the
 last phrase while dictating, else opens empty (or with the kept words).
@@ -2742,7 +2742,8 @@ Alt+Right on every visit. One wiring serves both apps.
   (`TRAY_APP_ORDER`), and the companion-install offer covers it. No sixth
   QuillVille launcher key: public menus show at most five rows, and only a
   developer build shows keyless rows past the fifth (`app_keymaps.py`, beside
-  `SIBLING_APP_ACCELERATORS`). Nothing has been tagged or published. The
+  `SIBLING_APP_ACCELERATORS`). (The QuillVille menu, its launcher keys and the
+  tray's app list were removed on 2026-12-01.) Nothing has been tagged or published. The
   screen-reader pass in Outlook, Word, Notepad and the browsers is Jeff's and
   is a release blocker (`docs/qa/screen-reader-checks-2026-10.md`).
 - A "Restore my settings from before sharing" command over

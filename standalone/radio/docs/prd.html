@@ -2566,19 +2566,18 @@ fallbacks. Each family app registers a distinct chord so they never
 collide – Quill Radio <strong>Ctrl+Alt+Shift+R</strong>, QUILL
 Ctrl+Alt+Shift+Q, Quill Weather Ctrl+Alt+Shift+W. Windows-only (no-op
 elsewhere).</li>
-<li><em>The QuillVille menu (<code>core/app_launcher.py</code>,
-<code>ui/quillville_menu.py</code>).</em> A top-level
-<strong>QuillVille</strong> menu (Alt+Q) carried identically by Quill
-Radio, QUILL, and Quill Weather, listing every family member so
-cross-app navigation lives in one predictable place in every app.
-Functional menus keep descriptive names a screen reader can find by
-first letter (the Weather menu stays “Weather”); QuillVille is the
-family-navigation menu, which is what a brand name should label. The
-launcher runs a sibling’s own exe in a frozen build or
-<code>python -m quill.apps.&lt;app&gt;</code> from source; because every
-app is single-instance, launching one already running brings it forward.
-Quill Radio no longer has a Weather menu; <strong>QuillVille &gt; Open
-Quill Weather</strong> is the hand-off.</li>
+<li><em>No family-launcher menu (2026-12-01).</em> Quill Radio carried a
+top-level <strong>QuillVille</strong> menu (Alt+Q) and tray rows that
+opened the other family apps; Jeff removed both across the family on
+2026-12-01, with the Ctrl+Alt+Shift+F7 to F11 launcher keys and the
+<code>quillville.open_&lt;app&gt;</code> commands. Each app is opened on
+its own, from the Start menu or its shortcut. What stays is the hand-off
+that does a job: Edit &gt; Dictate Here runs QUILL Transcribe
+(<code>core/app_launcher.py</code> still launches a sibling’s own exe in
+a frozen build or <code>python -m quill.apps.&lt;app&gt;</code> from
+source; every app is single-instance, so launching one already running
+brings it forward). Quill Radio no longer has a Weather menu; Quill
+Weather is opened on its own.</li>
 <li><em>Customize Features (<code>core/app_features.py</code>,
 <code>ui/app_features_dialog.py</code>).</em> <strong>View &gt;
 Customize Features…</strong> lists the app’s switchable areas – Quill
@@ -3420,12 +3419,11 @@ product</h2>
 monitoring, the alert model, voice/speech plans, and the roadmap) has
 its own home now that Quill Weather is a standalone app: see
 <strong><code>../../weather/docs/prd.md</code></strong>.</p>
-<p>Quill Radio has no Weather menu. <strong>QuillVille &gt; Open Quill
-Weather</strong> (Ctrl+Alt+Shift+F8) hands off to the standalone app,
-and the <strong>Weather / NOAA</strong> branch of Browse Stations keeps
-the radio part of weather: every NOAA Weather Radio transmitter with an
-internet feed. The two are separate, independently-distributed apps that
-run side by side.</p>
+<p>Quill Radio has no Weather menu. Quill Weather is opened on its own
+(from the Start menu), and the <strong>Weather / NOAA</strong> branch of
+Browse Stations keeps the radio part of weather: every NOAA Weather
+Radio transmitter with an internet feed. The two are separate,
+independently-distributed apps that run side by side.</p>
 <h2 id="10-spotify-integration-experimental">10. Spotify integration
 (experimental)</h2>
 <p>Quill Radio (music) and QUILL Cast (podcasts) can play directly from
@@ -7019,13 +7017,11 @@ other windows, such as Search Stations, where the main window’s
 accelerators never reach. Shown only where
 <code>is_app_released("transcribe")</code>. QUILL Transcribe releases on
 2026-11-01 and is in <code>RELEASED_APPS</code> from 2026-10-16 (Jeff’s
-decision on todo P2 item 19), so every public build carries the item,
-and the QuillVille menu lists <strong>Open QUILL Transcribe</strong>
-(Alt+Q, T; Ctrl+Alt+Shift+F10, after QUILL, Quill Weather and Quill
-Converter, Inkwell staying off Radio’s menu) and the tray menu lists it
-after QUILL and Quill Weather. Shared with QUILL Cast
-(<code>quill/ui/dictate_here_ui.py</code>); dict.md D-16, and the
-dictation design record section 30.</p>
+decision on todo P2 item 19), so every public build carries the item.
+(Until 2026-12-01 the QuillVille menu and the tray menu also listed
+<strong>Open QUILL Transcribe</strong>; both were removed then.) Shared
+with QUILL Cast (<code>quill/ui/dictate_here_ui.py</code>); dict.md
+D-16, and the dictation design record section 30.</p>
 <h2
 id="27-station-details-and-the-signed-station-pack-unreleased-2026-10-16">27.
 Station details and the signed station pack (unreleased,

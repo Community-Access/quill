@@ -4,7 +4,7 @@
 > set (`standalone/radio/docs/` — User Guide, PRD, release notes), opened from
 > the app's own Help menu. During the 2026-08-17 documentation scoping, QUILL's
 > user guide stopped documenting the standalone apps' features: QUILL's guide
-> now carries only the QuillVille pointer that launches them. The chapters
+> now carries only a short pointer to them. The chapters
 > removed from `docs/user guide/userguide.md` are preserved here so nothing is
 > lost, following the pattern of `docs/apps/player/README.md`.
 >

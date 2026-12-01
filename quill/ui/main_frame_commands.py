@@ -2358,18 +2358,6 @@ class CommandRegistryMixin:
             self._binding_for("tools.calculator"),
         )
         self.commands.register(
-            "app.open_radio",
-            "Open Quill Radio",
-            lambda: self.open_companion_app("radio"),
-            self._binding_for("app.open_radio"),
-        )
-        self.commands.register(
-            "app.open_weather",
-            "Open Quill Weather",
-            lambda: self.open_companion_app("weather"),
-            self._binding_for("app.open_weather"),
-        )
-        self.commands.register(
             "tools.csv_studio",
             "Open CSV in Table Studio (Experimental)",
             self.open_csv_studio,

@@ -1453,26 +1453,12 @@ box, say "jazz", pause, and press Enter.
 
 ## The other QuillVille apps
 
-QUILL Transcribe is one of the QuillVille family of free apps. The
-**QuillVille** menu (Alt+Q) in its window opens the others. Each row has its
-own letter, so Alt+Q and then one letter opens an app with nothing held down:
-
-- **Open QUILL**: Alt+Q, then Q (or Ctrl+Alt+Shift+F7)
-- **Open Quill Radio**: Alt+Q, then R (or Ctrl+Alt+Shift+F8)
-- **Open Quill Weather**: Alt+Q, then W (or Ctrl+Alt+Shift+F9)
-- **Open Quill Converter**: Alt+Q, then V (or Ctrl+Alt+Shift+F10)
-- **Open Quill Inkwell**: Alt+Q, then I (or Ctrl+Alt+Shift+F11)
-
-If the app is already running it comes to the front. If it is not on your
-computer yet, QUILL Transcribe offers to download it, and nothing is downloaded
-until you say yes.
-
-The other apps list QUILL Transcribe in the same way, last on their QuillVille
-menu: Alt+Q, then T in QUILL, Quill Radio, Quill Weather and Quill Inkwell, and
-Alt+U, then T in Quill Converter. Its key there is Ctrl+Alt+Shift+F11
-(Ctrl+Alt+Shift+F10 in Quill Radio, whose menu does not list Inkwell). The tray
-menus of Quill Radio, Quill Weather and Quill Inkwell have **Open QUILL
-Transcribe** too.
+QUILL Transcribe is one of the QuillVille family of free apps. Each app is
+opened on its own, from the Start menu or its desktop shortcut; QUILL
+Transcribe has no menu that opens the others, and they have none that opens
+it. What the apps still do together is hand a job across: Dictate Here in Quill
+Cast and Quill Radio, and Dictate Anywhere in Quill Inkwell, pass the dictating
+to QUILL Transcribe when it is the one to do it.
 
 ## One microphone: QUILL, QUILL Lite and QUILL Transcribe
 

@@ -328,8 +328,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Forecasts, alerts and watching for alerts in the background "
                     "now live in Quill Weather, a separate app in the same "
-                    "family. Open it from the QuillVille menu. Quill Radio keeps "
-                    "the radio part of weather, which is this branch."
+                    "family that you open yourself, from the Start menu. Quill "
+                    "Radio keeps the radio part of weather, which is this branch."
                 ),
                 hear="Nothing. This answers the question: where did the Weather menu go?",
             ),

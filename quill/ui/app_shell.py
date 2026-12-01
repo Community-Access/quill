@@ -514,26 +514,6 @@ class AppShellFrame(
     def _on_tray_left_click(self) -> None:
         wx.CallAfter(self._restore_from_tray)  # after the shell's notification returns
 
-    def _append_sibling_app_tray_items(self, menu: wx.Menu, *, exclude: str) -> None:
-        """Add the 'Open Quill Radio / Quill Weather' items
-        (``quillville_menu.TRAY_APP_ORDER``, released apps only) so the tray
-        apps are one click apart -- each opens in its own window and tray.
-        ``exclude`` is this app's own key, which is left off the list."""
-        from quill.ui.quillville_menu import append_sibling_items
-
-        append_sibling_items(
-            menu,
-            frame=menu,
-            exclude=exclude,
-            on_launch=self._launch_sibling,
-            retain=self._keep_menu_ids,
-        )
-
-    def _launch_sibling(self, key: str) -> None:
-        from quill.ui.companion_offer import try_open_or_offer
-
-        try_open_or_offer(self, key)
-
     def _on_tray_right_click(self, build_menu: Callable[[wx.Menu], None]) -> None:
         """The tray menu: Show, whatever the app adds, and Exit.
 

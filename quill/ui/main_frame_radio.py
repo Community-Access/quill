@@ -1433,9 +1433,6 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         # same thing. The shared builder now carries the whole transport, so
         # the tray and the status bar offer exactly the same pair.
         self._build_radio_status_bar_menu(menu)
-        # Reach the sibling apps without leaving the tray.
-        menu.AppendSeparator()
-        self._append_sibling_app_tray_items(menu, exclude="radio")
 
     # -- commands ---------------------------------------------------------
 

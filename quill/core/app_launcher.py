@@ -87,9 +87,9 @@ def app_name(app_key: str) -> str:
 #: portable zip (Jeff, 2026-10-16). It is the system-wide half of dictation, as
 #: Inkwell is of abbreviation expansion. Releasing it shows Edit > Dictate Here
 #: (Ctrl+F11) in public Quill Cast and Quill Radio builds (only QUILL Transcribe
-#: answers it, so ``dictate_here_ui`` hid it until now), and lists it on every
-#: QuillVille menu, the tray menus and the companion-install offer. It goes last
-#: in ``QUILLVILLE_APP_ORDER``, so no row anybody has learned changes key.
+#: answers it, so ``dictate_here_ui`` hid it until now), and lists it in the
+#: companion-install offer. (The QuillVille menu and the trays' "Open <app>"
+#: rows, which listed every released app, were removed on 2026-12-01.)
 RELEASED_APPS: frozenset[str] = frozenset(
     item.key for item in PRODUCTS if item.released and item.key in _APPS
 )
@@ -160,7 +160,7 @@ def build_launch_argv(app_key: str) -> list[str] | None:
 #: its child a log to write to; a sibling started from here is detached with no
 #: stderr at all, and with nowhere to write the interpreter refuses to start
 #: (exit 1, before any QUILL code). That is why Open Quill Radio from Quill
-#: Weather's tray did nothing (2026-12-01). The ``QUILL_PRODUCT_*`` names are this
+#: Weather's tray (since removed) did nothing (2026-12-01). The ``QUILL_PRODUCT_*`` names are this
 #: app's identity, not the sibling's.
 _NOT_INHERITED: tuple[str, ...] = (
     "PYTHONFAULTHANDLER",

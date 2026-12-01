@@ -52,7 +52,7 @@ ships — never batched, never only in QUILL's files:
   user-visible, its `docs/` user guide / release notes / PRD.
 - A change to QUILL proper is documented in the repo-root `CHANGELOG.md`,
   `docs/release notes/release<X>.md`, the user guide, and the PRD.
-- A **shared** change (announcement service, QuillVille menu, tray hotkeys,
+- A **shared** change (announcement service, tray hotkeys,
   self-update, dialog conventions) is documented in QUILL's files **and**
   gets a matching entry in every affected app's changelog — an app's user must be
   able to learn everything about their app from that app's own docs.

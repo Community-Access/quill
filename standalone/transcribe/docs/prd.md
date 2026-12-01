@@ -9,12 +9,11 @@ builds leave GLOW out. See the PyMuPDF licensing record and Licences and
 Notices.
 
 Version 1.0.0. Status, 2026-11-09: implemented, going out as a public beta
-(the first public release). In `RELEASED_APPS` from 2026-10-16, so every public QuillVille menu,
-tray menu and companion-install offer lists it, and Quill Cast's and Quill
-Radio's Edit > Dictate Here shows in public builds. Its own QuillVille menu is
-five rows (QUILL, Quill Radio, Quill Weather, Quill Converter, Quill Inkwell on
-Ctrl+Alt+Shift+F7 to F11); it is last in `QUILLVILLE_APP_ORDER`, so no other
-app's row changes key. A release blocker remains: the screen-reader pass in
+(the first public release). In `RELEASED_APPS` from 2026-10-16, so every public
+companion-install offer lists it, and Quill Cast's and Quill Radio's Edit >
+Dictate Here shows in public builds. It has no QuillVille menu: the family's
+menu and tray rows that opened the other apps (with the Ctrl+Alt+Shift+F7 to
+F11 keys) were removed from every app on 2026-12-01. A release blocker remains: the screen-reader pass in
 Outlook, Word, Notepad and the browsers (`docs/qa/screen-reader-checks-2026-10.md`).
 
 The full product requirements are in the repository at

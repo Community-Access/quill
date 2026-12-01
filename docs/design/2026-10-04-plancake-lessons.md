@@ -28,7 +28,7 @@ on 2026-10-04 (`quill/core/keymap.py`, `quill/core/lite/commands.py`,
 every key proposed was checked free in both `DEFAULT_KEYMAP` (with
 `DEFAULT_ALIASES`) and QUILL Lite's command table, and against the dynamic
 rows those tables do not show (Recent Documents on Alt+Shift+1 to 9, the
-QuillVille launchers on Ctrl+Alt+Shift+F7 to F12).
+QuillVille launchers on Ctrl+Alt+Shift+F7 to F12, removed 2026-12-01).
 
 ## What PlanCake does well for a screen-reader user
 

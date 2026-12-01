@@ -907,8 +907,8 @@ Ask for the Sleep Timer and Favourite This Station by name, or use their keys.
 
 The main window's menu bar, from left to right, is **Station** (Alt+S),
 **Edit** (Alt+E), **View** (Alt+V), **Playback** (Alt+P), **Audio** (Alt+A),
-**Video** (Alt+D), **Record** (Alt+P), **Community** (Alt+C), **QuillVille**
-(Alt+Q), **Help** (Alt+H) and **Window** (Alt+W).
+**Video** (Alt+D), **Record** (Alt+P), **Community** (Alt+C), **Help**
+(Alt+H) and **Window** (Alt+W).
 
 Every menu item shows its own key, and if you change a key, the menu shows
 yours. This section lists every item in menu order with the key it comes with.
@@ -1166,36 +1166,6 @@ See Chapter 8, Recording.
 See Chapter 12, The ACB Media schedule and reminders, and Chapter 13, The
 Community menu.
 
-#### QuillVille menu (Alt+Q)
-
-This menu opens the other apps in the family. Every row has its own letter, so
-**Alt+Q and then one letter** opens an app. That is two single key presses,
-with nothing held down:
-
-- **Open QUILL**: Alt+Q, then Q (or Ctrl+Alt+Shift+F7)
-- **Open Quill Weather**: Alt+Q, then W (or Ctrl+Alt+Shift+F8)
-- **Open Quill Converter**: Alt+Q, then V (or Ctrl+Alt+Shift+F9)
-- **Open QUILL Transcribe**: Alt+Q, then T (or Ctrl+Alt+Shift+F10). QUILL
-  Transcribe, new in November 2026, types what you say into any program.
-
-QUILL Transcribe is also the app behind **Edit > Dictate Here** (Ctrl+F11),
-which shows in every copy of Quill Radio from its release: see "Dictating a
-search" under Station > Search Stations. For example, press Ctrl+Alt+Shift+F10
-to open QUILL Transcribe and choose a speech model the first time; after that,
-Ctrl+F11 in Search Stations starts it for you. If it is not on your computer
-yet, Quill Radio offers to download it, and nothing is downloaded until you say
-yes. Until 1 November 2026 there is nothing to download yet, so Quill Radio
-says it could not fetch it and offers to open the download page instead.
-
-Each app will keep its letter as more of the family arrives: C for Quill Cast,
-A for Audio Studio. Quill Inkwell is not on Quill Radio's menu; open it from
-QUILL or from the Start menu.
-
-The long keys are only where things start. Each row is a command called
-**QuillVille: Open** and the app's name, and you can give it any key you like
-in **Help > Keyboard Shortcuts...** (Ctrl+Alt+K). See "Keyboard access without
-chords" in Chapter 14.
-
 #### Help menu (Alt+H)
 
 - **Command Palette...** (Ctrl+Shift+P).
@@ -1289,8 +1259,7 @@ opening its window at all.
    live radio), **Mute/Unmute**, **Play Favorite Station...**, **Recently
    Played**, **Record Now** (or **Stop Recording**), **Schedule Recording...**,
    **Recording Settings...**, **Stop All Recordings** (when two or more are
-   running), **Browse Stations...**, **Open QUILL**, **Open Quill Weather**,
-   and **Exit Quill Radio**.
+   running), **Browse Stations...** and **Exit Quill Radio**.
 5. Arrow to one and press **Enter**.
 
 To bring the window back, choose **Show Quill Radio** on this menu, or
@@ -3078,8 +3047,8 @@ the focus is.
   is dictating. Stop it there, then try again." Only one program uses the
   microphone at a time.
 - **QUILL Transcribe is not installed:** you hear "Dictate Here needs QUILL
-  Transcribe, which is not installed with this copy." The QuillVille menu
-  (Alt+Q, then T) offers to get it.
+  Transcribe, which is not installed with this copy." Install QUILL
+  Transcribe, then press Ctrl+F11 again.
 - **QUILL Transcribe is running but does not answer:** you hear "QUILL
   Transcribe is running, and could not be reached." Quit it with Exit QUILL
   Transcribe on its tray menu, then press Ctrl+F11 again to start it fresh.
@@ -3089,7 +3058,7 @@ engine is the one you chose in QUILL Transcribe, and everything you set up
 there applies here too: My Words and Phrases, the command word, the dictation
 commands, the words it must never type, and the field lock. There is nothing
 to set up in Quill Radio. To see or change the engine, open QUILL Transcribe
-(**Ctrl+Alt+Shift+F10** from Quill Radio) and choose Model > Choose Model...
+from the Start menu and choose Model > Choose Model...
 (Ctrl+M in QUILL Transcribe). **Moonshine**, the one it starts with, is built
 in, needs nothing downloaded, is the fastest and punctuates for you, in
 English. **Whisper** is built in too, a little slower, worth trying if
@@ -4883,8 +4852,7 @@ the lines go away.
 ### Weather radio
 
 Weather has an app of its own, **Quill Weather**, with its own guide. Open it
-from the **QuillVille** menu (Ctrl+Alt+Shift+F8). Quill Radio has no Weather
-menu.
+from the Start menu. Quill Radio has no Weather menu.
 
 What stays in Quill Radio is the radio side of weather: the **Weather / NOAA**
 branch of Browse Stations, with every NOAA Weather Radio transmitter that can
@@ -7151,17 +7119,17 @@ at once. That matters on a braille notetaker such as the BrailleNote Evolve,
 and for anyone who finds a three- or four-key combination hard.
 
 - **Every menu is one Alt+letter away, and every item in it has a letter of
-  its own.** Press Alt and the menu's letter, then the item's letter: **Alt+Q,
-  then W** opens Quill Weather; **Alt+S, then B** opens Browse Stations. That
-  is two keys, one after the other. A few items share a letter: press it again
+  its own.** Press Alt and the menu's letter, then the item's letter:
+  **Alt+S, then B** opens Browse Stations. That is two keys, one after the
+  other. A few items share a letter: press it again
   to move to the next item with that letter, and press Enter to choose it. The
   Station menu has more items than there are letters, so four of its items
   have a key but no letter: **Preferences** (Ctrl+comma), **Exit** (Ctrl+Q),
   **Connect to Spotify** (Ctrl+Alt+P) and **Browse Spotify** (Ctrl+Alt+O).
   Every other item has its letter.
 - **You can change any key.** **Help > Keyboard Shortcuts...** (Ctrl+Alt+K)
-  lists every command, including the QuillVille "Open" commands, and you can
-  give any of them a shorter key, or one your notetaker can type. The menus
+  lists every command, and you can give any of them a shorter key, or one your
+  notetaker can type. The menus
   show your key from then on.
 - **The Command Palette** (Ctrl+Shift+P) finds any command when you type part
   of its name and press Enter.
@@ -8780,7 +8748,6 @@ a time.
 - Video menu: Alt+D
 - Record menu: Alt+R
 - Community menu: Alt+C
-- QuillVille menu: Alt+Q
 - Help menu: Alt+H
 - Window menu: Alt+W
 

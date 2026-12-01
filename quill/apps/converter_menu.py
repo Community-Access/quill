@@ -152,15 +152,6 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     # accounts (codex.md Phase 3). A&I, not &AI: Alt+A is the Add Files button.
     host._append_app_ai_menu(bar, "A&I")
 
-    from quill.ui.quillville_menu import build_quillville_menu
-
-    bar.Append(
-        build_quillville_menu(
-            wx, host.frame, host._launch_sibling, exclude="converter", retain=host._keep_menu_ids
-        ),
-        "Q&uillVille",  # V is View; the window's own controls avoid every menu letter
-    )
-
     help_menu = wx.Menu()
     add(help_menu, "&Help for This Window\tF1", host.show_context_help)
     from quill.ui.menu_palette import append_palette_row

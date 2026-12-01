@@ -200,19 +200,6 @@ class WeatherAppFrame(
         # (codex.md Phase 3). A&I, not &AI, as across the family.
         self._append_app_ai_menu(menu_bar, "A&I")
 
-        from quill.ui.quillville_menu import build_quillville_menu
-
-        menu_bar.Append(
-            build_quillville_menu(
-                wx,
-                self.frame,
-                self._launch_sibling,
-                exclude="weather",
-                retain=self._keep_menu_ids,
-            ),
-            "&QuillVille",
-        )
-
         help_menu = wx.Menu()
         # The build ships docs\ next to the exe, but until now nothing opened
         # them: Quill Weather's Help menu offered only Check for Updates and
@@ -350,8 +337,6 @@ class WeatherAppFrame(
             menu.Bind(wx.EVT_MENU, lambda _e: self._toggle_and_refresh(), id=toggle_id)
         self._keep_menu_ids(status_id, center_id, quick_id, toggle_id)
         self._append_weather_tray_places(menu)  # a check mark on each watched place
-        menu.AppendSeparator()
-        self._append_sibling_app_tray_items(menu, exclude="weather")
 
     def _open_center_from_tray(self) -> None:
         self._restore_from_tray()

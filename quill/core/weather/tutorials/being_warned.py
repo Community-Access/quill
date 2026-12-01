@@ -417,7 +417,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "key. The menu holds the monitoring status, Open Weather "
                     "Center, Quick Weather, Start or Stop Monitoring, a Watched "
                     "Places list with a check mark on each place being watched, "
-                    "the other QuillVille apps, Show and Exit."
+                    "Show and Exit."
                 ),
                 keys=("Windows+B", "Shift+F10"),
                 hear="The menu, led by Monitoring: on or Monitoring: off.",
@@ -479,15 +479,14 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
-                title="Open Quill Radio from here",
+                title="Open Quill Radio yourself",
                 body=(
-                    "The QuillVille menu (Open Quill Radio) and the tray menu both "
-                    "list Quill Radio. "
-                    "If it is not installed, Quill Weather offers to download and "
-                    "install it, and asks first."
+                    "Quill Radio is its own app, and Quill Weather has no menu row "
+                    "that opens it. Open it from the Start menu or its desktop "
+                    "shortcut. If it is already running, Ctrl+Alt+Shift+R shows it "
+                    "from anywhere in Windows."
                 ),
-                keys=("Alt+Q",),
-                hear="The other apps, listed by name.",
+                hear="Nothing in Quill Weather. Quill Radio's own window opens.",
             ),
             Step(
                 title="Know it works offline",

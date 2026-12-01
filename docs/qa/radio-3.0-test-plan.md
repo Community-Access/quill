@@ -1220,14 +1220,14 @@ depends on it.
 
 ---
 
-## 15. The QuillVille menu
+## 15. No QuillVille menu
 
-### T-15.1 Who is on the menu
+### T-15.1 The menu is gone
 
-1. Open the **QuillVille** menu.
-   - **Expect:** **QUILL** and **Quill Weather**.
-2. Look for Inkwell.
-   - **Expect:** **not there** -- deliberately off Radio's menu for 3.0.
+1. Press **Alt** and arrow across the menu bar.
+   - **Expect:** no **QuillVille** menu (removed 2026-12-01).
+2. Open the tray icon's menu.
+   - **Expect:** no row that opens another app.
 
 ---
 

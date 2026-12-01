@@ -202,7 +202,7 @@ Tab order, top to bottom, with each control's access key:
 - **AI** -- a read-only line saying which AI is in use. Press Enter on it to
   open Choose Your AI. See [Chapter 8](#chapter-8-asking-the-ai).
 
-The menu bar is File, Queue, View, Convert, AI, QuillVille, Help and Window, and
+The menu bar is File, Queue, View, Convert, AI, Help and Window, and
 no control on the window uses a menu's letter, so Alt+F always opens the File
 menu and Alt+I the AI menu.
 
@@ -1830,20 +1830,9 @@ every key in a read-only window you can arrow through.
 | Next window, previous window | Ctrl+Tab, Ctrl+Shift+Tab |
 | Go to window 1 to 9 | Ctrl+1 to Ctrl+9 |
 
-The **QuillVille** menu (Alt+U) opens the other released apps in the family --
-QUILL, Quill Radio, Quill Weather, Quill Inkwell and QUILL Transcribe. Each
-item has an access letter, so Alt+U and then Q, R, W, I or T opens that app
-with nothing held down, and each shows its key, which you can see in Keyboard
-Shortcuts: Ctrl+Alt+Shift+F7 to F11, in that order. QUILL Transcribe,
-new in November 2026, types what you say into any program, so, for
-example, you can press Alt+U, T to open it and then dictate the new name of a
-converted file into Windows Explorer. If an app is not on your computer yet,
-Quill Converter offers to download it, and nothing is downloaded until you say
-yes.
-
 Quill Converter changes recordings from one format to another; it does not
 listen to them or write down what is said, and it has no speech engine of its
-own. To turn a recording into text, open QUILL Transcribe (Alt+U, then T) and
+own. To turn a recording into text, open QUILL Transcribe from the Start menu and
 choose Transcribe a Recording... on its File menu (Shift+F5 in QUILL
 Transcribe), or in QUILL choose Transcribe Audio or Video (Offline)... under
 Tools, then Speech. Both can do the work entirely on your own computer, with

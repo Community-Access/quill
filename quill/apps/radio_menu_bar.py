@@ -476,8 +476,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         self._sort_item_ids = [wx.NewIdRef() for _ in _FAVORITES_SORT_VALUES]
         # F-keys, not digits (2026-08-17): Ctrl+Alt+Shift+4/5/6 are the
         # quick-play favorites' chords (radio.play_favorite_4..6), which these
-        # literals were silently fighting — see SIBLING_APP_ACCELERATORS for
-        # the twin conflict and how it was found.
+        # literals were silently fighting (the menu-accelerator gate found it).
         sort_accels = (
             "\tCtrl+Alt+Shift+F4",
             "\tCtrl+Alt+Shift+F5",
@@ -539,31 +538,13 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         # Insert, not Append: View cannot be *built* until here (Text Size needs the
         # font scale later setup resolves). Index 2: &Edit is already at 1.
         menu_bar.Insert(2, view_menu, "&View")
-        from quill.ui.quillville_menu import build_quillville_menu
-
-        menu_bar.Append(
-            build_quillville_menu(
-                wx,
-                self.frame,
-                self._launch_sibling,
-                exclude="radio",
-                retain=self._keep_menu_ids,
-                # Quill Inkwell is deliberately off Quill Radio's menu for 3.0.
-                # It is released elsewhere in the family; a listener opening a
-                # radio app has no reason to be offered a text expander, and a
-                # menu item that opens one is a promise this release did not
-                # mean to make.
-                also_exclude=("inkwell",),
-            ),
-            "&QuillVille",
-        )
         # Quillins is held back from the public build for now: the menu appears
         # only in a developer build (QUILL_DEV_BUILD=1), via the unreleased
         # future.quillins_menu flag. The Quillin host itself is untouched --
         # bundled Quillins still load and still contribute -- this hides only the
         # top-level menu, so nothing a Quillin provides stops working.
         if self.features.is_enabled("future.quillins_menu"):
-            menu_bar.Append(self._build_quillins_menu(), "Quilli&ns")  # Alt+Q is QuillVille
+            menu_bar.Append(self._build_quillins_menu(), "Quilli&ns")  # N, as it has always been
         menu_bar.Append(help_menu, "&Help")
 
         from quill.apps.radio_menu_finish import install_menu_bar

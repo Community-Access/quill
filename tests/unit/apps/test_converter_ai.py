@@ -131,11 +131,11 @@ def _menu(frame, name: str):
     return bar.GetMenu(bar.FindMenu(name))
 
 
-def test_the_ai_menu_sits_before_quillville_on_the_fallback_keys(converter) -> None:
+def test_the_ai_menu_sits_before_help_on_the_fallback_keys(converter) -> None:
     bar = converter.frame.GetMenuBar()
     titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
     assert titles.index("A&I") == titles.index("&Convert") + 1
-    assert titles.index("A&I") + 1 == titles.index("Q&uillVille")
+    assert titles.index("A&I") + 1 == titles.index("&Help")
     labels = [
         i.GetItemLabel() for i in _menu(converter, "AI").GetMenuItems() if not i.IsSeparator()
     ]

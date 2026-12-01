@@ -54,7 +54,7 @@ def _check(host: Any, menu: Any, label: str, checked: bool, handler: Callable[[b
 
 
 def build_menu_bar(host: Any, *, title: str, version: str) -> None:
-    """File, Dictation, Model, Options, AI, QuillVille, Help."""
+    """File, Dictation, Model, Options, AI, Help."""
     bar = wx.MenuBar()
 
     shared: dict[str, Any] = {}  # method -> menu id, for the 1.0 keys (rule 5)
@@ -182,15 +182,6 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     # Ask, Which AI, Choose Your AI and the accounts (codex.md Phase 3).
     host._append_transcribe_ai_menu(bar)
-
-    from quill.ui.quillville_menu import build_quillville_menu
-
-    bar.Append(
-        build_quillville_menu(
-            wx, host.frame, host._launch_sibling, exclude="transcribe", retain=host._keep_menu_ids
-        ),
-        "&QuillVille",
-    )
 
     help_menu = wx.Menu()
     _add(host, help_menu, "User &Guide\tCtrl+F1", host.open_user_guide)
