@@ -431,7 +431,6 @@ class ImageCaptureMixin:
             )
             if cancelled:
                 self._set_status("Image description cancelled")
-                self._announce("Image description cancelled")
                 if fallback_description is None:
                     return
                 outcome = (fallback_description, None)

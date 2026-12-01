@@ -227,8 +227,7 @@ class SshEditingMixin:
                 message = f"Uploaded to {remote_path} (backup {Path(str(backup)).name})"
             else:
                 message = f"Uploaded to {remote_path}"
-            self._set_status(message)
-            self._announce(message)
+            self._set_status(message)  # speaks as well
 
         self._announce(f"Uploading to {remote_path}")
         self._run_background_task(f"Uploading to {remote_path}", work, uploaded)

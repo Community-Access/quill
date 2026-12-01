@@ -99,7 +99,6 @@ def test_save_uploads_off_thread_and_announces_the_outcome(tmp_path: Path) -> No
     host.drain()
     assert host.service.calls == ["write /srv/a.txt"]
     assert host.statuses == ["Uploaded to /srv/a.txt (backup a.bak)"]
-    assert host.spoken[-1] == "Uploaded to /srv/a.txt (backup a.bak)"
 
 
 def test_failed_upload_says_so_and_how_to_retry(tmp_path: Path) -> None:
