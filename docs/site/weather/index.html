@@ -16,7 +16,7 @@
       <nav class="site" aria-label="Primary">
         <ul>
           <li><a href="/">QUILL home</a></li>
-          <li><a href="#downloads">Download Quill Weather</a></li>
+          <li><a href="#downloads">Weather download status</a></li>
           <li><a href="/docs/weather-userguide.html">Weather user guide</a></li>
           <li><a href="/docs/weather-tutorials.html">Weather tutorials</a></li>
           <li><a href="/docs/weather-release-notes.html">Weather release notes</a></li>
@@ -105,22 +105,19 @@ little easier to understand—and the season a little brighter.</p>
 travels to you, your loved ones, and one very hardworking sleigh.</p>
       <section id="downloads" class="quillmas-downloads">
         <h2>Bring Quill Weather along</h2>
-        <p>Quill Weather 3.0.0 is free for 64-bit Windows 10 and later. Choose the installer for a Start menu entry, or the portable ZIP to keep your settings and places in its own folder.</p>
+        <p><strong>Downloads are temporarily paused while a corrected 3.0.0 build is prepared and checked.</strong> The previous build is unavailable. We will restore the installer and portable ZIP links when the replacement is ready.</p>
         <div class="cta">
-          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Setup-Shared-3.0.0.exe">Download the Quill Weather 3.0.0 installer (295 MiB)</a>
-          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Portable-3.0.0.zip">Download the Quill Weather 3.0.0 portable ZIP (113 MiB)</a>
           <a class="btn secondary" href="/docs/weather-userguide.html">Read the Weather user guide</a>
         </div>
         <p>Both editions are digitally signed. The installer includes its shared runtime and adds a Start menu entry. For the portable edition, extract the ZIP completely, open the <code>QuillWeather</code> folder, then run <code>QuillWeather.exe</code>. Weather reports and alerts need an internet connection.</p>
-        <p><a href="https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.1">Full GitHub release, SHA-256 checksums, licences and source</a> · <a href="/docs/weather-release-notes.html">Detailed release notes</a> · <a href="/docs/weather-tutorials.html">Guided lessons</a></p>
+        <p><a href="/docs/weather-release-notes.html">Detailed release notes and update status</a> · <a href="/docs/weather-tutorials.html">Guided lessons</a></p>
       </section>
       <section id="updating">
         <h2>Already using Quill Weather?</h2>
-        <p>The earlier downloads were development previews. Keep a backup before upgrading. <strong>Help &gt; Check for Updates</strong> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd>) uses Weather’s signed release list and chooses the installer or portable ZIP to match your copy.</p>
-        <p>The first signed listing of 3.0.0 is on the <strong>Beta update channel</strong>. Existing previews on Dev or Beta can receive it; copies set to Stable can use the direct downloads above while Stable feed promotion awaits its screen-reader sign-off. Open <strong>Help &gt; Release Channel</strong> to see which channel your copy uses.</p>
+        <p><strong>Automatic update offers are being paused until the replacement build is ready.</strong> A real 2.2.0 portable test downloaded the installer, requested administrator permission and hid Weather in the tray instead of exiting. Do not apply that Setup download to a portable copy. If an older updater displays a Windows administrator prompt, cancel it.</p>
+        <p>The 3.0.0 build 1 update exit path can also hide to the tray. The replacement build will include the deliberate Exit fix. Keep a backup of your current copy and its actual settings location. Follow the <a href="https://github.com/Community-Access/quill/issues/3964">family update issue</a> for the remaining verification.</p>
         <p><strong>November 28 and 29 preview exception:</strong> if your Windows user name or Weather folder contains accented or other non-English characters, update manually using the steps below. Those previews predate the UTF-8 folder-name fix; the November 30 preview includes it. Avoid starting several updates at once, and close Weather before manually replacing files.</p>
-        <p><strong>Installed copy:</strong> close Weather, then run the 3.0.0 installer over your existing installation. Keep the same installation location.</p>
-        <p><strong>Portable copy:</strong> close Weather and back up its whole folder, including <code>data</code>. Extract 3.0.0 into a new folder, then copy your existing <code>data</code> folder into the new <code>QuillWeather</code> folder before starting it. Keep your old copy until you have checked your places, settings and alert choices.</p>
+        <p>Once the replacement is available, older copies will need a one-time manual update: use <strong>File &gt; Exit</strong> to quit completely, then use the installer for an installed copy or the ZIP for a portable copy. Preserve settings and saved places and check them before discarding the old copy. The current installer defaults to per-user installation without administrator rights; the unnecessary UAC request came from the older helper.</p>
         <p>Quill Weather and Quill Radio update independently. For help, use <strong>Help &gt; Get Help from Support</strong> in Weather or email <a href="mailto:support@community-access.org">support@community-access.org</a>.</p>
       </section>
     </article>

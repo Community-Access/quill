@@ -27,6 +27,24 @@ yaml = pytest.importorskip("yaml")
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOWS = REPO / ".github" / "workflows"
 
+
+def test_pausing_update_offers_uses_only_the_protected_signing_job() -> None:
+    workflow = _load("release-feeds.yml")
+    assert workflow["env"]["PAUSE_APP"] == "${{ inputs.pause_app }}"
+    assert "environment" not in workflow["jobs"]["preflight"]
+    signing = workflow["jobs"]["sign"]
+    assert signing["environment"] == "release-feed-signing"
+    step = next(
+        s for s in signing["steps"] if s.get("name", "").startswith("Withdraw update offers")
+    )
+    assert step["if"] == "${{ inputs.pause_app != '' }}"
+    assert step["env"]["QUILL_FEED_SIGNING_KEY"] == "${{ secrets.QUILL_FEED_SIGNING_KEY }}"
+    assert 'os.environ["PAUSE_APP"]' in step["run"]
+    assert "revoke(feed, release.version" in step["run"]
+    assert "${{" not in step["run"]
+    assert "QUILL_FEED_SIGNING_KEY" not in str(workflow["jobs"]["preflight"])
+
+
 #: The secrets these workflows may name: Cast's Podcast Index credentials, plus
 #: the feed seed in protected signing jobs. No personal token: Dev builds are
 #: published to this repository with the workflow's own token.
