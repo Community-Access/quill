@@ -1,0 +1,35 @@
+/* QUILLMas: a winter-night cover, followed by a quiet reading page. */
+/* Against #102c3b: white 14.53:1, #ffdfa0 11.29:1, gold #d5ab52 6.76:1. */
+.quillmas-hero {
+  background: #102c3b;
+  color: #ffffff;
+  border-bottom: 0.4rem solid #d5ab52;
+}
+.quillmas-hero-inner {
+  padding-block: clamp(3rem, 8vw, 6rem);
+  background-image: radial-gradient(circle at 85% 24%, #d5ab52 0 0.16rem, transparent 0.19rem),
+                    radial-gradient(circle at 70% 63%, #d5ab52 0 0.11rem, transparent 0.14rem);
+}
+.quillmas-kicker {
+  color: #ffdfa0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.quillmas-hero h1 {
+  max-width: 20ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.4rem, 6vw, 4.7rem);
+  line-height: 1.08;
+}
+.quillmas-lede { max-width: 35rem; font-size: 1.2rem; }
+.quillmas-jump { color: #ffdfa0; font-weight: 700; }
+.quillmas-jump:focus-visible { outline: 3px solid #ffdfa0; outline-offset: 4px; }
+.quillmas-story { max-width: 52rem; padding-block: 3rem 5rem; }
+.quillmas-story p { line-height: 1.7; }
+.quillmas-story h2 { margin-top: 3rem; }
+.quillmas-downloads { border-top: 2px solid var(--border-strong); margin-top: 3rem; }
+@media (forced-colors: active) {
+  .quillmas-hero { border-bottom-color: CanvasText; }
+  .quillmas-jump:focus-visible { outline-color: Highlight; }
+}
