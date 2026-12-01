@@ -140,10 +140,10 @@ if (-not (Test-Path (Join-Path $appDir "pythonw.exe"))) {
 }
 
 # -- code signing (payload) ---------------------------------------------------
-# Sign every exe/dll in the shared runtime and the portable app BEFORE they are
-# zipped or embedded in the installer. Opt-in via -Sign / QUILL_SIGN; else no-op.
+# Sign the shared runtime, portable app and separate installer launcher before
+# packaging. Opt-in via -Sign / QUILL_SIGN; otherwise this is a no-op.
 $signer = Join-Path $QuillRepo "scripts\code_signing.py"
-& $Python $signer sign-build $sharedRuntimeDist $appDir --label "weather payload"
+& $Python $signer sign-build $sharedRuntimeDist $appDir (Join-Path $repoRoot "dist\QuillWeather-installer\QuillWeather.exe") --label "weather payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
 # Give the portable copy the version that the updater expects, including Dev
