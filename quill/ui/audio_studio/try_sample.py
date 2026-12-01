@@ -376,6 +376,8 @@ class SampleControls:
             self._say(str(_("No sample: the voice engine is not installed.")))
             return
         parent = Path(req.temp_folder) if req.temp_folder.strip() else None
+        if parent is not None and not parent.is_dir():
+            parent = None  # a removed drive or deleted folder: use the system temp
         folder = Path(tempfile.mkdtemp(prefix="quill-studio-sample-", dir=parent))
         self._folders.append(folder)
         stop = threading.Event()

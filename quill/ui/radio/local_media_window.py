@@ -447,7 +447,7 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
         rows = []
         for verb, label in menus.ITEM_POPUP:
             if verb == "play" and is_playing:
-                rows.append(("play", "St&op"))
+                rows.append(("play", "Sto&p"))
                 continue
             if verb == "pause" and not is_playing:
                 continue
@@ -541,6 +541,7 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
             )
 
     def _teardown(self) -> None:
+        self._torn_down = True
         self._timer.Stop()
         ui.unregister_window(self._host, self)
 

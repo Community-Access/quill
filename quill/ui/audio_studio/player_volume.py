@@ -74,7 +74,9 @@ class PlayerVolumeMixin:
         command so an earcon/announcement is clearly audible over the book
         without pausing or losing the user's place.
         """
-        if self._engine is None:
+        if self._engine is None or self._muted:
+            # A muted player is already quieter than the duck level; raising
+            # the engine to 20 percent would un-mute it behind the listener.
             return
         self._duck_saved = int(self._volume.GetValue())
         self._engine.set_volume(min(self._duck_saved, max(0, int(level_percent))))

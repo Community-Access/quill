@@ -79,7 +79,7 @@ class RadioStatsDialog:
             "about your listening ever leaves this computer either way."
         )
         clear_btn.SetName("Remove every listening session Quill Radio has recorded")
-        close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "C&lose")
+        close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
         for widget in (copy_btn, export_btn, clear_btn):
             buttons.Add(widget, 0, wx.RIGHT, 6)
         buttons.AddStretchSpacer()

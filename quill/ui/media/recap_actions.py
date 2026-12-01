@@ -98,24 +98,34 @@ def _clip_audio(audio_path: str, start_ms: int, duration_ms: int) -> str:
     span_ms = duration_ms if duration_ms > 0 else 300_000
     # Cap at five minutes so transcription stays quick.
     dur_s = min(max(1_000, int(span_ms)) / 1000.0, 300.0)
-    run_subprocess_safely(
-        [
-            ffmpeg,
-            "-y",
-            "-ss",
-            f"{start_s:.3f}",
-            "-t",
-            f"{dur_s:.3f}",
-            "-i",
-            str(audio_path),
-            "-ac",
-            "1",
-            "-ar",
-            "16000",
-            out,
-        ],
-        timeout_seconds=180.0,
-    )
+    try:
+        result = run_subprocess_safely(
+            [
+                ffmpeg,
+                "-y",
+                "-ss",
+                f"{start_s:.3f}",
+                "-t",
+                f"{dur_s:.3f}",
+                "-i",
+                str(audio_path),
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                out,
+            ],
+            timeout_seconds=180.0,
+        )
+        if result.returncode != 0 or os.path.getsize(out) == 0:
+            raise RuntimeError("ffmpeg could not make an audio clip to transcribe.")
+    except BaseException:
+        # A timeout, a launch failure or a failed run must not leak the file.
+        try:
+            os.remove(out)
+        except OSError:
+            pass
+        raise
     return out
 
 

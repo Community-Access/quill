@@ -21,6 +21,17 @@ from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
 
+def with_book_suffix(path: Path, fmt: str) -> Path:
+    """*path* ending in ``.fmt``, replacing only a suffix that is a book format.
+
+    ``Path.with_suffix`` treats the tail of ``Volume 1.5`` as an extension and
+    turned it into ``Volume 1.m4b``; any other dot is part of the name.
+    """
+    if path.suffix.lstrip(".").lower() in BOOK_FORMATS:
+        return path.with_suffix(f".{fmt}")
+    return path.with_name(f"{path.name}.{fmt}")
+
+
 class BookPage(BookLookupMixin, StudioPage):
     """The book: tags, cover, format, mastering, and the review step.
 
@@ -290,7 +301,7 @@ class BookPage(BookLookupMixin, StudioPage):
         path = Path(text)
         if not path.name:
             return
-        self.output.SetValue(str(path.with_suffix(f".{self.current_format()}")))
+        self.output.SetValue(str(with_book_suffix(path, self.current_format())))
 
     def _on_browse_cover(self, _evt: wx.Event) -> None:
         with wx.FileDialog(
@@ -311,7 +322,7 @@ class BookPage(BookLookupMixin, StudioPage):
             style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
         ) as dlg:
             if dlg.ShowModal() == wx.ID_OK:  # GATE-42-OK: native file picker
-                self.output.SetValue(str(Path(dlg.GetPath()).with_suffix(f".{fmt}")))
+                self.output.SetValue(str(with_book_suffix(Path(dlg.GetPath()), fmt)))
 
     def collect(self, req: BatchSpeechRequest) -> None:
         req.make_book = True if self._forced else self.make_book.GetValue()

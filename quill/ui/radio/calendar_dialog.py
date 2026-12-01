@@ -291,7 +291,7 @@ class _CalendarWindow:
                 "is on when it is reached, which is why the label says channel.",
             ),
             (calendar_actions.COPY, "&Copy Details", "Copies what, when and where, as text."),
-            (calendar_actions.DETAILS, "&Show Notes...", "Reads this programme's description."),
+            (calendar_actions.DETAILS, "Show N&otes...", "Reads this programme's description."),
         ):
             button = wx.Button(self.dialog, label=label)
             button.SetHelpText(help_text)
@@ -318,7 +318,7 @@ class _CalendarWindow:
             button.Bind(wx.EVT_BUTTON, lambda _e, h=handler: h())
             row.Add(button, 0, wx.RIGHT, 4)
 
-        self._close_btn = self._wx.Button(self.dialog, self._wx.ID_CLOSE, label="Cl&ose")
+        self._close_btn = self._wx.Button(self.dialog, self._wx.ID_CLOSE, label="Close")
         self._close_btn.SetHelpText("Closes the schedule. Reminders you set stay set.")
         self._close_btn.Bind(self._wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))
         row.Add(self._close_btn, 0)

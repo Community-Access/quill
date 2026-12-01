@@ -212,7 +212,8 @@ class PlayQueueDialog:
             settings.queue_group_mode = mode
             self._on_library_changed()
         self._reload()
-        self._list.SetSelection(0)
+        if self._list.GetCount():
+            self._list.SetSelection(0)
         groups = len([row for row in self._rows if row[0] is None])
         if mode == "none":
             self._announce(f"{len(self._library.queue)} episodes, ungrouped.")
@@ -486,7 +487,29 @@ class PlayQueueDialog:
         counted = Counted(done=removed, _eligible=len(indexes))
         self._announce(counted.sentence("Removed", noun="episode"))
 
+    def _confirm_clear(self, question: str) -> bool:
+        """One key press must not empty a carefully ordered queue."""
+        from quill.ui.dialog_contract import show_message_box
+
+        answer = show_message_box(
+            question,
+            "Clear the Play Queue",
+            self._wx.YES_NO | self._wx.NO_DEFAULT | self._wx.ICON_QUESTION,
+            self.dialog,
+            announce=self._announce,
+        )
+        return bool(answer == self._wx.YES)
+
     def _on_clear(self) -> None:
+        from quill.core.podcasts import quick_plays
+
+        question = quick_plays.clear_queue_confirm(self._library)
+        if not question:
+            self._announce("The queue is already empty.")
+            return
+        if not self._confirm_clear(question):
+            self._announce("The queue was left as it was.")
+            return
         removed = queue_ops.clear_queue(self._library)
         self._marked_index = None
         self._on_library_changed()

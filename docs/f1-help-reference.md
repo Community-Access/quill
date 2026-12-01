@@ -421,8 +421,6 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 - `dismiss_btn`: Forgets the highlighted reminder. It does not cancel a recording: a recording is cancelled in Schedule Recording, where it was made.
 - `open_btn`: Opens whatever the highlighted row is about.
 - `close_btn`: Closes Upcoming. Nothing is changed.
-- `snooze_btn`: Not available: a scheduled recording has a start time to keep.
-- `dismiss_btn`: Not available: cancel a recording in Schedule Recording, where it was made.
 #### VideoWindow (`quill/ui/radio/video_window.py`)
 
 - `self._status`: A read-on-demand status line -- it never announces itself. Arrow through it for the title, position, chapter and audio track.

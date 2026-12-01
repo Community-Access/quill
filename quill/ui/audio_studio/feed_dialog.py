@@ -183,6 +183,9 @@ class FolderFeedDialog(wx.Dialog):
             self._on_pick_episode()
 
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL)
+        # Close, Escape and the title-bar X all arrive as an ID_CANCEL button
+        # event; save the show settings first, then let the dialog end.
+        self.Bind(wx.EVT_BUTTON, self._on_close_button, id=wx.ID_CANCEL)
         self.SetMinSize(dip_size(self, 680, 560))
         self.SetSizer(root)
         self.Fit()
@@ -251,11 +254,25 @@ class FolderFeedDialog(wx.Dialog):
         self._refresh_episode_list()
         self._save()
 
-    def _save(self) -> None:
+    def _save(self) -> bool:
+        """Save the show settings to the folder; say so when that fails."""
         try:
             save_feed_config(self._folder, self.collect_config())
-        except OSError:
-            pass  # a read-only folder still gets its one-off feed written below
+        except OSError as exc:
+            self._message(
+                _(
+                    "The show settings could not be saved to this folder, so they will be"
+                    " lost when you close this window: {error}"
+                ).format(error=exc),
+                error=True,
+            )
+            return False
+        return True
+
+    def _on_close_button(self, event: wx.CommandEvent) -> None:
+        """Close and Escape keep what was typed, as the window promises."""
+        self._save()
+        event.Skip()
 
     def _on_write_feed(self) -> None:
         config = self.collect_config()
