@@ -253,7 +253,7 @@ def test_3936_quill_weather_menu_says_find_not_listen(weather) -> None:
     noaa = [lbl for lbl in labels if "NOAA Weather Radio Station" in lbl or "Local NOAA" in lbl]
     assert noaa, labels
     assert not any(lbl.startswith("&Listen to your Local NOAA") for lbl in noaa)
-    assert any("Find your &Local NOAA Weather Radio Station" in lbl for lbl in noaa)
+    assert any("Find your Local NOAA Weather &Radio Station" in lbl for lbl in noaa)
 
 
 # -- 3937: Test Alert plays the sound chosen for a severity -------------------------

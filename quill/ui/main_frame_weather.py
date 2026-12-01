@@ -95,7 +95,7 @@ class WeatherMixin(
                 menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
             else:  # no radio engine here: it finds the station and says where to hear it
                 menu.Append(
-                    noaa_listen_id, "Find your &Local NOAA Weather Radio Station\tCtrl+Alt+N"
+                    noaa_listen_id, "Find your Local NOAA Weather &Radio Station\tCtrl+Alt+N"
                 )
             menu.Append(noaa_update_id, "&Update NOAA Weather Radio Directory\tCtrl+Alt+Shift+N")
             self.frame.Bind(
