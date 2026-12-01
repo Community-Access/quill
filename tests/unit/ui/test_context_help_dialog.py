@@ -105,3 +105,22 @@ def test_warm_help_topics_swallows_exceptions(monkeypatch) -> None:
     monkeypatch.setattr(ch_mod, "_renderer", None)
 
     assert ch_mod.warm_help_topics() is False
+
+
+def test_f1_inside_the_help_dialog_does_not_open_another(wx_session_app) -> None:
+    """#2730: the help window owns F1, so the app-wide handler is never bound."""
+    from quill.core.help.renderer import HelpTopic
+    from quill.ui import dialog_contract
+    from quill.ui.context_help import ContextHelpDialog
+
+    calls: list[object] = []
+    dialog_contract.set_context_help_handler(calls.append)
+    dlg = ContextHelpDialog(None, None, HelpTopic("t", "Title", "Body"))
+    try:
+        dialog_contract._install_context_help(dlg)
+        assert not getattr(dlg, "_quill_f1_help_bound", False)
+        assert getattr(dlg, "_quill_owns_f1", False) is True
+    finally:
+        dialog_contract.set_context_help_handler(None)
+        dlg.Destroy()
+    assert calls == []
