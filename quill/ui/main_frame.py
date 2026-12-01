@@ -4745,7 +4745,9 @@ class MainFrame(
             )
         finally:
             stack.pop(dialog)
-        if restore_editor_focus:
+        # #2726: only when no other modal is still open -- otherwise the editor
+        # steals focus from the outer dialog the listener is working in.
+        if restore_editor_focus and not len(stack):
             editor = getattr(self, "editor", None)
             if editor is not None and hasattr(editor, "SetFocus"):
 
