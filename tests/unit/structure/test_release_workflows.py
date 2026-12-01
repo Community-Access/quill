@@ -198,6 +198,30 @@ def test_stable_promotion_waits_for_the_owners_approval() -> None:
         assert "docs/release/promotions.log" in run
 
 
+def test_existing_release_listing_is_public_checked_and_protected() -> None:
+    workflow = _load("release-feeds.yml")
+    assert workflow["env"]["LIST_APP"] == "${{ inputs.list_app }}"
+    assert workflow["env"]["LIST_VERSION"] == "${{ inputs.list_version }}"
+    jobs = workflow["jobs"]
+    assert "environment" not in jobs["preflight"]
+    assert jobs["sign"]["needs"] == "preflight"
+    assert jobs["sign"]["environment"] == "release-feed-signing"
+    for job_name in ("preflight", "sign"):
+        step = next(
+            step
+            for step in jobs[job_name]["steps"]
+            if "scripts/publish_release.py" in step.get("run", "")
+        )
+        assert step["if"] == "${{ inputs.list_version != '' }}"
+        run = step["run"]
+        assert run.index("grep -qx false") < run.index("scripts/publish_release.py")
+        assert '--app "$LIST_APP" --version "$LIST_VERSION"' in run
+        assert "--existing" in run and "--channel beta" in run
+        assert "--keep-superseded" in run and "--no-sign" not in run
+        assert ("--dry-run" in run) == (job_name == "preflight")
+    assert "QUILL_FEED_SIGNING_KEY" not in str(jobs["preflight"])
+
+
 def test_feed_bootstrap_is_main_only_and_verifies_before_opening_a_pr() -> None:
     workflow = _load("release-feeds.yml")
     preflight = workflow["jobs"]["preflight"]
