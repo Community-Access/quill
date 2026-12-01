@@ -6,6 +6,15 @@ Quill Weather watches the sky for you and speaks up when it matters. It is built
 
 The most important change in this release is trust. Quill Weather now tells "there are no alerts" apart from "I could not reach the service", lets you choose which places and which alerts you hear about, and gets alerts for Canada, Norway and most of Europe as well as the United States.
 
+## The weather is the first thing you see
+
+- **The main window is a readable forecast**, with active alerts first, then current conditions and forecasts. Its Location box (Alt+L) switches places without changing your primary place. Ctrl+Page Up and Ctrl+Page Down move between places; F5 refreshes. Places and watch commands live on the menu bar, and Ctrl+Comma opens Settings.
+- **Settings are grouped by task**, including the report, Quick Weather, alerts and sounds. Each group has a spoken name. You can choose to start on the report, in the Weather Center, or in the tray. Quick Weather now gives a result or a plain-language failure, including when Weather is in the tray. App Sounds On is a switch, while App Sounds Play On chooses the sound device.
+- **An alert you have never been told about opens a Weather Alert window**, even if it was issued while Weather was closed or the app is in the tray. The sound plays; the window comes forward with focus in a large read-only field containing the issuer's full text. Previous and Next move between several alerts, Copy takes the whole alert, and Close or Escape dismisses the window without stopping the watch. An alert already told in an earlier session is named in the start summary instead of interrupting you again. Alert Choices, filters, quiet hours and snoozes still apply. Test Alert opens the same window with a clearly marked sample.
+- **Shared reading windows are larger and word-wrapped.** The answer to Ask, F1 help, tutorials, About and update details show more text as you arrow down, and their fields have spoken names.
+- **First-run Ask takes one choice and one sign-in.** Choose Your AI opens when no AI is set up; the recommended model is saved before the first question. Weather's alert watch itself never uses AI.
+- **Starting and returning are reliable.** A second launch brings the running copy forward; one click on the tray icon restores it with focus. A bare US ZIP search lists real postcodes first and names each country. The QuillVille cross-app menu, its open-app shortcuts and the tray's other-app links are gone; feature hand-offs such as NOAA Weather Radio to Quill Radio remain.
+
 ## Alerts you can trust
 
 - **"No alerts" is never confused with "could not reach the service".** If checks keep failing for about ten minutes, Quill Weather says so once, with the time of the last good check, and says once when it recovers. **Weather > Alert Feed Status** (Ctrl+Alt+8) is a report, with Copy, of how the feed is doing for each place you watch.

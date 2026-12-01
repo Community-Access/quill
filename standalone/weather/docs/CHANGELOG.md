@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 **Quill Weather 3.0.0 is the first public release.** The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is no earlier version to update from and nothing here is a change from something you had. This section is the complete record of the app, grouped by what you do with it. Each feature is described once, as it works in 3.0.0; fixes are collected under Fixes at the end.
 
+### Release-day Weather usability and reliability
+
+- The home window now opens on the selected place's readable forecast, with a Location chooser and Places menu. Settings are named groups, Ctrl+Comma opens them, and startup can show the report, Weather Center or tray. Quick Weather returns a spoken result or plain-language failure, including from the tray; App Sounds On is clearly a switch; Exit no longer adds redundant speech.
+- The Weather Alert window opens for a new alert or one issued while Weather was closed that has never been told. It holds the issuer's full text, keeps focus and caret where the reader is, groups simultaneous alerts with Previous and Next, and offers Copy and Close. A previously told active alert is named in the delayed start summary instead. Filters, quiet hours, snoozes and Safe Mode still govern delivery; Test Alert uses the same window.
+- Shared Ask, help, tutorial, About and update reading fields are generously sized, word-wrapped and given spoken names. First-run Ask opens Choose Your AI and saves the recommended model, avoiding the extra sign-in and missing-model error.
+- A second launch returns to the running copy, and a single click on the tray icon restores the window with focus. Bare ZIP searches prefer real US postcodes and identify the country. The cross-app QuillVille menu, open-app keys and tray links to other apps are removed, while feature hand-offs remain.
+
 ### The window is the weather
 
 - **The main window shows the weather.** It opens on a **Weather report** for your primary place: active alerts first, then current conditions and the forecasts, as text you read line by line, with a title and a blank line before each part and one forecast period to a paragraph. A **Location** box (Alt+L) above it switches between your saved places at once, and so do **Ctrl+Page Down** / **Ctrl+Page Up** and **Alt+1** to **Alt+9** from anywhere. When the weather arrives it says one short sentence ("Tucson: 96 degrees Fahrenheit, clear. No alerts."), never the whole report. Looking at a place does not change your primary place; **Places > Make This the Primary Place** (Ctrl+Alt+Shift+Home) does. Every command is on the menu bar, with the place commands in a **Places** menu (Refresh is F5).
