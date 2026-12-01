@@ -273,3 +273,28 @@ def test_a_clip_that_ffmpeg_fails_to_make_is_removed(monkeypatch, tmp_path) -> N
     with pytest.raises(RuntimeError):
         recap_actions._clip_audio("a.mp3", 0, 1000)
     assert not os.path.exists(made[-1])
+
+
+def test_feed_dialog_cancel_button_event_saves_the_show_settings(
+    monkeypatch, tmp_path, wx_session_app
+) -> None:
+    """Close, Escape and the title-bar X reach the real dialog as ID_CANCEL.
+
+    The test above calls the handler directly, so it cannot tell whether the
+    dialog is wired to it; this one builds the dialog and sends the event.
+    """
+    import wx
+
+    from quill.ui.audio_studio import feed_dialog
+
+    saved: list[object] = []
+    monkeypatch.setattr(feed_dialog, "save_feed_config", lambda folder, cfg: saved.append(cfg))
+    dlg = feed_dialog.FolderFeedDialog(None, tmp_path)
+    try:
+        saved.clear()  # building the dialog may save once; only Close is under test
+        event = wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_CANCEL)
+        event.SetEventObject(dlg)
+        dlg.ProcessEvent(event)
+        assert len(saved) == 1
+    finally:
+        dlg.Destroy()
