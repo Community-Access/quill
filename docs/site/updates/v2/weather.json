@@ -2,10 +2,64 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 1,
-  "generated_at": "2026-11-25T06:13:37Z",
-  "expires_at": "2027-02-23T06:13:37Z",
+  "sequence": 2,
+  "generated_at": "2026-12-01T22:29:46Z",
+  "expires_at": "2027-03-01T22:29:46Z",
   "security_floor": "",
-  "channels": {},
-  "releases": []
+  "channels": {
+    "beta": {
+      "current": "3.0.0+1"
+    }
+  },
+  "releases": [
+    {
+      "version": "3.0.0+1",
+      "tag": "quill-weather-v3.0.0-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-01T22:29:46Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-01T22:29:46Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.1",
+      "notes_summary": "# The Twelve Days of QUILLMas: Quill Weather 3.0.0\n\nSomewhere at the North Pole, a very busy elf has just asked a very important question: “Santa, what’s the weather along the way?”\n\nSanta checks his list. The reindeer check their harnesses. And Quill Weather is ready to help everyone listen to the skies.\n\nWelcome to the Twelve Days of QUILLMas, and to **Quill Weather 3.0.0**: a Windows weather companion made with screen reader users in mind. Whether you’re preparing for a trip, checking on family, or wondering whether the snow will arrive before the cookies disappear, the forecast is yours to explore by keyboard, speech, and braille.\n\n## The Twelve Days\n\n**On the first day of QUILLMas**, my forecast came to me: a clear, readable report for the place I call home. Current conditions and forecasts are right there, ready to read at my own pace.\n\n**On the second day**, two places joined the list. Home for me, a loved one’s town for the holidays—and a friendly name for each, so I know whose skies I’m checking.\n\n**On the third day**, I peeked ahead at the hours to come. Will the next few hours bring rain, snow, or a little more time to hang the lights? Quill Weather can help me find out.\n\n**On the fourth day**, the elves planned farther ahead. The Weather Center brings together hourly and period forecasts and a daily outlook of up to 16 days, where available. Plenty to ponder while wrapping presents.\n\n**On the fifth day**, five golden… well, weather details! Choose extra report fields such as wind gusts, dew point, and UV, and put them in the order that makes sense to you. Santa may be especially interested in the wind.\n\n**On the sixth day**, Weather Guardian kept watch over saved places. When monitoring is on, it can announce new official alerts and show the issuing service’s full text. Because even a sleigh with nine very capable reindeer needs good information.\n\n**On the seventh day**, I chose how my watch should work: which places to monitor, which alerts to hear, and whether to use quiet hours or snooze a place. A little peace for the workshop, with the choices in your hands.\n\n**On the eighth day**, the sleigh glanced beyond the horizon. Weather Around Me describes conditions in eight directions and offers a rough guide to what may be approaching. It isn’t radar, but it can give a curious traveler another way to explore the neighborhood.\n\n**On the ninth day**, the night sky joined the festivities. Find the moon’s phase and illumination, along with moonrise and moonset. A little celestial company for a long winter evening.\n\n**On the tenth day**, the workshop opened its weather history book. Explore the weather on a past date, going back as far as 1940, and compare a date with its usual conditions. Was that remembered white Christmas really as snowy as the stories say?\n\n**On the eleventh day**, the watch reached across borders. Official alerts are available for covered places in the United States, Canada, Norway, and much of Europe. If a place has no supported alert service, Quill Weather says so. And if it cannot reach a service, it doesn’t pretend the skies are clear.\n\n**On the twelfth day**, everyone gathered around their favorite way to listen. Quill Weather is designed for keyboard and screen reader use, with readable reports and braille support. Choose the Windows installer or take the portable edition along with its own settings and saved places. There’s built-in help and tutorials when you want a hand getting started.\n\n## A little more holiday magic\n\nNeed a quick answer before heading out? Quick Weather can speak a short report. Want to ask a question about the forecast? Optional AI features are there when you choose to use them; the alert watch itself does not use AI. And if you have Quill Radio, Quill Weather can help you find your local NOAA Weather Radio station in the United States.\n\nWhether your December brings snowflakes, sunshine, rain on the windows, or a desert sunset, we hope Quill Weather makes the sky a littl",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Portable-3.0.0.zip",
+          "size": 118653771,
+          "sha256": "f6c390aa74c6eb3db0398f97b6fcf2fd241a9e894525e34929d99d6516ab6e0b"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Setup-Shared-3.0.0.exe",
+          "size": 309095936,
+          "sha256": "abb9db191691f1951ebd8c6882388d6cdf948e86f7550e1c1aafa71862c13a67"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [],
+      "min_safe_downgrade": "",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    }
+  ]
 }
