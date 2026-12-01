@@ -29,6 +29,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
 from quill.ui.weather import center_follow as follow
+from quill.ui.weather.center_auto_refresh import AutoRefresh
 from quill.ui.weather.center_text import (
     NO_LOCATIONS,
     _alert_detail_text,
@@ -37,6 +38,7 @@ from quill.ui.weather.center_text import (
     _temp_words,
     failed_status,
     local_time_line,
+    status_line,
 )
 
 
@@ -218,7 +220,7 @@ class WeatherCenterDialog:
         set_accessible_name(self._hourly_list, "Hourly forecast, one line per hour")
         self._hourly_list.SetHelpText(
             "Hour-by-hour forecast, one line per hour with time, "
-            "temperature, sky, and wind. Settings chooses how many hours it "
+            "temperature, sky, and chance of rain. Settings chooses how many hours it "
             "covers, up to 48, or turns the section off."
         )
         root.Add(self._hourly_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -302,6 +304,7 @@ class WeatherCenterDialog:
         self._hourly_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_hourly_selected())
         self._daily_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_daily_selected())
         self._refresh_btn.Bind(wx.EVT_BUTTON, lambda _e: self._refresh())
+        self._auto = AutoRefresh(wx, self._win, self._on_auto_refresh)  # Refresh every
         self._add_btn.Bind(wx.EVT_BUTTON, lambda _e: self._add_location())
         self._settings_btn.Bind(wx.EVT_BUTTON, lambda _e: self._open_settings())
 
@@ -342,6 +345,7 @@ class WeatherCenterDialog:
         event.Skip()
 
     def _on_close(self, event: object) -> None:
+        self._auto.stop()
         previous = self._windows.previous_key(self._win)
         self._windows.unregister(self._win)
         self._announce("Exited Weather Center")
@@ -350,8 +354,16 @@ class WeatherCenterDialog:
         if previous:
             self._windows.activate(previous)
 
+    def _restart_auto_refresh(self) -> None:
+        self._auto.restart(self._settings.refresh_minutes, bool(self._store.locations))
+
+    def _on_auto_refresh(self) -> None:
+        if self._current_location() is not None:
+            self._refresh(automatic=True)
+
     def show(self, *, focus_alerts: bool = False) -> None:
         if self._store.locations:
+            self._restart_auto_refresh()
             if self._settings.refresh_on_open:
                 self._refresh()
             if focus_alerts:
@@ -398,12 +410,15 @@ class WeatherCenterDialog:
 
     # -- fetch ------------------------------------------------------------------
 
-    def _refresh(self) -> None:
+    def _refresh(self, *, automatic: bool = False) -> None:
+        """Fetch the report. An *automatic* refresh (the Settings interval) is
+        quiet: it speaks only if what it brings changes what the window says."""
         location = self._current_location()
         if location is None:
             return
-        self._status.SetValue(f"Loading weather for {location.label}...")
-        self._announce(f"Loading weather for {location.label}.")
+        if not automatic:
+            self._status.SetValue(f"Loading weather for {location.label}...")
+            self._announce(f"Loading weather for {location.label}.")
         # Only the newest fetch fills the window; a slow earlier answer must not (FUX-06).
         self._fetch_request = request = getattr(self, "_fetch_request", 0) + 1
 
@@ -417,7 +432,7 @@ class WeatherCenterDialog:
 
         def _landed(result: object) -> None:
             if request == self._fetch_request:
-                self._render_report(location, result)
+                self._render_report(location, result, quiet=automatic)
 
         def _ok(_op: str, result: object) -> None:
             self._wx.CallAfter(_landed, result)
@@ -425,7 +440,12 @@ class WeatherCenterDialog:
         self._task_manager.submit("weather-fetch", _work, on_success=_ok, on_failure=None)
 
     def _render_report(
-        self, location: WeatherLocation, result: object, *, fetched: bool = True
+        self,
+        location: WeatherLocation,
+        result: object,
+        *,
+        fetched: bool = True,
+        quiet: bool = False,
     ) -> None:
         """Show *result*. *fetched* is False for a redraw of the same report
         (after Settings), which says the summary only if what it says changed."""
@@ -434,7 +454,8 @@ class WeatherCenterDialog:
             shown = getattr(self, "_shown_location", ("", ""))[1] if self._report else ""
             said = failed_status(result, checked=self._checked_at, shown_place=shown, place=place)
             self._status.SetValue(said)
-            self._announce(said)
+            if not quiet:
+                self._announce(said)
             return
         if not isinstance(result, WeatherReport):
             return
@@ -482,7 +503,8 @@ class WeatherCenterDialog:
             self, "periods", self._forecast_list, rows, "Forecast unavailable."
         )
         follow.set_text(self._period_detail, _period_detail_text(periods[at]) if periods else "")
-        self._show_field(self._period_detail_label, self._period_detail, bool(periods))
+        shown = bool(periods) and self._settings.show_detailed_forecast
+        self._show_field(self._period_detail_label, self._period_detail, shown)
 
         hourly = result.hourly
         rows = [(h.start or h.time, h.line) for h in hourly]
@@ -497,7 +519,7 @@ class WeatherCenterDialog:
         follow.set_text(self._daily_detail, result.daily[at].line if result.daily else "")
         self._show_field(self._daily_detail_label, self._daily_detail, bool(result.daily))
 
-        self._status.SetValue(self._status_line(result))
+        self._status.SetValue(status_line(result))
         self._surface.Layout()
 
         n = len(alerts)
@@ -519,7 +541,7 @@ class WeatherCenterDialog:
         went = gone_sentence(f"The {before[gone].event}") if gone in before else ""
         speak = ""
         if self._settings.announce_alert_count_on_open and (
-            fetched or said != getattr(self, "_said_summary", None) or went
+            (fetched and not quiet) or said != getattr(self, "_said_summary", None) or went
         ):
             speak = f"{summary} {went}".strip()
         elif went:
@@ -537,20 +559,6 @@ class WeatherCenterDialog:
         so a screen-reader user never lands on an empty read-only box."""
         label.Show(visible)
         field.Show(visible)
-
-    def _status_line(self, report: WeatherReport) -> str:
-        bits = [
-            f"Source: National Weather Service office {report.office}"
-            if report.office
-            else "Source: Open-Meteo forecast"
-        ]
-        if report.forecast_zone:
-            bits.append(f"zone {report.forecast_zone}")
-        if report.current and report.current.station_id:
-            bits.append(f"observed at {report.current.station_id}")
-        for note in report.notes:
-            bits.append(note)
-        return " -- ".join(bits)
 
     # -- selection --------------------------------------------------------------
 
@@ -608,28 +616,19 @@ class WeatherCenterDialog:
         self._report = None
         # A fetch still on its way for the place just removed must not refill.
         self._fetch_request = getattr(self, "_fetch_request", 0) + 1
-        for listbox in (
-            self._alerts_list,
-            self._forecast_list,
-            self._hourly_list,
-            self._daily_list,
-        ):
+        lists = (self._alerts_list, self._forecast_list, self._hourly_list, self._daily_list)
+        details = (self._alert_detail, self._period_detail, self._hourly_detail, self._daily_detail)
+        for listbox in lists:
             listbox.Set([])
-        for box in (
-            self._current,
-            self._alert_detail,
-            self._period_detail,
-            self._hourly_detail,
-            self._daily_detail,
-            self._status,
-        ):
+        for box in (self._current, *details, self._status):
             box.SetValue("")
-        for label_ctrl, field in (
-            (self._alert_detail_label, self._alert_detail),
-            (self._period_detail_label, self._period_detail),
-            (self._hourly_detail_label, self._hourly_detail),
-            (self._daily_detail_label, self._daily_detail),
-        ):
+        labels = (
+            self._alert_detail_label,
+            self._period_detail_label,
+            self._hourly_detail_label,
+            self._daily_detail_label,
+        )
+        for label_ctrl, field in zip(labels, details, strict=True):
             self._show_field(label_ctrl, field, False)
         self._surface.Layout()
         self._announce(f"Removed {label}. {NO_LOCATIONS}")
@@ -663,6 +662,7 @@ class WeatherCenterDialog:
         )
         if dlg.show():
             self._settings = settings_mod.load_settings(self._data_dir)
+            self._restart_auto_refresh()
             if self._report is not None:
                 location = self._current_location() or self._report.location
                 self._render_report(location, self._report, fetched=False)

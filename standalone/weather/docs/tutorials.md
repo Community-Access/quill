@@ -176,7 +176,7 @@ Turn on Weather Monitoring, hear what it says as it starts, and know precisely w
    - Worth knowing: The item is dimmed until the watch is on. Pressed with the watch off you hear: Weather monitoring is not on. Choose Start Weather Monitoring first. Resuming says Resuming weather alert checks and checks at once.
 
 6. **Know the difference between quiet and cannot reach.** Alert Feed Status says whether Quill Weather can reach the alert service for each place, when the last check worked, and the last alerts it was given. A check that failed is never treated as no alerts: if checks keep failing for ten minutes you are told that alerts may be missing, told again every half hour, and told when it recovers. The Alert Feed Status lesson goes through the report.
-   - Keys: Ctrl+Alt+Shift+H
+   - Keys: Ctrl+Alt+8
    - You should hear: A one-sentence state, such as: The alert feed is working. The last successful check was at 3:12 PM, and it found no alerts. Then the report window.
 
 7. **Know that it comes back by itself.** Monitoring keeps running while the window is in the tray, and starts again automatically the next time you launch. Choosing Stop Weather Monitoring is what turns it off for good.
@@ -362,7 +362,7 @@ Use Alert Feed Status to tell the difference between a quiet sky and a watch tha
 *6 steps, about 6 minutes.*
 
 1. **Open Alert Feed Status.** It first says one sentence about the state of the alert feed, then opens a read-only report with Copy and Close buttons. The report is for the places being watched right now.
-   - Keys: Ctrl+Alt+Shift+H
+   - Keys: Ctrl+Alt+8
    - You should hear: A sentence, then the Alert Feed Status window with focus in the report.
 
 2. **Read the one-sentence state.** The feed is working, with the time of the last good check and how many alerts it found; the last check failed and it is trying again; it cannot reach the service so alerts may be missing; it has not checked yet; or network checks are off because of Safe Mode.
