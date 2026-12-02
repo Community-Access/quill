@@ -270,18 +270,17 @@ for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is
 fixed in build 2.</p>
 <p>The November 28, 29 and 30 previews use the same signed feed format
 and can select the matching 3.0.0 installer or portable ZIP with
-<strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U). The first
-signed listing is on Beta: previews on Dev or Beta can receive it;
-copies set to Stable can use the direct downloads while Stable feed
-promotion awaits its screen-reader sign-off. <strong>Help &gt; Release
-Channel</strong> shows your current channel.</p>
+<strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U). Build 2 is
+now listed on Stable and remains available on Beta for preview users.
+<strong>Help &gt; Release Channel</strong> shows your current
+channel.</p>
 <p>The actual updater code shipped in all three previews was checked,
 and its portable data preservation, failed-start rollback and installer
 helper were exercised in disposable folders. Their signed-feed selection
-also passed against the live feed. These isolated checks do not
-establish that the real menu-driven upgrade exits Weather and applies
-successfully. Stable promotion remains held pending a passing
-screen-reader upgrade test.</p>
+also passed against the live feed. Those isolated checks did not
+establish that a real menu-driven upgrade exits Weather and applies
+successfully; the owner later confirmed the screen-reader upgrade test
+passed with JAWS and NVDA and approved promotion to Stable.</p>
 <p><strong>For the November 28 and 29 previews, update manually if your
 Windows user name or Weather folder contains accented or other
 non-English characters.</strong> Their helper predates the UTF-8
