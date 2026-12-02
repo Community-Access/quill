@@ -54,7 +54,15 @@ class WeatherNoaaMixin:
         def _ok(_op: str, result: object) -> None:
             self._wx.CallAfter(self._play_local_noaa_station, result, location.label)
 
-        self._task_manager.submit("weather-noaa-local", _work, on_success=_ok, on_failure=None)
+        def _failed(_op: str, error: BaseException) -> None:
+            self._wx.CallAfter(self._play_local_noaa_station, error, location.label)
+
+        try:
+            self._task_manager.submit(
+                "weather-noaa-local", _work, on_success=_ok, on_failure=_failed
+            )
+        except RuntimeError as error:
+            self._play_local_noaa_station(error, location.label)
 
     def _play_local_noaa_station(self, result: object, location_label: str) -> None:
         if not isinstance(result, RadioStation):
@@ -113,9 +121,18 @@ class WeatherNoaaMixin:
         def _ok(_op: str, result: object) -> None:
             self._wx.CallAfter(self._noaa_radio_directory_updated, result)
 
-        self._task_manager.submit(
-            "weather-noaa-directory-update", _work, on_success=_ok, on_failure=None
-        )
+        def _failed(_op: str, error: BaseException) -> None:
+            self._wx.CallAfter(self._noaa_radio_directory_updated, error)
+
+        try:
+            self._task_manager.submit(
+                "weather-noaa-directory-update",
+                _work,
+                on_success=_ok,
+                on_failure=_failed,
+            )
+        except RuntimeError as error:
+            self._noaa_radio_directory_updated(error)
 
     def _noaa_radio_directory_updated(self, result: object) -> None:
         if isinstance(result, wxindex.RefreshResult):

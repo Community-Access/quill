@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -246,15 +247,21 @@ def report_lines(
 ) -> list[str]:
     """What Weather Now appends: UV, warmer or colder than usual, a severe storm
     outlook and nearby storms. Only what has something to say."""
+    jobs: list[Callable[[], Spoken]] = [
+        lambda: uv_line(location, ctx),
+        lambda: compared_with_usual(location, settings, ctx, report, today=today),
+        lambda: severe_outlook_text(location, ctx, always=False),
+        lambda: storms_text(location, settings, ctx, always=False),
+    ]
+    # These four feeds do not depend on one another.  Their answers are
+    # collected in menu/report order even though the requests overlap.
+    with ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="weather-area") as pool:
+        futures = [pool.submit(work) for work in jobs]
+        spoken = [future.result() for future in futures]
     lines: list[str] = []
-    for spoken in (
-        uv_line(location, ctx),
-        compared_with_usual(location, settings, ctx, report, today=today),
-        severe_outlook_text(location, ctx, always=False),
-        storms_text(location, settings, ctx, always=False),
-    ):
-        if spoken.text:
-            lines.append(spoken.text)
+    for item in spoken:
+        if item.text:
+            lines.append(item.text)
     return lines
 
 

@@ -244,10 +244,33 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-30--release-notes">Quill Weather 3.0 — Release
 Notes</h1>
-<p><em>Version 3.0.0 (build 2). Help &gt; About shows the exact build
+<p><em>Version 3.0.0 (build 3). Help &gt; About shows the exact build
 you have.</em></p>
-<h2 id="build-2-exit-completely-when-applying-an-update">Build 2: exit
-completely when applying an update</h2>
+<h2 id="build-3-responsive-search-reports-and-a-real-status-bar">Build
+3: responsive search, reports and a real status bar</h2>
+<p>Build 3 is the current Stable release. The signed portable and
+installer completed owner screen-reader and live-network testing before
+promotion.</p>
+<ul>
+<li>Five-digit US ZIP searches remain worldwide through OpenStreetMap
+and use a bounded, country-labelled Zippopotam.us fallback when that
+search is empty, times out or fails. Every search and weather worker has
+an explicit failure path, so Searching and Loading cannot remain as the
+final state.</li>
+<li>Independent report requests overlap, and a failed feed remains a
+note on the partial report. A location already known to be outside the
+US skips the National Weather Service point lookup.</li>
+<li>Add Location is first in the Weather menu, after the optional app
+launcher in hosts that share the menu.</li>
+<li>F6 or Shift+F6 enters real Location, Alerts, Monitoring and AI
+status cells. Arrow keys, Home and End move within the row, Enter
+activates a cell, and Escape, F6 or Shift+F6 returns to the prior
+control. The cells add no Tab stops, the AI line is now the AI cell, and
+the native status bar mirrors the row.</li>
+</ul>
+<h2
+id="build-2-exit-completely-when-applying-an-update-previous-stable">Build
+2: exit completely when applying an update (previous Stable)</h2>
 <p>Immediate updates now use the deliberate application Exit action. The
 close-to-tray setting cannot intercept that action, so the update helper
 can wait for a real exit and restart the correct app. The shared fix
@@ -270,10 +293,9 @@ for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is
 fixed in build 2.</p>
 <p>The November 28, 29 and 30 previews use the same signed feed format
 and can select the matching 3.0.0 installer or portable ZIP with
-<strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U). Build 2 is
-now listed on Stable and remains available on Beta for preview users.
-<strong>Help &gt; Release Channel</strong> shows your current
-channel.</p>
+<strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U). Build 3 is
+now listed on Stable. <strong>Help &gt; Release Channel</strong> shows
+your current channel.</p>
 <p>The actual updater code shipped in all three previews was checked,
 and its portable data preservation, failed-start rollback and installer
 helper were exercised in disposable folders. Their signed-feed selection
@@ -297,7 +319,7 @@ folder before starting it. If the older copy used a separate settings
 location, preserve that too; migration from every older layout has not
 been verified. Check your places, settings and alert choices before
 discarding the old copy. Do not run Setup to update a portable copy. <a
-href="https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.2">Downloads,
+href="https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.3">Downloads,
 release notes and checksums</a>.</p>
 <p>Quill Weather watches the sky for you and speaks up when it matters.
 It is built for screen-reader use: every report is plain text you can
