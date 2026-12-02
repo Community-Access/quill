@@ -1,16 +1,24 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.0 (build 1), Quill Weather's first public release. Earlier 2.x and 3.0.0 Dev downloads were development previews. Help > About shows the exact build you have.*
+*Version 3.0.0 (build 2). Help > About shows the exact build you have.*
 
-## Downloads and update offers temporarily paused
+## Build 2: exit completely when applying an update
 
-The previous 3.0.0 build is unavailable while a corrected build is prepared and checked. Download links have been removed and update offers are being paused. Do not apply a previously downloaded Setup executable to a portable copy.
+Immediate updates now use the deliberate application Exit action. The close-to-tray setting cannot intercept that action, so the update helper can wait for a real exit and restart the correct app. The shared fix also applies to the companion apps that use AppShell when they ship a build containing it. Failed staging leaves the app open. The installer and current shared update helper already run without forced administrator elevation for a per-user installation; family regression checks cover that policy.
 
-A real 2.2.0 portable test downloaded the installer, requested administrator permission and hid Weather in the tray instead of exiting. The current 3.0.0 build 1 update exit path can also hide to the tray. The replacement will include the deliberate application Exit fix. A successful download and isolated helper tests do not establish that the real upgrade applied successfully.
+This build cannot repair updater code already running in an older copy. Use the manual steps below to move from 2.2 or 3.0.0 build 1 to build 2. The family tracking issue is [#3964](https://github.com/Community-Access/quill/issues/3964).
 
-Keep a backup of the old copy and its actual settings location. If an older updater displays a Windows administrator prompt, cancel it. The installer itself defaults to per-user installation without administrator rights; the observed unnecessary elevation came from the legacy helper.
+## Updating an older copy
 
-Once the replacement is available, older copies will need a one-time manual update. Use **File > Exit** to quit completely, then use the installer for an installed copy or the ZIP for a portable copy. Preserve settings and saved places and check them before discarding the old copy. Follow the [family update issue](https://github.com/Community-Access/quill/issues/3964) for remaining verification.
+**Update older copies manually.** A real 2.2.0 portable test found that its launcher used an older shared runtime: Check for Updates downloaded the Setup executable, asked for administrator permission and hid Weather in the tray rather than exiting. The download succeeded, but applying the update did not pass. Use the portable ZIP for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is fixed in build 2.
+
+The November 28, 29 and 30 previews use the same signed feed format and can select the matching 3.0.0 installer or portable ZIP with **Help > Check for Updates** (Ctrl+Alt+U). The first signed listing is on Beta: previews on Dev or Beta can receive it; copies set to Stable can use the direct downloads while Stable feed promotion awaits its screen-reader sign-off. **Help > Release Channel** shows your current channel.
+
+The actual updater code shipped in all three previews was checked, and its portable data preservation, failed-start rollback and installer helper were exercised in disposable folders. Their signed-feed selection also passed against the live feed. These isolated checks do not establish that the real menu-driven upgrade exits Weather and applies successfully. Stable promotion remains held pending a passing screen-reader upgrade test.
+
+**For the November 28 and 29 previews, update manually if your Windows user name or Weather folder contains accented or other non-English characters.** Their helper predates the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run one update at a time.
+
+Use **File > Exit** to quit Weather completely before manually updating. For an installed copy, run the new installer over the same installation. The installer defaults to per-user installation without administrator rights; an older updater's forced elevation is not required for that installation. For a portable copy, back up the whole old folder, extract the new ZIP into a new folder, and copy your existing `data` folder into the new `QuillWeather` folder before starting it. If the older copy used a separate settings location, preserve that too; migration from every older layout has not been verified. Check your places, settings and alert choices before discarding the old copy. Do not run Setup to update a portable copy. [Downloads, release notes and checksums](https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.2).
 
 Quill Weather watches the sky for you and speaks up when it matters. It is built for screen-reader use: every report is plain text you can read with the arrow keys, every command has a key and a name in the Command Palette, and everything it says also reaches a braille display.
 

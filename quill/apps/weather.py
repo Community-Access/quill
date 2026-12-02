@@ -40,7 +40,7 @@ _TITLE = "Quill Weather"
 #: version line with Quill Radio, but the two update independently (each
 #: resolves its own release asset), so nothing requires the numbers to agree.
 _VERSION = "3.0.0"
-_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
 _REPO = "Community-Access/quill"
