@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 5,
-  "generated_at": "2026-12-02T21:05:50Z",
-  "expires_at": "2027-03-02T21:05:50Z",
+  "sequence": 6,
+  "generated_at": "2026-12-02T21:09:17Z",
+  "expires_at": "2027-03-02T21:09:17Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.0.0+2"
+      "current": "3.0.0+3"
     },
     "beta": {
       "current": "3.0.0+3"
@@ -19,6 +19,7 @@
       "version": "3.0.0+3",
       "tag": "quill-weather-v3.0.0-build.3",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-02T21:05:50Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-02T21:09:17Z",
+          "by": "promote_release.py",
+          "reason": "Owner tested the signed portable and approved immediate release; build 3 fixes the F6/Tab focus issue."
         }
       ],
       "published_at": "2026-12-02T21:05:50Z",
