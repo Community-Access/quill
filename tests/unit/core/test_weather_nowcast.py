@@ -4,6 +4,7 @@ daylight change, the one request, and a failure said as a failure."""
 from __future__ import annotations
 
 import urllib.error
+from threading import Barrier
 from typing import Any
 
 from quill.core.weather import nowcast, report_extras
@@ -79,6 +80,41 @@ def test_extras_respect_settings_and_say_failures() -> None:
 
     failed = report_extras.gather(location, WeatherSettings(), get=down).lines()
     assert failed and "not the same as no data" in failed[0]
+
+
+def test_nowcast_pollen_and_marine_requests_run_together(monkeypatch) -> None:
+    barrier = Barrier(3, timeout=2)
+    joined: set[str] = set()
+
+    def answer(name: str, value: Any) -> Any:
+        joined.add(name)
+        barrier.wait()
+        return value
+
+    from quill.core.weather.sea_and_pollen import Marine, Pollen
+
+    monkeypatch.setattr(
+        report_extras.nowcast,
+        "fetch",
+        lambda *_a, **_k: answer("nowcast", nowcast.parse(_reply(), unit="F")),
+    )
+    monkeypatch.setattr(
+        report_extras.sea_and_pollen,
+        "fetch_pollen",
+        lambda *_a, **_k: answer("pollen", Pollen({"birch_pollen": 10})),
+    )
+    monkeypatch.setattr(
+        report_extras.sea_and_pollen,
+        "fetch_marine",
+        lambda *_a, **_k: answer("marine", Marine(wave_height_m=1.0)),
+    )
+    report_extras.forget_inland()
+    extras = report_extras.gather(
+        WeatherLocation("Coast", 50.0, 4.0, id="coast"), WeatherSettings()
+    )
+    assert joined == {"nowcast", "pollen", "marine"}
+    assert extras.pollen.startswith("Pollen:")
+    assert extras.marine.startswith("Sea:")
 
 
 def _steps(precip: list[float], *, snow: list[float] | None = None, code: int = 61) -> Any:

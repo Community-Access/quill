@@ -10,6 +10,7 @@ wx-free, strict-typed, HTTPS-only, egress-audited (shares the weather
 from __future__ import annotations
 
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from quill.core.error_codes import CodedError
@@ -282,10 +283,18 @@ def fetch_report(
         "timezone": "auto",
         "forecast_days": days,
     })
-    try:
-        data = get_json(f"https://api.open-meteo.com/v1/forecast?{query}")
-    except HTTP_ERRORS as error:
-        raise OpenMeteoError(f"Could not reach the worldwide forecast service: {error}") from error
+    # The worldwide forecast and its air-quality reading are independent calls.
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="weather-open-meteo") as pool:
+        forecast_future = pool.submit(get_json, f"https://api.open-meteo.com/v1/forecast?{query}")
+        air_future = pool.submit(
+            air_quality, location.latitude, location.longitude, safe_mode=safe_mode
+        )
+        try:
+            data = forecast_future.result()
+        except HTTP_ERRORS as error:
+            raise OpenMeteoError(
+                f"Could not reach the worldwide forecast service: {error}"
+            ) from error
     cur = data.get("current") if isinstance(data, dict) else None
     current: CurrentConditions | None = None
     if isinstance(cur, dict):
@@ -315,12 +324,12 @@ def fetch_report(
         ),
         time_zone=str(data.get("timezone", "")) if isinstance(data, dict) else "",
         notes=[
-            "Worldwide forecast from Open-Meteo. Local watches and warnings are "
-            "shown only for US locations."
+            "Worldwide forecast from Open-Meteo. Active warnings come from the "
+            "alert service that covers this place."
         ],
     )
     try:
-        report.air_quality = air_quality(location.latitude, location.longitude, safe_mode=safe_mode)
+        report.air_quality = air_future.result()
     except OpenMeteoError:
         pass
     return report

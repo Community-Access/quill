@@ -89,6 +89,8 @@ class WeatherHomeMixin:
         self._home_places: list[Any] = []
         self._home_result: Any = None  # the last WeatherReport shown
         self._home_checked: datetime | None = None
+        self._home_text_place = ""
+        self._home_text_is_report = False
         self._home_alerts_at = 0
         self._home_alert_ids: tuple[str, ...] = ()
         self._home_request = 0
@@ -128,6 +130,9 @@ class WeatherHomeMixin:
         self._home_choice.GetParent().Layout()
         self._home_rebuild_place_rows()
         self._home_auto.restart(self._home_settings().refresh_minutes, has_places)
+        refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+        if callable(refresh_status):
+            refresh_status()
         changed = (shown.id if shown else None) != (target.id if target else None)
         if not has_places:
             self._home_result = None
@@ -247,19 +252,47 @@ class WeatherHomeMixin:
         """Fetch the shown place's weather off the UI thread (F5, a switch, the timer)."""
         location = self._home_location()
         if location is None:
+            refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+            if callable(refresh_status):
+                refresh_status()
             if not automatic:
                 self._home_say_no_place()
             return
         if self._safe_mode:
-            self._home_set_text(_SAFE_MODE_TEXT)
+            self._home_set_text(_SAFE_MODE_TEXT, place_id=location.id)
+            refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+            if callable(refresh_status):
+                refresh_status()
             return
         if not automatic and say_place:
             self._announce(f"Getting weather for {location.label}.")  # type: ignore[attr-defined]
-        if self._home_result is None or self._home_result.location.id != location.id:
-            self._home_set_text(f"Getting weather for {location.label}...")
+        result_matches = (
+            self._home_result is not None and self._home_result.location.id == location.id
+        )
+        text_has_result = (
+            getattr(self, "_home_text_is_report", False)
+            and getattr(self, "_home_text_place", "") == location.id
+        )
+        settings = self._home_settings()
+        if result_matches and not text_has_result:
+            from quill.ui.weather import report_text
+
+            composed = report_text.compose(
+                location.label, self._home_result, settings, self._home_checked
+            )
+            self._home_alerts_at = composed.alerts_at
+            self._home_alert_ids = composed.alert_ids
+            self._home_set_text(composed.text, place_id=location.id, is_report=True)
+        elif not result_matches:
+            self._home_set_text(
+                f"Getting weather for {location.label}...",
+                place_id=location.id,
+            )
+        refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+        if callable(refresh_status):
+            refresh_status()
         self._home_request += 1
         request = self._home_request
-        settings = self._home_settings()
         data_dir = self._weather_data_dir()  # type: ignore[attr-defined]
         safe_mode = self._safe_mode
 
@@ -283,8 +316,8 @@ class WeatherHomeMixin:
 
         try:
             self._task_manager.submit("weather-home", _work, on_success=_ok, on_failure=_failed)
-        except RuntimeError:  # shutting down: there is no one left to show it to
-            return
+        except RuntimeError as error:  # the task manager is already shutting down
+            self._home_landed(request, location, error, automatic)
 
     def _home_landed(self, request: int, location: Any, result: object, automatic: bool) -> None:
         """Show *result* if it answers the newest request; say one short sentence."""
@@ -313,6 +346,9 @@ class WeatherHomeMixin:
                 self._home_set_text(said, place_id=location.id)
             if not automatic:
                 self._announce(said)  # type: ignore[attr-defined]
+            refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+            if callable(refresh_status):
+                refresh_status()
             return
         settings = self._home_settings()
         self._home_result = result
@@ -321,7 +357,10 @@ class WeatherHomeMixin:
         alerts_changed = composed.alert_ids != self._home_alert_ids
         self._home_alerts_at = composed.alerts_at
         self._home_alert_ids = composed.alert_ids
-        self._home_set_text(composed.text, place_id=location.id)
+        self._home_set_text(composed.text, place_id=location.id, is_report=True)
+        refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+        if callable(refresh_status):
+            refresh_status()
         if not self.frame.IsShown():
             return  # in the tray the alert watch speaks, not the report
         if automatic and not (alerts_changed and self.frame.IsActive()):
@@ -345,17 +384,23 @@ class WeatherHomeMixin:
             location.label, self._home_result, settings, self._home_checked
         )
         self._home_alerts_at = composed.alerts_at
-        self._home_set_text(composed.text, place_id=location.id)
+        self._home_alert_ids = composed.alert_ids
+        self._home_set_text(composed.text, place_id=location.id, is_report=True)
+        refresh_status = getattr(self, "_refresh_weather_status_cells", None)
+        if callable(refresh_status):
+            refresh_status()
 
-    def _home_set_text(self, text: str, *, place_id: str = "") -> None:
+    def _home_set_text(self, text: str, *, place_id: str = "", is_report: bool = False) -> None:
         """Replace the report. The same place keeps the reader near their place
         in it; another place starts at the top, never mid-line in a new report."""
         box = self._home_report
+        previous_place = getattr(self, "_home_text_place", "")
+        self._home_text_place = place_id
+        self._home_text_is_report = is_report
         if box.GetValue() == text:
             return
-        same = bool(place_id) and place_id == getattr(self, "_home_text_place", "")
+        same = bool(place_id) and place_id == previous_place
         caret = box.GetInsertionPoint() if same else 0
-        self._home_text_place = place_id
         box.SetValue(text)
         caret = min(caret, box.GetLastPosition())
         box.SetInsertionPoint(caret)
@@ -434,7 +479,7 @@ class WeatherHomeMixin:
         if self._home_location() is None:
             return
         if self._safe_mode:
-            self._home_set_text(_SAFE_MODE_TEXT)
+            self._home_set_text(_SAFE_MODE_TEXT, place_id=self._home_location().id)
             return
         self.home_refresh(automatic=not self.frame.IsShown(), say_place=False)
 

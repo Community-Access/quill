@@ -1,12 +1,12 @@
-"""Free, no-account geocoding for QUILL Weather: turn what a user types (a US
-ZIP, or a city and state) into the latitude/longitude the NWS API needs.
+"""Free, no-account geocoding for QUILL Weather.
 
-Uses Zippopotam.us (https://www.zippopotam.us) -- a free, keyless service that
-maps US ZIP codes and city/state pairs to coordinates. NWS itself does not
-geocode addresses (see PRD 7.3), so a separate provider is required; Zippopotam
-is chosen for needing no account, no key, and no commercial terms, matching the
-Radio directory sources already in QUILL. A bare ``lat,lon`` string is parsed
-locally with no network call at all.
+Candidate search stays worldwide through Nominatim/OpenStreetMap, including
+country-labelled postal matches. A five-digit US ZIP also has a short
+Zippopotam.us fallback when Nominatim is empty, times out or fails. The older
+single-result :func:`geocode` entry point uses Zippopotam for US ZIP and
+city/state queries. NWS itself does not geocode addresses (see PRD 7.3), so a
+separate provider is required; a bare ``lat,lon`` string is parsed locally
+with no network call at all.
 
 wx-free, strict-typed, HTTPS-only, egress-audited, Safe-Mode-gated.
 """
@@ -19,11 +19,14 @@ from dataclasses import dataclass
 
 from quill.core.error_codes import CodedError
 from quill.core.weather import zones
-from quill.core.weather._http import HTTP_ERRORS, http_json
+from quill.core.weather._http import HTTP_ERRORS, http_json, request_timeout
 
 _ZIP_RE = re.compile(r"^\s*(\d{5})\s*$")
 _LATLON_RE = re.compile(r"^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$")
 _CITY_STATE_RE = re.compile(r"^\s*(.+?)\s*,\s*([A-Za-z]{2})\s*$")
+# A geocoder is an entry field, not a report: keep a stalled OpenStreetMap
+# request short enough to try the US ZIP fallback and finish with an answer.
+_SEARCH_TIMEOUT_SECONDS = 6.0
 
 
 class WeatherGeocodeError(CodedError):
@@ -148,11 +151,49 @@ def search(query: str, *, limit: int = 10, safe_mode: bool = False) -> list[Geoc
         # postcode came back as "..., Bayern, Deutschland" and read as garbage.
         "accept-language": "en",
     })
+    primary_error: BaseException | None = None
+    data: object = None
     try:
-        data = http_json(url)
+        with request_timeout(_SEARCH_TIMEOUT_SECONDS):
+            data = http_json(url)
+        results = results_from_nominatim(data, text)
     except HTTP_ERRORS as error:
-        raise WeatherGeocodeError(f"Could not search for '{text}'.") from error
-    return results_from_nominatim(data, text)
+        primary_error = error
+        results = []
+
+    zip_match = _ZIP_RE.match(text)
+    if zip_match is None or (
+        results and _has_postcode_in_country(data, zip_match.group(1), country_code="US")
+    ):
+        if primary_error is not None:
+            raise WeatherGeocodeError(f"Could not search for '{text}'.") from primary_error
+        return results
+
+    # Nominatim is still the worldwide provider.  A bare five-digit query gets
+    # one US-specific safety net when that provider has no US postal row, is
+    # empty, times out, or fails.  Keep any non-US rows it did return: people
+    # can search a postal code used outside the US too, and the country is part
+    # of the label that disambiguates it.
+    code = zip_match.group(1)
+    try:
+        with request_timeout(_SEARCH_TIMEOUT_SECONDS):
+            fallback = _zippopotam(f"https://api.zippopotam.us/us/{code}", text)
+    except WeatherGeocodeError:
+        if results:
+            return results
+        if primary_error is not None:
+            raise WeatherGeocodeError(f"Could not search for '{text}'.") from primary_error
+        return []
+    fallback.full_name = _us_zip_fallback_label(code, fallback)
+    fallback.country_code = "US"
+    if any(
+        result.country_code == "US"
+        and abs(result.latitude - fallback.latitude) < 0.0001
+        and abs(result.longitude - fallback.longitude) < 0.0001
+        for result in results
+    ):
+        return results
+    return [fallback, *results]
 
 
 #: A bare postal code: digits only, as typed for a US ZIP or most countries' codes.
@@ -223,6 +264,22 @@ def _is_postcode_match(item: dict[str, object], addr: dict[str, object], wanted:
     return kind == "postcode" or code == wanted
 
 
+def _has_postcode_in_country(data: object, wanted: str, *, country_code: str) -> bool:
+    """Whether a raw Nominatim reply contains the wanted postal row in *country_code*."""
+    if not isinstance(data, list):
+        return False
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        raw_addr = item.get("address")
+        addr = raw_addr if isinstance(raw_addr, dict) else {}
+        if str(addr.get("country_code", "")).strip().upper()[
+            :2
+        ] == country_code and _is_postcode_match(item, addr, wanted):
+            return True
+    return False
+
+
 def _postcode_label(wanted: str, addr: dict[str, object]) -> str:
     """ "85746 - Tucson, Pima County, Arizona, United States": code, place, country."""
     parts: list[str] = []
@@ -231,6 +288,12 @@ def _postcode_label(wanted: str, addr: dict[str, object]) -> str:
         if value and value not in parts:
             parts.append(value)
     return f"{wanted} - {', '.join(parts)}" if parts else ""
+
+
+def _us_zip_fallback_label(code: str, result: GeocodeResult) -> str:
+    """A fallback row still tells a listener which country's postal code won."""
+    place = ", ".join(part for part in (result.name, result.state) if part)
+    return f"{code} - {place}, United States" if place else f"{code} - United States"
 
 
 def _zippopotam(url: str, query: str) -> GeocodeResult:
