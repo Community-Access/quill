@@ -1,5 +1,12 @@
+#ifndef ScanVersion
+#define ScanVersion "0.1.0"
+#endif
+#ifndef TargetArch
+#define TargetArch "x64"
+#endif
+
 [Setup]
-AppId=CommunityAccess.QuillScan
+AppId={{1B55B896-E9BB-5935-9C00-4C1E74CEC01C}
 AppName=QUILL Scan
 AppVersion={#ScanVersion}
 AppPublisher=Community Access
