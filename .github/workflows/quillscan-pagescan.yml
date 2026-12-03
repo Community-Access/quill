@@ -1,0 +1,68 @@
+name: QUILL Scan native dependency
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - standalone/quillscan/scripts/**
+      - .github/workflows/quillscan-pagescan.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            arch: amd64
+            python_arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+            python_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.python_arch }}
+      - name: Download upstream x64 wheel
+        if: matrix.arch == 'amd64'
+        run: >-
+          python -m pip download --only-binary=:all: --no-deps --dest wheels pneuma-pagescan==0.1.0
+      - uses: actions/checkout@v7
+        if: matrix.arch == 'arm64'
+        with:
+          repository: PneumaSolutions/pagescan
+          ref: 15ba728cda3a3c6ccbcb5a975f878eef36a4c620
+          path: vendor
+          persist-credentials: false
+      - name: Compile native ARM64 wheel from the locked vendor workspace
+        if: matrix.arch == 'arm64'
+        working-directory: vendor
+        env:
+          RUSTUP_TOOLCHAIN: 1.93.0-aarch64-pc-windows-msvc
+        run: |
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: maturin==1.12.6
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m maturin build --locked --release --manifest-path crates/pagescan-py/Cargo.toml --target aarch64-pc-windows-msvc --out ../wheels
+      - name: Verify wheel and import with native Python
+        run: |
+          $wheel = (Get-ChildItem wheels/*.whl -ErrorAction Stop).FullName
+          python standalone/quillscan/scripts/verify_pagescan.py ${{ matrix.arch }} $wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --no-index --no-deps $wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -I -c "import platform, pagescan; assert platform.machine().lower() == '${{ matrix.arch }}'; assert pagescan.__version__ == '0.1.0'; from pagescan import list_scanners, start_scan"
+      - name: Retain verified wheel for packaging
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagescan-0.1.0-${{ matrix.arch }}
+          path: wheels/*.whl
+          if-no-files-found: error
+          retention-days: 7
