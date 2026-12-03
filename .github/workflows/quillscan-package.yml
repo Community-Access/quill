@@ -35,6 +35,15 @@ jobs:
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
+      - name: Render Windows Scan icon for reproducibility checks
+        run: |
+          $env:SCAN_ICON_OUTPUT = "$env:RUNNER_TEMP/scan-icon"
+          ./standalone/quillscan/build/env/Scripts/python.exe -c "import os; from pathlib import Path; from scripts.build_app_icons import APPS, write_ico; write_ico(next(a for a in APPS if a.key == 'quillscan'), Path(os.environ['SCAN_ICON_OUTPUT']))"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quillscan-windows-icon
+          path: ${{ runner.temp }}/scan-icon/standalone/quillscan/assets/quill-scan.ico
+          if-no-files-found: error
       - name: Verify optional CPU OCR on a generated page
         run: |
           $python = "./standalone/quillscan/build/env/Scripts/python.exe"
