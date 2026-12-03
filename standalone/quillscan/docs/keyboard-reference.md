@@ -8,6 +8,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 
 | Key | Action |
 | --- | --- |
+| Ctrl+O | Open a previously saved scan session. |
+| Ctrl+Shift+S | Save all pages and edits to a scan session. |
 | F4 | Refresh flatbed sources. Choose a device explicitly. |
 | F5 | Acquire one page and recognize it using offline Windows OCR. |
 | Shift+F5 | Acquire one page as an image. |

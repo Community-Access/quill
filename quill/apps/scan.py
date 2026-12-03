@@ -2,6 +2,8 @@
 
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,10 +16,12 @@ from quill.io.ocr import ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.preferences import find_source, read_default, save_default
+from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.ui import app_context_help, menu_palette
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
+from quill.ui.spoken_name import set_spoken_name
 
 
 class ScanWindow(wx.Frame):
@@ -65,6 +69,8 @@ class ScanWindow(wx.Frame):
             "Read or edit with standard text keys. Control+S saves the current text."
         )
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
+        for control in (self.scanners, self.page_list, self.editor):
+            set_spoken_name(control, control.GetName())
         panel.SetSizer(layout)
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
@@ -74,6 +80,8 @@ class ScanWindow(wx.Frame):
             (
                 "&File",
                 [
+                    ("open", "&Open scan session...\tCtrl+O", lambda: self.session(False)),
+                    ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save page &image...", lambda: self.save(True)),
                     ("exit", "E&xit", self.Close),
@@ -158,6 +166,8 @@ class ScanWindow(wx.Frame):
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
             "refresh": not self.busy,
+            "open": not self.busy,
+            "session": bool(self.pages) and not self.busy,
             "scan": selected and not self.busy,
             "default": selected and not self.busy,
             "raw": selected and not self.busy,
@@ -249,7 +259,7 @@ class ScanWindow(wx.Frame):
         return (
             not self.unsaved
             or show_message_box(
-                "Discard temporary pages and edits? Export pages you want to keep first.",
+                "Discard unsaved changes? Save a session or export the pages you want to keep.",
                 "QUILL Scan",
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                 self,
@@ -283,6 +293,8 @@ class ScanWindow(wx.Frame):
         self.say(message)
 
     def acquired(self, page, issue, recognize):
+        if self.closed:
+            return
         self.handle = None
         if page is None:
             self.finish(issue)
@@ -346,6 +358,54 @@ class ScanWindow(wx.Frame):
             self.say("Save failed. Check the destination and available space.")
             return
         self.say("Page image saved." if image else "Recognized text saved.")
+
+    def session(self, saving):
+        if self.busy or (not saving and not self.confirm_discard()):
+            return
+        label = "Save scan session" if saving else "Open scan session"
+        style = (
+            wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT if saving else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
+        )
+        with wx.FileDialog(
+            self, label, wildcard="QUILL Scan session (*.qscan)|*.qscan", style=style
+        ) as dialog:
+            if show_modal_dialog(dialog, label) != wx.ID_OK:
+                return
+            target = Path(dialog.GetPath())
+        self.busy = True
+        self.editor.SetEditable(False)
+        self.page_list.Disable()
+        self.say(label + " in progress.")
+        staged = None
+        if saving:
+            self.current.selection = self.editor.GetSelection()
+            snapshot = [replace(page) for page in self.pages]
+            selected = self.page_list.GetSelection()
+            task = partial(write_session, target, snapshot, selected)
+        else:
+            staged = TemporaryDirectory(prefix="quill-scan-")
+            task = partial(read_session, target, Path(staged.name))
+
+        def complete(result):
+            self.page_list.Enable()
+            self.editor.SetEditable(self.current is not None)
+            if result.exception():
+                if staged:
+                    staged.cleanup()
+                self.finish("Session operation failed. Check the file, free space and permissions.")
+                return
+            if staged:
+                old_storage = self.storage
+                self.pages, selected = result.result()
+                self.storage = staged
+                self.current = None
+                self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+                self.select_page(selected)
+                old_storage.cleanup()
+            self.unsaved = False
+            self.finish("Session saved." if saving else "Session opened.")
+
+        self.worker(task, complete)
 
     def about(self):
         with wx.Dialog(self, title="About QUILL Scan") as dialog:

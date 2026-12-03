@@ -57,3 +57,47 @@ def test_network_default_survives_restart_missing_device_and_reconnect(tmp_path)
     assert find_source([usb, lan], preferred) == 1
     assert find_source([usb], preferred) == -1
     assert find_source([lan, usb], read_default(path)) == 0
+
+
+def test_session_restores_page_order_original_edits_images_and_selection(tmp_path):
+    from base64 import b64decode
+
+    from quill.io.scanning.session import read_session, write_session
+
+    png = b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aLCsAAAAASUVORK5CYII="
+    )
+    image = tmp_path / "one.png"
+    image.write_bytes(png)
+    pages = [ScanPage(image, "ocr", "corrected", (1, 3), True), ScanPage(image, "二", "二")]
+    session = tmp_path / "kept.qscan"
+    write_session(session, pages, 1)
+    restored = tmp_path / "reopened"
+    restored.mkdir()
+    copy, selected = read_session(session, restored)
+    assert selected == 1
+    assert [(p.original, p.corrected) for p in copy] == [("ocr", "corrected"), ("二", "二")]
+    assert copy[0].selection == (1, 3)
+    assert all(p.image.read_bytes() == png for p in copy)
+    image.unlink()
+    before = session.read_bytes()
+    with pytest.raises(OSError):
+        write_session(session, pages, 0)
+    assert session.read_bytes() == before
+
+
+def test_unexpected_session_member_is_never_extracted(tmp_path):
+    from zipfile import ZipFile
+
+    from quill.io.scanning.session import read_session
+
+    path = tmp_path / "bad.qscan"
+    with ZipFile(path, "w") as out:
+        out.writestr("document.json", '{"version":1,"pages":[{}],"current":0}')
+        out.writestr("../outside", b"invalid")
+    destination = tmp_path / "private"
+    destination.mkdir()
+    with pytest.raises(ValueError):
+        read_session(path, destination)
+    assert list(destination.iterdir()) == []
+    assert not (tmp_path / "outside").exists()

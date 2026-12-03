@@ -340,11 +340,18 @@ the active acquisition to stop. The driver may take time to acknowledge.
 A page already delivered may still be available: check the page list and
 F9 before retrying. If discovery or acquisition fails, wake the scanner,
 check its connection, refresh and try again.</p>
-<p>Before closing, export every page and correction you want to keep.
-The working document uses temporary per-user files and memory. A normal
-close discards these temporary pages after confirmation. This slice has
-no saved-session format or crash-recovery guarantee. A restart requires
-reopening any exported text or PNG in an appropriate reader.</p>
+<p>To keep the entire document, choose <strong>File &gt; Save scan
+session</strong> (Ctrl+Shift+S). A .qscan file stores the ordered
+images, original OCR, corrected text, selected page and text selections.
+Choose a location you control. Reopen it after restarting with
+<strong>File &gt; Open scan session</strong> (Ctrl+O), even when no
+scanner is connected. To share just one page, export its text or
+PNG.</p>
+<p>Your working copy is temporary. Closing prompts before discarding
+unsaved work. Save again after editing or adding pages. If a save fails,
+the previous session file stays intact. Following an interruption you
+can open your last explicitly saved session. Automatic recovery of later
+edits or scans is still under development.</p>
 <h2 id="troubleshoot-a-windows-setup">Troubleshoot a Windows setup</h2>
 <ul>
 <li><strong>USB scanner missing.</strong> Check the cable and power,

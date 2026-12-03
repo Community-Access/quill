@@ -10,7 +10,7 @@ Press F4 to refresh, select an OS-recognized flatbed, and press F5 for a
 alone. Ctrl+E focuses editable page text. Use the page list to revisit an
 earlier page. Later scans preserve edits and the original OCR separately.
 Ctrl+S exports the selected page's edited text. File > Save page image exports
-its PNG. Pages are temporary until exported; closing discards the workspace.
+its PNG. Use Ctrl+Shift+S to save the entire workspace and Ctrl+O to reopen it.
 
 F1 explains the focused control. F9 reports status. Help > Find a Setting or
 Command searches the menus. About includes PageScan project and license links.

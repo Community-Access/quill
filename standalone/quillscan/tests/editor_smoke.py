@@ -4,7 +4,9 @@ import runpy
 import sys
 import time
 import unittest
+from base64 import b64decode
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -21,7 +23,10 @@ class EditorWorkflow(unittest.TestCase):
             sources=[SimpleNamespace(kind="flatbed", id="glass")],
         )
         devices = [device]
-        page = SimpleNamespace(width=1, height=1, to_png=lambda: b"synthetic image bytes")
+        pixels = b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aLCsAAAAASUVORK5CYII="
+        )
+        page = SimpleNamespace(width=1, height=1, to_png=lambda: pixels)
         handle = SimpleNamespace(cancel=lambda: None)
 
         def acquire(device_id, callback, **settings):
@@ -85,6 +90,23 @@ class EditorWorkflow(unittest.TestCase):
                 self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                 self.assertEqual(frame.editor.GetSelection(), (2, 4))
                 self.assertEqual(frame.current.original, "First page")
+                with TemporaryDirectory() as folder:
+                    session = Path(folder) / "session.qscan"
+
+                    def choose_file(dialog, label):
+                        dialog.SetPath(str(session))
+                        return wx.ID_OK
+
+                    with patch.object(scan, "show_modal_dialog", choose_file):
+                        frame.ProcessCommand(frame.commands["session"].GetId())
+                        wait_for(lambda: not frame.busy)
+                        self.assertTrue(session.is_file())
+                        frame.select_page(1)
+                        frame.ProcessCommand(frame.commands["open"].GetId())
+                        wait_for(lambda: not frame.busy)
+                        self.assertEqual(frame.current.original, "First page")
+                        self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                        self.assertEqual(frame.editor.GetSelection(), (2, 4))
             except BaseException as exc:
                 failures.append(exc)
             finally:
