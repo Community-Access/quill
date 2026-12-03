@@ -51,10 +51,10 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
             found.append(f"{product.key}: missing build entry {product.build_entry}")
         if product.wave != "held" and not product.build_entry:
             found.append(f"{product.key}: wave {product.wave} requires a build entry")
-        if product.shared_runtime and product.key == "quill":
-            found.append("quill cannot be marked as a shared-runtime app")
-        if not product.shared_runtime and product.key != "quill":
-            found.append(f"{product.key}: companion apps use the shared runtime")
+        # QUILL and the held QUILL Scan x64 installer each bundle their own Python.
+        independent_runtime = product.key in {"quill", "quillscan"}
+        if product.shared_runtime == independent_runtime:
+            found.append(f"{product.key}: runtime identity disagrees with its installer")
         if product.wrapper and not (root / product.wrapper / "pyproject.toml").is_file():
             found.append(f"{product.key}: missing wrapper {product.wrapper}/pyproject.toml")
 
