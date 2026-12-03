@@ -37,8 +37,10 @@ jobs:
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
       - name: Render Windows Scan icon for reproducibility checks
         run: |
+          python -m pip install --only-binary=:all: pillow==13.0.0
+          if ($LASTEXITCODE) { throw "Icon renderer dependency unavailable" }
           $env:SCAN_ICON_OUTPUT = "$env:RUNNER_TEMP/scan-icon"
-          ./standalone/quillscan/build/env/Scripts/python.exe -c "import os; from pathlib import Path; from scripts.build_app_icons import APPS, write_ico; write_ico(next(a for a in APPS if a.key == 'quillscan'), Path(os.environ['SCAN_ICON_OUTPUT']))"
+          python -c "import os; from pathlib import Path; from scripts.build_app_icons import APPS, write_ico; write_ico(next(a for a in APPS if a.key == 'quillscan'), Path(os.environ['SCAN_ICON_OUTPUT']))"
       - uses: actions/upload-artifact@v7
         with:
           name: quillscan-windows-icon
