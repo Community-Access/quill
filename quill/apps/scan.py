@@ -11,6 +11,7 @@ import wx
 import wx.adv
 
 from quill import get_short_version
+from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
@@ -414,7 +415,7 @@ class ScanWindow(wx.Frame):
                 wx.StaticText(
                     dialog,
                     label=(
-                        f"QUILL Scan 0.1.0 development build\nQUILL {get_short_version()}"
+                        f"QUILL Scan {VERSION} development build\nQUILL {get_short_version()}"
                         "\nCopyright 2026 Jeff Bishop\nScanning by Pneuma Solutions PageScan."
                     ),
                 ),

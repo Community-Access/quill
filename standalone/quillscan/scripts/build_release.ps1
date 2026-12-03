@@ -1,6 +1,7 @@
 # Build on a native Windows host using a wheel produced by quillscan-pagescan.yml.
 param([string]$Python = "python", [string]$Iscc = "iscc",
-      [string]$Wheel = $env:QUILL_SCAN_WHEEL)
+      [string]$Wheel = $env:QUILL_SCAN_WHEEL, [switch]$SkipPublishedCheck,
+      [ValidateSet("stable", "dev")][string]$Channel = "stable")
 
 $ErrorActionPreference = "Stop"
 if (-not $Wheel) { throw "Pass -Wheel pointing to the verified native PageScan wheel." }
@@ -9,6 +10,10 @@ $root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
 $app = (Resolve-Path "$PSScriptRoot\..").Path
 Push-Location $root
 try {
+    . "$root\scripts\BuildEnv.ps1"
+    Assert-QuillSiblingVersions -QuillRepo $root -Python $Python -Releasing @("quillscan") -Skip:$SkipPublishedCheck -Channel $Channel
+    $version = (& $Python -c "from quill.apps.scan_version import VERSION; print(VERSION)").Trim()
+    if ($LASTEXITCODE) { throw "Could not read scanner version." }
     $arch = (& $Python -c "import platform; print(platform.machine().lower())").Trim()
     if ($arch -ne "amd64") { throw "Initial QUILL Scan builds require Windows x64." }
     & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel
@@ -29,7 +34,7 @@ try {
     Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
     Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
     $target = "x64os"
-    & $Iscc "/DTargetArch=$target" "$app\installer\quill-scan.iss"
+    & $Iscc "/DTargetArch=$target" "/DScanVersion=$version" "$app\installer\quill-scan.iss"
     if ($LASTEXITCODE) { throw "Installer compilation failed." }
 } finally {
     Pop-Location

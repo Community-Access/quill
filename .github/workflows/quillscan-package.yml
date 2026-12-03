@@ -32,7 +32,7 @@ jobs:
         run: |
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
-          ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName
+          ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
       - name: Install, launch twice and uninstall
         run: |
           $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName

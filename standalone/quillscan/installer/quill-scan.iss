@@ -1,7 +1,7 @@
 [Setup]
 AppId=CommunityAccess.QuillScan
 AppName=QUILL Scan
-AppVersion=0.1.0
+AppVersion={#ScanVersion}
 AppPublisher=Community Access
 DefaultDirName={localappdata}\Programs\QUILL Scan
 PrivilegesRequired=lowest
