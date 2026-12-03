@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Scan user guide</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-scan-user-guide">QUILL Scan user guide</h1>
+<h2 id="open-the-workspace">Open the workspace</h2>
+<p>QUILL Scan turns paper on a flatbed into a page image and editable
+text. You can read with your usual screen reader or work visually. Each
+scan adds a page to the same window.</p>
+<p>This guide describes the development build. From a source checkout
+with QUILL’s wxPython dependencies installed, run
+<code>python -m standalone.quillscan.launcher</code> from the repository
+root. A Windows development installer, when supplied for testing,
+creates a QUILL Scan Start menu entry. The initial development build
+targets Windows x64. Its pinned PageScan dependency passed the native
+import checks. See the release notes for the separate application
+qualification gates.</p>
+<h2 id="connect-a-scanner">Connect a scanner</h2>
+<ol type="1">
+<li>Turn on the scanner. Connect its USB cable, or connect your computer
+and the scanner to the same local network.</li>
+<li>In Windows Settings, open Bluetooth &amp; devices, then Printers
+&amp; scanners. Confirm Windows recognizes the scanner. Try a flatbed
+scan in Windows Scan if the device appears there.</li>
+<li>Open QUILL Scan. Discovery runs in the background. Tab to
+<strong>Flatbed scanner</strong> and use the arrow keys to choose a
+device. F4 refreshes the list after connecting or waking a scanner.</li>
+<li>If the list is empty, press F9 to read the status. You can still
+open the Help menu, search commands and read this guide.</li>
+</ol>
+<p>QUILL Scan uses the scanner and flatbed sources PageScan receives
+from Windows. A network scanner needs an OS-recognized scanning driver.
+An IP address, a printer-only queue or a TWAIN-only device is
+insufficient. If a previously selected source disappears, choose another
+explicitly. To remember a USB or network flatbed, select it and choose
+<strong>Scan &gt; Set as default scanner</strong>. The same action
+appears in the command palette. The status confirms the scanner name.
+The app stores the device and source identifiers in your own settings
+and reselects them when you refresh or restart. If the default
+disappears, selection stays empty and the status asks you to refresh or
+choose another flatbed. Selecting another for one scan does not replace
+the saved default. To change the default, invoke Set as default scanner
+again.</p>
+<p>The development build uses a fixed grayscale, 300 DPI flatbed
+profile.</p>
+<h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
+keep a copy</h2>
+<ol type="1">
+<li>Put one sheet on the glass in the orientation marked on the
+scanner.</li>
+<li>Press <strong>F5</strong>. Acquisition captures the image.
+Recognition then uses the installed Windows OCR language. F9 reports the
+current stage.</li>
+<li>When the page is ready, press <strong>Ctrl+E</strong>. The
+recognized text is in a standard multiline editor in the main window.
+Read using arrow keys or your screen reader’s text-reading commands. Use
+Shift+arrows to select, Ctrl+C to copy and normal typing to correct a
+word. Check names, numbers and punctuation against the source where
+accuracy matters.</li>
+<li>Press <strong>Ctrl+S</strong> to save the selected page’s current
+text as a UTF-8 text file. Choose a folder and filename. Use
+<strong>File &gt; Save page image</strong> to keep a PNG of the
+original. Saving text and saving the image are separate operations.</li>
+<li>Put the next sheet on the glass and press <strong>F5</strong> again.
+You can continue reading the first page. Completion appends a new page
+without switching away from your reading position. Tab to
+<strong>Scanned pages</strong>, select a page with the arrows, then
+press Ctrl+E. Edits and the selection are kept separately for each page
+while the window is open.</li>
+</ol>
+<p>For an image alone, press <strong>Shift+F5</strong>. Use the image
+export command even if recognition fails or finds no text. An empty
+editor can indicate a blank sheet, an upside-down original or an
+unavailable recognition language. F9 distinguishes these outcomes where
+the engine supplies enough information.</p>
+<h2 id="find-commands-and-help">Find commands and help</h2>
+<p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
+image and exits. <strong>Scan</strong> refreshes devices, starts
+acquisition or requests cancellation. <strong>View</strong> focuses the
+editor and reports status. <strong>Help</strong> offers contextual help,
+the user guide, keyboard reference, command search and About.</p>
+<p>Press <strong>Ctrl+Alt+Shift+S</strong> to search menu commands. Type
+part of a name, move into the matching list and press Enter to execute.
+Escape closes the palette. Unavailable results carry their availability
+state. <strong>F1</strong> opens help for the focused control.
+<strong>F9</strong> gives a readable status summary including scanner,
+settings, acquisition or recognition state, current page and page
+count.</p>
+<p>The HTML guide opens locally in your browser. Use heading navigation
+or Ctrl+F to find a topic. The packaged docs folder also contains EPUB
+editions for offline reading.</p>
+<h2 id="stop-retry-or-leave">Stop, retry or leave</h2>
+<p><strong>Scan &gt; Stop scan</strong> or <strong>Escape</strong> asks
+the active acquisition to stop. The driver may take time to acknowledge.
+A page already delivered may still be available: check the page list and
+F9 before retrying. If discovery or acquisition fails, wake the scanner,
+check its connection, refresh and try again.</p>
+<p>To keep the entire document, choose <strong>File &gt; Save scan
+session</strong> (Ctrl+Shift+S). A .qscan file stores the ordered
+images, original OCR, corrected text, selected page and text selections.
+Choose a location you control. Reopen it after restarting with
+<strong>File &gt; Open scan session</strong> (Ctrl+O), even when no
+scanner is connected. To share just one page, export its text or
+PNG.</p>
+<p>Your working copy is temporary. Closing prompts before discarding
+unsaved work. Save again after editing or adding pages. If a save fails,
+the previous session file stays intact. Following an interruption you
+can open your last explicitly saved session. Automatic recovery of later
+edits or scans is still under development.</p>
+<h2 id="troubleshoot-a-windows-setup">Troubleshoot a Windows setup</h2>
+<ul>
+<li><strong>USB scanner missing.</strong> Check the cable and power,
+then confirm the scanner works in Windows Scan. The manufacturer’s WIA
+driver may be needed. Refresh the scanner list after driver setup.</li>
+<li><strong>Network scanner missing.</strong> Confirm the computer can
+reach the scanner on the LAN and that Windows lists its scanning
+function. Guest-network isolation, a firewall or a sleeping
+multifunction device can prevent discovery. Ask your administrator about
+local policy. QUILL Scan does not change system settings.</li>
+<li><strong>Busy scanner.</strong> Close other acquisition apps using
+the device and wait for the current job to settle. Visually or
+physically check the scanner if safe, then retry.</li>
+<li><strong>Discovery unavailable.</strong> Check the build includes
+PageScan for the computer’s architecture and that the Windows Image
+Acquisition service is available. Use a corrected development package if
+a component is missing.</li>
+<li><strong>OCR unavailable.</strong> Check Windows language and OCR
+components. The original page image can still be saved. On a computer
+without Windows OCR, image capture and text recognition have separate
+outcomes.</li>
+<li><strong>Save failed.</strong> Keep the window open. Choose a
+writable folder with free space and save again. A failed export leaves
+an existing destination intact.</li>
+</ul>
+<h2 id="offline-use-credits-and-qualification">Offline use, credits and
+qualification</h2>
+<p>Recognition uses the local Windows OCR engine. A network scanner
+communicates on your local network. Project links in About open the
+browser on your request. Use local, access-controlled destinations for
+sensitive documents. Temporary-file cleanup does not guarantee secure
+erasure.</p>
+<p>Pneuma Solutions created PageScan, the MIT-licensed acquisition
+library. Help &gt; About credits PageScan and links to its project,
+license and third-party notices. Packaged builds include local notices.
+Physical USB and LAN testing, screen-reader and braille testing,
+feeder/duplex, recovery, additional exports and release qualification
+are tracked separately in the <a
+href="https://github.com/Community-Access/quill/issues/3990">product
+requirements</a>.</p>
+</main>
+</body>
+</html>

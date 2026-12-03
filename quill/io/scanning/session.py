@@ -1,0 +1,114 @@
+"""Explicitly saved scan documents. Read and write images one page at a time."""
+
+import json
+import shutil
+import struct
+from pathlib import Path
+from zipfile import ZIP_STORED, ZipFile
+
+from quill.core.atomic_io import atomic_output
+from quill.io.scanning.document import ScanPage
+
+MAX_PAGES = 500
+MAX_IMAGE = 128 * 1024 * 1024
+MAX_MANIFEST = 16 * 1024 * 1024
+MAX_SESSION = 4 * 1024**3
+
+
+def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
+    if not 0 <= current < len(pages) <= MAX_PAGES:
+        raise ValueError("Invalid page count or selection")
+    rows = [
+        {
+            "original": p.original,
+            "corrected": p.corrected,
+            "selection": p.selection,
+            "edited": p.edited,
+        }
+        for p in pages
+    ]
+    metadata = json.dumps(
+        {"version": 1, "current": current, "pages": rows}, ensure_ascii=False
+    ).encode()
+    if len(metadata) > MAX_MANIFEST:
+        raise ValueError("Text limit exceeded")
+    with atomic_output(path, require_nonempty=True) as temp, ZipFile(temp, "w") as archive:
+        archive.writestr("document.json", metadata)
+        total = len(metadata)
+        for index, page in enumerate(pages):
+            size = page.image.stat().st_size
+            total += size
+            if not 0 < size <= MAX_IMAGE or total > MAX_SESSION:
+                raise ValueError("Image size limit exceeded")
+            archive.write(page.image, f"pages/{index}.png")
+
+
+def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
+    """Read into a new private directory owned and cleaned up by the caller."""
+    if path.stat().st_size > MAX_SESSION + MAX_MANIFEST:
+        raise ValueError("Session size limit exceeded")
+    # The format writes a classic ZIP directory with no comment. Bound its size
+    # before ZipFile allocates one Python object for every member.
+    with path.open("rb") as stream:
+        stream.seek(-22, 2)
+        signature, disk, start_disk, count, total, size, offset, comment = struct.unpack(
+            "<4s4H2IH", stream.read(22)
+        )
+        if (
+            signature != b"PK\x05\x06"
+            or disk
+            or start_disk
+            or count != total
+            or not 1 < total <= MAX_PAGES + 1
+            or size > 256 * 1024
+            or comment
+            or offset + size + 22 != stream.tell()
+        ):
+            raise ValueError("Invalid session directory")
+    with ZipFile(path) as archive:
+        members = archive.infolist()
+        if len(members) > MAX_PAGES + 1 or any(m.compress_type != ZIP_STORED for m in members):
+            raise ValueError("Unsupported archive")
+        if archive.getinfo("document.json").file_size > MAX_MANIFEST:
+            raise ValueError("Text limit exceeded")
+        data = json.loads(archive.read("document.json"))
+        if not isinstance(data, dict) or data.get("version") != 1:
+            raise ValueError("Unsupported document version")
+        rows = data.get("pages")
+        current = data.get("current")
+        if not isinstance(rows, list) or type(current) is not int or not 0 <= current < len(rows):
+            raise ValueError("Invalid page index")
+        if len(members) != len(rows) + 1:
+            raise ValueError("Invalid archive member count")
+        pages = []
+        for index, row in enumerate(rows):
+            if not isinstance(row, dict):
+                raise ValueError("Invalid page")
+            original, corrected = row.get("original"), row.get("corrected")
+            selection = row.get("selection")
+            if not isinstance(original, str) or not isinstance(corrected, str):
+                raise ValueError("Invalid page text")
+            if (
+                not isinstance(selection, list)
+                or len(selection) != 2
+                or not all(type(i) is int and i >= 0 for i in selection)
+            ):
+                raise ValueError("Invalid selection")
+            member = archive.getinfo(f"pages/{index}.png")
+            if not 0 < member.file_size <= MAX_IMAGE:
+                raise ValueError("Invalid image size")
+            target = destination / f"page-{index + 1}.png"
+            with archive.open(member) as source, target.open("xb") as output:
+                header = source.read(24)
+                if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+                    raise ValueError("Invalid PNG")
+                width = int.from_bytes(header[16:20], "big")
+                height = int.from_bytes(header[20:24], "big")
+                if not 0 < width * height <= 40_000_000:
+                    raise ValueError("Image size limit exceeded")
+                output.write(header)
+                shutil.copyfileobj(source, output)
+            pages.append(
+                ScanPage(target, original, corrected, tuple(selection), bool(row.get("edited")))
+            )
+        return pages, current

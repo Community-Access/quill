@@ -1,0 +1,42 @@
+name: QUILL Scan native dependency
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - standalone/quillscan/scripts/**
+      - .github/workflows/quillscan-pagescan.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    defaults:
+      run:
+        shell: pwsh
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Download upstream x64 wheel
+        run: >-
+          python -m pip download --only-binary=:all: --no-deps --dest wheels pneuma-pagescan==0.1.0
+      - name: Verify wheel and import with native Python
+        run: |
+          $wheel = (Get-ChildItem wheels/*.whl -ErrorAction Stop).FullName
+          python standalone/quillscan/scripts/verify_pagescan.py amd64 $wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --no-index --no-deps $wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -I -c "import platform, pagescan; assert platform.machine().lower() == 'amd64'; assert pagescan.__version__ == '0.1.0'; from pagescan import list_scanners, start_scan"
+      - name: Retain verified wheel for packaging
+        uses: actions/upload-artifact@v7
+        with:
+          name: pagescan-0.1.0-amd64
+          path: wheels/*.whl
+          if-no-files-found: error
+          retention-days: 7

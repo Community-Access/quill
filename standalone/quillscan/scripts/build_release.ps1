@@ -1,0 +1,41 @@
+# Build on a native Windows host using a wheel produced by quillscan-pagescan.yml.
+param([string]$Python = "python", [string]$Iscc = "iscc",
+      [string]$Wheel = $env:QUILL_SCAN_WHEEL, [switch]$SkipPublishedCheck,
+      [ValidateSet("stable", "dev")][string]$Channel = "stable")
+
+$ErrorActionPreference = "Stop"
+if (-not $Wheel) { throw "Pass -Wheel pointing to the verified native PageScan wheel." }
+$Wheel = (Resolve-Path $Wheel).Path
+$root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
+$app = (Resolve-Path "$PSScriptRoot\..").Path
+Push-Location $root
+try {
+    . "$root\scripts\BuildEnv.ps1"
+    Assert-QuillSiblingVersions -QuillRepo $root -Python $Python -Releasing @("quillscan") -Skip:$SkipPublishedCheck -Channel $Channel
+    $version = (& $Python -c "from quill.apps.scan_version import VERSION; print(VERSION)").Trim()
+    if ($LASTEXITCODE) { throw "Could not read scanner version." }
+    $arch = (& $Python -c "import platform; print(platform.machine().lower())").Trim()
+    if ($arch -ne "amd64") { throw "Initial QUILL Scan builds require Windows x64." }
+    & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel
+    if ($LASTEXITCODE) { throw "Wheel verification failed." }
+    & $Python -m venv "$app\build\env"
+    if ($LASTEXITCODE) { throw "Could not create build environment." }
+    $builder = "$app\build\env\Scripts\python.exe"
+    $packages = & $builder -c "import tomllib; e=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n')"
+    if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
+    & $builder -m pip install --only-binary=:all: $Wheel @packages "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
+    if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
+    & $builder -m PyInstaller --noconfirm --clean --windowed --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
+    & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
+    if ($LASTEXITCODE) { throw "Could not stage offline notices." }
+    Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
+    Copy-Item "$app\docs" "$app\dist\QuillScan\docs" -Recurse -Force
+    Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
+    Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
+    $target = "x64os"
+    & $Iscc "/DTargetArch=$target" "/DScanVersion=$version" "$app\installer\quill-scan.iss"
+    if ($LASTEXITCODE) { throw "Installer compilation failed." }
+} finally {
+    Pop-Location
+}
