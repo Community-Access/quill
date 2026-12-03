@@ -1,4 +1,4 @@
-"""QUILL Lite's Help > Open User Guide and Open GitHub Guide, as the menu runs them."""
+"""QUILL Lite's Help > Open User Guide, as the menu runs it."""
 
 from __future__ import annotations
 
@@ -43,43 +43,17 @@ def test_open_user_guide_says_when_there_is_none(lite_window, monkeypatch, opene
     assert win.app.voice.said[-1] == "The user guide is not in this copy of QUILL Lite."
 
 
-def test_open_github_guide_opens_the_shipped_page(lite_window, opened) -> None:
-    win = lite_window("text")
-    win.cmd_github_guide()
-    assert opened[-1].endswith("github-guide/lite-github-guide.html")
-    assert win.app.voice.said[-1] == "Opened GitHub Guide in browser"
-
-
-def test_both_rows_are_on_the_help_menu_with_quills_keys() -> None:
+def test_user_guide_is_on_the_help_menu_with_quills_key() -> None:
     from quill.core.keymap import DEFAULT_KEYMAP
     from quill.core.lite.commands_help import HELP_ROWS
     from quill.core.lite.parity import COMMAND_EQUIVALENTS
 
     rows = {handler: (label, key) for _menu, label, key, handler, _kind in HELP_ROWS}
     assert rows["cmd_user_guide"] == ("&Open User Guide", "Ctrl+Shift+F1")
-    assert rows["cmd_github_guide"] == ("Open GitHub Gu&ide", "")
     assert DEFAULT_KEYMAP[COMMAND_EQUIVALENTS["cmd_user_guide"]] == "Ctrl+Shift+F1"
-    assert DEFAULT_KEYMAP[COMMAND_EQUIVALENTS["cmd_github_guide"]] == ""
 
 
-def test_the_empty_window_reaches_both_guides() -> None:
+def test_the_empty_window_reaches_the_user_guide() -> None:
     from quill.apps.lite_shell_menu import NO_DOCUMENT_COMMANDS
 
-    assert {"cmd_user_guide", "cmd_github_guide"} <= set(NO_DOCUMENT_COMMANDS)
-
-
-def test_f1_in_a_github_window_speaks_through_the_shell(monkeypatch, opened) -> None:
-    from types import SimpleNamespace
-
-    from quill.apps.lite_guides import register_lite_github_guide_help
-    from quill.ui import app_context_help
-
-    monkeypatch.setattr(app_context_help, "_guide_routes", [])
-    said: list[str] = []
-    app = SimpleNamespace(shell=SimpleNamespace(_announce=said.append))
-    register_lite_github_guide_help(app)
-    route = app_context_help.guide_route_for("Explore GitHub")
-    assert route is not None
-    route[1]()
-    assert opened[-1].endswith("github-guide/lite-github-guide.html")
-    assert said == ["Opened GitHub Guide in browser"]
+    assert "cmd_user_guide" in NO_DOCUMENT_COMMANDS
