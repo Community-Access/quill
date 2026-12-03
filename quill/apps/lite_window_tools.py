@@ -37,10 +37,6 @@ import wx
 
 from quill.apps.lite_dialogs import edit_file_format
 from quill.apps.lite_dialogs_entry import ask_text
-from quill.apps.lite_github_accounts import GitHubAccountsLiteMixin
-from quill.apps.lite_github_line import GitHubLineLiteMixin
-from quill.apps.lite_github_open import GitHubFileOpenMixin
-from quill.apps.lite_github_workbench import GitHubWorkbenchLiteMixin
 from quill.apps.lite_window_backups import DocumentBackupsMixin
 from quill.apps.lite_window_replace_jobs import DocumentReplaceJobsMixin
 from quill.core import format_ops, line_ops, transforms
@@ -69,10 +65,6 @@ _IndentOp = Callable[[str, int, int], tuple[str, int, int]]
 
 class DocumentToolsMixin(
     DocumentBackupsMixin,
-    GitHubFileOpenMixin,
-    GitHubAccountsLiteMixin,
-    GitHubWorkbenchLiteMixin,  # the Workbench, workbench mode, Clone (lite_github_workbench.py)
-    GitHubLineLiteMixin,  # GitHub > From This Line (lite_github_line.py, PRD 22.3)
     DocumentReplaceJobsMixin,
 ):
     """Line tools, case tools, and the file-format dialog."""
