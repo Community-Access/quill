@@ -1,0 +1,142 @@
+"""Run with native wxPython and a display. Uses the real standalone launcher."""
+
+import runpy
+import sys
+import time
+import unittest
+from base64 import b64decode
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import wx
+
+from quill.apps import scan
+
+
+class EditorWorkflow(unittest.TestCase):
+    def test_launcher_scan_edit_and_switch(self):
+        device = SimpleNamespace(
+            name="Test LAN flatbed",
+            id="test",
+            sources=[SimpleNamespace(kind="flatbed", id="glass")],
+        )
+        devices = [device]
+        pixels = b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aLCsAAAAASUVORK5CYII="
+        )
+        page = SimpleNamespace(width=1, height=1, to_png=lambda: pixels)
+        handle = SimpleNamespace(cancel=lambda: None)
+
+        def acquire(device_id, callback, **settings):
+            self.assertEqual((device_id, settings["source"]), ("test", "glass"))
+            for kind in ("page", "done", "done"):
+                callback(SimpleNamespace(kind=kind, number=1, page=page, error=None))
+            return handle
+
+        def wait_for(predicate):
+            end = time.monotonic() + 5
+            while not predicate() and time.monotonic() < end:
+                wx.Yield()
+                time.sleep(0.01)
+            self.assertTrue(predicate())
+
+        failures = []
+
+        def exercise():
+            frame = next(w for w in wx.GetTopLevelWindows() if isinstance(w, scan.ScanWindow))
+            try:
+                wait_for(lambda: not frame.busy)
+                frame.scanners.SetSelection(0)
+                frame.update()
+                frame.settings_path = Path(frame.storage.name) / "settings.json"
+                frame.ProcessCommand(frame.commands["default"].GetId())
+                self.assertIn("Default scanner set to Test LAN flatbed", frame.status)
+                devices.clear()
+                frame.refresh()
+                wait_for(lambda: not frame.busy)
+                self.assertEqual(frame.scanners.GetSelection(), wx.NOT_FOUND)
+                self.assertIn("Default scanner unavailable", frame.status)
+                devices.append(device)
+                frame.refresh()
+                wait_for(lambda: not frame.busy)
+                self.assertEqual(frame.scanners.GetStringSelection(), device.name)
+
+                frame.ProcessCommand(frame.commands["scan"].GetId())
+                wait_for(lambda: not frame.busy)
+                ui = wx.UIActionSimulator()
+                frame.page_list.SetFocus()
+                ui.Char(ord("E"), wx.MOD_CONTROL)
+                wait_for(lambda: wx.Window.FindFocus() is frame.editor)
+                self.assertIs(wx.Window.FindFocus(), frame.editor)
+                self.assertEqual(frame.editor.GetValue(), "First page")
+                frame.editor.SetSelection(0, 5)
+                ui.Char(ord("C"), wx.MOD_CONTROL)
+                wx.Yield()
+                frame.editor.SetInsertionPointEnd()
+                ui.Char(ord("V"), wx.MOD_CONTROL)
+                wait_for(lambda: frame.editor.GetValue() == "First pageFirst")
+                self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                frame.editor.SetSelection(2, 4)
+                frame.ProcessCommand(frame.commands["scan"].GetId())
+                wait_for(lambda: not frame.busy)
+                self.assertIs(wx.Window.FindFocus(), frame.editor)
+                self.assertEqual(frame.editor.GetSelection(), (2, 4))
+                self.assertEqual(len(frame.pages), 2)
+                frame.select_page(1)
+                self.assertEqual(frame.editor.GetValue(), "Second page")
+                frame.select_page(0)
+                self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                self.assertEqual(frame.editor.GetSelection(), (2, 4))
+                self.assertEqual(frame.current.original, "First page")
+                with TemporaryDirectory() as folder:
+                    session = Path(folder) / "session.qscan"
+
+                    with (
+                        patch.object(scan, "show_modal_dialog", return_value=wx.ID_OK),
+                        patch.object(wx.FileDialog, "GetPath", return_value=str(session)),
+                    ):
+                        frame.ProcessCommand(frame.commands["session"].GetId())
+                        wait_for(lambda: not frame.busy)
+                        self.assertTrue(session.is_file())
+                        frame.select_page(1)
+                        frame.ProcessCommand(frame.commands["open"].GetId())
+                        wait_for(lambda: not frame.busy)
+                        self.assertEqual(frame.current.original, "First page")
+                        self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                        self.assertEqual(frame.editor.GetSelection(), (2, 4))
+            except BaseException as exc:
+                failures.append(exc)
+            finally:
+                frame.unsaved = False
+                frame.Close(True)
+
+        backend = SimpleNamespace(list_scanners=lambda: devices, start_scan=acquire)
+        with (
+            patch.dict(sys.modules, pagescan=backend),
+            patch.object(
+                scan,
+                "ocr_image",
+                side_effect=[
+                    SimpleNamespace(text="First page"),
+                    SimpleNamespace(text="Second page"),
+                ],
+            ),
+            patch.object(
+                scan.ScanWindow,
+                "Show",
+                new=lambda window: (wx.Frame.Show(window), wx.CallAfter(exercise)),
+            ),
+            self.assertRaises(SystemExit) as result,
+        ):
+            runpy.run_path(
+                str(Path(__file__).resolve().parents[1] / "launcher.py"), run_name="__main__"
+            )
+        self.assertEqual(result.exception.code, 0)
+        if failures:
+            raise failures[0]
+
+
+if __name__ == "__main__":
+    unittest.main()
