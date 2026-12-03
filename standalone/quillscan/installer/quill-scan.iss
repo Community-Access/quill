@@ -6,6 +6,11 @@
 #endif
 
 [Setup]
+SetupIconFile=..\assets\quill-scan.ico
+#ifdef Sign
+SignTool=quilltrusted
+SignedUninstaller=yes
+#endif
 AppId={{1B55B896-E9BB-5935-9C00-4C1E74CEC01C}
 AppName=QUILL Scan
 AppVersion={#ScanVersion}
@@ -21,6 +26,8 @@ Compression=lzma2
 SolidCompression=yes
 
 [Files]
+Source: "..\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\QuillScan\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]

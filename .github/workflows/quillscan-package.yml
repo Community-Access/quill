@@ -39,6 +39,56 @@ jobs:
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
       - name: Exercise native Scribe consent and simulated conversion
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.scribe_smoke
+      - name: Render Windows Scan icon for reproducibility checks
+        run: |
+          python -m pip install --only-binary=:all: pillow==13.0.0
+          if ($LASTEXITCODE) { throw "Icon renderer dependency unavailable" }
+          $env:SCAN_ICON_OUTPUT = "$env:RUNNER_TEMP/scan-icon"
+          python -c "import os; from pathlib import Path; from scripts.build_app_icons import APPS, write_ico; write_ico(next(a for a in APPS if a.key == 'quillscan'), Path(os.environ['SCAN_ICON_OUTPUT']))"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quillscan-windows-icon
+          path: ${{ runner.temp }}/scan-icon/standalone/quillscan/assets/quill-scan.ico
+          if-no-files-found: error
+      - name: Verify optional CPU OCR on a generated page
+        run: |
+          $python = "./standalone/quillscan/build/env/Scripts/python.exe"
+          & $python -m standalone.quillscan.tests.get_tesseract_smoke
+          if ($LASTEXITCODE) { throw 'Optional setup smoke failed' }
+          $installer = & $python -c "from quill.core.tesseract_install import download_tesseract_installer; print(download_tesseract_installer())"
+          if ($LASTEXITCODE) { throw 'Verified component download failed' }
+          $dir = "$env:RUNNER_TEMP\ScanTesseract"
+          $setup = Start-Process $installer -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Test installation failed' }
+          $installed = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Tesseract-OCR" -ErrorAction Stop
+          $env:SCAN_TEST_ENGINE = Join-Path $installed.Path "tesseract.exe"
+          if (-not (Test-Path -LiteralPath $env:SCAN_TEST_ENGINE)) { throw "Registered Tesseract executable missing" }
+          & $env:SCAN_TEST_ENGINE --version
+          if ($LASTEXITCODE) { throw "Installed engine did not start" }
+          $env:SCAN_TEST_PAGE = "$env:RUNNER_TEMP\scan-synthetic.png"
+          Add-Type -AssemblyName System.Drawing
+          $bitmap = [Drawing.Bitmap]::new(900, 140)
+          $g = [Drawing.Graphics]::FromImage($bitmap)
+          $g.Clear([Drawing.Color]::White)
+          $font = [Drawing.Font]::new("Arial", 36)
+          $g.DrawString("QUILL Scan reads this page.", $font, [Drawing.Brushes]::Black, 20, 20)
+          $bitmap.Save($env:SCAN_TEST_PAGE, [Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose()
+          $font.Dispose()
+          $bitmap.Dispose()
+          @'
+          import os
+          from pathlib import Path
+          from threading import Event
+          from quill.apps.scan_get_tesseract import installation_status
+          from quill.io.scanning.recognition import Preferences, recognize
+          prefs = Preferences("Tesseract", os.environ["SCAN_TEST_ENGINE"])
+          ready, diagnostic = installation_status(prefs)
+          assert ready, diagnostic
+          result = recognize(Path(os.environ["SCAN_TEST_PAGE"]), prefs, Event())
+          assert result.text.strip() == "QUILL Scan reads this page.", repr(result.text)
+          '@ | & $python -
+          if ($LASTEXITCODE) { throw 'CPU recognition failed' }
       - name: Install, launch twice and uninstall
         run: |
           $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName

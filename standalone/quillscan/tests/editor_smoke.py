@@ -1,5 +1,6 @@
 """Run with native wxPython and a display. Uses the real standalone launcher."""
 
+import os
 import runpy
 import sys
 import time
@@ -106,6 +107,68 @@ class EditorWorkflow(unittest.TestCase):
                         self.assertEqual(frame.current.original, "First page")
                         self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                         self.assertEqual(frame.editor.GetSelection(), (2, 4))
+                    frame.ocr_path = Path(folder) / "ocr.json"
+
+                    def choose_tesseract(dialog, label):
+                        fields = [w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl)]
+                        self.assertEqual(len(fields), 3)
+                        self.assertTrue(all(w.GetHelpText() for w in fields))
+                        choice = next(w for w in dialog.GetChildren() if isinstance(w, wx.Choice))
+                        self.assertTrue(choice.SetStringSelection("Tesseract"))
+                        fields[0].SetValue(str(Path(folder) / "missing.exe"))
+                        return wx.ID_OK
+
+                    get_module = "quill.apps.scan_get_tesseract"
+                    frame.editor.SetFocus()
+                    frame.editor.SetSelection(2, 4)
+                    with (
+                        patch("quill.apps.scan_ocr_settings.show_modal_dialog", choose_tesseract),
+                        patch(
+                            get_module + ".installer.tesseract_install_supported", return_value=True
+                        ),
+                        patch(get_module + ".show_message_box", return_value=wx.NO) as confirm,
+                        patch.object(frame, "download_tesseract") as fetch,
+                    ):
+                        for ready, safe in [(True, False), (False, False), (False, True)]:
+                            with (
+                                patch(
+                                    get_module + ".installation_status",
+                                    return_value=(ready, "Checked"),
+                                ) as probe,
+                                patch.dict(os.environ, QUILL_SAFE_MODE="1" if safe else "0"),
+                            ):
+                                frame.ProcessCommand(frame.commands["ocr"].GetId())
+                                wait_for(lambda: not frame.busy)
+                                probe.assert_called_once()
+                                self.assertEqual(confirm.call_count, int(not ready and not safe))
+                                confirm.reset_mock()
+                                fetch.assert_not_called()
+                                self.assertIs(wx.Window.FindFocus(), frame.editor)
+                                self.assertEqual(frame.editor.GetSelection(), (2, 4))
+                    with (
+                        patch(
+                            "quill.apps.scan_ocr_settings.show_modal_dialog",
+                            return_value=wx.ID_CANCEL,
+                        ),
+                        patch.object(frame, "check_tesseract") as probe,
+                    ):
+                        frame.ProcessCommand(frame.commands["ocr"].GetId())
+                        probe.assert_not_called()
+                    self.assertIn("OCR: Tesseract, English", frame.status)
+                    frame.ProcessCommand(frame.commands["scan"].GetId())
+                    wait_for(lambda: not frame.busy)
+                    self.assertIn("Choose an installed Tesseract executable", frame.status)
+                    self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                    frame.select_page(2)
+                    self.assertTrue(frame.current.image.is_file())
+                    frame.editor.SetValue("My draft")
+                    with patch.object(
+                        scan, "recognize_tesseract", return_value=SimpleNamespace(text="OCR")
+                    ):
+                        frame.ProcessCommand(frame.commands["retry"].GetId())
+                        wait_for(lambda: not frame.busy)
+                    self.assertEqual(frame.current.original, "OCR")
+                    self.assertEqual(frame.editor.GetValue(), "My draft")
             except BaseException as exc:
                 failures.append(exc)
             finally:

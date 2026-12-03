@@ -25,6 +25,7 @@ def stage(output: Path) -> None:
             "pillow",
             "pyinstaller",
             "prismatoid",
+            "truststore",
             "comtypes",
             "websockets",
             "truststore",

@@ -19,6 +19,8 @@ standalone/
   inkwell/          Quill Inkwell        -> quill.apps.inkwell  (see note)
   transcribe/       QUILL Transcribe     -> quill.apps.transcribe
   quilllite/        QUILL Lite            -> quill.apps.lite
+  quillpress/       QuillPress            -> quill.apps.quillpress
+  quillgithub/      Quill GitHub          -> quill.apps.quillgithub
   runtime/          QuillVille Runtime   -> shared CPython used by every app
 ```
 

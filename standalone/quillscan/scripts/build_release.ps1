@@ -1,6 +1,6 @@
 # Build on a native Windows host using a wheel produced by quillscan-pagescan.yml.
 param([string]$Python = "python", [string]$Iscc = "iscc",
-      [string]$Wheel = $env:QUILL_SCAN_WHEEL, [switch]$SkipPublishedCheck,
+      [string]$Wheel = $env:QUILL_SCAN_WHEEL, [switch]$SkipPublishedCheck, [switch]$Sign,
       [ValidateSet("stable", "dev")][string]$Channel = "stable")
 
 $ErrorActionPreference = "Stop"
@@ -14,6 +14,9 @@ try {
     Assert-QuillSiblingVersions -QuillRepo $root -Python $Python -Releasing @("quillscan") -Skip:$SkipPublishedCheck -Channel $Channel
     $version = (& $Python -c "from quill.apps.scan_version import VERSION; print(VERSION)").Trim()
     if ($LASTEXITCODE) { throw "Could not read scanner version." }
+    if ($Sign) { $env:QUILL_SIGN = "1" }
+    $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $root -Python $Python -App "quillscan" -Version $version -Dev:($Channel -eq "dev") -OfflineOk:$SkipPublishedCheck
+    $null = Resolve-QuillSigning -QuillRepo $root -Python $Python -Version $version -Dev:($Channel -eq "dev")
     $arch = (& $Python -c "import platform; print(platform.machine().lower())").Trim()
     if ($arch -ne "amd64") { throw "Initial QUILL Scan builds require Windows x64." }
     & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel
@@ -25,16 +28,24 @@ try {
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
     & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }
     Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
     Copy-Item "$app\docs" "$app\dist\QuillScan\docs" -Recurse -Force
     Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
+    Copy-Item "$app\THIRD-PARTY-NOTICES.txt" "$app\dist\QuillScan"
+    $signer = Join-Path $root "scripts\code_signing.py"
+    & $Python $signer sign-build "$app\dist\QuillScan" --label "QUILL Scan payload"
+    if ($LASTEXITCODE) { throw "Payload signing failed." }
     Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
     $target = "x64os"
-    & $Iscc "/DTargetArch=$target" "/DScanVersion=$version" "$app\installer\quill-scan.iss"
+    $innoSign = @()
+    if ($env:QUILL_SIGN -eq "1") {
+        $innoSign = @("/DSign", "/Squilltrusted=`$q$Python`$q `$q$signer`$q sign `$f")
+    }
+    & $Iscc @innoSign "/DTargetArch=$target" "/DScanVersion=$version" "$app\installer\quill-scan.iss"
     if ($LASTEXITCODE) { throw "Installer compilation failed." }
 } finally {
     Pop-Location
