@@ -215,6 +215,18 @@
         "Reuses the shared WordPress, publishing and form engines."
       ]
     },
+    "quillgithub": {
+      "name": "Quill GitHub",
+      "entry": "quill/apps/quillgithub.py",
+      "standalone": "standalone/quillgithub",
+      "components": [],
+      "optional_components": [],
+      "layers": [],
+      "notes": [
+        "Standalone GitHub Workbench and repository editor. Reuses the shared",
+        "GitHub provider, account, review and Workbench modules."
+      ]
+    },
     "converter": {
       "name": "Quill Converter",
       "entry": "quill/apps/converter.py",

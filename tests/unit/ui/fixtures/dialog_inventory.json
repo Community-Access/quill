@@ -70,6 +70,8 @@
   "quill/apps/player.py::QuillMediaPlayerFrame._on_voice_command::wx.TextEntryDialog": "native",
   "quill/apps/player.py::QuillMediaPlayerFrame._prompt_text::wx.TextEntryDialog": "native",
   "quill/apps/podcasts_extensions.py::CastExtensionsMixin.bookmark_with_note::wx.TextEntryDialog": "native",
+  "quill/apps/quillgithub.py::QuillGitHubFrame.open_by_url::wx.TextEntryDialog": "native",
+  "quill/apps/quillgithub.py::QuillGitHubFrame.save_as::wx.FileDialog": "native",
   "quill/apps/quillpress.py::QuillPressFrame.save_as::wx.FileDialog": "native",
   "quill/apps/radio.py::RadioAppFrame.import_stations_from_playlist::wx.FileDialog": "native",
   "quill/apps/radio.py::RadioAppFrame.import_stations_from_playlist::wx.SingleChoiceDialog": "native",

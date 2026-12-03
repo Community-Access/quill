@@ -291,6 +291,7 @@ def _runtime(background):
 _GLYPHS = {
     "radio": _radio,
     "quillpress": _quillpress,
+    "quillgithub": _quillgithub,
     "cast": _cast,
     "converter": _converter,
     "inkwell": _inkwell,
@@ -318,6 +319,12 @@ APPS: tuple[App, ...] = (
         "standalone/quillpress/assets/quill-press.ico",
         (151, 66, 35, 255),
         "a page for WordPress publishing",
+    ),
+    App(
+        "quillgithub",
+        "standalone/quillgithub/assets/quill-github.ico",
+        (42, 74, 128, 255),
+        "a repository branch",
     ),
     App(
         "cast",

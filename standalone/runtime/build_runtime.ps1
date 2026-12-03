@@ -69,7 +69,7 @@ if (Test-Path $envCheck) {
 Push-Location $repoRoot
 try {
     if ($SkipPodcastIndexCredential) {
-        # QuillPress and other apps do not use Podcast Index. Build their runtime
+        # QuillPress, Quill GitHub, and other apps do not use Podcast Index.
         # leniently; the credential is not a prerequisite for this app.
         & $Python (Join-Path $quillRepo "tools\generate_podcast_index_key.py")
     } else {
