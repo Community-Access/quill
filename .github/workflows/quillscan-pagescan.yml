@@ -1,5 +1,6 @@
 name: QUILL Scan native dependency
 on:
+  workflow_call:
   workflow_dispatch:
   pull_request:
     paths:
@@ -58,3 +59,10 @@ jobs:
           python -m pip install --no-index --no-deps $wheel
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -I -c "import platform, pagescan; assert platform.machine().lower() == '${{ matrix.arch }}'; assert pagescan.__version__ == '0.1.0'; from pagescan import list_scanners, start_scan"
+      - name: Retain verified wheel for packaging
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagescan-0.1.0-${{ matrix.arch }}
+          path: wheels/*.whl
+          if-no-files-found: error
+          retention-days: 7
