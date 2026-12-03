@@ -1,7 +1,9 @@
 """The preferred WIA/PageScan device and source, stored only on this computer."""
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from quill.core.atomic_io import atomic_output
 
@@ -21,5 +23,5 @@ def save_default(path: Path, device: str, source: str) -> None:
         temp.write_text(json.dumps([device, source]), encoding="utf-8")
 
 
-def find_source(devices, preferred):
+def find_source(devices: Sequence[Sequence[Any]], preferred: tuple[str, str]) -> int:
     return next((i for i, device in enumerate(devices) if device[1:] == preferred), -1)

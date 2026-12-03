@@ -1,9 +1,11 @@
 """Single flatbed acquisition using the optional PageScan 0.1.0 GUI API."""
 
+from collections.abc import Callable
 from importlib import import_module
+from typing import Any
 
 
-def discover_flatbeds():
+def discover_flatbeds() -> list[tuple[str, str, str]]:
     """Return friendly names and explicit source IDs. Run on a worker."""
     backend = import_module("pagescan")
     return [
@@ -14,7 +16,11 @@ def discover_flatbeds():
     ]
 
 
-def start_flatbed(device_id, source_id, finished):
+def start_flatbed(
+    device_id: str,
+    source_id: str,
+    finished: Callable[[Any | None, str], None],
+) -> Any:
     """Deliver one terminal callback with the retained page and safe status.
 
     PageScan serializes events. Keep just one decoded page until done; the
@@ -25,7 +31,7 @@ def start_flatbed(device_id, source_id, finished):
     issue = ""
     done = False
 
-    def on_event(event):
+    def on_event(event: Any) -> None:
         nonlocal page, issue, done
         if done:
             return
