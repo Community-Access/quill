@@ -11,6 +11,26 @@ Quill Converter is the product wrapper; the application code lives in the
 `quill/ui/converter_dialogs.py`, the shared conversion engine under
 `quill/core/audio/`, the shared Convert Audio dialog, and this folder.
 
+## Unreleased
+
+- Added local multi-file Pandoc document conversion and single-image
+  conversion. Both preserve originals and refuse to replace outputs. The
+  document workflow runs locally, reports each file and its Pandoc diagnostics,
+  supports neither PDF input nor output, and warns that Pandoc does not read
+  PDFs or perform OCR, or guarantee linked resources. Stop waits for an
+  in-progress Pandoc file to finish; normal close waits for its cleanup. The
+  image workflow remains one file per run;
+  optional HEIF support is reported, and its verified lossless path checks
+  alpha. Keyboard and screen-reader manual validation is still pending.
+- Added named conversion presets and expanded Advanced Options for sample
+  rates, PCM integer and floating-point representations, and matching a
+  supported PCM source. The itemized changelog explains the limits.
+- Added a picture-and-sound video workflow with an optional, consent-based AI
+  Picture Maker and a YouTube-sized default.
+- Added provider billing links to the shared AI Usage window and improved
+  conversion feedback and audio processing. These changes remain under
+  validation and are not a claim about an existing public download.
+
 ## 1.0.0 - 2026-09-28
 
 The first public release. The app was first built in July 2026 as an audio
@@ -97,7 +117,7 @@ Build 2:
   Check for Updates name the Converter you installed rather than the shared
   runtime's code; web requests name Quill Converter; a portable copy starts
   from a folder with a space in its name; Stable is always code-signed and
-  Beta and Dev never; no AI, kept so by a test; and the user guide is in
+  Beta and Dev never; no AI at the time (added later); and the user guide is in
   chapters.
 - **Two downloads**, both with everything bundled and nothing downloaded on
   first use: `Quill-Converter-Setup-Shared-1.0.0.exe` (Inno Setup 7; installs

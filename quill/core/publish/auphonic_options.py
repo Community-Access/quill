@@ -30,6 +30,67 @@ from pathlib import Path
 
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 
+# Auphonic's public /api/info/output_files.json catalogue, checked 2026-12-03.
+CONVERTER_OUTPUT_FORMATS = {
+    **OUTPUT_FORMATS,
+    "wav": "WAV 16-bit PCM",
+    "wav-24bit": "WAV 24-bit PCM",
+}
+OUTPUT_BITRATES: dict[str, tuple[str, ...]] = {
+    "mp3": (
+        "32",
+        "40",
+        "48",
+        "56",
+        "64",
+        "80",
+        "96",
+        "112",
+        "128",
+        "160",
+        "192",
+        "224",
+        "256",
+        "320",
+    ),
+    "aac": (
+        "24",
+        "32",
+        "40",
+        "48",
+        "56",
+        "64",
+        "80",
+        "96",
+        "112",
+        "128",
+        "160",
+        "192",
+        "256",
+        "320",
+    ),
+    "opus": (
+        "6",
+        "12",
+        "16",
+        "20",
+        "24",
+        "32",
+        "40",
+        "48",
+        "56",
+        "64",
+        "80",
+        "96",
+        "112",
+        "128",
+        "160",
+        "192",
+        "256",
+    ),
+}
+AAC_ENDINGS = ("", "m4a", "mp4")
+
 #: Loudness targets offered, in LUFS, with the words a person reads.
 LOUDNESS_TARGETS: tuple[tuple[int, str], ...] = (
     (-16, "Podcast loudness, -16 LUFS (the usual choice)"),
@@ -39,6 +100,23 @@ LOUDNESS_TARGETS: tuple[tuple[int, str], ...] = (
     (-20, "Audiobook loudness, -20 LUFS"),
     (-23, "European broadcast, -23 LUFS"),
     (-24, "American broadcast, -24 LUFS"),
+)
+LOUDNESS_METHODS: tuple[tuple[str, str], ...] = (
+    ("", "Use the preset or Auphonic default"),
+    ("program", "Programme loudness"),
+    ("dialog", "Dialogue loudness"),
+    ("rms", "RMS levels for Audible and ACX"),
+)
+RMS_TARGETS: tuple[tuple[int, str], ...] = (
+    (-18, "-18 dB RMS"),
+    (-19, "-19 dB RMS"),
+    (-20, "-20 dB RMS (recommended for Audible and ACX)"),
+    (-23, "-23 dB RMS"),
+)
+TREATMENT_CHOICES: tuple[tuple[bool | None, str], ...] = (
+    (None, "Use the preset"),
+    (True, "On"),
+    (False, "Off"),
 )
 #: True-peak ceilings offered, in dBTP.
 PEAK_LIMITS: tuple[tuple[float, str], ...] = (
@@ -59,6 +137,10 @@ NOISE_AMOUNTS: tuple[tuple[int, str], ...] = (
     (18, "Strong"),
     (100, "As much as possible"),
 )
+NOISE_CHOICES: tuple[tuple[int | None, str], ...] = (
+    *NOISE_AMOUNTS,
+    (None, "Use the preset"),
+)
 #: Reverb reduction (``deverbamount``), in dB. It needs the static, dynamic or
 #: speech isolation method, where Auphonic's own default is full strength, so
 #: "Auphonic's default" sends nothing and keeps that behaviour.
@@ -74,8 +156,10 @@ REVERB_AMOUNTS: tuple[tuple[int, str], ...] = (
 #: Breath reduction (``debreathamount``), in dB; -1 (off) is Auphonic's default.
 #: It needs the dynamic or speech isolation method.
 BREATH_OFF = -1
+BREATH_DEFAULT = -2
 BREATH_AMOUNTS: tuple[tuple[int, str], ...] = (
     (BREATH_OFF, "Off"),
+    (BREATH_DEFAULT, "Use the preset or Auphonic default"),
     (6, "Light"),
     (12, "Medium"),
     (24, "Strong"),
@@ -88,9 +172,35 @@ BREATH_METHODS = frozenset({"dynamic", "speech_isolation"})
 #: Noise reduction methods, by Auphonic's name.
 NOISE_METHODS: tuple[tuple[str, str], ...] = (
     ("", "Auphonic's usual method"),
+    ("classic", "Classic noise reduction"),
     ("static", "Steady noise only, such as hum and hiss"),
     ("dynamic", "Changing noise too, such as traffic and voices"),
     ("speech_isolation", "Keep only the speech, removing everything else"),
+)
+LEVELER_STRENGTHS: tuple[tuple[int | None, str], ...] = (
+    (None, "Use the preset or Auphonic default"),
+    *((value, f"{value} percent") for value in range(0, 121, 10)),
+)
+COMPRESSOR_METHODS: tuple[tuple[str, str], ...] = (
+    ("", "Use the preset or Auphonic default"),
+    ("auto", "Automatic"),
+    ("off", "Off"),
+    ("soft", "Soft"),
+    ("medium", "Medium"),
+    ("hard", "Hard"),
+)
+FILTER_METHODS: tuple[tuple[str, str], ...] = (
+    ("", "Use the preset or Auphonic default"),
+    ("hipfilter", "Adaptive high-pass filter"),
+    ("autoeq", "Voice AutoEQ"),
+    ("bwe", "Voice AutoEQ and bandwidth extension"),
+    ("studiovoice", "Studio Voice (beta)"),
+)
+HUM_FREQUENCIES: tuple[tuple[int | None, str], ...] = (
+    (None, "No separate hum choice"),
+    (0, "Detect automatically"),
+    (50, "50 Hz"),
+    (60, "60 Hz"),
 )
 #: Transcript languages offered, by Auphonic's language code.
 TRANSCRIPT_LANGUAGES: tuple[tuple[str, str], ...] = (
@@ -118,14 +228,20 @@ COVER_FIELD = "image"
 class CustomProcessing:
     """Custom processing's choices, every one a value from the tables above."""
 
-    leveler: bool = True
-    filtering: bool = True
+    leveler: bool | None = True
+    filtering: bool | None = True
     loudness: int = -16
     max_peak: float = -1.0
-    noise: int = NOISE_OFF
+    noise: int | None = NOISE_OFF
     noise_method: str = ""
     reverb: int = REVERB_DEFAULT
-    breath: int = BREATH_OFF
+    breath: int = BREATH_DEFAULT
+    leveler_strength: int | None = None
+    compressor: str = ""
+    filter_method: str = ""
+    hum_frequency: int | None = None
+    normalize: bool | None = True
+    loudness_method: str = ""
 
     def algorithms(self, *, multitrack: bool) -> tuple[dict[str, object], dict[str, object]]:
         """``(production, per_track)`` algorithm settings.
@@ -133,72 +249,135 @@ class CustomProcessing:
         A multitrack production levels and normalizes the mix and filters and
         denoises each track, the split Quick cleanup already uses.
         """
-        master: dict[str, object] = {
-            "leveler": self.leveler,
-            "normloudness": True,
-            "loudnesstarget": self.loudness,
-            "maxpeak": self.max_peak,
-        }
-        track: dict[str, object] = {"filtering": self.filtering, "denoise": self.noise != NOISE_OFF}
-        if self.noise != NOISE_OFF:
+        master: dict[str, object] = {}
+        if self.leveler is not None:
+            master["leveler"] = self.leveler
+        if self.normalize is not None:
+            master["normloudness"] = self.normalize
+        if self.normalize is True:
+            master["loudnesstarget"] = self.loudness
+            master["maxpeak"] = self.max_peak
+            if self.loudness_method:
+                master["loudnessmethod"] = self.loudness_method
+        track: dict[str, object] = {}
+        if self.filtering is not None:
+            track["filtering"] = self.filtering
+        if self.noise is not None:
+            track["denoise"] = self.noise != NOISE_OFF
+        if self.filtering is True and self.filter_method:
+            track["filtermethod"] = self.filter_method
+        if self.leveler is True:
+            if self.leveler_strength is not None:
+                track["levelerstrength"] = self.leveler_strength
+            if self.compressor:
+                track["compressor"] = self.compressor
+        if self.noise is not None and self.noise != NOISE_OFF:
             track["denoiseamount"] = self.noise
             if self.noise_method:
                 track["denoisemethod"] = self.noise_method
             if self.reverb != REVERB_DEFAULT and self.noise_method in REVERB_METHODS:
                 track["deverbamount"] = self.reverb
-            if self.breath != BREATH_OFF and self.noise_method in BREATH_METHODS:
+            if self.breath != BREATH_DEFAULT and self.noise_method in BREATH_METHODS:
                 track["debreathamount"] = self.breath
+        if self.hum_frequency is not None:
+            track["denoise"] = True
+            track["dehum"] = self.hum_frequency
+            track["dehumamount"] = 0
+            if not self.noise_method or self.noise == NOISE_OFF:
+                track["denoisemethod"] = "classic"
+            if self.noise == NOISE_OFF:
+                track["denoiseamount"] = NOISE_OFF
         if multitrack:
             return master, track
         return {**track, **master}, {}
 
     def describe(self) -> str:
         """The custom choices in one plain sentence, for the confirmation."""
-        loud = _label(LOUDNESS_TARGETS, self.loudness, f"{self.loudness} LUFS")
+        targets = RMS_TARGETS if self.loudness_method == "rms" else LOUDNESS_TARGETS
+        loud = _label(targets, self.loudness, str(self.loudness))
         peak = _label(PEAK_LIMITS, self.max_peak, f"{self.max_peak:g} dB")
         parts = [
-            "filtering on" if self.filtering else "filtering off",
-            "even levels" if self.leveler else "levels left as they are",
-            loud.split(" (")[0],
-            peak.split(" (")[0].replace("Peaks", "peaks"),
+            f"filtering {_label(TREATMENT_CHOICES, self.filtering, 'unknown').lower()}",
+            f"leveler {_label(TREATMENT_CHOICES, self.leveler, 'unknown').lower()}",
         ]
+        if self.normalize is True:
+            method = _label(LOUDNESS_METHODS, self.loudness_method, self.loudness_method)
+            parts += [method, loud.split(" (")[0], peak.split(" (")[0].replace("Peaks", "peaks")]
+        else:
+            treatment = _label(TREATMENT_CHOICES, self.normalize, "unknown").lower()
+            parts.append(f"loudness normalization {treatment}")
+        if self.leveler and self.leveler_strength is not None:
+            parts.append(f"leveler strength {self.leveler_strength} percent")
+        if self.leveler and self.compressor:
+            parts.append(f"compression {self.compressor}")
+        if self.filtering and self.filter_method:
+            filtering = _label(FILTER_METHODS, self.filter_method, self.filter_method)
+            parts.append(f"filtering method {filtering}")
+            if self.filter_method in {"bwe", "studiovoice"}:
+                parts.append("this treatment may require paid Auphonic credit")
+        if self.hum_frequency is not None:
+            hum = _label(HUM_FREQUENCIES, self.hum_frequency, str(self.hum_frequency))
+            parts.append(f"hum reduction {hum.lower()}")
+            if self.noise is None:
+                parts.append("noise reduction uses the preset")
+            elif self.noise == NOISE_OFF:
+                parts.append("classic noise method")
         if self.noise == NOISE_OFF:
             parts.append("no noise reduction")
         else:
             amount = _label(NOISE_AMOUNTS, self.noise, str(self.noise)).split(":")[0]
-            method = _label(NOISE_METHODS, self.noise_method, self.noise_method)
+            method_key = "classic" if self.hum_frequency is not None else self.noise_method
+            method = _label(NOISE_METHODS, method_key, method_key)
             parts.append(f"noise reduction {amount.lower()}, {method[0].lower()}{method[1:]}")
             if self.reverb != REVERB_DEFAULT:
                 reverb = _label(REVERB_AMOUNTS, self.reverb, str(self.reverb)).split(":")[0]
                 parts.append(f"reverb reduction {reverb.lower()}")
-            if self.breath != BREATH_OFF:
+            if self.breath != BREATH_DEFAULT:
                 breath = _label(BREATH_AMOUNTS, self.breath, str(self.breath))
                 parts.append(f"breath reduction {breath.lower()}")
-        return "Custom processing, which replaces the preset's own: " + ", ".join(parts)
+        return "Custom processing, overriding the selected preset settings: " + ", ".join(parts)
 
     def problem(self) -> str:
         """Why these values cannot be sent; ``""`` when they can."""
-        if self.loudness not in {value for value, _l in LOUDNESS_TARGETS}:
+        targets = RMS_TARGETS if self.loudness_method == "rms" else LOUDNESS_TARGETS
+        if self.loudness not in {value for value, _l in targets}:
             return "Choose a loudness target from the list."
+        if self.loudness_method not in {value for value, _l in LOUDNESS_METHODS}:
+            return "Choose a loudness measurement method from the list."
         if self.max_peak not in {value for value, _l in PEAK_LIMITS}:
             return "Choose a peak limit from the list."
-        if self.noise not in {value for value, _l in NOISE_AMOUNTS}:
+        if self.noise not in {value for value, _l in NOISE_CHOICES}:
             return "Choose a noise reduction strength from the list."
         if self.noise_method not in {value for value, _l in NOISE_METHODS}:
             return "Choose a noise reduction method from the list."
+        if self.leveler_strength not in {value for value, _l in LEVELER_STRENGTHS}:
+            return "Choose a leveler strength from the list."
+        if self.compressor not in {value for value, _l in COMPRESSOR_METHODS}:
+            return "Choose a compression method from the list."
+        if self.filter_method not in {value for value, _l in FILTER_METHODS}:
+            return "Choose a filtering method from the list."
+        if self.hum_frequency not in {value for value, _l in HUM_FREQUENCIES}:
+            return "Choose a hum frequency from the list."
+        if (
+            self.hum_frequency is not None
+            and self.noise is not None
+            and self.noise != NOISE_OFF
+            and self.noise_method not in {"", "classic"}
+        ):
+            return "Choose classic noise reduction to set the hum frequency."
         if self.reverb not in {value for value, _l in REVERB_AMOUNTS}:
             return "Choose a reverb reduction strength from the list."
         if self.breath not in {value for value, _l in BREATH_AMOUNTS}:
             return "Choose a breath reduction strength from the list."
         if self.reverb != REVERB_DEFAULT and (
-            self.noise == NOISE_OFF or self.noise_method not in REVERB_METHODS
+            self.noise in (None, NOISE_OFF) or self.noise_method not in REVERB_METHODS
         ):
             return (
                 "Reverb reduction works with noise reduction on and a method of steady "
                 "noise, changing noise, or keep only the speech."
             )
-        if self.breath != BREATH_OFF and (
-            self.noise == NOISE_OFF or self.noise_method not in BREATH_METHODS
+        if self.breath != BREATH_DEFAULT and (
+            self.noise in (None, NOISE_OFF) or self.noise_method not in BREATH_METHODS
         ):
             return (
                 "Breath reduction works with noise reduction on and a method of changing "
@@ -282,14 +461,26 @@ CHAPTERS_OUTPUT: dict[str, str] = {"format": "chaps", "ending": "chapters.txt"}
 
 
 def outputs(
-    primary: str, second: str, transcript: bool, chapters: bool = False
+    primary: str,
+    second: str,
+    transcript: bool,
+    chapters: bool = False,
+    *,
+    bitrate: str = "",
+    ending: str = "",
 ) -> list[dict[str, str]]:
     """The ``output_files`` list: the chosen format, the second one, the
     transcript's files, and a chapters file when chapters are generated."""
     files: list[dict[str, str]] = []
-    for name in (primary, second):
-        if name and {"format": name} not in files:
-            files.append({"format": name})
+    if primary:
+        first = {"format": primary}
+        if bitrate:
+            first["bitrate"] = bitrate
+        if ending:
+            first["ending"] = ending
+        files.append(first)
+    if second and second != primary:
+        files.append({"format": second})
     if transcript:
         files += [dict(item) for item in TRANSCRIPT_OUTPUTS]
     if chapters:

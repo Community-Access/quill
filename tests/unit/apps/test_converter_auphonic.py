@@ -50,6 +50,9 @@ class _Client:
         self.calls.append(f"create {token}")
         return "U1"
 
+    def ensure_production_outputs(self, token: str, uuid: str) -> None:
+        pass
+
     def upload_input(self, token: str, uuid: str, path: Path, **kwargs: Any) -> None:
         self.calls.append(f"upload {path.name}")
         kwargs["on_bytes"](1, 1)
@@ -156,6 +159,8 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     history = tmp_path / "data" / "converter" / "auphonic_history.json"
     monkeypatch.setattr(auphonic_history, "history_path", lambda _d=None: history)
     monkeypatch.setattr(converter_auphonic, "inspect_files", lambda paths: (paths, [], {}))
+    credit_preflight = converter_auphonic._credit_preflight
+    monkeypatch.setattr(converter_auphonic, "_credit_preflight", lambda *_args: "")
     monkeypatch.setattr(converter_auphonic, "load_token", lambda: "stored-token")
     monkeypatch.setattr(
         converter_auphonic, "save_token", lambda token: saved_tokens.append(token) is None
@@ -170,6 +175,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         "history": history,
         "files": files,
         "tokens": saved_tokens,
+        "credit_preflight": credit_preflight,
     }
 
 
@@ -215,6 +221,117 @@ def test_cancelling_the_confirmation_sends_nothing(env, monkeypatch) -> None:
     assert env["host"].said[-1] == "Nothing was sent to Auphonic."
 
 
+def test_audition_requires_both_consents_before_running(env, monkeypatch) -> None:
+    host = env["host"]
+    host._ffmpeg = lambda: "ffmpeg"
+    choices = AuphonicChoices(processing=QUICK_CLEANUP, denoise=True)
+    sample = env["files"][1]
+    _answer(monkeypatch, (choices, "once", False, "", sample), confirmed=False)
+    host.process_with_auphonic()
+    assert env["client"].calls == [] and not host.began
+    shown = _answer(monkeypatch, (choices, "once", False, "", sample))
+    host._show_message_box = lambda *args: wx.NO
+    host.process_with_auphonic()
+    assert "guest.wav" in shown[0] and "three minutes" in shown[0]
+    assert env["client"].calls == [] and not host.began
+
+
+def test_audition_preserves_full_settings_and_sends_only_excerpt(env, monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from quill.core.audio import media_probe
+    from quill.core.publish import auphonic_audition
+
+    host = env["host"]
+    host._ffmpeg = lambda: "ffmpeg"
+    host._show_message_box = lambda *args: wx.YES
+    choices = AuphonicChoices(
+        processing=QUICK_CLEANUP, denoise=True, output_format="mp3", output_bitrate="192"
+    )
+    sample = env["files"][1]
+    _answer(monkeypatch, (choices, "once", False, "", sample))
+    made: list[Path] = []
+    sent: list[Any] = []
+    captured: dict[str, Any] = {}
+
+    def prepare(_ffmpeg, source, target, _cancel):
+        assert source == sample
+        target.write_bytes(b"sample")
+        made.append(target)
+        return target
+
+    monkeypatch.setattr(auphonic_audition, "prepare_sample", prepare)
+    monkeypatch.setattr(media_probe, "probe", lambda path: SimpleNamespace(duration_s=120.0))
+
+    class Runner:
+        def is_cancelled(self):
+            return False
+
+        def send(self, selected, paths, dest, *, details):
+            sent.append((selected, paths[0].read_bytes(), dest, details(paths[0]).duration_s))
+            return "finished"
+
+    def run(token, work, label, dest, **kwargs):
+        captured.update(token=token, label=label, **kwargs)
+        assert work(Runner()) == "finished"
+
+    host._auphonic_run = run
+    host.process_with_auphonic()
+    sample_choices, data, dest, duration = sent[0]
+    assert data == b"sample" and duration == 120.0 and dest == host.dest
+    assert sample_choices.processing == choices.processing and sample_choices.denoise
+    assert sample_choices.output_format == "wav" and not sample_choices.output_bitrate
+    assert captured["audition"] is True and not made[0].exists()
+    assert host._audition_session == (tuple(env["files"]), choices, "once", False)
+
+
+def test_audition_reopens_choices_without_remembering_a_one_time_token(env, monkeypatch) -> None:
+    host = env["host"]
+    choices = AuphonicChoices(processing=QUICK_CLEANUP, denoise=True)
+    host._audition_session = (tuple(env["files"]), choices, "once", False)
+    observed: dict[str, Any] = {}
+    monkeypatch.setattr(dialogs, "ask_choices", lambda *args, **kw: observed.update(kw))
+    host.process_with_auphonic()
+    assert observed["initial"] == choices
+    assert observed["token"] == "once" and observed["remember"] is False
+    host._entries = [(env["files"][0], None)]
+    host.process_with_auphonic()
+    assert host._audition_session is None
+
+
+def test_audition_playback_keeps_saved_file_and_reports_failure(tmp_path, monkeypatch) -> None:
+    import wave
+    import winsound
+    from types import SimpleNamespace
+
+    from quill.apps.converter_auphonic_audition import ConverterAuphonicAuditionMixin
+    from quill.core.publish.auphonic_run import SAVED, Outcome, RunResult
+
+    path = tmp_path / "sample.wav"
+    with wave.open(str(path), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(8000)
+        audio.writeframes(b"\x00\x00" * 8000)
+    spoken: list[str] = []
+    played: list[str] = []
+    timers: list[Any] = []
+    host = SimpleNamespace(
+        _announce=lambda text, **kw: spoken.append(text),
+        _preview_ended=lambda number: None,
+    )
+    monkeypatch.setattr(winsound, "PlaySound", lambda filename, flags: played.append(filename))
+    monkeypatch.setattr(wx, "CallLater", lambda *args: timers.append(args))
+    result = RunResult([Outcome("sample", SAVED, "Saved", files=[path])])
+    ConverterAuphonicAuditionMixin._auphonic_audition_done(host, result)
+    assert played == [str(path)] and host._previewing and path.exists()
+    assert timers[0][0] == 2000 and "Ctrl+P" in spoken[-1]
+    host._previewing = False
+    monkeypatch.setattr(winsound, "PlaySound", lambda *args: (_ for _ in ()).throw(RuntimeError()))
+    ConverterAuphonicAuditionMixin._auphonic_audition_done(host, result)
+    assert not host._previewing and "Could not play" in spoken[-1] and path.exists()
+
+
 def test_confirming_sends_one_after_another_and_reports(env, monkeypatch) -> None:
     host = env["host"]
     choices = AuphonicChoices(processing=QUICK_CLEANUP, preset_uuid="P", preset_label="Speech")
@@ -226,7 +343,11 @@ def test_confirming_sends_one_after_another_and_reports(env, monkeypatch) -> Non
     ]  # fmt: skip
     assert env["tokens"] == ["new-token"]  # remembered in the credential store only
     assert host.began == ["Sending 2 files to Auphonic"]
-    assert host.said[:2] == ["1 of 2: host.wav, saved.", "2 of 2: guest.wav, saved."]
+    assert [
+        message
+        for message in host.said
+        if message.endswith(("host.wav, saved.", "guest.wav, saved."))
+    ] == ["1 of 2: host.wav, saved.", "2 of 2: guest.wav, saved."]
     assert host.said[-1].startswith("Auphonic: 2 of 2 saved.")
     assert "Ctrl+R" in host.said[-1] and "Ctrl+Shift+F" in host.said[-1]
     assert "What was confirmed:" in host._last_report and "Speech" in host._last_report
@@ -236,6 +357,31 @@ def test_confirming_sends_one_after_another_and_reports(env, monkeypatch) -> Non
     assert host._settings.auphonic_processing == QUICK_CLEANUP
     assert host._settings.auphonic_preset_name == "Speech"
     assert "new-token" not in repr(host._settings.to_json())
+
+
+def test_credit_warning_declined_after_confirmation_sends_nothing(env, monkeypatch) -> None:
+    from quill.core.publish import auphonic
+    from quill.core.publish.auphonic_plan import SourceDetails
+
+    host = env["host"]
+    monkeypatch.setattr(converter_auphonic, "_credit_preflight", env["credit_preflight"])
+    monkeypatch.setattr(
+        converter_auphonic,
+        "inspect_files",
+        lambda paths: (paths, [], {path: SourceDetails(duration_s=1200) for path in paths}),
+    )
+    monkeypatch.setattr(auphonic, "account_info", lambda _token: auphonic.AccountInfo("u", 0.1))
+    warnings = []
+    monkeypatch.setattr(
+        converter_auphonic,
+        "_confirm_credit_warning",
+        lambda _host, text, _cancel: warnings.append(text) or "credit warning not approved",
+    )
+    _answer(monkeypatch, (AuphonicChoices(), "once", False, ""))
+    host.process_with_auphonic()
+    assert warnings and "host.wav" in warnings[0]
+    assert env["client"].calls == []
+    assert "not sent" in host._last_report.lower()
 
 
 def test_an_unremembered_token_is_used_and_not_stored(env, monkeypatch) -> None:
@@ -319,6 +465,167 @@ def test_launch_mentions_waiting_work_without_the_network(env, monkeypatch) -> N
         "1 Auphonic production is waiting to be fetched. Press Ctrl+Alt+A to see them."
     ]
     assert env["client"].calls == []
+
+
+def test_credit_preflight_blocks_short_balance_and_asks_on_uncertainty(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from quill.core.audio.convert import CancelToken
+    from quill.core.publish import auphonic
+    from quill.core.publish.auphonic_plan import SourceDetails
+
+    path = tmp_path / "talk.wav"
+    details = {path: SourceDetails(duration_s=600)}
+    balance = [0.049]
+    monkeypatch.setattr(
+        auphonic, "account_info", lambda _token: auphonic.AccountInfo("u", balance[0])
+    )
+    questions = []
+    monkeypatch.setattr(
+        converter_auphonic,
+        "_confirm_credit_warning",
+        lambda _host, text, _cancel: questions.append(text) or "",
+    )
+
+    def check():
+        return converter_auphonic._credit_preflight(
+            None, "token", path.name, (path,), details, CancelToken()
+        )
+
+    assert "less than three minutes" in check()
+    assert questions == []
+    balance[0] = 0.1
+    assert check() == "" and "only" in questions[-1]
+    balance[0] = 1.0
+    assert check() == "" and len(questions) == 1
+    details.clear()
+    assert check() == "" and "could not be determined" in questions[-1]
+
+    def fail(_token):
+        raise auphonic.AuphonicError("unavailable")
+
+    monkeypatch.setattr(auphonic, "account_info", fail)
+    assert check() == "" and "Could not check" in questions[-1]
+
+
+def test_credit_warning_declined_does_not_authorize_upload(
+    wx_session_app, monkeypatch, wx_call_after
+):
+    from quill.core.audio.convert import CancelToken
+
+    frame = wx.Frame(None)
+    frame.Show()
+    frame.Raise()
+    wx_session_app.Yield()
+    monkeypatch.setattr(frame, "IsActive", lambda: True)
+    host = _Host(Path("."), [])
+    host.frame = frame
+    host._show_message_box = lambda *_args: wx.NO
+    wx_call_after()
+    try:
+        assert "not approved" in converter_auphonic._confirm_credit_warning(
+            host, "Not enough credit. Continue?", CancelToken()
+        )
+    finally:
+        frame.Destroy()
+
+
+def test_credit_warning_waits_for_activation_without_stealing_focus(
+    wx_session_app, monkeypatch, wx_call_after
+):
+    import threading
+    import time
+
+    from quill.core.audio.convert import CancelToken
+
+    frame = wx.Frame(None)
+    frame.Show()
+    wx_session_app.Yield()
+    active = [False]
+    monkeypatch.setattr(frame, "IsActive", lambda: active[0])
+    host = _Host(Path("."), [])
+    host.frame = frame
+    boxes = []
+    host._show_message_box = lambda *_args: boxes.append(True) or wx.YES
+    queued = []
+    wx_call_after(lambda fn, *args, **kwargs: queued.append((fn, args, kwargs)))
+    result = []
+    cancel = CancelToken()
+    worker = threading.Thread(
+        target=lambda: result.append(
+            converter_auphonic._confirm_credit_warning(host, "Continue?", cancel)
+        ),
+        daemon=True,
+    )
+    try:
+        worker.start()
+        deadline = time.monotonic() + 2
+        while not queued and time.monotonic() < deadline:
+            time.sleep(0.01)
+        fn, args, kwargs = queued.pop(0)
+        fn(*args, **kwargs)
+        assert not boxes and "Return to Converter" in host.said[-1]
+        active[0] = True
+        event = wx.ActivateEvent(wx.wxEVT_ACTIVATE, True, frame.GetId())
+        frame.GetEventHandler().ProcessEvent(event)
+        assert queued
+        fn, args, kwargs = queued.pop(0)
+        fn(*args, **kwargs)
+        worker.join(timeout=2)
+        assert not worker.is_alive() and result == [""]
+        assert boxes == [True]
+    finally:
+        cancel.cancel()
+        worker.join(timeout=2)
+        frame.Destroy()
+
+
+def test_credit_warning_cancelled_while_inactive_never_opens_dialog(
+    wx_session_app, monkeypatch, wx_call_after
+):
+    import threading
+    import time
+
+    from quill.core.audio.convert import CancelToken
+
+    frame = wx.Frame(None)
+    frame.Show()
+    wx_session_app.Yield()
+    monkeypatch.setattr(frame, "IsActive", lambda: False)
+    host = _Host(Path("."), [])
+    host.frame = frame
+    boxes = []
+    host._show_message_box = lambda *_args: boxes.append(True) or wx.YES
+    queued = []
+    wx_call_after(lambda fn, *args, **kwargs: queued.append((fn, args, kwargs)))
+    result = []
+    cancel = CancelToken()
+    worker = threading.Thread(
+        target=lambda: result.append(converter_auphonic._confirm_credit_warning(host, "?", cancel)),
+        daemon=True,
+    )
+    try:
+        worker.start()
+        deadline = time.monotonic() + 2
+        while not queued and time.monotonic() < deadline:
+            time.sleep(0.01)
+        fn, args, kwargs = queued.pop(0)
+        fn(*args, **kwargs)
+        cancel.cancel()
+        worker.join(timeout=2)
+        assert not worker.is_alive() and result == [
+            "you stopped before approving the credit warning."
+        ]
+        while queued:
+            fn, args, kwargs = queued.pop(0)
+            fn(*args, **kwargs)
+        event = wx.ActivateEvent(wx.wxEVT_ACTIVATE, True, frame.GetId())
+        frame.GetEventHandler().ProcessEvent(event)
+        assert not boxes
+    finally:
+        cancel.cancel()
+        worker.join(timeout=2)
+        frame.Destroy()
 
 
 def test_inspect_files_reads_tags_and_refuses_moving_pictures(tmp_path, monkeypatch) -> None:
@@ -421,6 +728,42 @@ def test_the_choices_window_reads_back_what_it_says(wx_app, tmp_path: Path) -> N
         dialog.Destroy()
 
 
+def test_output_quality_choices_follow_format_and_warn_when_reset(wx_app, tmp_path: Path) -> None:
+    initial = AuphonicChoices(output_format="aac", output_bitrate="192", output_ending="mp4")
+    dialog = _dialog(wx_app, [tmp_path / "a.wav"], initial=initial)
+    try:
+        assert dialog.choices().output_bitrate == "192"
+        assert dialog.choices().output_ending == "mp4"
+        assert dialog._bitrate.IsEnabled() and dialog._ending.IsEnabled()
+        dialog._format.SetSelection([key for key, _label in dialogs._FORMATS].index("wav-24bit"))
+        dialog._on_format_changed(None)
+        assert dialog.choices().output_format == "wav-24bit"
+        assert dialog.choices().output_bitrate == dialog.choices().output_ending == ""
+        assert not dialog._bitrate.IsEnabled() and not dialog._ending.IsEnabled()
+        assert "changed to Auphonic's default" in dialog.said[-1]
+    finally:
+        dialog.Destroy()
+
+
+def test_audition_button_validates_and_rejects_multitrack(wx_app, tmp_path, monkeypatch) -> None:
+    refused: list[str] = []
+    ended: list[int] = []
+    dialog = _dialog(
+        wx_app, [tmp_path / "a.wav", tmp_path / "b.wav"], token="tok", refuse=refused.append
+    )
+    try:
+        monkeypatch.setattr(dialog, "EndModal", ended.append)
+        dialog._mode.SetSelection(1)
+        dialog._on_audition(None)
+        assert refused and "not multitrack" in refused[-1] and not ended
+        dialog._mode.SetSelection(0)
+        dialog._list.SetSelection(1)
+        dialog._on_audition(None)
+        assert ended == [wx.ID_APPLY]
+    finally:
+        dialog.Destroy()
+
+
 def test_every_control_explains_itself_on_f1(wx_app, tmp_path: Path) -> None:
     dialog = _dialog(wx_app, [tmp_path / "a.wav"])
     try:
@@ -436,6 +779,9 @@ def test_every_control_explains_itself_on_f1(wx_app, tmp_path: Path) -> None:
             dialog._processing,
             dialog._denoise,
             dialog._format,
+            dialog._bitrate,
+            dialog._ending,
+            dialog._audition_btn,
         ):
             assert control.GetHelpText().strip(), control.GetName()
         assert "1 queued item(s) cannot be sent" in dialog._list.GetHelpText()
@@ -454,11 +800,56 @@ def test_the_account_check_fills_presets_and_a_failure_changes_nothing(wx_app, t
         assert dialog._preset.GetCount() == 1  # no silent fallback to a guessed preset
         presets = [Preset("P1", "Speech"), Preset("P2", "Music")]
         dialog.account_checked(presets, AccountInfo("jeff", 4.5), "")
-        assert dialog._preset.GetStrings() == ["Your account's default preset", "Speech", "Music"]
-        assert "jeff: 4.5 credit hours left, 2 saved presets loaded." in dialog._status.GetValue()
+        assert dialog._preset.GetStrings() == [
+            "Use Auphonic account defaults (no saved preset)",
+            "Speech",
+            "Music",
+        ]
+        assert (
+            "jeff: 4.5 credit hours left, 2 saved personal presets loaded. "
+            "The first Preset option uses Auphonic account defaults."
+        ) in dialog._status.GetValue()
         dialog._preset.SetSelection(2)
         assert (dialog.choices().preset_uuid, dialog.choices().preset_label) == ("P2", "Music")
         assert dialog.account() == "account jeff, 4.5 credit hours left"
+    finally:
+        dialog.Destroy()
+
+
+def test_missing_remembered_preset_is_not_silently_replaced(wx_app, tmp_path) -> None:
+    from quill.core.publish.auphonic import AccountInfo, Preset
+
+    initial = AuphonicChoices(preset_uuid="missing", preset_label="Speech")
+    dialog = _dialog(wx_app, [tmp_path / "a.wav"], initial=initial, token="tok")
+    try:
+        dialog.account_checked(None, None, "Network unavailable")
+        assert dialog.choices().preset_uuid == "missing"
+        dialog.account_checked(None, AccountInfo("user", 1), "")
+        assert dialog.choices().preset_uuid == "missing"
+        assert "failed" in dialog._status.GetValue()
+        dialog.account_checked([Preset("other", "Music")], AccountInfo("user", 1), "")
+        assert dialog.choices().preset_uuid == ""
+        status = dialog._status.GetValue()
+        assert "Speech" in status and "not found" in status
+        assert "Auphonic account defaults" in status
+        assert dialog.said[-1] == status
+        assert dialog._preset.GetStrings() == [
+            "Use Auphonic account defaults (no saved preset)",
+            "Music",
+        ]
+    finally:
+        dialog.Destroy()
+
+
+def test_account_check_keeps_a_preset_when_it_is_still_available(wx_app, tmp_path) -> None:
+    from quill.core.publish.auphonic import AccountInfo, Preset
+
+    initial = AuphonicChoices(preset_uuid="kept", preset_label="Old name")
+    dialog = _dialog(wx_app, [tmp_path / "a.wav"], initial=initial, token="tok")
+    try:
+        dialog.account_checked([Preset("kept", "New name")], AccountInfo("user", 1), "")
+        assert (dialog.choices().preset_uuid, dialog.choices().preset_label) == ("kept", "New name")
+        assert "not found" not in dialog._status.GetValue()
     finally:
         dialog.Destroy()
 

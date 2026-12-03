@@ -74,6 +74,7 @@ class ConverterChaptersMixin:
         cancel = CancelToken()
         self._remember()
         chapters = " with a chapter for each" if spec.fmt in CHAPTER_FORMATS else ""
+        loudness_summaries: list[str] = []
         self._begin_work(f"Joining {len(sources)} files{chapters}", cancel)
 
         def progress(text: str, current: int, total: int) -> None:
@@ -88,9 +89,12 @@ class ConverterChaptersMixin:
                     out_path,
                     progress=progress,
                     cancelled=cancel.is_cancelled,
+                    on_loudness_summary=loudness_summaries.append,
                 )
                 # The file and its folder (FUX-04), kept in Activity with Open Folder.
                 message = f"Joined {len(sources)} files into {place_of(out_path)}{chapters}."
+                if loudness_summaries:
+                    message += " " + " ".join(loudness_summaries)
                 made: Path | None = out_path
             except Exception as error:  # noqa: BLE001 - said out loud on the UI thread
                 message = (

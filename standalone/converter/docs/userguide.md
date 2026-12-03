@@ -1,4 +1,4 @@
-# Quill Converter User Guide: Converting Audio and Video on Your Own Computer
+# Quill Converter User Guide: Converting Images, Audio and Video on Your Own Computer
 
 Version 1.0.0 -- September 28, 2026
 
@@ -23,6 +23,8 @@ By the end of this guide you will be able to:
 
 - turn a recording into the format your player, phone or editor wants;
 - pull the sound out of a video, or make a video smaller;
+- make a video from a recording and a still picture;
+- convert an image on this computer, with choices for animation and transparency;
 - clean up speech, even out loudness, and hear the result before you convert;
 - keep, write, find and edit chapters, so a long recording stays easy to move
   around in;
@@ -202,7 +204,7 @@ Tab order, top to bottom, with each control's access key:
 - **AI** -- a read-only line saying which AI is in use. Press Enter on it to
   open Choose Your AI. See [Chapter 8](#chapter-8-asking-the-ai).
 
-The menu bar is File, Queue, View, Convert, AI, Help and Window, and
+The menu bar is File, Edit, View, Queue, Convert, Auphonic, AI, Window and Help, and
 no control on the window uses a menu's letter, so Alt+F always opens the File
 menu and Alt+I the AI menu.
 
@@ -304,10 +306,11 @@ Video formats:
 Some formats only accept certain settings. Quill Converter makes the file right
 rather than letting it fail:
 
-- **Sample rates.** AC-3, E-AC-3, MP2, Opus, WebM audio, Speex and AMR only
-  accept certain sample rates. If a preset or Advanced Options asks for one
-  they do not accept, the file gets the nearest rate the format does accept.
-  AMR narrowband is always 8 kHz and AMR wideband 16 kHz.
+- **Sample rates.** MP3, AAC, AC-3, E-AC-3, MP2, Opus, WebM audio, Speex and
+  AMR accept only certain sample rates. If a preset or Advanced Options asks for
+  one they do not accept, the file gets the nearest rate the format accepts.
+  WMA is capped at 48 kHz. AMR narrowband is always 8 kHz and AMR wideband
+  16 kHz.
 - **Channels.** AMR is always mono, so a stereo file is mixed down.
 - **Bit rates.** Lossless and uncompressed formats (WAV, FLAC, AIFF, ALAC, CAF,
   WavPack, TTA, MKA, AU, Wave64) ignore a bit rate, because it means nothing to
@@ -363,6 +366,103 @@ When the format is a video format, the Preset list offers:
 
 A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 480p.
+
+### Convert an image
+
+Choose **Convert > Convert an image...** (Ctrl+Alt+Shift+I). Choose one image,
+an available output format and a new filename. The list comes from the image
+formats installed with Pillow; a listed format may still be unable to save a
+particular image. HEIC and HEIF support needs the optional `pillow-heif`
+plugin and an available HEIF encoder. With the verified `pillow-heif` 1.8.1
+path, the lossless HEIC/HEIF output preserves alpha byte-for-byte and Converter
+checks the encoded alpha. A multi-picture HEIF asks before saving only its
+first frame. Missing or broken HEIF support, including a missing encoder, is
+reported in conversion results. Existing files are never replaced, including
+the original:
+if the name is taken, choose a different name and try again.
+
+Inspection and conversion run in the background. If the image has multiple
+frames, Converter tries to keep them where supported. You can instead choose
+the first frame; Converter asks you to confirm losing the others. If it cannot
+keep the animation, it asks before taking just the first frame. If it cannot
+preserve transparency, it asks before flattening and lets you choose a named
+background color. If you have switched away, return to Converter for those
+questions. Cancel at either question to save nothing.
+
+Converter applies the image's orientation but does not copy source metadata
+such as EXIF and color profiles. Pixel colors and precision may change.
+Animation preservation is limited to GIF, PNG and WebP; finite loops cannot be
+converted between formats as animations. Timing, loop count, frame count and
+preserved transparency are checked, but playback and disposal can differ. If
+an encoder cannot preserve them, the conversion fails; try another format or
+choose the first frame on a retry. PostScript images and very large images
+(over 1,000 frames or 128 million aggregate pixels) are not supported.
+
+Press Ctrl+Enter or Stop while the job runs to request cancellation. An encoder
+may take time to stop, and a request arriving after publication cannot undo a
+completed file. The result and notices stay in **Convert > Conversion
+Report...** (Ctrl+R). A complete staged file is published without replacing
+anything; an interrupted run may leave a hidden `.quill-image-*.stage` file
+in the output folder, which can be deleted after Converter has stopped.
+No image is sent online.
+
+### Make a video from a picture and sound
+
+For example, turn a podcast recording and its cover art into a video for a
+video-sharing site. Highlight one sound file in the queue, then choose
+**Convert > Make a video from a picture and sound...** (Ctrl+Alt+Shift+Y).
+Browse for a PNG, JPEG, WebP or BMP picture. The highlighted sound is filled
+in when supported; you can also browse for a different sound file.
+
+If you do not have a picture, choose **Create a picture with AI**. Describe
+what you want, choose a shape, and choose **Make the picture**. For example:
+"A blue radio microphone against a warm sunset, with no words." QUILL asks
+before each request, naming the provider, models and endpoints. The picture
+instructions and generated picture are sent for a separate vision review;
+the sound is not sent. Charges may apply.
+
+Read the description of the generated picture, including any visible words
+and possible problems. The separate review compares it with your instructions:
+what matches, what is missing or different, and what cannot be verified.
+AI reviews can be wrong: they are a second look, not proof that the picture
+matches. To ask a follow-up, type a question such
+as "Does the microphone have a cord?" and choose **Ask about this picture**.
+After your approval, the picture, question and previous questions and answers
+about that version are sent to the vision provider. If review fails, the
+picture is still saved; ask again or review it another way.
+
+To refine the picture, type a change and choose **Make the change**. This
+creates a new picture from the selected version's instructions rather than
+editing its pixels, so other details may change. Each version remains in the
+list: select an earlier one to review it or make a different change from it.
+Choose **Use this picture** only when you are satisfied. This returns to the
+video settings without making the video.
+
+Picture creation currently needs your own OpenAI or Google Gemini API key,
+selected under **AI > Choose Your AI**. A ChatGPT subscription alone does not
+enable picture creation in this version of QUILL; API requests may be billed
+separately. AI is unavailable in Safe Mode. Closing Picture Maker does not
+cancel a request already sent. Pictures and their description files are saved
+locally; **Open folder** shows where.
+
+Choose a shape: the default is 1920 by 1080 for YouTube, square for social posts,
+vertical for Shorts, or the picture's own size. The picture is fitted with
+black padding instead of being stretched. A slow zoom or moving sound wave is
+optional; leave both off for a still picture. The title is written into the
+video. If the recording has a matching `.markers.txt` file, you can use its
+markers as chapters. Chapters follow YouTube's rules: at least three, with
+at least ten seconds per chapter, or none are added.
+
+Choose **Make the video**. This separate command creates an MP4 with H.264
+picture and stereo AAC sound at 192 kbps and 48 kHz. The sound is re-encoded
+and mixed to stereo; the original picture and sound files are not changed.
+It does not use the main window's format, effects, advanced settings, or
+presets. The current output folder is used, or a `Converted` folder beside
+the sound file if none is set. Existing videos are not replaced. Progress is
+shown and announced; Ctrl+Enter or Stop cancels the encode. The result and
+its independent check are reported in the status bar and Conversion Report.
+The video is made locally, and is not uploaded. FFmpeg must provide the
+H.264 and AAC encoders; a failure is reported if they are unavailable.
 
 ### What you learned, and where to go next
 
@@ -802,14 +902,54 @@ is shown. Its settings shape the same Convert as everything else on the page.
 
 Every setting starts on its neutral choice -- use the preset, or keep the
 file's own -- so showing the section to look around changes nothing.
+When the chosen format changes or ignores a requested rate or depth, the
+conversion summary and report say so.
 
-- **Bit rate (size and quality)** (Alt+Z) -- 96 to 320 kbps for compressed formats.
-  Lossless formats ignore it.
-- **Sample rate** (Alt+M) -- resample every file to this rate. A format that
-  cannot take it gets the nearest rate it can.
-- **Channels** (Alt+N) -- mono or stereo. Mono halves the size of speech.
-- **Bit depth** -- 16, 24 or 32-bit float for WAV, AIFF, FLAC and the
-  other lossless formats. Compressed formats ignore it.
+- **Bit rate (size and quality)** (Alt+Z) -- 32 to 320 kbps for compressed
+  audio. Higher rates generally improve quality but make larger files; 64 kbps
+  can suit speech, while 192 to 320 kbps is useful for music. The encoder may
+  adjust a requested rate its format, sample rate or channels cannot support.
+  For MP3 with a requested bit rate, Quill checks the finished file and reports
+  any difference, or says if it could not verify the rate. Lossless and
+  fixed-rate formats ignore this choice.
+- **Sample rate** (Alt+M) -- 8 to 192 kHz. 44.1 kHz is common for music and
+  48 kHz for video. Lower rates discard high frequencies and can suit
+  low-bit-rate speech, but do not necessarily reduce file size at the same
+  bit rate; higher rates cannot restore detail missing from the source.
+  Formats with limited rates use the nearest supported rate.
+- **Channels** (Alt+N) -- mono combines channels for speech; stereo keeps left
+  and right. Mono can reduce lossless file size, but does not necessarily make
+  fixed-bit-rate compressed files smaller.
+- **Bit depth and sample representation** -- the default uses the preset or
+  encoder default, not necessarily the source depth: WAV, Wave64, CAF, AIFF
+  and AU normally default to 16-bit. You can choose 16-bit or 24-bit integer,
+  32-bit integer, 32-bit floating point, or 64-bit floating point. The explicit
+  integer and float choices work with WAV, Wave64, CAF, AIFF and AU.
+  Floating point provides processing headroom for editing; 64-bit float takes
+  twice the space of 32-bit float at the same sample rate and channel count
+  and is mainly useful for specialist workflows. Check that the receiving
+  application supports the chosen representation.
+
+  **Match source PCM depth and representation** chooses separately for each
+  input. It accepts signed 16-, 24- and 32-bit integer PCM and 32- and 64-bit
+  floating-point PCM, and writes WAV, Wave64, CAF, AIFF or AU. For example,
+  a 24-bit WAV becomes a 24-bit AIFF, and a 32-bit float WAV remains 32-bit
+  float. The report names the matched representation, or warns if the output
+  could not be verified. The file fails with an explanation if its first audio track is not
+  supported PCM, the output format is not one of those listed, or ffprobe
+  cannot identify the input. For compressed sources such as MP3 or FLAC,
+  choose an explicit output depth instead. Join also requires an explicit depth
+  because its inputs can differ and it uses an intermediate format. This
+  matches the encoding, not
+  necessarily the original samples: effects, resampling, channel changes
+  and broadcast polish can change or reduce their precision.
+
+  The older **32-bit (format default)** choice remains available for existing
+  saved settings: WAV, Wave64 and CAF use 32-bit float; AIFF and AU use 32-bit
+  integer; FLAC and MKA use 24-bit. FLAC and MKA do not store the explicit
+  floating-point PCM representation, and compressed formats such as MP3 do not
+  use this PCM setting. The summary and report say when a choice is not used.
+  Increasing bit depth does not restore detail lost in the original.
 - **If a file already exists** (Alt+X) -- number the new one (the default,
   which never destroys anything), skip it, or replace it.
 - **Broadcast polish** -- runs each converted file through the OptiLab
@@ -819,6 +959,27 @@ file's own -- so showing the section to look around changes nothing.
 - **Look in subfolders too** -- a check box, on by default. When a
   folder is in the queue, its subfolders are converted too, and the same folder
   layout is rebuilt in the output folder.
+
+For example, choose **WAV**, reveal Advanced Options, and select **32-bit
+floating-point PCM** when handing a recording to an audio editor that accepts
+float WAV. Choose **24-bit** instead for a compatible integer PCM workflow.
+For a small, widely playable music file, choose **MP3** and a bit rate such as
+192 kbps; the PCM bit-depth setting does not control MP3 quality.
+
+### Saving your own conversion presets
+
+Set the format, built-in preset, effects, chapter choice and Advanced Options
+the way you want them. Choose **Convert > Save Conversion Preset...**
+(Ctrl+Alt+Shift+P), type a name such as "32-bit float editing", and press Enter.
+Later, choose **Convert > Load Conversion Preset...** (Ctrl+Alt+Shift+L), select
+that name and press Enter. To remove one, choose **Convert > Delete Conversion
+Preset...** (Ctrl+Alt+Shift+D), select it and confirm.
+
+Your preset keeps conversion settings, including any custom effects and trim
+times. It does not keep the queue, output folder, or Auphonic account details.
+If the saved output format or broadcast-polish engine is unavailable, the
+preset is not loaded and your current choices stay unchanged. Presets are
+stored locally and are not uploaded.
 
 ### Sending files to WordPress
 
@@ -924,7 +1085,7 @@ QUILL uses -- enter it in either place and both find it.
 
 ### Process with Auphonic
 
-Queue the sound files, then choose **Convert > Process with Auphonic...**
+Queue the sound files, then choose **Auphonic > Process with Auphonic...**
 (Ctrl+Shift+A). Quill Converter first checks the queue on this computer: a
 video file, a sound file holding a video picture, a folder, an empty file, or
 any format other than MP3, WAV, FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left
@@ -960,8 +1121,14 @@ The **Process with Auphonic** window then asks for everything at once:
   uses values you choose yourself in **More Options** (see "More options"
   below).
 - **Output format.** **Use the preset's outputs**, or one format for every
-  production: MP3, AAC (M4A), Opus, FLAC or WAV. A multitrack production saves
-  only the final mix.
+  production: MP3, AAC, Opus, FLAC, WAV 16-bit or WAV 24-bit. A multitrack
+  production saves only the final mix. When the draft has no output formats,
+  Converter requests MP3 at 320 kbps; if it cannot check the draft, it stops
+  before uploading.
+- **Output bitrate.** For MP3, AAC or Opus, choose a bitrate or use Auphonic's
+  format default. Changing the format can reset an incompatible bitrate.
+- **AAC filename ending.** Choose M4A, MP4 or Auphonic's default for AAC.
+  These choices apply to the first output; a second format uses its own default.
 - **Tags, Cover and Chapter Marks...** (Alt+M) and **More Options...**
   (Alt+O). Two buttons that open smaller windows for the extras described
   below. Nothing is sent from either of them; what you choose there is used
@@ -982,6 +1149,39 @@ saying plainly when they replace the preset's own; and where the results will
 be saved. **Upload and Process** sends them. **Cancel** (Escape) sends
 nothing at all.
 
+After confirmation, Converter checks the current Auphonic credit balance before
+each production. It stops before uploading if less than three minutes remain.
+If the recording is longer than the balance, its length cannot be read, or
+the balance cannot be checked, Converter explains and asks whether to continue.
+If you decline, that production and the remaining files are not sent. Return
+to Converter if you switched away while it was checking. The comparison is
+guidance, not a quote: Auphonic decides the actual charge.
+
+### Audition a short sample
+
+For separate productions, select a file in the list and choose **Audition
+selected file** (Alt+U). Converter prepares up to its first three minutes
+locally with FFmpeg, leaving the original unchanged. Review the upload and
+then separately confirm the credit charge. Each audition is a new Auphonic
+production and costs at least three minutes of credit; a preset may include
+other paid services. Cancelling either confirmation sends nothing.
+
+The excerpt is uploaded and processed using your selected preset and processing
+choices. The audition requests a WAV instead of your chosen output formats and
+does not explicitly send your selected tags, cover, chapters, transcript or
+show notes. Presets can still include extra processing or services. Converter
+requires Auphonic to confirm a WAV and review before publishing before it
+uploads; if it cannot verify those settings, it stops without uploading.
+
+When the result is downloaded, Converter plays it and keeps the WAV in the
+output folder. Press Ctrl+P to stop playback. The sound of the full recording
+can differ from the excerpt. Press Ctrl+Shift+A with the same queue to reopen
+the processing choices for the full recording; review and confirm again before
+uploading it. A token used only once is kept in memory for this session, not
+stored in settings. If the run is interrupted after it starts, use the normal
+waiting-work or production-history commands to recover the result. Audition
+is not available for multitrack productions.
+
 Each separate production carries its file's title, artist and album, and its
 chapter marks, to Auphonic. A multitrack production carries only its title:
 tags and chapters from different tracks are never mixed together. Anything
@@ -993,6 +1193,11 @@ confirmation says so in its own lines.
 The **Tags, Cover and Chapter Marks** window (Alt+M in Process with Auphonic)
 sets what your productions carry besides their sound:
 
+- **Title** (Alt+T), **Subtitle** (Alt+S), **Summary** (Alt+U),
+  **Episode number** (Alt+E), and **Website** (Alt+W). These optional values
+  are sent with every production. An empty title keeps each file's title; an
+  episode number must be a positive whole number. Review shows the values
+  before they are sent.
 - **Artist** (Alt+A) and **Album** (Alt+L). Typed here, they replace each
   file's own artist and album tags in every production. Leave a box empty to
   keep the files' own. They work for a multitrack production too, because
@@ -1028,9 +1233,9 @@ typed, replacing the files' own: artist Jeff Bishop, album Access Hour",
 the 2 you edited."
 
 **Limits.** Edited chapter marks need exactly one production; with several
-separate files, each keeps its own chapters. The title is still each file's
-own (or the multitrack title). Your choices here are not remembered for next
-time.
+separate files, each keeps its own chapters. A title entered here is used for
+every production in the batch; leave it empty to keep their individual titles.
+Your choices here are not remembered for next time.
 
 ### More options: custom processing, a second format, captions, chapters and show notes
 
@@ -1041,20 +1246,36 @@ three parts.
 processing**; otherwise these values are ignored.
 
 - **Even out the levels** (Alt+E) and **Filter the sound** (Alt+F): Auphonic's
-  leveler and filtering, both on unless you turn them off.
+  leveler and filtering. Checked is on, unchecked is off, and the third,
+  indeterminate state keeps the preset's choice.
+- **Leveler strength** and **Compression**: choose how strongly levels are
+  balanced and short changes are compressed, or leave these settings to the
+  preset or Auphonic default. They apply when Even out the levels is on.
+- **Filtering method** (Alt+I): leave the method to the preset or Auphonic
+  default, choose an adaptive
+  high-pass filter or Voice AutoEQ, or try bandwidth extension or Studio
+  Voice beta. The latter treatments may require paid Auphonic credit; Review
+  names the selected method before you send anything.
+- **Loudness normalization** (Alt+Z) can use the preset, be on, or be off.
+  **Loudness measurement** (Alt+T) selects the preset's method, programme,
+  dialogue, or RMS for Audible and ACX. RMS targets are expressed in dB RMS.
 - **Loudness target** (Alt+L): how loud the result is overall. Podcast
   loudness, -16 LUFS, is the usual choice; there are also music streaming
   (-14), a quieter podcast (-18), a mono podcast (-19), audiobook (-20) and
   European and American broadcast (-23 and -24).
 - **Peak limit** (Alt+P): how loud the loudest moment may be: -1, -2 or -3 dB.
   -2 leaves room for MP3 and AAC; -3 suits audiobook stores.
-- **Noise reduction** (Alt+N): Off, Auphonic's default, Light, Medium, Strong,
-  or As much as possible. Auphonic's default means automatic with its usual
-  method, but full strength with the three named methods below.
+- **Noise reduction** (Alt+N): use the preset, Off, Auphonic's default, Light,
+  Medium, Strong, or As much as possible. Auphonic's default means automatic with its usual
+  and classic methods, but full strength with the other methods below.
 - **Noise reduction method** (Alt+M), when noise reduction is on: Auphonic's
-  usual method, steady noise only (hum and hiss), changing noise too
+  usual method, classic, steady noise only (hum and hiss), changing noise too
   (traffic, other voices), or **Keep only the speech**, which removes music
   and every other sound as well.
+- **Hum reduction frequency** (Alt+U): leave hum to the noise reduction
+  setting, detect it automatically, or choose 50 or 60 Hz. A chosen
+  frequency uses the classic method; it can reduce hum even when noise
+  reduction is off.
 - **Reverb reduction** (Alt+R): takes out the echo of a room, such as a
   kitchen or a bare office. It is offered with the steady noise, changing
   noise and keep only the speech methods. With those, Auphonic already
@@ -1149,7 +1370,7 @@ Quill Converter never sends a production again by itself, because that could
 make a second, paid copy. If Auphonic did not confirm that a production
 started, you are told to check your Auphonic account before sending it again.
 
-**Convert > Auphonic Work Waiting...** (Ctrl+Alt+A) lists the productions
+**Auphonic > Auphonic Work Waiting...** (Ctrl+Alt+A) lists the productions
 waiting to be fetched -- the list is kept on this computer and opening it
 contacts nobody. **Resume All** waits for every one in the list, not only the highlighted
 one, and saves its results where it was going; **Dismiss** (Alt+D) forgets the highlighted one on this computer,
@@ -1158,7 +1379,7 @@ waiting, it says so once, without contacting Auphonic.
 
 ### Production History
 
-**Convert > Auphonic Production History...** (Ctrl+Alt+H) lists every
+**Auphonic > Auphonic Production History...** (Ctrl+Alt+H) lists every
 production Quill Converter has sent to Auphonic, newest first, whether it
 finished, failed or is still at Auphonic. The list is kept on this computer
 (up to 200 productions), and opening it contacts nobody.
@@ -1178,6 +1399,12 @@ finished, failed or is still at Auphonic. The list is kept on this computer
   their title inside the Output folder. Nothing is uploaded and no credits are
   used. What it found is spoken, such as "Auphonic listed 12 recent
   productions: 3 brought up to date, 9 added."
+- **Production Report** (Alt+T). Fetches the selected production's report
+  into Details without uploading audio or spending credits. It includes the
+  status, warnings, output filenames and the before-and-after measurements
+  Auphonic provides; missing measurements are marked unavailable. The
+  Conversion Report (Ctrl+R) also includes measurements returned while
+  processing.
 - **Download Again** (Enter in the list, or a double-click). Fetches the highlighted production's results
   from Auphonic once more, into its results folder, as an ordinary Converter
   job: the progress bar, Stop with Ctrl+Enter, and the outcome in the
@@ -1202,7 +1429,7 @@ productions sent before it appear only after Refresh from Auphonic.
 
 ### Your Auphonic account
 
-**Convert > Auphonic Account...** (Ctrl+Alt+Shift+A) shows whether you are
+**Auphonic > Auphonic Account...** (Ctrl+Alt+Shift+A) shows whether you are
 signed in -- that is, whether an Auphonic token is stored on this computer --
 and lets you sign in and out without opening Process with Auphonic. Opening
 it contacts nobody.
@@ -1271,10 +1498,11 @@ play on your phone or in your car, what a setting means, or how to make them
 smaller. It is all in the **AI** menu (Alt+I), and none of it is needed to
 convert anything. Nothing is sent to any AI until you choose one and ask.
 
-The AI never hears your audio. What it gets is the same text File Properties
-(Alt+Enter) shows you: each file's name, length, size, format, sample rate,
-channels, tags and chapters. It gets the file's name, never the folder it is
-in.
+The AI never hears your audio. For the file-advice commands, what it gets is
+the same text File Properties (Alt+Enter) shows you: each file's name, length,
+size, format, sample rate, channels, tags and chapters. It gets the file's
+name, never the folder it is in. Picture Maker sends the picture instructions
+and generated picture as described in Chapter 2, only after your approval.
 
 ### Choosing your AI
 
@@ -1287,6 +1515,14 @@ not touch QUILL or any other app in the family.
 **AI > Which AI Am I Using** (Ctrl+F8) says which one is in use. The same words
 are on the **AI** line near the bottom of the main window; Tab to it and press
 Enter to open Choose Your AI.
+
+**AI > Accounts and Usage > AI Usage** (Ctrl+Alt+Shift+F2) shows the available counts and their
+source. Select a connection and choose **Manage Usage** to open its usage page.
+For OpenAI, Gemini, Claude and OpenRouter API keys, **Open Billing** opens the
+provider's billing or credits page, where you can review or add credit. QUILL
+does not buy credit for you or show a balance it cannot verify. A request limit
+is not a money balance. Some connections do not have a direct billing page;
+for those, try Manage Usage.
 
 The rest of the AI menu: **Use My ChatGPT Subscription...** (Alt+F5), **Use My
 Own AI Key...** (Alt+F2), **AI Usage...** (Ctrl+Alt+Shift+F2), which says how
@@ -1540,11 +1776,48 @@ F1 explains wherever you are, Troubleshooting covers the common problems, and
 Help > Get Help from Support... (Ctrl+Alt+F2) writes to a person. The keyboard
 reference below lists every key, so it is a good page to come back to.
 
-## Chapter 11: Documents, with Scribe for Documents
+## Chapter 11: Documents: local conversion and Scribe for Documents
 
-Quill Converter converts audio and video on your computer. With Scribe for
-Documents, a service from Pneuma Solutions, it converts documents too:
-scanned or badly made PDFs, pictures of text, Office files and ebooks, into
+Quill Converter offers two separate document workflows: a local conversion
+through Pandoc, and an optional online conversion through Scribe for Documents.
+The local workflow does not contact a service; the Scribe workflow sends files
+only after you review and approve its upload.
+
+### Convert documents locally with Pandoc
+
+Choose **File > Convert documents Locally...** (Alt+Shift+F5). Select one or
+more documents, choose an output format supported by the Pandoc installed on
+this computer, then choose an existing output folder. Output names end in
+`-converted`; Converter never replaces an existing file or changes the
+original. If two selected files would produce the same output name, the
+conflicting file fails and its reason appears in the report rather than being
+silently skipped.
+
+This mode runs Pandoc locally with its sandbox enabled. It does not send files
+online. The output list includes curated formats and other writers reported by
+the installed Pandoc, but that does not mean every input/output pairing works.
+Unsupported inputs or combinations are reported individually. PDF input and
+output are not supported by this local Pandoc workflow; Pandoc does not read
+PDFs, even when they contain selectable text, and it does not perform OCR.
+Scribe for Documents is a separate online alternative that sends files only
+after you review and approve the upload. The sandbox may omit images or other
+linked resources, and the per-file Pandoc diagnostics are included in
+**Convert > Conversion Report...** (Ctrl+R).
+
+If Pandoc is missing, Converter says so and does not download it. Install
+Pandoc separately and run the command again. The progress runs in the
+background. Press **Ctrl+Enter** or **Stop Converting** to request a stop;
+Pandoc cannot be interrupted mid-file, so if it is already processing a
+document, the request waits for that process to finish. If Stop arrives before
+the current output is published, that output is discarded; files already saved
+stay saved, and every remaining file is reported as not started. Closing
+Converter after confirming exit also waits for the Pandoc process and its
+staging cleanup rather than closing after a short timeout.
+
+### Convert documents with Scribe for Documents
+
+Scribe for Documents, a service from Pneuma Solutions, can convert scanned or
+badly made PDFs, pictures of text, Office files and ebooks into
 accessible Word, accessible HTML, tagged PDF, EPUB, Kindle, DAISY with
 audio, MP3 audio or braille. This part of Converter is Powered by Scribe for
 Documents.
@@ -1557,6 +1830,7 @@ will be sent, and where, and waits for you to press **Send and Convert**.
 
 | Menu | What is there |
 |---|---|
+| **File > Convert documents Locally...** | Convert one or more local documents with installed Pandoc |
 | **File > Convert Documents with Scribe for Documents...** | Choose one or more documents to convert |
 | **File > Scribe for Documents** | Conversions on This Computer, Documents in My Scribe Account, Scribe Status, Repeat Last Scribe Message, Scribe for Documents Options |
 
@@ -1747,12 +2021,23 @@ every key in a read-only window you can arrow through.
 | --- | --- |
 | Add Files... | Ctrl+O |
 | Add Folder... | Ctrl+Shift+O |
-| Paste Files | Ctrl+V |
 | Convert from URL... | Ctrl+U |
 | Open Output Folder | Ctrl+Shift+F |
 | Minimize to Tray | Ctrl+W |
 | Show and Hide Key... | Ctrl+Alt+Shift+H |
 | Exit | Ctrl+Q |
+
+### Edit menu
+
+| Command | Key |
+| --- | --- |
+| Paste Files | Ctrl+V |
+
+### View menu
+
+| Command | Key |
+| --- | --- |
+| Advanced Options (show or hide) | Ctrl+Alt+V |
 
 ### Queue menu
 
@@ -1766,12 +2051,6 @@ every key in a read-only window you can arrow through.
 | Move Up | Alt+Up |
 | Move Down | Alt+Down |
 
-### View menu
-
-| Command | Key |
-| --- | --- |
-| Advanced Options (show or hide) | Ctrl+Alt+V |
-
 ### Convert menu
 
 | Command | Key |
@@ -1780,14 +2059,25 @@ every key in a read-only window you can arrow through.
 | Preview with Your Settings | Ctrl+P |
 | Preview Original | Ctrl+Shift+P |
 | Custom Effects... | Ctrl+E |
+| Save Conversion Preset... | Ctrl+Alt+Shift+P |
+| Load Conversion Preset... | Ctrl+Alt+Shift+L |
+| Delete Conversion Preset... | Ctrl+Alt+Shift+D |
+| Convert documents Locally... | Alt+Shift+F5 |
 | Join into One File... | Ctrl+J |
 | Split by Chapters | Ctrl+Shift+S |
+| Convert an image... | Ctrl+Alt+Shift+I |
+| Make a video from a picture and sound... | Ctrl+Alt+Shift+Y |
+| Conversion Report... | Ctrl+R |
+| Open Output Folder When Done | Ctrl+Shift+W |
+
+### Auphonic menu
+
+| Command | Key |
+| --- | --- |
 | Process with Auphonic... | Ctrl+Shift+A |
 | Auphonic Work Waiting... | Ctrl+Alt+A |
 | Auphonic Production History... | Ctrl+Alt+H |
 | Auphonic Account... | Ctrl+Alt+Shift+A |
-| Conversion Report... | Ctrl+R |
-| Open Output Folder When Done | Ctrl+Shift+W |
 
 ### AI menu
 

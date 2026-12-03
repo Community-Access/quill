@@ -26,7 +26,7 @@ from typing import Any
 
 import wx
 
-from quill.core.audio.dsp import DspOptions, loudness_choices
+from quill.core.audio.dsp import DspOptions, loudness_choices, loudness_target_defaults
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
@@ -133,9 +133,54 @@ class ConverterEffectsDialog(wx.Dialog):
         self._loudness.SetHelpText(
             "Makes every file the same perceived loudness. -16 LUFS suits podcasts "
             "and phones, -20 is Audible's ACX window, -14 is where music services "
-            "play, and -23 is the television and radio standard."
+            "play, and -23 is the television and radio standard. Choose Custom to "
+            "enter another target. Every selection is measured before it is applied."
         )
         root.Add(self._loudness, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+
+        default_target, default_peak, _default_lra = loudness_target_defaults(current)
+        root.Add(wx.StaticText(self, label="Custom target (&q) (LUFS):"), 0, wx.LEFT | wx.TOP, 8)
+        self._loudness_target = wx.SpinCtrlDouble(
+            self,
+            min=-70.0,
+            max=-5.0,
+            inc=0.1,
+            initial=(
+                dsp.loudness_target_lufs if dsp.loudness_target_lufs is not None else default_target
+            ),
+        )
+        self._loudness_target.SetDigits(1)
+        set_accessible_name(self._loudness_target, "Custom loudness target in LUFS")
+        self._loudness_target.SetHelpText(
+            "Used when Loudness target is Custom. Enter a value from -70 to -5 LUFS. "
+            "Other choices use their named target."
+        )
+        self._loudness_target.Enable(current == "custom")
+        root.Add(self._loudness_target, 0, wx.LEFT | wx.RIGHT, 8)
+
+        root.Add(
+            wx.StaticText(self, label="True-peak ceiling (&x, dBTP):"),
+            0,
+            wx.LEFT | wx.TOP,
+            8,
+        )
+        self._peak_ceiling = wx.SpinCtrlDouble(
+            self,
+            min=-9.0,
+            max=0.0,
+            inc=0.1,
+            initial=(dsp.loudness_peak_db if dsp.loudness_peak_db is not None else default_peak),
+        )
+        self._peak_ceiling.SetDigits(1)
+        set_accessible_name(self._peak_ceiling, "True-peak ceiling in dBTP")
+        self._peak_ceiling.SetHelpText(
+            "The maximum true-peak level after loudness normalization, from -9 to 0 dBTP. "
+            "A more negative value leaves more headroom."
+        )
+        self._peak_customized = dsp.loudness_peak_db is not None
+        self._peak_ceiling.Bind(wx.EVT_SPINCTRLDOUBLE, self._on_peak_ceiling_changed)
+        self._loudness.Bind(wx.EVT_CHOICE, self._on_loudness_changed)
+        root.Add(self._peak_ceiling, 0, wx.LEFT | wx.RIGHT, 8)
 
         # (attribute, label, low, high, step, value, F1 sentence). The label is
         # created before its control on every row (A11Y-Z-ORDER).
@@ -217,12 +262,31 @@ class ConverterEffectsDialog(wx.Dialog):
         )
         self.SetSizerAndFit(root)
 
+    def _on_peak_ceiling_changed(self, event: Any) -> None:
+        self._peak_customized = True
+        event.Skip()
+
+    def _on_loudness_changed(self, event: Any) -> None:
+        selected = self._loudness_values[max(0, self._loudness.GetSelection())]
+        self._loudness_target.Enable(selected == "custom")
+        if not self._peak_customized:
+            self._peak_ceiling.SetValue(loudness_target_defaults(selected)[1])
+        event.Skip()
+
     def result(self) -> tuple[DspOptions, float, float]:
         """``(effects, keep from, keep until)`` as the dialog now says."""
         values = {name: box.GetValue() for name, box in self._boxes.items()}
         dsp = replace(
             self._base,
             loudness=self._loudness_values[max(0, self._loudness.GetSelection())],
+            loudness_target_lufs=(
+                float(self._loudness_target.GetValue())
+                if self._loudness_values[max(0, self._loudness.GetSelection())] == "custom"
+                else None
+            ),
+            loudness_peak_db=(
+                float(self._peak_ceiling.GetValue()) if self._peak_customized else None
+            ),
             gain_db=float(self._gain.GetValue()),
             tempo=float(self._tempo.GetValue()),
             fade_in_s=float(self._fade_in.GetValue()),

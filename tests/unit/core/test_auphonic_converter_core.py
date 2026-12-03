@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -118,11 +119,263 @@ def test_an_odd_production_id_is_never_put_in_a_url(wire) -> None:
     assert wire == []
 
 
+@pytest.mark.parametrize(
+    "draft",
+    [
+        {},
+        {
+            "review_before_publishing": False,
+            "outgoing_services": [{"uuid": "service"}],
+            "output_files": [{"format": "wav"}],
+        },
+        {
+            "review_before_publishing": True,
+            "outgoing_services": [{"uuid": "service"}],
+            "output_files": [{"format": "mp3"}],
+        },
+    ],
+)
+def test_audition_draft_refuses_unconfirmed_publishing_or_wav(monkeypatch, draft) -> None:
+    monkeypatch.setattr(auphonic, "_json", lambda *_args, **_kwargs: {"data": draft})
+    with pytest.raises(AuphonicError, match="audition"):
+        auphonic.check_audition_draft("token", "abc")
+
+
+def test_audition_draft_accepts_confirmed_review_and_wav(monkeypatch) -> None:
+    monkeypatch.setattr(
+        auphonic,
+        "_json",
+        lambda *_args, **_kwargs: {
+            "data": {"review_before_publishing": True, "output_files": [{"format": "wav"}]}
+        },
+    )
+    auphonic.check_audition_draft("token", "abc")
+
+
+def test_audition_draft_accepts_no_publishing_service_without_review_flag(monkeypatch) -> None:
+    monkeypatch.setattr(
+        auphonic,
+        "_json",
+        lambda *_args, **_kwargs: {
+            "data": {"review_before_publishing": False, "output_files": [{"format": "wav"}]}
+        },
+    )
+    auphonic.check_audition_draft("token", "abc")
+
+
+@pytest.mark.parametrize("outputs", [None, "bad", [{"format": None}]])
+def test_preset_output_fallback_refuses_malformed_drafts(monkeypatch, outputs) -> None:
+    monkeypatch.setattr(
+        auphonic, "_json", lambda *_args, **_kwargs: {"data": {"output_files": outputs}}
+    )
+    with pytest.raises(AuphonicError, match="output settings"):
+        auphonic.ensure_production_outputs("token", "abc")
+
+
+def test_preset_output_fallback_keeps_outputs_or_sets_mp3_320(monkeypatch) -> None:
+    import json
+
+    calls: list[dict[str, Any]] = []
+    draft: list[dict[str, str]] = [{"format": "flac"}]
+
+    def request(_url, _token, **kwargs):
+        calls.append(kwargs)
+        if "data" in kwargs:
+            draft.append({"format": "mp3", "bitrate": "320"})
+        return {"data": {"output_files": draft}}
+
+    monkeypatch.setattr(auphonic, "_json", request)
+    auphonic.ensure_production_outputs("token", "abc")
+    assert len(calls) == 1
+    draft.clear()
+    auphonic.ensure_production_outputs("token", "abc")
+    assert json.loads(calls[-2]["data"]) == {"output_files": [{"format": "mp3", "bitrate": "320"}]}
+
+
+def test_preset_output_check_failure_stops_before_upload(tmp_path: Path) -> None:
+    calls: list[str] = []
+
+    def reject(_token, _uuid):
+        calls.append("check")
+        raise AuphonicError("Cannot read output settings.")
+
+    client = SimpleNamespace(
+        create_production=lambda *_args: "abc",
+        ensure_production_outputs=reject,
+        upload_input=lambda *_args, **_kwargs: calls.append("upload"),
+        start_created=lambda *_args: calls.append("start"),
+    )
+    source = tmp_path / "source.wav"
+    source.write_bytes(b"sample")
+    result = Runner("token", tmp_path / "pending.json", client=client).send(
+        AuphonicChoices(), [source], tmp_path
+    )
+    assert calls == ["check"]
+    assert result.outcomes[0].state == FAILED and "Nothing was uploaded" in result.summary()
+
+
+def test_audition_checks_draft_before_upload_or_start(tmp_path: Path) -> None:
+    calls: list[str] = []
+    bodies: list[dict[str, object]] = []
+
+    def create(_token, body):
+        bodies.append(body)
+        calls.append("create")
+        return "abc"
+
+    def reject(_token, _uuid):
+        calls.append("check")
+        raise AuphonicError("Cannot verify audition publishing.")
+
+    client = SimpleNamespace(
+        create_production=create,
+        check_audition_draft=reject,
+        upload_input=lambda *_args, **_kwargs: calls.append("upload"),
+        start_created=lambda *_args: calls.append("start"),
+    )
+    source = tmp_path / "sample.wav"
+    source.write_bytes(b"sample")
+    runner = Runner("token", tmp_path / "pending.json", client=client, audition=True)
+    result = runner.send(AuphonicChoices(output_format="wav"), [source], tmp_path)
+    assert calls == ["create", "check"]
+    assert bodies[0]["review_before_publishing"] is True
+    assert result.outcomes[0].state == FAILED
+    assert "Nothing was uploaded" in result.summary()
+
+
+def test_audition_extracts_only_first_three_minutes(tmp_path: Path) -> None:
+    import shutil
+    import wave
+
+    from quill.core.audio.convert import CancelToken
+    from quill.core.publish.auphonic_audition import prepare_sample
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("FFmpeg is not installed")
+    source = tmp_path / "source.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(8000)
+        audio.writeframes(b"\x01\x00" * (8000 * 181))
+    sample = prepare_sample(ffmpeg, source, tmp_path / "sample.wav", CancelToken())
+    with wave.open(str(sample), "rb") as audio:
+        assert audio.getnframes() == 8000 * 180
+    with wave.open(str(source), "rb") as audio:
+        assert audio.getnframes() == 8000 * 181
+
+
 def test_a_cancelled_upload_raises_cancelled(wire, tmp_path: Path) -> None:
     audio = tmp_path / "talk.wav"
     audio.write_bytes(b"x" * 10)
     with pytest.raises(AuphonicCancelled):
         auphonic.upload_input("tok", "Abc123XYZ", audio, is_cancelled=lambda: True)
+
+
+def test_result_urls_reject_credentials_untrusted_hosts_and_malformed_targets() -> None:
+    assert auphonic.is_result_url("https://auphonic.com/results/audio.mp3?sig=ok")
+    assert auphonic.is_result_url("HTTPS://cdn.auphonic.com/results/audio.mp3")
+    for url in (
+        "https://auphonic.com@evil.example/audio.mp3",
+        "https://evil.example/auphonic.com/audio.mp3",
+        "https://auphonic.com:444/audio.mp3",
+        "https://auphonic.com/",
+        "https://auphonic.com/audio.mp3#fragment",
+        "https://[malformed/audio.mp3",
+    ):
+        assert not auphonic.is_result_url(url), url
+
+
+def test_download_results_rejects_untrusted_urls_before_network(wire, tmp_path: Path) -> None:
+    status = ProductionStatus(
+        "u",
+        auphonic.DONE_STATUS,
+        "Done",
+        [{"filename": "audio.mp3", "download_url": "https://evil.example/audio.mp3"}],
+    )
+
+    with pytest.raises(AuphonicError, match="unsafe result download address"):
+        auphonic.download_results("tok", status, tmp_path / "out")
+
+    assert wire == []
+    assert list((tmp_path / "out").iterdir()) == []
+
+
+def test_download_results_preserves_existing_files_and_ignores_url_query_in_name(
+    wire, tmp_path: Path
+) -> None:
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    existing = out_dir / "audio.mp3"
+    existing.write_bytes(b"keep")
+    status = ProductionStatus(
+        "u",
+        auphonic.DONE_STATUS,
+        "Done",
+        [{"download_url": "https://auphonic.com/results/audio.mp3?sig=secret"}],
+    )
+
+    downloaded = auphonic.download_results("tok", status, out_dir)
+
+    assert downloaded == [out_dir / "audio (2).mp3"]
+    assert existing.read_bytes() == b"keep"
+    assert downloaded[0].is_file()
+    assert not list(out_dir.glob(".*.part"))
+    assert wire[0]["url"] == "https://auphonic.com/results/audio.mp3?sig=secret"
+
+
+def test_download_results_preserves_a_colliding_exclusive_partial(
+    wire, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    partial = out_dir / ".fixed.part"
+    partial.write_bytes(b"another download's partial")
+    monkeypatch.setattr(auphonic.uuid, "uuid4", lambda: SimpleNamespace(hex="fixed"))
+    status = ProductionStatus(
+        "u",
+        auphonic.DONE_STATUS,
+        "Done",
+        [{"filename": "audio.mp3", "download_url": "https://auphonic.com/results/audio.mp3"}],
+    )
+
+    with pytest.raises(FileExistsError):
+        auphonic.download_results("tok", status, out_dir)
+
+    assert partial.read_bytes() == b"another download's partial"
+    assert wire == []
+
+
+def test_download_results_does_not_overwrite_a_file_created_during_publish(
+    wire, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    out_dir = tmp_path / "out"
+    target = out_dir / "audio.mp3"
+    real_link = auphonic.os.link
+    collided = False
+
+    def create_racing_file(source: Path, destination: Path) -> None:
+        nonlocal collided
+        if not collided:
+            collided = True
+            destination.write_bytes(b"racing writer")
+            raise FileExistsError
+        real_link(source, destination)
+
+    monkeypatch.setattr(auphonic.os, "link", create_racing_file)
+    status = ProductionStatus(
+        "u",
+        auphonic.DONE_STATUS,
+        "Done",
+        [{"filename": "audio.mp3", "download_url": "https://auphonic.com/results/audio.mp3"}],
+    )
+
+    downloaded = auphonic.download_results("tok", status, out_dir)
+
+    assert target.read_bytes() == b"racing writer"
+    assert downloaded == [out_dir / "audio (2).mp3"]
+    assert downloaded[0].is_file()
 
 
 def test_only_sound_files_on_auphonics_host_are_kept() -> None:
@@ -239,6 +492,23 @@ def test_quick_cleanup_and_a_format_override_the_preset() -> None:
     assert "preset" not in body  # the account's default
 
 
+def test_output_quality_is_validated_and_sent_with_confirmation(tmp_path: Path) -> None:
+    files = _write(tmp_path, "audio.wav")
+    choices = AuphonicChoices(output_format="aac", output_bitrate="192", output_ending="mp4")
+    assert problem(choices, files) == ""
+    assert production_body(choices, title="Talk")["output_files"] == [
+        {"format": "aac", "bitrate": "192", "ending": "mp4"}
+    ]
+    confirmation = confirmation_text(choices, files, [], tmp_path)
+    assert "192 kbps" in confirmation and ".mp4" in confirmation
+    assert "bitrate" in problem(AuphonicChoices(output_format="opus", output_bitrate="320"), files)
+    assert "ending" in problem(AuphonicChoices(output_format="mp3", output_ending="mp4"), files)
+    assert production_body(AuphonicChoices(output_format="wav-24bit"), title="Talk")[
+        "output_files"
+    ] == [{"format": "wav-24bit"}]
+    assert problem(AuphonicChoices(output_format="wav-24bit"), files) == ""
+
+
 def test_a_multitrack_body_has_tracks_in_order_and_no_merged_tags() -> None:
     choices = AuphonicChoices(mode=MULTITRACK, processing=QUICK_CLEANUP, denoise=True)
     body = production_body(
@@ -339,6 +609,9 @@ class _Client:
         self.calls.append(("create", body))
         return f"U{self.count}"
 
+    def ensure_production_outputs(self, token: str, uuid: str) -> None:
+        pass
+
     def upload_input(self, token: str, uuid: str, path: Path, **kwargs: Any) -> None:
         self.calls.append(("upload", (uuid, kwargs.get("field_name"), path.name)))
         kwargs["on_bytes"](5, 10)
@@ -425,6 +698,23 @@ def test_one_failure_does_not_stop_the_rest(tmp_path: Path) -> None:
     assert "Uploading b.wav failed" in failed.message and "no credits" in failed.message
     assert ("start", "U2") not in client.calls  # never started
     assert result.summary() == "Auphonic: 2 of 3 saved, 1 failed."
+
+
+def test_credit_preflight_runs_before_each_submission_and_stops_the_batch(tmp_path: Path) -> None:
+    files = _write(tmp_path, "a.wav", "b.wav", "c.wav")
+    client = _Client()
+    checked = []
+
+    def preflight(name, paths):
+        checked.append((name, paths))
+        return "insufficient credit" if name == "b.wav" else ""
+
+    runner, _progress = _runner(client, tmp_path / "p.json", before_submit=preflight)
+    result = runner.send(AuphonicChoices(), files, tmp_path / "out")
+    assert [item.state for item in result.outcomes] == [SAVED, NOT_SENT, NOT_SENT]
+    assert [item[0] for item in checked] == ["a.wav", "b.wav"]
+    assert sum(1 for name, _ in client.calls if name == "create") == 1
+    assert all("insufficient credit" in item.message for item in result.outcomes[1:])
 
 
 def test_stop_during_upload_starts_nothing_more(tmp_path: Path) -> None:

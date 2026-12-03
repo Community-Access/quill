@@ -9,6 +9,7 @@ nothing here can reach the network or the real credential store.
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -227,7 +228,7 @@ def test_refresh_without_a_token_asks_nobody(env, monkeypatch, tmp_path) -> None
     converter_auphonic_history.start_history_refresh(
         env["history"], tmp_path, lambda entries, words: got.append((entries, words))
     )
-    assert got[0][0] is None and "Sign in with Convert > Auphonic Account" in got[0][1]
+    assert got[0][0] is None and "Sign in with Auphonic > Auphonic Account" in got[0][1]
 
 
 def test_open_folder_says_when_there_is_nothing_to_open(tmp_path) -> None:
@@ -598,7 +599,17 @@ def test_the_tags_window_reads_back_tags_cover_and_chapters(wx_app, tmp_path) ->
         dialog._use_chapters.SetValue(True)
         dialog._sync()
         dialog._chapters.SetValue("0:00 Start\n2:00 End")
-        assert dialog.values() == ("Jeff", "", str(cover), ((0.0, "Start"), (120.0, "End")))
+        assert dialog.values() == (
+            "Jeff",
+            "",
+            str(cover),
+            ((0.0, "Start"), (120.0, "End")),
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
         dialog.set_cover("")
         assert dialog._cover.GetValue() == "No cover image" and not dialog._remove.IsEnabled()
     finally:
@@ -631,6 +642,31 @@ def test_several_productions_cannot_have_edited_chapters(wx_app) -> None:
         assert not dialog._use_chapters.IsEnabled() and dialog.values()[3] is None
     finally:
         dialog.Destroy()
+
+
+def test_programme_tags_are_saved_and_bad_episode_number_is_rejected(wx_app) -> None:
+    errors = []
+
+    def show(dialog: Any, _title: str) -> int:
+        dialog._metadata_title.SetValue("New title")
+        dialog._subtitle.SetValue("Short")
+        dialog._summary.SetValue("Long summary")
+        dialog._url.SetValue("https://example.com")
+        dialog._track.SetValue("-1")
+        skipped = []
+        dialog._on_ok(SimpleNamespace(Skip=lambda: skipped.append(True)))
+        assert errors == ["Episode number must be a positive whole number."] and not skipped
+        dialog._track.SetValue("12")
+        return wx.ID_OK
+
+    choices = options_ui.edit_tags(None, AuphonicChoices(), True, (), show, errors.append)
+    assert (
+        choices.metadata_title,
+        choices.subtitle,
+        choices.summary,
+        choices.track,
+        choices.url,
+    ) == ("New title", "Short", "Long summary", "12", "https://example.com")
 
 
 def test_the_more_options_window_reads_back_what_it_says(wx_app) -> None:
@@ -668,11 +704,83 @@ def test_reverb_breath_and_show_notes_are_read_back_only_where_they_work(wx_app)
         dialog._method.SetSelection(dialog._method.keys.index("static"))
         dialog._sync()
         assert dialog._reverb.IsEnabled() and not dialog._breath.IsEnabled()
-        assert dialog.values()[0].breath == opts.BREATH_OFF
+        assert dialog.values()[0].breath == opts.BREATH_DEFAULT
         # No transcript, no show notes.
         dialog._transcript.SetValue(False)
         dialog._sync()
         assert dialog.values()[4] is False
+    finally:
+        dialog.Destroy()
+
+
+def test_leveler_settings_are_accessible_and_follow_the_leveler(wx_app) -> None:
+    custom = CustomProcessing(leveler_strength=70, compressor="soft", noise_method="classic")
+    dialog = options_ui.AuphonicMoreDialog(
+        None, custom=custom, second_format="", transcript=False, language="en"
+    )
+    try:
+        assert dialog._leveler_strength.IsEnabled() and dialog._compressor.IsEnabled()
+        assert dialog.values()[0].leveler_strength == 70
+        assert dialog.values()[0].compressor == "soft"
+        dialog._leveler.SetValue(False)
+        dialog._sync()
+        assert not dialog._leveler_strength.IsEnabled()
+        assert not dialog._compressor.IsEnabled()
+        assert "levelerstrength" not in dialog.values()[0].algorithms(multitrack=False)[0]
+        dialog._leveler.SetValue(True)
+        dialog._sync()
+        assert dialog.values()[0].leveler_strength == 70
+    finally:
+        dialog.Destroy()
+
+
+def test_preset_treatments_and_rms_targets_round_trip(wx_app) -> None:
+    dialog = options_ui.AuphonicMoreDialog(
+        None, custom=CustomProcessing(), second_format="", transcript=False, language="en"
+    )
+    try:
+        dialog._leveler.Set3StateValue(wx.CHK_UNDETERMINED)
+        dialog._filtering.Set3StateValue(wx.CHK_UNDETERMINED)
+        dialog._noise.SetSelection(dialog._noise.keys.index(None))
+        dialog._normalize.SetSelection(dialog._normalize.keys.index(None))
+        dialog._sync()
+        custom = dialog.values()[0]
+        assert (custom.leveler, custom.filtering, custom.noise, custom.normalize) == (
+            None,
+            None,
+            None,
+            None,
+        )
+        assert not dialog._loudness.IsEnabled()
+        dialog._normalize.SetSelection(dialog._normalize.keys.index(True))
+        dialog._loudness_method.SetSelection(dialog._loudness_method.keys.index("rms"))
+        dialog._on_loudness_method(None)
+        dialog._sync()
+        custom = dialog.values()[0]
+        assert custom.loudness_method == "rms" and custom.loudness == -20
+        assert dialog._loudness.IsEnabled() and "RMS" in dialog._loudness.GetStringSelection()
+    finally:
+        dialog.Destroy()
+
+
+def test_hum_and_filtering_controls_follow_supported_combinations(wx_app) -> None:
+    custom = CustomProcessing(hum_frequency=50, filter_method="autoeq")
+    dialog = options_ui.AuphonicMoreDialog(
+        None, custom=custom, second_format="", transcript=False, language="en"
+    )
+    try:
+        assert dialog._hum.IsEnabled() and dialog._filter_method.IsEnabled()
+        assert dialog.values()[0].hum_frequency == 50
+        dialog._noise.SetSelection(dialog._noise.keys.index(12))
+        dialog._method.SetSelection(dialog._method.keys.index("dynamic"))
+        dialog._filtering.SetValue(False)
+        dialog._sync()
+        assert not dialog._hum.IsEnabled() and not dialog._filter_method.IsEnabled()
+        assert dialog.values()[0].hum_frequency is None
+        assert "filtermethod" not in dialog.values()[0].algorithms(multitrack=False)[0]
+        dialog._noise.SetSelection(dialog._noise.keys.index(-1))
+        dialog._sync()
+        assert dialog._hum.IsEnabled() and dialog.values()[0].hum_frequency == 50
     finally:
         dialog.Destroy()
 
@@ -684,6 +792,8 @@ def test_process_with_auphonic_keeps_what_the_option_windows_return(wx_app, tmp_
         answers.append(title)
         if isinstance(dialog, options_ui.AuphonicTagsDialog):
             dialog._album.SetValue("Season 2")
+            dialog._metadata_title.SetValue("Interview")
+            dialog._track.SetValue("3")
         else:
             dialog._transcript.SetValue(True)
         return wx.ID_OK
@@ -706,6 +816,7 @@ def test_process_with_auphonic_keeps_what_the_option_windows_return(wx_app, tmp_
         got = dialog.choices()
         assert answers == ["Tags, Cover and Chapter Marks", "More Auphonic Options"]
         assert got.album == "Season 2" and got.transcript and got.processing == CUSTOM
+        assert got.metadata_title == "Interview" and got.track == "3"
         cancelled = dialogs.AuphonicDialog(
             None,
             files,
@@ -734,7 +845,12 @@ def test_every_new_control_explains_itself_on_f1(wx_app, tmp_path) -> None:
     account = _account_dialog([])
     try:
         for window in (tags, more, history, account):
-            for child in window.GetChildren():
+            children = list(window.GetChildren())
+            while children:
+                child = children.pop()
+                if isinstance(child, wx.ScrolledWindow):
+                    children.extend(child.GetChildren())
+                    continue
                 if isinstance(child, wx.StaticText):
                     continue
                 assert child.GetHelpText().strip(), (window.GetTitle(), child.GetLabel())

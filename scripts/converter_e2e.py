@@ -15,6 +15,7 @@ functions the app calls, not a re-implementation) through:
 * every preset, the format constraints (rates, mono-only, bit depths), keep
   only part, cover art carried across, Join with chapters, Split by
   chapters, both previews, container-only remux, and the failure wording.
+* optional, explicitly confirmed live Auphonic cases using the same corpus.
 
 Every output is checked with ffprobe -- it exists, it is the codec it should
 be, it is about as long as it should be -- and nothing is deleted: inputs are
@@ -24,11 +25,14 @@ in ``<out>/inputs``, outputs in ``<out>/outputs/<area>/``, and the verdict in
 Usage (from the checkout root)::
 
     python scripts/converter_e2e.py [--out local/converter-e2e] [--ffmpeg-dir build/deps/ffmpeg]
+
+See ``docs/qa/converter-e2e.md`` for fixture preparation and live checks.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -147,6 +151,16 @@ def build_corpus(run: Run) -> dict[str, Path]:
         str(dirty),
     )
     made["speech-dirty"] = dirty
+    for key, source in (
+        ("auphonic-clean", clean),
+        ("auphonic-noisy", dirty),
+    ):
+        dest = inputs / f"{key}.mp3"
+        args = ["-stream_loop", "-1", "-i", str(source), "-t", "40"]
+        if key == "auphonic-clean":
+            args += ["-ac", "1"]
+        ff(run, *args, "-c:a", "libmp3lame", "-b:a", "128k", str(dest))
+        made[key] = dest
     # Film mix: quiet dialogue under loud music, for "Louder dialogue".
     film = inputs / "film-mix.wav"
     ff(
@@ -213,6 +227,47 @@ def build_corpus(run: Run) -> dict[str, Path]:
         str(tagged),
     )
     made["tagged-with-cover"] = tagged
+    test_chapters = inputs / "auphonic-chapters.ffmeta"
+    test_chapters.write_text(
+        ";FFMETADATA1\n"
+        "[CHAPTER]\nTIMEBASE=1/1000\nSTART=0\nEND=20000\ntitle=Introduction\n"
+        "[CHAPTER]\nTIMEBASE=1/1000\nSTART=20000\nEND=40000\ntitle=Interview\n",
+        encoding="utf-8",
+    )
+    auphonic_tagged = inputs / "auphonic-tagged.mp3"
+    ff(
+        run,
+        "-i",
+        str(made["auphonic-clean"]),
+        "-i",
+        str(test_chapters),
+        "-i",
+        str(cover),
+        "-map",
+        "0:a",
+        "-map",
+        "2:v",
+        "-map_chapters",
+        "1",
+        "-c:a",
+        "copy",
+        "-c:v",
+        "png",
+        "-disposition:v",
+        "attached_pic",
+        "-id3v2_version",
+        "3",
+        "-metadata",
+        "title=QUILL Auphonic Test",
+        "-metadata",
+        "artist=QUILL Test",
+        "-metadata",
+        "album=Release Test",
+        str(auphonic_tagged),
+    )
+    made["auphonic-tagged"] = auphonic_tagged
+    made["auphonic-cover"] = cover
+    (inputs / "spoken-text.txt").write_text(SPEECH + "\n", encoding="utf-8")
     # A chaptered audiobook: five chapters over the speech, looped to 60 s.
     meta = inputs / "chapters.ffmeta"
     meta.write_text(
@@ -822,6 +877,56 @@ def measure_lufs(run: Run, path: Path) -> float | None:
     return None
 
 
+def mean_volume(run: Run, path: Path) -> float | None:
+    completed = subprocess.run(
+        [run.ffmpeg, "-hide_banner", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        errors="replace",
+    )
+    if completed.returncode:
+        return None
+    match = re.search(r"mean_volume:\s*(-?(?:\d+(?:\.\d+)?|inf))\s*dB", completed.stderr)
+    return float(match.group(1)) if match else None
+
+
+def area_mono_regressions(run: Run, corpus: dict[str, Path]) -> None:
+    """Measure mono speech after the channel operations reported in #2950."""
+    from quill.core.audio.convert import Channels
+
+    source = corpus["auphonic-clean"]
+    before = mean_volume(run, source)
+    for channel in (Channels.MONO, Channels.RIGHT):
+        result, skipped, seconds = convert(
+            run,
+            "18-mono-regressions",
+            [source],
+            "wav",
+            dest_name=channel.value,
+            channels=channel,
+        )
+        if skipped or len(result.results) != 1 or not result.results[0].ok:
+            reason = result.results[0].error if result.results else "No conversion result"
+            run.record(
+                Check("18-mono-regressions", str(channel), source.name, "", False, reason, seconds)
+            )
+            continue
+        dest = result.results[0].job.dest
+        after = mean_volume(run, dest)
+        ok = before is not None and after is not None and abs(before - after) <= 1.5
+        run.record(
+            Check(
+                "18-mono-regressions",
+                str(channel),
+                source.name,
+                str(dest),
+                ok,
+                f"mean level before={before} dB, after={after} dB; maximum difference 1.5 dB",
+                seconds,
+            )
+        )
+
+
 def area_presets_and_constraints(run: Run, corpus: dict[str, Path]) -> None:
     from quill.core.audio.convert import Channels
     from quill.core.audio.presets import BUILTIN_PRESETS
@@ -1268,7 +1373,38 @@ def main() -> int:
     parser.add_argument(
         "--only", default="", help="comma-separated area numbers to run (e.g. 01,06)"
     )
+    parser.add_argument(
+        "--prepare-only", action="store_true", help="generate inputs without running checks"
+    )
+    parser.add_argument(
+        "--auphonic",
+        choices=("preset", "custom", "transcript", "metadata"),
+        help="run one live Auphonic case after confirmation; may consume credits",
+    )
+    parser.add_argument(
+        "--list-auphonic-presets",
+        action="store_true",
+        help="list saved presets after confirmation; does not upload or start a production",
+    )
+    parser.add_argument(
+        "--preset-id", default="", help="saved Auphonic preset ID for the preset case"
+    )
     args = parser.parse_args()
+    if args.prepare_only and args.auphonic:
+        parser.error("--prepare-only cannot be combined with --auphonic")
+    if args.list_auphonic_presets and (args.prepare_only or args.auphonic):
+        parser.error("--list-auphonic-presets cannot be combined with a test run")
+    if args.auphonic == "preset" and not args.preset_id:
+        parser.error("--auphonic preset requires --preset-id")
+    if "17" in {area.strip() for area in args.only.split(",")} and not args.auphonic:
+        parser.error("--only 17 requires an explicitly selected --auphonic case")
+    if (args.auphonic or args.list_auphonic_presets) and os.environ.get("QUILL_SAFE_MODE") == "1":
+        parser.error("Auphonic checks are unavailable in Safe Mode")
+    if args.list_auphonic_presets:
+        sys.path.insert(0, str(REPO))
+        from scripts.converter_auphonic_e2e import list_presets
+
+        return list_presets()
     out = args.out.resolve()
     # The engine must find the same pinned FFmpeg the installer ships, not
     # whatever is on this machine's PATH: QUILL_APP_ROOT/tools/ffmpeg wins.
@@ -1276,8 +1412,16 @@ def main() -> int:
     tools = app_root / "tools" / "ffmpeg"
     tools.mkdir(parents=True, exist_ok=True)
     for name in ("ffmpeg.exe", "ffprobe.exe"):
-        if not (tools / name).exists():
-            shutil.copy2(args.ffmpeg_dir / name, tools / name)
+        source, staged = args.ffmpeg_dir / name, tools / name
+        if staged.exists():
+            with source.open("rb") as left, staged.open("rb") as right:
+                if (
+                    hashlib.file_digest(left, "sha256").digest()
+                    != hashlib.file_digest(right, "sha256").digest()
+                ):
+                    parser.error(f"{staged} differs from {source}; choose a fresh --out folder")
+        else:
+            shutil.copy2(source, staged)
     os.environ["QUILL_APP_ROOT"] = str(app_root)
     sys.path.insert(0, str(REPO))
     from quill.core.audio.convert import available_output_formats
@@ -1296,6 +1440,9 @@ def main() -> int:
         return not only or area in only
 
     corpus = build_corpus(run)
+    if args.prepare_only:
+        print(f"Inputs prepared in {out / 'inputs'}. No network was used.")
+        return 0
     formats = available_output_formats(ffmpeg)
     print(f"{len(formats)} output formats available: {', '.join(formats)}", flush=True)
     sound_outputs = area_audio_formats(run, corpus, formats) if wanted("01") else []
@@ -1329,6 +1476,12 @@ def main() -> int:
         area_preview_and_errors(run, corpus)
     if wanted("16"):
         area_chapters(run, corpus)
+    if wanted("18"):
+        area_mono_regressions(run, corpus)
+    if args.auphonic:
+        from scripts.converter_auphonic_e2e import area_auphonic
+
+        area_auphonic(run, corpus, args.auphonic, args.preset_id)
     write_reports(run, started, version)
     return 0 if all(c.ok for c in run.checks) else 1
 

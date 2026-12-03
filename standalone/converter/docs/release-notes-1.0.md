@@ -3,15 +3,103 @@
 *Version 1.0.0, the beta, November 2026. Help > About shows the exact build
 you have.*
 
+## Unreleased updates in development
+
+The features in this section are not a promise about an existing download.
+Local validation is in progress; live AI and Auphonic tests and manual
+screen-reader testing remain outstanding. In particular, manual keyboard,
+NVDA, JAWS and Narrator verification of the new local document and single-image
+workflows has not yet been completed.
+
+- Auphonic checks credit before each production and warns before an uncertain
+  or longer-than-balance upload. MP3, AAC and Opus offer bitrates; AAC offers
+  M4A or MP4, and WAV offers 16-bit and 24-bit output. These additions still
+  need live Auphonic and manual screen-reader verification.
+- The Auphonic tags window also accepts a title, subtitle, summary, episode
+  number and website. Review shows these before submission.
+- Auphonic production reports show available input and output measurements in
+  Production History and the Conversion Report. Live verification is pending.
+
+### Convert documents locally
+
+**File > Convert documents Locally...** (Alt+Shift+F5) converts one or more
+documents using the Pandoc installed on this computer. Choose an available
+Pandoc writer and an output folder. Work runs locally and off the UI thread;
+each selected file gets its own result, and Pandoc warnings are included in
+Conversion Report (Ctrl+R). Originals and existing outputs are never
+replaced. Pandoc cannot be interrupted mid-file. Stop waits for the current
+process to finish; if Stop arrives before its output is published, that output
+is discarded. Completed outputs stay saved, and later files are reported as
+not started.
+
+Pandoc is optional and is never downloaded automatically by this command.
+Not every input/output pairing works. PDF input and output are not supported;
+Pandoc does not read PDFs, even when they contain selectable text, and it does
+not perform OCR. Scribe for Documents is a separate online alternative that
+sends files only after approval. Sandboxed conversion may omit images or other
+linked resources, so read the diagnostics in the report.
+
+### Convert one image locally
+
+**Convert > Convert an image...** (Ctrl+Alt+Shift+I) converts one image per
+run using formats supported by the installed Pillow plugins. It asks for a
+new output name, never changes the original or replaces an existing file, and
+runs image inspection and conversion in the background. When a conversion
+would lose animation frames or transparency, Converter asks first; it reports
+metadata and pixel changes. A format can still fail for a particular image.
+HEIC/HEIF need the optional `pillow-heif` plugin and a working encoder. On the
+verified 1.8.1 path, lossless conversion preserves alpha byte-for-byte and
+checks it after writing; multi-picture HEIF asks before saving its first
+frame. Missing or broken HEIF support and encoder notices appear in the result.
+Batch image conversion is not included.
+
+Manual screen-reader and keyboard verification of this image workflow remains
+pending; no manual NVDA, JAWS or Narrator pass is claimed here.
+
+### Your settings, your presets
+
+Use the simple format and preset choices for an everyday conversion, or open
+**View > Advanced Options** (Ctrl+Alt+V) to choose bit rate, sample rate,
+channels and bit depth. You can save, load and delete named presets containing
+your own effects and settings.
+
+WAV, Wave64, CAF, AIFF and AU offer explicit 32-bit integer, 32-bit float and
+64-bit float, in addition to the existing choices. **Match source PCM depth
+and representation** matches supported PCM inputs per file; unsupported
+inputs or output formats fail with an explanation. Join needs an explicit
+depth. The report identifies a verified match or warns if verification failed.
+Effects and other processing can still change sample values. The default
+remains the preset or format default and may reduce source depth.
+
+### Make a video from a picture and sound
+
+Choose **Convert > Make a video from a picture and sound**
+(Ctrl+Alt+Shift+Y). Browse for a picture and sound, or optionally create a
+picture with AI. The default shape is **YouTube video, 1920 by 1080**; other
+shapes, slow zoom and a waveform are available. Converter creates an H.264
+MP4 with stereo AAC audio; the originals are not changed.
+
+Picture Maker lets you describe what you want, read a separate AI review
+against your instructions, ask questions, generate revisions and select a
+version. Reviews can be mistaken, and revisions are newly generated pictures,
+not pixel edits. Creating pictures currently requires your own OpenAI or
+Google Gemini API key; a signed-in ChatGPT subscription alone does not enable
+picture generation in this version. Each request asks for approval and may
+incur provider charges; audio is not sent to the picture service.
+
+**AI > Accounts and Usage > AI Usage** can show available usage information and open known
+provider billing pages. A request limit is not a money balance, and the app
+does not claim to know a balance that the provider has not supplied.
+
 Somewhere between "I recorded this in the wrong format" and "my player will not
 open this," almost everybody hits the wall of media conversion. The usual answer
 is a website that wants you to upload your file, sit through an advertisement,
 and trust a stranger with your recording -- or a program whose every button is
 unlabeled to a screen reader.
 
-Quill Converter is the other answer. It runs entirely on your own computer, it
-was built for screen readers from the first line, and with 1.0.0 it converts
-video as well as sound.
+Quill Converter is the other answer. Local conversion runs on your own computer.
+It was built for screen readers from the first line, and with 1.0.0 it converts
+video as well as sound. Optional online services are described below.
 
 This is Quill Converter's first public release. The app was first built in July
 2026 as an audio converter; it did not ship then, and the months since went
@@ -25,7 +113,7 @@ Here are the moments we think you'll love. Each one has its own part under
 
 - **Hear it before you commit.** Pick an effect named for the problem it
   solves, such as **Clean up speech**, press **Ctrl+P**, and hear fifteen
-  seconds exactly as the result will sound. **Ctrl+Shift+P** plays the same
+  seconds through the chosen format and effects. **Ctrl+Shift+P** plays the same
   stretch as it is now, so you can compare.
 - **Right-click to convert.** Select files in File Explorer, press
   **Shift+F10**, and convert them without opening anything else.
@@ -47,7 +135,7 @@ Here are the moments we think you'll love. Each one has its own part under
 3. Press **Alt+T** and arrow through **Convert to**. Each format tells you what
    it is for. MP3 plays everywhere, so it is a good first choice.
 4. Press **Alt+E** and try **Clean up speech**, then **Ctrl+P** to hear fifteen
-   seconds exactly as the result will sound. **Ctrl+Shift+P** plays the same
+   seconds through the chosen format and effects. **Ctrl+Shift+P** plays the same
    fifteen seconds as they are now, so you can compare.
 5. Press **Ctrl+Enter**. Progress is spoken as it goes, and the new file lands
    in a folder called Converted beside the original. Your original is never
@@ -134,9 +222,9 @@ conversions too.
 
 ### Hear it before you convert
 
-**Preview** (Ctrl+P) plays fifteen seconds exactly as the result will sound: the
-clip is really encoded in the chosen format with the chosen effects, then played
-back. **Hear Original** (Ctrl+Shift+P) plays the same fifteen seconds untouched.
+**Preview** (Ctrl+P) encodes fifteen seconds in the chosen format with the
+chosen built-in effects, then plays it back. It does not apply Exact OptiLab
+broadcast polish. **Hear Original** (Ctrl+Shift+P) plays the same fifteen seconds.
 Compare them, change something, compare again -- before you spend an hour
 converting a whole audiobook.
 
@@ -258,9 +346,8 @@ whether it is on or off.
 
 ### In the family
 
-Quill Converter now appears on the QuillVille menu of the other apps, and QUILL's
-own **Convert with Quill** Explorer entry, which opens Quill Converter, is
-available in public builds.
+QUILL's **Convert with Quill** Explorer entry can open Quill Converter. The
+former QuillVille menu entries between apps were later removed.
 
 ### AI, if you want it
 
@@ -270,17 +357,19 @@ A new **AI** menu (Alt+I) does nothing until you use it. **Choose Your AI**
 **Will This Play on My Device?** (Ctrl+Shift+D) says whether the queued files
 will play on the device you name, and what to convert them to if not. **Make
 This Right for My Player...** (Ctrl+F3) starts one conversion from a sentence,
-after telling you what it will do; it needs GitHub Copilot or Codex. The AI
-gets file details, never folders or the sound, and Safe Mode turns the menu off.
+after telling you what it will do; it needs GitHub Copilot or Codex. File-advice
+AI gets file details, not folders or the sound. Picture Maker separately sends
+the approved instructions and generated picture for review, not audio. Safe
+Mode turns AI off.
 
 ### New in build 2
 
-- **Process with Auphonic.** If you have an Auphonic account, **Convert >
+- **Process with Auphonic.** If you have an Auphonic account, **Auphonic >
   Process with Auphonic...** (Ctrl+Shift+A) sends the queue's sound files to it
   for post-production, as separate productions or as one multitrack production,
   and saves the results under your output folder. One confirmation lists every
   file that will and will not be sent before anything is uploaded. A production
-  Auphonic has started is remembered, so **Convert > Auphonic Work Waiting...**
+  Auphonic has started is remembered, so **Auphonic > Auphonic Work Waiting...**
   (Ctrl+Alt+A) fetches it later. Nothing contacts Auphonic until you ask, Safe
   Mode turns it off, and converting itself stays on your computer.
 - **File Properties tells you about the drive.** File Properties (Alt+Enter)
@@ -292,9 +381,9 @@ gets file details, never folders or the sound, and Safe Mode turns the menu off.
   card or headset by name, or nowhere, and **Alt+Shift+M** turns them off and on.
 - **Help > What's New** (Ctrl+Shift+F1) opens the changelog in your browser; it
   was called Changelog until now, on the same key.
-- **QUILL Transcribe** joins the QuillVille menu (Alt+U, then T, or
-  Ctrl+Alt+Shift+F11). Quill Converter does not transcribe; the user guide
-  points to QUILL Transcribe and QUILL for that.
+- **QUILL Transcribe** was once offered on the QuillVille menu. That menu was
+  later removed. Quill Converter does not transcribe; the user guide points to
+  QUILL Transcribe and QUILL for that.
 
 ### More from Auphonic
 
@@ -325,8 +414,10 @@ Nothing downloads the first time you use a feature. Both downloads carry:
 - **The OptiLab Core adapter**, for broadcast polish in Advanced Options, in
   builds that include it.
 
-Conversion never touches the network. The only things that do are Check for
-Updates and Convert from URL, and both only when you ask.
+Local conversion does not upload your files. Optional features can use the
+network: URL downloads, updates, FFmpeg repair, Auphonic, Scribe for Documents,
+WordPress and AI. Media sent to a service requires the relevant user action and
+consent.
 
 ---
 
@@ -355,6 +446,12 @@ Two downloads. Choose one.
 
 ## Known limits
 
+- **Advanced controls are not exhaustive.** Dithering and additional video
+  controls are deferred to 1.1; other deeper format-specific settings are not
+  yet exposed. Picture generation through a signed-in ChatGPT subscription is
+  not available.
+- **Live provider and manual screen-reader verification remain outstanding**
+  for the unreleased picture and Auphonic work.
 - **WebM (VP9) video is slow**, and so is H.265 on a computer whose graphics
   chip has no video encoder. MP4 H.264 is the fastest choice. Video files are
   converted one at a time.

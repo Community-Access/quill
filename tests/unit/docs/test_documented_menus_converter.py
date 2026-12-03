@@ -32,6 +32,22 @@ ALLOW: dict[str, str] = {
         "released. The user guide now says 'the App Sounds Play On... button in "
         "File > Preferences...'."
     ),
+    "path:convert > auphonic production history": (
+        "The historical changelog records the former Convert menu; the current guide "
+        "places this command under Auphonic."
+    ),
+    "path:convert > auphonic account": (
+        "The historical changelog records the former Convert menu; the current guide "
+        "places this command under Auphonic."
+    ),
+    "path:convert > process with auphonic": (
+        "The historical changelog records the former Convert menu; the current guide "
+        "places this command under Auphonic."
+    ),
+    "path:convert > auphonic work waiting": (
+        "The historical changelog records the former Convert menu; the current guide "
+        "places this command under Auphonic."
+    ),
 }
 
 #: Keys Quill Converter binds with no menu row of its own, on purpose.

@@ -2,6 +2,13 @@
 
 **September 28, 2026 -- from Community Access**
 
+**Development update, not yet released:** Local Pandoc document conversion,
+single-image conversion, picture-and-sound video and advanced options described
+below are being prepared for a future build. They are not a claim about the
+current public downloads. Live AI and Auphonic tests and manual keyboard and
+screen-reader verification of the new document, image and video workflows
+remain outstanding.
+
 **Right-click a file, choose Convert with Quill Converter, press Ctrl+Enter.
 Hear how far it has got, hear when it is done, and hear why if anything went
 wrong.**
@@ -13,12 +20,40 @@ whose buttons a screen reader cannot name.
 
 **Quill Converter** is the other answer. It is a free converter for Windows,
 part of the QuillVille family, built for screen readers from the first line.
-It runs entirely on your own computer, and nothing you convert ever leaves it.
+Local conversion runs on your own computer. Optional online features, including
+Auphonic, Scribe for Documents, WordPress and AI, can send information when
+you use them and approve the relevant action.
 
 ---
 
 ## What it does
 
+- **Make a video from a picture and sound** (unreleased). Choose a picture
+  and a recording, then create an H.264 MP4. The default is a 1920 by 1080
+  YouTube-sized video. You can optionally create a picture with AI, read its
+  description and review, ask questions, refine it and choose a version before
+  making the video. Reviews can be wrong and a revision generates a new
+  picture. Picture creation needs your own OpenAI or Gemini API key; a signed-in
+  ChatGPT subscription alone does not enable it. Requests need approval and
+  may incur charges; the audio is not sent to the picture service.
+- **Keep it simple or choose more** (unreleased). The ordinary format and preset
+  choices remain available. Advanced Options adds sample-rate, bit-depth and
+  PCM representation choices, and named presets let you reuse your settings.
+  Matching the source is limited to supported PCM inputs and outputs, and Join
+  requires an explicit depth.
+- **Convert local documents** (unreleased). File > Convert documents Locally
+  (Alt+Shift+F5) uses installed Pandoc, converts multiple documents on this
+  computer, and reports each result and any omitted-resource warnings. It does
+  not upload or replace files. PDF input and output are not supported; Pandoc
+  does not read PDFs or perform OCR. Scribe for Documents remains a separate
+  online alternative and sends files only after approval. Pandoc cannot be
+  interrupted mid-file; Stop waits for it to finish, keeps completed outputs,
+  and does not start remaining files.
+- **Convert an image** (unreleased). Convert > Convert an image
+  (Ctrl+Alt+Shift+I) converts one picture per run using installed Pillow
+  formats, asks before losing frames or transparency, and does not replace the
+  original or an existing file. Manual keyboard and screen-reader testing is
+  still pending.
 - **34 formats out, 82 in.** 25 sound formats and 9 video formats, from MP3,
   M4A and M4B audiobooks to FLAC, Opus, WAV, MP4, MKV and WebM. Every format is
   spoken with what it is for -- "M4B audiobook -- remembers your place in book
@@ -32,9 +67,9 @@ It runs entirely on your own computer, and nothing you convert ever leaves it.
 - **Effects named for the problem.** Clean up speech, Podcast ready, Audiobook
   ACX ready, Louder dialogue for films and TV, Night listening and more. You
   should not need to know what a de-esser is to fix sibilance.
-- **Hear it first.** Preview (Ctrl+P) plays fifteen seconds exactly as the
-  result will sound; Hear Original (Ctrl+Shift+P) plays the same fifteen
-  seconds untouched.
+- **Hear it first.** Preview (Ctrl+P) plays fifteen seconds through the chosen
+  format and built-in effects; Hear Original (Ctrl+Shift+P) plays the same
+  section. Preview does not apply Exact OptiLab broadcast polish.
 - **Chapters, kept.** A file's own chapter marks survive every conversion, and
   Quill Converter can make them for you -- at the pauses, every few minutes, or
   from a list you wrote. The Chapter Workbench (Ctrl+H) edits them by ear.
@@ -70,8 +105,8 @@ into an email.
 
 Nothing downloads the first time you use a feature. FFmpeg, the mpv playback
 engine, the URL downloader and the tagging library are all inside both
-downloads. Conversion never touches the network; only Check for Updates and
-Convert from URL do, and only when you ask.
+downloads. Local conversion does not upload media. Updates, URL downloads,
+FFmpeg repair, Auphonic, Scribe, WordPress and AI are optional networked features.
 
 Two downloads, choose one:
 
@@ -88,8 +123,9 @@ the focused control does. **Ctrl+F1** opens the full user guide.
 
 ## It is free, and it is yours
 
-Quill Converter is free and open source. No account, no subscription, no
-advertising, nothing phoning home.
+Quill Converter is free and open source. Local conversion needs no account or
+subscription. Optional online services may require accounts, API keys or
+payment.
 
 If it does something wrong, or does not do something you need, write to
 **support@community-access.org**. A person reads every message.

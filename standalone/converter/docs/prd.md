@@ -2,6 +2,14 @@
 
 Version 1.0.0 -- status, 2026-11-09: going out as a public beta; not yet a full release (the first public release)
 
+**Development update:** The named presets, expanded PCM settings, local
+Pandoc document conversion, single-image conversion, picture-and-sound video
+and AI Picture Maker described below are unreleased working-tree changes, not
+claims about existing downloads. Live AI and Auphonic testing, manual
+screen-reader verification of the new document/image/video workflows, the
+Converter code audit and release acceptance remain open. The comprehensive
+input/output/settings matrix is deferred until Auphonic work is complete.
+
 **Proposed Studio integration:** The consolidated Studio planning PRD calls
 for a capability-probed, accessible project-to-Converter round trip and
 reviewable transcription. These are future requirements, not claims about the
@@ -20,29 +28,35 @@ Notices.
 ## 1. Product statement
 
 Quill Converter is the Universal Converter shipped as its own small Windows app,
-for people who need to change an audio or video file's format and do not want
-to load a writing environment -- or hand their file to a website -- to do it. It
-converts sound to sound, video to sound and video to video, can improve the
-sound on the way through, and lets the listener hear the result before
-committing. It is screen-reader-first, keyboard-complete, offline, and
-deliberately focused on conversion.
+for people who need to change a local document, picture, audio or video file's
+format and do not want to hand it to a website. It converts sound to sound,
+video to sound and video to video, can improve the sound on the way through,
+and lets the listener hear the result before committing. Local document
+conversion and single-image conversion are separate from the audio/video queue.
+It is screen-reader-first and keyboard-complete. Local conversion is offline;
+optional services use the network for actions the user chooses.
 
 ## 2. Architecture requirement: not a fork
 
 - R-1. All feature code lives in the upstream `quill` package: the wx-free
   engine (`quill.core.audio.convert`, `.formats`, `.presets`, `.dsp`,
   `.effect_recipes`, `.assemble`, `.media_probe`, `.cover_art`,
-  `.ffmpeg_errors`, `.url_import`, `.chapter_plan`) and settings
+  `.ffmpeg_errors`, `.url_import`, `.chapter_plan`,
+  `quill.core.converter_documents`, `quill.core.image_convert`) and settings
   (`quill.core.converter_settings`); the shared choice tables and URL
   orchestration (`quill.ui.audio_studio.convert_audio_dialog`); the Audio
   Studio's Chapter Workbench (`quill.ui.audio_studio.chapter_workbench`),
   reused rather than rebuilt; the app's own windows
-  (`quill.ui.converter_dialogs`); and the app itself in five modules --
+  (`quill.ui.converter_dialogs`); and the app itself in feature modules,
+  including
   `quill.apps.converter` (the window), `quill.apps.converter_menu` (the menu
   bar and Help menu), `quill.apps.converter_actions` (what the commands do),
   `quill.apps.converter_chapters` (Join, Split by Chapters and the Chapter
-  Workbench) and `quill.apps.converter_advanced` (the Advanced section). This
-  folder is the product wrapper only -- launcher, tile icon, build
+  Workbench), `quill.apps.converter_advanced` (the Advanced section),
+  `quill.apps.converter_local_documents` (local Pandoc conversion), and
+  `quill.apps.converter_image` (single-image conversion using the shared image
+  engine). The standalone folder is the product wrapper only -- launcher, tile
+  icon, build
   and installer plumbing, and documents.
 - R-2. **One converter, surfaced several ways.** The standalone app, QUILL's
   Audio Studio menu item, the Explorer verbs, and the headless `quill convert`
@@ -70,6 +84,8 @@ deliberately focused on conversion.
   giving a long recording chapters it never had.
 - Someone taking the sound out of a video, or making a video smaller or playable
   on another device, without losing a described-audio track.
+- Someone converting a local document or a single picture without uploading it
+  to a service.
 - A listener who wants a recording clearer, louder or quieter at night, and
   knows the problem but not the name of the effect that fixes it.
 - A power user or script author who wants the same conversion without a window
@@ -116,9 +132,50 @@ In scope for 1.0.0:
   MOV and WebM keep every audio track; MKV keeps subtitles. A sound file queued
   for a video format is skipped with a spoken reason. Video encodes run one at
   a time.
+- **Local documents.** File > Convert documents Locally accepts multiple
+  documents, offers curated and runtime-discovered Pandoc output writers
+  except PDF, and converts sequentially on a worker thread. Each file has an
+  explicit success, failure, cancellation or not-started result in the report;
+  Pandoc diagnostics are retained. The core runs Pandoc with `--sandbox`, uses
+  a staging directory and publishes only to a new name. Existing outputs and
+  sources are never replaced. Missing Pandoc is reported without an automatic
+  download. Writer availability does not guarantee every input/output pair.
+  The mode does not read PDF input, create PDF output, or perform OCR, and it
+  cannot guarantee linked images and resources survive sandboxed conversion;
+  the UI and docs warn about these limits. Scribe for Documents remains a
+  separate, optional online workflow with its own consent step. Pandoc cannot
+  be interrupted mid-file, so Stop cooperatively waits for the current process;
+  normal Converter close waits asynchronously for Pandoc and staging cleanup.
+- **Single-image conversion.** Convert > Convert an image handles one image
+  per run, chooses from installed Pillow formats and a new destination, and
+  runs inspection/conversion off the UI thread. It preserves the original and
+  refuses to replace an existing output. Animated-frame loss and transparency
+  flattening require explicit approval; output metadata and pixel precision
+  can differ. HEIC/HEIF depend on the optional `pillow-heif` plugin and an
+  available encoder; missing/broken support is reported. The verified 1.8.1
+  lossless path preserves HEIF alpha byte-for-byte and verifies the output;
+  multi-picture HEIF requires first-frame consent. A listed format can still
+  fail for a particular image.
+  Multi-image batches are not provided by this workflow.
 - **Presets.** Ten sound presets and five video presets, each announced with a
   description of what it is good for. The chosen output format always overrides
   the preset's own. The last sound and video preset are remembered separately.
+  Named local conversion presets save and restore format, effects, chapters,
+  trim and advanced choices, but not the queue, output folder or accounts.
+- **Picture-and-sound video.** Convert > Make a video from a picture and sound
+  (Ctrl+Alt+Shift+Y) combines selected sound and a chosen still image as H.264
+  MP4 with stereo AAC. The default shape is YouTube video, 1920 by 1080;
+  other shapes, slow zoom, waveform and eligible marker chapters are optional.
+  Progress, Stop, output verification and no-overwrite publication apply.
+- **Optional AI Picture Maker.** From the picture-and-sound dialog, the user
+  can generate a picture, review a description comparing it with the requested
+  outcome, ask questions, generate new versions and choose one to return to
+  the video dialog. A review is fallible; a revision is a fresh generation
+  from the selected version's instructions, not a pixel edit. Generation
+  currently requires an OpenAI or Google Gemini API key; a signed-in ChatGPT
+  subscription does not enable it. Per-action consent names the provider,
+  models and endpoints; the sound is not sent. A failed review does not
+  discard the picture.
 - **Effects.** Named recipes on the main window, each named for the problem it
   solves, plus Custom. The Custom Effects dialog exposes every switch (rumble,
   hum, noise, long silences, de-ess, voice clarity, bass, treble, dialogue
@@ -129,7 +186,8 @@ In scope for 1.0.0:
 - **Preview.** Fifteen seconds of the highlighted or first file, rendered
   through the chosen format and effects and decoded back, starting a quarter of
   the way in (at most 30 seconds); Preview Original plays the same window
-  untouched. Pressing again stops.
+  without the chosen conversion effects. Exact OptiLab broadcast polish is not
+  applied in preview. Pressing again stops.
 - **Chapters.** A headline feature: chapter marks are content, not metadata
   that may or may not survive. A Chapter marks choice on the main window
   (`quill.core.audio.chapter_plan.CHAPTER_SOURCES`) says where each file's
@@ -180,7 +238,13 @@ In scope for 1.0.0:
   OptiLab broadcast polish where the adapter is present, and "Look in
   subfolders too". Each starts on its neutral choice, shapes the same Convert
   as the rest of the page, and is remembered, as is whether the section is
-  shown.
+  shown. WAV, Wave64, CAF, AIFF and AU offer explicit 32-bit integer, 32-bit
+  float and 64-bit float PCM. Matching source PCM resolves the first audio
+  track separately per file, rejects unsupported inputs and output formats,
+  and reports a verified result or a verification warning. Join requires an
+  explicit depth; matching the representation does not guarantee unchanged
+  samples. Dithering and additional video controls are deferred to 1.1.
+  Other format-aware controls remain work to be designed and verified.
 - **Convert from URL.** Prompt, then read the link off the UI thread without
   downloading (`url_collections.read_link`: video, playlist with count, or
   channel with the sections that exist). A video: background download through
@@ -191,8 +255,8 @@ In scope for 1.0.0:
   a per-link download archive, pauses on long runs. Everything joins the main
   window's queue, converted by the same Convert as everything else. Refused in
   Safe Mode.
-- **Process with Auphonic** (Convert menu, Ctrl+Shift+A; unreleased, added
-  2026-10-15). The one online exception, specified in full by
+- **Process with Auphonic** (Auphonic menu, Ctrl+Shift+A; unreleased, added
+  2026-10-15). Specified in full by
   `docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md` and built in
   `quill/apps/converter_auphonic.py`, `quill/ui/converter_auphonic_dialog.py`
   and the wx-free `quill/core/publish/auphonic_plan.py` and `auphonic_run.py`
@@ -219,7 +283,7 @@ In scope for 1.0.0:
   network and contacts Auphonic only on Resume. No blind retry of a start
   whose outcome is unknown. Refused in Safe Mode.
 - **The Auphonic backlog** (unreleased, added 2026-10-17; the integration
-  PRD's section 14). **Auphonic Production History** (Convert menu,
+  PRD's section 14). **Auphonic Production History** (Auphonic menu,
   Ctrl+Alt+H; `quill/apps/converter_auphonic_history.py`,
   `quill/ui/converter_auphonic_history_dialog.py`, wx-free
   `quill/core/publish/auphonic_history.py`): every production the Converter
@@ -236,7 +300,8 @@ In scope for 1.0.0:
   plan from the recurring recharge); Sign In stores a token only after
   Auphonic accepts it; Sign Out deletes the family credential after a
   confirmation. In Process with Auphonic, **Tags, Cover and Chapter Marks**
-  (typed artist and album replace the sources' tags in either mode; a
+  (typed title, artist, album, subtitle, summary, episode number and website
+  are supplied for each production; a
   JPEG/PNG cover up to 10 MB uploaded as field `image`; edited chapter marks
   for one production) and **More Options** (Custom processing -- loudness
   target, true-peak limit, leveler, filtering, noise amount and method --
@@ -275,7 +340,14 @@ In scope for 1.0.0:
 - **Remembered choices.** Format, presets, effect, custom effects, keep from /
   keep until, the Chapter marks choice, the Advanced Options (and whether they are
   shown) and output folder persist between runs.
-- **Menus.** File, Queue, View, Convert, AI, Help and Window.
+- **Menus.** File, Edit, View, Queue, Convert, Auphonic, AI, Window and Help.
+- **Documents and publishing.** Local document conversion uses Pandoc and
+  stays distinct from the online Scribe for Documents workflow. Both remain
+  separate from the audio queue. Convert an image handles one picture at a
+  time. A WordPress upload action sends selected files to the connected site.
+- **AI usage.** The shared AI Usage window reports available usage information
+  and opens known provider billing pages. It must not present request limits
+  as a monetary balance or claim to know an unavailable balance.
 - **Tray.** Minimize to tray (Ctrl+W), the shared tray menu, and a system-wide
   show/hide key the listener chooses in File > Show and Hide Key...
   (Ctrl+Alt+Shift+H), claimed best-effort. None by default since 2026-10-05:
@@ -306,23 +378,21 @@ In scope for 1.0.0:
 
 Out of scope, by decision:
 
-- AI of any kind: no AI menu, no sign-in, no key, no AI help. A test keeps the
-  menus and Find a Setting or Command free of it
-  (`tests/unit/apps/test_converter_window.py`).
 - Recording. That is Audio Studio and QUILL Cast territory. (Chapter, tag and
   cover-art editing are in scope only through reused Audio Studio surfaces --
   the Chapter Workbench and the Tag Editor; the Converter builds no editor of
   its own. The rest of Audio Studio -- the audiobook-from-a-folder journey, the
   ACX check, captions, documents to speech, publishing -- is for later.)
-- Saving user-defined named presets in 1.0. Custom Effects is one remembered
-  custom recipe.
 - Video effects (picture filters, cropping, rotation) and subtitle burn-in.
 - Joining video files.
 - Converting copy-protected (DRM) files.
 - Transcription, translation and text-to-speech. Different products.
-- Any cloud or upload path other than Process with Auphonic, which is
-  explicit, confirmed per submission, and uses the user's own account.
-  Conversion itself is local, always.
+- Automatic upload of media as part of local conversion. Optional Auphonic,
+  Scribe, WordPress and AI actions are separate user-initiated workflows.
+
+Dithering and additional video controls are deferred to 1.1. Existing 1.0
+video conversion and picture-and-sound video remain in scope, with release
+and screen-reader verification still required.
 
 ## 5. Accessibility contract
 
@@ -358,17 +428,14 @@ Out of scope, by decision:
 
 ## 6. Privacy and network requirements
 
-- N-1. Conversion is entirely local. Media is uploaded only by Process with
-  Auphonic, after its confirmation, to the user's own Auphonic account.
-- N-2. Exactly four outbound paths exist, all user-initiated: **Check for
-  Updates** (this app's own releases), **Convert from URL**, **Get FFmpeg**
-  (repair, when the bundled copy is missing), and **Auphonic** (the account
-  check, a confirmed submission with its cover image, Resume, Auphonic
-  Account's Check Account and Sign In, and Production History's Refresh from
-  Auphonic and Download Again), every Auphonic request through
-  the shared client's one reviewed egress site
-  (`core/publish/auphonic.py::_request` in `network_egress_audit`). Nothing
-  contacts Auphonic at launch, on adding files, or on opening its windows.
+- N-1. Local conversion does not upload media. Auphonic, Scribe and WordPress
+  are separate workflows that send selected files after the appropriate user
+  action and consent. Picture Maker sends picture instructions and the
+  generated picture for review, not the sound.
+- N-2. Networked features include update checks, URL downloads, FFmpeg repair,
+  Auphonic, Scribe, WordPress and AI. Provider and content consent gates and
+  the network egress audit apply. Nothing contacts Auphonic at launch, on
+  adding files, or on opening its windows.
 - N-3. yt-dlp is bundled; Convert from URL downloads only the address the user
   pasted, sends no account or credential to the site, and reminds the user to
   download only what they have the right to use.
@@ -417,9 +484,8 @@ Out of scope, by decision:
 ## 8. Non-goals
 
 macOS and Linux standalone builds (the tray pattern this app leans on does not
-exist there in the same form), watched folders, telemetry of any kind, and any
-feature that would upload a user's media anywhere other than to their own
-Auphonic account through Process with Auphonic.
+exist there in the same form), watched folders, telemetry of any kind, and
+automatic media uploads during local conversion.
 
 See `docs/CHANGELOG.md` for the versioned history and `docs/userguide.md` for
 the user-facing documentation.

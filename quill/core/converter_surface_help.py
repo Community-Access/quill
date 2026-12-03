@@ -38,6 +38,48 @@ from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOS
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Choose an image": (
+        "Choose one image on this computer to convert. The original is never replaced."
+    ),
+    "Choose documents": (
+        "Choose one or more local documents to convert with Pandoc. This does not send files "
+        "online; unsupported files are reported individually."
+    ),
+    "Choose document output format": (
+        "Choose an output format supported by the Pandoc installed on this computer. PDF input "
+        "and output are not supported, and not every input and output format pair is supported."
+    ),
+    "Choose output folder for documents": (
+        "Choose an existing folder for the converted document copies. Existing files are never "
+        "replaced."
+    ),
+    "Convert documents locally": (
+        "Convert documents on this computer with Pandoc, without sending files online. Its "
+        "sandbox may omit linked images or other resources. PDF input and output are not "
+        "supported; Scribe for Documents is a separate online alternative that sends files "
+        "only after approval. Read each file's result and warnings in Conversion Report."
+    ),
+    "Choose image format": (
+        "Choose an installed image output format. HEIC and HEIF need the optional pillow-heif "
+        "plugin and an available encoder; some images cannot be saved in every format."
+    ),
+    "Save converted image as": (
+        "Choose a new output name and folder. An existing file is never replaced."
+    ),
+    "Choose image frames": (
+        "Keep all animation frames when possible, or choose only the first frame. "
+        "Saving only the first needs your confirmation."
+    ),
+    "Use only the first frame?": (
+        "Confirm that the other frames will be lost, or cancel without saving."
+    ),
+    "Flatten transparency?": (
+        "Confirm that transparency will be replaced by a background color you choose, "
+        "or cancel without saving."
+    ),
+    "Choose background color": (
+        "Choose a named background color to replace transparency in this conversion."
+    ),
     "Show and Hide Key": (
         "Choose one key that shows and hides Quill Converter from any program. Type it, "
         "for example with Ctrl, Alt and Shift held, or leave the box empty for "
@@ -63,12 +105,14 @@ PURPOSES: dict[str, str] = {
         "the file itself, and every later conversion carries them."
     ),
     "Quill Converter": (
-        "Convert audio and video between formats: sound to sound, video to "
+        "Convert documents, images, audio and video between formats: sound to sound, video to "
         "sound, or video to video. Queue your files or folders, choose a "
         "format, a preset and any effects -- Preview lets you hear fifteen "
         "seconds of the result first -- and Convert. Everything runs on this "
-        "computer, your originals are never touched, and a file already in "
-        "the output folder is numbered around, never overwritten. The one "
+        "computer, your originals are never touched, and existing outputs "
+        "are never overwritten. Document conversion uses local Pandoc and "
+        "does not do OCR; image conversion handles one image at a time and asks "
+        "for a new filename; audio and video can use numbered names. The one "
         "exception is Process with Auphonic, which uploads only after you "
         "confirm."
     ),
@@ -78,6 +122,12 @@ PURPOSES: dict[str, str] = {
         "productions or one multitrack production, check your account to load "
         "your presets, and pick the processing and the output format. Nothing "
         "is uploaded until you confirm on the next page."
+    ),
+    "Manage Personal Auphonic Presets": (
+        "Manage the personal presets saved in your Auphonic account. Refresh and inspect "
+        "are explicit; create saves only the current processing and output choices, and "
+        "updates change only the fields you confirm. Other settings, including outgoing "
+        "services, are left alone. Nothing is uploaded or produced here."
     ),
     "Send to Auphonic?": (
         "The last look before anything leaves this computer: every file to be "
@@ -92,9 +142,9 @@ PURPOSES: dict[str, str] = {
         "in your Auphonic account."
     ),
     "Tags, Cover and Chapter Marks": (
-        "What your Auphonic productions carry besides their sound: an artist and "
-        "an album that replace the files' own tags, a JPEG or PNG cover image "
-        "uploaded with each production, and, for one production, its chapter "
+        "What your Auphonic productions carry besides their sound: a title, "
+        "artist, album, subtitle, summary, episode number and website; a JPEG or "
+        "PNG cover image uploaded with each production; and, for one production, its chapter "
         "marks typed one a line. OK keeps them for this submission; nothing is "
         "sent from here."
     ),
@@ -105,11 +155,13 @@ PURPOSES: dict[str, str] = {
         "them for this submission; nothing is sent from here."
     ),
     "Auphonic Production History": (
-        "Every production Quill Converter sent to Auphonic, newest first, kept on "
-        "this computer: its status, its files and where its results went. Refresh "
-        "from Auphonic brings the statuses up to date, Download Again fetches the "
-        "results once more without replacing a file, and Remove from List forgets "
-        "one here only."
+        "Your local production history opens without contacting Auphonic; Refresh reads "
+        "the newest 100 account productions and Load older History reads the next 100. "
+        "Check Files lists a production's returned files so you can download one or all "
+        "without replacing existing files; Stop Download or Close cancels incomplete "
+        "downloads, and Production Report shows available measurements in Details. "
+        "Download Again still fetches the production's supported audio and text results "
+        "as a Converter job; Remove from List forgets one here only."
     ),
     "Auphonic Account": (
         "Whether an Auphonic token is stored on this computer, and on Check "
@@ -124,6 +176,18 @@ PURPOSES: dict[str, str] = {
         "already exists. It converts with its own settings, so the main "
         "window's effects do not apply here; anything you leave alone keeps "
         "the preset's answer."
+    ),
+    "Make a YouTube video from a picture and sound": (
+        "Make an MP4 video from one picture and one sound file on this computer. Choose "
+        "a shape and optional zoom, waveform or recording markers. The original files "
+        "are unchanged; the video uses H.264 and stereo AAC sound. Create a picture "
+        "with AI lets you describe, review and choose a picture before returning here."
+    ),
+    "Make a picture with AI": (
+        "Describe the picture and choose Make the picture. Review the separate AI "
+        "description, ask questions, or request changes. Changes make new pictures "
+        "rather than editing pixels. Select a version and choose Use this picture. "
+        "Requests need your approval and an OpenAI or Gemini API key; audio is not sent."
     ),
     "Convert from URL": (
         "Paste a web link -- YouTube and many other sites -- and its audio "
@@ -191,7 +255,8 @@ PURPOSES: dict[str, str] = {
     ),
     "AI Usage": (
         "How much each AI you have set up has been used, one sentence each, and whose "
-        "count it is. Manage Usage opens the selected one's own page."
+        "count it is. Manage Usage opens the selected one's own page. "
+        "Open Billing opens its billing page where available."
     ),
 }
 

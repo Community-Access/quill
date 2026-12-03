@@ -13,6 +13,7 @@ Pure and wx-free.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,8 @@ class ConverterSettings:
     auphonic_processing: str = "preset"
     auphonic_denoise: bool = False
     auphonic_format: str = ""  # "" keeps the preset's outputs
+    auphonic_bitrate: str = ""
+    auphonic_ending: str = ""
 
     def to_json(self) -> dict[str, Any]:
         data = asdict(self)
@@ -104,6 +107,15 @@ def _dsp_from_json(data: object) -> DspOptions:
             and not isinstance(value, bool)
         ):
             values[item.name] = float(value)
+        elif default is None and isinstance(value, (int, float)) and not isinstance(value, bool):
+            number = float(value)
+            if math.isfinite(number) and (
+                item.name == "loudness_target_lufs"
+                and -70.0 <= number <= -5.0
+                or item.name == "loudness_peak_db"
+                and -9.0 <= number <= 0.0
+            ):
+                values[item.name] = number
         elif isinstance(default, str) and isinstance(value, str):
             values[item.name] = value
     return DspOptions(**values)

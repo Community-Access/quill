@@ -1,6 +1,46 @@
 # What's new in Quill Converter 1.0
 
-Quill Converter changes a sound or video file's format on your own computer, with nothing uploaded, and it was built for screen readers from the first line. This is its first public release.
+Quill Converter changes a sound or video file's format on your own computer
+and was built for screen readers from the first line. Optional online services
+are separate from local conversion.
+
+## Unreleased updates in development
+
+These changes are not a claim about existing public downloads. Live AI and
+Auphonic testing and manual screen-reader verification remain outstanding.
+Manual keyboard and NVDA/JAWS/Narrator verification of the new local document
+and single-image workflows has not yet been completed.
+
+- **Local document conversion** (File > Convert documents Locally,
+  Alt+Shift+F5) uses the installed Pandoc to convert one or more documents
+  without uploading them. Each file's outcome and resource warnings appear in
+  Conversion Report; existing files are never replaced. PDF input and output
+  are not supported; Pandoc does not read PDFs or perform OCR. Scribe for
+  Documents is a separate online alternative that sends files only after
+  approval. Stop waits for an in-progress Pandoc file to finish before stopping.
+- **Single-image conversion** (Convert > Convert an image,
+  Ctrl+Alt+Shift+I) converts one image per run with installed Pillow formats.
+  It asks before losing animation frames or transparency and never replaces
+  the original or an existing output. HEIC/HEIF require optional pillow-heif
+  support and an encoder; the verified 1.8.1 lossless path preserves and
+  verifies alpha. Manual screen-reader and keyboard verification remains
+  pending.
+- **Picture-and-sound video** (Ctrl+Alt+Shift+Y) creates an H.264 MP4, with a
+  YouTube-sized 1920 by 1080 default and optional zoom and waveform.
+- **Optional AI Picture Maker** lets you describe a picture, review it, ask
+  questions, generate revisions and choose one. Its review is fallible and a
+  revision is a fresh generation. Picture generation requires an OpenAI or
+  Gemini API key, not just a signed-in ChatGPT subscription; requests require
+  approval, may cost money and do not send audio.
+- **Advanced Options** adds PCM representations and source-PCM matching for
+  supported inputs and outputs. Join requires an explicit depth. Named
+  conversion presets let you reuse your choices.
+- **Auphonic** adds credit warnings, output quality choices, expanded programme
+  tags, production reports, more sound controls and a short paid audition of
+  a selected file.
+  These changes still need live-service and screen-reader verification.
+- **AI Usage**, under **AI > Accounts and Usage**, offers **Open Billing** for
+  known provider billing pages without claiming an unknown balance.
 
 ## Converting
 
@@ -17,7 +57,9 @@ Quill Converter changes a sound or video file's format on your own computer, wit
 ## Hear it first
 
 - **Effects** are named for the problem they solve: Clean up speech, Podcast ready, Audiobook ACX ready, Night listening and more. Custom Effects (Ctrl+E) changes one thing at a time.
-- **Preview (Ctrl+P)** plays fifteen seconds exactly as the result will sound, and Hear Original (Ctrl+Shift+P) plays them as they are now.
+- **Preview (Ctrl+P)** plays fifteen seconds through the chosen format and
+  built-in effects; Hear Original (Ctrl+Shift+P) plays the same section.
+  Preview does not apply Exact OptiLab broadcast polish.
 
 ## Chapters
 
@@ -30,7 +72,9 @@ Quill Converter changes a sound or video file's format on your own computer, wit
 - A new AI menu (Alt+I) does nothing until you use it. Choose Your AI (Ctrl+Shift+F8) picks the free AI, your ChatGPT subscription or your own key.
 - **Will This Play on My Device? (Ctrl+Shift+D)** asks which device and says what to convert to if the files will not play.
 - **Make This Right for My Player... (Ctrl+F3)** starts one conversion from a sentence, after telling you exactly what it will do. It needs GitHub Copilot or Codex.
-- The AI gets file details, never folders or the sound. Safe Mode turns the menu off.
+- File-advice AI gets file details, not folders or the sound. Picture Maker
+  sends picture instructions and the generated picture for review after
+  approval; it does not send audio. Safe Mode turns AI off.
 
 ## Also in 1.0
 

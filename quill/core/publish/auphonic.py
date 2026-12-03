@@ -18,6 +18,7 @@ TLS, bounded timeouts) — see ``quill/tools/network_egress_audit.py``. wx-free,
 from __future__ import annotations
 
 import json
+import math
 import os
 import ssl
 import urllib.error
@@ -26,7 +27,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import BinaryIO
+from typing import BinaryIO, Literal
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
@@ -122,6 +123,42 @@ class Preset:
 
 
 @dataclass(slots=True)
+class PresetSettings:
+    """Editable JSON settings supported by Auphonic presets."""
+
+    algorithms: dict[str, object] | None = None
+    metadata: dict[str, object] | None = None
+    output_files: list[dict[str, object]] | None = None
+    outgoing_services: list[dict[str, object]] | None = None
+    speech_recognition: dict[str, object] | None = None
+    is_multitrack: bool | None = None
+
+    def as_payload(self) -> dict[str, object]:
+        """Return only fields explicitly supplied by the caller."""
+        return {
+            key: value
+            for key, value in (
+                ("algorithms", self.algorithms),
+                ("metadata", self.metadata),
+                ("output_files", self.output_files),
+                ("outgoing_services", self.outgoing_services),
+                ("speech_recognition", self.speech_recognition),
+                ("is_multitrack", self.is_multitrack),
+            )
+            if value is not None
+        }
+
+
+@dataclass(slots=True)
+class PresetDetails:
+    """A saved preset and the settings Auphonic returns for it."""
+
+    uuid: str
+    name: str
+    settings: PresetSettings = field(default_factory=PresetSettings)
+
+
+@dataclass(slots=True)
 class AccountInfo:
     """The account behind the token: who, and how many credits remain."""
 
@@ -140,6 +177,7 @@ class ProductionStatus:
     #: Generated show notes and chapters, when asked for (speech recognition).
     shownotes: dict[str, object] = field(default_factory=dict)
     chapters: list[dict[str, object]] = field(default_factory=list)
+    report: str = ""
 
     @property
     def done(self) -> bool:
@@ -154,6 +192,7 @@ def _request(
     url: str,
     token: str,
     *,
+    method: Literal["GET", "POST", "DELETE"] | None = None,
     data: bytes | _ProgressReader | None = None,
     content_type: str = "",
     on_bytes: Callable[[int, int], None] | None = None,
@@ -181,7 +220,9 @@ def _request(
         # required when the body has no len().
         headers["Content-Length"] = str(len(data))
         body = _ProgressReader(data, on_bytes, is_cancelled)
-    request = keep_credentials_here(urllib.request.Request(url, data=body, headers=headers))
+    request = keep_credentials_here(
+        urllib.request.Request(url, data=body, headers=headers, method=method)
+    )
     from quill.core.net import verified_ssl_context
 
     context = verified_ssl_context()
@@ -224,6 +265,7 @@ def _json(
     url: str,
     token: str,
     *,
+    method: Literal["GET", "POST", "DELETE"] | None = None,
     data: bytes | _ProgressReader | None = None,
     content_type: str = "",
     on_bytes: Callable[[int, int], None] | None = None,
@@ -232,6 +274,7 @@ def _json(
     payload = _request(
         url,
         token,
+        method=method,
         data=data,
         content_type=content_type,
         on_bytes=on_bytes,
@@ -245,14 +288,198 @@ def _json(
 
 
 def list_presets(token: str) -> list[Preset]:
-    """The account's saved presets (name + uuid)."""
-    data = _json(f"{API_BASE}/presets.json", token)
+    """Fetch all personal presets using the API's minimal-data pagination."""
+    limit = 100
+    offset = 0
     presets: list[Preset] = []
-    entries = data.get("data")
-    for entry in entries if isinstance(entries, list) else []:
-        if isinstance(entry, dict) and entry.get("uuid"):
-            presets.append(Preset(uuid=str(entry["uuid"]), name=str(entry.get("preset_name", ""))))
-    return presets
+    seen: set[str] = set()
+    while True:
+        data = _json(
+            f"{API_BASE}/presets.json?minimal_data=1&limit={limit}&offset={offset}",
+            token,
+        )
+        entries = data.get("data")
+        if not isinstance(entries, list) or len(entries) > limit:
+            raise AuphonicError("Auphonic returned an unexpected preset list.")
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise AuphonicError("Auphonic returned malformed preset data.")
+            preset_uuid = entry.get("uuid")
+            name = entry.get("preset_name")
+            if not isinstance(preset_uuid, str) or not isinstance(name, str):
+                raise AuphonicError("Auphonic returned malformed preset data.")
+            try:
+                _preset_uuid(preset_uuid)
+            except AuphonicError as error:
+                raise AuphonicError(
+                    "Auphonic returned a preset with an invalid identifier."
+                ) from error
+            if preset_uuid in seen:
+                raise AuphonicError("Auphonic returned a duplicate preset while paginating.")
+            seen.add(preset_uuid)
+            presets.append(Preset(uuid=preset_uuid, name=name))
+        if len(entries) < limit:
+            return presets
+        offset += limit
+
+
+def _preset_uuid(preset_uuid: str) -> str:
+    if len(preset_uuid) != 22 or not preset_uuid.isascii() or not preset_uuid.isalnum():
+        raise AuphonicError("The Auphonic preset identifier is invalid.")
+    return preset_uuid
+
+
+def _preset_name(name: str) -> str:
+    if not name.strip():
+        raise AuphonicError("A preset name cannot be empty.")
+    return name
+
+
+def _preset_settings(data: dict[str, object]) -> PresetSettings:
+    algorithms = data.get("algorithms")
+    metadata = data.get("metadata")
+    output_files = data.get("output_files")
+    outgoing_services = data.get("outgoing_services")
+    speech_recognition = data.get("speech_recognition")
+    is_multitrack = data.get("is_multitrack")
+    return PresetSettings(
+        algorithms={key: value for key, value in algorithms.items() if isinstance(key, str)}
+        if isinstance(algorithms, dict)
+        else None,
+        metadata={key: value for key, value in metadata.items() if isinstance(key, str)}
+        if isinstance(metadata, dict)
+        else None,
+        output_files=[
+            {key: value for key, value in entry.items() if isinstance(key, str)}
+            for entry in output_files
+            if isinstance(entry, dict)
+        ]
+        if isinstance(output_files, list)
+        else None,
+        outgoing_services=[
+            {key: value for key, value in entry.items() if isinstance(key, str)}
+            for entry in outgoing_services
+            if isinstance(entry, dict)
+        ]
+        if isinstance(outgoing_services, list)
+        else None,
+        speech_recognition={
+            key: value for key, value in speech_recognition.items() if isinstance(key, str)
+        }
+        if isinstance(speech_recognition, dict)
+        else None,
+        is_multitrack=is_multitrack if isinstance(is_multitrack, bool) else None,
+    )
+
+
+def get_preset(token: str, preset_uuid: str) -> PresetDetails:
+    """Fetch one preset's full settings without downloading or uploading files."""
+    preset_uuid = _preset_uuid(preset_uuid)
+    response = _json(f"{API_BASE}/preset/{preset_uuid}.json", token)
+    data = response.get("data")
+    if not isinstance(data, dict):
+        raise AuphonicError("Auphonic returned unexpected preset details.")
+    returned_uuid = data.get("uuid", preset_uuid)
+    if not isinstance(returned_uuid, str) or _preset_uuid(returned_uuid) != preset_uuid:
+        raise AuphonicError("Auphonic returned unexpected preset details.")
+    name = data.get("preset_name", "")
+    return PresetDetails(
+        uuid=preset_uuid,
+        name=name if isinstance(name, str) else "",
+        settings=_preset_settings(data),
+    )
+
+
+def ensure_production_outputs(token: str, production_uuid: str) -> None:
+    """Keep the draft's outputs, or request MP3 320 when the list is empty."""
+    url = f"{API_BASE}/production/{_check_uuid(production_uuid)}.json"
+    data = _json(url, token).get("data")
+    if not isinstance(data, dict):
+        raise AuphonicError("Auphonic did not return the production's output settings.")
+    outputs = data.get("output_files")
+    if not isinstance(outputs, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("format"), str) for item in outputs
+    ):
+        raise AuphonicError("Auphonic did not return the production's output settings.")
+    if not outputs:
+        _json(
+            url,
+            token,
+            data=json.dumps({"output_files": [{"format": "mp3", "bitrate": "320"}]}).encode(),
+            content_type="application/json",
+        )
+        updated = _json(url, token).get("data")
+        confirmed = updated.get("output_files") if isinstance(updated, dict) else None
+        if not isinstance(confirmed, list) or not any(
+            isinstance(item, dict)
+            and item.get("format") == "mp3"
+            and str(item.get("bitrate")) == "320"
+            for item in confirmed
+        ):
+            raise AuphonicError("Auphonic did not confirm the MP3 320 fallback.")
+
+
+def create_preset(
+    token: str,
+    name: str,
+    *,
+    settings: PresetSettings | None = None,
+) -> Preset:
+    """Create a named preset using JSON settings only; no files are uploaded."""
+    name = _preset_name(name)
+    body: dict[str, object] = {"preset_name": name}
+    if settings is not None:
+        body.update(settings.as_payload())
+    response = _json(
+        f"{API_BASE}/presets.json",
+        token,
+        data=json.dumps(body).encode("utf-8"),
+        content_type="application/json",
+    )
+    data = response.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("uuid"), str):
+        raise AuphonicError("Auphonic did not create the preset.")
+    preset_uuid = _preset_uuid(data["uuid"])
+    returned_name = data.get("preset_name", name)
+    return Preset(preset_uuid, returned_name if isinstance(returned_name, str) else name)
+
+
+def update_preset(
+    token: str,
+    preset_uuid: str,
+    *,
+    name: str | None = None,
+    settings: PresetSettings | None = None,
+) -> Preset:
+    """Rename and/or update supported settings on one preset."""
+    preset_uuid = _preset_uuid(preset_uuid)
+    body: dict[str, object] = {}
+    if name is not None:
+        body["preset_name"] = _preset_name(name)
+    if settings is not None:
+        body.update(settings.as_payload())
+    if not body:
+        raise AuphonicError("Choose a preset name or settings to update.")
+    response = _json(
+        f"{API_BASE}/preset/{preset_uuid}.json",
+        token,
+        data=json.dumps(body).encode("utf-8"),
+        content_type="application/json",
+    )
+    data = response.get("data")
+    returned_uuid = data.get("uuid", preset_uuid) if isinstance(data, dict) else preset_uuid
+    if not isinstance(returned_uuid, str) or _preset_uuid(returned_uuid) != preset_uuid:
+        raise AuphonicError("Auphonic returned unexpected preset details.")
+    returned_name = data.get("preset_name") if isinstance(data, dict) else None
+    if not isinstance(returned_name, str):
+        returned_name = name or ""
+    return Preset(preset_uuid, returned_name)
+
+
+def delete_preset(token: str, preset_uuid: str) -> None:
+    """Delete one preset by UUID."""
+    preset_uuid = _preset_uuid(preset_uuid)
+    _request(f"{API_BASE}/preset/{preset_uuid}.json", token, method="DELETE")
 
 
 def account_info(token: str) -> AccountInfo:
@@ -261,10 +488,19 @@ def account_info(token: str) -> AccountInfo:
     user = data.get("data")
     if not isinstance(user, dict):
         raise AuphonicError("Auphonic returned an unexpected response.")
+    if "credits" not in user:
+        raise AuphonicError("Auphonic did not report a credit balance.")
+    raw_credits = user["credits"]
+    if raw_credits is None or isinstance(raw_credits, bool):
+        raise AuphonicError("Auphonic returned a malformed credit balance.")
     try:
-        credits = float(user.get("credits", 0.0) or 0.0)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        credits = 0.0
+        credits = float(raw_credits)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise AuphonicError("Auphonic returned a malformed credit balance.") from error
+    if not math.isfinite(credits):
+        raise AuphonicError("Auphonic returned a non-finite credit balance.")
+    if credits < 0:
+        raise AuphonicError("Auphonic returned a negative credit balance.")
     return AccountInfo(username=str(user.get("username", "")), credits=credits)
 
 
@@ -349,6 +585,8 @@ def start_production(
 
 def production_status(token: str, production_uuid: str) -> ProductionStatus:
     """The current status of a production."""
+    from quill.core.publish.auphonic_report import production_report
+
     data = _json(f"{API_BASE}/production/{production_uuid}.json", token)
     production = data.get("data")
     if not isinstance(production, dict):
@@ -365,6 +603,7 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
         else [],
         shownotes=notes if isinstance(notes, dict) else {},
         chapters=[c for c in marks if isinstance(c, dict)] if isinstance(marks, list) else [],
+        report=production_report(production),
     )
 
 
@@ -391,10 +630,20 @@ def download_results(
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     for output in status.output_files:
+        if not isinstance(output, dict):
+            raise AuphonicError("Auphonic returned a malformed result file.")
+        if is_cancelled is not None and is_cancelled():
+            raise AuphonicCancelled("Cancelled — the Auphonic download was stopped.")
         url = str(output.get("download_url", ""))
-        filename = _safe_name(str(output.get("filename", "")) or url.rsplit("/", 1)[-1])
-        if not url or not filename:
-            continue
+        if not is_result_url(url):
+            raise AuphonicError("Auphonic returned an unsafe result download address.")
+        from urllib.parse import urlsplit
+
+        filename = _safe_name(
+            str(output.get("filename") or "") or urlsplit(url).path.rsplit("/", 1)[-1]
+        )
+        if not filename:
+            raise AuphonicError("Auphonic returned a result without a usable file name.")
         if on_progress is not None:
             on_progress(f"Downloading {filename}...")
         per_file = (
@@ -403,14 +652,25 @@ def download_results(
             else (lambda done, total, _name=filename: on_bytes(_name, done, total))
         )
         target = _unused_path(out_dir / filename)
-        partial = target.with_name(target.name + ".part")
+        partial = target.with_name(f".{uuid.uuid4().hex}.part")
+        partial_created = False
         try:
-            with partial.open("wb") as sink:
+            with partial.open("xb") as sink:
+                partial_created = True
                 _request(url, token, on_bytes=per_file, is_cancelled=is_cancelled, sink=sink)
-            final = _unused_path(target)  # again: another file may have arrived
-            os.replace(partial, final)
+            if is_cancelled is not None and is_cancelled():
+                raise AuphonicCancelled("Cancelled — the Auphonic download was stopped.")
+            while True:
+                final = _unused_path(target)
+                try:
+                    os.link(partial, final)  # atomic publish; never replace a racing writer
+                    break
+                except FileExistsError:
+                    continue
+            partial.unlink()
         except BaseException:
-            partial.unlink(missing_ok=True)
+            if partial_created:
+                partial.unlink(missing_ok=True)
             raise
         written.append(final)
     return written
@@ -486,6 +746,35 @@ def create_production(token: str, body: dict[str, object]) -> str:
     return _check_uuid(str(production["uuid"]))
 
 
+def check_audition_draft(token: str, production_uuid: str) -> None:
+    """Refuse an audition unless its draft can be played and cannot auto-publish.
+
+    Auphonic only exposes review-before-publishing as an effective state when
+    the production has outgoing publishing services. An audition using a
+    preset without those services cannot publish anywhere, so the review flag
+    is absent or false even though the production is safe to start.
+    """
+    data = _json(f"{API_BASE}/production/{_check_uuid(production_uuid)}.json", token)
+    production = data.get("data")
+    if not isinstance(production, dict):
+        raise AuphonicError("Auphonic did not return the audition's draft settings.")
+    outgoing_services = production.get("outgoing_services", [])
+    if not isinstance(outgoing_services, list):
+        raise AuphonicError("Auphonic returned invalid audition publishing settings.")
+    if outgoing_services and production.get("review_before_publishing") is not True:
+        raise AuphonicError(
+            "Auphonic did not confirm that this audition's publishing requires review. "
+            "The audition was not uploaded."
+        )
+    outputs = production.get("output_files")
+    if not isinstance(outputs, list) or not any(
+        isinstance(output, dict) and output.get("format") == "wav" for output in outputs
+    ):
+        raise AuphonicError(
+            "Auphonic did not confirm a WAV result for the audition. The audition was not uploaded."
+        )
+
+
 def upload_input(
     token: str,
     production_uuid: str,
@@ -516,9 +805,22 @@ def is_result_url(url: str) -> bool:
     Quill Converter downloads a result from."""
     from urllib.parse import urlsplit
 
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
-    return parts.scheme == "https" and (host == _RESULT_HOST or host.endswith("." + _RESULT_HOST))
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
+        return (
+            parts.scheme == "https"
+            and (host == _RESULT_HOST or host.endswith("." + _RESULT_HOST))
+            and bool(parts.path and parts.path != "/")
+            and not parts.fragment
+            and parts.username is None
+            and parts.password is None
+            and parts.port in (None, 443)
+            and not any(ord(char) <= 32 or ord(char) == 127 for char in url)
+            and "\\" not in url
+        )
+    except ValueError:
+        return False
 
 
 def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
@@ -554,15 +856,28 @@ def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
 
 def _safe_name(name: str) -> str:
     """The last part of *name* only: never a path the server chose."""
-    return PurePosixPath(name.replace("\\", "/")).name.strip().lstrip(".")
+    import re
+
+    name = PurePosixPath(name.replace("\\", "/")).name
+    name = re.sub(r'[<>:"|?*\x00-\x1f]', "_", name).strip().lstrip(".").rstrip(". ")
+    if name.split(".")[0].upper() in {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        *(f"COM{i}" for i in range(1, 10)),
+        *(f"LPT{i}" for i in range(1, 10)),
+    }:
+        name = "_" + name
+    return name
 
 
 def _unused_path(path: Path) -> Path:
     """*path*, or "name (2).ext", "name (3).ext"... when it already exists."""
-    if not path.exists():
+    if not os.path.lexists(path):
         return path
     for number in range(2, 10_000):
         candidate = path.with_name(f"{path.stem} ({number}){path.suffix}")
-        if not candidate.exists():
+        if not os.path.lexists(candidate):
             return candidate
     raise AuphonicError(f"Too many files called {path.name} in {path.parent}.")

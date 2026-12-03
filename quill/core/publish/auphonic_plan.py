@@ -69,11 +69,18 @@ class AuphonicChoices:
     processing: str = USE_PRESET
     denoise: bool = False
     output_format: str = ""  # "" keeps the preset's outputs
+    output_bitrate: str = ""  # "" uses Auphonic's default for the format
+    output_ending: str = ""  # "" uses Auphonic's default extension
     title: str = ""  # the multitrack production's title
     # Post-MVP (PRD section 14): custom processing, metadata and more results.
     custom: CustomProcessing = CustomProcessing()
     artist: str = ""  # "" keeps each source's own
     album: str = ""
+    metadata_title: str = ""
+    subtitle: str = ""
+    summary: str = ""
+    track: str = ""
+    url: str = ""
     cover: str = ""  # a JPEG or PNG path, uploaded with each production
     chapters: tuple[tuple[float, str], ...] | None = None  # None keeps the source's
     second_format: str = ""
@@ -99,6 +106,7 @@ class SourceDetails:
     artist: str = ""
     album: str = ""
     chapters: tuple[tuple[float, str], ...] = ()
+    duration_s: float = 0.0
 
 
 @dataclass(slots=True)
@@ -184,6 +192,17 @@ def _readable(path: Path) -> bool:
     return True
 
 
+def episode_number_problem(value: str) -> str:
+    """Validate an optional Auphonic track number before converting it."""
+    if not value:
+        return ""
+    try:
+        valid = value.isascii() and value.isdecimal() and int(value) > 0
+    except ValueError:
+        valid = False
+    return "" if valid else "Episode number must be a positive whole number."
+
+
 def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
     """Why these choices cannot be sent, in words; ``""`` when they can."""
     if not eligible:
@@ -196,10 +215,21 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
             )
         if not choices.title.strip():
             return "Give the multitrack production a title."
-    if choices.output_format and choices.output_format not in OUTPUT_FORMATS:
+    if choices.output_format and choices.output_format not in options.CONVERTER_OUTPUT_FORMATS:
         return "Choose an output format from the list."
+    if choices.output_bitrate and choices.output_bitrate not in options.OUTPUT_BITRATES.get(
+        choices.output_format, ()
+    ):
+        return "Choose an available bitrate for the output format."
+    if choices.output_ending and (
+        choices.output_format != "aac" or choices.output_ending not in options.AAC_ENDINGS
+    ):
+        return "Choose an available filename ending for the output format."
     if choices.processing == CUSTOM and choices.custom.problem():
         return choices.custom.problem()
+    episode_problem = episode_number_problem(choices.track)
+    if episode_problem:
+        return episode_problem
     return options.extras_problem(
         output_format=choices.output_format,
         second_format=choices.second_format,
@@ -255,7 +285,7 @@ def production_body(
     chapter list the person typed (post-MVP) replaces the source's, in either
     mode, since that merges nobody's tracks.
     """
-    metadata: dict[str, str] = {"title": title}
+    metadata: dict[str, object] = {"title": choices.metadata_title.strip() or title}
     body: dict[str, object] = {"metadata": metadata}
     if choices.preset_uuid:
         body["preset"] = choices.preset_uuid
@@ -266,6 +296,12 @@ def production_body(
     ):
         if typed or found:
             metadata[key] = typed or found
+    for key in ("subtitle", "summary", "url"):
+        value = getattr(choices, key).strip()
+        if value:
+            metadata[key] = value
+    if choices.track:
+        metadata["track"] = int(choices.track)
     chapters = choices.chapters if choices.chapters is not None else source.chapters
     if chapters:
         body["chapters"] = [{"start": _clock(start), "title": name} for start, name in chapters]
@@ -302,6 +338,8 @@ def production_body(
         choices.second_format,
         choices.transcript,
         chapters=choices.shownotes and choices.transcript,
+        bitrate=choices.output_bitrate,
+        ending=choices.output_ending,
     )
     if files:
         body["output_files"] = files
@@ -345,7 +383,11 @@ def describe_processing(choices: AuphonicChoices) -> str:
     else:
         processing = "the preset's own processing, unchanged"
     if choices.output_format:
-        label = OUTPUT_FORMATS.get(choices.output_format, choices.output_format)
+        label = options.CONVERTER_OUTPUT_FORMATS.get(choices.output_format, choices.output_format)
+        if choices.output_bitrate:
+            label += f" at {choices.output_bitrate} kbps"
+        if choices.output_ending:
+            label += f" (.{choices.output_ending})"
         if choices.second_format:
             label += " and " + OUTPUT_FORMATS.get(choices.second_format, choices.second_format)
         output = f"saved as {label} instead of the preset's outputs"
@@ -358,7 +400,7 @@ def describe_processing(choices: AuphonicChoices) -> str:
                     "account only; a free one may refuse the production)"
                 )
     else:
-        output = "saved in the formats the preset chooses"
+        output = "saved in the preset's formats, or MP3 at 320 kbps if the draft has none"
     return f"Processing: {processing}. Results: {output}."
 
 
@@ -377,6 +419,7 @@ def confirmation_text(
         "These files will be uploaded to Auphonic, an online service, and processed "
         "using your own Auphonic account and its credits"
         + (f" ({account})." if account else ".")
+        + " Before each production, Converter checks the current account credit balance."
         + " Auphonic's own terms decide how long it keeps them.",
         "",
     ]
@@ -407,7 +450,15 @@ def describe_details(choices: AuphonicChoices) -> list[str]:
     lines: list[str] = []
     typed = [
         f"{key} {value.strip()}"
-        for key, value in (("artist", choices.artist), ("album", choices.album))
+        for key, value in (
+            ("title", choices.metadata_title),
+            ("artist", choices.artist),
+            ("album", choices.album),
+            ("subtitle", choices.subtitle),
+            ("summary", choices.summary),
+            ("episode", choices.track),
+            ("website", choices.url),
+        )
         if value.strip()
     ]
     if typed:

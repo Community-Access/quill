@@ -16,7 +16,9 @@ Four rules hold here:
   batch is stopped (and waited for briefly, so its FFmpeg is ended rather than
   orphaned), the playlist downloads in the temporary folder are removed, and
   the tray icon goes, without which the process stayed resident and swallowed
-  every later launch from Explorer.
+  every later launch from Explorer. Pandoc document conversion is the exception:
+  Pandoc cannot be interrupted mid-file, so a normal close waits asynchronously
+  for it to finish and suppresses callbacks into the closing window.
 """
 
 from __future__ import annotations
@@ -55,6 +57,28 @@ class ConverterLifecycleMixin:
     """Preview, File Properties, background tasks and close. See the module docstring."""
 
     # -- preview --------------------------------------------------------------
+
+    def _set_preview_controls(self, active: str | None) -> None:
+        """Show the available transport action while a preview is playing."""
+        preview = getattr(self, "_preview_btn", None)
+        original = getattr(self, "_original_btn", None)
+        if preview is None or original is None:
+            return
+        if active == "original":
+            preview.SetLabel("Pla&y Preview")
+            original.SetLabel("&Stop Original")
+            preview.Enable(False)
+            original.Enable(True)
+        elif active == "preview":
+            preview.SetLabel("&Stop Preview")
+            original.SetLabel("Hear Ori&ginal")
+            preview.Enable(True)
+            original.Enable(False)
+        else:
+            preview.SetLabel("Pla&y Preview")
+            original.SetLabel("Hear Ori&ginal")
+            preview.Enable(True)
+            original.Enable(True)
 
     def preview(self, *, original: bool) -> None:
         """Play fifteen seconds of the highlighted (or first) file; again stops."""
@@ -109,7 +133,7 @@ class ConverterLifecycleMixin:
                 if number == self._preview_number:
                     self._preview_failed(str(error))
                 return
-            self._play_preview(out_wav, what, number)
+            self._play_preview(out_wav, what, number, original=original)
             if queue and measured:  # probing the queue must not hold the preview back
                 _off_ui_thread(
                     lambda: self._preview_estimate(source, batch_spec, queue, measured),
@@ -158,7 +182,9 @@ class ConverterLifecycleMixin:
         files = join_inputs(entries, recurse=self._recurse.GetValue())
         return files[0] if files else None
 
-    def _play_preview(self, wav: Path, what: str, number: int = 0) -> None:
+    def _play_preview(
+        self, wav: Path, what: str, number: int = 0, *, original: bool = False
+    ) -> None:
         if not self._previewing or (number and number != self._preview_number):
             _remove_file(wav)  # stopped, or overtaken by a newer preview
             return
@@ -170,6 +196,7 @@ class ConverterLifecycleMixin:
         except Exception as error:  # noqa: BLE001 - no sound device, or not Windows
             self._preview_failed(f"Could not play the preview: {error}")
             return
+        self._set_preview_controls("original" if original else "preview")
         self._announce(f"Playing 15 seconds {what}. Press the same key again to stop.")
         wx.CallLater(16000, self._preview_ended, number)
 
@@ -177,18 +204,21 @@ class ConverterLifecycleMixin:
         if number and number != getattr(self, "_preview_number", 0):
             return  # a later preview owns the flag now
         self._previewing = False
+        self._set_preview_controls(None)
         self._forget_preview_file()
         if number and getattr(self, "_preview_estimated", 0) == number:
             self._announce("The estimate for the whole queue is in the status bar.")
 
     def _preview_failed(self, reason: str) -> None:
         self._previewing = False
+        self._set_preview_controls(None)
         self._forget_preview_file()
         self._announce(f"Preview failed. {reason}", force=True)
 
     def stop_preview(self, *, announce: bool = False) -> None:
         self._previewing = False
         self._preview_number = getattr(self, "_preview_number", 0) + 1  # orphan any in flight
+        self._set_preview_controls(None)
         try:
             import winsound
 
@@ -299,7 +329,10 @@ class ConverterLifecycleMixin:
     def stop_work(self) -> None:
         if self._cancel is not None:
             self._cancel.cancel()
-            self._announce("Stopping.", force=True)
+            self._announce(
+                getattr(self._cancel, "stop_announcement", "Stopping."),
+                force=True,
+            )
         elif getattr(self, "_background_label", ""):
             self._announce(f"{self._background_label} cannot be stopped; it ends on its own.")
 
@@ -314,6 +347,10 @@ class ConverterLifecycleMixin:
         self.frame.Bind(wx.EVT_CLOSE, self._on_converter_close)
 
     def _on_converter_close(self, event: Any) -> None:
+        if getattr(self, "_converter_exit_waiting", False) and event.CanVeto():
+            event.Veto()
+            return
+        self._converter_force_close = not event.CanVeto()
         self.handle_app_close(
             event,
             close_action="ask",  # closing exits; "ask" asks only while a job runs
@@ -321,21 +358,26 @@ class ConverterLifecycleMixin:
             confirm=self._converter_close_confirm,
             shutdown=self._converter_shutdown,
         )
+        self._converter_force_close = False
 
     def _converter_close_confirm(self) -> str | None:
         if not self._busy:
             return "exit"
         what = getattr(self, "_background_label", "") or "A conversion"
-        counts = getattr(self, "_batch_counts", None) if self._cancel is not None else None
+        cancel = self._cancel
+        counts = getattr(self, "_batch_counts", None) if cancel is not None else None
+        is_pandoc = getattr(cancel, "stop_granularity", None) == "pandoc"
+        if is_pandoc:
+            counts = getattr(cancel, "batch_counts", counts)
         answer = self._show_message_box(
-            close_question(what, counts),
+            close_question(what, counts, pandoc=is_pandoc),
             "Exit Quill Converter",
             wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
         )
         return "exit" if answer in (wx.YES, wx.ID_YES) else None
 
-    def _converter_shutdown(self) -> None:
-        """Teardown before the window closes. Never raises: exit must not block."""
+    def _converter_shutdown(self) -> bool:
+        """Tear down, deferring normal exit until non-interruptible Pandoc stops."""
         timer = getattr(self, "_ipc_timer", None)
         if timer is not None:
             with contextlib.suppress(Exception):
@@ -344,14 +386,52 @@ class ConverterLifecycleMixin:
             self.stop_preview()
         cancel = getattr(self, "_cancel", None)
         if cancel is not None:
-            cancel.cancel()
+            request_shutdown = getattr(cancel, "request_shutdown", None)
+            if callable(request_shutdown):
+                request_shutdown()
+            else:
+                cancel.cancel()
         thread = getattr(self, "_work_thread", None)
+        if (
+            thread is not None
+            and thread.is_alive()
+            and getattr(cancel, "defer_shutdown_until_finished", False)
+            and not getattr(self, "_converter_force_close", False)
+        ):
+            if not getattr(self, "_converter_exit_waiting", False):
+                self._converter_exit_waiting = True
+                self._converter_exit_thread = thread
+                self._announce(
+                    "Waiting for the current Pandoc run to finish before exiting. "
+                    "Pandoc cannot be interrupted mid-file; completed outputs are kept.",
+                    force=True,
+                )
+                wx.CallLater(250, self._poll_converter_exit)
+            self._remove_tray_icon()
+            return False
         if thread is not None and thread.is_alive():
             thread.join(_STOP_WAIT_SECONDS)  # its FFmpeg is ended, not orphaned
         for folder in getattr(self, "_download_folders", []):
             shutil.rmtree(folder, ignore_errors=True)
         self._download_folders = []
         self._remove_tray_icon()
+        return True
+
+    def _poll_converter_exit(self) -> None:
+        """Wait without blocking wx until Pandoc and its staging cleanup finish."""
+        try:
+            if self.frame.IsBeingDeleted():
+                return
+        except RuntimeError:
+            return
+        thread = getattr(self, "_converter_exit_thread", None)
+        if thread is not None and thread.is_alive():
+            wx.CallLater(250, self._poll_converter_exit)
+            return
+        self._converter_exit_thread = None
+        self._converter_exit_waiting = False
+        self._exit_requested = True
+        self.frame.Close()
 
     def _on_ipc_timer(self, _event: object) -> None:
         from quill.core.ipc import drain_open_requests
@@ -370,20 +450,32 @@ class ConverterLifecycleMixin:
         self._list.SetFocus()
 
 
-def close_question(what: str, counts: tuple[int, int] | None) -> str:
+def close_question(what: str, counts: tuple[int, int] | None, *, pandoc: bool = False) -> str:
     """Asked before closing stops work (FUX-05): how far it got and what Stop does.
 
     *counts* is ``(finished, total)`` for a conversion batch, or ``None`` for a
     side job (a download, a link being read), which says only what is running.
     """
     if counts is None:
+        opening = f"{what} is still running."
+    else:
+        done, total = counts
+        left = total - done
+        files = "file" if total == 1 else "files"
+        opening = f"Converting {total} {files}: {done} finished, {left} left."
+    if pandoc:
+        return (
+            f"{opening} Stop and exit?\n\n"
+            "A running Pandoc operation cannot be interrupted, so Converter waits for it to "
+            "finish before closing. If Stop arrives before the current file is published, that "
+            "output is discarded. Files already saved are kept, remaining files will not start, "
+            "and your originals are not changed."
+        )
+    if counts is None:
         return f"{what} is still running. Stop it and exit?"
-    done, total = counts
-    left = total - done
-    files = "file" if total == 1 else "files"
     kept = f"The {done} finished {'file is' if done == 1 else 'files are'} kept. " if done else ""
     return (
-        f"Converting {total} {files}: {done} finished, {left} left. Stop and exit?\n\n"
+        f"{opening} Stop and exit?\n\n"
         f"{kept}The file being converted now is removed, and the rest are not "
         "converted. Your original files are not changed."
     )

@@ -39,6 +39,7 @@ from quill.core.audio.convert import (
     JobResult,
     OnExisting,
     default_destination,
+    output_adjustments,
     plan_jobs,
     run_conversion_batch,
 )
@@ -203,6 +204,10 @@ class ConverterActionsMixin(ConverterLifecycleMixin, ConverterScribeMixin):
         notes: str = "",
         quiet: bool = False,
     ) -> None:
+        adjustments = list(
+            dict.fromkeys(note for job in jobs for note in output_adjustments(job.spec))
+        )
+        notes = " ".join(part for part in (notes, *adjustments) if part)
         cancel = CancelToken()
         self._begin_work(label, cancel, quiet=quiet)
         # Video encoders use every core on their own; running several at once
@@ -252,11 +257,24 @@ class ConverterActionsMixin(ConverterLifecycleMixin, ConverterScribeMixin):
         from quill.apps.converter_results import batch_sentence, keep_batch, left_over
 
         self._end_work()
+        warnings = [warning for item in result.results for warning in item.output_warnings]
+        warning_summary = " ".join(warnings[:3])
+        if len(warnings) > 3:
+            warning_summary += f" {len(warnings) - 3} more output warnings are in the report."
+        loudness = [
+            item.loudness_summary for item in result.results if item.ok and item.loudness_summary
+        ]
+        loudness_summary = " ".join(loudness[:3])
+        if len(loudness) > 3:
+            loudness_summary += f" {len(loudness) - 3} more loudness results are in the report."
+        summary_notes = " ".join(
+            part for part in (notes, warning_summary, loudness_summary) if part
+        )
         summary = batch_sentence(
             result,
             total,
             dest,
-            notes=notes,
+            notes=summary_notes,
             activity_key=self._binding_for("app.activity") or "",
         )
         self._last_report = self._report_text(result, total, dest, notes, seconds)
@@ -319,6 +337,9 @@ class ConverterActionsMixin(ConverterLifecycleMixin, ConverterScribeMixin):
                 lines.append(f"Converted: {item.job.source} -> {_under(item.job.dest, dest)}")
                 if item.error:  # on success, a note: where the chapters went, and so on
                     lines.append(f"  Note: {item.error}")
+                if item.loudness_summary:
+                    lines.append(f"  {item.loudness_summary}")
+                lines.extend(f"  Warning: {warning}" for warning in item.output_warnings)
             else:
                 lines.append(f"FAILED: {item.job.source}")
                 lines.append(f"  Reason: {item.error}")

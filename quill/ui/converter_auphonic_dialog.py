@@ -33,7 +33,11 @@ from typing import Any
 
 import wx
 
-from quill.core.publish.auphonic import OUTPUT_FORMATS
+from quill.core.publish.auphonic_options import (
+    AAC_ENDINGS,
+    CONVERTER_OUTPUT_FORMATS,
+    OUTPUT_BITRATES,
+)
 from quill.core.publish.auphonic_plan import (
     CUSTOM,
     MULTITRACK,
@@ -45,16 +49,16 @@ from quill.core.publish.auphonic_plan import (
 )
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
-from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, dialog_alive
 from quill.ui.dpi import dip_size
 
 PROCESS_TITLE = "Process with Auphonic"
 CONFIRM_TITLE = "Send to Auphonic?"
 WAITING_TITLE = "Auphonic Work Waiting"
 
-_DEFAULT_PRESET = "Your account's default preset"
+_DEFAULT_PRESET = "Use Auphonic account defaults (no saved preset)"
 _FORMATS: tuple[tuple[str, str], ...] = (("", "Use the preset's outputs"),) + tuple(
-    OUTPUT_FORMATS.items()
+    CONVERTER_OUTPUT_FORMATS.items()
 )
 
 
@@ -71,10 +75,12 @@ class AuphonicDialog(wx.Dialog):
         token: str,
         check: Callable[[str, Callable[[list[Any] | None, Any, str], None]], None],
         announce: Callable[[str], None],
+        remember: bool = True,
         problem: Callable[[AuphonicChoices, str], str] = lambda _c, _t: "",
         refuse: Callable[[str], None] = lambda _text: None,
         show_modal: Callable[[wx.Dialog, str], int] | None = None,
         source_chapters: tuple[tuple[float, str], ...] = (),
+        task_manager: Any | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -88,6 +94,7 @@ class AuphonicDialog(wx.Dialog):
         self._extras = initial
         self._show_modal = show_modal
         self._source_chapters = source_chapters
+        self._task_manager = task_manager
         self._check = check
         self._announce = announce
         self._problem = problem
@@ -154,7 +161,7 @@ class AuphonicDialog(wx.Dialog):
         )
         root.Add(self._token, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self._remember = wx.CheckBox(self, label="&Remember the token on this computer")
-        self._remember.SetValue(True)
+        self._remember.SetValue(remember)
         self._remember.SetHelpText(
             "When checked, sending stores the token in Windows Credential Manager, "
             "where the Audio Studio and QUILL find it too. Clear it to use the token "
@@ -188,13 +195,21 @@ class AuphonicDialog(wx.Dialog):
         self._preset = wx.Choice(self)
         set_accessible_name(self._preset, "Preset")
         self._preset.SetHelpText(
-            "Which of your saved Auphonic presets every production uses, or your "
-            "account's default. Check Account and Load Presets fills the list; the "
-            "preset you used last time is offered until then."
+            "The first option uses Auphonic's account-level default settings; it is "
+            "not a saved personal preset. The other options are saved personal "
+            "presets. Check Account and Load Presets fills the list; the preset you "
+            "used last time is offered until then."
         )
         self._preset_ids: list[str] = []
         self._fill_presets([], initial.preset_uuid, initial.preset_label)
         root.Add(self._preset, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._manage_presets_btn = wx.Button(self, label="Manage sa&ved presets...")
+        set_accessible_name(self._manage_presets_btn, "Manage saved personal presets")
+        self._manage_presets_btn.SetHelpText(
+            "Opens personal preset management. Refresh, inspect, create, update, rename "
+            "or delete saved presets. Network calls happen only when you choose an action."
+        )
+        root.Add(self._manage_presets_btn, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
         self._processing = GroupedRadioBox(
             self,
@@ -233,10 +248,27 @@ class AuphonicDialog(wx.Dialog):
         set_accessible_name(self._format, "Output format")
         self._format.SetHelpText(
             "The format the results come back in: whatever the preset says, or one "
-            "format for every production. A multitrack production saves only the "
-            "final mix."
+            "format for every production. If the production has no outputs, Converter "
+            "requests MP3 at 320 kilobits per second. A multitrack production saves "
+            "only the final mix."
         )
         root.Add(self._format, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+
+        root.Add(wx.StaticText(self, label="Output &bitrate:"), 0, wx.LEFT | wx.TOP, 8)
+        self._bitrate = wx.Choice(self)
+        set_accessible_name(self._bitrate, "Output bitrate")
+        self._bitrate.SetHelpText(
+            "For MP3, AAC or Opus, choose a bitrate in kilobits per second or use "
+            "Auphonic's format default. Lossless formats do not use a bitrate."
+        )
+        root.Add(self._bitrate, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+
+        root.Add(wx.StaticText(self, label="AAC filename &ending:"), 0, wx.LEFT | wx.TOP, 8)
+        self._ending = wx.Choice(self)
+        set_accessible_name(self._ending, "AAC filename ending")
+        self._ending.SetHelpText("For AAC, choose M4A, MP4, or Auphonic's default filename ending.")
+        root.Add(self._ending, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._refresh_output_choices(initial.output_bitrate, initial.output_ending)
 
         extra_row = wx.BoxSizer(wx.HORIZONTAL)
         self._tags_btn = wx.Button(self, label="Tags, Cover and Chapter &Marks...")
@@ -255,6 +287,13 @@ class AuphonicDialog(wx.Dialog):
         extra_row.Add(self._more_btn, 0)
         root.Add(extra_row, 0, wx.ALL, 8)
 
+        self._audition_btn = wx.Button(self, label="A&udition selected file...")
+        self._audition_btn.SetHelpText(
+            "Send up to the first three minutes of the selected file to Auphonic "
+            "as a separate production, after reviewing the credit cost. "
+            "This is available for separate productions, not multitrack."
+        )
+        root.Add(self._audition_btn, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
         apply_modal_ids(
@@ -273,11 +312,14 @@ class AuphonicDialog(wx.Dialog):
         self.SetSizerAndFit(root)
 
         self._check_btn.Bind(wx.EVT_BUTTON, lambda _e: self.check_account())
+        self._manage_presets_btn.Bind(wx.EVT_BUTTON, lambda _e: self.manage_presets())
         self._tags_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tags())
         self._more_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_more())
+        self._audition_btn.Bind(wx.EVT_BUTTON, self._on_audition)
         self.Bind(wx.EVT_BUTTON, self._on_review, id=wx.ID_OK)
         self._mode.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
         self._processing.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
+        self._format.Bind(wx.EVT_CHOICE, self._on_format_changed)
         self._sync()
         (self._token if not token else self._list).SetFocus()
 
@@ -286,6 +328,61 @@ class AuphonicDialog(wx.Dialog):
     def _sync(self) -> None:
         self._title.Enable(self._mode.GetSelection() == 1)
         self._denoise.Enable(self._processing.GetSelection() == 1)
+
+    def _refresh_output_choices(self, bitrate: str, ending: str) -> None:
+        fmt = _FORMATS[max(0, self._format.GetSelection())][0]
+        rates = OUTPUT_BITRATES.get(fmt, ())
+        self._bitrate_values = ("", *rates)
+        self._bitrate.Set(["Auphonic's format default", *(f"{rate} kbps" for rate in rates)])
+        self._bitrate.SetSelection(
+            self._bitrate_values.index(bitrate) if bitrate in self._bitrate_values else 0
+        )
+        self._bitrate.Enable(bool(rates))
+        self._ending_values = AAC_ENDINGS if fmt == "aac" else ("",)
+        self._ending.Set([
+            "Auphonic's default",
+            *(value.upper() for value in self._ending_values[1:]),
+        ])
+        self._ending.SetSelection(
+            self._ending_values.index(ending) if ending in self._ending_values else 0
+        )
+        self._ending.Enable(fmt == "aac")
+
+    def _on_format_changed(self, _event: Any) -> None:
+        old_rate = self._bitrate_values[max(0, self._bitrate.GetSelection())]
+        old_ending = self._ending_values[max(0, self._ending.GetSelection())]
+        self._refresh_output_choices(old_rate, old_ending)
+        if (old_rate and self._bitrate.GetSelection() == 0) or (
+            old_ending and self._ending.GetSelection() == 0
+        ):
+            self._announce("The bitrate or filename ending changed to Auphonic's default.")
+
+    def manage_presets(self) -> None:
+        """Manage personal presets without leaving this explicit Auphonic dialog."""
+        if self._checking:
+            self._announce("Wait for the account check to finish before managing presets.")
+            return
+        from quill.ui.converter_auphonic_presets import manage_presets
+
+        previous = self.choices()
+        try:
+            updated = manage_presets(
+                self,
+                self.token(),
+                previous,
+                self._presets,
+                announce=self._announce,
+                show_modal=self._show_modal,
+                task_manager=self._task_manager,
+            )
+        finally:
+            if dialog_alive(self):
+                self._manage_presets_btn.SetFocus()
+        self._presets = list(updated)
+        wanted = (
+            previous.preset_uuid if any(p.uuid == previous.preset_uuid for p in updated) else ""
+        )
+        self._fill_presets(self._presets, wanted, previous.preset_label if wanted else "")
 
     # -- the option windows (post-MVP; converter_auphonic_options_dialog) -----------
 
@@ -340,6 +437,8 @@ class AuphonicDialog(wx.Dialog):
             processing=processing,
             denoise=processing == QUICK_CLEANUP and self._denoise.GetValue(),
             output_format=_FORMATS[max(0, self._format.GetSelection())][0],
+            output_bitrate=self._bitrate_values[max(0, self._bitrate.GetSelection())],
+            output_ending=self._ending_values[max(0, self._ending.GetSelection())],
             title=self._title.GetValue().strip(),
         )
 
@@ -350,6 +449,19 @@ class AuphonicDialog(wx.Dialog):
             self._refuse(reason)
             return
         event.Skip()
+
+    def _on_audition(self, _event: Any) -> None:
+        if self._mode.GetSelection() != 0:
+            self._refuse("Audition is available for separate productions, not multitrack.")
+            return
+        reason = self._problem(self.choices(), self.token())
+        if reason:
+            self._refuse(reason)
+            return
+        if self._list.GetSelection() == wx.NOT_FOUND:
+            self._refuse("Select a sound file to audition first.")
+            return
+        self.EndModal(wx.ID_APPLY)
 
     # -- the account check -----------------------------------------------------------
 
@@ -375,21 +487,30 @@ class AuphonicDialog(wx.Dialog):
         if not self:  # the window closed while Auphonic answered
             return
         self._checking = False
-        if error or info is None:
+        if error or info is None or presets is None:
             # A failed lookup never falls back to a preset silently.
             self._show_status(f"The account check failed: {error or 'no answer'}")
             return
-        wanted = self._preset_ids[max(0, self._preset.GetSelection())]
-        self._presets = list(presets or [])
+        selected = max(0, self._preset.GetSelection())
+        wanted = self._preset_ids[selected]
+        wanted_label = self._preset.GetString(selected)
+        self._presets = list(presets)
         self._fill_presets(self._presets, wanted)
         user = getattr(info, "username", "") or "(no name)"
         credits = float(getattr(info, "credits", 0.0) or 0.0)
         self._account = f"account {user}, {credits:g} credit hours left"
         count = len(self._presets)
-        self._show_status(
+        status = (
             f"Auphonic account {user}: {credits:g} credit hours left, "
-            f"{count} saved preset{'s' if count != 1 else ''} loaded."
+            f"{count} saved personal preset{'s' if count != 1 else ''} loaded. "
+            "The first Preset option uses Auphonic account defaults."
         )
+        if wanted and wanted not in self._preset_ids:
+            status += (
+                f" The selected preset {wanted_label} was not found. "
+                "Auphonic account defaults are now selected; choose another if needed."
+            )
+        self._show_status(status)
 
     def _show_status(self, text: str) -> None:
         self._status.SetValue(text)
@@ -405,26 +526,38 @@ def ask_choices(
     token: str,
     check: Callable[[str, Callable[[list[Any] | None, Any, str], None]], None],
     problem: Callable[[AuphonicChoices, str], str],
+    remember: bool = True,
     source_chapters: tuple[tuple[float, str], ...] = (),
-) -> tuple[AuphonicChoices, str, bool, str] | None:
-    """``(choices, token, remember, account)``, or ``None`` when cancelled."""
+    task_manager: Any | None = None,
+) -> tuple[AuphonicChoices, str, bool, str] | tuple[AuphonicChoices, str, bool, str, Path] | None:
+    """Return choices, and the selected file for audition, or None when cancelled."""
     dialog = AuphonicDialog(
         host.frame,
         files,
         skipped=skipped,
         initial=initial,
         token=token,
+        remember=remember,
         check=check,
         announce=lambda text: host._announce(text),
         problem=problem,
         refuse=lambda text: host._show_message_box(text, PROCESS_TITLE),
         show_modal=host._show_modal_dialog,
         source_chapters=source_chapters,
+        task_manager=task_manager,
     )
     try:
-        if (
-            host._show_modal_dialog(dialog, PROCESS_TITLE) != wx.ID_OK
-        ):  # dialog_button_contract: exempt
+        result = host._show_modal_dialog(dialog, PROCESS_TITLE)
+        if result == wx.ID_APPLY:
+            selected = dialog._list.GetSelection()
+            return (
+                dialog.choices(),
+                dialog.token(),
+                dialog.remember_token(),
+                dialog.account(),
+                files[selected],
+            )
+        if result != wx.ID_OK:  # dialog_button_contract: exempt
             return None
         return dialog.choices(), dialog.token(), dialog.remember_token(), dialog.account()
     finally:

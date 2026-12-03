@@ -14,6 +14,69 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+### Local documents and single-image conversion
+
+- **File > Convert documents Locally...** (Alt+Shift+F5) converts multiple
+  documents with installed Pandoc, entirely on this computer and separately
+  from Scribe for Documents. Curated and runtime-discovered writers are
+  offered except PDF. Every selected file has a result in the report; sandbox
+  warnings are retained. The source and existing outputs are not replaced.
+- Pandoc is optional and is never downloaded by this command. Unsupported
+  input/output pairs are reported. PDF input and output are not supported;
+  Pandoc does not read PDFs or perform OCR. Scribe for Documents is a separate
+  online alternative that sends files only after approval. Sandboxed
+  conversion may omit linked images or other resources.
+- **Convert > Convert an image...** (Ctrl+Alt+Shift+I) converts one picture
+  per run with installed Pillow formats. It does not replace the source or an
+  existing output and asks before losing frames or flattening transparency.
+  HEIC/HEIF depend on `pillow-heif` and a working encoder. The verified 1.8.1
+  lossless path preserves and checks alpha; multi-picture HEIF requires
+  first-frame consent. Missing or broken HEIF support is reported in results.
+- Manual keyboard and NVDA/JAWS/Narrator verification of both local workflows
+  remains pending; these changes are unreleased and not claims about a public
+  download.
+
+### More control over local conversions
+
+- **Advanced Options** offers additional bit rates and sample rates, plus
+  explicit 32-bit integer, 32-bit float and 64-bit float PCM for WAV, Wave64,
+  CAF, AIFF and AU. The older 32-bit choice keeps its previous format-specific
+  meaning. Defaults are unchanged and can reduce source depth.
+- **Match source PCM depth and representation** chooses per input, using the
+  first audio track, for supported 16-, 24- and 32-bit integer or 32- and
+  64-bit float PCM sources and the five PCM output formats above. Unsupported
+  sources and outputs fail with a reason instead of guessing. Join requires
+  an explicit depth. The report names a verified match or warns if the output
+  could not be verified; processing can still change sample values.
+- **Save, load and delete named conversion presets** to reuse the format,
+  effects, chapter choice and advanced settings without saving the queue or
+  output folder.
+- Conversion reports warn when an MP3's measured bit rate differs from the
+  requested rate or cannot be verified. Mono and right-channel conversion,
+  clipped Exact OptiLab conversions, and fade-out handling were corrected.
+
+### A picture and sound become a video
+
+- **Convert > Make a video from a picture and sound** (Ctrl+Alt+Shift+Y) makes
+  an H.264 MP4 with stereo AAC audio. The default shape is YouTube video
+  (1920 by 1080); other shapes, a slow zoom and a waveform are optional.
+- **Create a picture with AI** is optional. Describe the picture, read an AI
+  review comparing it with your request, ask follow-up questions or make a
+  new version, and explicitly choose which picture to use. A revision is a
+  fresh generation, not an edit of the previous pixels. AI reviews can be
+  wrong and are not proof that the picture is correct.
+- Picture generation currently needs an OpenAI or Google Gemini API key;
+  a signed-in ChatGPT subscription alone does not provide it in this version.
+  Requests require approval, can incur provider charges and do not send the
+  audio. A failed review does not discard the generated picture.
+- **AI Usage**, under **AI > Accounts and Usage**, offers **Open Billing** for
+  known provider billing pages; it does not buy credit or invent an
+  unavailable balance.
+
+These are unreleased changes in the working tree, not a statement that a
+public build contains them. Live provider and manual screen-reader testing
+remain outstanding.
+
 ### Exit says how far a conversion got and what Stop does (2026-11-24)
 
 Exiting while a batch converts used to ask only "Converting 5 file(s) is still
@@ -253,9 +316,8 @@ Build 2 keeps everything in build 1 and adds the following.
   every QuillVille app).
 - **Stable builds are always code-signed**, and a Beta or Dev build never is;
   `build_release.ps1` asks `Resolve-QuillSigning` like every family build.
-- **No AI.** Quill Converter has no AI features, and a test keeps its menus and
-  Find a Setting or Command free of them
-  (`tests/unit/apps/test_converter_window.py`).
+- **At the time, no AI.** This earlier build had no AI features. The AI menu
+  was added later; see the newer entries above.
 - **The user guide is in chapters**, each opening with what it covers and
   closing with what you learned and where to go next, with an introduction for
   reading it with a screen reader and a new topic on your version and updates.

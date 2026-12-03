@@ -4,17 +4,19 @@ Post-MVP (``docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md``,
 section 14), the base class of :class:`~quill.apps.converter_auphonic.ConverterAuphonicMixin`
 so the Converter window's own module does not grow:
 
-* **Convert > Auphonic Production History** (Ctrl+Alt+H) lists every
-  production sent, from a file on this computer. Refresh from Auphonic reads
-  the account's recent productions; Download Again runs as an ordinary
+* **Auphonic > Auphonic Production History** (Ctrl+Alt+H) lists every
+  production sent, from a file on this computer. If that file is empty and a
+  token is stored, opening the window refreshes it once. Refresh from Auphonic
+  reads the account's recent productions; Download Again runs as an ordinary
   Converter job (progress, Stop with Ctrl+Enter, the Conversion Report);
   Open Folder and Remove from List are local.
-* **Convert > Auphonic Account** (Ctrl+Alt+Shift+A) shows whether a token is
+* **Auphonic > Auphonic Account** (Ctrl+Alt+Shift+A) shows whether a token is
   stored and, on Check Account, the account, credits and plan; Sign In stores
   a token Auphonic accepted, Sign Out removes it.
 
-Opening either window contacts nobody; every request is a button press, and
-each goes through the shared client's one reviewed egress site. The token is
+Opening the account window contacts nobody; history only refreshes on opening
+when its local file is empty and a token is stored. Every request goes through
+the shared client's one reviewed egress site. The token is
 the family's one credential (``quill:publish:auphonic``), read and written by
 :func:`quill.apps.converter_auphonic.load_token` and ``save_token``.
 Unavailable in Safe Mode, like Process with Auphonic.
@@ -43,7 +45,13 @@ class ConverterAuphonicHistoryMixin:
     # -- Production History ----------------------------------------------------------
 
     def show_auphonic_history(self) -> None:
-        """Convert > Auphonic Production History (Ctrl+Alt+H): read locally."""
+        """Auphonic > Auphonic Production History (Ctrl+Alt+H): read locally."""
+        from quill.apps.converter_auphonic import load_token
+        from quill.apps.converter_auphonic_history_files import (
+            start_download,
+            start_files,
+            start_page,
+        )
         from quill.core.publish.auphonic_history import history_path, load_history, remove_entry
         from quill.ui.converter_auphonic_history_dialog import ask_history
 
@@ -59,8 +67,13 @@ class ConverterAuphonicHistoryMixin:
             self,
             load_history(store),
             refresh=lambda deliver: start_history_refresh(store, self._history_dest(), deliver),
+            report=start_production_report,
             open_folder=open_results_folder,
             remove=remove,
+            files=start_files,
+            download=start_download,
+            page=lambda offset, deliver: start_page(store, self._history_dest(), offset, deliver),
+            auto_refresh=not load_history(store) and bool(load_token()),
         )
         if chosen is not None:
             self._download_again(chosen)
@@ -82,7 +95,7 @@ class ConverterAuphonicHistoryMixin:
         if not token:
             self._show_message_box(
                 "Downloading needs your Auphonic API token, and none is stored. Sign in "
-                "with Convert > Auphonic Account (Ctrl+Alt+Shift+A), then try again.",
+                "with Auphonic > Auphonic Account (Ctrl+Alt+Shift+A), then try again.",
                 _TITLE,
             )
             return
@@ -92,13 +105,13 @@ class ConverterAuphonicHistoryMixin:
             lambda runner: runner.resume([record]),
             f"Downloading {entry.title} again from Auphonic",
             Path(entry.out_dir).parent,
-            door="Convert > Auphonic Production History can try again",
+            door="Auphonic > Auphonic Production History can try again",
         )
 
     # -- the account ------------------------------------------------------------------
 
     def show_auphonic_account(self) -> None:
-        """Convert > Auphonic Account (Ctrl+Alt+Shift+A): nothing is asked until a button."""
+        """Auphonic > Auphonic Account (Ctrl+Alt+Shift+A): nothing is asked until a button."""
         from quill.apps.converter_auphonic import load_token, save_token
         from quill.ui.converter_auphonic_history_dialog import ACCOUNT_TITLE, show_account
 
@@ -117,6 +130,33 @@ class ConverterAuphonicHistoryMixin:
 # -- wx-free helpers (module level so tests can replace them) ----------------------------
 
 
+def start_production_report(entry: Any, deliver: Any) -> None:
+    """Fetch one explicitly requested production report on a worker thread."""
+    from quill.apps.converter_auphonic import load_token
+
+    token = load_token()
+    if not token:
+        deliver(None, "Sign in to Auphonic before requesting a production report.")
+        return
+    uuid = entry.uuid
+    if not uuid or not uuid.isascii() or not uuid.isalnum():
+        deliver(None, "The Auphonic production identifier is invalid.")
+        return
+
+    def worker() -> None:
+        from quill.core.publish.auphonic import production_status
+        from quill.core.publish.auphonic_run import said
+
+        try:
+            report = production_status(token, uuid).report
+        except Exception as error:  # noqa: BLE001 - delivered on the UI thread
+            wx.CallAfter(deliver, None, f"Could not get the production report: {said(error)}")
+            return
+        wx.CallAfter(deliver, report, "")
+
+    threading.Thread(target=worker, daemon=True, name="converter-auphonic-report").start()
+
+
 def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
     """Read the account's productions off the UI thread; ``deliver(entries, words)`` on it.
 
@@ -132,7 +172,7 @@ def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
         deliver(
             None,
             "Refreshing needs your Auphonic API token, and none is stored. Sign in with "
-            "Convert > Auphonic Account first.",
+            "Auphonic > Auphonic Account first.",
         )
         return
 

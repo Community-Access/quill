@@ -9,6 +9,7 @@ against a fake client.
 from __future__ import annotations
 
 import json
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
@@ -51,6 +52,7 @@ from quill.core.publish.auphonic_plan import (
     PendingProduction,
     SourceDetails,
     confirmation_text,
+    describe_details,
     problem,
     production_body,
     track_ids,
@@ -137,6 +139,78 @@ def test_custom_values_outside_the_lists_are_refused() -> None:
     assert "method" in CustomProcessing(noise_method="magic").problem()
 
 
+def test_custom_leveler_and_classic_noise_settings_reach_the_right_algorithms() -> None:
+    custom = CustomProcessing(
+        noise=12, noise_method="classic", leveler_strength=70, compressor="soft"
+    )
+    single, _ = custom.algorithms(multitrack=False)
+    master, track = custom.algorithms(multitrack=True)
+    assert single["denoisemethod"] == "classic"
+    assert single["levelerstrength"] == 70 and single["compressor"] == "soft"
+    assert track["levelerstrength"] == 70 and track["compressor"] == "soft"
+    assert "levelerstrength" not in master and "compressor" not in master
+    assert "70 percent" in custom.describe() and "compression soft" in custom.describe()
+    disabled, _ = CustomProcessing(
+        leveler=False, leveler_strength=70, compressor="soft"
+    ).algorithms(multitrack=False)
+    assert "levelerstrength" not in disabled and "compressor" not in disabled
+    assert "leveler strength" in CustomProcessing(leveler_strength=71).problem()
+    assert "compression" in CustomProcessing(compressor="invalid").problem()
+
+
+def test_preset_treatments_and_rms_targets_are_explicit() -> None:
+    custom = CustomProcessing(leveler=None, filtering=None, noise=None, normalize=None)
+    algorithms, _ = custom.algorithms(multitrack=False)
+    assert algorithms == {}
+    assert "use the preset" in custom.describe()
+    rms = CustomProcessing(loudness_method="rms", loudness=-20, max_peak=-3)
+    algorithms, _ = rms.algorithms(multitrack=False)
+    assert algorithms["loudnessmethod"] == "rms" and algorithms["loudnesstarget"] == -20
+    assert "dB RMS" in rms.describe()
+    assert CustomProcessing(loudness_method="rms", loudness=-16).problem()
+
+
+def test_breath_off_overrides_a_preset_when_enabled() -> None:
+    custom = CustomProcessing(noise=12, noise_method="dynamic", breath=-1)
+    algorithms, _ = custom.algorithms(multitrack=False)
+    assert algorithms["debreathamount"] == -1
+
+
+def test_hum_only_and_paid_filtering_are_explicit_in_request_and_confirmation() -> None:
+    custom = CustomProcessing(hum_frequency=50, filter_method="studiovoice")
+    single, _ = custom.algorithms(multitrack=False)
+    assert single["denoise"] is True
+    assert single["denoiseamount"] == -1 and single["denoisemethod"] == "classic"
+    assert single["dehum"] == 50 and single["dehumamount"] == 0
+    assert single["filtermethod"] == "studiovoice"
+    assert "Studio Voice (beta)" in custom.describe()
+    assert "paid Auphonic credit" in custom.describe()
+    assert (
+        "classic noise"
+        in CustomProcessing(noise=12, noise_method="dynamic", hum_frequency=60).problem()
+    )
+    assert "hum frequency" in CustomProcessing(hum_frequency=55).problem()
+    assert "filtering method" in CustomProcessing(filter_method="invalid").problem()
+    inactive, _ = CustomProcessing(filtering=False, filter_method="bwe").algorithms(
+        multitrack=False
+    )
+    assert "filtermethod" not in inactive
+
+
+def test_automatic_hum_uses_classic_method_and_multitrack_track_settings() -> None:
+    custom = CustomProcessing(noise=12, hum_frequency=0, filter_method="bwe")
+    master, track = custom.algorithms(multitrack=True)
+    assert "dehum" not in master and "filtermethod" not in master
+    assert track["dehum"] == 0 and track["dehumamount"] == 0
+    assert track["denoisemethod"] == "classic"
+    assert track["denoiseamount"] == 12 and track["filtermethod"] == "bwe"
+    assert "classic noise reduction" in custom.describe()
+    assert (
+        "classic noise"
+        in CustomProcessing(noise=12, noise_method="static", hum_frequency=0).problem()
+    )
+
+
 def test_chapter_marks_round_trip_and_bad_lines_are_named() -> None:
     chapters, reason = parse_chapters("0:00:00 Welcome\n\n5:30 Interview\n1:02:03.5 Close")
     assert reason == "" and chapters == ((0.0, "Welcome"), (330.0, "Interview"), (3723.5, "Close"))
@@ -207,6 +281,28 @@ def test_typed_tags_replace_the_sources_and_edited_chapters_replace_its_own() ->
     assert "chapters" not in cleared  # edited to none leaves the file's own out
 
 
+def test_programme_metadata_replaces_title_and_includes_number_as_integer() -> None:
+    choices = AuphonicChoices(
+        metadata_title="New title",
+        subtitle="Episode subtitle",
+        summary="Long summary",
+        track="12",
+        url="https://example.com",
+    )
+    body = production_body(choices, title="Original")
+    assert body["metadata"] == {
+        "title": "New title",
+        "subtitle": "Episode subtitle",
+        "summary": "Long summary",
+        "track": 12,
+        "url": "https://example.com",
+    }
+    confirmation = " ".join(describe_details(choices))
+    assert "New title" in confirmation and "episode 12" in confirmation
+    assert "whole number" in problem(AuphonicChoices(track="-1"), [Path("a.wav")])
+    assert "whole number" in problem(AuphonicChoices(track="9" * 5000), [Path("a.wav")])
+
+
 def test_a_multitrack_production_takes_typed_tags_but_never_merges_the_tracks() -> None:
     choices = AuphonicChoices(mode=MULTITRACK, title="Panel", album="Season 2")
     body = production_body(choices, title="Panel", tracks=["host", "guest"])
@@ -257,7 +353,7 @@ def test_the_confirmation_names_the_extras(tmp_path: Path) -> None:
         chapters=((0.0, "A"), (5.0, "B")),
     )
     text = confirmation_text(choices, [tmp_path / "a.wav"], [], tmp_path / "out")
-    assert "Custom processing, which replaces the preset's own" in text
+    assert "Custom processing, overriding the selected preset settings" in text
     assert "saved as FLAC and MP3" in text and "captions and a transcript in English" in text
     assert "Tags you typed, replacing the files' own: artist Jeff." in text
     assert "Cover image uploaded with each production: art.png." in text
@@ -338,6 +434,179 @@ def test_the_account_view_reads_user_json_and_uploads_nothing(wire) -> None:
     assert lines[-1] == "Plan: A recurring plan: 9 hours each month, next added on 2026-11-01."
 
 
+@pytest.mark.parametrize(
+    ("user", "message"),
+    [
+        ({"username": "jeff"}, "did not report"),
+        ({"username": "jeff", "credits": "not a number"}, "malformed"),
+        ({"username": "jeff", "credits": None}, "malformed"),
+        ({"username": "jeff", "credits": float("nan")}, "non-finite"),
+        ({"username": "jeff", "credits": float("inf")}, "non-finite"),
+        ({"username": "jeff", "credits": -0.01}, "negative"),
+    ],
+)
+def test_account_info_rejects_unusable_credit_balances(monkeypatch, user, message) -> None:
+    monkeypatch.setattr(auphonic, "_json", lambda *_args, **_kwargs: {"data": user})
+    with pytest.raises(AuphonicError, match=message):
+        auphonic.account_info("not-sent")
+
+
+def test_preset_management_uses_documented_json_routes_and_shapes(monkeypatch) -> None:
+    preset_uuid = "KKw7AxpLrDBQKLVnQCBtCh"
+    calls: list[dict[str, Any]] = []
+    answers = {
+        "/presets.json": {"data": [{"uuid": preset_uuid, "preset_name": "My preset"}]},
+        f"/preset/{preset_uuid}.json": {
+            "data": {
+                "uuid": preset_uuid,
+                "preset_name": "My preset",
+                "algorithms": {"denoise": True},
+                "metadata": {"title": "Episode"},
+                "output_files": [{"format": "mp3", "bitrate": 96}],
+                "outgoing_services": [],
+                "speech_recognition": {"type": "auphonic", "language": "en"},
+                "is_multitrack": False,
+            }
+        },
+    }
+
+    def urlopen(request: Any, **_kwargs: Any) -> _Response:
+        parsed_url = urllib.parse.urlsplit(request.full_url)
+        path = parsed_url.path.removeprefix("/api")
+        query = parsed_url.query
+        calls.append({
+            "path": path,
+            "query": query,
+            "method": request.get_method(),
+            "auth": request.get_header("Authorization", ""),
+            "content_type": request.get_header("Content-type", ""),
+            "body": request.data,
+        })
+        if path == "/presets.json" and request.get_method() == "POST":
+            answer = {"data": {"uuid": preset_uuid, "preset_name": "New preset"}}
+        elif path == f"/preset/{preset_uuid}.json" and request.get_method() == "POST":
+            answer = {"data": {"uuid": preset_uuid, "preset_name": "Renamed"}}
+        elif request.get_method() == "DELETE":
+            answer = {"status_code": 200, "data": {}}
+        else:
+            answer = answers[path]
+        return _Response(json.dumps(answer).encode())
+
+    monkeypatch.setattr(auphonic.urllib.request, "urlopen", urlopen)
+    assert auphonic.list_presets("test-token") == [auphonic.Preset(preset_uuid, "My preset")]
+    details = auphonic.get_preset("test-token", preset_uuid)
+    assert details == auphonic.PresetDetails(
+        preset_uuid,
+        "My preset",
+        auphonic.PresetSettings(
+            algorithms={"denoise": True},
+            metadata={"title": "Episode"},
+            output_files=[{"format": "mp3", "bitrate": 96}],
+            outgoing_services=[],
+            speech_recognition={"type": "auphonic", "language": "en"},
+            is_multitrack=False,
+        ),
+    )
+    settings = auphonic.PresetSettings(algorithms={"denoise": False})
+    assert auphonic.create_preset("test-token", "New preset", settings=settings) == auphonic.Preset(
+        preset_uuid, "New preset"
+    )
+    assert auphonic.update_preset("test-token", preset_uuid, name="Renamed") == auphonic.Preset(
+        preset_uuid, "Renamed"
+    )
+    auphonic.delete_preset("test-token", preset_uuid)
+
+    assert [(call["path"], call["method"]) for call in calls] == [
+        ("/presets.json", "GET"),
+        (f"/preset/{preset_uuid}.json", "GET"),
+        ("/presets.json", "POST"),
+        (f"/preset/{preset_uuid}.json", "POST"),
+        (f"/preset/{preset_uuid}.json", "DELETE"),
+    ]
+    assert calls[0]["query"] == "minimal_data=1&limit=100&offset=0"
+    assert all(call["query"] == "" for call in calls[1:])
+    assert all(call["auth"] == "Bearer test-token" for call in calls)
+    assert calls[2]["content_type"] == "application/json"
+    assert json.loads(calls[2]["body"]) == {
+        "preset_name": "New preset",
+        "algorithms": {"denoise": False},
+    }
+    assert json.loads(calls[3]["body"]) == {"preset_name": "Renamed"}
+    assert calls[4]["body"] is None
+
+
+def test_list_presets_uses_minimal_data_and_fetches_every_page(monkeypatch) -> None:
+    limit = 100
+    requested: list[str] = []
+    records = [
+        {"uuid": f"{index:022d}", "preset_name": f"Preset {index}"} for index in range(limit + 1)
+    ]
+
+    def json_response(url: str, _token: str) -> dict[str, object]:
+        requested.append(url)
+        offset = int(url.rpartition("offset=")[2])
+        return {"data": records[offset : offset + limit]}
+
+    monkeypatch.setattr(auphonic, "_json", json_response)
+    presets = auphonic.list_presets("test-token")
+
+    assert len(presets) == limit + 1
+    assert presets[0] == auphonic.Preset("0" * 22, "Preset 0")
+    assert presets[-1] == auphonic.Preset(f"{limit:022d}", "Preset 100")
+    assert requested == [
+        f"{auphonic.API_BASE}/presets.json?minimal_data=1&limit={limit}&offset=0",
+        f"{auphonic.API_BASE}/presets.json?minimal_data=1&limit={limit}&offset={limit}",
+    ]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {},
+        {"data": None},
+        {"data": [{"uuid": "KKw7AxpLrDBQKLVnQCBtCh"}]},
+        {"data": [{"uuid": 4, "preset_name": "A"}]},
+        {"data": [{"uuid": "invalid", "preset_name": "A"}]},
+        {"data": [None]},
+    ],
+)
+def test_list_presets_rejects_malformed_responses(monkeypatch, response) -> None:
+    monkeypatch.setattr(auphonic, "_json", lambda *_args, **_kwargs: response)
+
+    with pytest.raises(AuphonicError, match="Auphonic returned"):
+        auphonic.list_presets("not-sent")
+
+
+def test_list_presets_rejects_repeated_page_instead_of_looping(monkeypatch) -> None:
+    first_page = [
+        {"uuid": f"{index:022d}", "preset_name": f"Preset {index}"} for index in range(100)
+    ]
+    calls = 0
+
+    def repeated_page(_url: str, _token: str) -> dict[str, object]:
+        nonlocal calls
+        calls += 1
+        return {"data": first_page if calls == 1 else first_page[:1]}
+
+    monkeypatch.setattr(auphonic, "_json", repeated_page)
+    with pytest.raises(AuphonicError, match="duplicate preset"):
+        auphonic.list_presets("not-sent")
+
+
+def test_preset_mutations_reject_empty_names_identifiers_and_noop_updates(monkeypatch) -> None:
+    def unexpected_request(*_args: Any, **_kwargs: Any) -> None:
+        pytest.fail("Invalid preset calls must not reach the network")
+
+    monkeypatch.setattr(auphonic, "_json", unexpected_request)
+    monkeypatch.setattr(auphonic, "_request", unexpected_request)
+    with pytest.raises(AuphonicError, match="name cannot be empty"):
+        auphonic.create_preset("not-sent", "  ")
+    with pytest.raises(AuphonicError, match="identifier is invalid"):
+        auphonic.get_preset("not-sent", "../bad")
+    with pytest.raises(AuphonicError, match="Choose a preset"):
+        auphonic.update_preset("not-sent", "KKw7AxpLrDBQKLVnQCBtCh")
+
+
 def test_plan_words_follow_what_auphonic_says() -> None:
     assert "one-time credits only" in AccountDetails("a", recharge_hours=0.0).plan()
     assert "did not say" in AccountDetails("a").plan()
@@ -350,7 +619,9 @@ def test_plan_words_follow_what_auphonic_says() -> None:
 
 def test_the_production_list_is_one_read_and_odd_rows_are_dropped(wire) -> None:
     rows = auphonic_account.list_productions("tok")
-    assert [r["url"] for r in wire] == ["https://auphonic.com/api/productions.json?limit=50"]
+    assert [r["url"] for r in wire] == [
+        "https://auphonic.com/api/productions.json?limit=50&offset=0&minimal_data=1"
+    ]
     assert wire[0]["method"] == "GET" and wire[0]["body"] is None
     assert rows == [
         RemoteProduction("Known1", "Episode 1", 3, "Done", "2026-10-16 09:30"),
@@ -462,6 +733,9 @@ class _Client:
         self.calls.append(("create", body))
         return "U1"
 
+    def ensure_production_outputs(self, token: str, uuid: str) -> None:
+        pass
+
     def upload_input(self, token: str, uuid: str, path: Path, **kwargs: Any) -> None:
         self.calls.append(("upload", (kwargs.get("field_name"), path.name)))
         kwargs["on_bytes"](1, 1)
@@ -518,7 +792,7 @@ def test_download_again_saves_beside_never_over_and_updates_the_history(tmp_path
     runner = _run(client, tmp_path)
     runner.send(AuphonicChoices(), [sound], tmp_path / "out")
     entry = load_history(tmp_path / "history.json")[0]
-    runner.waiting_door = "Convert > Auphonic Production History can try again"
+    runner.waiting_door = "Auphonic > Auphonic Production History can try again"
     again = runner.resume([entry.as_pending()])
     assert again.outcomes[0].files == [tmp_path / "out" / "talk" / "r (2).mp3"]
     assert (tmp_path / "out" / "talk" / "r.mp3").read_bytes() == b"result"

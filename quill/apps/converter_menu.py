@@ -65,8 +65,14 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     file_menu = wx.Menu()
     add(file_menu, "&Add Files...\tCtrl+O", lambda: host._on_add_files(None))
     add(file_menu, "Add F&older...\tCtrl+Shift+O", lambda: host._on_add_folder(None))
-    add(file_menu, "&Paste Files\tCtrl+V", host.paste_files)
     add(file_menu, "Convert from &URL...\tCtrl+U", host.convert_from_url)
+    from quill.apps import converter_local_documents
+
+    add(
+        file_menu,
+        "Convert documents &Locally...\tAlt+Shift+F5",
+        lambda: converter_local_documents.open_dialog(host),
+    )
     # Documents, with Scribe for Documents as the engine (PRD 8.4), and the
     # family's shared rows, on the keys they have in every app.
     add(
@@ -97,15 +103,9 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     add(file_menu, "E&xit\tCtrl+Q", host._exit_application)
     bar.Append(file_menu, "&File")
 
-    queue_menu = wx.Menu()
-    add(queue_menu, "File &Properties...\tAlt+Enter", host.show_properties)
-    add(queue_menu, "Chapter &Workbench...\tCtrl+H", host.open_chapter_workbench)
-    add(queue_menu, "Edit &Tags...\tCtrl+T", host.edit_tags)
-    add(queue_menu, "&Remove from Queue\tCtrl+Delete", lambda: host._on_remove(None))
-    add(queue_menu, "&Clear Queue\tCtrl+Shift+Delete", host.clear_queue)
-    add(queue_menu, "Move &Up\tAlt+Up", lambda: host.move_entry(-1))
-    add(queue_menu, "Move &Down\tAlt+Down", lambda: host.move_entry(1))
-    bar.Append(queue_menu, "&Queue")
+    edit_menu = wx.Menu()
+    add(edit_menu, "&Paste Files\tCtrl+V", host.paste_files)
+    bar.Append(edit_menu, "&Edit")
 
     # View > Advanced Options shows more of the main window, the Windows way,
     # rather than opening a second window with its own Convert button.
@@ -120,22 +120,55 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     host._advanced_item = advanced_item  # Preferences keeps the check mark true
     bar.Append(view_menu, "&View")
 
+    queue_menu = wx.Menu()
+    add(queue_menu, "File &Properties...\tAlt+Enter", host.show_properties)
+    add(queue_menu, "Chapter &Workbench...\tCtrl+H", host.open_chapter_workbench)
+    add(queue_menu, "Edit &Tags...\tCtrl+T", host.edit_tags)
+    add(queue_menu, "&Remove from Queue\tCtrl+Delete", lambda: host._on_remove(None))
+    add(queue_menu, "&Clear Queue\tCtrl+Shift+Delete", host.clear_queue)
+    add(queue_menu, "Move &Up\tAlt+Up", lambda: host.move_entry(-1))
+    add(queue_menu, "Move &Down\tAlt+Down", lambda: host.move_entry(1))
+    bar.Append(queue_menu, "&Queue")
+
     convert_menu = wx.Menu()
     host._convert_item = add(convert_menu, "&Convert Now\tCtrl+Enter", host.convert_or_stop)
     add(convert_menu, "Pre&view with Your Settings\tCtrl+P", lambda: host.preview(original=False))
     add(convert_menu, "Preview &Original\tCtrl+Shift+P", lambda: host.preview(original=True))
     convert_menu.AppendSeparator()
     add(convert_menu, "Custom &Effects...\tCtrl+E", lambda: host._on_custom_effects(None))
+    from quill.apps import converter_presets
+
+    add(
+        convert_menu,
+        "Save Conversion &Preset...\tCtrl+Alt+Shift+P",
+        lambda: converter_presets.save(host),
+    )
+    add(
+        convert_menu,
+        "&Load Conversion Preset...\tCtrl+Alt+Shift+L",
+        lambda: converter_presets.load(host),
+    )
+    add(
+        convert_menu,
+        "&Delete Conversion Preset...\tCtrl+Alt+Shift+D",
+        lambda: converter_presets.delete(host),
+    )
     add(convert_menu, "&Join into One File...\tCtrl+J", host.join_into_one)
     add(convert_menu, "&Split by Chapters\tCtrl+Shift+S", host.split_by_chapters)
-    convert_menu.AppendSeparator()
-    # The one online command (docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md):
-    # nothing is sent before its confirmation, and Safe Mode declines both.
-    add(convert_menu, "Process with &Auphonic...\tCtrl+Shift+A", host.process_with_auphonic)
-    add(convert_menu, "Auphonic Wor&k Waiting...\tCtrl+Alt+A", host.show_auphonic_work)
-    # Post-MVP (PRD section 14): both read locally on opening; their buttons ask.
-    add(convert_menu, "Auphonic Production &History...\tCtrl+Alt+H", host.show_auphonic_history)
-    add(convert_menu, "Auphonic Accou&nt...\tCtrl+Alt+Shift+A", host.show_auphonic_account)
+    from quill.apps import converter_image
+
+    add(
+        convert_menu,
+        "Convert an &image...\tCtrl+Alt+Shift+I",
+        lambda: converter_image.open_dialog(host),
+    )
+    from quill.apps import converter_picture_video
+
+    add(
+        convert_menu,
+        "&Make a video from a picture and sound...\tCtrl+Alt+Shift+Y",
+        lambda: converter_picture_video.open_dialog(host),
+    )
     convert_menu.AppendSeparator()
     add(convert_menu, "Conversion &Report...\tCtrl+R", host.show_report)
     open_item = wx.NewIdRef()
@@ -148,9 +181,18 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     host._open_when_done_item = open_item
     bar.Append(convert_menu, "&Convert")
 
+    auphonic_menu = wx.Menu()
+    add(auphonic_menu, "Process with &Auphonic...\tCtrl+Shift+A", host.process_with_auphonic)
+    add(auphonic_menu, "Auphonic Wor&k Waiting...\tCtrl+Alt+A", host.show_auphonic_work)
+    add(auphonic_menu, "Auphonic Production &History...\tCtrl+Alt+H", host.show_auphonic_history)
+    add(auphonic_menu, "Auphonic Accou&nt...\tCtrl+Alt+Shift+A", host.show_auphonic_account)
+    bar.Append(auphonic_menu, "&Auphonic")
+
     # Ask, Which AI, Choose Your AI, Will This Play on My Device? and the
     # accounts (codex.md Phase 3). A&I, not &AI: Alt+A is the Add Files button.
     host._append_app_ai_menu(bar, "A&I")
+
+    host._windows.install(host.frame, bar)
 
     help_menu = wx.Menu()
     add(help_menu, "&Help for This Window\tF1", host.show_context_help)

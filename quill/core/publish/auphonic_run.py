@@ -51,7 +51,7 @@ STOPPED = "stopped"  # stopped before Auphonic started it: nothing processed
 WAITING = "waiting"  # started at Auphonic, not fetched yet: resumable
 NOT_SENT = "not sent"
 
-_WAITING_DOOR = "Convert > Auphonic Work Waiting fetches it later"
+_WAITING_DOOR = "Auphonic > Auphonic Work Waiting fetches it later"
 #: Share of one item's progress each phase stands for.
 _UPLOAD_SHARE, _PROCESS_SHARE = 0.4, 0.4
 
@@ -66,6 +66,7 @@ class Outcome:
     files: list[Path] = field(default_factory=list)
     left_out: int = 0
     uuid: str = ""  # the Auphonic production, once there is one (Production History)
+    report: str = ""
 
 
 @dataclass(slots=True)
@@ -110,6 +111,8 @@ class RunResult:
             lines.append(f"{labels.get(item.state, item.state)}: {item.name}")
             lines.append(f"  {item.message}")
             lines += [f"  File: {path}" for path in item.files]
+            if item.report:
+                lines.extend(f"  {line}" for line in item.report.splitlines())
         return lines
 
 
@@ -138,6 +141,10 @@ class Runner:
     history: Path | None = None
     #: Where a person fetches a result later, said when one is left behind.
     waiting_door: str = _WAITING_DOOR
+    #: A nonempty reason stops this and all later submissions before uploading.
+    before_submit: Callable[[str, tuple[Path, ...]], str] | None = None
+    #: An audition checks its draft before the first byte is uploaded.
+    audition: bool = False
     _last: tuple[str, int] = ("", -1)
 
     def __post_init__(self) -> None:
@@ -164,6 +171,14 @@ class Runner:
         result = RunResult()
         if choices.mode == MULTITRACK:
             title = choices.title.strip()
+            reason = "you stopped first." if self.is_cancelled() else ""
+            if not reason and self.before_submit:
+                reason = self.before_submit(title, tuple(eligible))
+            if self.is_cancelled() and not reason:
+                reason = "you stopped first."
+            if reason:
+                self._record(result, Outcome(title, NOT_SENT, reason), 0, 1)
+                return result
             ids = track_ids(eligible)
             outcome = self._submit(
                 choices,
@@ -177,12 +192,25 @@ class Runner:
             self._record(result, outcome, 0, 1)
             return result
         total = len(eligible)
+        stop_reason = ""
         for index, path in enumerate(eligible):
             if self.is_cancelled():
                 outcome = Outcome(
                     path.name, NOT_SENT, f"{path.name} was not sent: you stopped first."
                 )
             else:
+                if not stop_reason and self.before_submit is not None:
+                    stop_reason = self.before_submit(path.name, (path,))
+                if self.is_cancelled() and not stop_reason:
+                    stop_reason = "you stopped first."
+                if stop_reason:
+                    self._record(
+                        result,
+                        Outcome(path.name, NOT_SENT, f"{path.name} was not sent: {stop_reason}"),
+                        index,
+                        total,
+                    )
+                    continue
                 found = details(path)
                 title = (found.title if found is not None else "") or path.stem
                 outcome = self._submit(
@@ -241,7 +269,13 @@ class Runner:
         )
         self._progress(f"Sending {name}{_of(place)} to Auphonic", place, 0.0)
         try:
+            if self.audition:
+                body = {**body, "review_before_publishing": True}
             production = self.client.create_production(self.token, body)
+            if self.audition:
+                self.client.check_audition_draft(self.token, production)
+            elif "output_files" not in body:
+                self.client.ensure_production_outputs(self.token, production)
         except AuphonicError as error:
             return Outcome(
                 name, FAILED, f"Auphonic did not accept {name}: {said(error)} Nothing was uploaded."
@@ -346,7 +380,12 @@ class Runner:
             if status.failed:
                 self._forget(record)
                 reason = status.status_string or "it reported an error"
-                return Outcome(name, FAILED, f"Auphonic could not process {name}: {reason}.")
+                return Outcome(
+                    name,
+                    FAILED,
+                    f"Auphonic could not process {name}: {reason}.",
+                    report=getattr(status, "report", ""),
+                )
             if status.done:
                 break
             state = status.status_string or "waiting its turn"
@@ -362,7 +401,9 @@ class Runner:
                     f"{self.waiting_door}.",
                 )
             self._pause()
-        return self._download(record, status, place, name)
+        outcome = self._download(record, status, place, name)
+        outcome.report = getattr(status, "report", "")
+        return outcome
 
     def _download(
         self, record: PendingProduction, status: Any, place: tuple[int, int], name: str

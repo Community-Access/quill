@@ -128,7 +128,6 @@ class QuillConverterFrame(
         from quill.apps.converter_menu import build_menu_bar
 
         menu_bar = build_menu_bar(self, wx, title=_TITLE, version=_VERSION, repo=_REPO)
-        self._windows.install(self.frame, menu_bar)
         self.frame.SetMenuBar(menu_bar)
         self._windows.register(self.frame, _TITLE)
 
@@ -157,7 +156,7 @@ class QuillConverterFrame(
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         add_row = wx.BoxSizer(wx.HORIZONTAL)
-        self._add_files_btn = wx.Button(panel, label="&Add Files...")
+        self._add_files_btn = wx.Button(panel, label="Add File&s...")
         self._add_files_btn.SetHelpText(
             "Choose audio or video files to add to the queue. You may select "
             "several at once, and adding the same file twice queues it once."
@@ -200,7 +199,7 @@ class QuillConverterFrame(
         )
         root.Add(self._preset, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
-        root.Add(wx.StaticText(panel, label="&Effects:"), 0, wx.LEFT | wx.TOP, 8)
+        root.Add(wx.StaticText(panel, label="Effects:"), 0, wx.LEFT | wx.TOP, 8)
         effect_row = wx.BoxSizer(wx.HORIZONTAL)
         choices = recipe_choices()
         self._effect_ids = [rid for rid, _label in choices]
@@ -214,7 +213,7 @@ class QuillConverterFrame(
             "to the sound of video conversions too. Preview lets you hear them "
             "before you convert."
         )
-        self._effects_btn = wx.Button(panel, label="Cu&stom Effects...")
+        self._effects_btn = wx.Button(panel, label="C&ustom Effects...")
         self._effects_btn.SetHelpText(
             "Every effect on one page, starting from the recipe chosen now: "
             "noise, hum, rumble, de-essing, voice clarity, bass and treble, "

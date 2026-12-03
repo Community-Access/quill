@@ -50,6 +50,137 @@ def _files(tmp_path: Path, *names: str) -> list[Path]:
     return paths
 
 
+def test_menu_order_and_auphonic_routes(converter):
+    bar = converter.frame.GetMenuBar()
+    names = [bar.GetMenuLabelText(index) for index in range(bar.GetMenuCount())]
+    assert names == ["File", "Edit", "View", "Queue", "Convert", "Auphonic", "AI", "Window", "Help"]
+
+    def rows(name):
+        menu = bar.GetMenu(names.index(name))
+        return {
+            item.GetItemLabelText(): item.GetItemLabel().partition("\t")[2]
+            for item in menu.GetMenuItems()
+            if not item.IsSeparator()
+        }
+
+    assert rows("Edit")["Paste Files"] == "Ctrl+V"
+    assert "Paste Files" not in rows("File")
+    for label, shortcut in {
+        "Process with Auphonic...": "Ctrl+Shift+A",
+        "Auphonic Work Waiting...": "Ctrl+Alt+A",
+        "Auphonic Production History...": "Ctrl+Alt+H",
+        "Auphonic Account...": "Ctrl+Alt+Shift+A",
+    }.items():
+        assert rows("Auphonic")[label] == shortcut
+        assert label not in rows("Convert")
+
+
+def test_ai_picture_approval_review_and_selection(converter, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.apps.converter_picture_video import _create_picture
+    from quill.core.ai import picture_maker, vision
+    from quill.ui import wordpress_picture_ai
+
+    picture = tmp_path / "cover.png"
+    settings = SimpleNamespace(provider="openai", host="", model="")
+    connection = picture_maker.PictureConnection("OpenAI", "openai", "secret", settings)
+    monkeypatch.setattr(converter, "_ai_switched_on", lambda: True)
+    monkeypatch.setattr(converter, "_ai_ready", lambda: True)
+    monkeypatch.setattr(wordpress_picture_ai, "own_key_provider", lambda _host: "openai")
+    monkeypatch.setattr(picture_maker, "picture_connection", lambda **_kw: connection)
+    approvals = []
+    monkeypatch.setattr(
+        converter,
+        "_show_message_box",
+        lambda text, *_a, **_kw: approvals.append(text) or wx.YES,
+    )
+    reviewed = []
+
+    def describe(settings, key, path, *, prompt):
+        reviewed.append((settings, key, path, prompt))
+        return ("It says hello" if prompt == "What text appears?" else "A blue cover", None)
+
+    monkeypatch.setattr(vision, "describe_image", describe)
+
+    def make(_connection, turns, _size, _folder, *, describe):
+        text, _error = describe(picture, "review the requested blue cover")
+        return SimpleNamespace(path=picture, description=text)
+
+    monkeypatch.setattr(picture_maker, "make_picture", make)
+    tokens = []
+
+    def submit(_name, work, *, on_success, on_failure, ui_lifetime):
+        tokens.append(ui_lifetime)
+        on_success("test", work())
+
+    monkeypatch.setattr(converter._task_manager, "submit", submit)
+
+    def show(dialog, _title):
+        dialog.words.SetValue("A blue cover")
+        dialog._on_make(None)
+        assert dialog.description.GetValue() == "A blue cover"
+        dialog.words.SetValue("What text appears?")
+        dialog._on_question(None)
+        assert "It says hello" in dialog.description.GetValue()
+        monkeypatch.setattr(dialog, "EndModal", lambda _result: None)
+        dialog._on_video(None)
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    assert _create_picture(converter, converter.frame) == str(picture)
+    assert reviewed == [
+        (settings, "secret", picture, "review the requested blue cover"),
+        (settings, "secret", picture, "What text appears?"),
+    ]
+    assert len(approvals) == 2 and all("audio" in text.lower() for text in approvals)
+    assert "gpt-image-1" in approvals[0] and "OpenAI" in approvals[1]
+    assert all(not token.is_alive for token in tokens)
+
+
+def test_ai_picture_declined_and_safe_mode_send_nothing(converter, monkeypatch):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.apps.converter_picture_video import _create_picture
+    from quill.core.ai import picture_maker
+    from quill.ui import wordpress_picture_ai
+
+    monkeypatch.setattr(converter, "_ai_switched_on", lambda: False)
+    assert _create_picture(converter, converter.frame) is None
+    monkeypatch.setattr(converter, "_ai_switched_on", lambda: True)
+    monkeypatch.setattr(converter, "_ai_ready", lambda: True)
+    monkeypatch.setattr(wordpress_picture_ai, "own_key_provider", lambda _host: "openai")
+    monkeypatch.setattr(
+        picture_maker,
+        "picture_connection",
+        lambda **_kw: picture_maker.PictureConnection(
+            "OpenAI",
+            "openai",
+            "secret",
+            SimpleNamespace(provider="openai", host="", model=""),
+        ),
+    )
+    monkeypatch.setattr(converter, "_show_message_box", lambda *_a, **_kw: wx.NO)
+    submitted = []
+    monkeypatch.setattr(
+        converter._task_manager, "submit", lambda *_a, **_kw: submitted.append(True)
+    )
+
+    def show(dialog, _title):
+        dialog.words.SetValue("A cover")
+        dialog._on_make(None)
+        assert not dialog.video.IsEnabled()
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    assert _create_picture(converter, converter.frame) is None
+    assert not submitted and "Nothing was sent." in converter.said
+
+
 def test_add_paths_queues_media_and_says_what_was_left_out(converter, tmp_path: Path) -> None:
     song, clip, note, blob = _files(tmp_path, "song.mp3", "clip.mkv", "notes.txt", "data.xyz")
     converter.add_paths([song, clip, note, blob])
@@ -288,6 +419,29 @@ def test_custom_effects_dialog_round_trips(converter) -> None:
         dialog.Destroy()
 
 
+def test_custom_effects_dialog_accepts_custom_loudness_values(converter) -> None:
+    from types import SimpleNamespace
+
+    from quill.core.audio.dsp import DspOptions, loudness_choices
+    from quill.ui.converter_dialogs import ConverterEffectsDialog
+
+    dialog = ConverterEffectsDialog(converter.frame, DspOptions(), start_s=0.0, end_s=0.0)
+    try:
+        values = [value for value, _label in loudness_choices()]
+        dialog._loudness.SetSelection(values.index("custom"))
+        dialog._on_loudness_changed(SimpleNamespace(Skip=lambda: None))
+        assert dialog._loudness_target.IsEnabled()
+        dialog._loudness_target.SetValue(-18.7)
+        dialog._peak_ceiling.SetValue(-2.3)
+        dialog._on_peak_ceiling_changed(SimpleNamespace(Skip=lambda: None))
+        dsp = dialog.result()[0]
+        assert dsp.loudness == "custom"
+        assert dsp.loudness_target_lufs == -18.7
+        assert dsp.loudness_peak_db == -2.3
+    finally:
+        dialog.Destroy()
+
+
 def test_view_advanced_options_shows_the_settings_in_the_main_window(converter) -> None:
     from quill.core.audio.convert import Channels
 
@@ -305,13 +459,203 @@ def test_view_advanced_options_shows_the_settings_in_the_main_window(converter) 
     assert not converter._main_sizer.IsShown(converter._advanced_box)
 
 
+def test_advanced_choices_offer_high_quality_and_explain_depth(converter) -> None:
+    from quill.core.audio.convert import ConversionSpec
+    from quill.ui.audio_studio.convert_request import apply_advanced, parse_depth_choice
+
+    converter.set_advanced_visible(True)
+    bitrate, bitrate_table = converter._advanced_choices["adv_bitrate"]
+    rate, rate_table = converter._advanced_choices["adv_rate"]
+    depth, depth_table = converter._advanced_choices["adv_depth"]
+    bitrate.SetSelection([value for value, _ in bitrate_table].index("160"))
+    rate.SetSelection([value for value, _ in rate_table].index("96000"))
+    depth.SetSelection([value for value, _ in depth_table].index("32"))
+    spec = converter.current_spec()
+    assert (spec.bitrate_kbps, spec.sample_rate, spec.bit_depth) == (160, 96000, 32)
+    assert "may reduce the source depth" in depth.GetHelpText()
+    assert "AIFF and AU" in depth.GetHelpText()
+    assert "nearest supported rate" in rate.GetHelpText()
+    depth.SetSelection([value for value, _ in depth_table].index("32f"))
+    spec = converter.current_spec()
+    assert (spec.bit_depth, spec.pcm_encoding) == (32, "32f")
+    assert "processing headroom" in depth.GetHelpText()
+    depth.SetSelection([value for value, _ in depth_table].index("source"))
+    assert converter.current_spec().pcm_encoding == "source"
+    assert "otherwise the file fails" in depth.GetHelpText()
+    bits, encoding = parse_depth_choice("source")
+    matched = apply_advanced(
+        ConversionSpec(fmt="wav", bit_depth=24), bit_depth=bits, pcm_encoding=encoding
+    )
+    assert matched.bit_depth is None and matched.pcm_encoding == "source"
+
+
+def test_local_preset_dialogs_round_trip_and_keep_output_folder(
+    converter, tmp_path: Path, monkeypatch
+) -> None:
+    import wx
+
+    from quill.apps import converter_presets
+    from quill.core.converter_presets import PresetStore
+
+    converter._dest.SetValue(str(tmp_path / "output"))
+    depth, table = converter._advanced_choices["adv_depth"]
+    depth.SetSelection([value for value, _ in table].index("32f"))
+
+    def show(dialog, title):
+        if title == "Save conversion preset":
+            dialog.SetValue("Editing master")
+        else:
+            dialog.SetSelection(0)
+        return wx.ID_OK
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    converter_presets.save(converter)
+    assert converter.said[-1] == "Conversion preset Editing master saved."
+    assert PresetStore(tmp_path).load()[0].settings["adv_depth"] == "32f"
+    depth.SetSelection(0)
+    converter._dest.SetValue(str(tmp_path / "another output"))
+    converter_presets.load(converter)
+    assert converter.current_spec().pcm_encoding == "32f"
+    assert converter._dest.GetValue() == str(tmp_path / "another output")
+    assert "Editing master loaded" in converter.said[-1]
+
+    monkeypatch.setattr(converter, "_show_message_box", lambda *_args: wx.NO)
+    converter_presets.delete(converter)
+    assert len(PresetStore(tmp_path).load()) == 1
+    monkeypatch.setattr(converter, "_show_message_box", lambda *_args: wx.YES)
+    converter_presets.delete(converter)
+    assert PresetStore(tmp_path).load() == []
+
+
+def test_unavailable_saved_format_does_not_change_choices(converter, tmp_path: Path) -> None:
+    from quill.apps.converter_presets import _restore
+    from quill.core.converter_presets import PresetStore
+    from quill.core.converter_settings import ConverterSettings
+
+    store = PresetStore(tmp_path)
+    store.save("Needs MP3", ConverterSettings(fmt="mp3"))
+    before = converter.current_spec()
+    with pytest.raises(ValueError, match="not available"):
+        _restore(converter, store.load()[0])
+    assert converter.current_spec() == before
+
+
+def test_cancel_save_preset_does_not_create_a_store(converter, tmp_path: Path, monkeypatch) -> None:
+    import wx
+
+    from quill.apps import converter_presets
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", lambda *_args: wx.ID_CANCEL)
+    converter_presets.save(converter)
+    assert not (tmp_path / "converter-presets.json").exists()
+
+
 def test_the_view_menu_holds_advanced_options(converter) -> None:
     bar = converter.frame.GetMenuBar()
     titles = [bar.GetMenuLabelText(i) for i in range(bar.GetMenuCount())]
-    assert titles[:4] == ["File", "Queue", "View", "Convert"]
+    assert titles[:5] == ["File", "Edit", "View", "Queue", "Convert"]
     view = bar.GetMenu(2)
     item = view.GetMenuItems()[0]
     assert item.IsCheckable() and item.GetItemLabel().endswith("\tCtrl+Alt+V")
+
+
+def test_picture_video_uses_selected_sound_and_the_output_folder(
+    converter, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    from types import SimpleNamespace
+
+    import wx
+    from PIL import Image
+
+    from quill.apps import converter_picture_video
+    from quill.platform.windows import picture_video_maker
+
+    sound = _files(tmp_path, "talk.wav")[0]
+    picture = tmp_path / "cover.png"
+    Image.new("RGB", (20, 20)).save(picture)
+    converter.add_paths([sound])
+    converter._list.SetSelection(0)
+    converter._dest.SetValue(str(tmp_path / "output"))
+    monkeypatch.setattr(converter, "_ffmpeg", lambda: "ffmpeg")
+
+    def show(dialog, _title):
+        assert dialog.sound.GetValue() == str(sound)
+        assert not dialog.description.IsShown()
+        dialog.picture.SetValue(str(picture))
+        return wx.ID_OK
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    seen = []
+
+    def make(_ffmpeg, plan, **kwargs):
+        seen.append((plan, kwargs))
+        kwargs["live_hooks"].on_fraction(0.5)
+        return SimpleNamespace(state="Verified", sentence="Picture and sound checked.")
+
+    monkeypatch.setattr(picture_video_maker, "make_picture_video", make)
+    monkeypatch.setattr("quill.ui.outcome_report.keep_outcome", lambda *_a, **_k: None)
+    wx_call_after(lambda fn, *args, **kwargs: fn(*args, **kwargs))
+
+    class Inline:
+        def __init__(self, target, **_kwargs):
+            self.target = target
+
+        def start(self):
+            self.target()
+
+    monkeypatch.setattr(converter_picture_video.threading, "Thread", Inline)
+    converter_picture_video.open_dialog(converter)
+    plan, options = seen[0]
+    assert plan.sound == sound and plan.picture == picture
+    assert plan.output == tmp_path / "output" / "talk - video.mp4"
+    assert options["no_overwrite"] and not options["save_sidecars"]
+    assert not converter._busy
+    assert "50 percent" in converter.said
+    assert "verified" in converter.said[-1] and str(plan.output) in converter.said[-1]
+
+
+def test_stopping_picture_video_cancels_the_encoder(
+    converter, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    import wx
+    from PIL import Image
+
+    from quill.apps import converter_picture_video
+    from quill.core.demo_recording import DemoRecordingError
+    from quill.platform.windows import picture_video_maker
+
+    sound = _files(tmp_path, "talk.wav")[0]
+    picture = tmp_path / "cover.png"
+    Image.new("RGB", (20, 20)).save(picture)
+    converter.add_paths([sound])
+    converter._list.SetSelection(0)
+    monkeypatch.setattr(converter, "_ffmpeg", lambda: "ffmpeg")
+
+    def show(dialog, _title):
+        dialog.picture.SetValue(str(picture))
+        return wx.ID_OK
+
+    def make(_ffmpeg, _plan, **kwargs):
+        converter.stop_work()
+        assert kwargs["live_hooks"].cancelled()
+        raise DemoRecordingError("Making the video was stopped.")
+
+    class Inline:
+        def __init__(self, target, **_kwargs):
+            self.target = target
+
+        def start(self):
+            self.target()
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    monkeypatch.setattr(picture_video_maker, "make_picture_video", make)
+    monkeypatch.setattr("quill.ui.outcome_report.keep_outcome", lambda *_a, **_k: None)
+    monkeypatch.setattr(converter_picture_video.threading, "Thread", Inline)
+    wx_call_after(lambda fn, *args, **kwargs: fn(*args, **kwargs))
+    converter_picture_video.open_dialog(converter)
+    assert not converter._busy
+    assert "stopped" in converter._last_report
+    assert sound.read_bytes() == b"x"
 
 
 def test_ai_lives_only_in_the_ai_menu(converter) -> None:
@@ -365,7 +709,7 @@ def test_edit_tags_opens_the_shared_tag_editor_for_mp3_and_m4b(
 
 def test_edit_tags_is_on_the_queue_menu(converter) -> None:
     bar = converter.frame.GetMenuBar()
-    queue = bar.GetMenu(1)
+    queue = bar.GetMenu(3)
     labels = [item.GetItemLabel() for item in queue.GetMenuItems()]
     assert "Edit &Tags...	Ctrl+T" in labels
 
@@ -618,6 +962,111 @@ def test_the_close_question_says_how_far_the_batch_got_and_what_stop_does(
     converter._busy, converter._cancel, converter._batch_counts = False, None, None
 
 
+def test_pandoc_stop_and_close_explain_cooperative_cancellation(converter, monkeypatch) -> None:
+    from quill.apps.converter_local_documents import _CancellationEvent
+
+    cancel = _CancellationEvent()
+    cancel.set_batch_counts(2, 4)
+    asked: list[str] = []
+    monkeypatch.setattr(
+        converter, "_show_message_box", lambda text, *_a, **_k: asked.append(text) or 0
+    )
+    converter._busy = True
+    converter._cancel = cancel
+    converter._background_label = "Converting documents locally"
+
+    assert converter._converter_close_confirm() is None
+    question = asked[-1]
+    assert "Converting 4 files: 2 finished, 2 left." in question
+    assert "cannot be interrupted" in question
+    assert "waits for it to finish" in question
+    assert "Files already saved are kept" in question
+    assert "file being converted now is removed" not in question
+
+    cancel.start_file()
+    converter.stop_work()
+    assert cancel.is_set()
+    assert "cannot be interrupted once a run starts" in converter.said[-1]
+    assert "Finished files stay saved" in converter.said[-1]
+    converter._busy, converter._cancel, converter._batch_counts = False, None, None
+
+
+def test_pandoc_shutdown_waits_for_worker_without_blocking_or_destroying_window(
+    converter, monkeypatch
+) -> None:
+    import threading
+
+    from quill.apps import converter_lifecycle
+    from quill.apps.converter_local_documents import _CancellationEvent
+
+    release = threading.Event()
+    worker = threading.Thread(target=release.wait, daemon=True)
+    worker.start()
+    cancel = _CancellationEvent()
+    converter._cancel = cancel
+    converter._busy = True
+    converter._background_label = "Converting documents locally"
+    converter._work_thread = worker
+    later: list[tuple[object, tuple[object, ...]]] = []
+    monkeypatch.setattr(
+        converter_lifecycle.wx,
+        "CallLater",
+        lambda _delay, callback, *args: later.append((callback, args)),
+    )
+    closed: list[bool] = []
+    monkeypatch.setattr(converter.frame, "Close", lambda: closed.append(True))
+
+    assert converter._converter_shutdown() is False
+    assert cancel.is_set() and cancel.shutting_down
+    assert worker.is_alive()
+    assert not converter.frame.IsBeingDeleted()
+    assert later and not closed
+
+    release.set()
+    worker.join(timeout=2)
+    assert not worker.is_alive()
+    callback, args = later[-1]
+    callback(*args)
+    assert converter._exit_requested
+    assert not converter._converter_exit_waiting
+    assert closed == [True]
+
+
+def test_forced_close_requests_pandoc_stop_without_deferring(converter, monkeypatch) -> None:
+    import threading
+
+    from quill.apps import converter_lifecycle
+    from quill.apps.converter_local_documents import _CancellationEvent
+
+    release = threading.Event()
+    worker = threading.Thread(target=release.wait, daemon=True)
+    worker.start()
+    cancel = _CancellationEvent()
+    converter._cancel = cancel
+    converter._busy = True
+    converter._work_thread = worker
+    monkeypatch.setattr(converter_lifecycle, "_STOP_WAIT_SECONDS", 0)
+
+    class ForcedClose:
+        skipped = False
+
+        def CanVeto(self):
+            return False
+
+        def Skip(self):
+            self.skipped = True
+
+    event = ForcedClose()
+    try:
+        converter._on_converter_close(event)
+        assert event.skipped
+        assert cancel.shutting_down and cancel.is_set()
+        assert not getattr(converter, "_converter_exit_waiting", False)
+    finally:
+        release.set()
+        worker.join(timeout=2)
+
+
 def test_a_running_batch_keeps_count_of_finished_files(
     converter, monkeypatch, tmp_path, wx_call_after
 ) -> None:
@@ -649,6 +1098,55 @@ def test_a_running_batch_keeps_count_of_finished_files(
     assert seen == [(0, 2), (1, 2)]
     converter._end_work()
     assert converter._batch_counts is None
+
+
+def test_batch_reports_format_adjustments_once(
+    converter, monkeypatch, tmp_path, wx_call_after
+) -> None:
+    from quill.apps import converter_actions
+    from quill.core.audio.convert import BatchResult, ConversionJob, ConversionSpec, JobResult
+
+    class Inline:
+        def __init__(self, target, **_kw):
+            self._target = target
+
+        def start(self):
+            self._target()
+
+    monkeypatch.setattr(converter_actions.threading, "Thread", Inline)
+    monkeypatch.setattr(
+        converter_actions,
+        "run_conversion_batch",
+        lambda _ff, jobs, **_kw: BatchResult(
+            results=[
+                JobResult(
+                    job,
+                    True,
+                    output_warnings=("a.mp3: encoder used 160 kbps instead of 320 kbps.",)
+                    if job.source.name == "a.wav"
+                    else (),
+                )
+                for job in jobs
+            ]
+        ),
+    )
+    wx_call_after(lambda fn, *args, **kwargs: fn(*args, **kwargs))
+    spec = ConversionSpec(fmt="mp3", sample_rate=96000)
+    jobs = [ConversionJob(tmp_path / f"{n}.wav", tmp_path / f"{n}.mp3", spec) for n in "ab"]
+    jobs.append(
+        ConversionJob(
+            tmp_path / "c.mp4",
+            tmp_path / "c.mkv",
+            ConversionSpec(fmt="mkv", copy_video=True, bit_depth=24),
+        )
+    )
+    converter._run_jobs("ffmpeg", jobs, "Converting", tmp_path, quiet=True)
+    rate_note = "MP3 uses 48000 Hz instead of the requested 96000 Hz sample rate."
+    for text in (converter.said[-1], converter._last_report):
+        assert text.count(rate_note) == 1
+        assert "a.mp3: encoder used 160 kbps instead of 320 kbps." in text
+        assert "MKV does not use the requested bit depth" not in text
+    assert not converter._busy
 
 
 def test_a_side_job_still_says_what_runs() -> None:

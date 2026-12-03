@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quill.app/schemas/converter-presets/1.json",
+  "title": "QUILL Converter saved local presets",
+  "description": "Conversion settings only; no input queue, destination or account information.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "presets"],
+  "properties": {
+    "schema": { "const": 1 },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "settings"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fmt", "audio_preset", "video_preset", "effect", "chapters",
+              "custom_effects", "start_s", "end_s", "on_existing", "adv_bitrate",
+              "adv_rate", "adv_channels", "adv_depth", "adv_polish", "recurse"
+            ],
+            "properties": {
+              "fmt": { "type": "string" },
+              "audio_preset": { "type": "string" },
+              "video_preset": { "type": "string" },
+              "effect": { "type": "string" },
+              "chapters": { "type": "string" },
+              "custom_effects": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "loudness", "gain_db", "high_pass", "trim_silence", "tempo",
+                  "compressor", "leveler", "fade_in_s", "fade_out_s", "limiter",
+                  "noise_reduction", "remove_hum", "deesser", "voice_clarity",
+                  "bass_boost", "treble_boost", "dialogue_boost", "speech_normalize"
+                ],
+                "properties": {
+                  "loudness": { "type": "string" },
+                  "gain_db": { "type": "number" },
+                  "high_pass": { "type": "boolean" },
+                  "trim_silence": { "type": "boolean" },
+                  "tempo": { "type": "number" },
+                  "compressor": { "type": "boolean" },
+                  "leveler": { "type": "boolean" },
+                  "fade_in_s": { "type": "number" },
+                  "fade_out_s": { "type": "number" },
+                  "limiter": { "type": "boolean" },
+                  "noise_reduction": { "type": "boolean" },
+                  "remove_hum": { "type": "boolean" },
+                  "deesser": { "type": "boolean" },
+                  "voice_clarity": { "type": "boolean" },
+                  "bass_boost": { "type": "boolean" },
+                  "treble_boost": { "type": "boolean" },
+                  "dialogue_boost": { "type": "boolean" },
+                  "speech_normalize": { "type": "boolean" }
+                }
+              },
+              "start_s": { "type": "number", "minimum": 0 },
+              "end_s": { "type": "number", "minimum": 0 },
+              "on_existing": { "type": "string" },
+              "adv_bitrate": { "type": "string" },
+              "adv_rate": { "type": "string" },
+              "adv_channels": { "type": "string" },
+              "adv_depth": { "type": "string" },
+              "adv_polish": { "type": "string" },
+              "recurse": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -131,7 +131,18 @@ def parse_productions(data: dict[str, object]) -> list[RemoteProduction]:
     return found
 
 
-def list_productions(token: str, *, limit: int = RECENT_LIMIT) -> list[RemoteProduction]:
-    """The account's most recent productions (``GET /api/productions.json``)."""
+def list_productions(
+    token: str, *, limit: int = RECENT_LIMIT, offset: int = 0
+) -> list[RemoteProduction]:
+    """One user-requested page, newest first; minimal_data permits limits above ten.
+
+    https://auphonic.com/help/api/query.html#list-all-productions-and-presets
+    """
     count = max(1, min(int(limit), 100))
-    return parse_productions(auphonic._json(f"{API_BASE}/productions.json?limit={count}", token))
+    start = max(0, int(offset))
+    data = auphonic._json(
+        f"{API_BASE}/productions.json?limit={count}&offset={start}&minimal_data=1", token
+    )
+    if not isinstance(data.get("data"), list):
+        raise AuphonicError("Auphonic returned an unexpected production list.")
+    return parse_productions(data)

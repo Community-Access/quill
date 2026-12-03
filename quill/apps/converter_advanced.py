@@ -36,6 +36,7 @@ from quill.ui.audio_studio.convert_audio_dialog import (
     _EXACT_OPTILAB_CHOICES,
     _RATE_CHOICES,
     apply_advanced,
+    parse_depth_choice,
 )
 
 #: (settings field, label, table, F1 sentence), in the order they appear.
@@ -44,28 +45,45 @@ _ROWS: tuple[tuple[str, str, tuple[tuple[Any, str], ...], str], ...] = (
         "adv_bitrate",
         "Bit rate (si&ze and quality):",
         _BITRATE_CHOICES,
-        "The bit rate for compressed formats, 96 to 320 kbps. Use preset (the "
-        "default) keeps what the preset says. Lossless formats ignore it.",
+        "For compressed audio, a higher bit rate generally sounds better but "
+        "makes a larger file. Auto uses the preset or format default. The encoder "
+        "may adjust a rate its format, sample rate or channels cannot support. "
+        "Lossless and fixed-rate formats ignore this setting.",
     ),
     (
         "adv_rate",
         "Sa&mple rate:",
         _RATE_CHOICES,
-        "Resample every file to this rate. The default keeps each file's own. A "
-        "format that cannot take the rate you choose gets the nearest it can.",
+        "Samples per second. 44.1 kHz is common for music and 48 kHz for video; "
+        "lower rates remove high frequencies and can suit low-bit-rate speech, "
+        "but do not necessarily reduce file size at the same bit rate. Auto uses "
+        "the preset or source rate. Formats with limited rates use the nearest "
+        "supported rate. Higher rates cannot restore missing detail.",
     ),
     (
         "adv_channels",
         "Cha&nnels:",
         _CHANNEL_CHOICES,
-        "Mono or stereo. The default keeps each file's own; mono halves the size of speech.",
+        "Mono combines channels and is useful for speech; stereo keeps left and "
+        "right. Mono can reduce lossless file size, but does not necessarily "
+        "reduce the size of fixed-bit-rate compressed audio.",
     ),
     (
         "adv_depth",
         "Bit depth:",
         _DEPTH_CHOICES,
-        "16, 24 or 32-bit float for WAV, AIFF, FLAC and the other lossless "
-        "formats. The default keeps each file's own. Compressed formats ignore it.",
+        "The default may reduce the source depth. 16-bit is widely compatible "
+        "and smaller. Match source PCM uses the first audio track, only with "
+        "supported PCM inputs and WAV, Wave64, CAF, AIFF or AU output; otherwise "
+        "the file fails with an explanation. Join needs an explicit depth instead. "
+        "Processing can still change sample values. "
+        "24-bit is useful for editing and lossless delivery. For "
+        "WAV, Wave64, CAF, AIFF and AU, 32-bit integer suits integer workflows; "
+        "32-bit float keeps processing headroom, while 64-bit float is for "
+        "specialist workflows and makes larger files. Check that the receiving "
+        "app supports the chosen float format. The legacy 32-bit option uses float for WAV, "
+        "Wave64 and CAF, integer for AIFF and AU, and 24-bit for FLAC and MKA. "
+        "Other formats ignore PCM choices. More bits do not restore lost detail.",
     ),
     (
         "on_existing",
@@ -136,13 +154,15 @@ def apply(host: Any, spec: ConversionSpec) -> ConversionSpec:
     """Layer the Advanced choices onto *spec*; neutral choices change nothing."""
     bitrate, rate = value(host, "adv_bitrate"), value(host, "adv_rate")
     channels, depth = value(host, "adv_channels"), value(host, "adv_depth")
+    depth_bits, pcm_encoding = parse_depth_choice(depth)
     polish = value(host, "adv_polish")
     return apply_advanced(
         spec,
         bitrate_kbps=int(bitrate) if bitrate else None,
         sample_rate=int(rate) if rate else None,
         channels=channels if channels is not Channels.KEEP else None,
-        bit_depth=int(depth) if depth else None,
+        bit_depth=depth_bits,
+        pcm_encoding=pcm_encoding,
         exact_optilab=ExactOptilab(mode=polish) if polish else None,
     )
 
