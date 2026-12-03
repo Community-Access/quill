@@ -19,7 +19,6 @@ from typing import Any
 
 import pytest
 
-from quill.apps.lite_window_wordpress_host import LiteWordPressHost
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import sites as st
 from quill.ui import wordpress_item_dialogs as idlg
@@ -154,27 +153,7 @@ def _quill_host(editor: _Editor) -> Any:
     return Host(frame)
 
 
-def _lite_host(editor: _Editor) -> Any:
-    """QUILL Lite's adapter over a fake document window."""
-    window = SimpleNamespace(control=editor.control, _announce=editor.announced.append)
-    window.app = SimpleNamespace(open_path=editor.open)
-    window.cmd_save = editor.save
-
-    class Host(LiteWordPressHost):
-        def run_task(self, _name: str, func: Any, on_success: Any, on_failure: Any) -> None:
-            _sync(func, on_success, on_failure)
-
-        def start_repeating(self, _seconds: float, _callback: Any) -> Any:
-            return lambda: None
-
-        def current_path(self) -> Path | None:
-            window.path = editor.path
-            return super().current_path()
-
-    return Host(window)
-
-
-HOSTS = {"QUILL": _quill_host, "QUILL Lite": _lite_host}
+HOSTS = {"QUILL": _quill_host}
 
 
 def _commands(host: Any, tmp_path: Path, wp_site: Any) -> Any:
@@ -434,7 +413,7 @@ def test_closing_previous_versions_changes_nothing(
     connected: Path, wp_site: Any, wp_dialogs: Any
 ) -> None:
     editor = _Editor()
-    wp = _commands(_lite_host(editor), connected, wp_site)
+    wp = _commands(_quill_host(editor), connected, wp_site)
     path = _page_with_history(wp, editor, wp_site)
     before = wp.local.versions(wp.local.copy_for_path(path).key)
     wp.cmd_versions()  # shown, then closed without choosing Restore

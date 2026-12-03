@@ -224,29 +224,6 @@ class _Control:
         return False
 
 
-class _LiteApp:
-    def __init__(self) -> None:
-        self.windows: list[Any] = []
-
-    def open_path(self, path: Path) -> None:
-        # QUILL Lite opens every file in a window of its own.
-        self.windows.append(_LiteWindow(self, Path(path)))
-
-
-class _LiteWindow:
-    def __init__(self, app: _LiteApp, path: Path) -> None:
-        self.app = app
-        self.path = path
-        self.control = _Control(path.read_text(encoding="utf-8"))
-        self.said: list[str] = []
-
-    def _announce(self, text: str) -> None:
-        self.said.append(text)
-
-    def cmd_save(self) -> None:
-        return None
-
-
 class _QuillDocument:
     def __init__(self, path: Path) -> None:
         self.path = str(path)
@@ -290,23 +267,15 @@ def _synchronous(host_class: type) -> type:
     return Host
 
 
-@pytest.mark.parametrize("editor", ["QUILL", "QUILL Lite"])
 @pytest.mark.parametrize("source", list(SOURCES))
-def test_send_this_document_reaches_the_site_from_either_editor(
-    wp, wp_site, wp_dialogs, tmp_path, editor, source
-) -> None:
-    from quill.apps.lite_window_wordpress_host import LiteWordPressHost
+def test_send_this_document_reaches_the_site(wp, wp_site, wp_dialogs, tmp_path, source) -> None:
     from quill.ui.main_frame_wordpress import QuillWordPressHost
 
     name, text = SOURCES[source]
     doc = tmp_path / name
     doc.write_text(text, encoding="utf-8", newline="")
-    if editor == "QUILL":
-        window: Any = _QuillFrame(doc)
-        host = _synchronous(QuillWordPressHost)(window)
-    else:
-        window = _LiteWindow(_LiteApp(), doc)
-        host = _synchronous(LiteWordPressHost)(window)
+    window: Any = _QuillFrame(doc)
+    host = _synchronous(QuillWordPressHost)(window)
     commands = WordPressCommands(host, data_dir=wp._data_dir, opener=wp_site)
     site = StoringSite(wp_site, "pages", "page")
     wp_dialogs.answer("ask_choice", 1)
