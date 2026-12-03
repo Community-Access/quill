@@ -248,6 +248,19 @@ def _transcribe(background):
     return image
 
 
+def _quillgithub(background):
+    """A repository branch: GitHub work split between two ends."""
+    image, drawer = _tile(background)
+    drawer.ellipse([268, 198, 412, 342], fill=WHITE)
+    drawer.ellipse([612, 198, 756, 342], fill=WHITE)
+    drawer.ellipse([268, 682, 412, 826], fill=WHITE)
+    drawer.ellipse([612, 682, 756, 826], fill=WHITE)
+    drawer.line([(340, 342), (340, 682)], fill=AMBER, width=72)
+    drawer.line([(684, 342), (684, 682)], fill=AMBER, width=72)
+    drawer.line([(340, 512), (684, 512)], fill=AMBER, width=72)
+    return image
+
+
 def _runtime(background):
     """A hub with three spokes to smaller nodes: one shared engine, many apps
     drawing from it. The QuillVille Runtime is the only "app" here that is
@@ -266,6 +279,7 @@ def _runtime(background):
 
 _GLYPHS = {
     "radio": _radio,
+    "quillgithub": _quillgithub,
     "cast": _cast,
     "converter": _converter,
     "inkwell": _inkwell,
@@ -287,6 +301,12 @@ APPS: tuple[App, ...] = (
         "standalone/radio/assets/quill-radio.ico",
         (43, 47, 126, 255),
         "broadcast waves leaving a source",
+    ),
+    App(
+        "quillgithub",
+        "standalone/quillgithub/assets/quill-github.ico",
+        (42, 74, 128, 255),
+        "a repository branch",
     ),
     App(
         "cast",
