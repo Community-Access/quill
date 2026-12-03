@@ -256,6 +256,18 @@ PRODUCTS: dict[str, Product] = {
         stage_mpv=False,
         offline_portable_launcher=True,
     ),
+    "quillpress": Product(
+        key="quillpress",
+        module="quill.apps.quillpress",
+        exe="QuillPress",
+        display="QuillPress",
+        zip_name="Quill-Press-Portable-{ver}.zip",
+        dep_groups=("ui",),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=False,
+        offline_portable_launcher=True,
+    ),
     "quillgithub": Product(
         key="quillgithub",
         module="quill.apps.quillgithub",

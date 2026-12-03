@@ -72,6 +72,7 @@
   "quill/apps/podcasts_extensions.py::CastExtensionsMixin.bookmark_with_note::wx.TextEntryDialog": "native",
   "quill/apps/quillgithub.py::QuillGitHubFrame.open_by_url::wx.TextEntryDialog": "native",
   "quill/apps/quillgithub.py::QuillGitHubFrame.save_as::wx.FileDialog": "native",
+  "quill/apps/quillpress.py::QuillPressFrame.save_as::wx.FileDialog": "native",
   "quill/apps/radio.py::RadioAppFrame.import_stations_from_playlist::wx.FileDialog": "native",
   "quill/apps/radio.py::RadioAppFrame.import_stations_from_playlist::wx.SingleChoiceDialog": "native",
   "quill/apps/radio_favorites_tree.py::RadioFavoritesTreeMixin._on_sort_folder::wx.SingleChoiceDialog": "native",

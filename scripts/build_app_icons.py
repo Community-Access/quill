@@ -248,6 +248,17 @@ def _transcribe(background):
     return image
 
 
+def _quillpress(background):
+    """A page and a publication mark: WordPress publishing as a page."""
+    image, drawer = _tile(background)
+    drawer.rounded_rectangle([220, 132, 804, 892], radius=48, fill=WHITE)
+    drawer.rounded_rectangle([300, 236, 724, 292], radius=28, fill=AMBER)
+    drawer.rounded_rectangle([300, 342, 724, 398], radius=28, fill=AMBER)
+    drawer.rounded_rectangle([300, 448, 596, 504], radius=28, fill=AMBER)
+    drawer.polygon([(610, 700), (690, 620), (770, 700), (690, 780)], fill=AMBER)
+    return image
+
+
 def _quillgithub(background):
     """A repository branch: GitHub work split between two ends."""
     image, drawer = _tile(background)
@@ -279,6 +290,7 @@ def _runtime(background):
 
 _GLYPHS = {
     "radio": _radio,
+    "quillpress": _quillpress,
     "quillgithub": _quillgithub,
     "cast": _cast,
     "converter": _converter,
@@ -301,6 +313,12 @@ APPS: tuple[App, ...] = (
         "standalone/radio/assets/quill-radio.ico",
         (43, 47, 126, 255),
         "broadcast waves leaving a source",
+    ),
+    App(
+        "quillpress",
+        "standalone/quillpress/assets/quill-press.ico",
+        (151, 66, 35, 255),
+        "a page for WordPress publishing",
     ),
     App(
         "quillgithub",
