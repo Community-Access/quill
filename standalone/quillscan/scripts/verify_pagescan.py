@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 X64_HASH = "9233cf62e66c81c40c6ce3e79bfccb983d21627c4dbadc43247096e27530f6e9"
-MACHINES = {"amd64": 0x8664, "arm64": 0xAA64}
+MACHINES = {"amd64": 0x8664}
 DIST_INFO = "pneuma_pagescan-0.1.0.dist-info"
 NOTICES = {
     "LICENSE": "68454a35d512bf61ddc4747a371ad8db9a2f8c0afd28aabcaa07f7f5b2900363",
