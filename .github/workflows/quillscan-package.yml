@@ -29,6 +29,8 @@ jobs:
           name: pagescan-0.1.0-amd64
           path: wheels
       - name: Freeze and compile development installer
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
