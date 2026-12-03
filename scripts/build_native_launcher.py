@@ -120,6 +120,15 @@ PRODUCTS: dict[str, Product] = {
         icon_dir="weather",
         icon_name="quill-weather",
     ),
+    "quillgithub": Product(
+        key="quillgithub",
+        name="QuillGitHub",
+        display="Quill GitHub",
+        module="quill.apps.quillgithub",
+        version_from="quillgithub",
+        icon_dir="quillgithub",
+        icon_name="quill-github",
+    ),
     "studio": Product(
         key="studio",
         name="QuillAudioStudio",
