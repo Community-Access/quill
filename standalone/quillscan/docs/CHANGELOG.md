@@ -7,5 +7,5 @@
 - Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.
 - Added atomic save/open for .qscan sessions, including the original and corrected text, images, page order and selection.
 - Added selected-page PNG and UTF-8 text exports, accessible command search, contextual help and a keyboard-queryable status report.
-- Added PageScan project and license credits, native Windows dependency qualification and development packaging work.
+- Added PageScan project and license credits, Windows x64 dependency qualification and development packaging work.
 - Added a keyboard reference, user guide, development release notes and PRD pointer. Physical scanner, manual screen-reader and release qualification remain open.

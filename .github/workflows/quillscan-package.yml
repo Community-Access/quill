@@ -17,26 +17,16 @@ jobs:
       run:
         shell: pwsh
     needs: wheels
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: windows-2022
-            arch: amd64
-            python_arch: x64
-          - runner: windows-11-arm
-            arch: arm64
-            python_arch: arm64
-    runs-on: ${{ matrix.runner }}
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-          architecture: ${{ matrix.python_arch }}
+          architecture: x64
       - uses: actions/download-artifact@v8
         with:
-          name: pagescan-0.1.0-${{ matrix.arch }}
+          name: pagescan-0.1.0-amd64
           path: wheels
       - name: Freeze and compile development installer
         run: |

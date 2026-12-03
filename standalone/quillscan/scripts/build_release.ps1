@@ -10,7 +10,7 @@ $app = (Resolve-Path "$PSScriptRoot\..").Path
 Push-Location $root
 try {
     $arch = (& $Python -c "import platform; print(platform.machine().lower())").Trim()
-    if ($arch -notin "arm64", "amd64") { throw "A native 64-bit Windows interpreter is required." }
+    if ($arch -ne "amd64") { throw "Initial QUILL Scan builds require Windows x64." }
     & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel
     if ($LASTEXITCODE) { throw "Wheel verification failed." }
     & $Python -m venv "$app\build\env"
@@ -28,7 +28,7 @@ try {
     Copy-Item "$app\docs" "$app\dist\QuillScan\docs" -Recurse -Force
     Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
     Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
-    $target = if ($arch -eq "amd64") { "x64os" } else { "arm64" }
+    $target = "x64os"
     & $Iscc "/DTargetArch=$target" "$app\installer\quill-scan.iss"
     if ($LASTEXITCODE) { throw "Installer compilation failed." }
 } finally {

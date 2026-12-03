@@ -15,6 +15,10 @@ its PNG. Use Ctrl+Shift+S to save the entire workspace and Ctrl+O to reopen it.
 F1 explains the focused control. F9 reports status. Help > Find a Setting or
 Command searches the menus. About includes PageScan project and license links.
 
+## Initial platform
+
+Windows x64 is the initial product target.
+
 ## Verification
 
 Run `python -m standalone.quillscan.tests.editor_smoke` in a desktop session

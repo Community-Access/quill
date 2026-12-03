@@ -4,4 +4,6 @@ The [authoritative QUILL Scan PRD and acceptance checklist, issue 3990](https://
 
 The first usable workflow is scan, recognize, read and correct text in the native main window, then save. Each page retains its original image and OCR separately from corrections. The product targets local acquisition and recognition, keyboard navigation, contextual help and independent use with a screen reader.
 
-Track native dependency qualification in [issue 3991](https://github.com/Community-Access/quill/issues/3991), the standalone workflow in [issue 3993](https://github.com/Community-Access/quill/issues/3993), and packaging in [issue 3995](https://github.com/Community-Access/quill/issues/3995). Record actual hardware, assistive-technology, automated and packaging evidence in the corresponding issue. Update the parent checklist only after its criteria are met.
+The initial release and merge acceptance target Windows x64 only. [ARM64 qualification for version 1.1](https://github.com/Community-Access/quill/issues/3996) is deferred.
+
+Track x64 dependency qualification in [issue 3991](https://github.com/Community-Access/quill/issues/3991), the standalone workflow in [issue 3993](https://github.com/Community-Access/quill/issues/3993), and packaging in [issue 3995](https://github.com/Community-Access/quill/issues/3995). Record actual hardware, assistive-technology, automated and packaging evidence in the corresponding issue. Update the parent checklist only after its criteria are met.
