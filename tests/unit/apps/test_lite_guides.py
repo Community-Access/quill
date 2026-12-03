@@ -57,3 +57,11 @@ def test_the_empty_window_reaches_the_user_guide() -> None:
     from quill.apps.lite_shell_menu import NO_DOCUMENT_COMMANDS
 
     assert "cmd_user_guide" in NO_DOCUMENT_COMMANDS
+
+
+def test_lite_startup_does_not_register_removed_github_guide() -> None:
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[3] / "quill" / "apps" / "lite.py"
+    text = source.read_text(encoding="utf-8")
+    assert "register_lite_github_guide_help" not in text

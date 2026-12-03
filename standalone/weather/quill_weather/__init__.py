@@ -6,7 +6,7 @@ National Weather Service client, same Weather Center, same Weather Guardian
 alert monitoring. This package is only the product wrapper: it anchors
 QUILL_APP_ROOT for the frozen build and hands off to the app.
 
-Quill Weather (3.0.0) and Quill Radio are versioned separately: they ship the same
+Quill Weather (3.0.1) and Quill Radio are versioned separately: they ship the same
 weather code, but they are separate, independently distributed and independently
 updated apps that can launch each other.
 """

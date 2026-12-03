@@ -8,6 +8,13 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were never released.
 
+## [3.0.1] - 2026-12-03
+
+### AI Usage billing help
+
+- The AI Usage window now explains that Open Billing opens the selected AI
+  provider's billing page where available.
+
 ## [3.0.0] - Unreleased
 
 **Quill Weather 3.0.0 is the first public release.** The numbers 2.2.0, 2.2.1 and 2.3.0 were used while the app was built and were never released, so there is no earlier version to update from and nothing here is a change from something you had. This section is the complete record of the app, grouped by what you do with it. Each feature is described once, as it works in 3.0.0; fixes are collected under Fixes at the end.
