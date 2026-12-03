@@ -13,7 +13,8 @@ from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
-from quill.platform.sr_announce import announce
+from quill.io.scanning.preferences import find_source, read_default, save_default
+from quill.platform.announce_engine import AnnouncementEngine
 from quill.ui import app_context_help, menu_palette
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
@@ -27,6 +28,11 @@ class ScanWindow(wx.Frame):
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
+        self.settings_path = (
+            Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "scanner.json"
+        )
+        self.preferred = read_default(self.settings_path)
+        self.feedback = AnnouncementEngine("prism")
         self.devices = []
         self.handle = None
         self.busy = False
@@ -77,6 +83,7 @@ class ScanWindow(wx.Frame):
                 "&Scan",
                 [
                     ("refresh", "&Refresh scanners\tF4", self.refresh),
+                    ("default", "Set as &default scanner", self.set_default),
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
                     ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
                     ("cancel", "S&top scan\tEsc", self.cancel),
@@ -97,6 +104,9 @@ class ScanWindow(wx.Frame):
                         "Context &help\tF1",
                         lambda: app_context_help.show_help(wx.Window.FindFocus() or self),
                     ),
+                    ("guide", "Open &user guide...\tCtrl+F1", lambda: self.open_doc("userguide")),
+                    ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
+                    ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
                     ("about", "&About QUILL Scan...", self.about),
                 ],
             ),
@@ -115,7 +125,32 @@ class ScanWindow(wx.Frame):
         self.refresh()
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
-    _announce = staticmethod(announce)
+
+    def _announce(self, message):
+        self.feedback.announce(message)
+
+    def open_doc(self, stem):
+        base = (
+            Path(sys.executable).parent
+            if getattr(sys, "frozen", False)
+            else Path(__file__).resolve().parents[2] / "standalone" / "quillscan"
+        )
+        path = base / "docs" / (stem + ".html")
+        if not path.is_file() or not wx.LaunchDefaultBrowser(path.as_uri()):
+            self.say("Could not open the local guide. Check the docs folder.")
+
+    def set_default(self):
+        index = self.scanners.GetSelection()
+        if index == wx.NOT_FOUND:
+            return
+        name, device, source = self.devices[index]
+        try:
+            save_default(self.settings_path, device, source)
+        except OSError:
+            self.say("Could not save the default scanner. Check settings folder permissions.")
+            return
+        self.preferred = (device, source)
+        self.say(f"Default scanner set to {name}.")
 
     def update(self):
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
@@ -124,6 +159,7 @@ class ScanWindow(wx.Frame):
             "image": self.current is not None,
             "refresh": not self.busy,
             "scan": selected and not self.busy,
+            "default": selected and not self.busy,
             "raw": selected and not self.busy,
             "cancel": self.handle is not None,
         }
@@ -168,7 +204,7 @@ class ScanWindow(wx.Frame):
     def say(self, message):
         self.state = message
         self.update()
-        announce(message)
+        self._announce(message)
 
     def worker(self, task, callback):
         future = self.pool.submit(task)
@@ -198,12 +234,13 @@ class ScanWindow(wx.Frame):
                     else "No flatbed found. Check power and Windows Printers & scanners."
                 )
             self.scanners.SetItems([d[0] for d in self.devices])
-            for index, device in enumerate(self.devices):
-                if device[1:] == previous:
-                    self.scanners.SetSelection(index)
-                    break
-            else:
-                self.scanners.SetSelection(wx.NOT_FOUND)
+            index = find_source(self.devices, self.preferred or previous)
+            self.scanners.SetSelection(index)
+            if self.preferred and not result.exception():
+                if index == wx.NOT_FOUND:
+                    message = "Default scanner unavailable. Refresh or choose another flatbed."
+                else:
+                    message = f"Default scanner selected: {self.devices[index][0]}."
             self.say(message)
 
         self.worker(discover_flatbeds, found)

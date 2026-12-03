@@ -19,9 +19,14 @@ def stage(output: Path) -> None:
     for dist in sorted(distributions(), key=lambda d: d.metadata["Name"].casefold()):
         name = dist.metadata["Name"]
         key = name.casefold()
-        if key not in {"pneuma-pagescan", "wxpython", "pillow", "pyinstaller"} and not (
-            key.startswith("winrt-")
-        ):
+        if key not in {
+            "pneuma-pagescan",
+            "wxpython",
+            "pillow",
+            "pyinstaller",
+            "prismatoid",
+            "comtypes",
+        } and not (key.startswith("winrt-")):
             continue
         links = []
         for file in dist.files or ():

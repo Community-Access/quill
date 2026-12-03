@@ -16,10 +16,11 @@ from quill.apps import scan
 class EditorWorkflow(unittest.TestCase):
     def test_launcher_scan_edit_and_switch(self):
         device = SimpleNamespace(
-            name="Test flatbed",
+            name="Test LAN flatbed",
             id="test",
             sources=[SimpleNamespace(kind="flatbed", id="glass")],
         )
+        devices = [device]
         page = SimpleNamespace(width=1, height=1, to_png=lambda: b"synthetic image bytes")
         handle = SimpleNamespace(cancel=lambda: None)
 
@@ -44,6 +45,19 @@ class EditorWorkflow(unittest.TestCase):
                 wait_for(lambda: not frame.busy)
                 frame.scanners.SetSelection(0)
                 frame.update()
+                frame.settings_path = Path(frame.storage.name) / "settings.json"
+                frame.ProcessCommand(frame.commands["default"].GetId())
+                self.assertIn("Default scanner set to Test LAN flatbed", frame.status)
+                devices.clear()
+                frame.refresh()
+                wait_for(lambda: not frame.busy)
+                self.assertEqual(frame.scanners.GetSelection(), wx.NOT_FOUND)
+                self.assertIn("Default scanner unavailable", frame.status)
+                devices.append(device)
+                frame.refresh()
+                wait_for(lambda: not frame.busy)
+                self.assertEqual(frame.scanners.GetStringSelection(), device.name)
+
                 frame.ProcessCommand(frame.commands["scan"].GetId())
                 wait_for(lambda: not frame.busy)
                 ui = wx.UIActionSimulator()
@@ -77,7 +91,7 @@ class EditorWorkflow(unittest.TestCase):
                 frame.unsaved = False
                 frame.Close(True)
 
-        backend = SimpleNamespace(list_scanners=lambda: [device], start_scan=acquire)
+        backend = SimpleNamespace(list_scanners=lambda: devices, start_scan=acquire)
         with (
             patch.dict(sys.modules, pagescan=backend),
             patch.object(

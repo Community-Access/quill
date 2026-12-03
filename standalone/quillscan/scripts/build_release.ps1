@@ -18,13 +18,14 @@ try {
     $builder = "$app\build\env\Scripts\python.exe"
     $packages = & $builder -c "import tomllib; e=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n')"
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
-    & $builder -m pip install --only-binary=:all: $Wheel @packages "pyinstaller==6.22.3"
+    & $builder -m pip install --only-binary=:all: $Wheel @packages "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }
     Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
+    Copy-Item "$app\docs" "$app\dist\QuillScan\docs" -Recurse -Force
     Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
     Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
     $target = if ($arch -eq "amd64") { "x64os" } else { "arm64" }

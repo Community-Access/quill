@@ -1,0 +1,22 @@
+# QUILL Scan keyboard reference
+
+## Move around the workspace
+
+Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
+
+## Scan, save and query
+
+| Key | Action |
+| --- | --- |
+| F4 | Refresh flatbed sources. Choose a device explicitly. |
+| F5 | Acquire one page and recognize it using offline Windows OCR. |
+| Shift+F5 | Acquire one page as an image. |
+| Escape during acquisition | Request cancellation. Wait for the scanner's response. |
+| Ctrl+S | Export the selected page's current text. |
+| F9 | Open a readable status report. |
+
+Use File > Save page image for PNG export. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
+
+## Search and help
+
+Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.

@@ -44,3 +44,16 @@ def test_late_ocr_preserves_manual_edits(tmp_path):
     page = ScanPage(tmp_path / "page.png", corrected="my edit", edited=True)
     page.recognize("original")
     assert (page.original, page.corrected) == ("original", "my edit")
+
+
+def test_network_default_survives_restart_missing_device_and_reconnect(tmp_path):
+    from quill.io.scanning.preferences import find_source, read_default, save_default
+
+    path = tmp_path / "settings" / "scanner.json"
+    usb = ("USB flatbed", "one", "glass")
+    lan = ("Office LAN scanner", "two", "flatbed")
+    save_default(path, *lan[1:])
+    preferred = read_default(path)
+    assert find_source([usb, lan], preferred) == 1
+    assert find_source([usb], preferred) == -1
+    assert find_source([lan, usb], read_default(path)) == 0
