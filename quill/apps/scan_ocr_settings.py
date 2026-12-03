@@ -16,7 +16,11 @@ def edit_preferences(parent, prefs):
         language = wx.TextCtrl(dialog, value=prefs.language)
         data = wx.TextCtrl(dialog, value=prefs.tessdata)
         for label, control, help_text in [
-            ("Recognition engine", engine, "Choose Windows OCR or local CPU-only Tesseract."),
+            (
+                "Recognition engine",
+                engine,
+                "Choose Windows OCR or Tesseract. For setup choose Scan > Get Tesseract.",
+            ),
             (
                 "Tesseract executable",
                 executable,

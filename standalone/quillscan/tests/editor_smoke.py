@@ -119,6 +119,7 @@ class EditorWorkflow(unittest.TestCase):
 
                     with patch("quill.apps.scan_ocr_settings.show_modal_dialog", choose_tesseract):
                         frame.ProcessCommand(frame.commands["ocr"].GetId())
+                    wait_for(lambda: not frame.busy)
                     self.assertIn("OCR: Tesseract, English", frame.status)
                     frame.ProcessCommand(frame.commands["scan"].GetId())
                     wait_for(lambda: not frame.busy)

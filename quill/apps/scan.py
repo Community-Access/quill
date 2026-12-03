@@ -12,6 +12,7 @@ import wx
 import wx.adv
 
 from quill import get_short_version
+from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
@@ -29,7 +30,7 @@ from quill.ui.native_status_bar import native_status_text, sync_native_status_ba
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(wx.Frame):
+class ScanWindow(GetTesseractMixin, wx.Frame):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
@@ -101,6 +102,7 @@ class ScanWindow(wx.Frame):
                     ("refresh", "&Refresh scanners\tF4", self.refresh),
                     ("default", "Set as &default scanner", self.set_default),
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
+                    ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
                     ("ocr", "&OCR settings...", self.configure_ocr),
                     ("retry", "Recognize current &page", lambda: self.recognize_page(self.current)),
                     ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
@@ -181,6 +183,7 @@ class ScanWindow(wx.Frame):
             "scan": selected and not self.busy,
             "default": selected and not self.busy,
             "raw": selected and not self.busy,
+            "get_ocr": not self.busy,
             "ocr": not self.busy,
             "retry": self.current is not None and not self.current.original and not self.busy,
             "cancel": self.handle is not None or self.ocr_cancel is not None,
@@ -306,6 +309,8 @@ class ScanWindow(wx.Frame):
                 return
             self.ocr = prefs
             self.say(f"Recognition engine set to {prefs.engine}.")
+            if prefs.engine == "Tesseract":
+                self.check_tesseract()
 
     def cancel(self):
         if self.ocr_cancel is not None:
