@@ -12,6 +12,9 @@ permissions:
 
 jobs:
   verify:
+    defaults:
+      run:
+        shell: pwsh
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +63,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -I -c "import platform, pagescan; assert platform.machine().lower() == '${{ matrix.arch }}'; assert pagescan.__version__ == '0.1.0'; from pagescan import list_scanners, start_scan"
       - name: Retain verified wheel for packaging
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pagescan-0.1.0-${{ matrix.arch }}
           path: wheels/*.whl
