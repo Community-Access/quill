@@ -93,11 +93,10 @@ class EditorWorkflow(unittest.TestCase):
                 with TemporaryDirectory() as folder:
                     session = Path(folder) / "session.qscan"
 
-                    def choose_file(dialog, label):
-                        dialog.SetPath(str(session))
-                        return wx.ID_OK
-
-                    with patch.object(scan, "show_modal_dialog", choose_file):
+                    with (
+                        patch.object(scan, "show_modal_dialog", return_value=wx.ID_OK),
+                        patch.object(wx.FileDialog, "GetPath", return_value=str(session)),
+                    ):
                         frame.ProcessCommand(frame.commands["session"].GetId())
                         wait_for(lambda: not frame.busy)
                         self.assertTrue(session.is_file())
