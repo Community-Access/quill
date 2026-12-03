@@ -392,6 +392,55 @@ feeder/duplex, recovery, additional exports and release qualification
 are tracked separately in the <a
 href="https://github.com/Community-Access/quill/issues/3990">product
 requirements</a>.</p>
+<h2 id="use-tesseract-for-local-cpu-recognition">Use Tesseract for local
+CPU recognition</h2>
+<p>Windows OCR is the default. To use Tesseract on Windows x64, choose
+<strong>Scan &gt; Get Tesseract</strong> or use an existing
+installation. QUILL Scan uses the CPU and the local page image. Saving
+Tesseract settings checks the engine and selected languages locally. If
+either is missing, choose Yes in the Get Tesseract prompt to download
+setup, or No to keep working. Cancelling the settings dialog skips the
+check. Recognition stays local.</p>
+<p>Open <strong>Scan &gt; OCR settings</strong>. Choose
+<strong>Tesseract</strong>. Tab to <strong>Tesseract executable</strong>
+and enter the full path to tesseract.exe, or leave it blank for QUILL to
+find an installed copy. Enter the language code, such as
+<strong>eng</strong> for English. If the language files are outside the
+standard installation, enter the folder holding
+<strong>eng.traineddata</strong> in <strong>Language data
+folder</strong>. Press OK to remember your settings. Press F5 to scan
+and recognize the next page. Escape stops active Tesseract recognition.
+Press F9 to hear the status or Ctrl+E to focus recognized text.</p>
+<p>If recognition fails, your page image and text edits remain
+available. Check the executable, language code and data folder before
+the next scan. To switch back, choose <strong>Windows OCR</strong> in
+the same dialog. Each settings control has contextual F1 help.</p>
+<p>After correcting settings, choose <strong>Scan &gt; Recognize current
+page</strong> to retry an image with no recognized text. The command
+also works on pages scanned without OCR. Existing edits stay in the
+editor. F9 includes the selected engine in the status report.</p>
+<h3 id="obtain-the-optional-engine-or-missing-languages">Obtain the
+optional engine or missing languages</h3>
+<p>You can also choose <strong>Scan &gt; Get Tesseract</strong> later.
+Scan checks the local executable and the selected language first. If
+something is missing, confirm the approximately 50 MB download to open
+the UB Mannheim Windows x64 installer. QUILL verifies the installer
+against a pinned SHA-256. Press Escape during download to cancel.
+Windows setup lets you review the destination and languages, or cancel.
+English is included. Additional languages selected in setup may need
+internet access.</p>
+<p>After setup, choose <strong>Get Tesseract</strong> again to check the
+engine and language. For a custom install, first enter its executable
+and language data folder in OCR settings. Choose <strong>Recognize
+current page</strong> to retry. Safe Mode disables downloads. Windows
+OCR remains available without obtaining this component.</p>
+<p><a
+href="https://tesseract-ocr.github.io/tessdoc/Downloads.html">Tesseract
+Windows distributions</a> · <a
+href="https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606">UB
+Mannheim installer release</a> · <a
+href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
+engine license</a>.</p>
 </main>
 </body>
 </html>

@@ -1,0 +1,3 @@
+QUILL Scan third-party notices
+
+Open licenses/index.html beside QuillScan.exe for the versions and complete license texts of the bundled components, including Python, wxPython, PageScan and truststore. The optional Tesseract engine is installed separately. Open Help > About for accessible project and license links.

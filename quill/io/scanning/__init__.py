@@ -2,10 +2,36 @@
 
 from collections.abc import Callable
 from importlib import import_module
-from typing import Any
+from typing import Protocol, cast
+
+Flatbed = tuple[str, str, str]
 
 
-def discover_flatbeds() -> list[tuple[str, str, str]]:
+class CapturedPage(Protocol):
+    @property
+    def width(self) -> int: ...
+    @property
+    def height(self) -> int: ...
+    def to_png(self) -> bytes: ...
+
+
+class ScanHandle(Protocol):
+    def cancel(self) -> None: ...
+
+
+class ScanError(Protocol):
+    code: str
+
+
+class ScanEvent(Protocol):
+    kind: str
+    number: int | None
+    error: ScanError | None
+    page: CapturedPage | None
+    scan: ScanHandle
+
+
+def discover_flatbeds() -> list[Flatbed]:
     """Return friendly names and explicit source IDs. Run on a worker."""
     backend = import_module("pagescan")
     return [
@@ -17,27 +43,27 @@ def discover_flatbeds() -> list[tuple[str, str, str]]:
 
 
 def start_flatbed(
-    device_id: str,
-    source_id: str,
-    finished: Callable[[Any | None, str], None],
-) -> Any:
+    device_id: str, source_id: str, finished: Callable[[CapturedPage | None, str], None]
+) -> ScanHandle:
     """Deliver one terminal callback with the retained page and safe status.
 
     PageScan serializes events. Keep just one decoded page until done; the
     caller must schedule encoding and recognition outside the event callback.
     """
     backend = import_module("pagescan")
-    page = None
+    page: CapturedPage | None = None
     issue = ""
     done = False
 
-    def on_event(event: Any) -> None:
+    def on_event(event: ScanEvent) -> None:
         nonlocal page, issue, done
         if done:
             return
         if event.kind == "page":
             if page is not None or event.number != 1:
                 issue = "Unexpected additional page. Check the selected source."
+            elif event.page is None:
+                issue = "Missing page image. Check the scanner."
             elif not (0 < event.page.width * event.page.height <= 40_000_000):
                 issue = "Page exceeds the flatbed image size limit."
             else:
@@ -56,4 +82,6 @@ def start_flatbed(
                 issue = "Incomplete acquisition. Check the scanner."
             finished(page, issue)
 
-    return backend.start_scan(device_id, on_event, source=source_id, dpi=300, color="gray")
+    return cast(
+        ScanHandle, backend.start_scan(device_id, on_event, source=source_id, dpi=300, color="gray")
+    )
