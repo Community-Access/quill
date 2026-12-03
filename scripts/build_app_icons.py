@@ -264,7 +264,17 @@ def _runtime(background):
     return image
 
 
+def _quillscan(background):
+    """A raised flatbed lid above a scanner base."""
+    image, drawer = _tile(background)
+    drawer.line([(210, 468), (750, 235)], fill=WHITE, width=62)
+    drawer.rounded_rectangle([170, 515, 850, 760], radius=55, fill=WHITE)
+    drawer.line([(250, 600), (690, 600)], fill=background, width=36)
+    return image
+
+
 _GLYPHS = {
+    "quillscan": _quillscan,
     "radio": _radio,
     "cast": _cast,
     "converter": _converter,
@@ -282,6 +292,12 @@ _GLYPHS = {
 #: Backgrounds are spread across hue *and* lightness -- see the module
 #: docstring on why hue alone is not enough.
 APPS: tuple[App, ...] = (
+    App(
+        "quillscan",
+        "standalone/quillscan/assets/quill-scan.ico",
+        (30, 91, 130, 255),
+        "a raised flatbed scanner lid",
+    ),
     App(
         "radio",
         "standalone/radio/assets/quill-radio.ico",

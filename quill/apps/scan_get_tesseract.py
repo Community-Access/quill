@@ -3,19 +3,18 @@
 import os
 import subprocess
 import sys
-from pathlib import Path
 from threading import Event
 
 import wx
 
 from quill.core import tesseract_install as installer
-from quill.io.tesseract_ocr import discover_tesseract_executable
+from quill.io.scanning.recognition import installed_engine
 from quill.stability.safe_subprocess import run_subprocess_safely
 from quill.ui.dialog_contract import show_message_box
 
 
 def installation_status(prefs):
-    exe = Path(prefs.executable) if prefs.executable else discover_tesseract_executable()
+    exe = installed_engine(prefs.executable)
     if not exe or not exe.is_absolute() or not exe.is_file():
         return False, "Tesseract executable missing. Check OCR settings or choose Get Tesseract."
     try:
@@ -26,7 +25,8 @@ def installation_status(prefs):
         langs = run_subprocess_safely(args, timeout_seconds=8)
     except (OSError, subprocess.TimeoutExpired):
         return False, "Could not start Tesseract. Check OCR settings or choose Get Tesseract."
-    if version.returncode or not version.stdout.lower().startswith("tesseract "):
+    banner = (version.stdout.strip() or version.stderr.strip()).lower()
+    if version.returncode or not banner.startswith("tesseract "):
         return False, "The selected executable did not identify itself as Tesseract."
     if langs.returncode or not set(prefs.language.split("+")) <= set(langs.stdout.splitlines()):
         return False, "Language data missing. Check OCR settings or choose Get Tesseract."

@@ -525,6 +525,12 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
 
 
 def main():
+    from quill.core.net import configure_ssl_trust
+
+    configure_ssl_trust()
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+
+    enable_dpi_awareness()
     app = wx.App(False)
     frame = ScanWindow()
     frame.Show()

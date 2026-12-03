@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from threading import Event, Thread
@@ -9,13 +10,11 @@ from time import monotonic
 from typing import BinaryIO, Self
 
 from quill.core.atomic_io import atomic_output
-from quill.io.ocr import OcrResult
+from quill.io.ocr import OcrFailedError, OcrResult
 from quill.io.tesseract_ocr import ENGINE_TESSERACT, discover_tesseract_executable
 from quill.stability.safe_subprocess import spawn_subprocess_safely
 
-
-class RecognitionError(Exception):
-    """A diagnostic suitable for the Scan status announcement."""
+RecognitionError = OcrFailedError
 
 
 @dataclass(frozen=True)
@@ -42,8 +41,29 @@ class Preferences:
             dest.write_text(json.dumps(asdict(self)), encoding="utf-8")
 
 
+def installed_engine(override: str) -> Path | None:
+    if override:
+        return Path(override)
+    found = discover_tesseract_executable()
+    if found or sys.platform != "win32":
+        return found
+    import winreg
+
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            with winreg.OpenKey(hive, r"SOFTWARE\Tesseract-OCR") as key:
+                directory, _ = winreg.QueryValueEx(key, "Path")
+            if isinstance(directory, str):
+                executable = Path(directory) / "tesseract.exe"
+                if executable.is_absolute() and executable.is_file():
+                    return executable
+        except OSError:
+            continue
+    return None
+
+
 def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 90) -> OcrResult:
-    exe = Path(prefs.executable) if prefs.executable else discover_tesseract_executable()
+    exe = installed_engine(prefs.executable)
     if not exe or not exe.is_absolute() or not exe.is_file():
         raise RecognitionError("Choose an installed Tesseract executable in OCR settings.")
     if not re.fullmatch(r"[a-zA-Z0-9_]+(?:\+[a-zA-Z0-9_]+)*", prefs.language):

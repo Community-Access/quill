@@ -45,7 +45,11 @@ jobs:
           $dir = "$env:RUNNER_TEMP\ScanTesseract"
           $setup = Start-Process $installer -ArgumentList "/S /D=$dir" -Wait -PassThru
           if ($setup.ExitCode) { throw 'Test installation failed' }
-          $env:SCAN_TEST_ENGINE = "$dir\tesseract.exe"
+          $installed = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Tesseract-OCR" -ErrorAction Stop
+          $env:SCAN_TEST_ENGINE = Join-Path $installed.Path "tesseract.exe"
+          if (-not (Test-Path -LiteralPath $env:SCAN_TEST_ENGINE)) { throw "Registered Tesseract executable missing" }
+          & $env:SCAN_TEST_ENGINE --version
+          if ($LASTEXITCODE) { throw "Installed engine did not start" }
           $env:SCAN_TEST_PAGE = "$env:RUNNER_TEMP\scan-synthetic.png"
           Add-Type -AssemblyName System.Drawing
           $bitmap = [Drawing.Bitmap]::new(900, 140)
@@ -64,7 +68,8 @@ jobs:
           from quill.apps.scan_get_tesseract import installation_status
           from quill.io.scanning.recognition import Preferences, recognize
           prefs = Preferences("Tesseract", os.environ["SCAN_TEST_ENGINE"])
-          assert installation_status(prefs)[0]
+          ready, diagnostic = installation_status(prefs)
+          assert ready, diagnostic
           result = recognize(Path(os.environ["SCAN_TEST_PAGE"]), prefs, Event())
           assert result.text.strip() == "QUILL Scan reads this page.", repr(result.text)
           '@ | & $python -

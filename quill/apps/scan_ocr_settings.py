@@ -15,6 +15,10 @@ def edit_preferences(parent, prefs):
         executable = wx.TextCtrl(dialog, value=prefs.executable)
         language = wx.TextCtrl(dialog, value=prefs.language)
         data = wx.TextCtrl(dialog, value=prefs.tessdata)
+        set_spoken_name(engine, "Recognition engine")
+        set_spoken_name(executable, "Tesseract executable")
+        set_spoken_name(language, "Language code")
+        set_spoken_name(data, "Language data folder")
         for label, control, help_text in [
             (
                 "Recognition engine",
@@ -34,7 +38,6 @@ def edit_preferences(parent, prefs):
             ),
         ]:
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 4)
-            set_spoken_name(control, label)
             control.SetHelpText(help_text)
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL, 6)
