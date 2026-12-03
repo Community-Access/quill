@@ -106,6 +106,34 @@ class EditorWorkflow(unittest.TestCase):
                         self.assertEqual(frame.current.original, "First page")
                         self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                         self.assertEqual(frame.editor.GetSelection(), (2, 4))
+                    frame.ocr_path = Path(folder) / "ocr.json"
+
+                    def choose_tesseract(dialog, label):
+                        fields = [w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl)]
+                        self.assertEqual(len(fields), 3)
+                        self.assertTrue(all(w.GetHelpText() for w in fields))
+                        choice = next(w for w in dialog.GetChildren() if isinstance(w, wx.Choice))
+                        self.assertTrue(choice.SetStringSelection("Tesseract"))
+                        fields[0].SetValue(str(Path(folder) / "missing.exe"))
+                        return wx.ID_OK
+
+                    with patch("quill.apps.scan_ocr_settings.show_modal_dialog", choose_tesseract):
+                        frame.ProcessCommand(frame.commands["ocr"].GetId())
+                    self.assertIn("OCR: Tesseract, English", frame.status)
+                    frame.ProcessCommand(frame.commands["scan"].GetId())
+                    wait_for(lambda: not frame.busy)
+                    self.assertIn("Choose an installed Tesseract executable", frame.status)
+                    self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                    frame.select_page(2)
+                    self.assertTrue(frame.current.image.is_file())
+                    frame.editor.SetValue("My draft")
+                    with patch.object(
+                        scan, "recognize_tesseract", return_value=SimpleNamespace(text="OCR")
+                    ):
+                        frame.ProcessCommand(frame.commands["retry"].GetId())
+                        wait_for(lambda: not frame.busy)
+                    self.assertEqual(frame.current.original, "OCR")
+                    self.assertEqual(frame.editor.GetValue(), "My draft")
             except BaseException as exc:
                 failures.append(exc)
             finally:
