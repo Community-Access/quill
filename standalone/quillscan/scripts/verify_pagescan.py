@@ -34,7 +34,7 @@ def verify(wheel: Path, arch: str) -> str:
         if native[:2] != b"MZ" or len(native) < 64:
             raise ValueError("Invalid Windows extension")
         offset = struct.unpack_from("<I", native, 60)[0]
-        if native[offset:offset + 6] != b"PE\0\0" + struct.pack("<H", MACHINES[arch]):
+        if native[offset : offset + 6] != b"PE\0\0" + struct.pack("<H", MACHINES[arch]):
             raise ValueError("Extension machine type differs from target architecture")
     return digest
 

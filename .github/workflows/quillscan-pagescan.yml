@@ -30,7 +30,8 @@ jobs:
           architecture: ${{ matrix.python_arch }}
       - name: Download upstream x64 wheel
         if: matrix.arch == 'amd64'
-        run: python -m pip download --only-binary=:all: --no-deps --dest wheels pneuma-pagescan==0.1.0
+        run: >-
+          python -m pip download --only-binary=:all: --no-deps --dest wheels pneuma-pagescan==0.1.0
       - uses: actions/checkout@v7
         if: matrix.arch == 'arm64'
         with:
