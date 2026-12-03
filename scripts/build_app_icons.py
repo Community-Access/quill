@@ -248,6 +248,30 @@ def _transcribe(background):
     return image
 
 
+def _quillpress(background):
+    """A page and a publication mark: WordPress publishing as a page."""
+    image, drawer = _tile(background)
+    drawer.rounded_rectangle([220, 132, 804, 892], radius=48, fill=WHITE)
+    drawer.rounded_rectangle([300, 236, 724, 292], radius=28, fill=AMBER)
+    drawer.rounded_rectangle([300, 342, 724, 398], radius=28, fill=AMBER)
+    drawer.rounded_rectangle([300, 448, 596, 504], radius=28, fill=AMBER)
+    drawer.polygon([(610, 700), (690, 620), (770, 700), (690, 780)], fill=AMBER)
+    return image
+
+
+def _quillgithub(background):
+    """A repository branch: GitHub work split between two ends."""
+    image, drawer = _tile(background)
+    drawer.ellipse([268, 198, 412, 342], fill=WHITE)
+    drawer.ellipse([612, 198, 756, 342], fill=WHITE)
+    drawer.ellipse([268, 682, 412, 826], fill=WHITE)
+    drawer.ellipse([612, 682, 756, 826], fill=WHITE)
+    drawer.line([(340, 342), (340, 682)], fill=AMBER, width=72)
+    drawer.line([(684, 342), (684, 682)], fill=AMBER, width=72)
+    drawer.line([(340, 512), (684, 512)], fill=AMBER, width=72)
+    return image
+
+
 def _runtime(background):
     """A hub with three spokes to smaller nodes: one shared engine, many apps
     drawing from it. The QuillVille Runtime is the only "app" here that is
@@ -276,6 +300,8 @@ def _quillscan(background):
 _GLYPHS = {
     "quillscan": _quillscan,
     "radio": _radio,
+    "quillpress": _quillpress,
+    "quillgithub": _quillgithub,
     "cast": _cast,
     "converter": _converter,
     "inkwell": _inkwell,
@@ -303,6 +329,18 @@ APPS: tuple[App, ...] = (
         "standalone/radio/assets/quill-radio.ico",
         (43, 47, 126, 255),
         "broadcast waves leaving a source",
+    ),
+    App(
+        "quillpress",
+        "standalone/quillpress/assets/quill-press.ico",
+        (151, 66, 35, 255),
+        "a page for WordPress publishing",
+    ),
+    App(
+        "quillgithub",
+        "standalone/quillgithub/assets/quill-github.ico",
+        (42, 74, 128, 255),
+        "a repository branch",
     ),
     App(
         "cast",

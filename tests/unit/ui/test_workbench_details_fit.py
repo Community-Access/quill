@@ -22,23 +22,23 @@ import pytest
 
 wx = pytest.importorskip("wx")
 
-from quill.apps.lite_window_wordpress_host import LiteWordPressHost  # noqa: E402
 from quill.core.wordpress import sites as st  # noqa: E402
 from quill.core.wordpress.workbench_help import START_HERE  # noqa: E402
 from quill.core.wordpress.workbench_tree import START_NODE  # noqa: E402
 from quill.ui import dpi  # noqa: E402
 from quill.ui import wordpress_workbench_window as window  # noqa: E402
+from quill.ui.main_frame_wordpress import QuillWordPressHost  # noqa: E402
 from quill.ui.wordpress_commands import WordPressCommands  # noqa: E402
 from quill.ui.workbench_frame import NodeRef, WorkbenchFrame  # noqa: E402
 
 
 @pytest.fixture
 def opened(wx_session_app, tmp_path, monkeypatch):
-    """Open the WordPress Workbench with one site, the way both editors do."""
+    """Open the WordPress Workbench with one QUILL host."""
     monkeypatch.setattr(window, "_OPEN", {})
     parent = wx.Frame(None)
     parent._announce = lambda _text: None  # type: ignore[attr-defined]
-    commands = WordPressCommands(LiteWordPressHost(parent), data_dir=tmp_path)
+    commands = WordPressCommands(QuillWordPressHost(parent), data_dir=tmp_path)
     store = st.SiteStore([st.SiteProfile("s1", "Radio", "https://radio.example", "jeff")], "s1")
     st.save_sites(store, tmp_path)
     monkeypatch.setattr(window.WordPressWorkbenchProvider, "start", lambda self: None)
