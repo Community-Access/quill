@@ -60,7 +60,7 @@ Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > 
 
 ## Use Tesseract for local CPU recognition
 
-Windows OCR is the default. To use Tesseract on Windows x64, choose **Scan > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Only Get Tesseract can request a download. Recognition stays local.
+Windows OCR is the default. To use Tesseract on Windows x64, choose **Scan > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
 
 Open **Scan > OCR settings**. Choose **Tesseract**. Tab to **Tesseract executable** and enter the full path to tesseract.exe, or leave it blank for QUILL to find an installed copy. Enter the language code, such as **eng** for English. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Language data folder**. Press OK to remember your settings. Press F5 to scan and recognize the next page. Escape stops active Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus recognized text.
 
@@ -71,7 +71,7 @@ After correcting settings, choose **Scan > Recognize current page** to retry an 
 
 ### Obtain the optional engine or missing languages
 
-Choose **Scan > Get Tesseract**. Scan checks the local executable and the selected language first. If something is missing, confirm the approximately 50 MB download to open the UB Mannheim Windows x64 installer. QUILL verifies the installer against a pinned SHA-256. Press Escape during download to cancel. Windows setup lets you review the destination and languages, or cancel. English is included. Additional languages selected in setup may need internet access.
+You can also choose **Scan > Get Tesseract** later. Scan checks the local executable and the selected language first. If something is missing, confirm the approximately 50 MB download to open the UB Mannheim Windows x64 installer. QUILL verifies the installer against a pinned SHA-256. Press Escape during download to cancel. Windows setup lets you review the destination and languages, or cancel. English is included. Additional languages selected in setup may need internet access.
 
 After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in OCR settings. Choose **Recognize current page** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
 

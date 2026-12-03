@@ -23,7 +23,7 @@ def edit_preferences(parent, prefs):
             (
                 "Recognition engine",
                 engine,
-                "Choose Windows OCR or Tesseract. For setup choose Scan > Get Tesseract.",
+                "Save to check Tesseract and its languages. Missing items prompt for setup.",
             ),
             (
                 "Tesseract executable",

@@ -1,5 +1,6 @@
 """Run with native wxPython and a display. Uses the real standalone launcher."""
 
+import os
 import runpy
 import sys
 import time
@@ -117,9 +118,42 @@ class EditorWorkflow(unittest.TestCase):
                         fields[0].SetValue(str(Path(folder) / "missing.exe"))
                         return wx.ID_OK
 
-                    with patch("quill.apps.scan_ocr_settings.show_modal_dialog", choose_tesseract):
+                    get_module = "quill.apps.scan_get_tesseract"
+                    frame.editor.SetFocus()
+                    frame.editor.SetSelection(2, 4)
+                    with (
+                        patch("quill.apps.scan_ocr_settings.show_modal_dialog", choose_tesseract),
+                        patch(
+                            get_module + ".installer.tesseract_install_supported", return_value=True
+                        ),
+                        patch(get_module + ".show_message_box", return_value=wx.NO) as confirm,
+                        patch.object(frame, "download_tesseract") as fetch,
+                    ):
+                        for ready, safe in [(True, False), (False, False), (False, True)]:
+                            with (
+                                patch(
+                                    get_module + ".installation_status",
+                                    return_value=(ready, "Checked"),
+                                ) as probe,
+                                patch.dict(os.environ, QUILL_SAFE_MODE="1" if safe else "0"),
+                            ):
+                                frame.ProcessCommand(frame.commands["ocr"].GetId())
+                                wait_for(lambda: not frame.busy)
+                                probe.assert_called_once()
+                                self.assertEqual(confirm.call_count, int(not ready and not safe))
+                                confirm.reset_mock()
+                                fetch.assert_not_called()
+                                self.assertIs(wx.Window.FindFocus(), frame.editor)
+                                self.assertEqual(frame.editor.GetSelection(), (2, 4))
+                    with (
+                        patch(
+                            "quill.apps.scan_ocr_settings.show_modal_dialog",
+                            return_value=wx.ID_CANCEL,
+                        ),
+                        patch.object(frame, "check_tesseract") as probe,
+                    ):
                         frame.ProcessCommand(frame.commands["ocr"].GetId())
-                    wait_for(lambda: not frame.busy)
+                        probe.assert_not_called()
                     self.assertIn("OCR: Tesseract, English", frame.status)
                     frame.ProcessCommand(frame.commands["scan"].GetId())
                     wait_for(lambda: not frame.busy)

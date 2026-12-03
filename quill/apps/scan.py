@@ -310,7 +310,7 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
             self.ocr = prefs
             self.say(f"Recognition engine set to {prefs.engine}.")
             if prefs.engine == "Tesseract":
-                self.check_tesseract()
+                self.check_tesseract(offer=True)
 
     def cancel(self):
         if self.ocr_cancel is not None:

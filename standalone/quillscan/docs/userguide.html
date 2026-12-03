@@ -396,8 +396,11 @@ requirements</a>.</p>
 CPU recognition</h2>
 <p>Windows OCR is the default. To use Tesseract on Windows x64, choose
 <strong>Scan &gt; Get Tesseract</strong> or use an existing
-installation. QUILL Scan uses the CPU and the local page image. Only Get
-Tesseract can request a download. Recognition stays local.</p>
+installation. QUILL Scan uses the CPU and the local page image. Saving
+Tesseract settings checks the engine and selected languages locally. If
+either is missing, choose Yes in the Get Tesseract prompt to download
+setup, or No to keep working. Cancelling the settings dialog skips the
+check. Recognition stays local.</p>
 <p>Open <strong>Scan &gt; OCR settings</strong>. Choose
 <strong>Tesseract</strong>. Tab to <strong>Tesseract executable</strong>
 and enter the full path to tesseract.exe, or leave it blank for QUILL to
@@ -418,14 +421,14 @@ also works on pages scanned without OCR. Existing edits stay in the
 editor. F9 includes the selected engine in the status report.</p>
 <h3 id="obtain-the-optional-engine-or-missing-languages">Obtain the
 optional engine or missing languages</h3>
-<p>Choose <strong>Scan &gt; Get Tesseract</strong>. Scan checks the
-local executable and the selected language first. If something is
-missing, confirm the approximately 50 MB download to open the UB
-Mannheim Windows x64 installer. QUILL verifies the installer against a
-pinned SHA-256. Press Escape during download to cancel. Windows setup
-lets you review the destination and languages, or cancel. English is
-included. Additional languages selected in setup may need internet
-access.</p>
+<p>You can also choose <strong>Scan &gt; Get Tesseract</strong> later.
+Scan checks the local executable and the selected language first. If
+something is missing, confirm the approximately 50 MB download to open
+the UB Mannheim Windows x64 installer. QUILL verifies the installer
+against a pinned SHA-256. Press Escape during download to cancel.
+Windows setup lets you review the destination and languages, or cancel.
+English is included. Additional languages selected in setup may need
+internet access.</p>
 <p>After setup, choose <strong>Get Tesseract</strong> again to check the
 engine and language. For a custom install, first enter its executable
 and language data folder in OCR settings. Choose <strong>Recognize
