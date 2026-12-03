@@ -1,0 +1,363 @@
+"""QUILL Scan single-page flatbed workspace."""
+
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import wx
+import wx.adv
+
+from quill.core.atomic_io import atomic_copy, atomic_output
+from quill.io.ocr import ocr_image
+from quill.io.scanning import discover_flatbeds, start_flatbed
+from quill.io.scanning.document import ScanPage
+from quill.platform.sr_announce import announce
+from quill.ui import app_context_help, menu_palette
+from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
+
+
+class ScanWindow(wx.Frame):
+    def __init__(self):
+        super().__init__(None, title="QUILL Scan")
+        self.frame = self
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.storage = TemporaryDirectory(prefix="quill-scan-")
+        self.pages = []
+        self.current = None
+        self.devices = []
+        self.handle = None
+        self.busy = False
+        self.closed = False
+        self.unsaved = False
+        self.state = "Ready. Refresh scanners to begin."
+        app_context_help.activate()
+        app_context_help.install(self)
+        panel = wx.Panel(self)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(panel, label="&Flatbed scanner"), 0, wx.ALL, 5)
+        self.scanners = wx.Choice(panel, name="Flatbed scanner")
+        self.scanners.SetHelpText(
+            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan."
+        )
+        layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
+        layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
+        self.page_list = wx.ListBox(panel, name="Scanned pages")
+        self.page_list.SetHelpText(
+            "Arrow to a page. Press Tab to read and edit its text. Edits stay with the page."
+        )
+        self.page_list.Bind(
+            wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
+        )
+        layout.Add(self.page_list, 0, wx.EXPAND | wx.ALL, 5)
+        layout.Add(wx.StaticText(panel, label="Recognized &text"), 0, wx.ALL, 5)
+        self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
+        self.editor.SetEditable(False)
+        self.editor.SetHelpText(
+            "Read or edit with standard text keys. Control+S saves the current text."
+        )
+        layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
+        panel.SetSizer(layout)
+        self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
+        self.editor.Bind(wx.EVT_TEXT, self.edited)
+        bar = wx.MenuBar()
+        self.commands = {}
+        for title, entries in [
+            (
+                "&File",
+                [
+                    ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
+                    ("image", "Save page &image...", lambda: self.save(True)),
+                    ("exit", "E&xit", self.Close),
+                ],
+            ),
+            (
+                "&Scan",
+                [
+                    ("refresh", "&Refresh scanners\tF4", self.refresh),
+                    ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
+                    ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
+                    ("cancel", "S&top scan\tEsc", self.cancel),
+                ],
+            ),
+            (
+                "&View",
+                [
+                    ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
+                    ("status", "Report &status\tF9", self.report),
+                ],
+            ),
+            (
+                "&Help",
+                [
+                    (
+                        "help",
+                        "Context &help\tF1",
+                        lambda: app_context_help.show_help(wx.Window.FindFocus() or self),
+                    ),
+                    ("about", "&About QUILL Scan...", self.about),
+                ],
+            ),
+        ]:
+            menu = wx.Menu()
+            for key, label, action in entries:
+                item = menu.Append(wx.ID_ANY, label)
+                self.commands[key] = item
+                self.Bind(wx.EVT_MENU, lambda e, fn=action: fn(), item)
+            if title == "&Help":
+                self.palette_id = menu_palette.append_palette_row(self, menu)
+            bar.Append(menu, title)
+        self.SetMenuBar(bar)
+        self.Bind(wx.EVT_CLOSE, self.close)
+        self.update()
+        self.refresh()
+
+    _show_modal_dialog = staticmethod(show_modal_dialog)
+    _announce = staticmethod(announce)
+
+    def update(self):
+        selected = self.scanners.GetSelection() != wx.NOT_FOUND
+        enabled = {
+            "text": bool(self.editor.GetLastPosition()),
+            "image": self.current is not None,
+            "refresh": not self.busy,
+            "scan": selected and not self.busy,
+            "raw": selected and not self.busy,
+            "cancel": self.handle is not None,
+        }
+        for key, value in enabled.items():
+            self.commands[key].Enable(value)
+        self.scanners.Enable(not self.busy)
+        self.status = native_status_text([
+            self.scanners.GetStringSelection() or "No scanner selected",
+            "Flatbed, 300 DPI grayscale",
+            self.state,
+            f"Page {self.page_list.GetSelection() + 1} of {len(self.pages)}",
+            "Unsaved work" if self.unsaved else "Ready",
+        ])
+        sync_native_status_bar(self, self.status)
+
+    def select_page(self, index):
+        if not (0 <= index < len(self.pages)):
+            return
+        if self.current is not None:
+            self.current.selection = self.editor.GetSelection()
+        self.current = self.pages[index]
+        self.page_list.SetSelection(index)
+        self.editor.ChangeValue(self.current.corrected)
+        self.editor.SetEditable(True)
+        self.editor.SetSelection(*self.current.selection)
+        self.update()
+
+    def edited(self, event):
+        if self.current is None:
+            return
+        self.current.corrected = self.editor.GetValue()
+        self.current.edited = True
+        self.unsaved = True
+        self.update()
+        event.Skip()
+
+    def report(self):
+        show_message_box(self.status, "QUILL Scan status", wx.OK, self)
+
+    def say(self, message):
+        self.state = message
+        self.update()
+        announce(message)
+
+    def worker(self, task, callback):
+        future = self.pool.submit(task)
+        future.add_done_callback(lambda result: wx.CallAfter(self.deliver, callback, result))
+
+    def deliver(self, callback, result):
+        if not self.closed:
+            callback(result)
+
+    def refresh(self):
+        index = self.scanners.GetSelection()
+        previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
+        self.busy = True
+        self.say("Finding flatbed scanners.")
+
+        def found(result):
+            self.busy = False
+            try:
+                self.devices = result.result()
+            except Exception:
+                self.devices = []
+                message = "Discovery unavailable. Check PageScan, WIA and scanner drivers."
+            else:
+                message = (
+                    "Select a flatbed scanner."
+                    if self.devices
+                    else "No flatbed found. Check power and Windows Printers & scanners."
+                )
+            self.scanners.SetItems([d[0] for d in self.devices])
+            for index, device in enumerate(self.devices):
+                if device[1:] == previous:
+                    self.scanners.SetSelection(index)
+                    break
+            else:
+                self.scanners.SetSelection(wx.NOT_FOUND)
+            self.say(message)
+
+        self.worker(discover_flatbeds, found)
+
+    def confirm_discard(self):
+        return (
+            not self.unsaved
+            or show_message_box(
+                "Discard temporary pages and edits? Export pages you want to keep first.",
+                "QUILL Scan",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                self,
+            )
+            == wx.YES
+        )
+
+    def scan(self, recognize):
+        index = self.scanners.GetSelection()
+        if self.busy or index == wx.NOT_FOUND:
+            return
+        self.busy = True
+        self.say("Acquiring page.")
+        try:
+            self.handle = start_flatbed(
+                *self.devices[index][1:],
+                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize),
+            )
+        except Exception:
+            self.finish("Could not start scanning. Refresh scanners and try again.")
+        self.update()
+
+    def cancel(self):
+        if self.handle is not None:
+            self.handle.cancel()
+            self.say("Stopping scanner.")
+
+    def finish(self, message):
+        self.handle = None
+        self.busy = False
+        self.say(message)
+
+    def acquired(self, page, issue, recognize):
+        self.handle = None
+        if page is None:
+            self.finish(issue)
+            return
+        self.say("Acquisition ended. Saving image.")
+        record = ScanPage(Path(self.storage.name) / f"page-{len(self.pages) + 1}.png")
+
+        def spool():
+            with atomic_output(record.image, require_nonempty=True) as dest:
+                dest.write_bytes(page.to_png())
+
+        def saved(result):
+            if result.exception():
+                self.finish("Could not store the new image. Check available disk space.")
+                return
+            self.pages.append(record)
+            self.page_list.Append(f"Page {len(self.pages)}")
+            if self.current is None:
+                self.select_page(0)
+            self.unsaved = True
+            if not recognize or issue:
+                self.finish((issue + " Page retained.").strip() if issue else "Page image ready.")
+                return
+            self.say("Image retained. Recognizing with Windows OCR, system language.")
+            self.worker(lambda: ocr_image(record.image), recognized)
+
+        def recognized(result):
+            if result.exception():
+                self.finish(
+                    "Image retained. Recognition failed. Check installed Windows OCR languages."
+                )
+                return
+            text = result.result().text
+            record.recognize(text)
+            if self.current is record and not record.edited:
+                selection = self.editor.GetSelection()
+                self.editor.ChangeValue(record.corrected)
+                self.editor.SetSelection(*selection)
+            self.finish("Page ready to read." if text else "Image retained. No text recognized.")
+
+        self.worker(spool, saved)
+
+    def save(self, image):
+        kind = "PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt"
+        with wx.FileDialog(
+            self,
+            "Save page image" if image else "Save recognized text",
+            wildcard=kind,
+            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+        ) as dialog:
+            if show_modal_dialog(dialog, "Save page") != wx.ID_OK:
+                return
+            target = Path(dialog.GetPath())
+        try:
+            if image:
+                atomic_copy(self.current.image, target)
+            else:
+                with atomic_output(target) as temp:
+                    temp.write_text(self.editor.GetValue(), encoding="utf-8")
+        except OSError:
+            self.say("Save failed. Check the destination and available space.")
+            return
+        self.say("Page image saved." if image else "Recognized text saved.")
+
+    def about(self):
+        with wx.Dialog(self, title="About QUILL Scan") as dialog:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(
+                wx.StaticText(
+                    dialog,
+                    label="QUILL Scan development build\nScanning by Pneuma Solutions PageScan.",
+                ),
+                0,
+                wx.ALL,
+                10,
+            )
+            for label, url in [
+                ("QUILL project and support", "https://github.com/Community-Access/quill"),
+                (
+                    "Pneuma Solutions PageScan project",
+                    "https://github.com/PneumaSolutions/pagescan",
+                ),
+                (
+                    "PageScan MIT license",
+                    "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/LICENSE",
+                ),
+                (
+                    "PageScan third-party licenses",
+                    "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/THIRD-PARTY-LICENSES.html",
+                ),
+            ]:
+                link = wx.adv.HyperlinkCtrl(dialog, wx.ID_ANY, label, url)
+                link.SetHelpText("Press Enter to open " + label + " in your browser.")
+                layout.Add(link, 0, wx.ALL, 5)
+            layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 5)
+            dialog.SetSizerAndFit(layout)
+            show_modal_dialog(dialog, "About QUILL Scan")
+
+    def close(self, event):
+        if self.busy and event.CanVeto():
+            self.cancel()
+            self.say("Wait for the current operation to finish before closing.")
+            event.Veto()
+            return
+        if event.CanVeto() and not self.confirm_discard():
+            event.Veto()
+            return
+        self.closed = True
+        self.pool.shutdown(wait=False, cancel_futures=True)
+        self.storage.cleanup()
+        event.Skip()
+
+
+def main():
+    app = wx.App(False)
+    frame = ScanWindow()
+    frame.Show()
+    app.MainLoop()
+    return 0
