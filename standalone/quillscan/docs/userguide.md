@@ -57,3 +57,13 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 Recognition uses the local Windows OCR engine. A network scanner communicates on your local network. Project links in About open the browser on your request. Use local, access-controlled destinations for sensitive documents. Temporary-file cleanup does not guarantee secure erasure.
 
 Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. Packaged builds include local notices. Physical USB and LAN testing, screen-reader and braille testing, feeder/duplex, recovery, additional exports and release qualification are tracked separately in the [product requirements](https://github.com/Community-Access/quill/issues/3990).
+
+## Use Tesseract for local CPU recognition
+
+Windows OCR is the default. To use Tesseract on Windows x64, install the Tesseract command-line program and the trained language data you need separately. QUILL Scan uses the CPU and the local page image. Choosing this option does not download components or send pages to a service.
+
+Open **Scan > OCR settings**. Choose **Tesseract**. Tab to **Tesseract executable** and enter the full path to tesseract.exe, or leave it blank for QUILL to find an installed copy. Enter the language code, such as **eng** for English. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Language data folder**. Press OK to remember your settings. Press F5 to scan and recognize the next page. Escape stops active Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus recognized text.
+
+If recognition fails, your page image and text edits remain available. Check the executable, language code and data folder before the next scan. To switch back, choose **Windows OCR** in the same dialog. Each settings control has contextual F1 help.
+
+After correcting settings, choose **Scan > Recognize current page** to retry an image with no recognized text. The command also works on pages scanned without OCR. Existing edits stay in the editor. F9 includes the selected engine in the status report.

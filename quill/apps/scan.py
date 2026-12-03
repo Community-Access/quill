@@ -6,17 +6,21 @@ from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 
 import wx
 import wx.adv
 
 from quill import get_short_version
+from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.preferences import find_source, read_default, save_default
+from quill.io.scanning.recognition import Preferences, RecognitionError
+from quill.io.scanning.recognition import recognize as recognize_tesseract
 from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.ui import app_context_help, menu_palette
@@ -36,6 +40,9 @@ class ScanWindow(wx.Frame):
         self.settings_path = (
             Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "scanner.json"
         )
+        self.ocr_path = self.settings_path.with_name("ocr.json")
+        self.ocr = Preferences.load(self.ocr_path)
+        self.ocr_cancel = None
         self.preferred = read_default(self.settings_path)
         self.feedback = AnnouncementEngine("prism")
         self.devices = []
@@ -94,6 +101,8 @@ class ScanWindow(wx.Frame):
                     ("refresh", "&Refresh scanners\tF4", self.refresh),
                     ("default", "Set as &default scanner", self.set_default),
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
+                    ("ocr", "&OCR settings...", self.configure_ocr),
+                    ("retry", "Recognize current &page", lambda: self.recognize_page(self.current)),
                     ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
                     ("cancel", "S&top scan\tEsc", self.cancel),
                 ],
@@ -172,14 +181,18 @@ class ScanWindow(wx.Frame):
             "scan": selected and not self.busy,
             "default": selected and not self.busy,
             "raw": selected and not self.busy,
-            "cancel": self.handle is not None,
+            "ocr": not self.busy,
+            "retry": self.current is not None and not self.current.original and not self.busy,
+            "cancel": self.handle is not None or self.ocr_cancel is not None,
         }
         for key, value in enabled.items():
             self.commands[key].Enable(value)
         self.scanners.Enable(not self.busy)
+        language = "English" if self.ocr.language == "eng" else self.ocr.language
         self.status = native_status_text([
             self.scanners.GetStringSelection() or "No scanner selected",
             "Flatbed, 300 DPI grayscale",
+            "OCR: Windows" if self.ocr.engine == "Windows OCR" else f"OCR: Tesseract, {language}",
             self.state,
             f"Page {self.page_list.GetSelection() + 1} of {len(self.pages)}",
             "Unsaved work" if self.unsaved else "Ready",
@@ -283,7 +296,20 @@ class ScanWindow(wx.Frame):
             self.finish("Could not start scanning. Refresh scanners and try again.")
         self.update()
 
+    def configure_ocr(self):
+        prefs = edit_preferences(self, self.ocr)
+        if prefs is not None:
+            try:
+                prefs.save(self.ocr_path)
+            except OSError:
+                self.say("Could not save OCR settings. Check folder permissions.")
+                return
+            self.ocr = prefs
+            self.say(f"Recognition engine set to {prefs.engine}.")
+
     def cancel(self):
+        if self.ocr_cancel is not None:
+            self.ocr_cancel.set()
         if self.handle is not None:
             self.handle.cancel()
             self.say("Stopping scanner.")
@@ -319,15 +345,24 @@ class ScanWindow(wx.Frame):
             if not recognize or issue:
                 self.finish((issue + " Page retained.").strip() if issue else "Page image ready.")
                 return
-            self.say("Image retained. Recognizing with Windows OCR, system language.")
-            self.worker(lambda: ocr_image(record.image), recognized)
+            self.recognize_page(record)
+
+        self.worker(spool, saved)
+
+    def recognize_page(self, record):
+        self.busy = True
 
         def recognized(result):
+            self.ocr_cancel = None
+            if isinstance(result.exception(), RecognitionError):
+                self.finish(f"Image retained. {result.exception()}")
+                return
             if result.exception():
                 self.finish(
                     "Image retained. Recognition failed. Check installed Windows OCR languages."
                 )
                 return
+            self.unsaved = True
             text = result.result().text
             record.recognize(text)
             if self.current is record and not record.edited:
@@ -336,7 +371,15 @@ class ScanWindow(wx.Frame):
                 self.editor.SetSelection(*selection)
             self.finish("Page ready to read." if text else "Image retained. No text recognized.")
 
-        self.worker(spool, saved)
+        if self.ocr.engine == "Tesseract":
+            self.ocr_cancel = Event()
+            self.say(f"Image retained. Recognizing with Tesseract, language {self.ocr.language}.")
+            self.worker(
+                lambda: recognize_tesseract(record.image, self.ocr, self.ocr_cancel), recognized
+            )
+            return
+        self.say("Image retained. Recognizing with Windows OCR, system language.")
+        self.worker(lambda: ocr_image(record.image), recognized)
 
     def save(self, image):
         kind = "PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt"
@@ -424,6 +467,10 @@ class ScanWindow(wx.Frame):
                 10,
             )
             links = [
+                (
+                    "Tesseract OCR and Apache 2.0 license",
+                    "https://github.com/tesseract-ocr/tesseract",
+                ),
                 ("QUILL project and support", "https://github.com/Community-Access/quill"),
                 (
                     "Pneuma Solutions PageScan project",
@@ -464,6 +511,8 @@ class ScanWindow(wx.Frame):
         if event.CanVeto() and not self.confirm_discard():
             event.Veto()
             return
+        if self.ocr_cancel is not None:
+            self.ocr_cancel.set()
         self.closed = True
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.storage.cleanup()

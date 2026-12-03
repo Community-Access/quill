@@ -1,0 +1,46 @@
+"""Native keyboard-accessible OCR settings for QUILL Scan."""
+
+import wx
+
+from quill.io.scanning.recognition import Preferences
+from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.spoken_name import set_spoken_name
+
+
+def edit_preferences(parent, prefs):
+    with wx.Dialog(parent, title="OCR settings") as dialog:
+        layout = wx.BoxSizer(wx.VERTICAL)
+        engine = wx.Choice(dialog, choices=["Windows OCR", "Tesseract"])
+        engine.SetStringSelection(prefs.engine)
+        executable = wx.TextCtrl(dialog, value=prefs.executable)
+        language = wx.TextCtrl(dialog, value=prefs.language)
+        data = wx.TextCtrl(dialog, value=prefs.tessdata)
+        for label, control, help_text in [
+            ("Recognition engine", engine, "Choose Windows OCR or local CPU-only Tesseract."),
+            (
+                "Tesseract executable",
+                executable,
+                "Enter its full path or leave blank for automatic discovery.",
+            ),
+            ("Language code", language, "Enter an installed Tesseract language, for example eng."),
+            (
+                "Language data folder",
+                data,
+                "Enter the tessdata folder or leave blank for the engine default.",
+            ),
+        ]:
+            layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 4)
+            set_spoken_name(control, label)
+            control.SetHelpText(help_text)
+            layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
+        layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL, 6)
+        dialog.SetSizerAndFit(layout)
+        engine.SetFocus()
+        if show_modal_dialog(dialog, "OCR settings") == wx.ID_OK:
+            return Preferences(
+                engine.GetStringSelection(),
+                executable.Value.strip(),
+                language.Value.strip(),
+                data.Value.strip(),
+            )
+    return None

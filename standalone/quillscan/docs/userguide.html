@@ -392,6 +392,31 @@ feeder/duplex, recovery, additional exports and release qualification
 are tracked separately in the <a
 href="https://github.com/Community-Access/quill/issues/3990">product
 requirements</a>.</p>
+<h2 id="use-tesseract-for-local-cpu-recognition">Use Tesseract for local
+CPU recognition</h2>
+<p>Windows OCR is the default. To use Tesseract on Windows x64, install
+the Tesseract command-line program and the trained language data you
+need separately. QUILL Scan uses the CPU and the local page image.
+Choosing this option does not download components or send pages to a
+service.</p>
+<p>Open <strong>Scan &gt; OCR settings</strong>. Choose
+<strong>Tesseract</strong>. Tab to <strong>Tesseract executable</strong>
+and enter the full path to tesseract.exe, or leave it blank for QUILL to
+find an installed copy. Enter the language code, such as
+<strong>eng</strong> for English. If the language files are outside the
+standard installation, enter the folder holding
+<strong>eng.traineddata</strong> in <strong>Language data
+folder</strong>. Press OK to remember your settings. Press F5 to scan
+and recognize the next page. Escape stops active Tesseract recognition.
+Press F9 to hear the status or Ctrl+E to focus recognized text.</p>
+<p>If recognition fails, your page image and text edits remain
+available. Check the executable, language code and data folder before
+the next scan. To switch back, choose <strong>Windows OCR</strong> in
+the same dialog. Each settings control has contextual F1 help.</p>
+<p>After correcting settings, choose <strong>Scan &gt; Recognize current
+page</strong> to retry an image with no recognized text. The command
+also works on pages scanned without OCR. Existing edits stay in the
+editor. F9 includes the selected engine in the status report.</p>
 </main>
 </body>
 </html>
