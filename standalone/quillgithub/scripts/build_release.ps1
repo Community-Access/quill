@@ -33,7 +33,7 @@ if ($SkipSharedRuntime -and (Test-Path (Join-Path $sharedRuntimeDist "QuillVille
 } else {
     Push-Location (Join-Path $repoRoot "..\runtime")
     try {
-        & (Join-Path $repoRoot "..\runtime\build_runtime.ps1") -Python $Python
+        & (Join-Path $repoRoot "..\runtime\build_runtime.ps1") -Python $Python -SkipPodcastIndexCredential
         if ($LASTEXITCODE -ne 0) { throw "Shared QuillVille Runtime build failed." }
     } finally { Pop-Location }
 }
