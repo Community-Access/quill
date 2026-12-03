@@ -28,7 +28,7 @@
 .PARAMETER Apps
     Which apps to build. Any of:
       quill (QUILL for All), lite (or quilllite), inkwell, weather, beacon, social,
-      converter, studio, cast, radio, transcribe
+      converter, studio, cast, radio, transcribe, quillpress
     or "all" for every one of them. Separate several with commas.
 
 .PARAMETER SkipRuntime
@@ -99,6 +99,7 @@ Set-Location -LiteralPath $repo
 $catalog = [ordered]@{
     quill      = @{ Name = "QUILL for All";     Id = "quill" }
     quilllite  = @{ Name = "QUILL Lite";        Id = "quilllite" }
+    quillpress = @{ Name = "QuillPress";         Id = "quillpress" }
     inkwell    = @{ Name = "Quill Inkwell";     Id = "inkwell" }
     weather    = @{ Name = "Quill Weather";     Id = "weather" }
     beacon     = @{ Name = "Quill Beacon";      Id = "beacon" }
