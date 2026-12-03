@@ -22,6 +22,8 @@ try {
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
     & $builder -m PyInstaller --noconfirm --clean --windowed --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
+    & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
+    if ($LASTEXITCODE) { throw "Could not stage offline notices." }
     Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
     Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
     Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force

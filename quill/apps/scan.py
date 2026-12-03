@@ -1,5 +1,6 @@
 """QUILL Scan single-page flatbed workspace."""
 
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 import wx
 import wx.adv
 
+from quill import get_short_version
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
@@ -135,7 +137,9 @@ class ScanWindow(wx.Frame):
             f"Page {self.page_list.GetSelection() + 1} of {len(self.pages)}",
             "Unsaved work" if self.unsaved else "Ready",
         ])
-        sync_native_status_bar(self, self.status)
+        bar = sync_native_status_bar(self, self.status)
+        if bar:
+            bar.SetHelpText("Press F9 to review scanner, acquisition, recognition and page status.")
 
     def select_page(self, index):
         if not (0 <= index < len(self.pages)):
@@ -312,13 +316,16 @@ class ScanWindow(wx.Frame):
             layout.Add(
                 wx.StaticText(
                     dialog,
-                    label="QUILL Scan development build\nScanning by Pneuma Solutions PageScan.",
+                    label=(
+                        f"QUILL Scan 0.1.0 development build\nQUILL {get_short_version()}"
+                        "\nCopyright 2026 Jeff Bishop\nScanning by Pneuma Solutions PageScan."
+                    ),
                 ),
                 0,
                 wx.ALL,
                 10,
             )
-            for label, url in [
+            links = [
                 ("QUILL project and support", "https://github.com/Community-Access/quill"),
                 (
                     "Pneuma Solutions PageScan project",
@@ -332,7 +339,17 @@ class ScanWindow(wx.Frame):
                     "PageScan third-party licenses",
                     "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/THIRD-PARTY-LICENSES.html",
                 ),
-            ]:
+            ]
+            links.extend([
+                ("Python runtime and license", "https://docs.python.org/3/license.html"),
+                ("wxPython native controls and license", "https://wxpython.org/pages/license/"),
+            ])
+            notices = Path(sys.executable).parent / "licenses" / "index.html"
+            if getattr(sys, "frozen", False) and notices.is_file():
+                links.insert(
+                    0, ("Read installed open-source license notices offline", notices.as_uri())
+                )
+            for label, url in links:
                 link = wx.adv.HyperlinkCtrl(dialog, wx.ID_ANY, label, url)
                 link.SetHelpText("Press Enter to open " + label + " in your browser.")
                 layout.Add(link, 0, wx.ALL, 5)

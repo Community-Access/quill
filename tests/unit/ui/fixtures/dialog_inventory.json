@@ -76,6 +76,8 @@
   "quill/apps/radio.py::RadioAppFrame.import_stations_from_playlist::wx.SingleChoiceDialog": "native",
   "quill/apps/radio_favorites_tree.py::RadioFavoritesTreeMixin._on_sort_folder::wx.SingleChoiceDialog": "native",
   "quill/apps/radio_youtube_signin_prefs.py::choose_cookies_file::wx.FileDialog": "native",
+  "quill/apps/scan.py::ScanWindow.about::wx.Dialog": "hardened_custom",
+  "quill/apps/scan.py::ScanWindow.save::wx.FileDialog": "native",
   "quill/apps/studio.py::StudioAppFrame.make_podcast_feed::wx.DirDialog": "native",
   "quill/apps/studio.py::StudioAppFrame.open_book_picker::wx.FileDialog": "native",
   "quill/apps/studio.py::StudioAppFrame.open_job_file::wx.FileDialog": "native",
