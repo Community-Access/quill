@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from threading import Event, Thread
 from time import monotonic
+from typing import BinaryIO, Self
 
 from quill.core.atomic_io import atomic_output
 from quill.io.ocr import OcrResult
@@ -25,7 +26,7 @@ class Preferences:
     tessdata: str = ""
 
     @classmethod
-    def load(cls, path):
+    def load(cls, path: Path) -> Self:
         try:
             prefs = cls(**json.loads(path.read_text(encoding="utf-8")))
             if prefs.engine in ("Windows OCR", "Tesseract") and all(
@@ -36,12 +37,12 @@ class Preferences:
             pass
         return cls()
 
-    def save(self, path):
+    def save(self, path: Path) -> None:
         with atomic_output(path) as dest:
             dest.write_text(json.dumps(asdict(self)), encoding="utf-8")
 
 
-def recognize(image, prefs, cancel, timeout=90):
+def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 90) -> OcrResult:
     exe = Path(prefs.executable) if prefs.executable else discover_tesseract_executable()
     if not exe or not exe.is_absolute() or not exe.is_file():
         raise RecognitionError("Choose an installed Tesseract executable in OCR settings.")
@@ -66,7 +67,7 @@ def recognize(image, prefs, cancel, timeout=90):
     stdout, stderr = bytearray(), bytearray()
     overflow = Event()
 
-    def drain(pipe, output, limit):
+    def drain(pipe: BinaryIO, output: bytearray, limit: int) -> None:
         with pipe:
             while chunk := pipe.read(65536):
                 if len(output) + len(chunk) > limit:
@@ -75,6 +76,9 @@ def recognize(image, prefs, cancel, timeout=90):
                 output.extend(chunk)
 
     with process:
+        if process.stdin is None or process.stdout is None or process.stderr is None:
+            process.kill()
+            raise RecognitionError("Could not open Tesseract process streams.")
         process.stdin.close()
         readers = [
             Thread(target=drain, args=(process.stdout, stdout, 4 * 1024 * 1024)),
