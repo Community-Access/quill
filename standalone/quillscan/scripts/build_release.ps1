@@ -1,0 +1,33 @@
+# Build on a native Windows host using a wheel produced by quillscan-pagescan.yml.
+param([string]$Python = "python", [string]$Iscc = "iscc",
+      [string]$Wheel = $env:QUILL_SCAN_WHEEL)
+
+$ErrorActionPreference = "Stop"
+if (-not $Wheel) { throw "Pass -Wheel pointing to the verified native PageScan wheel." }
+$Wheel = (Resolve-Path $Wheel).Path
+$root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
+$app = (Resolve-Path "$PSScriptRoot\..").Path
+Push-Location $root
+try {
+    $arch = (& $Python -c "import platform; print(platform.machine().lower())").Trim()
+    if ($arch -notin "arm64", "amd64") { throw "A native 64-bit Windows interpreter is required." }
+    & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel
+    if ($LASTEXITCODE) { throw "Wheel verification failed." }
+    & $Python -m venv "$app\build\env"
+    if ($LASTEXITCODE) { throw "Could not create build environment." }
+    $builder = "$app\build\env\Scripts\python.exe"
+    $packages = & $builder -c "import tomllib; e=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n')"
+    if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
+    & $builder -m pip install --only-binary=:all: $Wheel @packages "pyinstaller==6.22.3"
+    if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
+    & $builder -m PyInstaller --noconfirm --clean --windowed --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
+    Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
+    Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
+    Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
+    $target = if ($arch -eq "amd64") { "x64os" } else { "arm64" }
+    & $Iscc "/DTargetArch=$target" "$app\installer\quill-scan.iss"
+    if ($LASTEXITCODE) { throw "Installer compilation failed." }
+} finally {
+    Pop-Location
+}

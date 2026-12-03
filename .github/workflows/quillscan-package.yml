@@ -1,0 +1,58 @@
+name: QUILL Scan development package
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - standalone/quillscan/**
+      - quill/apps/scan.py
+      - quill/io/scanning/**
+      - .github/workflows/quillscan-package.yml
+permissions:
+  contents: read
+jobs:
+  wheels:
+    uses: ./.github/workflows/quillscan-pagescan.yml
+  package:
+    needs: wheels
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            arch: amd64
+            python_arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+            python_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.python_arch }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: pagescan-0.1.0-${{ matrix.arch }}
+          path: wheels
+      - name: Freeze and compile development installer
+        run: |
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
+          ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName
+      - name: Install, launch twice and uninstall
+        run: |
+          $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName
+          $dest = "$env:RUNNER_TEMP\QuillScanInstalled"
+          $setup = Start-Process $exe -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dest`"" -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Installation failed' }
+          foreach ($launch in 1..2) {
+            $p = Start-Process "$dest\QuillScan.exe" -PassThru
+            $deadline = (Get-Date).AddSeconds(90)
+            do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowTitle -eq 'QUILL Scan' -or (Get-Date) -gt $deadline)
+            if ($p.MainWindowTitle -ne 'QUILL Scan') { throw 'Installed main window missing' }
+            Start-Sleep 3
+            if (-not $p.CloseMainWindow() -or -not $p.WaitForExit(30000) -or $p.ExitCode) { throw 'Installed app failed to close' }
+          }
+          $remove = Start-Process "$dest\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($remove.ExitCode -or (Test-Path "$dest\QuillScan.exe")) { throw 'Uninstall failed' }
