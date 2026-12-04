@@ -96,6 +96,8 @@ class EditorWorkflow(unittest.TestCase):
 
                     def accept_share(dialog, title):
                         if title == "Review safe copy":
+                            self.assertEqual(dialog.GetAffirmativeId(), wx.ID_OK)
+                            self.assertEqual(dialog.GetEscapeId(), wx.ID_CANCEL)
                             texts = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
                             texts[0].SetValue("Reviewed page")
                             check = next(

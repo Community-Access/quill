@@ -7,7 +7,7 @@ import wx
 
 from quill.core.atomic_io import atomic_copy
 from quill.io.scanning.working_page import page_facts, working_image
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
 class ScanPageActions:
@@ -157,6 +157,7 @@ class ScanPageActions:
                 )
                 layout.Add(embed)
                 layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL))
+                apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
                 dialog.SetSizerAndFit(layout)
                 controls[0].SetFocus()
                 if show_modal_dialog(dialog, "Review safe copy") != wx.ID_OK:
