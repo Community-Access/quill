@@ -39,6 +39,7 @@ class AssemblyCommands:
                 "Replace working image from file...",
                 lambda: self.assembly_import(True),
             ),
+            ("crop_page", "Crop working side by percentages...", self.crop_side),
             ("rescan_page", "Rescan current working image...", self.rescan_page),
             ("remove_page", "Remove current page...", self.remove_page),
             ("undo_move", "Undo last page assembly change", self.undo_page_move),
@@ -47,6 +48,7 @@ class AssemblyCommands:
     def assembly_states(self):
         return {
             "insert_page": not self.busy and len(self.pages) < MAX_PAGES,
+            "crop_page": not self.busy and self.current is not None,
             "replace_page": not self.busy and self.current is not None,
             "rescan_page": not self.busy
             and self.current is not None
@@ -176,6 +178,44 @@ class AssemblyCommands:
                 self.finish("Page inserted. Undo is available.")
 
         self.worker(read, saved)
+
+    def crop_side(self):
+        from quill.io.scanning.card_crop import crop_side
+
+        page = self.current
+        if page is None or self.busy:
+            return
+        with wx.TextEntryDialog(
+            self,
+            "Percent to remove from left, top, right and bottom, separated by spaces. "
+            "Zero keeps an edge. Cancel keeps all edges.",
+            "Crop working side",
+            "0 0 0 0",
+        ) as dialog:
+            if show_modal_dialog(dialog, "Crop working side") != wx.ID_OK:
+                return
+            try:
+                margins = tuple(int(part) for part in dialog.GetValue().split())
+            except ValueError:
+                self.say("Crop unchanged. Enter four whole percentages.")
+                return
+        if margins == (0, 0, 0, 0):
+            self.say("All edges retained.")
+            return
+        record = self.new_capture_record()
+        source, turns = page.working_source, page.turns
+        self.busy = True
+        self.say("Cropping local working copy.")
+
+        def finished(result):
+            if result.exception():
+                record.image.unlink(missing_ok=True)
+                self.finish(f"Crop unchanged. {result.exception()}")
+            else:
+                self.complete_rescan(page, record, "")
+                self.say("Working side cropped. Undo last page assembly change restores its edges.")
+
+        self.worker(lambda: crop_side(source, turns, record.image, margins), finished)
 
     def rescan_page(self):
         if (
