@@ -74,7 +74,7 @@ class ScanWindow(
         self.page_list.SetHelpText(
             "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
             "Open Batch Inbox page review for OCR states. Ctrl+F searches all page editors."
-            " File > Safe copy to share reviews redactions and optional accessibility text."
+            " File > Export searchable PDF uses fresh local OCR. Safe copy to share reviews redactions."
         )
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
@@ -103,6 +103,7 @@ class ScanWindow(
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("share", "Safe copy to share...", self.share_page),
+                    ("pdf", "Export searchable &PDF...", self.export_pdf),
                     ("working", "Save &working image copy...", self.export_working),
                     ("exit", "E&xit", self.Close),
                 ],
@@ -211,6 +212,7 @@ class ScanWindow(
             "image": self.current is not None,
             "refresh": not self.busy,
             "open": not self.busy,
+            "pdf": bool(self.pages) and not self.busy,
             "session": bool(self.pages) and not self.busy,
             "scan": selected and not self.busy,
             "default": selected and not self.busy,
