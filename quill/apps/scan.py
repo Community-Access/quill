@@ -205,7 +205,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
             "image": self.current is not None,
             "refresh": not self.busy,
             "open": not self.busy,
-            "scribe_page": self.current is not None and not self.busy,
+            "scribe_page": self.current_page_scribe_allowed() and not self.busy,
             "scribe_file": not self.busy,
             "scribe_jobs": self.scribe_jobs_started,
             "session": bool(self.pages) and not self.busy,

@@ -44,7 +44,13 @@ class ScanScribeMixin(AppScribeMixin):
     def _scribe_make_host(self):
         return ScanScribeHost(self, self.scribe_app_name)
 
+    def current_page_scribe_allowed(self):
+        return self.current is not None and not getattr(self.current, "pair_id", "")
+
     def convert_with_scribe(self, current_page):
+        if current_page and not self.current_page_scribe_allowed():
+            self.say("Current-page conversion unavailable. Sensitive card sides stay local.")
+            return
         reason = unavailable_reason(self.scribe_app_name)
         if reason:
             self.say(reason)
