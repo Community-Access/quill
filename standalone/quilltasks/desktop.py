@@ -1,4 +1,5 @@
 import os
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -6,9 +7,19 @@ import wx
 from client import Store
 
 
+def create_app():
+    # The source checkout also supports launching desktop.py directly.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+
+    enable_dpi_awareness()
+    return wx.App()
+
+
 class Frame(wx.Frame):
     def __init__(self, store):
-        super().__init__(None, title="QUILL Tasks • Local prototype", size=(620, 480))
+        super().__init__(None, title="QUILL Tasks • Local prototype")
+        self.SetSize(self.FromDIP(wx.Size(620, 480)))
         self.store = store
         self.undo_item = None
         panel = wx.Panel(self)
@@ -144,7 +155,7 @@ class Frame(wx.Frame):
 
 
 if __name__ == "__main__":
-    app = wx.App()
+    app = create_app()
     frame = Frame(Store(Path(os.environ.get("QUILL_CLIENT_DB", ".demo/desktop.db"))))
     frame.Show()
     app.MainLoop()
