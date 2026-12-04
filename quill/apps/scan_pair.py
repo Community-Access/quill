@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import wx
 
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
 class PairCommands:
@@ -134,6 +134,7 @@ class PairCommands:
                 layout.Add(diagram, 0, wx.ALL, 8)
                 layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 8)
                 dialog.SetSizerAndFit(layout)
+                apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
                 show_modal_dialog(dialog, "Local border diagram")
 
         self.worker(prepare, review)
