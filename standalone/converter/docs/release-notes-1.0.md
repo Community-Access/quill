@@ -12,6 +12,10 @@ or save the selected frame as a new PNG. This runs locally. **Alt+Enter**
 reports expected track losses and, after conversion, the measured output.
 Shared alt-text drafting for a selected frame is still planned.
 
+The comparison also offers **Save safe copy of selected frame**. Review any
+black rectangles and choose whether to embed your own reviewed text in a new
+PNG. The original video and finished conversion remain intact.
+
 ## Version 1.0.0
 
 Somewhere between "I recorded this in the wrong format" and "my player will not

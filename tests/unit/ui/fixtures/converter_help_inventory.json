@@ -18,6 +18,7 @@
   "quill/apps/converter.py::QuillConverterFrame._build_main_panel::wx.TextCtrl": "helped",
   "quill/apps/converter_advanced.py::build::wx.Choice": "helped",
   "quill/apps/converter_picture.py::show_comparison::wx.Button": "helped",
+  "quill/apps/converter_picture.py::show_comparison::wx.Button#2": "helped",
   "quill/apps/converter_picture.py::show_comparison::wx.TextCtrl": "helped",
   "quill/ui/converter_auphonic_dialog.py::AuphonicConfirmDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/converter_auphonic_dialog.py::AuphonicDialog.__init__::wx.Button": "helped",

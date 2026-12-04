@@ -14,6 +14,12 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+### Save a reviewed picture copy
+
+From the picture comparison, save the selected frame as a new PNG with
+flattened black rectangles. Original metadata is stripped; embedding your
+reviewed short text and extended description is optional and off by default.
+
 ### Check a converted video picture locally
 
 - Press **Ctrl+Alt+P** to compare a source frame with the corresponding frame

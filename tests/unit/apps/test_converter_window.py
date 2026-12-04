@@ -879,3 +879,56 @@ def test_help_reaches_activity_and_repeat_last_result(converter) -> None:
     labels = [item.GetItemLabel() for item in help_menu.GetMenuItems()]
     assert "Activit&y...\tShift+F9" in labels
     assert "Re&peat Last Result\tF9" in labels
+
+
+@pytest.mark.parametrize("selection", [0, 1])
+def test_safe_copy_button_uses_selected_frame(converter, tmp_path, monkeypatch, selection):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.apps.converter_picture import show_comparison
+    from quill.core.audio.picture_preview import PictureComparison
+    from quill.ui import picture_share_review
+    from quill.ui.accessible_group import GroupedRadioBox
+
+    def image(color):
+        out = io.BytesIO()
+        Image.new("RGB", (20, 20), color).save(out, format="PNG")
+        return out.getvalue()
+
+    target = tmp_path / "saved.png"
+
+    def review(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            dialog.SetValue("0,0,50,100")
+        elif isinstance(dialog, wx.FileDialog):
+            dialog.SetPath(str(target))
+        else:
+            fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+            fields[0].SetValue("Reviewed frame")
+            checkbox = next(c for c in dialog.GetChildren() if isinstance(c, wx.CheckBox))
+            assert not checkbox.IsChecked()
+            checkbox.SetValue(True)
+        return wx.ID_OK
+
+    def compare(dialog, label):
+        controls = dialog.GetChildren()
+        group = next(c for c in controls if isinstance(c, GroupedRadioBox))
+        group.SetSelection(selection)
+        button = next(
+            c for c in controls if isinstance(c, wx.Button) and "safe copy" in c.GetLabel()
+        )
+        button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+        return wx.ID_OK
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", compare)
+    monkeypatch.setattr(picture_share_review, "show_modal_dialog", review)
+    show_comparison(
+        converter, Path("film.mkv"), PictureComparison(image("red"), image("blue"), "Measured")
+    )
+    with Image.open(target) as result:
+        assert result.getpixel((2, 10)) == (0, 0, 0)
+        assert result.getpixel((17, 10)) == ((255, 0, 0), (0, 0, 255))[selection]
+        assert b"Reviewed frame" in result.info["xmp"]

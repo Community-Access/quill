@@ -378,6 +378,10 @@ A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 4. To inspect a frame in another app, select it and tab to **Save selected
    picture as PNG**. Choose a new filename. The saved frame is at most 960
    pixels wide. Press **Escape** to close the comparison.
+   For a shareable copy, choose **Save safe copy of selected frame**. Optionally
+   enter black rectangles as percentages, then review the resulting picture.
+   Edit the short text and extended description locally. Check **Embed** only
+   if you want those words saved in this exact PNG. Choose a new filename.
 5. After a full conversion, select the queue item and press **Alt+Enter** to
    read the properties of its finished output from the last batch.
 
