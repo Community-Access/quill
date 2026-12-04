@@ -81,7 +81,14 @@ jobs:
           prefs = Preferences("Tesseract", os.environ["SCAN_TEST_ENGINE"])
           ready, diagnostic = installation_status(prefs)
           assert ready, diagnostic
-          result = recognize(Path(os.environ["SCAN_TEST_PAGE"]), prefs, Event())
+          from PIL import Image
+          from quill.io.scanning.working_page import working_image
+          fixture = Path(os.environ["SCAN_TEST_PAGE"])
+          sideways = fixture.with_name("scan-sideways.png")
+          with Image.open(fixture) as image:
+              image.transpose(Image.Transpose.ROTATE_90).save(sideways)
+          with working_image(sideways, 1) as upright:
+              result = recognize(upright, prefs, Event())
           assert result.text.strip() == "QUILL Scan reads this page.", repr(result.text)
           '@ | & $python -
           if ($LASTEXITCODE) { throw 'CPU recognition failed' }

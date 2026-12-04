@@ -410,8 +410,6 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
             record.problem = ""
             text = result.result().text
             if retry:
-                if not record.attempted and not turns and not record.original:
-                    record.original = text
                 record.attempted = True
                 record.candidate = text
                 self.finish(

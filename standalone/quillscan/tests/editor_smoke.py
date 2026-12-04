@@ -167,7 +167,7 @@ class EditorWorkflow(unittest.TestCase):
                     ):
                         frame.ProcessCommand(frame.commands["retry"].GetId())
                         wait_for(lambda: not frame.busy)
-                    self.assertEqual(frame.current.original, "OCR")
+                    self.assertEqual(frame.current.original, "")
                     self.assertEqual(frame.editor.GetValue(), "My draft")
                     frame.ProcessCommand(frame.commands["right"].GetId())
                     self.assertEqual(frame.current.turns, 1)
