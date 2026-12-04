@@ -18,6 +18,9 @@ class ScanPage:
     attempted: bool = False
     problem: str = ""
 
+    alt_short: str = ""
+    alt_extended: str = ""
+    alt_version: str = ""
     import_evidence: str = ""
 
     def orient(self, action: str) -> None:
