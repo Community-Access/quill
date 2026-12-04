@@ -1,3 +1,4 @@
+import os
 from xml.etree import ElementTree
 
 import pytest
@@ -79,7 +80,8 @@ def test_export_failure_leaves_no_file(tmp_path, monkeypatch):
     def unsupported_link(*args):
         raise OSError("Volume does not support hard links")
 
-    monkeypatch.setattr("quill.io.picture_clean_copy.os.link", unsupported_link)
+    operation = "rename" if os.name == "nt" else "link"
+    monkeypatch.setattr(os, operation, unsupported_link)
     with pytest.raises(OSError):
         prepare_share_picture(source, "PNG").save(tmp_path / "new.png")
     assert list(tmp_path.iterdir()) == [source]

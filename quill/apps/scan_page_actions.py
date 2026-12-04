@@ -136,8 +136,8 @@ class ScanPageActions:
                 )
                 info = f"{format_name}, {w} by {h} pixels."
                 info += f" Redactions in percent: {region_text.strip() or 'none'}."
-                if page.alt_version and page.alt_version != picture.version:
-                    info += " Picture changed. Review the previous text."
+                if (page.alt_short or page.alt_extended) and page.alt_version != picture.version:
+                    info += " Review this draft for the current picture."
                 layout.Add(wx.StaticText(dialog, label=info))
                 dialog.SetHelpText(
                     "Review the rendered picture and redaction locations. You can copy either "

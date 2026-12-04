@@ -54,7 +54,12 @@ class SharePicture:
                     "jfif_density",
                 }:
                     raise ValueError("Unexpected metadata in the share copy.")
-            os.link(staged, target)
+            # The staging file is a sibling. On Windows os.rename always fails
+            # if the destination exists, including a concurrent creator.
+            if os.name == "nt":
+                os.rename(staged, target)
+            else:
+                os.link(staged, target)
         finally:
             staged.unlink(missing_ok=True)
 
