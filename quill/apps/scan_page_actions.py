@@ -75,3 +75,105 @@ class ScanPageActions:
                 else "Working image copy saved."
             ),
         )
+
+    def share_page(self):
+        from quill.io.picture_clean_copy import prepare_share_picture
+
+        page = self.current
+        turns = page.turns
+        with wx.FileDialog(
+            self,
+            "Save safe copy to a new file",
+            wildcard="PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg",
+            style=wx.FD_SAVE,
+        ) as dialog:
+            if show_modal_dialog(dialog, "Save safe copy to a new file") != wx.ID_OK:
+                return
+            target = Path(dialog.GetPath())
+            format_name = ("PNG", "JPEG")[dialog.GetFilterIndex()]
+        with wx.TextEntryDialog(
+            self,
+            "Enter black rectangles as left, top, width, height percentages "
+            "of the working page, one per line. Leave blank for none. "
+            "Review visible private details yourself.",
+            "Redact safe copy",
+            style=wx.OK | wx.CANCEL | wx.TE_MULTILINE,
+        ) as dialog:
+            if show_modal_dialog(dialog, "Redact safe copy") != wx.ID_OK:
+                return
+            region_text = dialog.GetValue()
+        self.busy = True
+        self.say("Preparing local share copy.")
+
+        def prepare():
+            regions = [
+                [float(n) for n in line.split(",")]
+                for line in region_text.splitlines()
+                if line.strip()
+            ]
+            with working_image(page.image, turns) as source:
+                return prepare_share_picture(source, format_name, regions)
+
+        def reviewed(result):
+            if result.exception() or self.current is not page or page.turns != turns:
+                self.finish(str(result.exception() or "Page changed. Choose the page again."))
+                return
+            import io
+
+            picture = result.result()
+            with wx.Dialog(self, title="Review safe copy") as dialog:
+                layout = wx.BoxSizer(wx.VERTICAL)
+                preview = wx.Image(io.BytesIO(picture.encoded))
+                w, h = preview.GetSize()
+                scale = min(1, 400 / w, 220 / h)
+                layout.Add(
+                    wx.StaticBitmap(
+                        dialog,
+                        bitmap=wx.Bitmap(
+                            preview.Scale(max(1, int(w * scale)), max(1, int(h * scale)))
+                        ),
+                    )
+                )
+                info = f"{format_name}, {w} by {h} pixels."
+                info += f" Redactions in percent: {region_text.strip() or 'none'}."
+                if page.alt_version and page.alt_version != picture.version:
+                    info += " Picture changed. Review the previous text."
+                layout.Add(wx.StaticText(dialog, label=info))
+                dialog.SetHelpText(
+                    "Review the rendered picture and redaction locations. You can copy either "
+                    "description. Check approval to include the text in this image file."
+                )
+                controls = []
+                for label, value in (
+                    ("Short accessibility text", page.alt_short),
+                    ("Extended description", page.alt_extended),
+                ):
+                    layout.Add(wx.StaticText(dialog, label=label))
+                    control = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE, name=label)
+                    controls.append(control)
+                    layout.Add(control, flag=wx.EXPAND)
+                embed = wx.CheckBox(
+                    dialog, label="I approve embedding this text in this picture copy"
+                )
+                layout.Add(embed)
+                layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL))
+                dialog.SetSizerAndFit(layout)
+                controls[0].SetFocus()
+                if show_modal_dialog(dialog, "Review safe copy") != wx.ID_OK:
+                    self.finish("Share copy cancelled.")
+                    return
+                short, extended = [control.GetValue() for control in controls]
+                approval = (picture.version, short, extended) if embed.IsChecked() else None
+
+            def saved(outcome):
+                if outcome.exception():
+                    self.finish(f"Share copy failed: {outcome.exception()}")
+                    return
+                page.alt_short, page.alt_extended = short, extended
+                page.alt_version = picture.version if approval else ""
+                self.unsaved = True
+                self.finish("Safe copy saved.")
+
+            self.worker(lambda: picture.save(target, approval), saved)
+
+        self.worker(prepare, reviewed)
