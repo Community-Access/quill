@@ -1,0 +1,78 @@
+# QUILL Scan user guide
+
+## Open the workspace
+
+QUILL Scan turns paper on a flatbed into a page image and editable text. You can read with your usual screen reader or work visually. Each scan adds a page to the same window.
+
+This guide describes the development build. From a source checkout with QUILL's wxPython dependencies installed, run `python -m standalone.quillscan.launcher` from the repository root. A Windows development installer, when supplied for testing, creates a QUILL Scan Start menu entry. The initial development build targets Windows x64. Its pinned PageScan dependency passed the native import checks. See the release notes for the separate application qualification gates.
+
+## Connect a scanner
+
+1. Turn on the scanner. Connect its USB cable, or connect your computer and the scanner to the same local network.
+2. In Windows Settings, open Bluetooth & devices, then Printers & scanners. Confirm Windows recognizes the scanner. Try a flatbed scan in Windows Scan if the device appears there.
+3. Open QUILL Scan. Discovery runs in the background. Tab to **Flatbed scanner** and use the arrow keys to choose a device. F4 refreshes the list after connecting or waking a scanner.
+4. If the list is empty, press F9 to read the status. You can still open the Help menu, search commands and read this guide.
+
+QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows. A network scanner needs an OS-recognized scanning driver. An IP address, a printer-only queue or a TWAIN-only device is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again.
+
+The development build uses a fixed grayscale, 300 DPI flatbed profile.
+
+## Scan a page, read it and keep a copy
+
+1. Put one sheet on the glass in the orientation marked on the scanner.
+2. Press **F5**. Acquisition captures the image. Recognition then uses the installed Windows OCR language. F9 reports the current stage.
+3. When the page is ready, press **Ctrl+E**. The recognized text is in a standard multiline editor in the main window. Read using arrow keys or your screen reader's text-reading commands. Use Shift+arrows to select, Ctrl+C to copy and normal typing to correct a word. Check names, numbers and punctuation against the source where accuracy matters.
+4. Press **Ctrl+S** to save the selected page's current text as a UTF-8 text file. Choose a folder and filename. Use **File > Save page image** to keep a PNG of the original. Saving text and saving the image are separate operations.
+5. Put the next sheet on the glass and press **F5** again. You can continue reading the first page. Completion appends a new page without switching away from your reading position. Tab to **Scanned pages**, select a page with the arrows, then press Ctrl+E. Edits and the selection are kept separately for each page while the window is open.
+
+For an image alone, press **Shift+F5**. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
+
+## Find commands and help
+
+Use Alt to reach the menu bar. **File** saves text or an image and exits. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor and reports status. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
+
+Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. Unavailable results carry their availability state. **F1** opens help for the focused control. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
+
+The HTML guide opens locally in your browser. Use heading navigation or Ctrl+F to find a topic. The packaged docs folder also contains EPUB editions for offline reading.
+
+## Stop, retry or leave
+
+**Scan > Stop scan** or **Escape** asks the active acquisition to stop. The driver may take time to acknowledge. A page already delivered may still be available: check the page list and F9 before retrying. If discovery or acquisition fails, wake the scanner, check its connection, refresh and try again.
+
+To keep the entire document, choose **File > Save scan session** (Ctrl+Shift+S). A .qscan file stores the ordered images, original OCR, corrected text, selected page and text selections. Choose a location you control. Reopen it after restarting with **File > Open scan session** (Ctrl+O), even when no scanner is connected. To share just one page, export its text or PNG.
+
+Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption you can open your last explicitly saved session. Automatic recovery of later edits or scans is still under development.
+
+## Troubleshoot a Windows setup
+
+- **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
+- **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
+- **Busy scanner.** Close other acquisition apps using the device and wait for the current job to settle. Visually or physically check the scanner if safe, then retry.
+- **Discovery unavailable.** Check the build includes PageScan for the computer's architecture and that the Windows Image Acquisition service is available. Use a corrected development package if a component is missing.
+- **OCR unavailable.** Check Windows language and OCR components. The original page image can still be saved. On a computer without Windows OCR, image capture and text recognition have separate outcomes.
+- **Save failed.** Keep the window open. Choose a writable folder with free space and save again. A failed export leaves an existing destination intact.
+
+## Offline use, credits and qualification
+
+Recognition uses the local Windows OCR engine. A network scanner communicates on your local network. Project links in About open the browser on your request. Use local, access-controlled destinations for sensitive documents. Temporary-file cleanup does not guarantee secure erasure.
+
+Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. Packaged builds include local notices. Physical USB and LAN testing, screen-reader and braille testing, feeder/duplex, recovery, additional exports and release qualification are tracked separately in the [product requirements](https://github.com/Community-Access/quill/issues/3990).
+
+## Use Tesseract for local CPU recognition
+
+Windows OCR is the default. To use Tesseract on Windows x64, choose **Scan > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
+
+Open **Scan > OCR settings**. Choose **Tesseract**. Tab to **Tesseract executable** and enter the full path to tesseract.exe, or leave it blank for QUILL to find an installed copy. Enter the language code, such as **eng** for English. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Language data folder**. Press OK to remember your settings. Press F5 to scan and recognize the next page. Escape stops active Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus recognized text.
+
+If recognition fails, your page image and text edits remain available. Check the executable, language code and data folder before the next scan. To switch back, choose **Windows OCR** in the same dialog. Each settings control has contextual F1 help.
+
+After correcting settings, choose **Scan > Recognize current page** to retry an image with no recognized text. The command also works on pages scanned without OCR. Existing edits stay in the editor. F9 includes the selected engine in the status report.
+
+
+### Obtain the optional engine or missing languages
+
+You can also choose **Scan > Get Tesseract** later. Scan checks the local executable and the selected language first. If something is missing, confirm the approximately 50 MB download to open the UB Mannheim Windows x64 installer. QUILL verifies the installer against a pinned SHA-256. Press Escape during download to cancel. Windows setup lets you review the destination and languages, or cancel. English is included. Additional languages selected in setup may need internet access.
+
+After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in OCR settings. Choose **Recognize current page** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
+
+[Tesseract Windows distributions](https://tesseract-ocr.github.io/tessdoc/Downloads.html) · [UB Mannheim installer release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) · [Tesseract engine license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE).

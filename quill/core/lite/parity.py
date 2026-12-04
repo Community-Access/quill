@@ -32,11 +32,7 @@ are right.
 
 from __future__ import annotations
 
-from quill.core.forms.menu import LAYER_KEYS as FORMS_LAYER_KEYS
-from quill.core.forms.menu import lite_handler as forms_lite_handler
-from quill.core.github.workbench_menu import ALL_ROWS as GITHUB_ROWS
 from quill.core.lite.commands_scribe import SCRIBE_EQUIVALENTS
-from quill.core.wordpress.menu import LAYER_KEYS, lite_handler
 
 __all__ = [
     "COMMAND_EQUIVALENTS",
@@ -435,10 +431,9 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     # Release channels: one shared window, and no chord in any of the four
     # channel apps (rules 4 and 9; keymap.py's help.release_channel says why).
     "cmd_release_channel": "help.release_channel",
-    # The guides, opened by one shared module (quill.ui.guide_opener): the User
-    # Guide on Ctrl+Shift+F1 in both, the GitHub Guide keyless in both.
+    # The User Guide, opened by one shared module (quill.ui.guide_opener), is
+    # on Ctrl+Shift+F1 in both editors.
     "cmd_user_guide": "help.open_user_guide",
-    "cmd_github_guide": "help.github_guide",
     # The changelog in the browser, keyless in both (quill.ui.whats_new).
     "cmd_whats_new": "help.whats_new",
     "cmd_remember_clip": "edit.keep_selection_in_clip_library",
@@ -532,13 +527,6 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_zoom_in": "view.text_size_up",
     "cmd_zoom_out": "view.text_size_down",
     "cmd_zoom_reset": "view.text_size_reset",
-    # The WordPress keys (wordpress.md 19): one table, wordpress/menu.py
-    # LAYER_KEYS, gives both editors the same Ctrl+Alt+Shift+Grave letters.
-    **{lite_handler(command_id): command_id for command_id in LAYER_KEYS.values()},
-    # The Forms key on the same layer (forms/menu.py LAYER_KEYS).
-    **{forms_lite_handler(command_id): command_id for command_id in FORMS_LAYER_KEYS.values()},
-    # Every GitHub menu row (workbench_menu.py) names both sides, From This Line's too.
-    **{row.lite_handler: row.command_id for row in GITHUB_ROWS if row.lite_handler},
     **SCRIBE_EQUIVALENTS,  # Scribe for Documents, shared code (quill/ui/scribe_entry.py)
 }
 

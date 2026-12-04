@@ -65,12 +65,6 @@ class Need:
 BASE_GROUPS: tuple[str, ...] = ("ui", "docx")
 
 _NOTHING = Need(why="QUILL's own code and its base dependencies only.")
-_GITHUB = Need(("github",), why="The GitHub Workbench and Open from GitHub talk through PyGithub.")
-_WORDPRESS = Need(
-    tools=("nodejs", "wp-playground-cli"),
-    why="Tools > WordPress > Your Sites > Practice Site runs WordPress Playground on "
-    "the bundled Node.js (quill/core/wordpress/workbench_practice.py).",
-)
 _AI = Need(
     ("ai-copilot",),
     ("copilot", "codex"),
@@ -90,21 +84,16 @@ MENU_NEEDS: dict[str, Need] = {
     "&Edit|Clip&board": _NOTHING,
     "&Edit|Replace &Jobs": _NOTHING,
     "&Edit|Selectio&n": _NOTHING,
-    "&Edit|WordPress": _WORDPRESS,
     "&File": Need(
-        ("office-text", "ocr", "math", "github"),
+        ("office-text", "ocr", "math"),
         why="Open reads PDF, Excel and scanned pages (pdfplumber, pypdf, pypdfium2, "
         "openpyxl, Windows OCR); Export as HTML writes equations as MathML "
-        "(latex2mathml, lite guide chapter 3); GitHub Workbench, Clone Repository "
-        "and Manage GitHub Accounts are here too.",
+        "(latex2mathml, lite guide chapter 3).",
     ),
-    "&File|&WordPress": _WORDPRESS,
-    "&File|&WordPress|Send and &Copy": _NOTHING,
     "&File|Scri&be for Documents": Need(
         ("live-dictation",),
         why="Scribe's progress channel is a websocket (websockets, which ships in live-dictation).",
     ),
-    "&GitHub": _GITHUB,
     "&Help": _NOTHING,
     "&Insert": _NOTHING,
     "&Navigate": _NOTHING,
@@ -137,31 +126,11 @@ MENU_NEEDS: dict[str, Need] = {
         "list and offers no other languages (quill/core/spellcheck.py).",
     ),
     "&Tools|Dictionar&y": _NOTHING,
-    "&Tools|Forms": Need(
-        ("office-text",), why="XLSForm import and export read and write Excel (openpyxl)."
-    ),
     "&Tools|Indentin&g": _NOTHING,
     "&Tools|Inline &Notes": _NOTHING,
-    "&Tools|WordPress": _WORDPRESS,
-    "&Tools|WordPress|&Design": _NOTHING,
-    "&Tools|WordPress|&Manage": _NOTHING,
-    "&Tools|WordPress|&Plugin Extras": _NOTHING,
-    "&Tools|WordPress|&Your Sites": _WORDPRESS,
-    "&Tools|WordPress|M&ore Media": Need(
-        ("live-dictation", "audio-files", "mp3"),
-        why="Captions for Video and Transcript for Audio read the recording and "
-        "transcribe it with dictation's engines. Make a Listening Version records "
-        "the page with the Windows voice (SAPI 5 through comtypes, a base "
-        "dependency; Read Aloud's other engines are QUILL's) and makes the MP3 "
-        "with ffmpeg, timing it with ffprobe (Jeff, 2026-11-23). The MP3 carries "
-        "a chapter marker per heading, written with mutagen (mp3): the built "
-        "portable's end-to-end check failed without it.",
-        media=("ffmpeg",),
-    ),
     "&View": Need(
-        ("windows-media", "github"),
-        why="Play Media Here plays through the modern Windows Media engine (winrt); "
-        "GitHub Workbench Mode is here too.",
+        ("windows-media",),
+        why="Play Media Here plays through the modern Windows Media engine (winrt).",
     ),
     "&View|&Problems": _NOTHING,
     "&Window": _NOTHING,

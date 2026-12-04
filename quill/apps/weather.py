@@ -27,10 +27,10 @@ from quill.core.app_features import AppArea, load_app_features
 from quill.core.app_version import describe_version, installed_version
 from quill.core.settings_recovery import announce_later
 from quill.ui.app_shell import AppShellFrame
+from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.main_frame_weather import WeatherMixin
 from quill.ui.startup_launch import append_windows_startup_items, starts_in_tray
-from quill.ui.weather.status_bar import WeatherStatusMixin
 from quill.ui.whats_new import append_whats_new_item
 
 _TITLE = "Quill Weather"
@@ -39,8 +39,8 @@ _TITLE = "Quill Weather"
 #: ships with a major version number (decided 2026-11-28). It once shared a
 #: version line with Quill Radio, but the two update independently (each
 #: resolves its own release asset), so nothing requires the numbers to agree.
-_VERSION = "3.0.0"
-_BUILD = 3  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_VERSION = "3.0.1"
+_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
 _REPO = "Community-Access/quill"
@@ -69,12 +69,7 @@ WEATHER_AREAS: tuple[AppArea, ...] = (
 
 
 class WeatherAppFrame(
-    AppShellFrame,
-    WeatherHomeMixin,
-    WeatherMixin,
-    WeatherOptionsMixin,
-    WeatherStatusMixin,
-    WeatherAiMixin,
+    AppShellFrame, WeatherHomeMixin, WeatherMixin, WeatherOptionsMixin, WeatherAiMixin
 ):
     """A tray-resident window whose job is to keep the alert watch running."""
 
@@ -101,7 +96,6 @@ class WeatherAppFrame(
         self._apply_app_keymap("weather")
         self._build_menu_bar()
         self._build_main_panel()
-        self.frame.Bind(wx.EVT_CHAR_HOOK, self._on_weather_char_hook)
         from quill.apps.weather_commands import register_weather_commands
 
         register_weather_commands(self)
@@ -293,7 +287,11 @@ class WeatherAppFrame(
         weather_first_task.build(self, panel, root)  # FUX-09: first, while no place
         # The weather itself, for a chosen place; every verb is on the menu bar.
         self._build_home(panel, root)
-        self._build_weather_status_bar(panel, root)
+        self._status_text = wx.StaticText(panel, label="Quill Weather")
+        set_accessible_name(self._status_text, "Weather monitoring status")
+        root.Add(self._status_text, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        # Which AI is in use (codex.md decision 19); Enter opens Choose Your AI.
+        self._build_ai_line(panel, root, border=12)
 
         panel.SetSizer(root)
         self._main_panel = panel
@@ -312,12 +310,16 @@ class WeatherAppFrame(
             where = ""
         text = f"Monitoring {'on' if active else 'off'}{where}."
         self._set_status(text)
+        status_ctrl = getattr(self, "_status_text", None)
+        if status_ctrl is not None:
+            status_ctrl.SetLabel(
+                f"Quill Weather -- monitoring is {'on' if active else 'off'}{where}."
+            )
         weather_first_task.refresh(self)  # a first place hides the line (FUX-09)
 
-    def _set_status(self, message: str) -> None:
-        """Keep AppShell's status state, then mirror Weather's rich cells."""
-        super()._set_status(message)
-        self._refresh_weather_status_cells()
+    def _toggle_and_refresh(self) -> None:
+        self.toggle_weather_monitoring()
+        self._refresh_statusbar()
 
     # -- tray -------------------------------------------------------------------
 
