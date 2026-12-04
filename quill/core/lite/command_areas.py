@@ -25,9 +25,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.core.app_launcher import is_app_released
-from quill.core.forms import menu as forms_menu
 from quill.core.lite.commands import _MENU_ORDER, COMMANDS, SUBMENU_SEP, CommandRow
-from quill.core.wordpress import menu as wordpress_menu
 
 __all__ = ["COMMAND_AREA", "MENU_AREA", "area_for", "visible_commands"]
 
@@ -52,10 +50,6 @@ __all__ = ["COMMAND_AREA", "MENU_AREA", "area_for", "visible_commands"]
 
 #: Menus and submenus that belong entirely to one area.
 MENU_AREA: dict[str, str] = {
-    # Every WordPress submenu (File, Format, Edit and Tools > WordPress and the
-    # ones inside them), spelled out by the shared table that builds them.
-    **dict.fromkeys(wordpress_menu.submenu_paths(), "wordpress"),
-    **dict.fromkeys(forms_menu.submenu_paths(), "forms"),  # Tools > Forms (forms/menu.py)
     "F&ormat": "rich_text",
     # Spelled out rather than inherited from the parent: a submenu's rows are
     # looked up by their *own* path, so a submenu left out of this map is a
@@ -98,40 +92,8 @@ MENU_AREA: dict[str, str] = {
 
 #: Individual handlers whose area is not their menu's.
 COMMAND_AREA: dict[str, str] = {
-    "cmd_github_workbench": "",
-    "cmd_github_manage_accounts": "",
-    # GitHub Workbench Mode and its menu (quill/core/github/workbench_menu.py):
-    # wherever the Workbench is, which is every profile.
-    "cmd_github_clone": "",
-    "cmd_toggle_github_workbench": "",
-    "cmd_github_my_github": "",
-    "cmd_github_inbox": "",
-    "cmd_github_my_work": "",
-    "cmd_github_notifications": "",
-    "cmd_github_issues": "",
-    "cmd_github_pulls": "",
-    "cmd_github_actions_runs": "",
-    "cmd_github_releases": "",
-    # GitHub > From This Line (PRD 22.3): wherever GitHub is, all eight. The
-    # Coding area is QUILL's project.* commands and nothing else.
-    "cmd_github_copy_line_link": "",
-    "cmd_github_who_changed_line": "",
-    "cmd_github_open_line_pull": "",
-    "cmd_github_open_line": "",
-    "cmd_github_issue_from_selection": "",
-    "cmd_github_issues_mentioning_file": "",
-    "cmd_github_comment_on_line": "",
-    "cmd_github_open_reference_at_cursor": "",
-    "cmd_github_explore": "",
-    # WordPress rows straight in Insert and View, not in a submenu of their own.
-    **dict.fromkeys(wordpress_menu.direct_handlers(), "wordpress"),
-    # Forms rows straight in File, Insert, View and Format (wordpress.md 17a.10).
-    **dict.fromkeys(forms_menu.direct_handlers(), "forms"),
     # Payments are their own area, off until turned on, as QUILL's Form Payments
     # feature is (UX review item 35: QUILL Lite may never be ahead of QUILL).
-    "cmd_forms_payments_setup": "forms_payments",
-    "cmd_forms_insert_payment": "forms_payments",
-    "cmd_forms_verify_payments": "forms_payments",
     "cmd_scribe_window": "scribe",  # Window > Conversions on This Computer
     "cmd_page_setup": "printing",
     "cmd_print": "printing",
@@ -268,7 +230,7 @@ COMMAND_AREA.update({f"cmd_set_bookmark_{n}": "bookmarks" for n in range(1, 10)}
 
 
 #: An area whose rows also need another area on: Form Payments lives inside Forms.
-_NEEDS: dict[str, str] = {"forms_payments": "forms"}
+_NEEDS: dict[str, str] = {}
 
 
 def area_for(menu: str, handler: str) -> str:
@@ -304,17 +266,11 @@ def visible_commands(is_enabled: Callable[[str], bool]) -> list[CommandRow]:
                 continue  # Form Payments' rows go with Forms, whatever their own switch
         if kind == "sep" and not is_enabled(MENU_AREA.get(menu, "")) and MENU_AREA.get(menu):
             continue
-        if _key.startswith(wordpress_menu.LAYER_PREFIX) and not is_enabled("wordpress"):
-            # The layer's prefix is refused with WordPress off, so a Forms row on it
-            # keeps its menu path and drops a key that would do nothing (UX item 18).
-            row = (menu, _label, "", handler, kind)
         kept.append(row)
     # Two passes, because a submenu's title lives in its parent and its rows do
     # not: the first tidy is what decides whether the submenu has anything left,
     # and only then can a title with nothing behind it be dropped -- which may
     # in turn leave the separator that framed it doubled, hence the second.
-    # Repeated until nothing changes, because submenus nest (File > WordPress >
-    # Blocks): dropping an empty inner title can empty the menu that held it.
     tidied = _tidy(kept)
     while True:
         live = {row[0] for row in tidied}

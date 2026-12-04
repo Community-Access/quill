@@ -130,9 +130,6 @@ _AREA_IN_PROSE: dict[str, str] = {
     "hosted_ai": "AI help",
     "dictation": "dictation",
     "dictionary": "thesaurus",
-    "wordpress": "WordPress",
-    "forms": "Forms",
-    "forms_payments": "Form Payments",
     "coding": "coding",
     "scribe": "Scribe for Documents",
 }

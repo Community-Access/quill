@@ -1,0 +1,393 @@
+"""QuillPress -- a standalone, screen-reader-first WordPress application.
+
+The WordPress and form engines live in ``quill/core/wordpress``,
+``quill/ui/wordpress_*``, ``quill/core/forms`` and ``quill/ui/forms_*``.
+This module owns only the standalone app shell, editor, menu, command palette,
+and host callbacks.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import webbrowser
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import wx
+
+from quill.core.paths import app_data_dir
+from quill.ui.app_shell import AppShellFrame
+from quill.ui.dpi import dip_size
+from quill.ui.forms_commands import FormsCommands
+from quill.ui.hosted_ai_commands import HostedAiMixin
+from quill.ui.palette import CommandPaletteDialog
+from quill.ui.wordpress_commands import WordPressCommands
+from quill.ui.wordpress_media_host import read_clipboard_png
+from quill.ui.wordpress_workbench_window import open_workbench
+
+_TITLE = "QuillPress"
+_VERSION = "1.0.0"
+_BUILD = 1
+_REPO = "Community-Access/quill"
+_IPC_SLOT = "quillpress"
+
+REQUIRED_COMPONENTS: tuple[str, ...] = ()
+OPTIONAL_COMPONENTS: tuple[str, ...] = ()
+
+
+class QuillPressHost:
+    """QuillPress's editor surface, as the shared WordPress commands see it."""
+
+    def __init__(self, app: QuillPressFrame) -> None:
+        self._app = app
+
+    @property
+    def parent(self) -> wx.Frame:
+        return self._app.frame
+
+    def show_modal(self, dialog: Any, label: str) -> int:
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        return int(show_modal_dialog(dialog, label))
+
+    def announce(self, text: str) -> None:
+        self._app._announce(text)
+
+    def run_task(
+        self,
+        name: str,
+        func: Callable[[], Any],
+        on_success: Callable[[Any], None],
+        on_failure: Callable[[BaseException], None],
+    ) -> None:
+        self._app._task_manager.submit(
+            name,
+            func,
+            on_success=lambda _op, result: on_success(result),
+            on_failure=lambda _op, exc: on_failure(exc),
+        )
+
+    def current_path(self) -> Path | None:
+        return self._app.path
+
+    def current_text(self) -> str:
+        return str(self._app.control.GetValue())
+
+    def replace_text(self, text: str) -> None:
+        self._app.control.SetValue(text)
+        self._app.control.SetInsertionPoint(0)
+
+    def insert_text(self, text: str) -> None:
+        self._app.control.WriteText(text)
+
+    def selected_text(self) -> str:
+        return str(self._app.control.GetStringSelection())
+
+    def caret_offset(self) -> int:
+        return int(self._app.control.GetInsertionPoint())
+
+    def go_to_offset(self, offset: int) -> None:
+        self._app.control.SetInsertionPoint(offset)
+        self._app.control.ShowPosition(offset)
+        self._app.control.SetFocus()
+
+    def set_caret(self, offset: int) -> None:
+        self._app.control.SetInsertionPoint(offset)
+
+    def open_path(self, path: Path) -> None:
+        self._app.open_local_path(path)
+
+    def save_current(self) -> bool:
+        return self._app.save_as() if self._app.path is None else self._app.save_local()
+
+    def clipboard_text(self) -> str:
+        if not wx.TheClipboard.Open():
+            return ""
+        try:
+            data = wx.TextDataObject()
+            if not wx.TheClipboard.GetData(data):
+                return ""
+            return str(data.GetText())
+        finally:
+            wx.TheClipboard.Close()
+
+    def set_clipboard_text(self, text: str) -> None:
+        if not wx.TheClipboard.Open():
+            return
+        try:
+            wx.TheClipboard.SetData(wx.TextDataObject(text))
+        finally:
+            wx.TheClipboard.Close()
+
+    def open_in_browser(self, url: str) -> None:
+        webbrowser.open(url)
+
+    def clipboard_image_png(self) -> bytes | None:
+        return read_clipboard_png()
+
+    def ai_describe_image(
+        self,
+        path: Path,
+        question: str,
+        on_done: Callable[[str], None],
+        on_error: Callable[[str], None],
+    ) -> bool:
+        from quill.ui.wordpress_media_host import ask_editor_ai
+
+        return ask_editor_ai(self._app, path, question, on_done, on_error)
+
+    def ai_editor(self) -> Any:
+        return self._app
+
+    def start_repeating(self, seconds: float, callback: Callable[[], None]) -> Callable[[], None]:
+        timer = wx.CallLater(int(seconds * 1000), callback)
+        return timer.Stop
+
+
+class QuillPressFrame(AppShellFrame, HostedAiMixin):
+    """The standalone QuillPress editor and WordPress command shell."""
+
+    def __init__(self, *, safe_mode: bool = False) -> None:
+        self._init_app_shell(
+            _TITLE,
+            safe_mode=safe_mode,
+            size=dip_size(None, 980, 720),
+            app_id="quillpress",
+        )
+        self.path: Path | None = None
+        panel = wx.Panel(self.frame)
+        panel.SetName("QuillPress editor")
+        self.control = wx.TextCtrl(
+            panel,
+            value="",
+            style=wx.TE_MULTILINE | wx.TE_RICH2 | wx.TE_PROCESS_TAB,
+        )
+        self.control.SetName("Document")
+        self.control.SetHelpText(
+            "WordPress post or page text. QuillPress keeps a local copy until Publish is chosen."
+        )
+
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(self.control, 1, wx.EXPAND)
+        panel.SetSizer(root)
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(panel, 1, wx.EXPAND)
+        self.frame.SetSizer(outer)
+
+        self.control.Bind(wx.EVT_TEXT, lambda _e: self._set_status("Document modified"))
+        self.control.SetInsertionPoint(0)
+
+        self._host = QuillPressHost(self)
+        data_dir = app_data_dir()
+        self._wordpress_commands = WordPressCommands(
+            self._host, data_dir=data_dir, opener=self.open_in_browser
+        )
+        self._forms_commands = FormsCommands(self._host)
+
+        self._build_menu()
+        self._register_commands()
+        self.control.SetFocus()
+
+    def _binding_for(self, command_id: str) -> str:
+        return str(getattr(self.keymap, command_id, "") or "")
+
+    def _build_menu(self) -> None:
+        menu_bar = wx.MenuBar()
+
+        file_menu = wx.Menu()
+        rows = (
+            ("&New Post...\tCtrl+N", self._wordpress_commands.cmd_new_post),
+            ("New &Page...", self._wordpress_commands.cmd_new_page),
+            ("&Open Page or Post...\tCtrl+O", self._wordpress_commands.cmd_open),
+            ("&Save Local As...\tCtrl+S", self.save_as),
+            ("Save Draft to &Site", self._wordpress_commands.cmd_save_draft),
+            ("&Publish or Update...", self._wordpress_commands.cmd_publish),
+            ("&Schedule Publish...", self._wordpress_commands.cmd_schedule),
+            ("&WordPress Workbench...", self.open_workbench),
+            ("E&xit\tCtrl+Q", self.exit_app),
+        )
+        for label, handler in rows:
+            item = file_menu.Append(wx.ID_ANY, label)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
+        menu_bar.Append(file_menu, "&File")
+
+        wordpress_menu = wx.Menu()
+        wp_rows = (
+            ("&Connect a Site...", self._wordpress_commands.cmd_connect),
+            ("&Switch Site...", self._wordpress_commands.cmd_switch_site),
+            ("&Media Library...", self._wordpress_commands.cmd_media_library),
+            ("Properties...", self._wordpress_commands.cmd_properties),
+            ("Previous &Versions...", self._wordpress_commands.cmd_versions),
+        )
+        for label, handler in wp_rows:
+            item = wordpress_menu.Append(wx.ID_ANY, label)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
+        menu_bar.Append(wordpress_menu, "&WordPress")
+
+        forms_menu = wx.Menu()
+        for label, handler in (
+            ("New &Form...", self._forms_commands.cmd_new_form),
+            ("Check This &Form...", self._forms_commands.cmd_check),
+            ("&Fill It In Yourself...", self._forms_commands.cmd_fill_in),
+            ("Form &Properties...", self._forms_commands.cmd_properties),
+        ):
+            item = forms_menu.Append(wx.ID_ANY, label)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
+        menu_bar.Append(forms_menu, "&Forms")
+
+        view_menu = wx.Menu()
+        palette = view_menu.Append(wx.ID_ANY, "Command &Palette...\tCtrl+Shift+P")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_palette(), palette)
+        menu_bar.Append(view_menu, "&View")
+
+        ai_menu = wx.Menu()
+        ask = ai_menu.Append(wx.ID_ANY, "Ask About This &Document...\tCtrl+Alt+Z")
+        choose = ai_menu.Append(wx.ID_ANY, "Choose Your &AI...\tCtrl+4")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.cmd_ai_ask_document(), ask)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.cmd_ai_choose(), choose)
+        menu_bar.Append(ai_menu, "&AI")
+
+        help_menu = wx.Menu()
+        guide = help_menu.Append(wx.ID_ANY, "QuillPress &Guide")
+        about = help_menu.Append(wx.ID_ABOUT, "&About...")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_guide(), guide)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.show_about(), about)
+        menu_bar.Append(help_menu, "&Help")
+
+        self.frame.SetMenuBar(menu_bar)
+
+    def _register_commands(self) -> None:
+        for command_id, title, handler in (
+            ("wordpress.workbench", "Open WordPress Workbench", self.open_workbench),
+            ("wordpress.connect", "Connect a WordPress Site", self._wordpress_commands.cmd_connect),
+            ("wordpress.new_post", "New WordPress Post", self._wordpress_commands.cmd_new_post),
+            ("wordpress.open", "Open WordPress Page or Post", self._wordpress_commands.cmd_open),
+            (
+                "wordpress.publish",
+                "Publish or Update WordPress Page",
+                self._wordpress_commands.cmd_publish,
+            ),
+            (
+                "wordpress.media",
+                "Open WordPress Media Library",
+                self._wordpress_commands.cmd_media_library,
+            ),
+            ("forms.new", "New Form", self._forms_commands.cmd_new_form),
+            ("forms.check", "Check This Form", self._forms_commands.cmd_check),
+            ("press.palette", "Command Palette", self.open_palette),
+            ("press.save_as", "Save Local As", self.save_as),
+        ):
+            self.commands.try_register(command_id, title, handler, feature_id="core.wordpress")
+
+    def open_palette(self) -> None:
+        dialog = CommandPaletteDialog(
+            self.frame,
+            self.commands,
+            feature_manager=self.features,
+            announce_fn=self._announce,
+            binding_for=self._binding_for,
+        )
+        dialog.dialog.ShowModal()
+
+    def open_workbench(self) -> None:
+        open_workbench(
+            self._wordpress_commands,
+            announce=self._announce,
+            safe_mode=bool(self._safe_mode),
+            data_dir=app_data_dir(),
+        )
+
+    def open_local_path(self, path: Path) -> None:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            self._show_message_box(str(exc), "Open")
+            return
+        self.control.SetValue(text)
+        self.control.SetInsertionPoint(0)
+        self.path = path
+        self._set_status(f"Opened {path.name}")
+
+    def save_local(self) -> bool:
+        if self.path is None:
+            return self.save_as()
+        try:
+            self.path.write_text(self.control.GetValue(), encoding="utf-8")
+            self._set_status(f"Saved {self.path.name}")
+            return True
+        except OSError as exc:
+            self._show_message_box(str(exc), "Save")
+            return False
+
+    def save_as(self) -> bool:
+        dialog = wx.FileDialog(
+            self.frame,
+            message="Save As",
+            wildcard=(
+                "Markdown (*.md)|*.md|HTML (*.html)|*.html|Text (*.txt)|*.txt|All files (*.*)|*.*"
+            ),
+            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+        )
+        if dialog.ShowModal() != wx.ID_OK:
+            dialog.Destroy()
+            return False
+        path = Path(dialog.GetPath())
+        dialog.Destroy()
+        self.path = path
+        return self.save_local()
+
+    def open_guide(self) -> None:
+        webbrowser.open("https://community-access.github.io/quill/docs/wordpress-forms-guide.html")
+
+    def open_in_browser(self, url: str) -> None:
+        webbrowser.open(url)
+
+    def show_about(self) -> None:
+        self._show_message_box(
+            f"QuillPress\nVersion {_VERSION} build {_BUILD}",
+            "About QuillPress",
+        )
+
+    def exit_app(self) -> None:
+        self.frame.Close(force=True)
+
+    def _ai_parent(self) -> wx.Frame:
+        return self.frame
+
+    def _ai_control(self) -> wx.TextCtrl:
+        return self.control
+
+    def _ai_host(self) -> Any:
+        return self
+
+    def _ai_switch_route(self) -> str:
+        return "AI menu, Choose Your AI"
+
+
+def main() -> int:
+    from quill.core.data_location import apply_pending_at_launch
+
+    apply_pending_at_launch()
+    from quill.core.ipc import release_primary_instance, try_claim_primary_instance
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+    from quill.stability.safe_mode import should_enable_safe_mode
+
+    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
+    if not try_claim_primary_instance(slot=_IPC_SLOT):
+        return 0
+    enable_dpi_awareness()
+    app = wx.App()
+    frame = QuillPressFrame(safe_mode=safe_mode)
+    frame.frame.Show()
+    frame.frame.Raise()
+    try:
+        app.MainLoop()
+    finally:
+        release_primary_instance(slot=_IPC_SLOT)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

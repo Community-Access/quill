@@ -28,14 +28,7 @@ Two tracks, and they answer the two questions this product exists for:
   dictation is the other way in that has no sighted equivalent for somebody
   who would rather speak than type.
 
-A third track, WordPress (2026-11-04), is for somebody who looks after a
-site, and only them. It is the same seven lessons QUILL has, written once in
-:mod:`quill.core.tutorials.wordpress_lessons`, because QUILL Lite reaches the
-same WordPress commands from the same table and may never be ahead of QUILL or
-behind it. For the same reason it has QUILL's first-week path for a new site
-owner, its Workbench lessons on the Practice Site and Break It on Purpose
-(WP-R-049): QUILL Lite opens the same WordPress Workbench, so it teaches it. A
-fourth, Forms (2026-11-04), is the same seven Forms lessons QUILL has, from
+A Forms track (2026-11-04), is the same seven Forms lessons QUILL has, from
 :mod:`quill.core.tutorials.forms_lessons`, for the same reason.
 
 What is deliberately not here: a tour of everything. The menus, the command
@@ -45,24 +38,10 @@ keyboard reference is a keyboard reference with extra words (bad.md P3.2).
 
 from __future__ import annotations
 
-from quill.core.forms.menu import lite_handler as forms_handler
 from quill.core.lite.tutorials import first_documents, working_in_it
 from quill.core.tutorials.coding_lessons import CODING_TRACK, coding_lessons
 from quill.core.tutorials.dictation_lessons import dictation_lessons
-from quill.core.tutorials.forms_lessons import forms_lessons
 from quill.core.tutorials.model import Track, TutorialSet, build
-from quill.core.tutorials.wordpress_break_it_lessons import BREAK_TRACK, break_it_lessons
-from quill.core.tutorials.wordpress_first_week import FIRST_WEEK_TRACK, first_week_lessons
-from quill.core.tutorials.wordpress_lessons import wordpress_lessons
-from quill.core.tutorials.wordpress_practice_lessons import (
-    PRACTICE_TRACK,
-    for_lite,
-    practice_lessons,
-)
-from quill.core.tutorials.wordpress_practice_more import more_practice_lessons
-from quill.core.tutorials.wordpress_practice_sites import site_practice_lessons
-from quill.core.tutorials.wordpress_site_care_lessons import site_care_lessons
-from quill.core.wordpress.menu import lite_handler
 
 #: QUILL Lite's tracks, in teaching order.
 TRACKS: tuple[Track, ...] = (
@@ -80,24 +59,6 @@ TRACKS: tuple[Track, ...] = (
         "way back to where you were, skim something long, fix spelling without "
         "a red squiggle, ask a question about the document in front of you, and "
         "write by talking or transcribe a recording.",
-    ),
-    Track(
-        "wordpress",
-        "WordPress",
-        "If you look after a WordPress site: connect it, write and publish a "
-        "post, fix a page you found by its address, pictures with alternative "
-        "text, the check before you publish, earlier versions, and comments.",
-    ),
-    # The same first week, Practice Site and Break It tracks as QUILL's (WP-R-049).
-    FIRST_WEEK_TRACK,
-    PRACTICE_TRACK,
-    BREAK_TRACK,
-    Track(
-        "forms",
-        "Forms",
-        "Start a form from a template, add questions and a rule, check it, "
-        "fill it in yourself, save it in large print or braille, and publish it "
-        "to your site and read the responses.",
     ),
     # The Developer profile's lesson; shown only while Coding is on.
     CODING_TRACK,
@@ -120,35 +81,6 @@ CATALOGUE: TutorialSet = build(
         },
         track="working-in-it",
         surfaces=("QUILL Lite",),
-    ),
-    # The seven 2026-11-04 WordPress lessons, the same as QUILL's.
-    wordpress_lessons(
-        lambda name: lite_handler(f"wordpress.{name}"),
-        save="cmd_save",
-        track="wordpress",
-        surfaces=("QUILL Lite",),
-        app="QUILL Lite",
-    ),
-    # QUILL's first week, Practice Site and Break It lessons (WP-R-049).
-    first_week_lessons(
-        lambda name: lite_handler(f"wordpress.{name}"),
-        surfaces=("QUILL Lite",),
-        app="QUILL Lite",
-    ),
-    for_lite(
-        practice_lessons()
-        + site_care_lessons()
-        + more_practice_lessons()
-        + site_practice_lessons()
-        + break_it_lessons()
-    ),
-    # The seven 2026-11-04 Forms lessons, the same as QUILL's.
-    forms_lessons(
-        lambda name: forms_handler(f"forms.{name}"),
-        save="cmd_save",
-        track="forms",
-        surfaces=("QUILL Lite",),
-        app="QUILL Lite",
     ),
     coding_lessons(
         {
