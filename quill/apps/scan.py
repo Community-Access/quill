@@ -100,16 +100,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("working", "Save &working image copy...", self.export_working),
-                    (
-                        "scribe_page",
-                        "Convert page &image with Scribe for Documents...",
-                        lambda: self.convert_with_scribe(True),
-                    ),
-                    (
-                        "scribe_file",
-                        "Convert saved &file with Scribe for Documents...",
-                        lambda: self.convert_with_scribe(False),
-                    ),
+                    *self.scribe_file_commands(),
                     ("exit", "E&xit", self.Close),
                 ],
             ),

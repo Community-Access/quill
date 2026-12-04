@@ -27,6 +27,20 @@ class ScanScribeHost(AppScribeHost):
 class ScanScribeMixin(AppScribeMixin):
     scribe_app_name = "QUILL Scan"
 
+    def scribe_file_commands(self):
+        return [
+            (
+                "scribe_page",
+                "Convert page &image with Scribe for Documents...",
+                lambda: self.convert_with_scribe(True),
+            ),
+            (
+                "scribe_file",
+                "Convert saved &file with Scribe for Documents...",
+                lambda: self.convert_with_scribe(False),
+            ),
+        ]
+
     def _scribe_make_host(self):
         return ScanScribeHost(self, self.scribe_app_name)
 
