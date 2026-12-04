@@ -13,6 +13,7 @@ import wx.adv
 
 from quill import get_short_version
 from quill.apps.scan_book import BookCommands
+from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_ocr_settings import edit_preferences
@@ -34,7 +35,9 @@ from quill.ui.native_status_bar import native_status_text, sync_native_status_ba
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(BookCommands, ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
+class ScanWindow(
+    FeederCommands, BookCommands, ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame
+):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
@@ -63,7 +66,8 @@ class ScanWindow(BookCommands, ScanInbox, ScanPageActions, GetTesseractMixin, wx
         layout.Add(wx.StaticText(panel, label="&Flatbed scanner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
-            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan."
+            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan. "
+            "Use Scan from feeder for advertised automatic sources."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
@@ -114,6 +118,7 @@ class ScanWindow(BookCommands, ScanInbox, ScanPageActions, GetTesseractMixin, wx
                     ("ocr", "&OCR settings...", self.configure_ocr),
                     *self.inbox_commands(),
                     *self.book_commands(),
+                    ("feeder", "Scan from feeder...", self.choose_feeder),
                     ("check", "Chec&k this page...", self.check_page),
                     ("left", "Rotate working copy left", lambda: self.turn_page("left")),
                     ("right", "Rotate working copy right", lambda: self.turn_page("right")),
@@ -197,6 +202,7 @@ class ScanWindow(BookCommands, ScanInbox, ScanPageActions, GetTesseractMixin, wx
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),
+            "feeder": not self.busy,
             "book": not self.busy,
             "preset_run": not self.busy,
             "preset_save": selected and not self.busy,

@@ -86,6 +86,7 @@
   "quill/apps/scan_book.py::BookCommands.choose_preset_name::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.TextEntryDialog": "native",
+  "quill/apps/scan_feeder.py::FeederCommands.choose_feeder.found::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_inbox.py::ScanInbox.batch_ocr::wx.MultiChoiceDialog": "native",
   "quill/apps/scan_inbox.py::ScanInbox.import_images::wx.FileDialog": "native",
   "quill/apps/scan_inbox.py::ScanInbox.inbox_review::wx.SingleChoiceDialog": "native",
