@@ -22,7 +22,6 @@ from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError, ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
-from quill.io.scanning.document import ScanPage
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.recognition import recognize as recognize_tesseract
@@ -313,19 +312,7 @@ class ScanWindow(
 
         self.worker(discover_flatbeds, found)
 
-    def confirm_discard(self):
-        return (
-            not self.unsaved
-            or show_message_box(
-                "Discard unsaved changes? Save a session or export the pages you want to keep.",
-                "QUILL Scan",
-                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-                self,
-            )
-            == wx.YES
-        )
-
-    def scan(self, recognize, book=False):
+    def scan(self, recognize, book=False, replace_page=None):
         index = self.scanners.GetSelection()
         if self.busy or index == wx.NOT_FOUND:
             return
@@ -334,7 +321,9 @@ class ScanWindow(
         try:
             self.handle = start_flatbed(
                 *self.devices[index][1:],
-                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize, book),
+                lambda page, issue: wx.CallAfter(
+                    self.acquired, page, issue, recognize, book, replace_page
+                ),
             )
         except Exception:
             self.finish("Could not start scanning. Refresh scanners and try again.")
@@ -365,7 +354,7 @@ class ScanWindow(
         self.busy = False
         self.say(message)
 
-    def acquired(self, page, issue, recognize, book=False):
+    def acquired(self, page, issue, recognize, book=False, replace_page=None):
         if self.closed:
             return
         self.handle = None
@@ -373,7 +362,7 @@ class ScanWindow(
             self.finish(issue)
             return
         self.say("Acquisition ended. Saving image.")
-        record = ScanPage(Path(self.storage.name) / f"page-{len(self.pages) + 1}.png")
+        record = self.new_capture_record()
 
         def spool():
             with atomic_output(record.image, require_nonempty=True) as dest:
@@ -382,6 +371,9 @@ class ScanWindow(
         def saved(result):
             if result.exception():
                 self.finish("Could not store the new image. Check available disk space.")
+                return
+            if replace_page is not None:
+                self.complete_rescan(replace_page, record, issue)
                 return
             self.pages.append(record)
             self.page_list.Append(f"Page {len(self.pages)}")
@@ -396,7 +388,7 @@ class ScanWindow(
         self.worker(spool, saved)
 
     def read_working_page(self, record, turns, prefs, stop):
-        with working_image(record.image, turns) as source:
+        with working_image(record.working_source, turns) as source:
             if prefs.engine == "Tesseract":
                 return recognize_tesseract(source, prefs, stop)
             return ocr_image(source)
