@@ -12,6 +12,7 @@ import wx
 import wx.adv
 
 from quill import get_short_version
+from quill.apps.scan_book import BookCommands
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_ocr_settings import edit_preferences
@@ -33,7 +34,7 @@ from quill.ui.native_status_bar import native_status_text, sync_native_status_ba
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
+class ScanWindow(BookCommands, ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
@@ -69,7 +70,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
             "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
-            "Open Batch Inbox page review for OCR states."
+            "Open Batch Inbox page review for OCR states. Ctrl+F searches all page editors."
             " File > Safe copy to share reviews redactions and optional accessibility text."
         )
         self.page_list.Bind(
@@ -112,6 +113,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
                     ("ocr", "&OCR settings...", self.configure_ocr),
                     *self.inbox_commands(),
+                    *self.book_commands(),
                     ("check", "Chec&k this page...", self.check_page),
                     ("left", "Rotate working copy left", lambda: self.turn_page("left")),
                     ("right", "Rotate working copy right", lambda: self.turn_page("right")),
@@ -195,6 +197,11 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),
+            "book": not self.busy,
+            "preset_run": not self.busy,
+            "preset_save": selected and not self.busy,
+            "find_back": self.find_origin is not None and not self.busy,
+            "find_pages": bool(self.pages) and not self.busy,
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
             "refresh": not self.busy,
@@ -312,7 +319,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
             == wx.YES
         )
 
-    def scan(self, recognize):
+    def scan(self, recognize, book=False):
         index = self.scanners.GetSelection()
         if self.busy or index == wx.NOT_FOUND:
             return
@@ -321,7 +328,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         try:
             self.handle = start_flatbed(
                 *self.devices[index][1:],
-                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize),
+                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize, book),
             )
         except Exception:
             self.finish("Could not start scanning. Refresh scanners and try again.")
@@ -352,7 +359,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         self.busy = False
         self.say(message)
 
-    def acquired(self, page, issue, recognize):
+    def acquired(self, page, issue, recognize, book=False):
         if self.closed:
             return
         self.handle = None
@@ -378,7 +385,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
             if not recognize or issue:
                 self.finish((issue + " Page retained.").strip() if issue else "Page image ready.")
                 return
-            self.recognize_page(record)
+            self.recognize_page(record, book=book)
 
         self.worker(spool, saved)
 
@@ -388,12 +395,15 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
                 return recognize_tesseract(source, prefs, stop)
             return ocr_image(source)
 
-    def recognize_page(self, record, retry=False):
+    def recognize_page(self, record, retry=False, book=False):
         self.busy = True
         stop = self.ocr_cancel = Event()
         prefs, turns = self.ocr, record.turns
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
-        self.say(f"Recognizing page {number} with {prefs.engine}. Escape cancels.")
+        self.say(
+            ("Page stored. Safe to turn the book page. " if book else "")
+            + f"Recognizing page {number} with {prefs.engine}. Escape cancels."
+        )
 
         def recognized(result):
             if self.ocr_cancel is not stop:
