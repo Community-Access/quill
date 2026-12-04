@@ -1,7 +1,9 @@
 """Native move/undo and explicit session-order verification using synthetic pages."""
 
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import wx
@@ -44,6 +46,60 @@ class AssemblyWorkflow(unittest.TestCase):
             f.ProcessCommand(f.commands["undo_move"].GetId())
             self.assertEqual([p.original for p in f.pages], ["0", "1", "2"])
             self.assertEqual(f.current.original, "1")
+
+            def idle():
+                end = time.monotonic() + 6
+                while f.busy and time.monotonic() < end:
+                    wx.Yield()
+                    time.sleep(0.01)
+                self.assertFalse(f.busy)
+
+            page = f.current
+            original = page.image.read_bytes()
+            source = root / "new.png"
+            Image.new("RGB", (9, 3), "pink").save(source)
+            with (
+                patch("quill.apps.scan_assembly.show_modal_dialog", return_value=wx.ID_OK),
+                patch.object(wx.FileDialog, "GetPath", return_value=str(source)),
+            ):
+                f.ProcessCommand(f.commands["insert_page"].GetId())
+                idle()
+                self.assertEqual(f.pages.index(f.current), 1)
+                f.ProcessCommand(f.commands["undo_move"].GetId())
+                self.assertIs(f.current, page)
+                f.ProcessCommand(f.commands["replace_page"].GetId())
+                idle()
+            self.assertEqual(page.image.read_bytes(), original)
+            self.assertEqual(page.working_source.read_bytes(), source.read_bytes())
+            self.assertEqual(page.corrected, "Edited 1")
+            f.devices = [("Test", "test", "flatbed")]
+            f.scanners.SetItems(["Test"])
+            f.scanners.SetSelection(0)
+            f.update()
+
+            def acquire(device, source_id, callback):
+                callback(SimpleNamespace(to_png=lambda: source.read_bytes()), "")
+                return SimpleNamespace(cancel=lambda: None)
+
+            with (
+                patch("quill.apps.scan_assembly.show_message_box", return_value=wx.YES),
+                patch("quill.apps.scan.start_flatbed", side_effect=acquire),
+            ):
+                f.ProcessCommand(f.commands["rescan_page"].GetId())
+                idle()
+                f.ProcessCommand(f.commands["remove_page"].GetId())
+                self.assertNotIn(page, f.pages)
+                f.ProcessCommand(f.commands["undo_move"].GetId())
+                self.assertIs(f.current, page)
+            path = root / "with-replacement.qscan"
+            write_session(path, f.pages, 1)
+            unpack = root / "unpack"
+            unpack.mkdir()
+            opened, index = read_session(path, unpack)
+            self.assertEqual(opened[index].page_id, page.page_id)
+            self.assertEqual(opened[index].image.read_bytes(), original)
+            self.assertEqual(opened[index].working_source.read_bytes(), source.read_bytes())
+            self.assertEqual(opened[index].corrected, "Edited 1")
         finally:
             f.unsaved = False
             f.Close()
