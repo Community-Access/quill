@@ -14,15 +14,17 @@ import wx.adv
 from quill import get_short_version
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_ocr_settings import edit_preferences
+from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
-from quill.io.ocr import ocr_image
+from quill.io.ocr import OcrUnavailableError, ocr_image
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.recognition import recognize as recognize_tesseract
 from quill.io.scanning.session import read_session, write_session
+from quill.io.scanning.working_page import working_image
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.ui import app_context_help, menu_palette
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
@@ -30,7 +32,7 @@ from quill.ui.native_status_bar import native_status_text, sync_native_status_ba
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(GetTesseractMixin, wx.Frame):
+class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
@@ -65,7 +67,7 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
-            "Arrow to a page. Press Tab to read and edit its text. Edits stay with the page."
+            "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit."
         )
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
@@ -92,7 +94,8 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                     ("open", "&Open scan session...\tCtrl+O", lambda: self.session(False)),
                     ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
-                    ("image", "Save page &image...", lambda: self.save(True)),
+                    ("image", "Save &original page image...", lambda: self.save(True)),
+                    ("working", "Save &working image copy...", self.export_working),
                     ("exit", "E&xit", self.Close),
                 ],
             ),
@@ -104,7 +107,18 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
                     ("ocr", "&OCR settings...", self.configure_ocr),
-                    ("retry", "Recognize current &page", lambda: self.recognize_page(self.current)),
+                    ("check", "Chec&k this page...", self.check_page),
+                    ("left", "Rotate working copy left", lambda: self.turn_page("left")),
+                    ("right", "Rotate working copy right", lambda: self.turn_page("right")),
+                    ("half", "Rotate working copy 180 degrees", lambda: self.turn_page("half")),
+                    ("undo", "Undo working rotation", lambda: self.turn_page("undo")),
+                    ("reset", "Reset working orientation", lambda: self.turn_page("reset")),
+                    ("review", "Review and replace with retry text...", self.review_retry),
+                    (
+                        "retry",
+                        "Recognize current &page",
+                        lambda: self.recognize_page(self.current, retry=True),
+                    ),
                     ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
                     ("cancel", "S&top scan\tEsc", self.cancel),
                 ],
@@ -185,7 +199,15 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
             "raw": selected and not self.busy,
             "get_ocr": not self.busy,
             "ocr": not self.busy,
-            "retry": self.current is not None and not self.current.original and not self.busy,
+            **dict.fromkeys(
+                ("check", "left", "right", "half", "working", "retry"),
+                self.current is not None and not self.busy,
+            ),
+            "undo": bool(self.current and self.current.history) and not self.busy,
+            "reset": bool(self.current and self.current.turns) and not self.busy,
+            "review": self.current is not None
+            and self.current.candidate is not None
+            and not self.busy,
             "cancel": self.handle is not None or self.ocr_cancel is not None,
         }
         for key, value in enabled.items():
@@ -354,21 +376,46 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
 
         self.worker(spool, saved)
 
-    def recognize_page(self, record):
+    def recognize_page(self, record, retry=False):
         self.busy = True
+        stop = self.ocr_cancel = Event()
+        prefs, turns = self.ocr, record.turns
+        number = next(i for i, p in enumerate(self.pages, 1) if p is record)
+        self.say(f"Recognizing page {number} with {prefs.engine}. Escape cancels.")
+
+        def run():
+            with working_image(record.image, turns) as source:
+                if prefs.engine == "Tesseract":
+                    return recognize_tesseract(source, prefs, stop)
+                return ocr_image(source)
 
         def recognized(result):
+            if self.ocr_cancel is not stop:
+                return
             self.ocr_cancel = None
-            if isinstance(result.exception(), RecognitionError):
-                self.finish(f"Image retained. {result.exception()}")
+            if stop.is_set() or not any(p is record for p in self.pages) or turns != record.turns:
+                self.finish(f"Page {number} recognition cancelled. Text retained.")
                 return
             if result.exception():
-                self.finish(
-                    "Image retained. Recognition failed. Check installed Windows OCR languages."
+                issue = result.exception()
+                record.problem = (
+                    str(issue)
+                    if isinstance(issue, (RecognitionError, OcrUnavailableError))
+                    else "Recognition failed. Check the image and installed OCR languages."
                 )
+                self.unsaved = True
+                self.finish(f"Page {number}. Image retained. {record.problem}")
                 return
             self.unsaved = True
+            record.problem = ""
             text = result.result().text
+            if retry:
+                record.attempted = True
+                record.candidate = text
+                self.finish(
+                    f"Page {number} retry ready. Choose Review and replace with retry text."
+                )
+                return
             record.recognize(text)
             if self.current is record and not record.edited:
                 selection = self.editor.GetSelection()
@@ -376,15 +423,7 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 self.editor.SetSelection(*selection)
             self.finish("Page ready to read." if text else "Image retained. No text recognized.")
 
-        if self.ocr.engine == "Tesseract":
-            self.ocr_cancel = Event()
-            self.say(f"Image retained. Recognizing with Tesseract, language {self.ocr.language}.")
-            self.worker(
-                lambda: recognize_tesseract(record.image, self.ocr, self.ocr_cancel), recognized
-            )
-            return
-        self.say("Image retained. Recognizing with Windows OCR, system language.")
-        self.worker(lambda: ocr_image(record.image), recognized)
+        self.worker(run, recognized)
 
     def save(self, image):
         kind = "PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt"

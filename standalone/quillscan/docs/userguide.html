@@ -441,6 +441,34 @@ href="https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606">UB
 Mannheim installer release</a> · <a
 href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
 engine license</a>.</p>
+<h2 id="check-and-correct-a-page">Check and correct a page</h2>
+<p>Select a page, then choose <strong>Scan &gt; Check this page</strong>
+for working dimensions, rotation relative to the original, and the last
+OCR result. Sparse text or uniform brightness can warrant review even
+when a page is valid. These checks cannot establish that all content was
+captured.</p>
+<p>Use the Scan menu or command palette to rotate left, right, or 180
+degrees. Undo steps back through the last 64 changes. Reset restores the
+original orientation. Choose <strong>Recognize current page</strong> to
+retry on the working image. Switch pages or continue editing while it
+runs. Escape discards the pending result. <strong>Review and replace
+with retry text</strong> lets you read the result and choose Yes to
+replace the current editor text. No keeps your edits. Save the session
+to keep the orientation, undo history, original text, editor text and
+retry result.</p>
+<p><strong>File &gt; Save original page image</strong> exports the
+acquired PNG. <strong>Save working image copy</strong> exports the
+orientation you chose. To inspect it in another local application, open
+the saved copy there.</p>
+<p>Page checks, rotation, local OCR and saving or opening a working copy
+require no API key and upload nothing. Scan does not submit picture
+questions or edits. If you choose an optional AI picture action in a
+receiving application, it requires a billing-enabled API key for a
+supported image-capable provider. API usage is billed separately. Before
+sending, review the actual selected image pixels, approved crop,
+flattened redaction or image pair, and confirm the named provider and
+payload. OCR text alone cannot represent the image in that request.
+Declining leaves the picture on your computer.</p>
 </main>
 </body>
 </html>

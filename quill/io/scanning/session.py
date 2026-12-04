@@ -24,6 +24,11 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "corrected": p.corrected,
             "selection": p.selection,
             "edited": p.edited,
+            "turns": p.turns,
+            "history": p.history,
+            "candidate": p.candidate,
+            "attempted": p.attempted,
+            "problem": p.problem,
         }
         for p in pages
     ]
@@ -108,7 +113,32 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     raise ValueError("Image size limit exceeded")
                 output.write(header)
                 shutil.copyfileobj(source, output)
+            turns, history = row.get("turns", 0), row.get("history", [])
+            candidate = row.get("candidate")
+            attempted, problem = row.get("attempted", bool(original)), row.get("problem", "")
+            if (
+                type(turns) is not int
+                or turns not in range(4)
+                or not isinstance(history, list)
+                or len(history) > 64
+                or any(type(i) is not int or i not in range(4) for i in history)
+                or (candidate is not None and not isinstance(candidate, str))
+                or type(attempted) is not bool
+                or not isinstance(problem, str)
+            ):
+                raise ValueError("Invalid working page metadata")
             pages.append(
-                ScanPage(target, original, corrected, tuple(selection), bool(row.get("edited")))
+                ScanPage(
+                    target,
+                    original,
+                    corrected,
+                    tuple(selection),
+                    bool(row.get("edited")),
+                    turns,
+                    tuple(history),
+                    candidate,
+                    attempted,
+                    problem,
+                )
             )
         return pages, current
