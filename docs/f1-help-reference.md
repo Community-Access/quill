@@ -1307,11 +1307,15 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 **Folder Podcast Feed.** One folder of finished audio treated as a whole show: name it, describe it, say where the audio will live online, and give any episode its own title or description. Write feed.rss builds the feed with every episode; everything here is local files -- uploading is your server's business.
 
+**Inspect video frame.** Enter a time in seconds. Studio extracts one video frame and opens it in Inspector.
+
 **Live broadcast.** The show on air: its status, the now-playing title, Mute everything public (listeners hear silence at once) and Stop broadcasting. Closing this window hides it.
 
 **Make a YouTube video from a picture and sound.** Choose a picture and a sound file, the shape of the video, and optionally a slow zoom, a sound wave and chapters from the recording's markers. The sound is used exactly as it is. The video and its YouTube title and description are saved beside the sound.
 
-**Make a picture with AI.** Describe the picture you want, choose its shape and press Make the picture. Then ask for changes in words and press it again; every version is kept with a description from a separate look by your vision model. Every request is approved first.
+**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. Make another from text sends the instructions.
+
+**Picture alternative text.** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Play Queue.** The books lined up to play in order. Add a book, jump to the next one, remove or clear entries -- Delete on the list removes the highlighted row. The current book is marked in words, and a row whose file has moved says missing rather than failing silently.
 
@@ -1339,13 +1343,15 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 **Rename.** The document's new title in your Scribe account.
 
+**Review temporary screenshot.** Choose Discard, Keep or Retake after reviewing the temporary desktop screenshot.
+
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
 
 **Screen reader in the stream.** Confirm putting your screen reader's speech in the stream: listeners hear everything it says while you are live.
 
 **Screen reader speech.** Confirm putting your screen reader's speech in the recording: everything it says while you record will be in the file.
 
-**Screenshot Inspector.** Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
+**Screenshot Inspector.** Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed descriptions or Edit a copy to crop or flatten a redaction. Open the exported file before asking questions about the edited pixels. Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
 
 **Screenshot editing and evidence.** Edit a copy of your screenshot. Choose a plain-language action and a named area, then Add edit. Undo and Redo preserve the original. Find text to select offers recognized text as an anchor. More options reveals specialist geometry, layers, comparison and evidence exports. Review the edited result before sharing.
 
@@ -1609,6 +1615,7 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.question`: Ask about this exact screenshot. Follow-ups include the prior conversation and the same image; they do not capture a new screen.
 - `self.automatic`: Off by default. Enabling requires explicit approval to send future user-triggered screenshots to the approved AI connection. AI Off and Safe Mode override it.
 - `close`: Close the inspector and cancel unsent chat work. A request already sent to an AI provider may still finish.
+- `frame_button`: Choose a numbered still to inspect at full resolution.
 #### ScreenshotControlDialog (`quill/ui/studio_capture_controls.py`)
 
 - `self.search`: Filter the selected application's real UIA controls. No AI is used.
@@ -1727,13 +1734,12 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.input_mute`: Silence the selected input for every program.
 #### PictureVideoDialog (`quill/ui/studio_picture_video.py`)
 
-- `self.shape`: YouTube video, the default, makes a wide 1920 by 1080 MP4. Choose square for social posts, vertical for Shorts, or the picture's own size. All use H.264 video and stereo AAC sound.
+- `self.shape`: The video's size: YouTube's usual 1920 by 1080, square for social posts, vertical for Shorts, or the picture's own size.
 - `self.zoom`: The picture moves gently closer over the video, instead of staying still.
 - `self.wave`: A white wave that moves with the sound, so viewers can see sound is playing.
-- `self.chapters`: Markers you added while recording become chapters in the video and timestamps in the description when saved. YouTube needs at least three, ten seconds apart; otherwise no chapters are added.
+- `self.chapters`: Markers you added while recording become chapters in the video and timestamps in the description. YouTube needs at least three, ten seconds apart.
 - `self.title_field`: The video's title, up to 100 characters.
 - `self.description`: What viewers read under the video. Chapters are added at the end.
-- `button`: Describe a picture, review the AI's description, and choose a version. Nothing is sent until you approve it.
 #### VideoQuestionDialog (`quill/ui/studio_video_question.py`)
 
 - `self.video`: The video to ask about.
@@ -1746,15 +1752,18 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.transcript`: When captions exist beside the video, send what was said in the same stretch with the picture. Make captions from the recording's result window.
 #### PictureMakerDialog (`quill/ui/studio_picture_maker.py`)
 
-- `self.words`: First, describe the whole picture. After that, say only what to change, such as make the background darker. Each change makes a new picture from the selected version's instructions, not an edit of its pixels, so other details may change. To ask about a picture, type a question here and press Ask about this picture.
+- `self.words`: First, describe the whole picture. After that, say only what to change, such as make the background darker; every earlier request is kept.
 - `self.shape`: Wide for a YouTube video, square for a cover, tall for Shorts.
 - `self.make`: Send the description to your AI provider after you approve it, then have the picture described to you.
-- `self.list`: Every picture made so far, newest last. Choose one, then Tab to its description. Changes start from the selected version's instructions.
-- `self.description`: A separate vision model describes the picture and compares it with your request, including matches, missing or different details, and uncertainties. AI can be wrong; review the result before choosing.
+- `self.list`: Every picture made so far, newest last. Choose one to hear its description.
+- `self.description`: What the vision model sees in the picture, from a separate look, not the generator's own claim.
+- `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
+- `self.compare`: Measure pixel differences between the first and selected versions locally.
+- `self.video`: Use the chosen version as the picture of a YouTube video.
 - `self.folder`: Open the folder where the pictures are saved.
-- `close`: Close. Pictures stay saved. Closing does not cancel a request already sent.
+- `close`: Close. The pictures stay saved.
 - `self.background`: Normal lets the picture have its own background. Solid colour uses the colour you name. Transparent is offered only when your provider can make one: OpenAI image models can, Google Imagen cannot.
-- `self.ask`: Type a question in the Describe the picture field at the top, such as what words are in the image. The chosen picture, question and earlier questions and answers about this version are sent only after approval.
+- `self.make`: Generate from text after approval with a billing-enabled API key. Inspect the result separately.
 - `button`: Your chosen AI reads the page, or the selection, and proposes a description, a shape and a background. They land in these fields for you to change; nothing is made until you press Make the Picture.
 #### GoLiveDialog (`quill/ui/studio_go_live.py`)
 

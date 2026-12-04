@@ -117,7 +117,7 @@ class PictureMakerDialog(wx.Dialog):
             "Open this version in Screenshot Inspector. Local OCR and editing work offline."
         )
         self.inspect.Bind(wx.EVT_BUTTON, self._on_inspect)
-        self.compare = wx.Button(self, label="Co&mpare with first version")
+        self.compare = wx.Button(self, label="Compare with first versi&on")
         self.compare.SetHelpText(
             "Measure pixel differences between the first and selected versions locally."
         )
@@ -263,7 +263,8 @@ class PictureMakerDialog(wx.Dialog):
             button.Enable(has)
         if self.colour is not None:
             self.colour.Enable(self.background_choice()[0] == "solid")
-        self.make.SetLabel("&Make another from text" if self.turns else "&Make the picture")
+        again = "&Make another from text" if self._inspect_version else "&Make the change"
+        self.make.SetLabel(again if self.turns else "&Make the picture")
         self.make.Enable(not self._busy)
 
     def _on_make(self, _event: wx.Event) -> None:
