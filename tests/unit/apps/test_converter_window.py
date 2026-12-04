@@ -253,6 +253,16 @@ def test_every_menu_item_names_a_key_and_no_key_is_claimed_twice(converter) -> N
         assert wanted in keys, wanted
 
 
+def test_compare_picture_menu_dispatches_to_the_queue(converter) -> None:
+    import wx
+
+    menu = converter.frame.GetMenuBar()
+    command = menu.FindMenuItem("Convert", "Compare Converted Picture...")
+    assert command != wx.NOT_FOUND
+    converter.frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command))
+    assert converter.said[-1] == "Select a queued video first."
+
+
 def test_main_window_access_keys_are_unique_and_leave_the_menu_bar_alone(converter) -> None:
     """Alt+F must open the File menu, not jump to a control (reported 2026-09-27:
     "the converter doesn't let me see the menu bar")."""

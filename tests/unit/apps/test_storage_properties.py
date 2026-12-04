@@ -66,6 +66,11 @@ class _Converter:
         self.source = source
         self.said: list[str] = []
 
+    def current_spec(self):
+        from quill.core.audio.convert import ConversionSpec
+
+        return ConversionSpec()
+
     def _preview_source(self) -> Path | None:
         return self.source
 
@@ -83,8 +88,8 @@ def test_converter_file_properties_end_with_the_drive(wx_app, monkeypatch, tmp_p
     from quill.ui import converter_dialogs
 
     shown: list[tuple[str, str]] = []
-    monkeypatch.setattr(media_probe, "probe", lambda path: path)
-    monkeypatch.setattr(media_probe, "describe", lambda path: [f"File: {path.name}"])
+    monkeypatch.setattr(media_probe, "probe", lambda path: media_probe.MediaInfo(path))
+    monkeypatch.setattr(media_probe, "describe", lambda info: [f"File: {info.path.name}"])
     monkeypatch.setattr(volume_info, "describe_volume", lambda path: DRIVE)
     monkeypatch.setattr(converter_dialogs, "show_text", lambda _h, t, text: shown.append((t, text)))
     host = _Converter(tmp_path / "talk.mp3")
