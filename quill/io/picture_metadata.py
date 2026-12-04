@@ -352,7 +352,7 @@ def accessibility_packet(short: str, extended: str) -> bytes:
                 )
             fields.append(
                 f'<i:{name}><rdf:Alt><rdf:li xml:lang="x-default">{escape(value)}'
-                f'</rdf:li></rdf:Alt></i:{name}>'
+                f"</rdf:li></rdf:Alt></i:{name}>"
             )
     if not fields:
         raise ValueError("Enter accessibility text before approving it.")
