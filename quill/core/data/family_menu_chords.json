@@ -564,6 +564,7 @@
   ["Quill Converter", "apps/converter_menu.py Chapter Workbench...", "Ctrl+H"],
   ["Quill Converter", "apps/converter_menu.py Check for Updates...", "Ctrl+Alt+U"],
   ["Quill Converter", "apps/converter_menu.py Clear Queue", "Ctrl+Shift+Delete"],
+  ["Quill Converter", "apps/converter_menu.py Compare Converted Picture...", "Ctrl+Alt+P"],
   ["Quill Converter", "apps/converter_menu.py Conversion Report...", "Ctrl+R"],
   ["Quill Converter", "apps/converter_menu.py Convert Documents with Scribe for Documents...", "Alt+Shift+F6"],
   ["Quill Converter", "apps/converter_menu.py Convert Now", "Ctrl+Enter"],

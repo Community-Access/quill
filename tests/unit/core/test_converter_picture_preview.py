@@ -4,7 +4,7 @@ import io
 import shutil
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from quill.core.audio.convert import ConversionSpec
 from quill.core.audio.picture_preview import compare_picture
@@ -32,30 +32,31 @@ def test_cancel_before_probe(tmp_path):
 )
 def test_trimmed_resized_second_scene_and_track_loss(tmp_path):
     source = tmp_path / "scene.mkv"
+    for number in range(30):
+        image = Image.new("RGB", (160, 120), "red" if number < 10 else "blue")
+        draw = ImageDraw.Draw(image)
+        x = 4 * number
+        draw.rectangle((x, 40, x + 11, 57), fill="white")
+        draw.text((x + 13, 40), f"Frame {number}", fill="white")
+        image.save(tmp_path / f"title-{number:02d}.png")
     args = [
         "ffmpeg",
         "-loglevel",
         "error",
-        "-f",
-        "lavfi",
+        "-framerate",
+        "10",
         "-i",
-        "color=red:s=160x120:r=10:d=1",
-        "-f",
-        "lavfi",
-        "-i",
-        "color=blue:s=160x120:r=10:d=2",
+        str(tmp_path / "title-%02d.png"),
         "-f",
         "lavfi",
         "-i",
         "anullsrc",
-        "-filter_complex",
-        "[0:v][1:v]concat=n=2:v=1:a=0[v]",
         "-map",
-        "[v]",
+        "0:v",
         "-map",
-        "2:a",
+        "1:a",
         "-map",
-        "2:a",
+        "1:a",
         "-t",
         "3",
         "-c:v",
@@ -79,7 +80,14 @@ def test_trimmed_resized_second_scene_and_track_loss(tmp_path):
     for data, size in [(result.source, (160, 120)), (result.converted, (80, 60))]:
         with Image.open(io.BytesIO(data)) as frame:
             assert frame.size == size
-            r, g, b = frame.convert("RGB").getpixel((10, 10))
+            pixels = frame.convert("RGB")
+            scale = size[0] / 160
+            # At 1.2 seconds the moving title starts at x=48, not 44 or 52.
+            for x in (50, 57):
+                assert min(pixels.getpixel((int(x * scale), int(48 * scale)))) > 180
+            for x in (44, 62):
+                assert pixels.getpixel((int(x * scale), int(56 * scale)))[0] < 100
+            r, g, b = pixels.getpixel((10, 10))
             assert b > 180 and r < 50 and g < 50
     assert "marked as described audio" in result.report
     assert "1 fewer audio" in result.report
