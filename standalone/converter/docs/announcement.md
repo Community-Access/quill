@@ -25,8 +25,9 @@ It runs entirely on your own computer, and nothing you convert ever leaves it.
   players" -- so you choose by purpose, not by acronym.
 - **Fast video.** H.264 and H.265 are encoded on your graphics chip when it
   can, several times faster than the processor alone.
-- **Video, with every track that matters.** A film's described-audio track and
-  its second language come through, and MKV keeps the subtitles. Video presets
+- **Video with multiple audio tracks.** MP4, MKV, MOV and WebM keep multiple
+  audio tracks. Other video formats keep the first audio track. MKV can also
+  keep compatible subtitle tracks. Video presets
   are named for the result: Same quality, Phones and the web, Smaller file,
   Smallest file, and Change the container only.
 - **Effects named for the problem.** Clean up speech, Podcast ready, Audiobook

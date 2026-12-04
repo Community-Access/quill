@@ -203,6 +203,10 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "in, then the control you were on. Escape returns you to it.",
     ),
     # "Chapter Workbench: Lecture Notes" -- the title names the book it holds.
+    (
+        "Compare pictures —",
+        "Compare source and encoded frames, read their properties, or save a copy.",
+    ),
     ("Chapter Workbench:", PURPOSES["Chapter Workbench"]),
 )
 

@@ -2214,11 +2214,11 @@ Control coverage: 114 audited sites (114 helped).
 
 ## Quill Converter
 
-Control coverage: 82 audited sites (82 helped).
+Control coverage: 62 audited sites (62 helped).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Ask.** A conversation about your queued files, on whichever AI is in use: each file's details as File Properties gives them, by name and never its folder, the Convert to choice and the last conversion's report go with every message. The AI never hears the sound itself. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Will this play in my car?, Make this smaller without losing much, and a few more.
 
@@ -2236,27 +2236,11 @@ Control coverage: 82 audited sites (82 helped).
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
-**Choose an image.** Choose one image on this computer to convert. The original is never replaced.
-
-**Choose background color.** Choose a named background color to replace transparency in this conversion.
-
-**Choose document output format.** Choose an output format supported by the Pandoc installed on this computer. PDF input and output are not supported, and not every input and output format pair is supported.
-
-**Choose documents.** Choose one or more local documents to convert with Pandoc. This does not send files online; unsupported files are reported individually.
-
-**Choose image format.** Choose an installed image output format. HEIC and HEIF need the optional pillow-heif plugin and an available encoder; some images cannot be saved in every format.
-
-**Choose image frames.** Keep all animation frames when possible, or choose only the first frame. Saving only the first needs your confirmation.
-
-**Choose output folder for documents.** Choose an existing folder for the converted document copies. Existing files are never replaced.
-
 **Conversion Report.** Your last conversion, file by file: the settings used, where the files went, what converted, and why anything failed -- in plain words, then FFmpeg's own message. Copy All puts it on the clipboard, ready to paste into an email to support.
 
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
 **Convert Audio.** The full conversion dialog, seeded with your queue: every format the main window offers, video included, plus exact settings -- bit rate, sample rate, channels, loudness -- and what to do when an output file already exists. It converts with its own settings, so the main window's effects do not apply here; anything you leave alone keeps the preset's answer.
-
-**Convert documents locally.** Convert documents on this computer with Pandoc, without sending files online. Its sandbox may omit linked images or other resources. PDF input and output are not supported; Scribe for Documents is a separate online alternative that sends files only after approval. Read each file's result and warnings in Conversion Report.
 
 **Convert from URL.** Paste a web link -- YouTube and many other sites -- and its audio is downloaded and handed to the converter. The page's best audio stream is fetched and nothing else about the page is kept; only download what you have the right to use. A playlist or a channel link asks how much of it to take. Unavailable in Safe Mode.
 
@@ -2276,27 +2260,17 @@ Control coverage: 82 audited sites (82 helped).
 
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
-**Flatten transparency?.** Confirm that transparency will be replaced by a background color you choose, or cancel without saving.
-
 **Keyboard Shortcuts.** Every key in Quill Converter, grouped by menu, in one read-only list you can arrow through or copy. It is a reference; nothing here changes a key.
-
-**Make a YouTube video from a picture and sound.** Make an MP4 video from one picture and one sound file on this computer. Choose a shape and optional zoom, waveform or recording markers. The original files are unchanged; the video uses H.264 and stereo AAC sound. Create a picture with AI lets you describe, review and choose a picture before returning here.
-
-**Make a picture with AI.** Describe the picture and choose Make the picture. Review the separate AI description, ask questions, or request changes. Changes make new pictures rather than editing pixels. Select a version and choose Use this picture. Requests need your approval and an OpenAI or Gemini API key; audio is not sent.
-
-**Manage Personal Auphonic Presets.** Manage the personal presets saved in your Auphonic account. Refresh and inspect are explicit; create saves only the current processing and output choices, and updates change only the fields you confirm. Other settings, including outgoing services, are left alone. Nothing is uploaded or produced here.
 
 **More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format and captions with a transcript. OK keeps them for this submission; nothing is sent from here.
 
 **Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
 
-**Quill Converter.** Convert documents, images, audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and existing outputs are never overwritten. Document conversion uses local Pandoc and does not do OCR; image conversion handles one image at a time and asks for a new filename; audio and video can use numbered names. The one exception is Process with Auphonic, which uploads only after you confirm.
+**Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten. The one exception is Process with Auphonic, which uploads only after you confirm.
 
 **Rename.** The document's new title in your Scribe account.
 
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
-
-**Save converted image as.** Choose a new output name and folder. An existing file is never replaced.
 
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
@@ -2312,15 +2286,15 @@ Control coverage: 82 audited sites (82 helped).
 
 **Tag Editor.** Every tag of one MP3, M4A, M4B or MP4 file, over five pages -- title, artist and album, the people, the dates and numbers, sorting, and the cover art. Control+Tab moves between pages. OK writes the tags into the file; the sound itself is not touched.
 
-**Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: a title, artist, album, subtitle, summary, episode number and website; a JPEG or PNG cover image uploaded with each production; and, for one production, its chapter marks typed one a line. OK keeps them for this submission; nothing is sent from here.
+**Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: an artist and an album that replace the files' own tags, a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. OK keeps them for this submission; nothing is sent from here.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
-
-**Use only the first frame?.** Confirm that the other frames will be lost, or cancel without saving.
 
 **Will This Play on My Device?.** First, type the device you mean, such as an iPhone, a car stereo or an Echo, or leave it empty for the usual ones; Cancel sends nothing. Then the AI's answer, from the queued files' details only: for each kind of file, yes or no and why, and what to choose in Convert to when it will not play. Copy puts the answer on the clipboard.
 
 **Windows titled "Chapter Workbench:...".** Edit the chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split and merge chapters at the playhead, find them at the pauses, or import and export a chapter list. Save writes them into the file itself, and every later conversion carries them.
+
+**Windows titled "Compare pictures —...".** Compare source and encoded frames, read their properties, or save a copy.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
@@ -2350,11 +2324,14 @@ Control coverage: 82 audited sites (82 helped).
 #### (module level) (`quill/apps/converter_advanced.py`)
 
 - `host._recurse`: When a folder is in the queue, convert the files in its subfolders as well, and rebuild the same folder layout in the output folder. On by default.
+#### (module level) (`quill/apps/converter_picture.py`)
+
+- `choice`: Use the arrow keys to select the source or the encoded picture.
+- `report`: Read the measured properties and track losses of the local sample.
+- `save`: Save the selected frame to a new local PNG file for inspection.
 #### ConverterEffectsDialog (`quill/ui/converter_dialogs.py`)
 
-- `self._loudness`: Makes every file the same perceived loudness. -16 LUFS suits podcasts and phones, -20 is Audible's ACX window, -14 is where music services play, and -23 is the television and radio standard. Choose Custom to enter another target. Every selection is measured before it is applied.
-- `self._loudness_target`: Used when Loudness target is Custom. Enter a value from -70 to -5 LUFS. Other choices use their named target.
-- `self._peak_ceiling`: The maximum true-peak level after loudness normalization, from -9 to 0 dBTP. A more negative value leaves more headroom.
+- `self._loudness`: Makes every file the same perceived loudness. -16 LUFS suits podcasts and phones, -20 is Audible's ACX window, -14 is where music services play, and -23 is the television and radio standard.
 #### ConverterTextDialog (`quill/ui/converter_dialogs.py`)
 
 - `self._body`: Read-only. Arrow through it line by line, or press Copy to put all of it on the clipboard -- for an email to support, for example.
@@ -2376,12 +2353,9 @@ Control coverage: 82 audited sites (82 helped).
 - `self._check_btn`: Asks Auphonic who the token belongs to, how many credits are left, and which presets you have saved. Nothing is uploaded.
 - `self._status`: What the last account check found: the account name and its credits, or what went wrong. Read-only.
 - `self._preset`: Which of your saved Auphonic presets every production uses, or your account's default. Check Account and Load Presets fills the list; the preset you used last time is offered until then.
-- `self._manage_presets_btn`: Opens personal preset management. Refresh, inspect, create, update, rename or delete saved presets. Network calls happen only when you choose an action.
 - `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button.
 - `self._denoise`: Quick cleanup only. Lets Auphonic take out steady background noise. It can also change quiet background sounds you wanted to keep, so it is off unless you turn it on.
 - `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix.
-- `self._bitrate`: For MP3, AAC or Opus, choose a bitrate in kilobits per second or use Auphonic's format default. Lossless formats do not use a bitrate.
-- `self._ending`: For AAC, choose M4A, MP4, or Auphonic's default filename ending.
 - `self._tags_btn`: Opens a window for an artist and album to tag every production with, a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
 #### AuphonicConfirmDialog (`quill/ui/converter_auphonic_dialog.py`)
@@ -2398,13 +2372,8 @@ Control coverage: 82 audited sites (82 helped).
 - `ok`: Shows everything that will be sent, and where the results go, before anything is uploaded.
 #### AuphonicTagsDialog (`quill/ui/converter_auphonic_options_dialog.py`)
 
-- `self._metadata_title`: The title sent for every production. Leave empty to use each file's title.
 - `self._artist`: The artist or author every production is tagged with. Leave it empty to keep each file's own artist tag.
 - `self._album`: The album, show or book name every production is tagged with. Leave it empty to keep each file's own album tag.
-- `self._subtitle`: An optional short description sent with every production.
-- `self._summary`: An optional longer description sent with every production.
-- `self._track`: The optional positive whole episode number sent with every production.
-- `self._url`: An optional website address sent with every production.
 - `self._cover`: The picture uploaded with each production as its cover art, or No cover image. Read-only; use Choose Cover Image to pick one.
 - `self._choose`: Opens a file picker for a JPEG or PNG picture of up to 10 MB. It is uploaded to Auphonic with each production; the picture itself is not changed.
 - `self._remove`: Sends no cover image. The picture file is not touched.
@@ -2418,18 +2387,11 @@ Control coverage: 82 audited sites (82 helped).
 #### AuphonicHistoryDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 
 - `self._list`: Every production Quill Converter sent to Auphonic, newest first: its title, its last known status and when it was sent. The list is kept on this computer; nothing contacted Auphonic to show it.
-- `self._details`: Everything known about the highlighted production, one fact a line: its status, the files sent, the preset, the results folder, each file saved, the last outcome and its Auphonic id. Production Report adds the latest available measurements here. Read-only.
-- `self._files_list`: Check Files asks for the selected production's actual output files. Use arrows to pick one, then Enter or Download Selected File. Download All Files saves every listed output, including non-audio files. Nothing is fetched just by selecting a production.
-- `self._files_btn`: Explicitly asks Auphonic for this production's output filenames, formats and sizes. Does not upload, start a production or use credits.
-- `self._selected_btn`: Downloads only the highlighted returned file into the production's results folder. Existing files are kept; a numbered filename is used instead.
-- `self._all_btn`: Downloads every listed file from this production into its results folder. Stop Download or Close cancels; completed files are kept.
-- `self._stop_btn`: Stops the current history download at the next network block. Completed files are kept and the incomplete file is removed.
+- `self._details`: Everything known about the highlighted production, one fact a line: its status, the files sent, the preset, the results folder, each file saved, the last outcome and its Auphonic id. Read-only.
 - `self._refresh_btn`: Asks Auphonic for your account's recent productions and brings every status here up to date; productions sent from elsewhere are added. Nothing is uploaded and no credits are used.
-- `self._report_btn`: Asks Auphonic for the selected production's report and shows its status, warnings, output files and available input and output measurements in Details. Nothing is uploaded.
 - `download`: Fetches the highlighted production's results from Auphonic again, into its results folder. A file already there is never replaced; the new one gets a number. If it is still processing, this waits for it.
 - `self._folder_btn`: Opens the highlighted production's results folder in File Explorer.
 - `self._remove_btn`: Forgets the highlighted production on this computer. It stays in your Auphonic account and its saved files stay where they are.
-- `self._older_btn`: After Refresh from Auphonic, requests the next group of up to 100 older productions. Each press makes one request; failed requests can be retried.
 - `close`: Closes this window; the history is kept for next time.
 #### AuphonicAccountDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 
