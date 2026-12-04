@@ -15,27 +15,54 @@ def attach(store, profile, token, port=5059):
 
 
 def create_window(store):
+    import wx
     from desktop import Frame
 
-    return Frame(store)
+    frame = Frame(store)
+    menu = wx.Menu()
+    approve = menu.Append(wx.ID_ANY, "&Approve replacement device...")
+    frame.GetMenuBar().Append(menu, "&Devices")
+
+    def approval(event):
+        from device_dialog import DeviceDialog
+
+        previous = wx.Window.FindFocus()
+        with DeviceDialog(frame, "approve", trusted=store) as dialog:
+            if dialog.ShowModal() == wx.ID_OK:
+                frame.SetStatusText("Replacement device approved.")
+        (previous or frame.tasks).SetFocus()
+
+    frame.Bind(wx.EVT_MENU, approval, approve)
+    return frame
 
 
 if __name__ == "__main__":
     import wx
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("database", type=Path)
-    parser.add_argument("device_profile", type=Path)
+    parser.add_argument("--replace", action="store_true", help="Open replacement device setup")
+    parser.add_argument("database", type=Path, nargs="?")
+    parser.add_argument("device_profile", type=Path, nargs="?")
     args = parser.parse_args()
-    if not args.database.is_file():
-        parser.error("Choose the existing local workspace database")
-    store = ConnectedStore(args.database)
-    attach(
-        store,
-        json.loads(args.device_profile.read_text()),
-        getpass.getpass("Account access token: "),
-    )
     app = wx.App()
-    frame = create_window(store)
+    if args.replace:
+        from device_dialog import choose_replacement
+
+        result = choose_replacement()
+        if result is None:
+            raise SystemExit(0)
+        store, folder = result
+        frame = create_window(store)
+        frame.SetStatusText(f"Device unlocked. Choose Sync. Profile saved in {folder}")
+    else:
+        if not args.database or not args.database.is_file() or not args.device_profile:
+            parser.error("Choose an existing database and device profile, or use --replace.")
+        store = ConnectedStore(args.database)
+        attach(
+            store,
+            json.loads(args.device_profile.read_text()),
+            getpass.getpass("Account access token: "),
+        )
+        frame = create_window(store)
     frame.Show()
     app.MainLoop()

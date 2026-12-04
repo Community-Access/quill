@@ -3,12 +3,12 @@ const el = id => document.getElementById(id);
 const encoder = new TextEncoder();
 const dec64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const enc64 = bytes => btoa(String.fromCharCode(...bytes));
-let key, vault, pending, accessToken, deviceCredential;
+let sessionBytes, key, vault, pending, accessToken, deviceCredential;
 const credentials = () => ({Authorization:"Bearer "+accessToken,"X-Device-Credential":deviceCredential});
 const aad = id => encoder.encode("quill-demo-v1/" + vault + "/" + id);
 const url = () => "/api/v1/vaults/" + vault + "/events";
 
-async function load(focusId) {
+async function load(focusId, announce = true) {
   const rows = [];
   let after = 0;
   while (true) {
@@ -66,7 +66,7 @@ async function load(focusId) {
   }
   el("tasks").replaceChildren(fragment);
   el("workspace").hidden = false;
-  el("status").textContent = conflicts ? "Conflicting versions retained. Review both titles." :
+  if (announce) el("status").textContent = conflicts ? "Conflicting versions retained. Review both titles." :
     heads.length + " tasks. Up to date.";
   if (focusId) (el("title-"+focusId) || el("refresh")).focus();
 }
@@ -97,6 +97,8 @@ el("unlock").onclick = () => run(async () => {
   deviceCredential=el("device").value.trim();
   key = await crypto.subtle.importKey("raw",dec64(k),"AES-GCM",false,["encrypt","decrypt"]);
   try { await load(true); } catch (error) { key = null; throw error; }
+  sessionBytes = dec64(k);
+  el("open-approve").hidden = false;
   for (const id of ["code","identity","device"]) el(id).value = "";
   el("unlock").disabled = true;
 });

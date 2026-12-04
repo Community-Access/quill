@@ -5,5 +5,16 @@
 <noscript>JavaScript is required to decrypt this prototype workspace.</noscript>
 <section><h2>Unlock workspace</h2><label for="code">Development workspace code</label>
 <input id="code" type="password" autocomplete="off"><label for="identity">Short-lived account access token</label><input id="identity" type="password" autocomplete="off"><label for="device">Approved browser device credential</label><input id="device" type="password" autocomplete="off"><button id="unlock" type="button">Unlock</button></section>
+<section aria-labelledby="replacement-heading"><h2 id="replacement-heading">Replace a device</h2>
+<button id="open-pair">Ask a trusted device</button>
+<button id="open-kit">Use offline recovery kit</button>
+<button id="open-approve" hidden>Approve another device</button>
+<div id="steps" hidden><h3 id="step-title"></h3>
+<div id="account-fields"><label for="vault-id">Workspace ID</label><input id="vault-id">
+<label for="account-token">Account access token</label><input id="account-token" type="password" autocomplete="off"></div>
+<div id="kit-field" hidden><label for="kit-data">Offline kit JSON</label><input id="kit-data" type="password" autocomplete="off"></div>
+<div id="pair-field" hidden><label for="pair-text">Pairing text</label><input id="pair-text" autocomplete="off">
+<p>Read or copy the full text directly from the replacement device through a separate trusted channel. It contains its identifier and public key.</p></div>
+<button id="device-action"></button><button id="device-cancel">Cancel</button></div></section>
 <section id="workspace" hidden><h2>Inbox</h2><button id="refresh">Refresh tasks</button><ul id="tasks"></ul></section>
-<p role="status" id="status"></p></main><script src="/static/browser.js" defer></script></html>
+<p role="status" id="status"></p></main><script src="/static/browser.js" defer></script><script defer src="/device-library/libsodium"></script><script defer src="/device-library/libsodium-wrappers"></script><script defer src="/static/devices.js"></script></html>

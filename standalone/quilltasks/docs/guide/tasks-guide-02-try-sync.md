@@ -17,4 +17,5 @@ Quick Add, Inbox, rename, complete/reopen, undo and manual sync are ready to try
 ---
 
 - Previous: [Your first task](tasks-guide-01-your-first-task.html)
+- Next: [Replace a device](tasks-guide-03-replace-a-device.html)
 - [Contents](../userguide.html)
