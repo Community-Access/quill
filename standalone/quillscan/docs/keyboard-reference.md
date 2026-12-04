@@ -39,3 +39,5 @@ Open the Scan menu or command palette for **Add local images to Batch Inbox**, *
 - **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Return from document match** restores the earlier selection.
 
 - **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Save retained pages after the operation finishes.
+
+Choose **Scan > Move current page to position**, select its final page number with the arrows and press Enter. Escape cancels. **Undo page move** reverses the most recent move; up to 64 moves can be undone in the open document. The acquired image, OCR, edits and selection travel with their page. Save the session to keep the order. Reopening starts a new undo history.

@@ -83,6 +83,7 @@
   "quill/apps/scan.py::ScanWindow.about::wx.Dialog": "hardened_custom",
   "quill/apps/scan.py::ScanWindow.save::wx.FileDialog": "native",
   "quill/apps/scan.py::ScanWindow.session::wx.FileDialog": "native",
+  "quill/apps/scan_assembly.py::AssemblyCommands.move_page::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.choose_preset_name::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.TextEntryDialog": "native",
