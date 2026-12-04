@@ -965,10 +965,15 @@ def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
         return responses.pop(0)
 
     monkeypatch.setattr(converter, "_show_message_box", consent)
-    monkeypatch.setattr(ui.wx, "CallAfter", lambda fn, *args: fn(*args))
-    monkeypatch.setattr(
-        ui.threading, "Thread", lambda *, target, **kw: SimpleNamespace(start=target)
-    )
+    def submit(name, work, *, on_success, on_failure):
+        try:
+            result = work()
+        except ValueError as error:
+            on_failure(name, error)
+        else:
+            on_success(name, result)
+
+    monkeypatch.setattr(converter._task_manager, "submit", submit)
     calls = []
 
     def suggest(pixels, approval):

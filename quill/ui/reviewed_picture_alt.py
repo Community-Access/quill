@@ -159,7 +159,12 @@ class PictureAltDialog(wx.Dialog):
             "Approve one image request",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         )
-        if confirmed not in (wx.YES, wx.ID_YES) or current_route() != route:
+        if (
+            confirmed not in (wx.YES, wx.ID_YES)
+            or self.host._safe_mode
+            or not self.host._ai_switched_on()
+            or current_route() != route
+        ):
             return
         for control in (self.purpose, self.context, self.suggest):
             control.Disable()
@@ -176,17 +181,17 @@ class PictureAltDialog(wx.Dialog):
             self.proposal.ChangeValue(proposals[self.length.GetStringSelection()])
             self.proposal.SetFocus()
 
-        def work():
+        def work(**_kwargs):
             if self.closed.is_set():
-                return
-            try:
-                proposals = suggest_drafts(picture.encoded, approval)
-            except Exception as error:
-                wx.CallAfter(deliver, None, str(error))
-            else:
-                wx.CallAfter(deliver, proposals, "")
+                return None
+            return suggest_drafts(picture.encoded, approval)
 
-        threading.Thread(target=work, daemon=True, name="picture-alt-drafts").start()
+        self.host._task_manager.submit(
+            "reviewed-picture-alt",
+            work,
+            on_success=lambda _op, proposals: deliver(proposals, ""),
+            on_failure=lambda _op, error: deliver(None, str(error)),
+        )
 
     def stop(self):
         self.closed.set()
