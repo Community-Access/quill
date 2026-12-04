@@ -92,6 +92,33 @@ class EditorWorkflow(unittest.TestCase):
                 self.assertEqual(frame.editor.GetSelection(), (2, 4))
                 self.assertEqual(frame.current.original, "First page")
                 with TemporaryDirectory() as folder:
+                    target = Path(folder) / "share.png"
+
+                    def accept_share(dialog, title):
+                        if title == "Review safe copy":
+                            self.assertEqual(dialog.GetAffirmativeId(), wx.ID_OK)
+                            self.assertEqual(dialog.GetEscapeId(), wx.ID_CANCEL)
+                            texts = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+                            texts[0].SetValue("Reviewed page")
+                            check = next(
+                                c for c in dialog.GetChildren() if isinstance(c, wx.CheckBox)
+                            )
+                            self.assertFalse(check.IsChecked())
+                            check.SetValue(True)
+                        return wx.ID_OK
+
+                    with (
+                        patch(
+                            "quill.apps.scan_page_actions.show_modal_dialog",
+                            side_effect=accept_share,
+                        ),
+                        patch.object(wx.FileDialog, "GetPath", return_value=str(target)),
+                    ):
+                        frame.ProcessCommand(frame.commands["share"].GetId())
+                        wait_for(lambda: not frame.busy)
+                    self.assertTrue(target.exists(), frame.status)
+                    self.assertIn(b"Reviewed page", target.read_bytes())
+                    self.assertEqual(frame.current.alt_short, "Reviewed page")
                     session = Path(folder) / "session.qscan"
 
                     with (
@@ -105,6 +132,7 @@ class EditorWorkflow(unittest.TestCase):
                         frame.ProcessCommand(frame.commands["open"].GetId())
                         wait_for(lambda: not frame.busy)
                         self.assertEqual(frame.current.original, "First page")
+                        self.assertEqual(frame.current.alt_short, "Reviewed page")
                         self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                         self.assertEqual(frame.editor.GetSelection(), (2, 4))
                     frame.ocr_path = Path(folder) / "ocr.json"

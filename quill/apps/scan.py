@@ -68,6 +68,7 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
             "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit."
+            "File > Safe copy to share reviews redactions and optional accessibility text."
         )
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
@@ -95,6 +96,7 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
                     ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
+                    ("share", "Safe copy to share...", self.share_page),
                     ("working", "Save &working image copy...", self.export_working),
                     ("exit", "E&xit", self.Close),
                 ],
@@ -200,7 +202,7 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
             "get_ocr": not self.busy,
             "ocr": not self.busy,
             **dict.fromkeys(
-                ("check", "left", "right", "half", "working", "retry"),
+                ("check", "left", "right", "half", "share", "working", "retry"),
                 self.current is not None and not self.busy,
             ),
             "undo": bool(self.current and self.current.history) and not self.busy,

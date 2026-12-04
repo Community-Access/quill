@@ -88,3 +88,11 @@ Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo
 Per-image alt text is tracked in [the alt-text follow-up](https://github.com/Community-Access/quill/issues/4032).
 
 Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. Scan does not submit picture questions or edits. If you choose an optional AI picture action in a receiving application, it requires a billing-enabled API key for a supported image-capable provider. API usage is billed separately. Before sending, review the actual selected image pixels, approved crop, flattened redaction or image pair, and confirm the named provider and payload. OCR text alone cannot represent the image in that request. Declining leaves the picture on your computer.
+
+## Make a safe copy to share
+
+Select a page and choose **File > Safe copy to share** or find the same command in the palette. Choose a new PNG or JPEG filename. To cover private details, enter one rectangle per line as four percentages of the rotated page: left, top, width, height. For example, `0,0,100,10` covers the top tenth. Leave the field blank to keep all visible pixels. Check the displayed preview, dimensions and rectangle list. Scan paints the regions black and removes source metadata and previews. You decide which visible details to cover.
+
+In **Review safe copy**, Tab through the short accessibility text and extended description. Edit or select and copy the text for another application. To include it in the exported image, check the approval box before pressing OK. The box starts unchecked on every export. Scan compares the copy with the version previously approved for this page and flags changed pictures for review. Save your Scan session to retain the text. Cancel discards the export. Use a new filename if the destination already exists. Windows publishes the verified copy by renaming a temporary file in the same folder. If the drive or share denies the rename, choose another writable folder.
+
+This local workflow requires no account. Embedded IPTC accessibility text is image metadata. When publishing, check the destination’s Alt Text field and edit it for the context. Keep details hidden by redactions out of both descriptions. For formats other than PNG and JPEG, copy the description as plain text.
