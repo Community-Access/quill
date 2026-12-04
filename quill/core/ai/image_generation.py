@@ -153,7 +153,12 @@ EDIT_ENDPOINT = DEFAULT_HOSTS["openai"] + "/v1/images/edits"
 
 
 def edit_image(
-    provider: ImageProvider, key: str, pixels: bytes, prompt: str, *, opener=None
+    provider: ImageProvider,
+    key: str,
+    pixels: bytes,
+    prompt: str,
+    *,
+    opener: Callable[..., Any] | None = None,
 ) -> bytes:
     """One source-guided edit of the approved, metadata-free still."""
     from quill.core.windows_dictation.cloud.wire import multipart
@@ -170,7 +175,11 @@ def edit_image(
     return _send_image(provider, (EDIT_ENDPOINT, headers, body), opener)
 
 
-def _send_image(provider, wire, opener) -> bytes:
+def _send_image(
+    provider: ImageProvider,
+    wire: tuple[str, dict[str, str], bytes],
+    opener: Callable[..., Any] | None,
+) -> bytes:
     from quill.core.net import context_for
 
     endpoint, headers, body = wire
