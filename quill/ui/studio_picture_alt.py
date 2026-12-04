@@ -10,6 +10,7 @@ from quill.core.studio_capture import verify_capture
 from quill.core.studio_capture_ai import inspection_prompt
 from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
+from quill.ui.dpi import dip_size
 
 LENGTHS = {
     "Concise": "a compact phrase",
@@ -30,34 +31,52 @@ class PictureAltDialog(wx.Dialog):
         self.task = None
         layout = wx.BoxSizer(wx.VERTICAL)
 
-        def field(label, control):
-            layout.Add(wx.StaticText(self, label=label), 0, wx.ALL, 4)
-            set_accessible_name(control, label.replace("&", ""))
+        def add(control):
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
-            return control
 
-        self.purpose = field(
-            "&Purpose",
-            wx.Choice(
-                self,
-                choices=["Informative", "Functional", "Decorative", "Image of text", "Complex"],
-            ),
+        layout.Add(wx.StaticText(self, label="&Purpose"), 0, wx.ALL, 4)
+        self.purpose = wx.Choice(
+            self, choices=["Informative", "Functional", "Decorative", "Image of text", "Complex"]
         )
+        set_accessible_name(self.purpose, "Purpose")
+        self.purpose.SetHelpText(
+            "Choose how the picture will be used. Decorative pictures can have empty text."
+        )
+        add(self.purpose)
         self.purpose.SetSelection(0)
-        self.context = field("Nearby &context or intended use (optional)", wx.TextCtrl(self))
-        self.length = field("Description &length", wx.Choice(self, choices=list(LENGTHS)))
-        self.length.SetSelection(1)
-        self.text = field(
-            "&Reviewed text (Ctrl+A, Ctrl+C to copy)",
-            wx.TextCtrl(self, style=wx.TE_MULTILINE, size=(480, 80)),
+        layout.Add(
+            wx.StaticText(self, label="Nearby &context or intended use (optional)"), 0, wx.ALL, 4
         )
+        self.context = wx.TextCtrl(self)
+        set_accessible_name(self.context, "Nearby context or intended use")
+        self.context.SetHelpText(
+            "Optional nearby words help tailor suggestions to the intended use."
+        )
+        add(self.context)
+        layout.Add(wx.StaticText(self, label="Description &length"), 0, wx.ALL, 4)
+        self.length = wx.Choice(self, choices=list(LENGTHS))
+        set_accessible_name(self.length, "Description length")
+        self.length.SetHelpText("Choose one of four lengths. Short is the default.")
+        add(self.length)
+        self.length.SetSelection(1)
+        layout.Add(
+            wx.StaticText(self, label="&Reviewed text (Ctrl+A, Ctrl+C to copy)"), 0, wx.ALL, 4
+        )
+        self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 480, 80))
+        set_accessible_name(self.text, "Reviewed text")
+        add(self.text)
         self.text.ChangeValue(drafts.get("Short", ""))
         self.length.Bind(wx.EVT_CHOICE, self._change_length)
         self.text.Bind(wx.EVT_TEXT, self._remember)
-        self.proposal = field(
-            "AI &draft for review",
-            wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(480, 80)),
+        layout.Add(wx.StaticText(self, label="AI &draft for review"), 0, wx.ALL, 4)
+        self.proposal = wx.TextCtrl(
+            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 480, 80)
         )
+        set_accessible_name(self.proposal, "AI draft for review")
+        self.proposal.SetHelpText(
+            "Read the selected AI draft. Copy reviewed words into the reviewed text field."
+        )
+        add(self.proposal)
         self.purpose.Bind(wx.EVT_CHOICE, self._clear_proposals)
         self.context.Bind(wx.EVT_TEXT, self._clear_proposals)
         self.suggest = wx.Button(self, label="&Suggest alt text...")
@@ -68,6 +87,7 @@ class PictureAltDialog(wx.Dialog):
         save.Bind(wx.EVT_BUTTON, self._save)
         layout.Add(save, 0, wx.ALL, 4)
         close = wx.Button(self, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Close review. Local text stays with this picture for the session.")
         bind_close_button(self, close, modeless=False)
         layout.Add(close, 0, wx.ALL, 4)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")

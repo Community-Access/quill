@@ -138,7 +138,7 @@ class ScreenshotChatDialog(wx.Dialog):
             buttons.Add(button, 0, wx.RIGHT | wx.BOTTOM, 6)
         self.sheet = getattr(host, "_sheet_frames", {}).get((evidence.path, evidence.sha256))
         if self.sheet:
-            frame_button = wx.Button(panel, label="Open cited &frame...")
+            frame_button = wx.Button(panel, label="&Open cited frame...")
             frame_button.SetHelpText("Choose a numbered still to inspect at full resolution.")
             frame_button.Bind(wx.EVT_BUTTON, self._sheet_frame)
             buttons.Add(frame_button, 0, wx.RIGHT, 6)

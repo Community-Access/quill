@@ -336,6 +336,7 @@ for _title in ("QUILL Studio", "QUILL Studio (Safe Mode)", "QUILL Studio Prefere
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    ("Alternative text — ", PURPOSES["Picture alternative text"]),
     # "Chapter Workbench: Lecture Notes" -- the title names the book it holds.
     ("Chapter Workbench:", PURPOSES["Chapter Workbench"]),
     (
