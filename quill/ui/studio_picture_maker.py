@@ -41,10 +41,15 @@ class PictureMakerDialog(wx.Dialog):
         make_video: Callable[[Path], None] | None,
         announce: Callable[[str], None],
         inspect_version: Callable[..., None] | None = None,
+        revise: Request | None = None,
         title: str = "Make a picture with AI",
         page: PageExtras | None = None,
     ) -> None:
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        from quill.stability.task_manager import UiLifetimeToken
+
+        self._revise = revise
+        self.revision_lifetime = UiLifetimeToken()
         self._inspect_version = inspect_version
         self._request = request
         self._make_video = make_video
@@ -124,18 +129,14 @@ class PictureMakerDialog(wx.Dialog):
         self.compare.Bind(wx.EVT_BUTTON, self._on_compare)
         self.compare.Show(inspect_version is not None)
         row.Add(self.compare, 0, wx.RIGHT, 8)
-        if inspect_version is not None:
-            layout.Add(
-                wx.StaticText(
-                    self,
-                    label="AI revision of selected pixels is unavailable "
-                    "without a verified image-edit connection. "
-                    "Use Inspect selected version, then Edit a copy for local changes.",
-                ),
-                0,
-                wx.ALL,
-                4,
-            )
+        self.revise = wx.Button(self, label="&Revise this copy...")
+        self.revise.SetHelpText(
+            "Preview sending the selected version and edit instructions "
+            "to your supported image-edit provider. A billing-enabled API key is required."
+        )
+        self.revise.Bind(wx.EVT_BUTTON, lambda event: self._on_make(event, revision=True))
+        self.revise.Show(revise is not None)
+        row.Add(self.revise, 0, wx.RIGHT, 8)
         self.inspect.Show(inspect_version is not None)
         row.Add(self.inspect, 0, wx.RIGHT, 8)
         self.video = wx.Button(self, label="Make a video &with this picture...")
@@ -255,6 +256,7 @@ class PictureMakerDialog(wx.Dialog):
 
     def _sync(self) -> None:
         has = bool(self.versions)
+        self.revise.Enable(has and not self._busy)
         self.compare.Enable(self.list.GetSelection() > 0)
         self.inspect.Enable(has)
         self.video.Enable(has)
@@ -266,13 +268,15 @@ class PictureMakerDialog(wx.Dialog):
         self.make.SetLabel("&Make another from text" if self.turns else "&Make the picture")
         self.make.Enable(not self._busy)
 
-    def _on_make(self, _event: wx.Event) -> None:
+    def _on_make(self, _event: wx.Event, *, revision: bool = False) -> None:
         words = self.words.GetValue().strip()
         if not words:
             self._announce(
                 "Describe the picture first." if not self.turns else "Say what to change first."
             )
             self.words.SetFocus()
+            return
+        if self._busy:
             return
         turns = [*self.turns, words]
         size = list(IMAGE_SIZES)[max(0, self.shape.GetSelection())]
@@ -293,12 +297,11 @@ class PictureMakerDialog(wx.Dialog):
                 except (ValueError, OSError) as error:
                     failed(str(error))
                     return
-                self.version_evidence.append(evidence)
-            self.turns = turns
-            self.versions.append((path, description))
-            self.list.Append(f"Version {len(self.versions)}: {path.name}")
-            self.list.SetSelection(len(self.versions) - 1)
-            self.description.ChangeValue(description)
+                self.add_version(evidence, description)
+            else:
+                self._append_version(path, description)
+            if not revision:
+                self.turns = turns
             self.words.ChangeValue("")
             self._sync()
             self.description.SetFocus()
@@ -310,11 +313,29 @@ class PictureMakerDialog(wx.Dialog):
             self._sync()
             self._announce(message)
 
+        if revision:
+            index = self.list.GetSelection()
+            if self._revise is None or not 0 <= index < len(self.version_evidence):
+                failed("Choose a source version first.")
+                return
+            self._revise(self.version_evidence[index], words, self.revision_lifetime, done, failed)
+            return
         if self._page is None:
             self._request(turns, size, done, failed)
             return
         background, colour = self.background_choice()
         self._request(turns, size, done, failed, background=background, colour=colour)
+
+    def add_version(self, evidence, description):
+        self.version_evidence.append(evidence)
+        self._append_version(Path(evidence.path), description)
+        self._sync()
+
+    def _append_version(self, path, description):
+        self.versions.append((path, description))
+        self.list.Append(f"Version {len(self.versions)}: {path.name}")
+        self.list.SetSelection(len(self.versions) - 1)
+        self.description.ChangeValue(description)
 
     def _on_version(self, _event: wx.Event) -> None:
         index = self.list.GetSelection()
