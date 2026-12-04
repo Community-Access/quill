@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import math
 from collections import Counter
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Protocol
 
 from PIL import Image
 
@@ -14,7 +16,7 @@ from quill.core.ai.picture_prep import frame_command
 from quill.core.audio.convert import ConversionJob, ConversionSpec, build_convert_command
 from quill.core.audio.formats import VIDEO_OUTPUT_FORMATS
 from quill.core.audio.media_probe import MediaInfo, build_probe_command, describe, parse_probe_json
-from quill.core.media.ffmpeg_run import run_ffmpeg_cancellable
+from quill.core.media.ffmpeg_run import FfmpegRun, run_ffmpeg_cancellable
 
 
 def retention_warnings(info: MediaInfo, spec: ConversionSpec) -> list[str]:
@@ -41,15 +43,21 @@ class PictureComparison:
     report: str
 
 
+class PreviewRunner(Protocol):
+    def __call__(
+        self, args: Sequence[str], *, timeout_seconds: float, cancelled: Callable[[], bool]
+    ) -> FfmpegRun | None: ...
+
+
 def compare_picture(
-    ffmpeg,
-    ffprobe,
+    ffmpeg: str,
+    ffprobe: str,
     source: Path,
     spec: ConversionSpec,
     moment: float,
-    cancelled,
+    cancelled: Callable[[], bool],
     *,
-    runner=run_ffmpeg_cancellable,
+    runner: PreviewRunner = run_ffmpeg_cancellable,
 ) -> PictureComparison:
     """Compare the first frame of a bounded encode with its source timeline position."""
     if not spec.is_video() or spec.copy_video or spec.exact_optilab:
@@ -60,7 +68,7 @@ def compare_picture(
     if not math.isfinite(start) or moment < 0 or (spec.end_s and start >= spec.end_s):
         raise ValueError("Choose a time inside the trimmed output.")
 
-    def run(args):
+    def run(args: list[str]) -> FfmpegRun:
         if cancelled():
             raise InterruptedError("Picture preview stopped.")
         result = runner(
@@ -74,7 +82,7 @@ def compare_picture(
             raise ValueError(result.stderr.strip() or "The media tool could not read this file.")
         return result
 
-    def inspect(path):
+    def inspect(path: Path) -> MediaInfo:
         info = parse_probe_json(path, run(build_probe_command(ffprobe, path)).stdout)
         if not info.video:
             raise ValueError("No readable video track was found.")
@@ -91,7 +99,7 @@ def compare_picture(
         run(build_convert_command(ffmpeg, job))
         converted = inspect(output)
 
-        def frame(path, time, name, width):
+        def frame(path: Path, time: float, name: str, width: int) -> bytes:
             target = scratch / name
             args = frame_command(ffmpeg, path, time, target, min(width, 960))
             args[args.index("-i") - 1] = str(time)
