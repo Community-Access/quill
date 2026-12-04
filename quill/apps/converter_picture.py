@@ -126,6 +126,8 @@ def show_comparison(host, source, result):
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.EXPAND, 4)
         dialog.SetSizer(layout)
         dialog.SetSize((540, 570))
+        # Keep focus on the selected radio button when the shared modal opens.
+        dialog._quill_keep_initial_focus = True
         choice.SetFocus()
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
         host._show_modal_dialog(dialog, "Compare pictures")
