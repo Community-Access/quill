@@ -1,7 +1,9 @@
 """Disposable GUI smoke run. Requires a desktop display. Pass a temporary DB path."""
+
 import sys
 import time
 from pathlib import Path
+
 import wx
 from client import Store
 from desktop import Frame
@@ -31,8 +33,11 @@ keyboard.Char(wx.WXK_RETURN)
 settle()
 assert frame.title_box.HasFocus() and frame.tasks.GetCount() == 1
 for text, expected in [("&Complete or reopen", True), ("&Undo last edit", False)]:
-    button = next(b for b in frame.GetChildren()[0].GetChildren()
-                  if isinstance(b, wx.Button) and b.GetLabel() == text)
+    button = next(
+        b
+        for b in frame.GetChildren()[0].GetChildren()
+        if isinstance(b, wx.Button) and b.GetLabel() == text
+    )
     button.SetFocus()
     settle()
     keyboard.Char(wx.WXK_SPACE)

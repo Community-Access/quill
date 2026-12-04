@@ -1,4 +1,5 @@
 """Local ciphertext relay. Run with python server.py."""
+
 import base64
 import os
 import sqlite3
@@ -26,9 +27,13 @@ def create_app(path=None):
 
     @app.after_request
     def headers(response):
-        response.headers.update({"Cache-Control": "no-store",
+        response.headers.update({
+            "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
-            "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'"})
+            "Content-Security-Policy": (
+                "default-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'"
+            ),
+        })
         return response
 
     @app.get("/")
@@ -39,8 +44,10 @@ def create_app(path=None):
     def events(vault):
         with sqlite3.connect(path) as db:
             if request.method == "GET":
-                rows = db.execute("SELECT id,blob FROM events WHERE vault=? ORDER BY seq", (str(vault),))
-                return jsonify([dict(id=i, blob=b) for i,b in rows])
+                rows = db.execute(
+                    "SELECT id,blob FROM events WHERE vault=? ORDER BY seq", (str(vault),)
+                )
+                return jsonify([dict(id=i, blob=b) for i, b in rows])
             data = request.get_json()
             try:
                 if set(data) != {"id", "blob"} or str(UUID(data["id"])) != data["id"]:
@@ -50,10 +57,13 @@ def create_app(path=None):
             except (TypeError, AttributeError, ValueError, KeyError):
                 abort(400)
             with db:
-                db.execute("INSERT OR IGNORE INTO events(vault,id,blob) VALUES(?,?,?)",
-                           (str(vault), data["id"], data["blob"]))
-                stored, = db.execute("SELECT blob FROM events WHERE vault=? AND id=?",
-                                     (str(vault), data["id"])).fetchone()
+                db.execute(
+                    "INSERT OR IGNORE INTO events(vault,id,blob) VALUES(?,?,?)",
+                    (str(vault), data["id"], data["blob"]),
+                )
+                (stored,) = db.execute(
+                    "SELECT blob FROM events WHERE vault=? AND id=?", (str(vault), data["id"])
+                ).fetchone()
                 if stored != data["blob"]:
                     abort(409)
             return jsonify(id=data["id"])
