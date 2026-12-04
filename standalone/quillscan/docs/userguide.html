@@ -304,7 +304,7 @@ word. Check names, numbers and punctuation against the source where
 accuracy matters.</li>
 <li>Press <strong>Ctrl+S</strong> to save the selected page’s current
 text as a UTF-8 text file. Choose a folder and filename. Use
-<strong>File &gt; Save page image</strong> to keep a PNG of the
+<strong>File &gt; Save original page image</strong> to keep a PNG of the
 original. Saving text and saving the image are separate operations.</li>
 <li>Put the next sheet on the glass and press <strong>F5</strong> again.
 You can continue reading the first page. Completion appends a new page
@@ -416,9 +416,10 @@ available. Check the executable, language code and data folder before
 the next scan. To switch back, choose <strong>Windows OCR</strong> in
 the same dialog. Each settings control has contextual F1 help.</p>
 <p>After correcting settings, choose <strong>Scan &gt; Recognize current
-page</strong> to retry an image with no recognized text. The command
-also works on pages scanned without OCR. Existing edits stay in the
-editor. F9 includes the selected engine in the status report.</p>
+page</strong> to retry the selected page, even if it already has
+recognized text. The command also works on pages scanned without OCR.
+Existing edits stay in the editor. F9 includes the selected engine in
+the status report.</p>
 <h3 id="obtain-the-optional-engine-or-missing-languages">Obtain the
 optional engine or missing languages</h3>
 <p>You can also choose <strong>Scan &gt; Get Tesseract</strong> later.
@@ -442,7 +443,8 @@ Mannheim installer release</a> · <a
 href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
 engine license</a>.</p>
 <h2 id="check-and-correct-a-page">Check and correct a page</h2>
-<p>Select a page, then choose <strong>Scan &gt; Check this page</strong>
+<p>Focus the page list and press <strong>F1</strong> for its controls,
+or select a page and choose <strong>Scan &gt; Check this page</strong>
 for working dimensions, rotation relative to the original, and the last
 OCR result. Sparse text or uniform brightness can warrant review even
 when a page is valid. These checks cannot establish that all content was
@@ -460,6 +462,9 @@ retry result.</p>
 acquired PNG. <strong>Save working image copy</strong> exports the
 orientation you chose. To inspect it in another local application, open
 the saved copy there.</p>
+<p>Per-image alt text is tracked in <a
+href="https://github.com/Community-Access/quill/issues/4032">the
+alt-text follow-up</a>.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
 require no API key and upload nothing. Scan does not submit picture
 questions or edits. If you choose an optional AI picture action in a

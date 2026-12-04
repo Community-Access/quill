@@ -258,6 +258,21 @@ losing the previous page’s selection. Save the current text or original
 PNG, or save and reopen all pages in a .qscan session. The shared
 command palette, status report and contextual help are available from
 the main workspace.</p>
+<h2 id="check-and-correct-a-page">Check and correct a page</h2>
+<p>Select a page to check its working dimensions, rotation and OCR
+result. Rotate the working copy, undo or reset its orientation, then
+retry OCR without rescanning. You can keep typing while recognition
+runs. Review the retry result and choose whether to replace the editor
+text. Both PNG export commands are local, and saving the session retains
+the acquired image, original OCR, edits and working state.</p>
+<p>The Windows x64 development package recognized a generated sideways
+page after rotation and passed installation, two launches and uninstall.
+Physical scans and live screen-reader checks for this workflow remain
+outstanding. Per-image alt text is tracked separately in <a
+href="https://github.com/Community-Access/quill/issues/4032">#4032</a>.
+<a
+href="https://github.com/Community-Access/quill/actions/runs/47402592635">Windows
+verification</a></p>
 <h2 id="verification-evidence">Verification evidence</h2>
 <p>The Linux wxGTK launcher smoke test exercised two synthetic
 acquisitions with synthetic OCR, keyboard editor focus, native
@@ -271,7 +286,7 @@ close, relaunch and uninstall on a clean runner. Each updated build is
 tested separately.</p>
 <h2 id="availability-and-outstanding-gates">Availability and outstanding
 gates</h2>
-<p>These notes describe changes under review. No public release has been
+<p>These notes describe development work. No public release has been
 published. Follow the <a
 href="https://github.com/Community-Access/quill/issues/3995">application
 packaging issue</a> for current installed-launch evidence. Native

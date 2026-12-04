@@ -11,14 +11,22 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+O | Open a previously saved scan session. |
 | Ctrl+Shift+S | Save all pages and edits to a scan session. |
 | F4 | Refresh flatbed sources. Choose a device explicitly. |
-| F5 | Acquire one page and recognize it using offline Windows OCR. |
+| F5 | Acquire one page and recognize it using the selected local OCR engine. |
 | Shift+F5 | Acquire one page as an image. |
 | Escape during acquisition | Request cancellation. Wait for the scanner's response. |
 | Ctrl+S | Export the selected page's current text. |
 | F9 | Open a readable status report. |
 
-Use File > Save page image for PNG export. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
+Use **File > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
 
 ## Search and help
 
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
+
+
+## Check a page and retry OCR from the keyboard
+
+1. Tab to the page list and select a page with the arrow keys. Press F1 for page-list help. Open **Scan > Check this page** to read its dimensions, working rotation and OCR result.
+2. Use the Scan menu or command search to find **Rotate working copy left**, **Rotate working copy right** or **Rotate working copy 180 degrees**. **Undo working rotation** reverses the last change. **Reset working orientation** restores the acquired orientation.
+3. Choose **Recognize current page**. Escape cancels the pending recognition result. Choose **Review and replace with retry text** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
+4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
