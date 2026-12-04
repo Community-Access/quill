@@ -15,6 +15,7 @@ from quill import get_short_version
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_tray import ScanTray
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError, ocr_image
@@ -83,6 +84,7 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
+        self.tray = ScanTray(self)
         panel.SetSizer(layout)
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
@@ -129,6 +131,8 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
                 "&View",
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
+                    ("tray_settings", "System tray preferences...", self.tray.configure),
+                    ("tray_hide", "Minimize to tray", self.tray.hide),
                     ("status", "Report &status\tF9", self.report),
                 ],
             ),
@@ -560,6 +564,7 @@ class ScanWindow(ScanPageActions, GetTesseractMixin, wx.Frame):
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         self.closed = True
+        self.tray.dispose()
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.storage.cleanup()
         event.Skip()
@@ -574,6 +579,6 @@ def main():
     enable_dpi_awareness()
     app = wx.App(False)
     frame = ScanWindow()
-    frame.Show()
+    frame.tray.launch()
     app.MainLoop()
     return 0

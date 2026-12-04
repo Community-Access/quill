@@ -7,6 +7,7 @@ on:
       - quill/apps/scan_page_actions.py
       - quill/io/picture_clean_copy.py
       - quill/io/picture_metadata.py
+      - quill/apps/scan_tray.py
       - quill/apps/scan.py
       - quill/io/scanning/**
       - .github/workflows/quillscan-package.yml
@@ -97,6 +98,8 @@ jobs:
           assert result.text.strip() == "QUILL Scan reads this page.", repr(result.text)
           '@ | & $python -
           if ($LASTEXITCODE) { throw 'CPU recognition failed' }
+      - name: Exercise Scan tray activation and failure recovery
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.tray_smoke
       - name: Install, launch twice and uninstall
         run: |
           $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName
