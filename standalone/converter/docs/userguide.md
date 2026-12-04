@@ -388,8 +388,19 @@ A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 The comparison runs locally without a key. It supports video re-encoding.
 Audio-only output, container-only copy and external processing modes cannot
 supply this preview. A track is called described audio when its metadata marks
-it that way. The media queue accepts audio and video. Shared alt-text drafts
-for the selected frame are planned.
+it that way. The media queue accepts audio and video. In **Save safe copy of selected frame**, choose **Review or suggest alt text**.
+Choose a purpose and optionally enter nearby context. Short is the default.
+Use the length list to edit Concise, Short, Medium or Long / extended description.
+For decorative use you can explicitly leave text empty. Copy reviewed words
+with **Ctrl+C**, or use **Save reviewed text as** for a new text file.
+
+Suggestions are optional. In **Choose Your AI**, select **My own key** and a
+picture-capable model with a billing-enabled API key. **Suggest alt text**
+shows the selected picture identity, destination, model, instructions and
+separate API billing. Approving sends the reviewed PNG pixels and those
+instructions once. Incomplete answers leave your reviewed words intact.
+Copy any wanted proposal into the reviewed field yourself. On return, the
+short and extended fields are available for optional embedding in this PNG.
 
 
 ### What you learned, and where to go next

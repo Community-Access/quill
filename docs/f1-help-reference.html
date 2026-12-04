@@ -5440,7 +5440,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 62 audited sites (62 helped).</p>
+<p>Control coverage: 73 audited sites (73 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5629,6 +5629,8 @@ for the usual ones; Cancel sends nothing. Then the AI’s answer, from the
 queued files’ details only: for each kind of file, yes or no and why,
 and what to choose in Convert to when it will not play. Copy puts the
 answer on the clipboard.</p>
+<p><strong>Windows titled “Alternative text —…”.</strong> Review local
+text for this picture or approve one paid request.</p>
 <p><strong>Windows titled “Chapter Workbench:…”.</strong> Edit the
 chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split
 and merge chapters at the playhead, find them at the pauses, or import
@@ -5642,6 +5644,8 @@ on. Escape returns you to it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
+<p><strong>Windows titled “Review safe picture copy…”.</strong> Review
+the selected pixels and approve optional descriptions.</p>
 <h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
@@ -5729,6 +5733,8 @@ in the output folder. On by default.</li>
 <h4 id="module-level-quillappsconverter_picturepy">(module level)
 (<code>quill/apps/converter_picture.py</code>)</h4>
 <ul>
+<li><code>safe</code>: Review flattened redactions and optionally embed
+approved text in a new PNG.</li>
 <li><code>choice</code>: Use the arrow keys to select the source or the
 encoded picture.</li>
 <li><code>report</code>: Read the measured properties and track losses
@@ -5774,6 +5780,38 @@ are listed.</li>
 <li><code>self._since</code>: Only videos published in this window of
 time. Together with How many, whichever limit is reached first ends the
 download.</li>
+</ul>
+<h4 id="module-level-quilluipicture_share_reviewpy">(module level)
+(<code>quill/ui/picture_share_review.py</code>)</h4>
+<ul>
+<li><code>alternatives</code>: Edit four lengths locally, copy or save
+reviewed text, or approve one paid suggestion.</li>
+<li><code>embed</code>: Off by default. Approve only the text reviewed
+for this exact picture.</li>
+<li><code>field</code>: Edit locally. Select and copy reviewed text with
+Ctrl+A and Ctrl+C.</li>
+</ul>
+<h4 id="picturealtdialog-quilluireviewed_picture_altpy">PictureAltDialog
+(<code>quill/ui/reviewed_picture_alt.py</code>)</h4>
+<ul>
+<li><code>self.purpose</code>: Choose how the picture will be used.
+Decorative pictures can have empty text.</li>
+<li><code>self.context</code>: Optional nearby words help tailor
+suggestions to the intended use.</li>
+<li><code>self.length</code>: Choose one of four lengths. Short is the
+default.</li>
+<li><code>self.proposal</code>: Read the selected AI draft. Copy
+reviewed words into the reviewed text field.</li>
+<li><code>save</code>: Save only the selected reviewed text to a new
+local text file.</li>
+<li><code>close</code>: Close review. Local text stays with this picture
+for the session.</li>
+<li><code>self.text</code>: Edit locally. Text stays with these exact
+picture bytes during this session. Copy and paste reviewed words
+explicitly. Decorative images can use empty text.</li>
+<li><code>self.suggest</code>: Review one image request for four drafts.
+A billing-enabled API key is required. Charges are separate from a chat
+subscription.</li>
 </ul>
 <h4
 id="auphonicdialog-quilluiconverter_auphonic_dialogpy">AuphonicDialog

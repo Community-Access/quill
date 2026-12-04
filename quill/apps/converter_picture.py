@@ -87,7 +87,7 @@ def show_comparison(host, source, result):
             from quill.ui.picture_share_review import review_frame_copy
 
             label = f"{choice.GetStringSelection()} frame of {source.name}"
-            if review_frame_copy(dialog, label, selected(), drafts):
+            if review_frame_copy(dialog, host, label, selected(), drafts):
                 host._announce("Safe picture copy saved.")
 
         safe.Bind(wx.EVT_BUTTON, share)

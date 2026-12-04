@@ -1185,6 +1185,7 @@ def _post_chat(
     *,
     timeout_seconds: float,
     on_headers: Callable[[object], None] | None = None,
+    check_payload: Callable[[object], str | None] | None = None,
 ) -> tuple[str | None, _FetchError | None]:
     request = Request(endpoint, data=body, headers=headers, method="POST")
     try:
@@ -1212,6 +1213,8 @@ def _post_chat(
         return None, _FetchError(
             "bad_response", _message_for_category("bad_response", endpoint=endpoint)
         )
+    if check_payload is not None and (reason := check_payload(payload)):
+        return None, _FetchError("bad_response", reason)
     text = parse_chat_response(provider, payload)
     if text is None:
         return None, _FetchError(

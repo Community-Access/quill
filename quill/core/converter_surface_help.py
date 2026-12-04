@@ -207,6 +207,7 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "Compare pictures —",
         "Compare source and encoded frames, read their properties, or save a copy.",
     ),
+    ("Alternative text —", "Review local text for this picture or approve one paid request."),
     ("Review safe picture copy", "Review the selected pixels and approve optional descriptions."),
     ("Chapter Workbench:", PURPOSES["Chapter Workbench"]),
 )

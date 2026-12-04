@@ -26,8 +26,9 @@ reviewed short text and extended description is optional and off by default.
   from a short encode using your selected settings. Each frame can be saved as a
   new PNG. **Ctrl+Enter** stops an encode in progress.
 - Use **Alt+Enter** to check expected track losses before converting and read
-  measured properties of the finished file afterwards. Shared alt-text drafts
-  for the selected frame are planned.
+  measured properties of the finished file afterwards. The safe-copy review offers four editable
+  description lengths and text-file export. One optional paid vision request
+  requires consent to the selected PNG, named provider and separate API billing.
 
 ### Exit says how far a conversion got and what Stop does (2026-11-24)
 

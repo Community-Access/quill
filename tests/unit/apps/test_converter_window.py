@@ -932,3 +932,64 @@ def test_safe_copy_button_uses_selected_frame(converter, tmp_path, monkeypatch, 
         assert result.getpixel((2, 10)) == (0, 0, 0)
         assert result.getpixel((17, 10)) == ((255, 0, 0), (0, 0, 255))[selection]
         assert b"Reviewed frame" in result.info["xmp"]
+
+
+def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
+    converter, monkeypatch
+):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.core.ai import own_key
+    from quill.core.ai.reviewed_picture_alt import LENGTHS
+    from quill.ui import reviewed_picture_alt as ui
+
+    version = "reviewed-version"
+    picture = SimpleNamespace(version=version, encoded=b"synthetic-reviewed-png")
+    reviewed = {"Short": "My approved words"}
+    service = SimpleNamespace(
+        connection_in_use="own_key",
+        own_key_provider="openai",
+        can_do=lambda _: True,
+        connection_model=lambda _: "test-model",
+    )
+    monkeypatch.setattr(converter, "_safe_mode", False)
+    monkeypatch.setattr(converter, "_ai_switched_on", lambda: True)
+    monkeypatch.setattr(converter, "_ai_service", lambda: service)
+    monkeypatch.setattr(own_key, "has_own_key", lambda _: True)
+    responses = [wx.ID_NO, wx.ID_YES, wx.ID_YES]
+
+    def consent(message, *args):
+        assert "reviewed-version" in message and "billing-enabled" in message
+        return responses.pop(0)
+
+    monkeypatch.setattr(converter, "_show_message_box", consent)
+    monkeypatch.setattr(ui.wx, "CallAfter", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(
+        ui.threading, "Thread", lambda *, target, **kw: SimpleNamespace(start=target)
+    )
+    calls = []
+
+    def suggest(pixels, approval):
+        calls.append(pixels)
+        if len(calls) == 1:
+            raise ValueError("Incomplete picture drafts")
+        return {key: f"Suggestion for {key}" for key in LENGTHS}
+
+    monkeypatch.setattr(ui, "suggest_drafts", suggest)
+    with ui.PictureAltDialog(
+        converter.frame, converter, "Converted frame", picture, reviewed
+    ) as dialog:
+        assert dialog.length.GetStringSelection() == "Short"
+        dialog._suggest(None)
+        assert not calls
+        dialog._suggest(None)
+        assert dialog.text.GetValue() == "My approved words" and not dialog.proposals
+        dialog._suggest(None)
+        assert dialog.proposal.GetValue() == "Suggestion for Short"
+        assert reviewed == {"Short": "My approved words"}
+        dialog.purpose.SetStringSelection("Decorative")
+        dialog._suggest(None)
+        assert calls == [picture.encoded, picture.encoded]
+        dialog.stop()
