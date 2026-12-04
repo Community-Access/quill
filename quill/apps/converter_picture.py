@@ -125,7 +125,7 @@ def show_comparison(host, source, result):
             layout.Add(control, 0 if control != report else 1, wx.ALL | wx.EXPAND, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.EXPAND, 4)
         dialog.SetSizer(layout)
-        dialog.SetSize((540, 570))
+        dialog.SetSize(dialog.FromDIP((540, 570)))
         # Keep focus on the selected radio button when the shared modal opens.
         dialog._quill_keep_initial_focus = True
         choice.SetFocus()
