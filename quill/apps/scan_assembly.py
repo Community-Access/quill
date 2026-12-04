@@ -5,13 +5,14 @@ from uuid import uuid4
 
 import wx
 
+from quill.apps.scan_pair import PairCommands
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import import_image
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
 
-class AssemblyCommands:
+class AssemblyCommands(PairCommands):
     move_history = ()
 
     def confirm_discard(self):
@@ -28,6 +29,7 @@ class AssemblyCommands:
 
     def assembly_commands(self):
         return [
+            *self.pair_commands(),
             ("move_page", "Move current page to position...", self.move_page),
             (
                 "insert_page",
@@ -47,6 +49,7 @@ class AssemblyCommands:
 
     def assembly_states(self):
         return {
+            **self.pair_states(),
             "insert_page": not self.busy and len(self.pages) < MAX_PAGES,
             "crop_page": not self.busy and self.current is not None,
             "replace_page": not self.busy and self.current is not None,
@@ -87,7 +90,7 @@ class AssemblyCommands:
     def relocate(self, source, target):
         moved = self.pages.pop(source)
         self.pages.insert(target, moved)
-        self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+        self.page_list.SetItems([p.label(i) for i, p in enumerate(self.pages, 1)])
         self.select_page(next(i for i, p in enumerate(self.pages) if p is self.current))
         self.unsaved = True
         self.say(f"Moved page {source + 1} to position {target + 1}.")
@@ -99,7 +102,7 @@ class AssemblyCommands:
         return ScanPage(Path(self.storage.name) / f"capture-{uuid4().hex}.png")
 
     def redraw_pages(self, focus):
-        self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+        self.page_list.SetItems([p.label(i) for i, p in enumerate(self.pages, 1)])
         if focus is not None:
             self.select_page(self.pages.index(focus))
         else:
@@ -188,14 +191,22 @@ class AssemblyCommands:
         with wx.TextEntryDialog(
             self,
             "Percent to remove from left, top, right and bottom, separated by spaces. "
-            "Zero keeps an edge. Cancel keeps all edges.",
+            "An optional fifth percentage adds padding to every edge. Zero keeps an edge. "
+            "Cancel keeps all edges.",
             "Crop working side",
             "0 0 0 0",
         ) as dialog:
             if show_modal_dialog(dialog, "Crop working side") != wx.ID_OK:
                 return
             try:
-                margins = tuple(int(part) for part in dialog.GetValue().split())
+                values = tuple(int(part) for part in dialog.GetValue().split())
+                if len(values) == 5:
+                    *insets, padding = values
+                    if any(not 0 <= n < 100 for n in values):
+                        raise ValueError
+                    margins = tuple(max(0, n - padding) for n in insets)
+                else:
+                    margins = values
             except ValueError:
                 self.say("Crop unchanged. Enter four whole percentages.")
                 return
