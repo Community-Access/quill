@@ -244,6 +244,7 @@ def test_every_menu_item_names_a_key_and_no_key_is_claimed_twice(converter) -> N
         "Ctrl+Enter",
         "Ctrl+P",
         "Ctrl+Shift+P",
+        "Ctrl+Alt+P",
         "Ctrl+J",
         "Alt+Enter",
         "Ctrl+Alt+F2",

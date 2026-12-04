@@ -1839,3 +1839,22 @@ Tools, then Speech. Both can do the work entirely on your own computer, with
 the speech engine you chose in that app.
 
 The **Window** menu lists the open windows.
+
+### Compare the converted picture
+
+Select a video in the queue, choose your video output settings and press
+**Ctrl+Alt+P** from the Convert menu. Enter a time in seconds from the start of
+the trimmed output. Converter encodes up to two seconds locally, starting at
+that time. Press **Ctrl+Enter** to stop. Audio-only output, stream copy and
+external processing modes do not support this comparison.
+
+Use the arrow keys to switch between the source and encoded pictures. Tab to
+read the measured properties, including track counts and any losses in the
+sample. Tab to **Save selected picture as PNG** for a local copy you can open in
+an image inspector. The saved picture is the displayed frame, scaled to at most
+960 pixels wide. The reported video dimensions are measured before display scaling.
+
+Before converting, use **Alt+Enter** on the queue item to check which tracks the
+selected settings can keep. After conversion the same dialog measures successful
+outputs from the last run. Audio described by a track disposition is identified
+in its properties. Still-image files are outside the Converter media queue.
