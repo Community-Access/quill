@@ -14,9 +14,14 @@ def attach(store, profile, token, port=5059):
     store.device = Transport(token, store.vault, raw(profile["credential"]), port)
 
 
+def create_window(store):
+    from desktop import Frame
+
+    return Frame(store)
+
+
 if __name__ == "__main__":
     import wx
-    from desktop import Frame
 
     parser = argparse.ArgumentParser()
     parser.add_argument("database", type=Path)
@@ -31,6 +36,6 @@ if __name__ == "__main__":
         getpass.getpass("Account access token: "),
     )
     app = wx.App()
-    frame = Frame(store)
+    frame = create_window(store)
     frame.Show()
     app.MainLoop()
