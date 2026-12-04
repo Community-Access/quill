@@ -18,6 +18,8 @@ class ScanPage:
     attempted: bool = False
     problem: str = ""
 
+    import_evidence: str = ""
+
     def orient(self, action: str) -> None:
         if action == "undo":
             if self.history:

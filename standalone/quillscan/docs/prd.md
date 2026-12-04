@@ -7,3 +7,5 @@ The first usable workflow is scan, recognize, read and correct text in the nativ
 The initial release and merge acceptance target Windows x64 only. [ARM64 qualification for version 1.1](https://github.com/Community-Access/quill/issues/3996) is deferred.
 
 Track x64 dependency qualification in [issue 3991](https://github.com/Community-Access/quill/issues/3991), the standalone workflow in [issue 3993](https://github.com/Community-Access/quill/issues/3993), and packaging in [issue 3995](https://github.com/Community-Access/quill/issues/3995). Record actual hardware, assistive-technology, automated and packaging evidence in the corresponding issue. Update the parent checklist only after its criteria are met.
+
+The Batch Inbox development workflow adds local PNG/JPEG pages and recognizes selected or all waiting and failed pages. Readers can keep editing while recognition runs and inspect page-specific evidence afterward. Issue [#4040](https://github.com/Community-Access/quill/issues/4040) tracks subsequent book, feeder, assembly and searchable PDF work. Manual scanner and assistive-technology verification remains pending.
