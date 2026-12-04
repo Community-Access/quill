@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
+Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
 
 ### Every window, and what it is for
 
@@ -1378,6 +1378,8 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 **Test recording.** The result of a 5-second test with your exact settings: what the check found in the file. The test file is deleted when this window closes.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
+
+**Windows titled "Alternative text — ...".** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Windows titled "Chapter Workbench:...".** One audiobook or any recording -- a lecture, a meeting -- open for surgery: listen with the chapter-aware player, rename chapters, split at the playhead, move a start, merge, or restore the original list. Book tags are editable below the player, and chapter lists import and export in Audacity, CUE, timestamp, JSON, and CSV forms. An MP3 saves its edits in place without touching the audio; an M4B saves as a new file, losslessly.
 
@@ -1765,6 +1767,16 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.background`: Normal lets the picture have its own background. Solid colour uses the colour you name. Transparent is offered only when your provider can make one: OpenAI image models can, Google Imagen cannot.
 - `self.make`: Generate from text after approval with a billing-enabled API key. Inspect the result separately.
 - `button`: Your chosen AI reads the page, or the selection, and proposes a description, a shape and a background. They land in these fields for you to change; nothing is made until you press Make the Picture.
+#### PictureAltDialog (`quill/ui/studio_picture_alt.py`)
+
+- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.context`: Optional nearby words help tailor suggestions to the intended use.
+- `self.length`: Choose one of four lengths. Short is the default.
+- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
+- `save`: Save only the selected reviewed text to a new local text file.
+- `close`: Close review. Local text stays with this picture for the session.
+- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
+- `self.suggest`: Preview one request for all four lengths. A billing-enabled API key is required.
 #### GoLiveDialog (`quill/ui/studio_go_live.py`)
 
 - `self.kind`: Which kind of server your stream host runs. Your host's settings page says.

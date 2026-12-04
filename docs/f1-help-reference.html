@@ -3034,7 +3034,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 315 audited sites (11 help-elsewhere, 304
+<p>Control coverage: 326 audited sites (11 help-elsewhere, 315
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3347,6 +3347,11 @@ deleted when this window closes.</p>
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
 off again in Tools, Customize Features.</p>
+<p><strong>Windows titled “Alternative text — …”.</strong> Choose
+purpose, optional context and length. Short is the default. Type
+reviewed text locally or request an AI draft with a billing-enabled API
+key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays
+with these picture bytes for this session.</p>
 <p><strong>Windows titled “Chapter Workbench:…”.</strong> One audiobook
 or any recording – a lecture, a meeting – open for surgery: listen with
 the chapter-aware player, rename chapters, split at the playhead, move a
@@ -4385,6 +4390,27 @@ billing-enabled API key. Inspect the result separately.</li>
 selection, and proposes a description, a shape and a background. They
 land in these fields for you to change; nothing is made until you press
 Make the Picture.</li>
+</ul>
+<h4 id="picturealtdialog-quilluistudio_picture_altpy">PictureAltDialog
+(<code>quill/ui/studio_picture_alt.py</code>)</h4>
+<ul>
+<li><code>self.purpose</code>: Choose how the picture will be used.
+Decorative pictures can have empty text.</li>
+<li><code>self.context</code>: Optional nearby words help tailor
+suggestions to the intended use.</li>
+<li><code>self.length</code>: Choose one of four lengths. Short is the
+default.</li>
+<li><code>self.proposal</code>: Read the selected AI draft. Copy
+reviewed words into the reviewed text field.</li>
+<li><code>save</code>: Save only the selected reviewed text to a new
+local text file.</li>
+<li><code>close</code>: Close review. Local text stays with this picture
+for the session.</li>
+<li><code>self.text</code>: Edit locally. Text stays with these exact
+picture bytes during this session. Copy and paste reviewed words
+explicitly. Decorative images can use empty text.</li>
+<li><code>self.suggest</code>: Preview one request for all four lengths.
+A billing-enabled API key is required.</li>
 </ul>
 <h4 id="golivedialog-quilluistudio_go_livepy">GoLiveDialog
 (<code>quill/ui/studio_go_live.py</code>)</h4>

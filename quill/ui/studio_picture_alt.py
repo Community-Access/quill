@@ -39,6 +39,9 @@ class PictureAltDialog(wx.Dialog):
             self, choices=["Informative", "Functional", "Decorative", "Image of text", "Complex"]
         )
         set_accessible_name(self.purpose, "Purpose")
+        self.purpose.SetHelpText(
+            "Choose how the picture will be used. Decorative pictures can have empty text."
+        )
         add(self.purpose)
         self.purpose.SetSelection(0)
         layout.Add(
@@ -46,10 +49,14 @@ class PictureAltDialog(wx.Dialog):
         )
         self.context = wx.TextCtrl(self)
         set_accessible_name(self.context, "Nearby context or intended use")
+        self.context.SetHelpText(
+            "Optional nearby words help tailor suggestions to the intended use."
+        )
         add(self.context)
         layout.Add(wx.StaticText(self, label="Description &length"), 0, wx.ALL, 4)
         self.length = wx.Choice(self, choices=list(LENGTHS))
         set_accessible_name(self.length, "Description length")
+        self.length.SetHelpText("Choose one of four lengths. Short is the default.")
         add(self.length)
         self.length.SetSelection(1)
         layout.Add(
@@ -66,6 +73,9 @@ class PictureAltDialog(wx.Dialog):
             self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 480, 80)
         )
         set_accessible_name(self.proposal, "AI draft for review")
+        self.proposal.SetHelpText(
+            "Read the selected AI draft. Copy reviewed words into the reviewed text field."
+        )
         add(self.proposal)
         self.purpose.Bind(wx.EVT_CHOICE, self._clear_proposals)
         self.context.Bind(wx.EVT_TEXT, self._clear_proposals)
@@ -77,6 +87,7 @@ class PictureAltDialog(wx.Dialog):
         save.Bind(wx.EVT_BUTTON, self._save)
         layout.Add(save, 0, wx.ALL, 4)
         close = wx.Button(self, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Close review. Local text stays with this picture for the session.")
         bind_close_button(self, close, modeless=False)
         layout.Add(close, 0, wx.ALL, 4)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
