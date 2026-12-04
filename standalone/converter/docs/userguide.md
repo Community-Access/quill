@@ -364,6 +364,30 @@ When the format is a video format, the Preset list offers:
 A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 480p.
 
+
+### Compare the converted picture (development builds)
+
+1. Select a video in the queue and choose the video output format and settings.
+   Press **Alt+Enter** to read the source properties and expected track losses.
+2. Press **Ctrl+Alt+P**, enter a time in seconds from the start of the trimmed
+   output, and press **Enter**. Converter encodes up to two seconds starting
+   there. Press **Ctrl+Enter** while it works to stop.
+3. The comparison opens on **Converted**. Use the arrow keys to switch to
+   **Source** and back. Tab to read each file's measured dimensions, frame rate,
+   duration and track details. The encoded sample has its own measured duration.
+4. To inspect a frame in another app, select it and tab to **Save selected
+   picture as PNG**. Choose a new filename. The saved frame is at most 960
+   pixels wide. Press **Escape** to close the comparison.
+5. After a full conversion, select the queue item and press **Alt+Enter** to
+   read the properties of its finished output from the last batch.
+
+The comparison runs locally without a key. It supports video re-encoding.
+Audio-only output, container-only copy and external processing modes cannot
+supply this preview. A track is called described audio when its metadata marks
+it that way. The media queue accepts audio and video. Shared alt-text drafts
+for the selected frame are planned.
+
+
 ### What you learned, and where to go next
 
 You know what goes in and what comes out, and that a video can become sound or
@@ -1779,6 +1803,7 @@ every key in a read-only window you can arrow through.
 | Convert Now (Stop while running) | Ctrl+Enter |
 | Preview with Your Settings | Ctrl+P |
 | Preview Original | Ctrl+Shift+P |
+| Compare Converted Picture... (development builds) | Ctrl+Alt+P |
 | Custom Effects... | Ctrl+E |
 | Join into One File... | Ctrl+J |
 | Split by Chapters | Ctrl+Shift+S |
@@ -1839,22 +1864,3 @@ Tools, then Speech. Both can do the work entirely on your own computer, with
 the speech engine you chose in that app.
 
 The **Window** menu lists the open windows.
-
-### Compare the converted picture
-
-Select a video in the queue, choose your video output settings and press
-**Ctrl+Alt+P** from the Convert menu. Enter a time in seconds from the start of
-the trimmed output. Converter encodes up to two seconds locally, starting at
-that time. Press **Ctrl+Enter** to stop. Audio-only output, stream copy and
-external processing modes do not support this comparison.
-
-Use the arrow keys to switch between the source and encoded pictures. Tab to
-read the measured properties, including track counts and any losses in the
-sample. Tab to **Save selected picture as PNG** for a local copy you can open in
-an image inspector. The saved picture is the displayed frame, scaled to at most
-960 pixels wide. The reported video dimensions are measured before display scaling.
-
-Before converting, use **Alt+Enter** on the queue item to check which tracks the
-selected settings can keep. After conversion the same dialog measures successful
-outputs from the last run. Audio described by a track disposition is identified
-in its properties. Still-image files are outside the Converter media queue.

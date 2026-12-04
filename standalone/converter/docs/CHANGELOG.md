@@ -14,6 +14,15 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+### Check a converted video picture locally
+
+- Press **Ctrl+Alt+P** to compare a source frame with the corresponding frame
+  from a short encode using your selected settings. Each frame can be saved as a
+  new PNG. **Ctrl+Enter** stops an encode in progress.
+- Use **Alt+Enter** to check expected track losses before converting and read
+  measured properties of the finished file afterwards. Shared alt-text drafts
+  for the selected frame are planned.
+
 ### Exit says how far a conversion got and what Stop does (2026-11-24)
 
 Exiting while a batch converts used to ask only "Converting 5 file(s) is still
