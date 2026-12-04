@@ -73,6 +73,7 @@ def show_comparison(host, source, result):
         layout = wx.BoxSizer(wx.VERTICAL)
         choice = GroupedRadioBox(dialog, label="Selected picture", choices=["Source", "Converted"])
         bitmap = wx.StaticBitmap(dialog)
+        report_label = wx.StaticText(dialog, label="Measured source and encoded sample properties")
         report = wx.TextCtrl(dialog, value=result.report, style=wx.TE_MULTILINE | wx.TE_READONLY)
         report.SetName("Measured source and encoded sample properties")
         save = wx.Button(dialog, label="&Save selected picture as PNG...")
@@ -121,7 +122,7 @@ def show_comparison(host, source, result):
         save.Bind(wx.EVT_BUTTON, save_copy)
         choice.SetSelection(1)
         display()
-        for control in (choice, bitmap, report, save):
+        for control in (choice, bitmap, report_label, report, save):
             layout.Add(control, 0 if control != report else 1, wx.ALL | wx.EXPAND, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.EXPAND, 4)
         dialog.SetSizer(layout)
