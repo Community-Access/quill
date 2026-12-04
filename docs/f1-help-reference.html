@@ -289,7 +289,8 @@ computer, so it opens with no connection and says how old it is when it
 does.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>About This Channel.</strong> A YouTube channel’s name,
 subscriber count and the description it wrote about itself, to read with
 the arrow keys. Escape closes it.</p>
@@ -1522,7 +1523,8 @@ Read-only.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>About This Episode.</strong> Everything the feed says about
 one episode – people, links, chapters, transcripts, funding – as
 reviewable, copyable text. What is missing here is missing from the
@@ -2784,7 +2786,8 @@ move it.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>Add Bookmark.</strong> A note to keep with the bookmark being
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
@@ -3041,7 +3044,8 @@ floor, each with its limit, plus plain recommendations for anything
 failing. Read-only – Escape closes it and nothing was changed.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>Add a program’s sound.</strong> Choose a program that is
 playing sound to add as a sound source of its own.</p>
 <p><strong>Add a spoken screenshot note.</strong> Start explicitly opens
@@ -4299,20 +4303,25 @@ program.</li>
 id="picturevideodialog-quilluistudio_picture_videopy">PictureVideoDialog
 (<code>quill/ui/studio_picture_video.py</code>)</h4>
 <ul>
-<li><code>self.shape</code>: The video’s size: YouTube’s usual 1920 by
-1080, square for social posts, vertical for Shorts, or the picture’s own
-size.</li>
+<li><code>self.shape</code>: YouTube video, the default, makes a wide
+1920 by 1080 MP4. Choose square for social posts, vertical for Shorts,
+or the picture’s own size. All use H.264 video and stereo AAC
+sound.</li>
 <li><code>self.zoom</code>: The picture moves gently closer over the
 video, instead of staying still.</li>
 <li><code>self.wave</code>: A white wave that moves with the sound, so
 viewers can see sound is playing.</li>
 <li><code>self.chapters</code>: Markers you added while recording become
-chapters in the video and timestamps in the description. YouTube needs
-at least three, ten seconds apart.</li>
+chapters in the video and timestamps in the description when saved.
+YouTube needs at least three, ten seconds apart; otherwise no chapters
+are added.</li>
 <li><code>self.title_field</code>: The video’s title, up to 100
 characters.</li>
 <li><code>self.description</code>: What viewers read under the video.
 Chapters are added at the end.</li>
+<li><code>button</code>: Describe a picture, review the AI’s
+description, and choose a version. Nothing is sent until you approve
+it.</li>
 </ul>
 <h4
 id="videoquestiondialog-quilluistudio_video_questionpy">VideoQuestionDialog
@@ -4338,25 +4347,33 @@ id="picturemakerdialog-quilluistudio_picture_makerpy">PictureMakerDialog
 (<code>quill/ui/studio_picture_maker.py</code>)</h4>
 <ul>
 <li><code>self.words</code>: First, describe the whole picture. After
-that, say only what to change, such as make the background darker; every
-earlier request is kept.</li>
+that, say only what to change, such as make the background darker. Each
+change makes a new picture from the selected version’s instructions, not
+an edit of its pixels, so other details may change. To ask about a
+picture, type a question here and press Ask about this picture.</li>
 <li><code>self.shape</code>: Wide for a YouTube video, square for a
 cover, tall for Shorts.</li>
 <li><code>self.make</code>: Send the description to your AI provider
 after you approve it, then have the picture described to you.</li>
 <li><code>self.list</code>: Every picture made so far, newest last.
-Choose one to hear its description.</li>
-<li><code>self.description</code>: What the vision model sees in the
-picture, from a separate look, not the generator’s own claim.</li>
-<li><code>self.video</code>: Use the chosen version as the picture of a
-YouTube video.</li>
+Choose one, then Tab to its description. Changes start from the selected
+version’s instructions.</li>
+<li><code>self.description</code>: A separate vision model describes the
+picture and compares it with your request, including matches, missing or
+different details, and uncertainties. AI can be wrong; review the result
+before choosing.</li>
 <li><code>self.folder</code>: Open the folder where the pictures are
 saved.</li>
-<li><code>close</code>: Close. The pictures stay saved.</li>
+<li><code>close</code>: Close. Pictures stay saved. Closing does not
+cancel a request already sent.</li>
 <li><code>self.background</code>: Normal lets the picture have its own
 background. Solid colour uses the colour you name. Transparent is
 offered only when your provider can make one: OpenAI image models can,
 Google Imagen cannot.</li>
+<li><code>self.ask</code>: Type a question in the Describe the picture
+field at the top, such as what words are in the image. The chosen
+picture, question and earlier questions and answers about this version
+are sent only after approval.</li>
 <li><code>button</code>: Your chosen AI reads the page, or the
 selection, and proposes a description, a shape and a background. They
 land in these fields for you to change; nothing is made until you press
@@ -4469,7 +4486,8 @@ copy.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>Ask.</strong> A conversation about your abbreviations, on
 whichever AI is in use: each abbreviation by name and expansion, most
 used first, goes with every message, and nothing you type in other
@@ -4599,7 +4617,8 @@ Abbreviations.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>Ask.</strong> A conversation about your dictation, on
 whichever AI is in use: the transcript you last reviewed, or this
 session’s dictated phrases, go with every message, never your voice.
@@ -4904,7 +4923,8 @@ field stops; nothing is kept.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>Add Weather Location.</strong> Save a new place to watch.
 Type a ZIP code, city, county, address, or a forecast zone code such as
 MDZ013 and press Search; the matching places, anywhere in the world,
@@ -5420,7 +5440,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 60 audited sites (60 helped).</p>
+<p>Control coverage: 62 audited sites (62 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5614,6 +5634,8 @@ chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split
 and merge chapters at the playhead, find them at the pauses, or import
 and export a chapter list. Save writes them into the file itself, and
 every later conversion carries them.</p>
+<p><strong>Windows titled “Compare pictures —…”.</strong> Compare source
+and encoded frames, read their properties, or save a copy.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the purpose of the window you were in, then the control you were
 on. Escape returns you to it.</p>
@@ -5703,6 +5725,16 @@ is converting.</li>
 <li><code>host._recurse</code>: When a folder is in the queue, convert
 the files in its subfolders as well, and rebuild the same folder layout
 in the output folder. On by default.</li>
+</ul>
+<h4 id="module-level-quillappsconverter_picturepy">(module level)
+(<code>quill/apps/converter_picture.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Use the arrow keys to select the source or the
+encoded picture.</li>
+<li><code>report</code>: Read the measured properties and track losses
+of the local sample.</li>
+<li><code>save</code>: Save the selected frame to a new local PNG file
+for inspection.</li>
 </ul>
 <h4
 id="convertereffectsdialog-quilluiconverter_dialogspy">ConverterEffectsDialog
@@ -5923,7 +5955,8 @@ touched.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>Accessibility Settings.</strong> How the app speaks and
 looks: announcement verbosity, high contrast, text scale, and reduced
 motion. Apply puts the settings into effect across the whole window and
@@ -9778,7 +9811,8 @@ Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page.</p>
+selected one’s own page. Open Billing opens its billing page where
+available.</p>
 <p><strong>About QUILL Lite.</strong> What this copy is, and where it
 keeps your settings and your recovered work. QUILL Lite is a small
 companion to QUILL for All, not a replacement for it: conversion,
@@ -10756,6 +10790,9 @@ as the service’s.</li>
 <li><code>manage</code>: Opens the selected connection’s own usage or
 billing page in your web browser, where its limits and bill are
 kept.</li>
+<li><code>billing</code>: Open the selected provider’s billing page to
+review or add credit. QUILL never buys credit or changes billing for
+you.</li>
 </ul>
 <h4
 id="commandapprovaldialog-quilluiproject_command_dialogpy">CommandApprovalDialog

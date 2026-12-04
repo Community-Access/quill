@@ -244,12 +244,67 @@ def test_every_menu_item_names_a_key_and_no_key_is_claimed_twice(converter) -> N
         "Ctrl+Enter",
         "Ctrl+P",
         "Ctrl+Shift+P",
+        "Ctrl+Alt+P",
         "Ctrl+J",
         "Alt+Enter",
         "Ctrl+Alt+F2",
         "Ctrl+F1",
     ):
         assert wanted in keys, wanted
+
+
+def test_compare_picture_menu_dispatches_to_the_queue(converter) -> None:
+    import wx
+
+    menu = converter.frame.GetMenuBar()
+    command = menu.FindMenuItem("Convert", "Compare Converted Picture...")
+    assert command != wx.NOT_FOUND
+    converter.frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command))
+    assert converter.said[-1] == "Select a queued video first."
+
+
+def test_picture_review_opens_on_converted_and_switches_source(converter, monkeypatch) -> None:
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.apps.converter_picture import show_comparison
+    from quill.core.audio.picture_preview import PictureComparison
+    from quill.ui.accessible_group import GroupedRadioBox
+
+    def png(color):
+        out = io.BytesIO()
+        Image.new("RGB", (8, 8), color).save(out, format="PNG")
+        return out.getvalue()
+
+    observed = []
+    original_show = converter._show_modal_dialog
+
+    def show(dialog, label):
+        def inspect():
+            try:
+                group = next(c for c in dialog.GetChildren() if isinstance(c, GroupedRadioBox))
+                bitmap = next(c for c in dialog.GetChildren() if isinstance(c, wx.StaticBitmap))
+                observed.append((group.GetStringSelection(), bitmap.GetName()))
+                observed.append(
+                    wx.Window.FindFocus() in group.GetChildren()
+                    or group.IsDescendant(wx.Window.FindFocus())
+                )
+                group.SetSelection(0)
+                group.ProcessWindowEvent(wx.CommandEvent(wx.EVT_RADIOBOX.typeId, group.GetId()))
+                observed.append((group.GetStringSelection(), bitmap.GetName()))
+            finally:
+                dialog.EndModal(wx.ID_OK)
+
+        wx.CallAfter(inspect)
+        return original_show(dialog, label)
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    show_comparison(
+        converter, Path("moving.mkv"), PictureComparison(png("red"), png("blue"), "Measured")
+    )
+    assert observed == [("Converted", "Converted picture"), True, ("Source", "Source picture")]
 
 
 def test_main_window_access_keys_are_unique_and_leave_the_menu_bar_alone(converter) -> None:
