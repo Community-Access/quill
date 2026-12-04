@@ -629,6 +629,34 @@ a reason that says so; choose one of the other presets instead.</li>
 </ul>
 <p>A size limit never makes a picture bigger: a 480p video on “up to
 1080p” stays 480p.</p>
+<h3 id="compare-the-converted-picture-development-builds">Compare the
+converted picture (development builds)</h3>
+<ol type="1">
+<li>Select a video in the queue and choose the video output format and
+settings. Press <strong>Alt+Enter</strong> to read the source properties
+and expected track losses.</li>
+<li>Press <strong>Ctrl+Alt+P</strong>, enter a time in seconds from the
+start of the trimmed output, and press <strong>Enter</strong>. Converter
+encodes up to two seconds starting there. Press
+<strong>Ctrl+Enter</strong> while it works to stop.</li>
+<li>The comparison opens on <strong>Converted</strong>. Use the arrow
+keys to switch to <strong>Source</strong> and back. Tab to read each
+file’s measured dimensions, frame rate, duration and track details. The
+encoded sample has its own measured duration.</li>
+<li>To inspect a frame in another app, select it and tab to <strong>Save
+selected picture as PNG</strong>. Choose a new filename. The saved frame
+is at most 960 pixels wide. Press <strong>Escape</strong> to close the
+comparison.</li>
+<li>After a full conversion, select the queue item and press
+<strong>Alt+Enter</strong> to read the properties of its finished output
+from the last batch.</li>
+</ol>
+<p>The comparison runs locally without a key. It supports video
+re-encoding. Audio-only output, container-only copy and external
+processing modes cannot supply this preview. A track is called described
+audio when its metadata marks it that way. The media queue accepts audio
+and video. Shared alt-text drafts for the selected frame are
+planned.</p>
 <h3 id="what-you-learned-and-where-to-go-next-1">What you learned, and
 where to go next</h3>
 <p>You know what goes in and what comes out, and that a video can become
@@ -2386,6 +2414,10 @@ through.</p>
 <tr>
 <td>Preview Original</td>
 <td>Ctrl+Shift+P</td>
+</tr>
+<tr>
+<td>Compare Converted Picture… (development builds)</td>
+<td>Ctrl+Alt+P</td>
 </tr>
 <tr>
 <td>Custom Effects…</td>

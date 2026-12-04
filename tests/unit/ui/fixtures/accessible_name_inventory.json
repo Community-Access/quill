@@ -61,6 +61,7 @@
   "quill/apps/converter.py::QuillConverterFrame._build_main_panel::wx.ListBox": "named",
   "quill/apps/converter.py::QuillConverterFrame._build_main_panel::wx.TextCtrl": "named",
   "quill/apps/converter_advanced.py::build::wx.Choice": "named",
+  "quill/apps/converter_picture.py::show_comparison::wx.TextCtrl": "named",
   "quill/apps/inkwell.py::QuillInkwellFrame._build_main_panel::wx.ListCtrl": "named",
   "quill/apps/lite_dialogs.py::_labelled_text::wx.TextCtrl": "named",
   "quill/apps/lite_dialogs.py::choose_document_language::wx.ListBox": "named",

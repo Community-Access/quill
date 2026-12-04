@@ -122,6 +122,9 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
 
     convert_menu = wx.Menu()
     host._convert_item = add(convert_menu, "&Convert Now\tCtrl+Enter", host.convert_or_stop)
+    from quill.apps.converter_picture import preview_picture
+
+    add(convert_menu, "Compare Converted &Picture...\tCtrl+Alt+P", lambda: preview_picture(host))
     add(convert_menu, "Pre&view with Your Settings\tCtrl+P", lambda: host.preview(original=False))
     add(convert_menu, "Preview &Original\tCtrl+Shift+P", lambda: host.preview(original=True))
     convert_menu.AppendSeparator()

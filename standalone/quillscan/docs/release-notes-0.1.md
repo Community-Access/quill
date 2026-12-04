@@ -4,6 +4,12 @@
 
 This development slice connects a native scanner selector, page list and text editor to PageScan and QUILL's offline Windows OCR adapter. Scan one sheet, read or correct it in place, then scan the next without losing the previous page's selection. Save the current text or original PNG, or save and reopen all pages in a .qscan session. The shared command palette, status report and contextual help are available from the main workspace.
 
+## Check and correct a page
+
+Select a page to check its working dimensions, rotation and OCR result. Rotate the working copy, undo or reset its orientation, then retry OCR without rescanning. You can keep typing while recognition runs. Review the retry result and choose whether to replace the editor text. Both PNG export commands are local, and saving the session retains the acquired image, original OCR, edits and working state.
+
+The Windows x64 development package recognized a generated sideways page after rotation and passed installation, two launches and uninstall. Physical scans and live screen-reader checks for this workflow remain outstanding. Per-image alt text is tracked separately in [#4032](https://github.com/Community-Access/quill/issues/4032). [Windows verification](https://github.com/Community-Access/quill/actions/runs/47402592635)
+
 ## Optional Scribe for Documents conversion
 
 The File menu offers conversion of a selected page image or a saved document using the same Scribe sign-in and conversion dialog as QUILL and QUILL Lite. A separate confirmation identifies the material and online destination. Safe Mode blocks the command. Local OCR remains the default. A native-window test used an in-process service to check consent, cancellation, a simulated Word result, and preservation of the local page on error. Live account and service behavior still require authorized user testing.
@@ -14,4 +20,4 @@ The Linux wxGTK launcher smoke test exercised two synthetic acquisitions with sy
 
 ## Availability and outstanding gates
 
-These notes describe changes under review. No public release has been published. Follow the [application packaging issue](https://github.com/Community-Access/quill/issues/3995) for current installed-launch evidence. Native dependency import covers a different step from installed application qualification. Real USB and LAN scans, offline Windows OCR on physical scans, feeder/duplex and cancellation hardware, manual assistive technology and clean Windows release qualification remain open. The current exports are page PNG and edited text. Searchable PDF, batch exports, automatic crash recovery are outside this slice.
+These notes describe development work. No public release has been published. Follow the [application packaging issue](https://github.com/Community-Access/quill/issues/3995) for current installed-launch evidence. Native dependency import covers a different step from installed application qualification. Real USB and LAN scans, offline Windows OCR on physical scans, feeder/duplex and cancellation hardware, manual assistive technology and clean Windows release qualification remain open. The current exports are page PNG and edited text. Searchable PDF, batch exports, automatic crash recovery are outside this slice.
