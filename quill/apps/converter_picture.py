@@ -11,6 +11,8 @@ import wx
 from quill.core.audio.convert import CancelToken
 from quill.core.audio.picture_preview import compare_picture
 from quill.core.speech.ffmpeg import find_ffprobe
+from quill.ui.accessible_group import GroupedRadioBox
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 
 
 def preview_picture(host):
@@ -31,7 +33,7 @@ def preview_picture(host):
         "Compare converted picture",
         "0",
     ) as dialog:
-        if dialog.ShowModal() != wx.ID_OK:
+        if host._show_modal_dialog(dialog, "Compare converted picture") != wx.ID_OK:
             return
         try:
             moment = float(dialog.GetValue())
@@ -69,7 +71,7 @@ def preview_picture(host):
 def show_comparison(host, source, result):
     with wx.Dialog(host.frame, title=f"Compare pictures — {source.name}") as dialog:
         layout = wx.BoxSizer(wx.VERTICAL)
-        choice = wx.RadioBox(dialog, label="Selected picture", choices=["Source", "Converted"])
+        choice = GroupedRadioBox(dialog, label="Selected picture", choices=["Source", "Converted"])
         bitmap = wx.StaticBitmap(dialog)
         report = wx.TextCtrl(dialog, value=result.report, style=wx.TE_MULTILINE | wx.TE_READONLY)
         report.SetName("Measured source and encoded sample properties")
@@ -102,12 +104,18 @@ def show_comparison(host, source, result):
                 wildcard="PNG picture (*.png)|*.png",
                 style=wx.FD_SAVE,
             ) as picker:
-                if picker.ShowModal() == wx.ID_OK:
+                if host._show_modal_dialog(picker, "Save selected picture") == wx.ID_OK:
                     try:
                         with Path(picker.GetPath()).open("xb") as handle:
                             handle.write(selected())
                     except OSError as error:
-                        wx.MessageBox(str(error), "Could not save picture", parent=dialog)
+                        show_message_box(
+                            str(error),
+                            "Could not save picture",
+                            wx.OK | wx.ICON_ERROR,
+                            parent=dialog,
+                            announce=host._announce,
+                        )
 
         choice.Bind(wx.EVT_RADIOBOX, display)
         save.Bind(wx.EVT_BUTTON, save_copy)
@@ -119,4 +127,5 @@ def show_comparison(host, source, result):
         dialog.SetSizer(layout)
         dialog.SetSize((540, 570))
         choice.SetFocus()
-        dialog.ShowModal()
+        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
+        host._show_modal_dialog(dialog, "Compare pictures")
