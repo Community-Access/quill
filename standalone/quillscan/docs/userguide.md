@@ -76,3 +76,11 @@ You can also choose **Scan > Get Tesseract** later. Scan checks the local execut
 After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in OCR settings. Choose **Recognize current page** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
 
 [Tesseract Windows distributions](https://tesseract-ocr.github.io/tessdoc/Downloads.html) · [UB Mannheim installer release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) · [Tesseract engine license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE).
+
+## Check and correct a page
+
+Select a page, then choose **Scan > Check this page** for working dimensions, rotation relative to the original, and the last OCR result. Sparse text or uniform brightness can warrant review even when a page is valid. These checks cannot establish that all content was captured.
+
+Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo steps back through the last 64 changes. Reset restores the original orientation. Choose **Recognize current page** to retry on the working image. Switch pages or continue editing while it runs. Escape discards the pending result. **Review and replace with retry text** lets you read the result and choose Yes to replace the current editor text. No keeps your edits. Save the session to keep the orientation, undo history, original text, editor text and retry result.
+
+**File > Save original page image** exports the acquired PNG. **Save working image copy** exports the orientation you chose. To inspect it in another local application, open the saved copy there.

@@ -169,6 +169,32 @@ class EditorWorkflow(unittest.TestCase):
                         wait_for(lambda: not frame.busy)
                     self.assertEqual(frame.current.original, "OCR")
                     self.assertEqual(frame.editor.GetValue(), "My draft")
+                    frame.ProcessCommand(frame.commands["right"].GetId())
+                    self.assertEqual(frame.current.turns, 1)
+                    frame.ProcessCommand(frame.commands["undo"].GetId())
+                    self.assertEqual(frame.current.turns, 0)
+                    with patch("quill.apps.scan_page_actions.show_message_box", return_value=wx.NO):
+                        frame.ProcessCommand(frame.commands["review"].GetId())
+                        self.assertEqual(frame.editor.GetValue(), "My draft")
+                    with patch(
+                        "quill.apps.scan_page_actions.show_message_box", return_value=wx.YES
+                    ):
+                        frame.ProcessCommand(frame.commands["review"].GetId())
+                        self.assertEqual(frame.editor.GetValue(), "OCR")
+                    from concurrent.futures import Future
+
+                    pending = Future()
+                    pending.set_result(SimpleNamespace(text="late result"))
+                    with patch.object(frame, "worker") as worker:
+                        frame.ProcessCommand(frame.commands["retry"].GetId())
+                        callback = worker.call_args.args[1]
+                        frame.select_page(0)
+                        frame.cancel()
+                        callback(pending)
+                        self.assertEqual(frame.editor.GetValue(), "First pageFirst")
+                        self.assertEqual(frame.pages[2].candidate, "OCR")
+                        callback(pending)
+                        self.assertEqual(frame.editor.GetValue(), "First pageFirst")
             except BaseException as exc:
                 failures.append(exc)
             finally:

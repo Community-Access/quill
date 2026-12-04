@@ -12,7 +12,28 @@ class ScanPage:
     selection: tuple[int, int] = (0, 0)
     edited: bool = False
 
+    turns: int = 0
+    history: tuple[int, ...] = ()
+    candidate: str | None = None
+    attempted: bool = False
+    problem: str = ""
+
+    def orient(self, action: str) -> None:
+        if action == "undo":
+            if self.history:
+                self.turns, self.history = self.history[-1], self.history[:-1]
+            return
+        turns = (
+            0
+            if action == "reset"
+            else (self.turns + {"left": -1, "right": 1, "half": 2}[action]) % 4
+        )
+        if turns != self.turns:
+            self.history = (*self.history[-63:], self.turns)
+            self.turns = turns
+
     def recognize(self, text: str) -> None:
+        self.attempted = True
         self.original = text
         if not self.edited:
             self.corrected = text
