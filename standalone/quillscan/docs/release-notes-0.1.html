@@ -273,6 +273,16 @@ href="https://github.com/Community-Access/quill/issues/4032">#4032</a>.
 <a
 href="https://github.com/Community-Access/quill/actions/runs/47402592635">Windows
 verification</a></p>
+<h2 id="optional-scribe-for-documents-conversion">Optional Scribe for
+Documents conversion</h2>
+<p>The File menu offers conversion of a selected page image or a saved
+document using the same Scribe sign-in and conversion dialog as QUILL
+and QUILL Lite. A separate confirmation identifies the material and
+online destination. Safe Mode blocks the command. Local OCR remains the
+default. A native-window test used an in-process service to check
+consent, cancellation, a simulated Word result, and preservation of the
+local page on error. Live account and service behavior still require
+authorized user testing.</p>
 <h2 id="verification-evidence">Verification evidence</h2>
 <p>The Linux wxGTK launcher smoke test exercised two synthetic
 acquisitions with synthetic OCR, keyboard editor focus, native
@@ -293,13 +303,18 @@ packaging issue</a> for current installed-launch evidence. Native
 dependency import covers a different step from installed application
 qualification. Real USB and LAN scans, offline Windows OCR on physical
 scans, feeder/duplex and cancellation hardware, manual assistive
-technology and clean Windows release qualification remain open. The
-current exports are page PNG and edited text. Searchable PDF, batch
-exports, automatic crash recovery are outside this slice.</p>
+technology and clean Windows release qualification remain open. Exports
+include original and working PNGs, edited text, and reviewed PNG or JPEG
+share copies. Searchable PDF, batch exports, automatic crash recovery
+are outside this slice.</p>
 <ul>
-<li>Added native context menus for the scanner selector, scanned pages
-and recognized text. F6 reaches six status items with individual
-actions, copy and help.</li>
+<li><p>Added local Safe copy to share for PNG and JPEG. Users can
+flatten chosen redactions, review the rendered picture and explicitly
+embed short or extended accessibility text in a new file. Physical
+scanner and live screen-reader verification remain pending.</p></li>
+<li><p>Added native context menus for the scanner selector, scanned
+pages and recognized text. F6 reaches six status items with individual
+actions, copy and help.</p></li>
 </ul>
 </main>
 </body>

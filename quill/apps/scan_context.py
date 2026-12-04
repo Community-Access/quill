@@ -22,6 +22,7 @@ PAGE = (
     "image",
     "working",
     "share",
+    "scribe_page",
 )
 SCANNER = ("details", "refresh", "default", "clear_default", "scan", "raw", "cancel")
 CELLS = (
@@ -30,7 +31,7 @@ CELLS = (
     ("OCR", ("ocr", "retry", "review")),
     ("Activity", ("cancel", "status")),
     ("Page", PAGE),
-    ("Document", ("session", "text")),
+    ("Document", ("session", "text", "scribe_file", "scribe_jobs")),
 )
 
 
@@ -60,6 +61,9 @@ class ScanStatusBar(WorkbenchStatusBar):
 
 
 class ScanContext:
+    def copy_page_text(self):
+        self.copy(self.frame.editor.GetValue())
+
     def __init__(self, frame, panel, layout):
         self.frame = frame
         self.values = [""] * len(CELLS)

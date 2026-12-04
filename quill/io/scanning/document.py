@@ -18,6 +18,10 @@ class ScanPage:
     attempted: bool = False
     problem: str = ""
 
+    alt_short: str = ""
+    alt_extended: str = ""
+    alt_version: str = ""
+
     def orient(self, action: str) -> None:
         if action == "undo":
             if self.history:
