@@ -88,3 +88,12 @@ Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo
 Per-image alt text is tracked in [the alt-text follow-up](https://github.com/Community-Access/quill/issues/4032).
 
 Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. Scan does not submit picture questions or edits. If you choose an optional AI picture action in a receiving application, it requires a billing-enabled API key for a supported image-capable provider. API usage is billed separately. Before sending, review the actual selected image pixels, approved crop, flattened redaction or image pair, and confirm the named provider and payload. OCR text alone cannot represent the image in that request. Declining leaves the picture on your computer.
+
+## Use context menus
+
+Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10** or the **Menu key**, or right-click the control. Page and scanner commands use the current selection. Opening the menu leaves your page, text selection and scanner default in place. Press Escape to dismiss it.
+
+- On the scanner, choose **Scanner source details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. Stop scan becomes available during acquisition or recognition.
+- On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress its image commands may be unavailable.
+- In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
+- Press **F6** to focus the status items. Arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.

@@ -17,3 +17,5 @@ The Linux wxGTK launcher smoke test exercised two synthetic acquisitions with sy
 ## Availability and outstanding gates
 
 These notes describe development work. No public release has been published. Follow the [application packaging issue](https://github.com/Community-Access/quill/issues/3995) for current installed-launch evidence. Native dependency import covers a different step from installed application qualification. Real USB and LAN scans, offline Windows OCR on physical scans, feeder/duplex and cancellation hardware, manual assistive technology and clean Windows release qualification remain open. The current exports are page PNG and edited text. Searchable PDF, batch exports, automatic crash recovery are outside this slice.
+
+- Added native context menus for the scanner selector, scanned pages and recognized text. F6 reaches six status items with individual actions, copy and help.

@@ -30,3 +30,9 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 2. Use the Scan menu or command search to find **Rotate working copy left**, **Rotate working copy right** or **Rotate working copy 180 degrees**. **Undo working rotation** reverses the last change. **Reset working orientation** restores the acquired orientation.
 3. Choose **Recognize current page**. Escape cancels the pending recognition result. Choose **Review and replace with retry text** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
 4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
+
+## Context actions
+
+- **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
+- **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
+- **F9** reads the whole status. Use **View > Copy status** to copy it.
