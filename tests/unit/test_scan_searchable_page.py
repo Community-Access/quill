@@ -28,3 +28,17 @@ def test_real_renderer_preserves_unicode_and_page_dimensions(tmp_path):
     assert len(pdf.pages) == 1
     assert pdf.pages[0].extract_text().strip() == "Café résumé"
     assert tuple(pdf.pages[0].mediabox) == (0, 0, 288, 96)
+
+
+def test_cancel_preserves_destination_directory(tmp_path):
+    from quill.io.scanning.searchable_pdf import export_pdf
+
+    stop = Event()
+    stop.set()
+    target = tmp_path / "cancel.pdf"
+    prefs = Preferences(executable=shutil.which("tesseract") or "")
+    if not prefs.executable:
+        pytest.skip("Local Tesseract is unavailable")
+    with pytest.raises(Exception, match="stopped"):
+        export_pdf(((tmp_path / "fiction.png", 0),), target, prefs, stop)
+    assert list(tmp_path.iterdir()) == []

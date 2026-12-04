@@ -54,12 +54,7 @@ class SharePicture:
                     "jfif_density",
                 }:
                     raise ValueError("Unexpected metadata in the share copy.")
-            # The staging file is a sibling. On Windows os.rename always fails
-            # if the destination exists, including a concurrent creator.
-            if os.name == "nt":
-                os.rename(staged, target)
-            else:
-                os.link(staged, target)
+            publish_new_file(staged, target)
         finally:
             staged.unlink(missing_ok=True)
 
@@ -80,3 +75,11 @@ def prepare_share_picture(
         encoded = io.BytesIO()
         pixels.save(encoded, format=format_name)
     return SharePicture(encoded.getvalue(), format_name)
+
+
+def publish_new_file(staged: Path, target: Path) -> None:
+    """Publish a complete sibling file without replacing a concurrent destination."""
+    if os.name == "nt":
+        os.rename(staged, target)
+    else:
+        os.link(staged, target)
