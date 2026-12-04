@@ -34,3 +34,6 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 ## Batch Inbox
 
 Open the Scan menu or command palette for **Add local images to Batch Inbox**, **Recognize selected inbox pages**, **Recognize all waiting or failed pages**, and **Batch Inbox page review**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
+
+- **F8** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing F8 again.
+- **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Return from document match** restores the earlier selection.
