@@ -89,6 +89,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/studio_picture_video.py",
             "quill/ui/studio_video_question.py",
             "quill/ui/studio_picture_maker.py",
+            "quill/ui/studio_picture_alt.py",
             "quill/apps/studio_picture_maker.py",
             "quill/ui/studio_go_live.py",
             "quill/ui/studio_stream_call.py",
@@ -125,6 +126,8 @@ APPS: tuple[AppConfig, ...] = (
         (
             "quill/apps/converter*.py",
             "quill/ui/converter_dialogs.py",
+            "quill/ui/picture_share_review.py",
+            "quill/ui/reviewed_picture_alt.py",
             "quill/ui/converter_auphonic_dialog.py",
             "quill/ui/converter_auphonic_options_dialog.py",
             "quill/ui/converter_auphonic_history_dialog.py",

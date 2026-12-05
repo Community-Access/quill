@@ -9,7 +9,8 @@ def test_release_catalog_agrees_with_every_release_consumer() -> None:
 
 
 def test_every_product_has_one_maintained_release_identity() -> None:
-    assert len(PRODUCTS) == 13
+    assert len(PRODUCTS) == 15
+    assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
     assert BY_KEY["quillscan"].wave == "held"
     assert not BY_KEY["quillscan"].shared_runtime
     assert len(BY_KEY) == len(PRODUCTS)

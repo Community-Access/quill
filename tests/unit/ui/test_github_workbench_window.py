@@ -269,11 +269,11 @@ def test_the_retired_dialogs_are_unreachable() -> None:
         assert module not in reached
 
 
-def test_both_editors_reach_the_window_through_the_one_shared_call() -> None:
+def test_quill_reaches_the_window_through_the_one_shared_call() -> None:
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[3]
-    for name in ("quill/ui/main_frame_github_items.py", "quill/apps/lite_github_workbench.py"):
+    for name in ("quill/ui/main_frame_github_items.py",):
         source = (root / name).read_text(encoding="utf-8")
         assert "open_in_workbench_window(" in source, name
         assert "WorkbenchFrame(" not in source, name
@@ -281,6 +281,8 @@ def test_both_editors_reach_the_window_through_the_one_shared_call() -> None:
 
 def test_the_opener_accepts_every_keyword_the_editors_pass() -> None:
     """QUILL Lite once passed ``guide_product``, which the opener did not take.
+
+    QUILL Lite has had no GitHub Workbench since #3986, so only QUILL is read.
 
     The door test above replaces the opener with a ``**kwargs`` lambda, so a
     TypeError there could never show; this reads the real signature instead.
@@ -293,7 +295,7 @@ def test_the_opener_accepts_every_keyword_the_editors_pass() -> None:
 
     accepted = set(inspect.signature(open_github_workbench).parameters)
     root = Path(__file__).resolve().parents[3]
-    for name in ("quill/ui/main_frame_github_items.py", "quill/apps/lite_github_workbench.py"):
+    for name in ("quill/ui/main_frame_github_items.py",):
         tree = ast.parse((root / name).read_text(encoding="utf-8"))
         calls = [
             node

@@ -31,7 +31,7 @@ from quill.io.scanning.working_page import working_image
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help, menu_palette
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
 from quill.ui.spoken_name import set_spoken_name
 
@@ -563,6 +563,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
                 layout.Add(link, 0, wx.ALL, 5)
             layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 5)
             dialog.SetSizerAndFit(layout)
+            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
             show_modal_dialog(dialog, "About QUILL Scan")
 
     def close(self, event):

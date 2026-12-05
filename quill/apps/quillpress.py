@@ -159,6 +159,9 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         self.path: Path | None = None
         panel = wx.Panel(self.frame)
         panel.SetName("QuillPress editor")
+        # The label is built immediately before the control: on wxMSW that is
+        # where a screen reader takes the control's name from.
+        label = wx.StaticText(panel, label="Document")
         self.control = wx.TextCtrl(
             panel,
             value="",
@@ -170,6 +173,7 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         )
 
         root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(label, 0, wx.LEFT | wx.TOP, 4)
         root.Add(self.control, 1, wx.EXPAND)
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -235,7 +239,7 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         ):
             item = forms_menu.Append(wx.ID_ANY, label)
             self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
-        menu_bar.Append(forms_menu, "&Forms")
+        menu_bar.Append(forms_menu, "F&orms")
 
         view_menu = wx.Menu()
         palette = view_menu.Append(wx.ID_ANY, "Command &Palette...\tCtrl+Shift+P")
@@ -250,8 +254,8 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         menu_bar.Append(ai_menu, "&AI")
 
         help_menu = wx.Menu()
-        guide = help_menu.Append(wx.ID_ANY, "QuillPress &Guide")
-        about = help_menu.Append(wx.ID_ABOUT, "&About...")
+        guide = help_menu.Append(wx.ID_ANY, "QuillPress &Guide\tCtrl+F1")
+        about = help_menu.Append(wx.ID_ABOUT, "&About...\tAlt+F1")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_guide(), guide)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.show_about(), about)
         menu_bar.Append(help_menu, "&Help")

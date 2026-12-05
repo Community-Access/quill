@@ -533,3 +533,15 @@ Two Help items are worth knowing before anything else goes wrong. **Help > View 
 - **A translated edition was skipped.** The cloud voice you chose for that language has no API key configured; the run notes the skip and continues rather than stopping.
 - **Closing the window warns about work in progress.** A narration or build run is still going. Choose No to keep the Studio open, or minimize to the tray and let it finish; the "When closing the window" preference sets a fixed answer.
 - **Windows SmartScreen blocks the installer.** The release is not code-signed; choose "More info" then "Run anyway".
+
+## Inspect and describe a still picture (development build)
+
+Open **Capture > Open picture in Inspector** from the keyboard or command palette. Choose a single-frame PNG, JPEG, BMP, WebP or TIFF. Under **Advanced**, review the filename, origin, dimensions and fingerprint. **Read text locally** uses local OCR. Treat OCR and AI answers as observations. To inspect a crop or flattened redaction, use **Edit a copy**, export the result and open that file in Inspector.
+
+In Picture Maker, arrow through **Versions**, then Tab to **Inspect selected version** or **Compare with first version**. The comparison measures pixel changes locally. **Make another from text** uses the accumulated instructions. Source-image AI revision requires a verified image-edit connection and is unavailable in this build.
+
+Choose **Suggest alt text**. Short is selected initially. Choose a purpose, enter optional nearby context, then choose Concise, Short, Medium or Long / extended description. Type in **Reviewed text** or approve one image request for all four draft lengths. Switch the length to read each result. Select and copy the words you want with Ctrl+A and Ctrl+C. Reviewed text stays with this picture during the session. A decorative picture may use empty text. A long description can be kept separately. Use **Save reviewed text as** to create a local text file, or paste into your destination explicitly.
+
+Local work needs no key. Optional image questions and suggestions require a supported image-capable provider under **My own key** and a billing-enabled API key. API charges are separate from a chat subscription. Review the named provider, endpoint, picture and instructions before approving. Cancel to keep everything local.
+
+**Capture > Review temporary desktop screenshot** opens Inspector before you decide whether to keep, retake or discard. **Capture > Inspect a video frame** asks for a video and time in seconds and opens the resulting still. In a contact sheet prepared this session, **Open cited frame** lists numbered times and opens the chosen frame at full resolution. F1 provides contextual help.

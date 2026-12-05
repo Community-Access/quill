@@ -1,0 +1,97 @@
+import base64
+import hashlib
+import io
+import json
+
+import pytest
+from PIL import Image
+
+from quill.core import assistant_ai
+from quill.core.ai import reviewed_picture_alt as alt
+
+
+def image_request():
+    image = io.BytesIO()
+    Image.new("RGB", (12, 8), "blue").save(image, "PNG")
+    pixels = image.getvalue()
+    return pixels, alt.AltRequest(
+        "openai",
+        "https://api.openai.com",
+        "test-model",
+        hashlib.sha256(pixels).hexdigest(),
+        alt.alt_prompt("Complex", "Map"),
+    )
+
+
+def test_one_approved_request_contains_reviewed_pixels(monkeypatch):
+    pixels, approval = image_request()
+    variants = dict(
+        zip(
+            alt.LENGTHS,
+            ["Map", "A city map.", "Two routes cross.", "The northern route crosses the river."],
+            strict=True,
+        )
+    )
+    calls = []
+
+    def post(endpoint, headers, body, provider, **kwargs):
+        message = json.loads(body)["messages"][0]["content"]
+        calls.append(base64.b64decode(message[1]["image_url"]["url"].split(",")[1]))
+        assert message[0]["text"] == approval.prompt
+        return json.dumps(variants), None
+
+    monkeypatch.setattr(alt, "_post_chat", post)
+    monkeypatch.setattr(alt, "load_provider_api_key", lambda provider: "synthetic-test-key")
+    assert alt.suggest_drafts(pixels, approval) == variants
+    assert calls == [pixels]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"choices": [{"finish_reason": "length", "message": {"content": "{}"}}]},
+        {"stop_reason": "max_tokens", "content": []},
+        {"candidates": [{"finishReason": "MAX_TOKENS"}]},
+        {"status": "incomplete"},
+    ],
+)
+def test_truncated_response_is_rejected_before_parsing(monkeypatch, payload):
+    pixels, approval = image_request()
+    attempts = []
+
+    def response(*args, **kwargs):
+        attempts.append(1)
+        return io.BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr(assistant_ai, "urlopen", response)
+    monkeypatch.setattr(assistant_ai, "_context_for", lambda _: None)
+    monkeypatch.setattr(alt, "load_provider_api_key", lambda _: "synthetic-test-key")
+    with pytest.raises(ValueError, match="complete drafts"):
+        alt.suggest_drafts(pixels, approval)
+    assert attempts == [1]
+    assert alt.incomplete_response(payload)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "{}",
+        "{",
+        "[]",
+        json.dumps(dict.fromkeys(alt.LENGTHS, "")),
+        json.dumps(dict.fromkeys(alt.LENGTHS, 3)),
+    ],
+)
+def test_incomplete_or_malformed_variants_are_refused(answer):
+    with pytest.raises(ValueError, match="Reviewed text is retained"):
+        alt.parse_drafts(answer)
+
+
+def test_changed_pixels_or_missing_key_never_send(monkeypatch):
+    pixels, approval = image_request()
+    monkeypatch.setattr(alt, "_post_chat", lambda *a, **kw: pytest.fail("Unexpected request"))
+    monkeypatch.setattr(alt, "load_provider_api_key", lambda _: "")
+    with pytest.raises(ValueError, match="changed"):
+        alt.suggest_drafts(pixels + b"changed", approval)
+    with pytest.raises(ValueError, match="Nothing was sent"):
+        alt.suggest_drafts(pixels, approval)
