@@ -148,7 +148,6 @@ def generate_image(request: ImageRequest, *, opener: Callable[..., Any] | None =
     return _send_image(request.provider, build_request(request), opener)
 
 
-EDIT_MODEL = "gpt-image-2.6-flare"
 EDIT_ENDPOINT = DEFAULT_HOSTS["openai"] + "/v1/images/edits"
 
 
@@ -158,9 +157,14 @@ def edit_image(
     pixels: bytes,
     prompt: str,
     *,
+    model: str = "",
     opener: Callable[..., Any] | None = None,
 ) -> bytes:
-    """One source-guided edit of the approved, metadata-free still."""
+    """One source-guided edit of the approved, metadata-free still.
+
+    *model* is the connection's image model; blank means the provider's
+    default (:data:`DEFAULT_MODELS`), the same one picture generation uses, so
+    no edit-only model name is written into the code."""
     from quill.core.windows_dictation.cloud.wire import multipart
 
     if provider != "openai" or not key:
@@ -168,7 +172,7 @@ def edit_image(
     if not pixels or not prompt.strip():
         raise ImageGenerationError("Select a picture and enter the edit instructions first.")
     body, mime = multipart(
-        [("model", EDIT_MODEL), ("prompt", prompt)],
+        [("model", model.strip() or DEFAULT_MODELS[provider]), ("prompt", prompt)],
         [("image", "selected.png", "image/png", pixels)],
     )
     headers = {"Authorization": f"Bearer {key}", "Content-Type": mime}

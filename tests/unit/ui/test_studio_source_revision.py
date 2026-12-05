@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+from dataclasses import replace
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
@@ -15,6 +16,7 @@ from PIL import Image
 
 from quill.apps.studio_picture_maker import StudioPictureMakerMixin
 from quill.core.ai import image_generation as images
+from quill.core.ai.picture_maker import PictureConnection
 from quill.core.studio_capture import verify_still_picture
 from quill.core.studio_capture_ai import revision_pixels
 
@@ -27,8 +29,8 @@ def edit(tmp_path, monkeypatch):
     path = tmp_path / "original.png"
     Image.new("RGBA", (3, 2), (255, 0, 0, 0)).save(path)
     evidence = verify_still_picture(path, "Version 2")
-    provider = SimpleNamespace(
-        image_provider="openai", api_key="fixture", provider_label="Test provider"
+    provider = PictureConnection(
+        provider_label="Test provider", image_provider="openai", api_key="fixture"
     )
     host = Mock()
     host._safe_mode = False
@@ -49,9 +51,9 @@ def test_refusal_never_queues_a_request(edit, reason):
     if reason == "decline":
         host._show_message_box.return_value = wx.NO
     elif reason == "missing_key":
-        provider.api_key = ""
+        host._picture_connection.return_value = replace(provider, api_key="")
     elif reason == "unsupported":
-        provider.image_provider = "gemini"
+        host._picture_connection.return_value = replace(provider, image_provider="gemini")
     else:
         Image.new("RGB", (2, 2)).save(evidence.path)
     failed = Mock()
@@ -91,7 +93,7 @@ def test_wire_contains_approved_pixels_and_only_the_selected_instructions(edit, 
         for value in (
             instructions,
             evidence.sha256,
-            images.EDIT_MODEL,
+            images.DEFAULT_MODELS["openai"],
             images.EDIT_ENDPOINT,
             hashlib.sha256(approved).hexdigest(),
         )
@@ -109,7 +111,7 @@ def test_wire_contains_approved_pixels_and_only_the_selected_instructions(edit, 
     }
     assert set(parts) == {"model", "prompt", "image"}
     assert parts["prompt"].get_content() == instructions
-    assert parts["model"].get_content() == images.EDIT_MODEL
+    assert parts["model"].get_content() == images.DEFAULT_MODELS["openai"]
     assert parts["image"].get_payload(decode=True) == approved
     assert parts["image"].get_filename() == "selected.png"
     assert output != Path(evidence.path) and Path(evidence.path).read_bytes() == source

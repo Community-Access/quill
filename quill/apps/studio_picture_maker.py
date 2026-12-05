@@ -64,7 +64,7 @@ class StudioPictureMakerMixin:
         import hashlib
         from tempfile import NamedTemporaryFile
 
-        from quill.core.ai.image_generation import EDIT_ENDPOINT, EDIT_MODEL, edit_image
+        from quill.core.ai.image_generation import EDIT_ENDPOINT, edit_image
         from quill.core.ai.model_manager import load_ai_enabled
         from quill.core.studio_capture_ai import revision_pixels
         from quill.ui.wordpress_picture_ai import own_key_provider
@@ -82,7 +82,8 @@ class StudioPictureMakerMixin:
             return
         answer = self._show_message_box(
             f"Send the visible pixels of {Path(evidence.path).name} ({evidence.target}) "
-            f"to {connection.provider_label}?\nModel: {EDIT_MODEL}\nEndpoint: {EDIT_ENDPOINT}\n"
+            f"to {connection.provider_label}?\nModel: {connection.model}\n"
+            f"Endpoint: {EDIT_ENDPOINT}\n"
             f"Source SHA-256: {evidence.sha256}\nApproved PNG SHA-256: "
             f"{hashlib.sha256(pixels).hexdigest()}\nSize: {len(pixels)} bytes.\n"
             "A billing-enabled API key is required. API charges are separate from a chat "
@@ -108,7 +109,9 @@ class StudioPictureMakerMixin:
             ):
                 raise ValueError("Image-edit permission changed before sending.")
             key = load_provider_api_key(connection.image_provider)
-            returned = edit_image(connection.image_provider, key or "", pixels, instructions)
+            returned = edit_image(
+                connection.image_provider, key or "", pixels, instructions, model=connection.model
+            )
             rendered = visible_png(returned)
             folder.mkdir(parents=True, exist_ok=True)
             with NamedTemporaryFile(
