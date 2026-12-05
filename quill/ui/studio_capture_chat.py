@@ -127,6 +127,7 @@ class ScreenshotChatDialog(wx.Dialog):
             ("&Export description", lambda _e: self._save(True)),
             ("Copy &image", self._copy_image),
             ("Suggest a&lt text...", self._alt_text),
+            ("Revise this cop&y...", lambda _e: self.host._open_picture_versions(self.evidence)),
             ("&Edit a copy...", self._edit_copy),
             ("Manage p&rompts...", self._manage_prompts),
             ("Use for a&utomatic AI...", self._use_automatic_prompt),

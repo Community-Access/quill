@@ -14,19 +14,26 @@ import wx
 
 class StudioPictureMakerMixin:
     def make_picture_with_ai(self) -> None:
+        self._open_picture_versions(None)
+
+    def _open_picture_versions(self, evidence) -> None:
         from quill.ui.studio_picture_maker import PictureMakerDialog
 
         dialog = PictureMakerDialog(
             self.frame,
             request=self._request_picture,
             inspect_version=self._inspect_picture_version,
+            revise=self._request_revision,
             make_video=lambda picture: wx.CallAfter(self.make_picture_video, "", str(picture)),
             announce=self._announce,
         )
+        if evidence is not None:
+            dialog.add_version(evidence, "Selected source picture.")
         self._picture_maker = dialog
         try:
             self._show_modal_dialog(dialog, dialog.GetTitle())
         finally:
+            dialog.revision_lifetime.invalidate()
             self._picture_maker = None
             dialog.Destroy()
 
@@ -52,6 +59,82 @@ class StudioPictureMakerMixin:
             self._announce(connection)
             return None
         return connection
+
+    def _request_revision(self, evidence, instructions, lifetime, done, failed):
+        import hashlib
+        from tempfile import NamedTemporaryFile
+
+        from quill.core.ai.image_generation import EDIT_ENDPOINT, EDIT_MODEL, edit_image
+        from quill.core.ai.model_manager import load_ai_enabled
+        from quill.core.studio_capture_ai import revision_pixels
+        from quill.ui.wordpress_picture_ai import own_key_provider
+
+        connection = self._picture_connection()
+        if connection is None or connection.image_provider != "openai" or not connection.api_key:
+            failed(
+                "Source revision needs a supported image-edit provider and a billing-enabled key."
+            )
+            return
+        try:
+            pixels = revision_pixels(evidence)
+        except (OSError, ValueError) as error:
+            failed(str(error))
+            return
+        answer = self._show_message_box(
+            f"Send the visible pixels of {Path(evidence.path).name} ({evidence.target}) "
+            f"to {connection.provider_label}?\nModel: {EDIT_MODEL}\nEndpoint: {EDIT_ENDPOINT}\n"
+            f"Source SHA-256: {evidence.sha256}\nApproved PNG SHA-256: "
+            f"{hashlib.sha256(pixels).hexdigest()}\nSize: {len(pixels)} bytes.\n"
+            "A billing-enabled API key is required. API charges are separate from a chat "
+            f"subscription.\n\nEdit instructions:\n{instructions}",
+            "Revise this copy",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        )
+        if answer not in (wx.YES, wx.ID_YES):
+            failed("Nothing was sent.")
+            return
+        folder = self._picture_folder()
+
+        def work(*, cancellation_token, **_kwargs):
+            from quill.core.assistant_ai import load_provider_api_key
+            from quill.core.studio_capture_ai import visible_png
+
+            cancellation_token.raise_if_cancelled()
+            if (
+                not lifetime.is_alive
+                or self._safe_mode
+                or not load_ai_enabled()
+                or own_key_provider(self) != connection.image_provider
+            ):
+                raise ValueError("Image-edit permission changed before sending.")
+            key = load_provider_api_key(connection.image_provider)
+            returned = edit_image(connection.image_provider, key or "", pixels, instructions)
+            rendered = visible_png(returned)
+            folder.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(
+                dir=folder, prefix="Revision-", suffix=".png", delete=False
+            ) as output:
+                path = Path(output.name)
+                try:
+                    output.write(rendered)
+                    output.flush()
+                except OSError:
+                    output.close()
+                    path.unlink(missing_ok=True)
+                    raise
+            return path
+
+        self._task_manager.submit(
+            "Revise this copy",
+            work,
+            on_success=lambda _task, path: done(
+                path,
+                f"Revision of {evidence.target} "
+                f"({Path(evidence.path).name}, SHA-256 {evidence.sha256}).",
+            ),
+            on_failure=lambda _task, error: failed(str(error)),
+            ui_lifetime=lifetime,
+        )
 
     def _request_picture(self, turns, size, done, failed) -> None:
         """One version, through the shared Picture Maker core (wordpress.md 6.9)."""
