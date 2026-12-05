@@ -2,14 +2,20 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Tasks — product requirements and engineering
 handoff</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -32,31 +38,11 @@ handoff</title>
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -85,10 +71,14 @@ handoff</title>
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -108,8 +98,8 @@ handoff</title>
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -126,11 +116,11 @@ handoff</title>
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -152,10 +142,19 @@ handoff</title>
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -166,8 +165,27 @@ handoff</title>
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
-  </style>
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -390,14 +408,14 @@ compact layouts the detail view becomes a separate screen with Back.
 Task identity and list position survive the transition.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID and surface</th>
 <th>Controls and reading order</th>
 <th>Acceptance and recovery</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>UX-01 Launch and navigation</td>
 <td>Window title, menu, current workspace, Inbox, My Day, Next actions,
 Projects, Search, main pane, status. First launch defaults to local
@@ -407,7 +425,7 @@ heading.</td>
 on desktop. At narrow width navigation opens from a labeled button and
 returns focus to it when dismissed.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-02 Quick Add</td>
 <td>Title, optional interpretation disclosure, Save, Cancel. Plain
 capture defaults to Inbox.</td>
@@ -416,7 +434,7 @@ title keeps input and announces “Enter a task title”. Save failure
 retains text. Escape from a temporary capture window restores the
 invoking window where the OS permits.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-03 Inbox, My Day, Next actions</td>
 <td>View heading with count, Quick Add, filters, task list, selected
 task actions. Each task has completion state, title and project
@@ -425,7 +443,7 @@ context.</td>
 actions offers browse projects. Completing last visible item focuses
 previous item or heading. Undo remains available in Edit.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-04 Projects</td>
 <td>Projects heading, New project, active/archive toggle, project list,
 selected project heading, notes and tasks.</td>
@@ -433,7 +451,7 @@ selected project heading, notes and tasks.</td>
 Archived projects remain searchable via explicit filter. Restore project
 returns to its heading.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-05 Task details</td>
 <td>Title, project, next action, My Day, due date, recurrence, reminder,
 steps, notes, Save, Cancel.</td>
@@ -441,7 +459,7 @@ steps, notes, Save, Cancel.</td>
 On completing a parent with open steps, show count and options to
 complete all or cancel. Undo restores exact child states.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-06 Search</td>
 <td>Query, Include completed, Include archived projects, Search, results
 heading/count, results, paging.</td>
@@ -449,7 +467,7 @@ heading/count, results, paging.</td>
 completion and archive state. Open details then Back restores query,
 selection and page. Clear search is reachable from zero results.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-07 Reminder setup and overdue</td>
 <td>Date, time, zone, recurrence preview, nudge interval/cap, quiet
 hours, Save. Overdue item offers Done, Snooze and Stop nudges.</td>
@@ -457,7 +475,7 @@ hours, Save. Overdue item offers Done, Snooze and Stop nudges.</td>
 Permission denial links to the in-app reminder list. Stop affects only
 this occurrence.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-08 Notes</td>
 <td>Labeled multiline source editor, format choice, Preview, Back to
 editing, Save.</td>
@@ -465,7 +483,7 @@ editing, Save.</td>
 a newline. Preserve caret and selection through Preview. No automatic
 formatting or alarms on paste.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-09 Migration and backup</td>
 <td>Choose file or paste, map columns, preview row counts and issues,
 commit, report, Undo. Restore identifies workspace, backup date, version
@@ -474,7 +492,7 @@ and affected counts.</td>
 batch produces zero extra tasks by default. Preserve original input and
 export a reconciliation report.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-10 Settings and capture delivery</td>
 <td>Workspace and privacy, shortcuts, reminder permissions, email alias,
 sender verification, capture activity, backup age, sync and trusted
@@ -483,14 +501,14 @@ devices.</td>
 is accessible without an outbound response. Local-only mode identifies
 hosted actions before transfer.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-11 Conflict review</td>
 <td>Item and field, previous common value, local value, remote value,
 Keep mine, Keep theirs, Save both where meaningful, Cancel.</td>
 <td>No default destructive choice. Explain remote deletion and offer
 restore-as-copy. Cancel preserves both values and pending status.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-12 Tray and global activation</td>
 <td>Tray menu exposes Show Tasks, Quick Add and Quit. Main File menu
 provides those actions.</td>
@@ -499,7 +517,7 @@ minimize-to-tray is labeled. A second launch activates the existing
 window. A failed global hotkey registration names the conflict, allows
 reassignment and preserves in-app capture.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-13 Web session</td>
 <td>Sign in, choose workspace, task views, account menu, Sign out.</td>
 <td>Session expiry returns to sign-in and offers safe retry of an unsent
@@ -511,14 +529,14 @@ from application-managed caches.</td>
 <h3 id="keyboard-and-state-table">Keyboard and state table</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Action or state</th>
 <th>Contract</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>UX-14</td>
 <td>Windows Alt, Tab/Shift+Tab, arrows, Enter, Space, Escape</td>
 <td>Alt enters native menu. Tab traverses regions/controls. Arrows move
@@ -526,7 +544,7 @@ within native lists. Enter opens selected task. Space toggles a focused
 checkbox. Escape closes topmost transient view and restores focus. No
 global single-letter shortcuts.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-15</td>
 <td>Quick Add, Search, Undo</td>
 <td>Proposed native defaults Ctrl+N, Ctrl+F and Ctrl+Z. In an editor,
@@ -534,7 +552,7 @@ Ctrl+Z affects text first. Offer task Undo in Edit. Web keeps browser
 shortcuts intact and exposes named buttons. Global desktop shortcut
 defaults off and can be cleared.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-16</td>
 <td>Loading, offline, syncing</td>
 <td>Keep the heading and focus stable. Show “Loading tasks”, “Saved on
@@ -542,14 +560,14 @@ this device” or “3 changes waiting to sync”. Announce meaningful
 transitions once. Web network failure retains editable input and offers
 Retry.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-17</td>
 <td>Error, conflict, partial success</td>
 <td>Associate errors with fields, preserve input and focus summary after
 invalid submit. A conflict banner links to review. A partial import
 reports accepted, rejected and skipped counts individually.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>UX-18</td>
 <td>Visual design</td>
 <td>Native controls use system font, system colors and OS scaling. Web
@@ -559,7 +577,7 @@ labels for destructive actions. Body text contrast at least 4.5:1;
 essential control boundaries and focus indicators at least 3:1. Aim for
 44 CSS px touch targets.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UX-19</td>
 <td>Theme, motion, layout</td>
 <td>Follow system light/dark and high contrast; honor forced colors with
@@ -720,14 +738,14 @@ assets.</p>
 interfaces</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Requirement</th>
 <th>Acceptance fixture</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>DATA-01</td>
 <td>Workspace, Project, Task, Note, DaySelection, Series, Occurrence,
 Reminder, CaptureReceipt, ImportBatch, Operation and Conflict have
@@ -738,7 +756,7 @@ specification, revision and nullable completion timestamp.</td>
 changing ID. Reject blank title, cross-workspace parent, cycles and
 nesting deeper than one level.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>DATA-02</td>
 <td>Notes belong to a task or project, with format, source and revision.
 Markdown preview disables raw HTML, permits safe link schemes and
@@ -749,7 +767,7 @@ mapping.</td>
 announces headings and lists, and returns to the same source
 selection.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>DATA-03</td>
 <td>SQLite transaction writes record, prior values for undo, revision,
 search index change and outbox operation for connected workspaces
@@ -759,7 +777,7 @@ and change sequence in one transaction.</td>
 Recover an entire operation once or the previous state. “Saved” follows
 commit.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>DATA-04</td>
 <td>Multi-column indexes cover workspace/project/status/order,
 person/date for My Day, and pending alarms by fire instant. Encrypted
@@ -770,7 +788,7 @@ counting. Rank exact title, prefix title, other title tokens, then note
 matches. Break ties by normalized title then ID. Test both engines with
 punctuation, diacritics and identical titles.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>DATA-05</td>
 <td>Version backups and migrations. Validate manifest, schema,
 references and record counts in staging. Offer restore into a fresh
@@ -779,7 +797,7 @@ workspace by default. Snapshot before replacing existing data.</td>
 counts and verify the next occurrence. Unsupported newer schemas leave
 the active workspace intact.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>DATA-06</td>
 <td>Central access uses authenticated sessions, secure HTTP-only
 same-site cookies, CSRF protection and workspace-scoped authorization.
@@ -789,7 +807,7 @@ provider secrets in server-side secret storage.</td>
 Verify log redaction, sign-out and revocation. Verify encrypted backup
 restore and explicit consent for portable plaintext exports.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>SYNC-01</td>
 <td>V1 contract: POST /v1/sync/operations accepts workspace ID, device
 ID and operations with operation ID, entity ID, base revision, key epoch
@@ -801,7 +819,7 @@ decryption.</td>
 result. Reused ID with changed content is an error. Validate workspace
 authority on each command.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>SYNC-02</td>
 <td>GET /v1/sync/changes accepts opaque cursor and limit; returns
 ordered changes, tombstones and next cursor. Persist batch and cursor
@@ -811,7 +829,7 @@ operations retained.</td>
 Unrelated fields merge; simultaneous changes to the same field require
 review. No silent overwrite or deleted-record resurrection.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>SYNC-03</td>
 <td>Distinguish unauthorized session (401), forbidden action on a known
 workspace (403); return uniform not-found for inaccessible resource
@@ -1032,14 +1050,14 @@ Record unsupported combinations explicitly. A scheduled milestone cannot
 waive data-integrity or accessibility failures.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Gate and epic</th>
 <th>Testable release story and threshold</th>
 <th>Requirements</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>G1 Native and web capture</td>
 <td>A user launches Tasks, enters three tasks, files one, finds it,
 completes it and undoes. Repeat in native Windows and Edge web with
@@ -1050,7 +1068,7 @@ blocking failures on advertised combinations.</td>
 <td>UX-01–06, UX-12–19, VIEW-01–05, MENU-01–04, CAP-01, DATA-01,
 FAM-01–03, FAM-05</td>
 </tr>
-<tr class="even">
+<tr>
 <td>G2 Reliable personal workspace</td>
 <td>Disconnect desktop, edit notes, restart, search completed and
 archived tasks, export and restore into new profile. Run interrupted
@@ -1058,7 +1076,7 @@ saves, malformed imports and upgrades. Zero silent loss, duplicates or
 cross-account disclosures.</td>
 <td>UX-06, UX-08–11, DATA-01–06, MIG-01</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>G3 Trusted scheduling</td>
 <td>Set recurring reminder spanning DST; snooze then complete. Verify
 native menu/tray activation, permission denial and quiet-hours behavior.
@@ -1066,7 +1084,7 @@ Publish per-surface delivery limits. Block unsupported delivery
 claims.</td>
 <td>UX-07, UX-12, TIME-01–04, SOUND-01–04</td>
 </tr>
-<tr class="even">
+<tr>
 <td>G4 Migration and hosted email</td>
 <td>A migrating user reconciles a mixed list and a verified sender
 captures by forwarding. Every accepted fixture has one acknowledged
@@ -1074,7 +1092,7 @@ task, every rejection a reason, quoted text creates zero alarms. Require
 operational owner, retention policy and tested recovery.</td>
 <td>UX-09–10, CAP-02–03, MIG-01, DATA-06</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>G5 Distribution and release operations</td>
 <td>Install, update over existing data, uninstall with explicit
 local-data choice and verify signed artifacts independently on native
@@ -1083,7 +1101,7 @@ backup. Check contrast, forced colors, focus, reduced motion and
 reflow.</td>
 <td>UX-12–19, DATA-03–06</td>
 </tr>
-<tr class="even">
+<tr>
 <td>G6 Private sync, mandatory</td>
 <td>Enrolled clients converge through the server under concurrent edits,
 retry, disconnect and recovery. All PRIV-01–09 scenarios pass on native
@@ -1091,7 +1109,7 @@ and web. Require independent security review with zero unresolved
 critical/high findings.</td>
 <td>SYNC-01–03, PRIV-01–09, VIEW-03–05, TIME-04</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>G7 Future surfaces and AI</td>
 <td>Run iOS VoiceOver touch, rotor and external keyboard, and macOS
 VoiceOver window/menu navigation. For AI decline, provider outage,
