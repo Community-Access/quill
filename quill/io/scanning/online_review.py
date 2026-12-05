@@ -77,3 +77,49 @@ def review_pdf(
             finally:
                 page.close()
     return tuple(result)
+
+
+def selected_pdf_text(path: Path, number: int) -> str:
+    """Read the selected local text layer; never include it in an image request."""
+    import pypdfium2 as pdfium  # type: ignore[import-untyped,import-not-found]
+
+    if path.stat().st_size > 32 * 1024 * 1024:
+        raise ValueError("PDF exceeds the input limit.")
+    with pdfium.PdfDocument(str(path)) as document:
+        if type(number) is not int or not 1 <= number <= len(document):
+            raise ValueError("Selected PDF page is unavailable.")
+        page = document[number - 1]
+        try:
+            layer = page.get_textpage()
+            try:
+                if layer.count_chars() > 100_000:
+                    raise ValueError("The selected text layer exceeds the review limit.")
+                return str(layer.get_text_bounded()).strip()
+            finally:
+                layer.close()
+        finally:
+            page.close()
+
+
+@dataclass(frozen=True)
+class OcrComparison:
+    page_id: str
+    raster_version: str
+    prior_text: str
+    proposed_text: str
+
+    def apply(self, page: ScanPage, *, explicitly_replace: bool) -> bool:
+        if (
+            not explicitly_replace
+            or not self.proposed_text.strip()
+            or page.pair_id
+            or page.side
+            or page.page_id != self.page_id
+            or page.corrected != self.prior_text
+        ):
+            return False
+        if review_scan(page, confirmed_non_sensitive=True).version != self.raster_version:
+            return False
+        page.corrected = self.proposed_text
+        page.edited = True
+        return True

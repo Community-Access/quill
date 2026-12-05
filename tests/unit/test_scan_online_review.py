@@ -37,3 +37,33 @@ def test_only_selected_pdf_pages_in_document_order(tmp_path):
     pages = review_pdf(path, (3, 1), confirmed_non_sensitive=True)
     assert len(pages) == 2
     assert [Image.open(BytesIO(p.pixels)).getpixel((50, 50))[0] for p in pages] == [204, 51]
+
+
+def test_compare_requires_same_page_image_edits_and_explicit_choice(tmp_path):
+    from quill.io.scanning.online_review import OcrComparison
+
+    source = tmp_path / "fixture.png"
+    Image.new("RGB", (20, 10), "white").save(source)
+    page = ScanPage(source, original="original", corrected="editor")
+    version = review_scan(page, confirmed_non_sensitive=True).version
+    compare = OcrComparison(page.page_id, version, page.corrected, "suggestion")
+    assert not compare.apply(page, explicitly_replace=False)
+    page.corrected = "typed while waiting"
+    assert not compare.apply(page, explicitly_replace=True)
+    page.corrected = "editor"
+    assert compare.apply(page, explicitly_replace=True)
+    assert page.original == "original"
+
+
+def test_local_pdf_text_selection(tmp_path):
+    from quill.io.scanning.online_review import selected_pdf_text
+
+    canvas = pytest.importorskip("reportlab.pdfgen.canvas")
+    pytest.importorskip("pypdfium2")
+    path = tmp_path / "fixture.pdf"
+    pdf = canvas.Canvas(str(path))
+    for word in ["first column", "selected form"]:
+        pdf.drawString(100, 400, word)
+        pdf.showPage()
+    pdf.save()
+    assert selected_pdf_text(path, 2) == "selected form"
