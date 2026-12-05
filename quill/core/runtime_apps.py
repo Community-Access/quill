@@ -88,6 +88,10 @@ RUNTIME_APPS: tuple[RuntimeApp, ...] = (
     ),
     RuntimeApp("beacon", "quill.apps.beacon", "Quill Beacon", "CommunityAccess.QuillBeacon"),
     RuntimeApp("social", "quill_social", "QUILL Social", "CommunityAccess.QuillSocial"),
+    RuntimeApp(
+        "quillgithub", "quill.apps.quillgithub", "Quill GitHub", "CommunityAccess.QuillGitHub"
+    ),
+    RuntimeApp("quillpress", "quill.apps.quillpress", "Quill Press", "CommunityAccess.QuillPress"),
 )
 
 

@@ -3,7 +3,7 @@
 import wx
 
 from quill.io.scanning.recognition import Preferences
-from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -42,6 +42,7 @@ def edit_preferences(parent, prefs):
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL, 6)
         dialog.SetSizerAndFit(layout)
+        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         engine.SetFocus()
         if show_modal_dialog(dialog, "OCR settings") == wx.ID_OK:
             return Preferences(
