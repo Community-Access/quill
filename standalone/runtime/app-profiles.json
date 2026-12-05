@@ -186,15 +186,12 @@
       "name": "QuillLite",
       "entry": "quill/apps/lite.py",
       "standalone": "standalone/quilllite",
-      "components": [
-        "ffmpeg"
-      ],
+      "components": [],
       "optional_components": [],
       "layers": [],
       "notes": [
         "The editor-only sibling: one document per window, plain text or rich",
-        "text. ffmpeg (with ffprobe) is declared for its retained audio export",
-        "commands; no libmpv.",
+        "text. It declares no media components: no ffmpeg, no libmpv.",
         "It declares no layers, and that is worth stating rather than assuming:",
         "QUILL Lite reads .txt and .rtf only -- plain text is bytes, and RTF goes",
         "straight to the native control through the Text Object Model -- so it",
@@ -225,6 +222,20 @@
       "notes": [
         "Standalone GitHub Workbench and repository editor. Reuses the shared",
         "GitHub provider, account, review and Workbench modules."
+      ]
+    },
+    "quillscan": {
+      "name": "QUILL Scan",
+      "entry": "quill/apps/scan.py",
+      "standalone": "standalone/quillscan",
+      "components": [],
+      "optional_components": [],
+      "layers": [],
+      "notes": [
+        "Does not install the shared runtime: it ships its own self-contained",
+        "Windows x64 installer (release_catalog shared_runtime=False). Declared",
+        "here so the profile gate sees every entry point; it names no",
+        "shared-runtime layers and no shared components."
       ]
     },
     "converter": {
