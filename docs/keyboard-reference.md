@@ -1253,3 +1253,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Shift+F1 | What Can I Do Here? | `wordpress.workbench.what_can_i_do` |
 | Shift+F6 | Previous Pane | `wordpress.workbench.previous_pane` |
 | Shift+F9 | Explain That | `wordpress.workbench.explain_result` |
+
+## Studio still-picture commands (development build)
+
+In the Capture menu or command palette, choose **Open picture in Inspector**, **Review temporary desktop screenshot** or **Inspect a video frame**. In Picture Maker, arrow through Versions, then Tab to Inspect or Compare. In Inspector, Tab to Suggest alt text. Ctrl+A and Ctrl+C copy the focused text field. F1 opens contextual help.
+
+In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.
