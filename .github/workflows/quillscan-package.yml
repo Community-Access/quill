@@ -22,6 +22,7 @@ jobs:
         shell: pwsh
     needs: wheels
     runs-on: windows-2022
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
