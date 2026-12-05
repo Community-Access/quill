@@ -2214,7 +2214,7 @@ Control coverage: 114 audited sites (114 helped).
 
 ## Quill Converter
 
-Control coverage: 62 audited sites (62 helped).
+Control coverage: 73 audited sites (73 helped).
 
 ### Every window, and what it is for
 
@@ -2292,6 +2292,8 @@ Control coverage: 62 audited sites (62 helped).
 
 **Will This Play on My Device?.** First, type the device you mean, such as an iPhone, a car stereo or an Echo, or leave it empty for the usual ones; Cancel sends nothing. Then the AI's answer, from the queued files' details only: for each kind of file, yes or no and why, and what to choose in Convert to when it will not play. Copy puts the answer on the clipboard.
 
+**Windows titled "Alternative text —...".** Review local text for this picture or approve one paid request.
+
 **Windows titled "Chapter Workbench:...".** Edit the chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split and merge chapters at the playhead, find them at the pauses, or import and export a chapter list. Save writes them into the file itself, and every later conversion carries them.
 
 **Windows titled "Compare pictures —...".** Compare source and encoded frames, read their properties, or save a copy.
@@ -2299,6 +2301,8 @@ Control coverage: 62 audited sites (62 helped).
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
+
+**Windows titled "Review safe picture copy...".** Review the selected pixels and approve optional descriptions.
 
 ### Every authored control help sentence
 
@@ -2326,6 +2330,7 @@ Control coverage: 62 audited sites (62 helped).
 - `host._recurse`: When a folder is in the queue, convert the files in its subfolders as well, and rebuild the same folder layout in the output folder. On by default.
 #### (module level) (`quill/apps/converter_picture.py`)
 
+- `safe`: Review flattened redactions and optionally embed approved text in a new PNG.
 - `choice`: Use the arrow keys to select the source or the encoded picture.
 - `report`: Read the measured properties and track losses of the local sample.
 - `save`: Save the selected frame to a new local PNG file for inspection.
@@ -2344,6 +2349,21 @@ Control coverage: 62 audited sites (62 helped).
 - `self._scope`: The link points at one video inside a playlist. Choose the video alone, or every video in the playlist.
 - `self._section`: Which part of the channel: its videos, its Shorts, or its past live streams. Only the sections this channel has are listed.
 - `self._since`: Only videos published in this window of time. Together with How many, whichever limit is reached first ends the download.
+#### (module level) (`quill/ui/picture_share_review.py`)
+
+- `alternatives`: Edit four lengths locally, copy or save reviewed text, or approve one paid suggestion.
+- `embed`: Off by default. Approve only the text reviewed for this exact picture.
+- `field`: Edit locally. Select and copy reviewed text with Ctrl+A and Ctrl+C.
+#### PictureAltDialog (`quill/ui/reviewed_picture_alt.py`)
+
+- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.context`: Optional nearby words help tailor suggestions to the intended use.
+- `self.length`: Choose one of four lengths. Short is the default.
+- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
+- `save`: Save only the selected reviewed text to a new local text file.
+- `close`: Close review. Local text stays with this picture for the session.
+- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
+- `self.suggest`: Review one image request for four drafts. A billing-enabled API key is required. Charges are separate from a chat subscription.
 #### AuphonicDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._mode`: Separate productions process each file on its own with the same preset, one after another. A multitrack production mixes the files together as tracks -- several microphones of one conversation, say -- into one result.
