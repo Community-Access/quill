@@ -101,6 +101,7 @@
   "quill/apps/scan_page_actions.py::ScanPageActions.share_page::wx.TextEntryDialog": "native",
   "quill/apps/scan_pair.py::PairCommands.choose_back::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_pair.py::PairCommands.review_outline.review::wx.Dialog": "hardened_custom",
+  "quill/apps/scan_regions.py::edit_region::wx.Dialog": "hardened_custom",
   "quill/apps/studio.py::StudioAppFrame.make_podcast_feed::wx.DirDialog": "native",
   "quill/apps/studio.py::StudioAppFrame.open_book_picker::wx.FileDialog": "native",
   "quill/apps/studio.py::StudioAppFrame.open_job_file::wx.FileDialog": "native",

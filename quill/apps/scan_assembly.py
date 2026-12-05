@@ -182,7 +182,7 @@ class AssemblyCommands(PairCommands):
 
         self.worker(read, saved)
 
-    def crop_side(self):
+    def crop_side(self, initial="0 0 0 0"):
         from quill.io.scanning.card_crop import crop_side
 
         page = self.current
@@ -194,7 +194,7 @@ class AssemblyCommands(PairCommands):
             "An optional fifth percentage adds padding to every edge. Zero keeps an edge. "
             "Cancel keeps all edges.",
             "Crop working side",
-            "0 0 0 0",
+            initial,
         ) as dialog:
             if show_modal_dialog(dialog, "Crop working side") != wx.ID_OK:
                 return
