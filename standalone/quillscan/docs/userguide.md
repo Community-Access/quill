@@ -153,3 +153,11 @@ Scan without OCR or import the front. In Scanned pages, select that sheet with t
 Select either side to **Swap front and back**, **Replace working image from file**, or **Rescan current working image**. For an upside-down side choose 180-degree rotation. For an off-center sheet use **Crop working side by percentages**. Enter left, top, right and bottom amounts, followed optionally by padding. For example, **10 5 0 5 3** retains three percentage points of extra border on each cropped edge. If a corner is clipped, keep the entire image and recapture it. Undo the last assembly change to restore a cropped or replaced image.
 
 Choose **Export current pair as PDF** to export just its front followed by its back. A single assigned side requires confirmation. This searchable export runs fresh local OCR. For an image-only copy of one side choose Save working image copy and a distinct filename. Store the session and any exports privately. Assigned sensitive sides disable current-page Scribe conversion; the separate saved-file command still requires choosing a file and confirming external transfer.
+
+## Try online OCR (development preview)
+
+The current build has no online OCR provider connected. Choose **Scan > Try online OCR** to hear its availability. Windows OCR and local Tesseract remain available independently. Scribe is a separate online conversion service.
+
+The review workflow is being tested with fictional pages. Choose a working image or one numbered PDF page. Read the existing text with standard editing keys. Inspect the displayed raster and confirm that it is non-sensitive. If you cannot verify what is pictured, choose Cancel. The Send control requires that confirmation and identifies the provider, endpoint and model. It requires a billing-enabled API key with separate API charges. Neither Safe Mode nor an assigned sensitive card side permits sending.
+
+The comparison dialog keeps the transcription in a separate selectable, read-only field. Choose Keep current text to discard the suggestion or explicitly replace the editor text. A changed page or intervening edit invalidates replacement. For an external PDF, copy the proposed text as needed. Its source file is never modified.

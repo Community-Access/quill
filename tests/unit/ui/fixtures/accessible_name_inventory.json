@@ -97,6 +97,7 @@
   "quill/apps/radio.py::RadioAppFrame._build_main_panel::wx.Slider": "named",
   "quill/apps/radio.py::RadioAppFrame._build_main_panel::wx.TextCtrl": "named",
   "quill/apps/radio.py::RadioAppFrame._build_main_panel::wx.TreeCtrl": "named",
+  "quill/apps/scan_online.py::review_dialog::wx.TextCtrl": "named",
   "quill/apps/scan_page_actions.py::ScanPageActions.share_page.reviewed::wx.TextCtrl": "named",
   "quill/apps/studio_library_window.py::ensure_library_window::wx.TreeCtrl": "named",
   "quill/apps/transcribe.py::QuillTranscribeFrame._build_main_panel::wx.TextCtrl": "named",

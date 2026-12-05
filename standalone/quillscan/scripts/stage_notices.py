@@ -24,6 +24,7 @@ def stage(output: Path) -> None:
             "wxpython",
             "pillow",
             "pypdf",
+            "pypdfium2",
             "pyinstaller",
             "prismatoid",
             "truststore",
