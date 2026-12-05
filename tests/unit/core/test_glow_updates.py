@@ -2,34 +2,40 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
-import hmac
 import json
-import os
+import subprocess
 from pathlib import Path
 
 import pytest
+from nacl import signing as nacl_signing
 
 from quill.core import glow_updates as gu
 
+_TEST_KEY = nacl_signing.SigningKey.generate()
+_TEST_SEED_B64 = base64.b64encode(bytes(_TEST_KEY)).decode("ascii")
+_TEST_PUB_B64 = base64.b64encode(bytes(_TEST_KEY.verify_key)).decode("ascii")
 
-def _sign(payload: dict) -> str:
-    canonical = json.dumps(
-        {
-            "component": payload["component"],
-            "notes": payload["notes"],
-            "published_at": payload["published_at"],
-            "version": payload["version"],
-            "wheels": [
-                {"filename": w["filename"], "sha256": w["sha256"], "url": w["url"]}
-                for w in sorted(payload["wheels"], key=lambda w: w["filename"])
-            ],
-        },
-        separators=(",", ":"),
-        sort_keys=True,
+
+@pytest.fixture(autouse=True)
+def _pinned_test_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(gu, "_glow_public_key_b64", lambda: _TEST_PUB_B64)
+
+
+def _sign(payload: dict, seed_b64: str = _TEST_SEED_B64) -> str:
+    unsigned = gu.GlowUpdateManifest(
+        version=payload["version"],
+        component=payload["component"],
+        published_at=payload["published_at"],
+        notes=payload["notes"],
+        signature="",
+        wheels=tuple(
+            gu.GlowWheel(filename=w["filename"], url=w["url"], sha256=w["sha256"])
+            for w in payload["wheels"]
+        ),
     )
-    key = os.getenv(gu._GLOW_MANIFEST_KEY_ENV, gu._GLOW_SIGNATURE_SALT).encode("utf-8")
-    return hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+    return gu.glow_manifest_signature(unsigned, seed_b64)
 
 
 def _manifest_dict(version: str = "8.1.0") -> dict:
@@ -266,3 +272,84 @@ def test_parse_rejects_a_wheel_name_that_is_not_a_plain_wheel_name(name: str) ->
     raw["signature"] = _sign(raw)
     with pytest.raises(ValueError, match="plain wheel name"):
         gu.parse_glow_manifest(json.dumps(raw))
+
+
+# --- Trust root (#2390, #2397) ------------------------------------------------
+
+
+def test_old_public_constant_hmac_signature_is_rejected() -> None:
+    """The retired HMAC with the constant key in the source must verify as nothing."""
+    import hashlib as _h
+    import hmac as _hmac
+
+    raw = _manifest_dict()
+    canonical = json.dumps(
+        {
+            "component": raw["component"],
+            "notes": raw["notes"],
+            "published_at": raw["published_at"],
+            "version": raw["version"],
+            "wheels": raw["wheels"],
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+    raw["signature"] = _hmac.new(
+        b"quill-glow-update-signature-v1", canonical.encode(), _h.sha256
+    ).hexdigest()
+    with pytest.raises(ValueError, match="signature verification failed"):
+        gu.parse_glow_manifest(json.dumps(raw))
+
+
+def test_manifest_signed_by_another_key_is_rejected() -> None:
+    other = nacl_signing.SigningKey.generate()
+    raw = _manifest_dict()
+    raw["signature"] = _sign(raw, base64.b64encode(bytes(other)).decode("ascii"))
+    with pytest.raises(ValueError, match="signature verification failed"):
+        gu.parse_glow_manifest(json.dumps(raw))
+
+
+def test_missing_pinned_key_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(gu, "_glow_public_key_b64", lambda: "")
+    with pytest.raises(ValueError, match="signature verification failed"):
+        gu.parse_glow_manifest(json.dumps(_manifest_dict()))
+
+
+def test_env_variable_cannot_supply_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("QUILL_GLOW_UPDATE_MANIFEST_KEY", "anything")
+    raw = _manifest_dict()
+    raw["signature"] = "00" * 32
+    with pytest.raises(ValueError, match="signature verification failed"):
+        gu.parse_glow_manifest(json.dumps(raw))
+
+
+def test_wheel_url_outside_quill_publishing_locations_is_rejected() -> None:
+    raw = _manifest_dict()
+    raw["wheels"][0]["url"] = "https://github.com/someone-else/repo/releases/download/v1/x.whl"
+    raw["signature"] = _sign(raw)
+    with pytest.raises(ValueError, match="publishing location"):
+        gu.parse_glow_manifest(json.dumps(raw))
+
+
+def test_pip_runner_has_a_timeout_and_reports_start_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import quill.stability.safe_subprocess as ss
+
+    seen: dict = {}
+
+    def fake_run(args, *, timeout_seconds, **kw):
+        seen["timeout"] = timeout_seconds
+        raise subprocess.TimeoutExpired(args, timeout_seconds)
+
+    monkeypatch.setattr(ss, "run_subprocess_safely", fake_run)
+    with pytest.raises(RuntimeError, match="in time"):
+        gu._default_runner(["pip"])
+    assert seen["timeout"] > 0
+
+    def fake_missing(args, *, timeout_seconds, **kw):
+        raise FileNotFoundError("nope")
+
+    monkeypatch.setattr(ss, "run_subprocess_safely", fake_missing)
+    with pytest.raises(RuntimeError, match="could not be started"):
+        gu._default_runner(["pip"])
