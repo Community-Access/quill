@@ -138,7 +138,6 @@ MENU_NEEDS: dict[str, Need] = {
     "F&ormat|&Headings": _NOTHING,
     "F&ormat|Line Spacin&g": _NOTHING,
     "F&ormat|Structur&e": _NOTHING,
-    "F&ormat|Word&Press": _NOTHING,
 }
 
 #: What no single menu owns.
@@ -168,10 +167,13 @@ EXCLUDED_GROUPS: dict[str, str] = {
     "fasterwhisper": "An Audio Studio transcription engine; Lite's dictation uses sherpa-onnx.",
     "vosk": "As fasterwhisper.",
     "kokoro": "Read Aloud and Audio Studio voices; QUILL Lite has no Read Aloud.",
+    "github": "PyGithub: the GitHub Workbench left QUILL Lite (#3986).",
+    "mp3": "Chapter markers for a listening version, which left with WordPress (#3986).",
 }
 
 #: Runtime tools QUILL Lite does not use, and why.
 EXCLUDED_TOOLS: dict[str, str] = {
+    "wp-playground-cli": "The WordPress Practice Site left QUILL Lite (#3986).",
     "ripgrep": "Nothing calls rg.exe yet: the project name index still walks the "
     "folder in Python (docs/design/intellisense.md, open item).",
 }
@@ -189,8 +191,6 @@ GROUP_IMPORTS: dict[str, str] = {
     "windows-media": "winrt.windows.media.playback",
     "math": "latex2mathml.converter",
     "audio-files": "soundfile",
-    "mp3": "mutagen",
-    "github": "github",
     "ai-copilot": "copilot",
 }
 

@@ -140,6 +140,27 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "tutorials": "tutorials.html",
         "changelog": "CHANGELOG.html",
     },
+    # QUILL GitHub, QUILL Press and QUILL Scan joined the site on 2026-12-04:
+    # the family-wide test_site_docs_sync gate had no row for any of them.
+    "quillgithub": {
+        "userguide": "userguide.html",
+        "prd": "prd.html",
+        "release-notes": "release-notes-1.0.html",
+        "changelog": "CHANGELOG.html",
+    },
+    "quillpress": {
+        "userguide": "userguide.html",
+        "prd": "prd.html",
+        "release-notes": "release-notes-1.0.html",
+        "changelog": "CHANGELOG.html",
+    },
+    "quillscan": {
+        "userguide": "userguide.html",
+        "prd": "prd.html",
+        "release-notes": "release-notes-0.1.html",
+        "changelog": "CHANGELOG.html",
+        "announcement": "announcement.html",
+    },
 }
 
 #: app key -> the folder under ``standalone/`` holding its docs, where the two

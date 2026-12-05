@@ -56,6 +56,9 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
         )
         panel = wx.Panel(self.frame)
         panel.SetName("Quill GitHub content")
+        # The label is built immediately before the control: on wxMSW that is
+        # where a screen reader takes the control's name from.
+        label = wx.StaticText(panel, label="Document")
         self.control = wx.TextCtrl(
             panel,
             value="",
@@ -67,6 +70,7 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
         self._modified = False
 
         root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(label, 0, wx.LEFT | wx.TOP, 4)
         root.Add(self.control, 1, wx.EXPAND)
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -120,8 +124,8 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
         menu_bar.Append(ai_menu, "&AI")
 
         help_menu = wx.Menu()
-        palette_help = help_menu.Append(wx.ID_ANY, "Quill GitHub &Guide")
-        about = help_menu.Append(wx.ID_ABOUT, "&About...")
+        palette_help = help_menu.Append(wx.ID_ANY, "Quill GitHub &Guide\tCtrl+F1")
+        about = help_menu.Append(wx.ID_ABOUT, "&About...\tAlt+F1")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_guide(), palette_help)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.show_about(), about)
         menu_bar.Append(help_menu, "&Help")
