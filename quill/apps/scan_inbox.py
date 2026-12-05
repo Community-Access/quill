@@ -8,16 +8,18 @@ from uuid import uuid4
 import wx
 
 from quill.apps.scan_assembly import AssemblyCommands
+from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import import_image, needs_ocr, review_state
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
 from quill.ui.dialog_contract import show_modal_dialog
 
 
-class ScanInbox(AssemblyCommands):
+class ScanInbox(AssemblyCommands, OnlineOcrCommands):
     def inbox_commands(self):
         return [
             *self.assembly_commands(),
+            ("online_ocr", "Try online OCR...", self.try_online_ocr),
             ("import_images", "Add local images to Batch Inbox...", self.import_images),
             ("ocr_chosen", "Recognize selected inbox pages...", lambda: self.batch_ocr(True)),
             ("ocr_all", "Recognize all waiting or failed pages", lambda: self.batch_ocr(False)),
