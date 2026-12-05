@@ -432,3 +432,7 @@ First release: the QUILL editor's Audio Studio as a self-contained standalone ap
 - Safe Mode (`QUILL_SAFE_MODE=1` or `--safe-mode`): disables AI, publishing, and component downloads.
 - Shared data store with QUILL, Quill Radio, and QUILL Cast (`%APPDATA%\Quill`), with full portable mode via a `data` folder next to the exe containing a `storage-mode.json` marker (`{"mode": "portable"}`).
 - Packaging: PyInstaller onedir build (`quill-audio-studio.spec`, `launcher.py`), Inno Setup installer (`installer/quill-audio-studio.iss`), portable zip, bundled ffmpeg and mpv; vendoring tooling (`scripts/vendor_from_quill.py`, `scripts/vendor_tests.py`) to re-sync from the QUILL monorepo; vendored unit test suite.
+
+## In development
+
+Studio opens supplied stills, selected Picture Maker versions and chosen video frames in Screenshot Inspector. Reviewed alt text is kept per picture in the session. Temporary desktop captures can be kept, retaken or discarded.
