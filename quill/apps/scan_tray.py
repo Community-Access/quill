@@ -64,6 +64,13 @@ class ScanTray:
             self.last_focus = window
         event.Skip()
 
+    def view_commands(self):
+        """The View menu's tray entries, as (id, label, handler) rows."""
+        return [
+            ("tray_settings", "System tray pr&eferences...", self.configure),
+            ("tray_hide", "&Minimize to tray", self.hide),
+        ]
+
     def configure(self):
         labels = ["Minimize to system tray", "Start QUILL Scan in the system tray"]
         with wx.MultiChoiceDialog(

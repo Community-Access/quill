@@ -135,8 +135,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 "&View",
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
-                    ("tray_settings", "System tray pr&eferences...", self.tray.configure),
-                    ("tray_hide", "&Minimize to tray", self.tray.hide),
+                    *self.tray.view_commands(),
                     (
                         "scribe_jobs",
                         "Scribe &conversions on this computer...",
