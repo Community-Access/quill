@@ -253,6 +253,7 @@ _SHELL_DEFERRED_APPS = {
     "quill/apps/inkwell.py",
     "quill/apps/player.py",
     "quill/apps/podcasts.py",
+    "quill/apps/quillpress.py",
     "quill/apps/radio.py",
     "quill/apps/studio.py",
     "quill/apps/transcribe.py",

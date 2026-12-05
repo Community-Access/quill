@@ -227,6 +227,20 @@
         "GitHub provider, account, review and Workbench modules."
       ]
     },
+    "quillscan": {
+      "name": "QUILL Scan",
+      "entry": "quill/apps/scan.py",
+      "standalone": "standalone/quillscan",
+      "components": [],
+      "optional_components": [],
+      "layers": [],
+      "notes": [
+        "Does not install the shared runtime: it ships its own self-contained",
+        "Windows x64 installer (release_catalog shared_runtime=False). Declared",
+        "here so the profile gate sees every entry point; it names no",
+        "shared-runtime layers and no shared components."
+      ]
+    },
     "converter": {
       "name": "Quill Converter",
       "entry": "quill/apps/converter.py",
