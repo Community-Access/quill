@@ -15,6 +15,7 @@ import wx.adv
 from quill.apps.scan_about import show_about
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
+from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_ocr_settings import edit_preferences
@@ -36,7 +37,13 @@ from quill.ui.spoken_name import set_spoken_name
 
 
 class ScanWindow(
-    BookCommands, ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame
+    FeederCommands,
+    BookCommands,
+    ScanInbox,
+    ScanPageActions,
+    ScanScribeMixin,
+    GetTesseractMixin,
+    wx.Frame,
 ):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
@@ -66,7 +73,8 @@ class ScanWindow(
         layout.Add(wx.StaticText(panel, label="&Flatbed scanner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
-            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan."
+            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan. "
+            "Use Scan from feeder for advertised automatic sources."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
@@ -125,6 +133,7 @@ class ScanWindow(
                     ("ocr", "&OCR settings...", self.configure_ocr),
                     *self.inbox_commands(),
                     *self.book_commands(),
+                    ("feeder", "Scan from feeder...", self.choose_feeder),
                     ("check", "Chec&k this page...", self.check_page),
                     ("left", "Rotate working copy left", lambda: self.turn_page("left")),
                     ("right", "Rotate working copy right", lambda: self.turn_page("right")),
@@ -217,6 +226,7 @@ class ScanWindow(
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),
+            "feeder": not self.busy,
             **self.book_states(selected),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,

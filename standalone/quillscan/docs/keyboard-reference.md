@@ -40,6 +40,8 @@ Open the Scan menu or command palette for **Add local images to Batch Inbox**, *
 - **F8** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing F8 again.
 - **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Return from document match** restores the earlier selection.
 
+- **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Save retained pages after the operation finishes.
+
 ## Windows notification area
 
 Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL Scan among the notification icons. Press the Applications key or Shift+F10 and choose **Open QUILL Scan** to return. **View > System tray preferences** controls minimize and launch behavior independently.

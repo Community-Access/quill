@@ -591,6 +591,69 @@ pixels and 128 MiB, within the session size limit. If OCR fails, check
 the configured engine and language, then retry. Ready means OCR returned
 text; review the output for missing words, clipping and reading
 order.</p>
+<h2 id="scan-a-book-without-leaving-your-place">Scan a book without
+leaving your place</h2>
+<ol type="1">
+<li>Refresh scanners with <strong>F4</strong>. Choose the flatbed, set
+the local OCR engine and, for Tesseract, the installed language. Windows
+OCR uses the system recognition languages.</li>
+<li>Choose <strong>Scan &gt; Save current scanner as preset</strong> and
+select <strong>Book</strong>. This saves the exact device and source,
+300 DPI grayscale, and the current OCR configuration on this computer.
+Saving again replaces that named preset. <strong>Read</strong> also
+recognizes each scan. <strong>Archive</strong> captures an image without
+OCR.</li>
+<li>Place the first page and press <strong>F8</strong>. Wait for
+<strong>“Page stored. Safe to turn the book page.”</strong> This cue
+follows successful acquisition and image storage. On cancellation or
+capture failure, check the status before moving the page. When
+recognition finishes, press F8 for the next page. You can keep reading
+or correcting an earlier page. Use F9 to request status.</li>
+<li>To use Read or Archive, choose <strong>Scan with saved
+preset</strong>. If the scanner is missing, reconnect and refresh or
+explicitly save a replacement. If the OCR configuration has changed,
+restore it or save the new settings to the preset. Save the resulting
+pages with <strong>Ctrl+Shift+S</strong>.</li>
+</ol>
+<h2 id="find-text-across-pages">Find text across pages</h2>
+<p>After the current operation finishes, press <strong>Ctrl+F</strong>.
+Type a literal word or phrase (up to 256 characters) and press Enter.
+Search uses each page’s editor text, including corrections and
+intentional deletions. Arrow through the numbered results and excerpts.
+Press Enter to select the exact match in the editor. With JAWS or
+another screen reader, use the usual read-selection command to hear it.
+<strong>Scan &gt; Return from document match</strong> restores the
+previous page and selection. Escape from the search or results dialog
+leaves your reading position alone.</p>
+<p>Search ignores letter case and checks up to eight million characters,
+returning up to 100 matches. If you reach a limit, narrow the phrase.
+Pages without editor text need local OCR or manual text before they can
+match.</p>
+<h2 id="capture-a-feeder-stack">Capture a feeder stack</h2>
+<p>Load sheets as instructed by the scanner. Choose <strong>Scan &gt;
+Scan from feeder</strong> or find that command in the palette. The
+chooser lists the reported device and feeder source. Choose <strong>one
+side</strong> or, when offered, <strong>both sides</strong>. Press Enter
+to start, or Escape in the chooser to leave the scanner idle. The
+flatbed default is independent of this choice.</p>
+<p>Each completed image is stored on disk in the order PageScan delivers
+it. Duplex uses the driver’s order; PageScan 0.1.0 does not label
+individual fronts and backs or confirm which physical surface produced a
+page. Use a small marked sample stack to learn your device’s loading
+direction. Acquisition keeps the editor available and leaves OCR for the
+Batch Inbox. Press <strong>F9</strong> for status or
+<strong>Escape</strong> to stop. After completion, review the last
+retained page and use <strong>Ctrl+Shift+S</strong> to save the
+session.</p>
+<p>If the feeder jams or empties, clear the paper path using the
+scanner’s instructions. After disconnect or timeout, reconnect and
+invoke <strong>Scan from feeder</strong> again to refresh sources. Check
+the last retained image before loading only the remaining sheets. Scan
+asks for a feeder again on each run. If a device disappears or loses
+duplex support, it stops before acquisition. When the local spool cannot
+keep up, the disk fills, or page/order limits are reached, Scan stops
+and keeps the images already stored. Do not assume every sheet pulled by
+the mechanism reached the document.</p>
 <h2 id="keep-scan-in-the-windows-notification-area">Keep Scan in the
 Windows notification area</h2>
 <p>Open <strong>View &gt; System tray preferences</strong>. Both options
