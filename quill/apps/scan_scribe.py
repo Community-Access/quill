@@ -48,7 +48,10 @@ class ScanScribeMixin(AppScribeMixin):
         return self.current is not None and not getattr(self.current, "pair_id", "")
 
     def convert_with_scribe(self, current_page):
+        if current_page and self.current is None:
+            return
         if current_page and not self.current_page_scribe_allowed():
+            # Every route (menu, palette, context menu, direct call) lands here.
             self.say("Current-page conversion unavailable. Sensitive card sides stay local.")
             return
         reason = unavailable_reason(self.scribe_app_name)
@@ -56,8 +59,6 @@ class ScanScribeMixin(AppScribeMixin):
             self.say(reason)
             return
         if current_page:
-            if self.current is None:
-                return
             page = self.page_list.GetSelection() + 1
             # The shared queue can outlive our private temporary workspace.
             # Save the chosen image where the user can keep it before queueing.
