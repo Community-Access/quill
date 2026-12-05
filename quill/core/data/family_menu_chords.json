@@ -919,6 +919,7 @@
   ["a QuillVille app", "apps/quillpress.py Save Local As...", "Ctrl+S"],
   ["a QuillVille app", "apps/scan.py Context help", "F1"],
   ["a QuillVille app", "apps/scan.py Focus recognized text", "Ctrl+E"],
+  ["a QuillVille app", "apps/scan.py Focus status items", "F6"],
   ["a QuillVille app", "apps/scan.py Open scan session...", "Ctrl+O"],
   ["a QuillVille app", "apps/scan.py Open user guide...", "Ctrl+F1"],
   ["a QuillVille app", "apps/scan.py Quick scan and read", "F5"],
