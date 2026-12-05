@@ -20,14 +20,12 @@ from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
-from quill.io.ocr import OcrUnavailableError, ocr_image
+from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
-from quill.io.scanning.recognition import recognize as recognize_tesseract
 from quill.io.scanning.session import read_session, write_session
-from quill.io.scanning.working_page import working_image
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help, menu_palette
@@ -393,12 +391,6 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
             self.recognize_page(record)
 
         self.worker(spool, saved)
-
-    def read_working_page(self, record, turns, prefs, stop):
-        with working_image(record.image, turns) as source:
-            if prefs.engine == "Tesseract":
-                return recognize_tesseract(source, prefs, stop)
-            return ocr_image(source)
 
     def recognize_page(self, record, retry=False):
         self.busy = True

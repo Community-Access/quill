@@ -7,13 +7,23 @@ from uuid import uuid4
 
 import wx
 
+from quill.io.ocr import ocr_image
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import import_image, needs_ocr, review_state
+from quill.io.scanning.recognition import recognize as recognize_tesseract
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
+from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_modal_dialog
 
 
 class ScanInbox:
+    def read_working_page(self, record, turns, prefs, stop):
+        """Recognize a page's working image with the chosen engine."""
+        with working_image(record.image, turns) as source:
+            if prefs.engine == "Tesseract":
+                return recognize_tesseract(source, prefs, stop)
+            return ocr_image(source)
+
     def inbox_commands(self):
         return [
             ("import_images", "Add local images to Batch Inbox...", self.import_images),
