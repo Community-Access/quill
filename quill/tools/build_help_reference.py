@@ -127,6 +127,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/converter_dialogs.py",
             "quill/ui/picture_share_review.py",
             "quill/ui/reviewed_picture_alt.py",
+            "quill/ui/reviewed_picture_revision.py",
             "quill/ui/converter_auphonic_dialog.py",
             "quill/ui/converter_auphonic_options_dialog.py",
             "quill/ui/converter_auphonic_history_dialog.py",
