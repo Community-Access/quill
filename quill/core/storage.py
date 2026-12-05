@@ -91,7 +91,7 @@ def _atomic_replace(temp_path: Path, path: Path) -> None:
     retry_on_transient_lock(lambda: temp_path.replace(path))
 
 
-def read_json(path: Path, default: Any) -> Any:
+def read_json_or_default(path: Path, default: Any) -> Any:
     """Read a JSON file, returning ``default`` when it is missing or unreadable.
 
     A present-but-corrupt file (malformed JSON, bad encoding, or an I/O error)
@@ -108,6 +108,14 @@ def read_json(path: Path, default: Any) -> Any:
     except (ValueError, OSError) as exc:
         logger.warning("read_json: %s is unreadable (%s); using default", path, exc)
         return default
+
+
+def read_json(path: Path, default: Any) -> Any:
+    """Backward-compatible name for :func:`read_json_or_default`.
+
+    New read-modify-write callers should use :func:`read_json_strict` instead.
+    """
+    return read_json_or_default(path, default)
 
 
 class StoreUnreadableError(CodedError):
@@ -127,11 +135,18 @@ class StoreUnreadableError(CodedError):
         self.damaged = damaged
 
 
-def read_json_strict(path: Path, default: Any) -> Any:
+def read_json_strict(
+    path: Path,
+    default: Any,
+    *,
+    expected_type: type[Any] | tuple[type[Any], ...] | None = None,
+) -> Any:
     """Read JSON; *default* only when the file is absent.
 
     Unlike :func:`read_json` a file that exists but cannot be read or parsed
     raises :class:`StoreUnreadableError`, so the caller can refuse to write.
+    Unless *expected_type* is supplied, a non-``None`` default also defines
+    the required top-level JSON shape.
     Use this for every read that is followed by a save of the same store.
     """
     try:
@@ -148,21 +163,32 @@ def read_json_strict(path: Path, default: Any) -> Any:
             "it was left as it is.",
         ) from exc
     try:
-        return json.loads(text)
+        data = json.loads(text)
     except ValueError as exc:
         raise StoreUnreadableError(
             f"{path.name} is damaged; it was left as it is.", damaged=True
         ) from exc
+    required_type = expected_type
+    if required_type is None and default is not None:
+        required_type = type(default)
+    if required_type is not None and not isinstance(data, required_type):
+        raise StoreUnreadableError(
+            f"{path.name} has the wrong JSON shape; it was left as it is.",
+            damaged=True,
+        )
+    return data
 
 
 def quarantine_damaged(path: Path) -> Path | None:
-    """Rename a damaged store to ``<name>.bad-<n>`` and return the new path.
+    """Rename a damaged store to ``<name>.bad-<stamp>`` and return its path.
 
     For a caller that decides to start fresh after :class:`StoreUnreadableError`
     with ``damaged=True``: the user's bytes are kept, never overwritten.
     """
+    stamp = time.time_ns()
     for number in range(1, 1000):
-        target = path.with_name(f"{path.name}.bad-{number}")
+        suffix = str(stamp) if number == 1 else f"{stamp}-{number}"
+        target = path.with_name(f"{path.name}.bad-{suffix}")
         if not target.exists():
             try:
                 path.replace(target)

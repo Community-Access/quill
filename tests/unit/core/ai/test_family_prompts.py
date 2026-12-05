@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from quill.core.ai import family_prompt_catalogue as cat
 from quill.core.ai import family_prompts as fp
 from quill.core.ai.connection_caps import PICTURES, TEXT
@@ -61,6 +63,40 @@ def test_remove(tmp_path: Path) -> None:
     assert store.remove(prompt.id)
     assert not store.remove(prompt.id)
     assert store.prompts() == []
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"{not json",
+        b"[]",
+        b'{"user_prompts": {}, "builtin_overrides": {}}',
+        b'{"user_prompts": [1], "builtin_overrides": {}}',
+        b"\xff\xfe",
+    ],
+)
+def test_unreadable_prompt_store_is_never_replaced(tmp_path: Path, raw: bytes) -> None:
+    store = _store(tmp_path)
+    store.path.write_bytes(raw)
+
+    with pytest.raises(fp.FamilyPromptError):
+        store.add("Keep the damaged file", "text")
+
+    assert store.path.read_bytes() == raw
+    assert not store.meta_path.exists()
+
+
+def test_unreadable_prompt_metadata_blocks_a_prompt_write(tmp_path: Path) -> None:
+    store = _store(tmp_path)
+    original = b'{"user_prompts": [], "builtin_overrides": {}}'
+    store.path.write_bytes(original)
+    store.meta_path.write_bytes(b"{broken")
+
+    with pytest.raises(fp.FamilyPromptError):
+        store.add("Do not partially write", "text", needs=["tools"])
+
+    assert store.path.read_bytes() == original
+    assert store.meta_path.read_bytes() == b"{broken"
 
 
 def test_fill_family_prompt_fills_context_and_the_old_fields() -> None:
