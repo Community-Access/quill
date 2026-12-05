@@ -23,10 +23,18 @@ class RevisionApproval:
     instructions: str
 
 
+def _openai_route() -> RevisionRoute:
+    """The one supported edit route: the provider's default image model, the
+    same one picture generation uses (no edit-only model name in code)."""
+    return RevisionRoute(
+        "openai", image_generation.EDIT_ENDPOINT, image_generation.DEFAULT_MODELS["openai"]
+    )
+
+
 def revision_route(provider: str, *, safe_mode: bool, ai_enabled: bool) -> RevisionRoute | None:
     if safe_mode or not ai_enabled or provider != "openai" or not load_provider_api_key(provider):
         return None
-    return RevisionRoute(provider, image_generation.EDIT_ENDPOINT, image_generation.EDIT_MODEL)
+    return _openai_route()
 
 
 def revise_picture(
@@ -47,17 +55,14 @@ def revise_picture(
     if clean.version != approval.version:
         raise ValueError("Review the opaque, metadata-free PNG before sending.")
     route = current_route()
-    if (
-        route is None
-        or route != approval.route
-        or route
-        != RevisionRoute("openai", image_generation.EDIT_ENDPOINT, image_generation.EDIT_MODEL)
-    ):
+    if route is None or route != approval.route or route != _openai_route():
         raise ValueError("The approved edit service is unavailable.")
     key = load_provider_api_key(route.provider)
     if not key or cancelled():
         raise ValueError("Edit permission changed before sending.")
-    returned = image_generation.edit_image("openai", key, clean.encoded, approval.instructions)
+    returned = image_generation.edit_image(
+        "openai", key, clean.encoded, approval.instructions, model=route.model
+    )
     if cancelled():
         raise ValueError("The revision was discarded.")
     return prepare_share_picture(io.BytesIO(returned), "PNG")
