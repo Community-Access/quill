@@ -145,9 +145,48 @@ def parse_image(provider: ImageProvider, payload: Any) -> bytes:
 
 def generate_image(request: ImageRequest, *, opener: Callable[..., Any] | None = None) -> bytes:
     """Ask the provider for one picture; its PNG (or JPEG) bytes."""
+    return _send_image(request.provider, build_request(request), opener)
+
+
+EDIT_ENDPOINT = DEFAULT_HOSTS["openai"] + "/v1/images/edits"
+
+
+def edit_image(
+    provider: ImageProvider,
+    key: str,
+    pixels: bytes,
+    prompt: str,
+    *,
+    model: str = "",
+    opener: Callable[..., Any] | None = None,
+) -> bytes:
+    """One source-guided edit of the approved, metadata-free still.
+
+    *model* is the connection's image model; blank means the provider's
+    default (:data:`DEFAULT_MODELS`), the same one picture generation uses, so
+    no edit-only model name is written into the code."""
+    from quill.core.windows_dictation.cloud.wire import multipart
+
+    if provider != "openai" or not key:
+        raise ImageGenerationError("Source revision needs a supported image-edit API key.")
+    if not pixels or not prompt.strip():
+        raise ImageGenerationError("Select a picture and enter the edit instructions first.")
+    body, mime = multipart(
+        [("model", model.strip() or DEFAULT_MODELS[provider]), ("prompt", prompt)],
+        [("image", "selected.png", "image/png", pixels)],
+    )
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": mime}
+    return _send_image(provider, (EDIT_ENDPOINT, headers, body), opener)
+
+
+def _send_image(
+    provider: ImageProvider,
+    wire: tuple[str, dict[str, str], bytes],
+    opener: Callable[..., Any] | None,
+) -> bytes:
     from quill.core.net import context_for
 
-    endpoint, headers, body = build_request(request)
+    endpoint, headers, body = wire
     outgoing = Request(endpoint, data=body, headers=headers, method="POST")
     context = context_for(endpoint)
     try:
@@ -170,4 +209,4 @@ def generate_image(request: ImageRequest, *, opener: Callable[..., Any] | None =
         raise ImageGenerationError(f"The provider could not be reached: {error}") from error
     except json.JSONDecodeError as error:
         raise ImageGenerationError("The provider's answer could not be read.") from error
-    return parse_image(request.provider, payload)
+    return parse_image(provider, payload)
