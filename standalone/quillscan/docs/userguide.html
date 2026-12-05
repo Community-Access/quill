@@ -304,7 +304,7 @@ word. Check names, numbers and punctuation against the source where
 accuracy matters.</li>
 <li>Press <strong>Ctrl+S</strong> to save the selected page’s current
 text as a UTF-8 text file. Choose a folder and filename. Use
-<strong>File &gt; Save page image</strong> to keep a PNG of the
+<strong>File &gt; Save original page image</strong> to keep a PNG of the
 original. Saving text and saving the image are separate operations.</li>
 <li>Put the next sheet on the glass and press <strong>F5</strong> again.
 You can continue reading the first page. Completion appends a new page
@@ -318,6 +318,35 @@ export command even if recognition fails or finds no text. An empty
 editor can indicate a blank sheet, an upside-down original or an
 unavailable recognition language. F9 distinguishes these outcomes where
 the engine supplies enough information.</p>
+<h2 id="convert-a-document-online-with-scribe">Convert a document online
+with Scribe</h2>
+<p>F5 still recognizes a page on your computer. To request an online
+conversion, select the page and choose <strong>File &gt; Convert page
+image with Scribe for Documents</strong>. Save a PNG in a folder you
+control. Scribe receives that original image, including visible
+handwriting or signatures. Your corrected editor text is separate. To
+send corrected text instead, export it with Ctrl+S and choose
+<strong>File &gt; Convert saved file with Scribe for
+Documents</strong>.</p>
+<p>The confirmation names the selected file or page and Pneuma
+Solutions. Choose No to stop before contacting the service. If you
+continue, use the shared QUILL account sign-in when prompted. In the
+conversion dialog, read <strong>What will be sent</strong>, choose the
+output formats you need, and choose <strong>Send and Convert</strong>.
+Cancelling the dialog leaves the document local. Account information and
+available conversion settings may be retrieved after you choose to
+continue. Conversion may use Scribe account pages. Check the displayed
+privacy and retention information before sending a sensitive
+document.</p>
+<p>After submission, <strong>Conversions on This Computer</strong> shows
+progress, results and available cancellation actions. Reopen it through
+<strong>View &gt; Scribe conversions on this computer</strong> during
+this session. Keep the saved source available while a job is pending. A
+cancellation after sending cannot recall a copy already received by the
+service. If sign-in or conversion fails, your local scan and edits
+remain available. In Safe Mode (<code>--safe-mode</code>), online
+conversion is unavailable. No online request starts from scanning, OCR,
+opening a local session or application startup.</p>
 <h2 id="find-commands-and-help">Find commands and help</h2>
 <p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
 image and exits. <strong>Scan</strong> refreshes devices, starts
@@ -416,9 +445,10 @@ available. Check the executable, language code and data folder before
 the next scan. To switch back, choose <strong>Windows OCR</strong> in
 the same dialog. Each settings control has contextual F1 help.</p>
 <p>After correcting settings, choose <strong>Scan &gt; Recognize current
-page</strong> to retry an image with no recognized text. The command
-also works on pages scanned without OCR. Existing edits stay in the
-editor. F9 includes the selected engine in the status report.</p>
+page</strong> to retry the selected page, even if it already has
+recognized text. The command also works on pages scanned without OCR.
+Existing edits stay in the editor. F9 includes the selected engine in
+the status report.</p>
 <h3 id="obtain-the-optional-engine-or-missing-languages">Obtain the
 optional engine or missing languages</h3>
 <p>You can also choose <strong>Scan &gt; Get Tesseract</strong> later.
@@ -442,7 +472,8 @@ Mannheim installer release</a> · <a
 href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
 engine license</a>.</p>
 <h2 id="check-and-correct-a-page">Check and correct a page</h2>
-<p>Select a page, then choose <strong>Scan &gt; Check this page</strong>
+<p>Focus the page list and press <strong>F1</strong> for its controls,
+or select a page and choose <strong>Scan &gt; Check this page</strong>
 for working dimensions, rotation relative to the original, and the last
 OCR result. Sparse text or uniform brightness can warrant review even
 when a page is valid. These checks cannot establish that all content was
@@ -460,6 +491,9 @@ retry result.</p>
 acquired PNG. <strong>Save working image copy</strong> exports the
 orientation you chose. To inspect it in another local application, open
 the saved copy there.</p>
+<p>Per-image alt text is tracked in <a
+href="https://github.com/Community-Access/quill/issues/4032">the
+alt-text follow-up</a>.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
 require no API key and upload nothing. Scan does not submit picture
 questions or edits. If you choose an optional AI picture action in a
@@ -469,6 +503,31 @@ sending, review the actual selected image pixels, approved crop,
 flattened redaction or image pair, and confirm the named provider and
 payload. OCR text alone cannot represent the image in that request.
 Declining leaves the picture on your computer.</p>
+<h2 id="make-a-safe-copy-to-share">Make a safe copy to share</h2>
+<p>Select a page and choose <strong>File &gt; Safe copy to
+share</strong> or find the same command in the palette. Choose a new PNG
+or JPEG filename. To cover private details, enter one rectangle per line
+as four percentages of the rotated page: left, top, width, height. For
+example, <code>0,0,100,10</code> covers the top tenth. Leave the field
+blank to keep all visible pixels. Check the displayed preview,
+dimensions and rectangle list. Scan paints the regions black and removes
+source metadata and previews. You decide which visible details to
+cover.</p>
+<p>In <strong>Review safe copy</strong>, Tab through the short
+accessibility text and extended description. Edit or select and copy the
+text for another application. To include it in the exported image, check
+the approval box before pressing OK. The box starts unchecked on every
+export. Scan compares the copy with the version previously approved for
+this page and flags changed pictures for review. Save your Scan session
+to retain the text. Cancel discards the export. Use a new filename if
+the destination already exists. Windows publishes the verified copy by
+renaming a temporary file in the same folder. If the drive or share
+denies the rename, choose another writable folder.</p>
+<p>This local workflow requires no account. Embedded IPTC accessibility
+text is image metadata. When publishing, check the destination’s Alt
+Text field and edit it for the context. Keep details hidden by
+redactions out of both descriptions. For formats other than PNG and
+JPEG, copy the description as plain text.</p>
 </main>
 </body>
 </html>
