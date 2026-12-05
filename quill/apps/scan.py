@@ -1,5 +1,6 @@
 """QUILL Scan single-page flatbed workspace."""
 
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -16,6 +17,7 @@ from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError, ocr_image
@@ -27,13 +29,14 @@ from quill.io.scanning.recognition import recognize as recognize_tesseract
 from quill.io.scanning.session import read_session, write_session
 from quill.io.scanning.working_page import working_image
 from quill.platform.announce_engine import AnnouncementEngine
+from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help, menu_palette
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
+class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
@@ -41,9 +44,8 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
-        self.settings_path = (
-            Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "scanner.json"
-        )
+        config_dir = Path(wx.StandardPaths.Get().GetUserConfigDir())
+        self.settings_path = config_dir / "QUILL Scan" / "scanner.json"
         self.ocr_path = self.settings_path.with_name("ocr.json")
         self.ocr = Preferences.load(self.ocr_path)
         self.ocr_cancel = None
@@ -53,6 +55,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         self.handle = None
         self.busy = False
         self.closed = False
+        self.scribe_jobs_started = False
         self.unsaved = False
         self.state = "Ready. Refresh scanners to begin."
         app_context_help.activate()
@@ -100,6 +103,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("share", "Safe copy to share...", self.share_page),
                     ("working", "Save &working image copy...", self.export_working),
+                    *self.scribe_file_commands(),
                     ("exit", "E&xit", self.Close),
                 ],
             ),
@@ -132,6 +136,11 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
                 "&View",
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
+                    (
+                        "scribe_jobs",
+                        "Scribe &conversions on this computer...",
+                        self.open_scribe_jobs,
+                    ),
                     ("status", "Report &status\tF9", self.report),
                 ],
             ),
@@ -199,6 +208,9 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
             "image": self.current is not None,
             "refresh": not self.busy,
             "open": not self.busy,
+            "scribe_page": self.current is not None and not self.busy,
+            "scribe_file": not self.busy,
+            "scribe_jobs": self.scribe_jobs_started,
             "session": bool(self.pages) and not self.busy,
             "scan": selected and not self.busy,
             "default": selected and not self.busy,
@@ -452,6 +464,7 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
             self.say("Save failed. Check the destination and available space.")
             return
         self.say("Page image saved." if image else "Recognized text saved.")
+        return target
 
     def session(self, saving):
         if self.busy or (not saving and not self.confirm_discard()):
@@ -564,6 +577,8 @@ class ScanWindow(ScanInbox, ScanPageActions, GetTesseractMixin, wx.Frame):
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         self.closed = True
+        if self.__dict__.get("_scribe_host") is not None:
+            self._scribe().shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.storage.cleanup()
         event.Skip()
@@ -576,6 +591,8 @@ def main():
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()
+    if should_enable_safe_mode(sys.argv[1:], os.environ):
+        os.environ["QUILL_SAFE_MODE"] = "1"
     app = wx.App(False)
     frame = ScanWindow()
     frame.Show()
