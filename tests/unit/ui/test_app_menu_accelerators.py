@@ -38,6 +38,9 @@ _APPS_DIR = Path(__file__).resolve().parents[3] / "quill" / "apps"
 #: coverage test at the bottom fails if a file under quill/apps grows a
 #: menu_bar and is not named here.
 APP_MENU_FILES = (
+    # The two split-out products (QUILL GitHub, QUILL Press), 2026-12.
+    "quillgithub.py",
+    "quillpress.py",
     "radio.py",
     # Radio's bar moved to its own mixin under F-08 (2026-10-03).
     "radio_menu_bar.py",
