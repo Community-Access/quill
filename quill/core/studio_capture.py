@@ -116,7 +116,14 @@ class CaptureEvidence:
         )
 
 
-def verify_capture(path: Path, target: str, *, expected_sha256: str = "") -> CaptureEvidence:
+def verify_still_picture(path: Path, origin: str) -> CaptureEvidence:
+    """Require a supported single-frame picture before opening the Inspector."""
+    return verify_capture(path, origin, still_picture=True)
+
+
+def verify_capture(
+    path: Path, target: str, *, expected_sha256: str = "", still_picture: bool = False
+) -> CaptureEvidence:
     """Decode and hash the SAME byte snapshot; reject corrupt or changed files."""
     from PIL import Image
 
@@ -125,6 +132,11 @@ def verify_capture(path: Path, target: str, *, expected_sha256: str = "") -> Cap
     if expected_sha256 and digest != expected_sha256:
         raise ValueError("The screenshot changed since verification. Capture it again.")
     with Image.open(io.BytesIO(raw)) as image:
+        if still_picture and (
+            image.format not in {"PNG", "JPEG", "BMP", "WEBP", "TIFF"}
+            or getattr(image, "n_frames", 1) != 1
+        ):
+            raise ValueError("Choose a single still picture in PNG, JPEG, BMP, WebP or TIFF.")
         image.load()  # Full decode, rather than trusting the header or existence.
         width, height = image.size
         image_format = image.format or "unknown"
