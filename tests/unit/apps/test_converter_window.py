@@ -879,3 +879,123 @@ def test_help_reaches_activity_and_repeat_last_result(converter) -> None:
     labels = [item.GetItemLabel() for item in help_menu.GetMenuItems()]
     assert "Activit&y...\tShift+F9" in labels
     assert "Re&peat Last Result\tF9" in labels
+
+
+@pytest.mark.parametrize("selection", [0, 1])
+def test_safe_copy_button_uses_selected_frame(converter, tmp_path, monkeypatch, selection):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.apps.converter_picture import show_comparison
+    from quill.core.audio.picture_preview import PictureComparison
+    from quill.ui import picture_share_review
+    from quill.ui.accessible_group import GroupedRadioBox
+
+    def image(color):
+        out = io.BytesIO()
+        Image.new("RGB", (20, 20), color).save(out, format="PNG")
+        return out.getvalue()
+
+    target = tmp_path / "saved.png"
+
+    def review(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            dialog.SetValue("0,0,50,100")
+        elif isinstance(dialog, wx.FileDialog):
+            dialog.SetPath(str(target))
+        else:
+            fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+            fields[0].SetValue("Reviewed frame")
+            checkbox = next(c for c in dialog.GetChildren() if isinstance(c, wx.CheckBox))
+            assert not checkbox.IsChecked()
+            checkbox.SetValue(True)
+        return wx.ID_OK
+
+    def compare(dialog, label):
+        controls = dialog.GetChildren()
+        group = next(c for c in controls if isinstance(c, GroupedRadioBox))
+        group.SetSelection(selection)
+        button = next(
+            c for c in controls if isinstance(c, wx.Button) and "safe copy" in c.GetLabel()
+        )
+        button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+        return wx.ID_OK
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", compare)
+    monkeypatch.setattr(picture_share_review, "show_modal_dialog", review)
+    show_comparison(
+        converter, Path("film.mkv"), PictureComparison(image("red"), image("blue"), "Measured")
+    )
+    with Image.open(target) as result:
+        assert result.getpixel((2, 10)) == (0, 0, 0)
+        assert result.getpixel((17, 10)) == ((255, 0, 0), (0, 0, 255))[selection]
+        assert b"Reviewed frame" in result.info["xmp"]
+
+
+def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
+    converter, monkeypatch
+):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.core.ai import own_key
+    from quill.core.ai.reviewed_picture_alt import LENGTHS
+    from quill.ui import reviewed_picture_alt as ui
+
+    version = "reviewed-version"
+    picture = SimpleNamespace(version=version, encoded=b"synthetic-reviewed-png")
+    reviewed = {"Short": "My approved words"}
+    service = SimpleNamespace(
+        connection_in_use="own_key",
+        own_key_provider="openai",
+        can_do=lambda _: True,
+        connection_model=lambda _: "test-model",
+    )
+    monkeypatch.setattr(converter, "_safe_mode", False)
+    monkeypatch.setattr(converter, "_ai_switched_on", lambda: True)
+    monkeypatch.setattr(converter, "_ai_service", lambda: service)
+    monkeypatch.setattr(own_key, "has_own_key", lambda _: True)
+    responses = [wx.ID_NO, wx.ID_YES, wx.ID_YES]
+
+    def consent(message, *args):
+        assert "reviewed-version" in message and "billing-enabled" in message
+        return responses.pop(0)
+
+    monkeypatch.setattr(converter, "_show_message_box", consent)
+
+    def submit(name, work, *, on_success, on_failure):
+        try:
+            result = work()
+        except ValueError as error:
+            on_failure(name, error)
+        else:
+            on_success(name, result)
+
+    monkeypatch.setattr(converter._task_manager, "submit", submit)
+    calls = []
+
+    def suggest(pixels, approval):
+        calls.append(pixels)
+        if len(calls) == 1:
+            raise ValueError("Incomplete picture drafts")
+        return {key: f"Suggestion for {key}" for key in LENGTHS}
+
+    monkeypatch.setattr(ui, "suggest_drafts", suggest)
+    with ui.PictureAltDialog(
+        converter.frame, converter, "Converted frame", picture, reviewed
+    ) as dialog:
+        assert dialog.length.GetStringSelection() == "Short"
+        dialog._suggest(None)
+        assert not calls
+        dialog._suggest(None)
+        assert dialog.text.GetValue() == "My approved words" and not dialog.proposals
+        dialog._suggest(None)
+        assert dialog.proposal.GetValue() == "Suggestion for Short"
+        assert reviewed == {"Short": "My approved words"}
+        dialog.purpose.SetStringSelection("Decorative")
+        dialog._suggest(None)
+        assert calls == [picture.encoded, picture.encoded]
+        dialog.stop()

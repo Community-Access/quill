@@ -76,6 +76,9 @@ class SettingsGroups(VoiceSettingsMixin):
         app_name: str,
         language_hints: list[str] | None = None,
     ) -> None:
+        self._image_descriptions_allowed = getattr(
+            controller.host, "scribe_image_descriptions_allowed", True
+        )
         self._parent = parent
         self._controller = controller
         self._settings = settings
@@ -383,6 +386,8 @@ class SettingsGroups(VoiceSettingsMixin):
                     focus_fallback.SetFocus()
             box.ShowItems(show)
             static.Show(show)
+        if not self._image_descriptions_allowed:
+            self.describe.Hide()
         if not self._lists.get("failed"):
             self.retry.Hide()
         self.fixed_label.Show(self._fixed_shown)
@@ -518,7 +523,7 @@ class SettingsGroups(VoiceSettingsMixin):
             braille_split_into_pages=self.split.GetValue(),
             braille_lines_per_page=self.lines.GetValue(),
             large_print=self.large_print.GetValue(),
-            add_image_descriptions=self.describe.GetValue(),
+            add_image_descriptions=self._image_descriptions_allowed and self.describe.GetValue(),
             math=self.math.GetValue(),
             notify_when_complete=self.notify.GetValue(),
         )

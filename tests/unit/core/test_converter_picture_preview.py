@@ -89,6 +89,15 @@ def test_trimmed_resized_second_scene_and_track_loss(tmp_path):
                 assert pixels.getpixel((int(x * scale), int(56 * scale)))[0] < 100
             r, g, b = pixels.getpixel((10, 10))
             assert b > 180 and r < 50 and g < 50
+    from quill.io.picture_clean_copy import prepare_share_picture
+
+    for label, data in (("source", result.source), ("converted", result.converted)):
+        picture = prepare_share_picture(io.BytesIO(data), "PNG", [(0, 0, 5, 5)])
+        exported = tmp_path / (label + ".png")
+        picture.save(exported, (picture.version, "Moving title", "Reviewed frame twelve."))
+        with Image.open(exported) as saved:
+            assert saved.getpixel((0, 0)) == (0, 0, 0)
+            assert b"Reviewed frame twelve." in saved.info["xmp"]
     assert "marked as described audio" in result.report
     assert "1 fewer audio" in result.report
     assert source.read_bytes() == initial

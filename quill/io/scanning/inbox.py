@@ -22,8 +22,9 @@ def import_image(source: Path, target: Path, remaining: int) -> str:
         evidence = []
         if image.getexif().get(274, 1) in range(2, 9):
             evidence.append("Source orientation tag applied. Check reading direction.")
-        if all(low == high for low, high in image.convert("RGB").getextrema()):
-            evidence.append("Uniform pixel values; page may be blank.")
+        with image.convert("RGB") as rgb:
+            if rgb.getcolors(maxcolors=1) is not None:
+                evidence.append("Uniform pixel values; page may be blank.")
         with atomic_output(target, require_nonempty=True) as temporary:
             if image.format == "PNG" and image.getexif().get(274, 1) == 1:
                 shutil.copyfile(source, temporary)

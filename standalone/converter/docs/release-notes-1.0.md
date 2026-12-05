@@ -10,7 +10,19 @@ Enter the time you want to check. The comparison opens on the converted frame.
 Use the arrow keys to switch pictures, then Tab to their measured properties
 or save the selected frame as a new PNG. This runs locally. **Alt+Enter**
 reports expected track losses and, after conversion, the measured output.
-Shared alt-text drafting for a selected frame is still planned.
+Review Concise, Short, Medium and Long descriptions for the selected safe copy
+locally. Optional suggestions require approval of one image request to the
+named provider using a billing-enabled API key. Review and copy wanted words
+before choosing whether to embed text.
+
+The comparison also offers **Save safe copy of selected frame**. Review any
+black rectangles and choose whether to embed your own reviewed text in a new
+PNG. The original video and finished conversion remain intact. A new text
+sidecar keeps reviewed words available to other applications. Safe Mode,
+declined consent and an unavailable key all leave manual editing available.
+These changes describe development source. Automated checks use local media
+and a simulated provider. Live screen-reader speech and provider billing
+have not been validated for this workflow.
 
 ## Version 1.0.0
 
