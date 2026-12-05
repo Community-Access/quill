@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,6 +165,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -289,8 +276,7 @@ computer, so it opens with no connection and says how old it is when it
 does.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About This Channel.</strong> A YouTube channel’s name,
 subscriber count and the description it wrote about itself, to read with
 the arrow keys. Escape closes it.</p>
@@ -1523,8 +1509,7 @@ Read-only.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About This Episode.</strong> Everything the feed says about
 one episode – people, links, chapters, transcripts, funding – as
 reviewable, copyable text. What is missing here is missing from the
@@ -2786,8 +2771,7 @@ move it.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Add Bookmark.</strong> A note to keep with the bookmark being
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
@@ -3044,8 +3028,7 @@ floor, each with its limit, plus plain recommendations for anything
 failing. Read-only – Escape closes it and nothing was changed.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Add a program’s sound.</strong> Choose a program that is
 playing sound to add as a sound source of its own.</p>
 <p><strong>Add a spoken screenshot note.</strong> Start explicitly opens
@@ -3283,10 +3266,12 @@ will be in the file.</p>
 <p><strong>Screenshot Inspector.</strong> Open picture in Inspector
 accepts a single still. Choose Suggest alt text for reviewed
 descriptions or Edit a copy to crop or flatten a redaction. Open the
-exported file before asking questions about the edited pixels. Review
-the saved screenshot’s file evidence, read text locally, or explicitly
-send it to your configured AI provider. File checks prove decode and
-integrity; observations do not prove privacy or visual correctness.</p>
+exported file before asking questions about the edited pixels. Save safe
+picture copy opens local PNG review. Review or suggest alt text uses the
+flattened copy. Embedding is optional. Review the saved screenshot’s
+file evidence, read text locally, or explicitly send it to your
+configured AI provider. File checks prove decode and integrity;
+observations do not prove privacy or visual correctness.</p>
 <p><strong>Screenshot editing and evidence.</strong> Edit a copy of your
 screenshot. Choose a plain-language action and a named area, then Add
 edit. Undo and Redo preserve the original. Find text to select offers
@@ -4523,8 +4508,7 @@ copy.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Ask.</strong> A conversation about your abbreviations, on
 whichever AI is in use: each abbreviation by name and expansion, most
 used first, goes with every message, and nothing you type in other
@@ -4654,8 +4638,7 @@ Abbreviations.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Ask.</strong> A conversation about your dictation, on
 whichever AI is in use: the transcript you last reviewed, or this
 session’s dictated phrases, go with every message, never your voice.
@@ -5099,10 +5082,11 @@ works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a
 street address, or a forecast zone code (MDZ013). A bare
 latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no
 search. Enter searches; clearing the field clears the results.</li>
-<li><code>self._search_btn</code>: Look the typed place up in the free
+<li><code>self._search_btn</code>: Look the typed place up with the free
 OpenStreetMap search, anywhere in the world, and fill the results list
-with the matching places. The search runs in the background; the status
-line below reports progress.</li>
+with the matching places. Five-digit US ZIPs use a second keyless postal
+service when OpenStreetMap is empty, times out or fails. The search runs
+in the background; the status line below reports progress.</li>
 <li><code>self._results_list</code>: The places that matched your
 search, each with enough of its state and county to tell same-named
 towns apart. Arrow to the one you mean; Enter or Add Selected saves
@@ -5992,8 +5976,7 @@ touched.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Accessibility Settings.</strong> How the app speaks and
 looks: announcement verbosity, high contrast, text scale, and reduced
 motion. Apply puts the settings into effect across the whole window and
@@ -9848,8 +9831,7 @@ Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About QUILL Lite.</strong> What this copy is, and where it
 keeps your settings and your recovered work. QUILL Lite is a small
 companion to QUILL for All, not a replacement for it: conversion,
@@ -10827,9 +10809,6 @@ as the service’s.</li>
 <li><code>manage</code>: Opens the selected connection’s own usage or
 billing page in your web browser, where its limits and bill are
 kept.</li>
-<li><code>billing</code>: Open the selected provider’s billing page to
-review or add credit. QUILL never buys credit or changes billing for
-you.</li>
 </ul>
 <h4
 id="commandapprovaldialog-quilluiproject_command_dialogpy">CommandApprovalDialog

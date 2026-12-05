@@ -280,7 +280,7 @@ def generate() -> str:
         "In the Capture menu or command palette, choose **Open picture in Inspector**, "
         "**Review temporary desktop screenshot** or **Inspect a video frame**. In Picture Maker, "
         "arrow through Versions, then Tab to Inspect or Compare. In Inspector, Tab to Suggest "
-        "alt text. Ctrl+A and Ctrl+C copy the focused text field. F1 opens contextual help.",
+        "alt text or Save safe picture copy. In safe copy review, Tab to Review or suggest alt text. Ctrl+A and Ctrl+C copy the focused text field. F1 opens contextual help.",
     ])
     lines.extend([
         "",

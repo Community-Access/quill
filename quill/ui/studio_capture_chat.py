@@ -127,6 +127,7 @@ class ScreenshotChatDialog(wx.Dialog):
             ("&Export description", lambda _e: self._save(True)),
             ("Copy &image", self._copy_image),
             ("Suggest a&lt text...", self._alt_text),
+            ("Save sa&fe picture copy...", self._safe_copy),
             ("Revise this cop&y...", lambda _e: self.host._open_picture_versions(self.evidence)),
             ("&Edit a copy...", self._edit_copy),
             ("Manage p&rompts...", self._manage_prompts),
@@ -204,6 +205,21 @@ class ScreenshotChatDialog(wx.Dialog):
         finally:
             dialog.stop()
             dialog.Destroy()
+
+    def _safe_copy(self, _event):
+        from quill.core.studio_capture_ai import revision_pixels
+        from quill.ui.picture_share_review import review_frame_copy
+
+        try:
+            pixels = revision_pixels(self.evidence)
+        except (OSError, ValueError) as error:
+            self._say(str(error))
+            return
+        if not hasattr(self.host, "_safe_picture_drafts"):
+            self.host._safe_picture_drafts = {}
+        label = f"{self.evidence.target} — {Path(self.evidence.path).name} — {self.evidence.sha256}"
+        if review_frame_copy(self, self.host, label, pixels, self.host._safe_picture_drafts):
+            self._say("Safe picture copy saved.")
 
     def _edit_copy(self, event):
         from quill.ui.studio_capture_editor import ScreenshotEditorDialog

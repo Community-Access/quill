@@ -248,3 +248,28 @@ def test_alt_suggestions_keep_human_text_and_generate_four_lengths(tmp_path):
     dialog.purpose.GetStringSelection.return_value = "Decorative"
     PictureAltDialog._suggest(dialog, None)
     host._studio_send_inspection.assert_called_once()
+
+
+def test_safe_copy_command_binds_review_to_selected_bytes(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    from quill.core.studio_capture_ai import revision_pixels
+    from quill.ui import picture_share_review
+    from quill.ui.studio_capture_chat import ScreenshotChatDialog
+
+    source = tmp_path / "selected.png"
+    Image.new("RGBA", (4, 4), "green").save(source)
+    evidence = verify_still_picture(source, "Version two")
+    dialog = SimpleNamespace(host=SimpleNamespace(), evidence=evidence, _say=Mock())
+    review = Mock(return_value=False)
+    monkeypatch.setattr(picture_share_review, "review_frame_copy", review)
+    ScreenshotChatDialog._safe_copy(dialog, None)
+    parent, host, label, pixels, drafts = review.call_args.args
+    assert parent is dialog and host is dialog.host and drafts is host._safe_picture_drafts
+    assert evidence.target in label and evidence.sha256 in label
+    assert pixels == revision_pixels(evidence)
+    dialog._say.assert_not_called()
+    Image.new("RGB", (4, 4), "red").save(source)
+    ScreenshotChatDialog._safe_copy(dialog, None)
+    assert review.call_count == 1
+    assert "changed" in dialog._say.call_args.args[0]

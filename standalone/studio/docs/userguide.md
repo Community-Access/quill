@@ -1494,3 +1494,12 @@ Choose **Suggest alt text**. Short is selected initially. Choose a purpose, ente
 Local work needs no key. Optional image questions and suggestions require a supported image-capable provider under **My own key** and a billing-enabled API key. API charges are separate from a chat subscription. Review the named provider, endpoint, picture and instructions before approving. Cancel to keep everything local.
 
 **Capture > Review temporary desktop screenshot** opens Inspector before you decide whether to keep, retake or discard. **Capture > Inspect a video frame** asks for a video and time in seconds and opens the resulting still. In a contact sheet prepared this session, **Open cited frame** lists numbered times and opens the chosen frame at full resolution. F1 provides contextual help.
+
+
+### Share a reviewed still picture
+
+In Screenshot Inspector, Tab to **Save safe picture copy** and press Enter. For a cropped image, use **Edit a copy**, export the crop, and open that file in Inspector first. Enter any black rectangles as percentages of the selected image (left, top, width, height), one rectangle per line. Leave the field blank to keep all visible pixels. Review the dimensions, rectangle positions and preview.
+
+Tab to **Review or suggest alt text** to write four lengths locally. To request suggestions, review the provider, model, endpoint, image fingerprint, instructions and optional context before approving. Only this prepared PNG, with the rectangles already flattened, accompanies those instructions. This option requires a billing-enabled API key and may cost extra. Cancel the prompt to continue writing offline.
+
+Copy the reviewed words or save a text file. To include the Short and extended descriptions in the PNG, explicitly select **Embed this reviewed text in this PNG copy**. Choose a new filename. If the filename is taken, reopen the save command and choose another. Escape cancels a dialog. The original picture stays available.

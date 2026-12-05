@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Keyboard Reference (default bindings)</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,6 +165,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -260,159 +247,159 @@ your own customised keymap.</p>
 <h3 id="files">Files</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Manage GitHub Accounts…</td>
 <td><code>file.github_manage_accounts</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Commit to GitHub…</td>
 <td><code>file.github_save_back</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Import / Convert Document (OCR)</td>
 <td><code>file.import_convert</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Manage Remote Sites…</td>
 <td><code>file.manage_remote_sites</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open from Remote…</td>
 <td><code>file.open_from_remote</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open Remote GitHub File URL…</td>
 <td><code>file.open_github_file_url</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open GitHub Workbench…</td>
 <td><code>file.open_github_items</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open Remote GitHub Repository…</td>
 <td><code>file.open_github_repository</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open from URL…</td>
 <td><code>file.open_url</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Save to Remote</td>
 <td><code>file.save_to_remote</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+0</td>
 <td>Recent Documents</td>
 <td><code>file.recent_documents</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F12</td>
 <td>Reopen Last Session</td>
 <td><code>file.reopen_last_session</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+T</td>
 <td>New Rich Text Document</td>
 <td><code>file.new_rich_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+E</td>
 <td>File Format</td>
 <td><code>file.file_format</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+N</td>
 <td>New Plain Text Document</td>
 <td><code>file.new_plain_text_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+P</td>
 <td>Page Setup…</td>
 <td><code>file.page_setup</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+E</td>
 <td>Restore Previous Version…</td>
 <td><code>file.restore_previous_version</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+End</td>
 <td>HTML…</td>
 <td><code>file.export_html</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Enter</td>
 <td>Open from Clipboard</td>
 <td><code>file.open_from_clipboard</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+N</td>
 <td>New</td>
 <td><code>file.new</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+O or Ctrl+F12</td>
 <td>Open…</td>
 <td><code>file.open</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+P or Ctrl+Shift+F12</td>
 <td>Print…</td>
 <td><code>file.print</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+S</td>
 <td>Save</td>
 <td><code>file.save</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+0</td>
 <td>Forget Remembered File-Change Answers</td>
 <td><code>file.forget_external_change_answers</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+S or F12</td>
 <td>Save As…</td>
 <td><code>file.save_as</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+W</td>
 <td>Close Document</td>
 <td><code>file.close_document</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + B</td>
 <td>Batch conversion</td>
 <td><code>file.batch_conversion</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + G</td>
 <td>Open From Favorite Folder…</td>
 <td><code>file.open_from_favorite_folder</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+F</td>
 <td>Add Current Folder to Favorites</td>
 <td><code>file.add_favorite_folder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+X</td>
 <td>Remove Favorite Folder…</td>
 <td><code>file.remove_favorite_folder</code></td>
@@ -422,519 +409,519 @@ your own customised keymap.</p>
 <h3 id="editing">Editing</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Clear Clipboard</td>
 <td><code>edit.clear_clipboard</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Follow Link</td>
 <td><code>edit.follow_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Jump to Named Mark</td>
 <td><code>edit.jump_to_named_mark</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Manage Replace Jobs…</td>
 <td><code>edit.manage_replace_jobs</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Parameter Hints</td>
 <td><code>edit.parameter_hints</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Paste Copied Files…</td>
 <td><code>edit.paste_file</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Run Replace Job…</td>
 <td><code>edit.run_replace_job</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Save Clipboard to File…</td>
 <td><code>edit.save_clipboard_to_file</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Search Copy Tray Slots</td>
 <td><code>edit.search_tray_slots</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Set Named Mark</td>
 <td><code>edit.set_named_mark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+.</td>
 <td>Insert Emoji…</td>
 <td><code>edit.insert_emoji</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F11</td>
 <td>Convert Indentation to Spaces</td>
 <td><code>edit.convert_indentation_to_spaces</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F12</td>
 <td>Convert Indentation to Tabs</td>
 <td><code>edit.convert_indentation_to_tabs</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F8</td>
 <td>Read All</td>
 <td><code>edit.read_all</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+M</td>
 <td>List Marks</td>
 <td><code>edit.list_marks</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+.</td>
 <td>Unquote Lines</td>
 <td><code>edit.unquote_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+C</td>
 <td>Copy With Source</td>
 <td><code>edit.copy_with_source</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+End</td>
 <td>Append Selection to Clipboard</td>
 <td><code>edit.append_to_clipboard</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F3</td>
 <td>Undo and Say What Changed</td>
 <td><code>edit.undo_and_say</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F5</td>
 <td>Select Section</td>
 <td><code>edit.select_section</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F8</td>
 <td>Go to Start of Selection</td>
 <td><code>edit.go_to_start_of_selection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F9</td>
 <td>Toggle Extend Selection Mode</td>
 <td><code>edit.toggle_extend_selection_mode</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Home</td>
 <td>Say Clipboard</td>
 <td><code>edit.say_clipboard</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+U</td>
 <td>Open Review Buffer</td>
 <td><code>edit.open_review_buffer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Y</td>
 <td>Copy to tray slot</td>
 <td><code>edit.copy_to_tray_slot</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Z</td>
 <td>Reverse Lines</td>
 <td><code>edit.reverse_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+.</td>
 <td>Word Prediction…</td>
 <td><code>edit.word_prediction</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+=</td>
 <td>Insert Equation…</td>
 <td><code>edit.insert_equation</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+D</td>
 <td>Remove Duplicate Lines</td>
 <td><code>edit.remove_duplicate_lines</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F8</td>
 <td>Toggle Selection Marker</td>
 <td><code>edit.toggle_selection_marker</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+M</td>
 <td>Keep selection in clip library</td>
 <td><code>edit.keep_selection_in_clip_library</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Q</td>
 <td>Duplicate Selection</td>
 <td><code>edit.duplicate_selection</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+R</td>
 <td>Trim Trailing Whitespace</td>
 <td><code>edit.trim_trailing_whitespace</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+S</td>
 <td>Sort Lines Ascending</td>
 <td><code>edit.sort_lines_ascending</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+-</td>
 <td>Paste from tray 11</td>
 <td><code>edit.paste_from_tray_11</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+0</td>
 <td>Paste from tray 10</td>
 <td><code>edit.paste_from_tray_10</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+1</td>
 <td>Paste from tray 1</td>
 <td><code>edit.paste_from_tray_1</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+2</td>
 <td>Paste from tray 2</td>
 <td><code>edit.paste_from_tray_2</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+3</td>
 <td>Paste from tray 3</td>
 <td><code>edit.paste_from_tray_3</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+4</td>
 <td>Paste from tray 4</td>
 <td><code>edit.paste_from_tray_4</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+5</td>
 <td>Paste from tray 5</td>
 <td><code>edit.paste_from_tray_5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+6</td>
 <td>Paste from tray 6</td>
 <td><code>edit.paste_from_tray_6</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+7</td>
 <td>Paste from tray 7</td>
 <td><code>edit.paste_from_tray_7</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+8</td>
 <td>Paste from tray 8</td>
 <td><code>edit.paste_from_tray_8</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+9</td>
 <td>Paste from tray 9</td>
 <td><code>edit.paste_from_tray_9</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+=</td>
 <td>Paste from tray 12</td>
 <td><code>edit.paste_from_tray_12</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+B</td>
 <td>Select Block</td>
 <td><code>edit.select_block</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+M</td>
 <td>Open clip library</td>
 <td><code>edit.open_clip_library</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+S</td>
 <td>Sort Lines Descending</td>
 <td><code>edit.sort_lines_descending</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+T</td>
 <td>Normalize Whitespace</td>
 <td><code>edit.normalize_whitespace</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+X</td>
 <td>Shrink Selection</td>
 <td><code>edit.shrink_selection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Y</td>
 <td>Clear all tray slots</td>
 <td><code>edit.clear_all_tray_slots</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Z</td>
 <td>Restore deletion</td>
 <td><code>edit.restore_deletion</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Space</td>
 <td>Select Token</td>
 <td><code>edit.select_chunk</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+V</td>
 <td>Open copy tray</td>
 <td><code>edit.open_copy_tray</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+X</td>
 <td>Exchange Point and Mark</td>
 <td><code>edit.exchange_point_mark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Y</td>
 <td>Copy to Next Empty Tray Slot</td>
 <td><code>edit.copy_to_next_slot</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F</td>
 <td>Find…</td>
 <td><code>edit.find</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F8</td>
 <td>Copy All</td>
 <td><code>edit.copy_all</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+H</td>
 <td>Replace…</td>
 <td><code>edit.replace</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+K</td>
 <td>Insert Link…</td>
 <td><code>edit.insert_link</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+M</td>
 <td>Pop Mark</td>
 <td><code>edit.pop_mark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+A</td>
 <td>Unselect All</td>
 <td><code>edit.unselect_all</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+E</td>
 <td>Select Line</td>
 <td><code>edit.select_line</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+End</td>
 <td>Select to End of Document</td>
 <td><code>edit.select_to_end_of_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F10</td>
 <td>Find in open documents</td>
 <td><code>edit.find_in_open_documents</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F3</td>
 <td>Find All Matches</td>
 <td><code>edit.find_all_matches</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F8</td>
 <td>Reselect</td>
 <td><code>edit.reselect</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+H</td>
 <td>Select Paragraph</td>
 <td><code>edit.select_paragraph</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Home</td>
 <td>Select to Start of Document</td>
 <td><code>edit.select_to_start_of_document</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+M</td>
 <td>Set Mark</td>
 <td><code>edit.set_mark</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Q</td>
 <td>Quote Lines</td>
 <td><code>edit.quote_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+V</td>
 <td>Paste Text Only</td>
 <td><code>edit.paste_plain_text</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+W</td>
 <td>Select Word</td>
 <td><code>edit.select_word</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+X</td>
 <td>Expand Selection</td>
 <td><code>edit.expand_selection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Y</td>
 <td>Say Selected</td>
 <td><code>edit.say_selected</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+[</td>
 <td>Toggle Fold</td>
 <td><code>edit.toggle_fold</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Space</td>
 <td>Select Sentence</td>
 <td><code>edit.select_sentence</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Y</td>
 <td>Redo</td>
 <td><code>edit.redo</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Z</td>
 <td>Undo</td>
 <td><code>edit.undo</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F3</td>
 <td>Find Next</td>
 <td><code>edit.find_next</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F5</td>
 <td>Insert Date and Time</td>
 <td><code>edit.insert_date_time</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F8 or Ctrl+;</td>
 <td>Start Selection</td>
 <td><code>edit.start_selection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + C</td>
 <td>Copy Selection For Email</td>
 <td><code>edit.copy_selection_for_email</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+-</td>
 <td>Copy to tray 11</td>
 <td><code>edit.copy_to_tray_11</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+0</td>
 <td>Copy to tray 10</td>
 <td><code>edit.copy_to_tray_10</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+1</td>
 <td>Copy to tray 1</td>
 <td><code>edit.copy_to_tray_1</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+2</td>
 <td>Copy to tray 2</td>
 <td><code>edit.copy_to_tray_2</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+3</td>
 <td>Copy to tray 3</td>
 <td><code>edit.copy_to_tray_3</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+4</td>
 <td>Copy to tray 4</td>
 <td><code>edit.copy_to_tray_4</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+5</td>
 <td>Copy to tray 5</td>
 <td><code>edit.copy_to_tray_5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+6</td>
 <td>Copy to tray 6</td>
 <td><code>edit.copy_to_tray_6</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+7</td>
 <td>Copy to tray 7</td>
 <td><code>edit.copy_to_tray_7</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+8</td>
 <td>Copy to tray 8</td>
 <td><code>edit.copy_to_tray_8</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+9</td>
 <td>Copy to tray 9</td>
 <td><code>edit.copy_to_tray_9</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+=</td>
 <td>Copy to tray 12</td>
 <td><code>edit.copy_to_tray_12</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+V</td>
 <td>Magic Paste</td>
 <td><code>edit.magic_paste</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + X</td>
 <td>Replace All…</td>
 <td><code>edit.replace_all</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+End</td>
 <td>Select to End of Line</td>
 <td><code>edit.select_to_end_of_line</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F3</td>
 <td>Find Previous</td>
 <td><code>edit.find_previous</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+F8 or Ctrl+’</td>
 <td>Complete Selection</td>
 <td><code>edit.complete_selection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+Home</td>
 <td>Select to Start of Line</td>
 <td><code>edit.select_to_start_of_line</code></td>
@@ -944,329 +931,329 @@ your own customised keymap.</p>
 <h3 id="formatting">Formatting</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Insert Block Quote</td>
 <td><code>format.blockquote</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Structured List Studio Settings</td>
 <td><code>format.list_studio_settings</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>New Abbreviation from Clipboard…</td>
 <td><code>format.new_abbreviation_from_clipboard</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Quick Insert…</td>
 <td><code>format.quick_insert</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+9</td>
 <td>Autocorrect entries</td>
 <td><code>format.autocorrect_entries</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+A</td>
 <td>Toggle Abbreviation Expansion</td>
 <td><code>format.toggle_abbreviation_expansion</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Down</td>
 <td>Move Section Down</td>
 <td><code>format.move_section_down</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F</td>
 <td>Switch Document Format</td>
 <td><code>format.switch_document_format</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Left</td>
 <td>Decrease Heading Level</td>
 <td><code>format.decrease_heading_level</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Right</td>
 <td>Increase Heading Level</td>
 <td><code>format.increase_heading_level</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Up</td>
 <td>Move Section Up</td>
 <td><code>format.move_section_up</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+/</td>
 <td>Toggle Line Comment</td>
 <td><code>format.toggle_line_comment</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+1</td>
 <td>Single Line Spacing</td>
 <td><code>format.line_spacing_single</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+2</td>
 <td>Double Line Spacing</td>
 <td><code>format.line_spacing_double</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+5</td>
 <td>One and a Half Line Spacing</td>
 <td><code>format.line_spacing_one_and_a_half</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+-</td>
 <td>Insert Horizontal Rule</td>
 <td><code>format.horizontal_rule</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+0</td>
 <td>Body Text</td>
 <td><code>format.body_text</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+1</td>
 <td>Insert Heading 1</td>
 <td><code>format.heading_1</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+2</td>
 <td>Insert Heading 2</td>
 <td><code>format.heading_2</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+3</td>
 <td>Insert Heading 3</td>
 <td><code>format.heading_3</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+4</td>
 <td>Insert Heading 4</td>
 <td><code>format.heading_4</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+5</td>
 <td>Insert Heading 5</td>
 <td><code>format.heading_5</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+6</td>
 <td>Insert Heading 6</td>
 <td><code>format.heading_6</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Enter</td>
 <td>Toggle Task Done</td>
 <td><code>format.toggle_task_done</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F</td>
 <td>Font…</td>
 <td><code>format.editor_font</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+I</td>
 <td>Insert Markdown Tag…</td>
 <td><code>format.insert_markdown_tag</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F5</td>
 <td>Move Section To</td>
 <td><code>format.move_section_to</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+I</td>
 <td>Toggle Tab Key Mode (Indent / Tab Character)</td>
 <td><code>format.toggle_tab_insert_mode</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+J</td>
 <td>Join Lines</td>
 <td><code>format.join_lines</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+L</td>
 <td>Structured List Studio</td>
 <td><code>format.list_studio</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+N</td>
 <td>Toggle Case</td>
 <td><code>format.toggle_case</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+U</td>
 <td>Sentence Case</td>
 <td><code>format.sentence_case</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+V</td>
 <td>Describe Indent Depth</td>
 <td><code>format.describe_indent_depth</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+T</td>
 <td>Insert Table</td>
 <td><code>format.insert_table</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+B</td>
 <td>Bold</td>
 <td><code>format.bold</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+D</td>
 <td>Duplicate Line</td>
 <td><code>format.duplicate_line</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+E</td>
 <td>Centre</td>
 <td><code>format.align_center</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Enter</td>
 <td>Insert Page Break</td>
 <td><code>format.insert_page_break</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+I</td>
 <td>Italic</td>
 <td><code>format.italic</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+J</td>
 <td>Justify</td>
 <td><code>format.justify</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+L</td>
 <td>Align Left</td>
 <td><code>format.align_left</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+R</td>
 <td>Align Right</td>
 <td><code>format.align_right</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+,</td>
 <td>Shrink Font</td>
 <td><code>format.shrink_font</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+.</td>
 <td>Grow Font</td>
 <td><code>format.grow_font</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+/</td>
 <td>Toggle Block Comment</td>
 <td><code>format.toggle_block_comment</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+D</td>
 <td>Describe Formatting at Cursor</td>
 <td><code>format.describe_formatting</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Delete</td>
 <td>Delete Line</td>
 <td><code>format.delete_line</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Down</td>
 <td>Move Line Down</td>
 <td><code>format.move_line_down</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F</td>
 <td>Font for Selection…</td>
 <td><code>format.selection_font</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+K</td>
 <td>Lower Case</td>
 <td><code>format.lower_case</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+L</td>
 <td>Toggle Bullet List</td>
 <td><code>format.toggle_bullet_list</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+N</td>
 <td>Clear Formatting</td>
 <td><code>format.clear_formatting</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+T</td>
 <td>Title Case</td>
 <td><code>format.title_case</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+U</td>
 <td>Upper Case</td>
 <td><code>format.upper_case</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Up</td>
 <td>Move Line Up</td>
 <td><code>format.move_line_up</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+[</td>
 <td>Outdent</td>
 <td><code>format.outdent</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+]</td>
 <td>Indent</td>
 <td><code>format.indent</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + A</td>
 <td>Expand Abbreviation</td>
 <td><code>format.expand_abbreviation</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + H or Ctrl+Alt+O</td>
 <td>Insert HTML Tag…</td>
 <td><code>format.insert_html_tag</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + L</td>
 <td>List Manager</td>
 <td><code>format.list_manager</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + S</td>
 <td>Insert Snippet…</td>
 <td><code>format.insert_snippet</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+A or Ctrl+Alt+A</td>
 <td>Manage Abbreviations…</td>
 <td><code>format.manage_abbreviations</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+L</td>
 <td>Toggle Numbered List</td>
 <td><code>format.toggle_numbered_list</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+S</td>
 <td>Manage Snippets…</td>
 <td><code>format.manage_snippets</code></td>
@@ -1276,244 +1263,244 @@ your own customised keymap.</p>
 <h3 id="navigation">Navigation</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Go To Page…</td>
 <td><code>navigate.go_to_page</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Next Block</td>
 <td><code>navigate.next_block</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Previous Block</td>
 <td><code>navigate.previous_block</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Down</td>
 <td>Next Structure</td>
 <td><code>navigate.next_structure</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Left</td>
 <td>Back Location</td>
 <td><code>navigate.back_location</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+PageDown</td>
 <td>Next Highlighted Passage</td>
 <td><code>navigate.next_highlight</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+PageUp</td>
 <td>Previous Highlighted Passage</td>
 <td><code>navigate.previous_highlight</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Right</td>
 <td>Forward Location</td>
 <td><code>navigate.forward_location</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+G or Ctrl+Shift+F5</td>
 <td>List Bookmarks…</td>
 <td><code>navigate.list_bookmarks</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+O</td>
 <td>Heading Organizer…</td>
 <td><code>navigate.heading_organizer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+PageDown</td>
 <td>Next Indent Change</td>
 <td><code>navigate.next_indent</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+PageUp</td>
 <td>Previous Indent Change</td>
 <td><code>navigate.previous_indent</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Space</td>
 <td>Say Time and Date</td>
 <td><code>navigate.say_time</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+[</td>
 <td>Previous Fold</td>
 <td><code>navigate.previous_fold</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+]</td>
 <td>Next Fold</td>
 <td><code>navigate.next_fold</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Up</td>
 <td>Previous Structure</td>
 <td><code>navigate.previous_structure</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+,</td>
 <td>Previous Problem</td>
 <td><code>navigate.previous_problem</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+.</td>
 <td>Next Problem</td>
 <td><code>navigate.next_problem</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+B</td>
 <td>Clear All Bookmarks</td>
 <td><code>navigate.clear_numbered_bookmarks</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F6</td>
 <td>Set Document Language…</td>
 <td><code>navigate.set_language</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+H</td>
 <td>Next Heading</td>
 <td><code>navigate.next_heading</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+J</td>
 <td>Set Temporary Bookmark</td>
 <td><code>navigate.set_temp_bookmark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+A</td>
 <td>Go to Anything</td>
 <td><code>navigate.go_to_anything</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+H</td>
 <td>Previous Heading</td>
 <td><code>navigate.previous_heading</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F2</td>
 <td>List Highlighted Passages…</td>
 <td><code>navigate.list_highlights</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+G</td>
 <td>Go to Line…</td>
 <td><code>navigate.go_to_line</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+1</td>
 <td>Set numbered bookmark 1</td>
 <td><code>navigate.set_numbered_bookmark_1</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+2</td>
 <td>Set numbered bookmark 2</td>
 <td><code>navigate.set_numbered_bookmark_2</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+3</td>
 <td>Set numbered bookmark 3</td>
 <td><code>navigate.set_numbered_bookmark_3</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+4</td>
 <td>Set numbered bookmark 4</td>
 <td><code>navigate.set_numbered_bookmark_4</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+5</td>
 <td>Set numbered bookmark 5</td>
 <td><code>navigate.set_numbered_bookmark_5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+6</td>
 <td>Set numbered bookmark 6</td>
 <td><code>navigate.set_numbered_bookmark_6</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+7</td>
 <td>Set numbered bookmark 7</td>
 <td><code>navigate.set_numbered_bookmark_7</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+8</td>
 <td>Set numbered bookmark 8</td>
 <td><code>navigate.set_numbered_bookmark_8</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+9</td>
 <td>Set numbered bookmark 9</td>
 <td><code>navigate.set_numbered_bookmark_9</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+B</td>
 <td>Set Bookmark</td>
 <td><code>navigate.set_numbered_bookmark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+J</td>
 <td>Go to Temporary Bookmark</td>
 <td><code>navigate.go_to_temp_bookmark</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+O or Ctrl+Alt+L</td>
 <td>Outline Navigator…</td>
 <td><code>navigate.outline_navigator</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Z</td>
 <td>Quick Nav (Landmarks)</td>
 <td><code>navigate.quick_nav</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+\</td>
 <td>Match Bracket</td>
 <td><code>navigate.match_bracket</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F2</td>
 <td>Next Bookmark</td>
 <td><code>navigate.next_bookmark</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F6</td>
 <td>Next Region</td>
 <td><code>navigate.next_region</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + F</td>
 <td>Speak Window Title</td>
 <td><code>navigate.speak_window_title</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + P</td>
 <td>Speak Full Path</td>
 <td><code>navigate.speak_full_path</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Q</td>
 <td>Speak Status Summary</td>
 <td><code>navigate.speak_status_summary</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F2</td>
 <td>Previous Bookmark</td>
 <td><code>navigate.previous_bookmark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+F6</td>
 <td>Previous Region</td>
 <td><code>navigate.previous_region</code></td>
@@ -1523,134 +1510,134 @@ your own customised keymap.</p>
 <h3 id="view">View</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Github workbench mode</td>
 <td><code>view.github_workbench_mode</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Problems: All Open Files</td>
 <td><code>view.problems_all_files</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Problems Pane</td>
 <td><code>view.problems_pane</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Problems: This File Only</td>
 <td><code>view.problems_this_file</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F3</td>
 <td>Reveal Codes</td>
 <td><code>view.reveal_codes_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F6</td>
 <td>Focus Preview</td>
 <td><code>view.focus_preview</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+B</td>
 <td>Show Status Bar</td>
 <td><code>view.toggle_status_bar</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+D</td>
 <td>Toggle Dark Mode</td>
 <td><code>view.toggle_dark_mode</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+E</td>
 <td>Show Spoken Echo</td>
 <td><code>view.spoken_echo</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F1</td>
 <td>What Is This Document?</td>
 <td><code>view.describe_this_document</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F2</td>
 <td>What Changed?</td>
 <td><code>view.describe_last_change</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+V</td>
 <td>Preview</td>
 <td><code>view.preview</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Z</td>
 <td>Toggle Soft Wrap</td>
 <td><code>view.toggle_soft_wrap</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+-</td>
 <td>Decrease Text Size</td>
 <td><code>view.text_size_down</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+0</td>
 <td>Reset Text Size</td>
 <td><code>view.text_size_reset</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+=</td>
 <td>Increase Text Size</td>
 <td><code>view.text_size_up</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F3</td>
 <td>Announce Headings</td>
 <td><code>view.toggle_heading_announcements</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F5</td>
 <td>Announce Lists</td>
 <td><code>view.toggle_list_announcements</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F7</td>
 <td>Toggle Spell Check As You Type</td>
 <td><code>view.toggle_spellcheck_as_you_type</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+W</td>
 <td>Toggle Overwrite Mode</td>
 <td><code>view.toggle_overwrite_mode</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+\</td>
 <td>Preview Side by Side</td>
 <td><code>view.split_preview</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+C</td>
 <td>Announce Contrast Ratio</td>
 <td><code>view.announce_contrast</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+T</td>
 <td>Toggle Tab Control</td>
 <td><code>view.toggle_tab_control</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + T</td>
 <td>Send to Tray</td>
 <td><code>view.send_to_tray</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + V</td>
 <td>Browser Preview</td>
 <td><code>view.browser_preview</code></td>
@@ -1660,509 +1647,509 @@ your own customised keymap.</p>
 <h3 id="tools">Tools</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Grammar and Style Check…</td>
 <td><code>tools.ai_grammar_style</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Spell Check…</td>
 <td><code>tools.ai_spell_check</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Spell Check Interactive…</td>
 <td><code>tools.ai_spell_check_interactive</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Switch AI Engine</td>
 <td><code>tools.ai_switch_engine</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>AI Thesaurus…</td>
 <td><code>tools.ai_thesaurus</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Translate Selection…</td>
 <td><code>tools.ai_translate_selection</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open CSV in Table Studio (Experimental)</td>
 <td><code>tools.csv_studio</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Propose Alt Text…</td>
 <td><code>tools.hosted_ai_alt_text</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Language Servers…</td>
 <td><code>tools.language_servers</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Table Studio (Experimental)</td>
 <td><code>tools.table_studio</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Voice Command (Offline)</td>
 <td><code>tools.voice_command</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Voice Conversation Mode</td>
 <td><code>tools.voice_conversation</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Speak Voice Status</td>
 <td><code>tools.voice_status</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Listen for Hey QUILL (Wake Word)</td>
 <td><code>tools.voice_wakeword</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Windows dictation command</td>
 <td><code>tools.windows_dictation_command</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F10</td>
 <td>Look Up Word…</td>
 <td><code>tools.look_up</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F9</td>
 <td>Dictation Status</td>
 <td><code>tools.dictation_status</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Q</td>
 <td>Ask Quill…</td>
 <td><code>tools.ask_quill_chat</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+’</td>
 <td>How to Say It</td>
 <td><code>tools.word_pronounce</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+,</td>
 <td>Where It Comes From</td>
 <td><code>tools.word_origin</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+-</td>
 <td>Opposites</td>
 <td><code>tools.word_opposites</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+;</td>
 <td>Dictionary Status…</td>
 <td><code>tools.dictionary_status</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+=</td>
 <td>Use It in a Sentence</td>
 <td><code>tools.word_examples</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F10</td>
 <td>Windows dictation words</td>
 <td><code>tools.windows_dictation_words</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F11</td>
 <td>Bring My QUILL Lite Settings</td>
 <td><code>tools.bring_from_quilllite</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F6</td>
 <td>Windows dictation settings</td>
 <td><code>tools.windows_dictation_settings</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F7</td>
 <td>Spell Check Word</td>
 <td><code>tools.spell_check_word_at_cursor</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+L</td>
 <td>Misspelling List…</td>
 <td><code>tools.misspelling_list</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+M</td>
 <td>App Sounds On or Off</td>
 <td><code>tools.sound_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Q</td>
 <td>Ask Quill by Voice…</td>
 <td><code>tools.ask_quill_conversation</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+R</td>
 <td>Misspelling List (Ranked by Frequency)…</td>
 <td><code>tools.misspelling_list_ranked</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+3</td>
 <td>Do a Document Task…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+4</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+6</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+7</td>
 <td>Prompt Library…</td>
 <td><code>tools.hosted_ai_prompt_library</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+9</td>
 <td>Web Searches Left</td>
 <td><code>tools.hosted_ai_web_searches</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+/</td>
 <td>Check This File…</td>
 <td><code>tools.check_this_file</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F10</td>
 <td>Manage Individual Features…</td>
 <td><code>tools.individual_feature_toggles</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F11</td>
 <td>Export and Back Up…</td>
 <td><code>tools.share_export</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F12</td>
 <td>Import or Restore…</td>
 <td><code>tools.share_import</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F9</td>
 <td>Add Word to Dictionary</td>
 <td><code>tools.add_word_to_dictionary</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+G</td>
 <td>Free AI Assistant</td>
 <td><code>tools.hosted_ai_assistant</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+’</td>
 <td>Define in Context</td>
 <td><code>tools.word_define</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+,</td>
 <td>Previous Difference</td>
 <td><code>tools.compare_previous_difference</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+.</td>
 <td>Next Difference</td>
 <td><code>tools.compare_next_difference</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+/</td>
 <td>Is This the Right Word?</td>
 <td><code>tools.word_right</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+;</td>
 <td>Rhymes</td>
 <td><code>tools.word_rhymes</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+?</td>
 <td>AI Hub…</td>
 <td><code>tools.ai_hub</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+D</td>
 <td>Announce Current Difference</td>
 <td><code>tools.compare_announce_difference</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F</td>
 <td>Search in Files…</td>
 <td><code>tools.search_in_files</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F4</td>
 <td>Connect or Sign Out…</td>
 <td><code>tools.hosted_ai_sign_in</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F6</td>
 <td>Spelling Announcements</td>
 <td><code>tools.spelling_announcements</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+O</td>
 <td>Sound Scheme</td>
 <td><code>tools.sound_events</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+PageDown</td>
 <td>Windows dictation live transcript</td>
 <td><code>tools.windows_dictation_live_transcript</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+PageUp</td>
 <td>Windows dictation context</td>
 <td><code>tools.windows_dictation_context</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Space</td>
 <td>Keymap Editor…</td>
 <td><code>tools.keymap_editor</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+[</td>
 <td>Word Summary</td>
 <td><code>tools.word_summary</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+]</td>
 <td>Find the Word For…</td>
 <td><code>tools.find_word</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+U</td>
 <td>Check for Updates…</td>
 <td><code>tools.check_updates</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Z</td>
 <td>Ask Free AI About This Document</td>
 <td><code>tools.hosted_ai_ask_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F10</td>
 <td>Word Explorer…</td>
 <td><code>tools.word_explorer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F11</td>
 <td>Windows dictation toggle</td>
 <td><code>tools.windows_dictation_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F3</td>
 <td>Dictation tidy</td>
 <td><code>tools.dictation_tidy</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F5</td>
 <td>Ask About an Image…</td>
 <td><code>tools.hosted_ai_image</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F7 or Alt+F7</td>
 <td>Next Misspelling</td>
 <td><code>tools.next_misspelling</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F9</td>
 <td>Locked Dictation (start/finish)</td>
 <td><code>tools.dictation_lock_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+’</td>
 <td>More Vivid Word</td>
 <td><code>tools.word_vivid</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+-</td>
 <td>Simpler Word</td>
 <td><code>tools.word_simpler</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+;</td>
 <td>Synonyms That Fit</td>
 <td><code>tools.word_synonyms</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+=</td>
 <td>More Formal Word</td>
 <td><code>tools.word_formal</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F11</td>
 <td>Windows dictation switch language</td>
 <td><code>tools.windows_dictation_switch_language</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F7</td>
 <td>Previous Misspelling</td>
 <td><code>tools.previous_misspelling</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F9</td>
 <td>Pause or Resume Dictation</td>
 <td><code>tools.dictation_pause</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+G</td>
 <td>Document Statistics…</td>
 <td><code>tools.word_count</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+PageUp</td>
 <td>Transcriptions on This Computer…</td>
 <td><code>tools.windows_dictation_transcriptions</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+R</td>
 <td>Replace Across Files…</td>
 <td><code>tools.replace_in_files</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+]</td>
 <td>List Folds…</td>
 <td><code>tools.list_folds</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Escape</td>
 <td>Stop Dictation (keep speech)</td>
 <td><code>tools.dictation_emergency_stop</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F7</td>
 <td>Spell Check…</td>
 <td><code>tools.spell_check_dialog</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + D</td>
 <td>Dictation</td>
 <td><code>tools.dictation_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + I</td>
 <td>Describe Image…</td>
 <td><code>tools.describe_image</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + R</td>
 <td>Read Aloud Start/Pause</td>
 <td><code>tools.read_aloud_start_pause</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+D</td>
 <td>Dictate (Offline)</td>
 <td><code>tools.speech_dictate</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+I</td>
 <td>Document Intake Report…</td>
 <td><code>tools.document_intake_report</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+K</td>
 <td>Open Keyboard Reference</td>
 <td><code>tools.open_keyboard_reference</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+N</td>
 <td>New Sticky Note…</td>
 <td><code>tools.sticky_note_capture</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+O</td>
 <td>Find recording chapters</td>
 <td><code>tools.find_recording_chapters</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+P</td>
 <td>Post to Mastodon…</td>
 <td><code>tools.post_to_mastodon</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+R</td>
 <td>Read Aloud Stop</td>
 <td><code>tools.read_aloud_stop</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Y</td>
 <td>Audiobook Batch Speech…</td>
 <td><code>tools.speech_batch_export</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+Escape</td>
 <td>Cancel Dictation (discard)</td>
 <td><code>tools.dictation_cancel</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+F11</td>
 <td>Windows dictation recent</td>
 <td><code>tools.windows_dictation_recent</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F4</td>
 <td>Windows dictation review</td>
 <td><code>tools.windows_dictation_review</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+F5</td>
 <td>Windows dictation transcribe file</td>
 <td><code>tools.windows_dictation_transcribe_file</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F7</td>
 <td>Thesaurus…</td>
 <td><code>tools.thesaurus</code></td>
@@ -2172,84 +2159,84 @@ your own customised keymap.</p>
 <h3 id="windows-and-tabs">Windows and Tabs</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+0</td>
 <td>Go to document 10</td>
 <td><code>window.go_to_document_10</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+1</td>
 <td>Go to document 1</td>
 <td><code>window.go_to_document_1</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+2</td>
 <td>Go to document 2</td>
 <td><code>window.go_to_document_2</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+3</td>
 <td>Go to document 3</td>
 <td><code>window.go_to_document_3</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+4</td>
 <td>Go to document 4</td>
 <td><code>window.go_to_document_4</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+5</td>
 <td>Go to document 5</td>
 <td><code>window.go_to_document_5</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+6</td>
 <td>Go to document 6</td>
 <td><code>window.go_to_document_6</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+7</td>
 <td>Go to document 7</td>
 <td><code>window.go_to_document_7</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+8</td>
 <td>Go to document 8</td>
 <td><code>window.go_to_document_8</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+9</td>
 <td>Go to document 9</td>
 <td><code>window.go_to_document_9</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F4</td>
 <td>Close Other Documents</td>
 <td><code>window.close_other_documents</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Space</td>
 <td>Say Windows Open</td>
 <td><code>window.say_windows_open</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Tab or Ctrl+Shift+F6</td>
 <td>Previous Document</td>
 <td><code>window.previous_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+T</td>
 <td>New Tab</td>
 <td><code>window.new_document_tab</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Tab or Ctrl+F6</td>
 <td>Next Document</td>
 <td><code>window.next_document</code></td>
@@ -2259,59 +2246,59 @@ your own customised keymap.</p>
 <h3 id="application">Application</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Announcement Self-Test…</td>
 <td><code>app.announcement_self_test</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open the Media Player</td>
 <td><code>app.open_media_player</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Repeat Last Announcement</td>
 <td><code>app.repeat_last_announcement</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+,</td>
 <td>Preferences…</td>
 <td><code>app.preferences</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Q</td>
 <td>Exit</td>
 <td><code>app.exit</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+P</td>
 <td>Command Palette…</td>
 <td><code>app.command_palette</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F11</td>
 <td>Command key</td>
 <td><code>app.command_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F9</td>
 <td>Repeat Last Result</td>
 <td><code>app.repeat_last_result</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + O</td>
 <td>More Preferences…</td>
 <td><code>app.preferences_hub</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F9</td>
 <td>Activity…</td>
 <td><code>app.activity</code></td>
@@ -2321,79 +2308,79 @@ your own customised keymap.</p>
 <h3 id="help">Help</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Copy Log</td>
 <td><code>help.copy_log</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open GitHub Guide</td>
 <td><code>help.github_guide</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Release Channel…</td>
 <td><code>help.release_channel</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F1</td>
 <td>Why Is This Unavailable?</td>
 <td><code>help.why_unavailable</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+/ or Ctrl+F1</td>
 <td>Key Cheatsheet</td>
 <td><code>help.key_cheatsheet</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+P</td>
 <td>Switch Feature Profile…</td>
 <td><code>help.switch_feature_profile</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F1</td>
 <td>Tutorials…</td>
 <td><code>help.tutorials</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F2</td>
 <td>Get Help from Support…</td>
 <td><code>help.report_bug</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F1</td>
 <td>What Can I Say Here?</td>
 <td><code>help.what_can_i_do_here</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F1</td>
 <td>Open User Guide</td>
 <td><code>help.open_user_guide</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F1</td>
 <td>Help on This Control</td>
 <td><code>help.help_on_control</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+H</td>
 <td>Context Help: Current Mode Keys</td>
 <td><code>help.context_help</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + W</td>
 <td>What’s New</td>
 <td><code>help.whats_new</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F1</td>
 <td>About Quill</td>
 <td><code>help.about_quill</code></td>
@@ -2403,1054 +2390,1054 @@ your own customised keymap.</p>
 <h3 id="everything-else">Everything else</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Browse Organization Repositories…</td>
 <td><code>github.browse_organization</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>GitHub: Change Default Branch…</td>
 <td><code>github.change_default_branch</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Change Repository Visibility…</td>
 <td><code>github.change_repository_visibility</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Clone Repository…</td>
 <td><code>github.clone_repository</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Comment on line</td>
 <td><code>github.comment_on_line</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>GitHub: Commit Multiple Files…</td>
 <td><code>github.commit_multiple_files</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Configure Branch Protection…</td>
 <td><code>github.configure_branch_protection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Copy line link</td>
 <td><code>github.copy_line_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Create Codespace…</td>
 <td><code>github.create_codespace</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>GitHub: Create Release…</td>
 <td><code>github.create_release</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Create Repository…</td>
 <td><code>github.create_repository</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>GitHub: Delete Branch…</td>
 <td><code>github.delete_branch</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Dispatch Workflow…</td>
 <td><code>github.dispatch_workflow</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>GitHub: Fork Repository…</td>
 <td><code>github.fork_repository</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Issue from selection</td>
 <td><code>github.issue_from_selection</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Issues mentioning file</td>
 <td><code>github.issues_mentioning_file</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Codespaces…</td>
 <td><code>github.list_codespaces</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open line</td>
 <td><code>github.open_line</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open line pull</td>
 <td><code>github.open_line_pull</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open reference at cursor</td>
 <td><code>github.open_reference_at_cursor</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Rename Repository…</td>
 <td><code>github.rename_repository</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>GitHub: Notifications…</td>
 <td><code>github.view_notifications</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>GitHub: Security Alerts…</td>
 <td><code>github.view_security_alerts</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Workbench actions runs</td>
 <td><code>github.workbench_actions_runs</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Workbench explore</td>
 <td><code>github.workbench_explore</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Workbench inbox</td>
 <td><code>github.workbench_inbox</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Workbench issues</td>
 <td><code>github.workbench_issues</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Workbench my github</td>
 <td><code>github.workbench_my_github</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Workbench my work</td>
 <td><code>github.workbench_my_work</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Workbench pulls</td>
 <td><code>github.workbench_pulls</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Workbench releases</td>
 <td><code>github.workbench_releases</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Local Git: End Bisect</td>
 <td><code>localgit.bisect_reset</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Local Git: Start Bisect…</td>
 <td><code>localgit.bisect_start</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Who Changed This Line?</td>
 <td><code>localgit.blame_at_cursor</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Local Git: Interactive Rebase…</td>
 <td><code>localgit.interactive_rebase</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Local Git: Manage Stashes…</td>
 <td><code>localgit.manage_stashes</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Local Git: Abort Rebase</td>
 <td><code>localgit.rebase_abort</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Local Git: Resolve Conflicts…</td>
 <td><code>localgit.resolve_conflicts</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Local Git: Stash Changes…</td>
 <td><code>localgit.stash_changes</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Local Git: Switch Branch…</td>
 <td><code>localgit.switch_branch</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Local Git: Uncommitted Changes…</td>
 <td><code>localgit.uncommitted_changes</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>My Notes in This Episode…</td>
 <td><code>podcasts.episode_notes</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Keep This Episode</td>
 <td><code>podcasts.keep_episode</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Player Information…</td>
 <td><code>podcasts.player_information</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Podcasts: Sound Enhancements…</td>
 <td><code>podcasts.sound_enhancements</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Non ascii jump to report</td>
 <td><code>power.non_ascii_jump_to_report</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Non ascii jump to source</td>
 <td><code>power.non_ascii_jump_to_source</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Commands Allowed in This Project…</td>
 <td><code>project.allowed_commands</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Close Project</td>
 <td><code>project.close</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Agent Command Output</td>
 <td><code>project.command_output</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Engine Tools for This Project…</td>
 <td><code>project.engine_tools</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Explain Last Turn</td>
 <td><code>project.explain_turn</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open Project Folder…</td>
 <td><code>project.open_folder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Do a Project Task…</td>
 <td><code>project.task</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Agent Task Transcript</td>
 <td><code>project.transcript</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Play favorite 1</td>
 <td><code>radio.play_favorite_1</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Play favorite 10</td>
 <td><code>radio.play_favorite_10</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Play favorite 2</td>
 <td><code>radio.play_favorite_2</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Play favorite 3</td>
 <td><code>radio.play_favorite_3</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Play favorite 4</td>
 <td><code>radio.play_favorite_4</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Play favorite 5</td>
 <td><code>radio.play_favorite_5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Play favorite 6</td>
 <td><code>radio.play_favorite_6</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Play favorite 7</td>
 <td><code>radio.play_favorite_7</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Play favorite 8</td>
 <td><code>radio.play_favorite_8</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Play favorite 9</td>
 <td><code>radio.play_favorite_9</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Internet Radio: Sound Enhancements…</td>
 <td><code>radio.sound_enhancements</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>About Scribe for Documents</td>
 <td><code>scribe.about</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open My Scribe Account in Browser</td>
 <td><code>scribe.account</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Translate with Scribe for Documents…</td>
 <td><code>scribe.braille</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Conversions on This Computer…</td>
 <td><code>scribe.conversions</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Convert a File…</td>
 <td><code>scribe.convert_file</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Convert from a Link…</td>
 <td><code>scribe.convert_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Convert This Document…</td>
 <td><code>scribe.convert_this</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>With Scribe for Documents…</td>
 <td><code>scribe.export</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Documents in My Scribe Account…</td>
 <td><code>scribe.file_documents</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Convert with Scribe for Documents…</td>
 <td><code>scribe.import</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Documents in My Scribe Account…</td>
 <td><code>scribe.my_documents</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Options…</td>
 <td><code>scribe.options</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Repeat Last Scribe Message</td>
 <td><code>scribe.repeat</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Replace with Finished Document</td>
 <td><code>scribe.replace_finished</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Sign In…</td>
 <td><code>scribe.sign_in</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Sign Out</td>
 <td><code>scribe.sign_out</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Scribe Status</td>
 <td><code>scribe.status</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Conversions on This Computer</td>
 <td><code>scribe.window</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Story Studio…</td>
 <td><code>story.open_studio</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Sync Folder with GitHub…</td>
 <td><code>sync.sync_folder</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Delete Column</td>
 <td><code>table.delete_column</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Delete Row</td>
 <td><code>table.delete_row</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Insert Column Right</td>
 <td><code>table.insert_column_right</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Insert Row Below</td>
 <td><code>table.insert_row_below</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Tidy Table</td>
 <td><code>table.tidy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Show Backlinks</td>
 <td><code>vault.backlinks</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Complete Link or Tag…</td>
 <td><code>vault.complete</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Vault Explorer…</td>
 <td><code>vault.explorer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Export Vault as Website…</td>
 <td><code>vault.export_site</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Follow Wikilink</td>
 <td><code>vault.follow_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Insert Link to Note…</td>
 <td><code>vault.insert_link</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Insert Template…</td>
 <td><code>vault.insert_template</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Note Neighborhood</td>
 <td><code>vault.neighborhood</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Next Daily Note</td>
 <td><code>vault.next_daily</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Open Vault…</td>
 <td><code>vault.open</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Previous Daily Note</td>
 <td><code>vault.prev_daily</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Publish Note</td>
 <td><code>vault.publish_note</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Go to Note…</td>
 <td><code>vault.quick_switch</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Rename Note…</td>
 <td><code>vault.rename</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Resolve Embed Inline</td>
 <td><code>vault.resolve_embed</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Search Vault…</td>
 <td><code>vault.search</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Vault Settings…</td>
 <td><code>vault.settings</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Speak Embed at Cursor</td>
 <td><code>vault.speak_embed</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Sync Vault</td>
 <td><code>vault.sync</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Show Tags…</td>
 <td><code>vault.tags</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Open Today’s Note</td>
 <td><code>vault.today</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Unlinked Mentions</td>
 <td><code>vault.unlinked_mentions</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Announcement History</td>
 <td><code>verbosity.history</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Verbosity Preferences</td>
 <td><code>verbosity.preferences</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Speak Status Bar</td>
 <td><code>verbosity.speak_status</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>What Changed</td>
 <td><code>verbosity.what_changed</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>(unbound by default)</td>
 <td>Where Am I</td>
 <td><code>verbosity.where_am_i</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>’</td>
 <td>QUILL Quick Nav: Code Block</td>
 <td><code>quill.quick_nav.code_block</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>A</td>
 <td>QUILL Quick Nav: Link</td>
 <td><code>quill.quick_nav.link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+End</td>
 <td>Table: Last Cell in Row</td>
 <td><code>table.row_end</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Home</td>
 <td>Table: First Cell in Row</td>
 <td><code>table.row_start</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+I</td>
 <td>Document Summary</td>
 <td><code>document.summary</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Delete</td>
 <td>Delete Inline Note…</td>
 <td><code>notes.delete_inline_note</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+Enter</td>
 <td>List Inline Notes…</td>
 <td><code>notes.list_inline_notes</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+H</td>
 <td>Speak Inline Note (double to edit)</td>
 <td><code>notes.speak_inline_note</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+I</td>
 <td>Add Inline Note…</td>
 <td><code>notes.add_inline_note</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+J</td>
 <td>Next Inline Note</td>
 <td><code>notes.next_inline_note</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+K</td>
 <td>Previous Inline Note</td>
 <td><code>notes.previous_inline_note</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+N</td>
 <td>Number lines</td>
 <td><code>power.number_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+S</td>
 <td>Toggle clipboard collector</td>
 <td><code>power.toggle_clipboard_collector</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+W</td>
 <td>Hard wrap lines</td>
 <td><code>power.hard_wrap_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+X</td>
 <td>Delete lines containing</td>
 <td><code>power.delete_lines_containing</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>B</td>
 <td>QUILL Quick Nav: Bookmark</td>
 <td><code>quill.quick_nav.bookmark</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>C</td>
 <td>QUILL Quick Nav: Table of Contents</td>
 <td><code>quill.quick_nav.table_of_contents</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Backspace</td>
 <td>Toggle read only guard</td>
 <td><code>power.toggle_read_only_guard</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+C</td>
 <td>Describe character detail</td>
 <td><code>power.describe_character_detail</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Down</td>
 <td>Table: Cell Below</td>
 <td><code>table.cell_below</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+End</td>
 <td>Table: Last Cell</td>
 <td><code>table.last_cell</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Home</td>
 <td>Table: First Cell</td>
 <td><code>table.first_cell</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+K</td>
 <td>Remove blank lines</td>
 <td><code>power.remove_blank_lines</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Left</td>
 <td>Table: Previous Cell</td>
 <td><code>table.previous_cell</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Right</td>
 <td>Table: Next Cell</td>
 <td><code>table.next_cell</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Backspace</td>
 <td>Delete paragraph</td>
 <td><code>power.delete_paragraph</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Delete</td>
 <td>Delete to line end</td>
 <td><code>power.delete_to_line_end</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F3</td>
 <td>Count occurrences</td>
 <td><code>power.count_occurrences</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, A</td>
 <td>Connect a Site…</td>
 <td><code>wordpress.connect</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, B</td>
 <td>WordPress Blocks…</td>
 <td><code>wordpress.blocks</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, C</td>
 <td>Compare with Site</td>
 <td><code>wordpress.compare</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, D</td>
 <td>Save Draft to Site</td>
 <td><code>wordpress.save_draft</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, E</td>
 <td>Schedule Publish…</td>
 <td><code>wordpress.schedule</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, F</td>
 <td>Responses</td>
 <td><code>forms.responses</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, G</td>
 <td>New Page…</td>
 <td><code>wordpress.new_page</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, H</td>
 <td>Open WordPress Workbench…</td>
 <td><code>wordpress.workbench</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, I</td>
 <td>Open on Site</td>
 <td><code>wordpress.open_on_site</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, K</td>
 <td>Check Before Publishing…</td>
 <td><code>wordpress.check</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, L</td>
 <td>Open Local Draft…</td>
 <td><code>wordpress.open_local_draft</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, M</td>
 <td>Media Library…</td>
 <td><code>wordpress.media_library</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, N</td>
 <td>New Post…</td>
 <td><code>wordpress.new_post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, O</td>
 <td>Open Page or Post…</td>
 <td><code>wordpress.open</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, P</td>
 <td>Publish or Update…</td>
 <td><code>wordpress.publish</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, R</td>
 <td>Properties…</td>
 <td><code>wordpress.properties</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, S</td>
 <td>Switch Site…</td>
 <td><code>wordpress.switch_site</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, Shift+H</td>
 <td>This Post in the Workbench</td>
 <td><code>wordpress.this_post_in_workbench</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, Shift+S</td>
 <td>Sites…</td>
 <td><code>wordpress.sites</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, T</td>
 <td>Move to Trash…</td>
 <td><code>wordpress.trash</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, U</td>
 <td>Upload Files…</td>
 <td><code>wordpress.upload_files</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, V</td>
 <td>Previous Versions…</td>
 <td><code>wordpress.versions</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, W</td>
 <td>Open by Web Address…</td>
 <td><code>wordpress.open_by_address</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Grave, X</td>
 <td>Alt Text Review…</td>
 <td><code>wordpress.alt_text_review</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Grave, Y</td>
 <td>Copy Address</td>
 <td><code>wordpress.copy_address</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Up</td>
 <td>Table: Cell Above</td>
 <td><code>table.cell_above</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+W</td>
 <td>Compute line statistics</td>
 <td><code>power.compute_line_statistics</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Backspace</td>
 <td>Delete to line start</td>
 <td><code>power.delete_to_line_start</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+C</td>
 <td>Describe character</td>
 <td><code>power.describe_character</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Enter</td>
 <td>Trim blank lines</td>
 <td><code>power.trim_blank_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F2</td>
 <td>Insert special character</td>
 <td><code>power.insert_special_character</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+I</td>
 <td>Insert image</td>
 <td><code>power.insert_image</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F</td>
 <td>QUILL Quick Nav: Page</td>
 <td><code>quill.quick_nav.page</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H</td>
 <td>QUILL Quick Nav: Heading</td>
 <td><code>quill.quick_nav.heading</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>I</td>
 <td>QUILL Quick Nav: List Item</td>
 <td><code>quill.quick_nav.list_item</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>L</td>
 <td>QUILL Quick Nav: List</td>
 <td><code>quill.quick_nav.list</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>M</td>
 <td>QUILL Quick Nav: Misspelling</td>
 <td><code>quill.quick_nav.misspelling</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>N</td>
 <td>QUILL Quick Nav: Inline Note</td>
 <td><code>quill.quick_nav.inline_note</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>P</td>
 <td>QUILL Quick Nav: Paragraph</td>
 <td><code>quill.quick_nav.paragraph</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Q</td>
 <td>QUILL Quick Nav: Block Quote</td>
 <td><code>quill.quick_nav.block_quote</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + 0</td>
 <td>Radio: Stop</td>
 <td><code>radio.stop</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + 1</td>
 <td>Sound Enhancements…</td>
 <td><code>media.sound_enhancements</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + 2</td>
 <td>Radio: Play/Pause</td>
 <td><code>radio.play_pause</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + 3</td>
 <td>Play Favorite Station…</td>
 <td><code>radio.play_favorite</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + 4</td>
 <td>Podcasts: Skip Back</td>
 <td><code>podcasts.skip_back</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + 5</td>
 <td>Podcasts: Skip Forward</td>
 <td><code>podcasts.skip_forward</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + 6</td>
 <td>Record Now / Stop Recording</td>
 <td><code>radio.record_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + 7</td>
 <td>Podcasts: Stop</td>
 <td><code>podcasts.stop</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + 8</td>
 <td>Podcasts: Play/Pause</td>
 <td><code>podcasts.play_pause</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + 9</td>
 <td>Radio: Mute/Unmute</td>
 <td><code>radio.mute_toggle</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + K</td>
 <td>Stop Agent</td>
 <td><code>project.stop_agent</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + M</td>
 <td>Paste html as markdown</td>
 <td><code>power.paste_html_as_markdown</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+G or Ctrl+Alt+Shift+Home</td>
 <td>Snippet Gallery…</td>
 <td><code>power.open_snippet_gallery</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+M</td>
 <td>Toggle Meeting Mode</td>
 <td><code>verbosity.toggle_meeting</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + Shift+Q</td>
 <td>Toggle Quiet Mode</td>
 <td><code>verbosity.toggle_quiet</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL Key + Shift+Z</td>
 <td>Undo Verbosity Change</td>
 <td><code>verbosity.undo</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL Key + U</td>
 <td>Undo Last Agent Turn</td>
 <td><code>project.undo_turn</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S</td>
 <td>QUILL Quick Nav: Sentence</td>
 <td><code>quill.quick_nav.sentence</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+Enter</td>
 <td>Insert line break</td>
 <td><code>power.insert_line_break</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T</td>
 <td>QUILL Quick Nav: Table</td>
 <td><code>quill.quick_nav.table</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>TAB</td>
 <td>QUILL Quick Nav: Block</td>
 <td><code>quill.quick_nav.block</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>[</td>
 <td>QUILL Quick Nav: Skip Backward Past Container</td>
 <td><code>quill.quick_nav.skip_backward</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>]</td>
 <td>QUILL Quick Nav: Skip Forward Past Container</td>
 <td><code>quill.quick_nav.skip_forward</code></td>
@@ -3462,194 +3449,194 @@ your own customised keymap.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>studio.chatgpt_account</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+A</td>
 <td>Where is sound</td>
 <td><code>studio.where_is_sound</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F2</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F5</td>
 <td>Stop Describing the Folder</td>
 <td><code>studio.describe_folder_stop</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+3</td>
 <td>Recording Pre-flight Check…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F5</td>
 <td>Describe Again…</td>
 <td><code>studio.describe_again</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F6</td>
 <td>Save Described Copies…</td>
 <td><code>studio.save_described_copies</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+B</td>
 <td>Record marker</td>
 <td><code>studio.record_marker</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+C</td>
 <td>Camera check</td>
 <td><code>studio.camera_check</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Delete</td>
 <td>Record discard</td>
 <td><code>studio.record_discard</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+E</td>
 <td>Broadcast stop</td>
 <td><code>studio.broadcast_stop</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+End</td>
 <td>Record emergency stop</td>
 <td><code>studio.record_emergency_stop</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F4</td>
 <td>Capture selected</td>
 <td><code>studio.capture_selected</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F5</td>
 <td>Capture active</td>
 <td><code>studio.capture_active</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F6</td>
 <td>Capture desktop</td>
 <td><code>studio.capture_desktop</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+G</td>
 <td>Broadcast</td>
 <td><code>studio.broadcast</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+H</td>
 <td>Capture hotkeys</td>
 <td><code>studio.capture_hotkeys</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+I</td>
 <td>Inspect capture</td>
 <td><code>studio.inspect_capture</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+J</td>
 <td>Make picture</td>
 <td><code>studio.make_picture</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Ask ai video</td>
 <td><code>studio.ask_ai_video</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+M</td>
 <td>Mixer</td>
 <td><code>studio.mixer</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+N</td>
 <td>Record recover</td>
 <td><code>studio.record_recover</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+O</td>
 <td>Open capture</td>
 <td><code>studio.open_capture</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+P</td>
 <td>Record pause</td>
 <td><code>studio.record_pause</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+S</td>
 <td>Capture</td>
 <td><code>studio.capture</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+T</td>
 <td>Record status</td>
 <td><code>studio.record_status</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+U</td>
 <td>Record mute</td>
 <td><code>studio.record_mute</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+V</td>
 <td>Record demo</td>
 <td><code>studio.record_demo</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+W</td>
 <td>Record window</td>
 <td><code>studio.record_window</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+X</td>
 <td>Cancel capture</td>
 <td><code>studio.cancel_capture</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Y</td>
 <td>Picture video</td>
 <td><code>studio.picture_video</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Z</td>
 <td>Broadcast mute</td>
 <td><code>studio.broadcast_mute</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F5</td>
 <td>Describe a Picture…</td>
 <td><code>studio.describe_picture</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F9</td>
 <td>Start Watching for Changes</td>
 <td><code>studio.ai_watch_start</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+3</td>
 <td>Narrate a Recording…</td>
 <td><code>studio.ai_narrative</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F5</td>
 <td>Describe a Folder…</td>
 <td><code>studio.describe_folder</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F9</td>
 <td>Stop Watching for Changes</td>
 <td><code>studio.ai_watch_stop</code></td>
@@ -3661,49 +3648,49 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F2</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F3</td>
 <td>Speakers, Sections and Summary…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+8</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
@@ -3715,609 +3702,609 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>(unbound by default)</td>
 <td>Sound Enhancements…</td>
 <td><code>media.sound_enhancements</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+0</td>
 <td>Play favorite 10</td>
 <td><code>radio.play_favorite_10</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+1</td>
 <td>Play favorite 1</td>
 <td><code>radio.play_favorite_1</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+2</td>
 <td>Play favorite 2</td>
 <td><code>radio.play_favorite_2</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+3</td>
 <td>Play favorite 3</td>
 <td><code>radio.play_favorite_3</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+4</td>
 <td>Play favorite 4</td>
 <td><code>radio.play_favorite_4</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+5</td>
 <td>Play favorite 5</td>
 <td><code>radio.play_favorite_5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+6</td>
 <td>Play favorite 6</td>
 <td><code>radio.play_favorite_6</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+7</td>
 <td>Play favorite 7</td>
 <td><code>radio.play_favorite_7</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+8</td>
 <td>Play favorite 8</td>
 <td><code>radio.play_favorite_8</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+9</td>
 <td>Play favorite 9</td>
 <td><code>radio.play_favorite_9</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F11</td>
 <td>Command key</td>
 <td><code>app.command_key</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>radio.chatgpt_account</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+A</td>
 <td>Internet Radio: Where Is the Sound?</td>
 <td><code>radio.where_is_sound</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+B</td>
 <td>Background station</td>
 <td><code>radio.background_station</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+D</td>
 <td>Mirror output</td>
 <td><code>radio.mirror_output</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F</td>
 <td>Play Favorite Station…</td>
 <td><code>radio.play_favorite</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F2</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+H</td>
 <td>Internet Radio: What the Station Played…</td>
 <td><code>radio.station_playlist</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+I</td>
 <td>Station details</td>
 <td><code>radio.station_details</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Left</td>
 <td>Previous song</td>
 <td><code>radio.previous_song</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+N</td>
 <td>Whats new</td>
 <td><code>radio.whats_new</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+P</td>
 <td>Internet Radio: Go to Playing Station</td>
 <td><code>radio.go_to_playing_station</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+R</td>
 <td>Internet Radio: Play Random Favorite</td>
 <td><code>radio.play_random_favorite</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Right</td>
 <td>Next song</td>
 <td><code>radio.next_song</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+T</td>
 <td>Station timeshift</td>
 <td><code>radio.station_timeshift</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+U</td>
 <td>Internet Radio: Tune as I Move Through Stations</td>
 <td><code>radio.dial_tuning</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+W</td>
 <td>Which song</td>
 <td><code>radio.which_song</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+.</td>
 <td>Radio: Stop</td>
 <td><code>radio.stop</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+0</td>
 <td>Community Picks…</td>
 <td><code>radio.community_picks</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+9</td>
 <td>Suggest a Station or Podcast…</td>
 <td><code>radio.suggest_pick</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+A</td>
 <td>Bookmark This Moment</td>
 <td><code>app.bookmark_moment</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+B</td>
 <td>Internet Radio: Lyrics…</td>
 <td><code>radio.lyrics</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F1</td>
 <td>Internet Radio: Tutorials…</td>
 <td><code>radio.tutorials</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F5</td>
 <td>Save all songs</td>
 <td><code>radio.save_all_songs</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F6</td>
 <td>Save previous song</td>
 <td><code>radio.save_previous_song</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F7</td>
 <td>Save next song</td>
 <td><code>radio.save_next_song</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F8</td>
 <td>Save current song</td>
 <td><code>radio.save_current_song</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+H</td>
 <td>What Is On Now</td>
 <td><code>radio.on_now</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+I</td>
 <td>ACB Media Podcasts…</td>
 <td><code>radio.acb_podcasts</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+N</td>
 <td>Internet Radio: Add YouTube Link…</td>
 <td><code>radio.add_youtube_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+R</td>
 <td>Record Station…</td>
 <td><code>radio.record_station</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+S</td>
 <td>Find Streams from a Website…</td>
 <td><code>radio.find_streams</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+0</td>
 <td>Internet Radio: Search YouTube with Filters…</td>
 <td><code>radio.youtube_search_filters</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+7</td>
 <td>Internet Radio: YouTube Live Chat…</td>
 <td><code>radio.youtube_live_chat</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+8</td>
 <td>Internet Radio: YouTube Video Details…</td>
 <td><code>radio.youtube_video</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+9</td>
 <td>Internet Radio: Skip Sponsor Segments in YouTube Videos…</td>
 <td><code>radio.youtube_sponsorblock</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+A</td>
 <td>Undo History…</td>
 <td><code>app.undo_history</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+D</td>
 <td>Internet Radio: Download Preferences…</td>
 <td><code>radio.download_preferences</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F</td>
 <td>Upcoming…</td>
 <td><code>radio.upcoming</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F3</td>
 <td>Notifications…</td>
 <td><code>app.notifications</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+G</td>
 <td>Internet Radio: Update Station Catalog</td>
 <td><code>radio.update_catalog</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+I</td>
 <td>Recording Settings…</td>
 <td><code>radio.recording_settings</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+J</td>
 <td>Bookmarks…</td>
 <td><code>app.bookmarks</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+N</td>
 <td>Import My Setup…</td>
 <td><code>app.import_setup</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+O</td>
 <td>Internet Radio: Choose Browse Sources…</td>
 <td><code>radio.browse_sources</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+P</td>
 <td>Recent Problems…</td>
 <td><code>app.recent_problems</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+S</td>
 <td>Internet Radio: Station Catalog Status…</td>
 <td><code>radio.catalog_status</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+V</td>
 <td>Internet Radio: Forget Every Station’s Own Volume…</td>
 <td><code>radio.forget_station_volumes</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+X</td>
 <td>Export My Setup…</td>
 <td><code>app.export_setup</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Y</td>
 <td>Internet Radio: Import YouTube Subscriptions…</td>
 <td><code>radio.import_youtube_subscriptions</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Z</td>
 <td>Quiet Hours…</td>
 <td><code>app.quiet_hours</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+T</td>
 <td>Announce Track Titles</td>
 <td><code>radio.toggle_title_announcements</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+V</td>
 <td>Use One Volume for All Stations</td>
 <td><code>radio.toggle_global_volume</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+X</td>
 <td>Stop All Recordings</td>
 <td><code>radio.stop_all_recordings</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Z</td>
 <td>Wake-Up Timer…</td>
 <td><code>radio.wake_timer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+B</td>
 <td>Browse Stations…</td>
 <td><code>radio.browse</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Down</td>
 <td>Radio: Volume Down</td>
 <td><code>radio.volume_down</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+E</td>
 <td>Internet Radio: Sound Enhancements…</td>
 <td><code>radio.sound_enhancements</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F11</td>
 <td>Dictate here</td>
 <td><code>app.dictate_here</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F3</td>
 <td>Find and Record…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F5</td>
 <td>Describe the Video</td>
 <td><code>radio.describe_video</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F9</td>
 <td>Start Watching for Changes</td>
 <td><code>radio.ai_watch_start</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+G</td>
 <td>Go to</td>
 <td><code>radio.go_to</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+K</td>
 <td>Identify This Song</td>
 <td><code>radio.identify_song</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+L</td>
 <td>Play Last Station</td>
 <td><code>radio.play_last</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+M</td>
 <td>Radio: Mute/Unmute</td>
 <td><code>radio.mute_toggle</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+N</td>
 <td>Add Custom Station…</td>
 <td><code>radio.add_custom_station</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+O</td>
 <td>Internet Radio: Local Media…</td>
 <td><code>radio.local_media</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+P</td>
 <td>Radio: Play/Pause</td>
 <td><code>radio.play_pause</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+R</td>
 <td>Record Now / Stop Recording</td>
 <td><code>radio.record_toggle</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+,</td>
 <td>Transport.previous chapter</td>
 <td><code>radio.transport.previous_chapter</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+.</td>
 <td>Transport.next chapter</td>
 <td><code>radio.transport.next_chapter</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+0</td>
 <td>Transport.speed reset</td>
 <td><code>radio.transport.speed_reset</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+6</td>
 <td>Internet Radio: Search YouTube…</td>
 <td><code>radio.search_youtube</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+7</td>
 <td>Internet Radio: Read YouTube Comments…</td>
 <td><code>radio.youtube_comments</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+8</td>
 <td>Ask…</td>
 <td><code>radio.ask_quill_radio</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+9</td>
 <td>Transport.skip silence</td>
 <td><code>radio.transport.skip_silence</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+B</td>
 <td>Volume Boost</td>
 <td><code>radio.volume_boost</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+C</td>
 <td>Transport.chapter list</td>
 <td><code>radio.transport.chapter_list</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Down</td>
 <td>Transport.speed down</td>
 <td><code>radio.transport.speed_down</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F</td>
 <td>Toggle playing favorite</td>
 <td><code>radio.toggle_playing_favorite</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F9</td>
 <td>Stop Watching for Changes</td>
 <td><code>radio.ai_watch_stop</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+G</td>
 <td>Transport.go to player</td>
 <td><code>radio.transport.go_to_player</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+H</td>
 <td>Song History…</td>
 <td><code>radio.song_history</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+L</td>
 <td>Back to Live</td>
 <td><code>radio.jump_to_live</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Left</td>
 <td>Rewind</td>
 <td><code>radio.rewind</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+M</td>
 <td>Manage Favorites…</td>
 <td><code>radio.manage_favorites</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+N</td>
 <td>ACB Media Schedule…</td>
 <td><code>radio.acb_calendar</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+O</td>
 <td>Internet Radio: Play Random Station</td>
 <td><code>radio.play_random</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Q</td>
 <td>Internet Radio: Listening Statistics…</td>
 <td><code>radio.statistics</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+R</td>
 <td>Recordings…</td>
 <td><code>radio.recordings</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Right</td>
 <td>Forward</td>
 <td><code>radio.forward</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+S</td>
 <td>Schedule Recording…</td>
 <td><code>radio.schedule_recording</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Up</td>
 <td>Transport.speed up</td>
 <td><code>radio.transport.speed_up</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+W</td>
 <td>Transport.announce position</td>
 <td><code>radio.transport.announce_position</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Y</td>
 <td>Internet Radio: Add from YouTube Playlist…</td>
 <td><code>radio.add_youtube_playlist</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Z</td>
 <td>Media: Sleep Timer…</td>
 <td><code>media.sleep_timer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Space</td>
 <td>Pause</td>
 <td><code>radio.pause</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+T</td>
 <td>What’s Playing - Review and Copy…</td>
 <td><code>radio.whats_playing_details</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+U</td>
 <td>Internet Radio: Lineups…</td>
 <td><code>radio.lineups</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Up</td>
 <td>Radio: Volume Up</td>
 <td><code>radio.volume_up</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Z</td>
 <td>Undo Last Action</td>
 <td><code>app.undo_last</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F5</td>
 <td>Refresh the ACB Media Schedule</td>
 <td><code>radio.refresh_calendar</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F9</td>
 <td>Repeat Last Result</td>
 <td><code>app.repeat_last_result</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F9</td>
 <td>Activity…</td>
 <td><code>app.activity</code></td>
@@ -4329,249 +4316,249 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+E</td>
 <td>Podcasts: Mark All Episodes as Played…</td>
 <td><code>podcasts.mark_all_played</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+F2</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+2</td>
 <td>Podcasts: Now Playing window</td>
 <td><code>podcasts.now_playing</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+A</td>
 <td>Bookmark This Moment</td>
 <td><code>app.bookmark_moment</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F1</td>
 <td>Podcasts: Tutorials…</td>
 <td><code>podcasts.tutorials</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F10</td>
 <td>Carry My Place Between Machines…</td>
 <td><code>media.sync_places</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F12</td>
 <td>Restore</td>
 <td><code>app.restore</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F5</td>
 <td>Ask About an Image…</td>
 <td><code>tools.hosted_ai_image</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+G</td>
 <td>Free AI Assistant</td>
 <td><code>tools.hosted_ai_assistant</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+J</td>
 <td>Podcasts: Go to Position…</td>
 <td><code>podcasts.go_to_position</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+B</td>
 <td>Backup</td>
 <td><code>app.backup</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Down</td>
 <td>Podcasts: Mark as Played and Next</td>
 <td><code>podcasts.mark_played_and_next</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F3</td>
 <td>Notifications…</td>
 <td><code>app.notifications</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F4</td>
 <td>Connect or Sign Out…</td>
 <td><code>tools.hosted_ai_sign_in</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+J</td>
 <td>Bookmarks…</td>
 <td><code>app.bookmarks</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Shortcut sheet</td>
 <td><code>app.shortcut_sheet</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+M</td>
 <td>Media tools</td>
 <td><code>app.media_tools</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+N</td>
 <td>Import My Setup…</td>
 <td><code>app.import_setup</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+P</td>
 <td>Recent Problems…</td>
 <td><code>app.recent_problems</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+X</td>
 <td>Export My Setup…</td>
 <td><code>app.export_setup</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+Z</td>
 <td>Quiet Hours…</td>
 <td><code>app.quiet_hours</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Z</td>
 <td>Ask Free AI About This Document</td>
 <td><code>tools.hosted_ai_ask_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F11</td>
 <td>Dictate here</td>
 <td><code>app.dictate_here</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F3</td>
 <td>Find and Follow…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F5</td>
 <td>Refresh podcasts</td>
 <td><code>media.refresh_podcasts</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+G</td>
 <td>Go to</td>
 <td><code>app.go_to</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+I</td>
 <td>Player Information…</td>
 <td><code>podcasts.player_information</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+8</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+9</td>
 <td>Skip silence</td>
 <td><code>podcasts.skip_silence</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+D</td>
 <td>Bookmark note</td>
 <td><code>podcasts.bookmark_note</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+E</td>
 <td>New folder</td>
 <td><code>podcasts.new_folder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+J</td>
 <td>Episode bookmarks</td>
 <td><code>podcasts.episode_bookmarks</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+T</td>
 <td>Podcasts: Time Remaining</td>
 <td><code>podcasts.time_remaining</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+V</td>
 <td>Move to folder</td>
 <td><code>podcasts.move_to_folder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+W</td>
 <td>Where Am I?</td>
 <td><code>podcasts.where_am_i</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Y</td>
 <td>Copy to folder</td>
 <td><code>podcasts.copy_to_folder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Z</td>
 <td>Undo History…</td>
 <td><code>app.undo_history</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+T</td>
 <td>Say now playing</td>
 <td><code>podcasts.say_now_playing</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+U</td>
 <td>Podcasts: Lineups…</td>
 <td><code>podcasts.lineups</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Z</td>
 <td>Undo Last Action</td>
 <td><code>app.undo_last</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F5</td>
 <td>Refresh feed</td>
 <td><code>podcasts.refresh_feed</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F9</td>
 <td>Repeat Last Result</td>
 <td><code>app.repeat_last_result</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F9</td>
 <td>Activity…</td>
 <td><code>app.activity</code></td>
@@ -4583,179 +4570,179 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+,</td>
 <td>Settings…</td>
 <td><code>weather.settings</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+8</td>
 <td>Feed status</td>
 <td><code>weather.feed_status</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+D</td>
 <td>Weather on a Past Date…</td>
 <td><code>weather.past_date</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F1</td>
 <td>Tutorials</td>
 <td><code>weather.tutorials</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+N</td>
 <td>Noaa listen</td>
 <td><code>weather.noaa_listen</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+C</td>
 <td>Alert choices</td>
 <td><code>weather.alert_choices</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+D</td>
 <td>Forecast Discussion…</td>
 <td><code>weather.forecast_discussion</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+E</td>
 <td>Warmer or Colder Than Usual</td>
 <td><code>weather.usual_temperature</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+G</td>
 <td>Tropical Storms</td>
 <td><code>weather.tropical_storms</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+L</td>
 <td>Add location</td>
 <td><code>weather.add_location</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+M</td>
 <td>Monitor toggle</td>
 <td><code>weather.monitor_toggle</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+N</td>
 <td>Noaa update</td>
 <td><code>weather.noaa_update</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+O</td>
 <td>Right Now at the Station</td>
 <td><code>weather.right_now</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+P</td>
 <td>Monitor pause</td>
 <td><code>weather.monitor_pause</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+S</td>
 <td>Severe Storm Outlook</td>
 <td><code>weather.severe_outlook</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+T</td>
 <td>Test alert</td>
 <td><code>weather.test_alert</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+U</td>
 <td>Watch place</td>
 <td><code>weather.watch_place</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+V</td>
 <td>UV Index Today</td>
 <td><code>weather.uv_index</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+Z</td>
 <td>Hazardous Weather Outlook…</td>
 <td><code>weather.hazard_outlook</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+8</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Alt+A</td>
 <td>Alerts</td>
 <td><code>weather.alerts</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+E</td>
 <td>Report Fields…</td>
 <td><code>weather.report_fields</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+G</td>
 <td>Ai go out</td>
 <td><code>weather.ai_go_out</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Q</td>
 <td>Quick</td>
 <td><code>weather.quick</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+R</td>
 <td>Weather Around Me…</td>
 <td><code>weather.around</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+T</td>
 <td>Weather History…</td>
 <td><code>weather.history</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+U</td>
 <td>Next Few Hours</td>
 <td><code>weather.next_hours</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+W</td>
 <td>Now</td>
 <td><code>weather.now</code></td>
@@ -4767,54 +4754,54 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F3</td>
 <td>Make This Right for My Player…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+8</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+D</td>
 <td>Ai will play</td>
 <td><code>converter.ai_will_play</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
@@ -4826,59 +4813,59 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+C</td>
 <td>Ai chapter summary</td>
 <td><code>player.ai_chapter_summary</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+R</td>
 <td>Ai recap</td>
 <td><code>player.ai_recap</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F3</td>
 <td>Find the Part Where…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+8</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
@@ -4890,54 +4877,54 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F2</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F3</td>
 <td>Add Abbreviations from a Document…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+8</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+A</td>
 <td>Ai suggest</td>
 <td><code>inkwell.ai_suggest</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
@@ -4949,54 +4936,54 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+F2</td>
 <td>Use My Own AI Key…</td>
 <td><code>tools.hosted_ai_own_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F5</td>
 <td>Use My ChatGPT Subscription…</td>
 <td><code>tools.hosted_ai_chatgpt</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+3</td>
 <td>Organize What I Saved…</td>
 <td><code>tools.hosted_ai_task</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+4</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+6</td>
 <td>Ask AI a Question…</td>
 <td><code>tools.hosted_ai_chat_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+8</td>
 <td>Which AI Am I Using</td>
 <td><code>tools.hosted_ai_which</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage…</td>
 <td><code>tools.hosted_ai_usage</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+K</td>
 <td>Privacy Agreement…</td>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F5</td>
 <td>Describe picture</td>
 <td><code>beacon.describe_picture</code></td>
@@ -5008,579 +4995,579 @@ never inside the QUILL editor.</p>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+1</td>
 <td>Where Am I</td>
 <td><code>github.workbench.where_am_i</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+2</td>
 <td>Say Selection</td>
 <td><code>github.workbench.say_selection</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+3</td>
 <td>Say Item State</td>
 <td><code>github.workbench.say_item</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+4</td>
 <td>Say Counts</td>
 <td><code>github.workbench.say_counts</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+5</td>
 <td>Say Your Access</td>
 <td><code>github.workbench.say_access</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+6</td>
 <td>Say Rate Limit</td>
 <td><code>github.workbench.say_rate</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+7</td>
 <td>Say Filter</td>
 <td><code>github.workbench.say_filter</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+8</td>
 <td>Say Loading</td>
 <td><code>github.workbench.say_loading</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+9</td>
 <td>Say Account</td>
 <td><code>github.workbench.say_account</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Enter</td>
 <td>Properties…</td>
 <td><code>github.workbench.properties</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F1</td>
 <td>What Is This?</td>
 <td><code>github.workbench.glossary</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F4</td>
 <td>Close Workbench</td>
 <td><code>github.workbench.close</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Home</td>
 <td>Inbox (second key)</td>
 <td><code>github.workbench.inbox_home</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Left</td>
 <td>Back</td>
 <td><code>github.workbench.back</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+PageDown</td>
 <td>Load More</td>
 <td><code>github.workbench.load_more</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Right</td>
 <td>Forward</td>
 <td><code>github.workbench.forward</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+A</td>
 <td>Ask How…</td>
 <td><code>github.workbench.ask_how</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+B</td>
 <td>Compare With Previous</td>
 <td><code>github.workbench.compare_previous</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F1</td>
 <td>Workbench Keys</td>
 <td><code>github.workbench.keys</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Home</td>
 <td>My GitHub</td>
 <td><code>github.workbench.go_my_github</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+T</td>
 <td>Take the Tour</td>
 <td><code>github.workbench.tour</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Up</td>
 <td>Parent Node</td>
 <td><code>github.workbench.go_parent</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+.</td>
 <td>Next Unread</td>
 <td><code>github.workbench.next_unread</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+0</td>
 <td>Across Repositories</td>
 <td><code>github.workbench.go_across</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+1</td>
 <td>Inbox</td>
 <td><code>github.workbench.go_inbox</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+2</td>
 <td>Current Repository</td>
 <td><code>github.workbench.go_repository</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+3</td>
 <td>Search</td>
 <td><code>github.workbench.go_search</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+4</td>
 <td>People</td>
 <td><code>github.workbench.go_people</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+5</td>
 <td>Gists</td>
 <td><code>github.workbench.go_gists</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+6</td>
 <td>Projects</td>
 <td><code>github.workbench.go_projects</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+7</td>
 <td>Watches</td>
 <td><code>github.workbench.go_watches</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+8</td>
 <td>Saved Searches</td>
 <td><code>github.workbench.go_saved_searches</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+9</td>
 <td>Start Here</td>
 <td><code>github.workbench.go_start</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+A</td>
 <td>Select All</td>
 <td><code>github.workbench.select_all</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+B</td>
 <td>Export Software Bill of Materials…</td>
 <td><code>github.workbench.export_sbom</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+D</td>
 <td>Dry Run</td>
 <td><code>github.workbench.dry_run</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+E</td>
 <td>Find a Person or Organization…</td>
 <td><code>github.workbench.find_account</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+F</td>
 <td>Filter Builder…</td>
 <td><code>github.workbench.filter_builder</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F1</td>
 <td>GitHub Service Status…</td>
 <td><code>github.workbench.service_status</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+I</td>
 <td>Import Issues from a Spreadsheet…</td>
 <td><code>github.workbench.import_issues</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+K</td>
 <td>Key Describer</td>
 <td><code>github.workbench.key_describer</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+L</td>
 <td>New Issues from Lines…</td>
 <td><code>github.workbench.issues_from_lines</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+M</td>
 <td>My GitHub View Options…</td>
 <td><code>github.workbench.my_github_options</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+N</td>
 <td>Inbox Rules…</td>
 <td><code>github.workbench.inbox_rules</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+P</td>
 <td>Practice on GitHub…</td>
 <td><code>github.workbench.practice</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+S</td>
 <td>Set Your Status…</td>
 <td><code>github.workbench.user_status</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F1</td>
 <td>What Can I Say Here?</td>
 <td><code>github.workbench.what_can_i_say_here</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+V</td>
 <td>List Speech Templates…</td>
 <td><code>github.workbench.list_speech</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+T</td>
 <td>Transfer Repository…</td>
 <td><code>github.workbench.transfer_repository</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+W</td>
 <td>Clone Wiki…</td>
 <td><code>github.workbench.clone_wiki</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+B</td>
 <td>Compare With Default</td>
 <td><code>github.workbench.compare_default</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+C</td>
 <td>Copy</td>
 <td><code>github.workbench.copy</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Cancel</td>
 <td>Cancel Run… (Ctrl+Break, in the list)</td>
 <td><code>github.workbench.cancel_run</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+D</td>
 <td>Add to or Remove from Favorites</td>
 <td><code>github.workbench.favorite</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+E</td>
 <td>Filter…</td>
 <td><code>github.workbench.filter</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Enter</td>
 <td>Open in Editor</td>
 <td><code>github.workbench.open_in_editor</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F1</td>
 <td>GitHub Workbench Guide</td>
 <td><code>github.workbench.guide_chapter</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+F2</td>
 <td>Tutorials</td>
 <td><code>github.workbench.help_tutorials</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F5</td>
 <td>Refresh Ignoring Cache</td>
 <td><code>github.workbench.refresh_uncached</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+G</td>
 <td>Go to Number…</td>
 <td><code>github.workbench.go_to_number</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+L</td>
 <td>Open GitHub Address…</td>
 <td><code>github.workbench.open_address</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+N</td>
 <td>New Here…</td>
 <td><code>github.workbench.new_here</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Q</td>
 <td>Mark Read</td>
 <td><code>github.workbench.mark_read</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+R</td>
 <td>Refresh (second key)</td>
 <td><code>github.workbench.refresh_alias</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+.</td>
 <td>Previous Unread</td>
 <td><code>github.workbench.previous_unread</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+0</td>
 <td>Insights</td>
 <td><code>github.workbench.go_insights</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+1</td>
 <td>Issues</td>
 <td><code>github.workbench.go_issues</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+2</td>
 <td>Pull Requests</td>
 <td><code>github.workbench.go_pulls</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+3</td>
 <td>Discussions</td>
 <td><code>github.workbench.go_discussions</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+4</td>
 <td>Actions Runs</td>
 <td><code>github.workbench.go_runs</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+5</td>
 <td>Files</td>
 <td><code>github.workbench.go_files</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+6</td>
 <td>Releases</td>
 <td><code>github.workbench.go_releases</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+7</td>
 <td>Repository Projects</td>
 <td><code>github.workbench.go_repo_projects</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+8</td>
 <td>Security</td>
 <td><code>github.workbench.go_security</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+9</td>
 <td>Settings</td>
 <td><code>github.workbench.go_settings</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+A</td>
 <td>Assign to Copilot…</td>
 <td><code>github.workbench.assign_copilot</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+B</td>
 <td>Compare Branches…</td>
 <td><code>github.workbench.compare</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+C</td>
 <td>Copy Link</td>
 <td><code>github.workbench.copy_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+D</td>
 <td>File Differences…</td>
 <td><code>github.workbench.diff</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+E</td>
 <td>Switch to Editor</td>
 <td><code>github.workbench.switch_to_editor</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+Enter</td>
 <td>Merge…</td>
 <td><code>github.workbench.merge</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F</td>
 <td>Filter… (second key)</td>
 <td><code>github.workbench.filter_alias</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F1</td>
 <td>Search Help…</td>
 <td><code>github.workbench.search_help</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F5</td>
 <td>Re-run Failed Jobs</td>
 <td><code>github.workbench.rerun_failed</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+G</td>
 <td>Repository Actions…</td>
 <td><code>github.workbench.repository_actions</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+H</td>
 <td>Change History…</td>
 <td><code>github.workbench.change_history</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+I</td>
 <td>Read as Document…</td>
 <td><code>github.workbench.read_as_document</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+J</td>
 <td>GitHub API Console…</td>
 <td><code>github.workbench.api_console</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+K</td>
 <td>Manage GitHub Accounts…</td>
 <td><code>github.workbench.manage_accounts</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+L</td>
 <td>GitHub API Rate Limit</td>
 <td><code>github.workbench.rate_limit</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+M</td>
 <td>Comment…</td>
 <td><code>github.workbench.comment</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+N</td>
 <td>New…</td>
 <td><code>github.workbench.new_any</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+O</td>
 <td>Workbench Options…</td>
 <td><code>github.workbench.options</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+P</td>
 <td>GitHub Permissions…</td>
 <td><code>github.workbench.permissions</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+PageDown</td>
 <td>Load All</td>
 <td><code>github.workbench.load_all</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Q</td>
 <td>Mark All Read in View</td>
 <td><code>github.workbench.mark_all_read</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+R</td>
 <td>Run Workflow on Branch…</td>
 <td><code>github.workbench.run_workflow</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+S</td>
 <td>Plain-Language Batch…</td>
 <td><code>github.workbench.plain_batch</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+T</td>
 <td>Start in Local Worktree…</td>
 <td><code>github.workbench.start_worktree</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+U</td>
 <td>Columns…</td>
 <td><code>github.workbench.columns</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+W</td>
 <td>What Failed…</td>
 <td><code>github.workbench.what_failed</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+X</td>
 <td>Export List…</td>
 <td><code>github.workbench.export_list</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Y</td>
 <td>Redo GitHub Change</td>
 <td><code>github.workbench.redo_change</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Z</td>
 <td>Undo GitHub Change</td>
 <td><code>github.workbench.undo_change</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Delete</td>
 <td>Remove, safely (in the list)</td>
 <td><code>github.workbench.remove</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F1</td>
 <td>Help for This View</td>
 <td><code>github.workbench.help_view</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F11</td>
 <td>Say or Type a Command…</td>
 <td><code>github.workbench.command_key</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F5</td>
 <td>Refresh</td>
 <td><code>github.workbench.refresh</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F6</td>
 <td>Next Pane</td>
 <td><code>github.workbench.next_pane</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F9</td>
 <td>Say Last Result Again</td>
 <td><code>github.workbench.repeat_result</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+Enter</td>
 <td>Open on GitHub</td>
 <td><code>github.workbench.open_on_github</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F1</td>
 <td>What Can I Do Here?…</td>
 <td><code>github.workbench.what_can_i_do</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+F6</td>
 <td>Previous Pane</td>
 <td><code>github.workbench.previous_pane</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F9</td>
 <td>Explain That</td>
 <td><code>github.workbench.explain_result</code></td>
@@ -5593,499 +5580,499 @@ keys)</h2>
 never inside the QUILL editor.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Key</th>
 <th>Command</th>
 <th>Command id</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+1</td>
 <td>Where Am I</td>
 <td><code>wordpress.workbench.where_am_i</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+2</td>
 <td>Say Selection</td>
 <td><code>wordpress.workbench.say_selection</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Enter</td>
 <td>Properties…</td>
 <td><code>wordpress.workbench.sheet</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+F1</td>
 <td>What Is This?</td>
 <td><code>wordpress.workbench.glossary</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+F4</td>
 <td>Close Workbench</td>
 <td><code>wordpress.workbench.close</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Left</td>
 <td>Back</td>
 <td><code>wordpress.workbench.back</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Right</td>
 <td>Forward</td>
 <td><code>wordpress.workbench.forward</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Shift+Enter</td>
 <td>Site Properties…</td>
 <td><code>wordpress.workbench.site_sheet</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+Shift+F1</td>
 <td>Workbench Keys</td>
 <td><code>wordpress.workbench.keys</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+Up</td>
 <td>Parent Node</td>
 <td><code>wordpress.workbench.go_parent</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+0</td>
 <td>Across Sites</td>
 <td><code>wordpress.workbench.go_across</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+1</td>
 <td>Needs My Attention</td>
 <td><code>wordpress.workbench.go_inbox</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+2</td>
 <td>Current Site</td>
 <td><code>wordpress.workbench.go_site</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+3</td>
 <td>Calendar</td>
 <td><code>wordpress.workbench.go_calendar</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+5</td>
 <td>Watches</td>
 <td><code>wordpress.workbench.go_watches</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+6</td>
 <td>Practice Site</td>
 <td><code>wordpress.workbench.go_practice</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+9</td>
 <td>Start Here</td>
 <td><code>wordpress.workbench.go_start</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+A</td>
 <td>Workbench Access…</td>
 <td><code>wordpress.workbench.access</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+B</td>
 <td>Plain-Language Batch…</td>
 <td><code>wordpress.workbench.plain_batch</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+C</td>
 <td>Columns…</td>
 <td><code>wordpress.workbench.columns</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+D</td>
 <td>Read Site as Document</td>
 <td><code>wordpress.workbench.read_site</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+E</td>
 <td>Empty Spam…</td>
 <td><code>wordpress.workbench.empty_spam</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+F</td>
 <td>Star or Unstar Entry</td>
 <td><code>wordpress.workbench.toggle_starred</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+G</td>
 <td>Group By…</td>
 <td><code>wordpress.workbench.group_by</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+H</td>
 <td>Hide Like This…</td>
 <td><code>wordpress.workbench.hide_like</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+I</td>
 <td>Resend Notifications…</td>
 <td><code>wordpress.workbench.resend_notifications</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+K</td>
 <td>Compare Sites…</td>
 <td><code>wordpress.workbench.compare_sites</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+L</td>
 <td>Load All</td>
 <td><code>wordpress.workbench.load_all</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+M</td>
 <td>Only Mine</td>
 <td><code>wordpress.workbench.only_mine</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+N</td>
 <td>Entry Notes…</td>
 <td><code>wordpress.workbench.entry_notes</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+O</td>
 <td>Show Only Like This…</td>
 <td><code>wordpress.workbench.show_only</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+P</td>
 <td>All Practice Site Choices…</td>
 <td><code>wordpress.workbench.practice</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Q</td>
 <td>Run a Saved Request…</td>
 <td><code>wordpress.workbench.run_saved</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+R</td>
 <td>Roles and What They May Do</td>
 <td><code>wordpress.workbench.roles</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+S</td>
 <td>Take a Snapshot…</td>
 <td><code>wordpress.workbench.snapshot</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+C</td>
 <td>Comment Counts</td>
 <td><code>wordpress.workbench.comment_counts</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+D</td>
 <td>Move to Another Day…</td>
 <td><code>wordpress.workbench.move_day</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+E</td>
 <td>Empty Comment Trash…</td>
 <td><code>wordpress.workbench.empty_comment_trash</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+F</td>
 <td>Forget a Saved Request…</td>
 <td><code>wordpress.workbench.forget_saved</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+F1</td>
 <td>What Can I Say Here?</td>
 <td><code>wordpress.workbench.what_can_i_say_here</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+I</td>
 <td>Import a Folder of Documents…</td>
 <td><code>wordpress.workbench.import_folder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+M</td>
 <td>Show Its Comments</td>
 <td><code>wordpress.workbench.show_comments</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+P</td>
 <td>Your Profile…</td>
 <td><code>wordpress.workbench.your_profile</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Shift+S</td>
 <td>Put Back from a Snapshot…</td>
 <td><code>wordpress.workbench.restore_snapshot</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+Shift+V</td>
 <td>List Speech Templates…</td>
 <td><code>wordpress.workbench.list_speech</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+T</td>
 <td>Site Sets…</td>
 <td><code>wordpress.workbench.site_sets</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+U</td>
 <td>Mark Entry Read or Unread</td>
 <td><code>wordpress.workbench.toggle_read</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+V</td>
 <td>View As Role…</td>
 <td><code>wordpress.workbench.view_as</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Alt+W</td>
 <td>Not Spam, and Allow This Sender</td>
 <td><code>wordpress.workbench.allow_sender</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Alt+Y</td>
 <td>Across Sites Scope…</td>
 <td><code>wordpress.workbench.scope</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+E</td>
 <td>Filter…</td>
 <td><code>wordpress.workbench.filter</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Enter</td>
 <td>Preview on the Site</td>
 <td><code>wordpress.workbench.preview</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+F1</td>
 <td>WordPress Guide</td>
 <td><code>wordpress.workbench.guide_chapter</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+N</td>
 <td>New Here…</td>
 <td><code>wordpress.workbench.new_here</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+1</td>
 <td>Posts</td>
 <td><code>wordpress.workbench.go_posts</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+2</td>
 <td>Pages</td>
 <td><code>wordpress.workbench.go_pages</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+3</td>
 <td>Media</td>
 <td><code>wordpress.workbench.go_media</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+4</td>
 <td>Comments</td>
 <td><code>wordpress.workbench.go_comments</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+5</td>
 <td>Users</td>
 <td><code>wordpress.workbench.go_users</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+6</td>
 <td>Plugins</td>
 <td><code>wordpress.workbench.go_plugins</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+7</td>
 <td>Appearance</td>
 <td><code>wordpress.workbench.go_appearance</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+8</td>
 <td>Settings</td>
 <td><code>wordpress.workbench.go_settings</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+9</td>
 <td>Site Health</td>
 <td><code>wordpress.workbench.go_health</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+A</td>
 <td>Approve, or Not Spam</td>
 <td><code>wordpress.workbench.approve</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+B</td>
 <td>Send Back with a Note…</td>
 <td><code>wordpress.workbench.send_back</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+C</td>
 <td>Copy Link</td>
 <td><code>wordpress.workbench.copy_link</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+D</td>
 <td>Approve and Schedule…</td>
 <td><code>wordpress.workbench.approve_schedule</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+E</td>
 <td>Switch to Editor</td>
 <td><code>wordpress.workbench.switch_to_editor</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+F</td>
 <td>Filter Builder…</td>
 <td><code>wordpress.workbench.filter_builder</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+F1</td>
 <td>Search Help…</td>
 <td><code>wordpress.workbench.search_help</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+G</td>
 <td>Merge Into…</td>
 <td><code>wordpress.workbench.merge_into</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+H</td>
 <td>Change History…</td>
 <td><code>wordpress.workbench.history</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+I</td>
 <td>Import Posts from a Spreadsheet…</td>
 <td><code>wordpress.workbench.import_posts</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+J</td>
 <td>Assign a Reviewer…</td>
 <td><code>wordpress.workbench.assign_reviewer</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+K</td>
 <td>Convert to Category or Tag…</td>
 <td><code>wordpress.workbench.convert_term</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+L</td>
 <td>Load More</td>
 <td><code>wordpress.workbench.load_more</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+M</td>
 <td>Reply…</td>
 <td><code>wordpress.workbench.reply</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+O</td>
 <td>Workbench Options…</td>
 <td><code>wordpress.workbench.options</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+P</td>
 <td>Publish…</td>
 <td><code>wordpress.workbench.publish</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+R</td>
 <td>Restore from Trash</td>
 <td><code>wordpress.workbench.restore</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+S</td>
 <td>Spam</td>
 <td><code>wordpress.workbench.spam</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+T</td>
 <td>REST Console…</td>
 <td><code>wordpress.workbench.rest_console</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+U</td>
 <td>Unapprove</td>
 <td><code>wordpress.workbench.unapprove</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+W</td>
 <td>Send Password Reset</td>
 <td><code>wordpress.workbench.send_password_reset</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Shift+X</td>
 <td>Export List…</td>
 <td><code>wordpress.workbench.export_list</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ctrl+Shift+Y</td>
 <td>Copy to Site…</td>
 <td><code>wordpress.workbench.copy_to_site</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ctrl+Z</td>
 <td>Undo WordPress Change</td>
 <td><code>wordpress.workbench.undo</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Delete</td>
 <td>Move to Trash</td>
 <td><code>wordpress.workbench.trash</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F1</td>
 <td>Help for This View</td>
 <td><code>wordpress.workbench.help_view</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F11</td>
 <td>Say or Type a Command…</td>
 <td><code>wordpress.workbench.command_key</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F5</td>
 <td>Refresh</td>
 <td><code>wordpress.workbench.refresh</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>F6</td>
 <td>Next Pane</td>
 <td><code>wordpress.workbench.next_pane</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F9</td>
 <td>Say Last Result Again</td>
 <td><code>wordpress.workbench.repeat_result</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+Delete</td>
 <td>Delete Permanently…</td>
 <td><code>wordpress.workbench.delete_permanently</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+Enter</td>
 <td>Open on the Site</td>
 <td><code>wordpress.workbench.open_on_site</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F1</td>
 <td>What Can I Do Here?</td>
 <td><code>wordpress.workbench.what_can_i_do</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Shift+F6</td>
 <td>Previous Pane</td>
 <td><code>wordpress.workbench.previous_pane</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Shift+F9</td>
 <td>Explain That</td>
 <td><code>wordpress.workbench.explain_result</code></td>
@@ -6098,8 +6085,9 @@ still-picture commands (development build)</h2>
 in Inspector</strong>, <strong>Review temporary desktop
 screenshot</strong> or <strong>Inspect a video frame</strong>. In
 Picture Maker, arrow through Versions, then Tab to Inspect or Compare.
-In Inspector, Tab to Suggest alt text. Ctrl+A and Ctrl+C copy the
-focused text field. F1 opens contextual help.</p>
+In Inspector, Tab to Suggest alt text or Save safe picture copy. In safe
+copy review, Tab to Review or suggest alt text. Ctrl+A and Ctrl+C copy
+the focused text field. F1 opens contextual help.</p>
 <p>In the development build, <strong>Revise this copy</strong> opens a
 separate approval for an image-guided edit. Choose a source in Versions,
 type instructions and Tab to Revise this copy. The response becomes a

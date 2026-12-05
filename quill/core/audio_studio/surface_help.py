@@ -65,7 +65,8 @@ PURPOSES: dict[str, str] = {
     "Screenshot Inspector": (
         "Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed "
         "descriptions or Edit a copy to crop or flatten a redaction. Open the exported file "
-        "before asking questions about the edited pixels. "
+        "before asking questions about the edited pixels. Save safe picture copy opens local PNG "
+        "review. Review or suggest alt text uses the flattened copy. Embedding is optional. "
         "Review the saved screenshot's file evidence, read text locally, or "
         "explicitly send it to your configured AI provider. File checks prove "
         "decode and integrity; observations do not prove privacy or visual correctness."

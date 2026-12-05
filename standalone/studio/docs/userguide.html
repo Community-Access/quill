@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Studio User Guide</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,6 +165,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -1606,201 +1593,201 @@ will be off in Safe Mode like everywhere else.</p>
 <h2 id="keyboard-reference">Keyboard reference</h2>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Open Studio Wizard…</td>
 <td>Ctrl+N</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Minimize to Tray</td>
 <td>Ctrl+Alt+T</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Open Library Window</td>
 <td>Ctrl+Alt+Y</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Open Book File</td>
 <td>Ctrl+O</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Preferences</td>
 <td>Ctrl+Comma</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Command Palette</td>
 <td>Ctrl+Shift+P</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Move focus to the status bar (and back out)</td>
 <td>F6</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Open selected book (Library Window)</td>
 <td>Enter</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Remove selected book from library (Library Window)</td>
 <td>Delete</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Play selected chapter (Workbench list)</td>
 <td>Enter</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Rename chapter (Workbench title field)</td>
 <td>Enter</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Mute (player / shell)</td>
 <td>Ctrl+M</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Media Play/Pause (when a Workbench is open)</td>
 <td>Media key</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Media Stop (when a Workbench is open)</td>
 <td>Media key</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Media Next chapter (when a Workbench is open)</td>
 <td>Media key</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Media Previous chapter (when a Workbench is open)</td>
 <td>Media key</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Studio menu</td>
 <td>Alt+S</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Book Tools menu</td>
 <td>Alt+B</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Voices menu</td>
 <td>Alt+I</td>
 </tr>
-<tr>
+<tr class="even">
 <td>AI menu</td>
 <td>Alt+A</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>View menu</td>
 <td>Alt+V</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Help menu</td>
 <td>Alt+H</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>What’s New (the changelog, in your browser)</td>
 <td>Ctrl+Shift+F1</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Activity: this session’s results, with Open Folder (Help menu)</td>
 <td>Shift+F9</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Repeat Last Result (Help menu)</td>
 <td>F9</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Build From Recordings button (main window)</td>
 <td>Alt+R</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Your books list (main window)</td>
 <td>Alt+Y</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Capture menu (screenshots, recording, mixer, broadcasting)</td>
 <td>Alt+C</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Record a demonstration, or stop and save</td>
 <td>Ctrl+Alt+Shift+V</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Studio Mixer</td>
 <td>Ctrl+Alt+Shift+M</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Broadcast live</td>
 <td>Ctrl+Alt+Shift+G</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Mute everything public (while live)</td>
 <td>Ctrl+Alt+Shift+Z</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ask (AI)</td>
 <td>Ctrl+6</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Which AI Am I Using</td>
 <td>Ctrl+8</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Choose Your AI</td>
 <td>Ctrl+4</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Recording Pre-flight Check</td>
 <td>Ctrl+3</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Narrate a Recording</td>
 <td>Ctrl+Shift+3</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Describe a Picture</td>
 <td>Ctrl+F5</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Describe a Folder</td>
 <td>Ctrl+Shift+F5</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Stop Describing the Folder</td>
 <td>Alt+Shift+F5</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Describe Again</td>
 <td>Ctrl+Alt+F5</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Save Described Copies</td>
 <td>Ctrl+Alt+F6</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Start Watching for Changes</td>
 <td>Ctrl+F9</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Stop Watching for Changes</td>
 <td>Ctrl+Shift+F9</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Use My ChatGPT Subscription</td>
 <td>Alt+F5</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Use My Own AI Key</td>
 <td>Alt+F2</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>AI Usage</td>
 <td>Ctrl+Alt+Shift+F2</td>
 </tr>
-<tr>
+<tr class="even">
 <td>AI Privacy Agreement</td>
 <td>Alt+Shift+F2</td>
 </tr>
@@ -2030,41 +2017,41 @@ are separate, opt-in assignments; the Capture menu displays the current
 in-app bindings.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Action</th>
 <th>Default in-app shortcut</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Capture screen: choose source and delay</td>
 <td>Ctrl+Alt+Shift+S</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Open picture in Inspector</td>
 <td>Ctrl+Alt+Shift+O</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Screenshot Inspector</td>
 <td>Ctrl+Alt+Shift+I</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Cancel pending capture</td>
 <td>Ctrl+Alt+Shift+X</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Screenshot active window now</td>
 <td>Ctrl+Alt+Shift+F5</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Screenshot full desktop now</td>
 <td>Ctrl+Alt+Shift+F6</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Repeat last selected target</td>
 <td>Ctrl+Alt+Shift+F4</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Capture global hotkeys configuration</td>
 <td>Ctrl+Alt+Shift+H</td>
 </tr>
@@ -2299,7 +2286,7 @@ You hear what was saved and whether it checked out.</li>
 decides the sound. Any mix works:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>You want</th>
 <th>Include the screen picture</th>
 <th>Include the camera picture</th>
@@ -2307,31 +2294,31 @@ decides the sound. Any mix works:</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>A software demonstration</td>
 <td>On</td>
 <td>Off</td>
 <td>Program sound, microphone</td>
 </tr>
-<tr>
+<tr class="even">
 <td>A demonstration with your face in a corner</td>
 <td>On</td>
 <td>On</td>
 <td>Program sound, microphone</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>A talking-head video</td>
 <td>Off</td>
 <td>On (Camera only)</td>
 <td>Microphone</td>
 </tr>
-<tr>
+<tr class="even">
 <td>A podcast or voice-over</td>
 <td>Off</td>
 <td>Off</td>
 <td>Microphone, any programs</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>A silent screen video</td>
 <td>On</td>
 <td>Off</td>
@@ -2533,61 +2520,61 @@ reader has said where focus went, then speaks. The sentence is not cut
 off, and the status bar shows it at once.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Action</th>
 <th>In Studio</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Record a demonstration, or stop and save</td>
 <td>Ctrl+Alt+Shift+V</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Pause or resume</td>
 <td>Ctrl+Alt+Shift+P</td>
 <td>A pause is a gap in the file, not a frozen picture</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Add a marker</td>
 <td>Ctrl+Alt+Shift+B</td>
 <td>Saved beside the video as a markers file</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Mute or unmute the microphone in the recording</td>
 <td>Ctrl+Alt+Shift+U</td>
 <td>The microphone stays open; the muted stretch is marked</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Recording status</td>
 <td>Ctrl+Alt+Shift+T</td>
 <td>Elapsed time, sounds in and the device behind each, screen reader in
 or out, dropped frames, space left</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Where Is the Sound?</td>
 <td>Alt+Shift+A</td>
 <td>Where Studio plays, the recording, the microphone and whether it is
 connected</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Show the Recording status window</td>
 <td>Ctrl+Alt+Shift+W</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Emergency stop and save</td>
 <td>Ctrl+Alt+Shift+End</td>
 <td>A second stop key, in case one is swallowed</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Discard this recording</td>
 <td>Ctrl+Alt+Shift+Delete</td>
 <td>Asks before deleting anything</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Recover unfinished recordings</td>
 <td>Ctrl+Alt+Shift+N</td>
 <td></td>
@@ -2805,18 +2792,18 @@ press <strong>Send and Convert</strong>.</p>
 <p>Studio has no File menu, so the command is in the Studio menu.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Menu</th>
 <th>What is there</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><strong>Studio &gt; Narration from Scribe for
 Documents…</strong></td>
 <td>Choose a document to be read aloud</td>
 </tr>
-<tr>
+<tr class="even">
 <td><strong>Studio &gt; Scribe for Documents</strong></td>
 <td>Conversions on This Computer, Documents in My Scribe Account, Scribe
 Status, Repeat Last Scribe Message, Scribe for Documents Options</td>
@@ -2880,7 +2867,7 @@ away, with focus in it.</p>
 <h3 id="keys-and-commands">Keys and commands</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Command</th>
 <th>Menu</th>
 <th>Key</th>
@@ -2888,37 +2875,37 @@ away, with focus in it.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Narration from Scribe for Documents</td>
 <td>Studio</td>
 <td><strong>Alt+Shift+F6</strong></td>
 <td>Chooses a document to be read aloud as a narration</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Conversions on This Computer</td>
 <td>Studio &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F7</strong></td>
 <td>Every Scribe job on this computer, and what it is doing</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Documents in My Scribe Account</td>
 <td>Studio &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F8</strong></td>
 <td>Your documents on Scribe, and the Trash</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Scribe Status</td>
 <td>Studio &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F9</strong></td>
 <td>Says what the running job is doing, once</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Repeat Last Scribe Message</td>
 <td>Studio &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F10</strong></td>
 <td>Says the last Scribe message again</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Scribe for Documents Options</td>
 <td>Studio &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F11</strong></td>
@@ -2930,50 +2917,50 @@ spoken</td>
 <p>Inside the Scribe windows:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Where</th>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Conversions on This Computer list</td>
 <td>Enter</td>
 <td>Open Result</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Conversions on This Computer list</td>
 <td>Delete</td>
 <td>Remove from List</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Conversions on This Computer and Documents in My Scribe Account
 lists</td>
 <td>Applications key or Shift+F10</td>
 <td>Every command for the row</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Conversions on This Computer</td>
 <td>Escape</td>
 <td>Closes it, back to where you were</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Documents in My Scribe Account list</td>
 <td>Enter</td>
 <td>Download Formats</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Convert dialog, What will be sent</td>
 <td>Enter</td>
 <td>Send and Convert</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Convert dialog, while a voice sample plays</td>
 <td>Escape</td>
 <td>Stops the sample</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Any Scribe window</td>
 <td>F1</td>
 <td>What the window is for, then the control you are on</td>
@@ -2993,21 +2980,21 @@ is in the Details box in Conversions on This Computer and in
 <strong>Copy Details</strong>, for when you ask for help.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Code</th>
 <th>What you hear</th>
 <th>What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>QUILL-SCRIBE-SIGNIN</td>
 <td>“Your Scribe for Documents sign-in has ended. Conversions are paused
 until you sign in again.”</td>
 <td>In Conversions on This Computer, press <strong>Sign In…</strong> on
 the job. It carries on when you are signed in.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL-SCRIBE-SIGNIN-LOCAL</td>
 <td>That no port could be opened to receive the sign-in, or that the
 browser could not be opened</td>
@@ -3015,7 +3002,7 @@ browser could not be opened</td>
 Again</strong>. Or press <strong>Copy Sign-in Link</strong> and paste it
 into any browser.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL-SCRIBE-PAGES</td>
 <td>“Scribe for Documents could not convert Notes.pdf:”, Scribe’s
 message, then “Use Buy Pages in the Conversions on This Computer window,
@@ -3024,59 +3011,59 @@ then Retry.”</td>
 <strong>Retry</strong>. Without pages, Scribe still makes a free preview
 of the first two pages.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL-SCRIBE-PASSWORD</td>
 <td>“Notes.pdf needs its password. Open the Conversions on This Computer
 window to enter it.”</td>
 <td>Press <strong>Enter Password…</strong> on the job. After three wrong
 tries, press <strong>Retry</strong> for three more.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL-SCRIBE-BUSY</td>
 <td>“Scribe for Documents asked QUILL Studio to slow down; trying again
 in a minute.”</td>
 <td>Nothing. QUILL Studio waits a minute and carries on.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL-SCRIBE-NOTDOC</td>
 <td>“Scribe for Documents cannot convert Data.xml: it takes PDF,
 pictures, Office, OpenDocument, text, EPUB and MOBI files, not web
 pages.”</td>
 <td>Save the file as Word or PDF and send that.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL-SCRIBE-TOOBIG</td>
 <td>“Video.pdf is 612 MB. Scribe for Documents takes files up to 500
 MB.”</td>
 <td>Split the document, or save a copy with smaller pictures. Nothing
 was sent.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL-SCRIBE-GONE</td>
 <td>Scribe’s reason; the row says “No longer in your Scribe
 account”</td>
 <td>Press <strong>Remove from List</strong>, and convert the file again
 if you need it.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL-SCRIBE-OFFLINE</td>
 <td>“Reconnecting to Scribe for Documents; your conversion is still
 running there.”</td>
 <td>Nothing, usually. QUILL Studio reconnects by itself without
 uploading again, and says nothing when it is back.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL-SCRIBE-SAVE</td>
 <td>That the download folder is not writable or could not be made</td>
 <td>Free some space or choose another <strong>Download folder</strong>
 in Options, then <strong>Retry</strong>. No more pages are used.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>QUILL-SCRIBE-OFF</td>
 <td>“Scribe for Documents is disabled in Safe Mode.”</td>
 <td>Start QUILL Studio normally. Nothing was queued.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>QUILL-SCRIBE-FAILED</td>
 <td>“Scribe for Documents could not convert Notes.pdf:” and Scribe’s
 reason</td>
@@ -3118,34 +3105,34 @@ nothing anywhere.</p>
 <h3 id="f1-in-the-scribe-windows">F1 in the Scribe windows</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Window</th>
 <th>What F1 tells you</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Convert with Scribe for Documents</td>
 <td>What is sent and where, the formats, the settings, and the pages it
 uses</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Conversions on This Computer</td>
 <td>The jobs, their stages, and every command on a job</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Documents in My Scribe Account</td>
 <td>Your documents and the Trash, and what each button does</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Scribe for Documents Options</td>
 <td>The family’s one set of Scribe choices</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Sign In to Scribe for Documents</td>
 <td>Signing in on Scribe’s own page, in your browser</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Password for Notes.pdf</td>
 <td>A PDF’s password, used once and never saved</td>
 </tr>
@@ -3393,29 +3380,29 @@ private stream.</p>
 <p><strong>Sound quality</strong> offers plain-word presets:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Preset</th>
 <th>Sound</th>
 <th>Upload needed</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Speech: smallest, clear voices</td>
 <td>MP3, 64 kilobits a second, mono</td>
 <td>About 64 kilobits a second</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Talk and music: a good balance</td>
 <td>MP3, 128 kilobits a second, stereo</td>
 <td>About 128 kilobits a second</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Music: best sound</td>
 <td>MP3, 192 kilobits a second, stereo</td>
 <td>About 192 kilobits a second</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Custom: choose everything</td>
 <td>Your choice</td>
 <td>Depends on your choice</td>
@@ -3681,6 +3668,27 @@ time in seconds and opens the resulting still. In a contact sheet
 prepared this session, <strong>Open cited frame</strong> lists numbered
 times and opens the chosen frame at full resolution. F1 provides
 contextual help.</p>
+<h3 id="share-a-reviewed-still-picture">Share a reviewed still
+picture</h3>
+<p>In Screenshot Inspector, Tab to <strong>Save safe picture
+copy</strong> and press Enter. For a cropped image, use <strong>Edit a
+copy</strong>, export the crop, and open that file in Inspector first.
+Enter any black rectangles as percentages of the selected image (left,
+top, width, height), one rectangle per line. Leave the field blank to
+keep all visible pixels. Review the dimensions, rectangle positions and
+preview.</p>
+<p>Tab to <strong>Review or suggest alt text</strong> to write four
+lengths locally. To request suggestions, review the provider, model,
+endpoint, image fingerprint, instructions and optional context before
+approving. Only this prepared PNG, with the rectangles already
+flattened, accompanies those instructions. This option requires a
+billing-enabled API key and may cost extra. Cancel the prompt to
+continue writing offline.</p>
+<p>Copy the reviewed words or save a text file. To include the Short and
+extended descriptions in the PNG, explicitly select <strong>Embed this
+reviewed text in this PNG copy</strong>. Choose a new filename. If the
+filename is taken, reopen the save command and choose another. Escape
+cancels a dialog. The original picture stays available.</p>
 </main>
 </body>
 </html>

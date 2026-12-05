@@ -32,7 +32,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 **ACB Media Schedule.** What is on the ten ACB Media channels this week, Sunday to Saturday, with a heading before each day. Enter tunes in to the highlighted programme's channel; the buttons and the context menu also offer Schedule a Recording, Set a Reminder, Add to the Play Queue and Copy Details. Search narrows the week in place, and the channel box narrows it to one. The schedule is kept on this computer, so it opens with no connection and says how old it is when it does.
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **About This Channel.** A YouTube channel's name, subscriber count and the description it wrote about itself, to read with the arrow keys. Escape closes it.
 
@@ -577,7 +577,7 @@ Control coverage: 350 audited sites (259 helped, 91 named-help).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **About This Episode.** Everything the feed says about one episode -- people, links, chapters, transcripts, funding -- as reviewable, copyable text. What is missing here is missing from the feed, not hidden by Cast.
 
@@ -1130,7 +1130,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Add Bookmark.** A note to keep with the bookmark being added at the current position. The note is what the Bookmarks list shows for this bookmark, and what is read aloud when playback reaches it again.
 
@@ -1247,7 +1247,7 @@ Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 
 **ACX check.** The verdict of measuring this book against Audible's ACX submission window: loudness, true peak, and noise floor, each with its limit, plus plain recommendations for anything failing. Read-only -- Escape closes it and nothing was changed.
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Add a program's sound.** Choose a program that is playing sound to add as a sound source of its own.
 
@@ -1351,7 +1351,7 @@ Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 
 **Screen reader speech.** Confirm putting your screen reader's speech in the recording: everything it says while you record will be in the file.
 
-**Screenshot Inspector.** Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed descriptions or Edit a copy to crop or flatten a redaction. Open the exported file before asking questions about the edited pixels. Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
+**Screenshot Inspector.** Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed descriptions or Edit a copy to crop or flatten a redaction. Open the exported file before asking questions about the edited pixels. Save safe picture copy opens local PNG review. Review or suggest alt text uses the flattened copy. Embedding is optional. Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
 
 **Screenshot editing and evidence.** Edit a copy of your screenshot. Choose a plain-language action and a named area, then Add edit. Undo and Redo preserve the original. Find text to select offers recognized text as an anchor. More options reveals specialist geometry, layers, comparison and evidence exports. Review the edited result before sharing.
 
@@ -1837,7 +1837,7 @@ Control coverage: 5 audited sites (5 helped).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
 
@@ -1896,7 +1896,7 @@ Control coverage: 44 audited sites (44 helped).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Ask.** A conversation about your dictation, on whichever AI is in use: the transcript you last reviewed, or this session's dictated phrases, go with every message, never your voice. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Who said what? and a few more.
 
@@ -2093,7 +2093,7 @@ Control coverage: 114 audited sites (114 helped).
 #### AddLocationDialog (`quill/ui/weather/add_location_dialog.py`)
 
 - `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address, or a forecast zone code (MDZ013). A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
-- `self._search_btn`: Look the typed place up in the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. The search runs in the background; the status line below reports progress.
+- `self._search_btn`: Look the typed place up with the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. Five-digit US ZIPs use a second keyless postal service when OpenStreetMap is empty, times out or fails. The search runs in the background; the status line below reports progress.
 - `self._results_list`: The places that matched your search, each with enough of its state and county to tell same-named towns apart. Arrow to the one you mean; Enter or Add Selected saves it.
 - `self._name`: What Quill Weather should call this place -- Home, Work, Mom's -- in lists, reports, and spoken alerts. Optional: left empty, the place's own name from the search result is used.
 - `self._add_btn`: Save the highlighted place to your locations and close this window. Enabled once the results list has something chosen; the first location you save becomes the primary one.
@@ -2430,7 +2430,7 @@ Control coverage: 128 audited sites (128 helped).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Accessibility Settings.** How the app speaks and looks: announcement verbosity, high contrast, text scale, and reduced motion. Apply puts the settings into effect across the whole window and announces the result.
 
@@ -5072,7 +5072,7 @@ Control coverage: 298 audited sites (298 helped).
 
 **AI Result.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **About QUILL Lite.** What this copy is, and where it keeps your settings and your recovered work. QUILL Lite is a small companion to QUILL for All, not a replacement for it: conversion, comparison, publishing and the rest of QUILL's AI live in QUILL.
 
@@ -5482,7 +5482,6 @@ Control coverage: 298 audited sites (298 helped).
 
 - `self._list`: One sentence for each connection that is set up: how much has been used and whose count it is. A count kept on this computer is called a local count; a service's own number is named as the service's.
 - `manage`: Opens the selected connection's own usage or billing page in your web browser, where its limits and bill are kept.
-- `billing`: Open the selected provider's billing page to review or add credit. QUILL never buys credit or changes billing for you.
 #### CommandApprovalDialog (`quill/ui/project_command_dialog.py`)
 
 - `self.once`: Runs this command now. The next command asks again.
