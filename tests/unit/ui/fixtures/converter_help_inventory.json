@@ -63,6 +63,7 @@
   "quill/ui/converter_dialogs.py::ConverterTextDialog.__init__::wx.Button#2": "helped",
   "quill/ui/converter_dialogs.py::ConverterTextDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/picture_share_review.py::review_frame_copy::wx.Button": "helped",
+  "quill/ui/picture_share_review.py::review_frame_copy::wx.Button#2": "helped",
   "quill/ui/picture_share_review.py::review_frame_copy::wx.TextCtrl": "helped",
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.Button": "helped",
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.Button#2": "helped",
@@ -71,5 +72,8 @@
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.Choice#2": "helped",
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.TextCtrl#2": "helped",
-  "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.TextCtrl#3": "helped"
+  "quill/ui/reviewed_picture_alt.py::PictureAltDialog.__init__::wx.TextCtrl#3": "helped",
+  "quill/ui/reviewed_picture_revision.py::review_revision::wx.Button": "helped",
+  "quill/ui/reviewed_picture_revision.py::review_revision::wx.Button#2": "helped",
+  "quill/ui/reviewed_picture_revision.py::review_revision::wx.TextCtrl": "helped"
 }

@@ -1038,6 +1038,8 @@
   "quill/ui/replace_jobs_windows.py::edit_replace_step::wx.Dialog": "hardened_custom",
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog._save::wx.FileDialog": "native",
   "quill/ui/reviewed_picture_alt.py::PictureAltDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/reviewed_picture_revision.py::review_revision.save_candidate::wx.FileDialog": "native",
+  "quill/ui/reviewed_picture_revision.py::review_revision::wx.Dialog": "hardened_custom",
   "quill/ui/save_conflict_dialog.py::ask_save_conflict::wx.Dialog": "hardened_custom",
   "quill/ui/scribe_app_host.py::AppScribeMixin._scribe_pick::wx.FileDialog": "native",
   "quill/ui/scribe_beacon_place.py::choose_heading::wx.SingleChoiceDialog": "native",
