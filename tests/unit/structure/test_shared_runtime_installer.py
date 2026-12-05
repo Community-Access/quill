@@ -155,7 +155,7 @@ MEDIA_TOOL_DEFINES = {
     "standalone/cast/installer/quill-cast-shared.iss": {"ToolFfmpeg"},
     "standalone/converter/installer/quill-converter.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/studio/installer/quill-audio-studio.iss": {"ToolFfmpeg", "ToolMpv"},
-    "standalone/quilllite/installer/quilllite.iss": {"ToolFfmpeg"},
+    "standalone/quilllite/installer/quilllite.iss": set(),
 }
 
 #: ``quill/apps/<module>.py`` for each of the above, so the two lists cannot
