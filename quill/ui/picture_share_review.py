@@ -87,6 +87,19 @@ def review_frame_copy(parent, host, label, pixels, drafts):
 
         alternatives.Bind(wx.EVT_BUTTON, review_text)
         layout.Add(alternatives)
+        revise = wx.Button(dialog, label="Re&vise this copy with AI...")
+        revise.SetHelpText(
+            "Approve a source-guided edit of this non-sensitive still as a new candidate."
+        )
+
+        def revise_selected(_event):
+            from quill.ui.reviewed_picture_revision import review_revision
+
+            review_revision(dialog, host, label, picture)
+            revise.SetFocus()
+
+        revise.Bind(wx.EVT_BUTTON, revise_selected)
+        layout.Add(revise)
         embed = wx.CheckBox(dialog, label="&Embed this reviewed text in this PNG copy")
         embed.SetHelpText("Off by default. Approve only the text reviewed for this exact picture.")
         layout.Add(embed)

@@ -14,6 +14,12 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+A selected ordinary frame can be revised as a separate candidate. In the
+safe-copy review, choose **Revise this copy with AI**, confirm the picture is
+non-sensitive and review the exact destination, billable model and prompt.
+Compare, save or discard the candidate. Its description needs fresh review.
+
+
 ### Save a reviewed picture copy
 
 From the picture comparison, save the selected frame as a new PNG with

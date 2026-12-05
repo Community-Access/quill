@@ -5440,7 +5440,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 73 audited sites (73 helped).</p>
+<p>Control coverage: 77 audited sites (77 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5646,6 +5646,9 @@ this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
 <p><strong>Windows titled “Review safe picture copy…”.</strong> Review
 the selected pixels and approve optional descriptions.</p>
+<p><strong>Windows titled “Revise this copy with AI…”.</strong> Review
+one non-sensitive frame edit, compare the candidate, or save a new
+PNG.</p>
 <h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
@@ -5786,6 +5789,8 @@ download.</li>
 <ul>
 <li><code>alternatives</code>: Edit four lengths locally, copy or save
 reviewed text, or approve one paid suggestion.</li>
+<li><code>revise</code>: Approve a source-guided edit of this
+non-sensitive still as a new candidate.</li>
 <li><code>embed</code>: Off by default. Approve only the text reviewed
 for this exact picture.</li>
 <li><code>field</code>: Edit locally. Select and copy reviewed text with
@@ -5812,6 +5817,18 @@ explicitly. Decorative images can use empty text.</li>
 <li><code>self.suggest</code>: Review one image request for four drafts.
 A billing-enabled API key is required. Charges are separate from a chat
 subscription.</li>
+</ul>
+<h4 id="module-level-quilluireviewed_picture_revisionpy">(module level)
+(<code>quill/ui/reviewed_picture_revision.py</code>)</h4>
+<ul>
+<li><code>eligible</code>: Private paperwork and sensitive images are
+ineligible.</li>
+<li><code>prompt</code>: Describe a change, such as removing an object
+from the background.</li>
+<li><code>send</code>: Review the service, cost notice and exact
+instructions before sending.</li>
+<li><code>save</code>: Save the generated candidate as a new file,
+without descriptions.</li>
 </ul>
 <h4
 id="auphonicdialog-quilluiconverter_auphonic_dialogpy">AuphonicDialog

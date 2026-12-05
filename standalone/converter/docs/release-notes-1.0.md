@@ -5,6 +5,12 @@ you have.*
 
 ## Development builds after 1.0.0
 
+A selected ordinary frame can be revised as a separate candidate. In the
+safe-copy review, choose **Revise this copy with AI**, confirm the picture is
+non-sensitive and review the exact destination, billable model and prompt.
+Compare, save or discard the candidate. Its description needs fresh review.
+
+
 Select a queued video, choose its output settings and press **Ctrl+Alt+P**.
 Enter the time you want to check. The comparison opens on the converted frame.
 Use the arrow keys to switch pictures, then Tab to their measured properties
