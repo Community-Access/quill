@@ -135,8 +135,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 "&View",
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
-                    ("tray_settings", "System tray preferences...", self.tray.configure),
-                    ("tray_hide", "Minimize to tray", self.tray.hide),
+                    ("tray_settings", "System tray pr&eferences...", self.tray.configure),
+                    ("tray_hide", "&Minimize to tray", self.tray.hide),
                     (
                         "scribe_jobs",
                         "Scribe &conversions on this computer...",
@@ -587,14 +587,14 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
 
 def main():
     from quill.core.net import configure_ssl_trust
-    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     configure_ssl_trust()
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+
     enable_dpi_awareness()
     if should_enable_safe_mode(sys.argv[1:], os.environ):
         os.environ["QUILL_SAFE_MODE"] = "1"
     app = wx.App(False)
-    frame = ScanWindow()
-    frame.tray.launch()
+    ScanWindow().tray.launch()
     app.MainLoop()
     return 0
