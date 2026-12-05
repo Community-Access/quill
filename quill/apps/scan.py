@@ -16,8 +16,8 @@ from quill import get_short_version
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
-from quill.apps.scan_tray import ScanTray
 from quill.apps.scan_scribe import ScanScribeMixin
+from quill.apps.scan_tray import ScanTray
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError, ocr_image
@@ -44,9 +44,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
-        self.settings_path = (
-            Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "scanner.json"
-        )
+        config_dir = Path(wx.StandardPaths.Get().GetUserConfigDir())
+        self.settings_path = config_dir / "QUILL Scan" / "scanner.json"
         self.ocr_path = self.settings_path.with_name("ocr.json")
         self.ocr = Preferences.load(self.ocr_path)
         self.ocr_cancel = None
@@ -588,10 +587,9 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
 
 def main():
     from quill.core.net import configure_ssl_trust
-
-    configure_ssl_trust()
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
+    configure_ssl_trust()
     enable_dpi_awareness()
     if should_enable_safe_mode(sys.argv[1:], os.environ):
         os.environ["QUILL_SAFE_MODE"] = "1"
