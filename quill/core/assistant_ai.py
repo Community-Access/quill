@@ -1210,17 +1210,14 @@ def _post_chat(
     except TimeoutError:
         return None, _FetchError("timeout", _message_for_category("timeout", endpoint=endpoint))
     except json.JSONDecodeError:
-        return None, _FetchError(
-            "bad_response", _message_for_category("bad_response", endpoint=endpoint)
-        )
+        payload = None
     if check_payload is not None and (reason := check_payload(payload)):
         return None, _FetchError("bad_response", reason)
     text = parse_chat_response(provider, payload)
-    if text is None:
-        return None, _FetchError(
-            "bad_response", _message_for_category("bad_response", endpoint=endpoint)
-        )
-    return text, None
+    if text is not None:
+        return text, None
+    reason = _message_for_category("bad_response", endpoint=endpoint)
+    return None, _FetchError("bad_response", reason)
 
 
 def _chat_retry_wait(error: _FetchError, attempt: int, attempts: int) -> float | None:
