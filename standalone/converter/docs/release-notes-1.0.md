@@ -345,6 +345,19 @@ Two downloads. Choose one.
 
 ## Fixes since the July build
 
+- **Mono stays audible at its expected level.** Converting mono audio to Mono,
+  Left or Right no longer loses 6 dB or makes the chosen side silent.
+- **Long fade-outs use far less memory.** When the output length is known, the
+  converter applies a direct fade instead of holding the decoded recording
+  in memory.
+- **Convert File stays responsive.** All Pandoc formats are probed in the
+  background, cached, and never leave the checkbox or focus in a broken
+  state when the probe fails. Validation failures are spoken and brailled.
+- **Damaged remembered settings no longer stop startup.** Infinite or
+  overflowing values are replaced with safe defaults, field by field.
+- **DAISY tracks and Auphonic presets keep their meaning.** Numbered DAISY
+  audio uses natural order, and a remembered preset that is no longer in the
+  account is named before Quill Converter selects the account default.
 - **AIFF output works.** AIFF and AU are written in the byte order those formats
   require; AIFF files from the July build failed.
 - **32-bit WAV is real 32-bit float**, as the Bit depth setting says.

@@ -379,17 +379,27 @@ class AuphonicDialog(wx.Dialog):
             # A failed lookup never falls back to a preset silently.
             self._show_status(f"The account check failed: {error or 'no answer'}")
             return
-        wanted = self._preset_ids[max(0, self._preset.GetSelection())]
+        selected = max(0, self._preset.GetSelection())
+        wanted = self._preset_ids[selected]
+        wanted_label = self._preset.GetString(selected) if wanted else ""
         self._presets = list(presets or [])
         self._fill_presets(self._presets, wanted)
         user = getattr(info, "username", "") or "(no name)"
         credits = float(getattr(info, "credits", 0.0) or 0.0)
         self._account = f"account {user}, {credits:g} credit hours left"
         count = len(self._presets)
-        self._show_status(
+        missing = wanted and wanted not in self._preset_ids
+        status = (
             f"Auphonic account {user}: {credits:g} credit hours left, "
             f"{count} saved preset{'s' if count != 1 else ''} loaded."
         )
+        if missing:
+            label = wanted_label or wanted
+            status += (
+                f" The saved preset {label} was not found; "
+                "your account's default preset is selected."
+            )
+        self._show_status(status)
 
     def _show_status(self, text: str) -> None:
         self._status.SetValue(text)

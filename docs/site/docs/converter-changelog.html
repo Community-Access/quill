@@ -257,6 +257,32 @@ Audio Studio at the same time. The <code>standalone/converter</code>
 folder carries only the launcher, installer, icon and these
 documents.</p>
 <h2 id="unreleased">Unreleased</h2>
+<h3 id="conversion-reliability-and-validation-2026-12-02">Conversion
+reliability and validation (2026-12-02)</h3>
+<ul>
+<li><strong>Mono and left/right audio no longer go quiet by
+accident.</strong> Mono conversion now keeps a one-channel source at its
+expected level, and choosing Left or Right duplicates a mono source
+safely before taking the requested channel.</li>
+<li><strong>Fade-out no longer buffers the whole converted file</strong>
+when its output length is known. The runner uses a direct timed fade;
+this keeps long recordings from consuming the file’s full decoded size
+in memory.</li>
+<li><strong>Damaged Converter settings cannot break startup.</strong>
+Infinite, non-numeric and overflowing values fall back field by field to
+the safe default.</li>
+<li><strong>Show all Pandoc formats no longer freezes Convert
+File.</strong> Pandoc is probed in the background and the result is
+cached. A failed or timed-out probe returns to the standard list,
+unchecks the option, and explains why.</li>
+<li><strong>Convert File validation is spoken and brailled</strong>,
+including missing source files and output folders.</li>
+<li><strong>A missing remembered Auphonic preset is announced.</strong>
+A successful account check now says that the preset was not found and
+that the account default is selected.</li>
+<li><strong>DAISY audio added from Scribe keeps natural reading
+order</strong>, so track 2 follows track 1 rather than track 10.</li>
+</ul>
 <h3
 id="exit-says-how-far-a-conversion-got-and-what-stop-does-2026-11-24">Exit
 says how far a conversion got and what Stop does (2026-11-24)</h3>

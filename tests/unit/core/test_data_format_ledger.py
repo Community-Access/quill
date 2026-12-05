@@ -75,6 +75,17 @@ def test_an_unreadable_ledger_reads_as_empty(tmp_path: Path) -> None:
     assert ledger_mod.read_ledger(tmp_path).formats == {}
 
 
+def test_non_finite_and_overflowing_versions_are_dropped(tmp_path: Path) -> None:
+    path = tmp_path / ledger_mod.LEDGER_NAME
+    path.write_text(
+        '{"formats":{"bad":{"high":Infinity},"also_bad":{"high":1e999},'
+        '"good":{"high":2,"by":"Quill Converter 1.0.0"}}}',
+        encoding="utf-8",
+    )
+    loaded = ledger_mod.read_ledger(tmp_path)
+    assert set(loaded.formats) == {"good"} and loaded.high("good") == 2
+
+
 def test_recording_at_launch_lands_in_the_right_folder(
     quill_data_dir, monkeypatch, tmp_path
 ) -> None:

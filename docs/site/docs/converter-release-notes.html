@@ -594,6 +594,23 @@ and writes nothing to the computer it runs on.</li>
 <hr />
 <h2 id="fixes-since-the-july-build">Fixes since the July build</h2>
 <ul>
+<li><strong>Mono stays audible at its expected level.</strong>
+Converting mono audio to Mono, Left or Right no longer loses 6 dB or
+makes the chosen side silent.</li>
+<li><strong>Long fade-outs use far less memory.</strong> When the output
+length is known, the converter applies a direct fade instead of holding
+the decoded recording in memory.</li>
+<li><strong>Convert File stays responsive.</strong> All Pandoc formats
+are probed in the background, cached, and never leave the checkbox or
+focus in a broken state when the probe fails. Validation failures are
+spoken and brailled.</li>
+<li><strong>Damaged remembered settings no longer stop startup.</strong>
+Infinite or overflowing values are replaced with safe defaults, field by
+field.</li>
+<li><strong>DAISY tracks and Auphonic presets keep their
+meaning.</strong> Numbered DAISY audio uses natural order, and a
+remembered preset that is no longer in the account is named before Quill
+Converter selects the account default.</li>
 <li><strong>AIFF output works.</strong> AIFF and AU are written in the
 byte order those formats require; AIFF files from the July build
 failed.</li>

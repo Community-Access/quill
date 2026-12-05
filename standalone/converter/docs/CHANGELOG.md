@@ -14,6 +14,27 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+### Conversion reliability and validation (2026-12-02)
+
+- **Mono and left/right audio no longer go quiet by accident.** Mono conversion
+  now keeps a one-channel source at its expected level, and choosing Left or
+  Right duplicates a mono source safely before taking the requested channel.
+- **Fade-out no longer buffers the whole converted file** when its output
+  length is known. The runner uses a direct timed fade; this keeps long
+  recordings from consuming the file's full decoded size in memory.
+- **Damaged Converter settings cannot break startup.** Infinite, non-numeric
+  and overflowing values fall back field by field to the safe default.
+- **Show all Pandoc formats no longer freezes Convert File.** Pandoc is
+  probed in the background and the result is cached. A failed or timed-out
+  probe returns to the standard list, unchecks the option, and explains why.
+- **Convert File validation is spoken and brailled**, including missing
+  source files and output folders.
+- **A missing remembered Auphonic preset is announced.** A successful account
+  check now says that the preset was not found and that the account default is
+  selected.
+- **DAISY audio added from Scribe keeps natural reading order**, so track 2
+  follows track 1 rather than track 10.
+
 ### Exit says how far a conversion got and what Stop does (2026-11-24)
 
 Exiting while a batch converts used to ask only "Converting 5 file(s) is still

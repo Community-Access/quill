@@ -61,6 +61,12 @@ AI, if you want it (2026-11-01):
 
 Since build 2:
 
+- **Release-candidate conversion fixes** (2026-12-02). Mono and one-ear
+  channel choices keep mono sound audible at its expected level; fade-out no
+  longer buffers long files unnecessarily; damaged settings fall back safely;
+  Convert File validates in words and probes all Pandoc formats off the UI
+  thread; DAISY tracks use natural order; and a missing remembered Auphonic
+  preset is announced before the account default is used.
 - **Shared-runtime licensing.** Installed editions use the QuillVille Runtime,
   which includes PyMuPDF 1.28.2 under AGPL-3.0 through the shared GLOW
   dependency; Converter does not itself expose GLOW. Its exact source, and
