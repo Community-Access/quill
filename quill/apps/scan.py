@@ -13,6 +13,7 @@ import wx
 import wx.adv
 
 from quill import get_short_version
+from quill.apps.scan_context import ScanContext
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
@@ -32,7 +33,6 @@ from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help, menu_palette
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
-from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -87,6 +87,10 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
+            control.SetHelpText(
+                control.GetHelpText() + " Shift+F10 opens actions. F6 reaches status items."
+            )
+        self.context = ScanContext(self, panel, layout)
         self.tray = ScanTray(self)
         panel.SetSizer(layout)
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
@@ -111,6 +115,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 "&Scan",
                 [
                     ("refresh", "&Refresh scanners\tF4", self.refresh),
+                    ("details", "Scanner source detai&ls...", self.context.details),
+                    ("clear_default", "Clear de&fault scanner", self.context.clear_default),
                     ("default", "Set as &default scanner", self.set_default),
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
@@ -136,6 +142,9 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
                     *self.tray.view_commands(),
+                    ("focus_status", "Focus status items\tF6", self.context.focus_status),
+                    ("copy_text", "Copy &page text", self.context.copy_page_text),
+                    ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
                     (
                         "scribe_jobs",
                         "Scribe &conversions on this computer...",
@@ -205,9 +214,11 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         enabled = {
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
+            "copy_text": bool(self.editor.GetLastPosition()),
+            "clear_default": bool(self.preferred) and not self.busy,
             "refresh": not self.busy,
             "open": not self.busy,
-            "scribe_page": self.current is not None and not self.busy,
+            "scribe_page": self.current_page_scribe_allowed() and not self.busy,
             "scribe_file": not self.busy,
             "scribe_jobs": self.scribe_jobs_started,
             "session": bool(self.pages) and not self.busy,
@@ -230,18 +241,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         for key, value in enabled.items():
             self.commands[key].Enable(value)
         self.scanners.Enable(not self.busy)
-        language = "English" if self.ocr.language == "eng" else self.ocr.language
-        self.status = native_status_text([
-            self.scanners.GetStringSelection() or "No scanner selected",
-            "Flatbed, 300 DPI grayscale",
-            "OCR: Windows" if self.ocr.engine == "Windows OCR" else f"OCR: Tesseract, {language}",
-            self.state,
-            f"Page {self.page_list.GetSelection() + 1} of {len(self.pages)}",
-            "Unsaved work" if self.unsaved else "Ready",
-        ])
-        bar = sync_native_status_bar(self, self.status)
-        if bar:
-            bar.SetHelpText("Press F9 to review scanner, acquisition, recognition and page status.")
+        self.context.refresh()
 
     def select_page(self, index):
         if not (0 <= index < len(self.pages)):

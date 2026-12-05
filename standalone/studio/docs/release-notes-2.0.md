@@ -231,3 +231,5 @@ The drawing was made for the size that actually matters. At 16 by 16 pixels -- t
 ## Development follow-up (source only)
 
 Still-picture inspection and version-bound alternative-text review are in development. AI suggestions require a billing-enabled API key and separate approval. Shared safe-copy metadata integration and Windows screen-reader verification are pending.
+
+In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.

@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
+Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 
 ### Every window, and what it is for
 
@@ -1313,7 +1313,7 @@ Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
 
 **Make a YouTube video from a picture and sound.** Choose a picture and a sound file, the shape of the video, and optionally a slow zoom, a sound wave and chapters from the recording's markers. The sound is used exactly as it is. The video and its YouTube title and description are saved beside the sound.
 
-**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. Make another from text sends the instructions.
+**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. For source-guided changes, enter instructions and choose Revise this copy to review the recipient, picture and cost.
 
 **Picture alternative text.** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
@@ -1761,6 +1761,7 @@ Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
 - `self.description`: What the vision model sees in the picture, from a separate look, not the generator's own claim.
 - `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
 - `self.compare`: Measure pixel differences between the first and selected versions locally.
+- `self.revise`: Preview sending the selected version and edit instructions to your supported image-edit provider. A billing-enabled API key is required.
 - `self.video`: Use the chosen version as the picture of a YouTube video.
 - `self.folder`: Open the folder where the pictures are saved.
 - `close`: Close. The pictures stay saved.
