@@ -44,6 +44,20 @@ def copy_text(text):
     return False
 
 
+def unique_access_keys(labels):
+    """Keep each row's first unclaimed access key; drop a repeat rather than duplicate it."""
+    used, result = set(), []
+    for label in labels:
+        index = label.find("&")
+        letter = label[index + 1].lower() if 0 <= index < len(label) - 1 else ""
+        if letter and letter in used:
+            label = label[:index] + label[index + 1 :]
+        elif letter:
+            used.add(letter)
+        result.append(label)
+    return result
+
+
 def is_context_key(event):
     return (event.GetKeyCode() == wx.WXK_F10 and event.ShiftDown()) or (
         event.GetKeyCode() == wx.WXK_WINDOWS_MENU
@@ -136,7 +150,7 @@ class ScanContext:
         f = self.frame
         return [
             (
-                f.commands[k].GetItemLabelText(),
+                f.commands[k].GetItemLabel(),
                 f.commands[k].IsEnabled(),
                 partial(self.run_command, k),
             )
@@ -150,17 +164,19 @@ class ScanContext:
             self.frame.ProcessCommand(item.GetId())
 
     def available(self, keys):
-        return [(label, action) for label, enabled, action in self.command_rows(keys) if enabled]
+        rows = [(label, action) for label, enabled, action in self.command_rows(keys) if enabled]
+        labels = unique_access_keys([label for label, _action in rows])
+        return [(label, action) for label, (_label, action) in zip(labels, rows, strict=True)]
 
     def editor_rows(self):
         e = self.frame.editor
         return [
-            ("Undo", e.CanUndo(), e.Undo),
-            ("Redo", e.CanRedo(), e.Redo),
-            ("Cut", e.CanCut(), e.Cut),
-            ("Copy", e.CanCopy(), e.Copy),
-            ("Paste", e.IsEditable() and e.CanPaste(), e.Paste),
-            ("Select all", bool(e.GetLastPosition()), e.SelectAll),
+            ("&Undo", e.CanUndo(), e.Undo),
+            ("&Redo", e.CanRedo(), e.Redo),
+            ("Cu&t", e.CanCut(), e.Cut),
+            ("&Copy", e.CanCopy(), e.Copy),
+            ("&Paste", e.IsEditable() and e.CanPaste(), e.Paste),
+            ("Select &all", bool(e.GetLastPosition()), e.SelectAll),
             *self.command_rows(("copy_text", "text", "review")),
         ]
 
@@ -196,7 +212,8 @@ class ScanContext:
         menu = wx.Menu()
         try:
             actions = {}
-            for label, enabled, action in rows:
+            labels = unique_access_keys([label for label, _enabled, _action in rows])
+            for label, (_label, enabled, action) in zip(labels, rows, strict=True):
                 item = menu.Append(wx.ID_ANY, label)
                 item.Enable(enabled)
                 actions[item.GetId()] = action
@@ -205,3 +222,6 @@ class ScanContext:
             menu.Destroy()
         if choice in actions and f.current is page and device == selected_source():
             actions[choice]()
+        elif wx.Window.FindFocus() is not control:
+            # Escape or a dismissed menu returns to the control it was opened from.
+            control.SetFocus()
