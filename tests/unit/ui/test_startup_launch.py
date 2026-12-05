@@ -184,6 +184,8 @@ def test_all_buildable_products_have_a_startup_deferral_path() -> None:
         "weather",
         "social",
         "beacon",
+        "quillgithub",
+        "quillpress",
     }
     root = Path(__file__).resolve().parents[3]
     assert "defer_services(frame, wx" in (root / "quill/apps/beacon/app.py").read_text(
