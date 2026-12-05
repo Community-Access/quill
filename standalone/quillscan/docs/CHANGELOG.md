@@ -2,6 +2,8 @@
 
 ## Unreleased development work
 
+- Added explicitly invoked Scribe for Documents conversion for a selected page image or saved file, with transfer confirmation, shared account handling and a Safe Mode guard.
+
 - Added a standalone native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
 - Added Set as default scanner for the selected USB or LAN flatbed. Refresh and restart restore its device and source identifiers. If unavailable, selection stays empty until you choose another scanner or reconnect.
 - Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.

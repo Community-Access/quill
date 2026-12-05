@@ -27,6 +27,14 @@ The development build uses a fixed grayscale, 300 DPI flatbed profile.
 
 For an image alone, press **Shift+F5**. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
 
+## Convert a document online with Scribe
+
+F5 still recognizes a page on your computer. To request an online conversion, select the page and choose **File > Convert page image with Scribe for Documents**. Save a PNG in a folder you control. Scribe receives that original image, including visible handwriting or signatures. Your corrected editor text is separate. To send corrected text instead, export it with Ctrl+S and choose **File > Convert saved file with Scribe for Documents**.
+
+The confirmation names the selected file or page and Pneuma Solutions. Choose No to stop before contacting the service. If you continue, use the shared QUILL account sign-in when prompted. In the conversion dialog, read **What will be sent**, choose the output formats you need, and choose **Send and Convert**. Cancelling the dialog leaves the document local. Account information and available conversion settings may be retrieved after you choose to continue. Conversion may use Scribe account pages. Check the displayed privacy and retention information before sending a sensitive document.
+
+After submission, **Conversions on This Computer** shows progress, results and available cancellation actions. Reopen it through **View > Scribe conversions on this computer** during this session. Keep the saved source available while a job is pending. A cancellation after sending cannot recall a copy already received by the service. If sign-in or conversion fails, your local scan and edits remain available. In Safe Mode (`--safe-mode`), online conversion is unavailable. No online request starts from scanning, OCR, opening a local session or application startup.
+
 ## Find commands and help
 
 Use Alt to reach the menu bar. **File** saves text or an image and exits. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor and reports status. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
