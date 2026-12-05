@@ -49,7 +49,7 @@ class ScanPageActions:
             self.editor.ChangeValue(page.corrected)
             self.say("Editor text replaced. Original OCR retained.")
 
-    def export_pdf(self):
+    def export_pdf(self, selected=None):
         from threading import Event
 
         from quill.io.scanning.searchable_pdf import export_pdf
@@ -58,7 +58,7 @@ class ScanPageActions:
             return
         if (
             show_message_box(
-                "Run fresh local Tesseract OCR on every working image in document order? "
+                "Run fresh local Tesseract OCR on the chosen working images in order? "
                 "Editor corrections are excluded. OCR can miss text. A page with no recognized "
                 "text stops export. Use Escape to cancel.",
                 "Export searchable PDF",
@@ -74,7 +74,7 @@ class ScanPageActions:
             if show_modal_dialog(dialog, "Export searchable PDF") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        pages = tuple((p.working_source, p.turns) for p in self.pages)
+        pages = tuple((p.working_source, p.turns) for p in (selected or self.pages))
         stop = self.ocr_cancel = Event()
         prefs = self.ocr
         self.busy = True
