@@ -528,6 +528,49 @@ text is image metadata. When publishing, check the destination’s Alt
 Text field and edit it for the context. Keep details hidden by
 redactions out of both descriptions. For formats other than PNG and
 JPEG, copy the description as plain text.</p>
+<h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
+stack of local images</h2>
+<ol type="1">
+<li>Open <strong>Scan &gt; Add local images to Batch Inbox</strong>. In
+the file picker, select single-frame PNG or JPEG images. Scan appends
+them in the order returned by the picker, after any captured pages. Use
+separate imports if you need a precise order. The source files stay in
+place. Scan stores a PNG page in the session; JPEG metadata is not an
+archive of the original.</li>
+<li>Choose <strong>Recognize selected inbox pages</strong> or
+<strong>Recognize all waiting or failed pages</strong>. In the selection
+dialog, use the platform’s multiple-selection keys and confirm the pages
+before starting. Both commands use the configured local OCR engine.
+Completed pages are skipped. For a deliberate second attempt on a
+completed page, use <strong>Recognize current page</strong> and review
+the replacement.</li>
+<li>You can stay in recognized text and read or correct it while the
+worker processes one page at a time. With JAWS or another screen reader,
+use <strong>F9</strong> to request current status. Scan announces the
+batch start and end. Escape stops pending OCR. A running engine call may
+take time to return. Finished pages and your corrections are
+retained.</li>
+<li>Choose <strong>Batch Inbox page review</strong>. Each row identifies
+a page and the available evidence: waiting, ready, empty or sparse OCR,
+uniform pixels, an applied source orientation tag, or an error. Press
+Enter on a row to move to that page and focus its editor. Use
+<strong>Check this page</strong>, working rotation and OCR retry to
+investigate. A rotated tag records how the image was displayed; it
+cannot prove the text is upright. A uniformly lit or sparsely recognized
+page can be intentional. Review never deletes it.</li>
+<li>After the batch ends, use <strong>Ctrl+Shift+S</strong> to save a
+scan session. Reopen with <strong>Ctrl+O</strong> and run the batch
+command to resume waiting or failed pages. Save before closing. An
+interrupted process can lose changes made after the last explicit
+save.</li>
+</ol>
+<p>If an image cannot be imported, Scan identifies it and keeps the
+preceding pages. Select the remaining files again, leaving out the file
+that failed. A document holds up to 500 pages, each up to 40 million
+pixels and 128 MiB, within the session size limit. If OCR fails, check
+the configured engine and language, then retry. Ready means OCR returned
+text; review the output for missing words, clipping and reading
+order.</p>
 </main>
 </body>
 </html>
