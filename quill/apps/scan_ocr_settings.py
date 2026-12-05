@@ -42,7 +42,7 @@ def edit_preferences(parent, prefs):
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL, 6)
         dialog.SetSizerAndFit(layout)
-        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
+        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         engine.SetFocus()
         if show_modal_dialog(dialog, "OCR settings") == wx.ID_OK:
             return Preferences(
