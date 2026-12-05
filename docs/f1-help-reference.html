@@ -289,8 +289,7 @@ computer, so it opens with no connection and says how old it is when it
 does.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About This Channel.</strong> A YouTube channel’s name,
 subscriber count and the description it wrote about itself, to read with
 the arrow keys. Escape closes it.</p>
@@ -1523,8 +1522,7 @@ Read-only.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About This Episode.</strong> Everything the feed says about
 one episode – people, links, chapters, transcripts, funding – as
 reviewable, copyable text. What is missing here is missing from the
@@ -2786,8 +2784,7 @@ move it.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Add Bookmark.</strong> A note to keep with the bookmark being
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
@@ -3044,8 +3041,7 @@ floor, each with its limit, plus plain recommendations for anything
 failing. Read-only – Escape closes it and nothing was changed.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Add a program’s sound.</strong> Choose a program that is
 playing sound to add as a sound source of its own.</p>
 <p><strong>Add a spoken screenshot note.</strong> Start explicitly opens
@@ -4523,8 +4519,7 @@ copy.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Ask.</strong> A conversation about your abbreviations, on
 whichever AI is in use: each abbreviation by name and expansion, most
 used first, goes with every message, and nothing you type in other
@@ -4654,8 +4649,7 @@ Abbreviations.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Ask.</strong> A conversation about your dictation, on
 whichever AI is in use: the transcript you last reviewed, or this
 session’s dictated phrases, go with every message, never your voice.
@@ -5099,10 +5093,11 @@ works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a
 street address, or a forecast zone code (MDZ013). A bare
 latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no
 search. Enter searches; clearing the field clears the results.</li>
-<li><code>self._search_btn</code>: Look the typed place up in the free
+<li><code>self._search_btn</code>: Look the typed place up with the free
 OpenStreetMap search, anywhere in the world, and fill the results list
-with the matching places. The search runs in the background; the status
-line below reports progress.</li>
+with the matching places. Five-digit US ZIPs use a second keyless postal
+service when OpenStreetMap is empty, times out or fails. The search runs
+in the background; the status line below reports progress.</li>
 <li><code>self._results_list</code>: The places that matched your
 search, each with enough of its state and county to tell same-named
 towns apart. Arrow to the one you mean; Enter or Add Selected saves
@@ -5477,7 +5472,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 62 audited sites (62 helped).</p>
+<p>Control coverage: 73 audited sites (73 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5666,6 +5661,8 @@ for the usual ones; Cancel sends nothing. Then the AI’s answer, from the
 queued files’ details only: for each kind of file, yes or no and why,
 and what to choose in Convert to when it will not play. Copy puts the
 answer on the clipboard.</p>
+<p><strong>Windows titled “Alternative text —…”.</strong> Review local
+text for this picture or approve one paid request.</p>
 <p><strong>Windows titled “Chapter Workbench:…”.</strong> Edit the
 chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split
 and merge chapters at the playhead, find them at the pauses, or import
@@ -5679,6 +5676,8 @@ on. Escape returns you to it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
+<p><strong>Windows titled “Review safe picture copy…”.</strong> Review
+the selected pixels and approve optional descriptions.</p>
 <h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
@@ -5766,6 +5765,8 @@ in the output folder. On by default.</li>
 <h4 id="module-level-quillappsconverter_picturepy">(module level)
 (<code>quill/apps/converter_picture.py</code>)</h4>
 <ul>
+<li><code>safe</code>: Review flattened redactions and optionally embed
+approved text in a new PNG.</li>
 <li><code>choice</code>: Use the arrow keys to select the source or the
 encoded picture.</li>
 <li><code>report</code>: Read the measured properties and track losses
@@ -5811,6 +5812,38 @@ are listed.</li>
 <li><code>self._since</code>: Only videos published in this window of
 time. Together with How many, whichever limit is reached first ends the
 download.</li>
+</ul>
+<h4 id="module-level-quilluipicture_share_reviewpy">(module level)
+(<code>quill/ui/picture_share_review.py</code>)</h4>
+<ul>
+<li><code>alternatives</code>: Edit four lengths locally, copy or save
+reviewed text, or approve one paid suggestion.</li>
+<li><code>embed</code>: Off by default. Approve only the text reviewed
+for this exact picture.</li>
+<li><code>field</code>: Edit locally. Select and copy reviewed text with
+Ctrl+A and Ctrl+C.</li>
+</ul>
+<h4 id="picturealtdialog-quilluireviewed_picture_altpy">PictureAltDialog
+(<code>quill/ui/reviewed_picture_alt.py</code>)</h4>
+<ul>
+<li><code>self.purpose</code>: Choose how the picture will be used.
+Decorative pictures can have empty text.</li>
+<li><code>self.context</code>: Optional nearby words help tailor
+suggestions to the intended use.</li>
+<li><code>self.length</code>: Choose one of four lengths. Short is the
+default.</li>
+<li><code>self.proposal</code>: Read the selected AI draft. Copy
+reviewed words into the reviewed text field.</li>
+<li><code>save</code>: Save only the selected reviewed text to a new
+local text file.</li>
+<li><code>close</code>: Close review. Local text stays with this picture
+for the session.</li>
+<li><code>self.text</code>: Edit locally. Text stays with these exact
+picture bytes during this session. Copy and paste reviewed words
+explicitly. Decorative images can use empty text.</li>
+<li><code>self.suggest</code>: Review one image request for four drafts.
+A billing-enabled API key is required. Charges are separate from a chat
+subscription.</li>
 </ul>
 <h4
 id="auphonicdialog-quilluiconverter_auphonic_dialogpy">AuphonicDialog
@@ -5992,8 +6025,7 @@ touched.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Accessibility Settings.</strong> How the app speaks and
 looks: announcement verbosity, high contrast, text scale, and reduced
 motion. Apply puts the settings into effect across the whole window and
@@ -9848,8 +9880,7 @@ Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About QUILL Lite.</strong> What this copy is, and where it
 keeps your settings and your recovered work. QUILL Lite is a small
 companion to QUILL for All, not a replacement for it: conversion,
@@ -10827,9 +10858,6 @@ as the service’s.</li>
 <li><code>manage</code>: Opens the selected connection’s own usage or
 billing page in your web browser, where its limits and bill are
 kept.</li>
-<li><code>billing</code>: Open the selected provider’s billing page to
-review or add credit. QUILL never buys credit or changes billing for
-you.</li>
 </ul>
 <h4
 id="commandapprovaldialog-quilluiproject_command_dialogpy">CommandApprovalDialog

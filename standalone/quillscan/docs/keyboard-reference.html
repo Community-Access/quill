@@ -279,7 +279,8 @@ the selected page.</p>
 </tr>
 <tr>
 <td>F5</td>
-<td>Acquire one page and recognize it using offline Windows OCR.</td>
+<td>Acquire one page and recognize it using the selected local OCR
+engine.</td>
 </tr>
 <tr>
 <td>Shift+F5</td>
@@ -299,15 +300,40 @@ the selected page.</p>
 </tr>
 </tbody>
 </table>
-<p>Use File &gt; Save page image for PNG export. Press Alt+F4 to close
-and follow the prompt to discard temporary pages. Save anything you want
-to keep before closing.</p>
+<p>Use <strong>File &gt; Save original page image</strong> for the
+acquired PNG or <strong>Save working image copy</strong> for the current
+orientation. Press Alt+F4 to close and follow the prompt to discard
+temporary pages. Save anything you want to keep before closing.</p>
+<p>Use the File menu or search the command palette for “Scribe” to start
+an optional online conversion. The confirmation opens before sign-in or
+transfer. Tab through the shared format choices and choose Send and
+Convert, or cancel.</p>
 <h2 id="search-and-help">Search and help</h2>
 <p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
 term, press Down to enter the results, and press Enter to invoke a
 command. Escape returns to the workspace. F1 explains the current
 control. Help also opens the local guide and this reference. Browser
 heading navigation and Ctrl+F work in their HTML editions.</p>
+<h2 id="check-a-page-and-retry-ocr-from-the-keyboard">Check a page and
+retry OCR from the keyboard</h2>
+<ol type="1">
+<li>Tab to the page list and select a page with the arrow keys. Press F1
+for page-list help. Open <strong>Scan &gt; Check this page</strong> to
+read its dimensions, working rotation and OCR result.</li>
+<li>Use the Scan menu or command search to find <strong>Rotate working
+copy left</strong>, <strong>Rotate working copy right</strong> or
+<strong>Rotate working copy 180 degrees</strong>. <strong>Undo working
+rotation</strong> reverses the last change. <strong>Reset working
+orientation</strong> restores the acquired orientation.</li>
+<li>Choose <strong>Recognize current page</strong>. Escape cancels the
+pending recognition result. Choose <strong>Review and replace with retry
+text</strong> to read the result. Choose Yes to replace the selected
+page’s editor text or No to keep it. The original OCR remains in the
+session.</li>
+<li>Press Ctrl+Shift+S to save the session, including the working
+orientation and retry result. Ctrl+S exports the current editor
+text.</li>
+</ol>
 </main>
 </body>
 </html>

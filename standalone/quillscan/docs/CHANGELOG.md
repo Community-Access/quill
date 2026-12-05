@@ -2,6 +2,8 @@
 
 ## Unreleased development work
 
+- Added explicitly invoked Scribe for Documents conversion for a selected page image or saved file, with transfer confirmation, shared account handling and a Safe Mode guard.
+
 - Added a standalone native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
 - Added Set as default scanner for the selected USB or LAN flatbed. Refresh and restart restore its device and source identifiers. If unavailable, selection stays empty until you choose another scanner or reconnect.
 - Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.
@@ -10,3 +12,7 @@
 - Added PageScan project and license credits, Windows x64 dependency qualification and development packaging work.
 - Added a keyboard reference, user guide, development release notes and PRD pointer. Physical scanner, manual screen-reader and release qualification remain open.
 - Added optional local CPU Tesseract OCR, language settings and Get Tesseract. The command verifies the installer and opens interactive Windows setup after confirmation. Captured pages can be retried without rescanning.
+- Added **Check this page** for local image dimensions, working rotation and OCR status. A sparse result or uniformly lit image can prompt review.
+- Added working-copy rotation, undo, reset and separate original and working PNG exports. Retrying OCR preserves the acquired image and original OCR. The editor text changes only when you choose to replace it. Sessions retain the working state and older sessions still open.
+
+- Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.

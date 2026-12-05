@@ -337,3 +337,38 @@ def write_described_copies(results: Iterable[Any], destination: Path) -> CopyOut
             continue
         outcome.written.append(written)
     return outcome
+
+
+def accessibility_packet(short: str, extended: str) -> bytes:
+    """Create accessibility-only IPTC Core XMP for a freshly encoded copy."""
+    fields = []
+    for name, value in (("AltTextAccessibility", short), ("ExtDescrAccessibility", extended)):
+        if value:
+            if len(value.encode()) > 24000 or re.search(
+                r"[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]", value
+            ):
+                raise ValueError(
+                    "Accessibility text contains unsupported characters or is too long."
+                )
+            fields.append(
+                f'<i:{name}><rdf:Alt><rdf:li xml:lang="x-default">{escape(value)}'
+                f"</rdf:li></rdf:Alt></i:{name}>"
+            )
+    if not fields:
+        raise ValueError("Enter accessibility text before approving it.")
+    return (
+        '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
+        'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" '
+        'xmlns:i="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/">'
+        + "".join(fields)
+        + "</rdf:Description></rdf:RDF></x:xmpmeta>"
+    ).encode()
+
+
+def attach_accessibility_packet(clean: bytes, packet: bytes) -> bytes:
+    """Attach freshly approved text to the encoder output without recompressing."""
+    if clean.startswith(_PNG_SIGNATURE):
+        return clean[:33] + _itxt("XML:com.adobe.xmp", packet.decode()) + clean[33:]
+    if clean.startswith(b"\xff\xd8"):
+        return clean[:2] + _segment(0xE1, _XMP_HEADER + packet) + clean[2:]
+    raise ValueError("Choose a PNG or JPEG copy.")
