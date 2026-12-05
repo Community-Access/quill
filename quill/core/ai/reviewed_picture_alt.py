@@ -85,8 +85,8 @@ def parse_drafts(answer: str) -> dict[str, str]:
     return {key: value[key].strip() for key in LENGTHS}
 
 
-def suggest_drafts(pixels: bytes, approval: AltRequest) -> dict[str, str]:
-    """Send the pinned provider one request. Only proposals are returned."""
+def _request_reviewed_text(pixels: bytes, approval: AltRequest, failure_message: str) -> str:
+    """Send the pinned provider one request. Return its complete text response."""
     from quill.core.ai.own_key import OWN_KEY_PROVIDERS
     from quill.core.ai.own_key_providers import needs_key
 
@@ -118,5 +118,15 @@ def suggest_drafts(pixels: bytes, approval: AltRequest) -> dict[str, str]:
         check_payload=incomplete_response,
     )
     if failure or not text:
-        raise ValueError("The provider did not return complete drafts. Reviewed text is retained.")
-    return parse_drafts(text)
+        raise ValueError(failure_message)
+    return text
+
+
+def suggest_drafts(pixels: bytes, approval: AltRequest) -> dict[str, str]:
+    return parse_drafts(
+        _request_reviewed_text(
+            pixels,
+            approval,
+            "The provider did not return complete drafts. Reviewed text is retained.",
+        )
+    )
