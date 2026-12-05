@@ -24,18 +24,18 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the sixth day**, Windows OCR read at the desk. For a letter in another language, QUILLbert showed Santa the optional local Tesseract engine and its language data. Santa could choose it without buying a graphics card.
 
-**On the seventh day**, the paper dragon delivered a drawing without a single word. Shift+F5 kept the page as an image. Even a very clever reader needn’t find a sentence in a picture of a turnip.
+**On the seventh day**, a snow-covered post elf delivered a drawing without a single word. Shift+F5 kept the page as an image. Even a very clever reader needn’t find a sentence in a picture of a turnip.
 
 **On the eighth day**, the elves wanted to share the drawing. **Safe copy to share** let Santa cover the return address and review the resulting picture. He checked the margins for a second address before saving the new copy.
 
 **On the ninth day**, an elf needed a document in another format. **Scribe for Documents** named the selected file and the online service before conversion. Santa could cancel and carry on reading locally.
 
-**On the tenth day**, the paper dragon misplaced the instructions under its tail. F1 explained the focused control. F9 opened the status report. The tail took a little longer.
+**On the tenth day**, the elves misplaced the instructions under a tray of gingerbread. F1 explained the focused control. F9 opened the status report. The gingerbread took a little longer.
 
 **On the eleventh day**, Ctrl+Shift+S put the pages, their working orientations and Santa’s corrections into one scan session. After supper, Ctrl+O brought them back.
 
 **On the twelfth day**, Santa tucked the paper letters into their envelopes. QUILLBee put the [keyboard reference](keyboard-reference.html) beside the [user guide](userguide.html), where the next elf on duty could find them.
 
-From the whole QUILL workshop: happy QUILLScanmas, readable letters and safe travels to Santa, the elves and one very patient paper dragon.
+From the whole QUILL workshop: happy QUILLScanmas, readable letters and safe travels to Santa, QUILLbert, QUILLBee and the whole North Pole crew.
 
 The workshop is describing the Windows x64 development build. Physical scanner, screen-reader and release qualification are still open.
