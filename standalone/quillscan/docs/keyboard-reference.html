@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan keyboard reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -342,6 +337,16 @@ Batch Inbox</strong>, <strong>Recognize selected inbox pages</strong>,
 queue. Enter in page review jumps to the selected editor. F9 reports
 status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O
 reopens it.</p>
+<h2 id="context-actions">Context actions</h2>
+<ul>
+<li><strong>Shift+F10 or Menu key</strong> opens actions for the focused
+scanner, page, text editor or status cell. Escape dismisses a menu.</li>
+<li><strong>F6</strong> enters the status items. Arrow keys move between
+them. Home and End select the first and last. Enter or Space opens the
+cell actions. Escape returns to the previous control.</li>
+<li><strong>F9</strong> reads the whole status. Use <strong>View &gt;
+Copy status</strong> to copy it.</li>
+</ul>
 </main>
 </body>
 </html>

@@ -143,7 +143,8 @@ PURPOSES: dict[str, str] = {
     "Make a picture with AI": (
         "Choose a shape and approve text-only generation with a billing-enabled API key. "
         "Arrow through Versions. Inspect opens the selected picture. Compare measures pixel "
-        "differences from the first version. Make another from text sends the instructions."
+        "differences from the first version. For source-guided changes, enter instructions and "
+        "choose Revise this copy to review the recipient, picture and cost."
     ),
     "Broadcast live": (
         "Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the "

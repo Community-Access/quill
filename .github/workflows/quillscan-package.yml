@@ -40,6 +40,8 @@ jobs:
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
+      - name: Exercise native workspace context menus
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.context_smoke
       - name: Exercise native Scribe consent and simulated conversion
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.scribe_smoke
       - name: Verify no-replace share copy with hard links unavailable

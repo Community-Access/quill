@@ -417,6 +417,23 @@ async function ask(client, item, log) {
   return log;
 }
 
+/**
+ * A push to the default branch: credit each pull request merged by exactly
+ * this commit. Used instead of pull_request_target, which GitHub blocks on
+ * public repositories by default since 2026-12-03; push runs only trusted code
+ * from the default branch and still gets a token that can comment and label.
+ */
+export async function creditPushedMerge(client, payload, config, fullName, log = []) {
+  const sha = payload.after;
+  if (!sha || /^0+$/.test(sha)) return log;
+  const pulls = (await client.pullsForCommit(sha)) || [];
+  for (const pull of pulls) {
+    if (!pull.merged_at || pull.merge_commit_sha !== sha) continue;
+    await creditMergedPull(client, { ...pull, merged: true }, config, fullName, log);
+  }
+  return log;
+}
+
 export async function creditMergedPull(client, pull, config, fullName, log = []) {
   if (!pull.merged) return log;
   if (isBot(pull.user) || isMaintainer(pull.author_association)) return log;
@@ -569,6 +586,7 @@ export function makeClient({ request, paginate }, { owner, repo }) {
       }
     },
     reopen: (n) => request('PATCH /repos/{owner}/{repo}/issues/{issue_number}', { ...base, issue_number: n, state: 'open' }),
+    pullsForCommit: (sha) => request('GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls', { ...base, commit_sha: sha }),
     refDate: async (ref) => {
       const data = await request('GET /repos/{owner}/{repo}/commits/{ref}', { ...base, ref });
       return data.commit.committer.date;
@@ -585,7 +603,9 @@ export function makeClient({ request, paginate }, { owner, repo }) {
  */
 export async function handleEvent({ rule, eventName, payload, client, config, fullName, now = new Date() }) {
   const log = [];
-  if (eventName !== 'schedule' && eventName !== 'pull_request_target' && isBot(payload.sender)) {
+  // A merge is judged by the pull request's author, not by who merged it.
+  const authorJudged = eventName === 'pull_request_target' || eventName === 'push';
+  if (eventName !== 'schedule' && !authorJudged && isBot(payload.sender)) {
     log.push(`skipped: event from bot ${payload.sender && payload.sender.login}`);
     return log;
   }
@@ -609,6 +629,7 @@ export async function handleEvent({ rule, eventName, payload, client, config, fu
     if (eventName === 'pull_request_target' && payload.action === 'closed') {
       return creditMergedPull(client, payload.pull_request, config, fullName, log);
     }
+    if (eventName === 'push') return creditPushedMerge(client, payload, config, fullName, log);
     if (eventName === 'issues' && payload.action === 'closed') return creditClosedReport(client, issue, config, log);
     if (eventName === 'issue_comment' && payload.action === 'created') return recordCreditReply(client, issue, config, log);
     return log;
