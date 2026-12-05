@@ -23,3 +23,7 @@ The Linux wxGTK launcher smoke test exercised two synthetic acquisitions with sy
 These notes describe development work. No public release has been published. Follow the [application packaging issue](https://github.com/Community-Access/quill/issues/3995) for current installed-launch evidence. Native dependency import covers a different step from installed application qualification. Real USB and LAN scans, offline Windows OCR on physical scans, feeder/duplex and cancellation hardware, manual assistive technology and clean Windows release qualification remain open. Exports include original and working PNGs, edited text, and reviewed PNG or JPEG share copies. Searchable PDF, batch exports, automatic crash recovery are outside this slice.
 
 - Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.
+
+## Recognition and document conversion
+
+Windows OCR and optional local Tesseract recognize pages on this computer. Scribe is a separately invoked online document conversion service. Selected-page online OCR is still in development. The revised keyboard guide explains how to keep corrected text when retrying local recognition.
