@@ -18,6 +18,7 @@ from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_scribe import ScanScribeMixin
+from quill.apps.scan_tray import ScanTray
 from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError, ocr_image
@@ -43,9 +44,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
-        self.settings_path = (
-            Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "scanner.json"
-        )
+        config_dir = Path(wx.StandardPaths.Get().GetUserConfigDir())
+        self.settings_path = config_dir / "QUILL Scan" / "scanner.json"
         self.ocr_path = self.settings_path.with_name("ocr.json")
         self.ocr = Preferences.load(self.ocr_path)
         self.ocr_cancel = None
@@ -87,11 +87,11 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
-        for control in (self.scanners, self.page_list, self.editor):
             control.SetHelpText(
                 control.GetHelpText() + " Shift+F10 opens actions. F6 reaches status items."
             )
         self.context = ScanContext(self, panel, layout)
+        self.tray = ScanTray(self)
         panel.SetSizer(layout)
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
@@ -141,6 +141,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 "&View",
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
+                    *self.tray.view_commands(),
                     ("focus_status", "Focus status items\tF6", self.context.focus_status),
                     ("copy_text", "Copy &page text", self.context.copy_page_text),
                     ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
@@ -576,6 +577,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         self.closed = True
+        self.tray.dispose()
         if self.__dict__.get("_scribe_host") is not None:
             self._scribe().shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
@@ -593,7 +595,6 @@ def main():
     if should_enable_safe_mode(sys.argv[1:], os.environ):
         os.environ["QUILL_SAFE_MODE"] = "1"
     app = wx.App(False)
-    frame = ScanWindow()
-    frame.Show()
+    ScanWindow().tray.launch()
     app.MainLoop()
     return 0

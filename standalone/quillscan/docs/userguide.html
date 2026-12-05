@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan user guide</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -553,6 +548,29 @@ text is image metadata. When publishing, check the destination’s Alt
 Text field and edit it for the context. Keep details hidden by
 redactions out of both descriptions. For formats other than PNG and
 JPEG, copy the description as plain text.</p>
+<h2 id="keep-scan-in-the-windows-notification-area">Keep Scan in the
+Windows notification area</h2>
+<p>Open <strong>View &gt; System tray preferences</strong>. Both options
+start off. Use the arrow keys and Space to select either option
+independently, then confirm. <strong>Minimize to system tray</strong>
+changes what happens when you minimize the window. <strong>Start QUILL
+Scan in the system tray</strong> applies when you launch Scan yourself.
+Windows sign-in startup is a separate setting. For a one-time move, use
+<strong>View &gt; Minimize to tray</strong>.</p>
+<p>Press <strong>Windows+B</strong> to reach the notification area. Use
+the arrows to find <strong>QUILL Scan</strong>; open the hidden-icons
+area if necessary. Open the icon’s context menu with the Applications
+key or Shift+F10 and choose <strong>Open QUILL Scan</strong>. A single
+or double left activation also restores the existing window. The icon
+reports only Ready or Busy. Scanning or OCR already in progress can
+finish while the window is hidden.</p>
+<p>In the tray menu you can refresh scanners, start an available scan,
+stop an active operation, read status, change tray preferences, open
+help or exit. Opening the icon restores your workspace without starting
+acquisition. Exit uses the same unsaved-work confirmation as the main
+window. If the notification area cannot accept the icon, Scan shows its
+window and reports the problem. With a screen reader, use F9 there to
+review status.</p>
 </main>
 </body>
 </html>
