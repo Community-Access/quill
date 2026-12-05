@@ -27,6 +27,7 @@ def stage(output: Path) -> None:
             "prismatoid",
             "truststore",
             "comtypes",
+            "websockets",
         } and not (key.startswith("winrt-")):
             continue
         links = []
