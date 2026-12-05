@@ -1,7 +1,8 @@
 """The GitHub Workbench Mode table (quill/core/github/workbench_menu.py).
 
-One table for both editors: its shape, QUILL Lite's subset, the letters, the keys,
-and how QUILL Lite's bar is arranged for each mode.
+The table's shape, the letters and the keys. QUILL Lite used to build a subset of
+it; #3986 took GitHub out of QUILL Lite, so what is pinned for Lite now is that
+none of it came back.
 """
 
 from __future__ import annotations
@@ -11,7 +12,6 @@ import collections
 from quill.core.github import workbench_menu as table
 from quill.core.keymap import DEFAULT_KEYMAP
 from quill.core.lite.commands import COMMANDS
-from quill.core.lite.parity import COMMAND_EQUIVALENTS
 
 
 def _letter(label: str) -> str:
@@ -66,14 +66,6 @@ def test_the_first_row_is_the_way_out() -> None:
     assert first.lite_handler == table.TOGGLE_LITE_HANDLER
 
 
-def test_quill_lite_is_a_subset_of_quill_and_never_ahead() -> None:
-    quill_ids = set(table.command_ids())
-    for row in table._walk(table.LITE_GITHUB_MENU):
-        assert row.command_id in quill_ids
-        # The parity table says the same thing the table does.
-        assert COMMAND_EQUIVALENTS[row.lite_handler] == row.command_id, row
-
-
 def test_every_command_id_is_in_quills_keymap_and_has_no_chord() -> None:
     for command_id in (
         *table.command_ids(),
@@ -87,11 +79,10 @@ def test_every_command_id_is_in_quills_keymap_and_has_no_chord() -> None:
         assert DEFAULT_KEYMAP.get(command_id, "") == "", command_id
 
 
-def test_every_quill_lite_handler_is_a_row_in_its_table_with_no_key() -> None:
-    handlers = {row[3]: row for row in COMMANDS}
-    for handler in table.lite_handlers():
-        assert handler in handlers, handler
-        assert handlers[handler][2] == "", handler
+def test_quill_lite_has_no_github_rows() -> None:
+    lite = {row[3] for row in COMMANDS}
+    assert sorted(lite & set(table.lite_handlers())) == []
+    assert table.TOGGLE_LITE_HANDLER not in lite
 
 
 def test_every_moved_row_has_a_normal_home_and_every_new_one_is_listed() -> None:
@@ -179,37 +170,6 @@ def _resolved() -> list[tuple[str, str, str, str, str]]:
     from quill.core.lite.keymap import resolved_commands
 
     return list(resolved_commands(lambda _area: True, {}))
-
-
-def test_lite_normal_mode_has_no_github_menu_and_keeps_file_rows() -> None:
-    rows = table.lite_arrange(_resolved(), workbench=False)
-    assert all(row[0] != table.GITHUB_MENU_TITLE for row in rows)
-    file_handlers = {row[3] for row in rows if row[0] == "&File"}
-    assert set(table.LITE_NORMAL_HANDLERS) <= file_handlers
-
-
-def test_lite_workbench_mode_moves_rows_after_tools_and_keeps_every_key() -> None:
-    before = _resolved()
-    rows = table.lite_arrange(before, workbench=True, repository="octo/cat")
-    tops: list[str] = []
-    for row in rows:
-        top = row[0].split("|", 1)[0]
-        if top not in tops:
-            tops.append(top)
-    assert tops.index("&GitHub") == tops.index("&Tools") + 1
-    github = [row for row in rows if row[0] == "&GitHub"]
-    assert github[0] == ("&GitHub", "Repository: octo/cat", "", "", "readout")
-    assert github[1][3] == table.TOGGLE_LITE_HANDLER
-    # Moved, never duplicated: a moved row is in GitHub and nowhere else.
-    for handler in table.LITE_NORMAL_HANDLERS:
-        assert [row[0] for row in rows if row[3] == handler] == ["&GitHub"]
-    # One chord, one command, in both modes.
-    keys_before = {row[3]: row[2] for row in before if row[2]}
-    keys_after = {row[3]: row[2] for row in rows if row[2]}
-    assert keys_before == keys_after
-    labels = [row[1] for row in github if row[4] == ""]
-    letters = [_letter(label) for label in labels]
-    assert len(letters) == len(set(letters)), labels
 
 
 def test_lite_workbench_mode_with_github_switched_off_is_normal_mode() -> None:
