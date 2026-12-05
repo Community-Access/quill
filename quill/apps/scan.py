@@ -12,7 +12,8 @@ from threading import Event
 import wx
 import wx.adv
 
-from quill import get_short_version
+from quill.apps.scan_about import show_about
+from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
@@ -20,7 +21,6 @@ from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_tray import ScanTray
-from quill.apps.scan_version import VERSION
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
@@ -31,11 +31,13 @@ from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help, menu_palette
-from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
+class ScanWindow(
+    BookCommands, ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame
+):
     def __init__(self):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
@@ -71,7 +73,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
             "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
-            "Open Batch Inbox page review for OCR states."
+            "Open Batch Inbox page review for OCR states. Ctrl+F searches all page editors."
             " File > Safe copy to share reviews redactions and optional accessibility text."
         )
         self.page_list.Bind(
@@ -122,6 +124,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
                     ("ocr", "&OCR settings...", self.configure_ocr),
                     *self.inbox_commands(),
+                    *self.book_commands(),
                     ("check", "Chec&k this page...", self.check_page),
                     ("left", "Rotate working copy left", lambda: self.turn_page("left")),
                     ("right", "Rotate working copy right", lambda: self.turn_page("right")),
@@ -165,7 +168,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
                     ("guide", "Open &user guide...\tCtrl+F1", lambda: self.open_doc("userguide")),
                     ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
                     ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
-                    ("about", "&About QUILL Scan...", self.about),
+                    ("about", "&About QUILL Scan...", lambda: show_about(self)),
                 ],
             ),
         ]:
@@ -214,6 +217,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),
+            **self.book_states(selected),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
             "copy_text": bool(self.editor.GetLastPosition()),
@@ -325,7 +329,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
             == wx.YES
         )
 
-    def scan(self, recognize):
+    def scan(self, recognize, book=False):
         index = self.scanners.GetSelection()
         if self.busy or index == wx.NOT_FOUND:
             return
@@ -334,7 +338,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
         try:
             self.handle = start_flatbed(
                 *self.devices[index][1:],
-                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize),
+                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize, book),
             )
         except Exception:
             self.finish("Could not start scanning. Refresh scanners and try again.")
@@ -365,7 +369,7 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
         self.busy = False
         self.say(message)
 
-    def acquired(self, page, issue, recognize):
+    def acquired(self, page, issue, recognize, book=False):
         if self.closed:
             return
         self.handle = None
@@ -391,16 +395,19 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
             if not recognize or issue:
                 self.finish((issue + " Page retained.").strip() if issue else "Page image ready.")
                 return
-            self.recognize_page(record)
+            self.recognize_page(record, book=book)
 
         self.worker(spool, saved)
 
-    def recognize_page(self, record, retry=False):
+    def recognize_page(self, record, retry=False, book=False):
         self.busy = True
         stop = self.ocr_cancel = Event()
         prefs, turns = self.ocr, record.turns
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
-        self.say(f"Recognizing page {number} with {prefs.engine}. Escape cancels.")
+        self.say(
+            ("Page stored. Safe to turn the book page. " if book else "")
+            + f"Recognizing page {number} with {prefs.engine}. Escape cancels."
+        )
 
         def recognized(result):
             if self.ocr_cancel is not stop:
@@ -508,58 +515,6 @@ class ScanWindow(ScanInbox, ScanPageActions, ScanScribeMixin, GetTesseractMixin,
             self.finish("Session saved." if saving else "Session opened.")
 
         self.worker(task, complete)
-
-    def about(self):
-        with wx.Dialog(self, title="About QUILL Scan") as dialog:
-            layout = wx.BoxSizer(wx.VERTICAL)
-            layout.Add(
-                wx.StaticText(
-                    dialog,
-                    label=(
-                        f"QUILL Scan {VERSION} development build\nQUILL {get_short_version()}"
-                        "\nCopyright 2026 Jeff Bishop\nScanning by Pneuma Solutions PageScan."
-                    ),
-                ),
-                0,
-                wx.ALL,
-                10,
-            )
-            links = [
-                (
-                    "Tesseract OCR and Apache 2.0 license",
-                    "https://github.com/tesseract-ocr/tesseract",
-                ),
-                ("QUILL project and support", "https://github.com/Community-Access/quill"),
-                (
-                    "Pneuma Solutions PageScan project",
-                    "https://github.com/PneumaSolutions/pagescan",
-                ),
-                (
-                    "PageScan MIT license",
-                    "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/LICENSE",
-                ),
-                (
-                    "PageScan third-party licenses",
-                    "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/THIRD-PARTY-LICENSES.html",
-                ),
-            ]
-            links.extend([
-                ("Python runtime and license", "https://docs.python.org/3/license.html"),
-                ("wxPython native controls and license", "https://wxpython.org/pages/license/"),
-            ])
-            notices = Path(sys.executable).parent / "licenses" / "index.html"
-            if getattr(sys, "frozen", False) and notices.is_file():
-                links.insert(
-                    0, ("Read installed open-source license notices offline", notices.as_uri())
-                )
-            for label, url in links:
-                link = wx.adv.HyperlinkCtrl(dialog, wx.ID_ANY, label, url)
-                link.SetHelpText("Press Enter to open " + label + " in your browser.")
-                layout.Add(link, 0, wx.ALL, 5)
-            layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 5)
-            dialog.SetSizerAndFit(layout)
-            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
-            show_modal_dialog(dialog, "About QUILL Scan")
 
     def close(self, event):
         if self.busy and event.CanVeto():

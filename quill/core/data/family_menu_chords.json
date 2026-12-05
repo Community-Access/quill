@@ -929,6 +929,8 @@
   ["a QuillVille app", "apps/scan.py Save text...", "Ctrl+S"],
   ["a QuillVille app", "apps/scan.py Scan without OCR", "Shift+F5"],
   ["a QuillVille app", "apps/scan.py Stop scan", "Esc"],
+  ["a QuillVille app", "apps/scan_book.py Find in all pages...", "Ctrl+F"],
+  ["a QuillVille app", "apps/scan_book.py Scan next book page", "F8"],
   ["a QuillVille app", "core/recent_documents.py numbered row", "Alt+Shift+1"],
   ["a QuillVille app", "core/recent_documents.py numbered row", "Alt+Shift+2"],
   ["a QuillVille app", "core/recent_documents.py numbered row", "Alt+Shift+3"],
