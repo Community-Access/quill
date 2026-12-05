@@ -19,6 +19,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 
 Use **File > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
 
+Use the File menu or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
+
 ## Search and help
 
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
@@ -30,3 +32,17 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 2. Use the Scan menu or command search to find **Rotate working copy left**, **Rotate working copy right** or **Rotate working copy 180 degrees**. **Undo working rotation** reverses the last change. **Reset working orientation** restores the acquired orientation.
 3. Choose **Recognize current page**. Escape cancels the pending recognition result. Choose **Review and replace with retry text** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
 4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
+
+## Batch Inbox
+
+Open the Scan menu or command palette for **Add local images to Batch Inbox**, **Recognize selected inbox pages**, **Recognize all waiting or failed pages**, and **Batch Inbox page review**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
+
+## Windows notification area
+
+Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL Scan among the notification icons. Press the Applications key or Shift+F10 and choose **Open QUILL Scan** to return. **View > System tray preferences** controls minimize and launch behavior independently.
+
+## Context actions
+
+- **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
+- **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
+- **F9** reads the whole status. Use **View > Copy status** to copy it.

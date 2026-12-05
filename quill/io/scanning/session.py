@@ -30,6 +30,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "attempted": p.attempted,
             "problem": p.problem,
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
+            "import_evidence": p.import_evidence,
         }
         for p in pages
     ]
@@ -126,6 +127,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or (candidate is not None and not isinstance(candidate, str))
                 or type(attempted) is not bool
                 or not isinstance(problem, str)
+                or not isinstance(row.get("import_evidence", ""), str)
             ):
                 raise ValueError("Invalid working page metadata")
             accessibility = row.get("accessibility", ["", "", ""])
@@ -147,7 +149,10 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     candidate,
                     attempted,
                     problem,
-                    *accessibility,
+                    alt_short=accessibility[0],
+                    alt_extended=accessibility[1],
+                    alt_version=accessibility[2],
+                    import_evidence=row.get("import_evidence", ""),
                 )
             )
         return pages, current

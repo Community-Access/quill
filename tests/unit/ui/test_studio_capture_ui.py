@@ -100,8 +100,9 @@ def parent(wx_session_app):
 
 @pytest.fixture
 def connected(monkeypatch):
-    from quill.core.ai import model_manager
+    from quill.core.ai import model_manager, own_key
 
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: True)
     monkeypatch.setattr(model_manager, "load_ai_enabled", lambda: True)
 
 
@@ -111,6 +112,7 @@ def chat(parent, capture):
 
     def make(**kwargs):
         host = Host(parent, **kwargs)
+        host.service.connection_in_use = "own_key"
         dialog = ScreenshotChatDialog(host, capture)
         created.append(dialog)
         return host, dialog
@@ -173,10 +175,7 @@ def test_declining_the_picture_consent_sends_nothing(chat, connected):
     host, dialog = chat()
     dialog.send(local=False)
     assert not host._task_manager.jobs and not host.service.sent
-    assert any(
-        m.startswith("Pictures you ask about in QUILL Studio go to OpenAI on your ChatGPT plan")
-        for m in host.messages
-    )
+    assert any(m.startswith("Pictures you ask about in QUILL Studio go to") for m in host.messages)
 
 
 def test_a_connection_that_cannot_see_is_offered_the_switch_and_sends_nothing(
@@ -190,7 +189,7 @@ def test_a_connection_that_cannot_see_is_offered_the_switch_and_sends_nothing(
     )
     host._announce = offered.append
     dialog.send(local=False)
-    assert offered == ["Pictures need a connection that can see."]
+    assert any("billing-enabled API key" in message for message in offered)
     assert not host._task_manager.jobs and not host.service.sent
 
 
@@ -199,7 +198,7 @@ def test_chat_keeps_same_artifact_custom_prompt_and_followup(chat, capture, conn
     dialog.prompt.ChangeValue("Focus on the error dialog.")
     dialog.question.ChangeValue("What is clipped?")
     dialog.send(local=False)
-    assert any("Send this complete screenshot to My ChatGPT plan" in m for m in host.messages)
+    assert any(capture.sha256 in m and "What is clipped?" in m for m in host.messages)
     host._task_manager.run(0)
     data, prompt, requires = host.service.sent[0]
     assert requires == ("text", "pictures")
@@ -208,7 +207,7 @@ def test_chat_keeps_same_artifact_custom_prompt_and_followup(chat, capture, conn
     assert data  # the fitted copy of the very screenshot that was verified
     assert "Focus on the error dialog" in prompt and "What is clipped?" in prompt
     assert "Possible overlay" in dialog.transcript.GetValue()
-    assert "AI (My ChatGPT plan, vision-model)" in dialog.transcript.GetValue()
+    assert "AI (My own key, vision-model)" in dialog.transcript.GetValue()
     dialog.question.ChangeValue("Where is it?")
     dialog.send(local=False)
     host._task_manager.run(1)
@@ -264,11 +263,11 @@ def test_auto_ai_requires_separate_explicit_consent(chat, connected, monkeypatch
     dialog._set_automatic(None)
     assert saved[-1]["auto_ai_enabled"] is True
     assert saved[-1]["approved_connection"] == {
-        "provider": "chatgpt",
-        "host": "OpenAI on your ChatGPT plan",
+        "provider": "own_key",
+        "host": host._studio_picture_route().host,
         "model": "vision-model",
     }
-    assert any("Connection: My ChatGPT plan" in m for m in host.messages)
+    assert any("Connection: My own key" in m for m in host.messages)
     assert not host._task_manager.jobs
 
 

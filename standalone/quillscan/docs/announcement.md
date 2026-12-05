@@ -7,3 +7,5 @@ If a scan comes in sideways, you can now select it and choose **Check this page*
 The development build uses Pneuma Solutions PageScan for acquisition and QUILL's local Windows OCR integration for recognition. Early tests have exercised the editor with simulated pages and verified the native PageScan dependency on Windows x64. Physical scanner coverage, screen-reader testing and application packaging are still being qualified. We will share availability and supported configurations after those checks.
 
 This is a review draft. It has not been published.
+
+The Batch Inbox development workflow adds local PNG/JPEG pages and recognizes selected or all waiting and failed pages. Readers can keep editing while recognition runs and inspect page-specific evidence afterward. Issue [#4040](https://github.com/Community-Access/quill/issues/4040) tracks subsequent book, feeder, assembly and searchable PDF work. Manual scanner and assistive-technology verification remains pending.

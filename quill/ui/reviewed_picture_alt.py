@@ -124,30 +124,28 @@ class PictureAltDialog(wx.Dialog):
             self.proposal.ChangeValue("Decorative use: leave the alternative text empty.")
             self.proposal.SetFocus()
             return
-        from quill.core.ai.own_key import has_own_key, provider_name
-        from quill.core.ai.own_key_providers import host_for, needs_key
+        from quill.core.ai.own_key import provider_name
+        from quill.core.ai.reviewed_page_inspection import eligible_picture_route
 
         if self.host._safe_mode or not self.host._ai_switched_on():
             self.host._announce("Image suggestions are unavailable in Safe Mode or when AI is off.")
             return
-        service = self.host._ai_service()
 
         def current_route():
-            if service.connection_in_use != "own_key" or not service.can_do("pictures"):
-                return None
-            provider = service.own_key_provider
-            if not provider or not needs_key(provider) or not has_own_key(provider):
-                return None
-            return provider, host_for(provider), service.connection_model("own_key")
+            return eligible_picture_route(
+                self.host._ai_service(),
+                safe_mode=self.host._safe_mode,
+                ai_enabled=self.host._ai_switched_on(),
+            )
 
         route = current_route()
-        if not route or not route[2]:
+        if route is None:
             self.host._announce(
                 "Choose a picture-capable model under My own key and configure "
                 "a billing-enabled API key. Manual review is available offline."
             )
             return
-        provider, endpoint, model = route
+        provider, endpoint, model = route.provider, route.host, route.model
         prompt = alt_prompt(self.purpose.GetStringSelection(), self.context.GetValue())
         picture = self.picture
         approval = AltRequest(provider, endpoint, model, picture.version, prompt)
