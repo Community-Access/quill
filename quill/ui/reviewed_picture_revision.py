@@ -5,6 +5,7 @@ from pathlib import Path
 
 import wx
 
+from quill.core.ai.model_manager import load_ai_enabled
 from quill.core.ai.reviewed_picture_revision import RevisionApproval, revise_picture, revision_route
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids
@@ -18,7 +19,7 @@ def review_revision(parent, host, label, picture):
         return revision_route(
             own_key_provider(host),
             safe_mode=host._safe_mode,
-            ai_enabled=host._ai_switched_on(),
+            ai_enabled=load_ai_enabled(),
         )
 
     route = current_route()
