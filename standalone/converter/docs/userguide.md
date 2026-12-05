@@ -388,7 +388,11 @@ A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 The comparison runs locally without a key. It supports video re-encoding.
 Audio-only output, container-only copy and external processing modes cannot
 supply this preview. A track is called described audio when its metadata marks
-it that way. The media queue accepts audio and video. In **Save safe copy of selected frame**, choose **Review or suggest alt text**.
+it that way. The media queue accepts audio and video.
+
+#### Write a description for the selected version
+
+In **Save safe copy of selected frame**, choose **Review or suggest alt text**.
 Choose a purpose and optionally enter nearby context. Short is the default.
 Use the length list to edit Concise, Short, Medium or Long / extended description.
 For decorative use you can explicitly leave text empty. Copy reviewed words
@@ -401,6 +405,17 @@ separate API billing. Approving sends the reviewed PNG pixels and those
 instructions once. Incomplete answers leave your reviewed words intact.
 Copy any wanted proposal into the reviewed field yourself. On return, the
 short and extended fields are available for optional embedding in this PNG.
+
+If the approval dialog names an unexpected service or model, choose **No**.
+You can still type or copy text. If a request fails or returns incomplete
+drafts, your reviewed words stay in their fields. Choosing **Suggest alt text**
+again starts a new approval and may incur another charge. Safe Mode keeps
+suggestions off. To keep words beyond this review session, save a text file
+or explicitly embed the reviewed description before closing.
+
+If a destination already exists, choose another filename. To check another
+set of redactions, go back and review the new version before attaching its
+text. Press **F1** for help with the focused control.
 
 
 ### What you learned, and where to go next
