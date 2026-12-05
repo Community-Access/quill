@@ -289,8 +289,7 @@ computer, so it opens with no connection and says how old it is when it
 does.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About This Channel.</strong> A YouTube channel’s name,
 subscriber count and the description it wrote about itself, to read with
 the arrow keys. Escape closes it.</p>
@@ -1523,8 +1522,7 @@ Read-only.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About This Episode.</strong> Everything the feed says about
 one episode – people, links, chapters, transcripts, funding – as
 reviewable, copyable text. What is missing here is missing from the
@@ -2786,8 +2784,7 @@ move it.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Add Bookmark.</strong> A note to keep with the bookmark being
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
@@ -3034,7 +3031,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 315 audited sites (11 help-elsewhere, 304
+<p>Control coverage: 326 audited sites (11 help-elsewhere, 315
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3044,8 +3041,7 @@ floor, each with its limit, plus plain recommendations for anything
 failing. Read-only – Escape closes it and nothing was changed.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Add a program’s sound.</strong> Choose a program that is
 playing sound to add as a sound source of its own.</p>
 <p><strong>Add a spoken screenshot note.</strong> Start explicitly opens
@@ -3181,6 +3177,8 @@ treated as a whole show: name it, describe it, say where the audio will
 live online, and give any episode its own title or description. Write
 feed.rss builds the feed with every episode; everything here is local
 files – uploading is your server’s business.</p>
+<p><strong>Inspect video frame.</strong> Enter a time in seconds. Studio
+extracts one video frame and opens it in Inspector.</p>
 <p><strong>Live broadcast.</strong> The show on air: its status, the
 now-playing title, Mute everything public (listeners hear silence at
 once) and Stop broadcasting. Closing this window hides it.</p>
@@ -3189,11 +3187,16 @@ Choose a picture and a sound file, the shape of the video, and
 optionally a slow zoom, a sound wave and chapters from the recording’s
 markers. The sound is used exactly as it is. The video and its YouTube
 title and description are saved beside the sound.</p>
-<p><strong>Make a picture with AI.</strong> Describe the picture you
-want, choose its shape and press Make the picture. Then ask for changes
-in words and press it again; every version is kept with a description
-from a separate look by your vision model. Every request is approved
-first.</p>
+<p><strong>Make a picture with AI.</strong> Choose a shape and approve
+text-only generation with a billing-enabled API key. Arrow through
+Versions. Inspect opens the selected picture. Compare measures pixel
+differences from the first version. Make another from text sends the
+instructions.</p>
+<p><strong>Picture alternative text.</strong> Choose purpose, optional
+context and length. Short is the default. Type reviewed text locally or
+request an AI draft with a billing-enabled API key. Use Ctrl+A and
+Ctrl+C in a text field to copy. Each length stays with these picture
+bytes for this session.</p>
 <p><strong>Play Queue.</strong> The books lined up to play in order. Add
 a book, jump to the next one, remove or clear entries – Delete on the
 list removes the highlighted row. The current book is marked in words,
@@ -3260,6 +3263,8 @@ Discard deletes its recorded pieces after asking; Skip leaves it for
 later.</p>
 <p><strong>Rename.</strong> The document’s new title in your Scribe
 account.</p>
+<p><strong>Review temporary screenshot.</strong> Choose Discard, Keep or
+Retake after reviewing the temporary desktop screenshot.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
 Beacon place should point: the start, or one of its headings. The place
 remembers the Scribe document, so Beacon can download it again if the
@@ -3270,10 +3275,13 @@ while you are live.</p>
 <p><strong>Screen reader speech.</strong> Confirm putting your screen
 reader’s speech in the recording: everything it says while you record
 will be in the file.</p>
-<p><strong>Screenshot Inspector.</strong> Review the saved screenshot’s
-file evidence, read text locally, or explicitly send it to your
-configured AI provider. File checks prove decode and integrity;
-observations do not prove privacy or visual correctness.</p>
+<p><strong>Screenshot Inspector.</strong> Open picture in Inspector
+accepts a single still. Choose Suggest alt text for reviewed
+descriptions or Edit a copy to crop or flatten a redaction. Open the
+exported file before asking questions about the edited pixels. Review
+the saved screenshot’s file evidence, read text locally, or explicitly
+send it to your configured AI provider. File checks prove decode and
+integrity; observations do not prove privacy or visual correctness.</p>
 <p><strong>Screenshot editing and evidence.</strong> Edit a copy of your
 screenshot. Choose a plain-language action and a named area, then Add
 edit. Undo and Redo preserve the original. Find text to select offers
@@ -3335,6 +3343,11 @@ deleted when this window closes.</p>
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
 off again in Tools, Customize Features.</p>
+<p><strong>Windows titled “Alternative text — …”.</strong> Choose
+purpose, optional context and length. Short is the default. Type
+reviewed text locally or request an AI draft with a billing-enabled API
+key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays
+with these picture bytes for this session.</p>
 <p><strong>Windows titled “Chapter Workbench:…”.</strong> One audiobook
 or any recording – a lecture, a meeting – open for surgery: listen with
 the chapter-aware player, rename chapters, split at the playhead, move a
@@ -4008,6 +4021,8 @@ explicit approval to send future user-triggered screenshots to the
 approved AI connection. AI Off and Safe Mode override it.</li>
 <li><code>close</code>: Close the inspector and cancel unsent chat work.
 A request already sent to an AI provider may still finish.</li>
+<li><code>frame_button</code>: Choose a numbered still to inspect at
+full resolution.</li>
 </ul>
 <h4
 id="screenshotcontroldialog-quilluistudio_capture_controlspy">ScreenshotControlDialog
@@ -4303,25 +4318,20 @@ program.</li>
 id="picturevideodialog-quilluistudio_picture_videopy">PictureVideoDialog
 (<code>quill/ui/studio_picture_video.py</code>)</h4>
 <ul>
-<li><code>self.shape</code>: YouTube video, the default, makes a wide
-1920 by 1080 MP4. Choose square for social posts, vertical for Shorts,
-or the picture’s own size. All use H.264 video and stereo AAC
-sound.</li>
+<li><code>self.shape</code>: The video’s size: YouTube’s usual 1920 by
+1080, square for social posts, vertical for Shorts, or the picture’s own
+size.</li>
 <li><code>self.zoom</code>: The picture moves gently closer over the
 video, instead of staying still.</li>
 <li><code>self.wave</code>: A white wave that moves with the sound, so
 viewers can see sound is playing.</li>
 <li><code>self.chapters</code>: Markers you added while recording become
-chapters in the video and timestamps in the description when saved.
-YouTube needs at least three, ten seconds apart; otherwise no chapters
-are added.</li>
+chapters in the video and timestamps in the description. YouTube needs
+at least three, ten seconds apart.</li>
 <li><code>self.title_field</code>: The video’s title, up to 100
 characters.</li>
 <li><code>self.description</code>: What viewers read under the video.
 Chapters are added at the end.</li>
-<li><code>button</code>: Describe a picture, review the AI’s
-description, and choose a version. Nothing is sent until you approve
-it.</li>
 </ul>
 <h4
 id="videoquestiondialog-quilluistudio_video_questionpy">VideoQuestionDialog
@@ -4347,37 +4357,56 @@ id="picturemakerdialog-quilluistudio_picture_makerpy">PictureMakerDialog
 (<code>quill/ui/studio_picture_maker.py</code>)</h4>
 <ul>
 <li><code>self.words</code>: First, describe the whole picture. After
-that, say only what to change, such as make the background darker. Each
-change makes a new picture from the selected version’s instructions, not
-an edit of its pixels, so other details may change. To ask about a
-picture, type a question here and press Ask about this picture.</li>
+that, say only what to change, such as make the background darker; every
+earlier request is kept.</li>
 <li><code>self.shape</code>: Wide for a YouTube video, square for a
 cover, tall for Shorts.</li>
 <li><code>self.make</code>: Send the description to your AI provider
 after you approve it, then have the picture described to you.</li>
 <li><code>self.list</code>: Every picture made so far, newest last.
-Choose one, then Tab to its description. Changes start from the selected
-version’s instructions.</li>
-<li><code>self.description</code>: A separate vision model describes the
-picture and compares it with your request, including matches, missing or
-different details, and uncertainties. AI can be wrong; review the result
-before choosing.</li>
+Choose one to hear its description.</li>
+<li><code>self.description</code>: What the vision model sees in the
+picture, from a separate look, not the generator’s own claim.</li>
+<li><code>self.inspect</code>: Open this version in Screenshot
+Inspector. Local OCR and editing work offline.</li>
+<li><code>self.compare</code>: Measure pixel differences between the
+first and selected versions locally.</li>
+<li><code>self.video</code>: Use the chosen version as the picture of a
+YouTube video.</li>
 <li><code>self.folder</code>: Open the folder where the pictures are
 saved.</li>
-<li><code>close</code>: Close. Pictures stay saved. Closing does not
-cancel a request already sent.</li>
+<li><code>close</code>: Close. The pictures stay saved.</li>
 <li><code>self.background</code>: Normal lets the picture have its own
 background. Solid colour uses the colour you name. Transparent is
 offered only when your provider can make one: OpenAI image models can,
 Google Imagen cannot.</li>
-<li><code>self.ask</code>: Type a question in the Describe the picture
-field at the top, such as what words are in the image. The chosen
-picture, question and earlier questions and answers about this version
-are sent only after approval.</li>
+<li><code>self.make</code>: Generate from text after approval with a
+billing-enabled API key. Inspect the result separately.</li>
 <li><code>button</code>: Your chosen AI reads the page, or the
 selection, and proposes a description, a shape and a background. They
 land in these fields for you to change; nothing is made until you press
 Make the Picture.</li>
+</ul>
+<h4 id="picturealtdialog-quilluistudio_picture_altpy">PictureAltDialog
+(<code>quill/ui/studio_picture_alt.py</code>)</h4>
+<ul>
+<li><code>self.purpose</code>: Choose how the picture will be used.
+Decorative pictures can have empty text.</li>
+<li><code>self.context</code>: Optional nearby words help tailor
+suggestions to the intended use.</li>
+<li><code>self.length</code>: Choose one of four lengths. Short is the
+default.</li>
+<li><code>self.proposal</code>: Read the selected AI draft. Copy
+reviewed words into the reviewed text field.</li>
+<li><code>save</code>: Save only the selected reviewed text to a new
+local text file.</li>
+<li><code>close</code>: Close review. Local text stays with this picture
+for the session.</li>
+<li><code>self.text</code>: Edit locally. Text stays with these exact
+picture bytes during this session. Copy and paste reviewed words
+explicitly. Decorative images can use empty text.</li>
+<li><code>self.suggest</code>: Preview one request for all four lengths.
+A billing-enabled API key is required.</li>
 </ul>
 <h4 id="golivedialog-quilluistudio_go_livepy">GoLiveDialog
 (<code>quill/ui/studio_go_live.py</code>)</h4>
@@ -4486,8 +4515,7 @@ copy.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Ask.</strong> A conversation about your abbreviations, on
 whichever AI is in use: each abbreviation by name and expansion, most
 used first, goes with every message, and nothing you type in other
@@ -4617,8 +4645,7 @@ Abbreviations.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Ask.</strong> A conversation about your dictation, on
 whichever AI is in use: the transcript you last reviewed, or this
 session’s dictated phrases, go with every message, never your voice.
@@ -5062,10 +5089,11 @@ works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a
 street address, or a forecast zone code (MDZ013). A bare
 latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no
 search. Enter searches; clearing the field clears the results.</li>
-<li><code>self._search_btn</code>: Look the typed place up in the free
+<li><code>self._search_btn</code>: Look the typed place up with the free
 OpenStreetMap search, anywhere in the world, and fill the results list
-with the matching places. The search runs in the background; the status
-line below reports progress.</li>
+with the matching places. Five-digit US ZIPs use a second keyless postal
+service when OpenStreetMap is empty, times out or fails. The search runs
+in the background; the status line below reports progress.</li>
 <li><code>self._results_list</code>: The places that matched your
 search, each with enough of its state and county to tell same-named
 towns apart. Arrow to the one you mean; Enter or Add Selected saves
@@ -5440,7 +5468,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 62 audited sites (62 helped).</p>
+<p>Control coverage: 73 audited sites (73 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5629,6 +5657,8 @@ for the usual ones; Cancel sends nothing. Then the AI’s answer, from the
 queued files’ details only: for each kind of file, yes or no and why,
 and what to choose in Convert to when it will not play. Copy puts the
 answer on the clipboard.</p>
+<p><strong>Windows titled “Alternative text —…”.</strong> Review local
+text for this picture or approve one paid request.</p>
 <p><strong>Windows titled “Chapter Workbench:…”.</strong> Edit the
 chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split
 and merge chapters at the playhead, find them at the pauses, or import
@@ -5642,6 +5672,8 @@ on. Escape returns you to it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
+<p><strong>Windows titled “Review safe picture copy…”.</strong> Review
+the selected pixels and approve optional descriptions.</p>
 <h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
@@ -5729,6 +5761,8 @@ in the output folder. On by default.</li>
 <h4 id="module-level-quillappsconverter_picturepy">(module level)
 (<code>quill/apps/converter_picture.py</code>)</h4>
 <ul>
+<li><code>safe</code>: Review flattened redactions and optionally embed
+approved text in a new PNG.</li>
 <li><code>choice</code>: Use the arrow keys to select the source or the
 encoded picture.</li>
 <li><code>report</code>: Read the measured properties and track losses
@@ -5774,6 +5808,38 @@ are listed.</li>
 <li><code>self._since</code>: Only videos published in this window of
 time. Together with How many, whichever limit is reached first ends the
 download.</li>
+</ul>
+<h4 id="module-level-quilluipicture_share_reviewpy">(module level)
+(<code>quill/ui/picture_share_review.py</code>)</h4>
+<ul>
+<li><code>alternatives</code>: Edit four lengths locally, copy or save
+reviewed text, or approve one paid suggestion.</li>
+<li><code>embed</code>: Off by default. Approve only the text reviewed
+for this exact picture.</li>
+<li><code>field</code>: Edit locally. Select and copy reviewed text with
+Ctrl+A and Ctrl+C.</li>
+</ul>
+<h4 id="picturealtdialog-quilluireviewed_picture_altpy">PictureAltDialog
+(<code>quill/ui/reviewed_picture_alt.py</code>)</h4>
+<ul>
+<li><code>self.purpose</code>: Choose how the picture will be used.
+Decorative pictures can have empty text.</li>
+<li><code>self.context</code>: Optional nearby words help tailor
+suggestions to the intended use.</li>
+<li><code>self.length</code>: Choose one of four lengths. Short is the
+default.</li>
+<li><code>self.proposal</code>: Read the selected AI draft. Copy
+reviewed words into the reviewed text field.</li>
+<li><code>save</code>: Save only the selected reviewed text to a new
+local text file.</li>
+<li><code>close</code>: Close review. Local text stays with this picture
+for the session.</li>
+<li><code>self.text</code>: Edit locally. Text stays with these exact
+picture bytes during this session. Copy and paste reviewed words
+explicitly. Decorative images can use empty text.</li>
+<li><code>self.suggest</code>: Review one image request for four drafts.
+A billing-enabled API key is required. Charges are separate from a chat
+subscription.</li>
 </ul>
 <h4
 id="auphonicdialog-quilluiconverter_auphonic_dialogpy">AuphonicDialog
@@ -5955,8 +6021,7 @@ touched.</li>
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>Accessibility Settings.</strong> How the app speaks and
 looks: announcement verbosity, high contrast, text scale, and reduced
 motion. Apply puts the settings into effect across the whole window and
@@ -9811,8 +9876,7 @@ Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
-selected one’s own page. Open Billing opens its billing page where
-available.</p>
+selected one’s own page.</p>
 <p><strong>About QUILL Lite.</strong> What this copy is, and where it
 keeps your settings and your recovered work. QUILL Lite is a small
 companion to QUILL for All, not a replacement for it: conversion,
@@ -10790,9 +10854,6 @@ as the service’s.</li>
 <li><code>manage</code>: Opens the selected connection’s own usage or
 billing page in your web browser, where its limits and bill are
 kept.</li>
-<li><code>billing</code>: Open the selected provider’s billing page to
-review or add credit. QUILL never buys credit or changes billing for
-you.</li>
 </ul>
 <h4
 id="commandapprovaldialog-quilluiproject_command_dialogpy">CommandApprovalDialog
