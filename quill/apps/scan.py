@@ -71,7 +71,7 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
-            "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit."
+            "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
             "File > Safe copy to share reviews redactions and optional accessibility text."
         )
         self.page_list.Bind(
@@ -82,7 +82,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
         self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
         self.editor.SetEditable(False)
         self.editor.SetHelpText(
-            "Read or edit with standard text keys. Control+S saves the current text."
+            "Read or edit with standard text keys. Control+S saves this text. "
+            "Local OCR retries require review before replacing edits."
         )
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):

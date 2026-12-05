@@ -16,3 +16,5 @@
 - Added working-copy rotation, undo, reset and separate original and working PNG exports. Retrying OCR preserves the acquired image and original OCR. The editor text changes only when you choose to replace it. Sessions retain the working state and older sessions still open.
 
 - Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.
+
+- Refreshed the Scanmas development announcement and documented how to choose between local recognition, a local OCR retry and optional Scribe conversion.
