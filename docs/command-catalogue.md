@@ -206,7 +206,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## QUILL Lite
 
-55 commands can be asked for in a sentence here.
+44 commands can be asked for in a sentence here.
 
 ### QUILL Lite: Edit
 
@@ -237,8 +237,6 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "save this"; "save my document"; "keep my changes".
 - **Save As (Ctrl+Shift+S).** Save a copy of this document under a new name or in another place.
   Say: "save this under a new name"; "save a copy"; "save it somewhere else".
-- **This Post in the Workbench (Ctrl+Alt+Shift+Grave, Shift+H).** Open the WordPress Workbench with this document's post selected.
-  Say: "show this post in the wordpress workbench"; "find this post in the workbench"; "where is this post on my site".
 
 ### QUILL Lite: Format
 
@@ -258,25 +256,6 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "make this title case"; "capitalise each word"; "turn it into a title".
 - **Upper Case (Ctrl+Shift+U).** Change the selection to capital letters.
   Say: "make this all capitals"; "change it to upper case"; "shout this part".
-
-### QUILL Lite: GitHub
-
-- **Comment on This Line in the Open Pull Request.** Leave a review comment on this line in the pull request for this branch. It asks before it does it.
-  Say: "comment on this line in the pull request"; "leave a review comment on these lines"; "add a pr comment here".
-- **Copy GitHub Link to This Line.** Copy a link to this line on GitHub that keeps pointing at the same text.
-  Say: "copy the github link to this line"; "give me a permalink for these lines"; "copy a link to this line on github".
-- **GitHub Issues Mentioning This File.** List the GitHub issues that mention this file.
-  Say: "which issues mention this file"; "show github issues about this file"; "find issues that talk about this file".
-- **New GitHub Issue from Selection.** Start a GitHub issue that quotes the selected text and links to it.
-  Say: "file an issue about the selected code"; "make a github issue from this selection"; "open an issue quoting these lines".
-- **Open the GitHub Reference at the Cursor.** Open the issue, pull request, person or commit written where the cursor is.
-  Say: "open the issue the cursor is on"; "open this github reference"; "go to the pull request mentioned here".
-- **Open the Pull Request for This Line.** Open the pull request that brought this line's last change.
-  Say: "open the pull request that changed this line"; "which pull request brought this line"; "show the pr for this line".
-- **Open This Line on GitHub.** Open this line on GitHub in your browser.
-  Say: "open this line on github"; "show me this line on github"; "view these lines on the github website".
-- **Who Changed This Line?.** Say who last changed this line, when, and why.
-  Say: "who changed this line"; "who last edited this line and when"; "blame this line".
 
 ### QUILL Lite: Help
 
@@ -310,12 +289,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ### QUILL Lite: Tools
 
-- **Form Responses (Ctrl+Alt+Shift+Grave, F).** Read the responses people sent to a form on your WordPress site.
-  Say: "show my form responses"; "who filled in the contact form"; "read the newest form entries".
 - **Next Misspelling (Ctrl+F7).** Move to the next misspelled word.
   Say: "go to the next spelling mistake"; "find the next typo"; "next misspelled word".
-- **Open WordPress Workbench (Ctrl+Alt+Shift+Grave, H).** Open the window for your WordPress sites.
-  Say: "open the wordpress workbench"; "show me my wordpress sites"; "what needs me on my sites".
 - **Sounds On or Off (Alt+Shift+M).** Turn QUILL's sounds on or off.
   Say: "turn the sounds off"; "stop the beeps"; "sounds back on".
 - **Spelling (F7).** Check the spelling of the document.

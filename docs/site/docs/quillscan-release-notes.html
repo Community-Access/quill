@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Scan development release notes</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-scan-development-release-notes">QUILL Scan development
+release notes</h1>
+<h2 id="editable-flatbed-scanning-workspace">Editable flatbed scanning
+workspace</h2>
+<p>This development slice connects a native scanner selector, page list
+and text editor to PageScan and QUILL’s offline Windows OCR adapter.
+Scan one sheet, read or correct it in place, then scan the next without
+losing the previous page’s selection. Save the current text or original
+PNG, or save and reopen all pages in a .qscan session. The shared
+command palette, status report and contextual help are available from
+the main workspace.</p>
+<h2 id="check-and-correct-a-page">Check and correct a page</h2>
+<p>Select a page to check its working dimensions, rotation and OCR
+result. Rotate the working copy, undo or reset its orientation, then
+retry OCR without rescanning. You can keep typing while recognition
+runs. Review the retry result and choose whether to replace the editor
+text. Both PNG export commands are local, and saving the session retains
+the acquired image, original OCR, edits and working state.</p>
+<p>The Windows x64 development package recognized a generated sideways
+page after rotation and passed installation, two launches and uninstall.
+Physical scans and live screen-reader checks for this workflow remain
+outstanding. Per-image alt text is tracked separately in <a
+href="https://github.com/Community-Access/quill/issues/4032">#4032</a>.
+<a
+href="https://github.com/Community-Access/quill/actions/runs/47402592635">Windows
+verification</a></p>
+<h2 id="optional-scribe-for-documents-conversion">Optional Scribe for
+Documents conversion</h2>
+<p>The File menu offers conversion of a selected page image or a saved
+document using the same Scribe sign-in and conversion dialog as QUILL
+and QUILL Lite. A separate confirmation identifies the material and
+online destination. Safe Mode blocks the command. Local OCR remains the
+default. A native-window test used an in-process service to check
+consent, cancellation, a simulated Word result, and preservation of the
+local page on error. Live account and service behavior still require
+authorized user testing.</p>
+<h2 id="verification-evidence">Verification evidence</h2>
+<p>The Linux wxGTK launcher smoke test exercised two synthetic
+acquisitions with synthetic OCR, keyboard editor focus, native
+copy/paste and switching between edited pages. Nine focused tests
+covered partial acquisition errors, duplicate completion, discovery
+filtering, a missing or reconnected default scanner , a late OCR result,
+session round-trip and invalid input. The Windows x64 job verified
+PageScan’s wheel architecture, notices and isolated import. The initial
+x64 development installer at commit 3aebfdf passed install, launch,
+close, relaunch and uninstall on a clean runner. Each updated build is
+tested separately.</p>
+<h2 id="availability-and-outstanding-gates">Availability and outstanding
+gates</h2>
+<p>These notes describe development work. No public release has been
+published. Follow the <a
+href="https://github.com/Community-Access/quill/issues/3995">application
+packaging issue</a> for current installed-launch evidence. Native
+dependency import covers a different step from installed application
+qualification. Real USB and LAN scans, offline Windows OCR on physical
+scans, feeder/duplex and cancellation hardware, manual assistive
+technology and clean Windows release qualification remain open. Exports
+include original and working PNGs, edited text, and reviewed PNG or JPEG
+share copies. Searchable PDF, batch exports, automatic crash recovery
+are outside this slice.</p>
+<ul>
+<li>Added local Safe copy to share for PNG and JPEG. Users can flatten
+chosen redactions, review the rendered picture and explicitly embed
+short or extended accessibility text in a new file. Physical scanner and
+live screen-reader verification remain pending.</li>
+</ul>
+</main>
+</body>
+</html>
