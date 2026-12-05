@@ -27,6 +27,18 @@ def stage(output: Path) -> None:
             "prismatoid",
             "truststore",
             "comtypes",
+            "rapidocr",
+            "onnxruntime",
+            "opencv-python-headless",
+            "openvino",
+            "numpy",
+            "omegaconf",
+            "pyclipper",
+            "shapely",
+            "pyyaml",
+            "requests",
+            "urllib3",
+            "charset-normalizer",
         } and not (key.startswith("winrt-")):
             continue
         links = []

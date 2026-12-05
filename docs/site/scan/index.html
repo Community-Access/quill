@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QUILL Scan 1.0: Santa's letters, six OCR engines and one magical page</title>
+  <meta name="description" content="Meet QUILL Scan 1.0: six local OCR choices, multi-page Find, honest OCR comparison, per-page AI questions, editable hotkeys and one signed Windows package story.">
+  <link rel="canonical" href="https://quillforall.org/scan/">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/scan/scan.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="quill">QUILL</span><span class="tag">accessible software, built with you</span></a>
+      <nav class="site" aria-label="Primary">
+        <ul>
+          <li><a href="/">QUILL home</a></li>
+          <li><a href="#the-twelve-days">The twelve days</a></li>
+          <li><a href="#ocr">Six OCR choices</a></li>
+          <li><a href="#ai">Ask about a page</a></li>
+          <li><a href="/docs/quillscan-userguide.html">User guide</a></li>
+          <li><a href="/docs/quillscan-release-notes-1.0.html">Release notes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="scan-hero">
+      <div class="wrap scan-hero-inner">
+        <p class="scan-kicker">A little holiday paper magic from QUILL</p>
+        <h1>Santa's letters are getting clearer.</h1>
+        <p class="scan-lede">QUILL Scan 1.0 turns one paper page—or a whole snowdrift of pages—into original images, editable text and a calm, accessible reading workspace.</p>
+        <p class="scan-hero-actions">
+          <a class="scan-jump" href="#the-twelve-days">Read the Twelve Days of QUILLScanmas</a>
+          <a class="scan-jump" href="#ocr">Meet the six OCR choices</a>
+        </p>
+        <p class="scan-candidate">Windows x64 · 1.0.0 build 1 candidate · installer and portable · not posted yet</p>
+      </div>
+    </section>
+
+    <article class="wrap scan-story">
+      <p>Santa's vision is not what it used to be. The cookies are still easy to find, and the sleigh is doing wonderfully, but the letters from boys and girls have become a little hard to read.</p>
+      <p>This is normally when an elf volunteers to read aloud. That works—until three thousand letters arrive before breakfast and the elf starts asking what “handwriting” means in nineteen languages.</p>
+      <p>QUILLbert looks at the paper stack. QUILLBee finds the scanner.</p>
+      <blockquote>“Put one here, Santa,” QUILLBee says. “Press F5. Now press Ctrl+E. The paper stays paper. The words become yours.”</blockquote>
+      <p>The first letter grows into clear, editable text. Santa can search it, correct it, hear it with his screen reader and keep the original picture beside it. Even the reindeer stop chewing the envelopes.</p>
+
+      <section class="scan-spell" aria-labelledby="spell-title">
+        <h2 id="spell-title">The first little spell</h2>
+        <ol>
+          <li>Put one page on the flatbed.</li>
+          <li>Press <kbd>F5</kbd>.</li>
+          <li>Press <kbd>Ctrl+E</kbd> and read.</li>
+          <li>Put another sheet down and press <kbd>Ctrl+F5</kbd>.</li>
+        </ol>
+      </section>
+
+      <h2 id="the-twelve-days">The Twelve Days of QUILLScanmas</h2>
+      <ol class="scan-days">
+        <li><strong>One scanner to begin.</strong> F4 found the flatbed and F5 captured a 300-DPI grayscale page.</li>
+        <li><strong>Two treasures.</strong> The original PNG stayed beside editable text. No letter disappeared.</li>
+        <li><strong>Three familiar habits.</strong> Edit commands, Applications-key menus and <kbd>Ctrl+Shift+P</kbd> kept the workshop calm.</li>
+        <li><strong>One-key continuation.</strong> <kbd>Ctrl+F5</kbd> added another sheet without moving Santa's reading place.</li>
+        <li><strong>A search through the whole snowdrift.</strong> <kbd>Ctrl+F</kbd> found “bicycle” on any page; F3 and Shift+F3 carried on.</li>
+        <li><strong>Six local readers.</strong> Windows OCR, Tesseract, RapidOCR v6, PP-OCRv5 ONNX, PP-OCRv5 OpenVINO and Granite Docling all had rich descriptions and honest caveats.</li>
+        <li><strong>Models compared, never assumed.</strong> <kbd>Ctrl+Alt+M</kbd> showed time, confidence, review lines and readable differences. Corrections changed only after <strong>Use This Result</strong>.</li>
+        <li><strong>A question about the page.</strong> <kbd>Ctrl+Alt+F5</kbd> sent a prepared image only after the connection, destination and picture consent were clear.</li>
+        <li><strong>AI read an OCR disagreement.</strong> <kbd>Ctrl+Alt+C</kbd> explained local model differences after a separate, No-by-default confirmation—and could not rewrite the page.</li>
+        <li><strong>The AI the user chose.</strong> Ctrl+6 opened Ask, Ctrl+8 said which AI was in use and Ctrl+4 opened Choose Your AI. Accounts and usage stayed tidy in one submenu.</li>
+        <li><strong>The entire paper adventure fit in one box.</strong> <kbd>Ctrl+Shift+E</kbd> saved every page image and every text result; <kbd>Ctrl+Shift+S</kbd> kept the editable session.</li>
+        <li><strong>Every shortcut could become Santa's.</strong> QUILL's Keyboard Manager changed keys with conflict warnings, and the signed installer and portable folder carried the finished spell out of the workshop.</li>
+      </ol>
+
+      <h2 id="ocr">Six OCR choices, with no hidden detour</h2>
+      <div class="scan-grid">
+        <section class="scan-card">
+          <h3>Windows OCR</h3>
+          <p>The zero-setup local reader, using the OCR languages already in Windows.</p>
+          <p><strong>Best for:</strong> ordinary print with no component hunt.</p>
+        </section>
+        <section class="scan-card">
+          <h3>Tesseract 5</h3>
+          <p>The trusted, broad-language local workhorse. QUILL discovers normal Windows installs across PATH, registration and common folders.</p>
+          <p><strong>Best for:</strong> language packs and established workflows.</p>
+        </section>
+        <section class="scan-card scan-recommended">
+          <h3>RapidOCR PP-OCRv6 Small</h3>
+          <p><strong>Recommended.</strong> Bundled, fully offline and CPU-fast, with line confidence and boxes.</p>
+          <p><strong>Best for:</strong> letters, receipts and everyday scanned print.</p>
+        </section>
+        <section class="scan-card">
+          <h3>PP-OCRv5 ONNX</h3>
+          <p>A larger, optional English comparison pack. About 96 MB, resumed safely and SHA-256 verified.</p>
+          <p><strong>Best for:</strong> a second reading of difficult English lines.</p>
+        </section>
+        <section class="scan-card scan-experimental">
+          <h3>PP-OCRv5 OpenVINO</h3>
+          <p><strong>Experimental.</strong> Fixed-shape Intel CPU/NPU OCR, with the device and accuracy caveat stated plainly.</p>
+          <p><strong>Best for:</strong> people deliberately testing an Intel speed path.</p>
+        </section>
+        <section class="scan-card scan-experimental">
+          <h3>Granite Docling 258M</h3>
+          <p>A separate local Docling model for headings, tables, formulas and Markdown. Recognition is forced offline and never downloads in secret.</p>
+          <p><strong>Best for:</strong> structured documents after explicit setup.</p>
+        </section>
+      </div>
+      <p>The PP-OCR packs download only after a source, size, licence and destination confirmation. Safe Mode disables both downloads and AI.</p>
+
+      <h2 id="ai">AI that shows its work before it leaves</h2>
+      <p>Local OCR handles ordinary recognition. AI is a different, deliberate tool:</p>
+      <ul>
+        <li><strong>Ctrl+6</strong> opens Ask about the current scan facts after whole-text consent.</li>
+        <li><strong>Ctrl+Alt+F5</strong> asks a question about the current page image.</li>
+        <li><strong>Ctrl+Alt+C</strong> explains OCR disagreements using local model text only.</li>
+        <li><strong>Ctrl+8</strong> says which AI is in use; <strong>Ctrl+4</strong> opens Choose Your AI.</li>
+      </ul>
+      <p>QUILL names the destination, asks before pictures or text leave, caches repeated page questions for the session and shows answers read-only. AI never silently replaces an OCR correction.</p>
+
+      <h2>Make the shortcuts your own</h2>
+      <p><strong>Tools &gt; Keyboard Shortcuts</strong>—<kbd>Ctrl+Alt+Shift+Space</kbd>—opens QUILL's searchable, conflict-aware Keyboard Manager. Search a command, record a chord, diagnose collisions and rebuild the menu immediately. Ctrl+F5 stays continuation; Ask About This Page takes Ctrl+Alt+F5.</p>
+
+      <h2>One export, every page and every version of the text</h2>
+      <p><kbd>Ctrl+Shift+E</kbd> creates a local ZIP with every original PNG, original OCR TXT, corrected TXT and saved model result, plus joined corrected text and a manifest. <kbd>Ctrl+Shift+S</kbd> saves the complete editable <code>.qscan</code> workspace.</p>
+
+      <section id="downloads" class="scan-downloads" aria-labelledby="downloads-title">
+        <h2 id="downloads-title">Two signed candidates, one testing gate</h2>
+        <ul>
+          <li><code>QuillScan-Setup-1.0.0.exe</code> — installer, Start menu entry and uninstaller</li>
+          <li><code>QuillScan-Portable-1.0.0.zip</code> — extract the folder and run <code>QuillScan.exe</code></li>
+        </ul>
+        <p>The payload, Setup and uninstaller use QUILL's Authenticode signing pipeline. SHA-256 checksums accompany the candidate. The files are prepared for the user to test first and are not posted by this build.</p>
+        <p><strong>Release gate:</strong> live scanner, six-engine checks, NVDA/JAWS/Narrator, braille, high-DPI and clean signed-package acceptance before public download. No tinsel hides the checklist.</p>
+        <p><a href="https://github.com/Community-Access/quill/releases">QUILL releases</a> · <a href="/docs/quillscan-userguide.html">User guide</a> · <a href="/docs/quillscan-keyboard-reference.html">Keyboard reference</a> · <a href="/docs/quillscan-release-notes-1.0.html">Release notes</a></p>
+      </section>
+
+      <p>From the whole QUILL workshop: happy QUILLScanmas, readable letters and safe travels to Santa, the elves and one very patient paper dragon.</p>
+    </article>
+  </main>
+  <footer class="site"><div class="wrap"><p>QUILL: accessible software, built with you. <a href="/">Return to QUILL home</a>.</p></div></footer>
+  <!-- a11y: needs manual verification — keyboard focus, screen reader reading order, zoom and forced colors. -->
+</body>
+</html>

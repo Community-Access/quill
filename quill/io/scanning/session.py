@@ -7,12 +7,13 @@ from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 
 from quill.core.atomic_io import atomic_output
-from quill.io.scanning.document import ScanPage
+from quill.io.scanning.document import ScanPage, ScanRecognition
 
 MAX_PAGES = 500
 MAX_IMAGE = 128 * 1024 * 1024
 MAX_MANIFEST = 16 * 1024 * 1024
 MAX_SESSION = 4 * 1024**3
+MAX_RECOGNITIONS = 32
 
 
 def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
@@ -24,11 +25,14 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "corrected": p.corrected,
             "selection": p.selection,
             "edited": p.edited,
+            "recognitions": [item.to_json() for item in p.recognitions],
+            "comparison": [item.to_json() for item in p.comparison],
+            "last_model": p.last_model,
         }
         for p in pages
     ]
     metadata = json.dumps(
-        {"version": 1, "current": current, "pages": rows}, ensure_ascii=False
+        {"version": 2, "current": current, "pages": rows}, ensure_ascii=False
     ).encode()
     if len(metadata) > MAX_MANIFEST:
         raise ValueError("Text limit exceeded")
@@ -72,7 +76,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
         if archive.getinfo("document.json").file_size > MAX_MANIFEST:
             raise ValueError("Text limit exceeded")
         data = json.loads(archive.read("document.json"))
-        if not isinstance(data, dict) or data.get("version") != 1:
+        if not isinstance(data, dict) or data.get("version") not in (1, 2):
             raise ValueError("Unsupported document version")
         rows = data.get("pages")
         current = data.get("current")
@@ -94,6 +98,18 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or not all(type(i) is int and i >= 0 for i in selection)
             ):
                 raise ValueError("Invalid selection")
+            recognitions_raw = row.get("recognitions", [])
+            comparison_raw = row.get("comparison", [])
+            if (
+                not isinstance(recognitions_raw, list)
+                or not isinstance(comparison_raw, list)
+                or len(recognitions_raw) > MAX_RECOGNITIONS
+                or len(comparison_raw) > MAX_RECOGNITIONS
+            ):
+                raise ValueError("Invalid OCR attempts")
+            last_model = row.get("last_model", "")
+            if not isinstance(last_model, str):
+                raise ValueError("Invalid OCR model")
             member = archive.getinfo(f"pages/{index}.png")
             if not 0 < member.file_size <= MAX_IMAGE:
                 raise ValueError("Invalid image size")
@@ -109,6 +125,15 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 output.write(header)
                 shutil.copyfileobj(source, output)
             pages.append(
-                ScanPage(target, original, corrected, tuple(selection), bool(row.get("edited")))
+                ScanPage(
+                    target,
+                    original,
+                    corrected,
+                    tuple(selection),
+                    bool(row.get("edited")),
+                    [ScanRecognition.from_json(item) for item in recognitions_raw],
+                    [ScanRecognition.from_json(item) for item in comparison_raw],
+                    last_model,
+                )
             )
         return pages, current

@@ -53,6 +53,7 @@ FAMILY_APPS: tuple[str, ...] = (
     "weather",
     "inkwell",
     "beacon",
+    "scan",
 )
 
 
@@ -192,6 +193,26 @@ APP_QUICK_PROMPTS: dict[str, tuple[QuickPrompt, ...]] = {
             "beacon-saved-about",
             "What did I save about this?",
             "What did I save about this? Answer only from the notes below.\n\n{context}",
+        ),
+    ),
+    "scan": (
+        QuickPrompt(
+            "scan-about-page",
+            "What is this scanned page about?",
+            "Explain what this scanned page is about in four short sentences. "
+            "Use only the text below and say when the scan may be unclear.\n\n{context}",
+        ),
+        QuickPrompt(
+            "scan-names-dates",
+            "List the names and dates",
+            "From this scanned page, list the names and dates you can read, each with a "
+            "short reason it appears. Do not invent missing or uncertain values.\n\n{context}",
+        ),
+        QuickPrompt(
+            "scan-outline",
+            "Turn this page into an outline",
+            "Turn the scanned page into a short, accessible outline. Preserve important "
+            "numbers and headings, and mark uncertain OCR rather than guessing.\n\n{context}",
         ),
     ),
 }

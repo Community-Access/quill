@@ -20,6 +20,7 @@ from __future__ import annotations
 from quill.core.app_keymap_overrides import calculate_app_keymap_overrides
 from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
+from quill.core.app_keymaps_scan import SCAN_KEYMAPS
 from quill.core.app_keymaps_weather import WEATHER_KEYMAPS
 from quill.core.keymap import DEFAULT_KEYMAP
 from quill.core.wordpress.workbench_keymaps import WORKBENCH_KEYMAPS
@@ -99,6 +100,11 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
         "tools.hosted_ai_privacy": "Alt+Shift+F2",
     },
+    # QUILL Scan has no Window menu, so it keeps QUILL's AI chords. Its
+    # scanning-specific commands use their menu-row keys here rather than
+    # literals in wx labels, which is what makes the shared Keyboard Manager
+    # able to rewrite both the menu and the live accelerator in one place.
+    "scan": SCAN_KEYMAPS,
     "radio": RADIO_KEYMAPS,
     # QUILL Cast had no app keymap at all until undo needed one: every other
     # Cast accelerator is either a shared default or baked into a menu label.

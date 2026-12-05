@@ -34,6 +34,8 @@ __all__ = [
     "go_out_prompt",
     "inkwell_suggest_prompt",
     "parse_suggestions",
+    "scan_ocr_comparison_prompt",
+    "scan_picture_question",
     "will_play_prompt",
 ]
 
@@ -154,3 +156,47 @@ def beacon_picture_question(ocr_text: str = "") -> str:
             + read[:4000]
         )
     return question
+
+
+# -- QUILL Scan -------------------------------------------------------------- #
+
+
+def scan_picture_question(question: str = "", ocr_text: str = "") -> str:
+    """A page-image question, with OCR as fallible local context."""
+    asked = question.strip() or (
+        "Describe this scanned page for a blind reader. Explain the kind of document, "
+        "its main information and any important headings or labels."
+    )
+    prompt = (
+        f"{asked}\n\n"
+        "Answer only from the scanned page. Say when a word, number or layout is uncertain; "
+        "do not fill in missing text from outside knowledge. Name tables or diagrams in "
+        f"plain words. {TEXT_ONLY}"
+    )
+    read = ocr_text.strip()
+    if read:
+        prompt += (
+            "\n\nText QUILL Scan already read on this computer (the OCR may contain "
+            "mistakes; the picture is the source of truth):\n" + read[:4000]
+        )
+    return prompt
+
+
+def scan_ocr_comparison_prompt(results: Sequence[tuple[str, str]]) -> str:
+    """Compare named OCR outputs without asking AI to rewrite the page."""
+    blocks = []
+    for name, text in results:
+        clean_name = name.strip() or "OCR model"
+        blocks.append(f"### {clean_name}\n{text.strip()[:4000]}")
+    return (
+        "Compare these local OCR readings of the same scanned page. In plain words:\n"
+        "1. Say the parts on which the models agree.\n"
+        "2. List the meaningful disagreements, especially names, dates, amounts and "
+        "missing lines.\n"
+        "3. Recommend which reading is most likely from the supplied text alone, but "
+        "mark it as a suggestion rather than certainty.\n"
+        "4. Ask for the image or a rescan if the disagreement cannot be resolved from "
+        "text.\n\n"
+        "Do not claim that any model is correct and do not silently rewrite the document. "
+        f"{TEXT_ONLY}\n\n" + "\n\n".join(blocks)
+    )

@@ -13,7 +13,9 @@ from unittest.mock import patch
 
 import wx
 
-from quill.apps import scan
+from quill.apps import scan, scan_ocr_settings
+from quill.io.ocr import OcrResult
+from quill.io.scanning.models import TESSERACT_ID
 
 
 class EditorWorkflow(unittest.TestCase):
@@ -51,8 +53,27 @@ class EditorWorkflow(unittest.TestCase):
                 wait_for(lambda: not frame.busy)
                 frame.scanners.SetSelection(0)
                 frame.update()
+                self.assertEqual(
+                    len({int(item.GetId()) for item in frame.menu_items.values()}),
+                    len(frame.menu_items),
+                )
+                menu_titles = [
+                    frame.GetMenuBar().GetMenuLabel(index).replace("&", "")
+                    for index in range(frame.GetMenuBar().GetMenuCount())
+                ]
+                self.assertEqual(
+                    menu_titles, ["File", "Edit", "View", "Scan", "Tools", "AI", "Help"]
+                )
+                self.assertIn("Ask", frame._app_ai_menu.FindItemByPosition(0).GetItemLabelText())
+                original_scan_key = frame.keymap["scan.quick_scan"]
+                frame.keymap["scan.quick_scan"] = "Ctrl+Alt+F9"
+                frame._reload_shortcuts_from_keymap()
+                self.assertIn("Ctrl+Alt+F9", frame.menu_items["scan"].GetItemLabel())
+                frame.keymap["scan.quick_scan"] = original_scan_key
+                frame._reload_shortcuts_from_keymap()
+                frame.ocr = scan.Preferences()
                 frame.settings_path = Path(frame.storage.name) / "settings.json"
-                frame.ProcessCommand(frame.commands["default"].GetId())
+                frame.ProcessCommand(frame.menu_items["default"].GetId())
                 self.assertIn("Default scanner set to Test LAN flatbed", frame.status)
                 devices.clear()
                 frame.refresh()
@@ -64,14 +85,24 @@ class EditorWorkflow(unittest.TestCase):
                 wait_for(lambda: not frame.busy)
                 self.assertEqual(frame.scanners.GetStringSelection(), device.name)
 
-                frame.ProcessCommand(frame.commands["scan"].GetId())
+                frame.ProcessCommand(frame.menu_items["scan"].GetId())
                 wait_for(lambda: not frame.busy)
                 ui = wx.UIActionSimulator()
                 frame.page_list.SetFocus()
                 ui.Char(ord("E"), wx.MOD_CONTROL)
                 wait_for(lambda: wx.Window.FindFocus() is frame.editor)
                 self.assertIs(wx.Window.FindFocus(), frame.editor)
-                self.assertEqual(frame.editor.GetValue(), "First page")
+                self.assertEqual(
+                    frame.editor.GetValue(),
+                    "First page",
+                    (
+                        f"status={frame.status}; pages={len(frame.pages)}; "
+                        f"current={frame.current!r}; "
+                        f"original={getattr(frame.current, 'original', None)!r}; "
+                        f"corrected={getattr(frame.current, 'corrected', None)!r}; "
+                        f"edited={getattr(frame.current, 'edited', None)!r}"
+                    ),
+                )
                 frame.editor.SetSelection(0, 5)
                 ui.Char(ord("C"), wx.MOD_CONTROL)
                 wx.Yield()
@@ -80,7 +111,7 @@ class EditorWorkflow(unittest.TestCase):
                 wait_for(lambda: frame.editor.GetValue() == "First pageFirst")
                 self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                 frame.editor.SetSelection(2, 4)
-                frame.ProcessCommand(frame.commands["scan"].GetId())
+                frame.ProcessCommand(frame.menu_items["scan"].GetId())
                 wait_for(lambda: not frame.busy)
                 self.assertIs(wx.Window.FindFocus(), frame.editor)
                 self.assertEqual(frame.editor.GetSelection(), (2, 4))
@@ -98,11 +129,11 @@ class EditorWorkflow(unittest.TestCase):
                         patch.object(scan, "show_modal_dialog", return_value=wx.ID_OK),
                         patch.object(wx.FileDialog, "GetPath", return_value=str(session)),
                     ):
-                        frame.ProcessCommand(frame.commands["session"].GetId())
+                        frame.ProcessCommand(frame.menu_items["session"].GetId())
                         wait_for(lambda: not frame.busy)
                         self.assertTrue(session.is_file())
                         frame.select_page(1)
-                        frame.ProcessCommand(frame.commands["open"].GetId())
+                        frame.ProcessCommand(frame.menu_items["open"].GetId())
                         wait_for(lambda: not frame.busy)
                         self.assertEqual(frame.current.original, "First page")
                         self.assertEqual(frame.editor.GetValue(), "First pageFirst")
@@ -110,12 +141,20 @@ class EditorWorkflow(unittest.TestCase):
                     frame.ocr_path = Path(folder) / "ocr.json"
 
                     def choose_tesseract(dialog, label):
-                        fields = [w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl)]
-                        self.assertEqual(len(fields), 3)
-                        self.assertTrue(all(w.GetHelpText() for w in fields))
-                        choice = next(w for w in dialog.GetChildren() if isinstance(w, wx.Choice))
-                        self.assertTrue(choice.SetStringSelection("Tesseract"))
-                        fields[0].SetValue(str(Path(folder) / "missing.exe"))
+                        index = next(
+                            i
+                            for i, spec in enumerate(scan_ocr_settings.CATALOGUE)
+                            if spec.id == TESSERACT_ID
+                        )
+                        dialog.models.SetSelection(index)
+                        dialog.executable.SetValue(sys.executable)
+                        for field in (
+                            dialog.executable,
+                            dialog.language,
+                            dialog.data,
+                            dialog.docling,
+                        ):
+                            self.assertTrue(field.GetHelpText())
                         return wx.ID_OK
 
                     get_module = "quill.apps.scan_get_tesseract"
@@ -137,7 +176,7 @@ class EditorWorkflow(unittest.TestCase):
                                 ) as probe,
                                 patch.dict(os.environ, QUILL_SAFE_MODE="1" if safe else "0"),
                             ):
-                                frame.ProcessCommand(frame.commands["ocr"].GetId())
+                                frame.ProcessCommand(frame.menu_items["ocr"].GetId())
                                 wait_for(lambda: not frame.busy)
                                 probe.assert_called_once()
                                 self.assertEqual(confirm.call_count, int(not ready and not safe))
@@ -152,20 +191,30 @@ class EditorWorkflow(unittest.TestCase):
                         ),
                         patch.object(frame, "check_tesseract") as probe,
                     ):
-                        frame.ProcessCommand(frame.commands["ocr"].GetId())
+                        frame.ProcessCommand(frame.menu_items["ocr"].GetId())
                         probe.assert_not_called()
-                    self.assertIn("OCR: Tesseract, English", frame.status)
-                    frame.ProcessCommand(frame.commands["scan"].GetId())
-                    wait_for(lambda: not frame.busy)
-                    self.assertIn("Choose an installed Tesseract executable", frame.status)
+                    self.assertIn("Recognition: Tesseract, English", frame.status)
+                    with (
+                        patch.object(
+                            scan,
+                            "recognize",
+                            side_effect=scan.RecognitionError("Tesseract was not found."),
+                        ),
+                        patch.object(frame, "check_tesseract"),
+                    ):
+                        frame.ProcessCommand(frame.menu_items["continue"].GetId())
+                        wait_for(lambda: not frame.busy)
+                    self.assertIn("Tesseract was not found", frame.status)
                     self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                     frame.select_page(2)
                     self.assertTrue(frame.current.image.is_file())
                     frame.editor.SetValue("My draft")
                     with patch.object(
-                        scan, "recognize_tesseract", return_value=SimpleNamespace(text="OCR")
+                        scan,
+                        "recognize",
+                        return_value=OcrResult(text="OCR", engine="Tesseract", lines=[]),
                     ):
-                        frame.ProcessCommand(frame.commands["retry"].GetId())
+                        frame.ProcessCommand(frame.menu_items["retry"].GetId())
                         wait_for(lambda: not frame.busy)
                     self.assertEqual(frame.current.original, "OCR")
                     self.assertEqual(frame.editor.GetValue(), "My draft")
@@ -180,10 +229,10 @@ class EditorWorkflow(unittest.TestCase):
             patch.dict(sys.modules, pagescan=backend),
             patch.object(
                 scan,
-                "ocr_image",
+                "recognize",
                 side_effect=[
-                    SimpleNamespace(text="First page"),
-                    SimpleNamespace(text="Second page"),
+                    OcrResult(text="First page", engine="Windows OCR", lines=[]),
+                    OcrResult(text="Second page", engine="Windows OCR", lines=[]),
                 ],
             ),
             patch.object(

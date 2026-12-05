@@ -123,6 +123,48 @@ or the command palette (`Ctrl+Shift+P`).
   - [ ] The count is spoken afterwards: "Reopened all 3 documents", "Reopened 1 of
         2", "Forgot 2 documents. 1 still remembered."
 
+### Standalone: QUILL Scan release workspace
+
+- [ ] QUILL Scan: Open scan session: `Ctrl+O`
+- [ ] QUILL Scan: Save scan session: `Ctrl+Shift+S`
+- [ ] QUILL Scan: Save recognized text: `Ctrl+S`
+- [ ] QUILL Scan: Save page image: File > Save page image
+- [ ] QUILL Scan: Save all pages and text: `Ctrl+Shift+E`
+  - [ ] Verify every page PNG, original OCR, corrected OCR, saved model result,
+    joined text and manifest appear in the local ZIP
+- [ ] QUILL Scan: Find in All Scanned Pages: `Ctrl+F`
+  - [ ] Find Next and Find Previous move between pages and wrap with a spoken
+    page and line
+  - [ ] Escape closes the modeless Find window and returns to the workspace
+- [ ] QUILL Scan: Preferences and OCR Models: `Ctrl+,`
+  - [ ] Read all six model rows and descriptions with the arrows
+  - [ ] Windows OCR, Tesseract and RapidOCR status accurately describe this
+    computer; PP-OCR downloads name source, licence, size and destination
+  - [ ] Download, cancel/resume, remove and Safe Mode refusal remain explicit
+  - [ ] Tesseract executable/language/tessdata and the optional Docling path
+    have labels and help
+- [ ] QUILL Scan: Compare OCR Models: `Ctrl+Alt+M`
+  - [ ] Every ready model result names time, confidence and review-line count
+  - [ ] Close keeps the page; Use This Result is never implicit and protects
+    corrected text with a second No-default question
+- [ ] QUILL Scan: Keyboard Shortcuts: `Ctrl+Alt+Shift+Space`
+  - [ ] Search, Record Keys, Edit, conflict reassign, diagnostics and a live
+    menu rebuild are keyboard reachable
+- [ ] QUILL Scan: Command Palette: `Ctrl+Shift+P`
+- [ ] QUILL Scan: Ask About This Page: `Ctrl+Alt+F5`
+  - [ ] The destination is named, image consent is No by default, and Cancel
+    sends nothing
+- [ ] QUILL Scan: Compare OCR Results with AI: `Ctrl+Alt+C`
+  - [ ] The destination and text-only result count are named before the
+    No-default question; the page image is not sent by this command
+- [ ] QUILL Scan: Get Help from Support: `Ctrl+Alt+F2`
+- [ ] QUILL Scan: Save Diagnostics Bundle: `Ctrl+Alt+D`
+- [ ] QUILL Scan: About: `Alt+F1`
+- [ ] QUILL Scan: Scribe for Documents dialogs: File > Scribe for Documents
+
+These rows cover the standalone scanner's release 1.0 surfaces. Checkboxes stay
+unchecked until a manual Windows screen-reader pass records the outcome.
+
 ### A.1. Edit over SSH (issue #139)
 
 - [ ] SSH Quick Connect: File > Open over SSH > Quick Connect... (no default key; command palette `Ctrl+Shift+P`)

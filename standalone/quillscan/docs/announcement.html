@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Draft announcement for review</title>
+  <title>The Twelve Days of QUILLScanmas: Santa's letters</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -247,22 +242,126 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="draft-announcement-for-review">Draft announcement for
-review</h1>
-<p>QUILL Scan is taking shape as a small, keyboard-first application for
-turning a paper page into editable text. Put a page on a flatbed, choose
-your scanner and press F5. The proposed workflow brings the recognized
-words into the main window, where you can read them with your usual text
-commands, correct a name or number, and keep a text copy. The original
-image has its own save command.</p>
-<p>The development build uses Pneuma Solutions PageScan for acquisition
-and QUILL’s local Windows OCR integration for recognition. Early tests
-have exercised the editor with simulated pages and verified the native
-PageScan dependency on Windows x64. Physical scanner coverage,
-screen-reader testing and application packaging are still being
-qualified. We will share availability and supported configurations after
-those checks.</p>
-<p>This is a review draft. It has not been published.</p>
+<h1 id="the-twelve-days-of-quillscanmas-santas-letters">The Twelve Days
+of QUILLScanmas: Santa’s letters</h1>
+<h2 id="a-very-small-problem-at-the-north-pole">A very small problem at
+the North Pole</h2>
+<p>Santa’s vision is not what it used to be. The cookies are still easy
+to find, and the sleigh is doing wonderfully, but the letters from boys
+and girls have become a little hard to read.</p>
+<p>This is normally when an elf volunteers to read aloud. That
+works—until three thousand letters arrive before breakfast and the elf
+starts asking what “handwriting” means in nineteen languages.</p>
+<p>QUILLbert looks at the paper stack. QUILLBee finds the scanner.</p>
+<blockquote>
+<p>“Put one here, Santa,” QUILLBee says. “Press F5. Now press Ctrl+E.
+The paper stays paper. The words become yours.”</p>
+</blockquote>
+<p>The first letter grows into clear, editable text. Santa can search
+it, correct it, hear it with his screen reader and keep the original
+picture beside it. Even the reindeer stop chewing the envelopes.</p>
+<h2 id="the-twelve-days-of-quillscanmas">The twelve days of
+QUILLScanmas</h2>
+<p><strong>On the first day</strong>, one scanner helped Santa begin. F4
+found the flatbed and F5 captured a 300-DPI grayscale page.</p>
+<p><strong>On the second day</strong>, Santa received two treasures: the
+original PNG and an editable copy of the words. No letter disappeared
+into a mysterious machine.</p>
+<p><strong>On the third day</strong>, three familiar habits kept
+everything steady: ordinary Edit commands, Applications-key menus and a
+<code>Ctrl+Shift+P</code> Command Palette. Every row had a spoken result
+and a keyboard route.</p>
+<p><strong>On the fourth day</strong>, <code>Ctrl+F5</code> welcomed
+page after page. Santa’s cursor and selection stayed put while the next
+sheet joined the session.</p>
+<p><strong>On the fifth day</strong>, <code>Ctrl+F</code> found
+“bicycle” anywhere in the letter pile. F3 and Shift+F3 carried the match
+forward and backward, wrapping like a well-trained page-turner.</p>
+<p><strong>On the sixth day</strong>, six local OCR readers lined up in
+one accessible list: Windows OCR, Tesseract, RapidOCR PP-OCRv6 Small,
+PP-OCRv5 ONNX, experimental PP-OCRv5 OpenVINO and Granite Docling
+258M.</p>
+<p>The sixth day is the clever one:</p>
+<ul>
+<li><strong>Windows OCR</strong> needs nothing extra.</li>
+<li><strong>Tesseract</strong> brings the workshop’s broad language
+shelf.</li>
+<li><strong>RapidOCR PP-OCRv6 Small</strong> is bundled, fast, local and
+recommended.</li>
+<li><strong>PP-OCRv5 ONNX</strong> is an optional, checksum-verified
+English comparison pack.</li>
+<li><strong>PP-OCRv5 OpenVINO</strong> is an experimental Intel CPU/NPU
+speed path.</li>
+<li><strong>Granite Docling 258M</strong> is an external, offline
+Docling choice for tables, formulas and structure—not a default and
+never downloaded in secret.</li>
+</ul>
+<p><strong>On the seventh day</strong>, two or more models read the same
+saved page. The comparison window showed time, confidence,
+low-confidence lines and a screen-reader-readable difference. Nothing
+replaced Santa’s corrections until he chose <strong>Use This
+Result</strong>.</p>
+<p><strong>On the eighth day</strong>, <code>Ctrl+Alt+F5</code> let
+Santa ask about the current page. A vision-capable AI could see a
+properly prepared image, but only after naming its destination and
+asking for picture consent. The OCR words came along as fallible
+context; the page stayed the source of truth.</p>
+<p><strong>On the ninth day</strong>, <code>Ctrl+Alt+C</code> asked the
+chosen AI to explain OCR disagreements. The AI saw model text—not the
+image for that command—and still had to wait for a No-by-default
+confirmation. It could recommend. It could not rewrite.</p>
+<p><strong>On the tenth day</strong>, <code>Ctrl+6</code> opened a real
+Ask conversation, <code>Ctrl+8</code> told Santa which AI was in use and
+<code>Ctrl+4</code> opened Choose Your AI. Own keys, ChatGPT plans,
+connections, usage, web searches left and the Privacy Agreement lived
+under <strong>Accounts and Usage</strong>.</p>
+<p><strong>On the eleventh day</strong>, the whole workshop fit into one
+box: <code>Ctrl+Shift+E</code> saved every PNG, original OCR text,
+corrected text and saved model result, plus a manifest and one joined
+corrected-text file. <code>Ctrl+Shift+S</code> kept the complete
+<code>.qscan</code> workspace for later.</p>
+<p><strong>On the twelfth day</strong>, Santa made every shortcut his
+own. <strong>Tools &gt; Keyboard Shortcuts</strong>
+(<code>Ctrl+Alt+Shift+Space</code>) reused QUILL’s searchable,
+conflict-aware Keyboard Manager. Then QUILL Scan packed itself as a
+signed x64 installer and portable folder for the laptop that rides in
+the sleigh.</p>
+<h2 id="the-magic-santa-can-verify">The magic Santa can verify</h2>
+<p>Local OCR is local: Windows OCR, Tesseract, RapidOCR, optional PP-OCR
+models and Docling process on this computer. Granite’s subprocess is
+forced into offline mode; it never downloads a model on recognition
+day.</p>
+<p>AI is different, so QUILL says so:</p>
+<ul>
+<li><strong>Choose Your AI</strong> identifies the route, model and
+destination.</li>
+<li>A page-image question names the receiver and asks for consent.</li>
+<li>Text comparison asks again before recognized text leaves.</li>
+<li>A model’s answer stays in a read-only result window with Copy.</li>
+<li>No OCR or AI answer silently replaces a corrected page.</li>
+<li>Safe Mode turns model downloads and AI off.</li>
+</ul>
+<p>Help is always close. F1 explains the control. F6 reaches the six
+status cells. F9 opens the full summary.
+<code>Ctrl+Alt+Shift+Space</code> opens Keyboard Shortcuts.
+<code>Ctrl+Alt+F2</code> prepares an unsent support message in the
+user’s mail program.</p>
+<h2 id="the-quill-scan-landing-page">The QUILL Scan landing page</h2>
+<p>QUILL Scan 1.0 lives at <strong><a
+href="https://quillforall.org/scan/">https://quillforall.org/scan/</a></strong>,
+with a user guide, keyboard reference, release notes and the two release
+candidates:</p>
+<ul>
+<li><code>QuillScan-Setup-1.0.0.exe</code></li>
+<li><code>QuillScan-Portable-1.0.0.zip</code></li>
+</ul>
+<p>The installer, portable payload and uninstaller use QUILL’s
+Authenticode pipeline. SHA-256 checksums accompany the build. No package
+is posted before the Windows hardware, OCR, screen-reader, braille, DPI
+and signed-release acceptance checks are complete.</p>
+<p>From the whole QUILL workshop: happy QUILLScanmas, readable letters
+and safe travels to Santa, the elves and one very patient paper
+dragon.</p>
 </main>
 </body>
 </html>

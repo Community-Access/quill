@@ -3,7 +3,7 @@
 Choose Your AI stores one choice per app. QUILL and QUILL Lite keep theirs in
 their settings; QUILL Studio has ``studio-ai.json``
 (:mod:`quill.core.audio_studio.ai_settings`). Quill Weather, Quill Converter,
-Quill Media Player, Quill Inkwell and QuillBeacon keep theirs here, one file an
+Quill Media Player, Quill Inkwell, QuillBeacon and QUILL Scan keep theirs here, one file an
 app -- ``weather-ai.json``, ``converter-ai.json`` and so on -- under the field
 names both editors use, so the shared loader
 (:func:`~quill.core.ai.connection_choice.load_ai_fields`) cleans them the same
@@ -36,7 +36,14 @@ __all__ = [
 ]
 
 #: The apps that keep their choice in this module's file, by app id.
-AI_SETTINGS_APPS: tuple[str, ...] = ("weather", "converter", "player", "inkwell", "beacon")
+AI_SETTINGS_APPS: tuple[str, ...] = (
+    "weather",
+    "converter",
+    "player",
+    "inkwell",
+    "beacon",
+    "scan",
+)
 
 
 @dataclass(slots=True)

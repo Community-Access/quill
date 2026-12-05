@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Scan user guide</title>
+  <title>QUILL Scan 1.0 user guide</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,72 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
     @media print {
-      html {
-        color-scheme: light only;
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
       }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -247,200 +307,351 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-scan-user-guide">QUILL Scan user guide</h1>
-<h2 id="open-the-workspace">Open the workspace</h2>
-<p>QUILL Scan turns paper on a flatbed into a page image and editable
-text. You can read with your usual screen reader or work visually. Each
-scan adds a page to the same window.</p>
-<p>This guide describes the development build. From a source checkout
-with QUILL’s wxPython dependencies installed, run
-<code>python -m standalone.quillscan.launcher</code> from the repository
-root. A Windows development installer, when supplied for testing,
-creates a QUILL Scan Start menu entry. The initial development build
-targets Windows x64. Its pinned PageScan dependency passed the native
-import checks. See the release notes for the separate application
-qualification gates.</p>
-<h2 id="connect-a-scanner">Connect a scanner</h2>
+<h1 id="quill-scan-10-user-guide">QUILL Scan 1.0 user guide</h1>
+<h2 id="paper-meet-possibility">Paper, meet possibility</h2>
+<p>QUILL Scan turns a scanned page into two useful things: the original
+image and readable, editable text. Everything lives in one calm,
+screen-reader-first Windows workspace. The app opens large enough to
+breathe, remembers the window geometry you choose, and gives every
+action a menu route, shortcut or Command Palette entry.</p>
+<p>Local OCR is the default. Windows OCR, Tesseract, RapidOCR and the
+optional PP-OCR engines process the page on this computer. AI only runs
+when you choose an AI command, see where the material will go and agree
+to that action.</p>
+<h2 id="start-the-workspace">Start the workspace</h2>
+<p>In an installer or portable build, open <strong>QUILL Scan</strong>.
+Packaged builds include the verified PageScan 0.1.0 scanner backend and
+the recommended RapidOCR PP-OCRv6 Small runtime and model files.</p>
+<p>From a source checkout, install the locked scanner wheel into the
+same Python environment that runs QUILL Scan:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m pip install pneuma-pagescan<span class="op">==</span><span class="dv">0.1</span><span class="op">.</span><span class="dv">0</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m standalone<span class="op">.</span><span class="fu">quillscan</span><span class="op">.</span><span class="fu">launcher</span></span></code></pre></div>
+<p>Installer and portable users do not install Python packages.</p>
+<h2 id="connect-and-choose-a-scanner">Connect and choose a scanner</h2>
 <ol type="1">
-<li>Turn on the scanner. Connect its USB cable, or connect your computer
-and the scanner to the same local network.</li>
-<li>In Windows Settings, open Bluetooth &amp; devices, then Printers
-&amp; scanners. Confirm Windows recognizes the scanner. Try a flatbed
-scan in Windows Scan if the device appears there.</li>
-<li>Open QUILL Scan. Discovery runs in the background. Tab to
-<strong>Flatbed scanner</strong> and use the arrow keys to choose a
-device. F4 refreshes the list after connecting or waking a scanner.</li>
-<li>If the list is empty, press F9 to read the status. You can still
-open the Help menu, search commands and read this guide.</li>
+<li>Turn on the scanner. Connect USB, or put a network scanner and the
+computer on the same local network.</li>
+<li>In Windows Settings, open <strong>Bluetooth &amp; devices &gt;
+Printers &amp; scanners</strong> and confirm Windows sees a scanning
+device. A printer queue alone is not enough.</li>
+<li>In QUILL Scan, press <strong>F4</strong>. Tab to <strong>Flatbed
+scanner</strong> and choose with the arrow keys.</li>
+<li>Choose <strong>Set as default scanner</strong> to remember the
+Windows device and flatbed source. A missing default is never silently
+replaced.</li>
 </ol>
-<p>QUILL Scan uses the scanner and flatbed sources PageScan receives
-from Windows. A network scanner needs an OS-recognized scanning driver.
-An IP address, a printer-only queue or a TWAIN-only device is
-insufficient. If a previously selected source disappears, choose another
-explicitly. To remember a USB or network flatbed, select it and choose
-<strong>Scan &gt; Set as default scanner</strong>. The same action
-appears in the command palette. The status confirms the scanner name.
-The app stores the device and source identifiers in your own settings
-and reselects them when you refresh or restart. If the default
-disappears, selection stays empty and the status asks you to refresh or
-choose another flatbed. Selecting another for one scan does not replace
-the saved default. To change the default, invoke Set as default scanner
-again.</p>
-<p>The development build uses a fixed grayscale, 300 DPI flatbed
-profile.</p>
-<h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
-keep a copy</h2>
+<p>Press <strong>Shift+F10</strong>, the Applications key or right-click
+on the scanner field for refresh, default, scan and continuation
+actions.</p>
+<h2 id="scan-read-and-continue">Scan, read and continue</h2>
 <ol type="1">
-<li>Put one sheet on the glass in the orientation marked on the
-scanner.</li>
-<li>Press <strong>F5</strong>. Acquisition captures the image.
-Recognition then uses the installed Windows OCR language. F9 reports the
-current stage.</li>
-<li>When the page is ready, press <strong>Ctrl+E</strong>. The
-recognized text is in a standard multiline editor in the main window.
-Read using arrow keys or your screen reader’s text-reading commands. Use
-Shift+arrows to select, Ctrl+C to copy and normal typing to correct a
-word. Check names, numbers and punctuation against the source where
-accuracy matters.</li>
-<li>Press <strong>Ctrl+S</strong> to save the selected page’s current
-text as a UTF-8 text file. Choose a folder and filename. Use
-<strong>File &gt; Save page image</strong> to keep a PNG of the
-original. Saving text and saving the image are separate operations.</li>
-<li>Put the next sheet on the glass and press <strong>F5</strong> again.
-You can continue reading the first page. Completion appends a new page
-without switching away from your reading position. Tab to
-<strong>Scanned pages</strong>, select a page with the arrows, then
-press Ctrl+E. Edits and the selection are kept separately for each page
-while the window is open.</li>
+<li>Put one sheet on the glass in the scanner’s marked orientation.</li>
+<li>Press <strong>F5</strong>. QUILL Scan captures a 300-DPI grayscale
+image and recognizes it with the model chosen in Preferences.</li>
+<li>Press <strong>Ctrl+E</strong> to focus <strong>Recognized
+text</strong>. Use ordinary reading, selection and editing keys.</li>
+<li>Put the next sheet on the glass and press <strong>Ctrl+F5</strong>.
+The next page joins the same workspace; the current page, text selection
+and corrections stay where you left them.</li>
 </ol>
-<p>For an image alone, press <strong>Shift+F5</strong>. Use the image
-export command even if recognition fails or finds no text. An empty
-editor can indicate a blank sheet, an upside-down original or an
-unavailable recognition language. F9 distinguishes these outcomes where
-the engine supplies enough information.</p>
-<h2 id="find-commands-and-help">Find commands and help</h2>
-<p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
-image and exits. <strong>Scan</strong> refreshes devices, starts
-acquisition or requests cancellation. <strong>View</strong> focuses the
-editor and reports status. <strong>Help</strong> offers contextual help,
-the user guide, keyboard reference, command search and About.</p>
-<p>Press <strong>Ctrl+Alt+Shift+S</strong> to search menu commands. Type
-part of a name, move into the matching list and press Enter to execute.
-Escape closes the palette. Unavailable results carry their availability
-state. <strong>F1</strong> opens help for the focused control.
-<strong>F9</strong> gives a readable status summary including scanner,
-settings, acquisition or recognition state, current page and page
-count.</p>
-<p>The HTML guide opens locally in your browser. Use heading navigation
-or Ctrl+F to find a topic. The packaged docs folder also contains EPUB
-editions for offline reading.</p>
-<h2 id="stop-retry-or-leave">Stop, retry or leave</h2>
-<p><strong>Scan &gt; Stop scan</strong> or <strong>Escape</strong> asks
-the active acquisition to stop. The driver may take time to acknowledge.
-A page already delivered may still be available: check the page list and
-F9 before retrying. If discovery or acquisition fails, wake the scanner,
-check its connection, refresh and try again.</p>
-<p>To keep the entire document, choose <strong>File &gt; Save scan
-session</strong> (Ctrl+Shift+S). A .qscan file stores the ordered
-images, original OCR, corrected text, selected page and text selections.
-Choose a location you control. Reopen it after restarting with
-<strong>File &gt; Open scan session</strong> (Ctrl+O), even when no
-scanner is connected. To share just one page, export its text or
-PNG.</p>
-<p>Your working copy is temporary. Closing prompts before discarding
-unsaved work. Save again after editing or adding pages. If a save fails,
-the previous session file stays intact. Following an interruption you
-can open your last explicitly saved session. Automatic recovery of later
-edits or scans is still under development.</p>
-<h2 id="troubleshoot-a-windows-setup">Troubleshoot a Windows setup</h2>
+<p>Press <strong>Shift+F5</strong> for an image-only scan. This is
+useful when OCR is not wanted yet or when a specialized engine will be
+chosen after capture.</p>
+<h2 id="your-six-ocr-choices">Your six OCR choices</h2>
+<p>Open <strong>Tools &gt; Preferences</strong> or press
+<strong>Ctrl+,</strong>. The OCR Models list is the rich, read-only
+comparison of the six choices. Arrow to a model and read every detail
+with normal text-control navigation.</p>
+<h3 id="windows-ocr">Windows OCR</h3>
+<p>The zero-setup local baseline. It uses OCR languages built into
+Windows. It is excellent for ordinary print and has no model
+download.</p>
+<h3 id="tesseract-5">Tesseract 5</h3>
+<p>The broad-language local workhorse. QUILL Scan searches:</p>
 <ul>
-<li><strong>USB scanner missing.</strong> Check the cable and power,
-then confirm the scanner works in Windows Scan. The manufacturer’s WIA
-driver may be needed. Refresh the scanner list after driver setup.</li>
-<li><strong>Network scanner missing.</strong> Confirm the computer can
-reach the scanner on the LAN and that Windows lists its scanning
-function. Guest-network isolation, a firewall or a sleeping
-multifunction device can prevent discovery. Ask your administrator about
-local policy. QUILL Scan does not change system settings.</li>
-<li><strong>Busy scanner.</strong> Close other acquisition apps using
-the device and wait for the current job to settle. Visually or
-physically check the scanner if safe, then retry.</li>
-<li><strong>Discovery unavailable.</strong> Check the build includes
-PageScan for the computer’s architecture and that the Windows Image
-Acquisition service is available. Use a corrected development package if
-a component is missing.</li>
-<li><strong>OCR unavailable.</strong> Check Windows language and OCR
-components. The original page image can still be saved. On a computer
-without Windows OCR, image capture and text recognition have separate
-outcomes.</li>
-<li><strong>Save failed.</strong> Keep the window open. Choose a
-writable folder with free space and save again. A failed export leaves
-an existing destination intact.</li>
+<li><code>PATH</code></li>
+<li>Windows installer and uninstall registration</li>
+<li>QUILL’s managed component folder</li>
+<li>Program Files, local-app data, Scoop and Chocolatey locations</li>
+<li>an installation chosen on another drive by the Tesseract
+installer</li>
 </ul>
-<h2 id="offline-use-credits-and-qualification">Offline use, credits and
+<p>Leave <strong>Tesseract executable</strong> blank for automatic
+discovery. Use <strong>Tools &gt; Get Tesseract</strong> or the model
+setup button if it is missing. The language and tessdata fields are
+optional; enter an installed language such as <code>eng</code> or
+<code>eng+deu</code>.</p>
+<h3 id="rapidocr-pp-ocrv6-small--recommended">RapidOCR PP-OCRv6 Small —
+recommended</h3>
+<p>The recommended CPU model is bundled with installer and portable
+releases. It uses ONNX Runtime, runs fully offline and returns line
+text, confidence and boxes. It is the best balance QUILL Scan found for
+clean letters, receipts and document scans without a GPU.</p>
+<h3 id="pp-ocrv5-onnx">PP-OCRv5 ONNX</h3>
+<p>Taylor’s compatibility and comparison model. Download is optional and
+explicit: QUILL fetches three files—detector, English recognizer and
+dictionary—from immutable Hugging Face revisions, checks every SHA-256
+and keeps interrupted partials for resume.</p>
+<p>The model is about 96 MB and was slower than PP-OCRv6 Small in
+QUILL’s CPU tests. It is useful when a second reading may settle a
+difficult English line.</p>
+<h3 id="pp-ocrv5-openvino--experimental">PP-OCRv5 OpenVINO —
+experimental</h3>
+<p>An Intel-oriented path using fixed-shape PP-OCRv5 models. QUILL
+includes the OpenVINO runtime, and the separately downloaded model pack
+is about 54 MB. On a computer with a supported Intel NPU, OpenVINO
+selects the NPU; otherwise it uses the CPU.</p>
+<p>Treat it as a speed experiment. The fixed preprocessing reduced
+English accuracy on some ordinary scans in QUILL’s tests, so compare
+before relying on its output.</p>
+<h3
+id="granite-docling-258m--external-structured-document-choice">Granite
+Docling 258M — external structured-document choice</h3>
+<p>Granite is strongest when a page’s headings, tables, formulas or
+Markdown structure matters more than the fastest line OCR. It is a
+generative 258M vision-language model and can hallucinate, so its answer
+is never considered verified automatically.</p>
+<p>Granite stays outside the QUILL Scan package. Install the Docling CLI
+and its model yourself:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>docling models download granite_docling</span></code></pre></div>
+<p>Put <code>docling</code> on <code>PATH</code>, or set <strong>Docling
+executable</strong>. At recognition time QUILL forces Hugging Face and
+Transformers offline mode. It will never download Granite in response to
+a scan.</p>
+<h2 id="re-recognize-and-compare">Re-recognize and compare</h2>
+<p>The original image remains after every scan. Open:</p>
+<p><strong>Scan &gt; Recognize current page</strong></p>
+<p>Choose:</p>
+<ul>
+<li>the configured engine</li>
+<li>Windows OCR</li>
+<li>Tesseract</li>
+<li>RapidOCR PP-OCRv6 Small</li>
+<li>PP-OCRv5 ONNX</li>
+<li>PP-OCRv5 OpenVINO</li>
+<li>Granite Docling 258M</li>
+<li><strong>Compare OCR Models</strong> (<code>Ctrl+Alt+M</code>)</li>
+</ul>
+<p>A one-model pass replaces the original OCR snapshot but preserves
+manual edits. No second trip to the scanner is needed.</p>
+<h3 id="compare-ocr-models">Compare OCR Models</h3>
+<p>Choose two or more ready local engines. QUILL reads the same saved
+image with each and shows:</p>
+<ul>
+<li>model name</li>
+<li>elapsed time</li>
+<li>average confidence, when the engine provides it</li>
+<li>the number of lines below the review threshold</li>
+<li>recognized text</li>
+<li>a plain-text diff from the first successful result</li>
+<li>each engine’s explicit error, when one could not run</li>
+</ul>
+<p>Comparison never changes the page while it runs. <strong>Use This
+Result</strong> is an explicit action; if the page has corrections,
+QUILL asks before replacing them. Every result also remains in the
+<code>.qscan</code> session and all-pages export.</p>
+<h2 id="ai-questions-pictures-and-honest-comparison">AI: questions,
+pictures and honest comparison</h2>
+<p>Open <strong>AI</strong> or press <strong>Alt+A</strong>. The menu
+follows the same order everywhere in the QUILL family.</p>
+<h3 id="ask">Ask</h3>
+<p>Press <strong>Ctrl+6</strong> for the shared Ask conversation. QUILL
+can see the current page number, OCR model and recognized text after a
+per-turn consent. It never receives a file path. The privacy gate marks
+the page text as whole-document material and withholds it until you say
+yes.</p>
+<p>Useful Scan prompts include:</p>
+<ul>
+<li>What is this scanned page about?</li>
+<li>List the names and dates</li>
+<li>Turn this page into an outline</li>
+<li>What can I do here? (answered locally, with nothing sent)</li>
+</ul>
+<h3 id="ask-about-this-page">Ask About This Page</h3>
+<p>Press <strong>Ctrl+Alt+F5</strong>. The chosen connection must be
+able to see pictures. QUILL:</p>
+<ol type="1">
+<li>tells you the receiver and model route;</li>
+<li>asks picture consent the first time for that
+provider/connection;</li>
+<li>prepares a resized, encoded copy for that connection;</li>
+<li>sends the picture, your question and fallible local OCR
+context;</li>
+<li>shows an accessible, read-only answer with Copy;</li>
+<li>caches the prepared page and question for this session so asking the
+same thing again sends nothing.</li>
+</ol>
+<p>The page OCR is context, not proof. The prompt says to mark
+uncertainty, avoid invented names or numbers and use the picture as the
+source of truth.</p>
+<h3 id="compare-ocr-results-with-ai">Compare OCR Results with AI</h3>
+<p>Press <strong>Ctrl+Alt+C</strong> after a local model comparison. A
+No-by-default question names the destination and says exactly how many
+OCR result texts would go. The page image is <strong>not</strong> sent
+by this command.</p>
+<p>AI can explain agreement, names, dates, amounts and missing lines. It
+is told not to claim certainty and cannot replace the text. QUILL never
+applies the AI answer for you.</p>
+<h3 id="which-ai-choose-your-ai-and-accounts">Which AI, Choose Your AI
+and Accounts</h3>
+<ul>
+<li><strong>Ctrl+8 — Which AI Am I Using:</strong> speaks the route,
+model and usage line; press twice to open Choose Your AI.</li>
+<li><strong>Ctrl+4 — Choose Your AI:</strong> selects the connection and
+model.</li>
+<li><strong>Alt+F2 — Use My Own AI Key</strong></li>
+<li><strong>Alt+F5 — Use My ChatGPT Subscription</strong></li>
+<li><strong>Ctrl+Alt+Shift+F4 — Connect or Sign Out</strong></li>
+<li><strong>Ctrl+Alt+Shift+F2 — AI Usage</strong></li>
+<li><strong>Ctrl+9 — Web Searches Left</strong></li>
+<li><strong>Ctrl+Alt+Shift+K — Privacy Agreement</strong></li>
+</ul>
+<p>AI stays off in Safe Mode. It is never used as a silent fallback for
+a failed local OCR engine.</p>
+<h2 id="quill-style-navigation">QUILL-style navigation</h2>
+<h3 id="command-palette">Command Palette</h3>
+<p>Press <strong>Ctrl+Shift+P</strong> and type “OCR”, “all pages”,
+“AI”, “shortcuts”, “Scribe”, “support” or any command title. Enter runs
+the result; unavailable commands say what is missing.</p>
+<h3 id="rich-context-menus">Rich context menus</h3>
+<p>The Applications key and <strong>Shift+F10</strong> work on the main
+controls:</p>
+<ul>
+<li><strong>Flatbed scanner:</strong> refresh, default, quick scan,
+continuation, image-only scan and status</li>
+<li><strong>Scanned pages:</strong> text focus, Find, continuation,
+recognition, local comparison, page AI, current-page saves, session save
+and all-pages export</li>
+<li><strong>Recognized text:</strong> Undo, Redo, Cut, Copy, Paste,
+Delete, Select All, Find, recognition, text save and Ask About This
+Page</li>
+</ul>
+<p>Right-click gives the same menus visually. A page-row menu applies to
+the page under the pointer.</p>
+<h3 id="find-across-every-page">Find across every page</h3>
+<p>Press <strong>Ctrl+F</strong> and search the corrected text in all
+pages. Choose normal, extended or regular-expression matching. Enter or
+<strong>F3</strong> moves forward; Shift+Enter or
+<strong>Shift+F3</strong> moves backward. At either edge the search
+wraps and says the page, line and surrounding text.</p>
+<h3 id="status-bar">Status bar</h3>
+<p>Press <strong>F6</strong>. Left, Right, Up and Down move among
+Message, Scanner, Recognition, Scan profile, Page and Changes. Home and
+End jump to the first and last cell. Enter repeats the value; Escape
+returns to the control you came from.</p>
+<p>Press <strong>F9</strong> for the complete status summary and
+<strong>Shift+F9</strong> to repeat the last outcome.</p>
+<h2 id="change-every-shortcut">Change every shortcut</h2>
+<p>Open <strong>Tools &gt; Keyboard Shortcuts</strong>, or press
+<strong>Ctrl+Alt+Shift+Space</strong>. This is QUILL’s shared,
+searchable Keyboard Manager:</p>
+<ul>
+<li>search a command name</li>
+<li>type or record a shortcut to see what owns it</li>
+<li>edit a binding with conflict warnings</li>
+<li>reassign a taken shortcut after a No-by-default question</li>
+<li>run diagnostics for duplicate, unknown or inert bindings</li>
+<li>use one persistent keymap across QUILL-family apps where command ids
+match</li>
+</ul>
+<p>Menu labels rebuild immediately, so the advertised key and the
+command that fires cannot drift.</p>
+<h2 id="keep-one-page-or-the-whole-adventure">Keep one page or the whole
+adventure</h2>
+<h3 id="current-page">Current page</h3>
+<ul>
+<li><strong>Ctrl+S:</strong> the selected page’s corrected recognized
+text as UTF-8 TXT</li>
+<li><strong>File &gt; Save page image:</strong> the original PNG</li>
+</ul>
+<h3 id="complete-editable-workspace">Complete editable workspace</h3>
+<p><strong>Ctrl+Shift+S</strong> saves an atomic <code>.qscan</code>
+session with ordered images, original and corrected OCR, selections,
+manual-edit state, last model and every saved comparison result.
+<strong>Ctrl+O</strong> restores it without a connected scanner.</p>
+<h3 id="all-images-and-all-text">All images and all text</h3>
+<p>Press <strong>Ctrl+Shift+E</strong>, or choose <strong>File &gt; Save
+all pages and text</strong>. The ZIP contains:</p>
+<ul>
+<li>every original page PNG in order</li>
+<li>every original OCR TXT</li>
+<li>every corrected TXT</li>
+<li>every saved model’s OCR TXT</li>
+<li><code>all-pages-corrected.txt</code></li>
+<li><code>manifest.json</code> with page order, file names and model
+metadata</li>
+</ul>
+<p>Member names are generated safely. The export is local and atomic; it
+never uploads a file.</p>
+<p>Close prompts before discarding work that is not saved in a session
+or export.</p>
+<h2 id="scribe-for-documents">Scribe for Documents</h2>
+<p><strong>File &gt; Scribe for Documents</strong> brings over the
+family workflow:</p>
+<ul>
+<li>convert a file, link or current page</li>
+<li>export a page through Scribe</li>
+<li>view Documents in My Scribe Account</li>
+<li>inspect and manage local conversions</li>
+<li>read status or repeat the last Scribe message</li>
+<li>sign in, sign out, open the account, change options or read
+About</li>
+</ul>
+<p>Scribe remains a deliberate service action. Review the consent and
+destination before choosing a document.</p>
+<h2 id="help-support-and-diagnostics">Help, support and diagnostics</h2>
+<ul>
+<li><strong>F1:</strong> contextual help</li>
+<li><strong>Ctrl+F1:</strong> this local guide</li>
+<li><strong>Ctrl+Alt+K:</strong> keyboard reference</li>
+<li><strong>Shift+F1:</strong> release notes</li>
+<li><strong>Ctrl+Shift+F1:</strong> What’s New</li>
+<li><strong>Ctrl+Alt+F2:</strong> Get Help from Support; an unsent
+message opens in your mail app</li>
+<li><strong>Ctrl+Alt+D:</strong> save a redacted diagnostics bundle</li>
+<li><strong>Ctrl+Alt+U:</strong> check for a published update</li>
+<li><strong>Alt+F1:</strong> About QUILL Scan and offline licenses</li>
+</ul>
+<p>QUILL Scan does not send a support message, diagnostics bundle or
+update prompt on your behalf.</p>
+<h2 id="troubleshooting-without-losing-the-page">Troubleshooting without
+losing the page</h2>
+<h3 id="the-scanner-is-missing">The scanner is missing</h3>
+<p>Confirm Windows sees the scanning device rather than only a printer
+queue. Wake the scanner, check USB or LAN, then press F4. A TWAIN-only
+driver or bare IP address is not enough; PageScan uses WIA/eSCL-capable
+Windows scanning.</p>
+<h3 id="an-ocr-model-is-not-ready">An OCR model is not ready</h3>
+<p>Open <strong>Ctrl+,</strong> and read its Status line. Optional
+PP-OCR packs download only after the explicit size/licence/source
+question. Tesseract uses Get Tesseract. Granite uses the separate
+Docling CLI and cached model.</p>
+<h3 id="recognition-failed">Recognition failed</h3>
+<p>The image stays. Choose another local engine or Compare OCR Models. A
+result with manual edits is protected; a new recognition pass does not
+replace those corrections.</p>
+<h3 id="ai-cannot-see-the-page">AI cannot see the page</h3>
+<p>Choose a text-and-picture route in Choose Your AI. QUILL sends
+nothing and offers the switch when the current route is text-only.</p>
+<h3 id="a-shortcut-does-not-work">A shortcut does not work</h3>
+<p>Open <strong>Tools &gt; Keyboard Shortcuts</strong>, run its
+diagnostics and search by either command or chord. Alt+F is reserved for
+File; the scanner label uses Alt+B. Ctrl+F5 is continuation, so Ask
+About This Page uses Ctrl+Alt+F5.</p>
+<h2 id="privacy-and-release-qualification">Privacy and release
 qualification</h2>
-<p>Recognition uses the local Windows OCR engine. A network scanner
-communicates on your local network. Project links in About open the
-browser on your request. Use local, access-controlled destinations for
-sensitive documents. Temporary-file cleanup does not guarantee secure
-erasure.</p>
-<p>Pneuma Solutions created PageScan, the MIT-licensed acquisition
-library. Help &gt; About credits PageScan and links to its project,
-license and third-party notices. Packaged builds include local notices.
-Physical USB and LAN testing, screen-reader and braille testing,
-feeder/duplex, recovery, additional exports and release qualification
-are tracked separately in the <a
-href="https://github.com/Community-Access/quill/issues/3990">product
-requirements</a>.</p>
-<h2 id="use-tesseract-for-local-cpu-recognition">Use Tesseract for local
-CPU recognition</h2>
-<p>Windows OCR is the default. To use Tesseract on Windows x64, choose
-<strong>Scan &gt; Get Tesseract</strong> or use an existing
-installation. QUILL Scan uses the CPU and the local page image. Saving
-Tesseract settings checks the engine and selected languages locally. If
-either is missing, choose Yes in the Get Tesseract prompt to download
-setup, or No to keep working. Cancelling the settings dialog skips the
-check. Recognition stays local.</p>
-<p>Open <strong>Scan &gt; OCR settings</strong>. Choose
-<strong>Tesseract</strong>. Tab to <strong>Tesseract executable</strong>
-and enter the full path to tesseract.exe, or leave it blank for QUILL to
-find an installed copy. Enter the language code, such as
-<strong>eng</strong> for English. If the language files are outside the
-standard installation, enter the folder holding
-<strong>eng.traineddata</strong> in <strong>Language data
-folder</strong>. Press OK to remember your settings. Press F5 to scan
-and recognize the next page. Escape stops active Tesseract recognition.
-Press F9 to hear the status or Ctrl+E to focus recognized text.</p>
-<p>If recognition fails, your page image and text edits remain
-available. Check the executable, language code and data folder before
-the next scan. To switch back, choose <strong>Windows OCR</strong> in
-the same dialog. Each settings control has contextual F1 help.</p>
-<p>After correcting settings, choose <strong>Scan &gt; Recognize current
-page</strong> to retry an image with no recognized text. The command
-also works on pages scanned without OCR. Existing edits stay in the
-editor. F9 includes the selected engine in the status report.</p>
-<h3 id="obtain-the-optional-engine-or-missing-languages">Obtain the
-optional engine or missing languages</h3>
-<p>You can also choose <strong>Scan &gt; Get Tesseract</strong> later.
-Scan checks the local executable and the selected language first. If
-something is missing, confirm the approximately 50 MB download to open
-the UB Mannheim Windows x64 installer. QUILL verifies the installer
-against a pinned SHA-256. Press Escape during download to cancel.
-Windows setup lets you review the destination and languages, or cancel.
-English is included. Additional languages selected in setup may need
-internet access.</p>
-<p>After setup, choose <strong>Get Tesseract</strong> again to check the
-engine and language. For a custom install, first enter its executable
-and language data folder in OCR settings. Choose <strong>Recognize
-current page</strong> to retry. Safe Mode disables downloads. Windows
-OCR remains available without obtaining this component.</p>
-<p><a
-href="https://tesseract-ocr.github.io/tessdoc/Downloads.html">Tesseract
-Windows distributions</a> · <a
-href="https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606">UB
-Mannheim installer release</a> · <a
-href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
-engine license</a>.</p>
+<p>Windows OCR, Tesseract, RapidOCR, PP-OCR ONNX, PP-OCR OpenVINO and
+Docling recognition run locally. AI and Scribe are explicit, consented
+destinations. Temporary page files live only in the active scan session;
+export what you want to keep.</p>
+<p>QUILL Scan 1.0 targets Windows x64. Automated tests cover
+acquisition, OCR dispatch, optional model integrity, comparisons,
+export, sessions, AI consent, menus, hotkeys and native wx workflows.
+Live scanner, physical OCR quality, NVDA/JAWS/Narrator, braille,
+high-DPI and signed-package acceptance remain release evidence—not
+assumptions.</p>
 </main>
 </body>
 </html>

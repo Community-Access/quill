@@ -1,29 +1,101 @@
-# QUILL Scan development build
+# QUILL Scan 1.0
 
-From the repository root in a QUILL Python environment with wxPython, run
-`python -m standalone.quillscan.launcher`. The workspace opens without a
-scanner. For acquisition, the build environment needs pneuma-pagescan 0.1.0.
-Windows OCR uses the system recognition languages.
+Turn paper pages into accessible images, editable text and honest local OCR
+comparisons in a screen-reader-first Windows workspace.
 
-Press F4 to refresh, select an OS-recognized flatbed, and press F5 for a
-300 DPI grayscale scan and offline recognition. Shift+F5 acquires the image
-alone. Ctrl+E focuses editable page text. Use the page list to revisit an
-earlier page. Later scans preserve edits and the original OCR separately.
-Ctrl+S exports the selected page's edited text. File > Save page image exports
-its PNG. Use Ctrl+Shift+S to save the entire workspace and Ctrl+O to reopen it.
+## What ships
 
-F1 explains the focused control. F9 reports status. Help > Find a Setting or
-Command searches the menus. About includes PageScan project and license links.
+- Verified PageScan 0.1.0 WIA/eSCL flatbed discovery and 300-DPI grayscale
+  acquisition
+- Multi-page Ctrl+F5 continuation and Ctrl+F search across every page
+- Windows OCR, Tesseract and bundled RapidOCR PP-OCRv6 Small
+- Optional SHA-256-verified PP-OCRv5 ONNX and OpenVINO model packs
+- An external, forced-offline Granite Docling 258M path for tables and
+  structured Markdown
+- Local OCR comparison with confidence, differences and explicit result use
+- Ask, per-page image questions and AI OCR comparison through the family's
+  Choose Your AI and consent system
+- Ctrl+Shift+E all-pages ZIP export and versioned `.qscan` workspaces
+- QUILL Keyboard Manager, Command Palette, Edit menu, F6 status, rich context
+  menus, Scribe, support, diagnostics and updates
+- Signed Windows x64 installer and portable release candidates
 
-## Initial platform
+Nothing sends a scan without a deliberate AI or Scribe action. AI is never a
+silent fallback when local OCR fails.
 
-Windows x64 is the initial product target.
+## The six OCR choices
 
-## Verification
+1. **Windows OCR** — built in
+2. **Tesseract 5** — broad local language coverage
+3. **RapidOCR PP-OCRv6 Small** — recommended, bundled CPU model
+4. **PP-OCRv5 ONNX** — optional English comparison pack, about 96 MB
+5. **PP-OCRv5 OpenVINO** — optional experimental Intel CPU/NPU path, about 54 MB
+6. **Granite Docling 258M** — separate Docling CLI/cache for structure-heavy pages
 
-Run `python -m standalone.quillscan.tests.editor_smoke` in a desktop session
-with an active window manager. It invokes the standalone launcher, supplies a
-synthetic scanner and OCR result, and exercises two acquisitions, native
-keyboard focus, clipboard editing, page switching and selection restoration.
-Physical device, Windows OCR, screen-reader and installer qualification remain
-tracked in #3990. No feeder, duplex or restart recovery is claimed for this slice.
+Open `Ctrl+,` for rich descriptions, licences, privacy, downloads and setup.
+
+## Run from source
+
+With QUILL's Windows wxPython environment:
+
+```powershell
+python -m pip install pneuma-pagescan==0.1.0
+python -m standalone.quillscan.launcher
+```
+
+An installer or portable package already includes PageScan and the bundled
+RapidOCR runtime.
+
+## First run
+
+1. Confirm Windows sees the scanning device.
+2. Press F4, choose a flatbed and press F5.
+3. Press Ctrl+E for the text, Ctrl+F5 for another sheet and F6 for status.
+4. Use Ctrl+Alt+M to compare ready local OCR models.
+5. Use Ctrl+Alt+F5 to ask about the current page, after the picture consent.
+
+## Keyboard routes
+
+Open [the keyboard reference](docs/keyboard-reference.md). To customize any
+default, use **Tools > Keyboard Shortcuts** (`Ctrl+Alt+Shift+Space`).
+
+Important routes:
+
+```text
+Ctrl+F5                  Scan another page
+Ctrl+Alt+M               Compare OCR models
+Ctrl+Shift+E             Save all pages and text
+Ctrl+6                   Ask
+Ctrl+Alt+F5              Ask About This Page
+Ctrl+Alt+C               Compare OCR results with AI
+Ctrl+4                   Choose Your AI
+Ctrl+Alt+Shift+Space     Keyboard Shortcuts
+```
+
+## Documentation
+
+- [User guide](docs/userguide.md)
+- [Keyboard reference](docs/keyboard-reference.md)
+- [Release notes](docs/release-notes-1.0.md)
+- [Changelog](docs/CHANGELOG.md)
+- [The Twelve Days of QUILLScanmas](docs/announcement.md)
+- [Product requirements](docs/prd.md)
+
+The public landing page is **https://quillforall.org/scan/**.
+
+## Verify
+
+```powershell
+pytest tests\unit\test_quillscan_acquisition.py tests\unit\test_quillscan_tesseract.py -q
+pytest tests\unit\io\test_scan_ocr_models.py tests\unit\io\test_scan_comparison_export.py -q
+pytest tests\unit\apps\test_scan_ai.py tests\unit\apps\test_scan_hotkeys.py -q
+pytest tests\unit\apps\test_scan_context_menus.py tests\unit\apps\test_scan_find.py -q
+python -m standalone.quillscan.tests.editor_smoke
+ruff check quill\apps\scan*.py quill\io\scanning
+ruff format --check quill\apps\scan*.py quill\io\scanning
+mypy quill\io\scanning
+```
+
+Physical scanner, Windows OCR, AI account endpoints, NVDA/JAWS/Narrator,
+braille, high-DPI and clean signed-package qualification remain explicit
+release gates.

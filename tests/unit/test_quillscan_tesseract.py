@@ -3,6 +3,7 @@ from threading import Event
 
 import pytest
 
+from quill.io.scanning.models import TESSERACT_ID, WINDOWS_ID
 from quill.io.scanning.recognition import Preferences, RecognitionError, recognize
 
 
@@ -39,8 +40,8 @@ def test_cancel_and_missing_language(tmp_path):
 
 def test_defaults_and_success(tmp_path):
     path = tmp_path / "ocr.json"
-    assert Preferences.load(path).engine == "Windows OCR"
-    prefs = Preferences("Tesseract", sys.executable, "deu")
+    assert Preferences.load(path).engine == WINDOWS_ID
+    prefs = Preferences(TESSERACT_ID, sys.executable, "deu")
     prefs.save(path)
     assert Preferences.load(path) == prefs
     image = tmp_path / "page.py"

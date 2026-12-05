@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Scan keyboard reference</title>
+  <title>QUILL Scan 1.0 keyboard reference</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -247,16 +242,21 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-scan-keyboard-reference">QUILL Scan keyboard
+<h1 id="quill-scan-10-keyboard-reference">QUILL Scan 1.0 keyboard
 reference</h1>
-<h2 id="move-around-the-workspace">Move around the workspace</h2>
-<p>Tab and Shift+Tab move between the scanner selector, page list and
-text editor. Arrow keys select a scanner or page. Ctrl+E moves directly
-to the recognized text. Alt reaches the menu bar. Editor navigation
-follows native text conventions: arrows move, Shift extends selection,
-Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to
-the selected page.</p>
-<h2 id="scan-save-and-query">Scan, save and query</h2>
+<h2 id="the-first-keyboard-rule">The first keyboard rule</h2>
+<p>Every shortcut below is a default and can be changed in <strong>Tools
+&gt; Keyboard Shortcuts</strong> (<code>Ctrl+Alt+Shift+Space</code>).
+QUILL’s menu labels and Command Palette update when a binding
+changes.</p>
+<p>Tab and Shift+Tab move among the scanner, pages, recognized text, the
+AI line and status cells. Arrow keys choose a scanner or page. The
+recognized-text control uses familiar Notepad-style navigation and
+clipboard keys.</p>
+<p>Alt+F opens File, Alt+E Edit, Alt+V View, Alt+S Scan, Alt+T Tools,
+Alt+A AI and Alt+H Help. Alt+B reaches the Flatbed scanner field,
+preserving Alt+F for File.</p>
+<h2 id="daily-scanning-and-saving">Daily scanning and saving</h2>
 <table>
 <thead>
 <tr>
@@ -266,48 +266,276 @@ the selected page.</p>
 </thead>
 <tbody>
 <tr>
-<td>Ctrl+O</td>
-<td>Open a previously saved scan session.</td>
-</tr>
-<tr>
-<td>Ctrl+Shift+S</td>
-<td>Save all pages and edits to a scan session.</td>
-</tr>
-<tr>
 <td>F4</td>
-<td>Refresh flatbed sources. Choose a device explicitly.</td>
+<td>Refresh the Windows flatbed scanner list.</td>
 </tr>
 <tr>
 <td>F5</td>
-<td>Acquire one page and recognize it using offline Windows OCR.</td>
+<td>Quick scan and read one page with the configured OCR model.</td>
+</tr>
+<tr>
+<td>Ctrl+F5</td>
+<td>Scan another page and keep the session, text focus and
+selection.</td>
 </tr>
 <tr>
 <td>Shift+F5</td>
-<td>Acquire one page as an image.</td>
+<td>Scan and retain the image without OCR.</td>
 </tr>
 <tr>
-<td>Escape during acquisition</td>
-<td>Request cancellation. Wait for the scanner’s response.</td>
+<td>Escape</td>
+<td>Request cancellation of the active scan or OCR.</td>
+</tr>
+<tr>
+<td>Ctrl+E</td>
+<td>Focus recognized text.</td>
+</tr>
+<tr>
+<td>Ctrl+O</td>
+<td>Open a saved <code>.qscan</code> session.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+S</td>
+<td>Save the complete editable scan session.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+E</td>
+<td>Save all page images, original OCR, corrected text and model outputs
+in one ZIP.</td>
 </tr>
 <tr>
 <td>Ctrl+S</td>
-<td>Export the selected page’s current text.</td>
-</tr>
-<tr>
-<td>F9</td>
-<td>Open a readable status report.</td>
+<td>Save the current page’s corrected text.</td>
 </tr>
 </tbody>
 </table>
-<p>Use File &gt; Save page image for PNG export. Press Alt+F4 to close
-and follow the prompt to discard temporary pages. Save anything you want
-to keep before closing.</p>
-<h2 id="search-and-help">Search and help</h2>
-<p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
-term, press Down to enter the results, and press Enter to invoke a
-command. Escape returns to the workspace. F1 explains the current
-control. Help also opens the local guide and this reference. Browser
-heading navigation and Ctrl+F work in their HTML editions.</p>
+<h2 id="editing-and-search">Editing and search</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Z / Ctrl+Y</td>
+<td>Undo / Redo in recognized text.</td>
+</tr>
+<tr>
+<td>Ctrl+X / Ctrl+C / Ctrl+V</td>
+<td>Cut / Copy / Paste.</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Delete the selected text.</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all recognized text.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find in all scanned pages.</td>
+</tr>
+<tr>
+<td>F3 / Shift+F3</td>
+<td>Next / previous match, wrapping across pages.</td>
+</tr>
+<tr>
+<td>Shift+F10 or Applications key</td>
+<td>Open the focused control’s rich context menu.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ocr-models-and-comparison">OCR models and comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+,</td>
+<td>Open Preferences and the OCR Models manager.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+M</td>
+<td>Compare two or more ready local OCR models on the saved page.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+T</td>
+<td>Check or obtain Tesseract.</td>
+</tr>
+</tbody>
+</table>
+<p>The current-page submenu <strong>Scan &gt; Recognize current
+page</strong> contains direct routes for:</p>
+<ul>
+<li>the configured engine</li>
+<li>Windows OCR</li>
+<li>Tesseract</li>
+<li>RapidOCR PP-OCRv6 Small</li>
+<li>PP-OCRv5 ONNX</li>
+<li>PP-OCRv5 OpenVINO</li>
+<li>Granite Docling 258M</li>
+</ul>
+<p>Those uncommon recognition verbs are available from the menu and
+Command Palette rather than consuming short chords used by scanning.</p>
+<h2 id="ai-about-this-scan">AI about this scan</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+6</td>
+<td>Ask a conversation question about this scan and its consented
+facts.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+F5</td>
+<td>Ask About This Page with a prepared page image.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+C</td>
+<td>Ask AI to explain disagreements after a local OCR comparison.</td>
+</tr>
+<tr>
+<td>Ctrl+8</td>
+<td>Which AI Am I Using; press twice to open Choose Your AI.</td>
+</tr>
+<tr>
+<td>Ctrl+4</td>
+<td>Choose Your AI.</td>
+</tr>
+<tr>
+<td>Alt+F2</td>
+<td>Use My Own AI Key.</td>
+</tr>
+<tr>
+<td>Alt+F5</td>
+<td>Use My ChatGPT Subscription.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+F4</td>
+<td>Connect or Sign Out.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+F2</td>
+<td>Read AI Usage.</td>
+</tr>
+<tr>
+<td>Ctrl+9</td>
+<td>Read Web Searches Left.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+K</td>
+<td>Read or change the Privacy Agreement.</td>
+</tr>
+</tbody>
+</table>
+<p>Page questions and comparison text use explicit consent. They never
+silently fall back from a local engine, and AI never applies an answer
+to the corrected text without a separate user choice.</p>
+<h2 id="view-commands-and-family-tools">View, commands and family
+tools</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Shift+P</td>
+<td>Open the searchable Command Palette.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+Space</td>
+<td>Open Keyboard Shortcuts and its diagnostics.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Enter the focusable six-cell status bar.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Open the complete readable status summary.</td>
+</tr>
+<tr>
+<td>Shift+F9</td>
+<td>Repeat the last spoken or braille message.</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Explain the focused control.</td>
+</tr>
+<tr>
+<td>Ctrl+F1</td>
+<td>Open this user guide.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+K</td>
+<td>Open this keyboard reference.</td>
+</tr>
+<tr>
+<td>Shift+F1</td>
+<td>Open the QUILL Scan 1.0 release notes.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+F1</td>
+<td>Read What’s New.</td>
+</tr>
+</tbody>
+</table>
+<p>In the status bar, Left/Right and Up/Down move between cells,
+Home/End jump to the first/last cell, Enter repeats one value and Escape
+returns to the prior control.</p>
+<h2 id="help-and-release-support">Help and release support</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Alt+F2</td>
+<td>Get Help from Support; prepare an unsent message in your mail
+app.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+D</td>
+<td>Save a redacted diagnostics bundle.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+U</td>
+<td>Check for a published QUILL Scan update.</td>
+</tr>
+<tr>
+<td>Alt+F1</td>
+<td>About QUILL Scan, versions and installed license notices.</td>
+</tr>
+<tr>
+<td>Alt+F4</td>
+<td>Close QUILL Scan.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="find-a-missing-command">Find a missing command</h2>
+<p>If the menu chord above no longer matches what the menu says, open
+<strong>Ctrl+Alt+Shift+Space</strong>, type the command name and read
+the actual saved binding. That is the source of truth for the current
+user on the current computer. <code>Ctrl+Shift+P</code> is the other
+always-available route.</p>
 </main>
 </body>
 </html>

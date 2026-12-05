@@ -1,0 +1,127 @@
+"""Granite Docling 258M through a separately installed, offline CLI."""
+
+from __future__ import annotations
+
+import os
+import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event, Thread
+from time import monotonic
+from typing import BinaryIO
+
+from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrResult
+from quill.io.scanning.models import DOCLING_ID
+from quill.stability.safe_subprocess import spawn_subprocess_safely
+
+__all__ = ["discover_docling", "recognize_granite_docling"]
+
+_MAX_OUTPUT = 16 * 1024 * 1024
+
+
+def discover_docling(override: str = "") -> Path | None:
+    """Find a trusted local ``docling`` command; never install or download it."""
+    candidate = Path(override.strip().strip('"')).expanduser() if override.strip() else None
+    if candidate is not None:
+        return candidate if candidate.is_file() else None
+    configured = os.environ.get("QUILL_DOCLING_PATH", "").strip().strip('"')
+    if configured:
+        path = Path(configured).expanduser()
+        return path if path.is_file() else None
+    name = shutil.which("docling")
+    return Path(name) if name else None
+
+
+def recognize_granite_docling(
+    image: Path, *, executable: str = "", cancel: Event, timeout: float = 600.0
+) -> OcrResult:
+    """Run cached Granite Docling in forced offline mode and return Markdown."""
+    program = discover_docling(executable)
+    if program is None:
+        raise OcrFailedError(
+            "Granite Docling is not set up. Install the Docling CLI and cache "
+            "granite_docling explicitly, then set QUILL_DOCLING_PATH if it is not on PATH."
+        )
+    if cancel.is_set():
+        raise OcrCancelledError("OCR recognition stopped.")
+    environment = os.environ.copy()
+    environment.update({
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+    })
+    with TemporaryDirectory(prefix="quill-scan-docling-") as scratch_name:
+        scratch = Path(scratch_name)
+        args = [
+            str(program),
+            "convert",
+            "--to",
+            "md",
+            "--output",
+            str(scratch),
+            "--vlm-model",
+            "granite_docling",
+            str(image),
+        ]
+        try:
+            process = spawn_subprocess_safely(args, cwd=str(scratch), env=environment)
+        except OSError as exc:
+            raise OcrFailedError(
+                "Granite Docling was found but could not start. Check its environment."
+            ) from exc
+        stdout, stderr = bytearray(), bytearray()
+        overflow = Event()
+
+        def drain(pipe: BinaryIO, output: bytearray) -> None:
+            with pipe:
+                while chunk := pipe.read(65536):
+                    if len(output) + len(chunk) > _MAX_OUTPUT:
+                        overflow.set()
+                        return
+                    output.extend(chunk)
+
+        with process:
+            if process.stdin is None or process.stdout is None or process.stderr is None:
+                process.kill()
+                raise OcrFailedError("Could not open the Docling process streams.")
+            process.stdin.close()
+            readers = [
+                Thread(target=drain, args=(process.stdout, stdout)),
+                Thread(target=drain, args=(process.stderr, stderr)),
+            ]
+            for reader in readers:
+                reader.start()
+            deadline = monotonic() + timeout
+            try:
+                while process.poll() is None:
+                    if cancel.is_set() or overflow.is_set() or monotonic() >= deadline:
+                        process.kill()
+                        break
+            finally:
+                process.wait()
+                for reader in readers:
+                    reader.join()
+        if cancel.is_set():
+            raise OcrCancelledError("Granite Docling recognition stopped.")
+        if overflow.is_set():
+            raise OcrFailedError("Granite Docling output exceeded the page limit.")
+        if monotonic() >= deadline:
+            raise OcrFailedError("Granite Docling timed out. Try a smaller page or another OCR.")
+        if process.returncode:
+            raise OcrFailedError(
+                "Granite Docling could not read the page. Confirm that the "
+                "granite_docling model is cached; QUILL will not download it silently."
+            )
+        candidates = sorted(scratch.rglob("*.md"))
+        if not candidates:
+            raise OcrFailedError("Granite Docling completed without returning Markdown.")
+        try:
+            text = candidates[0].read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            raise OcrFailedError("Granite Docling's result could not be read.") from exc
+    return OcrResult(
+        text=text,
+        engine="Granite Docling 258M",
+        executable=DOCLING_ID,
+        language="en",
+    )

@@ -18,6 +18,7 @@ standalone/
   studio/           Quill Audio Studio   -> quill.apps.studio   (see note)
   inkwell/          Quill Inkwell        -> quill.apps.inkwell  (see note)
   transcribe/       QUILL Transcribe     -> quill.apps.transcribe
+  quillscan/        QUILL Scan           -> quill.apps.scan (signed x64 release build)
   quilllite/        QUILL Lite            -> quill.apps.lite
   quillpress/       QuillPress            -> quill.apps.quillpress
   quillgithub/      Quill GitHub          -> quill.apps.quillgithub

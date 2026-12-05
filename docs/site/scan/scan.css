@@ -1,0 +1,87 @@
+/* QUILL Scan: paper-white light, ink-dark edges, and a tiny amber spark. */
+.scan-hero {
+  color: #fff;
+  background:
+    radial-gradient(circle at 86% 22%, #ffd98a 0 0.25rem, transparent 0.28rem),
+    radial-gradient(circle at 72% 63%, #ffd98a 0 0.14rem, transparent 0.18rem),
+    #172c36;
+  border-bottom: 0.45rem solid #d5ab52;
+}
+.scan-hero-inner { padding-block: clamp(3rem, 8vw, 6rem); }
+.scan-kicker {
+  color: #ffdfa0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.scan-hero h1 {
+  max-width: 18ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.4rem, 6vw, 4.7rem);
+  line-height: 1.08;
+}
+.scan-lede { max-width: 38rem; font-size: 1.2rem; }
+.scan-hero-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
+.scan-jump { color: #ffdfa0; font-weight: 700; }
+.scan-jump:focus-visible { outline: 3px solid #ffdfa0; outline-offset: 4px; }
+.scan-candidate {
+  margin-top: 2rem;
+  max-width: max-content;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #ffdfa0;
+  border-radius: 0.35rem;
+  color: #fff5d7;
+  font-weight: 700;
+}
+.scan-story { max-width: 52rem; padding-block: 3rem 5rem; }
+.scan-story p, .scan-story li { line-height: 1.7; }
+.scan-story h2 { margin-top: 3rem; }
+.scan-spell {
+  padding: 1.25rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: #f4f1e8;
+}
+.scan-spell ol { margin-bottom: 0; }
+.scan-days {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.5rem;
+}
+.scan-days li {
+  padding: 1rem 1.15rem;
+  border-left: 0.35rem solid #d5ab52;
+  background: #f4f1e8;
+}
+.scan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.scan-card {
+  padding: 1.1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.scan-card h3 { margin-top: 0; }
+.scan-recommended { border-color: #8b5e00; box-shadow: inset 0 0.35rem 0 #d5ab52; }
+.scan-experimental { border-style: dashed; }
+.scan-story kbd {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.scan-downloads { border-top: 2px solid var(--border-strong); margin-top: 3rem; }
+@media (forced-colors: active) {
+  .scan-hero { background: Canvas; color: CanvasText; border-bottom-color: CanvasText; }
+  .scan-jump, .scan-kicker { color: LinkText; }
+  .scan-candidate { color: CanvasText; border-color: CanvasText; }
+  .scan-spell, .scan-days li, .scan-card { background: Canvas; color: CanvasText; }
+}

@@ -61,6 +61,7 @@ __all__ = [
     "place_name",
     "player_context",
     "radio_context",
+    "scan_context",
     "scrub",
     "studio_context",
     "transcribe_context",
@@ -525,4 +526,28 @@ def beacon_context(
         Fact("Note text", _cap(note_text)),
         Fact("Search", search),
         Fact("Search results", listing),
+    )
+
+
+# -- Scan -------------------------------------------------------------------- #
+
+
+def scan_context(
+    text: str,
+    *,
+    page_number: int = 0,
+    page_count: int = 0,
+    model_name: str = "",
+    edited: bool = False,
+) -> AppFacts:
+    """Facts from the selected scan page; its text stays behind a per-turn yes."""
+    where = ""
+    if page_number and page_count:
+        where = f"{page_number} of {page_count}"
+    return _facts(
+        "scan",
+        Fact("Current page", where),
+        Fact("OCR model", model_name),
+        Fact("Corrected by the user", "yes" if edited else "no"),
+        Fact("Recognized text", _cap(text, _TRANSCRIPT_CHARS), WHOLE_TEXT),
     )

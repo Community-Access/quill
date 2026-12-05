@@ -7,37 +7,63 @@ from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
+from time import perf_counter
 
 import wx
 import wx.adv
 
 from quill import get_short_version
+from quill.apps.scan_ai import ScanAiMixin
+from quill.apps.scan_context_menus import ScanContextMenuMixin
+from quill.apps.scan_export import ScanExportMixin
+from quill.apps.scan_find import ScanFindMixin
 from quill.apps.scan_get_tesseract import GetTesseractMixin
+from quill.apps.scan_keyboard import ScanKeyboardMixin
+from quill.apps.scan_menus import ScanMenuMixin
+from quill.apps.scan_ocr_comparison import ScanOcrComparisonMixin
 from quill.apps.scan_ocr_settings import edit_preferences
-from quill.apps.scan_version import VERSION
+from quill.apps.scan_status import ScanStatusMixin
+from quill.apps.scan_version import BUILD, VERSION
+from quill.core.app_version import describe_version
 from quill.core.atomic_io import atomic_copy, atomic_output
-from quill.io.ocr import ocr_image
+from quill.io.ocr import OcrCancelledError
 from quill.io.scanning import discover_flatbeds, start_flatbed
-from quill.io.scanning.document import ScanPage
+from quill.io.scanning.document import ScanPage, ScanRecognition
+from quill.io.scanning.models import TESSERACT_ID, model
 from quill.io.scanning.preferences import find_source, read_default, save_default
-from quill.io.scanning.recognition import Preferences, RecognitionError
-from quill.io.scanning.recognition import recognize as recognize_tesseract
+from quill.io.scanning.recognition import Preferences, RecognitionError, recognize
 from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
-from quill.ui import app_context_help, menu_palette
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
-from quill.ui.native_status_bar import native_status_text, sync_native_status_bar
+from quill.ui import app_context_help
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
+from quill.ui.dpi import dip_size
+from quill.ui.keybinding_parse import KeybindingParseMixin
+from quill.ui.keymap_editor import KeymapEditorMixin
 from quill.ui.spoken_name import set_spoken_name
 
 
-class ScanWindow(GetTesseractMixin, wx.Frame):
+class ScanWindow(
+    ScanAiMixin,
+    ScanOcrComparisonMixin,
+    ScanExportMixin,
+    ScanKeyboardMixin,
+    KeymapEditorMixin,
+    KeybindingParseMixin,
+    ScanContextMenuMixin,
+    ScanFindMixin,
+    ScanMenuMixin,
+    ScanStatusMixin,
+    GetTesseractMixin,
+    wx.Frame,
+):
     def __init__(self):
-        super().__init__(None, title="QUILL Scan")
+        super().__init__(None, title="QUILL Scan", size=dip_size(None, 900, 680))
         self.frame = self
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
+        self._init_scan_keyboard()
         self.settings_path = (
             Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "scanner.json"
         )
@@ -46,105 +72,71 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
         self.ocr_cancel = None
         self.preferred = read_default(self.settings_path)
         self.feedback = AnnouncementEngine("prism")
+        self.feedback.set_braille_enabled(True)
         self.devices = []
         self.handle = None
         self.busy = False
         self.closed = False
         self.unsaved = False
         self.state = "Ready. Refresh scanners to begin."
+        self._last_scan_message = self.state
         app_context_help.activate()
         app_context_help.install(self)
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(panel, label="&Flatbed scanner"), 0, wx.ALL, 5)
+        layout.Add(wx.StaticText(panel, label="Flat&bed scanner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
-            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan."
+            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 "
+            "to scan. Shift+F10 or the Applications key opens scanner actions."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
-            "Arrow to a page. Press Tab to read and edit its text. Edits stay with the page."
+            "Arrow to a page. Press Ctrl+E to edit its text. Shift+F10 or the "
+            "Applications key opens page, OCR and save actions."
         )
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
         )
-        layout.Add(self.page_list, 0, wx.EXPAND | wx.ALL, 5)
-        layout.Add(wx.StaticText(panel, label="Recognized &text"), 0, wx.ALL, 5)
+        self.page_list.SetMinSize(dip_size(self.page_list, -1, 100))
+        layout.Add(self.page_list, 1, wx.EXPAND | wx.ALL, 5)
+        layout.Add(wx.StaticText(panel, label="&Recognized text"), 0, wx.ALL, 5)
         self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
         self.editor.SetEditable(False)
         self.editor.SetHelpText(
-            "Read or edit with standard text keys. Control+S saves the current text."
+            "Read or edit with standard text keys. Shift+F10 or the Applications "
+            "key opens editing, recognition and export actions. Ctrl+S saves the text."
         )
-        layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
+        self.editor.SetMinSize(dip_size(self.editor, -1, 180))
+        layout.Add(self.editor, 2, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
         panel.SetSizer(layout)
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
-        bar = wx.MenuBar()
-        self.commands = {}
-        for title, entries in [
-            (
-                "&File",
-                [
-                    ("open", "&Open scan session...\tCtrl+O", lambda: self.session(False)),
-                    ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
-                    ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
-                    ("image", "Save page &image...", lambda: self.save(True)),
-                    ("exit", "E&xit", self.Close),
-                ],
-            ),
-            (
-                "&Scan",
-                [
-                    ("refresh", "&Refresh scanners\tF4", self.refresh),
-                    ("default", "Set as &default scanner", self.set_default),
-                    ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
-                    ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
-                    ("ocr", "&OCR settings...", self.configure_ocr),
-                    ("retry", "Recognize current &page", lambda: self.recognize_page(self.current)),
-                    ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
-                    ("cancel", "S&top scan\tEsc", self.cancel),
-                ],
-            ),
-            (
-                "&View",
-                [
-                    ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
-                    ("status", "Report &status\tF9", self.report),
-                ],
-            ),
-            (
-                "&Help",
-                [
-                    (
-                        "help",
-                        "Context &help\tF1",
-                        lambda: app_context_help.show_help(wx.Window.FindFocus() or self),
-                    ),
-                    ("guide", "Open &user guide...\tCtrl+F1", lambda: self.open_doc("userguide")),
-                    ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
-                    ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
-                    ("about", "&About QUILL Scan...", self.about),
-                ],
-            ),
-        ]:
-            menu = wx.Menu()
-            for key, label, action in entries:
-                item = menu.Append(wx.ID_ANY, label)
-                self.commands[key] = item
-                self.Bind(wx.EVT_MENU, lambda e, fn=action: fn(), item)
-            if title == "&Help":
-                self.palette_id = menu_palette.append_palette_row(self, menu)
-            bar.Append(menu, title)
-        self.SetMenuBar(bar)
+        self.editor.Bind(
+            wx.EVT_KEY_UP,
+            lambda event: (self.refresh_scan_menu_items(), event.Skip()),
+        )
+        self.editor.Bind(
+            wx.EVT_LEFT_UP,
+            lambda event: (self.refresh_scan_menu_items(), event.Skip()),
+        )
+        self._build_ai_line(panel, layout, border=5)
+        self._init_scan_find()
+        self._init_scan_status_bar()
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(panel, 1, wx.EXPAND)
+        root.Add(self.status_panel, 0, wx.EXPAND)
+        self.SetSizer(root)
+        self.SetMinSize(dip_size(self, 700, 560))
+        self._build_scan_menu_bar()
+        self._bind_scan_context_menus()
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
         self.refresh()
-
-    _show_modal_dialog = staticmethod(show_modal_dialog)
 
     def _announce(self, message):
         self.feedback.announce(message)
@@ -173,36 +165,9 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
         self.say(f"Default scanner set to {name}.")
 
     def update(self):
-        selected = self.scanners.GetSelection() != wx.NOT_FOUND
-        enabled = {
-            "text": bool(self.editor.GetLastPosition()),
-            "image": self.current is not None,
-            "refresh": not self.busy,
-            "open": not self.busy,
-            "session": bool(self.pages) and not self.busy,
-            "scan": selected and not self.busy,
-            "default": selected and not self.busy,
-            "raw": selected and not self.busy,
-            "get_ocr": not self.busy,
-            "ocr": not self.busy,
-            "retry": self.current is not None and not self.current.original and not self.busy,
-            "cancel": self.handle is not None or self.ocr_cancel is not None,
-        }
-        for key, value in enabled.items():
-            self.commands[key].Enable(value)
         self.scanners.Enable(not self.busy)
-        language = "English" if self.ocr.language == "eng" else self.ocr.language
-        self.status = native_status_text([
-            self.scanners.GetStringSelection() or "No scanner selected",
-            "Flatbed, 300 DPI grayscale",
-            "OCR: Windows" if self.ocr.engine == "Windows OCR" else f"OCR: Tesseract, {language}",
-            self.state,
-            f"Page {self.page_list.GetSelection() + 1} of {len(self.pages)}",
-            "Unsaved work" if self.unsaved else "Ready",
-        ])
-        bar = sync_native_status_bar(self, self.status)
-        if bar:
-            bar.SetHelpText("Press F9 to review scanner, acquisition, recognition and page status.")
+        self.refresh_scan_menu_items()
+        self.refresh_scan_status()
 
     def select_page(self, index):
         if not (0 <= index < len(self.pages)):
@@ -219,7 +184,11 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
     def edited(self, event):
         if self.current is None:
             return
-        self.current.corrected = self.editor.GetValue()
+        text = self.editor.GetValue()
+        if text == self.current.corrected:
+            event.Skip()
+            return
+        self.current.corrected = text
         self.current.edited = True
         self.unsaved = True
         self.update()
@@ -230,6 +199,7 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
 
     def say(self, message):
         self.state = message
+        self._last_scan_message = message
         self.update()
         self._announce(message)
 
@@ -251,6 +221,15 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
             self.busy = False
             try:
                 self.devices = result.result()
+            except ModuleNotFoundError as exc:
+                self.devices = []
+                if exc.name == "pagescan":
+                    message = (
+                        "PageScan is missing from this development Python environment. "
+                        "Install pneuma-pagescan 0.1.0, then refresh scanners."
+                    )
+                else:
+                    message = "Discovery unavailable. Check PageScan, WIA and scanner drivers."
             except Exception:
                 self.devices = []
                 message = "Discovery unavailable. Check PageScan, WIA and scanner drivers."
@@ -284,12 +263,15 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
             == wx.YES
         )
 
-    def scan(self, recognize):
+    def scan(self, recognize, *, another=False):
         index = self.scanners.GetSelection()
         if self.busy or index == wx.NOT_FOUND:
             return
         self.busy = True
-        self.say("Acquiring page.")
+        if another:
+            self.say(f"Acquiring page {len(self.pages) + 1}.")
+        else:
+            self.say("Acquiring page.")
         try:
             self.handle = start_flatbed(
                 *self.devices[index][1:],
@@ -298,6 +280,12 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
         except Exception:
             self.finish("Could not start scanning. Refresh scanners and try again.")
         self.update()
+
+    def scan_another_page(self):
+        if not self.pages:
+            self.say("Scan or open the first page before continuing.")
+            return
+        self.scan(True, another=True)
 
     def configure_ocr(self):
         prefs = edit_preferences(self, self.ocr)
@@ -308,8 +296,12 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 self.say("Could not save OCR settings. Check folder permissions.")
                 return
             self.ocr = prefs
-            self.say(f"Recognition engine set to {prefs.engine}.")
-            if prefs.engine == "Tesseract":
+            selected = model(prefs.engine)
+            self.say(
+                f"Recognition engine set to "
+                f"{selected.short_name if selected is not None else prefs.engine}."
+            )
+            if prefs.engine == TESSERACT_ID:
                 self.check_tesseract(offer=True)
 
     def cancel(self):
@@ -318,6 +310,8 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
         if self.handle is not None:
             self.handle.cancel()
             self.say("Stopping scanner.")
+        elif self.ocr_cancel is not None:
+            self.say("Stopping OCR recognition.")
 
     def finish(self, message):
         self.handle = None
@@ -348,19 +342,31 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 self.select_page(0)
             self.unsaved = True
             if not recognize or issue:
-                self.finish((issue + " Page retained.").strip() if issue else "Page image ready.")
+                ending = (issue + " Page retained.").strip() if issue else "Page image ready."
+                self.finish(f"{ending} Press Ctrl+F5 to scan another page.")
                 return
             self.recognize_page(record)
 
         self.worker(spool, saved)
 
-    def recognize_page(self, record):
+    def recognize_page(self, record, *, engine=None):
+        if record is None:
+            self.say("Scan or open a page before recognizing it.")
+            return
+        prefs = replace(self.ocr, engine=engine) if engine else self.ocr
         self.busy = True
+        self.ocr_cancel = Event()
+        cancel = self.ocr_cancel
 
         def recognized(result):
             self.ocr_cancel = None
+            if isinstance(result.exception(), OcrCancelledError):
+                self.finish("Recognition stopped. The page image is still here.")
+                return
             if isinstance(result.exception(), RecognitionError):
                 self.finish(f"Image retained. {result.exception()}")
+                if prefs.engine == TESSERACT_ID:
+                    wx.CallAfter(self.check_tesseract, True)
                 return
             if result.exception():
                 self.finish(
@@ -368,23 +374,29 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 )
                 return
             self.unsaved = True
-            text = result.result().text
-            record.recognize(text)
+            recognized_result, elapsed_ms = result.result()
+            text = recognized_result.text
+            attempt = ScanRecognition.from_result(
+                prefs.engine, recognized_result, elapsed_ms=elapsed_ms
+            )
+            record.remember(attempt)
             if self.current is record and not record.edited:
                 selection = self.editor.GetSelection()
                 self.editor.ChangeValue(record.corrected)
                 self.editor.SetSelection(*selection)
-            self.finish("Page ready to read." if text else "Image retained. No text recognized.")
+            ready = "Page ready to read." if text else "Image retained. No text recognized."
+            self.finish(f"{ready} Press Ctrl+F5 to scan another page.")
 
-        if self.ocr.engine == "Tesseract":
-            self.ocr_cancel = Event()
-            self.say(f"Image retained. Recognizing with Tesseract, language {self.ocr.language}.")
-            self.worker(
-                lambda: recognize_tesseract(record.image, self.ocr, self.ocr_cancel), recognized
-            )
-            return
-        self.say("Image retained. Recognizing with Windows OCR, system language.")
-        self.worker(lambda: ocr_image(record.image), recognized)
+        selected = model(prefs.engine)
+        label = selected.short_name if selected is not None else prefs.engine
+        self.say(f"Image retained. Recognizing with {label}.")
+
+        def work():
+            started = perf_counter()
+            recognized_result = recognize(record.image, prefs, cancel)
+            return recognized_result, round((perf_counter() - started) * 1000)
+
+        self.worker(work, recognized)
 
     def save(self, image):
         kind = "PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt"
@@ -463,7 +475,8 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 wx.StaticText(
                     dialog,
                     label=(
-                        f"QUILL Scan {VERSION} development build\nQUILL {get_short_version()}"
+                        f"QUILL Scan {describe_version(VERSION, build=BUILD)}\n"
+                        f"QUILL {get_short_version()}"
                         "\nCopyright 2026 Jeff Bishop\nScanning by Pneuma Solutions PageScan."
                     ),
                 ),
@@ -494,6 +507,24 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 ("Python runtime and license", "https://docs.python.org/3/license.html"),
                 ("wxPython native controls and license", "https://wxpython.org/pages/license/"),
             ])
+            links.extend([
+                (
+                    "RapidOCR and PaddleOCR models",
+                    "https://github.com/RapidAI/RapidOCR",
+                ),
+                (
+                    "Granite Docling 258M",
+                    "https://huggingface.co/ibm-granite/granite-docling-258M",
+                ),
+                (
+                    "PP-OCRv5 ONNX models",
+                    "https://huggingface.co/monkt/paddleocr-onnx",
+                ),
+                (
+                    "PP-OCRv5 OpenVINO models",
+                    "https://huggingface.co/mlboydaisuke/PP-OCRv5-OpenVINO",
+                ),
+            ])
             notices = Path(sys.executable).parent / "licenses" / "index.html"
             if getattr(sys, "frozen", False) and notices.is_file():
                 links.insert(
@@ -503,7 +534,18 @@ class ScanWindow(GetTesseractMixin, wx.Frame):
                 link = wx.adv.HyperlinkCtrl(dialog, wx.ID_ANY, label, url)
                 link.SetHelpText("Press Enter to open " + label + " in your browser.")
                 layout.Add(link, 0, wx.ALL, 5)
-            layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 5)
+            buttons = dialog.CreateButtonSizer(wx.OK)
+            if buttons is not None:
+                layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 5)
+            ok = dialog.FindWindowById(wx.ID_OK)
+            if ok is not None:
+                ok.SetDefault()
+            apply_modal_ids(
+                dialog,
+                affirmative_id=wx.ID_OK,
+                cancel_id=wx.ID_OK,
+                escape_id=wx.ID_OK,
+            )
             dialog.SetSizerAndFit(layout)
             show_modal_dialog(dialog, "About QUILL Scan")
 
@@ -529,10 +571,12 @@ def main():
 
     configure_ssl_trust()
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+    from quill.ui.window_state import apply_window_geometry
 
     enable_dpi_awareness()
     app = wx.App(False)
     frame = ScanWindow()
+    apply_window_geometry(frame, "quillscan", default_size=tuple(dip_size(frame, 900, 680)))
     frame.Show()
     app.MainLoop()
     return 0

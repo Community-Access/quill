@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Scan product requirements</title>
+  <title>QUILL Scan 1.0 product requirements</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -247,31 +242,244 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-scan-product-requirements">QUILL Scan product
+<h1 id="quill-scan-10-product-requirements">QUILL Scan 1.0 product
 requirements</h1>
-<p>The <a
-href="https://github.com/Community-Access/quill/issues/3990">authoritative
-QUILL Scan PRD and acceptance checklist, issue 3990</a>, governs scope
-and release decisions. This repository pointer accompanies the
-development documentation so a reader can find the current requirements,
-dependencies, verification evidence and outstanding work.</p>
-<p>The first usable workflow is scan, recognize, read and correct text
-in the native main window, then save. Each page retains its original
-image and OCR separately from corrections. The product targets local
-acquisition and recognition, keyboard navigation, contextual help and
-independent use with a screen reader.</p>
-<p>The initial release and merge acceptance target Windows x64 only. <a
-href="https://github.com/Community-Access/quill/issues/3996">ARM64
-qualification for version 1.1</a> is deferred.</p>
-<p>Track x64 dependency qualification in <a
-href="https://github.com/Community-Access/quill/issues/3991">issue
-3991</a>, the standalone workflow in <a
-href="https://github.com/Community-Access/quill/issues/3993">issue
-3993</a>, and packaging in <a
-href="https://github.com/Community-Access/quill/issues/3995">issue
-3995</a>. Record actual hardware, assistive-technology, automated and
-packaging evidence in the corresponding issue. Update the parent
-checklist only after its criteria are met.</p>
+<p>The master release acceptance issue is <a
+href="https://github.com/Community-Access/quill/issues/3990">#3990</a>.
+This document is the concise user and engineering contract.
+Qualification evidence lives with the issue and the repository’s test,
+package and signing outputs.</p>
+<h2 id="product-promise">Product promise</h2>
+<p>QUILL Scan is a Windows x64, screen-reader-first flatbed workspace.
+One page becomes an original PNG and editable text. A session preserves
+page order, original OCR, corrected text, selection, edit state, OCR
+attempts, confidence, model provenance and every comparison result.</p>
+<p>The application has one default principle: <strong>local OCR first,
+explicit AI second.</strong> A failed local engine never silently
+changes route or sends a page to AI.</p>
+<h2 id="1-acquisition">1. Acquisition</h2>
+<ul>
+<li>Discover only verified WIA/PageScan flatbed sources exposed by
+Windows.</li>
+<li>Acquire one 300-DPI grayscale page through the locked PageScan 0.1.0
+backend.</li>
+<li>Retain a partial or terminal page once, even when the driver reports
+a later done or cancellation event.</li>
+<li>F5 scans one page; Shift+F5 scans image-only; Ctrl+F5 continues with
+the next sheet.</li>
+<li>Preserve the current page and text selection while a continuation
+scan runs.</li>
+<li>Cancel the scanner or OCR event explicitly, surface the outcome and
+never discard the retained image after cancellation.</li>
+</ul>
+<h2 id="2-ocr-model-contract">2. OCR model contract</h2>
+<p>Every engine returns QUILL’s shared <code>OcrResult</code>: text,
+model id/name, language, optional executable, line confidence and image
+bounds. Six choices are visible:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Distribution</th>
+<th>1.0 posture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows OCR</td>
+<td>Windows component</td>
+<td>Zero-install local baseline</td>
+</tr>
+<tr>
+<td>Tesseract 5</td>
+<td>External executable</td>
+<td>Auto-discovered; explicit installer prompt</td>
+</tr>
+<tr>
+<td>RapidOCR PP-OCRv6 Small</td>
+<td>Bundled</td>
+<td>Recommended CPU model</td>
+</tr>
+<tr>
+<td>PP-OCRv5 ONNX</td>
+<td>Optional verified download</td>
+<td>English comparison and compatibility</td>
+</tr>
+<tr>
+<td>PP-OCRv5 OpenVINO</td>
+<td>Optional verified model, bundled runtime</td>
+<td>Experimental Intel CPU/NPU path</td>
+</tr>
+<tr>
+<td>Granite Docling 258M</td>
+<td>Separate local Docling CLI/model</td>
+<td>External structured-document choice</td>
+</tr>
+</tbody>
+</table>
+<p>Requirements:</p>
+<ul>
+<li>The model list states strengths, caveats, languages, privacy,
+licence, source, availability, download and disk size.</li>
+<li>RapidOCR PP-OCRv6 files are bundled in release builds.</li>
+<li>PP-OCR files use immutable URLs and pinned SHA-256. Downloads are
+explicit, resumable, Safe-Mode gated, metered-connection aware and
+atomic.</li>
+<li>Granite never downloads during recognition. The subprocess runs with
+<code>HF_HUB_OFFLINE=1</code> and
+<code>TRANSFORMERS_OFFLINE=1</code>.</li>
+<li>Recognition is cancellable and reports errors as sentences without
+deleting the page.</li>
+<li>A re-recognition pass replaces only the original model snapshot. It
+preserves current manual corrections.</li>
+</ul>
+<h2 id="3-ocr-comparison">3. OCR comparison</h2>
+<p>Ctrl+Alt+M compares two or more currently ready local models on the
+retained image. Each outcome is persisted, including a failed engine’s
+explicit error. The results UI reports:</p>
+<ul>
+<li>elapsed time</li>
+<li>model/engine</li>
+<li>average line confidence</li>
+<li>count below the confidence-review threshold</li>
+<li>full text</li>
+<li>a text diff from the first successful model</li>
+</ul>
+<p>Comparison never applies an outcome. <strong>Use This Result</strong>
+is explicit, and a page with manual corrections gets a second
+No-by-default question.</p>
+<h2 id="4-ai">4. AI</h2>
+<p>QUILL Scan reuses <code>AppAiMixin</code>, Choose Your AI, route
+capability records, picture preparation, picture consent, the own-key
+store, ChatGPT sign-in and the shared result window.</p>
+<p>The top-level AI menu is:</p>
+<ol type="1">
+<li>Ask — Ctrl+6</li>
+<li>Ask About This Page — Ctrl+Alt+F5</li>
+<li>Compare OCR Results with AI — Ctrl+Alt+C</li>
+<li>Which AI Am I Using — Ctrl+8</li>
+<li>Choose Your AI — Ctrl+4</li>
+<li>Accounts and Usage submenu</li>
+</ol>
+<p>The submenu contains Own AI Key, ChatGPT Subscription, Connect or
+Sign Out, AI Usage, Web Searches Left and Privacy Agreement in that
+order.</p>
+<p>Page questions:</p>
+<ul>
+<li>require text and picture capabilities;</li>
+<li>identify the receiver before sending;</li>
+<li>use the picture consent store and No by default;</li>
+<li>prepare/resize/re-encode the image for the route;</li>
+<li>include local OCR only as explicitly identified, fallible
+context;</li>
+<li>cache by prepared image digest, question and route for the
+session;</li>
+<li>clean temporary files on success, failure and cancellation;</li>
+<li>display a read-only result with Copy.</li>
+</ul>
+<p>OCR AI comparison:</p>
+<ul>
+<li>requires at least two successful local results;</li>
+<li>sends model text, not the page image;</li>
+<li>separately names the route and result count;</li>
+<li>asks with No by default;</li>
+<li>can explain agreement and recommend a likely reading;</li>
+<li>cannot claim certainty or apply/replace text.</li>
+</ul>
+<p>App Ask uses whole-text consent for current-page OCR text and never
+adds file paths. Safe Mode disables AI, and no AI provider is an
+automatic fallback.</p>
+<h2 id="5-editable-hotkeys">5. Editable hotkeys</h2>
+<p>QUILL Scan uses the QUILL Keymap Editor:</p>
+<ul>
+<li>searchable by command or recorded chord</li>
+<li>conflict naming and explicit reassign</li>
+<li>reserved/screen-reader/system hotkey warnings</li>
+<li>duplicate, orphan, invalid and inert diagnostics</li>
+<li>immediate menu rebuild</li>
+<li>persisted through the shared keymap</li>
+</ul>
+<p>Ctrl+Alt+Shift+Space opens Keyboard Shortcuts. Ctrl+F5 remains
+continuation; Ask About This Page uses Ctrl+Alt+F5. Alt+F is File; Alt+B
+is the Flatbed scanner field.</p>
+<h2 id="6-navigation-and-accessibility">6. Navigation and
+accessibility</h2>
+<ul>
+<li>File, Edit, View, Scan, Tools, AI, Help order</li>
+<li>Stock writing and list controls; no custom-drawn editor</li>
+<li>Complete Edit menu</li>
+<li>True Command Registry and Command Palette</li>
+<li>Rich keyboard and pointer context menus</li>
+<li>Six focusable F6 status cells and native status mirror</li>
+<li>F1 context help, predictable focus, Escape return and visible
+outcomes</li>
+<li>Resizable, high-DPI layout with system colors</li>
+<li>Braille parity through the announcement engine</li>
+<li>Unique access keys and keyboard routes on menu items</li>
+</ul>
+<p>Dialog inventory, button contract, access-key, menu accelerator,
+over-announce and braille gates are release requirements.</p>
+<h2 id="7-persistence-and-export">7. Persistence and export</h2>
+<h3 id="qscan"><code>.qscan</code></h3>
+<p>Version 2 stores:</p>
+<ul>
+<li>ordered PNG pages</li>
+<li>current page</li>
+<li>original and corrected text</li>
+<li>selection and edit state</li>
+<li>saved OCR attempts, confidence and model ids</li>
+<li>comparison outcomes</li>
+<li>last OCR model</li>
+</ul>
+<p>Version 1 sessions remain readable. The atomic temp-plus-replace
+writer and bounded ZIP validation are mandatory.</p>
+<h3 id="all-pages-and-text">All pages and text</h3>
+<p>Ctrl+Shift+E writes an atomic, local ZIP with:</p>
+<ul>
+<li>one safely named PNG per page</li>
+<li>original and corrected TXT per page</li>
+<li>every saved model’s TXT</li>
+<li>a joined corrected-text file</li>
+<li>a JSON manifest</li>
+</ul>
+<p>No source path enters an archive member name.</p>
+<h2 id="8-family-services-and-support">8. Family services and
+support</h2>
+<p>Scribe for Documents is available from File with its established
+explicit consent. F1, user guide, keyboard reference, release notes,
+What’s New, Support, redacted diagnostics, About and update checks are
+shipped.</p>
+<h2 id="9-package">9. Package</h2>
+<ul>
+<li>Windows x64 installer and portable onedir package</li>
+<li>PageScan 0.1.0 verified wheel</li>
+<li>RapidOCR 3.10.0, ONNX Runtime 1.32.0, OpenCV 5.1.0.95 and OpenVINO
+2026.3.0</li>
+<li>all dependency/model license notices staged offline</li>
+<li>signed payload EXE/DLLs, Setup and uninstaller</li>
+<li>SHA-256 sums beside the candidate artifacts</li>
+<li>signed candidates remain unposted until the user completes
+testing</li>
+</ul>
+<p>The public landing page is
+<code>https://quillforall.org/scan/</code>.</p>
+<h2 id="10-release-qualification">10. Release qualification</h2>
+<p>Completion requires:</p>
+<ul>
+<li>focused unit and native wx tests</li>
+<li>strict mypy on changed <code>quill/io</code></li>
+<li>ruff format/check</li>
+<li>dialog inventory and hardening contracts</li>
+<li>access-key, menu accelerator, over-announce and braille gates</li>
+<li>real RapidOCR v6, PP-OCRv5 ONNX and OpenVINO sample recognition</li>
+<li>physical WIA/eSCL scanner acquisition</li>
+<li>Windows OCR/Tesseract/Docling sample checks</li>
+<li>NVDA, JAWS and Narrator keyboard and reading-order pass</li>
+<li>braille and high-contrast pass</li>
+<li>installer install/start/uninstall and portable clean-start pass</li>
+<li>valid Authenticode checks and SHA-256 verification</li>
+</ul>
+<p>ARM64 remains deferred. QUILL Scan 1.0 targets Windows x64.</p>
 </main>
 </body>
 </html>

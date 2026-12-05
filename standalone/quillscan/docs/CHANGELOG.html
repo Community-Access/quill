@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan changelog</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -248,31 +243,104 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
-<h2 id="unreleased-development-work">Unreleased development work</h2>
+<h2 id="100-build-1">1.0.0 build 1</h2>
+<h3 id="scanning-and-reading">Scanning and reading</h3>
 <ul>
-<li>Added a standalone native workspace with flatbed selection, explicit
-refresh, cancellable acquisition and separate local OCR feedback.</li>
-<li>Added Set as default scanner for the selected USB or LAN flatbed.
-Refresh and restart restore its device and source identifiers. If
-unavailable, selection stays empty until you choose another scanner or
-reconnect.</li>
-<li>Added an editable main-window text field. Each page keeps the
-original image, original OCR and current edits. Switching pages
-preserves the selection.</li>
-<li>Added atomic save/open for .qscan sessions, including the original
-and corrected text, images, page order and selection.</li>
-<li>Added selected-page PNG and UTF-8 text exports, accessible command
-search, contextual help and a keyboard-queryable status report.</li>
-<li>Added PageScan project and license credits, Windows x64 dependency
-qualification and development packaging work.</li>
-<li>Added a keyboard reference, user guide, development release notes
-and PRD pointer. Physical scanner, manual screen-reader and release
-qualification remain open.</li>
-<li>Added optional local CPU Tesseract OCR, language settings and Get
-Tesseract. The command verifies the installer and opens interactive
-Windows setup after confirmation. Captured pages can be retried without
-rescanning.</li>
+<li>Added a remembered, full-size, screen-reader-first flatbed workspace
+with a scanner selector, ordered pages, editable recognized text and a
+focusable AI route line.</li>
+<li>Added native PageScan 0.1.0 discovery, one-click 300-DPI grayscale
+scanning, image-only capture, cancellation, default-device memory and
+retained duplicate-safe callbacks.</li>
+<li>Added Ctrl+F5 <strong>Scan another page</strong>. Continue while the
+previous page, text selection and corrections remain in the
+workspace.</li>
+<li>Added Ctrl+F <strong>Find in All Scanned Pages</strong>, with
+normal, extended and regular expression modes; F3 and Shift+F3 move and
+wrap with page-and-line feedback.</li>
 </ul>
+<h3 id="ocr">OCR</h3>
+<ul>
+<li>Added a six-model OCR catalogue with rich accessible descriptions:
+Windows OCR, Tesseract 5, RapidOCR PP-OCRv6 Small, PP-OCRv5 ONNX,
+PP-OCRv5 OpenVINO and Granite Docling 258M.</li>
+<li>Bundled RapidOCR PP-OCRv6 Small, ONNX Runtime and OpenCV. RapidOCR
+v6 is the recommended fully local CPU model.</li>
+<li>Added optional PP-OCRv5 ONNX and OpenVINO model downloads. Transfers
+are explicit, resumable, Safe-Mode gated, size-bounded and SHA-256
+verified.</li>
+<li>Added fixed-shape OpenVINO preprocessing and a visible experimental
+CPU-versus-NPU device label.</li>
+<li>Added Granite Docling through a separately installed local CLI.
+Recognition forces Hugging Face and Transformers offline mode and cannot
+download a model.</li>
+<li>Added <strong>Compare OCR Models</strong> with elapsed time,
+confidence, low-confidence counts, plain-text differences and explicit
+Use This Result protection.</li>
+<li>Preserved manual corrections across re-recognition and saved every
+OCR attempt, comparison and last model in <code>.qscan</code>.</li>
+</ul>
+<h3 id="ai">AI</h3>
+<ul>
+<li>Added the QUILL-family <strong>AI</strong> menu with Ask, Ask About
+This Page, Compare OCR Results with AI, Which AI, Choose Your AI and
+Accounts and Usage.</li>
+<li>Added per-page image questions through the shared capability gate,
+picture preparation, session cache and per-provider/connection picture
+consent.</li>
+<li>Added text-only AI explanation of local OCR disagreements after a
+separate No-by-default confirmation.</li>
+<li>Added app-owned <code>scan-ai.json</code> settings and route-aware
+AI status without bypassing Choose Your AI, own-key handling, ChatGPT
+plans, privacy or Safe Mode.</li>
+<li>AI answers open read-only. No result is applied, inserted or used to
+replace corrected text automatically.</li>
+</ul>
+<h3 id="menus-access-and-shortcuts">Menus, access and shortcuts</h3>
+<ul>
+<li>Added familiar File, Edit, View, Scan, Tools, AI and Help menus, a
+real Ctrl+Shift+P Command Palette and rich context menus for the three
+main controls.</li>
+<li>Added the complete Edit menu: Undo, Redo, Cut, Copy, Paste, Delete,
+Select All, cross-page Find and next/previous match.</li>
+<li>Added the six-cell F6 status bar, Enter repeat, Escape return, F9
+summary, Shift+F9 repeat and native Windows status mirroring.</li>
+<li>Added QUILL’s shared conflict-aware Keyboard Manager at
+Ctrl+Alt+Shift+Space. All Scan menu items resolve their labels through
+the live keymap and rebuild immediately after a change.</li>
+<li>Preserved Alt+F for File and gave the scanner field Alt+B.</li>
+</ul>
+<h3 id="saving-and-family-services">Saving and family services</h3>
+<ul>
+<li>Added <strong>Save All Pages and Text</strong>
+(<code>Ctrl+Shift+E</code>): every image, original and corrected text,
+each saved model result, a combined corrected TXT and a safe manifest in
+one atomic ZIP.</li>
+<li>Added atomic <code>.qscan</code> version 2 with legacy version 1
+read support and all comparison/OCR provenance.</li>
+<li>Added the complete File &gt; Scribe for Documents experience.</li>
+<li>Added F1 help, local user guide, keyboard reference, release notes,
+support mail, diagnostics, update checks and open-source license
+links.</li>
+</ul>
+<h3 id="package-and-qualification">Package and qualification</h3>
+<ul>
+<li>Added pinned RapidOCR, ONNX Runtime, OpenCV and OpenVINO Python
+runtimes to the Windows build environment and full PyInstaller
+collection.</li>
+<li>Added OCR runtime and model licenses to the staged offline
+notices.</li>
+<li>Added x64 installer and portable build support, SHA-256 sums and
+Authenticode signing for payload, Setup and uninstaller.</li>
+<li>Expanded automated tests for model integrity, OCR conversion and
+dispatch, comparison errors, all-pages export, session provenance, AI
+facts and consent, exact menu shape, unique shortcuts, context menus and
+native wx.</li>
+</ul>
+<p>Live scanner hardware, physical OCR samples, NVDA/JAWS/Narrator,
+braille, high-DPI and signed clean-machine qualification remain release
+acceptance evidence. The release is not posted until those checks are
+complete.</p>
 </main>
 </body>
 </html>

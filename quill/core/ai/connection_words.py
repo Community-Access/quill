@@ -264,6 +264,8 @@ COMMAND_NEEDS: dict[str, str] = {
     "cmd_player_recap": TEXT,
     "cmd_inkwell_suggest": TEXT,
     "cmd_beacon_describe_picture": PICTURES,
+    "cmd_scan_ai_page": PICTURES,
+    "cmd_scan_ai_compare": TEXT,
     "cmd_dictation_tidy": TEXT,
     "cmd_ai_task": AGENT_TOOLS,
     "cmd_ai_alt_text": AGENT_TOOLS,
