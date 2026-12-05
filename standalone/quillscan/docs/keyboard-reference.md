@@ -33,6 +33,10 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 3. Choose **Recognize current page**. Escape cancels the pending recognition result. Choose **Review and replace with retry text** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
 4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
 
+## Batch Inbox
+
+Open the Scan menu or command palette for **Add local images to Batch Inbox**, **Recognize selected inbox pages**, **Recognize all waiting or failed pages**, and **Batch Inbox page review**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
+
 ## Windows notification area
 
 Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL Scan among the notification icons. Press the Applications key or Shift+F10 and choose **Open QUILL Scan** to return. **View > System tray preferences** controls minimize and launch behavior independently.
