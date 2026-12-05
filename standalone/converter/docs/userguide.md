@@ -378,15 +378,68 @@ A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 4. To inspect a frame in another app, select it and tab to **Save selected
    picture as PNG**. Choose a new filename. The saved frame is at most 960
    pixels wide. Press **Escape** to close the comparison.
+   For a shareable copy, choose **Save safe copy of selected frame**. Optionally
+   enter black rectangles as percentages, then review the resulting picture.
+   Edit the short text and extended description locally. Check **Embed** only
+   if you want those words saved in this exact PNG. Choose a new filename.
 5. After a full conversion, select the queue item and press **Alt+Enter** to
    read the properties of its finished output from the last batch.
 
 The comparison runs locally without a key. It supports video re-encoding.
 Audio-only output, container-only copy and external processing modes cannot
 supply this preview. A track is called described audio when its metadata marks
-it that way. The media queue accepts audio and video. Shared alt-text drafts
-for the selected frame are planned.
+it that way. The media queue accepts audio and video.
 
+#### Write a description for the selected version
+
+In **Save safe copy of selected frame**, choose **Review or suggest alt text**.
+Choose a purpose and optionally enter nearby context. Short is the default.
+Use the length list to edit Concise, Short, Medium or Long / extended description.
+For decorative use you can explicitly leave text empty. Copy reviewed words
+with **Ctrl+C**, or use **Save reviewed text as** for a new text file.
+
+Suggestions are optional. In **Choose Your AI**, select **My own key** and a
+picture-capable model with a billing-enabled API key. **Suggest alt text**
+shows the selected picture identity, destination, model, instructions and
+separate API billing. Approving sends the reviewed PNG pixels and those
+instructions once. Incomplete answers leave your reviewed words intact.
+Copy any wanted proposal into the reviewed field yourself. On return, the
+short and extended fields are available for optional embedding in this PNG.
+
+If the approval dialog names an unexpected service or model, choose **No**.
+You can still type or copy text. If a request fails or returns incomplete
+drafts, your reviewed words stay in their fields. Choosing **Suggest alt text**
+again starts a new approval and may incur another charge. Safe Mode keeps
+suggestions off. To keep words beyond this review session, save a text file
+or explicitly embed the reviewed description before closing.
+
+If a destination already exists, choose another filename. To check another
+set of redactions, go back and review the new version before attaching its
+text. Press **F1** for help with the focused control.
+
+
+#### Revise a non-sensitive still as a separate candidate
+
+For example, you might want a different background in a still from a video
+of a toy train. In **Compare Converted Picture**, select **Source** or
+**Converted**, open **Save safe copy of selected frame**, and review the
+prepared pixels. Choose **Revise this copy with AI**. Confirm the picture is
+non-sensitive, type the requested change, and choose **Review request**.
+
+Read the selected frame label, PNG fingerprint, named service, endpoint,
+model, instructions and separate billing notice. Choose **No** to return
+without sending. Approving sends that still and the requested change once.
+A supported picture-edit service and a billing-enabled own key are required.
+The result may change details beyond those named in your instructions.
+
+When the candidate arrives, use the arrow keys in **Compare versions**.
+Tab to **Save candidate as a new PNG** to keep it. Close the dialog to discard
+the candidate. Closing a request already sent can discard its result, but
+the provider may still charge for processing. Your recording, conversion
+output and original descriptions remain available. Review descriptions afresh
+for the candidate. For privacy masking use the local solid rectangles.
+Safe Mode, missing credentials and a declined or failed request leave local
+editing and export available.
 
 ### What you learned, and where to go next
 

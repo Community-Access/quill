@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan keyboard reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -304,6 +299,10 @@ engine.</td>
 acquired PNG or <strong>Save working image copy</strong> for the current
 orientation. Press Alt+F4 to close and follow the prompt to discard
 temporary pages. Save anything you want to keep before closing.</p>
+<p>Use the File menu or search the command palette for “Scribe” to start
+an optional online conversion. The confirmation opens before sign-in or
+transfer. Tab through the shared format choices and choose Send and
+Convert, or cancel.</p>
 <h2 id="search-and-help">Search and help</h2>
 <p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
 term, press Down to enter the results, and press Enter to invoke a
@@ -356,6 +355,23 @@ cancels. <strong>Undo page move</strong> reverses the most recent move;
 up to 64 moves can be undone in the open document. The acquired image,
 OCR, edits and selection travel with their page. Save the session to
 keep the order. Reopening starts a new undo history.</p>
+<h2 id="windows-notification-area">Windows notification area</h2>
+<p>Use <strong>View &gt; Minimize to tray</strong> for one session. With
+<strong>Windows+B</strong>, find QUILL Scan among the notification
+icons. Press the Applications key or Shift+F10 and choose <strong>Open
+QUILL Scan</strong> to return. <strong>View &gt; System tray
+preferences</strong> controls minimize and launch behavior
+independently.</p>
+<h2 id="context-actions">Context actions</h2>
+<ul>
+<li><strong>Shift+F10 or Menu key</strong> opens actions for the focused
+scanner, page, text editor or status cell. Escape dismisses a menu.</li>
+<li><strong>F6</strong> enters the status items. Arrow keys move between
+them. Home and End select the first and last. Enter or Space opens the
+cell actions. Escape returns to the previous control.</li>
+<li><strong>F9</strong> reads the whole status. Use <strong>View &gt;
+Copy status</strong> to copy it.</li>
+</ul>
 </main>
 </body>
 </html>

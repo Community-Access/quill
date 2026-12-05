@@ -43,6 +43,8 @@ PORTABLE_LAUNCHER_EXES: tuple[str, ...] = (
     "QuillBeacon.exe",
     "QuillSocial.exe",
     "QuillMediaPlayer.exe",
+    "QuillPress.exe",
+    "QuillGitHub.exe",
 )
 
 

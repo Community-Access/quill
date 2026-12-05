@@ -1,6 +1,6 @@
 # Quill Converter 1.0: every sound and video format, from the keyboard
 
-**September 28, 2026 -- from Community Access**
+**Announcement draft from Community Access**
 
 **Right-click a file, choose Convert with Quill Converter, press Ctrl+Enter.
 Hear how far it has got, hear when it is done, and hear why if anything went
@@ -13,9 +13,28 @@ whose buttons a screen reader cannot name.
 
 **Quill Converter** is the other answer. It is a free converter for Windows,
 part of the QuillVille family, built for screen readers from the first line.
-It runs entirely on your own computer, and nothing you convert ever leaves it.
+Conversion and picture comparison run on your own computer.
 
 ---
+
+## A gift tag for the right frame
+
+Suppose you want a still of someone turning over a gift tag. In a development
+build, select the video and press **Ctrl+Alt+P**. Enter the moment to check.
+The arrow keys switch between the original and the matching converted frame.
+Press **Alt+Enter** back in the queue to check which audio and subtitle tracks
+the chosen format can keep.
+
+Choose **Save safe copy of selected frame** to cover a private detail with a
+solid rectangle. Give the picture a description in your own words, or save
+the words separately. The copy starts with fresh pixels and no inherited
+metadata. If you choose to embed reviewed words, they travel with the PNG.
+The original recording stays where it was.
+
+The keyboard walkthrough, manual writing and saving all work offline. If you
+choose suggestions, you review the exact picture, named service and model
+before approving a single request using your billing-enabled API key. You can
+decline and keep writing. This development preview describes the source build.
 
 ## What it does
 
@@ -71,8 +90,7 @@ into an email.
 
 Nothing downloads the first time you use a feature. FFmpeg, the mpv playback
 engine, the URL downloader and the tagging library are all inside both
-downloads. Conversion never touches the network; only Check for Updates and
-Convert from URL do, and only when you ask.
+downloads. Conversion never touches the network; network features such as updates, URL downloads and optional picture suggestions run when you ask.
 
 Two downloads, choose one:
 

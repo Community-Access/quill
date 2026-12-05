@@ -202,30 +202,51 @@ class StudioDemoFinishMixin:
         generate_captions(self, source=path)
 
     def _inspect_demo_frame(self, video: Path) -> None:
+        import math
+
+        dialog = wx.TextEntryDialog(
+            self.frame,
+            "Time in seconds from the start of the video",
+            "Inspect video frame",
+            value="0",
+        )
+        try:
+            if self._show_modal_dialog(dialog, "Inspect video frame") != wx.ID_OK:
+                return
+            try:
+                seconds = float(dialog.GetValue())
+                if not math.isfinite(seconds) or seconds < 0:
+                    raise ValueError
+            except ValueError:
+                self._announce("Enter a finite time of zero seconds or more.")
+                return
+        finally:
+            dialog.Destroy()
+        self._open_frame_at(video, seconds)
+
+    def _open_frame_at(self, video: Path, seconds: float) -> None:
+        from uuid import uuid4
+
         from quill.core.studio_capture import verify_capture
         from quill.stability.safe_subprocess import run_subprocess_safely
 
         ffmpeg = self._demo_ffmpeg()
+        if not ffmpeg:
+            self._announce("Opening a video frame needs FFmpeg.")
+            return
         folder = app_data_dir() / "studio-captures"
         folder.mkdir(parents=True, exist_ok=True)
-        frame = folder / f"{video.stem} - frame.png"
-        middle = 0.0
-        try:
-            from quill.core.speech.ffmpeg import probe_duration_ms
-
-            middle = probe_duration_ms(video) / 2000
-        except Exception:  # noqa: BLE001 - the first frame is still a frame
-            middle = 0.0
+        frame = folder / f"{video.stem} - {seconds:g}s - {uuid4().hex}.png"
         try:
             run_subprocess_safely(
                 [
                     ffmpeg,
                     "-hide_banner",
-                    "-y",
+                    "-n",
                     "-loglevel",
                     "error",
                     "-ss",
-                    f"{middle:.2f}",
+                    str(seconds),
                     "-i",
                     str(video),
                     "-frames:v",
@@ -236,7 +257,9 @@ class StudioDemoFinishMixin:
                 ],
                 timeout_seconds=60,
             )
-            evidence = verify_capture(frame, f"Frame from {video.name}")
+            evidence = verify_capture(
+                frame, f"Frame requested at {seconds:g} seconds from {video.name}"
+            )
         except Exception as error:  # noqa: BLE001
             self._announce(f"No frame could be taken from the video: {error}")
             return

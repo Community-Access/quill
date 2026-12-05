@@ -49,6 +49,16 @@ def editor_offset(editor, text, index):
 class BookCommands:
     find_origin = None
 
+    def book_states(self, selected):
+        """Enabled state of the book capture, preset and Find commands."""
+        return {
+            "book": not self.busy,
+            "preset_run": not self.busy,
+            "preset_save": selected and not self.busy,
+            "find_back": self.find_origin is not None and not self.busy,
+            "find_pages": bool(self.pages) and not self.busy,
+        }
+
     def book_commands(self):
         return [
             ("preset_save", "Save current scanner as preset...", self.save_capture_preset),
