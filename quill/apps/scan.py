@@ -115,8 +115,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 "&Scan",
                 [
                     ("refresh", "&Refresh scanners\tF4", self.refresh),
-                    ("details", "Scanner source details...", self.context.details),
-                    ("clear_default", "Clear default scanner", self.context.clear_default),
+                    ("details", "Scanner source detai&ls...", self.context.details),
+                    ("clear_default", "Clear de&fault scanner", self.context.clear_default),
                     ("default", "Set as &default scanner", self.set_default),
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
@@ -142,8 +142,8 @@ class ScanWindow(ScanPageActions, ScanScribeMixin, GetTesseractMixin, wx.Frame):
                 [
                     ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
                     ("focus_status", "Focus status items\tF6", self.context.focus_status),
-                    ("copy_text", "Copy page text", self.context.copy_page_text),
-                    ("copy_status", "Copy status", lambda: self.context.copy(self.status)),
+                    ("copy_text", "Copy &page text", self.context.copy_page_text),
+                    ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
                     (
                         "scribe_jobs",
                         "Scribe &conversions on this computer...",
