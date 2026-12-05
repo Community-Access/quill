@@ -10,6 +10,10 @@ Select a page to check its working dimensions, rotation and OCR result. Rotate t
 
 The Windows x64 development package recognized a generated sideways page after rotation and passed installation, two launches and uninstall. Physical scans and live screen-reader checks for this workflow remain outstanding. Per-image alt text is tracked separately in [#4032](https://github.com/Community-Access/quill/issues/4032). [Windows verification](https://github.com/Community-Access/quill/actions/runs/47402592635)
 
+## Optional Scribe for Documents conversion
+
+The File menu offers conversion of a selected page image or a saved document using the same Scribe sign-in and conversion dialog as QUILL and QUILL Lite. A separate confirmation identifies the material and online destination. Safe Mode blocks the command. Local OCR remains the default. A native-window test used an in-process service to check consent, cancellation, a simulated Word result, and preservation of the local page on error. Live account and service behavior still require authorized user testing.
+
 ## Verification evidence
 
 The Linux wxGTK launcher smoke test exercised two synthetic acquisitions with synthetic OCR, keyboard editor focus, native copy/paste and switching between edited pages. Nine focused tests covered partial acquisition errors, duplicate completion, discovery filtering, a missing or reconnected default scanner , a late OCR result, session round-trip and invalid input. The Windows x64 job verified PageScan's wheel architecture, notices and isolated import. The initial x64 development installer at commit 3aebfdf passed install, launch, close, relaunch and uninstall on a clean runner. Each updated build is tested separately.
