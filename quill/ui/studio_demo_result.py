@@ -12,8 +12,8 @@ from collections.abc import Callable
 
 import wx
 
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
@@ -37,16 +37,13 @@ class DemoResultDialog(wx.Dialog):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(self, label="Result"), 0, wx.LEFT | wx.TOP, 10)
-        self.text = wx.TextCtrl(
-            self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 560, 260)
-        )
-        set_accessible_name(self.text, "Result")
+        self.text = reading_field(self, text, name="Result")
         self.text.SetHelpText(
             "Verified means every objective check passed. Needs review means the file plays "
             "but something may be spoiled, such as a silent source or black stretches. "
             "Failed means a stream is missing or the file does not decode."
         )
-        layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(layout, self.text, border=10)
         row = wx.BoxSizer(wx.HORIZONTAL)
         for label, action, help_text in (
             ("&Play", play, "Play the video in your usual player."),
@@ -93,5 +90,6 @@ class DemoResultDialog(wx.Dialog):
         row.Add(close, 0)
         layout.Add(row, 0, wx.ALL, 10)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
-        self.SetSizerAndFit(layout)
+        self.SetSizer(layout)
+        size_window_for_reading(self)
         self.text.SetFocus()

@@ -28,6 +28,7 @@ from quill.core import activity
 from quill.core.activity import ActionResult
 from quill.ui.dpi import dip_size
 from quill.ui.outcome_announce import announce_result, write_clipboard_text
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 TITLE = "Activity"
 
@@ -149,16 +150,12 @@ def show_activity(host: Any) -> None:
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 8)
 
     root.Add(wx.StaticText(dialog, label="&Details:"), 0, wx.LEFT | wx.RIGHT, 8)
-    details = wx.TextCtrl(
-        dialog,
-        size=dip_size(dialog, -1, 110),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-    )
+    details = reading_field(dialog, name="Details", min_lines=10, wrap=False)
     details.SetHelpText(
         "Everything about the selected result: the full sentence, the reason, "
         "when it happened and what you can do. Read only."
     )
-    root.Add(details, 0, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(root, details, border=8)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
     buttons: dict[str, Any] = {}

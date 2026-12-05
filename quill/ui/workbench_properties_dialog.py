@@ -22,6 +22,7 @@ from typing import Any
 from quill.core.workbench.properties import FieldKind, SheetSpec, as_text
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["WorkbenchPropertiesDialog", "field_text"]
 
@@ -59,7 +60,6 @@ class WorkbenchPropertiesDialog:
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetSize(dip_size(self.dialog, 560, 480))
         root = wx.BoxSizer(wx.VERTICAL)
         self.notebook = wx.Notebook(self.dialog)
         self.notebook.SetHelpText("The sheet's pages. Ctrl+Tab moves to the next page.")
@@ -68,18 +68,21 @@ class WorkbenchPropertiesDialog:
             panel = wx.Panel(self.notebook)
             grid = wx.FlexGridSizer(cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1, 1)
-            for spec in page.fields:
+            for row, spec in enumerate(page.fields):
                 label = wx.StaticText(panel, label=f"{spec.label}:")
-                style = wx.TE_READONLY
+                value = field_text(self.values.get(spec.key))
                 if spec.kind is FieldKind.MULTILINE:
-                    style |= wx.TE_MULTILINE | wx.TE_WORDWRAP
-                box = wx.TextCtrl(panel, value=field_text(self.values.get(spec.key)), style=style)
-                box.SetName(spec.label)
+                    box = reading_field(panel, value, name=spec.label, min_lines=10)
+                else:
+                    box = wx.TextCtrl(panel, value=value, style=wx.TE_READONLY)
+                    box.SetName(spec.label)
                 box.SetHelpText(spec.help or f"{spec.label}. Read only on this sheet for now.")
-                if spec.kind is FieldKind.MULTILINE:
-                    box.SetMinSize(dip_size(panel, 360, 160))
                 grid.Add(label, 0, wx.ALIGN_TOP | wx.TOP, 3)
-                grid.Add(box, 1, wx.EXPAND)
+                if spec.kind is FieldKind.MULTILINE:
+                    add_reading_field(grid, box, flag=0)
+                    grid.AddGrowableRow(row, 1)
+                else:
+                    grid.Add(box, 1, wx.EXPAND)
                 self.fields[spec.key] = box
             outer = wx.BoxSizer(wx.VERTICAL)
             outer.Add(grid, 1, wx.EXPAND | wx.ALL, 10)
@@ -97,7 +100,8 @@ class WorkbenchPropertiesDialog:
         buttons.AddStretchSpacer()
         buttons.Add(close_button)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 560, 480))
         apply_modal_ids(self.dialog, escape_id=wx.ID_CANCEL)
 
     def text(self) -> str:

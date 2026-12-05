@@ -27,6 +27,7 @@ from quill.core.github.repo_create import (
 )
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 
 # ---------------------------------------------------------------------------
@@ -152,13 +153,12 @@ class CreateRepositoryDialog:
         self._problem_label = wx.StaticText(panel, label="Problem")
         self._problem_label.Hide()
         sizer.Add(self._problem_label, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=12)
-        self._problem_ctrl = wx.TextCtrl(panel, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self._problem_ctrl = reading_field(panel, name="Problem", min_lines=6, min_chars=60)
         self._problem_ctrl.SetHelpText(
             "Why GitHub would refuse what is chosen, and what to change."
         )
-        self._problem_ctrl.SetName("Problem")
         self._problem_ctrl.Hide()
-        sizer.Add(self._problem_ctrl, flag=wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, border=12)
+        add_reading_field(sizer, self._problem_ctrl, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=12)
 
         grid = wx.FlexGridSizer(0, 2, 8, 8)
         grid.AddGrowableCol(1, 1)

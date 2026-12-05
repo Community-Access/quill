@@ -52,6 +52,7 @@ from quill.stability.crash_submit import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 # ---------------------------------------------------------------------------
 # Result
@@ -127,8 +128,6 @@ class CrashReportDialog:
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.dialog.SetName("crash_report_dialog")
-        self.dialog.SetSize(dip_size(self.dialog, 720, 620))
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 480))
 
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -157,14 +156,10 @@ class CrashReportDialog:
         # the TE_READONLY style rather than a StaticText so the user
         # can scroll the preview if the report is long.
         preview_text = render_crash_report_preview(payload)
-        self._preview = wx.TextCtrl(
-            self.dialog,
-            value=preview_text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+        self._preview = reading_field(
+            self.dialog, preview_text, name="Report preview", min_lines=10, wrap=False
         )
-        self._preview.SetName("Report preview")
-        self._preview.SetMinSize(dip_size(self._preview, 560, 200))
-        root.Add(self._preview, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self._preview, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         # --- User-supplied context fields ---------------------------------
         what_label = wx.StaticText(self.dialog, label=_("What were you doing when this happened?"))
@@ -222,7 +217,9 @@ class CrashReportDialog:
             footer.SetName("Local crash file path")
             root.Add(footer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.dialog.SetSizer(root)
+        # The sizer's minimum wins; 720 by 620 is the size it opens at when it fits.
+        self.dialog.SetSizerAndFit(root)
+        self.dialog.SetSize(self.dialog.GetSize().IncTo(dip_size(self.dialog, 720, 620)))
 
         # Wire modal ids: Escape -> Don't send, so the escape_id is
         # wx.ID_CANCEL. Email support is the affirmative id so the

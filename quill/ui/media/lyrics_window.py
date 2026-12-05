@@ -31,7 +31,6 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.lyrics.lrclib import LrcLine, Lyrics, line_at, parse_lrc
-from quill.ui.dpi import dip_size
 
 __all__ = ["TITLE_PREFIX", "LyricsWindow"]
 
@@ -61,6 +60,12 @@ class LyricsWindow:
     ) -> None:
         import wx
 
+        from quill.ui.read_only_text import (
+            add_reading_field,
+            reading_field,
+            size_window_for_reading,
+        )
+
         self._wx = wx
         self._announce = announce or (lambda _m: None)
         self._on_closed = on_closed or (lambda: None)
@@ -70,21 +75,16 @@ class LyricsWindow:
         self._index = -1
 
         self._frame = wx.Frame(parent, title=f"Lyrics: {song}", style=wx.DEFAULT_FRAME_STYLE)
-        self._frame.SetMinSize(dip_size(self._frame, 480, 320))
         root = wx.BoxSizer(wx.VERTICAL)
 
         root.Add(wx.StaticText(self._frame, label="&Lyrics"), 0, wx.LEFT | wx.TOP, 8)
-        self._text = wx.TextCtrl(
-            self._frame,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP | wx.HSCROLL,
-        )
-        self._text.SetName(f"Lyrics for {song}")
+        self._text = reading_field(self._frame, name=f"Lyrics for {song}", wrap=False)
         self._text.SetHelpText(
             "The words of the song, one line per line, from LRCLIB (lrclib.net). "
             "Arrow through them, or copy them with Ctrl+C. Nothing here is "
             "spoken by itself. Escape closes the window."
         )
-        root.Add(self._text, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._text, border=8)
 
         self._current: Any = None
         self._follow: Any = None
@@ -120,6 +120,7 @@ class LyricsWindow:
             self._frame.Bind(wx.EVT_TIMER, lambda _e: self.tick(), self._timer)
 
         self._frame.SetSizer(root)
+        size_window_for_reading(self._frame)
         self._frame.Bind(wx.EVT_CLOSE, self._on_close)
         self._frame.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         # The Player closing takes this window with it, without a close event;

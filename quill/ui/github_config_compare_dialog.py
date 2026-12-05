@@ -16,6 +16,7 @@ from typing import Any
 from quill.ui.change_walk_keys import bind_change_walk
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["ConfigCompareDialog"]
 
@@ -75,10 +76,7 @@ class ConfigCompareDialog:
             wx.LEFT | wx.RIGHT | wx.TOP,
             8,
         )
-        self.diff = wx.TextCtrl(
-            self.dialog, value="", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP
-        )
-        self.diff.SetName("Differences")
+        self.diff = reading_field(self.dialog, name="Differences", min_lines=10, wrap=False)
         self.diff.SetHelpText(
             "Each change in the selected file: where it is, then its lines, each marked in "
             "your Diff Line Marks style. Added lines come from the source; removed lines are "
@@ -86,7 +84,7 @@ class ConfigCompareDialog:
         )
         # F8 / Shift+F8 and words for the marks, as every other diff (FUX-12).
         bind_change_walk(self.diff, self._announce)
-        root.Add(self.diff, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self.diff, flag=wx.LEFT | wx.RIGHT, border=8)
         same = sum(1 for d in rest if d.state == "same")
         only = sum(1 for d in rest if d.state == "only_here")
         self.others = wx.StaticText(

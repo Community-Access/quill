@@ -25,6 +25,7 @@ from quill.core.batch_sets import BatchSet
 from quill.core.scribe import queue as q
 from quill.core.scribe import sets
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 #: When the log cannot be read (its folder was moved or deleted).
 NO_LOG = "The conversion log could not be read. Its folder may have been moved or deleted."
@@ -42,14 +43,13 @@ class ScribeSetDetailsDialog(wx.Dialog):
         self._set = batch_set
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(self, label="Conversion &log:"), 0, wx.LEFT | wx.TOP, 6)
-        self.log = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP)
-        self.log.SetMinSize(self.FromDIP(wx.Size(560, 260)))
+        self.log = reading_field(self, name="Conversion log", wrap=False)
         self.log.SetHelpText(
             "Everything that has happened to this set so far, one line for each event, "
             "each starting with its time. The same text is in Conversion log.txt in the "
             "set's folder."
         )
-        sizer.Add(self.log, 1, wx.EXPAND | wx.ALL, 6)
+        add_reading_field(sizer, self.log, border=6)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.open_folder = wx.Button(self, label="Open &Folder")
         self.open_folder.SetHelpText("Opens the set's folder: one folder for each document.")
@@ -66,6 +66,7 @@ class ScribeSetDetailsDialog(wx.Dialog):
             row.Add(button, 0, wx.ALL, 4)
         sizer.Add(row)
         self.SetSizerAndFit(sizer)
+        size_window_for_reading(self)
         apply_modal_ids(self, affirmative_id=wx.ID_CLOSE, cancel_id=wx.ID_CLOSE)
         bind_close_button(self, close, modeless=False)
         self.open_folder.Bind(wx.EVT_BUTTON, lambda _e: self.on_open_folder())

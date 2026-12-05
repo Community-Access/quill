@@ -20,6 +20,7 @@ from quill.core.abbreviations import (
 )
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -36,7 +37,6 @@ class QuickInsertDialog:
             title="Quick Insert",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 520, 380))
 
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -59,12 +59,11 @@ class QuickInsertDialog:
         self._list.InsertColumn(2, "Category", width=dip(self._list, 90))
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
-        self._preview = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self.dialog, -1, 70)
+        self._preview = reading_field(
+            self.dialog, name="Full expansion of the selected abbreviation", min_lines=10
         )
-        self._preview.SetName("Full expansion of the selected abbreviation")
         set_spoken_name(self._preview, "Full expansion of the selected abbreviation")
-        root.Add(self._preview, 0, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._preview, border=8)
 
         buttons = self.dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
         if buttons is not None:
@@ -74,8 +73,10 @@ class QuickInsertDialog:
                 ok_btn.SetDefault()
             root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
 
-        self.dialog.SetSizer(root)
-        self.dialog.Layout()
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the content needs
+        size = dip_size(self.dialog, 520, 380)
+        size.IncTo(self.dialog.GetMinSize())
+        self.dialog.SetSize(size)
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,

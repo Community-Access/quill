@@ -27,6 +27,7 @@ from quill.core.streaming import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 from quill.ui.sync_guard import SyncGuard
 
@@ -243,13 +244,10 @@ class GoLiveDialog(wx.Dialog):
         actions.Add(test, 0)
         outer.Add(actions, 0, wx.ALL, 10)
         outer.Add(wx.StaticText(panel, label="Check result"), 0, wx.LEFT, 10)
-        self.result = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(panel, -1, 140)
-        )
-        set_accessible_name(self.result, "Check result")
+        self.result = reading_field(panel, name="Check result", min_lines=10)
         self.result.SetHelpText("Where the stream goes, what is in it, then every Stop and Warn.")
         self.result.ChangeValue("Fill in your server, then press Check.")
-        outer.Add(self.result, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(outer, self.result, border=10)
         panel.SetSizer(outer)
         panel.SetupScrolling(scroll_x=False)
         layout = wx.BoxSizer(wx.VERTICAL)

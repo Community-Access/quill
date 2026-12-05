@@ -28,6 +28,7 @@ from quill.ui.dialog_contract import (
     show_message_box,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
@@ -102,13 +103,8 @@ class SkillLibraryDialog:
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
         root.Add(wx.StaticText(self.dialog, label="&Description:"), 0, wx.LEFT | wx.TOP, 8)
-        self._desc = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
-        self._desc.SetName("Description")
-        self._desc.SetMinSize(dip_size(self._desc, -1, 70))
-        root.Add(self._desc, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
+        self._desc = reading_field(self.dialog, name="Description", min_lines=10)
+        add_reading_field(root, self._desc, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=4)
 
         self._status = wx.StaticText(self.dialog, label="")
         root.Add(self._status, 0, wx.LEFT | wx.TOP, 8)
@@ -541,7 +537,6 @@ class _SkillResultDialog:
             title=label,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 460))
 
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -552,13 +547,8 @@ class _SkillResultDialog:
             )
             root.Add(note, 0, wx.LEFT | wx.TOP | wx.RIGHT, 8)
 
-        ctrl = wx.TextCtrl(
-            self.dialog,
-            value=display_text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
-        ctrl.SetName(label)
-        root.Add(ctrl, 1, wx.EXPAND | wx.ALL, 8)
+        ctrl = reading_field(self.dialog, display_text, name=label)
+        add_reading_field(root, ctrl, border=8)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         if accept_into != "none" and on_accept is not None:
@@ -580,6 +570,7 @@ class _SkillResultDialog:
 
         self.dialog.SetSizer(root)
         self.dialog.Fit()
+        size_window_for_reading(self.dialog)
         apply_modal_ids(self.dialog)
 
         copy_btn.Bind(wx.EVT_BUTTON, self._on_copy)

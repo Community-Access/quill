@@ -11,7 +11,7 @@ from typing import Any
 from quill.core.command_list import LABELS, ORDERS, command_list_text
 from quill.core.keymap import DEFAULT_KEYMAP
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -36,7 +36,6 @@ class KeyCheatsheetMixin:
             title="Key Cheatsheet",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        dialog.SetSize(dip_size(dialog, 720, 560))
         root = wx.BoxSizer(wx.VERTICAL)
 
         search = wx.SearchCtrl(dialog, style=wx.TE_PROCESS_ENTER)
@@ -61,14 +60,10 @@ class KeyCheatsheetMixin:
         order_row.Add(order, 0)
         root.Add(order_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        cheatsheet_ctrl = wx.TextCtrl(
-            dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-        )
-        set_accessible_name(cheatsheet_ctrl, "Key cheatsheet")
+        cheatsheet_ctrl = reading_field(dialog, name="Key cheatsheet", wrap=False)
         set_spoken_name(cheatsheet_ctrl, "Key cheatsheet")
         cheatsheet_ctrl.SetHelpText("Every command and its key, one a line.")
-        root.Add(cheatsheet_ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, cheatsheet_ctrl, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         close_btn = wx.Button(dialog, id=wx.ID_CANCEL, label="Close")
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -76,6 +71,7 @@ class KeyCheatsheetMixin:
         btn_row.Add(close_btn, 0)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 8)
         dialog.SetSizer(root)
+        size_window_for_reading(dialog)
 
         def refill(_event: object = None) -> None:
             chosen = ORDERS[max(0, order.GetSelection())]

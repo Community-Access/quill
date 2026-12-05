@@ -44,6 +44,7 @@ from quill.core.tutorials.progress import (
 from quill.ui import tutorial_checks, tutorials_contents
 from quill.ui.dialog_contract import announce_surface_exit
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 #: How often Follow me asks the app whether the step happened. A second is
 #: slow enough to cost nothing and fast enough that the answer feels immediate.
@@ -263,14 +264,13 @@ class TutorialsWindow:
         self._heading = wx.StaticText(parent, label="")
         sizer.Add(self._heading, 0, wx.ALL, 8)
 
-        self._step_field = wx.TextCtrl(parent, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self._step_field.SetName("This step")
+        self._step_field = reading_field(parent, name="This step")
         self._step_field.SetHelpText(
             "The step you are on: what to do, why, the keys for it, and what you "
             "should hear. Read-only, so arrow through it freely and copy from it "
             "with Ctrl+C."
         )
-        sizer.Add(self._step_field, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(sizer, self._step_field, flag=wx.LEFT | wx.RIGHT, border=8)
 
         self._follow = wx.CheckBox(parent, label="Follow &me")
         # Greyed, not hidden, in an app whose lessons carry no checks at all --

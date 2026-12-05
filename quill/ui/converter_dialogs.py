@@ -30,7 +30,7 @@ from quill.core.audio.dsp import DspOptions, loudness_choices
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 EFFECTS_TITLE = "Custom Effects"
 
@@ -263,18 +263,12 @@ class ConverterTextDialog(wx.Dialog):
         self._copy = copy
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Details:"), 0, wx.LEFT | wx.TOP, 8)
-        self._body = wx.TextCtrl(
-            self,
-            value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, 560, 320),
-        )
-        set_accessible_name(self._body, "Details")
+        self._body = reading_field(self, text, name="Details", rich=True)
         self._body.SetHelpText(
             "Read-only. Arrow through it line by line, or press Copy to put all of "
             "it on the clipboard -- for an email to support, for example."
         )
-        root.Add(self._body, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._body, border=8)
         row = wx.BoxSizer(wx.HORIZONTAL)
         copy_btn = wx.Button(self, label="C&opy All")
         copy_btn.SetHelpText("Puts the whole report on the clipboard.")
@@ -286,7 +280,8 @@ class ConverterTextDialog(wx.Dialog):
         copy_btn.Bind(wx.EVT_BUTTON, self._on_copy)
         bind_close_button(self, close_btn, modeless=False)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
-        self.SetSizerAndFit(root)
+        self.SetSizer(root)
+        size_window_for_reading(self)
         self._body.SetFocus()
 
     def _on_copy(self, _event: Any) -> None:

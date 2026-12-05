@@ -22,6 +22,7 @@ from quill.core.studio_capture_ai import (
 from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class ScreenshotChatDialog(wx.Dialog):
@@ -44,37 +45,36 @@ class ScreenshotChatDialog(wx.Dialog):
         self._content = panel
         outer = wx.BoxSizer(wx.VERTICAL)
         self._field_label(outer, "&Verification and conversation")
-        self.transcript = wx.TextCtrl(
+        self.transcript = reading_field(
             panel,
-            value="Screenshot saved. Read its text locally, ask a question, or edit a copy.\n"
+            "Screenshot saved. Read its text locally, ask a question, or edit a copy.\n"
             "File checks passed; review the content before sharing."
             + ("\n\nUNVERIFIED OBSERVATIONS\n" + observations if observations else ""),
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
+            name="Verification and conversation",
+            min_lines=14,
         )
-        set_accessible_name(self.transcript, "Verification and conversation")
         self.transcript.SetHelpText(
             "Read the source, hash, proven file checks and conversation. "
             "AI and OCR observations are uncertain. This text can be selected and copied."
         )
-        outer.Add(self.transcript, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(outer, self.transcript, flag=wx.LEFT | wx.RIGHT, border=8)
         details = wx.CollapsiblePane(panel, label="Advanced: file checks and source details")
         details.SetHelpText(
             "Optional dimensions, file hash, source metadata and verification limits."
         )
         details_label = wx.StaticText(details.GetPane(), label="File checks and source details")
-        details_text = wx.TextCtrl(
+        details_text = reading_field(
             details.GetPane(),
-            value=evidence.summary(),
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-            size=dip_size(None, -1, 130),
+            evidence.summary(),
+            name="File checks and source details",
+            min_lines=10,
         )
-        set_accessible_name(details_text, "File checks and source details")
         details_text.SetHelpText(
             "Objective file evidence. These checks do not prove privacy or completeness."
         )
         details_layout = wx.BoxSizer(wx.VERTICAL)
         details_layout.Add(details_label, 0, wx.BOTTOM, 4)
-        details_layout.Add(details_text, 1, wx.EXPAND)
+        add_reading_field(details_layout, details_text, flag=0)
         details.GetPane().SetSizer(details_layout)
         outer.Add(details, 0, wx.EXPAND | wx.ALL, 8)
         details.Bind(wx.EVT_COLLAPSIBLEPANE_CHANGED, lambda event: self._layout_content())

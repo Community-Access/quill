@@ -18,8 +18,8 @@ from typing import Any, Protocol
 
 from quill.core.speech.guided_setup import ModelChoice, OfflineSpeechEngineOption
 from quill.ui.accessible_group import GroupedRadioBox
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class GuidedSpeechData(Protocol):
@@ -113,13 +113,14 @@ def show_guided_speech_setup(
     engine_box.SetSelection(start_index)
     root.Add(engine_box, 0, wx.ALL | wx.EXPAND, 8)
 
-    engine_detail = wx.TextCtrl(
+    engine_detail = reading_field(
         dialog,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
-        size=dip_size(dialog, -1, 60),
+        name="Speech engine details",
+        min_lines=6,
+        min_chars=60,
+        extra_style=wx.TE_NO_VSCROLL,
     )
-    set_accessible_name(engine_detail, "Speech engine details")
-    root.Add(engine_detail, 0, wx.ALL | wx.EXPAND, 8)
+    add_reading_field(root, engine_detail, border=8)
 
     root.Add(wx.StaticText(dialog, label="&Model"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
     model_list = wx.ListBox(dialog, name="guided_speech_model")

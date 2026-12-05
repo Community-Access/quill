@@ -19,6 +19,7 @@ from quill.core.ai.sessions import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class SessionBrowserDialog:
@@ -35,7 +36,6 @@ class SessionBrowserDialog:
             title="AI Writing Sessions — Branches",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 600, 520))
         root = wx.BoxSizer(wx.VERTICAL)
 
         summary = wx.StaticText(self.dialog, label=summarize_session(session))
@@ -61,16 +61,16 @@ class SessionBrowserDialog:
             wx.LEFT | wx.RIGHT | wx.TOP,
             12,
         )
-        self.compare_view = wx.TextCtrl(
+        self.compare_view = reading_field(
             self.dialog,
-            value=(
+            (
                 "Select a branch above, then choose Compare with current to see "
                 "the turns unique to each branch."
             ),
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
+            name="Branch details",
+            min_lines=10,
         )
-        self.compare_view.SetName("Branch details")
-        root.Add(self.compare_view, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        add_reading_field(root, self.compare_view, flag=wx.LEFT | wx.RIGHT, border=12)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.jump_button = wx.Button(self.dialog, label="Jump to branch")
@@ -83,7 +83,10 @@ class SessionBrowserDialog:
         buttons.Add(wx.Button(self.dialog, wx.ID_OK, label="Close"), 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the content needs
+        size = dip_size(self.dialog, 600, 520)
+        size.IncTo(self.dialog.GetMinSize())
+        self.dialog.SetSize(size)
 
     def _selected_turn_id(self) -> str | None:
         index = self.branch_list.GetSelection()

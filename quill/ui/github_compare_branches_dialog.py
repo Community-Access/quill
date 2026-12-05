@@ -27,6 +27,7 @@ from quill.ui.change_walk_keys import bind_change_walk
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_view import pull_diff_file_label, render_pull_file_diff
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -61,8 +62,6 @@ class GitHubCompareBranchesDialog:
             title=f"Compare {comparison.base}...{comparison.head}"[:120],
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 680, 480))
-        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -118,8 +117,11 @@ class GitHubCompareBranchesDialog:
         set_spoken_name(self._files, "Changed files; select one to hear its differences")
         files_sizer.Add(self._files, 1, wx.EXPAND | wx.ALL, 6)
         files_sizer.Add(wx.StaticText(files_panel, label="Differences"), 0, wx.LEFT | wx.TOP, 6)
-        self._detail = wx.TextCtrl(
-            files_panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
+        self._detail = reading_field(
+            files_panel,
+            name=f"Differences for the selected file, {comparison.base} vs {comparison.head}",
+            min_lines=10,
+            rich=True,
         )
         self._detail.SetHelpText(
             "The differences of the selected file, read-only. Arrow through it line by line; "
@@ -127,10 +129,7 @@ class GitHubCompareBranchesDialog:
         )
         # F8 / Shift+F8: difference by difference, as in Compare (FUX-12).
         bind_change_walk(self._detail, self._announce)
-        self._detail.SetName(
-            f"Differences for the selected file, {comparison.base} vs {comparison.head}"
-        )
-        files_sizer.Add(self._detail, 2, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+        add_reading_field(files_sizer, self._detail, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=6)
         files_panel.SetSizer(files_sizer)
         notebook.AddPage(files_panel, f"Changed Files ({len(comparison.files)})")
 
@@ -159,7 +158,8 @@ class GitHubCompareBranchesDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
 
         self._files.Bind(wx.EVT_LISTBOX, self._on_select_file)
         self._browser_btn.Bind(wx.EVT_BUTTON, self._on_open_browser)

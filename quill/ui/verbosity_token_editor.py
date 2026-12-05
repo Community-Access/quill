@@ -30,6 +30,7 @@ from quill.core.verbosity.verbs import VerbSpec
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["VerbosityTokenEditorDialog"]
 
@@ -82,12 +83,10 @@ class VerbosityTokenEditorDialog:
         root.Add(self._tokens, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
 
         root.Add(wx.StaticText(self.dialog, label="&Review:"), 0, wx.LEFT | wx.TOP, 8)
-        self._review = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+        self._review = reading_field(
+            self.dialog, name="Validation and preview", min_lines=6, min_chars=60
         )
-        self._review.SetName("Validation and preview")
-        self._review.SetMinSize(dip_size(self._review, -1, 80))
-        root.Add(self._review, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
+        add_reading_field(root, self._review, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=4)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         self._validate_btn = wx.Button(self.dialog, label="&Validate (Shift+F5)")

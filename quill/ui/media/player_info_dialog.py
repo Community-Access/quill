@@ -15,7 +15,7 @@ import wx
 
 from quill.core.media.player_info import PlayerInfo, player_info_text
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 class PlayerInfoDialog:
@@ -29,19 +29,18 @@ class PlayerInfoDialog:
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 460, 340))
 
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self.dialog, label="Player &information:"), 0, wx.LEFT | wx.TOP, 10)
         # Read-only but focusable and selectable: TE_READONLY alone still allows
         # caret review, which is the entire point of this dialog.
-        self._field = wx.TextCtrl(
+        self._field = reading_field(
             self.dialog,
-            value=self._text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+            self._text,
+            name="Player information; review it with the arrow keys",
+            wrap=False,
         )
-        self._field.SetName("Player information; review it with the arrow keys")
-        root.Add(self._field, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._field, border=10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         copy_btn = wx.Button(self.dialog, label="&Copy")
@@ -60,7 +59,7 @@ class PlayerInfoDialog:
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
         self.dialog.SetSizer(root)
-        self.dialog.Layout()
+        size_window_for_reading(self.dialog)
         apply_modal_ids(self.dialog, cancel_id=wx.ID_CANCEL, cancel_label="Close")
         self._field.SetFocus()
         self._field.SetInsertionPoint(0)

@@ -41,8 +41,8 @@ from quill.ui.dialog_contract import (
     apply_modal_ids,
     show_message_box,
 )
-from quill.ui.dpi import dip_size
 from quill.ui.prompt_edit_dialog import PromptEditDialog
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.skill_library_dialog import (
     _SkillCancelled,
     _SkillParameterDialog,
@@ -132,7 +132,6 @@ class AILibraryDialog:
             title="AI Library",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 760, 520))
 
         root = wx.BoxSizer(wx.VERTICAL)
         self._notebook = wx.Notebook(self.dialog)
@@ -156,7 +155,7 @@ class AILibraryDialog:
         btns.Add(close_btn, 0)
         root.Add(btns, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)
         self.dialog.Layout()
         apply_modal_ids(
             self.dialog,
@@ -682,11 +681,8 @@ class _LibraryPage:
 
         right = wx.BoxSizer(wx.VERTICAL)
         right.Add(wx.StaticText(self.panel, label="&Details:"), 0, wx.BOTTOM, 2)
-        self._preview = wx.TextCtrl(
-            self.panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
-        self._preview.SetName(f"{noun.capitalize()} details")
-        right.Add(self._preview, 1, wx.EXPAND)
+        self._preview = reading_field(self.panel, name=f"{noun.capitalize()} details", min_lines=10)
+        add_reading_field(right, self._preview, flag=0)
         root.Add(right, 3, wx.EXPAND)
 
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -816,7 +812,6 @@ class _PromotedAgentDialog:
             title=f"Promote to Agent — {skill_name}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 620, 480))
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(
             wx.StaticText(
@@ -828,13 +823,8 @@ class _PromotedAgentDialog:
             wx.ALL,
             8,
         )
-        text = wx.TextCtrl(
-            self.dialog,
-            value=markdown,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
-        text.SetName("Generated agent definition")
-        root.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        text = reading_field(self.dialog, markdown, name="Generated agent definition")
+        add_reading_field(root, text, flag=wx.LEFT | wx.RIGHT, border=8)
         btns = wx.BoxSizer(wx.HORIZONTAL)
         add_btn = wx.Button(self.dialog, label="Save to My &Agents")
         copy_btn = wx.Button(self.dialog, label="&Copy")
@@ -848,6 +838,7 @@ class _PromotedAgentDialog:
         root.Add(btns, 0, wx.EXPAND | wx.ALL, 8)
         self.dialog.SetSizer(root)
         self.dialog.Layout()
+        size_window_for_reading(self.dialog)
         apply_modal_ids(
             self.dialog, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL, cancel_label="Close"
         )

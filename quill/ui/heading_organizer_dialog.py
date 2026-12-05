@@ -38,6 +38,7 @@ from quill.core.markdown_sections import (
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["ORGANIZER_KINDS", "organize_headings", "organize_rich_headings"]
@@ -174,8 +175,7 @@ def _show_dialog(
         "Every heading in the document, in the order it appears. Arrow through "
         "them; Tab demotes the one you are on and Shift+Tab promotes it."
     )
-    preview = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-    set_accessible_name(preview, "Heading preview")
+    preview = reading_field(dialog, name="Heading preview", min_lines=10)
     set_spoken_name(preview, "Heading preview")
     preview.SetHelpText(
         "The section under the heading you are on, so you can tell two "
@@ -351,7 +351,7 @@ def _show_dialog(
         wx.LEFT | wx.RIGHT,
         8,
     )
-    main.Add(preview, 1, wx.ALL | wx.EXPAND, 8)
+    add_reading_field(main, preview, border=8)
     actions = wx.BoxSizer(wx.VERTICAL)
     actions.Add(promote_button, 0, wx.EXPAND | wx.BOTTOM, 6)
     actions.Add(demote_button, 0, wx.EXPAND | wx.BOTTOM, 6)

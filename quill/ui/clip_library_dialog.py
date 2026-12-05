@@ -16,6 +16,7 @@ from quill.core.clip_library import ClipLibrary
 from quill.core.fragment import FragmentFormat, render_fragment
 from quill.ui.dpi import dip_size
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class ClipLibraryDialog:
@@ -73,11 +74,10 @@ class ClipLibraryDialog:
 
         right = wx.BoxSizer(wx.VERTICAL)
         right.Add(wx.StaticText(self.dialog, label="C&ontent:"), 0, wx.BOTTOM, 2)
-        self._content = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
+        self._content = reading_field(
+            self.dialog, name="Clip content", min_lines=10, min_chars=60, rich=True
         )
-        self._content.SetName("Clip content")
-        right.Add(self._content, 1, wx.EXPAND)
+        add_reading_field(right, self._content, flag=0)
         body.Add(right, 2, wx.EXPAND)
         root.Add(body, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
@@ -117,7 +117,7 @@ class ClipLibraryDialog:
         root.Add(btn_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.dialog.SetSizer(root)
-        self.dialog.Layout()
+        self.dialog.Fit()  # the sizer's minimum wins over the floor set above
 
         from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
 

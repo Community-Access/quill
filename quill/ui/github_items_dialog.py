@@ -105,6 +105,7 @@ from quill.ui.github_items_view import (
     sort_items,
     view_label,
 )
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -215,8 +216,6 @@ class GitHubItemsDialog(
             title="GitHub Items",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 720, 520))
-        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -425,15 +424,11 @@ class GitHubItemsDialog(
 
         # Details
         root.Add(wx.StaticText(panel, label="Details"), 0, wx.LEFT | wx.TOP, 6)
-        self._details = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
+        self._details = reading_field(panel, name="Details", min_lines=10)
         self._details.SetHelpText(
             "The selected row in full. Alt+N and Alt+P move between comments."
         )
-        self._details.SetName("Details")
-        root.Add(self._details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        add_reading_field(root, self._details, flag=wx.LEFT | wx.RIGHT, border=6)
 
         # Status + buttons
         self._status = wx.StaticText(panel, label="Enter a repository and click Load.")
@@ -518,7 +513,8 @@ class GitHubItemsDialog(
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
 
         # Bindings
         self._load_btn.Bind(wx.EVT_BUTTON, self._on_load)

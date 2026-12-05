@@ -29,6 +29,7 @@ from collections.abc import Callable
 from quill.core.ai.diff_review import DiffReview
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["DiffReviewDialog"]
 
@@ -81,7 +82,6 @@ class DiffReviewDialog:
             title=title,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 880, 680))
 
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
@@ -148,18 +148,15 @@ class DiffReviewDialog:
         root.Add(self.word_list, 0, wx.EXPAND | wx.ALL, 8)
 
         root.Add(wx.StaticText(panel, label="Change &details"), 0, wx.LEFT | wx.RIGHT, 8)
-        self.details = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(panel, -1, 150),
+        self.details = reading_field(
+            panel, name="Change details", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.details, "Change details")
         self.details.SetHelpText(
             "The change you are on, line by line: what was there, what would replace "
             "it, and for a small change the words that differ and the sentence they "
             "are in. Read-only."
         )
-        root.Add(self.details, 0, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self.details, border=8)
 
         self.status = wx.StaticText(panel, label="Ready to apply the checked changes.")
         root.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -209,6 +206,8 @@ class DiffReviewDialog:
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
         self.dialog.SetSizer(outer)
+        outer.SetSizeHints(self.dialog)  # the sizer's minimum wins over the size below
+        self.dialog.SetSize(dip_size(self.dialog, 880, 680))
 
         self.hunk_list.Bind(wx.EVT_LISTBOX, self._on_hunk_selected)
         self.hunk_list.Bind(wx.EVT_CHECKLISTBOX, self._on_hunk_checked)

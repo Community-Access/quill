@@ -25,6 +25,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["GitHubCommitCommentsDialog"]
 
@@ -60,8 +61,6 @@ class GitHubCommitCommentsDialog:
             title=f"Comments on commit {sha[:7]} in {repo}"[:120],
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 480))
-        self.dialog.SetSize(dip_size(self.dialog, 760, 620))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -74,10 +73,9 @@ class GitHubCommitCommentsDialog:
         )
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 8)
         root.Add(wx.StaticText(panel, label="Selected co&mment:"), 0, wx.LEFT | wx.RIGHT, 8)
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-        self._detail.SetName("Selected commit comment")
+        self._detail = reading_field(panel, name="Selected commit comment", min_lines=10)
         self._detail.SetHelpText("The whole comment: who wrote it, when, where, and its text.")
-        root.Add(self._detail, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._detail, border=8)
 
         root.Add(wx.StaticText(panel, label="&New comment:"), 0, wx.LEFT | wx.RIGHT, 8)
         self._body = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_WORDWRAP)
@@ -132,7 +130,8 @@ class GitHubCommitCommentsDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 760, 620))
 
         self._list.Bind(wx.EVT_LISTBOX, self._select)
         apply_listbox_activation(self._list, lambda _event: self._detail.SetFocus())

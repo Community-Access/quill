@@ -26,7 +26,7 @@ from quill.core.podcasts.onboarding import (
     needs_first_run,
 )
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 TITLE = "Welcome to QUILL Cast"
 
@@ -76,11 +76,9 @@ class FirstRunDialog:
         )
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self._dialog, label="About QUILL Cast:"), 0, wx.LEFT | wx.TOP, 12)
-        self._body = wx.TextCtrl(
-            self._dialog, value=_WORDS, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._body = reading_field(self._dialog, _WORDS, name="About QUILL Cast")
         self._body.SetHelpText("About QUILL Cast. Read only: arrow through it at your own pace.")
-        root.Add(self._body, 1, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(root, self._body, border=12)
         root.Add(
             wx.StaticText(self._dialog, label="&Where would you like to land each time?"),
             0,
@@ -118,7 +116,7 @@ class FirstRunDialog:
         buttons.Add(skip, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         self._dialog.SetSizer(root)
-        self._dialog.SetMinSize(dip_size(self._dialog, 560, 400))
+        size_window_for_reading(self._dialog)
         apply_modal_ids(
             self._dialog, affirmative_id=wx.ID_OK, affirmative_label="Done", cancel_id=wx.ID_CANCEL
         )

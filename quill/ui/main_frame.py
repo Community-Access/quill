@@ -463,6 +463,7 @@ from quill.ui.maintenance_moment_ui import note_launch
 from quill.ui.markdown_tag_row import MARKDOWN_TAG_REFUSAL, sync_menu_row
 from quill.ui.navigator_node import _NavigatorNode
 from quill.ui.notebook_panel import NotebookEntriesPanel
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.settings_live_switches import at_startup as start_live_settings
 from quill.ui.sound_manager import post_sound
 from quill.ui.spoken_name import set_spoken_name
@@ -4658,7 +4659,6 @@ class MainFrame(
             self.frame,
             title=title,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
-            size=dip_size(self.frame, 560, 420),
         )
         try:
             inner = wx.BoxSizer(wx.VERTICAL)
@@ -4674,19 +4674,20 @@ class MainFrame(
                 wx.ALL | wx.EXPAND,
                 8,
             )
-            review = wx.TextCtrl(
+            review = reading_field(
                 dialog,
                 value=text,
-                style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+                name="Spoken Echo — read-only history of recent announcements",
+                wrap=False,
             )
-            review.SetName("Spoken Echo — read-only history of recent announcements")
-            inner.Add(review, 1, wx.ALL | wx.EXPAND, 8)
+            add_reading_field(inner, review, border=8)
             close_button = wx.Button(dialog, id=wx.ID_OK, label="Close")
             buttons = wx.StdDialogButtonSizer()
             buttons.AddButton(close_button)
             buttons.Realize()
             inner.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
             dialog.SetSizer(inner)
+            size_window_for_reading(dialog)
             close_button.SetDefault()
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
             call_after = getattr(wx, "CallAfter", None)
@@ -4829,15 +4830,11 @@ class MainFrame(
             hint_label.Hide()
             root.Add(hint_label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
 
-            hint_ctrl = wx.TextCtrl(
-                dlg,
-                value=hint,
-                style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
+            hint_ctrl = reading_field(
+                dlg, value=hint, name="What to try next", min_lines=6, min_chars=60
             )
-            set_accessible_name(hint_ctrl, "What to try next")
-            hint_ctrl.SetMinSize(dip_size(hint_ctrl, -1, 80))
             hint_ctrl.Hide()
-            root.Add(hint_ctrl, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+            add_reading_field(root, hint_ctrl, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=12)
 
             btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
             toggle_btn = wx.Button(dlg, label="What to try next...")
@@ -7885,8 +7882,7 @@ class MainFrame(
         chooser = wx.ListBox(dialog, choices=choices)
         set_accessible_name(chooser, "External tools")
         chooser.SetSelection(0 if choices else wx.NOT_FOUND)
-        details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(details, "Tool details")
+        details = reading_field(dialog, name="Tool details", min_lines=10)
         set_spoken_name(details, "Tool details")
         copy_button = wx.Button(dialog, label="Copy Install Command")
         website_button = wx.Button(dialog, label="Open Website")
@@ -7986,7 +7982,7 @@ class MainFrame(
         close_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_OK))
 
         root.Add(chooser, 0, wx.ALL | wx.EXPAND, 8)
-        root.Add(details, 1, wx.ALL | wx.EXPAND, 8)
+        add_reading_field(root, details, border=8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(copy_button, 0, wx.RIGHT, 6)
         buttons.Add(website_button, 0, wx.RIGHT, 6)
@@ -8946,8 +8942,7 @@ class MainFrame(
         )
         set_accessible_name(tree, "YAML structure")
         set_spoken_name(tree, "YAML structure")
-        preview = wx.TextCtrl(splitter, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(preview, "Node preview")
+        preview = reading_field(splitter, name="Node preview", min_lines=10)
         set_spoken_name(preview, "Node preview")
         splitter.SplitVertically(tree, preview, 360)
         splitter.SetMinimumPaneSize(240)
@@ -9278,8 +9273,7 @@ class MainFrame(
         tree = wx.TreeCtrl(splitter, style=wx.TR_HAS_BUTTONS | wx.TR_HIDE_ROOT)
         set_accessible_name(tree, root_label)
         set_spoken_name(tree, root_label)
-        preview = wx.TextCtrl(splitter, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(preview, f"{root_label} preview")
+        preview = reading_field(splitter, name=f"{root_label} preview", min_lines=10)
         set_spoken_name(preview, f"{root_label} preview")
         splitter.SplitVertically(tree, preview, 300)
         splitter.SetMinimumPaneSize(200)
@@ -9941,9 +9935,8 @@ class MainFrame(
         body.Add(chooser, 1, wx.ALL | wx.EXPAND, 8)
 
         body.Add(wx.StaticText(dialog, label="Pre&view"), 0, wx.LEFT | wx.RIGHT, 8)
-        preview = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        preview.SetName("Snippet preview")
-        body.Add(preview, 1, wx.ALL | wx.EXPAND, 8)
+        preview = reading_field(dialog, name="Snippet preview", min_lines=10)
+        add_reading_field(body, preview, border=8)
 
         insert_button = wx.Button(dialog, id=wx.ID_OK, label="&Insert")
         cancel_button = wx.Button(dialog, id=wx.ID_CANCEL, label="Cancel")
@@ -13114,12 +13107,14 @@ class MainFrame(
         scroll_sizer = wx.BoxSizer(wx.VERTICAL)
         scroll.SetSizer(scroll_sizer)
 
-        detail = wx.TextCtrl(
+        detail = reading_field(
             dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            name="features.detail",
+            "Arrow to a feature checkbox to read its description here.",
+            name="Feature description",
+            min_lines=6,
+            min_chars=60,
+            rich=True,
         )
-        detail.SetValue("Arrow to a feature checkbox to read its description here.")
 
         # Mutable list tracking the currently visible (feature_id, checkbox) pairs.
         current_items: list[tuple[str, object]] = []
@@ -13196,8 +13191,7 @@ class MainFrame(
         root.Add(
             wx.StaticText(dialog, label="Feature description:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8
         )
-        root.Add(detail, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
-        root.SetItemMinSize(detail, (-1, 90))
+        add_reading_field(root, detail, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
         buttons = dialog.CreateButtonSizer(wx.OK)
         if buttons is not None:
             ok_button = dialog.FindWindowById(wx.ID_OK)
@@ -13263,7 +13257,7 @@ class MainFrame(
 
     def manage_macros(self) -> None:
         wx = self._wx
-        dialog = wx.Dialog(self.frame, title="Manage Macros", size=dip_size(self.frame, 720, 420))
+        dialog = wx.Dialog(self.frame, title="Manage Macros")
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(
             wx.StaticText(dialog, label="Recorded macros are reusable command sequences."),
@@ -13274,8 +13268,7 @@ class MainFrame(
         names = list(self.macros.macros)
         chooser = wx.ListBox(dialog, choices=names)
         set_accessible_name(chooser, "Recorded macros")
-        details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(details, "Macro details")
+        details = reading_field(dialog, name="Macro details", min_lines=10)
         set_spoken_name(details, "Macro details")
         if names:
             chooser.SetSelection(0)
@@ -13368,7 +13361,7 @@ class MainFrame(
         close_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_OK))
 
         root.Add(chooser, 1, wx.ALL | wx.EXPAND, 8)
-        root.Add(details, 1, wx.ALL | wx.EXPAND, 8)
+        add_reading_field(root, details, border=8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(play_button, 0, wx.RIGHT, 6)
         buttons.Add(rename_button, 0, wx.RIGHT, 6)
@@ -13376,7 +13369,8 @@ class MainFrame(
         buttons.AddStretchSpacer(1)
         buttons.Add(close_button, 0)
         root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
-        dialog.SetSizer(root)
+        dialog.SetSizerAndFit(root)
+        dialog.SetSize(dialog.GetSize().IncTo(dip_size(dialog, 720, 420)))
         refresh_details()
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
         self._show_modal_dialog(dialog, "Manage Macros")
@@ -13402,8 +13396,7 @@ class MainFrame(
         chooser = wx.ListBox(dialog, choices=[])
         set_accessible_name(chooser, "Feature profiles")
         entries: list[tuple[str, str, str]] = []
-        summary = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(summary, "Profile summary")
+        summary = reading_field(dialog, name="Profile summary", min_lines=10)
         set_spoken_name(summary, "Profile summary")
         # keyboard_pack_choices, keyboard_pack_choice, and keyboard_preview are
         # created in the layout section below so their StaticText labels are
@@ -13773,7 +13766,7 @@ class MainFrame(
         close_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_OK))
 
         root.Add(chooser, 1, wx.ALL | wx.EXPAND, 8)
-        root.Add(summary, 1, wx.ALL | wx.EXPAND, 8)
+        add_reading_field(root, summary, border=8)
         root.Add(
             wx.StaticText(
                 dialog,
@@ -13797,14 +13790,9 @@ class MainFrame(
         keyboard_pack_choice.SetStringSelection(current_pack)
         keyboard_pack_choice.Bind(wx.EVT_CHOICE, lambda _e: refresh_keyboard_preview())
         root.Add(keyboard_pack_choice, 0, wx.ALL | wx.EXPAND, 8)
-        keyboard_preview = wx.TextCtrl(
-            dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-            size=dip_size(dialog, -1, 160),
-        )
-        set_accessible_name(keyboard_preview, "Keyboard pack preview")
+        keyboard_preview = reading_field(dialog, name="Keyboard pack preview", min_lines=10)
         set_spoken_name(keyboard_preview, "Keyboard pack preview")
-        root.Add(keyboard_preview, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
+        add_reading_field(root, keyboard_preview, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(switch_button, 0, wx.RIGHT, 6)
         buttons.Add(compare_button, 0, wx.RIGHT, 6)

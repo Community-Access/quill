@@ -16,7 +16,7 @@ from quill.ui.audio_studio.request import (
     BatchSpeechRequest,
 )
 from quill.ui.dialog_contract import show_message_box
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
@@ -355,11 +355,8 @@ class SummaryPage(StudioPage):
             _("Review and start"),
             _("Everything below comes from your earlier answers; press Back to change any of it."),
         )
-        self._text = wx.TextCtrl(
-            self,
-            value="",
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-            name="audio_studio.summary_text",
+        self._text = reading_field(
+            self, name=_("Summary of your choices"), min_lines=14, wrap=False
         )
         set_spoken_name(self._text, _("Summary of your choices"))
         self._text.SetHelpText(
@@ -367,8 +364,7 @@ class SummaryPage(StudioPage):
             "line, read-only. Arrow through it to review; press Back to "
             "change anything, or Start to begin the run."
         )
-        self._text.SetMinSize(dip_size(self._text, -1, 240))
-        self.sizer.Add(self._text, proportion=1, flag=wx.EXPAND | wx.ALL, border=12)
+        add_reading_field(self.sizer, self._text, border=12)
         self._latest: BatchSpeechRequest | None = None
         save_job_btn = wx.Button(self, label=_("Save a &job file..."))
         save_job_btn.SetHelpText(

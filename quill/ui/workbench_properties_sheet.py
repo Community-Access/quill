@@ -45,6 +45,7 @@ from quill.core.workbench.properties import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.workbench_check_group import CheckGroup
 from quill.ui.workbench_properties_dialog import field_text
@@ -122,7 +123,7 @@ class PropertiesSheet:
             panel.SetScrollRate(0, 10)
             grid = wx.FlexGridSizer(cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1, 1)
-            for spec in page.fields:
+            for row, spec in enumerate(page.fields):
                 # A check box says its own name and state ("Issues, on"); a label
                 # beside it as well would be read as a second row (GH-R-157).
                 alone = self.editable(spec) and spec.kind is FieldKind.CHECK
@@ -133,6 +134,8 @@ class PropertiesSheet:
                 else:
                     grid.Add(label, 0, wx.ALIGN_TOP | wx.TOP, 3)
                 grid.Add(cell, 1, wx.EXPAND)
+                if spec.kind is FieldKind.MULTILINE:  # a long text takes the spare height
+                    grid.AddGrowableRow(row, 1)
             outer = wx.BoxSizer(wx.VERTICAL)
             outer.Add(grid, 1, wx.EXPAND | wx.ALL, 10)
             panel.SetSizer(outer)
@@ -263,9 +266,8 @@ class PropertiesSheet:
             control.SetHelpText(self._help(spec))
             control.SetMinSize(dip_size(panel, 300, 110))
             return control
+        multiline = spec.kind is FieldKind.MULTILINE
         style = 0 if self.editable(spec) else wx.TE_READONLY
-        if spec.kind is FieldKind.MULTILINE:
-            style |= wx.TE_MULTILINE | wx.TE_WORDWRAP
         secret = spec.kind is FieldKind.SECRET
         if secret:  # write-only (decision 12): a password box that always opens empty
             style |= wx.TE_PASSWORD
@@ -278,11 +280,15 @@ class PropertiesSheet:
             text = "" if value is None else str(value)
         else:
             text = field_text(value)
-        control = wx.TextCtrl(panel, value=text, style=style)
+        if multiline and not self.editable(spec):
+            control = reading_field(panel, text, name=spec.label, min_lines=10)
+        elif multiline:
+            control = wx.TextCtrl(panel, value=text, style=wx.TE_MULTILINE | wx.TE_WORDWRAP)
+            control.SetMinSize(dip_size(panel, 400, 150))
+        else:
+            control = wx.TextCtrl(panel, value=text, style=style)
         set_spoken_name(control, f"{spec.label}, hidden as you type" if secret else spec.label)
         control.SetHelpText(self._help(spec))
-        if spec.kind is FieldKind.MULTILINE:
-            control.SetMinSize(dip_size(panel, 400, 150))
         return control
 
     def _relabel_check(self, control: Any, label: str) -> None:

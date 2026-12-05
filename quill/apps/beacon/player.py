@@ -24,7 +24,7 @@ from quill.apps.beacon import capture, media
 from quill.apps.beacon.announce import Announcer
 from quill.core.structure_landing import describe_boundary, describe_landing
 from quill.ui.audio.audio_engine import AudioEngine, create_engine
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 #: Previous Chapter more than this far into a chapter restarts it, as in Radio,
 #: Cast and the Media Player.
@@ -74,7 +74,7 @@ class PlayerFrame(wx.Frame):
     """Accessible player for one episode beacon."""
 
     def __init__(self, parent, store, beacon_id: str):
-        super().__init__(parent, title="QuillBeacon Player", size=dip_size(parent, 640, 560))
+        super().__init__(parent, title="QuillBeacon Player")
         self.store = store
         self.beacon_id = beacon_id
         self.beacon = store.get_beacon(beacon_id)
@@ -180,14 +180,13 @@ class PlayerFrame(wx.Frame):
         # Transcript
         tr_lbl = wx.StaticText(self, label="&Transcript")
         root.Add(tr_lbl, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.transcript = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        _name(self.transcript, "Episode transcript")
+        self.transcript = reading_field(self, name="Episode transcript", min_lines=10)
         self.transcript.SetHelpText(
             "The episode's transcript as read-only text, when one is available. Empty otherwise."
         )
-        root.Add(self.transcript, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self.transcript, border=8)
 
-        self.SetSizer(root)
+        self.SetSizerAndFit(root)
         self.chapter_list.SetFocus()
 
     def _load_chapters(self) -> None:

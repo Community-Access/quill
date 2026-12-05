@@ -53,6 +53,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class RunPythonDialog:
@@ -111,13 +112,10 @@ class RunPythonDialog:
         self.status = wx.StaticText(self.dialog, label="Ready.")
         root.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.preview = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 220),
+        self.preview = reading_field(
+            self.dialog, name="Result preview", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.preview, "Result preview")
-        root.Add(self.preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self.preview, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.run_button = wx.Button(self.dialog, label="Run")
@@ -287,13 +285,10 @@ class AccessibilityAgentDialog:
             wx.LEFT | wx.RIGHT,
             8,
         )
-        self.details = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(panel, -1, 150),
+        self.details = reading_field(
+            panel, name="Step details", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.details, "Step details")
-        root.Add(self.details, 0, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self.details, border=8)
 
         self.status = wx.StaticText(panel, label="Ready to apply the checked steps.")
         root.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -473,28 +468,25 @@ class WritingAssistantDialog:
         self.status = wx.StaticText(self.dialog, label="Showing all available tools.")
         root.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.chat_log = wx.TextCtrl(
+        self.chat_log = reading_field(
             self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 110),
+            self._initial_chat_log(),
+            name="Assistant conversation log",
+            min_lines=8,
+            extra_style=wx.BORDER_SIMPLE,
         )
-        self.chat_log.SetValue(self._initial_chat_log())
-        set_accessible_name(self.chat_log, "Assistant conversation log")
-        root.Add(self.chat_log, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self.chat_log, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         self.results = wx.ListBox(self.dialog)
         set_accessible_name(self.results, "Matching actions")
         set_spoken_name(self.results, "Matching actions")
         root.Add(self.results, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.details = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 120),
+        self.details = reading_field(
+            self.dialog, name="Action details", min_lines=8, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.details, "Action details")
         set_spoken_name(self.details, "Action details")
-        root.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self.details, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.suggest_button = wx.Button(self.dialog, label="Suggest")
@@ -757,13 +749,10 @@ class AIHubDialog:
             8,
         )
 
-        self.summary = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 220),
+        self.summary = reading_field(
+            self.dialog, name="AI Hub summary", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.summary, "AI Hub summary")
-        root.Add(self.summary, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self.summary, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         self.status = wx.StaticText(self.dialog, label="Ready.")
         root.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)

@@ -14,6 +14,7 @@ import wx
 from quill.core.verbosity.history import AnnouncementHistory
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["VerbosityHistoryDialog"]
 
@@ -57,12 +58,8 @@ class VerbosityHistoryDialog:
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
 
         root.Add(wx.StaticText(self.dialog, label="E&xplanation:"), 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
-        self._detail.SetName("Why did QUILL say that")
-        self._detail.SetMinSize(dip_size(self._detail, -1, 110))
-        root.Add(self._detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
+        self._detail = reading_field(self.dialog, name="Why did QUILL say that", min_lines=10)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=4)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         self._replay_btn = wx.Button(self.dialog, label="&Replay")

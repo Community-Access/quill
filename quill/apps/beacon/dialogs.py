@@ -17,6 +17,7 @@ from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.preferences_search import install_preferences_context_help as _context_help
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -837,12 +838,9 @@ class RepairReviewDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(self, label=f"Beacon: {beacon_title}"), 0, wx.ALL, 10)
 
-        info = wx.TextCtrl(
-            self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, 420, 160),
+        info = reading_field(
+            self, name="Repair details. Previous location and proposed repair.", rich=True
         )
-        _name(info, "Repair details. Previous location and proposed repair.")
         info.SetHelpText(
             "What the repair engine found, as read-only text: the "
             "resolution layer and its confidence, the previously saved "
@@ -850,7 +848,7 @@ class RepairReviewDialog(wx.Dialog):
             "one of the buttons below."
         )
         info.SetValue(self._format(suggestion))
-        sizer.Add(info, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        add_reading_field(sizer, info, flag=wx.LEFT | wx.RIGHT, border=10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         accept = wx.Button(self, label="&Accept Repair")
@@ -1034,19 +1032,16 @@ class StatusCenterDialog(wx.Dialog):
         self._announcer = announcer
 
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.text = wx.TextCtrl(
-            self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, 420, 240),
+        self.text = reading_field(
+            self, name="Status center. Capture bridge, sync, and library health.", rich=True
         )
-        _name(self.text, "Status center. Capture bridge, sync, and library health.")
         set_spoken_name(self.text, "Status report")
         self.text.SetHelpText(
             "The current report, one line per fact: capture bridge, sync "
             "transport and vault state, library and trash counts, and how "
             "many bookmarks need attention. Read-only; Refresh re-reads it."
         )
-        sizer.Add(self.text, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(sizer, self.text, border=10)
 
         refresh = wx.Button(self, label="&Refresh")
         _name(refresh, "Refresh status")
@@ -1985,19 +1980,20 @@ class TrailStepDialog(wx.Dialog):
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
         note_box = wx.StaticBoxSizer(wx.VERTICAL, self, "Current step &note")
-        self.note = wx.TextCtrl(
+        self.note = reading_field(
             note_box.GetStaticBox(),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(None, 440, 90),
+            name="Note for the current step",
+            min_lines=6,
+            min_chars=60,
+            rich=True,
         )
-        _name(self.note, "Note for the current step")
         set_spoken_name(self.note, "Note for the current step")
         self.note.SetHelpText(
             "The note saved with the current step, read-only here. Notes "
             "are written in the Trail Editor."
         )
-        note_box.Add(self.note, 1, wx.EXPAND | wx.ALL, 4)
-        sizer.Add(note_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        add_reading_field(note_box, self.note, border=4)
+        sizer.Add(note_box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.prev_btn = wx.Button(self, label="&Previous")

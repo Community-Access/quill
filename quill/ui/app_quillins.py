@@ -134,6 +134,7 @@ class QuillinsAppMixin:
         wx = self._wx
         from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
         from quill.ui.dpi import dip_size
+        from quill.ui.read_only_text import add_reading_field, reading_field
 
         self._ensure_app_quillins_host()
         launcher = self.frame.FindFocus() if hasattr(self.frame, "FindFocus") else None
@@ -169,9 +170,8 @@ class QuillinsAppMixin:
         body.Add(chooser, 1, wx.ALL | wx.EXPAND, 8)
 
         body.Add(wx.StaticText(dialog, label="De&tails"), 0, wx.LEFT | wx.RIGHT, 8)
-        details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(details, "Quillin details")
-        body.Add(details, 1, wx.ALL | wx.EXPAND, 8)
+        details = reading_field(dialog, name="Quillin details", min_lines=10)
+        add_reading_field(body, details, border=8)
 
         enable_button = wx.Button(dialog, label="&Enable")
         disable_button = wx.Button(dialog, label="&Disable")

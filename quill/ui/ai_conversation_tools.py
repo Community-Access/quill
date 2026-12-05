@@ -56,6 +56,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = [
     "LIST_TITLE",
@@ -269,16 +270,12 @@ class _MessageTextDialog(wx.Dialog):
         super().__init__(parent, title=TEXT_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(self, label=f"&{message.position}"), 0, wx.ALL, 8)
-        self.text = wx.TextCtrl(
-            self, value=message.text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
-        set_accessible_name(self.text, message.position)
+        self.text = reading_field(self, message.text, name=message.position, rich=True)
         self.text.SetHelpText(
             "The message exactly as it arrived, Markdown and all. Arrow through it, "
             "or select and copy any of it."
         )
-        self.text.SetMinSize(dip_size(self.text, 560, 300))
-        sizer.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(sizer, self.text, flag=wx.LEFT | wx.RIGHT, border=8)
         close = wx.Button(self, wx.ID_CANCEL, label="Close")
         close.SetHelpText("Closes this and goes back to the list of messages.")
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -286,6 +283,7 @@ class _MessageTextDialog(wx.Dialog):
         row.Add(close, 0)
         sizer.Add(row, 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        size_window_for_reading(self)
         bind_close_button(self, close, modeless=False)
         apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.text.SetInsertionPoint(0)

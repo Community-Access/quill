@@ -25,6 +25,7 @@ from quill.core.ai.image_generation import IMAGE_SIZES
 from quill.core.ai.picture_maker import BACKGROUNDS, PictureSuggestion
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
@@ -94,15 +95,14 @@ class PictureMakerDialog(wx.Dialog):
         self.list.Bind(wx.EVT_LISTBOX, self._on_version)
         layout.Add(self.list, 0, wx.EXPAND | wx.ALL, 10)
         layout.Add(wx.StaticText(self, label="Description of the chosen version"), 0, wx.LEFT, 10)
-        self.description = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 560, 110)
+        self.description = reading_field(
+            self, name="Description of the chosen version", min_lines=10
         )
-        set_accessible_name(self.description, "Description of the chosen version")
         self.description.SetHelpText(
             "What the vision model sees in the picture, from a separate look, not the "
             "generator's own claim."
         )
-        layout.Add(self.description, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(layout, self.description, border=10)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.video = wx.Button(self, label="Make a video &with this picture...")
         self.video.SetHelpText("Use the chosen version as the picture of a YouTube video.")

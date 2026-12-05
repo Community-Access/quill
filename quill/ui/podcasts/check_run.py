@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from quill.core import activity
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["CheckRun", "finish_sentence", "start", "step"]
 
@@ -113,13 +113,14 @@ class _FeedProgressWindow:
         layout = wx.BoxSizer(wx.VERTICAL)
         status_label = wx.StaticText(panel, label="Feed refresh status and active podcasts:")
         layout.Add(status_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        self.status = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.status.SetName("Feed refresh status and active podcasts")
+        self.status = reading_field(
+            panel, name="Feed refresh status and active podcasts", min_lines=10
+        )
         self.status.SetHelpText(
             "Shows completed feed counts and the podcasts currently being checked. "
             "Window menu, Control Tab, and Alt Tab return to the library without stopping."
         )
-        layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(layout, self.status, border=12)
         progress_label = wx.StaticText(panel, label="Feed refresh progress:")
         layout.Add(progress_label, 0, wx.LEFT | wx.RIGHT, 12)
         self.gauge = wx.Gauge(panel, range=max(run.requested_total, 1))
@@ -137,8 +138,7 @@ class _FeedProgressWindow:
         panel.SetSizer(layout)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.frame.SetSizer(outer)
-        self.frame.SetMinSize(dip_size(self.frame, 440, 240))
+        self.frame.SetSizerAndFit(outer)
         self.stop.Bind(wx.EVT_BUTTON, lambda _event: cancel_remaining(host))
 
     def focus_target(self) -> Any:
@@ -180,7 +180,7 @@ def _update_progress_window(run: CheckRun) -> None:
         else f"Stopped: checked {run.done} of {run.requested_total} feeds."
     )
     if run.active_feeds:
-        message += "\nCurrently checking:\n" + "\n".join(run.active_feeds.values())
+        message += "\n\nCurrently checking:\n" + "\n".join(run.active_feeds.values())
     label.ChangeValue(message)
 
 

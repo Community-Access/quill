@@ -21,6 +21,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -89,13 +90,9 @@ class CompareDialog:
         root.Add(self._diff_list, 1, wx.ALL | wx.EXPAND, 8)
 
         # Detail area for current difference.
-        self._detail = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        )
-        self._detail.SetName("Difference detail")
+        self._detail = reading_field(panel, name="Difference detail", min_lines=10, rich=True)
         set_spoken_name(self._detail, "Difference detail")
-        root.Add(self._detail, 1, wx.ALL | wx.EXPAND, 8)
+        add_reading_field(root, self._detail, border=8)
 
         # Whitespace toggle checkbox.
         self._ws_check = wx.CheckBox(panel, label="&Ignore trailing whitespace")

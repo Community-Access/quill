@@ -50,6 +50,7 @@ import wx
 from quill.core.podcasts import notes_chapters, notes_export
 from quill.core.podcasts.notes_render import NotesDocument, Span, empty_sentence, render_notes
 from quill.core.text_links import Link
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["NotesReader"]
 
@@ -71,7 +72,8 @@ class NotesReader:
         copy_format: Callable[[], str] = lambda: notes_export.DEFAULT_FORMAT,
         set_copy_format: Callable[[str], None] | None = None,
         what: str = "the show notes",
-        min_height: int = 160,
+        min_lines: int = 10,
+        min_height: int | None = None,
         labels: dict[str, str] | None = None,
         on_chapters: Callable[[], None] | None = None,
         chapter_headers: Callable[[], bool] = lambda: True,
@@ -79,7 +81,13 @@ class NotesReader:
         """*labels* overrides the button captions' access keys per window:
         ``copy``, ``links``, ``browser`` -- the defaults are Copy &Notes, &Links
         and View in B&rowser, and a window whose menu bar or siblings already
-        claim N or L passes its own (GATE-14, GATE-15)."""
+        claim N or L passes its own (GATE-14, GATE-15).
+
+        *min_lines* is how tall the notes are at their smallest: 10 beside a
+        list, 20 in a window of their own. *min_height* is the old pixel form,
+        kept for callers not yet moved: 300 or more means a window of its own."""
+        if min_height is not None:
+            min_lines = 20 if min_height >= 300 else 10
         names = {"copy": "Copy &Notes", "links": "&Links", "browser": "View in B&rowser"}
         names.update(labels or {})
         self._parent = parent
@@ -104,10 +112,7 @@ class NotesReader:
         # The label is created immediately before the field, which is its
         # accessible name on wxMSW.
         self.caption = wx.StaticText(parent, label=label)
-        self.field = wx.TextCtrl(
-            parent, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_WORDWRAP
-        )
-        self.field.SetMinSize((-1, min_height))
+        self.field = reading_field(parent, name=label, min_lines=min_lines, rich=True)
         self.field.SetHelpText(
             "The notes the show published, with their headings, lists and links kept. "
             "Read only: arrow through it; H and Shift+H move between headings; Enter on "
@@ -116,7 +121,7 @@ class NotesReader:
             "Tab leaves the notes."
         )
         sizer.Add(self.caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        sizer.Add(self.field, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(sizer, self.field, flag=wx.LEFT | wx.RIGHT, border=8)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.copy_btn = wx.Button(parent, label=names["copy"])

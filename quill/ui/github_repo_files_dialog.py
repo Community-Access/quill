@@ -28,6 +28,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.github_file_runs_dialog import FileRun, GitHubFileRunsDialog
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from quill.core.github.items_provider import GitHubItemsProvider
@@ -71,8 +72,6 @@ class GitHubRepoFilesDialog:
             title=f"Repository Files: {repo}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 680, 500))
-        self.dialog.SetSize(dip_size(self.dialog, 860, 640))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         ref_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -106,15 +105,14 @@ class GitHubRepoFilesDialog:
         contents_label = wx.StaticText(panel, label="&Contents")
         contents_label.SetHelpText("The text of the file or README you opened.")
         root.Add(contents_label, 0, wx.LEFT | wx.TOP, 8)
-        self._contents = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.HSCROLL
+        self._contents = reading_field(
+            panel, name="File contents, read-only", min_lines=10, rich=True, wrap=False
         )
-        self._contents.SetName("File contents, read-only")
         self._contents.SetHelpText(
             "Read-only. Arrow through it like a document; Ctrl+A then Ctrl+C copies. "
             "Open in Editor opens the file for editing."
         )
-        root.Add(self._contents, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._contents, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="")
         self._status.SetName("Repository files status")
         self._status.SetHelpText("Says what is loading, what loaded, or why it failed.")
@@ -163,7 +161,8 @@ class GitHubRepoFilesDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 860, 640))
         self._go_btn.Bind(wx.EVT_BUTTON, lambda _event: self._load_root())
         self._ref_ctrl.Bind(wx.EVT_TEXT_ENTER, lambda _event: self._load_root())
         self._ref_ctrl.Bind(wx.EVT_COMBOBOX, lambda _event: self._load_root())

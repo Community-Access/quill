@@ -17,8 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from quill.ui.dialog_contract import set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 # The community store for every shareable QUILL artifact type.
@@ -128,15 +127,9 @@ def open_hub_submission(
         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
     )
     sizer = wx.BoxSizer(wx.VERTICAL)
-    text = wx.TextCtrl(
-        dialog,
-        value=body_text,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-        size=dip_size(dialog, 560, 300),
-    )
-    set_accessible_name(text, "Submission check results")
+    text = reading_field(dialog, body_text, name="Submission check results", wrap=False)
     set_spoken_name(text, "Submission check results")
-    sizer.Add(text, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(sizer, text, border=8)
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     if passed and sig.verified and HUB_IS_LIVE:
@@ -155,6 +148,7 @@ def open_hub_submission(
     buttons.Add(close_button, 0)
     sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
     dialog.SetSizerAndFit(sizer)
+    size_window_for_reading(dialog)
 
     from quill.ui.dialog_contract import apply_modal_ids
 

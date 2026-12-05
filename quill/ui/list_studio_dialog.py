@@ -40,6 +40,7 @@ from quill.core.lists import (
 from quill.core.lists.render import DefinitionProfileError, render_definition_with_choice
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _TYPE_CHOICES: list[tuple[str, ListType]] = [
     ("Bulleted", ListType.BULLET),
@@ -147,13 +148,10 @@ class ListStudioDialog:
             wx.LEFT | wx.TOP,
             10,
         )
-        self._preview = wx.TextCtrl(
-            dlg,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-            size=dip_size(dlg, -1, 120),
+        self._preview = reading_field(
+            dlg, name="Generated source, read-only", min_lines=10, wrap=False
         )
-        set_accessible_name(self._preview, "Generated source, read-only")
-        outer.Add(self._preview, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(outer, self._preview, border=10)
 
         # The OK/Cancel button sizer and apply_modal_ids are added by the caller
         # (in the same scope as the accessible show path), matching List Manager
@@ -165,7 +163,9 @@ class ListStudioDialog:
     def finalize(self) -> None:
         """Lay out the dialog and load initial content (after the caller adds buttons)."""
         self.dialog.SetSizerAndFit(self._outer_sizer)
-        self.dialog.SetSize(dip_size(self.dialog, 760, 620))
+        size = dip_size(self.dialog, 760, 620)
+        size.IncTo(self.dialog.GetMinSize())  # never smaller than the content
+        self.dialog.SetSize(size)
         self._sync_type_visibility()
         self._reload_outline(select=0)
 

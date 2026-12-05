@@ -34,6 +34,7 @@ from quill.core.publish.auphonic_history import HistoryEntry
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 HISTORY_TITLE = "Auphonic Production History"
 ACCOUNT_TITLE = "Auphonic Account"
@@ -79,18 +80,13 @@ class AuphonicHistoryDialog(wx.Dialog):
         )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         root.Add(wx.StaticText(self, label="D&etails:"), 0, wx.LEFT | wx.TOP, 8)
-        self._details = wx.TextCtrl(
-            self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, 600, 140),
-        )
-        set_accessible_name(self._details, "Details")
+        self._details = reading_field(self, name="Details", min_lines=10, rich=True)
         self._details.SetHelpText(
             "Everything known about the highlighted production, one fact a line: its "
             "status, the files sent, the preset, the results folder, each file saved, "
             "the last outcome and its Auphonic id. Read-only."
         )
-        root.Add(self._details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._details, flag=wx.LEFT | wx.RIGHT, border=8)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self._refresh_btn = wx.Button(self, label="&Refresh from Auphonic")
         self._refresh_btn.SetHelpText(
@@ -288,18 +284,13 @@ class AuphonicAccountDialog(wx.Dialog):
         self._generation = 0
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="Account &details:"), 0, wx.ALL, 8)
-        self._details = wx.TextCtrl(
-            self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, 520, 150),
-        )
-        set_accessible_name(self._details, "Account details")
+        self._details = reading_field(self, name="Account details", min_lines=10, rich=True)
         self._details.SetHelpText(
             "Whether you are signed in, and after Check Account, the account name, "
             "the credits left in hours, split into one-time and recurring credits "
             "when Auphonic says, and the plan. Read-only."
         )
-        root.Add(self._details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._details, flag=wx.LEFT | wx.RIGHT, border=8)
         self._check_btn = wx.Button(self, label="&Check Account")
         self._check_btn.SetHelpText(
             "Asks Auphonic, with the stored token, who the account is, how many "

@@ -32,8 +32,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from quill.ui.dpi import dip_size
-
 __all__ = ["LABEL", "build", "describe", "edit_note", "edit_tags", "refresh"]
 
 #: The pane's own label. "&J" because every letter this window's other controls
@@ -58,12 +56,12 @@ def build(dialog: Any, surface: Any, sizer: Any) -> Any:
     """
     import wx
 
+    from quill.ui.read_only_text import add_reading_field, reading_field
+
     sizer.Add(wx.StaticText(surface, label=LABEL), 0, wx.LEFT | wx.TOP, 10)
-    pane = wx.TextCtrl(surface, value="", style=wx.TE_MULTILINE | wx.TE_READONLY)
-    pane.SetName("Details and your note")
+    pane = reading_field(surface, name="Details and your note", min_lines=10)
     pane.SetHelpText(_HELP)
-    pane.SetMinSize(dip_size(pane, -1, 90))
-    sizer.Add(pane, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+    add_reading_field(sizer, pane, flag=wx.LEFT | wx.RIGHT, border=10)
     dialog._details = pane
     return pane
 

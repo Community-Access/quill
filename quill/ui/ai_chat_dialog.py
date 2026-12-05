@@ -15,7 +15,7 @@ import wx
 
 from quill.core.i18n import _
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 class AIResponseDialog:
@@ -35,7 +35,6 @@ class AIResponseDialog:
             title=_("AI Response"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 440))
 
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -47,13 +46,8 @@ class AIResponseDialog:
         )
         root.Add(info, 0, wx.ALL, 8)
 
-        self._text_ctrl = wx.TextCtrl(
-            self.dialog,
-            value=response,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
-        self._text_ctrl.SetName("AI response")
-        root.Add(self._text_ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._text_ctrl = reading_field(self.dialog, response, name="AI response")
+        add_reading_field(root, self._text_ctrl, flag=wx.LEFT | wx.RIGHT, border=8)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._copy_btn = wx.Button(self.dialog, label=_("&Copy to Clipboard"))
@@ -65,6 +59,7 @@ class AIResponseDialog:
 
         self.dialog.SetSizer(root)
         self.dialog.Layout()
+        size_window_for_reading(self.dialog)
 
         apply_modal_ids(
             self.dialog,

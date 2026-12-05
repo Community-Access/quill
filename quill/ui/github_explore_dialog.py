@@ -29,6 +29,7 @@ from quill.ui.github_explore_queue import GitHubExploreQueueMixin
 from quill.ui.github_explore_queue import queue_item_key as _queue_item_key
 from quill.ui.github_explore_repo_actions import GitHubExploreRepoActionsMixin
 from quill.ui.github_explore_search import GitHubExploreSearchMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -86,8 +87,6 @@ class GitHubExploreDialog(
         self.dialog = wx.Dialog(
             parent, title="Explore GitHub", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 720, 500))
-        self.dialog.SetSize(dip_size(self.dialog, 850, 640))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -175,10 +174,9 @@ class GitHubExploreDialog(
         root.Add(self._list, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self._build_notification_controls(panel, root)
         root.Add(wx.StaticText(panel, label="Selected result"), 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
+        self._detail = reading_field(panel, name="Selected GitHub result details", min_lines=10)
         self._detail.SetHelpText("The selected result in full.")
-        self._detail.SetName("Selected GitHub result details")
-        root.Add(self._detail, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="Choose a view and press Load.")
         self._status.SetName("GitHub exploration status")
         root.Add(self._status, 0, wx.EXPAND | wx.ALL, 8)
@@ -200,7 +198,8 @@ class GitHubExploreDialog(
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 850, 640))
 
         self._view.Bind(wx.EVT_CHOICE, self._load)
         self.dialog.Bind(wx.EVT_CHAR_HOOK, self._on_explore_char_hook)

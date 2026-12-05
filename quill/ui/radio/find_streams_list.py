@@ -37,6 +37,7 @@ from quill.core.radio import find_streams_view as view
 from quill.core.radio.find_streams_text import size_text
 from quill.core.radio.page_links import PageStreamCandidate
 from quill.ui.dpi import dip
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["FindStreamsList", "details_text"]
@@ -116,15 +117,14 @@ class FindStreamsList:
         sizer.Add(self.ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
         sizer.Add(wx.StaticText(parent, label="Stream &details"), 0, wx.LEFT | wx.TOP, 10)
-        self.details = wx.TextCtrl(parent, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP)
+        self.details = reading_field(parent, name="Stream details", min_lines=10, wrap=False)
         set_spoken_name(self.details, "Stream details")
         self.details.SetHelpText(
             "What QUILL knows about the focused stream, one fact per line: its name, "
             "whether it is live, its format, listeners, link, server, and how it was found. "
             "Read only."
         )
-        self.details.SetMinSize((-1, dip(self.details, 90)))
-        sizer.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        add_reading_field(sizer, self.details, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=10)
 
         self.ctrl.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._on_focused)
         self.ctrl.Bind(wx.EVT_CONTEXT_MENU, self._on_menu_key)

@@ -24,6 +24,7 @@ from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, show_modal_d
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_view import render_pull_file_diff
 from quill.ui.off_thread import LatestOnly, run_off_thread
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -65,8 +66,6 @@ class UncommittedChangesDialog:
         self.dialog = wx.Dialog(
             parent, title="Uncommitted Changes", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 640, 460))
-        self.dialog.SetSize(dip_size(self.dialog, 760, 560))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -79,9 +78,8 @@ class UncommittedChangesDialog:
         root.Add(self._list, 2, wx.EXPAND | wx.ALL, 10)
 
         root.Add(wx.StaticText(panel, label="Differences"), 0, wx.LEFT | wx.TOP, 6)
-        self._details = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-        self._details.SetName("Differences for the selected file")
-        root.Add(self._details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        self._details = reading_field(panel, name="Differences for the selected file", min_lines=10)
+        add_reading_field(root, self._details, flag=wx.LEFT | wx.RIGHT, border=6)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._stage_btn = wx.Button(panel, label="&Stage")
@@ -101,7 +99,8 @@ class UncommittedChangesDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 760, 560))
 
         self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_select)
         self._stage_btn.Bind(wx.EVT_BUTTON, lambda _e: self._stage_selected())
@@ -216,19 +215,13 @@ class MergeConflictDialog:
         self._status.SetName("Conflict position")
         root.Add(self._status, 0, wx.ALL, 10)
 
-        self._ours_box = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(panel, 500, 100)
-        )
-        self._ours_box.SetName("Your version")
+        self._ours_box = reading_field(panel, name="Your version", min_lines=10)
         root.Add(wx.StaticText(panel, label="Your version:"), 0, wx.LEFT, 10)
-        root.Add(self._ours_box, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._ours_box, border=10)
 
-        self._theirs_box = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(panel, 500, 100)
-        )
-        self._theirs_box.SetName("Their version")
+        self._theirs_box = reading_field(panel, name="Their version", min_lines=10)
         root.Add(wx.StaticText(panel, label="Their version:"), 0, wx.LEFT, 10)
-        root.Add(self._theirs_box, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._theirs_box, border=10)
 
         self._choice = GroupedRadioBox(
             panel,

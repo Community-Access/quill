@@ -64,6 +64,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.main_frame_quillins_host import _EditorHostServices
 from quill.ui.quillin_event_runner import run_event_handler_async
 from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 _QUILLINS_WIZARD_COMMAND = "tools.quillin_wizard"
@@ -764,9 +765,8 @@ class QuillinsMenuMixin:
         body.Add(chooser, 1, wx.ALL | wx.EXPAND, 8)
 
         body.Add(wx.StaticText(dialog, label="De&tails"), 0, wx.LEFT | wx.RIGHT, 8)
-        details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        details.SetName("Quillin details")
-        body.Add(details, 1, wx.ALL | wx.EXPAND, 8)
+        details = reading_field(dialog, name="Quillin details", min_lines=10)
+        add_reading_field(body, details, border=8)
 
         enable_button = wx.Button(dialog, label="&Enable")
         disable_button = wx.Button(dialog, label="&Disable")

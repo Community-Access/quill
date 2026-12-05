@@ -142,28 +142,19 @@ def show_about_dialog(
     """
     import wx
 
-    from quill.ui.dialog_contract import (
-        apply_modal_ids,
-        bind_close_button,
-        readable_min_size,
-    )
+    from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+    from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
     title = f"About {app_name}"
     dialog = wx.Dialog(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     root = wx.BoxSizer(wx.VERTICAL)
     label = wx.StaticText(dialog, label="&Details:")
     root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-    field = wx.TextCtrl(
-        dialog,
-        value=body,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        name="about_details",
-    )
+    field = reading_field(dialog, value=body, name="Details", rich=True)
     field.SetHelpText(
         f"What {app_name} is, its version and where to get support. Read it with the arrow keys."
     )
-    field.SetMinSize(readable_min_size(field, lines=10))
-    root.Add(field, 1, wx.EXPAND | wx.ALL, 12)
+    add_reading_field(root, field, border=12)
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     notices = wx.Button(dialog, label=NOTICES_BUTTON_LABEL, name="about_notices")
@@ -181,6 +172,7 @@ def show_about_dialog(
     root.Add(buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
     dialog.SetSizerAndFit(root)
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
     field.SetFocus()
     field.SetInsertionPoint(0)

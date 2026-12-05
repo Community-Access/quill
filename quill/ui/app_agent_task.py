@@ -28,9 +28,8 @@ from typing import Any
 import wx
 
 from quill.core.ai.approvals import UiThreadBridge
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = ["PREVIEW_TITLE", "AppTaskContext", "ProposedChangeDialog", "preview_text"]
 
@@ -48,14 +47,13 @@ class ProposedChangeDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(sizer)
         label = wx.StaticText(self, label=heading or "Proposed change")
-        self.text = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(self.text, heading or "Proposed change")
+        self.text = reading_field(self, value=text, name=heading or "Proposed change")
         self.text.SetHelpText(
             "The change the task wants to make, as text. Read it with the arrow keys. "
             "Enter applies it; Escape does not."
         )
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        sizer.Add(self.text, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, self.text, border=_PAD)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.AddStretchSpacer(1)
         # No access keys: Enter and Escape already press these (GATE-14).
@@ -74,8 +72,7 @@ class ProposedChangeDialog(wx.Dialog):
             cancel_id=wx.ID_CANCEL,
             cancel_label="Don't Apply",
         )
-        self.SetInitialSize(dip_size(self, 600, 420))
-        self.Centre()
+        size_window_for_reading(self)
         self.text.SetFocus()
 
 

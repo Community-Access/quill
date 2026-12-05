@@ -26,6 +26,7 @@ from quill.core.calc.data_ops import AGGREGATES, DataError
 from quill.core.calc.evaluator import CalculatorError, evaluate, format_result
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _SCOPES = ("All numbers", "Down each column", "Across each row", "Full summary")
 
@@ -112,12 +113,8 @@ class CalculatorDialog:
 
         # -- result --
         root.Add(wx.StaticText(self.dialog, label="&Result:"), 0, wx.LEFT | wx.RIGHT, 10)
-        self._result = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
-        set_accessible_name(self._result, "Result")
-        self._result.SetMinSize(dip_size(self._result, -1, 80))
-        root.Add(self._result, 1, wx.EXPAND | wx.ALL, 10)
+        self._result = reading_field(self.dialog, name="Result", min_lines=10)
+        add_reading_field(root, self._result, border=10)
 
         # -- buttons --
         btn_row = wx.BoxSizer(wx.HORIZONTAL)

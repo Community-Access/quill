@@ -52,6 +52,7 @@ from quill.core.podcasts.transcripts import (
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.radio.bounded_playback_ui import spoken_duration
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 #: Save As formats, in the order the dialog offers them. Text first because it
 #: is what most people want; the two subtitle formats because somebody keeping
@@ -195,14 +196,13 @@ class TranscriptReader:
             heading = "&Transcript (automatic captions -- machine-generated, so expect mistakes)"
         root.Add(wx.StaticText(self._dialog, label=heading), 0, wx.LEFT | wx.TOP, 10)
 
-        self._text = wx.TextCtrl(
+        self._text = reading_field(
             self._dialog,
-            value=cues_to_text(self._cues),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_PROCESS_ENTER,
+            cues_to_text(self._cues),
+            name="Transcript. Enter on a line plays from there; Ctrl+F finds",
+            extra_style=wx.TE_PROCESS_ENTER,
         )
-        self._text.SetName("Transcript. Enter on a line plays from there; Ctrl+F finds")
-        self._text.SetMinSize(dip_size(self._text, -1, 480))
-        root.Add(self._text, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._text, border=10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._jump_btn = wx.Button(self._dialog, label="&Play from Here")

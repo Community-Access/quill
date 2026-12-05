@@ -115,6 +115,12 @@ class _FakeWx:
 def fake_wx(monkeypatch):
     fake = _FakeWx()
     monkeypatch.setattr(update_notice, "apply_modal_ids", lambda *a, **k: None)
+    # The notes box is built by quill.ui.read_only_text, which uses real wx.
+    monkeypatch.setattr(
+        update_notice, "reading_field", lambda parent, value="", **_k: fake.TextCtrl(parent, value)
+    )
+    monkeypatch.setattr(update_notice, "add_reading_field", lambda *a, **k: None)
+    monkeypatch.setattr(update_notice, "size_window_for_reading", lambda _w: None)
     return fake
 
 

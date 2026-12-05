@@ -12,6 +12,7 @@ from typing import Any
 
 from quill.ui.dialog_contract import apply_modal_ids, focus_primary_control
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -85,13 +86,9 @@ class HelpStatusDialog:
         # -- Actions tab --
         actions_panel = wx.Panel(nb)
         ap_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._actions_ctrl = wx.TextCtrl(
-            actions_panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        )
-        self._actions_ctrl.SetName("Recent actions")
+        self._actions_ctrl = reading_field(actions_panel, name="Recent actions", rich=True)
         set_spoken_name(self._actions_ctrl, "Recent actions")
-        ap_sizer.Add(self._actions_ctrl, 1, wx.EXPAND | wx.ALL, 6)
+        add_reading_field(ap_sizer, self._actions_ctrl, border=6)
         actions_panel.SetSizer(ap_sizer)
         nb.AddPage(actions_panel, "Actions")
 

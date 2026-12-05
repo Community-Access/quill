@@ -46,6 +46,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = [
     "ask_line_number",
@@ -100,17 +101,20 @@ def _labelled_text(
     naturally the other way round.
     """
     static = wx.StaticText(parent, label=label)
-    style = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 if multiline else 0
-    field = wx.TextCtrl(parent, value=value, style=style)
-    # Named here rather than left to the modal show path's runtime walker: two
-    # of this helper's callers (Find and Replace) are *modeless*, so they never
-    # go through that path at all, and a field named only by adjacency is a
-    # field macOS VoiceOver announces as "edit" with no name.
-    set_accessible_name(field, _plain_label(label))
+    # Named here, not left to the modal show path's walker: Find and Replace are
+    # modeless, and a field named only by adjacency is a nameless "edit" to VoiceOver.
+    if multiline:
+        field = reading_field(parent, value, name=_plain_label(label), rich=True)
+    else:
+        field = wx.TextCtrl(parent, value=value)
+        set_accessible_name(field, _plain_label(label))
     if help_text:
         field.SetHelpText(help_text)
     sizer.Add(static, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-    sizer.Add(field, 1 if multiline else 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
+    if multiline:
+        add_reading_field(sizer, field, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=_PAD)
+    else:
+        sizer.Add(field, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
     return field
 
 
@@ -444,7 +448,7 @@ def show_text_window(
     close_btn.SetHelpText("Close this window and go back to your document.")
     root.Add(close_btn, 0, wx.ALIGN_RIGHT | wx.ALL, _PAD)
     dialog.SetSizerAndFit(root)
-    dialog.SetSize(dip_size(dialog, 640, 480))
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
     bind_close_button(dialog, close_btn, modeless=False)
     field.SetFocus()

@@ -27,8 +27,8 @@ from quill.core.quill_key_help import (
     format_cheat_sheet,
     summarize_cheat_sheet,
 )
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 #: Named presets for the browse-mode follow-on timeout (seconds).
 #: Tokens match the values in ``settings_specs.SETTING_SPECS`` for
@@ -650,7 +650,6 @@ class QuillKeyMixin:
             self.frame,
             title=title,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
-            size=dip_size(self.frame, 560, 560),
         )
         try:
             inner = wx.BoxSizer(wx.VERTICAL)
@@ -666,19 +665,15 @@ class QuillKeyMixin:
                 wx.ALL | wx.EXPAND,
                 8,
             )
-            review = wx.TextCtrl(
-                dialog,
-                value=text,
-                style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-            )
-            set_accessible_name(review, title)
-            inner.Add(review, 1, wx.ALL | wx.EXPAND, 8)
+            review = reading_field(dialog, value=text, name=title, wrap=False)
+            add_reading_field(inner, review, border=8)
             close_button = wx.Button(dialog, id=wx.ID_OK, label="Close")
             buttons = wx.StdDialogButtonSizer()
             buttons.AddButton(close_button)
             buttons.Realize()
             inner.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
             dialog.SetSizer(inner)
+            size_window_for_reading(dialog)
             close_button.SetDefault()
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
             call_after = getattr(wx, "CallAfter", None)

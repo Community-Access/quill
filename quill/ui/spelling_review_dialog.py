@@ -16,6 +16,7 @@ from quill.core.spelling.models import ReviewCounters, SpellingIssue
 from quill.core.spelling.session import ReviewSession
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     pass
@@ -95,8 +96,6 @@ class SpellingReviewDialog:
             title="Spelling Review",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 460))
-        self.dialog.SetSize(dip_size(self.dialog, 700, 540))
         self._build_ui()
 
     # ------------------------------------------------------------------
@@ -119,13 +118,10 @@ class SpellingReviewDialog:
         )
         root.Add(ctx_label, 0, wx.LEFT | wx.RIGHT, 10)
 
-        self._context = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
+        self._context = reading_field(
+            self.dialog, name="Context", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        self._context.SetName("Context")
-        self._context.SetMinSize(dip_size(self._context, -1, 90))
-        root.Add(self._context, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        add_reading_field(root, self._context, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=10)
 
         # Change-to field
         change_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -191,7 +187,10 @@ class SpellingReviewDialog:
             escape_id=self._btn_close.GetId(),
         )
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the content needs
+        size = dip_size(self.dialog, 700, 540)
+        size.IncTo(self.dialog.GetMinSize())
+        self.dialog.SetSize(size)
         self._bind_events()
 
     def _bind_events(self) -> None:

@@ -36,6 +36,7 @@ from quill.core.lexical import (
 )
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, dialog_alive
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.update_download import thread_submit
 
 __all__ = ["TITLE", "ONLINE_LABEL", "show_lookup"]
@@ -72,15 +73,14 @@ def show_lookup(
     root = wx.BoxSizer(wx.VERTICAL)
 
     caption = wx.StaticText(dialog, label="&Result:")  # before the field: its name on wxMSW
-    field = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-    field.SetMinSize(dip_size(field, 560, 260))
+    field = reading_field(dialog, name="Result")
     field.SetHelpText(
         "What the dictionary and thesaurus know about the word: definitions and "
         "an encyclopedia summary when online sources are on, then synonyms, "
         "opposites, related words and rhymes. Read only; arrow through it."
     )
     root.Add(caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    root.Add(field, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(root, field, border=8)
 
     online_box = wx.CheckBox(dialog, label=ONLINE_LABEL)
     online_box.SetValue(bool(online))

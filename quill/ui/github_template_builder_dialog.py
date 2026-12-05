@@ -41,6 +41,7 @@ from quill.core.github.template_builder import (
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_template_field_dialog import FieldDialog
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["FieldDialog", "TemplateBuilderDialog", "check_source"]
 
@@ -122,8 +123,6 @@ class TemplateBuilderDialog:
         self.dialog = wx.Dialog(
             parent, title=self._title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 640, 600))
-        self.dialog.SetSize(dip_size(self.dialog, 760, 720))
         root = wx.BoxSizer(wx.VERTICAL)
         where = f"{path} in {repository}."
         if self.fallback:
@@ -153,15 +152,12 @@ class TemplateBuilderDialog:
             root.Add(self.source, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         checks_label = wx.StaticText(self.dialog, label="Chec&ks:")
         root.Add(checks_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.checks = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
-        self.checks.SetName("Checks")
+        self.checks = reading_field(self.dialog, name="Checks", min_lines=6, min_chars=60)
         self.checks.SetHelpText(
             "Every problem GitHub would report after saving, found before it. "
             "Errors stop Save; warnings do not."
         )
-        root.Add(self.checks, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self.checks, flag=wx.LEFT | wx.RIGHT, border=8)
         self.pull = wx.CheckBox(self.dialog, label="Save through a pull re&quest")
         self.pull.SetValue(protected)
         self.pull.SetHelpText(
@@ -178,7 +174,8 @@ class TemplateBuilderDialog:
         buttons.AddButton(cancel)
         buttons.Realize()
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 760, 720))
         save.Bind(wx.EVT_BUTTON, self._on_save)
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.refresh_checks()

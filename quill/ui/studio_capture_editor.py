@@ -13,6 +13,7 @@ from quill.core.studio_capture import verify_capture
 from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 PORTIONS = {
     "Whole image": (0, 0, 100, 100),
@@ -69,18 +70,15 @@ class ScreenshotEditorDialog(wx.Dialog):
             container.Add(control, 0, wx.EXPAND | wx.BOTTOM, 4)
             return control
 
-        self.plan = field(
-            "Edit &plan and results",
-            lambda: wx.TextCtrl(
-                panel,
-                value=self.project.describe(simple=True),
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
-                size=dip_size(panel, -1, 130),
-            ),
-            "Read the original identity, edits and measured results. "
-            "This is the text alternative to the visual preview.",
-            panel,
+        body.Add(wx.StaticText(panel, label="Edit &plan and results"), 0, wx.TOP, 6)
+        self.plan = reading_field(
+            panel, self.project.describe(simple=True), name="Edit plan and results", min_lines=10
         )
+        self.plan.SetHelpText(
+            "Read the original identity, edits and measured results. "
+            "This is the text alternative to the visual preview."
+        )
+        add_reading_field(body, self.plan, flag=wx.BOTTOM, border=4)
         self.objects = field(
             "&Objects and edit order",
             lambda: wx.ListBox(advanced_panel),

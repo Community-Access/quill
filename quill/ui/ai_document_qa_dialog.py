@@ -12,6 +12,7 @@ from pathlib import Path
 
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class AIDocumentQADialog:
@@ -53,7 +54,6 @@ class AIDocumentQADialog:
             title=f"Document Q&A - {document_title}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 820, 660))
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -107,15 +107,13 @@ class AIDocumentQADialog:
         # Answer detail panel
         detail_box = wx.StaticBox(self.dialog, label="Answer")
         detail_sizer = wx.StaticBoxSizer(detail_box, wx.VERTICAL)
-        self._answer_ctrl = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_NONE,
+        self._answer_ctrl = reading_field(
+            self.dialog, name="Answer text", min_lines=10, extra_style=wx.BORDER_NONE
         )
-        self._answer_ctrl.SetName("Answer text")
         set_spoken_name(self._answer_ctrl, "Answer")
         self._excerpt_label = wx.StaticText(self.dialog, label="")
         self._excerpt_label.Wrap(760)
-        detail_sizer.Add(self._answer_ctrl, 1, wx.EXPAND | wx.ALL, 4)
+        add_reading_field(detail_sizer, self._answer_ctrl, border=4)
         detail_sizer.Add(self._excerpt_label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
         root.Add(detail_sizer, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
@@ -155,6 +153,8 @@ class AIDocumentQADialog:
         root.Add(btn_row, 0, wx.ALL, 8)
 
         self.dialog.SetSizer(root)
+        root.SetSizeHints(self.dialog)  # the sizer's minimum wins over the size below
+        self.dialog.SetSize(dip_size(self.dialog, 820, 660))
         self._bind_events(browse_btn, use_editor_btn)
         wx.CallAfter(self._question_ctrl.SetFocus)
 

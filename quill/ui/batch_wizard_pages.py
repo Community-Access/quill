@@ -40,6 +40,7 @@ from quill.ui.batch_wizard import BatchRequest
 from quill.ui.batch_wizard_choices import _WizardChoices
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _log = logging.getLogger(__name__)
 
@@ -102,14 +103,10 @@ class _IntroPage(_WizardPage):
             border=12,
         )
 
-        preview = wx.TextCtrl(
-            self,
-            value=str(self._PREVIEW),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-            name="batch_wizard.intro_preview",
+        preview = reading_field(
+            self, str(self._PREVIEW), name="About this wizard", min_lines=12, wrap=False
         )
-        preview.SetMinSize(dip_size(preview, -1, 220))
-        sizer.Add(preview, proportion=1, flag=wx.EXPAND | wx.ALL, border=12)
+        add_reading_field(sizer, preview, border=12)
 
         # Live Pandoc version status. We probe synchronously here because the
         # probe is sub-second; the wizard intro is short enough that the
@@ -389,14 +386,8 @@ class _SummaryPage(_WizardPage):
         heading.SetFont(heading.GetFont().Scaled(1.2).Bold())
         sizer.Add(heading, flag=wx.ALL, border=12)
 
-        self._summary_text = wx.TextCtrl(
-            self,
-            value="",
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-            name="batch_wizard.summary_text",
-        )
-        self._summary_text.SetMinSize(dip_size(self._summary_text, -1, 200))
-        sizer.Add(self._summary_text, proportion=1, flag=wx.EXPAND | wx.ALL, border=12)
+        self._summary_text = reading_field(self, name="Summary", min_lines=12, wrap=False)
+        add_reading_field(sizer, self._summary_text, border=12)
 
         self.SetSizer(sizer)
 

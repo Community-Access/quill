@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.i18n import _
-from quill.ui.dialog_contract import set_accessible_name
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 def build_provider_panel(
@@ -79,12 +79,11 @@ def build_provider_panel(
         )
         button_callback = open_own_key
     sizer.Add(wx.StaticText(panel, label=_("&Provider in use:")), 0, wx.ALL, 6)
-    summary = wx.TextCtrl(
-        panel, value=str(text), style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
+    summary = reading_field(
+        panel, str(text), name=str(_("Provider in use")), min_lines=6, min_chars=60, rich=True
     )
-    set_accessible_name(summary, str(_("Provider in use")))
     summary.SetHelpText(str(_("Which AI the advanced features use, and where it is chosen now.")))
-    sizer.Add(summary, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+    add_reading_field(sizer, summary, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=6)
     change_btn = wx.Button(panel, label=button_label)
     change_btn.SetHelpText(str(button_help))
     change_btn.Enable(button_callback is not None)

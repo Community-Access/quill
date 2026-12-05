@@ -72,11 +72,13 @@ def test_dialog_controls_are_all_named() -> None:
         "_search_ctrl",
         "_category_list",
         "_results",
-        "_description",
         "_insert_btn",
         "_favorite_btn",
     ):
         assert f"self.{ctrl}.SetName(" in _TEXT, f"{ctrl} is missing an accessible name"
+    # The description is a reading field, which takes its accessible name as name=.
+    assert "self._description = reading_field(" in _TEXT
+    assert 'name="Description of the selected emoji"' in _TEXT
 
 
 def test_favorites_and_recent_are_the_first_two_categories() -> None:

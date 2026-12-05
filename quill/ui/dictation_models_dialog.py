@@ -62,6 +62,7 @@ from quill.core.windows_dictation.model_catalog import (
 from quill.core.windows_dictation.model_types import TIER_MEANINGS
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["SpeechModelsDialog", "offer_to_remove_replaced", "open_speech_models", "will_offer"]
 
@@ -135,7 +136,9 @@ class SpeechModelsDialog(wx.Dialog):
         self.priority.SetSelection(0)
         self.priority.Bind(wx.EVT_CHOICE, self._on_priority)
         advice_label = wx.StaticText(self, label="Re&commendation:")
-        self.advice = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.advice = reading_field(
+            self, name="Recommendation", min_lines=6, min_chars=60, rich=True
+        )
         self.advice.SetHelpText(
             "The model that suits this computer and why: whether it keeps up, about "
             "how soon your words appear after you pause, its tier and its download "
@@ -152,7 +155,7 @@ class SpeechModelsDialog(wx.Dialog):
         priority_row.Add(self.priority, 1)
         root.Add(priority_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
         root.Add(advice_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.advice, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.advice, border=_PAD)
         self.switch_recommended = wx.Button(self, label="Switc&h to Recommended Model")
         self.switch_recommended.SetHelpText(
             "Choose the recommended model as the speech engine, changing nothing else. "
@@ -178,14 +181,14 @@ class SpeechModelsDialog(wx.Dialog):
         root.Add(self.models, 1, wx.EXPAND | wx.ALL, _PAD)
 
         details_label = wx.StaticText(self, label="De&tails:")
-        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.details = reading_field(self, name="Details", min_lines=10, rich=True)
         self.details.SetHelpText(
             "About the chosen model: what it is better at, its languages, download and "
             "disk size, what computer suits it and whether this one should keep up, its "
             "published accuracy, its licence and where it is saved."
         )
         root.Add(details_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.details, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.details, border=_PAD)
 
         progress_label = wx.StaticText(self, label="&Progress:")
         self.progress = wx.TextCtrl(self, style=wx.TE_READONLY)
@@ -221,7 +224,7 @@ class SpeechModelsDialog(wx.Dialog):
         for button in (self.download, self.cancel_download, self.remove, self.use, close):
             buttons.Add(button, 0, wx.RIGHT, _PAD)
         root.Add(buttons, 0, wx.ALL, _PAD)
-        self.SetSizer(root)
+        self.SetSizerAndFit(root)
         self.SetSize(dip_size(self, 680, 720))
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
         bind_close_button(self, close, modeless=False)

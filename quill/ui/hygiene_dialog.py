@@ -10,6 +10,7 @@ from quill.core.hygiene.findings import HygieneFinding
 from quill.core.i18n import _
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 _CONFIDENCE_LABEL = {
@@ -86,8 +87,6 @@ class HygieneReviewDialog:
     # ------------------------------------------------------------------
 
     def _build(self, dlg: wx.Dialog) -> None:
-        dlg.SetMinSize(dip_size(dlg, 560, 440))
-        dlg.SetSize(dip_size(dlg, 700, 520))
         dlg.SetName("Quill Eraser Review")
 
         root = wx.BoxSizer(wx.VERTICAL)
@@ -116,13 +115,9 @@ class HygieneReviewDialog:
         detail_box = wx.StaticBoxSizer(wx.VERTICAL, dlg, _("Detail"))
         detail_inner = detail_box.GetStaticBox()
 
-        self._detail = wx.TextCtrl(
-            detail_inner,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
-        self._detail.SetName("Issue detail")
+        self._detail = reading_field(detail_inner, name="Issue detail", min_lines=10)
         set_spoken_name(self._detail, "Issue detail")
-        detail_box.Add(self._detail, 1, wx.EXPAND | wx.ALL, 4)
+        add_reading_field(detail_box, self._detail, border=4)
 
         root.Add(detail_box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
@@ -156,7 +151,10 @@ class HygieneReviewDialog:
             btn_sizer.Add(btn, 0, wx.RIGHT, 4)
 
         root.Add(btn_sizer, 0, wx.EXPAND | wx.ALL, 8)
-        dlg.SetSizer(root)
+        dlg.SetSizerAndFit(root)  # the minimum is what the content needs
+        size = dip_size(dlg, 700, 520)
+        size.IncTo(dlg.GetMinSize())
+        dlg.SetSize(size)
 
         apply_modal_ids(dlg, affirmative_id=wx.ID_CLOSE, escape_id=wx.ID_CLOSE)
 

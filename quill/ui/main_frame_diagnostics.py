@@ -16,7 +16,7 @@ from quill.core.diagnostics import build_diagnostics_review_text, write_diagnost
 from quill.core.paths import app_data_dir
 from quill.platform.windows.sr_detect import detect_screen_reader
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 class DiagnosticsMixin:
@@ -84,14 +84,11 @@ class DiagnosticsMixin:
 
     def _review_diagnostics_export(self) -> bool | None:
         wx = self._wx
-        dialog = wx.Dialog(
-            self.frame, title="Review Diagnostics Export", size=dip_size(self.frame, 780, 560)
-        )
+        dialog = wx.Dialog(self.frame, title="Review Diagnostics Export")
         root = wx.BoxSizer(wx.VERTICAL)
         include_paths = wx.CheckBox(dialog, label="Include plain file paths in the bundle")
         review_label = wx.StaticText(dialog, label="Diagnostics &review:")
-        review = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(review, "Diagnostics review")
+        review = reading_field(dialog, name="Diagnostics review")
         copy_button = wx.Button(dialog, label="Copy Summary")
         continue_button = wx.Button(dialog, id=wx.ID_OK, label="Continue")
         cancel_button = wx.Button(dialog, id=wx.ID_CANCEL, label="Cancel")
@@ -150,7 +147,7 @@ class DiagnosticsMixin:
         root.Add(diagnostics_field, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
         root.Add(include_paths, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         root.Add(review_label, 0, wx.LEFT | wx.RIGHT, 8)
-        root.Add(review, 1, wx.ALL | wx.EXPAND, 8)
+        add_reading_field(root, review, border=8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(copy_button, 0, wx.RIGHT, 6)
         buttons.AddStretchSpacer(1)
@@ -158,6 +155,7 @@ class DiagnosticsMixin:
         buttons.Add(cancel_button, 0)
         root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
         dialog.SetSizer(root)
+        size_window_for_reading(dialog)
         refresh()
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         try:

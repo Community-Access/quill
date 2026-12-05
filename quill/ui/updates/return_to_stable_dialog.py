@@ -23,7 +23,7 @@ from quill.core.updater.going_back import ReturnAssessment
 from quill.core.updater.wording import RETURN_SAFE_TITLE, RETURN_UNSAFE_TITLE, return_text
 from quill.core.versioning import ReleaseVersion
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = ["ReturnAnswer", "ReturnToStableDialog"]
 
@@ -54,18 +54,17 @@ class ReturnToStableDialog(wx.Dialog):  # type: ignore[misc]
         sizer = wx.BoxSizer(wx.VERTICAL)
         heading = wx.StaticText(self, label="What going back &means:")
         sizer.Add(heading, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        self._text = wx.TextCtrl(
+        self._text = reading_field(
             self,
-            value=return_text(assessment, app_name, channel),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, -1, 240),
+            return_text(assessment, app_name, channel),
+            name="What going back means",
+            rich=True,
         )
-        self._text.SetName("What going back means")
         self._text.SetHelpText(
             "Whether Stable can read everything you have saved, and the ways back "
             "that are safe. Read-only; arrow through it like a document."
         )
-        sizer.Add(self._text, 1, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(sizer, self._text, border=12)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
@@ -105,7 +104,7 @@ class ReturnToStableDialog(wx.Dialog):  # type: ignore[misc]
         sizer.Add(buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         self.SetSizerAndFit(sizer)
-        self.SetSize(dip_size(self, 600, -1))
+        size_window_for_reading(self)
         apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self._text.SetFocus()
 

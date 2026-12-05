@@ -64,6 +64,7 @@ from quill.core.support_message import SUPPORT_EMAIL
 from quill.ui import app_sounds
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.updates.host import ProductUpdateHost
 
@@ -761,16 +762,16 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
 
         details_label = wx.StaticText(right, label="D&etails")
         right_sizer.Add(details_label, 0, wx.LEFT | wx.RIGHT, 8)
-        self.details = wx.TextCtrl(right, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
-        _name(self.details, "Details for the selected bookmark")
+        self.details = reading_field(
+            right, name="Details for the selected bookmark", min_lines=10, rich=True
+        )
         self.details.SetHelpText(
             "Everything stored about the selected bookmark, as read-only "
             "text you can review and copy: address, health, favorite mark, "
             "tags, collections, dates, note, saved locations, and related "
             "bookmarks. It follows the selection in the list."
         )
-        right_sizer.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        right_sizer.SetItemMinSize(self.details, (-1, 140))
+        add_reading_field(right_sizer, self.details, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         self._build_ai_line(right, right_sizer, border=8)  # last in Tab order; Enter: Choose
         right.SetSizer(right_sizer)

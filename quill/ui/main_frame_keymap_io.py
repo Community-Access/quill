@@ -36,6 +36,7 @@ from quill.ui.dialog_contract import (
 from quill.ui.dpi import dip_size
 from quill.ui.keymap_migration_notice import migration_message
 from quill.ui.main_frame_keymap_import import KeymapImportMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class KeymapIoMixin(KeymapImportMixin):
@@ -268,13 +269,10 @@ class KeymapIoMixin(KeymapImportMixin):
             wx.ALL | wx.EXPAND,
             8,
         )
-        preview = wx.TextCtrl(
-            dialog,
-            value=package_summary(package),
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
+        preview = reading_field(
+            dialog, package_summary(package), name="File contents", min_lines=10
         )
-        set_accessible_name(preview, "File contents")
-        root.Add(preview, 1, wx.ALL | wx.EXPAND, 8)
+        add_reading_field(root, preview, border=8)
         root.Add(wx.StaticText(dialog, label="Apply these sections:"), 0, wx.LEFT | wx.RIGHT, 8)
         chooser = wx.CheckListBox(  # A11Y-SR-1-OK: import picker; pending CheckBox conversion
             dialog,

@@ -37,6 +37,7 @@ from quill.ui.ai_hub_audio_settings import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 
 
@@ -120,7 +121,6 @@ class AIHubDialog:
             title=_("AI Hub"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 740, 600))
         self._build_ui()
 
     # ------------------------------------------------------------------
@@ -174,6 +174,8 @@ class AIHubDialog:
         root.Add(btn_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.dialog.SetSizer(root)
+        root.SetSizeHints(self.dialog)  # the sizer's minimum wins over the size below
+        self.dialog.SetSize(dip_size(self.dialog, 740, 600))
         ok_btn.Bind(wx.EVT_BUTTON, self._on_ok)
         cancel_btn.Bind(wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CANCEL))
         # Initial focus comes from _show_modal_dialog's focus_primary_control seam, not here.
@@ -782,10 +784,12 @@ class AIHubDialog:
             wx.LEFT | wx.RIGHT | wx.BOTTOM,
             6,
         )
-        self._default_display = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self._default_display.SetName("Built-in default instruction")
-        self._default_display.SetMinSize(dip_size(self._default_display, 400, 120))
-        right.Add(self._default_display, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+        self._default_display = reading_field(
+            page, name="Built-in default instruction", min_lines=6, min_chars=60
+        )
+        add_reading_field(
+            right, self._default_display, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=6
+        )
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._inst_reset_btn = wx.Button(page, label=_("Reset to &Default"))
@@ -872,10 +876,12 @@ class AIHubDialog:
             wx.LEFT | wx.RIGHT | wx.BOTTOM,
             6,
         )
-        self._img_default_display = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self._img_default_display.SetName("Built-in image prompt")
-        self._img_default_display.SetMinSize(dip_size(self._img_default_display, 400, 120))
-        right.Add(self._img_default_display, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+        self._img_default_display = reading_field(
+            page, name="Built-in image prompt", min_lines=6, min_chars=60
+        )
+        add_reading_field(
+            right, self._img_default_display, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=6
+        )
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._img_reset_btn = wx.Button(page, label=_("Reset to &Default"))

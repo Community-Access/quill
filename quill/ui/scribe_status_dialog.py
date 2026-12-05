@@ -33,10 +33,8 @@ import wx
 
 from quill.core.scribe import CONVERSIONS_TITLE, STATUS_TITLE
 from quill.core.scribe.status import StatusInputs, StatusReport, build_status
-from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, readable_min_size
-
-#: The field's starting height in lines, before the dialog is resized.
-_LINES = 16
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 #: How long after opening an arriving account is drawn silently (milliseconds).
 _GRACE_MS = 500
@@ -104,15 +102,12 @@ class ScribeStatusDialog(wx.Dialog):
         # No wx.HSCROLL: the field wraps to its own width, which the sizer keeps
         # inside the dialog. TE_RICH2 is not used: a plain edit is what every
         # screen reader and braille display reads best.
-        self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.text.SetName("Scribe Status")
+        self.text = reading_field(self, name="Scribe Status", rich=False)
         self.text.SetHelpText(
             "Who is signed in to Scribe for Documents, the pages left, and every "
             "conversion on this computer. Arrow through it; Refresh reads it again."
         )
-        width, height = readable_min_size(self, lines=_LINES)
-        self.text.SetMinSize(wx.Size(self._capped_width(width), height))
-        sizer.Add(self.text, 1, wx.EXPAND | wx.ALL, 6)
+        add_reading_field(sizer, self.text, border=6)
 
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         self.refresh_button = wx.Button(self, label="&Refresh")
@@ -164,12 +159,6 @@ class ScribeStatusDialog(wx.Dialog):
         self._grace = wx.CallLater(_GRACE_MS, self._mark_shown)
 
     # ------------------------------------------------------------ layout
-
-    def _capped_width(self, width: int) -> int:
-        """Never wider than the display's work area, whatever the font scale."""
-        from quill.ui.dpi import work_area
-
-        return max(1, min(width, int(work_area(self)[2] * 0.9)))
 
     def _fit_to_display(self) -> None:
         """The dialog on one screen, as the Workbench windows are (#2034)."""

@@ -25,6 +25,7 @@ from typing import Any
 from quill.core.podcasts import stats
 from quill.core.podcasts.stats_scope import ALL, scope_choices, show_ids_in
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 def format_report(
@@ -120,7 +121,7 @@ class PodcastStatsWindow:
         # Opt-in, and off unless the listener asked. See _streak_line.
         self._streaks_enabled = streaks_enabled
 
-        self.frame = wx.Frame(parent, title="Listening Statistics", size=dip_size(parent, 620, 560))
+        self.frame = wx.Frame(parent, title="Listening Statistics")
         self.frame.SetMinSize(dip_size(self.frame, 580, 520))
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
@@ -166,16 +167,15 @@ class PodcastStatsWindow:
         # above names the combo that follows it and nothing else, so this field
         # had only a SetName and announced as a bare read-only "edit".
         report_label = wx.StaticText(panel, label="Listening &report:")
-        self._report = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.BORDER_SIMPLE,
+        self._report = reading_field(
+            panel, name="Listening report", rich=True, extra_style=wx.BORDER_SIMPLE
         )
         self._report.SetHelpText(
             "Your listening figures for the chosen period. Read-only -- arrow "
             "through it line by line, or Copy takes the whole thing."
         )
         root.Add(report_label, 0, wx.LEFT | wx.RIGHT, 10)
-        root.Add(self._report, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        add_reading_field(root, self._report, flag=wx.LEFT | wx.RIGHT, border=10)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         copy_btn = wx.Button(panel, label="&Copy")
@@ -211,6 +211,7 @@ class PodcastStatsWindow:
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
 
         panel.SetSizer(root)
+        size_window_for_reading(self.frame)
         self._period_choice.Bind(wx.EVT_CHOICE, lambda _e: self._refresh(announce=True))
         if self._scope_choice is not None:
             self._scope_choice.Bind(wx.EVT_CHOICE, lambda _e: self._refresh(announce=True))

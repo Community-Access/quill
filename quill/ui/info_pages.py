@@ -32,6 +32,7 @@ def show_about_quill_native(
     """
     from quill.core.about_info import AboutInfo
     from quill.ui.dialog_contract import apply_modal_ids, focus_primary_control
+    from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
     from quill.ui.spoken_name import set_spoken_name
 
     assert isinstance(about_info, AboutInfo)
@@ -40,7 +41,6 @@ def show_about_quill_native(
         title=f"About {about_info.product_name}",
         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
     )
-    dialog.SetSize(dip_size(dialog, 760, 580))
     sizer = wx.BoxSizer(wx.VERTICAL)
 
     notebook = wx.Notebook(dialog, name="About sections")
@@ -62,15 +62,9 @@ def show_about_quill_native(
         "",
         *about_info.overview_paragraphs,
     ]
-    overview_text = wx.TextCtrl(
-        overview,
-        value="\n".join(overview_lines),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        name="about_overview",
-    )
+    overview_text = reading_field(overview, "\n".join(overview_lines), name="Overview")
     set_spoken_name(overview_text, "Overview")
-    overview_text.SetMinSize(dip_size(overview_text, -1, 320))
-    ov_sizer.Add(overview_text, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(ov_sizer, overview_text, border=8)
     overview.SetSizer(ov_sizer)
     notebook.AddPage(overview, "Overview")
 
@@ -87,19 +81,17 @@ def show_about_quill_native(
     )
     notice_label.SetFont(notice_label.GetFont().Bold())
     legal_sizer.Add(notice_label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    legal_text = wx.TextCtrl(
+    legal_text = reading_field(
         legal_panel,
-        value="\n\n".join([
+        "\n\n".join([
             about_info.independence_notice,
             about_info.copyright,
             f"Licensed under {about_info.license_name}.",
             f"Build: {about_info.support_info}",
         ]),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        name="about_legal_text",
+        name="Independence and trademark notice",
     )
-    legal_text.SetMinSize(dip_size(legal_text, -1, 240))
-    legal_sizer.Add(legal_text, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(legal_sizer, legal_text, border=8)
     legal_panel.SetSizer(legal_sizer)
     notebook.AddPage(legal_panel, "Legal")
 
@@ -183,6 +175,7 @@ def show_about_quill_native(
     sizer.Add(btn_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
     dialog.SetSizer(sizer)
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
     # Land focus on the first control of the visible tab, not the tab strip or
     # the default Close button. This dialog is shown through the module-level
@@ -218,6 +211,8 @@ def _build_golden_quills_tab(notebook: Any, wx: Any, about_info: Any) -> None:
     feature. This tab simply says thank you, lists supporters in alphabetical
     order, and offers an optional Donate button.
     """
+    from quill.ui.read_only_text import add_reading_field, reading_field
+
     panel = wx.Panel(notebook)
     sizer = wx.BoxSizer(wx.VERTICAL)
 
@@ -229,9 +224,9 @@ def _build_golden_quills_tab(notebook: Any, wx: Any, about_info: Any) -> None:
     heading.SetFont(heading_font.Bold())
     sizer.Add(heading, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
-    intro = wx.TextCtrl(
+    intro = reading_field(
         panel,
-        value=(
+        (
             "QUILL is free, and it always will be. The people below — our Golden "
             "Quills — chose to support the project financially, and their generosity "
             "helps keep QUILL independent, accessible, and moving forward. From all "
@@ -241,11 +236,11 @@ def _build_golden_quills_tab(notebook: Any, wx: Any, about_info: Any) -> None:
             "you would like to chip in, the Donate button below opens a PayPal page in "
             "your browser; if not, please simply enjoy QUILL with our gratitude."
         ),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        name="golden_quills_intro",
+        name="Golden Quills introduction",
+        min_lines=6,
+        min_chars=60,
     )
-    intro.SetMinSize(dip_size(intro, -1, 130))
-    sizer.Add(intro, 0, wx.EXPAND | wx.ALL, 10)
+    add_reading_field(sizer, intro, border=10)
 
     roll_label = wx.StaticText(panel, label="Our Golden Quills", name="golden_quills_roll_label")
     roll_label.SetFont(roll_label.GetFont().Bold())
@@ -382,6 +377,7 @@ def show_whisperer_about_native(
 ) -> None:
     """Modal About QUILL Whisperer dialog with tabbed native ListCtrls."""
     from quill.ui.dialog_contract import apply_modal_ids, focus_primary_control
+    from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
     from quill.ui.spoken_name import set_spoken_name
 
     dialog = wx.Dialog(
@@ -389,7 +385,6 @@ def show_whisperer_about_native(
         title="About QUILL Whisperer",
         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
     )
-    dialog.SetSize(dip_size(dialog, 760, 540))
     sizer = wx.BoxSizer(wx.VERTICAL)
     nb = wx.Notebook(dialog)
     nb.SetName("About sections")
@@ -397,9 +392,9 @@ def show_whisperer_about_native(
     # Overview tab
     overview_panel = wx.Panel(nb)
     ov_sizer = wx.BoxSizer(wx.VERTICAL)
-    ov_text = wx.TextCtrl(
+    ov_text = reading_field(
         overview_panel,
-        value=(
+        (
             "The future is bright. QUILL Whisperer patterns are being evaluated "
             "for selective adoption inside Quill to improve accessibility, reliability, "
             "and creative flow.\n\n"
@@ -410,11 +405,11 @@ def show_whisperer_about_native(
             "2. Use Status Page to check on downloads, speech, and what's turned on.\n"
             "3. Iterate in small, accessible milestones with clear release notes."
         ),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        name="whisperer_about_overview",
+        name="Overview",
+        rich=True,
     )
     set_spoken_name(ov_text, "Overview")
-    ov_sizer.Add(ov_text, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(ov_sizer, ov_text, border=8)
     overview_panel.SetSizer(ov_sizer)
     nb.AddPage(overview_panel, "Overview")
 
@@ -466,6 +461,7 @@ def show_whisperer_about_native(
     btn_sizer.Realize()
     sizer.Add(btn_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
     dialog.SetSizer(sizer)
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
     # Land focus on the first control of the visible tab, not the tab strip or
     # the default Close button (module-level show_modal_dialog, no MainFrame seam).
@@ -485,6 +481,7 @@ def show_bw_capability_matrix_native(
 ) -> None:
     """Modal QUILL Whisperer Capability Matrix dialog with a native ListCtrl."""
     from quill.ui.dialog_contract import apply_modal_ids
+    from quill.ui.read_only_text import add_reading_field, reading_field
     from quill.ui.spoken_name import set_spoken_name
 
     dialog = wx.Dialog(
@@ -520,15 +517,11 @@ def show_bw_capability_matrix_native(
         f"Downloaded whisper models: {snapshot.get('downloaded_model_count', 0)} "
         f"of {snapshot.get('available_model_count', 0)}"
     )
-    snap_ctrl = wx.TextCtrl(
-        dialog,
-        value=snapshot_text,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        name="bw_snapshot",
+    snap_ctrl = reading_field(
+        dialog, snapshot_text, name="Current configuration", min_lines=6, min_chars=60, rich=True
     )
     set_spoken_name(snap_ctrl, "Current configuration")
-    snap_ctrl.SetMinSize(dip_size(snap_ctrl, -1, 90))
-    sizer.Add(snap_ctrl, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+    add_reading_field(sizer, snap_ctrl, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=12)
 
     btn_sizer = wx.StdDialogButtonSizer()
     close_btn = wx.Button(dialog, wx.ID_OK, label="Close")

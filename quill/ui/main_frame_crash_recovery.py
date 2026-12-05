@@ -24,6 +24,7 @@ from quill.core.recovery import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 class CrashRecoveryMixin:
@@ -295,18 +296,14 @@ class CrashRecoveryMixin:
         preview_text = prepared["preview_text"]
 
         parent = self._dialog_parent()
-        dialog = wx.Dialog(parent, title="Crash Recovery", size=dip_size(self.frame, 780, 560))
+        dialog = wx.Dialog(parent, title="Crash Recovery")
         root = wx.BoxSizer(wx.VERTICAL)
         heading = wx.StaticText(dialog, label=summary)
         heading.Wrap(dip_size(self.frame, 740, 1).GetWidth())
         root.Add(heading, 0, wx.ALL | wx.EXPAND, 8)
         root.Add(wx.StaticText(dialog, label="About this copy"), 0, wx.LEFT | wx.RIGHT, 8)
-        about_ctrl = wx.TextCtrl(
-            dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
-        set_accessible_name(about_ctrl, "About this copy")
-        about_ctrl.SetMinSize(dip_size(self.frame, 400, 90))
-        root.Add(about_ctrl, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
+        about_ctrl = reading_field(dialog, details, name="About this copy", min_lines=6, rich=True)
+        add_reading_field(root, about_ctrl, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         # §8.2: read-only snapshot preview so the user can decide before restoring.
         root.Add(
@@ -320,19 +317,20 @@ class CrashRecoveryMixin:
         # not expose its value through UIA or IA2 when read-only, so NVDA and JAWS
         # announce the field but read no content. Switching to a RichEdit control via
         # TE_RICH2 fixes this — the accessible value is correctly reported.
-        # SetName gives the control a programmatic accessible name; the preceding
-        # StaticText label is not automatically associated with the TextCtrl on Windows
-        # so without SetName screen readers announce "edit" with no context.
+        # reading_field names it: the preceding StaticText is not associated with
+        # the TextCtrl on Windows, so screen readers would announce a bare "edit".
         # If the snapshot file was empty (e.g. Quill crashed before writing any
         # content), preview_text is "". An empty string is indistinguishable from a
         # control that failed to populate, so we show a descriptive fallback instead.
-        preview_ctrl = wx.TextCtrl(
+        preview_ctrl = reading_field(
             dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP | wx.TE_RICH2,
+            preview_text if preview_text else "(the autosaved copy is empty)",
+            name="Autosaved copy, first 30 lines",
+            min_lines=16,
+            rich=True,
+            wrap=False,
         )
-        set_accessible_name(preview_ctrl, "Autosaved copy, first 30 lines")
-        preview_ctrl.SetValue(preview_text if preview_text else "(the autosaved copy is empty)")
-        root.Add(preview_ctrl, 1, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
+        add_reading_field(root, preview_ctrl, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         root.Add(wx.StaticText(dialog, label="Logs folder"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         logs_field = wx.TextCtrl(dialog, style=wx.TE_READONLY)
@@ -358,6 +356,7 @@ class CrashRecoveryMixin:
         buttons.Add(skip_button, 0)
         root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
         dialog.SetSizer(root)
+        size_window_for_reading(dialog)
 
         restore_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_YES))
         open_logs_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_APPLY))

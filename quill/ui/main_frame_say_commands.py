@@ -169,7 +169,11 @@ class SayCommandsAdapterMixin(SayCommandsMixin):
         import wx
 
         from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
-        from quill.ui.dpi import dip_size
+        from quill.ui.read_only_text import (
+            add_reading_field,
+            reading_field,
+            size_window_for_reading,
+        )
 
         dialog = wx.Dialog(
             self.frame,  # type: ignore[attr-defined]
@@ -180,17 +184,12 @@ class SayCommandsAdapterMixin(SayCommandsMixin):
             sizer = wx.BoxSizer(wx.VERTICAL)
             label = wx.StaticText(dialog, label="Clipboard &text:")
             sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            field = wx.TextCtrl(
-                dialog,
-                value=text,
-                style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL,
-                name="Clipboard text",
-            )
+            field = reading_field(dialog, value=text, name="Clipboard text", wrap=False)
             field.SetHelpText(
                 "What is on the clipboard, to read with the arrow keys. Nothing here "
                 "changes the clipboard. Escape closes this window."
             )
-            sizer.Add(field, 1, wx.EXPAND | wx.ALL, 8)
+            add_reading_field(sizer, field, border=8)
             close_btn = wx.Button(dialog, wx.ID_CANCEL, "Close")
             close_btn.SetHelpText("Close this window and go back to your document.")
             buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -198,7 +197,7 @@ class SayCommandsAdapterMixin(SayCommandsMixin):
             buttons.Add(close_btn, 0)
             sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
             dialog.SetSizer(sizer)
-            dialog.SetSize(dip_size(dialog, 640, 480))
+            size_window_for_reading(dialog)
             apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
             bind_close_button(dialog, close_btn, modeless=False)
             field.SetFocus()

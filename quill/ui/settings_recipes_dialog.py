@@ -18,6 +18,7 @@ from typing import Any
 
 from quill.core import settings_recipes as sr
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["TITLE", "open_settings_recipes"]
 
@@ -79,11 +80,9 @@ def open_settings_recipes(host: Any) -> None:
     )
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 8)
     root.Add(wx.StaticText(dialog, label="What it &changes:"), 0, wx.LEFT, 8)
-    preview = wx.TextCtrl(
-        dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(dialog, -1, 140)
-    )
+    preview = reading_field(dialog, name="What it changes", min_lines=10)
     preview.SetHelpText("The settings the highlighted row would change, from what to what.")
-    root.Add(preview, 0, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(root, preview, border=8)
     session = wx.CheckBox(dialog, label="Turn a working mode on for this &session only")
     session.SetHelpText(
         "A working mode turned on this way is turned off the next time QUILL starts, so a "
@@ -104,6 +103,7 @@ def open_settings_recipes(host: Any) -> None:
     buttons.Add(close, 0)
     root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
     dialog.SetSizer(root)
+    root.SetSizeHints(dialog)  # the sizer's minimum wins over the size below
     dialog.SetSize(dip_size(dialog, 640, 520))
     apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
 

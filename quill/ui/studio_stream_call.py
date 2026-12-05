@@ -26,6 +26,7 @@ from quill.core.stream_call import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.sync_guard import SyncGuard
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
@@ -126,22 +127,16 @@ class StreamCallDialog(wx.Dialog):
         outer.Add(buttons, 0, wx.ALL, 10)
 
         outer.Add(wx.StaticText(self, label="What will &happen"), 0, wx.LEFT, 10)
-        self.report = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, -1, 150)
-        )
-        set_accessible_name(self.report, "What will happen")
+        self.report = reading_field(self, name="What will happen", min_lines=10)
         self.report.SetHelpText(
             "Where each sound goes, in words, and anything that would make a sound reach "
             "listeners or you twice."
         )
-        outer.Add(self.report, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(outer, self.report, border=10)
         outer.Add(wx.StaticText(self, label="Step-&by-step"), 0, wx.LEFT, 10)
-        self.steps = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, -1, 150)
-        )
-        set_accessible_name(self.steps, "Step-by-step")
+        self.steps = reading_field(self, name="Step-by-step", min_lines=10)
         self.steps.SetHelpText("The numbered steps to set up this layout.")
-        outer.Add(self.steps, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(outer, self.steps, border=10)
 
         outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         apply_modal_ids(
@@ -156,7 +151,7 @@ class StreamCallDialog(wx.Dialog):
         cancel = self.FindWindow(wx.ID_CANCEL)
         if cancel is not None:
             cancel.SetHelpText("Close without changing what goes into the stream.")
-        self.SetSizer(outer)
+        self.SetSizerAndFit(outer)
         available = wx.GetClientDisplayRect()
         self.SetSize((min(640, available.width), min(780, available.height)))
         self._fill()

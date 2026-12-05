@@ -35,7 +35,7 @@ from quill.core.selection import (
     shrink_selection as shrink_selection_span,
 )
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -343,22 +343,22 @@ class SelectionMarksMixin:
         text = self.editor.GetValue()[start:end]
         with wx.Dialog(self.frame, title="Review Buffer") as dlg:
             sizer = wx.BoxSizer(wx.VERTICAL)
-            ctrl = wx.TextCtrl(
+            ctrl = reading_field(
                 dlg,
                 value=text,
-                style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL,
+                name="Review buffer — read-only copy of the selected text",
+                wrap=False,
             )
-            ctrl.SetName("Review buffer — read-only copy of the selected text")
             set_spoken_name(ctrl, "Review buffer")
             ctrl.SetFocus()
-            sizer.Add(ctrl, 1, wx.EXPAND | wx.ALL, 8)
+            add_reading_field(sizer, ctrl, border=8)
             close_btn = wx.Button(dlg, wx.ID_CLOSE, "Close")
             btn_row = wx.BoxSizer(wx.HORIZONTAL)
             btn_row.AddStretchSpacer()
             btn_row.Add(close_btn, 0)
             sizer.Add(btn_row, 0, wx.EXPAND | wx.ALL, 8)
             dlg.SetSizer(sizer)
-            dlg.SetSize(dip_size(dlg, 500, 400))
+            size_window_for_reading(dlg)
             close_btn.Bind(wx.EVT_BUTTON, lambda _e: dlg.EndModal(wx.ID_CLOSE))
             apply_modal_ids(dlg, affirmative_id=wx.ID_CLOSE, escape_id=wx.ID_CLOSE)
             self._show_modal_dialog(dlg, "Review Buffer")

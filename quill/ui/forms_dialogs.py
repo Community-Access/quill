@@ -29,7 +29,7 @@ import wx
 
 from quill.core.forms.menu import FORM_EXTENSION, is_form_path
 from quill.ui import wordpress_dialogs as dlg
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
@@ -98,17 +98,16 @@ def ask_properties(
     from quill.ui.wordpress_block_dialogs import BlockFormDialog
 
     dialog = BlockFormDialog(parent, title=title, purpose=purpose, fields=fields, ok_label="OK")
-    about = wx.TextCtrl(dialog, value=facts, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    about = reading_field(dialog, facts, name="On the site (read only)", min_lines=6, min_chars=60)
     about.SetHelpText(
         "What the site decides for this form: spam protection, notifications and where it is "
         "published. Read it line by line; it changes nothing here."
     )
-    about.SetMinSize(dip_size(dialog, 420, 90))
     sizer = dialog.GetSizer()
     label = wx.StaticText(dialog, label="On the site (read only):")
     set_spoken_name(about, "On the site (read only)")
     sizer.Insert(sizer.GetItemCount() - 1, label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    sizer.Insert(sizer.GetItemCount() - 1, about, 0, wx.EXPAND | wx.ALL, 8)
+    sizer.Insert(sizer.GetItemCount() - 1, about, 1, wx.EXPAND | wx.ALL, 8)
     label.MoveBeforeInTabOrder(about)
     about.MoveBeforeInTabOrder(dialog.FindWindow(wx.ID_OK))
     dialog.Fit()

@@ -24,6 +24,7 @@ from quill.core.github.issue_forms import (
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["IssueFormDialog"]
 
@@ -118,12 +119,11 @@ class IssueFormDialog:
         if item.kind == "markdown":
             note = wx.StaticText(panel, label="From the form's authors:")
             root.Add(note, 0, wx.LEFT | wx.RIGHT, 10)
-            text = wx.TextCtrl(
-                panel, value=item.value, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+            text = reading_field(
+                panel, item.value, name="From the form's authors", min_lines=6, min_chars=60
             )
-            text.SetName("From the form's authors")
             text.SetHelpText("Text from the form's authors; read it, nothing to fill in.")
-            root.Add(text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+            add_reading_field(root, text, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=10)
             return
         name = f"{item.label} (required)" if item.required else item.label
         help_text = item.description or ("Required." if item.required else "Optional.")

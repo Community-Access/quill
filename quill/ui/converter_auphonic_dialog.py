@@ -47,6 +47,7 @@ from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 PROCESS_TITLE = "Process with Auphonic"
 CONFIRM_TITLE = "Send to Auphonic?"
@@ -171,18 +172,14 @@ class AuphonicDialog(wx.Dialog):
         check_row.Add(self._check_btn, 0)
         root.Add(check_row, 0, wx.LEFT | wx.RIGHT, 8)
         root.Add(wx.StaticText(self, label="Account:"), 0, wx.LEFT | wx.TOP, 8)
-        self._status = wx.TextCtrl(
-            self,
-            value="Not checked yet.",
-            style=wx.TE_READONLY | wx.TE_MULTILINE,
-            size=dip_size(self, -1, 44),
+        self._status = reading_field(
+            self, "Not checked yet.", name="Account", min_lines=4, min_chars=60
         )
-        set_accessible_name(self._status, "Account")
         self._status.SetHelpText(
             "What the last account check found: the account name and its credits, "
             "or what went wrong. Read-only."
         )
-        root.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._status, flag=wx.LEFT | wx.RIGHT, border=8)
 
         root.Add(wx.StaticText(self, label="&Preset:"), 0, wx.LEFT | wx.TOP, 8)
         self._preset = wx.Choice(self)
@@ -443,19 +440,13 @@ class AuphonicConfirmDialog(wx.Dialog):
         )
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&What will happen:"), 0, wx.LEFT | wx.TOP, 8)
-        self._body = wx.TextCtrl(
-            self,
-            value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, 560, 300),
-        )
-        set_accessible_name(self._body, "What will happen")
+        self._body = reading_field(self, text, name="What will happen", rich=True)
         self._body.SetHelpText(
             "Everything this submission does, read-only: the service, every file sent "
             "and every file left out, the preset and processing, and where the results "
             "are saved. Nothing has been uploaded yet."
         )
-        root.Add(self._body, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._body, border=8)
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
         apply_modal_ids(
@@ -472,7 +463,8 @@ class AuphonicConfirmDialog(wx.Dialog):
             button = self.FindWindow(button_id)
             if button is not None:
                 button.SetHelpText(help_text)
-        self.SetSizerAndFit(root)
+        self.SetSizer(root)
+        size_window_for_reading(self)
         self._body.SetFocus()
 
 

@@ -28,6 +28,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["FindAccountDialog", "show_repositories"]
@@ -149,7 +150,6 @@ class FindAccountDialog:
             title="Find a Person or Organization",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 720, 560))
         root = wx.BoxSizer(wx.VERTICAL)
         label = wx.StaticText(self.dialog, label="&Search by username or name:")
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -170,14 +170,12 @@ class FindAccountDialog:
             "repositories."
         )
         root.Add(self.list, 2, wx.EXPAND | wx.ALL, 8)
-        self.details = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self.details = reading_field(self.dialog, name="Details", min_lines=10)
         set_spoken_name(self.details, "Details")
         self.details.SetHelpText(
             "The selected account in full, and what this computer keeps for it."
         )
-        root.Add(self.details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self.details, flag=wx.LEFT | wx.RIGHT, border=8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         specs: list[tuple[str, str, Callable[[], None]]] = [
             (
@@ -215,7 +213,8 @@ class FindAccountDialog:
         bind_close_button(self.dialog, close, modeless=False)
         buttons.Add(close)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 720, 560))
         apply_modal_ids(self.dialog)
         self.dialog.SetEscapeId(wx.ID_CANCEL)
         self._timer = wx.Timer(self.dialog)

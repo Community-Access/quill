@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 # One row in the picker: (kind, profile_id, name, description).
 ProfileEntry = tuple[str, str, str, str]
@@ -72,13 +73,10 @@ class ProfilePickerDialog:
         root.Add(self.listbox, 0, wx.EXPAND | wx.ALL, 10)
 
         root.Add(wx.StaticText(self.dialog, label="About this profile:"), 0, wx.LEFT | wx.RIGHT, 10)
-        self.description = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 220),
+        self.description = reading_field(
+            self.dialog, name="Profile description", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        self.description.SetName("Profile description")
-        root.Add(self.description, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        add_reading_field(root, self.description, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=10)
 
         self.startup_check = wx.CheckBox(
             self.dialog, label="Ask me for a profile each time Quill starts"

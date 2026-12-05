@@ -28,6 +28,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = [
@@ -42,11 +43,12 @@ __all__ = [
 _PAD = 8
 
 
-def _text(parent: wx.Window, value: str, name: str, help_text: str, lines: int = 3) -> Any:
-    field = wx.TextCtrl(parent, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
+def _text(
+    parent: wx.Window, value: str, name: str, help_text: str, lines: int = 6, chars: int = 60
+) -> Any:
+    field = reading_field(parent, value, name=name, min_lines=lines, min_chars=chars)
     set_spoken_name(field, name)  # no label before it, so the name must be spoken
     field.SetHelpText(help_text)
-    field.SetMinSize((-1, field.GetCharHeight() * lines + _PAD))
     return field
 
 
@@ -145,16 +147,17 @@ class InstructionFilesDialog(wx.Dialog):
             "Which files in this project hold notes for AI agents, and what using them "
             "means. You are asked once per project; QUILL remembers the answer.",
         )
-        sizer.Add(self.question, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, self.question, border=_PAD)
         sizer.Add(wx.StaticText(self, label="&Notes"), 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         self.notes = _text(
             self,
             "",
             "Notes",
             "The notes' text, after Read Them First. Read it with the arrow keys.",
-            lines=8,
+            lines=18,
+            chars=80,
         )
-        sizer.Add(self.notes, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, self.notes, border=_PAD)
         row = wx.BoxSizer(wx.HORIZONTAL)
         read_button = wx.Button(self, label="&Read Them First")
         read_button.SetHelpText("Shows the notes' text in this window, so you can decide.")
@@ -173,8 +176,7 @@ class InstructionFilesDialog(wx.Dialog):
         # Use Them is the affirmative answer; Escape is Don't Use Them.
         apply_modal_ids(self, affirmative_id=wx.ID_YES, escape_id=wx.ID_NO)
         use.SetDefault()
-        self.SetInitialSize(dip_size(self, 620, 420))
-        self.Centre()
+        size_window_for_reading(self)
         self.question.SetFocus()
 
     def _show_notes(self) -> None:
@@ -213,9 +215,8 @@ class EngineToolsDialog(wx.Dialog):
             "About these tools",
             "What turning on an engine's own tools means. QUILL's own project tools "
             "are always used; these are extra, and off unless you check them.",
-            lines=5,
         )
-        sizer.Add(about, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, about, border=_PAD)
         sizer.Add(
             wx.StaticText(self, label=f"{engine_name}'s own tools"),
             0,

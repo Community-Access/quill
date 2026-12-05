@@ -98,10 +98,18 @@ def test_sr_preview_is_readonly_arrow_navigable_textctrl() -> None:
     # wx.TextCtrl — the only control both NVDA/JAWS (Windows) and VoiceOver
     # (macOS) can arrow through, matching the About window. (#610 had used a
     # wx.StaticText, which Windows screen readers cannot focus or arrow through.)
+    from pathlib import Path
+
+    import quill.ui.read_only_text as reading
+
     src = _wizard_pages_source()
-    assert "wx.TE_MULTILINE | wx.TE_READONLY" in src, (
+    # reading_field is the shared read-only multi-line TextCtrl builder.
+    assert "reading_field(parent" in src, (
         "wizard SR preview must be a read-only multi-line TextCtrl (arrow-navigable)"
     )
+    helper = Path(reading.__file__).read_text(encoding="utf-8")
+    assert "wx.TE_MULTILINE | wx.TE_READONLY" in helper
+    assert "wx.TextCtrl(parent" in helper
     assert "_make_readonly_text" in src
     assert "_WizardPreview" in src
     assert "_page_heading" in src, "page headings use the _page_heading helper"

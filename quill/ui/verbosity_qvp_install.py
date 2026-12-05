@@ -16,6 +16,7 @@ import wx
 from quill.core.verbosity.qvp import QVPInstallResult, install_pack
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["VerbosityQvpInstallDialog"]
 
@@ -57,12 +58,8 @@ class VerbosityQvpInstallDialog:
         root.Add(path_row, 0, wx.EXPAND | wx.ALL, 8)
 
         root.Add(wx.StaticText(self.dialog, label="&Result:"), 0, wx.LEFT | wx.TOP, 8)
-        self._result_ctrl = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
-        self._result_ctrl.SetName("Install result")
-        self._result_ctrl.SetMinSize(dip_size(self._result_ctrl, -1, 200))
-        root.Add(self._result_ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
+        self._result_ctrl = reading_field(self.dialog, name="Install result")
+        add_reading_field(root, self._result_ctrl, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=4)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         self._install_btn = wx.Button(self.dialog, id=wx.ID_OK, label="&Install")

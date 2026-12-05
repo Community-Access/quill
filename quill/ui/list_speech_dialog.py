@@ -24,6 +24,7 @@ from quill.core.list_speech.template import SEPARATOR_CHOICES
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.list_speech_transfer import export_to_file, import_from_file
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["ListSpeechDialog", "show_list_speech_editor"]
 
@@ -121,15 +122,9 @@ class ListSpeechDialog:
         self._fallback.SetName("Text for an empty field")
         self._fallback.SetHelpText("Said in place of an empty field when empty fields are kept.")
 
-        self._preview = labelled(
-            "Sample row &preview:",
-            lambda: wx.TextCtrl(
-                panel,
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
-                size=wx.Size(-1, self.dialog.FromDIP(60)),
-            ),
-        )
-        self._preview.SetName("Sample row preview")
+        root.Add(wx.StaticText(panel, label="Sample row &preview:"), 0, wx.LEFT | wx.TOP, 8)
+        self._preview = reading_field(panel, name="Sample row preview", min_lines=4, min_chars=60)
+        add_reading_field(root, self._preview, border=6)
         self._preview.SetHelpText("A sample row exactly as this template would say it.")
         self._hear = self._button(panel, "&Hear Preview", "Says the sample row aloud.")
         root.Add(self._hear, 0, wx.LEFT | wx.BOTTOM, 8)

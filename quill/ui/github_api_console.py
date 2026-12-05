@@ -43,6 +43,7 @@ from quill.core.github.api_console import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["GitHubApiConsole"]
@@ -68,7 +69,6 @@ class GitHubApiConsole:
             parent, title="GitHub API Console", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
         dialog = self.dialog
-        dialog.SetSize(dip_size(dialog, 760, 680))
         dialog.SetHelpText(
             "Send any GitHub REST request or GraphQL query. What it does and what it needs is "
             "said before you send; a read goes at once, a write needs Full access and the "
@@ -105,13 +105,13 @@ class GitHubApiConsole:
         self.variables.SetMinSize(dip_size(dialog, 420, 40))
         self.variables.SetHelpText("GraphQL variables as a JSON object. Not used for REST.")
         _labelled(dialog, sizer, "&Variables:", self.variables)
-        self.explanation = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.explanation.SetMinSize(dip_size(dialog, 420, 50))
+        self.explanation = reading_field(dialog, name="What it does", min_lines=6, min_chars=60)
         self.explanation.SetHelpText(
             "What the request does, how risky it is, the token scope it needs and how it is "
             "confirmed, from GitHub's API description."
         )
-        _labelled(dialog, sizer, "&What it does:", self.explanation)
+        sizer.Add(wx.StaticText(dialog, label="&What it does:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        add_reading_field(sizer, self.explanation, flag=wx.LEFT | wx.RIGHT, border=8)
         self.tree = wx.TreeCtrl(dialog, style=wx.TR_DEFAULT_STYLE | wx.TR_HIDE_ROOT)
         self.tree.SetMinSize(dip_size(dialog, 420, 220))
         self.tree.SetHelpText(
@@ -148,7 +148,8 @@ class GitHubApiConsole:
         bind_close_button(dialog, close, modeless=False)
         buttons.Add(close, 0, wx.ALL, 4)
         sizer.Add(buttons, 0, wx.ALL, 4)
-        dialog.SetSizer(sizer)
+        dialog.SetSizerAndFit(sizer)  # the minimum is what the fields need
+        dialog.SetSize(dip_size(dialog, 760, 680))
         apply_modal_ids(dialog)
         dialog.SetEscapeId(wx.ID_CANCEL)
         self.refresh()

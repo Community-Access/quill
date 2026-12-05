@@ -42,7 +42,6 @@ from quill.ui.dialog_contract import (
     bind_close_button,
     dialog_alive,
 )
-from quill.ui.dpi import dip_size
 from quill.ui.radio import (
     browse_favorites_refresh,
     browse_feedback,
@@ -52,6 +51,7 @@ from quill.ui.radio import (
 )
 from quill.ui.radio import dial_tuning_ui as dial_tuning
 from quill.ui.radio.browse_marks import favorite_button, row_text
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.radio.volume_row import add_volume_slider
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
@@ -146,8 +146,6 @@ class BrowseTreeDialog:
         # Ctrl+F jumps to the Find box. On the panel when embedded, never the
         # frame: the main window's own Ctrl+F is Search Stations.
         (self._surface if self._embedded else self._win).Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
-        if not self._embedded:
-            self._win.SetMinSize(dip_size(self._win, 560, 460))
         root = wx.BoxSizer(wx.VERTICAL)
 
         # Above the tree, and one control rather than three: see
@@ -186,12 +184,11 @@ class BrowseTreeDialog:
         # Shift+Tab from the stations lands on it and Tab comes straight back.
         self._find_ctrl.MoveBeforeInTabOrder(self._tree)
 
-        self._details = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+        self._details = reading_field(
+            self._surface, name="Details of the highlighted station", min_lines=10
         )
-        self._details.SetName("Details of the highlighted station")
         set_spoken_name(self._details, "Details of the highlighted station")
-        root.Add(self._details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        add_reading_field(root, self._details, flag=wx.LEFT | wx.RIGHT, border=10)
         if not show_details:
             root.Hide(self._details)  # View > Show Station Details (honored per surface)
 
@@ -251,6 +248,8 @@ class BrowseTreeDialog:
             outer = wx.BoxSizer(wx.VERTICAL)
             outer.Add(self._surface, 1, wx.EXPAND)
             self._win.SetSizer(outer)
+        if not self._embedded:
+            self._win.GetSizer().SetSizeHints(self._win)  # the sizer's minimum wins
 
         self._tree.Bind(wx.EVT_TREE_ITEM_EXPANDING, self._on_expanding)
         self._tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, self._on_activated)

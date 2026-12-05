@@ -30,6 +30,7 @@ from collections.abc import Callable
 
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.virtual_list import virtual_report_list
 
 _FAVORITES = "Favorites"
@@ -111,12 +112,10 @@ class EmojiPickerDialog:
         root.Add(body, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         root.Add(wx.StaticText(panel, label="Description"), 0, wx.LEFT | wx.TOP, 10)
-        self._description = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
+        self._description = reading_field(
+            panel, name="Description of the selected emoji", min_lines=10
         )
-        self._description.SetName("Description of the selected emoji")
-        root.Add(self._description, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        add_reading_field(root, self._description, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=10)
 
         self._status = wx.StaticText(panel, label="")
         self._status.SetName("Status")

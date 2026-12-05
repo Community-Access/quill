@@ -29,6 +29,7 @@ from quill.core.scribe.model import FORMATS
 from quill.core.scribe.options import OPEN_CHOICES, ScribeOptions
 from quill.ui.accessible_group import GroupedRadioBox, describe_group
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.scribe_feedback_settings import FeedbackSection
 
 
@@ -119,12 +120,11 @@ class ScribeOptionsDialog(wx.Dialog):
         box = wx.StaticBoxSizer(wx.VERTICAL, self, f"Powered by {PRODUCT_NAME}")
         parent_box = box.GetStaticBox()
         box.Add(wx.StaticText(parent_box, label="Abou&t:"), 0, wx.LEFT, 4)
-        about = wx.TextCtrl(
-            parent_box, style=wx.TE_MULTILINE | wx.TE_READONLY, value=ABOUT_TEXT.format(app=app)
+        about = reading_field(
+            parent_box, ABOUT_TEXT.format(app=app), name="About", min_lines=6, min_chars=60
         )
-        about.SetMinSize(self.FromDIP(wx.Size(-1, 110)))
         about.SetHelpText("What Scribe for Documents is, and the privacy notes.")
-        box.Add(about, 0, wx.EXPAND | wx.ALL, 4)
+        add_reading_field(box, about, border=4)
         links = wx.BoxSizer(wx.HORIZONTAL)
         for label, key in (
             ("Open Scribe Ter&ms in Browser", "terms"),
@@ -136,7 +136,7 @@ class ScribeOptionsDialog(wx.Dialog):
             button.Bind(wx.EVT_BUTTON, lambda _e, k=key: webbrowser.open(LINKS[k]))
             links.Add(button, 0, wx.ALL, 4)
         box.Add(links)
-        sizer.Add(box, 0, wx.EXPAND | wx.ALL, 6)
+        sizer.Add(box, 1, wx.EXPAND | wx.ALL, 6)
 
         buttons = wx.StdDialogButtonSizer()
         ok = wx.Button(self, wx.ID_OK, label="OK")

@@ -21,6 +21,7 @@ from quill.core.github.diff_lines import (
 from quill.core.github.review_errors import GitHubReviewError
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 ADD_TO_REVIEW = "review"
 POST_NOW = "post"
@@ -63,21 +64,20 @@ class GitHubLineCommentDialog:
             title=f"Comment on {where}"[:120],
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 420))
-        self.dialog.SetSize(dip_size(self.dialog, 720, 560))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
         quoted_label = wx.StaticText(panel, label="Lines you are commenting on:")
         root.Add(quoted_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self._quoted = wx.TextCtrl(
+        self._quoted = reading_field(
             panel,
-            value="\n".join(render_line(line, style) for line in self._lines),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+            "\n".join(render_line(line, style) for line in self._lines),
+            name="Lines you are commenting on",
+            min_lines=10,
+            wrap=False,
         )
-        self._quoted.SetName("Lines you are commenting on")
         self._quoted.SetHelpText("The diff lines this comment is attached to, read-only.")
-        root.Add(self._quoted, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._quoted, border=10)
 
         self._suggest = wx.CheckBox(panel, label="&Suggest a change")
         self._suggest.SetHelpText(
@@ -126,7 +126,8 @@ class GitHubLineCommentDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 720, 560))
         self._suggest.Bind(wx.EVT_CHECKBOX, self._on_suggest)
         self._add_btn.Bind(wx.EVT_BUTTON, lambda _event: self._finish(ADD_TO_REVIEW))
         self._post_btn.Bind(wx.EVT_BUTTON, lambda _event: self._finish(POST_NOW))

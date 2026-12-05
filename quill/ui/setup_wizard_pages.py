@@ -45,11 +45,10 @@ from quill.core.onboarding_profiles import (
 from quill.core.settings import Settings
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
-
-_PREVIEW_MIN_HEIGHT = 230
 
 # ---------------------------------------------------------------------------
 # Screen-reader detection (mirrors web_form.py / sticky_notes.py).
@@ -142,14 +141,10 @@ class _WizardPreview:
     def _make_readonly_text(self, parent: wx.Window, name: str) -> wx.TextCtrl:
         """A read-only, arrow-navigable text field (NVDA/JAWS + VoiceOver)."""
         text = self._html_to_text(self._content_html)
-        ctrl = wx.TextCtrl(
-            parent,
-            value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-            name=name,
-        )
-        set_spoken_name(ctrl, str(_PREVIEW_SPOKEN_NAMES.get(name, _("Preview"))))
-        ctrl.SetMinSize((-1, _PREVIEW_MIN_HEIGHT))
+        spoken = str(_PREVIEW_SPOKEN_NAMES.get(name, _("Preview")))
+        ctrl = reading_field(parent, text, name=spoken, min_lines=10)
+        ctrl.SetName(name)  # the lookup key F1 finds its topic by (topics.json)
+        set_spoken_name(ctrl, spoken)
         return ctrl
 
     @staticmethod

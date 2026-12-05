@@ -51,6 +51,7 @@ from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = ["AgentTaskHooks", "AgentWindow", "ApprovalDialog", "ask_approval"]
 
@@ -175,14 +176,13 @@ class AgentWindow(wx.Frame):
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
-        self.transcript = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
-        set_accessible_name(self.transcript, "Conversation")
+        self.transcript = reading_field(panel, name="Conversation", rich=True)
         self.transcript.SetHelpText(
             "Everything said in this task: what you asked, each step taken, and the "
             "summary at the end. Read it with the arrow keys."
         )
         sizer.Add(transcript_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        sizer.Add(self.transcript, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, self.transcript, border=_PAD)
         self.status = _read_only(
             panel,
             sizer,
@@ -220,8 +220,7 @@ class AgentWindow(wx.Frame):
         close.SetHelpText("Closes this window, stopping a task that is still running.")
 
         self.Bind(wx.EVT_CLOSE, self._on_close)
-        self.SetInitialSize(dip_size(self, 640, 520))
-        self.Centre()
+        size_window_for_reading(self)
         if hooks.starter:
             self.instruction.SetValue(hooks.starter)
             self.instruction.SelectAll()

@@ -29,19 +29,13 @@ from quill.core.app_features import (
 )
 from quill.ui.app_features_dialog import CUSTOM_PROFILE, SETTING_WORDS
 from quill.ui.dialog_contract import set_accessible_name
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["ProfileRow"]
 
 #: Uniform padding, matching the dialog this row sits in.
 _PAD = 8
-
-#: How wide the profile impact box is, and how many lines of it are on screen
-#: before it scrolls. Matched to the Customize Features dialog's, because it is
-#: the same text and two different shapes of the same paragraph is a thing
-#: somebody has to read twice.
-_IMPACT_WIDTH = 560
-_IMPACT_LINES = 7
 
 _CUSTOM_DESCRIPTION = (
     "Your own mix of features, picked one at a time in Tools, Customize "
@@ -101,19 +95,15 @@ class ProfileRow:
         # Read-only, multi-line and in the tab ring, exactly as in Customize
         # Features: a static label is not reachable by a screen reader's arrow
         # keys, and this is a paragraph, not a caption.
-        self.impact = wx.TextCtrl(
-            dialog,
-            value="",
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_BESTWRAP,
-            size=(_IMPACT_WIDTH, dialog.GetCharHeight() * _IMPACT_LINES),
+        self.impact = reading_field(
+            dialog, name="What this profile does", min_lines=6, min_chars=60
         )
-        set_accessible_name(self.impact, "What this profile does")
         set_spoken_name(self.impact, "What this profile does")
         self.impact.SetHelpText(
             "What the profile above would change: which parts of the app it "
             "keeps, which it removes, and anything else it sets."
         )
-        root.Add(self.impact, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
+        add_reading_field(root, self.impact, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=_PAD)
         self.choice.Bind(wx.EVT_CHOICE, lambda _e: self._on_choice())
         self._select_matching()
 

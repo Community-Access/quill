@@ -19,6 +19,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class FieldApplyDialog:
@@ -66,13 +67,10 @@ class FieldApplyDialog:
         root.Add(self.rows, 1, wx.EXPAND | wx.ALL, 8)
 
         root.Add(wx.StaticText(self.dialog, label="&Details"), 0, wx.LEFT | wx.RIGHT, 8)
-        self.details = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 150),
+        self.details = reading_field(
+            self.dialog, name="Suggestion details", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.details, "Suggestion details")
-        root.Add(self.details, 0, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self.details, border=8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.accept_next_btn = wx.Button(self.dialog, label="Accept and &Next")

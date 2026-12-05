@@ -47,6 +47,8 @@ class ScribeProfileControls:
     """Builds the controls into *dialog*'s *root* sizer, in tab order."""
 
     def __init__(self, wx: Any, dialog: Any, root: Any, options: dict[str, object]) -> None:
+        from quill.ui.read_only_text import add_reading_field, reading_field
+
         chosen = valid_formats(options.get("formats")) or ["docx"]
         box = wx.StaticBoxSizer(wx.VERTICAL, dialog, f"{PRODUCT_NAME} makes")
         self.formats: dict[str, Any] = {}
@@ -65,12 +67,15 @@ class ScribeProfileControls:
 
         label = wx.StaticText(dialog, label=f"{PRODUCT_NAME} consent details:")
         root.Add(label, 0, wx.LEFT | wx.RIGHT, 8)
-        self.details = wx.TextCtrl(
-            dialog, value=WATCH_CONSENT_TEXT, style=wx.TE_MULTILINE | wx.TE_READONLY
+        self.details = reading_field(
+            dialog,
+            WATCH_CONSENT_TEXT,
+            name=f"{PRODUCT_NAME} consent details",
+            min_lines=6,
+            min_chars=60,
         )
-        self.details.SetName(f"{PRODUCT_NAME} consent details")
         self.details.SetHelpText("What agreeing below means. Read it before you check the box.")
-        root.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self.details, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         self.consent = wx.CheckBox(
             dialog,

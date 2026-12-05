@@ -30,6 +30,7 @@ from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_view import pull_diff_file_label, render_pull_file_diff
 from quill.ui.github_pr_diff_comments import GitHubPullDiffCommentsMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -76,8 +77,6 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
             title=f"PR #{diff.number} diff: {diff.title}"[:120],
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 680, 480))
-        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -97,27 +96,29 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
         root.Add(self._files, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         root.Add(wx.StaticText(panel, label="Differences"), 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
+        self._detail = reading_field(
+            panel,
+            name="Differences for the selected file, spoken the Compare Documents way",
+            min_lines=14,
+            rich=True,
         )
         self._detail.SetHelpText(
             "The differences of the selected file, read-only. Arrow through it line by line; "
             "F8 and Shift+F8 move to the next and previous difference and say which one it is."
         )
-        self._detail.SetName("Differences for the selected file, spoken the Compare Documents way")
         # F8 / Shift+F8: difference by difference, as in Compare (FUX-12).
         bind_change_walk(self._detail, self._announce)
-        root.Add(self._detail, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT, border=8)
 
         root.Add(wx.StaticText(panel, label="Selected review hunk"), 0, wx.LEFT | wx.TOP, 8)
-        self._hunk = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
-        )
-        self._hunk.SetName(
-            "Exact changed line and surrounding hunk for the selected review comment"
+        self._hunk = reading_field(
+            panel,
+            name="Exact changed line and surrounding hunk for the selected review comment",
+            min_lines=10,
+            rich=True,
         )
         self._hunk.SetHelpText("Read the changed line and its surrounding patch context.")
-        root.Add(self._hunk, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._hunk, flag=wx.LEFT | wx.RIGHT, border=8)
         self._build_line_controls(panel, root)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -141,7 +142,8 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
         self._files.Bind(wx.EVT_LISTBOX, self._on_select)
         self._explain_btn.Bind(wx.EVT_BUTTON, self._explain_selected_change)
 

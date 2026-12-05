@@ -10,7 +10,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from quill.ui.dpi import dip_size
 from quill.ui.lineups.host import LineupsHost
 
 
@@ -93,28 +92,25 @@ def show_why(host: LineupsHost, parent: Any, text: str) -> None:
     """Why Is This Here: a read-only sentence to arrow through, closed with Escape or OK."""
     import wx
 
+    from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
+
     title = WHY_TITLE
     dialog = wx.Dialog(
         parent, title="Why Is This Here", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
     )
     sizer = wx.BoxSizer(wx.VERTICAL)
     sizer.Add(wx.StaticText(dialog, label="&Reason:"), 0, wx.LEFT | wx.TOP, 10)
-    box = wx.TextCtrl(
-        dialog,
-        value=text,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        size=dip_size(dialog, 520, 160),
-    )
-    box.SetName(title)
+    box = reading_field(dialog, text, name=title, rich=True)
     box.SetHelpText("Read with the arrow keys. OK or Escape closes.")
-    sizer.Add(box, 1, wx.EXPAND | wx.ALL, 10)
+    add_reading_field(sizer, box, border=10)
     buttons = wx.StdDialogButtonSizer()
     ok = wx.Button(dialog, wx.ID_OK, "OK")
     ok.SetHelpText("Close.")
     buttons.AddButton(ok)
     buttons.Realize()
     sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
-    dialog.SetSizerAndFit(sizer)
+    dialog.SetSizer(sizer)
+    size_window_for_reading(dialog)
     from quill.ui import dialog_contract
 
     dialog_contract.apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)

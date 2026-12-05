@@ -18,6 +18,7 @@ from quill.ui.dpi import dip, dip_size
 from quill.ui.notes_reader import NotesReader
 from quill.ui.podcasts.now_playing_info import bind_info_field
 from quill.ui.podcasts.now_playing_time import slider_value_words
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.slider_keys import bind_up_means_more
 from quill.ui.time_slider_accessible import speak_time_value
 
@@ -49,8 +50,7 @@ def build_controls(self: Any, host: Any) -> None:
 
     # -- the "Now playing" field (plan Phase 2) ---------------------------
     info_caption = wx.StaticText(panel, label="Now playin&g:")  # names the field
-    self._info = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-    self._info.SetMinSize(dip_size(self._info, -1, 110))
+    self._info = reading_field(panel, name="Now playing", min_lines=6, min_chars=60)
     self._info.SetHelpText(
         "Everything about what is playing, one fact a line: the episode, the "
         "chapter, the position and how far through, speed and volume, and where "
@@ -58,7 +58,7 @@ def build_controls(self: Any, host: Any) -> None:
         "while you are in it."
     )
     root.Add(info_caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    root.Add(self._info, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+    add_reading_field(root, self._info, flag=wx.LEFT | wx.RIGHT, border=8)
     bind_info_field(self)
 
     # -- position -------------------------------------------------------

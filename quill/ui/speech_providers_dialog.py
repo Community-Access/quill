@@ -52,6 +52,7 @@ from quill.ui.dialog_contract import (
     show_message_box,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["SpeechProvidersDialog", "about_provider"]
 
@@ -122,15 +123,13 @@ class SpeechProvidersDialog(wx.Dialog):
         outer.Add(self.providers, 1, wx.EXPAND | wx.ALL, _PAD)
 
         about_label = wx.StaticText(self, label="Abo&ut this provider:")
-        self.about = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, -1, 110)
-        )
+        self.about = reading_field(self, name="About this provider", min_lines=10)
         self.about.SetHelpText(
             "What the chosen provider is, whether it gives words while you speak, "
             "whether it learns your words, where your speech goes, and its usage page."
         )
         outer.Add(about_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        outer.Add(self.about, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(outer, self.about, border=_PAD)
 
         # The fields live in a panel of their own, rebuilt per provider, so Tab
         # still reaches them between the description and the buttons.

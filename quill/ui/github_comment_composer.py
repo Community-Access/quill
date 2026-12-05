@@ -34,6 +34,7 @@ from quill.core.github import comment_compose as cc
 from quill.ui.cancel_prompts import confirm_discard
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["CommentComposer", "compose_comment", "compose_with_provider", "thread_background"]
@@ -121,14 +122,13 @@ class CommentComposer(wx.Dialog):
         sizer.Add(self.check, 0, wx.ALL, 8)
 
         sizer.Add(wx.StaticText(self, label="Pre&view:"), 0, wx.LEFT | wx.RIGHT, 8)
-        self.preview_box = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.preview_box.SetMinSize(dip_size(self, 520, 120))
+        self.preview_box = reading_field(self, name="Preview", min_lines=10)
         self.preview_box.SetHelpText(
             "The comment as GitHub will show it, one line each, saying what every line "
             "is. Press Preview again after a change."
         )
         set_spoken_name(self.preview_box, "Preview")
-        sizer.Add(self.preview_box, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(sizer, self.preview_box, border=8)
 
         buttons = wx.StdDialogButtonSizer()
         post = wx.Button(self, wx.ID_OK, ok_label)

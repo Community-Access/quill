@@ -24,6 +24,7 @@ from quill.ui.github_pr_review_merge import GitHubPullReviewMergeMixin
 from quill.ui.github_pr_review_policy import GitHubPullReviewPolicyMixin
 from quill.ui.github_pr_review_render import GitHubPullReviewRenderMixin
 from quill.ui.github_pr_review_viewed import GitHubPullReviewViewedMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -129,9 +130,8 @@ class GitHubPullReviewDialog(
 
         detail_splitter = wx.SplitterWindow(outer_splitter, style=wx.SP_3D)
         detail_splitter.SetName("Thread detail and review summary")
-        self._thread_detail = wx.TextCtrl(
-            detail_splitter,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
+        self._thread_detail = reading_field(
+            detail_splitter, name="Selected review thread, including all replies", min_lines=10
         )
         set_spoken_name(self._thread_detail, "Selected review thread, including all replies")
         self._thread_detail.SetHelpText(
@@ -151,13 +151,14 @@ class GitHubPullReviewDialog(
             "merge-queue status, and the pull request head revision."
         )
         side_sizer.Add(self._policy_btn, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
-        self._summary = wx.TextCtrl(
+        self._summary = reading_field(
             side_panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
+            name="Pull request review summary and merge readiness",
+            min_lines=10,
+            min_chars=40,
         )
-        self._summary.SetName("Pull request review summary and merge readiness")
         self._summary.SetHelpText("Copyable summary of the pull request's review and merge status.")
-        side_sizer.Add(self._summary, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        add_reading_field(side_sizer, self._summary, flag=wx.LEFT | wx.RIGHT, border=6)
         checks_label = wx.StaticText(side_panel, label="Checks")
         checks_label.SetName("Checks")
         checks_label.SetHelpText(

@@ -49,7 +49,7 @@ from quill.core.session_restore import (
     summarise,
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["SessionRestoreAnswer", "ask_session_restore"]
 
@@ -172,12 +172,7 @@ def ask_session_restore(
     # whole, if it happens to be announced at all.
     summary_label = wx.StaticText(dialog, label="What this woul&d do:")
     root.Add(summary_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-    summary = wx.TextCtrl(
-        dialog,
-        value="",
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-        size=dip_size(dialog, -1, 160),
-    )
+    summary = reading_field(dialog, name="What this would do", min_lines=10, wrap=False)
     summary.SetHelpText(
         "A read-only description of this whole window: every remembered "
         "document, whether its file is still there, and exactly what each "
@@ -185,8 +180,7 @@ def ask_session_restore(
         "rewritten every time you check or uncheck a row. Read it with the arrow "
         "keys; nothing here can be typed into or changed."
     )
-    set_accessible_name(summary, "What this would do")
-    root.Add(summary, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
+    add_reading_field(root, summary, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=_PAD)
 
     note = wx.StaticText(
         dialog,

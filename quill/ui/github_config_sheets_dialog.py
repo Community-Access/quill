@@ -41,6 +41,7 @@ from quill.core.github.dependabot_config import (
 )
 from quill.ui.github_authoring_form import Field, RowList, ask_fields
 from quill.ui.github_template_sheets_dialog import _Sheet
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["CodeownersDialog", "DependabotDialog", "entry_fields", "entry_from"]
 
@@ -192,12 +193,11 @@ class DependabotDialog(_Sheet):
             wx.LEFT | wx.RIGHT | wx.TOP,
             8,
         )
-        self.checks = wx.TextCtrl(self.dialog, value="", style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.checks.SetName("What Dependabot would say")
+        self.checks = reading_field(self.dialog, name="What Dependabot would say", min_lines=10)
         self.checks.SetHelpText(
             "Each reason Dependabot would refuse this file, or that it is fine."
         )
-        self.root.Add(self.checks, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(self.root, self.checks, flag=wx.LEFT | wx.RIGHT, border=8)
         note = wx.StaticText(self.dialog, label=self.unreadable or COMMENTS_NOTE)
         note.SetName("About this file")
         self.root.Add(note, 0, wx.EXPAND | wx.ALL, 8)
@@ -343,13 +343,12 @@ class CodeownersDialog(_Sheet):
         self.root.Add(
             wx.StaticText(self.dialog, label="Pro&blems found:"), 0, wx.LEFT | wx.RIGHT, 8
         )
-        self.findings = wx.TextCtrl(self.dialog, value="", style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.findings.SetName("Problems found")
+        self.findings = reading_field(self.dialog, name="Problems found", min_lines=10)
         self.findings.SetHelpText(
             "Rules GitHub would skip by their shape, the problems GitHub reports for the file "
             "on the default branch, and what Check Owners found."
         )
-        self.root.Add(self.findings, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(self.root, self.findings, border=8)
         self._github: list[str] = []
         self._owners: list[str] = []
         self.refresh(0)

@@ -42,6 +42,7 @@ from quill.core.sync.places_config import PlacesConfig, default_device_name
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 TITLE = "Carry My Place Between Machines"
@@ -194,15 +195,11 @@ class SyncPlacesDialog:
         )
         root.Add(shared, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
-        self._status = wx.TextCtrl(
-            self._dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-            size=dip_size(self._dialog, -1, 60),
+        self._status = reading_field(
+            self._dialog, config.describe(), name="What happened", min_lines=6, min_chars=60
         )
-        self._status.SetName("What happened")
         set_spoken_name(self._status, "What happened")
-        self._status.SetValue(config.describe())
-        root.Add(self._status, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._status, border=10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._sync_btn = wx.Button(self._dialog, label="S&ync Now")

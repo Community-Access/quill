@@ -39,7 +39,7 @@ from quill.core.windows_dictation.file_models import (
 )
 from quill.core.windows_dictation.speech_language import SPEECH_LANGUAGES
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["STOP_TRANSCRIBING", "TranscribeChoice", "TranscribeFileDialog", "job_for"]
 
@@ -195,10 +195,9 @@ class TranscribeFileDialog(wx.Dialog):
         )
         self.model.Bind(wx.EVT_CHOICE, self._on_model_choice)
         about_label = wx.StaticText(self, label="&About this model and this recording:")
-        self.about = wx.TextCtrl(
-            self, style=wx.TE_READONLY | wx.TE_MULTILINE, size=dip_size(self, -1, 90)
+        self.about = reading_field(
+            self, name="About this model and this recording", min_lines=6, min_chars=60
         )
-        self.about.SetName("About this model and this recording")
         self.about.SetHelpText(
             "What the chosen model is good for, how long the recording is, and about "
             "how long transcribing it should take on this computer."
@@ -206,7 +205,7 @@ class TranscribeFileDialog(wx.Dialog):
         root.Add(model_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.model, 0, wx.EXPAND | wx.ALL, _PAD)
         root.Add(about_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.about, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.about, border=_PAD)
         if sample_job is not None:  # FUX-11: hear the job before committing an hour to it
             from quill.ui.transcribe_first_minute import FirstMinute
 

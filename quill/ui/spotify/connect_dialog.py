@@ -82,7 +82,7 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
     import wx
 
     from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-    from quill.ui.dpi import dip_size
+    from quill.ui.read_only_text import add_reading_field, reading_field
 
     class SpotifyConnectDialog(wx.Dialog):
         """Collect a Spotify Client ID and run the sign-in, accessibly.
@@ -168,10 +168,7 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
             set_accessible_name(self._status, "Sign-in status")
             outer.Add(self._status, 0, wx.ALL, 8)
 
-            self._report = wx.TextCtrl(
-                self, value="", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-            )
-            set_accessible_name(self._report, "Spotify diagnostics")
+            self._report = reading_field(self, name="Spotify diagnostics", min_lines=10, rich=True)
             self._report.SetHelpText(
                 "What QUILL knows about your Spotify setup: the redirect address, "
                 "whether a Client ID is saved, whether you are signed in and with which "
@@ -179,9 +176,8 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
                 "attempt. It never shows a password or token. Copy it into an email to "
                 "support if you need help."
             )
-            self._report.SetMinSize(dip_size(self, 520, 160))
             self._report.Hide()
-            outer.Add(self._report, 1, wx.EXPAND | wx.ALL, 8)
+            add_reading_field(outer, self._report, border=8)
 
             tools = wx.BoxSizer(wx.HORIZONTAL)
             self._diagnose = wx.Button(self, label="Show &Diagnostics")

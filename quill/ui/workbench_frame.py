@@ -37,6 +37,7 @@ from quill.core.workbench.menus import MenuSpec
 from quill.core.workbench.properties import SheetSpec
 from quill.core.workbench.tree import NodeSpec, TreeSpec
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.workbench_frame_actions import WorkbenchActionsMixin
 from quill.ui.workbench_frame_commands import WorkbenchCommandsMixin
@@ -183,10 +184,9 @@ class WorkbenchFrame(
         )
         column.Add(self.list, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
         column.Add(wx.StaticText(right, label="&Details"), 0, wx.LEFT | wx.TOP, 4)
-        self.details = wx.TextCtrl(right, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-        self.details.SetName("Details")
+        self.details = reading_field(right, name="Details", min_lines=10)
         self.details.SetHelpText("The selected row in full, or what this view shows and needs.")
-        column.Add(self.details, 1, wx.EXPAND | wx.ALL, 4)
+        add_reading_field(column, self.details, border=4)
         right.SetSizer(column)
         splitter.SplitVertically(self.tree, right, self.frame.FromDIP(280))
         outer = wx.BoxSizer(wx.VERTICAL)

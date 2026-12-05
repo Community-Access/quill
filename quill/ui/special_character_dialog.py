@@ -42,6 +42,7 @@ import wx
 from quill.core import special_characters as catalogue
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.virtual_list import virtual_report_list
 
 __all__ = ["SpecialCharacterDialog", "choose_special_character"]
@@ -70,7 +71,6 @@ class SpecialCharacterDialog:
         self.dialog = wx.Dialog(
             parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 640, 460))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -123,15 +123,14 @@ class SpecialCharacterDialog:
         root.Add(body, 3, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
 
         detail_label = wx.StaticText(panel, label="&Description")
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
-        set_accessible_name(self._detail, "Description")
+        self._detail = reading_field(panel, name="Description", min_lines=10, rich=True)
         self._detail.SetHelpText(
             "Everything known about the character you are on: its name, its code point "
             "in hexadecimal and decimal, what kind of character it is, and a note for "
             "the ones that are easy to miss in a document."
         )
         root.Add(detail_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self._detail, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self._detail, border=_PAD)
 
         # A labelled read-only readout rather than an announcement: how many
         # rows there are is a fact the reader will not say on its own, and
@@ -160,8 +159,10 @@ class SpecialCharacterDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
-        self.dialog.SetSize(dip_size(self.dialog, 760, 560))
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the content needs
+        size = dip_size(self.dialog, 760, 560)
+        size.IncTo(self.dialog.GetMinSize())
+        self.dialog.SetSize(size)
 
         self._search.Bind(wx.EVT_TEXT, self._on_search)
         self._search.Bind(wx.EVT_TEXT_ENTER, self._on_search_enter)

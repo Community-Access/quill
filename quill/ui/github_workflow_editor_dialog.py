@@ -62,6 +62,7 @@ from quill.ui.github_workflow_parts import (
     step_fields,
     step_from,
 )
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["WorkflowEditorDialog"]
 
@@ -161,10 +162,9 @@ class WorkflowEditorDialog(_Sheet):
     def _readout(self, label: str, help_text: str) -> Any:
         wx = self._wx
         self.root.Add(wx.StaticText(self.dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        box = wx.TextCtrl(self.dialog, value="", style=wx.TE_MULTILINE | wx.TE_READONLY)
-        box.SetName(label.replace("&", "").rstrip(":"))
+        box = reading_field(self.dialog, name=label, min_lines=6, min_chars=60)
         box.SetHelpText(help_text)
-        self.root.Add(box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(self.root, box, flag=wx.LEFT | wx.RIGHT, border=8)
         return box
 
     def refresh(self, trigger: int = -1, job_index: int = -1) -> None:

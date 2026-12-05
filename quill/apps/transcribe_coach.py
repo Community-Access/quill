@@ -25,6 +25,7 @@ import wx
 
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["ProfileDialog", "TranscribeCoachMixin"]
 
@@ -51,7 +52,9 @@ class ProfileDialog(wx.Dialog):
             "punctuation, and how headings, bold and italic are written."
         )
         about_label = wx.StaticText(self, label="&What this profile does:")
-        self.about = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.about = reading_field(
+            self, name="What this profile does", min_lines=6, min_chars=60
+        )
         self.about.SetHelpText("What the profile you are on changes, in one sentence.")
         self.lock = wx.CheckBox(self, label="&Lock the profile so it cannot be switched by voice")
         self.lock.SetHelpText(
@@ -69,10 +72,10 @@ class ProfileDialog(wx.Dialog):
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.list, 1, wx.EXPAND | wx.ALL, _PAD)
         root.Add(about_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(self.about, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.about, border=_PAD)
         root.Add(self.lock, 0, wx.ALL, _PAD)
         root.Add(buttons, 0, wx.ALL, _PAD)
-        self.SetSizer(root)
+        self.SetSizerAndFit(root)
         self.SetSize(dip_size(self, 520, 420))
         apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         bind_close_button(self, cancel, modeless=False)

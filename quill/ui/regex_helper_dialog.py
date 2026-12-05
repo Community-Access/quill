@@ -25,6 +25,7 @@ from quill.core.regex_helper.explain import explain_pattern
 from quill.core.regex_helper.runner import preview_replace, run_pattern
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _RESULT_LIMIT = 25
 
@@ -82,7 +83,6 @@ def open_regex_helper(controller: Any) -> None:
         title="Regular Expression Helper",
         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
     )
-    dialog.SetSize(dip_size(dialog, 900, 680))
     root = wx.BoxSizer(wx.VERTICAL)
 
     intro = wx.StaticText(
@@ -121,10 +121,10 @@ def open_regex_helper(controller: Any) -> None:
     right.Add(pattern_ctrl, 0, wx.EXPAND | wx.BOTTOM, 8)
 
     right.Add(wx.StaticText(dialog, label="&What this pattern means"), 0, wx.BOTTOM, 4)
-    explanation_ctrl = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-    set_accessible_name(explanation_ctrl, "What this pattern means")
-    explanation_ctrl.SetMinSize(dip_size(explanation_ctrl, 520, 110))
-    right.Add(explanation_ctrl, 0, wx.EXPAND | wx.BOTTOM, 8)
+    explanation_ctrl = reading_field(
+        dialog, name="What this pattern means", min_lines=8, min_chars=60
+    )
+    add_reading_field(right, explanation_ctrl, flag=wx.BOTTOM, border=8)
 
     right.Add(wx.StaticText(dialog, label="&Sample text"), 0, wx.BOTTOM, 4)
     default_sample = (
@@ -136,10 +136,8 @@ def open_regex_helper(controller: Any) -> None:
     right.Add(sample_ctrl, 1, wx.EXPAND | wx.BOTTOM, 8)
 
     right.Add(wx.StaticText(dialog, label="Preview res&ults"), 0, wx.BOTTOM, 4)
-    results_ctrl = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-    set_accessible_name(results_ctrl, "Preview results")
-    results_ctrl.SetMinSize(dip_size(results_ctrl, 520, 150))
-    right.Add(results_ctrl, 1, wx.EXPAND)
+    results_ctrl = reading_field(dialog, name="Preview results", min_lines=10, min_chars=60)
+    add_reading_field(right, results_ctrl, flag=0)
 
     content.Add(right, 1, wx.EXPAND | wx.ALL, 10)
     root.Add(content, 1, wx.EXPAND)
@@ -156,7 +154,10 @@ def open_regex_helper(controller: Any) -> None:
     button_row.Add(close_btn, 0)
     root.Add(button_row, 0, wx.EXPAND | wx.ALL, 10)
 
-    dialog.SetSizer(root)
+    dialog.SetSizerAndFit(root)  # the minimum is what the content needs
+    size = dip_size(dialog, 900, 680)
+    size.IncTo(dialog.GetMinSize())
+    dialog.SetSize(size)
     apply_modal_ids(dialog, affirmative_id=wx.ID_CLOSE, escape_id=wx.ID_CLOSE)
 
     state: dict[str, RegexRecipe | None] = {"recipe": None}

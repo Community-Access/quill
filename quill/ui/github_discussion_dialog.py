@@ -29,6 +29,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from quill.core.github.items_provider import GitHubItemsProvider
@@ -81,8 +82,6 @@ class GitHubDiscussionDialog:
             title=f"Discussion #{number}: {repo}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 640, 480))
-        self.dialog.SetSize(dip_size(self.dialog, 820, 620))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         list_label = wx.StaticText(panel, label="&Thread")
@@ -98,10 +97,9 @@ class GitHubDiscussionDialog:
         detail_label = wx.StaticText(panel, label="Te&xt")
         detail_label.SetHelpText("The selected row in full.")
         root.Add(detail_label, 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-        self._detail.SetName("Selected discussion text")
+        self._detail = reading_field(panel, name="Selected discussion text", min_lines=10)
         self._detail.SetHelpText("Read-only. Polls read as one option to a line, with votes.")
-        root.Add(self._detail, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="Loading the discussion...")
         self._status.SetName("Discussion status")
         self._status.SetHelpText("Says what is loading, what changed, or why it failed.")
@@ -136,7 +134,8 @@ class GitHubDiscussionDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 820, 620))
         self._list.Bind(wx.EVT_LISTBOX, lambda _event: self._on_select())
         apply_listbox_activation(self._list, lambda _event: self._detail.SetFocus())
         self._reply_btn.Bind(wx.EVT_BUTTON, lambda _event: self._reply())

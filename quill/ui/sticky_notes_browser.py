@@ -16,6 +16,7 @@ from collections.abc import Callable
 from quill.core.sticky_notes import StickyNote, load_sticky_notes
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 def filter_notes(notes: list[StickyNote], query: str) -> list[StickyNote]:
@@ -51,7 +52,6 @@ class StickyNotesBrowserDialog:
             title="Sticky Notes Browser",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 640, 480))
         root = wx.BoxSizer(wx.VERTICAL)
 
         search_label = wx.StaticText(self.dialog, label="&Search notes:")
@@ -68,12 +68,10 @@ class StickyNotesBrowserDialog:
 
         preview_label = wx.StaticText(self.dialog, label="Note &preview:")
         root.Add(preview_label, 0, wx.LEFT | wx.RIGHT, 8)
-        self._preview = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP
+        self._preview = reading_field(
+            self.dialog, name="Selected note's full text, read-only", min_lines=10, wrap=False
         )
-        set_accessible_name(self._preview, "Selected note's full text, read-only")
-        self._preview.SetMinSize(dip_size(self._preview, -1, 140))
-        root.Add(self._preview, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._preview, border=8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._edit_btn = wx.Button(self.dialog, label="&Edit...")
@@ -84,7 +82,10 @@ class StickyNotesBrowserDialog:
         buttons.Add(close_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the content needs
+        size = dip_size(self.dialog, 640, 480)
+        size.IncTo(self.dialog.GetMinSize())
+        self.dialog.SetSize(size)
 
         self._search.Bind(wx.EVT_TEXT, lambda _e: self._reload())
         self._search.Bind(wx.EVT_KEY_DOWN, self._on_search_key)

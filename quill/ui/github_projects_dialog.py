@@ -22,6 +22,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.github_projects_dialog_actions import GitHubProjectsActionsMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -57,8 +58,6 @@ class GitHubProjectsDialog(GitHubProjectsActionsMixin):
             title="GitHub Projects and Dependencies",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 760, 520))
-        self.dialog.SetSize(dip_size(self.dialog, 900, 700))
         root = wx.BoxSizer(wx.VERTICAL)
 
         repo_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -105,13 +104,11 @@ class GitHubProjectsDialog(GitHubProjectsActionsMixin):
             wx.LEFT | wx.TOP,
             8,
         )
-        self._details = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
+        self._details = reading_field(
+            self.dialog, name="Selected project item fields, blockers, and sub-issues", min_lines=10
         )
         self._details.SetHelpText("The selected item in full, read-only.")
-        self._details.SetName("Selected project item fields, blockers, and sub-issues")
-        root.Add(self._details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._details, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(
             self.dialog, label="Choose a repository and load its Projects."
         )
@@ -136,7 +133,8 @@ class GitHubProjectsDialog(GitHubProjectsActionsMixin):
         actions.AddStretchSpacer()
         actions.Add(close_btn)
         root.Add(actions, 0, wx.EXPAND | wx.ALL, 8)
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 900, 700))
 
         self._repo.Bind(wx.EVT_TEXT_ENTER, self._load_projects)
         self._load_btn.Bind(wx.EVT_BUTTON, self._load_projects)

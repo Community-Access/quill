@@ -29,6 +29,7 @@ from typing import Any
 from quill.core.podcasts.pick_list import MANUAL, PickList
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +110,6 @@ class _CataloguePicker:
         self.dialog = wx.Dialog(
             self._host.frame, title=self._title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetSize(dip_size(self.dialog, 900, 620))
         root = wx.BoxSizer(wx.VERTICAL)
 
         intro = wx.StaticText(self.dialog, label=self._heading)
@@ -122,7 +122,8 @@ class _CataloguePicker:
         root.Add(columns, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         root.Add(self._buttons(), 0, wx.EXPAND | wx.ALL, 8)
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the fields' minimum wins over the size below
+        self.dialog.SetSize(dip_size(self.dialog, 900, 620))
         # In show(), not in _buttons(): the dialog-hardening gate reads the
         # scope that CONSTRUCTS the dialog, and a contract wired one call away
         # is a contract it cannot see.
@@ -155,20 +156,14 @@ class _CataloguePicker:
         # reason somebody can choose, and static text cannot be tabbed to,
         # arrowed through, or re-read a word at a time (the same reason the ACB
         # schedule's summary line is a field).
-        char_w, char_h = self.dialog.GetTextExtent("M")
-        self._description = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_READONLY | wx.TE_MULTILINE | wx.TE_WORDWRAP,
-            size=(char_w * 40, char_h * 5),
-        )
         _desc_help = (
             "What the highlighted item is, in the publisher's own words. It is "
             "read-only -- you can tab to it and arrow through it a word at a "
             "time, but not change it."
         )
-        self._description.SetName(_desc_help)
+        self._description = reading_field(self.dialog, name=_desc_help, min_lines=10)
         self._description.SetHelpText(_desc_help)
-        box.Add(self._description, 0, wx.EXPAND)
+        add_reading_field(box, self._description, flag=0)
         return box
 
     def _transfer_column(self) -> Any:

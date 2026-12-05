@@ -68,6 +68,8 @@ class CaptionsWindow:
     ) -> None:
         import wx
 
+        from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
+
         self._wx = wx
         self._cues = list(cues)
         self._position_ms = position_ms
@@ -89,14 +91,11 @@ class CaptionsWindow:
             heading = "&Captions (automatic -- machine-generated, so expect mistakes)"
         root.Add(wx.StaticText(self._frame, label=heading), 0, wx.LEFT | wx.TOP, 8)
 
-        self._text = wx.TextCtrl(
-            self._frame,
-            value=WAITING,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
         named = f"Captions for {title}" if title else "Captions"
-        self._text.SetName(
-            f"{named}, newest last. Arrow up to re-read; turn off Follow Playback to hold still"
+        self._text = reading_field(
+            self._frame,
+            WAITING,
+            name=f"{named}, newest last. Arrow up to re-read; turn off Follow Playback to hold still",
         )
         self._text.SetHelpText(
             "The captions for what is playing, as they are spoken. It never "
@@ -104,7 +103,7 @@ class CaptionsWindow:
             "with a greater-than sign is the one being spoken now. Escape closes."
         )
         self._apply_size(size_percent)
-        root.Add(self._text, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._text, border=8)
 
         self._follow = wx.CheckBox(self._frame, label="&Follow playback")
         self._follow.SetValue(True)
@@ -115,6 +114,7 @@ class CaptionsWindow:
         root.Add(self._follow, 0, wx.LEFT | wx.BOTTOM, 8)
 
         self._frame.SetSizer(root)
+        size_window_for_reading(self._frame)
         self._frame.Bind(wx.EVT_CLOSE, self._on_close)
         self._frame.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
 
@@ -142,6 +142,9 @@ class CaptionsWindow:
             self._text.SetFont(font)
         except Exception:  # noqa: BLE001 - a font is never worth a failed window
             return
+        from quill.ui.read_only_text import reading_min_size
+
+        self._text.SetMinSize(reading_min_size(self._text))  # measured in the new font
 
     def show(self) -> None:
         """Show the window and start following, without taking focus.

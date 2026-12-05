@@ -23,7 +23,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["FeedPreviewDialog"]
 
@@ -55,7 +55,6 @@ class FeedPreviewDialog:
             title=f"Preview -- {title}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 520))
         root = wx.BoxSizer(wx.VERTICAL)
 
         publisher = str(getattr(feed, "author", "") or getattr(feed, "publisher", "") or "")
@@ -69,13 +68,13 @@ class FeedPreviewDialog:
         root.Add(
             wx.StaticText(self.dialog, label="&About this podcast:"), 0, wx.LEFT | wx.RIGHT, 10
         )
-        self._description = wx.TextCtrl(
+        self._description = reading_field(
             self.dialog,
-            value=_plain_text(str(getattr(feed, "description", "") or "No description.")),
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
+            _plain_text(str(getattr(feed, "description", "") or "No description.")),
+            name="The podcast's own description",
+            min_lines=10,
         )
-        self._description.SetName("The podcast's own description")
-        root.Add(self._description, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._description, border=10)
 
         root.Add(wx.StaticText(self.dialog, label="&Recent episodes:"), 0, wx.LEFT | wx.RIGHT, 10)
         self._episodes = wx.ListBox(
@@ -90,15 +89,14 @@ class FeedPreviewDialog:
             wx.StaticText(self.dialog, label="Episode &description:"), 0, wx.LEFT | wx.RIGHT, 10
         )
         self._episode_rows = episodes[:PREVIEW_EPISODES]
-        self._episode_description = wx.TextCtrl(
-            self.dialog, value="", style=wx.TE_MULTILINE | wx.TE_READONLY
+        self._episode_description = reading_field(
+            self.dialog, name="The selected episode's description", min_lines=10
         )
-        self._episode_description.SetName("The selected episode's description")
         self._episode_description.SetHelpText(
             "What the episode selected in Recent episodes is about, in the "
             "publisher's own words. Choose another episode to read its description."
         )
-        root.Add(self._episode_description, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._episode_description, border=10)
         self._episodes.Bind(wx.EVT_LISTBOX, lambda _e: self._show_episode_description())
         if self._episode_rows:
             self._episodes.SetSelection(0)
@@ -112,7 +110,7 @@ class FeedPreviewDialog:
         buttons.Add(close_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)
         subscribe_btn.Bind(wx.EVT_BUTTON, self._on_subscribe)
         # A wx.Dialog answers ID_CANCEL for free, but this surface can be shown
         # modelessly by a caller that has one, and a Close that does nothing is

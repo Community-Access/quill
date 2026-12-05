@@ -20,6 +20,7 @@ from quill.core.watch_profiles import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.scribe_watch_profile import ACTION_ID as SCRIBE
 from quill.ui.scribe_watch_profile import ScribeProfileControls
 from quill.ui.spin_value import spin_value
@@ -332,13 +333,14 @@ class WatchProfileDialogMixin:
             # The details first, in a field Tab reaches, then the box that agrees
             # to them: a StaticText after the box was never read (review 2026-11-21).
             root.Add(wx.StaticText(dialog, label="AI consent details:"), 0, wx.LEFT | wx.RIGHT, 8)
-            consent_text = wx.TextCtrl(
+            consent_text = reading_field(
                 dialog,
                 value=self._watch_ai_consent_detail(),
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
+                name="AI consent details",
+                min_lines=6,
+                min_chars=60,
             )
-            consent_text.SetName("AI consent details")
-            root.Add(consent_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            add_reading_field(root, consent_text, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
             consent = wx.CheckBox(
                 dialog,
                 label="I consent to send this folder's files to the AI model",

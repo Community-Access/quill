@@ -25,6 +25,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["FileRun", "GitHubFileRunsDialog"]
 
@@ -67,8 +68,6 @@ class GitHubFileRunsDialog:
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 600, 440))
-        self.dialog.SetSize(dip_size(self.dialog, 780, 580))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         list_label = wx.StaticText(panel, label=f"&{noun.capitalize()}")
@@ -84,10 +83,9 @@ class GitHubFileRunsDialog:
         detail_label = wx.StaticText(panel, label="&Details")
         detail_label.SetHelpText("Everything known about the selected row.")
         root.Add(detail_label, 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-        self._detail.SetName("Selected row details")
+        self._detail = reading_field(panel, name="Selected row details", min_lines=10)
         self._detail.SetHelpText("Read-only. The commit, its author and date, and its address.")
-        root.Add(self._detail, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="Loading...")
         self._status.SetName(f"{title} status")
         self._status.SetHelpText("Says whether the list is loading, ready, or failed to load.")
@@ -110,7 +108,8 @@ class GitHubFileRunsDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 780, 580))
         self._list.Bind(wx.EVT_LISTBOX, self._on_select)
         apply_listbox_activation(self._list, lambda _event: self._open_commit())
         self._open_btn.Bind(wx.EVT_BUTTON, lambda _event: self._open_commit())

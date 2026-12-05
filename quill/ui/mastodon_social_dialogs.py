@@ -18,6 +18,7 @@ from typing import Any
 from quill.core.mastodon.social import Account, MastodonList, Relationship, Status
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class MastodonProfileDialog:
@@ -54,7 +55,6 @@ class MastodonProfileDialog:
             title=f"Profile: {account.label}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 520, 460))
         root = wx.BoxSizer(wx.VERTICAL)
 
         name = wx.StaticText(self.dialog, label=account.label)
@@ -70,14 +70,10 @@ class MastodonProfileDialog:
         # announced once, all at once, and cannot be reviewed.
         if account.note:
             root.Add(wx.StaticText(self.dialog, label="&Bio:"), 0, wx.LEFT, 12)
-            bio = wx.TextCtrl(
-                self.dialog,
-                value=account.note,
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
+            bio = reading_field(
+                self.dialog, account.note, name=f"Bio of {account.label}", min_lines=10
             )
-            bio.SetName("Bio")
-            set_accessible_name(bio, f"Bio of {account.label}")
-            root.Add(bio, 1, wx.EXPAND | wx.ALL, 12)
+            add_reading_field(root, bio, border=12)
 
         self._follow_btn = wx.Button(self.dialog, label=self._follow_label())
         set_accessible_name(self._follow_btn, self._follow_label())
@@ -108,7 +104,10 @@ class MastodonProfileDialog:
         buttons.Realize()
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the content needs
+        size = dip_size(self.dialog, 520, 460)
+        size.IncTo(self.dialog.GetMinSize())
+        self.dialog.SetSize(size)
         self._follow_btn.SetFocus()
 
     def _follow_label(self) -> str:

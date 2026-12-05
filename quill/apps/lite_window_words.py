@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.lite import spelling as spelling_mod
-from quill.ui.dpi import dip_size
 
 
 class DocumentWordsMixin:
@@ -77,22 +76,18 @@ def show_dictionary_status(parent: Any, lines: list[str], announce: Any) -> None
     import wx
 
     from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+    from quill.ui.read_only_text import add_reading_field, reading_field
 
     dialog = wx.Dialog(parent, title="Dictionary Status")
     root = wx.BoxSizer(wx.VERTICAL)
     caption = wx.StaticText(dialog, label="&Status:")
-    field = wx.TextCtrl(
-        dialog,
-        value="\n".join(lines),
-        size=dip_size(dialog, 560, 220),
-        style=wx.TE_MULTILINE | wx.TE_READONLY,
-    )
+    field = reading_field(dialog, "\n".join(lines), name="Status")
     field.SetHelpText(
         "How many words each dictionary holds and where each file is. Read only; "
         "arrow through it, and copy any line you need."
     )
     root.Add(caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    root.Add(field, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(root, field, border=8)
     close = wx.Button(dialog, wx.ID_CLOSE, label="Close")
     close.SetHelpText("Closes this window.")
     row = wx.BoxSizer(wx.HORIZONTAL)

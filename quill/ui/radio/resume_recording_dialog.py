@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
-from quill.ui.dpi import dip
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class ResumeRecordingDialog:
@@ -155,14 +155,14 @@ class ResumeRecordingsBatchDialog:
         intro.Wrap(420)
         root.Add(intro, 0, wx.EXPAND | wx.ALL, 10)
 
-        listing = wx.TextCtrl(
+        listing = reading_field(
             self.dialog,
-            value="\n".join(lines),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+            "\n".join(lines),
+            name="Interrupted recordings; review with the arrow keys",
+            min_lines=10,
+            wrap=False,
         )
-        listing.SetName("Interrupted recordings; review with the arrow keys")
-        listing.SetMinSize((dip(listing, 420), min(200, 24 * max(1, count) + 16)))
-        root.Add(listing, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        add_reading_field(root, listing, flag=wx.LEFT | wx.RIGHT, border=10)
 
         prompt = wx.StaticText(
             self.dialog,

@@ -47,6 +47,7 @@ from quill.core.support_message import SUPPORT_EMAIL
 from quill.core.transcribe.settings import TranscribeSettings, load_settings, take_from_inkwell
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _TITLE = "QUILL Transcribe"
 _VERSION = "1.0.0"
@@ -229,25 +230,23 @@ class QuillTranscribeFrame(
         root.Add(row, 0, wx.LEFT | wx.RIGHT, _PAD)
 
         setup_label = wx.StaticText(panel, label="Model and m&icrophone:")
-        self._setup_text = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self._setup_text.SetName("Model and microphone")
+        self._setup_text = reading_field(panel, name="Model and microphone", min_lines=10)
         self._setup_text.SetHelpText(
             "The speech model, microphone, dictation profile and start and stop key "
             "dictation uses now. "
             "The model you chose is the one that runs; it never changes on its own."
         )
         root.Add(setup_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self._setup_text, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self._setup_text, border=_PAD)
 
         next_label = wx.StaticText(panel, label="What happens &next:")
-        self._next_text = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self._next_text.SetName("What happens next")
+        self._next_text = reading_field(panel, name="What happens next", min_lines=12)
         self._next_text.SetHelpText(
             "What starting dictation will do, why it paused or could not start, and "
             "the last thing it said."
         )
         root.Add(next_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(self._next_text, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self._next_text, border=_PAD)
 
         # The AI line (codex.md decision 19): what Which AI Am I Using says,
         # shortened. No access key: this window has none left that is not

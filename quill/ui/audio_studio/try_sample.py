@@ -48,7 +48,7 @@ from quill.ui.audio_studio.run_setup import (
     shaping_settings,
     synthesis_spec,
 )
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
@@ -246,13 +246,7 @@ class SampleControls:
             "and how large it will be. Nothing is saved beside your documents. "
             "Press again to stop a sample being made or playing, or to hear it again."
         )
-        self.result = wx.TextCtrl(
-            page,
-            value=NO_SAMPLE_YET,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-            name="audio_studio.sample_result",
-        )
-        self.result.SetMinSize(dip_size(self.result, -1, 110))
+        self.result = reading_field(page, NO_SAMPLE_YET, name=_("Sample result"), min_lines=10)
         set_spoken_name(self.result, _("Sample result"))
         self.result.SetHelpText(
             "What the last sample made, what it measured on this computer, what "
@@ -260,7 +254,7 @@ class SampleControls:
             "out of date when a setting changed after the sample was made."
         )
         sizer.Add(self.button, 0, wx.LEFT | wx.TOP, 12)
-        sizer.Add(self.result, 0, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(sizer, self.result, border=12)
         self.button.Bind(wx.EVT_BUTTON, lambda _e: self.press())
         page.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
         self._req: BatchSpeechRequest | None = None

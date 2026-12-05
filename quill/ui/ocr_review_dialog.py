@@ -14,8 +14,8 @@ Focus returns to the editor on close, meeting the A11Y-4 dialog contract.
 
 from __future__ import annotations
 
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
-from quill.ui.dpi import dip_size
+from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 class OcrReviewDialog:
@@ -55,7 +55,6 @@ class OcrReviewDialog:
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetSize(dip_size(self.dialog, 820, 640))
         self.dialog.SetName(title)
 
         panel = wx.Panel(self.dialog)
@@ -72,10 +71,8 @@ class OcrReviewDialog:
         label = wx.StaticText(panel, label="Recognized text")
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
-        self.text_ctrl = wx.TextCtrl(panel, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(self.text_ctrl, "Recognized text")
-        self.text_ctrl.SetMinSize(dip_size(self.text_ctrl, 760, 440))
-        root.Add(self.text_ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        self.text_ctrl = reading_field(panel, text, name="Recognized text")
+        add_reading_field(root, self.text_ctrl, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=10)
 
         # Button row using a standard dialog button sizer for platform-native,
         # screen-reader-friendly layout (A11Y-4). Buttons carry standard wx ids
@@ -101,6 +98,7 @@ class OcrReviewDialog:
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
         self.dialog.SetSizerAndFit(outer)
+        size_window_for_reading(self.dialog)
 
         # Set Insert as the affirmative (default) action, Discard as the escape action
         apply_modal_ids(self.dialog, affirmative_id=self.ID_INSERT, escape_id=self.ID_DISCARD)

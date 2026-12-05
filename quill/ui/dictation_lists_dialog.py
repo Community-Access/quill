@@ -14,6 +14,7 @@ import wx
 
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = ["DictationCommandsDialog", "RecentPhrasesDialog"]
 
@@ -30,9 +31,7 @@ class DictationCommandsDialog(wx.Dialog):
         )
         root = wx.BoxSizer(wx.VERTICAL)
         label = wx.StaticText(self, label="&Commands:")
-        self.text = wx.TextCtrl(
-            self, value=body, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.text = reading_field(self, body, name="Commands", rich=True)
         self.text.SetHelpText(
             "Every phrase dictation acts on and what it does. Read with the arrow "
             "keys; Escape closes. The same list is in the user guide."
@@ -40,10 +39,10 @@ class DictationCommandsDialog(wx.Dialog):
         close = wx.Button(self, wx.ID_CANCEL, "Close")
         close.SetHelpText("Close this list.")
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.text, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.text, border=_PAD)
         root.Add(close, 0, wx.ALL, _PAD)
         self.SetSizer(root)
-        self.SetSize(dip_size(self, 640, 520))
+        size_window_for_reading(self)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
         bind_close_button(self, close, modeless=False)
         self.text.SetFocus()

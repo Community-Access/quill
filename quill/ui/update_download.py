@@ -30,9 +30,8 @@ import wx
 
 from quill.core.file_manager import reveal_command
 from quill.core.net import certificate_problem
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = [
@@ -244,21 +243,18 @@ def offer_install(
     dialog = wx.Dialog(
         parent, title="Update downloaded", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
     )
-    dialog.SetSize(dip_size(dialog, 500, 240))
     sizer = wx.BoxSizer(wx.VERTICAL)
-    body = wx.TextCtrl(
+    body = reading_field(
         dialog,
-        value=(
-            f"Update {version} downloaded.\n\n"
-            f"Saved to: {target}\n\n"
-            f"{action_line}Select 'Open folder' to find it."
-        ),
-        style=wx.TE_MULTILINE | wx.TE_READONLY,
-        name="update_body",
+        f"Update {version} downloaded.\n\n"
+        f"Saved to: {target}\n\n"
+        f"{action_line}Select 'Open folder' to find it.",
+        name="Update details, read-only",
+        min_lines=6,
+        min_chars=60,
     )
-    set_accessible_name(body, "Update details, read-only")
     set_spoken_name(body, "Update details")
-    sizer.Add(body, 1, wx.EXPAND | wx.ALL, 12)
+    add_reading_field(sizer, body, border=12)
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     buttons.AddStretchSpacer()
     close_btn = wx.Button(dialog, wx.ID_CANCEL, label="Close")
@@ -283,7 +279,7 @@ def offer_install(
     else:
         close_btn.SetDefault()
     sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
-    dialog.SetSizer(sizer)
+    dialog.SetSizerAndFit(sizer)
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
     dialog.CentreOnParent()
     result = show_modal_dialog(dialog, "Update downloaded")

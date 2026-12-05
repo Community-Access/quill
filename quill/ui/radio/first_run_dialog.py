@@ -54,6 +54,8 @@ class RadioFirstRunDialog:
     ) -> None:
         import wx
 
+        from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
+
         self._wx = wx
         self._state = state
         self._announce = announce or (lambda _m: None)
@@ -72,11 +74,10 @@ class RadioFirstRunDialog:
         self._heading = wx.StaticText(self._dialog, label="")
         root.Add(self._heading, 0, wx.ALL, 12)
 
-        self._body = wx.TextCtrl(
-            self._dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+        self._body = reading_field(
+            self._dialog, name="About Quill Radio; arrow through to read at your own pace"
         )
-        self._body.SetName("About Quill Radio; arrow through to read at your own pace")
-        root.Add(self._body, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        add_reading_field(root, self._body, flag=wx.LEFT | wx.RIGHT, border=12)
 
         self._tips_check = wx.CheckBox(self._dialog, label="Show me a &tip now and then")
         self._tips_check.SetName(
@@ -107,6 +108,7 @@ class RadioFirstRunDialog:
 
         self._dialog.SetSizer(root)
         self._dialog.SetMinSize(dip_size(self._dialog, 560, 400))
+        size_window_for_reading(self._dialog)
         apply_modal_ids(self._dialog, cancel_id=wx.ID_CANCEL)
 
         self._back_btn.Bind(wx.EVT_BUTTON, lambda _e: self.go(-1))

@@ -26,6 +26,7 @@ from quill.ui.accessible_group import GroupedRadioBox, describe_group
 from quill.ui.ai_setup_probe import _probe_provider
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 _STEP_WELCOME = 0
@@ -212,18 +213,12 @@ class AISetupWizard:
         StaticText does not allow, so all wizard prose uses this. ``grow`` lets the main
         block fill the step; secondary blocks (hints) get a height that fits the text.
         """
-        ctrl = wx.TextCtrl(
-            self._body,
-            value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
-        )
-        ctrl.SetName(name)
+        lines = 6 if grow else max(4, text.count("\n") + 3)
+        ctrl = reading_field(self._body, text, name=name, min_lines=lines, min_chars=60)
         set_spoken_name(ctrl, name)
         if grow:
-            self._body_sizer.Add(ctrl, 1, wx.EXPAND | wx.BOTTOM, 8)
-        else:
-            n_lines = text.count("\n") + 3
-            ctrl.SetMinSize(wx.Size(-1, ctrl.GetCharHeight() * n_lines + 14))
+            add_reading_field(self._body_sizer, ctrl, flag=wx.BOTTOM, border=8)
+        else:  # a hint keeps the height of its own text; the main block takes the room
             self._body_sizer.Add(ctrl, 0, wx.EXPAND | wx.BOTTOM, 8)
         return ctrl
 

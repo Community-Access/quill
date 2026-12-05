@@ -63,7 +63,7 @@ def test_show_about_quill_native_has_legal_tab() -> None:
     src = _info_pages_source()
     about_fn = _extract_function(src, "show_about_quill_native")
     assert 'notebook.AddPage(legal_panel, "Legal")' in about_fn
-    assert "about_legal_text" in about_fn
+    assert 'name="Independence and trademark notice"' in about_fn
     assert "independence_notice" in about_fn
 
 

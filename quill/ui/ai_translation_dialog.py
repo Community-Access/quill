@@ -22,7 +22,7 @@ from quill.core.ai.translation import (
 )
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 _DEFAULT_LIBRETRANSLATE_URL = "http://localhost:5000"
 
@@ -78,7 +78,6 @@ class AITranslationDialog:
             title=title,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 800, 620))
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -173,12 +172,10 @@ class AITranslationDialog:
         # Result text area
         result_label = wx.StaticText(self.dialog, label="Translation:")
         root.Add(result_label, 0, wx.LEFT | wx.RIGHT, 8)
-        self._result_text_ctrl = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
+        self._result_text_ctrl = reading_field(
+            self.dialog, name="Translation result", extra_style=wx.BORDER_SIMPLE
         )
-        self._result_text_ctrl.SetName("Translation result")
-        root.Add(self._result_text_ctrl, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._result_text_ctrl, border=8)
 
         # Detected source language label
         self._source_lang_label = wx.StaticText(self.dialog, label="")
@@ -205,6 +202,7 @@ class AITranslationDialog:
         root.Add(btn_row, 0, wx.ALL, 8)
 
         self.dialog.SetSizer(root)
+        size_window_for_reading(self.dialog)
         self._bind_events(lt_help_btn)
         self._wx.CallAfter(self._lang_choice.SetFocus)
 

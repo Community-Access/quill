@@ -25,6 +25,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from quill.core.settings import Settings
@@ -72,13 +73,8 @@ class VisionPromptManagerDialog:
         preview_label = wx.StaticText(panel, label="Prompt &text (read-only):")
         root.Add(preview_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
-        self._preview = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-            size=dip_size(panel, -1, 120),
-        )
-        self._preview.SetName("Prompt text preview")
-        root.Add(self._preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        self._preview = reading_field(panel, name="Prompt text preview", min_lines=10)
+        add_reading_field(root, self._preview, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=10)
 
         # Buttons row
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)

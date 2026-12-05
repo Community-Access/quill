@@ -23,6 +23,7 @@ import wx
 
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.wordpress_dialogs import ShowModal, _buttons, labelled_row
 from quill.ui.wordpress_item_dialogs import _check_group
 
@@ -134,10 +135,9 @@ class PreviewDialog(wx.Dialog):
             "Cancel sends nothing." + (careful if destructive else "")
         )
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.summary = wx.TextCtrl(self, value=summary, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.summary = reading_field(self, summary, name="Summary", min_lines=6, min_chars=60)
         self.summary.SetHelpText("The change in one or two sentences.")
-        self.summary.SetMinSize(dip_size(self, 460, 60))
-        labelled_row(sizer, self, "&Summary:", self.summary)
+        labelled_row(sizer, self, "&Summary:", self.summary, grow=True)
         self.lines = wx.ListBox(self, choices=list(lines) or ["Nothing to change."])
         self.lines.SetHelpText("One line for each thing the change creates, replaces or skips.")
         self.lines.SetMinSize(dip_size(self, 460, 220))

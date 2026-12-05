@@ -16,6 +16,7 @@ from datetime import datetime
 from typing import Any
 
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 __all__ = ["YearInReviewWindow", "open_year_in_review"]
 
@@ -53,7 +54,7 @@ class YearInReviewWindow:
         this_year = datetime.now().astimezone().year
         self._years = [this_year, this_year - 1]
 
-        self.frame = wx.Frame(parent, title=TITLE, size=dip_size(parent, 600, 560))
+        self.frame = wx.Frame(parent, title=TITLE)
         self.frame.SetMinSize(dip_size(self.frame, 560, 520))
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
@@ -78,13 +79,13 @@ class YearInReviewWindow:
         # order, so the "Year:" label belongs to the combo after it and this
         # field, carrying only a SetName, announced as a bare read-only "edit".
         report_label = wx.StaticText(panel, label="&Report:")
-        self._report = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self._report = reading_field(panel, name="Report", rich=True)
         self._report.SetHelpText(
             "Your year in listening, in sentences. Read-only -- arrow through it "
             "line by line, or Copy takes the whole thing."
         )
         root.Add(report_label, 0, wx.LEFT | wx.RIGHT, 10)
-        root.Add(self._report, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        add_reading_field(root, self._report, flag=wx.LEFT | wx.RIGHT, border=10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         copy_btn = wx.Button(panel, label="&Copy")
@@ -103,6 +104,7 @@ class YearInReviewWindow:
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
         panel.SetSizer(root)
+        size_window_for_reading(self.frame)
         self._year_choice.Bind(wx.EVT_CHOICE, lambda _e: self._refresh(speak=True))
         copy_btn.Bind(wx.EVT_BUTTON, lambda _e: self._copy())
         save_btn.Bind(wx.EVT_BUTTON, lambda _e: self._save())

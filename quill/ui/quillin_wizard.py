@@ -17,6 +17,7 @@ from quill.core.quillins.validation import validate_manifest
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 _ALL_MENU_PARENTS: list[str] = list(MENU_PARENTS)
 _QUILLINS_WIZARD_COMMAND = "tools.quillin_wizard"
@@ -283,13 +284,8 @@ def open_quillin_wizard(
     # -- JSON preview ---------------------------------------------------------
 
     body.Add(wx.StaticText(scrolled, label="JSON &preview:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    preview_ctrl = wx.TextCtrl(
-        scrolled,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
-        size=dip_size(scrolled, -1, 120),
-    )
-    preview_ctrl.SetName("JSON preview")
-    body.Add(preview_ctrl, 0, wx.ALL | wx.EXPAND, 8)
+    preview_ctrl = reading_field(scrolled, name="JSON preview", min_lines=10, wrap=False)
+    add_reading_field(body, preview_ctrl, border=8)
 
     scrolled.SetSizer(body)
 

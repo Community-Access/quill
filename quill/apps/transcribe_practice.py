@@ -38,6 +38,7 @@ from quill.core.transcribe.practice import SENTENCES
 from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dictation_review_frame import ReviewBoxDocument
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["TITLE", "PracticeDictationFrame", "PracticeFieldDocument"]
 
@@ -105,14 +106,13 @@ class PracticeDictationFrame(wx.Frame):
         root.Add(self.field, 1, wx.EXPAND | wx.ALL, _PAD)
 
         result_label = wx.StaticText(panel, label="Res&ult:")
-        self.result = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.result.SetName("Result")
+        self.result = reading_field(panel, name="Result", min_lines=10)
         self.result.SetHelpText(
             "The last recognition test: how many words were right, and any that "
             "were heard differently. It is said once when the test finishes."
         )
         root.Add(result_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(self.result, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.result, border=_PAD)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.start = self._button(
@@ -156,7 +156,9 @@ class PracticeDictationFrame(wx.Frame):
 
         self._start_or_stop = start_or_stop
         self._keys()
-        self.SetInitialSize(dip_size(self, 640, 480))
+        size = dip_size(self, 640, 480)
+        size.IncTo(self.ClientToWindowSize(panel.GetBestSize()))  # the fields' minimum wins
+        self.SetInitialSize(size)
         self.Centre()
 
     def _button(

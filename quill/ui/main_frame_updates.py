@@ -32,8 +32,8 @@ from quill.core.net import certificate_problem
 from quill.core.paths import app_data_dir
 from quill.core.settings import save_settings
 from quill.core.text_utils import strip_md_to_plain as _strip_md_to_plain
-from quill.ui.dpi import dip_size
 from quill.ui.main_frame_quiet_moment import QuietMomentMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -773,16 +773,12 @@ class UpdatesMixin(QuietMomentMixin):
         dialog = wx.Dialog(
             self.frame, title="Update downloaded", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        dialog.SetSize(dip_size(dialog, 500, 260))
         sizer = wx.BoxSizer(wx.VERTICAL)
-        body = wx.TextCtrl(
-            dialog,
-            value=plain,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL | wx.TE_RICH2,
-            name="update_body",
+        body = reading_field(
+            dialog, plain, name="Download details", min_lines=6, min_chars=60, urls=True
         )
         set_spoken_name(body, "Download details")
-        sizer.Add(body, 1, wx.EXPAND | wx.ALL, 12)
+        add_reading_field(sizer, body, border=12)
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
         btn_sizer.AddStretchSpacer()
         close_btn = wx.Button(dialog, wx.ID_CANCEL, label="Close")
@@ -809,7 +805,7 @@ class UpdatesMixin(QuietMomentMixin):
         else:
             close_btn.SetDefault()
         sizer.Add(btn_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
-        dialog.SetSizer(sizer)
+        dialog.SetSizerAndFit(sizer)
         affirmative = wx.ID_OK if (applyable or runnable or extractable) else wx.ID_OPEN
         apply_modal_ids(dialog, affirmative_id=affirmative, escape_id=wx.ID_CANCEL)
         wx.CallAfter(body.SetFocus)

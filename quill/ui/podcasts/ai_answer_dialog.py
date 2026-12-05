@@ -9,8 +9,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from quill.ui.dpi import dip_size
-
 __all__ = ["show_answer"]
 
 
@@ -18,16 +16,17 @@ def show_answer(host: Any, title: str, text: str) -> None:
     import wx
 
     from quill.ui.dialog_contract import apply_modal_ids
+    from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
     dialog = wx.Dialog(host.frame, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     root = wx.BoxSizer(wx.VERTICAL)
     root.Add(wx.StaticText(dialog, label="&Answer:"), 0, wx.LEFT | wx.TOP, 8)
-    field = wx.TextCtrl(dialog, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    field = reading_field(dialog, text, name="Answer")
     field.SetHelpText(
         "What the AI said. It is read only; arrow through it, or press Copy to "
         "take it to the clipboard. AI can be wrong, so check anything that matters."
     )
-    root.Add(field, 1, wx.EXPAND | wx.ALL, 8)
+    add_reading_field(root, field, border=8)
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     copy = wx.Button(dialog, label="&Copy")
     copy.SetHelpText("Puts the whole answer on the clipboard.")
@@ -38,7 +37,7 @@ def show_answer(host: Any, title: str, text: str) -> None:
     buttons.Add(close, 0)
     root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
     dialog.SetSizer(root)
-    dialog.SetSize(dip_size(dialog, 640, 420))
+    size_window_for_reading(dialog)
     apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
 
     def _copy(_event: Any) -> None:

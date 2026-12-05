@@ -33,6 +33,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = [
@@ -162,19 +163,22 @@ class AllowedCommandsDialog(wx.Dialog):
         self._allow = allow
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(sizer)
-        about = wx.TextCtrl(
+        about = reading_field(
             self,
-            value=(
+            (
                 f"Commands in {project} that run without asking. A line allows that "
                 "exact command, or any command that starts with it and a space: "
                 "pytest allows pytest -q tests. Commands QUILL warns about are never "
                 "allowed this way."
             ),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
+            name="About this list",  # no label before it
+            min_lines=6,
+            min_chars=60,
+            extra_style=wx.TE_NO_VSCROLL,
         )
-        set_spoken_name(about, "About this list")  # no label before it
+        set_spoken_name(about, "About this list")
         about.SetHelpText("What this list does, and what it never does.")
-        sizer.Add(about, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, about, border=_PAD)
         sizer.Add(
             wx.StaticText(self, label="&Allowed commands"), 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD
         )

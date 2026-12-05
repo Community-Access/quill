@@ -24,8 +24,8 @@ from typing import Any
 
 from quill.core.radio import local_media
 from quill.core.radio.local_media import MediaItem, Playlist
-from quill.ui.dpi import dip_size
 from quill.ui.radio import local_media_ui as ui
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = [
     "PROPERTIES_TITLE",
@@ -405,18 +405,15 @@ def properties(host: Any, playlist_id: str, item_id: int) -> None:
     )
     sizer = wx.BoxSizer(wx.VERTICAL)
     sizer.Add(wx.StaticText(dialog, label=f"&About {item.display_title}:"), 0, wx.ALL, 8)
-    box = wx.TextCtrl(
-        dialog,
-        value=properties_text(item, playlist),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+    box = reading_field(
+        dialog, properties_text(item, playlist), name=f"About {item.display_title}", wrap=False
     )
     box.SetHelpText(
         "What this file says about itself and where it is, one fact a line, ending "
         "with the drive it is on: its name, kind, capacity, used and free space. "
         "Arrow through it, or select and copy any of it."
     )
-    box.SetMinSize(dip_size(box, 520, 260))
-    sizer.Add(box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+    add_reading_field(sizer, box, flag=wx.LEFT | wx.RIGHT, border=8)
     close = wx.Button(dialog, wx.ID_CANCEL, label="Close")
     close.SetHelpText("Closes this and goes back to the list.")
     sizer.Add(close, 0, wx.EXPAND | wx.ALL, 8)

@@ -30,6 +30,7 @@ from quill.core.optional_components import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -131,14 +132,11 @@ def show_optional_components_picker(
     sizer.Add(listing, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
     # Rich, read-only, multiline description of the focused component.
-    detail = wx.TextCtrl(
-        dialog,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
-        size=dip_size(dialog, -1, 110),
-        name="optional_components_detail",
+    detail = reading_field(
+        dialog, name="Component details", min_lines=10, extra_style=wx.TE_NO_VSCROLL
     )
     set_spoken_name(detail, "Component details")
-    sizer.Add(detail, 0, wx.EXPAND | wx.ALL, 10)
+    add_reading_field(sizer, detail, border=10)
 
     chosen = {"id": ""}
     testing = {"active": False}

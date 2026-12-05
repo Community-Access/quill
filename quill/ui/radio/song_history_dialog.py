@@ -29,6 +29,7 @@ from datetime import datetime
 from quill.core.radio.song_history import BACKGROUND_DISCLAIMER, SongHistory, SongPlay
 from quill.ui.dialog_contract import announce_surface_exit, apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 def _heard_at(iso: str) -> str:
@@ -128,8 +129,9 @@ class SongHistoryDialog:
             )
             self._surface = self._win
         self.dialog = self._win  # top-level window; child dialogs parent to it
-        self._win.SetSize(dip_size(self._win, 620, 520))
         self._build_ui()
+        self._win.GetSizer().SetSizeHints(self._win)  # the sizer's minimum wins
+        self._win.SetSize(dip_size(self._win, 620, 520))
         self._reload_songs()
 
     # -- construction --
@@ -203,13 +205,8 @@ class SongHistoryDialog:
 
         background_label = wx.StaticText(panel, label="Bac&kground:")
         root.Add(background_label, 0, wx.LEFT, 8)
-        self._background = wx.TextCtrl(
-            panel,
-            value="",
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-        )
-        self._background.SetName("Background")
-        root.Add(self._background, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        self._background = reading_field(panel, name="Background", min_lines=10)
+        add_reading_field(root, self._background, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._copy_btn = wx.Button(panel, label="&Copy")

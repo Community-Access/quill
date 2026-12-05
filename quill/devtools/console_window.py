@@ -127,13 +127,19 @@ class ConsoleWindow:
     # Build
 
     def _build(self) -> None:
+        from quill.ui.read_only_text import (
+            add_reading_field,
+            reading_field,
+            reading_min_size,
+            size_window_for_reading,
+        )
+
         wx = self._wx
         style = wx.DEFAULT_FRAME_STYLE | wx.FRAME_FLOAT_ON_PARENT
         self._frame = wx.Frame(
             self._parent,
             title="QUILL Developer Console",
             style=style,
-            size=(800, 550),
         )
         self._frame.SetName("DeveloperConsoleFrame")
 
@@ -157,15 +163,11 @@ class ConsoleWindow:
         transcript_lbl = wx.StaticText(panel, label="Transcript:")
         transcript_lbl.SetName("TranscriptLabel")
         vbox.Add(transcript_lbl, flag=wx.LEFT | wx.TOP, border=6)
-        self._transcript = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.HSCROLL,
-        )
-        self._transcript.SetName("ConsoleTranscript")
-        self._transcript.SetMinSize((-1, 220))
+        self._transcript = reading_field(panel, name="Transcript", rich=True, wrap=False)
         font = wx.Font(10, wx.FONTFAMILY_TELETYPE, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL)
         self._transcript.SetFont(font)
-        vbox.Add(self._transcript, proportion=1, flag=wx.EXPAND | wx.ALL, border=6)
+        self._transcript.SetMinSize(reading_min_size(self._transcript))
+        add_reading_field(vbox, self._transcript, border=6)
 
         # -- Input ------------------------------------------------------------
         input_lbl = wx.StaticText(panel, label="Input (Enter to run, Shift+Enter for newline):")
@@ -207,6 +209,7 @@ class ConsoleWindow:
 
         panel.SetSizer(vbox)
         self._frame.Layout()
+        size_window_for_reading(self._frame)
 
         # -- Event bindings --------------------------------------------------
         # Frame-level char hook so Esc/F1/Ctrl+L work regardless of focus widget.

@@ -16,6 +16,7 @@ from quill.core.verbosity.engine import VerbosityEngine
 from quill.core.verbosity.preview import BUILTIN_SCENARIOS, preview_scenario
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["VerbosityPreviewLabDialog"]
 
@@ -48,12 +49,8 @@ class VerbosityPreviewLabDialog:
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
 
         root.Add(wx.StaticText(self.dialog, label="&Output:"), 0, wx.LEFT | wx.TOP, 8)
-        self._output = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
-        self._output.SetName("Scenario output")
-        self._output.SetMinSize(dip_size(self._output, -1, 150))
-        root.Add(self._output, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
+        self._output = reading_field(self.dialog, name="Scenario output", min_lines=10)
+        add_reading_field(root, self._output, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=4)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         self._speak_btn = wx.Button(self.dialog, label="&Speak this scenario")

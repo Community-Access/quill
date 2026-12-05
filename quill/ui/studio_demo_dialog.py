@@ -37,7 +37,7 @@ from quill.core.demo_recording import (
 )
 from quill.core.studio_capture import CaptureTarget
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 from quill.ui.studio_demo_actions import DemoActionsMixin
 from quill.ui.studio_demo_picture import DemoPictureMixin
@@ -480,12 +480,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         actions.Add(keys, 0)
         outer.Add(actions, 0, wx.ALL, 10)
         outer.Add(wx.StaticText(panel, label="Check result"), 0, wx.LEFT, 10)
-        self.summary = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(panel, -1, 160),
-        )
-        set_accessible_name(self.summary, "Check result")
+        self.summary = reading_field(panel, name="Check result", min_lines=10, rich=True)
         self.summary.SetHelpText(
             "What will be recorded, which sounds are in and out, where the file goes, then "
             "every problem. Stop means recording cannot start; Warn means it can but may be "
@@ -493,7 +488,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         )
         self.summary.ChangeValue("Choose your settings, then press Check.")
         self.summary.Bind(wx.EVT_KEY_DOWN, self._summary_key)
-        outer.Add(self.summary, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(outer, self.summary, border=10)
 
         panel.SetSizer(outer)
         panel.SetupScrolling(scroll_x=False)

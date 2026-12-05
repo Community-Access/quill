@@ -13,17 +13,22 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def _source() -> str:
+def _source(name: str = "setup_wizard_pages.py") -> str:
     root = Path(__file__).resolve().parents[3]
-    return (root / "quill" / "ui" / "setup_wizard_pages.py").read_text(encoding="utf-8")
+    return (root / "quill" / "ui" / name).read_text(encoding="utf-8")
 
 
 def test_sr_preview_uses_readonly_multiline_textctrl() -> None:
     src = _source()
-    assert "wx.TE_MULTILINE | wx.TE_READONLY" in src, (
+    # reading_field (quill/ui/read_only_text.py) builds the read-only
+    # multi-line TextCtrl every reading surface shares.
+    assert "reading_field(parent" in src, (
         "Wizard SR preview must be a read-only multi-line TextCtrl (arrow-navigable "
         "on Windows and VoiceOver), like the About window."
     )
+    helper = _source("read_only_text.py")
+    assert "wx.TE_MULTILINE | wx.TE_READONLY" in helper
+    assert "wx.TextCtrl(parent" in helper
     assert "_make_readonly_text" in src
 
 

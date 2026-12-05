@@ -31,6 +31,7 @@ from collections.abc import Callable, Sequence
 from quill.core.media.list_columns import ColumnDef, ColumnLayouts
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class ListColumnsDialog:
@@ -136,14 +137,13 @@ class ListColumnsDialog:
 
         preview_label = wx.StaticText(self.dialog, label="&A row will read:")
         root.Add(preview_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self._preview = wx.TextCtrl(
+        self._preview = reading_field(
             self.dialog,
-            value="",
-            style=wx.TE_READONLY | wx.TE_MULTILINE,
-            size=dip_size(self.dialog, -1, 48),
+            name="What one row of this list will say, with the columns as set above",
+            min_lines=4,
+            min_chars=60,
         )
-        self._preview.SetName("What one row of this list will say, with the columns as set above")
-        root.Add(self._preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
+        add_reading_field(root, self._preview, flag=wx.LEFT | wx.RIGHT | wx.TOP, border=4)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         ok_btn = wx.Button(self.dialog, wx.ID_OK, "&OK")
@@ -162,6 +162,7 @@ class ListColumnsDialog:
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
 
         self.dialog.SetSizer(root)
+        self.dialog.Fit()
 
         self._surface_choice.Bind(wx.EVT_CHOICE, self._on_surface_choice)
         self._shown_list.Bind(wx.EVT_LISTBOX, lambda _e: self._describe_shown())

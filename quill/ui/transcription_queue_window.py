@@ -18,6 +18,7 @@ from quill.core.windows_dictation.file_queue import (
 from quill.ui import transcription_queue_runtime as queue_runtime
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 TITLE = "Transcriptions on This Computer"
 _REFRESH_MS = 1500
@@ -61,16 +62,11 @@ class TranscriptionsWindow(wx.Dialog):
             self.list.InsertColumn(index, label, width=self.FromDIP(width))
 
         details_label = wx.StaticText(self, label="&Details:")
-        self.details = wx.TextCtrl(
-            self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-        )
-        self.details.SetName("Transcription job details")
+        self.details = reading_field(self, name="Transcription job details", min_lines=10)
         self.details.SetHelpText(
             "The selected recording, model, state, progress, set, message and "
             "saved transcript path."
         )
-        self.details.SetMinSize(dip_size(self, -1, 115))
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.open_button = self._button(
@@ -117,16 +113,10 @@ class TranscriptionsWindow(wx.Dialog):
         root.Add(jobs_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self.list, 1, wx.EXPAND | wx.ALL, _PAD)
         root.Add(details_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(
-            self.details,
-            0,
-            wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM,
-            _PAD,
-        )
+        add_reading_field(root, self.details, border=_PAD)
         root.Add(row, 0, wx.EXPAND | wx.ALL, _PAD)
-        self.SetSizer(root)
-        self.SetInitialSize(dip_size(self, 760, 520))
-        self.SetMinSize(dip_size(self, 640, 420))
+        self.SetSizerAndFit(root)
+        self.SetSize(dip_size(self, 760, 520))
         self.CentreOnParent()
 
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._sync_selected())

@@ -11,6 +11,7 @@ from quill.io.pandoc import (
     convert_document_with_pandoc,
 )
 from quill.ui.dialog_contract import set_accessible_name
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -233,11 +234,7 @@ class WordDocumentSurface:
         self._notebook.SetName("Word view")
         self._preview_page = wx.Panel(self._notebook)
         self._text_page = wx.Panel(self._notebook)
-        self.preview = wx.TextCtrl(
-            self._preview_page,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-        )
-        set_accessible_name(self.preview, "Word view preview")
+        self.preview = reading_field(self._preview_page, name="Word view preview", rich=True)
         self.text_ctrl = wx.TextCtrl(
             self._text_page,
             style=wx.TE_MULTILINE | wx.TE_RICH2 | wx.TE_NOHIDESEL,
@@ -246,7 +243,7 @@ class WordDocumentSurface:
         set_spoken_name(self.text_ctrl, "Word document as text")
 
         preview_sizer = wx.BoxSizer(wx.VERTICAL)
-        preview_sizer.Add(self.preview, 1, wx.EXPAND)
+        add_reading_field(preview_sizer, self.preview, flag=0)
         self._preview_page.SetSizer(preview_sizer)
 
         text_sizer = wx.BoxSizer(wx.VERTICAL)

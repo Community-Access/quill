@@ -23,6 +23,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from quill.core.github.items_provider import GitHubItemsProvider
@@ -151,8 +152,6 @@ class GitHubMilestonesDialog:
         self.dialog = wx.Dialog(
             parent, title=f"Milestones: {repo}", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 600, 440))
-        self.dialog.SetSize(dip_size(self.dialog, 760, 560))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         state_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -178,10 +177,9 @@ class GitHubMilestonesDialog:
         detail_label = wx.StaticText(panel, label="&Details")
         detail_label.SetHelpText("The selected milestone's description and address.")
         root.Add(detail_label, 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-        self._detail.SetName("Selected milestone details")
+        self._detail = reading_field(panel, name="Selected milestone details", min_lines=10)
         self._detail.SetHelpText("Read-only.")
-        root.Add(self._detail, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="")
         self._status.SetName("Milestones status")
         self._status.SetHelpText("Says what is loading, what changed, or why it failed.")
@@ -221,7 +219,8 @@ class GitHubMilestonesDialog:
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 760, 560))
         self._state.Bind(wx.EVT_CHOICE, lambda _event: self._load())
         self._list.Bind(wx.EVT_LISTBOX, lambda _event: self._on_select())
         apply_listbox_activation(self._list, lambda _event: self._open_selected())

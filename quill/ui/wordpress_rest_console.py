@@ -51,6 +51,7 @@ from quill.core.workbench.history import Change
 from quill.ui import wordpress_workbench_dialogs as wdlg
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.wordpress_dialogs import labelled_row
 
@@ -74,7 +75,6 @@ class RestConsole:
             title=f"REST Console - {site}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 720, 620))
         self.dialog.SetHelpText(
             "Send any request to the site's REST API. Reads go at once; a write shows a "
             "preview first and goes to Change History. The answer is a tree below."
@@ -103,13 +103,12 @@ class RestConsole:
         self.needs = wx.TextCtrl(self.dialog, style=wx.TE_READONLY)
         self.needs.SetHelpText("The capability WordPress checks for this request.")
         labelled_row(sizer, self.dialog, "&Needs:", self.needs)
-        self.accepts = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.accepts.SetMinSize(dip_size(self.dialog, 420, 80))
+        self.accepts = reading_field(self.dialog, name="Accepts", min_lines=6, min_chars=60)
         self.accepts.SetHelpText(
             "The arguments this route takes for the chosen method, from the site's own index: "
             "each one's type, whether it is required, what it is and the values it allows."
         )
-        labelled_row(sizer, self.dialog, "Accep&ts:", self.accepts)
+        labelled_row(sizer, self.dialog, "Accep&ts:", self.accepts, grow=True)
         self.tree = wx.TreeCtrl(self.dialog, style=wx.TR_DEFAULT_STYLE | wx.TR_HIDE_ROOT)
         set_spoken_name(self.tree, "Answer")
         self.tree.SetMinSize(dip_size(self.dialog, 420, 240))
@@ -142,7 +141,8 @@ class RestConsole:
         for button in (send, copy, returns, keep, close):
             buttons.Add(button, 0, wx.RIGHT, 8)
         sizer.Add(buttons, 0, wx.ALL, 8)
-        self.dialog.SetSizer(sizer)
+        self.dialog.SetSizerAndFit(sizer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 720, 620))
         apply_modal_ids(self.dialog)
         self.dialog.SetEscapeId(wx.ID_CANCEL)
         self._on_route(None)

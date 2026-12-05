@@ -10,6 +10,7 @@ from collections.abc import Callable
 
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
 class AIAgentResultDialog:
@@ -60,7 +61,6 @@ class AIAgentResultDialog:
             title=title,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetSize(dip_size(self.dialog, 760, 620))
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -94,14 +94,9 @@ class AIAgentResultDialog:
         # Final output
         out_box = wx.StaticBox(self.dialog, label="Final output")
         out_sizer = wx.StaticBoxSizer(out_box, wx.VERTICAL)
-        self._output_ctrl = wx.TextCtrl(
-            self.dialog,
-            value=result.final_output,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-        )
-        self._output_ctrl.SetName("Agent output")
+        self._output_ctrl = reading_field(self.dialog, result.final_output, name="Agent output")
         set_spoken_name(self._output_ctrl, "Agent output")
-        out_sizer.Add(self._output_ctrl, 1, wx.EXPAND | wx.ALL, 4)
+        add_reading_field(out_sizer, self._output_ctrl, border=4)
         root.Add(out_sizer, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         # Char count
@@ -137,6 +132,7 @@ class AIAgentResultDialog:
         root.Add(btn_row, 0, wx.ALL, 8)
 
         self.dialog.SetSizer(root)
+        size_window_for_reading(self.dialog)
         self._bind_events(close_btn)
         wx.CallAfter(self._output_ctrl.SetFocus)
 

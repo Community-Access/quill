@@ -50,6 +50,7 @@ from quill.core.scribe.model import FORMAT_NOTES, FORMATS, ScribeSettings, setti
 from quill.core.scribe.voices import document_language
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 @dataclass
@@ -145,8 +146,7 @@ class ScribeConvertDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
 
         sizer.Add(wx.StaticText(panel, label="&What will be sent:"), 0, wx.LEFT | wx.TOP, 6)
-        self.consent = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.consent.SetMinSize(self.FromDIP(wx.Size(520, 140)))
+        self.consent = reading_field(panel, name="What will be sent", min_lines=8, min_chars=60)
         self.consent.SetValue(
             consent_text(
                 self._paths,
@@ -164,7 +164,7 @@ class ScribeConvertDialog(wx.Dialog):
             "Exactly what will be sent to Scribe for Documents and where, read it again "
             "at any time. Nothing is sent until you press Send and Convert."
         )
-        sizer.Add(self.consent, 0, wx.EXPAND | wx.ALL, 6)
+        add_reading_field(sizer, self.consent, border=6)
 
         # Several files: a named set, in its own folder (only then shown, so a
         # single file's tab order is as it always was).

@@ -15,7 +15,7 @@ from typing import Any
 
 import wx
 
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["add_conflict_detail", "conflict_text", "show_selected_conflict"]
 
@@ -71,18 +71,13 @@ def _readable_merge(merged: str) -> str:
 def add_conflict_detail(parent: wx.Window, sizer: wx.Sizer) -> wx.TextCtrl:
     """The read-only box under the conflicts list that shows the selected one."""
     sizer.Add(wx.StaticText(parent, label="Selected conflict, both &versions:"), 0, wx.ALL, 8)
-    detail = wx.TextCtrl(
-        parent,
-        style=wx.TE_MULTILINE | wx.TE_READONLY,
-        size=dip_size(parent, -1, 140),
-    )
-    detail.SetName("Selected conflict, both versions")
+    detail = reading_field(parent, name="Selected conflict, both versions", min_lines=10)
     detail.SetHelpText(
         "The selected conflict as text: this device's version, the other device's, "
         "each line that differs marked as removed or added, and what Use Merged keeps. "
         "Read it before choosing Use Local, Use Remote or Use Merged."
     )
-    sizer.Add(detail, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+    add_reading_field(sizer, detail, flag=wx.LEFT | wx.RIGHT, border=8)
     return detail
 
 

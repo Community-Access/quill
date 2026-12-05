@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from quill.core.selection import line_span
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip, dip_size, fit_to_work_area
+from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 
@@ -199,8 +200,7 @@ class ListManagerMixin:
         )
         set_accessible_name(tree, "List items")
         set_spoken_name(tree, "List items")
-        preview = wx.TextCtrl(splitter, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(preview, "List item preview")
+        preview = reading_field(splitter, name="List item preview", min_lines=10)
         set_spoken_name(preview, "List item preview")
         splitter.SplitVertically(tree, preview, dip(dialog, 420))
         splitter.SetMinimumPaneSize(dip(dialog, 260))

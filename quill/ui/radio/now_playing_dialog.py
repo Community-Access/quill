@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.ui.dialog_contract import announce_surface_exit, apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 #: The one open modeless viewer, if any. This window is a snapshot -- of a
@@ -93,7 +93,6 @@ class NowPlayingDialog:
             )
             self._surface = self._win
         self.dialog = self._win  # back-compat alias for callers that reference it
-        self._win.SetSize(dip_size(self._win, 480, 240))
         self._build_ui()
 
     def _build_surface_menu_bar(self) -> None:
@@ -152,14 +151,9 @@ class NowPlayingDialog:
 
         # Read-only but selectable: a screen reader can arrow through it
         # character by character, and the user can select-and-copy from it.
-        self._field = wx.TextCtrl(
-            self._surface,
-            value=self._text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY,
-        )
-        self._field.SetName("Now playing")
+        self._field = reading_field(self._surface, self._text, name="Now playing")
         set_spoken_name(self._field, "Now playing")
-        root.Add(self._field, 1, wx.EXPAND | wx.ALL, 8)
+        add_reading_field(root, self._field, border=8)
 
         self._char_label = wx.StaticText(self._surface, label=_character_count(self._text))
         root.Add(self._char_label, 0, wx.LEFT | wx.BOTTOM, 8)
@@ -206,6 +200,7 @@ class NowPlayingDialog:
             outer = wx.BoxSizer(wx.VERTICAL)
             outer.Add(self._surface, 1, wx.EXPAND)
             self._win.SetSizer(outer)
+        size_window_for_reading(self._win)
         self._copy_btn.Bind(wx.EVT_BUTTON, self._on_copy)
         wx.CallAfter(self._field.SetFocus)
 

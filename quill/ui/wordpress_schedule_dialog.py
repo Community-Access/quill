@@ -15,6 +15,7 @@ import wx
 
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.wordpress_dialogs import ShowModal, _buttons, labelled_row
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
@@ -45,13 +46,13 @@ class ScheduleDialog(wx.Dialog):
         self.SetHelpText(purpose)
         sizer = wx.BoxSizer(wx.VERTICAL)
         if error:
-            self.error = wx.TextCtrl(
-                self, value=error, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL
+            self.error = reading_field(
+                self, error, name="Problem", min_lines=6, min_chars=60, extra_style=wx.TE_NO_VSCROLL
             )
             self.error.SetHelpText(
                 "Why the last date and time could not be used, and what to type."
             )
-            labelled_row(sizer, self, "&Problem:", self.error)
+            labelled_row(sizer, self, "&Problem:", self.error, grow=True)
         self.date = wx.TextCtrl(self, value=date_text)
         self.date.SetHelpText(
             "The day to publish, as year, month and day with hyphens, for example 2026-11-20."

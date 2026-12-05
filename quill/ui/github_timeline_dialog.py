@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from quill.core.github.items_errors import GitHubItemsError
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, show_modal_dialog
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 if TYPE_CHECKING:
     from quill.core.github.timeline import TimelineResult
@@ -44,23 +44,18 @@ class GitHubTimelineDialog:
         self.dialog = wx.Dialog(
             parent, title=self._title[:120], style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 420))
-        self.dialog.SetSize(dip_size(self.dialog, 820, 600))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         history_label = wx.StaticText(panel, label="&History, oldest first:")
         root.Add(history_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self._text = wx.TextCtrl(
-            panel,
-            value="Loading the timeline from GitHub…",
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
+        self._text = reading_field(
+            panel, "Loading the timeline from GitHub…", name="Timeline history", wrap=False
         )
-        self._text.SetName("Timeline history")
         self._text.SetHelpText(
             "One line per event with its date and who did it, newest last. "
             "The last line says whether this is the whole history."
         )
-        root.Add(self._text, 1, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(root, self._text, border=10)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._copy_btn = wx.Button(panel, wx.ID_ANY, label="Copy &All")
         self._copy_btn.SetHelpText("Copy the whole history to the clipboard.")
@@ -90,6 +85,7 @@ class GitHubTimelineDialog:
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
         self.dialog.SetSizer(outer)
+        size_window_for_reading(self.dialog)
         self._copy_btn.Bind(wx.EVT_BUTTON, self._copy)
         self._hide_btn.Bind(wx.EVT_BUTTON, lambda _event: self._hide_or_show())
         self._pin_btn.Bind(wx.EVT_BUTTON, lambda _event: self._pin_or_unpin())

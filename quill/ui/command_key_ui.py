@@ -354,11 +354,10 @@ def ask_command_understanding(
     Instead" is offered only where the person's own AI can be asked.
     """
     from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+    from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
-    dialog = _sized(
-        wx.Dialog(parent, title=CONSENT_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER),
-        560,
-        260,
+    dialog = wx.Dialog(
+        parent, title=CONSENT_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
     )
     sizer = wx.BoxSizer(wx.VERTICAL)
     # Constructed just before the box, so wxMSW reads it as the box's name.
@@ -366,10 +365,9 @@ def ask_command_understanding(
     value = CONSENT_TEXT if offer_own_ai else CONSENT_TEXT_JEV_ONLY
     if current in CONSENT_NOW:
         value = f"{CONSENT_NOW[current]} {value}"
-    text = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
-    text.SetName("What is sent")
+    text = reading_field(dialog, value=value, name="What is sent")
     text.SetHelpText("What QUILL would send to understand a command, and to whom.")
-    sizer.Add(text, 1, wx.EXPAND | wx.ALL, 10)
+    add_reading_field(sizer, text, border=10)
     row = wx.BoxSizer(wx.HORIZONTAL)
     kept = current if current in CONSENT_NOW else "local"
     chosen = {"value": kept}
@@ -394,6 +392,7 @@ def ask_command_understanding(
         buttons.append(button)
     sizer.Add(row, 0, wx.ALL, 10)
     dialog.SetSizer(sizer)
+    size_window_for_reading(dialog)
     cancel = wx.Button(dialog, wx.ID_CANCEL, label="Cancel")
     cancel.Hide()
     bind_close_button(dialog, cancel, modeless=False)

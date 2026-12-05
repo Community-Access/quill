@@ -7,7 +7,7 @@ from wx.lib.scrolledpanel import ScrolledPanel
 
 from quill.core.studio_capture import REGION_PRESETS, CaptureTarget, guided_region, validate_region
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 from quill.ui.studio_capture_options import CaptureOptionsMixin
 
@@ -158,15 +158,14 @@ class CaptureSetupDialog(CaptureOptionsMixin, wx.Dialog):
         self.region_panel.SetSizer(region_layout)
         outer.Add(self.region_panel, 0, wx.EXPAND | wx.ALL, 10)
         outer.Add(wx.StaticText(panel, label="Capture plan and &guidance"), 0, wx.LEFT, 10)
-        self.guidance = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(panel, -1, 100)
+        self.guidance = reading_field(
+            panel, name="Capture plan and guidance", min_lines=6, min_chars=60
         )
-        set_accessible_name(self.guidance, "Capture plan and guidance")
         self.guidance.SetHelpText(
             "Review what will be included, what may be cut off, and what to check next. "
             "Geometry checks cannot prove that the screenshot shows the intended content."
         )
-        outer.Add(self.guidance, 0, wx.EXPAND | wx.ALL, 10)
+        add_reading_field(outer, self.guidance, border=10)
         self._refresh_region_sources()
         self.region_source.Bind(wx.EVT_CHOICE, self._update_guidance)
         self.portion.Bind(wx.EVT_CHOICE, self._update_guidance)

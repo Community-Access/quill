@@ -27,6 +27,7 @@ import wx
 
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 ShowModal = Callable[[Any, str], int]
@@ -35,20 +36,26 @@ ShowModal = Callable[[Any, str], int]
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
 
 
-def labelled_row(sizer: wx.Sizer, parent: wx.Window, label: str, control: wx.Window) -> None:
+def labelled_row(
+    sizer: wx.Sizer, parent: wx.Window, label: str, control: wx.Window, *, grow: bool = False
+) -> None:
     """Lay out *label* above *control*, and make *label* the control's spoken name.
 
     The control is built before its label here, so on its own the label would
     sit after it in z-order, where Windows would read it as the *next*
     control's name (GATE-CTLLABEL). Moving the label in front of the control
     puts the z-order right, and ``set_spoken_name`` names it outright, so the
-    name is right even where a screen reader ignores z-order.
+    name is right even where a screen reader ignores z-order. *grow* is for a
+    reading field, which takes the window's spare height (:func:`add_reading_field`).
     """
     text = wx.StaticText(parent, label=label)
     text.MoveBeforeInTabOrder(control)
     set_spoken_name(control, label)
     sizer.Add(text, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    sizer.Add(control, 0, wx.EXPAND | wx.ALL, 8)
+    if grow:
+        add_reading_field(sizer, control, border=8)
+    else:
+        sizer.Add(control, 0, wx.EXPAND | wx.ALL, 8)
 
 
 def _buttons(dialog: wx.Dialog, ok_label: str = "OK") -> wx.Sizer:
@@ -100,11 +107,11 @@ class ConnectSiteDialog(wx.Dialog):
         self._use_browser = False
         sizer = wx.BoxSizer(wx.VERTICAL)
         if error:
-            self.error = wx.TextCtrl(
-                self, value=error, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL
+            self.error = reading_field(
+                self, error, name="Problem", min_lines=6, min_chars=60, extra_style=wx.TE_NO_VSCROLL
             )
             self.error.SetHelpText("Why the last attempt to connect did not work, and what to try.")
-            labelled_row(sizer, self, "&Problem:", self.error)
+            labelled_row(sizer, self, "&Problem:", self.error, grow=True)
         from quill.ui.wordpress_connect import WPCOM_CLIENT_ID
 
         # WordPress.com is offered only once QUILL's WordPress.com app is registered;
@@ -376,12 +383,11 @@ class ListWindow(wx.Dialog):
         labelled_row(sizer, self, list_label, self.rows)
         self.info: wx.TextCtrl | None = None
         if details is not None:
-            self.info = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            self.info = reading_field(self, name="Details", min_lines=10)
             self.info.SetHelpText(
                 "More about the selected row. Read it line by line; it never changes anything."
             )
-            self.info.SetMinSize(dip_size(self, 520, 100))
-            labelled_row(sizer, self, "&Details:", self.info)
+            labelled_row(sizer, self, "&Details:", self.info, grow=True)
         bar = wx.WrapSizer(wx.HORIZONTAL)
         self.buttons: list[wx.Button] = []
         for action in self._actions:
@@ -479,12 +485,9 @@ class ReportDialog(wx.Dialog):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.SetHelpText(help_text)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.text = wx.TextCtrl(
-            self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.text = reading_field(self, text, name="Report", rich=True)
         self.text.SetHelpText(help_text + " Read it line by line; copy any part with Ctrl+C.")
-        self.text.SetMinSize(dip_size(self, 560, 320))
-        labelled_row(sizer, self, "&Report:", self.text)
+        labelled_row(sizer, self, "&Report:", self.text, grow=True)
         bar = wx.BoxSizer(wx.HORIZONTAL)
         copy = wx.Button(self, label="Copy &All")
         copy.SetHelpText("Copy the whole report to the clipboard.")
@@ -495,6 +498,7 @@ class ReportDialog(wx.Dialog):
         bar.Add(close, 0, wx.ALL, 4)
         sizer.Add(bar, 0, wx.ALL, 4)
         self.SetSizerAndFit(sizer)
+        size_window_for_reading(self)
         apply_modal_ids(self)
 
     def _on_copy(self, _event: object) -> None:

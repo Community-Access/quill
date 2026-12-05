@@ -52,6 +52,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.workbench_properties_dialog import field_text
 
@@ -116,7 +117,6 @@ class WorkbenchSheetEditor:
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetSize(dip_size(self.dialog, 600, 520))
         self.dialog.SetHelpText(
             "Everything about it on one sheet. Ctrl+Tab moves between pages; OK saves "
             "and closes, Apply saves and stays."
@@ -128,11 +128,13 @@ class WorkbenchSheetEditor:
             panel = wx.Panel(self.notebook)
             grid = wx.FlexGridSizer(cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1, 1)
-            for spec in page.fields:
+            for row, spec in enumerate(page.fields):
                 label = wx.StaticText(panel, label=f"{spec.label}:")
                 control = self._control(panel, spec, self.state.loaded.get(spec.key))
                 grid.Add(label, 0, wx.ALIGN_TOP | wx.TOP, 3)
                 grid.Add(self._with_buttons(panel, spec, control), 1, wx.EXPAND)
+                if spec.kind is FieldKind.MULTILINE:  # a long text takes the spare height
+                    grid.AddGrowableRow(row, 1)
                 self.controls[spec.key] = control
                 if self.editable(spec):
                     self._shown[spec.key] = self.value_of(spec)
@@ -163,7 +165,8 @@ class WorkbenchSheetEditor:
         if on_save is not None:
             buttons.Add(apply)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 600, 520))
         apply_modal_ids(self.dialog)
         self.dialog.SetEscapeId(wx.ID_CANCEL)
 
@@ -205,16 +208,19 @@ class WorkbenchSheetEditor:
             current = _UNCHANGED if mixed else shown
             control.SetSelection(choices.index(current) if current in choices else 0)
         else:
+            multiline = spec.kind is FieldKind.MULTILINE
             style = 0 if self.editable(spec) else wx.TE_READONLY
-            if spec.kind is FieldKind.MULTILINE:
-                style |= wx.TE_MULTILINE | wx.TE_WORDWRAP
             secret = spec.kind is FieldKind.SECRET
             if secret:
                 style |= wx.TE_PASSWORD
             text = "" if secret else MIXED_WORD if mixed else self._text(spec, value)
-            control = wx.TextCtrl(panel, value=text, style=style)
-            if spec.kind is FieldKind.MULTILINE:
+            if multiline and not self.editable(spec):
+                control = reading_field(panel, text, name=spec.label, min_lines=10)
+            elif multiline:
+                control = wx.TextCtrl(panel, value=text, style=wx.TE_MULTILINE | wx.TE_WORDWRAP)
                 control.SetMinSize(dip_size(panel, 380, 150))
+            else:
+                control = wx.TextCtrl(panel, value=text, style=style)
         set_spoken_name(control, self.spoken_name(spec))
         control.SetHelpText(self._help(spec))
         return control

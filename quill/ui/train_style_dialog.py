@@ -12,6 +12,7 @@ import threading
 from quill.core.ai.style import add_sample, build_guide, load_style, save_style
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 
 class TrainStyleDialog:
@@ -27,7 +28,6 @@ class TrainStyleDialog:
         self.dialog = wx.Dialog(
             parent, title="Train Writing Style", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetSize(dip_size(self.dialog, 640, 620))
         outer = wx.BoxSizer(wx.VERTICAL)
 
         self.enabled = wx.CheckBox(self.dialog, label="Write in my style when Quill generates text")
@@ -59,9 +59,8 @@ class TrainStyleDialog:
         outer.Add(self.build_button, 0, wx.ALL, 14)
 
         outer.Add(wx.StaticText(self.dialog, label="My style guide"), 0, wx.LEFT | wx.RIGHT, 14)
-        self.guide = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.guide.SetName("Style guide")
-        outer.Add(self.guide, 1, wx.EXPAND | wx.ALL, 14)
+        self.guide = reading_field(self.dialog, name="Style guide", min_lines=10)
+        add_reading_field(outer, self.guide, border=14)
 
         footer = wx.BoxSizer(wx.HORIZONTAL)
         self.clear_button = wx.Button(self.dialog, label="Clear Style")
@@ -71,6 +70,8 @@ class TrainStyleDialog:
         footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel"), 0)
         outer.Add(footer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 14)
         self.dialog.SetSizer(outer)
+        outer.SetSizeHints(self.dialog)  # the sizer's minimum wins over the size below
+        self.dialog.SetSize(dip_size(self.dialog, 640, 620))
 
         self.guide.SetValue(self._profile.guide)
         self._refresh_count()

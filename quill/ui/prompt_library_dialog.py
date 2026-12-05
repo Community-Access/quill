@@ -30,8 +30,8 @@ from quill.ui.dialog_contract import (
     apply_modal_ids,
     show_message_box,
 )
-from quill.ui.dpi import dip_size
 from quill.ui.prompt_edit_dialog import PromptEditDialog
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 if TYPE_CHECKING:
     from quill.core.settings import Settings
@@ -69,7 +69,6 @@ class PromptLibraryDialog:
             title="Prompt Library",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 700, 480))
 
         root = wx.BoxSizer(wx.VERTICAL)
         body = wx.BoxSizer(wx.HORIZONTAL)
@@ -101,14 +100,13 @@ class PromptLibraryDialog:
         # arrowing through the preview. The preview only shows plain text, so
         # the plain multiline EDIT control (which JAWS navigates correctly) is
         # the right choice and matches the other read-only previews in the app.
-        self._preview = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+        self._preview = reading_field(
+            self.dialog, name="Prompt text preview", min_lines=10, rich=False
         )
-        self._preview.SetName("Prompt text preview")
         self._preview.SetHelpText(
             "The instruction the chosen prompt gives the AI. Read-only; Edit changes it."
         )
-        right.Add(self._preview, 1, wx.EXPAND)
+        add_reading_field(right, self._preview, flag=0)
         right.Add(
             wx.StaticText(self.dialog, label="Inp&ut text (replaces {selection}):"),
             0,
@@ -175,7 +173,7 @@ class PromptLibraryDialog:
         btn_sz.Add(btn_close, 0)
         root.Add(btn_sz, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.dialog.SetSizer(root)
+        self.dialog.SetSizerAndFit(root)
         self.dialog.Layout()
 
         apply_modal_ids(

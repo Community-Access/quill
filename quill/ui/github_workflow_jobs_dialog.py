@@ -20,6 +20,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.github_workflow_job_follow import WorkflowJobFollowMixin
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
@@ -66,8 +67,6 @@ class WorkflowJobsDialog(WorkflowJobFollowMixin):
         self.dialog = wx.Dialog(
             parent, title=f"Jobs for {run_label}", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 680, 480))
-        self.dialog.SetSize(dip_size(self.dialog, 800, 620))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         attempt_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -106,14 +105,13 @@ class WorkflowJobsDialog(WorkflowJobFollowMixin):
         set_spoken_name(self._list, "Workflow jobs")
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         root.Add(wx.StaticText(panel, label="Job details and log"), 0, wx.ALL, 8)
-        self._detail = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
+        self._detail = reading_field(
+            panel, name="Selected workflow job details and plain-text log", min_lines=10, rich=True
         )
         self._detail.SetHelpText(
             "The selected item in full, read-only. Arrow through it line by line."
         )
-        self._detail.SetName("Selected workflow job details and plain-text log")
-        root.Add(self._detail, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._detail, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="Loading jobs...")
         self._status.SetName("Workflow job status")
         root.Add(self._status, 0, wx.EXPAND | wx.ALL, 8)
@@ -157,7 +155,8 @@ class WorkflowJobsDialog(WorkflowJobFollowMixin):
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
-        self.dialog.SetSizer(outer)
+        self.dialog.SetSizerAndFit(outer)  # the minimum is what the fields need
+        self.dialog.SetSize(dip_size(self.dialog, 800, 620))
         self._list.Bind(wx.EVT_LISTBOX, self._select)
         self._attempt_choice.Bind(wx.EVT_CHOICE, self._on_attempt_changed)
         apply_listbox_activation(self._list, self._load_log)

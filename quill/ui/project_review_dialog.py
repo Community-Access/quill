@@ -39,6 +39,7 @@ from quill.core.ai.code_diff import describe_file, describe_hunk
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["ProjectReviewDialog", "review_project_changes"]
 
@@ -80,16 +81,15 @@ class ProjectReviewDialog(wx.Dialog):
         sizer.Add(
             wx.StaticText(self, label="Change &details"), 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD
         )
-        self.details = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_DONTWRAP
+        self.details = reading_field(
+            self, name="Change details", min_lines=10, rich=True, wrap=False
         )
-        set_accessible_name(self.details, "Change details")
         self.details.SetHelpText(
             "The change shown now: where it is, what it does, and each line with its "
             "line number first. Indentation is said as a count when it changes. "
             "Read it with the arrow keys."
         )
-        sizer.Add(self.details, 2, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(sizer, self.details, border=_PAD)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         specs = (

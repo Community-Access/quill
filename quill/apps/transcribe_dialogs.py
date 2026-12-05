@@ -28,6 +28,7 @@ from quill.ui.dialog_contract import (
     show_message_box,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["ChooseModelDialog", "SetupDialog", "choose_microphone"]
 
@@ -107,13 +108,15 @@ class SetupDialog(wx.Dialog):
         self._show_modal = show_modal
         root = wx.BoxSizer(wx.VERTICAL)
         about = wx.StaticText(self, label="&About QUILL Transcribe:")
-        self.intro = wx.TextCtrl(self, value=INTRO, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.intro = reading_field(
+            self, INTRO, name="About QUILL Transcribe", min_lines=6, min_chars=60
+        )
         self.intro.SetHelpText(
             "What QUILL Transcribe does and does not do, to read with the arrow keys. "
             "Tab moves on to the choices."
         )
         root.Add(about, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.intro, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.intro, border=_PAD)
 
         names, default_label = _microphones()
         self._microphone_names = ["", *names]
@@ -224,7 +227,7 @@ class SetupDialog(wx.Dialog):
         buttons.Add(finish, 0, wx.RIGHT, _PAD)
         buttons.Add(skip, 0)
         root.Add(buttons, 0, wx.ALL, _PAD)
-        self.SetSizer(root)
+        self.SetSizerAndFit(root)
         self.SetSize(dip_size(self, 620, 700))
         apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         bind_close_button(self, skip, modeless=False)
@@ -299,13 +302,13 @@ class ChooseModelDialog(wx.Dialog):
             "downloaded. Enter uses the one you are on."
         )
         details_label = wx.StaticText(self, label="&About this model:")
-        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.details = reading_field(self, name="About this model", min_lines=12)
         self.details.SetHelpText(
             "The model you are on: where it runs, its tier, its languages and size, "
             "who publishes it and under which licence."
         )
         advice_label = wx.StaticText(self, label="Recommended for this &computer:")
-        self.advice = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.advice = reading_field(self, name="Recommended for this computer", min_lines=10)
         self.advice.SetHelpText(
             "The model that suits this computer and why: whether it keeps up, about how "
             "soon your words appear after you pause, its tier and its size. The figures "
@@ -329,11 +332,11 @@ class ChooseModelDialog(wx.Dialog):
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.list, 1, wx.EXPAND | wx.ALL, _PAD)
         root.Add(details_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(self.details, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.details, border=_PAD)
         root.Add(advice_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(self.advice, 1, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.advice, border=_PAD)
         root.Add(buttons, 0, wx.ALL, _PAD)
-        self.SetSizer(root)
+        self.SetSizerAndFit(root)
         self.SetSize(dip_size(self, 640, 680))
         apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         bind_close_button(self, cancel, modeless=False)

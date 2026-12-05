@@ -41,6 +41,7 @@ from quill.core.scribe import sets
 from quill.core.scribe.model import formats_phrase
 from quill.core.scribe.sentences import eta_words
 from quill.ui.dialog_contract import bind_close_button, show_modeless_surface
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 TITLE = "Conversions on This Computer"
 EMPTY = "No Scribe for Documents conversions."
@@ -136,13 +137,12 @@ class ScribeConversionsWindow(wx.Frame):
         self.empty.SetHelpText("Nothing is waiting or finished. Convert a file to see it here.")
         sizer.Add(self.empty, 0, wx.EXPAND | wx.ALL, 6)
         sizer.Add(wx.StaticText(panel, label="&Details:"), 0, wx.LEFT, 6)
-        self.details = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.details.SetMinSize(self.FromDIP(wx.Size(-1, 110)))
+        self.details = reading_field(panel, name="Details", min_lines=10)
         self.details.SetHelpText(
             "The chosen job's progress, estimated time, Scribe's latest message and any "
             "error; for a set, how many are done and which were not made."
         )
-        sizer.Add(self.details, 0, wx.EXPAND | wx.ALL, 6)
+        add_reading_field(sizer, self.details, border=6)
 
         grid = wx.WrapSizer(wx.HORIZONTAL)
         self.buttons: dict[str, Any] = {}

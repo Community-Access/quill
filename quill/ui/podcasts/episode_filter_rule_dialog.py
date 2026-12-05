@@ -28,6 +28,7 @@ from quill.core.podcasts.models_filters import (
 )
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spin_value import spin_value
 
 #: The window title. Named in ``core/podcasts/surface_help.py`` so F1 answers
@@ -168,12 +169,9 @@ class EpisodeFilterRuleDialog:
         try_btn.SetHelpText(settings_help.FILTER_HELP["rule_try"])
         root.Add(try_btn, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         root.Add(wx.StaticText(self.dialog, label="Try it res&ult:"), 0, wx.LEFT | wx.RIGHT, 10)
-        self._trial = wx.TextCtrl(
-            self.dialog, size=dip_size(self.dialog, 440, 70), style=wx.TE_MULTILINE | wx.TE_READONLY
-        )
-        self._trial.SetName("Try it result")
+        self._trial = reading_field(self.dialog, name="Try it result", min_lines=6, min_chars=60)
         self._trial.SetHelpText(settings_help.FILTER_HELP["rule_try_result"])
-        root.Add(self._trial, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        add_reading_field(root, self._trial, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()

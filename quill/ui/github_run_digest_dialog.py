@@ -20,7 +20,7 @@ from quill.ui.dialog_contract import (
     dialog_alive,
     show_modal_dialog,
 )
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -59,24 +59,20 @@ class RunFailureDigestDialog:
             title=f"What Failed: {run_label}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
-        self.dialog.SetMinSize(dip_size(self.dialog, 640, 460))
-        self.dialog.SetSize(dip_size(self.dialog, 820, 620))
         panel = wx.Panel(self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
         label = wx.StaticText(panel, label="&What failed")
         label.SetHelpText("Each failed job, its failed steps, annotations, and log lines.")
         root.Add(label, 0, wx.ALL, 8)
-        self._text = wx.TextCtrl(
-            panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.HSCROLL,
+        self._text = reading_field(
+            panel, name="What failed in this workflow run", rich=True, wrap=False
         )
-        self._text.SetName("What failed in this workflow run")
         self._text.SetHelpText(
             "Read-only. Each failed job, then its failed steps, then annotations with "
             "file and line, then the last 40 log lines of each failed step, with "
             "timestamps and colour codes removed. Arrow through it; Ctrl+A then Ctrl+C copies."
         )
-        root.Add(self._text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        add_reading_field(root, self._text, flag=wx.LEFT | wx.RIGHT, border=8)
         self._status = wx.StaticText(panel, label="Loading what failed...")
         self._status.SetName("What failed status")
         self._status.SetHelpText("Says whether the digest is loading, ready, or failed to load.")
@@ -100,6 +96,7 @@ class RunFailureDigestDialog:
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
         self.dialog.SetSizer(outer)
+        size_window_for_reading(self.dialog)
         self._copy_btn.Bind(wx.EVT_BUTTON, self._copy)
         self._refresh_btn.Bind(wx.EVT_BUTTON, lambda _event: self._load())
         bind_close_button(self.dialog, close_btn, modeless=False)

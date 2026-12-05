@@ -16,6 +16,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip, dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 from quill.ui.spoken_name import set_spoken_name
 
 _SR_DETECTED: bool | None = None
@@ -225,14 +226,11 @@ class StickyNotesVaultDialog:
         self.list.AppendColumn("Preview", width=dip(self.list, 420))
         root.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.preview = wx.TextCtrl(
-            self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
-            size=dip_size(self.dialog, -1, 140),
+        self.preview = reading_field(
+            self.dialog, name="Note preview", min_lines=10, extra_style=wx.BORDER_SIMPLE
         )
-        set_accessible_name(self.preview, "Note preview")
         set_spoken_name(self.preview, "Note preview")
-        root.Add(self.preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        add_reading_field(root, self.preview, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.new_button = wx.Button(self.dialog, label="New")
