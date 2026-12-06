@@ -43,13 +43,29 @@ Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move in
 
 The HTML guide opens locally in your browser. Use heading navigation or Ctrl+F to find a topic. The packaged docs folder also contains EPUB editions for offline reading.
 
+## Recover an interrupted session
+
+If QUILL Scan stops unexpectedly, for example in a power cut or a crash, unsaved pages are not necessarily lost. While you have unsaved work, Scan keeps one private recovery copy of the pages, their order, the original OCR and your edits in your own Windows profile, under `%LOCALAPPDATA%\QuillVille\Scan\recovery`. It refreshes the copy within about twenty seconds of a change and removes it when you save the session, discard the work or close Scan normally. Other Windows accounts on the computer do not share that folder. Nothing in it is sent anywhere.
+
+The next time you open Scan after an interruption, a question says that Scan did not close normally and gives the date and time of the recovery copy.
+
+- **Yes** restores the pages, their order and your edits as unsaved work, and says how many pages came back. Press **Ctrl+Shift+S** to save them as a session.
+- **No** asks once more, then deletes the recovery copy. This cannot be undone.
+- **Cancel** or **Escape** keeps the copy for later. Choose **File > Recover interrupted session** when you are ready; that command is available whenever a recovery copy is waiting. If Scan started in the notification area, the question waits for that command instead of appearing over a hidden window.
+
+If you already have unsaved pages open, restoring asks before replacing them. A recovery copy that is damaged is never opened in part: Scan says it could not be restored, changes nothing and offers to delete it. Scan keeps at most three interrupted sessions and deletes any that are more than two weeks old.
+
+Recovery is a safety net, not a save. A change made in the last few seconds before an interruption may be missing, a session with more than about 512 MB of page images is not copied (Scan says so once, and you should save it), and if the copy cannot be written, for example because the disk is full, Scan says so once and your open work is unaffected.
+
+For documents you do not want copied to your profile at all, such as identity cards, choose **File > Recovery checkpoints** before you scan and turn them off. The existing copy is deleted at once and the choice is remembered until you turn them back on. Verification so far uses fictional pages on Windows x64, including ending the process during a scan and during a checkpoint. Checks with JAWS, NVDA and Narrator remain pending.
+
 ## Stop, retry or leave
 
 **Scan > Stop scan** or **Escape** asks the active acquisition to stop. The driver may take time to acknowledge. A page already delivered may still be available: check the page list and F9 before retrying. If discovery or acquisition fails, wake the scanner, check its connection, refresh and try again.
 
 To keep the entire document, choose **File > Save scan session** (Ctrl+Shift+S). A .qscan file stores the ordered images, original OCR, corrected text, selected page and text selections. Choose a location you control. Reopen it after restarting with **File > Open scan session** (Ctrl+O), even when no scanner is connected. To share just one page, export its text or PNG.
 
-Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption you can open your last explicitly saved session. Automatic recovery of later edits or scans is still under development.
+Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption, Scan offers to restore unsaved work at the next launch; see Recover an interrupted session. You can also open your last explicitly saved session.
 
 ## Troubleshoot a Windows setup
 

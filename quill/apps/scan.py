@@ -20,6 +20,7 @@ from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
@@ -41,6 +42,7 @@ class ScanWindow(
     ScanInbox,
     ScanPageActions,
     ScanScribeMixin,
+    SessionRecovery,
     GetTesseractMixin,
     wx.Frame,
 ):
@@ -114,6 +116,7 @@ class ScanWindow(
                 [
                     ("open", "&Open scan session...\tCtrl+O", lambda: self.session(False)),
                     ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
+                    *self.recovery_commands(),
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("share", "Safe copy to share...", self.share_page),
@@ -200,6 +203,7 @@ class ScanWindow(
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
         self.refresh()
+        self.start_recovery()
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
 
@@ -234,6 +238,7 @@ class ScanWindow(
         enabled = {
             **self.inbox_states(),
             "feeder": not self.busy,
+            **self.recovery_states(),
             **self.book_states(selected),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
@@ -545,6 +550,7 @@ class ScanWindow(
         if self.__dict__.get("_scribe_host") is not None:
             self._scribe().shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
+        self.end_recovery(keep=self.unsaved and not event.CanVeto())
         self.storage.cleanup()
         event.Skip()
 

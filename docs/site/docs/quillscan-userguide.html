@@ -358,6 +358,50 @@ count.</p>
 <p>The HTML guide opens locally in your browser. Use heading navigation
 or Ctrl+F to find a topic. The packaged docs folder also contains EPUB
 editions for offline reading.</p>
+<h2 id="recover-an-interrupted-session">Recover an interrupted
+session</h2>
+<p>If QUILL Scan stops unexpectedly, for example in a power cut or a
+crash, unsaved pages are not necessarily lost. While you have unsaved
+work, Scan keeps one private recovery copy of the pages, their order,
+the original OCR and your edits in your own Windows profile, under
+<code>%LOCALAPPDATA%\QuillVille\Scan\recovery</code>. It refreshes the
+copy within about twenty seconds of a change and removes it when you
+save the session, discard the work or close Scan normally. Other Windows
+accounts on the computer do not share that folder. Nothing in it is sent
+anywhere.</p>
+<p>The next time you open Scan after an interruption, a question says
+that Scan did not close normally and gives the date and time of the
+recovery copy.</p>
+<ul>
+<li><strong>Yes</strong> restores the pages, their order and your edits
+as unsaved work, and says how many pages came back. Press
+<strong>Ctrl+Shift+S</strong> to save them as a session.</li>
+<li><strong>No</strong> asks once more, then deletes the recovery copy.
+This cannot be undone.</li>
+<li><strong>Cancel</strong> or <strong>Escape</strong> keeps the copy
+for later. Choose <strong>File &gt; Recover interrupted session</strong>
+when you are ready; that command is available whenever a recovery copy
+is waiting. If Scan started in the notification area, the question waits
+for that command instead of appearing over a hidden window.</li>
+</ul>
+<p>If you already have unsaved pages open, restoring asks before
+replacing them. A recovery copy that is damaged is never opened in part:
+Scan says it could not be restored, changes nothing and offers to delete
+it. Scan keeps at most three interrupted sessions and deletes any that
+are more than two weeks old.</p>
+<p>Recovery is a safety net, not a save. A change made in the last few
+seconds before an interruption may be missing, a session with more than
+about 512 MB of page images is not copied (Scan says so once, and you
+should save it), and if the copy cannot be written, for example because
+the disk is full, Scan says so once and your open work is
+unaffected.</p>
+<p>For documents you do not want copied to your profile at all, such as
+identity cards, choose <strong>File &gt; Recovery checkpoints</strong>
+before you scan and turn them off. The existing copy is deleted at once
+and the choice is remembered until you turn them back on. Verification
+so far uses fictional pages on Windows x64, including ending the process
+during a scan and during a checkpoint. Checks with JAWS, NVDA and
+Narrator remain pending.</p>
 <h2 id="stop-retry-or-leave">Stop, retry or leave</h2>
 <p><strong>Scan &gt; Stop scan</strong> or <strong>Escape</strong> asks
 the active acquisition to stop. The driver may take time to acknowledge.
@@ -373,9 +417,10 @@ scanner is connected. To share just one page, export its text or
 PNG.</p>
 <p>Your working copy is temporary. Closing prompts before discarding
 unsaved work. Save again after editing or adding pages. If a save fails,
-the previous session file stays intact. Following an interruption you
-can open your last explicitly saved session. Automatic recovery of later
-edits or scans is still under development.</p>
+the previous session file stays intact. Following an interruption, Scan
+offers to restore unsaved work at the next launch; see Recover an
+interrupted session. You can also open your last explicitly saved
+session.</p>
 <h2 id="troubleshoot-a-windows-setup">Troubleshoot a Windows setup</h2>
 <ul>
 <li><strong>USB scanner missing.</strong> Check the cable and power,
