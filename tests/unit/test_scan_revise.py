@@ -26,6 +26,7 @@ def synthetic_page(tmp_path, **extra):
     image = Image.new("RGBA", (6, 4), (0, 128, 0, 128))
     image.putpixel((0, 0), (255, 0, 0, 255))
     image.save(path, "PNG", pnginfo=None)
+    extra.setdefault("working_source", path)
     return SimpleNamespace(image=path, turns=1, **extra)
 
 
@@ -269,3 +270,17 @@ def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
     [(key, label, _action)] = Host(None).revise_commands()
     assert key == "revise" and label == "Re&vise this copy with AI..."
     assert '"&AI"' not in wiring
+
+
+def test_a_replaced_working_image_is_the_picture_that_is_reviewed(tmp_path, ready, monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        "quill.ui.reviewed_picture_revision.review_revision",
+        lambda parent, host, label, picture: seen.append(picture),
+    )
+    replacement = tmp_path / "fictional-replacement.png"
+    Image.new("RGB", (9, 3), "navy").save(replacement)
+    Host(synthetic_page(tmp_path, working_source=replacement)).revise_page()
+    [picture] = seen
+    with Image.open(io.BytesIO(picture.encoded)) as sent:
+        assert sent.size == (3, 9)

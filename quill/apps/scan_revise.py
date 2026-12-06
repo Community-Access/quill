@@ -110,13 +110,15 @@ class ScanReviseMixin:
         if reason:
             self.say(reason)
             return
-        page, turns = self.current, self.current.turns
+        page = self.current
+        source, turns = page.working_source, page.turns
         number = self.page_list.GetSelection() + 1
         self.busy = True
         self.say("Preparing the selected page picture locally.")
 
         def prepared(result):
-            if result.exception() or self.current is not page or page.turns != turns:
+            changed = page.working_source != source or page.turns != turns
+            if result.exception() or self.current is not page or changed:
                 self.finish(
                     "Could not prepare the page picture."
                     if result.exception()
@@ -136,4 +138,4 @@ class ScanReviseMixin:
             self.page_list.SetFocus()
             self.say(f"Page {number} unchanged. Any AI candidate was kept separate.")
 
-        self.worker(lambda: prepare_page_picture(page.image, turns), prepared)
+        self.worker(lambda: prepare_page_picture(source, turns), prepared)
