@@ -210,8 +210,14 @@ class FamilyQueue:
                         if age > _EDIT_STALE_S:
                             self._edit_lock.unlink(missing_ok=True)
                             continue
+                    except FileNotFoundError:
+                        continue  # released between open and stat: try again now
                     except OSError:
-                        continue
+                        # A stale lock something else holds open (an indexer,
+                        # antivirus) cannot be deleted on Windows. Fall through
+                        # to the deadline and the sleep, or this spins at full
+                        # CPU forever with self._local held (#3624).
+                        pass
                     if time.monotonic() >= deadline:
                         raise TimeoutError("the Scribe queue is busy") from None
                     time.sleep(0.01)
