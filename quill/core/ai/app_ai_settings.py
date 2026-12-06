@@ -36,7 +36,7 @@ __all__ = [
 ]
 
 #: The apps that keep their choice in this module's file, by app id.
-AI_SETTINGS_APPS: tuple[str, ...] = ("weather", "converter", "player", "inkwell", "beacon")
+AI_SETTINGS_APPS: tuple[str, ...] = ("weather", "converter", "player", "inkwell", "beacon", "scan")
 
 
 @dataclass(slots=True)

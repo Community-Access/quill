@@ -24,6 +24,8 @@ class ScanPage:
     alt_short: str = ""
     alt_extended: str = ""
     alt_version: str = ""
+    alt_concise: str = ""
+    alt_medium: str = ""
     import_evidence: str = ""
 
     page_id: str = field(default_factory=lambda: uuid4().hex)

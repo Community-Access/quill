@@ -23,6 +23,7 @@ PAGE = (
     "image",
     "working",
     "share",
+    "alt_text",
     "revise",
     "scribe_page",
 )

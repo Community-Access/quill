@@ -105,3 +105,4 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 - **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
 - **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
 - **F9** reads the whole status. Use **View > Copy status** to copy it.
+- **Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Reviewed text, AI draft for review, Suggest alt text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.
