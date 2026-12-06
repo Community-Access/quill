@@ -64,7 +64,7 @@ class ScanPageActions:
         self.say("Saving working copy.")
 
         def export():
-            with working_image(page.image, page.turns) as source:
+            with working_image(page.working_source, page.turns) as source:
                 atomic_copy(source, target)
 
         self.worker(
@@ -111,7 +111,7 @@ class ScanPageActions:
                 for line in region_text.splitlines()
                 if line.strip()
             ]
-            with working_image(page.image, turns) as source:
+            with working_image(page.working_source, turns) as source:
                 return prepare_share_picture(source, format_name, regions)
 
         def reviewed(result):

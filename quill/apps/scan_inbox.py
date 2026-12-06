@@ -20,7 +20,7 @@ from quill.ui.dialog_contract import show_modal_dialog
 class ScanInbox(AssemblyCommands):
     def read_working_page(self, record, turns, prefs, stop):
         """Recognize a page's working image with the chosen engine."""
-        with working_image(record.image, turns) as source:
+        with working_image(record.working_source, turns) as source:
             if prefs.engine == "Tesseract":
                 return recognize_tesseract(source, prefs, stop)
             return ocr_image(source)
