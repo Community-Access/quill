@@ -26,7 +26,7 @@ class OcrFailedError(CodedError):
     code = "QUILL-IO-OCR-FAILED"
 
 
-class OcrCancelledError(CodedError):
+class OcrCancelledError(OcrFailedError):
     code = "QUILL-IO-OCR-CANCELLED"
 
 

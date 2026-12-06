@@ -1,0 +1,154 @@
+"""The OCR model download runs on the task manager, and notices cover the OCR packages.
+
+No network, no real model and no window: the dialog method is driven on a
+stand-in, and the notices script reads fictional distributions.
+"""
+
+import importlib.util
+from importlib.metadata import PackagePath
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from quill.apps import scan_ocr_settings
+from quill.core.release_assets import DownloadCancelled
+from quill.io.scanning.models import CATALOGUE
+from quill.stability.task_manager import UiLifetimeToken
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Field:
+    def __init__(self):
+        self.value = None
+
+    def SetValue(self, value):
+        self.value = value
+
+    def SetFocus(self):
+        self.value = "focused"
+
+
+class Stand(SimpleNamespace):
+    def __bool__(self):
+        return True
+
+
+@pytest.fixture
+def dialog(monkeypatch):
+    submitted = []
+    manager = SimpleNamespace(submit=lambda name, func, **kw: submitted.append((name, func, kw)))
+    monkeypatch.setattr(scan_ocr_settings, "shared_task_manager", lambda: manager)
+    said = []
+    stand = Stand(
+        _busy=None,
+        _cancel=scan_ocr_settings.threading.Event(),
+        _lifetime=UiLifetimeToken(),
+        _last_quarter=-1,
+        gauge=Field(),
+        progress=Field(),
+        cancel_download=Field(),
+        _show_details=lambda: None,
+        _refresh_rows=lambda: None,
+        _host=SimpleNamespace(_announce=said.append),
+    )
+    for name in ("_on_progress", "_download_finished"):
+        method = getattr(scan_ocr_settings.ScanPreferencesDialog, name)
+        setattr(stand, name, lambda *a, _m=method: _m(stand, *a))
+    return stand, submitted, said
+
+
+def test_the_download_is_submitted_to_the_task_manager_not_a_raw_thread(dialog, monkeypatch):
+    stand, submitted, said = dialog
+    spec = CATALOGUE[0]
+    calls = []
+
+    def download(model, *, progress, should_cancel):
+        calls.append((model, should_cancel()))
+        progress(0.5, "Downloading")
+
+    monkeypatch.setattr(scan_ocr_settings.model_store, "download", download)
+    scan_ocr_settings.ScanPreferencesDialog._begin_download(stand, spec)
+    [(name, work, options)] = submitted
+    assert name == "scan-ocr-model-download" and stand._busy is spec
+    assert options["ui_lifetime"] is stand._lifetime
+    steps = []
+    work(progress_callback=steps.append, cancellation_token=None, operation_id="op")
+    assert calls == [(spec, False)] and steps == [(0.5, "Downloading")]
+    options["on_progress"]("op", steps[0])
+    assert stand.gauge.value == 50 and said == ["Downloading OCR model, 50 percent."]
+    stand._cancel.set()
+    work(progress_callback=steps.append)
+    assert calls[-1] == (spec, True)
+
+
+def test_a_stopped_or_failed_download_ends_the_busy_state_and_is_said(dialog):
+    stand, submitted, said = dialog
+    spec = CATALOGUE[0]
+    scan_ocr_settings.ScanPreferencesDialog._begin_download(stand, spec)
+    options = submitted[0][2]
+    options["on_failure"]("op", DownloadCancelled())
+    assert stand._busy is None and "stopped" in said[-1]
+    scan_ocr_settings.ScanPreferencesDialog._begin_download(stand, spec)
+    submitted[1][2]["on_failure"]("op", RuntimeError("The disk is full."))
+    assert stand._busy is None and said[-1] == "The disk is full."
+
+
+def test_source_has_no_raw_thread_for_the_download():
+    source = Path(scan_ocr_settings.__file__).read_text(encoding="utf-8")
+    assert "threading.Thread(" not in source
+
+
+def notices_module():
+    path = ROOT / "standalone" / "quillscan" / "scripts" / "stage_notices.py"
+    spec = importlib.util.spec_from_file_location("quillscan_stage_notices", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def fake(folder, name, files):
+    paths = []
+    for relative in files:
+        target = folder / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("fictional notice", encoding="utf-8")
+        paths.append(Path(relative))
+    return SimpleNamespace(
+        metadata={"Name": name},
+        version="1.0",
+        files=[PackagePath(p.as_posix()) for p in paths],
+        locate_file=lambda file: folder / file,
+    )
+
+
+def test_notices_stage_the_four_ocr_packages_and_pep_639_licence_folders(tmp_path, monkeypatch):
+    module = notices_module()
+    site = tmp_path / "site"
+    (tmp_path / "base").mkdir()
+    (tmp_path / "base" / "LICENSE.txt").write_text("fictional", encoding="utf-8")
+    monkeypatch.setattr(module.sys, "base_prefix", str(tmp_path / "base"))
+    found = [
+        fake(site, "rapidocr", ["rapidocr-3.dist-info/licenses/MODEL_LICENSES.md"]),
+        fake(site, "openvino", ["openvino-1.dist-info/licenses/licensing/runtime.txt"]),
+        fake(site, "onnxruntime", ["onnxruntime/ThirdPartyNotices.txt", "onnxruntime/x.py"]),
+        fake(site, "opencv-python-headless", ["cv2/LICENSE-3RD-PARTY.txt"]),
+        fake(site, "unrelated", ["unrelated/LICENSE"]),
+    ]
+    monkeypatch.setattr(module, "distributions", lambda: found)
+    out = tmp_path / "out"
+    module.stage(out)
+    index = (out / "index.html").read_text(encoding="utf-8")
+    for name in ("rapidocr", "openvino", "onnxruntime", "opencv-python-headless"):
+        assert f"<h2>{name} 1.0</h2>" in index
+    assert "unrelated" not in index and "x.py" not in index
+    assert (out / "rapidocr" / "rapidocr-3.dist-info" / "licenses" / "MODEL_LICENSES.md").is_file()
+    assert (out / "onnxruntime" / "onnxruntime" / "ThirdPartyNotices.txt").is_file()
+
+
+def test_the_freeze_collects_the_bundled_ocr_engine_and_its_models():
+    script = (ROOT / "standalone" / "quillscan" / "scripts" / "build_release.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert "--collect-all rapidocr" in script and "--collect-all openvino" in script

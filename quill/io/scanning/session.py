@@ -9,6 +9,7 @@ from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
 from quill.core.atomic_io import atomic_output
+from quill.io.scanning.attempts import attempts_from_json
 from quill.io.scanning.document import ScanPage
 
 MAX_PAGES = 500
@@ -25,6 +26,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "id": p.page_id,
             "pair": p.pair_id,
             "side": p.side,
+            "comparison": [attempt.to_json() for attempt in p.comparison],
             "replacement": p.replacement is not None,
             "original": p.original,
             "corrected": p.corrected,
@@ -157,6 +159,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             ):
                 raise ValueError("Invalid sensitive side metadata")
             ids.add(page_id)
+            comparison = attempts_from_json(row.get("comparison", []))
             turns, history = row.get("turns", 0), row.get("history", [])
             candidate = row.get("candidate")
             attempted, problem = row.get("attempted", bool(original)), row.get("problem", "")
@@ -203,6 +206,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     replacement=replacement,
                     pair_id=pair,
                     side=side,
+                    comparison=comparison,
                 )
             )
         return pages, current
