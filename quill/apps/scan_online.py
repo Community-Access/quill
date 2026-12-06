@@ -15,6 +15,7 @@ from quill.io.scanning.online_review import (
 )
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.dpi import dip_size
 
 
 def review_dialog(frame, title, description, raster=None, comparison=None, replacement=False):
@@ -39,7 +40,7 @@ def review_dialog(frame, title, description, raster=None, comparison=None, repla
                     dialog,
                     value=value,
                     name=name,
-                    size=(520, 90),
+                    size=dip_size(dialog, 520, 90),
                     style=wx.TE_MULTILINE | wx.TE_READONLY,
                 )
                 field.SetName(name)
