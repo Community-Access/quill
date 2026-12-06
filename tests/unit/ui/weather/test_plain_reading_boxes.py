@@ -72,10 +72,22 @@ def test_the_modules_were_found() -> None:
 @pytest.mark.parametrize("path", WEATHER_MODULES, ids=lambda p: p.name)
 def test_no_weather_module_asks_for_rich_edit(path: Path) -> None:
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    # Testing a box's own style for the flags (``GetWindowStyleFlag() & ...``,
+    # how reading_box.position tells a rich box) reads them; it asks for nothing.
+    reads = {
+        id(inner)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.BinOp)
+        and isinstance(node.op, ast.BitAnd)
+        and "GetWindowStyleFlag" in ast.unparse(node.left)
+        for inner in ast.walk(node.right)
+    }
     asked = {
         node.attr
         for node in ast.walk(tree)
-        if isinstance(node, ast.Attribute) and node.attr in {"TE_RICH", "TE_RICH2", "TE_AUTO_URL"}
+        if isinstance(node, ast.Attribute)
+        and node.attr in {"TE_RICH", "TE_RICH2", "TE_AUTO_URL"}
+        and id(node) not in reads
     }
     assert asked == set()
 
