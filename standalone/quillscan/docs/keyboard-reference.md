@@ -19,6 +19,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 
 Use **File > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
 
+Use the File menu or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
+
 ## Search and help
 
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
@@ -77,3 +79,13 @@ For an off-center front that you know is upside down, select **Rotate working co
 For the back, choose **Suggest mask region**. A possible striped code is only a visual suggestion. Scan announces the side, possible region type, approximate location and uncertainty without reading a value. When the pattern is unclear it offers a manual region. Tab through Left, Top, Width and Height; type percentages or adjust with the arrow keys. Accept to stage the mask or Escape to dismiss it. **Undo last page assembly change** restores the previous mask. Staged masks apply to the open session.
 
 Choose **File > Safe copy to share**. Review the rectangle values and the flattened picture before saving a new file. Rotation, cropping or replacement invalidates the earlier mask geometry. Recheck for visible details outside the mask. Original pixels and corrected text remain available. The separate border diagram contains only geometry on an opaque canvas.
+
+## Windows notification area
+
+Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL Scan among the notification icons. Press the Applications key or Shift+F10 and choose **Open QUILL Scan** to return. **View > System tray preferences** controls minimize and launch behavior independently.
+
+## Context actions
+
+- **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
+- **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
+- **F9** reads the whole status. Use **View > Copy status** to copy it.

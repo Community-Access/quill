@@ -68,9 +68,7 @@ class RegionCommands:
                 if crop:
                     box = evidence.card
                     if box is None:
-                        self.say(
-                            "Uncertain corner. Whole side retained. Retake or crop manually."
-                        )
+                        self.say("Uncertain corner. Whole side retained. Retake or crop manually.")
                         self.page_list.SetFocus()
                         return
                     # Outward padding also covers the detector’s five-percent quantization.

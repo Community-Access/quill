@@ -55,6 +55,7 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/studio_picture_video.py",
     "quill/ui/studio_video_question.py",
     "quill/ui/studio_picture_maker.py",
+    "quill/ui/studio_picture_alt.py",
     "quill/apps/studio_picture_maker.py",
     "quill/ui/studio_go_live.py",
     "quill/ui/studio_stream_call.py",

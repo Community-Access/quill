@@ -120,7 +120,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
         if len(members) != len(rows) + 1 + sum(bool(r.get("replacement")) for r in rows):
             raise ValueError("Invalid archive member count")
         ids: set[str] = set()
-        pages = []
+        pages: list[ScanPage] = []
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
                 raise ValueError("Invalid page")
@@ -190,12 +190,14 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     candidate,
                     attempted,
                     problem,
-                    *accessibility,
-                    row.get("import_evidence", ""),
-                    page_id,
-                    replacement,
-                    pair,
-                    side,
+                    alt_short=accessibility[0],
+                    alt_extended=accessibility[1],
+                    alt_version=accessibility[2],
+                    import_evidence=row.get("import_evidence", ""),
+                    page_id=page_id,
+                    replacement=replacement,
+                    pair_id=pair,
+                    side=side,
                 )
             )
         return pages, current
