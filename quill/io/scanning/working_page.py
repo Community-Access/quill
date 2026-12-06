@@ -27,7 +27,7 @@ def working_image(source: Path, turns: int) -> Iterator[Path]:
 
 
 def page_facts(page: ScanPage) -> str:
-    with Image.open(page.image) as image:
+    with Image.open(page.working_source) as image:
         width, height = image.size
         if width * height > 40_000_000:
             raise ValueError("Page exceeds image limit")

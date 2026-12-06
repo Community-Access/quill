@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import wx
 
+from quill.apps.scan_assembly import AssemblyCommands
 from quill.io.ocr import ocr_image
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import import_image, needs_ocr, review_state
@@ -17,16 +18,17 @@ from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_modal_dialog
 
 
-class ScanInbox:
+class ScanInbox(AssemblyCommands):
     def read_working_page(self, record, turns, prefs, stop):
         """Recognize a page's working image with the chosen engine."""
-        with working_image(record.image, turns) as source:
+        with working_image(record.working_source, turns) as source:
             if legacy_engine_id(prefs.engine) == WINDOWS_ID:
                 return ocr_image(source)
             return recognize_selected(source, prefs, stop)
 
     def inbox_commands(self):
         return [
+            *self.assembly_commands(),
             ("import_images", "Add local images to Batch Inbox...", self.import_images),
             ("ocr_chosen", "Recognize selected inbox pages...", lambda: self.batch_ocr(True)),
             ("ocr_all", "Recognize all waiting or failed pages", lambda: self.batch_ocr(False)),
@@ -36,6 +38,7 @@ class ScanInbox:
     def inbox_states(self):
         ready = not self.busy and any(needs_ocr(p) for p in self.pages)
         return {
+            **self.assembly_states(),
             "import_images": not self.busy and len(self.pages) < MAX_PAGES,
             "ocr_chosen": ready,
             "ocr_all": ready,
