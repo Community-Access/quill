@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Scan keyboard reference</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-scan-keyboard-reference">QUILL Scan keyboard
+reference</h1>
+<h2 id="move-around-the-workspace">Move around the workspace</h2>
+<p>Tab and Shift+Tab move between the scanner selector, page list and
+text editor. Arrow keys select a scanner or page. Ctrl+E moves directly
+to the recognized text. Alt reaches the menu bar. Editor navigation
+follows native text conventions: arrows move, Shift extends selection,
+Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to
+the selected page.</p>
+<h2 id="every-key-at-a-glance">Every key at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Help for the focused control.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Find the next match on any page.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Find the previous match on any page.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Refresh scanners.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Scan a page and recognize it.</td>
+</tr>
+<tr>
+<td>Shift+F5</td>
+<td>Scan a page as an image, without OCR.</td>
+</tr>
+<tr>
+<td>Ctrl+F5</td>
+<td>Ask About This Page.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Move to the status items.</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Scan the next book page with the Book preset.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Report status.</td>
+</tr>
+<tr>
+<td>Shift+F12</td>
+<td>Repeat the last message.</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Stop a scan, recognition, queue or export that is running.</td>
+</tr>
+<tr>
+<td>Ctrl+E</td>
+<td>Move to the recognized text.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find text in all pages.</td>
+</tr>
+<tr>
+<td>Ctrl+O</td>
+<td>Open a scan session.</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Save the selected page’s text.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+S</td>
+<td>Save the scan session.</td>
+</tr>
+<tr>
+<td>Ctrl+Z</td>
+<td>Undo.</td>
+</tr>
+<tr>
+<td>Ctrl+Y</td>
+<td>Redo.</td>
+</tr>
+<tr>
+<td>Ctrl+X</td>
+<td>Cut.</td>
+</tr>
+<tr>
+<td>Ctrl+C</td>
+<td>Copy.</td>
+</tr>
+<tr>
+<td>Ctrl+V</td>
+<td>Paste.</td>
+</tr>
+<tr>
+<td>Del</td>
+<td>Delete the selection or the next character.</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all the page text.</td>
+</tr>
+<tr>
+<td>Ctrl+6</td>
+<td>Ask the AI about the selected page’s text.</td>
+</tr>
+<tr>
+<td>Ctrl+8</td>
+<td>Which AI Am I Using.</td>
+</tr>
+<tr>
+<td>Ctrl+4</td>
+<td>Choose Your AI.</td>
+</tr>
+<tr>
+<td>Alt+F2</td>
+<td>Use My Own AI Key.</td>
+</tr>
+<tr>
+<td>Alt+F5</td>
+<td>Use My ChatGPT Subscription.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+F2</td>
+<td>AI Usage.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+K</td>
+<td>Privacy Agreement.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+S</td>
+<td>Find a Setting or Command.</td>
+</tr>
+<tr>
+<td>Shift+F10 or the Menu key</td>
+<td>Open the context menu for the focused control.</td>
+</tr>
+<tr>
+<td>Alt+F4</td>
+<td>Close QUILL Scan.</td>
+</tr>
+</tbody>
+</table>
+<p>The menus are <strong>File</strong> (Alt+F), <strong>Edit</strong>
+(Alt+E), <strong>Scan</strong> (Alt+S), <strong>View</strong> (Alt+V),
+<strong>AI</strong> (Alt+I) and <strong>Help</strong> (Alt+H). Every
+command without a key of its own is in a menu and in the command
+palette.</p>
+<h2 id="scan-save-and-query">Scan, save and query</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+O</td>
+<td>Open a previously saved scan session.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+S</td>
+<td>Save all pages and edits to a scan session.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Refresh flatbed sources. Choose a device explicitly.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Acquire one page and recognize it using the selected local OCR
+engine.</td>
+</tr>
+<tr>
+<td>Shift+F5</td>
+<td>Acquire one page as an image.</td>
+</tr>
+<tr>
+<td>Escape during acquisition</td>
+<td>Request cancellation. Wait for the scanner’s response.</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Export the selected page’s current text.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Open a readable status report.</td>
+</tr>
+<tr>
+<td>Shift+F12</td>
+<td>Repeat the last message Scan announced.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>File &gt; Save original page image</strong> for the
+acquired PNG or <strong>Save working image copy</strong> for the current
+orientation. Press Alt+F4 to close and follow the prompt to discard
+temporary pages. Save anything you want to keep before closing.</p>
+<p>Use the File menu or search the command palette for “Scribe” to start
+an optional online conversion. The confirmation opens before sign-in or
+transfer. Tab through the shared format choices and choose Send and
+Convert, or cancel.</p>
+<p>To request an optional AI edit of an ordinary page picture, select
+the page, press Shift+F10 and choose <strong>Revise this copy with
+AI</strong>, or find it in the File menu or the command palette. Tab
+moves through the confirmation checkbox, Requested change, Review
+request, Compare versions and Save candidate as a new PNG. Arrow keys
+switch between the page and the AI candidate. Escape closes the dialog,
+discards an unsaved candidate and returns to the page list. Nothing is
+sent before you choose Yes in the confirmation.</p>
+<h2 id="edit-recognized-text">Edit recognized text</h2>
+<p>These keys are in the <strong>Edit</strong> menu and act on the text
+field that has the focus. In the page list, the scanner list and the
+status items they do nothing.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Z</td>
+<td>Undo the last change.</td>
+</tr>
+<tr>
+<td>Ctrl+Y</td>
+<td>Redo the change you just undid. It does nothing after new
+typing.</td>
+</tr>
+<tr>
+<td>Ctrl+X</td>
+<td>Cut the selection.</td>
+</tr>
+<tr>
+<td>Ctrl+C</td>
+<td>Copy the selection.</td>
+</tr>
+<tr>
+<td>Ctrl+V</td>
+<td>Paste.</td>
+</tr>
+<tr>
+<td>Del</td>
+<td>Delete the selection or the next character.</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all the page text.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find text in all pages.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Find the next match, on any page. Opens Find when nothing was
+searched for.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Find the previous match, on any page.</td>
+</tr>
+</tbody>
+</table>
+<p>F3 and Shift+F3 wrap around, select the match and say the page and
+position, such as “Page 3, match 2 of 7.”</p>
+<h2 id="search-and-help">Search and help</h2>
+<p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
+term, press Down to enter the results, and press Enter to invoke a
+command. Escape returns to the workspace. F1 explains the current
+control. Help also opens the local guide and this reference. Browser
+heading navigation and Ctrl+F work in their HTML editions.</p>
+<h2 id="recover-an-interrupted-session">Recover an interrupted
+session</h2>
+<p>After Scan stops unexpectedly, the next launch asks whether to
+restore unsaved pages. Press <strong>Y</strong> to restore,
+<strong>N</strong> to delete the recovery copy (Scan asks once more), or
+<strong>Enter</strong> or <strong>Escape</strong> to decide later;
+Cancel is the default button. Later, press Alt+F and choose
+<strong>Recover interrupted session</strong>. <strong>File &gt; Recovery
+checkpoints</strong> turns the private recovery copy off or on; No is
+the default answer, so Enter changes nothing.</p>
+<h2 id="check-a-page-and-retry-ocr-from-the-keyboard">Check a page and
+retry OCR from the keyboard</h2>
+<ol type="1">
+<li>Tab to the page list and select a page with the arrow keys. Press F1
+for page-list help. Open <strong>Scan &gt; Check this page</strong> to
+read its dimensions, working rotation and OCR result.</li>
+<li>Use the Scan menu or command search to find <strong>Rotate working
+copy left</strong>, <strong>Rotate working copy right</strong> or
+<strong>Rotate working copy 180 degrees</strong>. <strong>Undo working
+rotation</strong> reverses the last change. <strong>Reset working
+orientation</strong> restores the acquired orientation.</li>
+<li>Choose <strong>Recognize current page</strong>. Escape cancels the
+pending recognition result. Choose <strong>Review and replace with retry
+text</strong> to read the result. Choose Yes to replace the selected
+page’s editor text or No to keep it. The original OCR remains in the
+session.</li>
+<li>Press Ctrl+Shift+S to save the session, including the working
+orientation and retry result. Ctrl+S exports the current editor
+text.</li>
+</ol>
+<h2 id="choose-an-ocr-model">Choose an OCR model</h2>
+<p>In <strong>Scan &gt; OCR settings</strong>, these access keys move to
+a field or press a button:</p>
+<ul>
+<li>Alt+O: the OCR models list.</li>
+<li>Alt+T: Model details.</li>
+<li>Alt+S: Set Up Model.</li>
+<li>Alt+W: Cancel Download.</li>
+<li>Alt+R: Remove Model.</li>
+<li>Alt+P: Progress.</li>
+<li>Alt+U: Use Selected Model.</li>
+</ul>
+<p>Enter uses the selected model; Escape closes without changing it.</p>
+<h2 id="ai-menu">AI menu</h2>
+<p>Alt+I opens the AI menu. In Safe Mode each of these says that AI is
+off and sends nothing.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+6</td>
+<td>Ask about the selected page’s text.</td>
+</tr>
+<tr>
+<td>Ctrl+F5</td>
+<td>Ask About This Page: one question about the page picture, sent only
+after you confirm.</td>
+</tr>
+<tr>
+<td>Alt+I, then R</td>
+<td>Compare OCR Results with AI: sends only the comparison text, after
+you confirm.</td>
+</tr>
+<tr>
+<td>Ctrl+8</td>
+<td>Which AI Am I Using.</td>
+</tr>
+<tr>
+<td>Ctrl+4</td>
+<td>Choose Your AI.</td>
+</tr>
+<tr>
+<td>Alt+F2</td>
+<td>Use My Own AI Key.</td>
+</tr>
+<tr>
+<td>Alt+F5</td>
+<td>Use My ChatGPT Subscription.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+F2</td>
+<td>AI Usage.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+K</td>
+<td>Privacy Agreement.</td>
+</tr>
+</tbody>
+</table>
+<p>In Ask About This Page:</p>
+<ul>
+<li>Alt+Q: the question.</li>
+<li>Alt+A: Ask.</li>
+<li>Alt+N: the answer.</li>
+<li>Escape: close.</li>
+</ul>
+<h2 id="compare-ocr-models">Compare OCR models</h2>
+<p>Alt+S opens the Scan menu; choose <strong>Compare OCR models on this
+page</strong>. In the list, Space toggles a model and Enter starts.
+Escape stops a comparison in progress. In the results dialog:</p>
+<ul>
+<li>Alt+O: the results list.</li>
+<li>Alt+T: details and text.</li>
+<li>Alt+C: Copy Result.</li>
+<li>Alt+U: Use This Result.</li>
+<li>Alt+A: Ask AI About These Results.</li>
+<li>Escape: close without changing the page.</li>
+</ul>
+<p>Alt+F then <strong>Save all pages and text</strong> exports every
+image and text version as one ZIP.</p>
+<h2 id="batch-inbox">Batch Inbox</h2>
+<p>Open the Scan menu or command palette for <strong>Add local images to
+Batch Inbox</strong>, <strong>Recognize selected inbox pages</strong>,
+<strong>Recognize all waiting or failed pages</strong>, and
+<strong>Batch Inbox page review</strong>. Escape stops the current
+queue. Enter in page review jumps to the selected editor. F9 reports
+status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O
+reopens it.</p>
+<h2 id="book-find-and-feeder">Book, Find and feeder</h2>
+<ul>
+<li><strong>F8</strong> captures one page using the saved Book preset.
+Listen for the page-stored cue before turning the page; wait for OCR to
+finish before pressing F8 again.</li>
+<li><strong>Ctrl+F</strong> finds a phrase across all page editors.
+Arrows choose a result, Enter selects it, and <strong>Edit &gt; Return
+from document match</strong> restores the earlier selection.
+<strong>F3</strong> and <strong>Shift+F3</strong> move to the next and
+previous match.</li>
+<li><strong>Scan &gt; Scan from feeder</strong> opens the source and
+side chooser. Arrows choose an advertised mode, Enter starts, Escape
+stops. F9 reports status. Save retained pages after the operation
+finishes.</li>
+</ul>
+<h2 id="page-assembly">Page assembly</h2>
+<p>Choose <strong>Scan &gt; Move current page to position</strong>,
+select its final page number with the arrows and press Enter. Escape
+cancels. To add a missing sheet, select the page that should follow it
+and choose <strong>Insert image before current page</strong>. To correct
+a bad capture, choose <strong>Replace working image from file</strong>
+or select your scanner and choose <strong>Rescan current working
+image</strong>. The page keeps its acquired image, original OCR and
+edited text. Choose <strong>Recognize current page</strong> to review
+fresh OCR separately.</p>
+<p>Choose <strong>Remove current page</strong> and confirm to take a
+sheet out of the document. <strong>Undo last page assembly
+change</strong> reverses a move, insertion, removal or working-image
+replacement. Up to 64 assembly changes can be undone during the open
+session. Save and reopen the session to continue with the same page
+order, acquired and replacement images, and edited text. Reopening
+starts a new undo history.</p>
+<h2 id="exports-card-sides-and-masks">Exports, card sides and masks</h2>
+<p>Export searchable PDF, Export corrected document text, the sensitive
+pair commands, the border diagram and the crop and mask suggestions have
+no keys of their own. Reach them from the File and Scan menus or from
+the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow
+keys, Space to toggle a page, Enter to accept and Escape to cancel. The
+user guide gives the steps for each.</p>
+<h2 id="windows-notification-area">Windows notification area</h2>
+<p>Use <strong>View &gt; Minimize to tray</strong> for one session. With
+<strong>Windows+B</strong>, find QUILL Scan among the notification
+icons. Press the Applications key or Shift+F10 and choose <strong>Open
+QUILL Scan</strong> to return. <strong>View &gt; System tray
+preferences</strong> controls minimize and launch behavior
+independently.</p>
+<h2 id="context-actions">Context actions</h2>
+<ul>
+<li><strong>Shift+F10 or Menu key</strong> opens actions for the focused
+scanner, page, text editor or status cell. Escape dismisses a menu.</li>
+<li><strong>F6</strong> enters the status items. Arrow keys move between
+them. Home and End select the first and last. Enter or Space opens the
+cell actions. Escape returns to the previous control.</li>
+<li><strong>F9</strong> reads the whole status. Use <strong>View &gt;
+Copy status</strong> to copy it.</li>
+</ul>
+<h2 id="online-ocr-review">Online OCR review</h2>
+<p>Open the Scan menu or command palette and choose <strong>Try online
+OCR</strong>. Use arrows and Enter to choose the current working page or
+a PDF page. In the review, Tab through the existing text, the
+confirmation checkbox, <strong>Send this page</strong> and
+<strong>Cancel</strong>; Send is unavailable until the checkbox is
+checked, and Escape leaves without sending. In the comparison, Tab to
+the online transcription to select and copy text, then choose
+<strong>Keep current text</strong> or <strong>Replace editor
+text</strong>. Focus returns to the control you started from.</p>
+<h2 id="alternative-text-review">Alternative text review</h2>
+<p><strong>Shift+F10</strong> on the page list, then <strong>Alternative
+text for page image</strong>, opens the description review. Tab moves
+through Purpose, Nearby context, Description length, Reviewed text, AI
+draft for review, Suggest alt text, Save reviewed text as and Close.
+Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the
+text with the page.</p>
+</main>
+</body>
+</html>

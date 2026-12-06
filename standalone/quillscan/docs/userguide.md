@@ -130,12 +130,17 @@ The archive is created on this computer and replaces an existing file only after
 
 Windows OCR is the default. To use Tesseract on Windows x64, choose **Scan > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
 
-Open **Scan > OCR settings**. Choose **Tesseract**. Tab to **Tesseract executable** and enter the full path to tesseract.exe, or leave it blank for QUILL to find an installed copy. Enter the language code, such as **eng** for English. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Language data folder**. Press OK to remember your settings. Press F5 to scan and recognize the next page. Escape stops active Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus recognized text.
+1. Open **Scan > OCR settings**.
+2. Choose **Tesseract**.
+3. Tab to **Tesseract executable** and enter the full path to tesseract.exe, or leave it blank for QUILL to find an installed copy.
+4. Enter the language code, such as **eng** for English.
+5. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Language data folder**.
+6. Press OK to remember your settings.
+7. Press F5 to scan and recognize the next page. Escape stops active Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus recognized text.
 
 If recognition fails, your page image and text edits remain available. Check the executable, language code and data folder before the next scan. To switch back, choose **Windows OCR** in the same dialog. Each settings control has contextual F1 help.
 
 After correcting settings, choose **Scan > Recognize current page** to retry the selected page, even if it already has recognized text. The command also works on pages scanned without OCR. Existing edits stay in the editor. F9 includes the selected engine in the status report.
-
 
 ### Obtain the optional engine or missing languages
 
@@ -143,7 +148,9 @@ You can also choose **Scan > Get Tesseract** later. Scan checks the local execut
 
 After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in OCR settings. Choose **Recognize current page** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
 
-[Tesseract Windows distributions](https://tesseract-ocr.github.io/tessdoc/Downloads.html) · [UB Mannheim installer release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) · [Tesseract engine license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE).
+- [Tesseract Windows distributions](https://tesseract-ocr.github.io/tessdoc/Downloads.html)
+- [UB Mannheim installer release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606)
+- [Tesseract engine license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE)
 
 ## Check and correct a page
 
@@ -329,7 +336,11 @@ In the tray menu you can refresh scanners, start an available scan, stop an acti
 
 ## Try online OCR
 
-**Scan > Try online OCR** is an optional second opinion for one difficult, non-sensitive page. It is never a fallback: Windows OCR, local Tesseract, editing and every export work without it, and nothing is sent unless you start the command, review the picture and choose **Send this page**. It is separate from Scribe, which converts whole documents with a Scribe account. Which to use: local OCR first, always; online OCR when one ordinary page reads badly locally and you accept sending its picture to your own AI provider; Scribe when you want a document converted to another format.
+**Scan > Try online OCR** is an optional second opinion for one difficult, non-sensitive page. It is never a fallback: Windows OCR, local Tesseract, editing and every export work without it, and nothing is sent unless you start the command, review the picture and choose **Send this page**. It is separate from Scribe, which converts whole documents with a Scribe account. Which to use:
+
+- Local OCR first, always.
+- Online OCR when one ordinary page reads badly locally and you accept sending its picture to your own AI provider.
+- Scribe when you want a document converted to another format.
 
 It uses the own-key provider and model you chose in QUILL's **Choose Your AI**, which must be able to read pictures and have a billing-enabled API key saved. Charges are billed by that provider and are separate from any chat subscription. QUILL Scan stores no key of its own. Without such a connection the command says that a supported provider and billing-enabled API key are required, and sends nothing. Safe Mode and AI turned off block it, and so does an assigned sensitive card side, from every menu.
 

@@ -160,6 +160,7 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "release-notes": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",
         "announcement": "announcement.html",
+        "keyboard-reference": "keyboard-reference.html",
     },
 }
 

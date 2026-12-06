@@ -25,8 +25,11 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+O | Open a scan session. |
 | Ctrl+S | Save the selected page's text. |
 | Ctrl+Shift+S | Save the scan session. |
-| Ctrl+Z, Ctrl+Y | Undo, Redo. |
-| Ctrl+X, Ctrl+C, Ctrl+V | Cut, Copy, Paste. |
+| Ctrl+Z | Undo. |
+| Ctrl+Y | Redo. |
+| Ctrl+X | Cut. |
+| Ctrl+C | Copy. |
+| Ctrl+V | Paste. |
 | Del | Delete the selection or the next character. |
 | Ctrl+A | Select all the page text. |
 | Ctrl+6 | Ask the AI about the selected page's text. |
@@ -85,7 +88,6 @@ F3 and Shift+F3 wrap around, select the match and say the page and position, suc
 
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
 
-
 ## Recover an interrupted session
 
 After Scan stops unexpectedly, the next launch asks whether to restore unsaved pages. Press **Y** to restore, **N** to delete the recovery copy (Scan asks once more), or **Enter** or **Escape** to decide later; Cancel is the default button. Later, press Alt+F and choose **Recover interrupted session**. **File > Recovery checkpoints** turns the private recovery copy off or on; No is the default answer, so Enter changes nothing.
@@ -99,7 +101,17 @@ After Scan stops unexpectedly, the next launch asks whether to restore unsaved p
 
 ## Choose an OCR model
 
-In **Scan > OCR settings**: Alt+O focuses the OCR models list, Alt+T Model details, Alt+S Set Up Model, Alt+W Cancel Download, Alt+R Remove Model, Alt+P Progress and Alt+U Use Selected Model. Enter uses the selected model; Escape closes without changing it.
+In **Scan > OCR settings**, these access keys move to a field or press a button:
+
+- Alt+O: the OCR models list.
+- Alt+T: Model details.
+- Alt+S: Set Up Model.
+- Alt+W: Cancel Download.
+- Alt+R: Remove Model.
+- Alt+P: Progress.
+- Alt+U: Use Selected Model.
+
+Enter uses the selected model; Escape closes without changing it.
 
 ## AI menu
 
@@ -117,11 +129,25 @@ Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and send
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 
-In Ask About This Page: Alt+Q the question, Alt+A Ask, Alt+N the answer, Escape to close.
+In Ask About This Page:
+
+- Alt+Q: the question.
+- Alt+A: Ask.
+- Alt+N: the answer.
+- Escape: close.
 
 ## Compare OCR models
 
-Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog: Alt+O the results list, Alt+T details and text, Alt+C Copy Result, Alt+U Use This Result, Alt+A Ask AI About These Results, Escape to close without changing the page. Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
+Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog:
+
+- Alt+O: the results list.
+- Alt+T: details and text.
+- Alt+C: Copy Result.
+- Alt+U: Use This Result.
+- Alt+A: Ask AI About These Results.
+- Escape: close without changing the page.
+
+Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
 
 ## Batch Inbox
 
@@ -131,8 +157,9 @@ Open the Scan menu or command palette for **Add local images to Batch Inbox**, *
 
 - **F8** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing F8 again.
 - **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Edit > Return from document match** restores the earlier selection. **F3** and **Shift+F3** move to the next and previous match.
-
 - **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Save retained pages after the operation finishes.
+
+## Page assembly
 
 Choose **Scan > Move current page to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Insert image before current page**. To correct a bad capture, choose **Replace working image from file** or select your scanner and choose **Rescan current working image**. The page keeps its acquired image, original OCR and edited text. Choose **Recognize current page** to review fresh OCR separately.
 
@@ -156,4 +183,6 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 
 Open the Scan menu or command palette and choose **Try online OCR**. Use arrows and Enter to choose the current working page or a PDF page. In the review, Tab through the existing text, the confirmation checkbox, **Send this page** and **Cancel**; Send is unavailable until the checkbox is checked, and Escape leaves without sending. In the comparison, Tab to the online transcription to select and copy text, then choose **Keep current text** or **Replace editor text**. Focus returns to the control you started from.
 
-- **Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Reviewed text, AI draft for review, Suggest alt text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.
+## Alternative text review
+
+**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Reviewed text, AI draft for review, Suggest alt text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.

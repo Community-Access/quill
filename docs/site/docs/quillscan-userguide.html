@@ -576,16 +576,22 @@ Tesseract settings checks the engine and selected languages locally. If
 either is missing, choose Yes in the Get Tesseract prompt to download
 setup, or No to keep working. Cancelling the settings dialog skips the
 check. Recognition stays local.</p>
-<p>Open <strong>Scan &gt; OCR settings</strong>. Choose
-<strong>Tesseract</strong>. Tab to <strong>Tesseract executable</strong>
-and enter the full path to tesseract.exe, or leave it blank for QUILL to
-find an installed copy. Enter the language code, such as
-<strong>eng</strong> for English. If the language files are outside the
-standard installation, enter the folder holding
-<strong>eng.traineddata</strong> in <strong>Language data
-folder</strong>. Press OK to remember your settings. Press F5 to scan
-and recognize the next page. Escape stops active Tesseract recognition.
-Press F9 to hear the status or Ctrl+E to focus recognized text.</p>
+<ol type="1">
+<li>Open <strong>Scan &gt; OCR settings</strong>.</li>
+<li>Choose <strong>Tesseract</strong>.</li>
+<li>Tab to <strong>Tesseract executable</strong> and enter the full path
+to tesseract.exe, or leave it blank for QUILL to find an installed
+copy.</li>
+<li>Enter the language code, such as <strong>eng</strong> for
+English.</li>
+<li>If the language files are outside the standard installation, enter
+the folder holding <strong>eng.traineddata</strong> in <strong>Language
+data folder</strong>.</li>
+<li>Press OK to remember your settings.</li>
+<li>Press F5 to scan and recognize the next page. Escape stops active
+Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus
+recognized text.</li>
+</ol>
 <p>If recognition fails, your page image and text edits remain
 available. Check the executable, language code and data folder before
 the next scan. To switch back, choose <strong>Windows OCR</strong> in
@@ -610,13 +616,17 @@ engine and language. For a custom install, first enter its executable
 and language data folder in OCR settings. Choose <strong>Recognize
 current page</strong> to retry. Safe Mode disables downloads. Windows
 OCR remains available without obtaining this component.</p>
-<p><a
+<ul>
+<li><a
 href="https://tesseract-ocr.github.io/tessdoc/Downloads.html">Tesseract
-Windows distributions</a> · <a
+Windows distributions</a></li>
+<li><a
 href="https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606">UB
-Mannheim installer release</a> · <a
+Mannheim installer release</a></li>
+<li><a
 href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
-engine license</a>.</p>
+engine license</a></li>
+</ul>
 <h2 id="check-and-correct-a-page">Check and correct a page</h2>
 <p>Focus the page list and press <strong>F1</strong> for its controls,
 or select a page and choose <strong>Scan &gt; Check this page</strong>
@@ -1167,10 +1177,13 @@ opinion for one difficult, non-sensitive page. It is never a fallback:
 Windows OCR, local Tesseract, editing and every export work without it,
 and nothing is sent unless you start the command, review the picture and
 choose <strong>Send this page</strong>. It is separate from Scribe,
-which converts whole documents with a Scribe account. Which to use:
-local OCR first, always; online OCR when one ordinary page reads badly
-locally and you accept sending its picture to your own AI provider;
-Scribe when you want a document converted to another format.</p>
+which converts whole documents with a Scribe account. Which to use:</p>
+<ul>
+<li>Local OCR first, always.</li>
+<li>Online OCR when one ordinary page reads badly locally and you accept
+sending its picture to your own AI provider.</li>
+<li>Scribe when you want a document converted to another format.</li>
+</ul>
 <p>It uses the own-key provider and model you chose in QUILL’s
 <strong>Choose Your AI</strong>, which must be able to read pictures and
 have a billing-enabled API key saved. Charges are billed by that
