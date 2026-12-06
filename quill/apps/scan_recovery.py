@@ -40,6 +40,7 @@ class SessionRecovery:
     recovery_writing = False
     recovery_warned = False
     recovery_root = None
+    recovery_timer = None
 
     def recovery_commands(self):
         return [
@@ -96,7 +97,8 @@ class SessionRecovery:
             "unsaved work. No deletes the recovery copy. Cancel keeps it for later; use File, "
             "Recover interrupted session.",
             TITLE,
-            wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION,
+            # Enter keeps the copy: neither restoring nor deleting is the reflex answer.
+            wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION,
             self,
         )
         if answer == wx.YES:
@@ -223,9 +225,8 @@ class SessionRecovery:
 
     def end_recovery(self, keep=False):
         """Stop on close. *keep* leaves the checkpoint for a close nobody could refuse."""
-        timer = self.__dict__.get("recovery_timer")
-        if timer is not None:
-            timer.Stop()
+        if self.recovery_timer is not None:
+            self.recovery_timer.Stop()
             self.recovery_pool.shutdown(wait=False)
         if self.recovery is not None:
             self.recovery.close(keep=keep)

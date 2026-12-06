@@ -51,7 +51,7 @@ The next time you open Scan after an interruption, a question says that Scan did
 
 - **Yes** restores the pages, their order and your edits as unsaved work, and says how many pages came back. Press **Ctrl+Shift+S** to save them as a session.
 - **No** asks once more, then deletes the recovery copy. This cannot be undone.
-- **Cancel** or **Escape** keeps the copy for later. Choose **File > Recover interrupted session** when you are ready; that command is available whenever a recovery copy is waiting. If Scan started in the notification area, the question waits for that command instead of appearing over a hidden window.
+- **Cancel**, the default button, keeps the copy for later; Enter and Escape both choose it. Choose **File > Recover interrupted session** when you are ready; that command is available whenever a recovery copy is waiting. If Scan started in the notification area, the question waits for that command instead of appearing over a hidden window.
 
 If you already have unsaved pages open, restoring asks before replacing them. A recovery copy that is damaged is never opened in part: Scan says it could not be restored, changes nothing and offers to delete it. Scan keeps at most three interrupted sessions and deletes any that are more than two weeks old.
 

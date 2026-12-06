@@ -28,7 +28,7 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 
 ## Recover an interrupted session
 
-After Scan stops unexpectedly, the next launch asks whether to restore unsaved pages. Press **Y** or Enter on Yes to restore, **N** to delete the recovery copy (Scan asks once more), or **Escape** to decide later. Later, press Alt+F and choose **Recover interrupted session**. **File > Recovery checkpoints** turns the private recovery copy off or on; No is the default answer, so Enter changes nothing.
+After Scan stops unexpectedly, the next launch asks whether to restore unsaved pages. Press **Y** to restore, **N** to delete the recovery copy (Scan asks once more), or **Enter** or **Escape** to decide later; Cancel is the default button. Later, press Alt+F and choose **Recover interrupted session**. **File > Recovery checkpoints** turns the private recovery copy off or on; No is the default answer, so Enter changes nothing.
 
 ## Check a page and retry OCR from the keyboard
 
