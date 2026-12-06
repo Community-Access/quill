@@ -344,10 +344,12 @@ conversion is unavailable. No online request starts from scanning, OCR,
 opening a local session or application startup.</p>
 <h2 id="find-commands-and-help">Find commands and help</h2>
 <p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
-image and exits. <strong>Scan</strong> refreshes devices, starts
-acquisition or requests cancellation. <strong>View</strong> focuses the
-editor and reports status. <strong>Help</strong> offers contextual help,
-the user guide, keyboard reference, command search and About.</p>
+image and exits. <strong>Edit</strong> holds Undo, Redo, Cut, Copy,
+Paste, Delete, Select All and the Find commands. <strong>Scan</strong>
+refreshes devices, starts acquisition or requests cancellation.
+<strong>View</strong> focuses the editor, reports status and repeats the
+last message. <strong>Help</strong> offers contextual help, the user
+guide, keyboard reference, command search and About.</p>
 <p>Press <strong>Ctrl+Alt+Shift+S</strong> to search menu commands. Type
 part of a name, move into the matching list and press Enter to execute.
 Escape closes the palette. Unavailable results carry their availability
@@ -358,6 +360,14 @@ count.</p>
 <p>The HTML guide opens locally in your browser. Use heading navigation
 or Ctrl+F to find a topic. The packaged docs folder also contains EPUB
 editions for offline reading.</p>
+<h2 id="hear-the-last-message-again">Hear the last message again</h2>
+<p>QUILL Scan announces what it is doing: a page stored, recognition
+finished, a session saved. If you missed one, press
+<strong>Shift+F12</strong> or choose <strong>View &gt; Repeat last
+message</strong>. Scan speaks and brailles the same words again.
+Repeating changes nothing: the Activity status item and
+<strong>F9</strong> still show the same message. <strong>F9</strong>
+remains the full status report.</p>
 <h2 id="recover-an-interrupted-session">Recover an interrupted
 session</h2>
 <p>If QUILL Scan stops unexpectedly, for example in a power cut or a
@@ -640,6 +650,29 @@ sending, review the actual selected image pixels, approved crop,
 flattened redaction or image pair, and confirm the named provider and
 payload. OCR text alone cannot represent the image in that request.
 Declining leaves the picture on your computer.</p>
+<h2 id="edit-recognized-text">Edit recognized text</h2>
+<p>Select a page and press <strong>Ctrl+E</strong> to move to its
+recognized text. The <strong>Edit</strong> menu lists the editing
+commands with their keys:</p>
+<ul>
+<li><strong>Undo</strong> (Ctrl+Z) takes back the last change to the
+text. <strong>Redo</strong> (Ctrl+Y) puts it back.</li>
+<li><strong>Cut</strong> (Ctrl+X), <strong>Copy</strong> (Ctrl+C) and
+<strong>Paste</strong> (Ctrl+V) use the Windows clipboard.</li>
+<li><strong>Delete</strong> (Del) removes the selection, or the next
+character when nothing is selected.</li>
+<li><strong>Select All</strong> (Ctrl+A) selects the whole page
+text.</li>
+</ul>
+<p>These commands act on the text field that has the focus. In the page
+list, the scanner list and the status items they do nothing, so pressing
+Del in the page list never removes a page or its text. A command that
+cannot run is unavailable in the menu: Undo before any change, Cut and
+Copy with nothing selected, and every change while Scan is opening or
+saving a session. <strong>View &gt; Copy page text</strong> still copies
+the whole page without selecting it. Edits belong to the selected page
+and are kept when you switch pages. Undo history starts again when you
+move to another page.</p>
 <h2 id="use-context-menus">Use context menus</h2>
 <p>Focus the flatbed scanner, scanned pages, or recognized text. Press
 <strong>Shift+F10</strong> or the <strong>Menu key</strong>, or
@@ -866,9 +899,18 @@ Search uses each page’s editor text, including corrections and
 intentional deletions. Arrow through the numbered results and excerpts.
 Press Enter to select the exact match in the editor. With JAWS or
 another screen reader, use the usual read-selection command to hear it.
-<strong>Scan &gt; Return from document match</strong> restores the
+<strong>Edit &gt; Return from document match</strong> restores the
 previous page and selection. Escape from the search or results dialog
 leaves your reading position alone.</p>
+<p>Press <strong>F3</strong> to find the next match of the same text and
+<strong>Shift+F3</strong> to find the previous one. Both search every
+page from the cursor, move to the page that holds the match, select it
+in the editor and say where you are, for example “Page 3, match 2 of 7.”
+After the last match F3 returns to the first, and Shift+F3 before the
+first goes to the last; Scan says that the search wrapped. If nothing
+matches, Scan says “No matches” with the text you searched for and
+leaves your place alone. Before any search, F3 opens Find. The Find
+commands are in the <strong>Edit</strong> menu.</p>
 <p>Search ignores letter case and checks up to eight million characters,
 returning up to 100 matches. If you reach a limit, narrow the phrase.
 Pages without editor text need local OCR or manual text before they can

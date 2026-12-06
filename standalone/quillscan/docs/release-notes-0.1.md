@@ -10,6 +10,10 @@ Select a page to check its working dimensions, rotation and OCR result. Rotate t
 
 The Windows x64 development package recognized a generated sideways page after rotation and passed installation, two launches and uninstall. Physical scans and live screen-reader checks for this workflow remain outstanding. Per-image alt text is tracked separately in [#4032](https://github.com/Community-Access/quill/issues/4032). [Windows verification](https://github.com/Community-Access/quill/actions/runs/47402592635)
 
+## Edit menu, Find next and Repeat last message
+
+The menu bar has an **Edit** menu between File and Scan with Undo, Redo, Cut, Copy, Paste, Delete and Select All on their usual Windows keys. They act on the text field that has the focus, so Del in the page list still does nothing. Find in all pages (Ctrl+F) now lives in Edit, with **Find next** (F3) and **Find previous** (Shift+F3): they repeat the last search across every page, wrap around, select the match and say the page and position, for example “Page 3, match 2 of 7.” A search that finds nothing always says so. **View > Repeat last message** (Shift+F12) speaks and brailles the last announcement again; F9 stays the status report. These commands were tested with stand-in windows, real text fields and recorded speech. Checks with a live screen reader remain outstanding.
+
 ## Optional Scribe for Documents conversion
 
 The File menu offers conversion of a selected page image or a saved document using the same Scribe sign-in and conversion dialog as QUILL and QUILL Lite. A separate confirmation identifies the material and online destination. Safe Mode blocks the command. Local OCR remains the default. A native-window test used an in-process service to check consent, cancellation, a simulated Word result, and preservation of the local page on error. Live account and service behavior still require authorized user testing.

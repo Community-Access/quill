@@ -293,6 +293,10 @@ engine.</td>
 <td>F9</td>
 <td>Open a readable status report.</td>
 </tr>
+<tr>
+<td>Shift+F12</td>
+<td>Repeat the last message Scan announced.</td>
+</tr>
 </tbody>
 </table>
 <p>Use <strong>File &gt; Save original page image</strong> for the
@@ -311,6 +315,63 @@ request, Compare versions and Save candidate as a new PNG. Arrow keys
 switch between the page and the AI candidate. Escape closes the dialog,
 discards an unsaved candidate and returns to the page list. Nothing is
 sent before you choose Yes in the confirmation.</p>
+<h2 id="edit-recognized-text">Edit recognized text</h2>
+<p>These keys are in the <strong>Edit</strong> menu and act on the text
+field that has the focus. In the page list, the scanner list and the
+status items they do nothing.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Z</td>
+<td>Undo the last change.</td>
+</tr>
+<tr>
+<td>Ctrl+Y</td>
+<td>Redo the change you undid.</td>
+</tr>
+<tr>
+<td>Ctrl+X</td>
+<td>Cut the selection.</td>
+</tr>
+<tr>
+<td>Ctrl+C</td>
+<td>Copy the selection.</td>
+</tr>
+<tr>
+<td>Ctrl+V</td>
+<td>Paste.</td>
+</tr>
+<tr>
+<td>Del</td>
+<td>Delete the selection or the next character.</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all the page text.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find text in all pages.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Find the next match, on any page. Opens Find when nothing was
+searched for.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Find the previous match, on any page.</td>
+</tr>
+</tbody>
+</table>
+<p>F3 and Shift+F3 wrap around, select the match and say the page and
+position, such as “Page 3, match 2 of 7.”</p>
 <h2 id="search-and-help">Search and help</h2>
 <p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
 term, press Down to enter the results, and press Enter to invoke a
@@ -374,8 +435,10 @@ reopens it.</p>
 preset. Listen for the page-stored cue before turning the page; wait for
 OCR to finish before pressing F8 again.</p></li>
 <li><p><strong>Ctrl+F</strong> finds a phrase across all page editors.
-Arrows choose a result, Enter selects it, and <strong>Return from
-document match</strong> restores the earlier selection.</p></li>
+Arrows choose a result, Enter selects it, and <strong>Edit &gt; Return
+from document match</strong> restores the earlier selection.
+<strong>F3</strong> and <strong>Shift+F3</strong> move to the next and
+previous match.</p></li>
 <li><p><strong>Scan &gt; Scan from feeder</strong> opens the source and
 side chooser. Arrows choose an advertised mode, Enter starts, Escape
 stops. F9 reports status. Save retained pages after the operation

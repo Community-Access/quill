@@ -16,12 +16,32 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Escape during acquisition | Request cancellation. Wait for the scanner's response. |
 | Ctrl+S | Export the selected page's current text. |
 | F9 | Open a readable status report. |
+| Shift+F12 | Repeat the last message Scan announced. |
 
 Use **File > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
 
 Use the File menu or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
 
 To request an optional AI edit of an ordinary page picture, select the page, press Shift+F10 and choose **Revise this copy with AI**, or find it in the File menu or the command palette. Tab moves through the confirmation checkbox, Requested change, Review request, Compare versions and Save candidate as a new PNG. Arrow keys switch between the page and the AI candidate. Escape closes the dialog, discards an unsaved candidate and returns to the page list. Nothing is sent before you choose Yes in the confirmation.
+
+## Edit recognized text
+
+These keys are in the **Edit** menu and act on the text field that has the focus. In the page list, the scanner list and the status items they do nothing.
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Z | Undo the last change. |
+| Ctrl+Y | Redo the change you undid. |
+| Ctrl+X | Cut the selection. |
+| Ctrl+C | Copy the selection. |
+| Ctrl+V | Paste. |
+| Del | Delete the selection or the next character. |
+| Ctrl+A | Select all the page text. |
+| Ctrl+F | Find text in all pages. |
+| F3 | Find the next match, on any page. Opens Find when nothing was searched for. |
+| Shift+F3 | Find the previous match, on any page. |
+
+F3 and Shift+F3 wrap around, select the match and say the page and position, such as “Page 3, match 2 of 7.”
 
 ## Search and help
 
@@ -52,7 +72,7 @@ Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the li
 Open the Scan menu or command palette for **Add local images to Batch Inbox**, **Recognize selected inbox pages**, **Recognize all waiting or failed pages**, and **Batch Inbox page review**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
 
 - **F8** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing F8 again.
-- **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Return from document match** restores the earlier selection.
+- **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Edit > Return from document match** restores the earlier selection. **F3** and **Shift+F3** move to the next and previous match.
 
 - **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Save retained pages after the operation finishes.
 

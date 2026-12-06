@@ -262,10 +262,11 @@ def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
     import inspect
 
     from quill.apps import scan, scan_context
+    from quill.apps.scan_menu_table import ScanMenus
 
     assert issubclass(scan.ScanWindow, scan_revise.ScanReviseMixin)
     assert "revise" in scan_context.PAGE
-    wiring = inspect.getsource(scan.ScanWindow)
+    wiring = inspect.getsource(scan.ScanWindow) + inspect.getsource(ScanMenus)
     assert "*self.revise_commands()" in wiring and "**self.revise_states()" in wiring
     [(key, label, _action)] = Host(None).revise_commands()
     assert key == "revise" and label == "Re&vise this copy with AI..."
