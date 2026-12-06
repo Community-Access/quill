@@ -1,6 +1,31 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.1 (build 1). Help > About shows the exact build you have.*
+*Version 3.0.1 (build 2). Help > About shows the exact build you have.*
+
+## 3.0.1: braille, sources and a compact report
+
+**Reports in braille with JAWS.** Every read-only report box in Quill Weather
+is now a plain text box. A braille user with JAWS found the report blank on
+the display, a cursor on an empty line, while speech was right; a test on a
+real display showed plain boxes read correctly and the previous kind did not.
+NVDA reads both, so nothing changes for NVDA.
+
+**Each part of the report names its source.** The current conditions say
+where and when they were measured, for example "Observed at Asheville Regional
+Airport, 2:54 PM (National Weather Service).", and the forecast, the hourly
+forecast and the daily outlook name who made them. When figures come from more
+than one source, one line says so: "Figures in different sections can differ
+because they come from different sources." The next few hours now label their
+first figure a forecast ("Forecast through 5 PM: 66 this hour, rising to 70.")
+and leave it out when a fresh reading is shown above it.
+
+**Weather History agrees with the record.** In the United States the years in
+"the same date over the years" now come from the same weather station as the
+record, so the two cannot contradict each other.
+
+**A compact report.** Press Ctrl+Shift+K, or choose View > Compact Report, to
+read one figure to a line, such as "Temperature: 60 degrees Fahrenheit". It
+suits a 40-cell braille display. The same choice is Report style in Settings.
 
 ## 3.0.1: AI Usage billing help
 

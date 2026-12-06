@@ -1,37 +1,73 @@
-"""Read-only text boxes sized for reading, not for a glance.
+"""Read-only text boxes sized for reading, not for a glance, and plain for braille.
 
-A listener reported that Weather's read-only fields showed only a few lines as
-they arrowed down: each was given a fixed pixel height (48, 140, 150) that held
-two or three lines of a report that runs to dozens. A sighted listener and a
-low-vision one saw a slot; braille and the review cursor still worked, but the
-window was telling the eye the report was short.
+Every multi-line read-only box in Quill Weather is built with :func:`style` and
+sized with :func:`fit`. Two reports shaped it.
 
-Now every multi-line read-only box in Weather is:
+**Plain, not rich (2026-12, Weather 3.0.1).** A braille user with JAWS 2027
+found every Weather report blank on the display: a cursor on an empty line
+while speech read the text correctly. A probe of the same controls, run twice
+with a real display, showed every RichEdit box (``RICHEDIT50W``, what
+``TE_RICH2`` creates) blank in JAWS braille and every plain ``EDIT`` box
+correct, line and cursor both -- with or without a JAWS settings file aimed at
+RichEdit. NVDA reads both kinds, so plain costs it nothing. So the style is
+``TE_MULTILINE | TE_READONLY | TE_WORDWRAP``: no ``TE_RICH2``, and no
+``TE_AUTO_URL`` either, because only RichEdit can find links and asking for
+them would bring the blank display back. No Weather box ever made links
+clickable, so nothing was lost.
 
-* rich (``TE_RICH2``), so long text is not truncated at 64 KB and a screen
-  reader's review cursor walks it by line, and word-wrapped (no horizontal
-  scroll bar), so no line runs off the edge;
-* at least about 80 characters wide and as many lines tall as its content
-  deserves, measured from the box's own font -- so it is right at every DPI
-  without converting anything twice (GATE-DPI: a size computed from a text
-  extent is already in real pixels);
-* given the spare space in its window (proportion 1, ``wx.EXPAND``) by its caller.
+**Long text goes in after the box is made.** wxMSW cannot create a plain
+``EDIT`` holding more than 64 KB of initial text: ``CreateWindowEx`` fails and
+wx quietly builds a RichEdit instead, which would bring the bug back for long
+reports only. So a caller creates the box empty and fills it with
+``ChangeValue`` (or ``SetValue``) afterwards; never pass ``value=`` to the
+constructor. Filled that way a plain box holds the longest report (measured
+with 150,000 characters; wx lifts the control's 30,000-character typing limit
+itself when text is set, and a read-only box takes no typing).
+``tests/unit/ui/weather/test_plain_reading_boxes.py`` pins both.
 
-Kept small and local on purpose: a family-wide helper is coming, and this is
-the one place Weather will switch over.
+**Sized to read.** A listener reported that the boxes showed only a few lines
+as they arrowed down: each had a fixed pixel height that held two or three
+lines of a report that runs to dozens. Now each box is at least about 80
+characters wide and as many lines tall as its content deserves, measured from
+the box's own font -- so it is right at every DPI without converting anything
+twice (GATE-DPI: a size computed from a text extent is already in real pixels)
+-- and is given the spare space in its window (proportion 1, ``wx.EXPAND``) by
+its caller.
+
+Why not :func:`quill.ui.read_only_text.reading_field`: it is plain by default
+too, but it passes its text to the constructor (the 64 KB trap above) and sizes
+by a different rule. Kept local so Weather's boxes change in one place.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["fit", "size_window", "style"]
+__all__ = ["fit", "position", "size_window", "style"]
 
 
-def style(wx: Any, *, links: bool = False) -> int:
-    """Multi-line, read-only, rich and word-wrapped; links clickable when asked."""
-    flags = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_WORDWRAP
-    return flags | wx.TE_AUTO_URL if links else flags
+def style(wx: Any) -> int:
+    """Multi-line, read-only and word-wrapped, in the plain EDIT control.
+
+    Never ``TE_RICH2`` or ``TE_AUTO_URL``: see the module docstring.
+    """
+    return int(wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
+
+
+def position(box: Any, text: str, offset: int) -> int:
+    """The box's own position for character *offset* of *text*.
+
+    The plain EDIT control stores each line break as two characters, where
+    RichEdit and a Python string count one, so a string offset put the caret
+    one character early per line before it. Line and column do not help: the
+    EDIT control counts wrapped lines. So add one for each break before it.
+    """
+    import wx
+
+    before = text[: max(0, offset)]
+    if box.GetWindowStyleFlag() & (wx.TE_RICH | wx.TE_RICH2):
+        return len(before)
+    return len(before) + before.count("\n")
 
 
 def fit(box: Any, *, columns: int = 80, lines: int = 22) -> None:

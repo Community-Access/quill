@@ -92,6 +92,9 @@ class CurrentConditions:
     cloud_cover_percent: int | None = None
     station_id: str = ""
     observed_at: str = ""  # ISO 8601 from the provider
+    #: The station's own name ("Asheville Regional Airport"), from the station
+    #: list the observation was chosen from; "" when the provider gives none.
+    station_name: str = ""
 
 
 @dataclass(slots=True)

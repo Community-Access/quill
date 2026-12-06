@@ -298,12 +298,18 @@ def alerts_from_json(data: object) -> list[WeatherAlert]:
 
 
 def _first_station_id(data: object) -> str:
+    return _first_station(data)[0]
+
+
+def _first_station(data: object) -> tuple[str, str]:
+    """The nearest station's identifier and its name ("KAVL", "Asheville
+    Regional Airport"); the name is "" when the list gives none."""
     features = data.get("features") if isinstance(data, dict) else None
     for feature in features or []:
         props = feature.get("properties") if isinstance(feature, dict) else None
         if isinstance(props, dict) and props.get("stationIdentifier"):
-            return str(props["stationIdentifier"])
-    return ""
+            return str(props["stationIdentifier"]), str(props.get("name") or "").strip()
+    return "", ""
 
 
 # -- fetchers -----------------------------------------------------------------
@@ -519,8 +525,10 @@ def fetch_report(
 def _fetch_latest_observation(stations_url: str) -> CurrentConditions | None:
     if not stations_url:
         return None
-    station = _first_station_id(http_json(stations_url))
+    station, name = _first_station(http_json(stations_url))
     if not station:
         return None
     data = http_json(f"{_API}/stations/{station}/observations/latest")
-    return observation_from_json(data)
+    current = observation_from_json(data)
+    current.station_name = name  # named in the report's source line (Weather 3.0.1)
+    return current

@@ -26,6 +26,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from quill.apps.weather_view import WeatherViewMixin
 from quill.ui.dialog_contract import set_accessible_name
 
 __all__ = ["MAX_PLACE_ROWS", "WeatherHomeMixin"]
@@ -39,8 +40,8 @@ _SAFE_MODE_TEXT = (
 )
 
 
-class WeatherHomeMixin:
-    """The home report on Quill Weather's frame. Host: ``WeatherAppFrame``."""
+class WeatherHomeMixin(WeatherViewMixin):
+    """The home report on Quill Weather's frame, and its View menu. Host: ``WeatherAppFrame``."""
 
     frame: Any
     _safe_mode: bool
@@ -426,8 +427,12 @@ class WeatherHomeMixin:
             self._focus_initial_control()  # type: ignore[attr-defined]
             return
         if focus_alerts:  # the caret first, so the focus reads the alerts line
-            self._home_report.SetInsertionPoint(self._home_alerts_at)
-            self._home_report.ShowPosition(self._home_alerts_at)
+            from quill.ui.weather import reading_box
+
+            box = self._home_report  # a string offset is not the plain box's position
+            at = reading_box.position(box, box.GetValue(), self._home_alerts_at)
+            box.SetInsertionPoint(at)
+            box.ShowPosition(at)
         self._home_report.SetFocus()
         if self._home_stale():
             self.home_refresh(say_place=False)
@@ -465,6 +470,7 @@ class WeatherHomeMixin:
         ).show()
         if saved:
             self._home_auto.restart(self._home_settings().refresh_minutes, bool(self._home_places))
+            self._sync_report_style_item()  # Report style is on View too
             self._home_redraw()
 
     def _home_on_activate(self) -> None:

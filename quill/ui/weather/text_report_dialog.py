@@ -46,11 +46,10 @@ class TextReportDialog:
         gap = dip(dlg, 12)
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(dlg, label=intro), 0, wx.ALL, gap)
-        self._box = wx.TextCtrl(
-            dlg,
-            value=self._text,
-            style=reading_box.style(wx),
-        )
+        # Made empty, filled after: a long report given to the constructor
+        # would make wx build RichEdit, which JAWS shows blank in braille.
+        self._box = wx.TextCtrl(dlg, style=reading_box.style(wx))
+        self._box.ChangeValue(self._text)
         reading_box.fit(self._box)  # room to read, not a slot
         set_accessible_name(self._box, box_name)
         self._box.SetHelpText(box_help)

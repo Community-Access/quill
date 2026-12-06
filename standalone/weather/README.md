@@ -46,4 +46,4 @@ python -m quill.apps.weather --tray
 
 ## Versioning and releases
 
-Quill Weather and Quill Radio use the same underlying weather code, but have **separate release cadences and update feeds**. Quill Weather 3.0.1 adds the billing-page help for the AI Usage window. 3.0.0 brought alert choices and feed health, alerts from Canada, Norway and Europe, weather history, Weather Around Me and more. See `docs/release-notes-3.0.md` for this release and `docs/CHANGELOG.md` for the full record.
+Quill Weather and Quill Radio use the same underlying weather code, but have **separate release cadences and update feeds**. Quill Weather 3.0.1 makes the reports readable in braille with JAWS, names the source of every part of the report, keeps Weather History in agreement with the station record, adds a compact one-figure-to-a-line report (View > Compact Report), and adds the billing-page help for the AI Usage window. 3.0.0 brought alert choices and feed health, alerts from Canada, Norway and Europe, weather history, Weather Around Me and more. See `docs/release-notes-3.0.md` for this release and `docs/CHANGELOG.md` for the full record.

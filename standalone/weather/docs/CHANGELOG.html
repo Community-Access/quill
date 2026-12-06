@@ -248,30 +248,65 @@
 href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="300---unreleased">[3.0.0] - Unreleased</h2>
+<h2 id="301---2026-12-03">[3.0.1] - 2026-12-03</h2>
+<h3 id="braille-with-jaws-the-report-boxes-are-plain-text-boxes">Braille
+with JAWS: the report boxes are plain text boxes</h3>
+<ul>
+<li>A braille user with JAWS found every Weather report blank on the
+display: a cursor on an empty line while speech read the text. Every
+read-only report box in Quill Weather (the home report, the Weather
+Center details, Weather History, Weather on a Past Date, Weather Around
+Me, Alert Feed Status, the Weather Alert window and the Report Fields
+and Alert Choices boxes) is now a plain text box, which JAWS shows in
+braille line by line. NVDA reads both kinds, so nothing changes for
+NVDA. Long reports still fit in full.</li>
+</ul>
+<h3 id="every-part-of-the-report-names-its-source">Every part of the
+report names its source</h3>
+<ul>
+<li>The current conditions say where and when they were measured, for
+example “Observed at Asheville Regional Airport, 2:54 PM (National
+Weather Service).”, and which details came from Open-Meteo instead. The
+forecast, the hourly forecast and the daily outlook each name who made
+them.</li>
+<li>When the report holds figures from more than one source, one line
+says: “Figures in different sections can differ because they come from
+different sources.”</li>
+<li>The next few hours no longer say “66 now” under an observed 60. The
+figure is labelled a forecast (“Forecast through 5 PM: 66 this hour,
+rising to 70.”), and it is left out when a reading less than an hour old
+is shown above it.</li>
+</ul>
+<h3 id="weather-history-agrees-with-the-record">Weather History agrees
+with the record</h3>
+<ul>
+<li>In the United States, “the same date over the years” now comes from
+the same weather station as the record and the normals, so the warmest
+year in the list can no longer be cooler or warmer than the record in a
+way that contradicts it. Elsewhere, and before a station’s record began,
+the years are ERA5 reanalysis, and the summary says which source each
+figure came from.</li>
+</ul>
+<h3 id="a-compact-report-for-braille-displays">A compact report for
+braille displays</h3>
+<ul>
+<li><strong>View &gt; Compact Report</strong> (Ctrl+Shift+K), also
+<strong>Report style</strong> in Settings, writes each section as a
+heading line and then one figure to a line, such as “Temperature: 60
+degrees Fahrenheit”, for a 40-cell braille display. Sentences remain the
+default.</li>
+</ul>
+<h3 id="ai-usage-help">AI Usage help</h3>
+<ul>
+<li>The AI Usage window help now tells users that <strong>Open
+Billing</strong> opens the selected AI provider’s billing page where
+that provider offers one.</li>
+</ul>
+<h2 id="300---2026-12-03">[3.0.0] - 2026-12-03</h2>
 <p><strong>Quill Weather 3.0.0</strong> brings together the complete
 app, grouped by what you do with it. Earlier 2.x and development copies
 exist; use the migration instructions in the 3.0 release notes when
 updating them.</p>
-<h3 id="build-3-responsive-search-reports-and-status-navigation">Build
-3: responsive search, reports and status navigation</h3>
-<ul>
-<li>A five-digit US ZIP keeps worldwide OpenStreetMap search and has a
-bounded Zippopotam.us fallback when OpenStreetMap is empty, times out or
-fails. Search and report background work now all complete through an
-explicit failure path instead of leaving <code>Searching...</code> or
-<code>Loading...</code> behind.</li>
-<li>Independent forecast requests run in parallel while retaining
-partial reports and failure notes. Locations already identified as
-non-US skip the National Weather Service point-resolution dead end.</li>
-<li>Add Location is the first Weather-menu action in standalone and
-shared hosts (after an optional Open Quill Weather App launcher).</li>
-<li>The main window has a real F6/Shift+F6 status row with Location,
-Alerts, Monitoring and AI cells. Arrows and Home/End move, Enter acts,
-and Escape, F6 or Shift+F6 returns; the cells add no Tab stops. The AI
-line has moved into the status row, and the native status bar mirrors
-it.</li>
-</ul>
 <h3 id="build-2-applying-updates-exits-completely">Build 2: applying
 updates exits completely</h3>
 <ul>

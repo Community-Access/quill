@@ -62,13 +62,39 @@ reading, with a title line and a blank line before each part:
    effect.", then each alert as its own paragraph: "Alert 1 of 2:", the event,
    the area and its tier, then the full official text with its instructions.
 3. **Current conditions** -- the local time, then the conditions as one
-   paragraph, with the details you chose in Settings.
-4. **Forecast** -- one paragraph per period ("Tonight: 55 degrees Fahrenheit.
-   Clear, with a low around 55."), then the hourly forecast and the daily
-   outlook, one line each.
-5. Where the report came from.
+   paragraph, with the details you chose in Settings. A line after them says
+   where they were measured, for example "Observed at Asheville Regional
+   Airport, 2:54 PM (National Weather Service)." In the United States some
+   details come from Open-Meteo rather than the station, such as cloud cover
+   and sunrise; a short line names them. The next few hours, and any Report
+   Fields, follow under "From the Open-Meteo forecast for this location."
+4. **Forecast** -- a line naming who made it ("Forecast from the National
+   Weather Service, office GSP."), then one paragraph per period ("Tonight: 55
+   degrees Fahrenheit. Clear, with a low around 55."), then the hourly forecast
+   and the daily outlook, one line each, each heading naming its source.
+5. Where the report came from. When the report holds figures from more than
+   one source, a line before it says: "Figures in different sections can
+   differ because they come from different sources."
+
+**Why a figure in the next few hours can differ from the current
+temperature.** The current conditions are a reading at a weather station, up
+to about an hour old. The next few hours are a forecast. So the glance ahead
+says "Forecast through 5 PM: 66 this hour, rising to 70." and, when a reading
+less than an hour old is shown above it, leaves its own figure for this hour
+out: "Forecast through 5 PM: rising to 70."
 
 Settings decides what the report includes and in what order (see "Settings").
+
+**A compact report for braille.** To read one figure to a line, press
+**Ctrl+Shift+K** or choose **View > Compact Report**. Each section then starts
+with a heading line, followed by lines such as "Temperature: 60 degrees
+Fahrenheit" and "Humidity: 50 percent", and the forecast gives one line per
+period. On a 40-cell braille display each figure fits in one or two pans.
+Press Ctrl+Shift+K again to go back to sentences. The same choice is
+**Report style** in Settings, on the Report and Forecast page; the setting is
+saved as `report_style`. Compact shows the same details as sentences, in the
+same order, and your Report Fields follow one to a line. Copying from the
+report copies it in the style it is shown in.
 
 **Changing places.** Arrow in **Location** and the weather for that place loads
 at once. Your screen reader already says the place's name, so Quill Weather says
@@ -665,7 +691,7 @@ keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating
 
-Help > About shows your version with a build number, such as 3.0.1 (build 1). The
+Help > About shows your version with a build number, such as 3.0.1 (build 2). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
@@ -1237,6 +1263,18 @@ The **Summary** says what the numbers mean, in plain words. For example:
 > low is 44. Records at Tucson International Airport since 1946: warmest high 92
 > in 2017, coldest low 26 in 1984. Rain or snow fell on this date in 3 of 19
 > years.
+
+**Where the figures come from.** In the United States the records, the
+normals and each year's figures all come from the same nearby weather station,
+through the NOAA Regional Climate Centers, so the warmest year in the list can
+never be warmer than the record. Elsewhere, and for years before the station's
+record began, each year's figures are ERA5 reanalysis from Open-Meteo: a
+model's estimate for the area, which often runs a few degrees cooler than a
+station's thermometer. The summary ends with a line for each source, for
+example "Records and normals: Tucson International Airport (NOAA Regional
+Climate Centers)." and "Each year's figures: ERA5 reanalysis for this location
+(Open-Meteo)." When the summary holds both kinds, it adds "Figures in different
+sections can differ because they come from different sources."
 
 The **Summary** (Alt+S) is a read-only box that ends with the data sources.
 **Day by day** (Alt+B) lists every day found, newest first, with its conditions,

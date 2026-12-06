@@ -10,6 +10,45 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were never released.
 
 ## [3.0.1] - 2026-12-03
 
+### Braille with JAWS: the report boxes are plain text boxes
+
+- A braille user with JAWS found every Weather report blank on the display: a
+  cursor on an empty line while speech read the text. Every read-only report
+  box in Quill Weather (the home report, the Weather Center details, Weather
+  History, Weather on a Past Date, Weather Around Me, Alert Feed Status, the
+  Weather Alert window and the Report Fields and Alert Choices boxes) is now a
+  plain text box, which JAWS shows in braille line by line. NVDA reads both
+  kinds, so nothing changes for NVDA. Long reports still fit in full.
+
+### Every part of the report names its source
+
+- The current conditions say where and when they were measured, for example
+  "Observed at Asheville Regional Airport, 2:54 PM (National Weather Service).",
+  and which details came from Open-Meteo instead. The forecast, the hourly
+  forecast and the daily outlook each name who made them.
+- When the report holds figures from more than one source, one line says:
+  "Figures in different sections can differ because they come from different
+  sources."
+- The next few hours no longer say "66 now" under an observed 60. The figure
+  is labelled a forecast ("Forecast through 5 PM: 66 this hour, rising to
+  70."), and it is left out when a reading less than an hour old is shown
+  above it.
+
+### Weather History agrees with the record
+
+- In the United States, "the same date over the years" now comes from the
+  same weather station as the record and the normals, so the warmest year in
+  the list can no longer be cooler or warmer than the record in a way that
+  contradicts it. Elsewhere, and before a station's record began, the years are
+  ERA5 reanalysis, and the summary says which source each figure came from.
+
+### A compact report for braille displays
+
+- **View > Compact Report** (Ctrl+Shift+K), also **Report style** in Settings,
+  writes each section as a heading line and then one figure to a line, such
+  as "Temperature: 60 degrees Fahrenheit", for a 40-cell braille display.
+  Sentences remain the default.
+
 ### AI Usage billing help
 
 - The AI Usage window now explains that Open Billing opens the selected AI

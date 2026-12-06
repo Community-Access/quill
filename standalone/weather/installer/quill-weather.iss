@@ -32,7 +32,7 @@
   #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "3.0.1.1"
+  #define AppFileVersion "3.0.1.2"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill-weather"

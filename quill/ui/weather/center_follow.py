@@ -107,7 +107,7 @@ def say_closed(announce: Any) -> None:
 
 
 def reading_style(wx: Any) -> int:
-    """The Weather Center's read-only boxes: rich and word-wrapped (``reading_box``)."""
+    """The Weather Center's read-only boxes: plain and word-wrapped (``reading_box``)."""
     from quill.ui.weather import reading_box
 
     return reading_box.style(wx)

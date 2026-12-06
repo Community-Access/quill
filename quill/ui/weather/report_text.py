@@ -5,11 +5,26 @@ screen reader walks line by line, in the PRD's reading order -- active alerts,
 then current conditions, then the forecasts -- and the source line last. Every
 sentence comes from the same builders the Weather Center uses
 (``core/weather/render.py`` and ``center_text``), so the two never disagree;
-this module only decides the order and the section headings.
+this module only decides the order, the section headings and the sources.
 
 Laid out for reading: a title line for each section, a blank line between
 sections and between forecast periods, one alert or period to a paragraph, and
 no hard-wrapped lines -- the box wraps them to its own width.
+
+**Every section names its source (Weather 3.0.1).** A reader with NVDA, who
+works with weather data, saw an observed 60 beside a forecast "now" of 66 and
+asked which to believe. The report mixes a National Weather Service station's
+latest observation, the National Weather Service forecast and Open-Meteo's
+model, so each section now says which it holds -- the station by name and the
+time of its reading -- and, once, under them all, that figures from different
+sources can differ (``DIFFERENT_SOURCES_NOTE``). The note is shown only when
+the report really holds figures from more than one source.
+
+**Two styles.** ``sentences`` (the default) is the report as it always read.
+``compact`` -- for a braille reader on a 40-cell display -- gives each section
+a heading line and then one "Label: value" line per figure, in the order and
+behind the switches the sentences use (``core/weather/render_fields.py``); the
+chosen Report Fields follow, one to a line, in their chosen order.
 
 Pure text: no wx, so every line is testable on its own.
 """
@@ -17,9 +32,12 @@ Pure text: no wx, so every line is testable on its own.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from quill.core.weather import render
+from quill.core.weather.history_text import DIFFERENT_SOURCES_NOTE
+from quill.core.weather.render_fields import current_conditions_fields
 from quill.ui.weather.center_text import (
     _alert_detail_text,
     _alert_list_label,
@@ -29,10 +47,13 @@ from quill.ui.weather.center_text import (
     status_line,
 )
 
-__all__ = ["HomeReport", "compose", "headline"]
+__all__ = ["DIFFERENT_SOURCES_NOTE", "HomeReport", "compose", "headline", "sources_of"]
 
 #: The heading that starts the alerts section; Active Alerts puts the caret on it.
 ALERTS_HEADING = "Active alerts"
+
+NWS = "National Weather Service"
+OPEN_METEO = "Open-Meteo"
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,53 +65,170 @@ class HomeReport:
     alert_ids: tuple[str, ...]
 
 
-def _alerts_section(alerts: list[Any]) -> list[str]:
+def _compact(settings: Any) -> bool:
+    return getattr(settings, "report_style", "sentences") == "compact"
+
+
+# -- sources ---------------------------------------------------------------------
+
+
+def _clock(iso: str, tz_name: str, checked: object) -> str:
+    """'2:54 PM' when the reading is from the day it was checked, there;
+    'December 5 at 2:54 PM' when it is older. '' when unparseable."""
+    full = render.friendly_datetime(iso, tz_name)
+    if not full:
+        return ""
+    try:
+        taken = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    except ValueError:
+        return full
+    if not (isinstance(checked, datetime) and taken.tzinfo and checked.tzinfo):
+        return full
+    try:
+        from zoneinfo import ZoneInfo
+
+        zone = ZoneInfo(tz_name) if tz_name else None
+    except Exception:  # noqa: BLE001 - unknown zone: say the date too
+        return full
+    if taken.astimezone(zone).date() == checked.astimezone(zone).date():
+        return full.split(" at ", 1)[-1]
+    return full
+
+
+def _observed_line(report: Any, checked: object) -> str:
+    """Where and when the current conditions were measured, and by whom."""
+    current = report.current
+    if current is None:
+        return ""
+    when = _clock(current.observed_at, report.time_zone, checked) if current.observed_at else ""
+    tail = f", {when}" if when else ""
+    if current.station_id:
+        where = current.station_name or f"the nearest station ({current.station_id})"
+        return f"Observed at {where}{tail} ({NWS})."
+    return f"Estimated for this location by the {OPEN_METEO} forecast model{tail}."
+
+
+def _model_parts_line(report: Any, settings: Any) -> str:
+    """In a National Weather Service report, the current figures that came from
+    Open-Meteo rather than the station (the station does not report them)."""
+    current = report.current
+    if current is None or not current.station_id:
+        return ""
+    today = report.daily[0] if report.daily else None
+    parts: list[str] = []
+    if settings.show_cloud_cover and current.cloud_cover_percent is not None:
+        parts.append("cloud cover")
+    if (
+        settings.show_precip_chance
+        and today is not None
+        and today.precipitation_percent is not None
+    ):
+        parts.append("the chance of precipitation")
+    if settings.show_sunrise_sunset and today is not None and today.sunrise and today.sunset:
+        parts.append("sunrise and sunset")
+    if settings.show_uv_index and today is not None and today.uv_index is not None:
+        parts.append("the ultraviolet index")
+    if settings.show_air_quality and getattr(report.air_quality, "us_aqi", None) is not None:
+        parts.append("air quality")
+    if not parts:
+        return ""
+    listed = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+    return f"{listed[0].upper()}{listed[1:]}: {OPEN_METEO}."
+
+
+def _forecast_source(report: Any) -> str:
+    if report.office:
+        return f"the {NWS}, office {report.office}"
+    return f"{OPEN_METEO}, for this location"
+
+
+def sources_of(report: Any, settings: Any) -> set[str]:
+    """The providers whose *figures* the report shows (alerts are not figures)."""
+    found: set[str] = set()
+    current = report.current
+    if current is not None:
+        found.add(NWS if current.station_id else OPEN_METEO)
+        if _model_parts_line(report, settings):
+            found.add(OPEN_METEO)
+    if report.extras:
+        found.add(OPEN_METEO)
+    if report.periods[: settings.forecast_period_count] or report.hourly:
+        found.add(NWS if report.office else OPEN_METEO)
+    if report.daily:
+        found.add(OPEN_METEO)
+    return found
+
+
+# -- sections --------------------------------------------------------------------
+
+
+def _alerts_section(alerts: list[Any], compact: bool) -> list[str]:
     if not alerts:
         return [f"{ALERTS_HEADING}: none in effect."]
     n = len(alerts)
     lines = [f"{ALERTS_HEADING}: {n} in effect."]
     for number, alert in enumerate(alerts, start=1):
-        lines.append("")
+        if not compact:
+            lines.append("")
         lines.append(f"Alert {number} of {n}: {_alert_list_label(alert)}.")
         lines.append(_alert_detail_text(alert))
     return lines
 
 
 def _current_section(place: str, report: Any, settings: Any, checked: object) -> list[str]:
+    compact = _compact(settings)
     today = report.daily[0] if report.daily else None
     local_time = local_time_line(settings, report, place, checked)
-    lines = ["Current conditions:"]
+    lines = ["Current conditions" if compact else "Current conditions:"]
     if local_time:
         lines.append(local_time)
     if report.current is not None:
-        block = render.current_conditions_block(report.current, today, settings, report.air_quality)
-        if report.current.observed_at:
-            observed = render.friendly_datetime(report.current.observed_at, report.time_zone)
-            block += f" Observed {observed}."
-        lines.append(block)
+        if compact:
+            fields = current_conditions_fields(report.current, today, settings, report.air_quality)
+            lines.extend(f"{label}: {value}" for label, value in fields)
+        else:
+            lines.append(
+                render.current_conditions_block(report.current, today, settings, report.air_quality)
+            )
+        lines.append(_observed_line(report, checked))
+        lines.append(_model_parts_line(report, settings))
     else:
         lines.append("Current conditions are unavailable right now.")
-    lines.extend(report.extras)
-    return lines
+    if report.extras:
+        lines.append(f"From the {OPEN_METEO} forecast for this location:")
+        for extra in report.extras:
+            lines.extend(extra.split("\n"))  # compact Report Fields: one to a line
+    return [line for line in lines if line]
 
 
 def _forecast_section(report: Any, settings: Any) -> list[str]:
+    compact = _compact(settings)
     lines: list[str] = []
     periods = report.periods[: settings.forecast_period_count]
-    lines.append("Forecast:" if periods else "Forecast: unavailable.")
+    if periods:
+        lines.append("Forecast" if compact else "Forecast:")
+        lines.append(f"Forecast from {_forecast_source(report)}.")
+    else:
+        lines.append("Forecast: unavailable.")
     for period in periods:
+        if compact:
+            lines.append(f"{period.name}: {_temp_words(period)}, {period.short_forecast}.")
+            continue
         lines.append("")  # one period to a paragraph
         if settings.show_detailed_forecast:
             lines.append(_period_detail_text(period).replace("\n", ". ", 1))
         else:
             lines.append(f"{period.name}: {_temp_words(period)}, {period.short_forecast}.")
     if report.hourly:
-        lines.append("")
-        lines.append(f"Hourly, the next {len(report.hourly)} hours:")
+        if not compact:
+            lines.append("")
+        source = NWS if report.office else OPEN_METEO
+        lines.append(f"Hourly, the next {len(report.hourly)} hours ({source}):")
         lines.extend(hour.line for hour in report.hourly)
     if report.daily:
-        lines.append("")
-        lines.append(f"Daily outlook, {len(report.daily)} days:")
+        if not compact:
+            lines.append("")
+        lines.append(f"Daily outlook, {len(report.daily)} days ({OPEN_METEO}):")
         lines.extend(day.line for day in report.daily)
     return lines
 
@@ -98,8 +236,9 @@ def _forecast_section(report: Any, settings: Any) -> list[str]:
 def compose(place: str, report: Any, settings: Any, checked: object = None) -> HomeReport:
     """The whole report for *place*, in the order Settings keeps (alerts first by default)."""
     alerts = render.filtered_alerts(report, settings)
+    compact = _compact(settings)
     sections = {
-        "alerts": _alerts_section(alerts),
+        "alerts": _alerts_section(alerts, compact),
         "current": _current_section(place, report, settings, checked),
         "forecast": _forecast_section(report, settings),
     }
@@ -113,6 +252,8 @@ def compose(place: str, report: Any, settings: Any, checked: object = None) -> H
     if "alerts" not in settings.section_order:
         alerts_at = 0
     lines.append("")
+    if len(sources_of(report, settings)) > 1:
+        lines.append(DIFFERENT_SOURCES_NOTE)
     lines.append(status_line(report))
     return HomeReport("\n".join(lines), alerts_at, tuple(a.id for a in alerts))
 
