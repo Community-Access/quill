@@ -26,9 +26,9 @@ try {
     $builder = "$app\build\env\Scripts\python.exe"
     $packages = & $builder -c "import tomllib; e=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n')"
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
-    & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
+    & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }
