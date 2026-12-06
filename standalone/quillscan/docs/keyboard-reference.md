@@ -19,6 +19,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 
 Use **File > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
 
+Use the File menu or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
+
 ## Search and help
 
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
@@ -43,3 +45,13 @@ Open the Scan menu or command palette for **Add local images to Batch Inbox**, *
 Choose **Scan > Move current page to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Insert image before current page**. To correct a bad capture, choose **Replace working image from file** or select your scanner and choose **Rescan current working image**. The page keeps its acquired image, original OCR and edited text. Choose **Recognize current page** to review fresh OCR separately.
 
 Choose **Remove current page** and confirm to take a sheet out of the document. **Undo last page assembly change** reverses a move, insertion, removal or working-image replacement. Up to 64 assembly changes can be undone during the open session. Save and reopen the session to continue with the same page order, acquired and replacement images, and edited text. Reopening starts a new undo history.
+
+## Windows notification area
+
+Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL Scan among the notification icons. Press the Applications key or Shift+F10 and choose **Open QUILL Scan** to return. **View > System tray preferences** controls minimize and launch behavior independently.
+
+## Context actions
+
+- **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
+- **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
+- **F9** reads the whole status. Use **View > Copy status** to copy it.

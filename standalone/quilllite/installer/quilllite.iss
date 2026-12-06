@@ -14,9 +14,7 @@
 ; See standalone\radio\installer\quill-radio.iss for the full rationale.
 ;
 ; QUILL Lite's per-app payload is just the icon, the C launcher, and
-; (optionally) the docs. Its one media tool, ffmpeg (Make a Listening Version,
-; 2026-11-23), lives in the shared runtime's tools\ffmpeg (ToolFfmpeg below);
-; it uses no libmpv.
+; (optionally) the docs. It uses no media tool: no ffmpeg, no libmpv.
 ;
 ; Build inputs (must exist before ISCC runs):
 ;   - the shared runtime at ..\..\runtime\dist\QuillVilleRuntime
@@ -59,12 +57,8 @@
 #define RuntimeVersion "3.14.8"
 #define RuntimeSourceDir "..\..\runtime\dist\QuillVilleRuntime"
 #define AppRefId "quilllite"
-; The media tools QUILL Lite declares (quill.apps.lite REQUIRED_COMPONENTS =
-; ("ffmpeg",)). shared-runtime.iss installs it unconditionally, so Make a
-; Listening Version works whatever order the apps were installed in.
-#define ToolFfmpeg
 ; The Node.js tools QUILL Lite uses (quill.core.lite.portable_needs: Navigate >
-; Code language servers, the WordPress Practice Site; ripgrep is excluded there).
+; Code language servers; ripgrep is excluded there).
 ; Without these the installed copy reported them missing (#2503).
 #define ToolNode
 #define ToolLanguageServers

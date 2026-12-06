@@ -77,6 +77,20 @@ def show_comparison(host, source, result):
         report = wx.TextCtrl(dialog, value=result.report, style=wx.TE_MULTILINE | wx.TE_READONLY)
         report.SetName("Measured source and encoded sample properties")
         save = wx.Button(dialog, label="&Save selected picture as PNG...")
+        safe = wx.Button(dialog, label="Save safe copy of selected &frame...")
+        safe.SetHelpText(
+            "Review flattened redactions and optionally embed approved text in a new PNG."
+        )
+        drafts = {}
+
+        def share(event):
+            from quill.ui.picture_share_review import review_frame_copy
+
+            label = f"{choice.GetStringSelection()} frame of {source.name}"
+            if review_frame_copy(dialog, host, label, selected(), drafts):
+                host._announce("Safe picture copy saved.")
+
+        safe.Bind(wx.EVT_BUTTON, share)
         choice.SetHelpText("Use the arrow keys to select the source or the encoded picture.")
         report.SetHelpText("Read the measured properties and track losses of the local sample.")
         save.SetHelpText("Save the selected frame to a new local PNG file for inspection.")
@@ -122,7 +136,7 @@ def show_comparison(host, source, result):
         save.Bind(wx.EVT_BUTTON, save_copy)
         choice.SetSelection(1)
         display()
-        for control in (choice, bitmap, report_label, report, save):
+        for control in (choice, bitmap, report_label, report, save, safe):
             layout.Add(control, 0 if control != report else 1, wx.ALL | wx.EXPAND, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.EXPAND, 4)
         dialog.SetSizer(layout)

@@ -8,7 +8,8 @@ What these hold the lessons to:
   after it reads the list again;
 * the first week is seven days, one lesson each, that only do what the person
   chooses -- no Trash, no Delete, no Empty, no Sign Out;
-* both editors teach all of it, each in its own command table.
+* QUILL teaches all of it; QUILL Lite, which has had no WordPress since #3986,
+  teaches none of it.
 """
 
 from __future__ import annotations
@@ -29,7 +30,6 @@ from quill.core.tutorials.wordpress_practice_lessons import (
 )
 from quill.core.tutorials.wordpress_practice_more import CHANGED, more_practice_lessons
 from quill.core.tutorials.wordpress_practice_sites import site_practice_lessons
-from quill.core.wordpress.menu import lite_handler
 from quill.core.wordpress.workbench_window_menu import PREFIX, WORDPRESS_KEYS, command
 from quill.tools.build_tutorials_reference import catalogue_for
 
@@ -108,32 +108,12 @@ def test_the_first_week_does_nothing_destructive() -> None:
     assert "stays a draft" in publish_day.steps[-1].body
 
 
-def test_quill_and_quill_lite_teach_the_same_first_week() -> None:
-    quill = [t for t in catalogue_for("quill").tutorials if t.track == FIRST_WEEK_TRACK_ID]
-    lite = [t for t in catalogue_for("quilllite").tutorials if t.track == FIRST_WEEK_TRACK_ID]
-    assert [t.slug for t in quill] == [t.slug for t in lite] == [t.slug for t in WEEK]
-    for ours, theirs in zip(quill, lite, strict=True):
-        for mine, other in zip(ours.steps, theirs.steps, strict=True):
-            if mine.command:
-                assert other.command == lite_handler(mine.command)
-            assert mine.keys == other.keys
-
-
-def test_quill_lite_teaches_every_workbench_lesson_in_its_own_table() -> None:
-    """Lite opens the same Workbench: the same lessons, editor rows as Lite's handlers,
-    Workbench keys kept as literals, and no checks (Lite's lessons watch for nothing)."""
-    for track in (PRACTICE_TRACK_ID, BREAK_TRACK_ID):
-        quill = [t for t in catalogue_for("quill").tutorials if t.track == track]
-        lite = [t for t in catalogue_for("quilllite").tutorials if t.track == track]
-        assert [t.slug for t in quill] == [t.slug for t in lite]
-        for ours, theirs in zip(quill, lite, strict=True):
-            for mine, other in zip(ours.steps, theirs.steps, strict=True):
-                assert other.check == ""
-                assert other.keys == mine.keys
-                if mine.command.startswith(PREFIX):
-                    assert other.command == ""
-                elif mine.command:
-                    assert other.command == lite_handler(mine.command)
+def test_quill_teaches_every_wordpress_track_and_quill_lite_none() -> None:
+    """#3986 took WordPress out of QUILL Lite, so a lesson there would teach a menu
+    that is not on its bar."""
+    for track in (FIRST_WEEK_TRACK_ID, PRACTICE_TRACK_ID, BREAK_TRACK_ID):
+        assert [t for t in catalogue_for("quill").tutorials if t.track == track], track
+        assert [t for t in catalogue_for("quilllite").tutorials if t.track == track] == [], track
 
 
 def test_for_lite_maps_a_lesson_it_is_given() -> None:

@@ -18,8 +18,14 @@ class StudioCaptureMixin(StudioDemoMixin, StudioCaptureHotkeysMixin, StudioAiMix
     def _capture_command_specs(self):
         return (
             ("studio.capture", "&Capture screen...", self.capture_screen),
-            ("studio.open_capture", "&Open saved screenshot...", self.open_capture_image),
+            ("studio.open_capture", "&Open picture in Inspector...", self.open_capture_image),
             ("studio.inspect_capture", "Screenshot &Inspector...", self.inspect_last_capture),
+            (
+                "studio.preview_desktop",
+                "Review temporary desktop screenshot...",
+                self.preview_desktop,
+            ),
+            ("studio.open_still_frame", "Inspect a video frame...", self.open_still_frame),
             ("studio.cancel_capture", "Cancel &pending capture", self.cancel_screen_capture),
             ("studio.capture_active", "Screenshot &active window now", self.capture_active_window),
             ("studio.capture_desktop", "Screenshot full &desktop now", self.capture_full_desktop),
@@ -292,30 +298,94 @@ class StudioCaptureMixin(StudioDemoMixin, StudioCaptureHotkeysMixin, StudioAiMix
         self._ensure_capture_lifetime()
         show_capture_chat(self, evidence, observations, question)
 
-    def open_capture_image(self):
-        from quill.core.storage import read_json
-        from quill.core.studio_capture import verify_capture
+    def preview_desktop(self):
+        from dataclasses import replace
+        from tempfile import TemporaryDirectory
 
+        from quill.core.studio_capture import verify_capture
+        from quill.platform.windows.studio_capture import (
+            capture_target,
+            desktop_target,
+            display_targets,
+            physical_pixels,
+        )
+
+        try:
+            while True:
+                with TemporaryDirectory(prefix="quill-capture-review-") as folder:
+                    with physical_pixels():
+                        target = desktop_target(display_targets())
+                    evidence = capture_target(Path(folder), target)
+                    self._review_capture(evidence)
+                    choice = wx.SingleChoiceDialog(
+                        self.frame,
+                        "What should happen to this temporary picture?",
+                        "Review temporary screenshot",
+                        ["Discard", "Keep", "Retake"],
+                    )
+                    try:
+                        if (
+                            self._show_modal_dialog(choice, "Review temporary screenshot")
+                            != wx.ID_OK
+                        ):
+                            return
+                        action = choice.GetStringSelection()
+                    finally:
+                        choice.Destroy()
+                    if action == "Retake":
+                        continue
+                    if action == "Keep":
+                        destination = app_data_dir() / "studio-captures" / Path(evidence.path).name
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        raw = Path(evidence.path).read_bytes()
+                        import hashlib
+
+                        if hashlib.sha256(raw).hexdigest() != evidence.sha256:
+                            raise ValueError("Temporary screenshot changed during review.")
+                        with destination.open("xb") as output:
+                            output.write(raw)
+                        kept = verify_capture(
+                            destination, evidence.target, expected_sha256=evidence.sha256
+                        )
+                        self._last_capture = replace(evidence, path=kept.path)
+                        self._announce(f"Screenshot kept in {destination}.")
+                    return
+        except (OSError, RuntimeError, ValueError) as error:
+            self._announce(f"Temporary screenshot review failed: {error}")
+
+    def open_still_frame(self):
+        path = self._choose_media_file(self.frame, "video", "Video|*.mp4;*.mkv;*.mov;*.webm;*.avi")
+        if path:
+            self._inspect_demo_frame(Path(path))
+
+    def open_capture_image(self):
         dialog = wx.FileDialog(
             self.frame,
-            "Open saved screenshot",
-            wildcard="PNG screenshots|*.png",
+            "Open picture in Inspector",
+            wildcard="Still pictures|*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.tif;*.tiff",
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
         )
         try:
-            if self._show_modal_dialog(dialog, "Open saved screenshot") != wx.ID_OK:
+            if self._show_modal_dialog(dialog, "Open picture in Inspector") != wx.ID_OK:
                 return
             path = Path(dialog.GetPath())
         finally:
             dialog.Destroy()
+        self.inspect_picture_path(path, "Opened picture")
+
+    def inspect_picture_path(self, path, origin):
+        from quill.core.storage import read_json
+        from quill.core.studio_capture import verify_still_picture
+
         try:
-            evidence = verify_capture(path, "Imported PNG screenshot")
-            if evidence.image_format != "PNG":
-                raise ValueError("Choose a PNG screenshot.")
+            evidence = verify_still_picture(path, origin)
             saved = read_json(path.with_suffix(".verification.json"), {})
             notes = ""
             if isinstance(saved, dict) and isinstance(saved.get("evidence"), dict):
-                if saved["evidence"].get("sha256") == evidence.sha256:
+                if (
+                    origin == "Opened picture"
+                    and saved["evidence"].get("sha256") == evidence.sha256
+                ):
                     from dataclasses import replace
 
                     original = saved["evidence"]
@@ -328,11 +398,12 @@ class StudioCaptureMixin(StudioDemoMixin, StudioCaptureHotkeysMixin, StudioAiMix
                         else {},
                     )
                     notes = str(saved.get("observations_unverified", ""))
+            notes = getattr(self, "_capture_notes", {}).get(evidence.sha256, notes)
             self._last_capture = evidence
             self._remember_capture_notes(evidence, notes)
             self._review_capture(evidence, notes)
         except Exception as error:
-            self._show_message_box(str(error), "Open saved screenshot", wx.OK | wx.ICON_ERROR)
+            self._show_message_box(str(error), "Open picture in Inspector", wx.OK | wx.ICON_ERROR)
 
     def _submit_capture_inspection(
         self,
@@ -433,7 +504,11 @@ class StudioCaptureMixin(StudioDemoMixin, StudioCaptureHotkeysMixin, StudioAiMix
             notes = previous + ("\n\n" if previous else "") + text
             self._remember_capture_notes(evidence, notes)
             view = getattr(self, "_capture_chat_views", {}).get(evidence.path)
-            if view is not None and view.lifetime.is_alive:
+            if (
+                view is not None
+                and view.lifetime.is_alive
+                and view.evidence.sha256 == evidence.sha256
+            ):
                 view.accept_external_observation(text)
                 notes = view.observations
             try:

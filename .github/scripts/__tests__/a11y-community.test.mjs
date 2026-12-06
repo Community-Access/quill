@@ -48,6 +48,10 @@ class FakeClient {
     if (!this.items.has(n)) { const e = new Error('Not Found'); e.status = 404; throw e; }
     return this.items.get(n);
   }
+  async pullsForCommit(sha) {
+    this.calls.push(['pullsForCommit', sha]);
+    return [...this.items.values()].filter((i) => i.pull_request && i.merge_commit_sha === sha);
+  }
   async listComments(n) { return [...(this.comments.get(n) || [])]; }
   async listTimeline(n) { return [...(this.timelines.get(n) || [])]; }
   async listIssues({ labels, state }) {
@@ -295,6 +299,43 @@ test('maintainer, bot and unmerged pull requests are not asked', async () => {
   await run(client, 'credits', merged(client, 6, { labels: ['accessibility'], user: { login: 'dependabot[bot]', type: 'Bot' } }));
   await run(client, 'credits', merged(client, 7, { labels: ['accessibility'], merged: false }));
   assert.deepEqual(client.calls, []);
+});
+
+// A push to main finds the pull request it merged (pull_request_target is
+// blocked on public repositories by default since 2026-12-03).
+const pushed = (sha, sender = MAINTAINER) => ({ eventName: 'push', payload: { after: sha, sender } });
+
+test('a push that merged an accessibility pull request asks its contributor once', async () => {
+  const client = new FakeClient();
+  const pull = client.addItem({
+    number: 8, pull_request: {}, user: STRANGER, author_association: 'CONTRIBUTOR', labels: ['accessibility'],
+    merged_at: '2026-12-05T16:00:00Z', merge_commit_sha: 'abc123',
+  });
+  delete pull.merged; // the commit-pulls API has merged_at, not merged
+  await run(client, 'credits', pushed('abc123'));
+  await run(client, 'credits', pushed('abc123'));
+  assert.equal(comments(client, 8, MARKERS.creditAsk).length, 1);
+});
+
+test('a push asks nothing for a pull request it did not merge, or a deleted branch', async () => {
+  const client = new FakeClient();
+  client.addItem({
+    number: 9, pull_request: {}, user: STRANGER, author_association: 'CONTRIBUTOR', labels: ['accessibility'],
+    merged_at: null, merge_commit_sha: 'def456',
+  });
+  await run(client, 'credits', pushed('def456'));
+  await run(client, 'credits', pushed('0000000000000000000000000000000000000000'));
+  assert.equal(client.bodies(9).length, 0);
+});
+
+test('a push merged by a bot still credits the human author', async () => {
+  const client = new FakeClient();
+  client.addItem({
+    number: 10, pull_request: {}, user: STRANGER, author_association: 'CONTRIBUTOR', labels: ['accessibility'],
+    merged_at: '2026-12-05T16:00:00Z', merge_commit_sha: 'fed789',
+  });
+  await run(client, 'credits', pushed('fed789', { login: 'github-actions[bot]', type: 'Bot' }));
+  assert.equal(comments(client, 10, MARKERS.creditAsk).length, 1);
 });
 
 test('a report closed as completed with an outcome asks the reporter; not planned does not', async () => {

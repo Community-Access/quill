@@ -90,6 +90,7 @@ def consent_text(
     url: str = "",
     existing_title: str = "",
     ai_off: bool = False,
+    image_descriptions_allowed: bool = True,
     app_name: str = "QUILL",
     refused: list[str] | None = None,
 ) -> str:
@@ -119,10 +120,15 @@ def consent_text(
             lead = f"They will be sent to {PRODUCT_NAME}"
             one = False
         it, stays = ("it", "It stays") if one else ("them", "They stay")
+        pictures = (
+            "Pictures may be described by AI."
+            if image_descriptions_allowed
+            else "Picture descriptions are off for this conversion."
+        )
         lines.append(
             f"{lead} (Pneuma Solutions) and converted in the United States. {stays} in "
             "your Scribe account under your retention setting (30 days unless you changed "
-            f"it) until you delete {it}. Pictures may be described by AI. Pneuma does not "
+            f"it) until you delete {it}. {pictures} Pneuma does not "
             "use documents to train AI."
         )
         sensitive = [p.name for p in paths if looks_sensitive(p)]
@@ -137,7 +143,7 @@ def consent_text(
             lines.append("Not sent: " + " ".join(refused))
         if first_upload:
             lines.extend(PRIVACY_LINES)
-    if ai_off:
+    if ai_off and image_descriptions_allowed:
         lines.append(AI_OFF_LINE.format(app=app_name))
     lines.append(COPYRIGHT_LINE)
     return "\n".join(lines)
