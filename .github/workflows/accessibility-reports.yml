@@ -10,9 +10,14 @@ name: Accessibility reports
 # - A maintainer comments: that label and "a11y: response overdue" come off.
 # - Daily: still awaiting after 5 business days gets "a11y: response overdue"
 #   and one reminder to the accessibility owner.
-# - Closed: needs a merged pull request or commit, or a maintainer comment with
-#   an "Outcome:" line after the reporter's last comment; otherwise it is
-#   reopened. Closed as completed invites the reporter to confirm the fix.
+# - Closed: needs a merged pull request or commit, or a maintainer comment
+#   after the reporter's last comment with an "Outcome:" line or naming the
+#   issue, pull request or commit that holds the work (for a close as not
+#   planned or duplicate, any maintainer comment); otherwise it is reopened.
+#   Closed as completed invites the reporter to confirm the fix.
+# - Maintainers are recognised by login (the owner in a11y-community.json, and
+#   its optional "maintainers" list) as well as by role, because GitHub
+#   reports a private org member to this token as a CONTRIBUTOR.
 #
 # The logic, and its tests, are in .github/scripts/a11y-community.mjs. Events
 # from bots are skipped, so the workflow's own reopen and comments never
