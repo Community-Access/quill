@@ -114,6 +114,14 @@ In **Review safe copy**, Tab through the short accessibility text and extended d
 
 This local workflow requires no account. Embedded IPTC accessibility text is image metadata. When publishing, check the destination’s Alt Text field and edit it for the context. Keep details hidden by redactions out of both descriptions. For formats other than PNG and JPEG, copy the description as plain text.
 
+## Decide how to read a difficult page
+
+For a faint letter, start with **Check this page**. Check its rotation and try local recognition again. Windows OCR is the default. If a language is missing or the result is poor, choose Tesseract in OCR settings and select installed language data. These local operations do not send the page anywhere. Compare the retry with your corrected text before choosing to replace it. Save a session before trying another capture.
+
+For a document you want converted to another format, choose **Scribe for Documents** from File. Read the filename and service in the confirmation. Continue only if you intend to send that copy, then review the conversion settings before choosing Send. Cancel either dialog to keep working locally.
+
+A separately billed, opt-in online OCR action for selected non-sensitive page images is in development. It is not available in the current main build. Local OCR failure does not start an online conversion. For a sensitive document, keep recognition local and review any exported copy before sharing it.
+
 ## Batch Inbox: read a stack of local images
 
 1. Open **Scan > Add local images to Batch Inbox**. In the file picker, select single-frame PNG or JPEG images. Scan appends them in the order returned by the picker, after any captured pages. Use separate imports if you need a precise order. The source files stay in place. Scan stores a PNG page in the session; JPEG metadata is not an archive of the original.

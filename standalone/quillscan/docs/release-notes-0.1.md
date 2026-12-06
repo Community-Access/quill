@@ -24,6 +24,10 @@ These notes describe development work. No public release has been published. Fol
 
 - Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.
 
+## Recognition and document conversion
+
+Windows OCR and optional local Tesseract recognize pages on this computer. Scribe is a separately invoked online document conversion service. Selected-page online OCR is still in development. The revised keyboard guide explains how to keep corrected text when retrying local recognition.
+
 - Added optional tray minimize and start-hidden preferences, a native Scan command menu, focus restoration and a visible-window fallback. The two options are off by default.
 - Added native context menus for the scanner selector, scanned pages and recognized text. F6 reaches six status items with individual actions, copy and help.
 

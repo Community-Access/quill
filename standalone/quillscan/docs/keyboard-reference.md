@@ -33,6 +33,10 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 3. Choose **Recognize current page**. Escape cancels the pending recognition result. Choose **Review and replace with retry text** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
 4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
 
+## Recover after an uncertain reading
+
+Press Ctrl+E to review the recognized text. If a word is wrong, correct it directly or use **Scan > Recognize current page** for another local reading. Review the proposed text before replacing anything. Ctrl+S exports the editor text; Ctrl+Shift+S saves the session. Scribe has a separate File command and transfer confirmation.
+
 ## Batch Inbox
 
 Open the Scan menu or command palette for **Add local images to Batch Inbox**, **Recognize selected inbox pages**, **Recognize all waiting or failed pages**, and **Batch Inbox page review**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
