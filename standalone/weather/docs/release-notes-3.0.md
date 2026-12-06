@@ -1,5 +1,12 @@
 # Quill Weather 3.0 — Release Notes
 
+*Version 3.0.1 (build 1). Help > About shows the exact build you have.*
+
+## 3.0.1: AI Usage billing help
+
+The AI Usage window now explains that **Open Billing** opens the selected
+provider's billing page where available.
+
 *Version 3.0.0 (build 2). Help > About shows the exact build you have.*
 
 ## Build 2: exit completely when applying an update

@@ -10,6 +10,9 @@ import json
 import ssl
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,6 +24,23 @@ from quill.core.net_read import read_capped
 # convention, and http_client.user_agent carries the project site. Reused for
 # Zippopotam too (harmless, and honest).
 _TIMEOUT_SECONDS = 15.0
+_REQUEST_TIMEOUT: ContextVar[float] = ContextVar("weather_http_timeout", default=_TIMEOUT_SECONDS)
+
+
+@contextmanager
+def request_timeout(seconds: float) -> Iterator[None]:
+    """Temporarily bound Weather GETs in the current worker thread.
+
+    Search uses a shorter deadline than full reports: a stalled geocoder must
+    hand control back to the UI quickly enough to try its postal fallback.  A
+    context variable keeps that choice local to the worker, so a timeout chosen
+    by one search can never change a report or a different thread's requests.
+    """
+    token = _REQUEST_TIMEOUT.set(max(0.1, float(seconds)))
+    try:
+        yield
+    finally:
+        _REQUEST_TIMEOUT.reset(token)
 
 
 def http_json(url: str, *, accept: str = "application/json") -> Any:
@@ -33,7 +53,7 @@ def http_json(url: str, *, accept: str = "application/json") -> Any:
         url, headers={"User-Agent": http_client.user_agent(), "Accept": accept}
     )
     context = verified_ssl_context()
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+    with urllib.request.urlopen(request, timeout=_REQUEST_TIMEOUT.get(), context=context) as resp:
         payload = read_capped(resp).decode("utf-8", errors="replace")
     return json.loads(payload)
 
@@ -63,7 +83,7 @@ def http_get(url: str, *, accept: str = "*/*") -> HttpResponse:
         url, headers={"User-Agent": http_client.user_agent(), "Accept": accept}
     )
     context = verified_ssl_context()
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+    with urllib.request.urlopen(request, timeout=_REQUEST_TIMEOUT.get(), context=context) as resp:
         body = read_capped(resp)
         headers = {k.lower(): v for k, v in resp.headers.items()}
         return HttpResponse(int(resp.status), body, headers)

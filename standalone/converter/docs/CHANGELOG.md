@@ -35,6 +35,28 @@ the launcher, installer, icon and these documents.
 - **DAISY audio added from Scribe keeps natural reading order**, so track 2
   follows track 1 rather than track 10.
 
+A selected ordinary frame can be revised as a separate candidate. In the
+safe-copy review, choose **Revise this copy with AI**, confirm the picture is
+non-sensitive and review the exact destination, billable model and prompt.
+Compare, save or discard the candidate. Its description needs fresh review.
+
+
+### Save a reviewed picture copy
+
+From the picture comparison, save the selected frame as a new PNG with
+flattened black rectangles. Original metadata is stripped; embedding your
+reviewed short text and extended description is optional and off by default.
+
+### Check a converted video picture locally
+
+- Press **Ctrl+Alt+P** to compare a source frame with the corresponding frame
+  from a short encode using your selected settings. Each frame can be saved as a
+  new PNG. **Ctrl+Enter** stops an encode in progress.
+- Use **Alt+Enter** to check expected track losses before converting and read
+  measured properties of the finished file afterwards. The safe-copy review offers four editable
+  description lengths and text-file export. One optional paid vision request
+  requires consent to the selected PNG, named provider and separate API billing.
+
 ### Exit says how far a conversion got and what Stop does (2026-11-24)
 
 Exiting while a batch converts used to ask only "Converting 5 file(s) is still

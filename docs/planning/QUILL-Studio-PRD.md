@@ -462,7 +462,7 @@ Each source has a routing matrix with independent sends to:
 
 ## 6A. Recording-to-production parity: detailed workflows
 
-**Status and scope:** The following are planned requirements, not a claim that Studio currently implements or has tested them. They refine, rather than replace, sections 5–10B. They capture the user workflows described in the [MediAccess Part 2 article](https://hartgenconsultancy.com/introducing-mediaccess-part-2-from-recording-to-finished-production/), studied as public product evidence, not as code, interface text or a promise to reproduce another product. Existing delivered capabilities remain governed by the shipped-features PRD. The accepted release order and the limited first demonstration-recording milestone in section 7A are unchanged; these requirements belong to subsequent recording, editing, caption and publishing increments. No exact shortcuts, supported devices, service pricing or release dates are implied.
+**Status and scope:** The following are planned requirements, not a claim that Studio currently implements or has tested them. They refine, rather than replace, sections 5–10B. They capture publicly documented recording-to-finished-production workflows, studied as product evidence, not as code, interface text or a promise to reproduce another product. Existing delivered capabilities remain governed by the shipped-features PRD. The accepted release order and the limited first demonstration-recording milestone in section 7A are unchanged; these requirements belong to subsequent recording, editing, caption and publishing increments. No exact shortcuts, supported devices, service pricing or release dates are implied.
 
 ### 6A.1 From first recording to synchronized sources
 
@@ -1322,7 +1322,7 @@ These are **initial engineering targets pending validation**, not performance gu
 
 **LIC-005** Confirm licenses for ASIO, codecs, VST hosting, AI model weights, MediaPipe/model assets, fonts and redistributables independently.
 
-**LIC-006** Distinct QUILL branding; no suggestion of Microsoft or MediAccess endorsement.
+**LIC-006** Distinct QUILL branding; no suggestion of Microsoft or other product endorsement.
 
 **LIC-007** TG Drop Deck is MIT licensed (Copyright © 2026 Tony Gebhard). Code may be copied or adapted into QUILL, which is MIT too, provided the copyright and permission notice travel with it: in the adapted file's header and in the third-party notices. Prefer porting its small pure modules (CUE log, M3U fields, routing and preflight rules) over its UI, whose architecture differs. No TG Studios or TG Drop Deck branding, and no implied endorsement.
 
@@ -1587,8 +1587,8 @@ Screen capture (section 7) was first scoped against PowerToys utilities that are
 
 ### 21.7 Independent products studied
 
-- [MediAccess article (independent product reference)](https://hartgenconsultancy.com/introducing-mediaccess-part-1-opening-the-door-to-accessible-media/): publicly described workflows that inspired the scope, not code (LIC-006)
-- [MediAccess Part 2: recording to finished production](https://hartgenconsultancy.com/introducing-mediaccess-part-2-from-recording-to-finished-production/): workflow evidence and coverage trace in section 6A; not a claim about Studio's implemented features or a product integration
+- Publicly documented accessible-media workflows (independent product reference): publicly described workflows that inspired the scope, not code (LIC-006)
+- Publicly documented recording-to-finished-production workflows: workflow evidence and coverage trace in section 6A; not a claim about Studio's implemented features or a product integration
 - [REAPER user guide](https://www.reaper.fm/userguide.php) and [OSARA documentation](https://osara.reaperaccessibility.com/): professional editing and nonvisual workflow research for section 6B, not dependencies or source-code imports
 - [GoldWave feature overview](https://goldwave.com/goldwave.php) and [Audacity audio editing documentation](https://support.audacityteam.org/audio-editing): independent workflow research for section 6C, not dependencies or source-code imports
 - [TG Drop Deck source (MIT)](https://github.com/tonygeb23/tg-drop-deck), its [licence](https://github.com/tonygeb23/tg-drop-deck/blob/main/LICENSE) and [user guide](https://tgstudios.app/drop-deck-guide/): section 10C

@@ -72,11 +72,11 @@ _TITLE = APP_NAME
 _VERSION = APP_VERSION
 _REPO = "Community-Access/quill"
 
-#: ffmpeg (and ffprobe) for Make a Listening Version's MP3 (Jeff, 2026-11-23),
-#: staged by QUILL Lite's own build in both downloads; no libmpv. Mirrored in
+#: None: ffmpeg served only Make a Listening Version, which left QUILL Lite
+#: with WordPress (#3986); no libmpv either. Mirrored in
 #: ``standalone/runtime/app-profiles.json``, which
 #: ``tests/unit/structure/test_app_profiles.py`` checks cannot drift.
-REQUIRED_COMPONENTS: tuple[str, ...] = ("ffmpeg",)
+REQUIRED_COMPONENTS: tuple[str, ...] = ()
 OPTIONAL_COMPONENTS: tuple[str, ...] = ()
 
 #: How often the inbox is checked for a request from a second launch. Half a
@@ -157,10 +157,6 @@ class QuillLiteApp(
         from quill.ui import app_context_help
 
         app_context_help.activate(lite_surface_help.purpose_for_title)
-        from quill.apps.lite_guides import register_lite_github_guide_help
-
-        register_lite_github_guide_help(self)  # F1 in a GitHub window: the GitHub Guide
-
         # Never say "Entered Preferences dialog" / "Exited Preferences dialog".
         # The shared modal contract offers those cues and QUILL makes them a
         # setting; QUILL Lite answers no, once, for every dialog it will ever

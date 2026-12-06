@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
+Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 
 ### Every window, and what it is for
 
@@ -1307,11 +1307,15 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 **Folder Podcast Feed.** One folder of finished audio treated as a whole show: name it, describe it, say where the audio will live online, and give any episode its own title or description. Write feed.rss builds the feed with every episode; everything here is local files -- uploading is your server's business.
 
+**Inspect video frame.** Enter a time in seconds. Studio extracts one video frame and opens it in Inspector.
+
 **Live broadcast.** The show on air: its status, the now-playing title, Mute everything public (listeners hear silence at once) and Stop broadcasting. Closing this window hides it.
 
 **Make a YouTube video from a picture and sound.** Choose a picture and a sound file, the shape of the video, and optionally a slow zoom, a sound wave and chapters from the recording's markers. The sound is used exactly as it is. The video and its YouTube title and description are saved beside the sound.
 
-**Make a picture with AI.** Describe the picture you want, choose its shape and press Make the picture. Then ask for changes in words and press it again; every version is kept with a description from a separate look by your vision model. Every request is approved first.
+**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. For source-guided changes, enter instructions and choose Revise this copy to review the recipient, picture and cost.
+
+**Picture alternative text.** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Play Queue.** The books lined up to play in order. Add a book, jump to the next one, remove or clear entries -- Delete on the list removes the highlighted row. The current book is marked in words, and a row whose file has moved says missing rather than failing silently.
 
@@ -1339,13 +1343,15 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 **Rename.** The document's new title in your Scribe account.
 
+**Review temporary screenshot.** Choose Discard, Keep or Retake after reviewing the temporary desktop screenshot.
+
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
 
 **Screen reader in the stream.** Confirm putting your screen reader's speech in the stream: listeners hear everything it says while you are live.
 
 **Screen reader speech.** Confirm putting your screen reader's speech in the recording: everything it says while you record will be in the file.
 
-**Screenshot Inspector.** Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
+**Screenshot Inspector.** Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed descriptions or Edit a copy to crop or flatten a redaction. Open the exported file before asking questions about the edited pixels. Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
 
 **Screenshot editing and evidence.** Edit a copy of your screenshot. Choose a plain-language action and a named area, then Add edit. Undo and Redo preserve the original. Find text to select offers recognized text as an anchor. More options reveals specialist geometry, layers, comparison and evidence exports. Review the edited result before sharing.
 
@@ -1372,6 +1378,8 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 **Test recording.** The result of a 5-second test with your exact settings: what the check found in the file. The test file is deleted when this window closes.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
+
+**Windows titled "Alternative text — ...".** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Windows titled "Chapter Workbench:...".** One audiobook or any recording -- a lecture, a meeting -- open for surgery: listen with the chapter-aware player, rename chapters, split at the playhead, move a start, merge, or restore the original list. Book tags are editable below the player, and chapter lists import and export in Audacity, CUE, timestamp, JSON, and CSV forms. An MP3 saves its edits in place without touching the audio; an M4B saves as a new file, losslessly.
 
@@ -1609,6 +1617,7 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.question`: Ask about this exact screenshot. Follow-ups include the prior conversation and the same image; they do not capture a new screen.
 - `self.automatic`: Off by default. Enabling requires explicit approval to send future user-triggered screenshots to the approved AI connection. AI Off and Safe Mode override it.
 - `close`: Close the inspector and cancel unsent chat work. A request already sent to an AI provider may still finish.
+- `frame_button`: Choose a numbered still to inspect at full resolution.
 #### ScreenshotControlDialog (`quill/ui/studio_capture_controls.py`)
 
 - `self.search`: Filter the selected application's real UIA controls. No AI is used.
@@ -1750,11 +1759,25 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.make`: Send the description to your AI provider after you approve it, then have the picture described to you.
 - `self.list`: Every picture made so far, newest last. Choose one to hear its description.
 - `self.description`: What the vision model sees in the picture, from a separate look, not the generator's own claim.
+- `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
+- `self.compare`: Measure pixel differences between the first and selected versions locally.
+- `self.revise`: Preview sending the selected version and edit instructions to your supported image-edit provider. A billing-enabled API key is required.
 - `self.video`: Use the chosen version as the picture of a YouTube video.
 - `self.folder`: Open the folder where the pictures are saved.
 - `close`: Close. The pictures stay saved.
 - `self.background`: Normal lets the picture have its own background. Solid colour uses the colour you name. Transparent is offered only when your provider can make one: OpenAI image models can, Google Imagen cannot.
+- `self.make`: Generate from text after approval with a billing-enabled API key. Inspect the result separately.
 - `button`: Your chosen AI reads the page, or the selection, and proposes a description, a shape and a background. They land in these fields for you to change; nothing is made until you press Make the Picture.
+#### PictureAltDialog (`quill/ui/studio_picture_alt.py`)
+
+- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.context`: Optional nearby words help tailor suggestions to the intended use.
+- `self.length`: Choose one of four lengths. Short is the default.
+- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
+- `save`: Save only the selected reviewed text to a new local text file.
+- `close`: Close review. Local text stays with this picture for the session.
+- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
+- `self.suggest`: Preview one request for all four lengths. A billing-enabled API key is required.
 #### GoLiveDialog (`quill/ui/studio_go_live.py`)
 
 - `self.kind`: Which kind of server your stream host runs. Your host's settings page says.
@@ -2019,7 +2042,7 @@ Control coverage: 114 audited sites (114 helped).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
 
 **Add Weather Location.** Save a new place to watch. Type a ZIP code, city, county, address, or a forecast zone code such as MDZ013 and press Search; the matching places, anywhere in the world, come back as a list so same-named towns are told apart, and Add Selected saves the one you choose. A bare latitude,longitude pair resolves to that exact point with no search.
 
@@ -2070,7 +2093,7 @@ Control coverage: 114 audited sites (114 helped).
 #### AddLocationDialog (`quill/ui/weather/add_location_dialog.py`)
 
 - `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address, or a forecast zone code (MDZ013). A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
-- `self._search_btn`: Look the typed place up in the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. The search runs in the background; the status line below reports progress.
+- `self._search_btn`: Look the typed place up with the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. Five-digit US ZIPs use a second keyless postal service when OpenStreetMap is empty, times out or fails. The search runs in the background; the status line below reports progress.
 - `self._results_list`: The places that matched your search, each with enough of its state and county to tell same-named towns apart. Arrow to the one you mean; Enter or Add Selected saves it.
 - `self._name`: What Quill Weather should call this place -- Home, Work, Mom's -- in lists, reports, and spoken alerts. Optional: left empty, the place's own name from the search result is used.
 - `self._add_btn`: Save the highlighted place to your locations and close this window. Enabled once the results list has something chosen; the first location you save becomes the primary one.
@@ -2213,7 +2236,7 @@ Control coverage: 114 audited sites (114 helped).
 
 ## Quill Converter
 
-Control coverage: 60 audited sites (60 helped).
+Control coverage: 77 audited sites (77 helped).
 
 ### Every window, and what it is for
 
@@ -2291,11 +2314,19 @@ Control coverage: 60 audited sites (60 helped).
 
 **Will This Play on My Device?.** First, type the device you mean, such as an iPhone, a car stereo or an Echo, or leave it empty for the usual ones; Cancel sends nothing. Then the AI's answer, from the queued files' details only: for each kind of file, yes or no and why, and what to choose in Convert to when it will not play. Copy puts the answer on the clipboard.
 
+**Windows titled "Alternative text —...".** Review local text for this picture or approve one paid request.
+
 **Windows titled "Chapter Workbench:...".** Edit the chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split and merge chapters at the playhead, find them at the pauses, or import and export a chapter list. Save writes them into the file itself, and every later conversion carries them.
+
+**Windows titled "Compare pictures —...".** Compare source and encoded frames, read their properties, or save a copy.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
+
+**Windows titled "Review safe picture copy...".** Review the selected pixels and approve optional descriptions.
+
+**Windows titled "Revise this copy with AI...".** Review one non-sensitive frame edit, compare the candidate, or save a new PNG.
 
 ### Every authored control help sentence
 
@@ -2321,6 +2352,12 @@ Control coverage: 60 audited sites (60 helped).
 #### (module level) (`quill/apps/converter_advanced.py`)
 
 - `host._recurse`: When a folder is in the queue, convert the files in its subfolders as well, and rebuild the same folder layout in the output folder. On by default.
+#### (module level) (`quill/apps/converter_picture.py`)
+
+- `safe`: Review flattened redactions and optionally embed approved text in a new PNG.
+- `choice`: Use the arrow keys to select the source or the encoded picture.
+- `report`: Read the measured properties and track losses of the local sample.
+- `save`: Save the selected frame to a new local PNG file for inspection.
 #### ConverterEffectsDialog (`quill/ui/converter_dialogs.py`)
 
 - `self._loudness`: Makes every file the same perceived loudness. -16 LUFS suits podcasts and phones, -20 is Audible's ACX window, -14 is where music services play, and -23 is the television and radio standard.
@@ -2336,6 +2373,28 @@ Control coverage: 60 audited sites (60 helped).
 - `self._scope`: The link points at one video inside a playlist. Choose the video alone, or every video in the playlist.
 - `self._section`: Which part of the channel: its videos, its Shorts, or its past live streams. Only the sections this channel has are listed.
 - `self._since`: Only videos published in this window of time. Together with How many, whichever limit is reached first ends the download.
+#### (module level) (`quill/ui/picture_share_review.py`)
+
+- `alternatives`: Edit four lengths locally, copy or save reviewed text, or approve one paid suggestion.
+- `revise`: Approve a source-guided edit of this non-sensitive still as a new candidate.
+- `embed`: Off by default. Approve only the text reviewed for this exact picture.
+- `field`: Edit locally. Select and copy reviewed text with Ctrl+A and Ctrl+C.
+#### PictureAltDialog (`quill/ui/reviewed_picture_alt.py`)
+
+- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.context`: Optional nearby words help tailor suggestions to the intended use.
+- `self.length`: Choose one of four lengths. Short is the default.
+- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
+- `save`: Save only the selected reviewed text to a new local text file.
+- `close`: Close review. Local text stays with this picture for the session.
+- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
+- `self.suggest`: Review one image request for four drafts. A billing-enabled API key is required. Charges are separate from a chat subscription.
+#### (module level) (`quill/ui/reviewed_picture_revision.py`)
+
+- `eligible`: Private paperwork and sensitive images are ineligible.
+- `prompt`: Describe a change, such as removing an object from the background.
+- `send`: Review the service, cost notice and exact instructions before sending.
+- `save`: Save the generated candidate as a new file, without descriptions.
 #### AuphonicDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._mode`: Separate productions process each file on its own with the same preset, one after another. A multitrack production mixes the files together as tracks -- several microphones of one conversation, say -- into one result.

@@ -256,6 +256,30 @@ PRODUCTS: dict[str, Product] = {
         stage_mpv=False,
         offline_portable_launcher=True,
     ),
+    "quillpress": Product(
+        key="quillpress",
+        module="quill.apps.quillpress",
+        exe="QuillPress",
+        display="QuillPress",
+        zip_name="Quill-Press-Portable-{ver}.zip",
+        dep_groups=("ui",),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=False,
+        offline_portable_launcher=True,
+    ),
+    "quillgithub": Product(
+        key="quillgithub",
+        module="quill.apps.quillgithub",
+        exe="QuillGitHub",
+        display="Quill GitHub",
+        zip_name="Quill-GitHub-Portable-{ver}.zip",
+        dep_groups=("ui", "github"),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=False,
+        offline_portable_launcher=True,
+    ),
     "inkwell": Product(
         key="inkwell",
         module="quill.apps.inkwell",
@@ -345,28 +369,22 @@ PRODUCTS: dict[str, Product] = {
             "ai-copilot",
             "audio",
             "audio-files",
-            "github",
             "live-dictation",
             "math",
-            "mp3",
             "ocr",
             "office-text",
             "spellcheck",
             "windows-media",
         ),
         stage_engines=False,
-        # ffmpeg and ffprobe (2026-11-23, Jeff): Make a Listening Version
-        # turns the recorded speech into an MP3 and measures it, and "mp3"
-        # (mutagen) writes its chapter markers. The installer stages the same
-        # pinned ffmpeg into the shared runtime, which already carries mutagen.
-        stage_ffmpeg=True,
+        # No ffmpeg: Make a Listening Version left with WordPress (#3986).
+        stage_ffmpeg=False,
         stage_mpv=False,
         offline_portable_launcher=True,
         # Copilot and Codex for AI help and project tasks, Node.js and the
-        # language servers for Navigate > Code, and WordPress Playground for
-        # the Practice Site. ripgrep is the one runtime tool left out: nothing
+        # language servers for Navigate > Code. ripgrep is the one runtime tool left out: nothing
         # calls it yet (portable_needs.EXCLUDED_TOOLS).
-        runtime_tools=("codex", "copilot", "language-servers", "nodejs", "wp-playground-cli"),
+        runtime_tools=("codex", "copilot", "language-servers", "nodejs"),
         must_import=(
             "pdfplumber",
             "pypdf",
@@ -385,11 +403,8 @@ PRODUCTS: dict[str, Product] = {
             "winrt.windows.media.playback",
             "winrt.windows.devices.enumeration",
             "latex2mathml.converter",
-            "github",
             "copilot",
-            "mutagen",
             "quill.core.spellcheck",
-            "quill.core.github.items_provider",
             "quill.ai_packs.copilot",
         ),
         check_word=True,

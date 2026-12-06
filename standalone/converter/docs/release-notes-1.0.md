@@ -3,6 +3,35 @@
 *Version 1.0.0, the beta, November 2026. Help > About shows the exact build
 you have.*
 
+## Development builds after 1.0.0
+
+A selected ordinary frame can be revised as a separate candidate. In the
+safe-copy review, choose **Revise this copy with AI**, confirm the picture is
+non-sensitive and review the exact destination, billable model and prompt.
+Compare, save or discard the candidate. Its description needs fresh review.
+
+
+Select a queued video, choose its output settings and press **Ctrl+Alt+P**.
+Enter the time you want to check. The comparison opens on the converted frame.
+Use the arrow keys to switch pictures, then Tab to their measured properties
+or save the selected frame as a new PNG. This runs locally. **Alt+Enter**
+reports expected track losses and, after conversion, the measured output.
+Review Concise, Short, Medium and Long descriptions for the selected safe copy
+locally. Optional suggestions require approval of one image request to the
+named provider using a billing-enabled API key. Review and copy wanted words
+before choosing whether to embed text.
+
+The comparison also offers **Save safe copy of selected frame**. Review any
+black rectangles and choose whether to embed your own reviewed text in a new
+PNG. The original video and finished conversion remain intact. A new text
+sidecar keeps reviewed words available to other applications. Safe Mode,
+declined consent and an unavailable key all leave manual editing available.
+These changes describe development source. Automated checks use local media
+and a simulated provider. Live screen-reader speech and provider billing
+have not been validated for this workflow.
+
+## Version 1.0.0
+
 Somewhere between "I recorded this in the wrong format" and "my player will not
 open this," almost everybody hits the wall of media conversion. The usual answer
 is a website that wants you to upload your file, sit through an advertisement,

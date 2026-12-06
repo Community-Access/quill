@@ -1,0 +1,141 @@
+name: QUILL Scan development package
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - standalone/quillscan/**
+      - quill/apps/scan*.py
+      - quill/ui/scribe_convert*.py
+      - quill/core/scribe/consent.py
+      - quill/io/picture_clean_copy.py
+      - quill/io/picture_metadata.py
+      - quill/io/scanning/**
+      - .github/workflows/quillscan-package.yml
+permissions:
+  contents: read
+jobs:
+  wheels:
+    uses: ./.github/workflows/quillscan-pagescan.yml
+  package:
+    defaults:
+      run:
+        shell: pwsh
+    needs: wheels
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - uses: actions/download-artifact@v8
+        with:
+          name: pagescan-0.1.0-amd64
+          path: wheels
+      - name: Freeze and compile development installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
+          ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
+      - name: Exercise native workspace context menus
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.context_smoke
+      - name: Exercise native Scribe consent and simulated conversion
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.scribe_smoke
+      - name: Verify no-replace share copy with hard links unavailable
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.share_copy_smoke
+      - name: Render Windows Scan icon for reproducibility checks
+        run: |
+          python -m pip install --only-binary=:all: pillow==13.0.0
+          if ($LASTEXITCODE) { throw "Icon renderer dependency unavailable" }
+          $env:SCAN_ICON_OUTPUT = "$env:RUNNER_TEMP/scan-icon"
+          python -c "import os; from pathlib import Path; from scripts.build_app_icons import APPS, write_ico; write_ico(next(a for a in APPS if a.key == 'quillscan'), Path(os.environ['SCAN_ICON_OUTPUT']))"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quillscan-windows-icon
+          path: ${{ runner.temp }}/scan-icon/standalone/quillscan/assets/quill-scan.ico
+          if-no-files-found: error
+      - name: Verify optional CPU OCR on a generated page
+        run: |
+          $python = "./standalone/quillscan/build/env/Scripts/python.exe"
+          & $python -m standalone.quillscan.tests.get_tesseract_smoke
+          if ($LASTEXITCODE) { throw 'Optional setup smoke failed' }
+          $installer = & $python -c "from quill.core.tesseract_install import download_tesseract_installer; print(download_tesseract_installer())"
+          if ($LASTEXITCODE) { throw 'Verified component download failed' }
+          $dir = "$env:RUNNER_TEMP\ScanTesseract"
+          $setup = Start-Process $installer -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Test installation failed' }
+          $installed = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Tesseract-OCR" -ErrorAction Stop
+          $env:SCAN_TEST_ENGINE = Join-Path $installed.Path "tesseract.exe"
+          if (-not (Test-Path -LiteralPath $env:SCAN_TEST_ENGINE)) { throw "Registered Tesseract executable missing" }
+          & $python -m standalone.quillscan.tests.text_export_smoke
+          if ($LASTEXITCODE) { throw "Corrected document text export failed" }
+          & $python -m standalone.quillscan.tests.regions_smoke
+          if ($LASTEXITCODE) { throw "Local card region smoke failed" }
+          & $python -m standalone.quillscan.tests.sensitive_routes_smoke
+          if ($LASTEXITCODE) { throw "Sensitive Scribe route matrix failed" }
+          & $python -m standalone.quillscan.tests.pair_smoke
+          if ($LASTEXITCODE) { throw "Sensitive pair workflow failed" }
+          & $python -m standalone.quillscan.tests.pdf_smoke
+          if ($LASTEXITCODE) { throw "Native searchable PDF export failed" }
+          & $env:SCAN_TEST_ENGINE --version
+          if ($LASTEXITCODE) { throw "Installed engine did not start" }
+          $env:SCAN_TEST_PAGE = "$env:RUNNER_TEMP\scan-synthetic.png"
+          Add-Type -AssemblyName System.Drawing
+          $bitmap = [Drawing.Bitmap]::new(900, 140)
+          $g = [Drawing.Graphics]::FromImage($bitmap)
+          $g.Clear([Drawing.Color]::White)
+          $font = [Drawing.Font]::new("Arial", 36)
+          $g.DrawString("QUILL Scan reads this page.", $font, [Drawing.Brushes]::Black, 20, 20)
+          $bitmap.Save($env:SCAN_TEST_PAGE, [Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose()
+          $font.Dispose()
+          $bitmap.Dispose()
+          @'
+          import os
+          from pathlib import Path
+          from threading import Event
+          from quill.apps.scan_get_tesseract import installation_status
+          from quill.io.scanning.recognition import Preferences, recognize
+          prefs = Preferences("Tesseract", os.environ["SCAN_TEST_ENGINE"])
+          ready, diagnostic = installation_status(prefs)
+          assert ready, diagnostic
+          from PIL import Image
+          from quill.io.scanning.working_page import working_image
+          fixture = Path(os.environ["SCAN_TEST_PAGE"])
+          sideways = fixture.with_name("scan-sideways.png")
+          with Image.open(fixture) as image:
+              image.transpose(Image.Transpose.ROTATE_90).save(sideways)
+          with working_image(sideways, 1) as upright:
+              result = recognize(upright, prefs, Event())
+          assert result.text.strip() == "QUILL Scan reads this page.", repr(result.text)
+          '@ | & $python -
+          if ($LASTEXITCODE) { throw 'CPU recognition failed' }
+      - name: Exercise native page order and undo
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.assembly_smoke
+      - name: Exercise native feeder choice and simulated duplex scan
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.feeder_smoke
+      - name: Exercise native book capture and document Find
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.book_smoke
+      - name: Exercise batch inbox using synthetic pages and local simulated OCR
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.inbox_smoke
+      - name: Exercise Scan tray activation and failure recovery
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.tray_smoke
+      - name: Install, launch twice and uninstall
+        run: |
+          $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName
+          $dest = "$env:RUNNER_TEMP\QuillScanInstalled"
+          $setup = Start-Process $exe -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dest`"" -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Installation failed' }
+          foreach ($launch in 1..2) {
+            $p = Start-Process "$dest\QuillScan.exe" -PassThru
+            $deadline = (Get-Date).AddSeconds(90)
+            do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowTitle -eq 'QUILL Scan' -or (Get-Date) -gt $deadline)
+            if ($p.MainWindowTitle -ne 'QUILL Scan') { throw 'Installed main window missing' }
+            Start-Sleep 3
+            if (-not $p.CloseMainWindow() -or -not $p.WaitForExit(30000) -or $p.ExitCode) { throw 'Installed app failed to close' }
+          }
+          $remove = Start-Process "$dest\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($remove.ExitCode -or (Test-Path "$dest\QuillScan.exe")) { throw 'Uninstall failed' }

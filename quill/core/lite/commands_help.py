@@ -28,10 +28,6 @@ HELP_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     # Open User Guide keeps QUILL's chord (rule 2): Ctrl+Shift+F1, free here. &O and
     # &I because Get Help from Support owns G in this menu (GATE-14).
     ("&Help", "&Open User Guide", "Ctrl+Shift+F1", "cmd_user_guide", ""),
-    # No key, as in QUILL: a manual is opened to learn, not in the editing loop
-    # (rule 9), and F1 in a GitHub window offers it too. Alt+H, I. See
-    # KEYLESS_WITH_REASON.
-    ("&Help", "Open GitHub Gu&ide", "", "cmd_github_guide", ""),
     ("&Help", "Activit&y...", "Shift+F9", "cmd_activity", ""),
     ("&Help", "&Repeat Last Result", "F9", "cmd_repeat_last_result", ""),
     # The family item and key: Lite's users least know where else to write.

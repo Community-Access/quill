@@ -17,8 +17,10 @@ Safe-Mode-gated.
 
 from __future__ import annotations
 
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.weather._http import HTTP_ERRORS, http_json
@@ -344,15 +346,28 @@ def fetch_report_worldwide(
     """US locations get the authoritative NWS report; everywhere else falls back
     to the worldwide Open-Meteo report (#1187).
 
-    The NWS covers only the United States, so a point-resolution failure means
-    the location is outside its coverage, not a real error -- in that case the
-    Open-Meteo forecast (current conditions + daily outlook) is returned instead.
-    The hourly forecast is NWS-only; a fallback report has none. A fallback
-    report still gets alerts from whichever service covers the place
-    (Environment Canada, MET Norway), so Canada and Norway are not told "no
+    The NWS covers only the United States. A location whose geocoder supplied a
+    non-US country code goes straight to Open-Meteo instead of spending the
+    whole NWS point-resolution timeout on a request known in advance to miss.
+    Older or hand-entered locations have no country code, so they keep the
+    point-resolution fallback. A fallback report still gets alerts from
+    whichever service covers the place, so Canada and Norway are not told "no
     alerts" merely because the National Weather Service is not theirs.
     """
-    from quill.core.weather import alert_sources, open_meteo
+    from quill.core.weather import open_meteo
+
+    country = location.country_code.strip().upper()
+    if country and country != "US" and not location.zone_id:
+        try:
+            return _fetch_open_meteo_worldwide(
+                location,
+                safe_mode=safe_mode,
+                daily_days=daily_days,
+                temperature_unit=temperature_unit,
+                data_dir=data_dir,
+            )
+        except open_meteo.OpenMeteoError as exc:
+            raise WeatherError(str(exc)) from exc
 
     try:
         return fetch_report(
@@ -364,13 +379,52 @@ def fetch_report_worldwide(
         )
     except WeatherError:
         try:
-            report = open_meteo.fetch_report(
-                location, unit=temperature_unit, days=daily_days, safe_mode=safe_mode
+            return _fetch_open_meteo_worldwide(
+                location,
+                safe_mode=safe_mode,
+                daily_days=daily_days,
+                temperature_unit=temperature_unit,
+                data_dir=data_dir,
             )
-            alert_sources.attach_alerts(report, safe_mode=safe_mode, data_dir=data_dir)
-            return report
         except open_meteo.OpenMeteoError as exc:
             raise WeatherError(str(exc)) from exc
+
+
+def _fetch_open_meteo_worldwide(
+    location: WeatherLocation,
+    *,
+    safe_mode: bool,
+    daily_days: int,
+    temperature_unit: str,
+    data_dir: Path | None,
+) -> WeatherReport:
+    """Worldwide forecast and its alert services, independently and in parallel."""
+    from quill.core.weather import alert_sources, open_meteo
+
+    alert_holder = WeatherReport(location=location)
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="weather-worldwide") as pool:
+        report_future = pool.submit(
+            open_meteo.fetch_report,
+            location,
+            unit=temperature_unit,
+            days=daily_days,
+            safe_mode=safe_mode,
+        )
+        alerts_future = pool.submit(
+            alert_sources.attach_alerts,
+            alert_holder,
+            safe_mode=safe_mode,
+            data_dir=data_dir,
+        )
+        report = report_future.result()
+        try:
+            alerts_future.result()
+        except Exception:  # noqa: BLE001 - a failed alert feed never blanks a forecast
+            report.notes.append("Active alerts could not be checked -- try Refresh.")
+        else:
+            report.alerts = alert_holder.alerts
+            report.notes.extend(alert_holder.notes)
+    return report
 
 
 def fetch_report(
@@ -397,46 +451,67 @@ def fetch_report(
     if point.city and not location.resolved_name:
         location.resolved_name = f"{point.city}, {point.state}".strip(", ")
 
-    try:
-        report.periods = periods_from_json(http_json(point.forecast_url))
-    except HTTP_ERRORS:
-        report.notes.append("The forecast is temporarily unavailable.")
-
+    # Once the point is known, every remaining request is independent.  The
+    # old serial path paid each provider's network latency in full; run the
+    # jobs together, then apply their answers in the original order so report
+    # wording and partial-failure notes stay deterministic.
+    jobs: dict[str, Any] = {
+        "forecast": lambda: periods_from_json(http_json(point.forecast_url)),
+        "current": lambda: _fetch_latest_observation(point.observation_stations_url),
+        "alerts": lambda: active_alerts(
+            location.latitude, location.longitude, zone=location.zone_id
+        ),
+    }
     if hourly_hours > 0 and point.hourly_forecast_url:
-        try:
-            report.hourly = hourly_from_json(
-                http_json(point.hourly_forecast_url), limit=hourly_hours
-            )
-        except HTTP_ERRORS:
-            report.notes.append("The hourly forecast is temporarily unavailable.")
-
-    try:
-        report.current = _fetch_latest_observation(point.observation_stations_url)
-    except HTTP_ERRORS:
-        report.notes.append("Current conditions are temporarily unavailable.")
-
-    try:
-        report.alerts = active_alerts(location.latitude, location.longitude, zone=location.zone_id)
-    except WeatherError:
-        report.notes.append("Active alerts could not be checked -- try Refresh.")
-
+        jobs["hourly"] = lambda: hourly_from_json(
+            http_json(point.hourly_forecast_url), limit=hourly_hours
+        )
     if daily_days > 0:
         from quill.core.weather import open_meteo
 
-        try:
-            extended = open_meteo.fetch(
-                location.latitude, location.longitude, days=daily_days, unit=temperature_unit
-            )
-            report.daily = extended.daily
-            if report.current is not None and extended.cloud_cover_percent is not None:
-                report.current.cloud_cover_percent = extended.cloud_cover_percent
-        except open_meteo.OpenMeteoError:
-            report.notes.append("The extended daily outlook is temporarily unavailable.")
+        jobs["daily"] = lambda: open_meteo.fetch(
+            location.latitude, location.longitude, days=daily_days, unit=temperature_unit
+        )
+        jobs["air_quality"] = lambda: open_meteo.air_quality(location.latitude, location.longitude)
+
+    futures: dict[str, Future[Any]]
+    with ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="weather-report") as pool:
+        futures = {name: pool.submit(work) for name, work in jobs.items()}
 
         try:
-            report.air_quality = open_meteo.air_quality(location.latitude, location.longitude)
-        except open_meteo.OpenMeteoError:
-            report.air_quality = None
+            report.periods = futures["forecast"].result()
+        except HTTP_ERRORS:
+            report.notes.append("The forecast is temporarily unavailable.")
+
+        if "hourly" in futures:
+            try:
+                report.hourly = futures["hourly"].result()
+            except HTTP_ERRORS:
+                report.notes.append("The hourly forecast is temporarily unavailable.")
+
+        try:
+            report.current = futures["current"].result()
+        except HTTP_ERRORS:
+            report.notes.append("Current conditions are temporarily unavailable.")
+
+        try:
+            report.alerts = futures["alerts"].result()
+        except WeatherError:
+            report.notes.append("Active alerts could not be checked -- try Refresh.")
+
+        if "daily" in futures:
+            try:
+                extended = futures["daily"].result()
+                report.daily = extended.daily
+                if report.current is not None and extended.cloud_cover_percent is not None:
+                    report.current.cloud_cover_percent = extended.cloud_cover_percent
+            except open_meteo.OpenMeteoError:
+                report.notes.append("The extended daily outlook is temporarily unavailable.")
+
+            try:
+                report.air_quality = futures["air_quality"].result()
+            except open_meteo.OpenMeteoError:
+                report.air_quality = None
 
     return report
 

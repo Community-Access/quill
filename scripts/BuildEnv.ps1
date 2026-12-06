@@ -401,13 +401,14 @@ function Assert-QuillSiblingVersions {
         [Parameter(Mandatory)][string]$QuillRepo,
         [Parameter(Mandatory)][string]$Python,
         [string[]]$Releasing = @(),
+        [ValidateSet("stable", "beta", "dev")][string]$Channel = "stable",
         [switch]$Skip
     )
     if ($Skip) {
         Write-Host "GATE-SIBVER skipped (-SkipPublishedCheck): a dev build, not a release."
         return
     }
-    $args = @((Join-Path $QuillRepo "scripts\check_sibling_versions.py"))
+    $args = @((Join-Path $QuillRepo "scripts\check_sibling_versions.py"), "--channel", $Channel)
     foreach ($app in $Releasing) { $args += @("--releasing", $app) }
     & $Python @args
     if ($LASTEXITCODE -ne 0) {

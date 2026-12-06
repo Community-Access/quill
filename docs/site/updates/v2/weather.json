@@ -2,19 +2,77 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 4,
-  "generated_at": "2026-12-02T12:06:53Z",
-  "expires_at": "2027-03-02T12:06:53Z",
+  "sequence": 6,
+  "generated_at": "2026-12-02T21:09:17Z",
+  "expires_at": "2027-03-02T21:09:17Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.0.0+2"
+      "current": "3.0.0+3"
     },
     "beta": {
-      "current": "3.0.0+2"
+      "current": "3.0.0+3"
     }
   },
   "releases": [
+    {
+      "version": "3.0.0+3",
+      "tag": "quill-weather-v3.0.0-build.3",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-02T21:05:50Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-02T21:09:17Z",
+          "by": "promote_release.py",
+          "reason": "Owner tested the signed portable and approved immediate release; build 3 fixes the F6/Tab focus issue."
+        }
+      ],
+      "published_at": "2026-12-02T21:05:50Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.3",
+      "notes_summary": "# Quill Weather 3.0 — Release Notes\n\n*Version 3.0.0 (build 3). Help > About shows the exact build you have.*\n\n## Build 3: responsive search, reports and a real status bar\n\nBuild 3 is the current Stable release. The signed portable and installer\ncompleted owner screen-reader and live-network testing before promotion.\n\n- Five-digit US ZIP searches remain worldwide through OpenStreetMap and use a\n  bounded, country-labelled Zippopotam.us fallback when that search is empty,\n  times out or fails. Every search and weather worker has an explicit failure\n  path, so Searching and Loading cannot remain as the final state.\n- Independent report requests overlap, and a failed feed remains a note on the\n  partial report. A location already known to be outside the US skips the\n  National Weather Service point lookup.\n- Add Location is first in the Weather menu, after the optional app launcher\n  in hosts that share the menu.\n- F6 or Shift+F6 enters real Location, Alerts, Monitoring and AI status cells.\n  Arrow keys, Home and End move within the row, Enter activates a cell, and\n  Escape, F6 or Shift+F6 returns to the prior control. The cells add no Tab\n  stops, the AI line is now the AI cell, and the native status bar mirrors the\n  row.\n\n## Build 2: exit completely when applying an update (previous Stable)\n\nImmediate updates now use the deliberate application Exit action. The close-to-tray setting cannot intercept that action, so the update helper can wait for a real exit and restart the correct app. The shared fix also applies to the companion apps that use AppShell when they ship a build containing it. Failed staging leaves the app open. The installer and current shared update helper already run without forced administrator elevation for a per-user installation; family regression checks cover that policy.\n\nThis build cannot repair updater code already running in an older copy. Use the manual steps below to move from 2.2 or 3.0.0 build 1 to build 2. The family tracking issue is [#3964](https://github.com/Community-Access/quill/issues/3964).\n\n## Updating an older copy\n\n**Update older copies manually.** A real 2.2.0 portable test found that its launcher used an older shared runtime: Check for Updates downloaded the Setup executable, asked for administrator permission and hid Weather in the tray rather than exiting. The download succeeded, but applying the update did not pass. Use the portable ZIP for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is fixed in build 2.\n\nThe November 28, 29 and 30 previews use the same signed feed format and can select the matching 3.0.0 installer or portable ZIP with **Help > Check for Updates** (Ctrl+Alt+U). Build 3 is now listed on Stable. **Help > Release Channel** shows your current channel.\n\nThe actual updater code shipped in all three previews was checked, and its portable data preservation, failed-start rollback and installer helper were exercised in disposable folders. Their signed-feed selection also passed against the live feed. Those isolated checks did not establish that a real menu-driven upgrade exits Weather and applies successfully; the owner later confirmed the screen-reader upgrade test passed with JAWS and NVDA and approved promotion to Stable.\n\n**For the November 28 and 29 previews, update manually if your Windows user name or Weather folder contains accented or other non-English characters.** Their helper predates the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run one update at a time.\n\nUse **File > Exit** to quit Weather completely before manually updating. For an installed copy, run the new installer over the same installation. The installer defaults to per-user installation without administrator rights; an older updater's forced elevation is not required for that installation. For a portable copy, back up the whole old folder, extract the new ZIP into a new folder, and copy your existing `data` folder into the new `QuillWea",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.3/Quill-Weather-Portable-3.0.0.zip",
+          "size": 118793699,
+          "sha256": "4cdcf0351a5fa6ebe47c0f13118eaef3788dbdc4eafbcf50eb6a8c8b9fc62e7a"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.3/Quill-Weather-Setup-Shared-3.0.0.exe",
+          "size": 309111432,
+          "sha256": "e02486d05a0dd3162273d303f6aee969474c3b95c8f43a6e7169b05d6a2d5a5d"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.0.0+2",
       "tag": "quill-weather-v3.0.0-build.2",

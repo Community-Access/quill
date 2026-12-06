@@ -82,7 +82,8 @@ PURPOSES: dict[str, str] = {
     ),
     "AI Usage": (
         "How much each AI you have set up has been used, one sentence each, and whose "
-        "count it is. Manage Usage opens the selected one's own page."
+        "count it is. Manage Usage opens the selected one's own page. "
+        "Open Billing opens its billing page where available."
     ),
     "Quill Weather Tutorials": (
         "Guided lessons, one step at a time, that can run the step for you and "

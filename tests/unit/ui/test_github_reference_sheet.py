@@ -74,14 +74,11 @@ def test_nonsense_is_said_not_raised() -> None:
     assert len(window.said) == 2 and window.opened == []
 
 
-def test_both_editors_ask_the_one_shared_call_before_anything_else_takes_alt_enter() -> None:
-    """Rule 10: QUILL Lite never ahead, never behind; the same call in both."""
-    from quill.apps import lite_github_line, lite_window_typing
+def test_the_editor_asks_the_shared_call_before_anything_else_takes_alt_enter() -> None:
+    """QUILL Lite dropped the GitHub line (#3986); QUILL keeps the one shared call."""
     from quill.ui import main_frame, main_frame_github_line
 
-    for module in (lite_github_line, main_frame_github_line):
-        assert "alt_enter_on_reference(" in inspect.getsource(module)
+    assert "alt_enter_on_reference(" in inspect.getsource(main_frame_github_line)
     assert "_github_alt_enter(event)" in inspect.getsource(
         main_frame.MainFrame._on_editor_char_hook
     )
-    assert "github_alt_enter(event)" in inspect.getsource(lite_window_typing)

@@ -81,6 +81,10 @@ def test_weather_app_builds_with_expected_menus(app, data_dir) -> None:
             if weather_menu.FindItemByPosition(i).GetKind() != wx.ITEM_SEPARATOR
         ]
         assert any("Monitoring" in text for text in labels)
+        assert labels[0].startswith("Add Location")
+        # Since 3.0.1 monitoring is a line of text and the AI a read-only field.
+        assert "monitoring" in frame._status_text.GetLabel().lower()
+        assert frame._ai_text.GetName() == "AI"
     finally:
         _dispose(frame)
 

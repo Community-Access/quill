@@ -4,7 +4,14 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - Unreleased
+## [3.0.1] - 2026-12-03
+
+### AI Usage help
+
+- The AI Usage window help now tells users that **Open Billing** opens the
+  selected AI provider's billing page where that provider offers one.
+
+## [3.0.0] - 2026-12-03
 
 **Quill Weather 3.0.0** brings together the complete app, grouped by what you do with it. Earlier 2.x and development copies exist; use the migration instructions in the 3.0 release notes when updating them.
 

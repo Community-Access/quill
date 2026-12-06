@@ -229,11 +229,13 @@ def test_safe_mode_refuses_every_ai_command(weather) -> None:
     assert weather.sent == []
 
 
-def test_the_ai_line_says_which_ai_and_enter_opens_choose(weather, monkeypatch) -> None:
+def test_the_ai_status_cell_says_which_ai_and_enter_opens_choose(weather, monkeypatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr(type(weather), "cmd_ai_choose", lambda self: opened.append("x"))
-    assert weather._ai_text.GetValue().startswith("AI")
-    assert "Choose Your AI" in weather._ai_text.GetHelpText()
+    # Since 3.0.1 the AI is a read-only line (decision 19), not a status cell.
+    field = weather._ai_text
+    assert field.GetName() == "AI"
+    assert "Choose Your AI" in field.GetHelpText()
     event = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
     event.SetKeyCode(wx.WXK_RETURN)
     weather._on_ai_line_key(event)

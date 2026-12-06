@@ -80,12 +80,15 @@ class WeatherMixin(
             menu.AppendSeparator()
         now_id, quick_id, alerts_id, add_id, settings_id = (wx.NewIdRef() for _ in range(5))
         noaa_listen_id, noaa_update_id = (wx.NewIdRef() for _ in range(2))
+        # The action a new user needs first is first in this menu.  Shared
+        # hosts keep their optional launcher as the one row above it.
+        menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
+        menu.AppendSeparator()
         menu.Append(now_id, "&Weather Now...\tCtrl+Shift+W")
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
         menu.AppendSeparator()
         test_id, feed_id = wx.NewIdRef(), wx.NewIdRef()
-        menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
         menu.Append(settings_id, self._menu_label("&Settings...", "weather.settings"))
         menu.Append(test_id, "&Test Alert (preview sound, tray, and dialog)\tCtrl+Alt+Shift+T")
         menu.Append(feed_id, "Alert &Feed Status...\tCtrl+Alt+8")

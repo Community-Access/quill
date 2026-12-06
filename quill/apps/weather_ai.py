@@ -128,7 +128,12 @@ class WeatherAiFeaturesMixin:
         def fetched(_op: str, result: object) -> None:
             self._weather_ai_call_after(self._weather_ai_fetched, result, then)
 
-        self._task_manager.submit("weather-ai-report", work, on_success=fetched, on_failure=fetched)  # type: ignore[attr-defined]
+        try:
+            self._task_manager.submit(  # type: ignore[attr-defined]
+                "weather-ai-report", work, on_success=fetched, on_failure=fetched
+            )
+        except RuntimeError as error:
+            self._weather_ai_fetched(error, then)
 
     def _weather_ai_call_after(self, func: Any, *args: Any) -> None:
         import wx
