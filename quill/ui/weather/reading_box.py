@@ -8,9 +8,14 @@ window was telling the eye the report was short.
 
 Now every multi-line read-only box in Weather is:
 
-* rich (``TE_RICH2``), so long text is not truncated at 64 KB and a screen
-  reader's review cursor walks it by line, and word-wrapped (no horizontal
-  scroll bar), so no line runs off the edge;
+* a plain EDIT box, not RichEdit, and word-wrapped (no horizontal scroll bar),
+  so no line runs off the edge. Plain, because a braille tester's probe runs
+  (2026-12-05/06, JAWS 2027, Structured mode) showed every RICHEDIT50W box blank
+  on the display -- only a cursor -- while the same text in a plain EDIT box was
+  right every time; no JAWS configuration change fixed RichEdit. NVDA brailles
+  both kinds correctly, so plain loses nothing there. wx raises a plain box's
+  text limit on its own as the text grows, so long reports are not cut off.
+  Clickable links need RichEdit, so ``links=True`` alone still asks for it;
 * at least about 80 characters wide and as many lines tall as its content
   deserves, measured from the box's own font -- so it is right at every DPI
   without converting anything twice (GATE-DPI: a size computed from a text
@@ -29,9 +34,14 @@ __all__ = ["fit", "size_window", "style"]
 
 
 def style(wx: Any, *, links: bool = False) -> int:
-    """Multi-line, read-only, rich and word-wrapped; links clickable when asked."""
-    flags = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_WORDWRAP
-    return flags | wx.TE_AUTO_URL if links else flags
+    """Multi-line, read-only, plain EDIT and word-wrapped.
+
+    Plain so JAWS shows the text on a braille display (it shows RichEdit
+    boxes blank). Only *links* asks for RichEdit, because ``TE_AUTO_URL``
+    needs it; no Weather window passes it today.
+    """
+    flags = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+    return flags | wx.TE_RICH2 | wx.TE_AUTO_URL if links else flags
 
 
 def fit(box: Any, *, columns: int = 80, lines: int = 22) -> None:

@@ -42,6 +42,7 @@ from typing import Any
 from quill.core.weather import alert_text
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import bind_close_button
+from quill.ui.weather import reading_box
 
 _log = logging.getLogger(__name__)
 
@@ -130,7 +131,7 @@ class WeatherAlertWindow:
         root.Add(self._label, 0, wx.LEFT | wx.RIGHT | wx.TOP, frame.FromDIP(10))
         self.text = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_WORDWRAP,
+            style=reading_box.style(wx),
         )
         self.text.SetHelpText(
             "The whole alert as the weather service issued it: event, area, severity, "
