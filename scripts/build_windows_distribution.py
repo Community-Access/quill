@@ -649,6 +649,11 @@ def build_windows_distribution(
     repo_license = resolved_source_root / "LICENSE"
     if repo_license.exists():
         shutil.copy2(repo_license, installer_dir / "LICENSE")
+    # The license-page fix the generated script #includes (#3981).
+    # Guarded like LICENSE; test_installer_license_radios.py proves the real one exists.
+    radio_fragment = resolved_source_root / "installer" / LICENSE_RADIO_FRAGMENT
+    if radio_fragment.exists():
+        shutil.copy2(radio_fragment, installer_dir / LICENSE_RADIO_FRAGMENT)
 
     python_runtime_dir: Path | None = None
     if bundle_python:
@@ -1169,6 +1174,11 @@ def build_installer_readme(version: str, identity: BuildIdentity) -> str:
         "SUPPORT\r\n"
         "  https://github.com/Community-Access/quill\r\n"
     )
+
+
+#: The Inno fragment that keeps the arrow keys on the license radio buttons
+#: (#3981). It lives in ``installer/``; the generated script includes it by name.
+LICENSE_RADIO_FRAGMENT = "license-radio-group.isi"
 
 
 def build_inno_setup_script(
@@ -2000,6 +2010,10 @@ def build_inno_setup_script(
         "    end;",
         "  end;",
         "end;",
+        "",
+        # #3981: keep Up and Down on the license radio buttons; the fragment
+        # says why. It is copied next to the generated script, like LICENSE.
+        f'#include "{LICENSE_RADIO_FRAGMENT}"',
     ]
     return "\n".join(lines) + "\n"
 
