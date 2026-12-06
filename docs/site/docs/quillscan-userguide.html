@@ -416,6 +416,53 @@ feeder/duplex, recovery, additional exports and release qualification
 are tracked separately in the <a
 href="https://github.com/Community-Access/quill/issues/3990">product
 requirements</a>.</p>
+<h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
+<p>Open <strong>Scan &gt; OCR settings</strong>. The <strong>OCR
+models</strong> list names every engine QUILL Scan can use on this
+computer. Arrow through it; <strong>Model details</strong> below the
+list gives what the selected model is good at, where it runs, its
+licence, its size and any caveat. Selecting a row downloads nothing.</p>
+<ul>
+<li><strong>Windows OCR</strong> is the default and needs no setup. It
+uses the OCR languages installed in Windows.</li>
+<li><strong>RapidOCR PP-OCRv6 Small</strong> is included with QUILL Scan
+and is the recommended choice for fast recognition on the CPU. It needs
+no download and no graphics card.</li>
+<li><strong>Tesseract 5</strong> is an optional install with very broad
+language coverage; see the next section.</li>
+<li><strong>PP-OCRv5 ONNX</strong> is a larger optional model for
+comparison, a download of about 91 MB.</li>
+<li><strong>PP-OCRv5 OpenVINO</strong> is an experimental speed path for
+Intel computers, a download of about 51 MB.</li>
+<li><strong>Granite Docling 258M</strong> is experimental and produces
+structured Markdown for pages with tables and formulas. QUILL Scan never
+downloads it. Install Docling yourself and follow the setup text in
+Model details.</li>
+</ul>
+<p>Every one of these reads the page on your computer. No page image or
+recognized text is uploaded by any of them.</p>
+<p>To add an optional model, select it and choose <strong>Set Up
+Model</strong> (Alt+S). Scan asks before anything is fetched. The
+question names the source address, the download size, the size on disk,
+the folder it is saved in and the licence. If Windows reports a metered
+connection, Scan asks about that first. Only the model files are
+downloaded, and each file is checked against a pinned SHA-256 before it
+is used. Model downloads are turned off in Safe Mode.</p>
+<p>During a download, focus moves to <strong>Cancel Download</strong>
+(Alt+W). <strong>Progress</strong> (Alt+P) holds the current percentage,
+and Scan speaks the progress at each quarter. Cancelling keeps what has
+arrived, so choosing Set Up Model again carries on. A failed download
+says why and leaves your pages and settings unchanged. <strong>Remove
+Model</strong> (Alt+R) deletes a downloaded model after a confirmation
+that gives the space it frees.</p>
+<p>When the model you want is ready, choose <strong>Use Selected
+Model</strong> (Alt+U) or press Enter. If the selected model is not
+ready, Scan says so and keeps the dialog open. <strong>Close</strong> or
+Escape leaves your current model unchanged. While a model is
+downloading, wait or cancel the download before choosing a model. The
+new model is used for the next page you scan, and <strong>Scan &gt;
+Recognize current page</strong> applies it to a page you already
+have.</p>
 <h2 id="use-tesseract-for-local-cpu-recognition">Use Tesseract for local
 CPU recognition</h2>
 <p>Windows OCR is the default. To use Tesseract on Windows x64, choose

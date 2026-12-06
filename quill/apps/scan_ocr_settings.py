@@ -21,8 +21,10 @@ from quill.io.scanning.models import (
 )
 from quill.io.scanning.recognition import Preferences, engine_available
 from quill.stability.safe_mode import should_enable_safe_mode
+from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.off_thread import shared_task_manager
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["ScanPreferencesDialog", "edit_preferences"]
@@ -41,6 +43,7 @@ class ScanPreferencesDialog(wx.Dialog):
         )
         self._busy: ModelSpec | None = None
         self._cancel = threading.Event()
+        self._lifetime = UiLifetimeToken()
         self._last_quarter = -1
         self._host = parent
         self._saved: Preferences | None = None
@@ -316,24 +319,25 @@ class ScanPreferencesDialog(wx.Dialog):
         self._show_details()
         self.cancel_download.SetFocus()
 
-        def progress(fraction: float, message: str) -> None:
-            call_after = getattr(wx, "CallAfter", None)
-            if callable(call_after):
-                call_after(self._on_progress, fraction, message)
+        cancelled = self._cancel.is_set
 
-        def work() -> None:
-            try:
-                model_store.download(spec, progress=progress, should_cancel=self._cancel.is_set)
-            except (DownloadCancelled, model_store.ModelDownloadError, OSError) as exc:
-                call_after = getattr(wx, "CallAfter", None)
-                if callable(call_after):
-                    call_after(self._download_finished, spec, exc)
-                return
-            call_after = getattr(wx, "CallAfter", None)
-            if callable(call_after):
-                call_after(self._download_finished, spec, None)
+        def work(*, progress_callback: Any, **_task: Any) -> None:
+            model_store.download(
+                spec,
+                progress=lambda fraction, message: progress_callback((fraction, message)),
+                should_cancel=cancelled,
+            )
 
-        threading.Thread(target=work, name="quill-scan-ocr-model-download", daemon=True).start()
+        # The task manager owns the worker and delivers on the UI thread; the
+        # lifetime token drops a result that arrives after the dialog has gone.
+        shared_task_manager().submit(
+            "scan-ocr-model-download",
+            work,
+            on_progress=lambda _op, step: self._on_progress(*step),
+            on_success=lambda _op, _result: self._download_finished(spec, None),
+            on_failure=lambda _op, error: self._download_finished(spec, error),
+            ui_lifetime=self._lifetime,
+        )
 
     def _on_progress(self, fraction: float, message: str) -> None:
         if not self or self._busy is None:
@@ -398,7 +402,12 @@ class ScanPreferencesDialog(wx.Dialog):
         self._saved = prefs
         event.Skip()
 
-    def _on_destroy(self, _event: Any) -> None:
+    def _on_destroy(self, event: Any) -> None:
+        # Destroy events from child controls reach the dialog too; only its own counts.
+        if event.GetEventObject() is not self:
+            event.Skip()
+            return
+        self._lifetime.invalidate()
         if self._busy is not None:
             self._cancel.set()
 
