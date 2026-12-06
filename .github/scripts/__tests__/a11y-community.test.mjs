@@ -250,6 +250,66 @@ test('closed as not planned or duplicate needs the outcome but gets no validatio
   }
 });
 
+test('a maintainer comment naming the issue, pull request or commit that holds the work is an outcome', async () => {
+  for (const body of ['Tracked as an item in Fix family #3857.', 'Fixed by owner/repo#12.', 'Fixed in 9f72901e0.']) {
+    const client = new FakeClient();
+    report(client);
+    client.say(1, MAINTAINER, body, 'MEMBER', '2026-11-03T00:00:00Z');
+    await run(client, 'reports', closed(client));
+    assert.equal(client.items.get(1).state, 'closed', body);
+  }
+});
+
+test('a maintainer comment that names nothing is not an outcome for a close as completed', async () => {
+  const client = new FakeClient();
+  report(client);
+  client.say(1, MAINTAINER, 'Thanks, looking into it. Color &#35;fff is fine.', 'MEMBER', '2026-11-03T00:00:00Z');
+  await run(client, 'reports', closed(client));
+  assert.equal(client.items.get(1).state, 'open');
+});
+
+test('a close as not planned or duplicate with a later maintainer comment is not reopened', async () => {
+  for (const reason of ['not_planned', 'duplicate']) {
+    const client = new FakeClient();
+    report(client);
+    client.say(1, MAINTAINER, 'We will not change this, sorry: it is how Windows works.', 'MEMBER', '2026-11-03T00:00:00Z');
+    await run(client, 'reports', closed(client, reason));
+    assert.equal(client.items.get(1).state, 'closed', reason);
+  }
+});
+
+// The owner's org membership can be private, and then GitHub reports the owner
+// as CONTRIBUTOR to the workflow token. The owner counts by login.
+const OWNER = { login: 'AccessWatch', type: 'User' };
+
+test('an issue the owner opens is not a report, even when GitHub says CONTRIBUTOR', async () => {
+  const client = new FakeClient();
+  client.addItem({ number: 1, labels: ['accessibility'], user: OWNER, author_association: 'CONTRIBUTOR' });
+  await run(client, 'reports', { eventName: 'issues', payload: { action: 'opened', issue: client.items.get(1), sender: OWNER } });
+  const issue = client.items.get(1);
+  issue.state = 'closed';
+  issue.state_reason = 'not_planned';
+  client.timelines.get(1).push({ event: 'closed', commit_id: null });
+  await run(client, 'reports', { eventName: 'issues', payload: { action: 'closed', issue, sender: OWNER } });
+  await run(client, 'credits', { eventName: 'issues', payload: { action: 'closed', issue, sender: OWNER } });
+  assert.deepEqual(client.calls, []);
+  assert.equal(issue.state, 'closed');
+});
+
+test('the owner, and a listed maintainer, answer a report by login whatever the association', async () => {
+  const listed = normalizeConfig({ ...config, maintainers: ['helper'] });
+  for (const [who, cfg] of [[OWNER, config], [{ login: 'helper', type: 'User' }, listed]]) {
+    const client = new FakeClient();
+    report(client, { labels: ['accessibility', LABELS.awaiting] });
+    client.say(1, who, 'Seen, triaging.', 'CONTRIBUTOR');
+    await handleEvent({
+      rule: 'reports', client, config: cfg, fullName: 'example/example',
+      eventName: 'issue_comment', payload: { action: 'created', issue: client.items.get(1), sender: who },
+    });
+    assert.deepEqual(client.labels(1), ['accessibility'], who.login);
+  }
+});
+
 test('events from a bot are skipped, so the gate never loops', async () => {
   const client = new FakeClient();
   report(client);
