@@ -37,11 +37,15 @@ After submission, **Conversions on This Computer** shows progress, results and a
 
 ## Find commands and help
 
-Use Alt to reach the menu bar. **File** saves text or an image and exits. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor and reports status. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
+Use Alt to reach the menu bar. **File** saves text or an image and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor, reports status and repeats the last message. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
 
 Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. Unavailable results carry their availability state. **F1** opens help for the focused control. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
 
 The HTML guide opens locally in your browser. Use heading navigation or Ctrl+F to find a topic. The packaged docs folder also contains EPUB editions for offline reading.
+
+## Hear the last message again
+
+QUILL Scan announces what it is doing: a page stored, recognition finished, a session saved. If you missed one, press **Shift+F12** or choose **View > Repeat last message**. Scan speaks and brailles the same words again. Repeating changes nothing: the Activity status item and **F9** still show the same message. **F9** remains the full status report.
 
 ## Recover an interrupted session
 
@@ -152,6 +156,17 @@ Per-image alt text is tracked in [the alt-text follow-up](https://github.com/Com
 
 Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. Scan does not submit picture questions or edits. If you choose an optional AI picture action in a receiving application, it requires a billing-enabled API key for a supported image-capable provider. API usage is billed separately. Before sending, review the actual selected image pixels, approved crop, flattened redaction or image pair, and confirm the named provider and payload. OCR text alone cannot represent the image in that request. Declining leaves the picture on your computer.
 
+## Edit recognized text
+
+Select a page and press **Ctrl+E** to move to its recognized text. The **Edit** menu lists the editing commands with their keys:
+
+- **Undo** (Ctrl+Z) takes back the last change to the text. **Redo** (Ctrl+Y) puts it back.
+- **Cut** (Ctrl+X), **Copy** (Ctrl+C) and **Paste** (Ctrl+V) use the Windows clipboard.
+- **Delete** (Del) removes the selection, or the next character when nothing is selected.
+- **Select All** (Ctrl+A) selects the whole page text.
+
+These commands act on the text field that has the focus. In the page list, the scanner list and the status items they do nothing, so pressing Del in the page list never removes a page or its text. A command that cannot run is unavailable in the menu: Undo before any change, Cut and Copy with nothing selected, and every change while Scan is opening or saving a session. **View > Copy page text** still copies the whole page without selecting it. Edits belong to the selected page and are kept when you switch pages. Undo history starts again when you move to another page.
+
 ## Use context menus
 
 Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10** or the **Menu key**, or right-click the control. Page and scanner commands use the current selection. Opening the menu leaves your page, text selection and scanner default in place. Press Escape to dismiss it.
@@ -216,7 +231,9 @@ If an image cannot be imported, Scan identifies it and keeps the preceding pages
 
 ## Find text across pages
 
-After the current operation finishes, press **Ctrl+F**. Type a literal word or phrase (up to 256 characters) and press Enter. Search uses each page’s editor text, including corrections and intentional deletions. Arrow through the numbered results and excerpts. Press Enter to select the exact match in the editor. With JAWS or another screen reader, use the usual read-selection command to hear it. **Scan > Return from document match** restores the previous page and selection. Escape from the search or results dialog leaves your reading position alone.
+After the current operation finishes, press **Ctrl+F**. Type a literal word or phrase (up to 256 characters) and press Enter. Search uses each page’s editor text, including corrections and intentional deletions. Arrow through the numbered results and excerpts. Press Enter to select the exact match in the editor. With JAWS or another screen reader, use the usual read-selection command to hear it. **Edit > Return from document match** restores the previous page and selection. Escape from the search or results dialog leaves your reading position alone.
+
+Press **F3** to find the next match of the same text and **Shift+F3** to find the previous one. Both search every page from the cursor, move to the page that holds the match, select it in the editor and say where you are, for example “Page 3, match 2 of 7.” After the last match F3 returns to the first, and Shift+F3 before the first goes to the last; Scan says that the search wrapped. If nothing matches, Scan says “No matches” with the text you searched for and leaves your place alone. Before any search, F3 opens Find. The Find commands are in the **Edit** menu.
 
 Search ignores letter case and checks up to eight million characters, returning up to 100 matches. If you reach a limit, narrow the phrase. Pages without editor text need local OCR or manual text before they can match.
 

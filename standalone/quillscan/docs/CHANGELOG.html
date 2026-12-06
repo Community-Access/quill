@@ -245,6 +245,21 @@
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
 <h2 id="unreleased-development-work">Unreleased development work</h2>
 <ul>
+<li><p>Added an <strong>Edit</strong> menu between File and Scan: Undo
+(Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V),
+Delete (Del) and Select All (Ctrl+A). They act on the text field that
+has the focus and do nothing in the page list, the scanner list or the
+status items. Find in all pages and Return from document match moved
+from the Scan menu to Edit.</p></li>
+<li><p>Added <strong>Find next</strong> (F3) and <strong>Find
+previous</strong> (Shift+F3). They repeat the last search across all
+pages, wrap around, select the match and say the page and position, for
+example “Page 3, match 2 of 7.” A search that finds nothing always says
+so. With no earlier search, F3 opens Find.</p></li>
+<li><p>Added <strong>View &gt; Repeat last message</strong> (Shift+F12),
+which speaks and brailles the last announcement again. Tested with
+stand-in windows and recorded speech; live screen-reader checks remain
+pending.</p></li>
 <li><p>Added explicitly invoked Scribe for Documents conversion for a
 selected page image or saved file, with transfer confirmation, shared
 account handling and a Safe Mode guard.</p></li>

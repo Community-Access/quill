@@ -2,6 +2,10 @@
 
 ## Unreleased development work
 
+- Added an **Edit** menu between File and Scan: Undo (Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del) and Select All (Ctrl+A). They act on the text field that has the focus and do nothing in the page list, the scanner list or the status items. Find in all pages and Return from document match moved from the Scan menu to Edit.
+- Added **Find next** (F3) and **Find previous** (Shift+F3). They repeat the last search across all pages, wrap around, select the match and say the page and position, for example “Page 3, match 2 of 7.” A search that finds nothing always says so. With no earlier search, F3 opens Find.
+- Added **View > Repeat last message** (Shift+F12), which speaks and brailles the last announcement again. Tested with stand-in windows and recorded speech; live screen-reader checks remain pending.
+
 - Added explicitly invoked Scribe for Documents conversion for a selected page image or saved file, with transfer confirmation, shared account handling and a Safe Mode guard.
 
 - Added **Revise this copy with AI** for one selected ordinary page. It sends only the reviewed, metadata-free PNG of the working page and your instructions after an explicit confirmation naming the service, model, endpoint and billable own key, and returns a separate candidate you can compare, save as a new PNG or discard. The page, its OCR, text and descriptions are unchanged. Sensitive card sides, Safe Mode, AI turned off and a missing key refuse without sending. Tested with synthetic pictures and a mock service; live screen-reader and real-service checks remain pending.

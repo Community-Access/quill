@@ -14,7 +14,9 @@ import wx.adv
 
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
+from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
+from quill.apps.scan_find import FindRepeat
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_menu_table import ScanMenus
@@ -22,6 +24,7 @@ from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_recovery import SessionRecovery
+from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
@@ -47,6 +50,9 @@ class ScanWindow(
     SessionRecovery,
     OcrComparison,
     GetTesseractMixin,
+    EditCommands,
+    FindRepeat,
+    RepeatMessage,
     ScanMenus,
     wx.Frame,
 ):
@@ -122,6 +128,7 @@ class ScanWindow(
     _show_modal_dialog = staticmethod(show_modal_dialog)
 
     def _announce(self, message):
+        self.last_message = message
         self.feedback.announce(message)
 
     def set_default(self):
@@ -145,6 +152,7 @@ class ScanWindow(
             **self.recovery_states(),
             **self.compare_states(),
             **self.book_states(selected),
+            **self.find_states(),
             **self.alt_text_states(),
             **self.revise_states(),
             "text": bool(self.editor.GetLastPosition()),

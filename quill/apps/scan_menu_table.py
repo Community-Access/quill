@@ -1,6 +1,6 @@
 """The QUILL Scan menu bar: every menu and its rows, in the order they are read.
 
-Each row is ``(key, label, handler)``. The key names the row in
+Each row is ``(key, label, handler)``; ``None`` is a separator. The key names the row in
 ``ScanWindow.commands`` (key -> ``wx.MenuItem``), which is how ``update()``
 enables rows and how the context menus and the smoke scripts find them. A
 feature adds its rows by spreading its own ``xxx_commands()`` into a menu here.
@@ -42,6 +42,7 @@ class ScanMenus:
                     ("exit", "E&xit", self.Close),
                 ],
             ),
+            ("&Edit", [*self.edit_commands(), None, *self.find_commands()]),
             (
                 "&Scan",
                 [
@@ -86,6 +87,7 @@ class ScanMenus:
                         self.open_scribe_jobs,
                     ),
                     ("status", "Report &status\tF9", self.report),
+                    *self.repeat_commands(),
                 ],
             ),
             (
@@ -109,7 +111,11 @@ class ScanMenus:
         self.commands = {}
         for title, entries in self.menu_table():
             menu = wx.Menu()
-            for key, label, action in entries:
+            for entry in entries:
+                if entry is None:
+                    menu.AppendSeparator()
+                    continue
+                key, label, action = entry
                 item = menu.Append(wx.ID_ANY, label)
                 self.commands[key] = item
                 self.Bind(wx.EVT_MENU, lambda e, fn=action: fn(), item)
@@ -117,6 +123,7 @@ class ScanMenus:
                 self.palette_id = menu_palette.append_palette_row(self, menu)
             bar.Append(menu, title)
         self.SetMenuBar(bar)
+        self.watch_edit_menu()
 
     def open_doc(self, stem):
         base = (

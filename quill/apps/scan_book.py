@@ -64,8 +64,6 @@ class BookCommands:
             ("preset_save", "Save current scanner as preset...", self.save_capture_preset),
             ("preset_run", "Scan with saved preset...", self.choose_capture_preset),
             ("book", "Scan next book page\tF8", lambda: self.run_capture_preset("Book")),
-            ("find_back", "Return from document match", self.return_from_match),
-            ("find_pages", "Find in all pages...\tCtrl+F", self.find_in_pages),
         ]
 
     def choose_preset_name(self, title):
@@ -143,6 +141,7 @@ class BookCommands:
         except ValueError as error:
             self.say(str(error))
             return
+        self.find_query = query
         if not matches:
             self.say(
                 "No matches in the searched text." + (" Search limit reached." if capped else "")
