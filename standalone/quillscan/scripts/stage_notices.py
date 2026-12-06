@@ -24,6 +24,11 @@ def stage(output: Path) -> None:
             "wxpython",
             "pillow",
             "pypdf",
+            "pypdfium2",
+            "rapidocr",
+            "onnxruntime",
+            "opencv-python-headless",
+            "openvino",
             "pyinstaller",
             "prismatoid",
             "truststore",
@@ -33,7 +38,12 @@ def stage(output: Path) -> None:
             continue
         links = []
         for file in dist.files or ():
-            if not any(word in file.name.lower() for word in ("license", "licence", "copying")):
+            # PEP 639 wheels keep notices under dist-info/licenses/ with names such
+            # as Apache-2.0.txt, so the folder counts as well as the file name.
+            named = any(
+                word in file.name.lower() for word in ("license", "licence", "copying", "notice")
+            )
+            if not named and "licenses" not in file.parts[:-1]:
                 continue
             source = Path(dist.locate_file(file))
             if not source.is_file() or ".." in file.parts:

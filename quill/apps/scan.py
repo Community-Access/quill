@@ -12,25 +12,32 @@ from threading import Event
 import wx
 import wx.adv
 
-from quill.apps.scan_about import show_about
+from quill.apps.scan_ai import ScanAiMixin
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
+from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
+from quill.apps.scan_find import FindRepeat
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
+from quill.apps.scan_menu_table import ScanMenus
+from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_recovery import SessionRecovery
+from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
+from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
-from quill.ui import app_context_help, menu_palette
+from quill.ui import app_context_help
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
 
@@ -41,7 +48,14 @@ class ScanWindow(
     ScanInbox,
     ScanPageActions,
     ScanScribeMixin,
+    SessionRecovery,
+    OcrComparison,
     GetTesseractMixin,
+    EditCommands,
+    FindRepeat,
+    RepeatMessage,
+    ScanAiMixin,
+    ScanMenus,
     wx.Frame,
 ):
     def __init__(self):
@@ -93,7 +107,8 @@ class ScanWindow(
         self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
         self.editor.SetEditable(False)
         self.editor.SetHelpText(
-            "Read or edit with standard text keys. Control+S saves the current text."
+            "Read or edit with standard text keys. Control+S saves the current text. "
+            "Online OCR proposals require review before replacing edits."
         )
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):
@@ -106,115 +121,17 @@ class ScanWindow(
         panel.SetSizer(layout)
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
-        bar = wx.MenuBar()
-        self.commands = {}
-        for title, entries in [
-            (
-                "&File",
-                [
-                    ("open", "&Open scan session...\tCtrl+O", lambda: self.session(False)),
-                    ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
-                    ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
-                    ("image", "Save &original page image...", lambda: self.save(True)),
-                    ("share", "Safe copy to share...", self.share_page),
-                    (
-                        "document_text",
-                        "Export corrected document text...",
-                        self.export_document_text,
-                    ),
-                    ("pdf", "Export searchable &PDF...", self.export_pdf),
-                    ("working", "Save &working image copy...", self.export_working),
-                    *self.scribe_file_commands(),
-                    ("exit", "E&xit", self.Close),
-                ],
-            ),
-            (
-                "&Scan",
-                [
-                    ("refresh", "&Refresh scanners\tF4", self.refresh),
-                    ("details", "Scanner source detai&ls...", self.context.details),
-                    ("clear_default", "Clear de&fault scanner", self.context.clear_default),
-                    ("default", "Set as &default scanner", self.set_default),
-                    ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
-                    ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
-                    ("ocr", "&OCR settings...", self.configure_ocr),
-                    *self.inbox_commands(),
-                    *self.book_commands(),
-                    ("feeder", "Scan from feeder...", self.choose_feeder),
-                    ("check", "Chec&k this page...", self.check_page),
-                    ("left", "Rotate working copy left", lambda: self.turn_page("left")),
-                    ("right", "Rotate working copy right", lambda: self.turn_page("right")),
-                    ("half", "Rotate working copy 180 degrees", lambda: self.turn_page("half")),
-                    ("undo", "Undo working rotation", lambda: self.turn_page("undo")),
-                    ("reset", "Reset working orientation", lambda: self.turn_page("reset")),
-                    ("review", "Review and replace with retry text...", self.review_retry),
-                    (
-                        "retry",
-                        "Recognize current &page",
-                        lambda: self.recognize_page(self.current, retry=True),
-                    ),
-                    ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
-                    ("cancel", "S&top scan\tEsc", self.cancel),
-                ],
-            ),
-            (
-                "&View",
-                [
-                    ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
-                    *self.tray.view_commands(),
-                    ("focus_status", "Focus status items\tF6", self.context.focus_status),
-                    ("copy_text", "Copy &page text", self.context.copy_page_text),
-                    ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
-                    (
-                        "scribe_jobs",
-                        "Scribe &conversions on this computer...",
-                        self.open_scribe_jobs,
-                    ),
-                    ("status", "Report &status\tF9", self.report),
-                ],
-            ),
-            (
-                "&Help",
-                [
-                    (
-                        "help",
-                        "Context &help\tF1",
-                        lambda: app_context_help.show_help(wx.Window.FindFocus() or self),
-                    ),
-                    ("guide", "Open &user guide...\tCtrl+F1", lambda: self.open_doc("userguide")),
-                    ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
-                    ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
-                    ("about", "&About QUILL Scan...", lambda: show_about(self)),
-                ],
-            ),
-        ]:
-            menu = wx.Menu()
-            for key, label, action in entries:
-                item = menu.Append(wx.ID_ANY, label)
-                self.commands[key] = item
-                self.Bind(wx.EVT_MENU, lambda e, fn=action: fn(), item)
-            if title == "&Help":
-                self.palette_id = menu_palette.append_palette_row(self, menu)
-            bar.Append(menu, title)
-        self.SetMenuBar(bar)
+        self.build_menu_bar()
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
         self.refresh()
+        self.start_recovery()
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
 
     def _announce(self, message):
+        self.last_message = message
         self.feedback.announce(message)
-
-    def open_doc(self, stem):
-        base = (
-            Path(sys.executable).parent
-            if getattr(sys, "frozen", False)
-            else Path(__file__).resolve().parents[2] / "standalone" / "quillscan"
-        )
-        path = base / "docs" / (stem + ".html")
-        if not path.is_file() or not wx.LaunchDefaultBrowser(path.as_uri()):
-            self.say("Could not open the local guide. Check the docs folder.")
 
     def set_default(self):
         index = self.scanners.GetSelection()
@@ -234,7 +151,13 @@ class ScanWindow(
         enabled = {
             **self.inbox_states(),
             "feeder": not self.busy,
+            **self.recovery_states(),
+            **self.compare_states(),
             **self.book_states(selected),
+            **self.find_states(),
+            **self.ai_states(),
+            **self.alt_text_states(),
+            **self.revise_states(),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
             "copy_text": bool(self.editor.GetLastPosition()),
@@ -362,8 +285,8 @@ class ScanWindow(
                 self.say("Could not save OCR settings. Check folder permissions.")
                 return
             self.ocr = prefs
-            self.say(f"Recognition engine set to {prefs.engine}.")
-            if prefs.engine == "Tesseract":
+            self.say(f"Recognition engine set to {engine_label(prefs.engine)}.")
+            if legacy_engine_id(prefs.engine) == TESSERACT_ID:
                 self.check_tesseract(offer=True)
 
     def cancel(self):
@@ -418,7 +341,7 @@ class ScanWindow(
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
         self.say(
             ("Page stored. Safe to turn the book page. " if book else "")
-            + f"Recognizing page {number} with {prefs.engine}. Escape cancels."
+            + f"Recognizing page {number} with {engine_label(prefs.engine)}. Escape cancels."
         )
 
         def recognized(result):
@@ -545,6 +468,7 @@ class ScanWindow(
         if self.__dict__.get("_scribe_host") is not None:
             self._scribe().shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
+        self.end_recovery(keep=self.unsaved and not event.CanVeto())
         self.storage.cleanup()
         event.Skip()
 

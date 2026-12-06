@@ -1,4 +1,4 @@
-name: QUILL Scan development package
+name: QUILL Scan package
 on:
   workflow_dispatch:
   pull_request:
@@ -33,12 +33,16 @@ jobs:
         with:
           name: pagescan-0.1.0-amd64
           path: wheels
-      - name: Freeze and compile development installer
+      - name: Freeze and compile the unsigned installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
+          # -Channel dev: the stable channel runs GATE-SIBVER over every app in the
+          # tree, so another app whose source version is ahead of its published
+          # release fails a Scan build. The channel changes no byte of what is
+          # built here: nothing is signed, published or uploaded to a feed.
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
       - name: Exercise native workspace context menus
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.context_smoke
@@ -76,6 +80,8 @@ jobs:
           if ($LASTEXITCODE) { throw "Local card region smoke failed" }
           & $python -m standalone.quillscan.tests.sensitive_routes_smoke
           if ($LASTEXITCODE) { throw "Sensitive Scribe route matrix failed" }
+          & $python -m standalone.quillscan.tests.online_smoke
+          if ($LASTEXITCODE) { throw "Offline online-OCR review smoke failed" }
           & $python -m standalone.quillscan.tests.pair_smoke
           if ($LASTEXITCODE) { throw "Sensitive pair workflow failed" }
           & $python -m standalone.quillscan.tests.pdf_smoke
@@ -125,7 +131,7 @@ jobs:
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.tray_smoke
       - name: Install, launch twice and uninstall
         run: |
-          $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName
+          $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Setup-*.exe).FullName
           $dest = "$env:RUNNER_TEMP\QuillScanInstalled"
           $setup = Start-Process $exe -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dest`"" -Wait -PassThru
           if ($setup.ExitCode) { throw 'Installation failed' }
@@ -139,3 +145,14 @@ jobs:
           }
           $remove = Start-Process "$dest\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
           if ($remove.ExitCode -or (Test-Path "$dest\QuillScan.exe")) { throw 'Uninstall failed' }
+      # Unsigned test builds for hands-on checks. Not a release: nothing here is
+      # tagged, published or offered by Check for Updates.
+      - name: Upload the unsigned installer and portable zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: quillscan-unsigned-test-build
+          path: |
+            standalone/quillscan/dist/QuillScan-Setup-*.exe
+            standalone/quillscan/dist/QuillScan-Portable-*.zip
+          if-no-files-found: error
+          retention-days: 14

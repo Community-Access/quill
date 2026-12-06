@@ -4,6 +4,8 @@ from functools import partial
 
 import wx
 
+from quill.apps.scan_edit import can_redo, redo_text, undo_text
+from quill.io.scanning.models import ocr_status
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.native_status_bar import native_status_text
 from quill.ui.workbench_status_bar import StatusCell, WorkbenchStatusBar
@@ -22,6 +24,9 @@ PAGE = (
     "image",
     "working",
     "share",
+    "alt_text",
+    "ask_page",
+    "revise",
     "scribe_page",
 )
 SCANNER = ("details", "refresh", "default", "clear_default", "scan", "raw", "cancel")
@@ -118,7 +123,7 @@ class ScanContext:
         self.values = [
             f.scanners.GetStringSelection() or "No scanner selected",
             "Flatbed, 300 DPI grayscale",
-            "OCR: Windows" if f.ocr.engine == "Windows OCR" else f"OCR: Tesseract, {language}",
+            ocr_status(f.ocr.engine, language),
             f.state,
             f"Page {f.page_list.GetSelection() + 1} of {len(f.pages)}",
             "Unsaved work" if f.unsaved else "Ready",
@@ -171,8 +176,8 @@ class ScanContext:
     def editor_rows(self):
         e = self.frame.editor
         return [
-            ("&Undo", e.CanUndo(), e.Undo),
-            ("&Redo", e.CanRedo(), e.Redo),
+            ("&Undo", e.CanUndo(), lambda: undo_text(e)),
+            ("&Redo", can_redo(e), lambda: redo_text(e)),
             ("Cu&t", e.CanCut(), e.Cut),
             ("&Copy", e.CanCopy(), e.Copy),
             ("&Paste", e.IsEditable() and e.CanPaste(), e.Paste),

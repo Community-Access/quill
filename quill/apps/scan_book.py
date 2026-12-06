@@ -56,7 +56,7 @@ class BookCommands:
             "preset_run": not self.busy,
             "preset_save": selected and not self.busy,
             "find_back": self.find_origin is not None and not self.busy,
-            "find_pages": bool(self.pages) and not self.busy,
+            "find_pages": True,  # the handler says why it cannot search
         }
 
     def book_commands(self):
@@ -64,8 +64,6 @@ class BookCommands:
             ("preset_save", "Save current scanner as preset...", self.save_capture_preset),
             ("preset_run", "Scan with saved preset...", self.choose_capture_preset),
             ("book", "Scan next book page\tF8", lambda: self.run_capture_preset("Book")),
-            ("find_back", "Return from document match", self.return_from_match),
-            ("find_pages", "Find in all pages...\tCtrl+F", self.find_in_pages),
         ]
 
     def choose_preset_name(self, title):
@@ -129,7 +127,20 @@ class BookCommands:
         self.scanners.SetSelection(index)
         self.scan(name != "Archive", book=name == "Book")
 
+    def find_blocked(self):
+        """Say why a search cannot run now; False when it can."""
+        reason = (
+            "Wait for the current operation to finish."
+            if self.busy
+            else ("" if self.pages else "No pages to search. Scan or open a page first.")
+        )
+        if reason:
+            self.say(reason)
+        return bool(reason)
+
     def find_in_pages(self):
+        if self.find_blocked():
+            return
         with wx.TextEntryDialog(
             self,
             "Find literal text across page editors (up to 256 characters).",
@@ -143,6 +154,7 @@ class BookCommands:
         except ValueError as error:
             self.say(str(error))
             return
+        self.find_query = query
         if not matches:
             self.say(
                 "No matches in the searched text." + (" Search limit reached." if capped else "")

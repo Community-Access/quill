@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
 
+from quill.io.scanning.attempts import ScanRecognition
+
 
 @dataclass
 class ScanPage:
@@ -22,6 +24,8 @@ class ScanPage:
     alt_short: str = ""
     alt_extended: str = ""
     alt_version: str = ""
+    alt_concise: str = ""
+    alt_medium: str = ""
     import_evidence: str = ""
 
     page_id: str = field(default_factory=lambda: uuid4().hex)
@@ -29,6 +33,9 @@ class ScanPage:
 
     pair_id: str = ""
     side: str = ""
+
+    # The last OCR comparison run on this page, one attempt per model.
+    comparison: list[ScanRecognition] = field(default_factory=list)
 
     def label(self, number: int) -> str:
         return f"Page {number}, sensitive {self.side}" if self.side else f"Page {number}"
@@ -50,6 +57,15 @@ class ScanPage:
         if turns != self.turns:
             self.history = (*self.history[-63:], self.turns)
             self.turns = turns
+
+    def use_attempt(self, attempt: ScanRecognition) -> None:
+        """Make a compared result the page's OCR and its text, by explicit choice."""
+        self.attempted = True
+        self.original = self.corrected = attempt.text
+        self.edited = False
+        self.candidate = None
+        self.problem = ""
+        self.selection = (0, 0)
 
     def recognize(self, text: str) -> None:
         self.attempted = True

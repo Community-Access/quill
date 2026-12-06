@@ -28,7 +28,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the eighth day**, the elves wanted to share a drawing of a turnip. **Alternative text for page image** let Santa describe it at four lengths. **Safe copy to share** covered the return address with a black rectangle, removed the hidden details from the file and carried the description Santa had approved.
 
-**On the ninth day**, Mrs. Claus renewed her sleigh licence. Santa scanned the front and the back, paired them as one sensitive card, and checked the crop and the mask before exporting the pair. Scan kept both sides in the workshop: no online command would take them.
+**On the ninth day**, Mrs. Claus renewed her sleigh licence. Santa scanned the front and the back, paired them as one sensitive card, and checked the crop and the mask before exporting the pair. Scan kept both sides in the workshop: its page commands for online services refused them.
 
 **On the tenth day**, some jobs needed help from outside, and each one asked first. **Scribe for Documents** named the file and the service before converting it. **Try online OCR** and **Revise this copy with AI** showed Santa the exact picture and waited for his yes. He could say no and carry on reading locally.
 
