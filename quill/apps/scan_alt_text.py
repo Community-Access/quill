@@ -1,0 +1,126 @@
+"""Write, review and copy alternative text for the selected Scan page image (#4032).
+
+Manual text needs no account. It stays with the page and its saved session, and
+is never published or replaced without the reader copying reviewed words in.
+Optional suggestions reuse the family's reviewed-picture dialog: one approved
+request to the reader's own billing-enabled key, for all four lengths at once.
+"""
+
+import os
+
+import wx
+
+from quill.io.scanning.alt_text import (
+    is_sensitive,
+    keep_drafts,
+    needs_review,
+    page_drafts,
+    page_picture,
+)
+from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.hosted_ai_service_access import HostedAiServiceMixin
+
+STALE = "This text was written for a different version of the page image. Review it before use."
+SENSITIVE = "Suggestions are off for this sensitive card side. Text stays on this computer."
+
+
+class ScanAltHost(HostedAiServiceMixin):
+    """What the shared reviewed-picture dialog asks of its host, for one Scan page."""
+
+    _show_modal_dialog = staticmethod(show_modal_dialog)
+
+    def __init__(self, frame, sensitive):
+        self.frame = frame
+        self.sensitive = sensitive
+        self._safe_mode = os.environ.get("QUILL_SAFE_MODE") == "1"
+        self._task_manager = self
+
+    def _ai_host(self):
+        from quill.ui.hosted_ai_app_adapter import AppAiHost
+
+        host = getattr(self.frame, "_scan_ai_host", None)
+        if host is None:
+            host = AppAiHost(self.frame, app="scan", agent_name="QUILL Scan")
+            self.frame._scan_ai_host = host
+        return host
+
+    def _announce(self, message):
+        self.frame.say(message)
+
+    def _show_message_box(self, message, title, style):
+        return show_message_box(message, title, style, self.frame)
+
+    def _ai_switched_on(self):
+        # Checked again just before anything is sent: sensitive sides never leave.
+        return not self._safe_mode and not self.sensitive
+
+    def submit(self, _name, work, *, on_success, on_failure):
+        def done(result):
+            error = result.exception()
+            if error is None:
+                on_success(None, result.result())
+            else:
+                on_failure(None, error)
+
+        self.frame.worker(work, done)
+
+
+class ScanAltText:
+    def alt_text_commands(self):
+        return [("alt_text", "&Alternative text for page image...", self.review_alt_text)]
+
+    def alt_text_states(self):
+        return {"alt_text": self.current is not None and not self.busy}
+
+    def review_alt_text(self):
+        page = self.current
+        if page is None or self.busy:
+            return
+        turns = page.turns
+        number = next(i for i, p in enumerate(self.pages, 1) if p is page)
+        self.busy = True
+        self.say(f"Preparing page {number} image for alternative text.")
+
+        def ready(result):
+            self.busy = False
+            if result.exception() or self.current is not page or page.turns != turns:
+                self.say(
+                    "Could not prepare the page image."
+                    if result.exception()
+                    else "Page changed. Choose alternative text again."
+                )
+                return
+            self.edit_alt_text(page, number, *result.result())
+
+        self.worker(lambda: page_picture(page.image, turns), ready)
+
+    def edit_alt_text(self, page, number, picture, size):
+        from quill.ui.reviewed_picture_alt import PictureAltDialog
+
+        sensitive = is_sensitive(page)
+        drafts = page_drafts(page)
+        notes = " ".join(
+            note
+            for note, shown in (
+                (STALE, needs_review(page, picture.version)),
+                (SENSITIVE, sensitive),
+            )
+            if shown
+        )
+        label = f"page {number} working image, {size[0]} by {size[1]} pixels"
+        with PictureAltDialog(self, ScanAltHost(self, sensitive), label, picture, drafts) as dialog:
+            try:
+                if sensitive:
+                    dialog.suggest.Disable()
+                if notes:
+                    dialog.GetSizer().Insert(0, wx.StaticText(dialog, label=notes), 0, wx.ALL, 4)
+                    dialog.Fit()
+                    self._announce(notes)
+                show_modal_dialog(dialog, "Alternative text")
+            finally:
+                dialog.stop()
+        if keep_drafts(page, drafts, picture.version):
+            self.unsaved = True
+            self.say(f"Page {number} alternative text kept with the page.")
+        else:
+            self.say("Alternative text unchanged.")

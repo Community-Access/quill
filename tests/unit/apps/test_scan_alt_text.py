@@ -1,0 +1,257 @@
+"""Scan alternative text for a selected page image (#4032), with synthetic pages only."""
+
+import base64
+import io
+import json
+from concurrent.futures import Future
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from PIL import Image, PngImagePlugin
+
+from quill.core.ai import reviewed_picture_alt as core_alt
+from quill.io.scanning.alt_text import (
+    FIELDS,
+    keep_drafts,
+    needs_review,
+    page_drafts,
+    page_picture,
+)
+from quill.io.scanning.document import ScanPage
+from quill.io.scanning.session import read_session, write_session
+
+SUGGESTED = {length: f"Suggested {length}" for length in core_alt.LENGTHS}
+
+
+def synthetic_page(tmp_path: Path, size=(40, 20), **fields) -> ScanPage:
+    image = tmp_path / "page-1.png"
+    info = PngImagePlugin.PngInfo()
+    info.add_text("Comment", "private source path C:/scans/page.png")
+    Image.new("RGB", size, "teal").save(image, pnginfo=info)
+    return ScanPage(image, **fields)
+
+
+def test_lengths_match_the_shared_dialog():
+    assert list(FIELDS) == list(core_alt.LENGTHS)
+
+
+def test_picture_is_versioned_rotated_bounded_and_metadata_free(tmp_path):
+    page = synthetic_page(tmp_path, size=(3000, 1000))
+    before = page.image.read_bytes()
+    picture, size = page_picture(page.image, 1)
+    assert size == (683, 2048)
+    assert page_picture(page.image, 1)[0].version == picture.version
+    assert page_picture(page.image, 0)[0].version != picture.version
+    with Image.open(io.BytesIO(picture.encoded)) as reviewed:
+        assert reviewed.size == size and not reviewed.info
+    assert page.image.read_bytes() == before
+
+
+def test_existing_text_preserved_until_explicitly_changed(tmp_path):
+    page = synthetic_page(tmp_path, alt_short="Existing words", alt_version="old")
+    drafts = page_drafts(page)
+    assert drafts["Short"] == "Existing words" and needs_review(page, "new")
+    assert not keep_drafts(page, drafts, "new")
+    assert page.alt_version == "old" and needs_review(page, "new")
+    drafts["Concise"] = "Map"
+    assert keep_drafts(page, drafts, "new")
+    assert (page.alt_concise, page.alt_short, page.alt_version) == ("Map", "Existing words", "new")
+    assert not needs_review(page, "new")
+
+
+def test_every_length_persists_per_page_in_a_session(tmp_path):
+    first = synthetic_page(tmp_path)
+    second = ScanPage(first.image)
+    keep_drafts(first, dict(zip(FIELDS, "ABCD", strict=True)), "v1")
+    keep_drafts(second, {"Medium": "Only medium"}, "v2")
+    target = tmp_path / "document.qscan"
+    write_session(target, [first, second], 0)
+    restore = tmp_path / "restore"
+    restore.mkdir()
+    pages, _ = read_session(target, restore)
+    assert page_drafts(pages[0]) == dict(zip(FIELDS, "ABCD", strict=True))
+    assert pages[0].alt_version == "v1"
+    assert page_drafts(pages[1])["Medium"] == "Only medium" and pages[1].alt_version == "v2"
+
+
+def test_older_session_without_new_lengths_still_opens(tmp_path):
+    page = synthetic_page(tmp_path, alt_short="Short words")
+    target = tmp_path / "document.qscan"
+    write_session(target, [page], 0)
+    import zipfile
+
+    with zipfile.ZipFile(target) as archive:
+        data = json.loads(archive.read("document.json"))
+        image = archive.read("pages/0.png")
+    del data["pages"][0]["alternatives"]
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr("document.json", json.dumps(data))
+        archive.writestr("pages/0.png", image)
+    restore = tmp_path / "restore"
+    restore.mkdir()
+    pages, _ = read_session(target, restore)
+    assert pages[0].alt_short == "Short words" and pages[0].alt_concise == ""
+
+
+# -- the shared dialog hosted by Scan ------------------------------------------ #
+
+
+@pytest.fixture
+def scan(wx_app, tmp_path, monkeypatch):
+    import wx
+
+    from quill.apps.scan_alt_text import ScanAltText
+
+    class Window(ScanAltText, wx.Frame):
+        def __init__(self, page):
+            wx.Frame.__init__(self, None)
+            self.pages, self.current, self.busy, self.unsaved, self.said = [page], page, 0, 0, []
+
+        def say(self, message):
+            self.said.append(message)
+
+        _announce = say
+
+        def worker(self, task, callback):
+            future = Future()
+            try:
+                future.set_result(task())
+            except Exception as error:  # noqa: BLE001 - delivered like the pool does
+                future.set_exception(error)
+            callback(future)
+
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    window = Window(synthetic_page(tmp_path, alt_short="Existing words"))
+    yield window
+    window.Destroy()
+
+
+@pytest.fixture
+def egress(monkeypatch):
+    from quill.core.ai import own_key
+
+    sent = []
+
+    def post(endpoint, headers, body, provider, **kwargs):
+        sent.append((endpoint, json.loads(body)))
+        return json.dumps(SUGGESTED), None
+
+    monkeypatch.setattr(core_alt, "_post_chat", post)
+    monkeypatch.setattr(core_alt, "load_provider_api_key", lambda _provider: "synthetic-key")
+    monkeypatch.setattr(own_key, "has_own_key", lambda _provider: True)
+    return sent
+
+
+def run_dialog(monkeypatch, scan, act, *, service=None, consent=None):
+    import wx
+
+    from quill.apps import scan_alt_text
+
+    if service is not None:
+        monkeypatch.setattr(scan_alt_text.ScanAltHost, "_ai_service", lambda self: service)
+    boxes = []
+
+    def message_box(self, message, title, style):
+        boxes.append(message)
+        return consent
+
+    monkeypatch.setattr(scan_alt_text.ScanAltHost, "_show_message_box", message_box)
+    seen = {}
+
+    def modal(dialog, _label):
+        seen["suggest_enabled"] = dialog.suggest.IsEnabled()
+        act(dialog)
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(scan_alt_text, "show_modal_dialog", modal)
+    scan.review_alt_text()
+    return boxes, seen
+
+
+SERVICE = SimpleNamespace(
+    connection_in_use="own_key",
+    own_key_provider="openai",
+    can_do=lambda _capability: True,
+    connection_model=lambda _connection: "synthetic-vision-model",
+)
+
+
+def test_key_absence_offers_manual_text_and_sends_nothing(
+    scan, egress, monkeypatch, quill_data_dir
+):
+    from quill.core.ai import own_key
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
+    boxes, _ = run_dialog(monkeypatch, scan, lambda dialog: dialog._suggest(None))
+    assert not boxes and not egress
+    assert any("billing-enabled API key" in said for said in scan.said)
+    assert scan.current.alt_short == "Existing words"
+
+
+def test_declined_consent_sends_nothing(scan, egress, monkeypatch):
+    import wx
+
+    boxes, _ = run_dialog(
+        monkeypatch, scan, lambda d: d._suggest(None), service=SERVICE, consent=wx.ID_NO
+    )
+    picture, _ = page_picture(scan.current.image, 0)
+    assert len(boxes) == 1 and not egress
+    assert "page 1 working image, 40 by 20 pixels" in boxes[0]
+    assert picture.version in boxes[0] and "OpenAI" in boxes[0]
+    assert "billing-enabled" in boxes[0]
+
+
+def test_one_approved_request_carries_exact_pixels_and_never_replaces_text(
+    scan, egress, monkeypatch
+):
+    import wx
+
+    proposals = {}
+
+    def act(dialog):
+        dialog._suggest(None)
+        proposals.update(dialog.proposals)
+        assert dialog.text.GetValue() == "Existing words"
+        assert dialog.proposal.GetValue() == SUGGESTED["Short"]
+
+    run_dialog(monkeypatch, scan, act, service=SERVICE, consent=wx.ID_YES)
+    picture, _ = page_picture(scan.current.image, 0)
+    assert proposals == SUGGESTED and len(egress) == 1
+    content = egress[0][1]["messages"][0]["content"]
+    assert base64.b64decode(content[1]["image_url"]["url"].split(",")[1]) == picture.encoded
+    assert content[0]["text"] == core_alt.alt_prompt("Informative", "")
+    assert page_drafts(scan.current) == {**dict.fromkeys(FIELDS, ""), "Short": "Existing words"}
+    assert "Alternative text unchanged." in scan.said
+
+
+def test_explicit_replacement_is_kept_with_the_page(scan, egress, monkeypatch):
+    import wx
+
+    def act(dialog):
+        dialog._suggest(None)
+        dialog.text.SetValue(dialog.proposal.GetValue())
+
+    run_dialog(monkeypatch, scan, act, service=SERVICE, consent=wx.ID_YES)
+    picture, _ = page_picture(scan.current.image, 0)
+    assert scan.current.alt_short == SUGGESTED["Short"]
+    assert scan.current.alt_version == picture.version and scan.unsaved
+
+
+def test_sensitive_card_side_is_never_sent(scan, egress, monkeypatch):
+    import wx
+
+    scan.current.pair_id = "card-1"
+    boxes, seen = run_dialog(
+        monkeypatch, scan, lambda d: d._suggest(None), service=SERVICE, consent=wx.ID_YES
+    )
+    assert not seen["suggest_enabled"] and not boxes and not egress
+    assert any("sensitive card side" in said for said in scan.said)
+
+
+def test_rotated_page_marks_existing_text_for_review(scan, egress, monkeypatch):
+    keep_drafts(scan.current, {"Short": "Upright words"}, "an earlier version")
+    run_dialog(monkeypatch, scan, lambda dialog: None)
+    assert any("different version of the page image" in said for said in scan.said)
+    assert scan.current.alt_short == "Upright words"
+    assert scan.current.alt_version == "an earlier version"

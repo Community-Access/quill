@@ -30,6 +30,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "attempted": p.attempted,
             "problem": p.problem,
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
+            "alternatives": [p.alt_concise, p.alt_medium],
             "import_evidence": p.import_evidence,
         }
         for p in pages
@@ -131,10 +132,12 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             ):
                 raise ValueError("Invalid working page metadata")
             accessibility = row.get("accessibility", ["", "", ""])
-            if (
-                not isinstance(accessibility, list)
-                or len(accessibility) != 3
-                or not all(isinstance(value, str) for value in accessibility)
+            alternatives = row.get("alternatives", ["", ""])
+            if any(
+                not isinstance(values, list)
+                or len(values) != size
+                or not all(isinstance(value, str) for value in values)
+                for values, size in ((accessibility, 3), (alternatives, 2))
             ):
                 raise ValueError("Invalid accessibility text")
             pages.append(
@@ -152,6 +155,8 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     alt_short=accessibility[0],
                     alt_extended=accessibility[1],
                     alt_version=accessibility[2],
+                    alt_concise=alternatives[0],
+                    alt_medium=alternatives[1],
                     import_evidence=row.get("import_evidence", ""),
                 )
             )

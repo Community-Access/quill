@@ -106,6 +106,19 @@ Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10*
 - In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
 - Press **F6** to focus the status items. Arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
 
+## Write alternative text for a page image
+
+Select a page and choose **File > Alternative text for page image**, press **Shift+F10** on the page list and choose it there, or find it in the command palette. Scan prepares the visible working page, with its current rotation, as a metadata-free picture and opens the review dialog. No account is needed to write, edit or copy text.
+
+1. Choose a **Purpose**: Informative, Functional, Decorative, Image of text or Complex. A decorative picture can keep empty text. Add nearby words in **Nearby context or intended use** if they help.
+2. Choose a **Description length**: Concise, Short, Medium or Long / extended description. Each length keeps its own text, and switching between them loses nothing.
+3. Type or edit in **Reviewed text**. Press Ctrl+A then Ctrl+C to copy it for another application, or choose **Save reviewed text as** to write it to a new text file.
+4. Press **Escape** or choose **Close**. Scan says "Page N alternative text kept with the page" when something changed, or "Alternative text unchanged". The four lengths stay with the page and are stored in the session when you save it with Ctrl+Shift+S.
+
+**Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request and needs a billing-enabled API key for an image-capable provider chosen in QUILL's **Choose Your AI**; charges are separate from a chat subscription. Before anything is sent, a confirmation names the service and the exact picture. Choose No and nothing leaves the computer. Drafts appear in **AI draft for review** and never replace your reviewed text: copy the words you want across yourself. Suggestions are unavailable in Safe Mode and when AI is turned off, and the button is disabled for the sides of a two-sided sensitive card, whose text stays on this computer.
+
+The text belongs to the picture it was written for. If the page's working image has changed since, for example after a rotation, Scan keeps the text and tells you at the top of the dialog that it was written for a different version and needs review. Nothing is published, embedded or overwritten automatically. To embed approved text in an exported picture, use **Safe copy to share**. Verification so far uses synthetic pictures and a mock service on Windows x64. Checks with JAWS, NVDA and Narrator, and a real request, remain pending.
+
 ## Make a safe copy to share
 
 Select a page and choose **File > Safe copy to share** or find the same command in the palette. Choose a new PNG or JPEG filename. To cover private details, enter one rectangle per line as four percentages of the rotated page: left, top, width, height. For example, `0,0,100,10` covers the top tenth. Leave the field blank to keep all visible pixels. Check the displayed preview, dimensions and rectangle list. Scan paints the regions black and removes source metadata and previews. You decide which visible details to cover.
