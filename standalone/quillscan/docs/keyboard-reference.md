@@ -28,6 +28,10 @@ To request an optional AI edit of an ordinary page picture, select the page, pre
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
 
 
+## Recover an interrupted session
+
+After Scan stops unexpectedly, the next launch asks whether to restore unsaved pages. Press **Y** to restore, **N** to delete the recovery copy (Scan asks once more), or **Enter** or **Escape** to decide later; Cancel is the default button. Later, press Alt+F and choose **Recover interrupted session**. **File > Recovery checkpoints** turns the private recovery copy off or on; No is the default answer, so Enter changes nothing.
+
 ## Check a page and retry OCR from the keyboard
 
 1. Tab to the page list and select a page with the arrow keys. Press F1 for page-list help. Open **Scan > Check this page** to read its dimensions, working rotation and OCR result.
