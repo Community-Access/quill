@@ -82,6 +82,7 @@
   "quill/apps/radio_youtube_signin_prefs.py::choose_cookies_file::wx.FileDialog": "native",
   "quill/apps/scan.py::ScanWindow.save::wx.FileDialog": "native",
   "quill/apps/scan.py::ScanWindow.session::wx.FileDialog": "native",
+  "quill/apps/scan_assembly.py::AssemblyCommands.move_page::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_about.py::show_about::wx.Dialog": "hardened_custom",
   "quill/apps/scan_book.py::BookCommands.choose_preset_name::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.SingleChoiceDialog": "native",

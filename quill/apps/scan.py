@@ -517,6 +517,7 @@ class ScanWindow(
                 old_storage = self.storage
                 self.pages, selected = result.result()
                 self.storage = staged
+                self.move_history = ()
                 self.current = None
                 self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
                 self.select_page(selected)
