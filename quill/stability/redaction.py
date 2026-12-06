@@ -50,11 +50,63 @@ _SECRET_NAME_RE = re.compile(
 # One backslash, two (a path inside JSON or a Python repr, as the crash
 # reports in #1838 and #1841 quoted them) or a forward slash: all three
 # reach a report, and the user folder's name is cut from each.
+#
+# A user folder's name can hold spaces (C:\Users\John Smith). Until 2026-12
+# the name stopped at the first space, so "John" went and "Smith" stayed in
+# the report. A name of up to four words is now taken whole when a path
+# separator or a quote follows it -- which is what shows it is a folder and
+# not a sentence -- and otherwise only the first word is, as before, so
+# "C:\Users\bob is missing" keeps its "is missing".
+_WIN_NAME_WORD = r"[^\\/\s\"'<>|:*?]+"
 _WINDOWS_PATH_RE = re.compile(
-    r"(?i)\b[A-Z]:(?:\\{1,2}|/)(?:Users|Documents and Settings)(?:\\{1,2}|/)[^\\/\s\"']+"
+    r"(?i)\b[A-Z]:(?:\\{1,2}|/)(?:Users|Documents and Settings)(?:\\{1,2}|/)"
+    r"(?:" + _WIN_NAME_WORD + r"(?:\x20" + _WIN_NAME_WORD + r"){1,3}(?=[\\/\"'])"
+    r"|[^\\/\s\"']+)"
 )
-_POSIX_PATH_RE = re.compile(r"\b/(?:home|Users)/[^/\s\"']+(?:/[^/\s\"']+)*")
-_MACOS_PATH_RE = re.compile(r"\b/Users/[^/\s\"']+(?:/[^/\s\"']+)*")
+# The POSIX and macOS home folders. Until 2026-12 both began with a word
+# boundary before "/", and there is no word boundary between a space (or the
+# start of the text) and "/", so "File /Users/jane/x.py" -- the shape of a
+# traceback line -- was never matched; only a "/" glued to a word was. A home
+# path now starts anywhere except after a word character, a dot or a dash,
+# so a URL's "example.com/Users/x" and a relative "src/home/x" are left alone.
+_POSIX_NAME_WORD = r"[^/\s\"']+"
+_POSIX_HOME_NAME = (
+    r"(?:" + _POSIX_NAME_WORD + r"(?:\x20" + _POSIX_NAME_WORD + r"){1,3}(?=[/\"'])"
+    r"|" + _POSIX_NAME_WORD + r")"
+)
+_POSIX_PATH_RE = re.compile(
+    r"(?<![\w.\-])/(?:home|Users)/" + _POSIX_HOME_NAME + r"(?:/[^/\s\"']+)*"
+)
+_MACOS_PATH_RE = re.compile(r"(?<![\w.\-])/Users/" + _POSIX_HOME_NAME + r"(?:/[^/\s\"']+)*")
+
+
+def _home_folder_re() -> re.Pattern[str] | None:
+    """This machine's own home folder, in every spelling a report quotes it.
+
+    The patterns above have to guess where a name with spaces ends; the real
+    home folder needs no guess, so it is cut exactly -- even at the end of a
+    line, where no separator follows to show the name is a folder.
+    """
+    try:
+        home = os.path.expanduser("~")
+    except Exception:  # noqa: BLE001 - no home folder is nothing to redact
+        return None
+    parts = [part for part in re.split(r"[\\/]+", home or "") if part]
+    if home == "~" or len(parts) < 2:
+        return None
+    sep = r"(?:\\{1,2}|/)"
+    lead = sep if home[:1] in "\\/" else ""
+    flags = re.IGNORECASE if os.name == "nt" else 0
+    return re.compile(
+        lead + sep.join(re.escape(part) for part in parts) + r"(?=[\\/\"'\s]|$)", flags
+    )
+
+
+def redact_home_folder(text: str) -> str:
+    """Replace this machine's own home folder in *text* with ``[PATH]``."""
+    pattern = _home_folder_re()
+    return pattern.sub("[PATH]", text) if pattern is not None else text
+
 
 # Simple email regex — used to drop addresses from the bundle.
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
@@ -197,6 +249,7 @@ def redact_command_arg(arg: str) -> str:
         arg = _JWT_RE.sub("[JWT]", arg)
         arg = _PREFIXED_KEY_RE.sub("[TOKEN]", arg)
     arg = _URL_USERINFO_RE.sub(r"\1", arg)
+    arg = redact_home_folder(arg)
     arg = _WINDOWS_PATH_RE.sub("[PATH]", arg)
     arg = _POSIX_PATH_RE.sub("[PATH]", arg)
     arg = _MACOS_PATH_RE.sub("[PATH]", arg)
