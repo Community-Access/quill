@@ -93,7 +93,8 @@ class ScanWindow(
         self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
         self.editor.SetEditable(False)
         self.editor.SetHelpText(
-            "Read or edit with standard text keys. Control+S saves the current text."
+            "Read or edit with standard text keys. Control+S saves the current text. "
+            "Online OCR proposals require review before replacing edits."
         )
         layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):

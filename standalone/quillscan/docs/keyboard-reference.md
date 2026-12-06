@@ -95,3 +95,7 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 - **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
 - **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
 - **F9** reads the whole status. Use **View > Copy status** to copy it.
+
+## Online OCR review
+
+Open the Scan menu or command palette and choose **Try online OCR**. Use arrows and Enter to choose the current working page or a PDF page. In the review, Tab through the existing text, the confirmation checkbox, **Send this page** and **Cancel**; Send is unavailable until the checkbox is checked, and Escape leaves without sending. In the comparison, Tab to the online transcription to select and copy text, then choose **Keep current text** or **Replace editor text**. Focus returns to the control you started from.

@@ -76,6 +76,8 @@ jobs:
           if ($LASTEXITCODE) { throw "Local card region smoke failed" }
           & $python -m standalone.quillscan.tests.sensitive_routes_smoke
           if ($LASTEXITCODE) { throw "Sensitive Scribe route matrix failed" }
+          & $python -m standalone.quillscan.tests.online_smoke
+          if ($LASTEXITCODE) { throw "Offline online-OCR review smoke failed" }
           & $python -m standalone.quillscan.tests.pair_smoke
           if ($LASTEXITCODE) { throw "Sensitive pair workflow failed" }
           & $python -m standalone.quillscan.tests.pdf_smoke
