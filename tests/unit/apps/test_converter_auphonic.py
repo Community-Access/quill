@@ -463,6 +463,26 @@ def test_the_account_check_fills_presets_and_a_failure_changes_nothing(wx_app, t
         dialog.Destroy()
 
 
+def test_a_missing_remembered_preset_is_announced_and_defaults_safely(wx_app, tmp_path) -> None:
+    from quill.core.publish.auphonic import AccountInfo, Preset
+
+    dialog = _dialog(
+        wx_app,
+        [tmp_path / "a.wav"],
+        initial=AuphonicChoices(preset_uuid="old", preset_label="Old interview"),
+        token="tok",
+    )
+    try:
+        dialog.account_checked([Preset("new", "Speech")], AccountInfo("jeff", 1.0), "")
+        assert dialog._preset.GetSelection() == 0
+        assert dialog.choices().preset_uuid == ""
+        assert "Old interview" in dialog._status.GetValue()
+        assert "not found" in dialog._status.GetValue()
+        assert dialog.said[-1] == dialog._status.GetValue()
+    finally:
+        dialog.Destroy()
+
+
 def test_an_account_check_without_a_token_asks_for_one(wx_app, tmp_path) -> None:
     calls: list[str] = []
     dialog = _dialog(wx_app, [tmp_path / "a.wav"], check=lambda t, _d: calls.append(t))

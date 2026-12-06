@@ -45,6 +45,7 @@ from quill.core.publish.auphonic_plan import (
 )
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.converter_auphonic_status import account_status
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
 
@@ -379,17 +380,18 @@ class AuphonicDialog(wx.Dialog):
             # A failed lookup never falls back to a preset silently.
             self._show_status(f"The account check failed: {error or 'no answer'}")
             return
-        wanted = self._preset_ids[max(0, self._preset.GetSelection())]
+        selected = max(0, self._preset.GetSelection())
+        wanted = self._preset_ids[selected]
+        wanted_label = self._preset.GetString(selected) if wanted else ""
         self._presets = list(presets or [])
         self._fill_presets(self._presets, wanted)
         user = getattr(info, "username", "") or "(no name)"
         credits = float(getattr(info, "credits", 0.0) or 0.0)
         self._account = f"account {user}, {credits:g} credit hours left"
         count = len(self._presets)
-        self._show_status(
-            f"Auphonic account {user}: {credits:g} credit hours left, "
-            f"{count} saved preset{'s' if count != 1 else ''} loaded."
-        )
+        gone = wanted and wanted not in self._preset_ids
+        missing = (wanted_label or wanted) if gone else ""
+        self._show_status(account_status(user, credits, count, missing))
 
     def _show_status(self, text: str) -> None:
         self._status.SetValue(text)
