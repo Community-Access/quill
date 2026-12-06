@@ -18,6 +18,7 @@ from quill.apps.scan_context import ScanContext
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
+from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_scribe import ScanScribeMixin
@@ -42,6 +43,7 @@ class ScanWindow(
     ScanInbox,
     ScanPageActions,
     ScanScribeMixin,
+    OcrComparison,
     GetTesseractMixin,
     wx.Frame,
 ):
@@ -125,6 +127,7 @@ class ScanWindow(
                     ),
                     ("pdf", "Export searchable &PDF...", self.export_pdf),
                     ("working", "Save &working image copy...", self.export_working),
+                    *self.all_pages_commands(),
                     *self.scribe_file_commands(),
                     ("exit", "E&xit", self.Close),
                 ],
@@ -139,6 +142,7 @@ class ScanWindow(
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
                     ("ocr", "&OCR settings...", self.configure_ocr),
+                    *self.compare_commands(),
                     *self.inbox_commands(),
                     *self.book_commands(),
                     ("feeder", "Scan from feeder...", self.choose_feeder),
@@ -235,6 +239,7 @@ class ScanWindow(
         enabled = {
             **self.inbox_states(),
             "feeder": not self.busy,
+            **self.compare_states(),
             **self.book_states(selected),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
