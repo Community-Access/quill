@@ -93,7 +93,7 @@
   "quill/apps/scan_inbox.py::ScanInbox.batch_ocr::wx.MultiChoiceDialog": "native",
   "quill/apps/scan_inbox.py::ScanInbox.import_images::wx.FileDialog": "native",
   "quill/apps/scan_inbox.py::ScanInbox.inbox_review::wx.SingleChoiceDialog": "native",
-  "quill/apps/scan_ocr_settings.py::edit_preferences::wx.Dialog": "hardened_custom",
+  "quill/apps/scan_ocr_settings.py::ScanPreferencesDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_page_actions.py::ScanPageActions.export_pdf::wx.FileDialog": "native",
   "quill/apps/scan_page_actions.py::ScanPageActions.export_working::wx.FileDialog": "native",
   "quill/apps/scan_page_actions.py::ScanPageActions.share_page.reviewed::wx.Dialog": "hardened_custom",

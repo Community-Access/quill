@@ -28,7 +28,7 @@ try {
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
     & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }

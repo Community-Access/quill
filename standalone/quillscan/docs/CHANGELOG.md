@@ -7,6 +7,7 @@
 - Added a standalone native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
 - Added Set as default scanner for the selected USB or LAN flatbed. Refresh and restart restore its device and source identifiers. If unavailable, selection stays empty until you choose another scanner or reconnect.
 - Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.
+- Added local OCR model choice in Scan > OCR settings: Windows OCR, the included RapidOCR PP-OCRv6 Small, Tesseract 5, optional PP-OCRv5 ONNX and OpenVINO downloads, and an external Granite Docling route. Optional models download only after a question that names the source, size, folder and licence, are checked against a pinned SHA-256, can be cancelled and resumed, and can be removed. Every engine runs on this computer.
 - Added atomic save/open for .qscan sessions, including the original and corrected text, images, page order and selection.
 - Added selected-page PNG and UTF-8 text exports, accessible command search, contextual help and a keyboard-queryable status report.
 - Added PageScan project and license credits, Windows x64 dependency qualification and development packaging work.

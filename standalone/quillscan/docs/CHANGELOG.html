@@ -258,6 +258,13 @@ reconnect.</p></li>
 <li><p>Added an editable main-window text field. Each page keeps the
 original image, original OCR and current edits. Switching pages
 preserves the selection.</p></li>
+<li><p>Added local OCR model choice in Scan &gt; OCR settings: Windows
+OCR, the included RapidOCR PP-OCRv6 Small, Tesseract 5, optional
+PP-OCRv5 ONNX and OpenVINO downloads, and an external Granite Docling
+route. Optional models download only after a question that names the
+source, size, folder and licence, are checked against a pinned SHA-256,
+can be cancelled and resumed, and can be removed. Every engine runs on
+this computer.</p></li>
 <li><p>Added atomic save/open for .qscan sessions, including the
 original and corrected text, images, page order and selection.</p></li>
 <li><p>Added selected-page PNG and UTF-8 text exports, accessible
