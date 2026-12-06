@@ -1,0 +1,225 @@
+"""Move existing page records without replacing their images or text."""
+
+from pathlib import Path
+from uuid import uuid4
+
+import wx
+
+from quill.io.scanning.document import ScanPage
+from quill.io.scanning.inbox import import_image
+from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
+from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+
+
+class AssemblyCommands:
+    move_history = ()
+
+    def confirm_discard(self):
+        return (
+            not self.unsaved
+            or show_message_box(
+                "Discard unsaved changes? Save a session or export the pages you want to keep.",
+                "QUILL Scan",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                self,
+            )
+            == wx.YES
+        )
+
+    def assembly_commands(self):
+        return [
+            ("move_page", "Move current page to position...", self.move_page),
+            (
+                "insert_page",
+                "Insert image before current page...",
+                lambda: self.assembly_import(False),
+            ),
+            (
+                "replace_page",
+                "Replace working image from file...",
+                lambda: self.assembly_import(True),
+            ),
+            ("rescan_page", "Rescan current working image...", self.rescan_page),
+            ("remove_page", "Remove current page...", self.remove_page),
+            ("undo_move", "Undo last page assembly change", self.undo_page_move),
+        ]
+
+    def assembly_states(self):
+        return {
+            "insert_page": not self.busy and len(self.pages) < MAX_PAGES,
+            "replace_page": not self.busy and self.current is not None,
+            "rescan_page": not self.busy
+            and self.current is not None
+            and self.scanners.GetSelection() != wx.NOT_FOUND,
+            "remove_page": not self.busy and self.current is not None,
+            "move_page": not self.busy and len(self.pages) > 1,
+            "undo_move": not self.busy and bool(self.move_history),
+        }
+
+    def move_page(self):
+        if self.busy or self.current is None or len(self.pages) < 2:
+            return
+        page = self.current
+        original = next(i for i, p in enumerate(self.pages) if p is page)
+        labels = [f"Position {i + 1} of {len(self.pages)}" for i in range(len(self.pages))]
+        with wx.SingleChoiceDialog(
+            self, "Choose the final position of the current page.", "Move page", labels
+        ) as dialog:
+            dialog.SetSelection(original)
+            if show_modal_dialog(dialog, "Move page") != wx.ID_OK:
+                return
+            target = dialog.GetSelection()
+        if original == target:
+            return
+        self.remember(lambda: self.relocate(self.pages.index(page), original))
+        self.relocate(original, target)
+
+    def undo_page_move(self):
+        if not self.move_history or self.busy:
+            return
+        revert = self.move_history[-1]
+        self.move_history = self.move_history[:-1]
+        revert()
+        self.update()
+
+    def relocate(self, source, target):
+        moved = self.pages.pop(source)
+        self.pages.insert(target, moved)
+        self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+        self.select_page(next(i for i, p in enumerate(self.pages) if p is self.current))
+        self.unsaved = True
+        self.say(f"Moved page {source + 1} to position {target + 1}.")
+
+    def remember(self, revert):
+        self.move_history = (*self.move_history[-63:], revert)
+
+    def new_capture_record(self):
+        return ScanPage(Path(self.storage.name) / f"capture-{uuid4().hex}.png")
+
+    def redraw_pages(self, focus):
+        self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+        if focus is not None:
+            self.select_page(self.pages.index(focus))
+        else:
+            self.current = None
+            self.editor.ChangeValue("")
+            self.editor.SetEditable(False)
+            self.page_list.SetFocus()
+        self.unsaved = True
+        self.update()
+
+    def remove_page(self):
+        page = self.current
+        if page is None or self.busy:
+            return
+        index = self.pages.index(page)
+        if (
+            show_message_box(
+                f"Remove page {index + 1} from this document?",
+                "Remove page",
+                wx.YES_NO | wx.NO_DEFAULT,
+                self,
+            )
+            != wx.YES
+        ):
+            return
+        self.remove_record(page)
+
+        def undo():
+            self.pages.insert(index, page)
+            self.redraw_pages(page)
+            self.say("Removed page restored.")
+
+        self.remember(undo)
+        self.say("Page removed. Undo is available.")
+
+    def remove_record(self, page):
+        index = self.pages.index(page)
+        self.pages.pop(index)
+        focus = self.current
+        if focus is page:
+            focus = self.pages[min(index, len(self.pages) - 1)] if self.pages else None
+        self.redraw_pages(focus)
+
+    def assembly_import(self, replace):
+        if self.busy:
+            return
+        anchor = self.current
+        with wx.FileDialog(
+            self,
+            "Choose local replacement or insert image",
+            wildcard="PNG and JPEG|*.png;*.jpg;*.jpeg",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        ) as dlg:
+            if show_modal_dialog(dlg, "Choose page image") != wx.ID_OK:
+                return
+            source = Path(dlg.GetPath())
+        record = self.new_capture_record()
+        self.busy = True
+        self.say("Reading selected image.")
+
+        def read():
+            used = sum(p.stat().st_size for p in Path(self.storage.name).rglob("*.png"))
+            return import_image(source, record.image, MAX_SESSION - used)
+
+        def saved(result):
+            if result.exception():
+                self.finish(f"Image unchanged. {result.exception()}")
+                return
+            record.import_evidence = result.result()
+            if replace:
+                self.complete_rescan(anchor, record, "")
+            else:
+                self.pages.insert(self.pages.index(anchor) if anchor else 0, record)
+                self.remember(lambda: self.remove_record(record))
+                self.redraw_pages(record)
+                self.finish("Page inserted. Undo is available.")
+
+        self.worker(read, saved)
+
+    def rescan_page(self):
+        if (
+            show_message_box(
+                "Rescan this page? Its original image and text are retained.",
+                "Rescan page",
+                wx.YES_NO | wx.NO_DEFAULT,
+                self,
+            )
+            == wx.YES
+        ):
+            self.scan(False, replace_page=self.current)
+
+    def complete_rescan(self, page, record, issue):
+        if issue:
+            record.image.unlink(missing_ok=True)
+            self.finish(f"Replacement cancelled. Prior image retained. {issue}")
+            return
+        old = (
+            page.replacement,
+            page.turns,
+            page.history,
+            page.candidate,
+            page.import_evidence,
+            page.problem,
+        )
+
+        def undo():
+            (
+                page.replacement,
+                page.turns,
+                page.history,
+                page.candidate,
+                page.import_evidence,
+                page.problem,
+            ) = old
+            self.redraw_pages(page)
+            self.say("Previous working image restored. Editor text retained.")
+
+        self.remember(undo)
+        page.replacement = record.image
+        page.turns, page.history, page.candidate, page.problem = 0, (), None, ""
+        page.import_evidence = record.import_evidence
+        self.unsaved = True
+        self.finish(
+            "Working image replaced. Original and edits retained. Retry OCR to review new text."
+        )

@@ -103,6 +103,8 @@ jobs:
           assert result.text.strip() == "QUILL Scan reads this page.", repr(result.text)
           '@ | & $python -
           if ($LASTEXITCODE) { throw 'CPU recognition failed' }
+      - name: Exercise native page order and undo
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.assembly_smoke
       - name: Exercise native feeder choice and simulated duplex scan
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.feeder_smoke
       - name: Exercise native book capture and document Find

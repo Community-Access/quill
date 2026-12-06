@@ -1,7 +1,8 @@
 """Per-page original and corrected text for a live scan document."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from uuid import uuid4
 
 
 @dataclass
@@ -24,6 +25,13 @@ class ScanPage:
     alt_concise: str = ""
     alt_medium: str = ""
     import_evidence: str = ""
+
+    page_id: str = field(default_factory=lambda: uuid4().hex)
+    replacement: Path | None = None
+
+    @property
+    def working_source(self) -> Path:
+        return self.replacement or self.image
 
     def orient(self, action: str) -> None:
         if action == "undo":

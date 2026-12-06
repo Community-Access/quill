@@ -25,7 +25,6 @@ from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
-from quill.io.scanning.document import ScanPage
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.session import read_session, write_session
@@ -329,19 +328,7 @@ class ScanWindow(
 
         self.worker(discover_flatbeds, found)
 
-    def confirm_discard(self):
-        return (
-            not self.unsaved
-            or show_message_box(
-                "Discard unsaved changes? Save a session or export the pages you want to keep.",
-                "QUILL Scan",
-                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-                self,
-            )
-            == wx.YES
-        )
-
-    def scan(self, recognize, book=False):
+    def scan(self, recognize, book=False, replace_page=None):
         index = self.scanners.GetSelection()
         if self.busy or index == wx.NOT_FOUND:
             return
@@ -350,7 +337,9 @@ class ScanWindow(
         try:
             self.handle = start_flatbed(
                 *self.devices[index][1:],
-                lambda page, issue: wx.CallAfter(self.acquired, page, issue, recognize, book),
+                lambda page, issue: wx.CallAfter(
+                    self.acquired, page, issue, recognize, book, replace_page
+                ),
             )
         except Exception:
             self.finish("Could not start scanning. Refresh scanners and try again.")
@@ -381,7 +370,7 @@ class ScanWindow(
         self.busy = False
         self.say(message)
 
-    def acquired(self, page, issue, recognize, book=False):
+    def acquired(self, page, issue, recognize, book=False, replace_page=None):
         if self.closed:
             return
         self.handle = None
@@ -389,7 +378,7 @@ class ScanWindow(
             self.finish(issue)
             return
         self.say("Acquisition ended. Saving image.")
-        record = ScanPage(Path(self.storage.name) / f"page-{len(self.pages) + 1}.png")
+        record = self.new_capture_record()
 
         def spool():
             with atomic_output(record.image, require_nonempty=True) as dest:
@@ -398,6 +387,9 @@ class ScanWindow(
         def saved(result):
             if result.exception():
                 self.finish("Could not store the new image. Check available disk space.")
+                return
+            if replace_page is not None:
+                self.complete_rescan(replace_page, record, issue)
                 return
             self.pages.append(record)
             self.page_list.Append(f"Page {len(self.pages)}")
@@ -519,6 +511,7 @@ class ScanWindow(
                 old_storage = self.storage
                 self.pages, selected = result.result()
                 self.storage = staged
+                self.move_history = ()
                 self.current = None
                 self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
                 self.select_page(selected)
