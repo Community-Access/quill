@@ -63,6 +63,26 @@ def installed_engine(override: str) -> Path | None:
 
 
 def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 90) -> OcrResult:
+    args = _page_arguments(image, prefs)
+    stdout = _run_page(args, cancel, timeout, 4 * 1024 * 1024)
+    return OcrResult(
+        text=stdout.decode("utf-8", "replace"),
+        engine=ENGINE_TESSERACT,
+        executable=args[0],
+        language=prefs.language,
+    )
+
+
+def searchable_page(image: Path, prefs: Preferences, cancel: Event, timeout: float = 90) -> bytes:
+    """Render aligned image and Unicode OCR layers from the same oriented pixels."""
+    args = _page_arguments(image, prefs)
+    result = _run_page([*args, "--dpi", "300", "pdf"], cancel, timeout, 32 * 1024 * 1024)
+    if not result.startswith(b"%PDF-") or not result.rstrip().endswith(b"%%EOF"):
+        raise RecognitionError("Tesseract did not return a complete PDF page.")
+    return result
+
+
+def _page_arguments(image: Path, prefs: Preferences) -> list[str]:
     exe = installed_engine(prefs.executable)
     if not exe or not exe.is_absolute() or not exe.is_file():
         raise RecognitionError("Choose an installed Tesseract executable in OCR settings.")
@@ -78,6 +98,12 @@ def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 9
                 "The selected language data is missing. Check the tessdata folder."
             )
         args.extend(["--tessdata-dir", str(folder)])
+    return args
+
+
+def _run_page(args: list[str], cancel: Event, timeout: float, limit: int) -> bytes:
+    if cancel.is_set():
+        raise RecognitionError("Tesseract recognition stopped.")
     try:
         process = spawn_subprocess_safely(args)
     except OSError as exc:
@@ -101,7 +127,7 @@ def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 9
             raise RecognitionError("Could not open Tesseract process streams.")
         process.stdin.close()
         readers = [
-            Thread(target=drain, args=(process.stdout, stdout, 4 * 1024 * 1024)),
+            Thread(target=drain, args=(process.stdout, stdout, limit)),
             Thread(target=drain, args=(process.stderr, stderr, 65536)),
         ]
         for thread in readers:
@@ -126,9 +152,4 @@ def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 9
         raise RecognitionError(
             "Tesseract could not read the page. Check language data and OCR settings."
         )
-    return OcrResult(
-        text=stdout.decode("utf-8", "replace"),
-        engine=ENGINE_TESSERACT,
-        executable=str(exe),
-        language=prefs.language,
-    )
+    return bytes(stdout)
