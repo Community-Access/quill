@@ -65,6 +65,8 @@ APP_MENU_FILES = (
     # labels come from a table and its place rows are f-strings, so the walk in
     # tests/unit/apps/test_weather_home.py checks the real bar instead.
     "weather_home.py",
+    # Its View menu (Compact Report, 3.0.1 build 2), labelled through _menu_label.
+    "weather_view.py",
     "converter.py",
     "beacon/app.py",
     # Its Assist menu: the three local helpers, then the AI rows (codex.md
