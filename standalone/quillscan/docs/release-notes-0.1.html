@@ -300,8 +300,8 @@ qualification. Real USB and LAN scans, offline Windows OCR on physical
 scans, feeder/duplex and cancellation hardware, manual assistive
 technology and clean Windows release qualification remain open. Exports
 include original and working PNGs, edited text, and reviewed PNG or JPEG
-share copies. Searchable PDF, batch exports, automatic crash recovery
-are outside this slice.</p>
+share copies. General batch exports and automatic crash recovery remain
+outside this slice.</p>
 <ul>
 <li><p>Added local Safe copy to share for PNG and JPEG. Users can
 flatten chosen redactions, review the rendered picture and explicitly
@@ -346,6 +346,26 @@ replacement. Up to 64 assembly changes can be undone during the open
 session. Save and reopen the session to continue with the same page
 order, acquired and replacement images, and edited text. Reopening
 starts a new undo history.</p>
+<h2 id="export-a-searchable-pdf">Export a searchable PDF</h2>
+<p>Open the File menu with Alt+F and choose <strong>Export searchable
+PDF</strong>. Confirm fresh local recognition, enter a new PDF filename
+and press Enter. Escape stops an export in progress. Arrange pages and
+correct their working rotations before exporting. For example, rotate a
+sideways second sheet and move it after the first sheet before opening
+File.</p>
+<p>This command requires an installed local Tesseract engine and
+language data, even when Windows OCR is your default. Use Scan’s OCR
+settings or Get Tesseract to configure it. The PDF combines the working
+pictures with selectable, searchable text recognized from those exact
+pictures. Your corrections stay in the editor. Use Save text when you
+need the corrected wording.</p>
+<p>OCR may omit words. After export, search for a distinctive word on
+each page and check the page order. If a page has no recognized text,
+export stops and reports its number. Check that page’s orientation,
+language and contrast before retrying. Choose a fresh filename if the
+destination already exists. Image-only documents lack the search layer.
+Searchable PDFs from Scan have no accessibility tags or verified
+semantic reading order.</p>
 </main>
 </body>
 </html>
