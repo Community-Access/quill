@@ -26,6 +26,7 @@ from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
+from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.session import read_session, write_session
@@ -363,8 +364,8 @@ class ScanWindow(
                 self.say("Could not save OCR settings. Check folder permissions.")
                 return
             self.ocr = prefs
-            self.say(f"Recognition engine set to {prefs.engine}.")
-            if prefs.engine == "Tesseract":
+            self.say(f"Recognition engine set to {engine_label(prefs.engine)}.")
+            if legacy_engine_id(prefs.engine) == TESSERACT_ID:
                 self.check_tesseract(offer=True)
 
     def cancel(self):
@@ -416,7 +417,7 @@ class ScanWindow(
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
         self.say(
             ("Page stored. Safe to turn the book page. " if book else "")
-            + f"Recognizing page {number} with {prefs.engine}. Escape cancels."
+            + f"Recognizing page {number} with {engine_label(prefs.engine)}. Escape cancels."
         )
 
         def recognized(result):
