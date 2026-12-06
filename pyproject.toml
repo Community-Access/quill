@@ -249,6 +249,14 @@ ocr = [
     # packaging does not depend on another projection's closure.
     "winrt-Windows.Foundation~=4!10.0.28000.2705; sys_platform == 'win32'",
     "winrt-Windows.Foundation.Collections~=4!10.0.28000.2705; sys_platform == 'win32'",
+    # QUILL Scan's bundled CPU OCR. These are pinned because ONNX preprocessing
+    # and model execution are behavioural, not just dependency plumbing.
+    # PP-OCRv5 ONNX and OpenVINO assets stay optional and are downloaded only
+    # after an explicit, SHA-256-verified choice in OCR Preferences.
+    "rapidocr==3.10.0; sys_platform == 'win32'",
+    "onnxruntime==1.32.0; sys_platform == 'win32'",
+    "opencv-python-headless==5.1.0.95; sys_platform == 'win32'",
+    "openvino==2026.3.0; sys_platform == 'win32'",
 ]
 # The modern Windows Media engine (quill/ui/audio/winrt_engine.py, 2026-09-29):
 # Windows.Media.Playback.MediaPlayer, which can be pointed at an output device,

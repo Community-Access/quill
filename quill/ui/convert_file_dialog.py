@@ -64,13 +64,23 @@ class ConvertFileDialog:
         *,
         default_output_dir: str,
         default_format: str,
+        announce: Callable[[str], object] | None = None,
+        submit_task: Callable[..., object] | None = None,
         show_modal_fn: Callable[[wx.Dialog, str], int] | None = None,
     ) -> None:
         # Default to the shared accessible modal helper (show_modal_dialog) so
         # the dialog works standalone; MainFrame injects its richer
         # _show_modal_dialog (focus, announce, region tracking) in practice.
         self._show_modal_fn = show_modal_fn or show_modal_dialog
+        self._announce = announce or (lambda _message: None)
+        if submit_task is None:
+            from quill.ui.update_download import thread_submit
+
+            submit_task = thread_submit
+        self._submit_task = submit_task
         self._tokens: list[str] = []
+        self._format_load = 0
+        self._closed = False
 
         self.dialog = wx.Dialog(
             parent,
@@ -213,14 +223,11 @@ class ConvertFileDialog:
 
     # -- population ---------------------------------------------------------
 
-    def _populate_formats(self, select_token: str) -> None:
+    def _populate_formats(self, select_token: str, runtime_tokens: list[str] | None = None) -> None:
         """Fill the format choice with the curated or full list, keeping selection."""
 
         if self.all_formats_check.GetValue():
-            tokens = convert_formats.runtime_output_formats()
-            if not tokens:
-                # Probe failed or Pandoc is gone; fall back to curated.
-                tokens = [f.token for f in convert_formats.CURATED_OUTPUTS]
+            tokens = runtime_tokens or [f.token for f in convert_formats.CURATED_OUTPUTS]
         else:
             tokens = [f.token for f in convert_formats.CURATED_OUTPUTS]
 
@@ -246,7 +253,56 @@ class ConvertFileDialog:
 
     def _on_toggle_all_formats(self) -> None:
         keep = self._current_token() or "gfm"
+        self._format_load += 1
+        if not self.all_formats_check.GetValue():
+            self._populate_formats(keep)
+            return
+        load = self._format_load
+        self.validation_text.SetLabel(_("Loading all Pandoc formats..."))
+        self._announce(_("Loading all Pandoc formats."))
+
+        def work(**_kwargs: object) -> list[str]:
+            return convert_formats.runtime_output_formats()
+
+        def done(_operation: str, tokens: object) -> None:
+            call_after = getattr(wx, "CallAfter", None)
+            values = list(tokens) if isinstance(tokens, list) else []
+            if call_after is not None:
+                call_after(self._formats_loaded, load, keep, values)
+            else:
+                self._formats_loaded(load, keep, values)
+
+        def failed(_operation: str, _error: BaseException) -> None:
+            call_after = getattr(wx, "CallAfter", None)
+            if call_after is not None:
+                call_after(self._formats_loaded, load, keep, [])
+            else:
+                self._formats_loaded(load, keep, [])
+
+        try:
+            self._submit_task(
+                "convert-file-pandoc-formats",
+                work,
+                on_success=done,
+                on_failure=failed,
+            )
+        except Exception:  # noqa: BLE001 - a closed task manager is a failed probe
+            failed("", RuntimeError("format probe unavailable"))
+
+    def _formats_loaded(self, load: int, keep: str, tokens: list[str]) -> None:
+        if self._closed or load != self._format_load:
+            return
+        if tokens:
+            self._populate_formats(keep, tokens)
+            self.validation_text.SetLabel("")
+            self._announce(_("%d Pandoc formats loaded.").replace("%d", str(len(tokens))))
+            return
+        self.all_formats_check.SetValue(False)
         self._populate_formats(keep)
+        self._fail(
+            _("Could not list all Pandoc formats. Showing the standard formats."),
+            self.all_formats_check,
+        )
 
     def _current_engine(self) -> str:
         sel = self.engine_choice.GetSelection()
@@ -328,6 +384,7 @@ class ConvertFileDialog:
     def _fail(self, message: str, focus_target: wx.Window) -> None:
         self.validation_text.SetLabel(message)
         focus_target.SetFocus()
+        self._announce(message)
 
     # -- public -------------------------------------------------------------
 
@@ -340,6 +397,7 @@ class ConvertFileDialog:
                 return self._result
             return None
         finally:
+            self._closed = True
             self.dialog.Destroy()
 
 

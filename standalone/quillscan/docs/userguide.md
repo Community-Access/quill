@@ -66,6 +66,45 @@ Recognition uses the local Windows OCR engine. A network scanner communicates on
 
 Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. Packaged builds include local notices. Physical USB and LAN testing, screen-reader and braille testing, feeder/duplex, recovery, additional exports and release qualification are tracked separately in the [product requirements](https://github.com/Community-Access/quill/issues/3990).
 
+## Choose a local OCR model
+
+Open **Scan > OCR settings**. The **OCR models** list names every engine QUILL Scan can use on this computer. Arrow through it; **Model details** below the list gives what the selected model is good at, where it runs, its licence, its size and any caveat. Selecting a row downloads nothing.
+
+- **Windows OCR** is the default and needs no setup. It uses the OCR languages installed in Windows.
+- **RapidOCR PP-OCRv6 Small** is included with QUILL Scan and is the recommended choice for fast recognition on the CPU. It needs no download and no graphics card.
+- **Tesseract 5** is an optional install with very broad language coverage; see the next section.
+- **PP-OCRv5 ONNX** is a larger optional model for comparison, a download of about 91 MB.
+- **PP-OCRv5 OpenVINO** is an experimental speed path for Intel computers, a download of about 51 MB.
+- **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables and formulas. QUILL Scan never downloads it. Install Docling yourself and follow the setup text in Model details.
+
+Every one of these reads the page on your computer. No page image or recognized text is uploaded by any of them.
+
+To add an optional model, select it and choose **Set Up Model** (Alt+S). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
+
+During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Set Up Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
+
+When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Scan > Recognize current page** applies it to a page you already have.
+
+## Compare OCR models on one page
+
+When one model misreads a page, let two or more read it and choose between them. Select the page and choose **Scan > Compare OCR models on this page**. A list offers every model that is ready on this computer, all selected; press Space to clear the ones you do not want, then Enter. At least two must stay selected. If only one model is ready, Scan says so and names OCR settings as the place to set up another.
+
+Each model reads the page's working image, with its rotation, on this computer. Nothing is uploaded and your text is not changed while they run. Scan speaks each model's name as it starts, and Escape stops the comparison. A model that fails does not stop the others; its row gives the reason.
+
+The results open in a dialog. **OCR results** (Alt+O) has one row per model with its time, average confidence where the engine reports one, and the number of lines to review. **Details and recognized text** (Alt+T) holds the selected model's text, followed by its line differences from the first model that produced a result: lines starting with a minus sign are the first model's, lines starting with a plus sign are this one's. The sentence at the top of the dialog says whether the models agree.
+
+- **Copy Result** (Alt+C) copies the selected model's text.
+- **Use This Result** (Alt+U) replaces the page's OCR and text with the selected result. If you have corrected the page, Scan asks first, and No is the default answer.
+- **Close** or Escape changes nothing.
+
+The comparison stays with the page and is saved in the scan session, so it is still there after you reopen the session. Running a new comparison on the page replaces it.
+
+## Save all pages and text in one archive
+
+**File > Save all pages and text** writes one ZIP file holding, for every page in order: the original image, the replacement working image if the page has one, the original OCR, your corrected text, and the text from each model in the page's saved comparison. `all-pages-corrected.txt` joins the corrected text of every page, and `manifest.json` lists which file is which. File names inside the archive come from page numbers and model names only, never from your own file names.
+
+The archive is created on this computer and replaces an existing file only after it is complete, so a failed export leaves the earlier file as it was. If a page image is missing or the document is too large, Scan says which and writes nothing. Working rotation is not applied to the images; export a searchable PDF or a working image copy for the rotated picture.
+
 ## Use Tesseract for local CPU recognition
 
 Windows OCR is the default. To use Tesseract on Windows x64, choose **Scan > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
