@@ -1,0 +1,141 @@
+"""Revise this copy with AI: one reviewed edit of the selected ordinary Scan page.
+
+The page list's own action, not an AI menu. It reuses Studio's settings and key
+source, the shared adapter (:mod:`quill.core.ai.reviewed_picture_revision`) and
+its review dialog, so the request, consent and candidate handling stay one path.
+The original page, its OCR, editor text and descriptions are never changed.
+"""
+
+import os
+from types import SimpleNamespace
+
+import wx
+
+from quill.core.ai.model_manager import load_ai_enabled
+from quill.core.ai.reviewed_picture_revision import revision_route
+from quill.io.picture_clean_copy import prepare_share_picture
+from quill.io.scanning.working_page import working_image
+from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+
+SENSITIVE = "Revision unavailable. Sensitive card sides stay local."
+NO_ROUTE = (
+    "Revision unavailable. Choose OpenAI as your own-key provider in QUILL and save "
+    "a billing-enabled API key. Charges are separate from a chat subscription."
+)
+
+
+def page_is_sensitive(page) -> bool:
+    """A page from the two-sided sensitive workflow, or one marked sensitive."""
+    return bool(getattr(page, "pair_id", "") or getattr(page, "sensitive", False))
+
+
+def prepare_page_picture(page_image, turns):
+    """The sanitized, opaque, metadata-free PNG of the visible working page."""
+    with working_image(page_image, turns) as source:
+        return prepare_share_picture(source, "PNG")
+
+
+def own_key_route():
+    """The own-key connection QUILL uses: (active, provider), from shared settings."""
+    from quill.core.ai.own_key import chosen_provider, own_key_active
+    from quill.core.settings import load_settings
+
+    settings = load_settings()
+    return own_key_active(settings), chosen_provider(settings)
+
+
+class ScanRevisionHost:
+    """The narrow host the shared review dialog needs, backed by the Scan window."""
+
+    def __init__(self, frame):
+        self._frame = frame
+        self._manager = None
+
+    @property
+    def _safe_mode(self):
+        return os.environ.get("QUILL_SAFE_MODE") == "1"
+
+    @property
+    def _task_manager(self):
+        if self._manager is None:
+            from quill.stability.task_manager import TaskManager
+
+            self._manager = TaskManager(max_workers=1)
+        return self._manager
+
+    def _ai_service(self):
+        active, provider = own_key_route()
+        return SimpleNamespace(own_key_active=active, own_key_provider=provider)
+
+    def _announce(self, message):
+        self._frame.say(message)
+
+    def _show_message_box(self, message, caption, style=wx.OK):
+        parent = wx.GetActiveWindow() or self._frame
+        return show_message_box(message, caption, style, parent)
+
+    _show_modal_dialog = staticmethod(show_modal_dialog)
+
+    def shutdown(self):
+        if self._manager is not None:
+            self._manager.shutdown(wait=False, cancel_pending=True)
+
+
+class ScanReviseMixin:
+    def revise_commands(self):
+        return [("revise", "Re&vise this copy with AI...", self.revise_page)]
+
+    def revise_states(self):
+        page = self.current
+        return {"revise": page is not None and not page_is_sensitive(page) and not self.busy}
+
+    def revision_unavailable(self):
+        """Why the selected page cannot be revised now, or "" when it can."""
+        page = self.current
+        if page is None:
+            return "Select a page first."
+        if page_is_sensitive(page):
+            return SENSITIVE
+        if os.environ.get("QUILL_SAFE_MODE") == "1":
+            return "Revision unavailable in Safe Mode. Nothing is sent."
+        if not load_ai_enabled():
+            return "Revision unavailable. AI features are turned off in QUILL settings."
+        active, provider = own_key_route()
+        route = revision_route(provider if active else "", safe_mode=False, ai_enabled=True)
+        return "" if route is not None else NO_ROUTE
+
+    def revise_page(self):
+        # Every route (menu, palette, context menu, direct call) lands here.
+        reason = self.revision_unavailable()
+        if reason:
+            self.say(reason)
+            return
+        page = self.current
+        source, turns = page.working_source, page.turns
+        number = self.page_list.GetSelection() + 1
+        self.busy = True
+        self.say("Preparing the selected page picture locally.")
+
+        def prepared(result):
+            changed = page.working_source != source or page.turns != turns
+            if result.exception() or self.current is not page or changed:
+                self.finish(
+                    "Could not prepare the page picture."
+                    if result.exception()
+                    else "Page changed. Choose the page again."
+                )
+                return
+            self.finish(f"Page {number} picture ready for review.")
+            from quill.ui.reviewed_picture_revision import review_revision
+
+            # One host per review: the dialog is modal, so its single request
+            # is finished or cancelled by the time the review returns.
+            host = ScanRevisionHost(self)
+            try:
+                review_revision(self, host, f"page {number} working copy", result.result())
+            finally:
+                host.shutdown()
+            self.page_list.SetFocus()
+            self.say(f"Page {number} unchanged. Any AI candidate was kept separate.")
+
+        self.worker(lambda: prepare_page_picture(source, turns), prepared)

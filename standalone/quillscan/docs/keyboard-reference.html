@@ -303,12 +303,30 @@ temporary pages. Save anything you want to keep before closing.</p>
 an optional online conversion. The confirmation opens before sign-in or
 transfer. Tab through the shared format choices and choose Send and
 Convert, or cancel.</p>
+<p>To request an optional AI edit of an ordinary page picture, select
+the page, press Shift+F10 and choose <strong>Revise this copy with
+AI</strong>, or find it in the File menu or the command palette. Tab
+moves through the confirmation checkbox, Requested change, Review
+request, Compare versions and Save candidate as a new PNG. Arrow keys
+switch between the page and the AI candidate. Escape closes the dialog,
+discards an unsaved candidate and returns to the page list. Nothing is
+sent before you choose Yes in the confirmation.</p>
 <h2 id="search-and-help">Search and help</h2>
 <p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
 term, press Down to enter the results, and press Enter to invoke a
 command. Escape returns to the workspace. F1 explains the current
 control. Help also opens the local guide and this reference. Browser
 heading navigation and Ctrl+F work in their HTML editions.</p>
+<h2 id="recover-an-interrupted-session">Recover an interrupted
+session</h2>
+<p>After Scan stops unexpectedly, the next launch asks whether to
+restore unsaved pages. Press <strong>Y</strong> to restore,
+<strong>N</strong> to delete the recovery copy (Scan asks once more), or
+<strong>Enter</strong> or <strong>Escape</strong> to decide later;
+Cancel is the default button. Later, press Alt+F and choose
+<strong>Recover interrupted session</strong>. <strong>File &gt; Recovery
+checkpoints</strong> turns the private recovery copy off or on; No is
+the default answer, so Enter changes nothing.</p>
 <h2 id="check-a-page-and-retry-ocr-from-the-keyboard">Check a page and
 retry OCR from the keyboard</h2>
 <ol type="1">
@@ -329,6 +347,20 @@ session.</li>
 orientation and retry result. Ctrl+S exports the current editor
 text.</li>
 </ol>
+<h2 id="choose-an-ocr-model">Choose an OCR model</h2>
+<p>In <strong>Scan &gt; OCR settings</strong>: Alt+O focuses the OCR
+models list, Alt+T Model details, Alt+S Set Up Model, Alt+W Cancel
+Download, Alt+R Remove Model, Alt+P Progress and Alt+U Use Selected
+Model. Enter uses the selected model; Escape closes without changing
+it.</p>
+<h2 id="compare-ocr-models">Compare OCR models</h2>
+<p>Alt+S opens the Scan menu; choose <strong>Compare OCR models on this
+page</strong>. In the list, Space toggles a model and Enter starts.
+Escape stops a comparison in progress. In the results dialog: Alt+O the
+results list, Alt+T details and text, Alt+C Copy Result, Alt+U Use This
+Result, Escape to close without changing the page. Alt+F then
+<strong>Save all pages and text</strong> exports every image and text
+version as one ZIP.</p>
 <h2 id="batch-inbox">Batch Inbox</h2>
 <p>Open the Scan menu or command palette for <strong>Add local images to
 Batch Inbox</strong>, <strong>Recognize selected inbox pages</strong>,
@@ -500,6 +532,14 @@ checked, and Escape leaves without sending. In the comparison, Tab to
 the online transcription to select and copy text, then choose
 <strong>Keep current text</strong> or <strong>Replace editor
 text</strong>. Focus returns to the control you started from.</p>
+<ul>
+<li><strong>Shift+F10</strong> on the page list, then
+<strong>Alternative text for page image</strong>, opens the description
+review. Tab moves through Purpose, Nearby context, Description length,
+Reviewed text, AI draft for review, Suggest alt text, Save reviewed text
+as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes
+and keeps the text with the page.</li>
+</ul>
 </main>
 </body>
 </html>

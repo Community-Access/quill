@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.audio.dsp import DspOptions
+from quill.core.coerce import as_float
 
 FILE_NAME = "converter.json"
 
@@ -79,8 +80,7 @@ class ConverterSettings:
                 if isinstance(value, bool):
                     setattr(out, item.name, value)
             elif isinstance(default, float):
-                if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
-                    setattr(out, item.name, float(value))
+                setattr(out, item.name, as_float(value, default, lo=0.0))
             elif isinstance(value, str):
                 setattr(out, item.name, value)
         out.custom_effects = _dsp_from_json(data.get("custom_effects"))
@@ -98,12 +98,8 @@ def _dsp_from_json(data: object) -> DspOptions:
         value, default = data[item.name], getattr(base, item.name)
         if isinstance(default, bool) and isinstance(value, bool):
             values[item.name] = value
-        elif (
-            isinstance(default, float)
-            and isinstance(value, (int, float))
-            and not isinstance(value, bool)
-        ):
-            values[item.name] = float(value)
+        elif isinstance(default, float):
+            values[item.name] = as_float(value, default)
         elif isinstance(default, str) and isinstance(value, str):
             values[item.name] = value
     return DspOptions(**values)

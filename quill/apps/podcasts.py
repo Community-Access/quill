@@ -701,8 +701,11 @@ def main() -> int:
     from quill.core.podcasts.opml_cli import opml_path_from_argv
 
     components.register_running_app("cast", REQUIRED_COMPONENTS)
+    from quill.core.paths import app_data_dir
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+    from quill.stability.logging_config import configure_logging
 
+    log_listener = configure_logging(app_data_dir() / "logs")  # none before 2026-12-06
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
     app = wx.App()
     frame = PodcastsAppFrame(safe_mode=safe_mode)
@@ -727,6 +730,7 @@ def main() -> int:
             wx.CallAfter(open_share_link, frame, argument)
             break
     app.MainLoop()
+    log_listener.stop()
     return 0
 
 

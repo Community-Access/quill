@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from quill.core.coerce import as_int
 from quill.core.data_formats import DataFormat, formats_for
 
 __all__ = [
@@ -81,9 +82,8 @@ def read_ledger(folder: Path) -> Ledger:
     for key, value in formats_raw.items():
         if not isinstance(value, dict):
             continue
-        try:
-            high = int(value.get("high", 0))
-        except (TypeError, ValueError):
+        high = as_int(value.get("high"), -1, lo=0)
+        if high < 0:
             continue
         formats[str(key)] = LedgerEntry(
             high, str(value.get("by") or ""), str(value.get("at") or "")

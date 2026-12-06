@@ -9,6 +9,7 @@ from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
 from quill.core.atomic_io import atomic_output
+from quill.io.scanning.attempts import attempts_from_json
 from quill.io.scanning.document import ScanPage
 
 MAX_PAGES = 500
@@ -25,6 +26,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "id": p.page_id,
             "pair": p.pair_id,
             "side": p.side,
+            "comparison": [attempt.to_json() for attempt in p.comparison],
             "replacement": p.replacement is not None,
             "original": p.original,
             "corrected": p.corrected,
@@ -36,6 +38,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "attempted": p.attempted,
             "problem": p.problem,
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
+            "alternatives": [p.alt_concise, p.alt_medium],
             "import_evidence": p.import_evidence,
         }
         for p in pages
@@ -156,6 +159,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             ):
                 raise ValueError("Invalid sensitive side metadata")
             ids.add(page_id)
+            comparison = attempts_from_json(row.get("comparison", []))
             turns, history = row.get("turns", 0), row.get("history", [])
             candidate = row.get("candidate")
             attempted, problem = row.get("attempted", bool(original)), row.get("problem", "")
@@ -172,10 +176,12 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             ):
                 raise ValueError("Invalid working page metadata")
             accessibility = row.get("accessibility", ["", "", ""])
-            if (
-                not isinstance(accessibility, list)
-                or len(accessibility) != 3
-                or not all(isinstance(value, str) for value in accessibility)
+            alternatives = row.get("alternatives", ["", ""])
+            if any(
+                not isinstance(values, list)
+                or len(values) != size
+                or not all(isinstance(value, str) for value in values)
+                for values, size in ((accessibility, 3), (alternatives, 2))
             ):
                 raise ValueError("Invalid accessibility text")
             pages.append(
@@ -193,11 +199,14 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     alt_short=accessibility[0],
                     alt_extended=accessibility[1],
                     alt_version=accessibility[2],
+                    alt_concise=alternatives[0],
+                    alt_medium=alternatives[1],
                     import_evidence=row.get("import_evidence", ""),
                     page_id=page_id,
                     replacement=replacement,
                     pair_id=pair,
                     side=side,
+                    comparison=comparison,
                 )
             )
         return pages, current

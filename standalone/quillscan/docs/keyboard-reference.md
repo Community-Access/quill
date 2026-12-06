@@ -21,10 +21,16 @@ Use **File > Save original page image** for the acquired PNG or **Save working i
 
 Use the File menu or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
 
+To request an optional AI edit of an ordinary page picture, select the page, press Shift+F10 and choose **Revise this copy with AI**, or find it in the File menu or the command palette. Tab moves through the confirmation checkbox, Requested change, Review request, Compare versions and Save candidate as a new PNG. Arrow keys switch between the page and the AI candidate. Escape closes the dialog, discards an unsaved candidate and returns to the page list. Nothing is sent before you choose Yes in the confirmation.
+
 ## Search and help
 
 Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
 
+
+## Recover an interrupted session
+
+After Scan stops unexpectedly, the next launch asks whether to restore unsaved pages. Press **Y** to restore, **N** to delete the recovery copy (Scan asks once more), or **Enter** or **Escape** to decide later; Cancel is the default button. Later, press Alt+F and choose **Recover interrupted session**. **File > Recovery checkpoints** turns the private recovery copy off or on; No is the default answer, so Enter changes nothing.
 
 ## Check a page and retry OCR from the keyboard
 
@@ -32,6 +38,14 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 2. Use the Scan menu or command search to find **Rotate working copy left**, **Rotate working copy right** or **Rotate working copy 180 degrees**. **Undo working rotation** reverses the last change. **Reset working orientation** restores the acquired orientation.
 3. Choose **Recognize current page**. Escape cancels the pending recognition result. Choose **Review and replace with retry text** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
 4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
+
+## Choose an OCR model
+
+In **Scan > OCR settings**: Alt+O focuses the OCR models list, Alt+T Model details, Alt+S Set Up Model, Alt+W Cancel Download, Alt+R Remove Model, Alt+P Progress and Alt+U Use Selected Model. Enter uses the selected model; Escape closes without changing it.
+
+## Compare OCR models
+
+Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog: Alt+O the results list, Alt+T details and text, Alt+C Copy Result, Alt+U Use This Result, Escape to close without changing the page. Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
 
 ## Batch Inbox
 
@@ -99,3 +113,5 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 ## Online OCR review
 
 Open the Scan menu or command palette and choose **Try online OCR**. Use arrows and Enter to choose the current working page or a PDF page. In the review, Tab through the existing text, the confirmation checkbox, **Send this page** and **Cancel**; Send is unavailable until the checkbox is checked, and Escape leaves without sending. In the comparison, Tab to the online transcription to select and copy text, then choose **Keep current text** or **Replace editor text**. Focus returns to the control you started from.
+
+- **Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Reviewed text, AI draft for review, Suggest alt text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.

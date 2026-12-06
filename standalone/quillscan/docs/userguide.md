@@ -43,13 +43,29 @@ Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move in
 
 The HTML guide opens locally in your browser. Use heading navigation or Ctrl+F to find a topic. The packaged docs folder also contains EPUB editions for offline reading.
 
+## Recover an interrupted session
+
+If QUILL Scan stops unexpectedly, for example in a power cut or a crash, unsaved pages are not necessarily lost. While you have unsaved work, Scan keeps one private recovery copy of the pages, their order, the original OCR and your edits in your own Windows profile, under `%LOCALAPPDATA%\QuillVille\Scan\recovery`. It refreshes the copy within about twenty seconds of a change and removes it when you save the session, discard the work or close Scan normally. Other Windows accounts on the computer do not share that folder. Nothing in it is sent anywhere.
+
+The next time you open Scan after an interruption, a question says that Scan did not close normally and gives the date and time of the recovery copy.
+
+- **Yes** restores the pages, their order and your edits as unsaved work, and says how many pages came back. Press **Ctrl+Shift+S** to save them as a session.
+- **No** asks once more, then deletes the recovery copy. This cannot be undone.
+- **Cancel**, the default button, keeps the copy for later; Enter and Escape both choose it. Choose **File > Recover interrupted session** when you are ready; that command is available whenever a recovery copy is waiting. If Scan started in the notification area, the question waits for that command instead of appearing over a hidden window.
+
+If you already have unsaved pages open, restoring asks before replacing them. A recovery copy that is damaged is never opened in part: Scan says it could not be restored, changes nothing and offers to delete it. Scan keeps at most three interrupted sessions and deletes any that are more than two weeks old.
+
+Recovery is a safety net, not a save. A change made in the last few seconds before an interruption may be missing, a session with more than about 512 MB of page images is not copied (Scan says so once, and you should save it), and if the copy cannot be written, for example because the disk is full, Scan says so once and your open work is unaffected.
+
+For documents you do not want copied to your profile at all, such as identity cards, choose **File > Recovery checkpoints** before you scan and turn them off. The existing copy is deleted at once and the choice is remembered until you turn them back on. Verification so far uses fictional pages on Windows x64, including ending the process during a scan and during a checkpoint. Checks with JAWS, NVDA and Narrator remain pending.
+
 ## Stop, retry or leave
 
 **Scan > Stop scan** or **Escape** asks the active acquisition to stop. The driver may take time to acknowledge. A page already delivered may still be available: check the page list and F9 before retrying. If discovery or acquisition fails, wake the scanner, check its connection, refresh and try again.
 
 To keep the entire document, choose **File > Save scan session** (Ctrl+Shift+S). A .qscan file stores the ordered images, original OCR, corrected text, selected page and text selections. Choose a location you control. Reopen it after restarting with **File > Open scan session** (Ctrl+O), even when no scanner is connected. To share just one page, export its text or PNG.
 
-Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption you can open your last explicitly saved session. Automatic recovery of later edits or scans is still under development.
+Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption, Scan offers to restore unsaved work at the next launch; see Recover an interrupted session. You can also open your last explicitly saved session.
 
 ## Troubleshoot a Windows setup
 
@@ -65,6 +81,45 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 Recognition uses the local Windows OCR engine. A network scanner communicates on your local network. Project links in About open the browser on your request. Use local, access-controlled destinations for sensitive documents. Temporary-file cleanup does not guarantee secure erasure.
 
 Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. Packaged builds include local notices. Physical USB and LAN testing, screen-reader and braille testing, feeder/duplex, recovery, additional exports and release qualification are tracked separately in the [product requirements](https://github.com/Community-Access/quill/issues/3990).
+
+## Choose a local OCR model
+
+Open **Scan > OCR settings**. The **OCR models** list names every engine QUILL Scan can use on this computer. Arrow through it; **Model details** below the list gives what the selected model is good at, where it runs, its licence, its size and any caveat. Selecting a row downloads nothing.
+
+- **Windows OCR** is the default and needs no setup. It uses the OCR languages installed in Windows.
+- **RapidOCR PP-OCRv6 Small** is included with QUILL Scan and is the recommended choice for fast recognition on the CPU. It needs no download and no graphics card.
+- **Tesseract 5** is an optional install with very broad language coverage; see the next section.
+- **PP-OCRv5 ONNX** is a larger optional model for comparison, a download of about 91 MB.
+- **PP-OCRv5 OpenVINO** is an experimental speed path for Intel computers, a download of about 51 MB.
+- **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables and formulas. QUILL Scan never downloads it. Install Docling yourself and follow the setup text in Model details.
+
+Every one of these reads the page on your computer. No page image or recognized text is uploaded by any of them.
+
+To add an optional model, select it and choose **Set Up Model** (Alt+S). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
+
+During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Set Up Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
+
+When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Scan > Recognize current page** applies it to a page you already have.
+
+## Compare OCR models on one page
+
+When one model misreads a page, let two or more read it and choose between them. Select the page and choose **Scan > Compare OCR models on this page**. A list offers every model that is ready on this computer, all selected; press Space to clear the ones you do not want, then Enter. At least two must stay selected. If only one model is ready, Scan says so and names OCR settings as the place to set up another.
+
+Each model reads the page's working image, with its rotation, on this computer. Nothing is uploaded and your text is not changed while they run. Scan speaks each model's name as it starts, and Escape stops the comparison. A model that fails does not stop the others; its row gives the reason.
+
+The results open in a dialog. **OCR results** (Alt+O) has one row per model with its time, average confidence where the engine reports one, and the number of lines to review. **Details and recognized text** (Alt+T) holds the selected model's text, followed by its line differences from the first model that produced a result: lines starting with a minus sign are the first model's, lines starting with a plus sign are this one's. The sentence at the top of the dialog says whether the models agree.
+
+- **Copy Result** (Alt+C) copies the selected model's text.
+- **Use This Result** (Alt+U) replaces the page's OCR and text with the selected result. If you have corrected the page, Scan asks first, and No is the default answer.
+- **Close** or Escape changes nothing.
+
+The comparison stays with the page and is saved in the scan session, so it is still there after you reopen the session. Running a new comparison on the page replaces it.
+
+## Save all pages and text in one archive
+
+**File > Save all pages and text** writes one ZIP file holding, for every page in order: the original image, the replacement working image if the page has one, the original OCR, your corrected text, and the text from each model in the page's saved comparison. `all-pages-corrected.txt` joins the corrected text of every page, and `manifest.json` lists which file is which. File names inside the archive come from page numbers and model names only, never from your own file names.
+
+The archive is created on this computer and replaces an existing file only after it is complete, so a failed export leaves the earlier file as it was. If a page image is missing or the document is too large, Scan says which and writes nothing. Working rotation is not applied to the images; export a searchable PDF or a working image copy for the rotated picture.
 
 ## Use Tesseract for local CPU recognition
 
@@ -106,6 +161,19 @@ Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10*
 - In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
 - Press **F6** to focus the status items. Arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
 
+## Write alternative text for a page image
+
+Select a page and choose **File > Alternative text for page image**, press **Shift+F10** on the page list and choose it there, or find it in the command palette. Scan prepares the visible working page, with its current rotation, as a metadata-free picture and opens the review dialog. No account is needed to write, edit or copy text.
+
+1. Choose a **Purpose**: Informative, Functional, Decorative, Image of text or Complex. A decorative picture can keep empty text. Add nearby words in **Nearby context or intended use** if they help.
+2. Choose a **Description length**: Concise, Short, Medium or Long / extended description. Each length keeps its own text, and switching between them loses nothing.
+3. Type or edit in **Reviewed text**. Press Ctrl+A then Ctrl+C to copy it for another application, or choose **Save reviewed text as** to write it to a new text file.
+4. Press **Escape** or choose **Close**. Scan says "Page N alternative text kept with the page" when something changed, or "Alternative text unchanged". The four lengths stay with the page and are stored in the session when you save it with Ctrl+Shift+S.
+
+**Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request and needs a billing-enabled API key for an image-capable provider chosen in QUILL's **Choose Your AI**; charges are separate from a chat subscription. Before anything is sent, a confirmation names the service and the exact picture. Choose No and nothing leaves the computer. Drafts appear in **AI draft for review** and never replace your reviewed text: copy the words you want across yourself. Suggestions are unavailable in Safe Mode and when AI is turned off, and the button is disabled for the sides of a two-sided sensitive card, whose text stays on this computer.
+
+The text belongs to the picture it was written for. If the page's working image has changed since, for example after a rotation, Scan keeps the text and tells you at the top of the dialog that it was written for a different version and needs review. Nothing is published, embedded or overwritten automatically. To embed approved text in an exported picture, use **Safe copy to share**. Verification so far uses synthetic pictures and a mock service on Windows x64. Checks with JAWS, NVDA and Narrator, and a real request, remain pending.
+
 ## Make a safe copy to share
 
 Select a page and choose **File > Safe copy to share** or find the same command in the palette. Choose a new PNG or JPEG filename. To cover private details, enter one rectangle per line as four percentages of the rotated page: left, top, width, height. For example, `0,0,100,10` covers the top tenth. Leave the field blank to keep all visible pixels. Check the displayed preview, dimensions and rectangle list. Scan paints the regions black and removes source metadata and previews. You decide which visible details to cover.
@@ -113,6 +181,21 @@ Select a page and choose **File > Safe copy to share** or find the same command 
 In **Review safe copy**, Tab through the short accessibility text and extended description. Edit or select and copy the text for another application. To include it in the exported image, check the approval box before pressing OK. The box starts unchecked on every export. Scan compares the copy with the version previously approved for this page and flags changed pictures for review. Save your Scan session to retain the text. Cancel discards the export. Use a new filename if the destination already exists. Windows publishes the verified copy by renaming a temporary file in the same folder. If the drive or share denies the rename, choose another writable folder.
 
 This local workflow requires no account. Embedded IPTC accessibility text is image metadata. When publishing, check the destination’s Alt Text field and edit it for the context. Keep details hidden by redactions out of both descriptions. For formats other than PNG and JPEG, copy the description as plain text.
+
+## Revise this copy with AI
+
+This optional command asks an online image service to edit a picture of one ordinary page, such as removing a coffee stain from a recipe card or a stray object from the edge of a photograph. It is off the path of scanning, OCR and saving: nothing is sent unless you start it, review the request and choose Yes. It is not a privacy tool. To hide private details, use the black rectangles in **Safe copy to share**, which are painted on your computer and never guessed at by a model.
+
+1. Select the page in the page list. Press **Shift+F10** and choose **Revise this copy with AI**, or choose it from the **File** menu or the command palette. Scan prepares the visible working page, with its current rotation, as a PNG without metadata, OCR text, filename or descriptions.
+2. In the dialog, check **I confirm this is a non-sensitive picture**. Leave it unchecked and close the dialog for identity documents, financial, medical or legal paperwork, or anything showing another person's private details.
+3. Tab to **Requested change** and type the edit, for example `Remove the coffee stain in the lower right corner. Keep all the text.` Background or object removal works only as far as the service supports it.
+4. Choose **Review request**. The confirmation names the service, model, endpoint, the SHA-256 of the exact PNG and your instructions, and says that a billing-enabled API key is required. Charges are separate from any chat subscription. Choose **No** to stop; Scan says "Revision declined. Nothing was sent." Choose **Yes** to send one request. Scan does not retry.
+5. When the result arrives, focus moves to **Compare versions** and Scan announces that the AI candidate is selected. Use the arrow keys to switch between the page's working copy and **AI candidate**; each choice announces its name and pixel size. The candidate is generated by a model and may change more than you asked, including text. Compare it with the page before relying on it.
+6. Choose **Save candidate as a new PNG** to keep it as a new file, or press **Escape** to discard it. Closing the dialog while a request is running discards the result. Focus returns to the page list and Scan announces that the page is unchanged.
+
+The candidate is never added to the session. Your original scan, working copy, original OCR, edited text and any accessibility descriptions stay exactly as they were. Those descriptions describe the page, not the candidate: write fresh ones for a saved candidate before you share it. Rotation, Safe copy to share and the other exports keep working whether or not you use this command.
+
+The command is unavailable, and says why, for the sides of a two-sided sensitive card or any page marked sensitive, in Safe Mode, when AI is turned off in QUILL, or when QUILL has no OpenAI own key saved. It uses the provider and key you chose in QUILL's **Choose Your AI**; QUILL Scan stores no key of its own. If the page or its rotation changes while the picture is being prepared, Scan stops and asks you to choose the page again. Verification so far uses synthetic pictures and a mock service on Windows x64. Checks with JAWS, NVDA and Narrator, and a real request, remain pending.
 
 ## Batch Inbox: read a stack of local images
 

@@ -5,13 +5,17 @@ from pathlib import Path
 
 import wx
 
+from quill.apps.scan_alt_text import ScanAltText
+from quill.apps.scan_revise import ScanReviseMixin
 from quill.apps.scan_text_export import DocumentTextExport
 from quill.core.atomic_io import atomic_copy
 from quill.io.scanning.working_page import page_facts, working_image
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
-class ScanPageActions(DocumentTextExport):
+class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
+    """Page commands; alternative text and Revise this copy live in their own mixins."""
+
     def turn_page(self, action):
         page = self.current
         page.orient(action)
