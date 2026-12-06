@@ -36,6 +36,7 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
+from quill.core.audio.convert_channels import channel_filter as _channel_filter
 from quill.core.audio.convert_plan_guard import prior_output_root
 from quill.core.audio.convert_plan_guard import queue_from_paths as queue_from_paths
 from quill.core.audio.exact_optilab import ExactOptilab
@@ -583,17 +584,6 @@ def _resolved_channels(spec: ConversionSpec) -> Channels:
     ):
         return Channels.MONO
     return spec.channels
-
-
-def _channel_filter(channels: Channels) -> str:
-    """A channel-layout-safe -af fragment for a requested channel choice."""
-    if channels is Channels.MONO:
-        return "aformat=channel_layouts=mono"
-    if channels is Channels.LEFT:
-        return "pan=mono|c0=FL+FC"
-    if channels is Channels.RIGHT:
-        return "pan=mono|c0=FR+FC"
-    return ""  # KEEP / STEREO handled by -ac (or nothing)
 
 
 # --------------------------------------------------------------------------- #
