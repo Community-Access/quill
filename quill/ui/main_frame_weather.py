@@ -304,6 +304,10 @@ class WeatherMixin(
             return
 
         self._weather_monitor_locations = locations
+        # A new run's stamp: a poll still in flight from the previous run
+        # (a restart from Alert Choices) is dropped on return, not counted
+        # into this run's round (#3833).
+        self._weather_monitor_run = getattr(self, "_weather_monitor_run", 0) + 1
         self._weather_monitor_states = {loc.id: monitor.MonitorState() for loc in locations}
         self._weather_monitor_config = config
         self._weather_monitor_paused = False
@@ -345,9 +349,18 @@ class WeatherMixin(
 
         timer = getattr(self, "_weather_monitor_timer", None)
         if timer is not None:
+            # Stop *and* unbind (#3833): a restart (Alert Choices, a watch
+            # change) builds a new timer, and the old binding otherwise stays
+            # on the frame for the life of the app, one more per restart.
             try:
                 timer.Stop()
             except Exception:  # noqa: BLE001 - stopping a dead timer must not raise
+                pass
+            try:
+                self.frame.Unbind(
+                    self._wx.EVT_TIMER, handler=self._on_weather_monitor_timer, source=timer
+                )
+            except Exception:  # noqa: BLE001 - a frame already gone has nothing bound
                 pass
         was_active = timer is not None
         self._weather_monitor_timer = None

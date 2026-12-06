@@ -17,6 +17,7 @@ Safe-Mode-gated.
 
 from __future__ import annotations
 
+import math
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -115,6 +116,24 @@ def degrees_to_compass(degrees: float | None) -> str:
 # -- pure parsers -------------------------------------------------------------
 
 
+def _opt_int(value: object) -> int | None:
+    """A whole number from a reply field, or None when it is null, missing or
+    not a finite number. One odd field must never blank the whole forecast
+    (#2767): the field is left out and the rest of the reply still reads."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return round(number) if math.isfinite(number) else None
+
+
+def _text(value: object, default: str = "") -> str:
+    """A text field, with null read as *default* rather than the word "None"."""
+    return default if value is None else str(value)
+
+
 def point_from_json(data: object) -> PointMetadata:
     if not isinstance(data, dict):
         raise WeatherError("The weather service returned no location metadata.")
@@ -125,8 +144,8 @@ def point_from_json(data: object) -> PointMetadata:
     try:
         return PointMetadata(
             office=str(props.get("gridId", "")),
-            grid_x=int(props.get("gridX", 0)),
-            grid_y=int(props.get("gridY", 0)),
+            grid_x=_opt_int(props.get("gridX")) or 0,
+            grid_y=_opt_int(props.get("gridY")) or 0,
             forecast_url=str(props.get("forecast", "")),
             hourly_forecast_url=str(props.get("forecastHourly", "")),
             observation_stations_url=str(props.get("observationStations", "")),
@@ -151,12 +170,12 @@ def periods_from_json(data: object, *, limit: int = 14) -> list[ForecastPeriod]:
         periods.append(
             ForecastPeriod(
                 name=str(item["name"]),
-                temperature=int(item.get("temperature", 0)),
-                temperature_unit=str(item.get("temperatureUnit", "F")),
-                short_forecast=str(item.get("shortForecast", "")),
-                detailed_forecast=str(item.get("detailedForecast", "")),
-                wind_speed=str(item.get("windSpeed", "")),
-                wind_direction=str(item.get("windDirection", "")),
+                temperature=_opt_int(item.get("temperature")),
+                temperature_unit=_text(item.get("temperatureUnit"), "F"),
+                short_forecast=_text(item.get("shortForecast")),
+                detailed_forecast=_text(item.get("detailedForecast")),
+                wind_speed=_text(item.get("windSpeed")),
+                wind_direction=_text(item.get("windDirection")),
                 precipitation_percent=int(precip) if isinstance(precip, (int, float)) else None,
                 is_daytime=bool(item.get("isDaytime", True)),
             )
@@ -194,12 +213,12 @@ def hourly_from_json(data: object, *, limit: int = 24) -> list[HourlyPeriod]:
         hours.append(
             HourlyPeriod(
                 time=_friendly_hour(item.get("startTime")),
-                temperature=int(item.get("temperature", 0)),
-                temperature_unit=str(item.get("temperatureUnit", "F")),
-                short_forecast=str(item.get("shortForecast", "")),
+                temperature=_opt_int(item.get("temperature")),
+                temperature_unit=_text(item.get("temperatureUnit"), "F"),
+                short_forecast=_text(item.get("shortForecast")),
                 precipitation_percent=int(precip) if isinstance(precip, (int, float)) else None,
-                wind_speed=str(item.get("windSpeed", "")),
-                wind_direction=str(item.get("windDirection", "")),
+                wind_speed=_text(item.get("windSpeed")),
+                wind_direction=_text(item.get("windDirection")),
                 is_daytime=bool(item.get("isDaytime", True)),
                 start=str(item.get("startTime") or ""),
             )
@@ -251,7 +270,7 @@ def observation_from_json(data: object) -> CurrentConditions:
     vis_m, _ = _value_and_unit(props.get("visibility"))
 
     return CurrentConditions(
-        text_description=str(props.get("textDescription", "")),
+        text_description=_text(props.get("textDescription")),
         temperature_c=temp_c,
         temperature_f=temp_f,
         feels_like_f=c_to_f(feel_c),
@@ -263,7 +282,7 @@ def observation_from_json(data: object) -> CurrentConditions:
         pressure_inhg=round(pressure_pa / 3386.389, 2) if pressure_pa else None,
         visibility_mi=round(vis_m / 1609.344, 1) if vis_m else None,
         station_id=str(props.get("station", "")).rsplit("/", 1)[-1],
-        observed_at=str(props.get("timestamp", "")),
+        observed_at=_text(props.get("timestamp")),
     )
 
 

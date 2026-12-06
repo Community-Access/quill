@@ -45,6 +45,8 @@ def _spell_out(text: str) -> str:
 
 def _temp_words(period: Any) -> str:
     scale = "Fahrenheit" if period.temperature_unit == "F" else "Celsius"
+    if period.temperature is None:  # the service sent none: say so, keep the rest
+        return "temperature unknown"
     return f"{period.temperature} degrees {scale}"
 
 

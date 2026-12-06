@@ -141,10 +141,10 @@ def _forecast_high_c(report: WeatherReport | None) -> float | None:
     if report.daily and report.daily[0].high_temp is not None:
         high, unit = float(report.daily[0].high_temp), report.daily[0].temperature_unit
     else:
-        day = next((p for p in report.periods if p.is_daytime), None)
+        day = next((p for p in report.periods if p.is_daytime and p.temperature is not None), None)
         if day is None:
             return None
-        high, unit = float(day.temperature), day.temperature_unit
+        high, unit = float(day.temperature or 0), day.temperature_unit
     return (high - 32) * 5 / 9 if unit == "F" else high
 
 

@@ -102,7 +102,7 @@ class ForecastPeriod:
     """One named NWS forecast period ("This Afternoon", "Tonight", ...)."""
 
     name: str
-    temperature: int
+    temperature: int | None  # None: the service sent no usable figure
     temperature_unit: str
     short_forecast: str
     detailed_forecast: str = ""
@@ -159,7 +159,7 @@ class HourlyPeriod:
     """One hour of the NWS hourly forecast (its forecastHourly product)."""
 
     time: str  # friendly local time, e.g. "3 PM"
-    temperature: int
+    temperature: int | None  # None: the service sent no usable figure
     temperature_unit: str  # "F" or "C"
     short_forecast: str
     precipitation_percent: int | None = None
@@ -173,7 +173,12 @@ class HourlyPeriod:
     def line(self) -> str:
         """A self-contained, fully spoken one-line summary for the hour."""
         scale = "Fahrenheit" if self.temperature_unit == "F" else "Celsius"
-        parts = [f"{self.time}: {self.temperature} degrees {scale}, {self.short_forecast}."]
+        temp = (
+            "temperature unknown"
+            if self.temperature is None
+            else (f"{self.temperature} degrees {scale}")
+        )
+        parts = [f"{self.time}: {temp}, {self.short_forecast}."]
         if self.precipitation_percent not in (None, 0):
             parts.append(f"{self.precipitation_percent} percent chance of precipitation.")
         return " ".join(parts)

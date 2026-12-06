@@ -38,6 +38,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   contradicts it. Elsewhere, and before a station's record began, the years are
   ERA5 reanalysis, and the summary says which source each figure came from.
 
+### Alerts on battery, a forecast that does not blank, failures said
+
+- The background alert check now runs on battery. It was registered with
+  Task Scheduler's defaults, which skip a task on battery and stop it when the
+  charger is pulled, so a laptop on battery heard no alerts. It is now
+  registered to run on battery, keep running on battery, and catch up a missed
+  check; a check set up by an earlier version is updated the next time Quill
+  Weather starts.
+- One empty field in a National Weather Service reply no longer blanks the
+  whole forecast. The period with no temperature says "temperature unknown"
+  and the rest of the forecast is read as before.
+- Turning alert monitoring off and on (or changing which places are watched)
+  no longer leaves the old timer behind, and a check still under way from
+  before the change is no longer counted in the new one.
+- Quick Weather, Listen to NOAA Weather Radio and Update NOAA Weather Radio
+  Directory always answer: after "Getting..." you hear the result or why it
+  could not be had, never silence.
+- Weather data is fetched over HTTPS only, every step of the way: a server
+  redirecting to plain HTTP is refused.
+
 ### A compact report for braille displays
 
 - **View > Compact Report** (Ctrl+Shift+K), also **Report style** in Settings,
