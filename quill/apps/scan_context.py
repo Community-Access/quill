@@ -22,6 +22,7 @@ PAGE = (
     "image",
     "working",
     "share",
+    "revise",
     "scribe_page",
 )
 SCANNER = ("details", "refresh", "default", "clear_default", "scan", "raw", "cancel")
