@@ -413,6 +413,16 @@ def test_a_reconnect_mid_recording_does_not_splice_a_second_advert(
         time.sleep(0.02)
     assert len(launched) == 2, "a dropped stream (ffmpeg exit 0) must reconnect"
     assert reconnects == [(1, 2)]
+    # Launching the second ffmpeg is not the end of the hand-off: the
+    # continuation only registers as a live job afterwards. A Stop before that
+    # cancels part 2 (correctly), leaving one part and nothing to join, so wait
+    # until part 2 is really recording -- on a slow CI runner this gap is real.
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and not any(
+        job.process is launched[1] for job in list(recorder._jobs.values())
+    ):
+        time.sleep(0.02)
+    assert any(job.process is launched[1] for job in list(recorder._jobs.values()))
     recorder.stop()
     deadline = time.monotonic() + 10
     while not joined and time.monotonic() < deadline:

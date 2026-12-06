@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Event
 
-from pypdf import PdfReader, PdfWriter
+from pypdf import PdfReader, PdfWriter  # type: ignore[import-not-found,unused-ignore]
 
 from quill.io.picture_clean_copy import publish_new_file
 from quill.io.scanning.recognition import Preferences, searchable_page

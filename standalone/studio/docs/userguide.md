@@ -745,7 +745,7 @@ Choose an absolute save folder and a delay, then activate **Start capture**. For
 
 **Screenshot active window now** and **Screenshot full desktop now** are immediate actions. **Repeat last selected target** uses the target, folder and delay you chose in Capture screen. It asks you to choose a target first when none has been selected this session.
 
-Screenshots are saved as uniquely named PNG files, with a JSON verification report and readable Markdown report. File decoding, dimensions and the file hash are objective checks. They do not prove that the intended content is visible or private. Protected content can still be blank. **Screenshot Inspector** opens the latest screenshot; **Open saved screenshot** opens a saved PNG for review.
+Screenshots are saved as uniquely named PNG files, with a JSON verification report and readable Markdown report. File decoding, dimensions and the file hash are objective checks. They do not prove that the intended content is visible or private. Protected content can still be blank. **Screenshot Inspector** opens the latest screenshot; **Open picture in Inspector** opens a supported still picture.
 
 ### Guided regions: no pixel calculations required
 
@@ -768,7 +768,7 @@ These shortcuts operate inside Studio. System-wide screenshot keys are separate,
 | Action | Default in-app shortcut |
 |---|---|
 | Capture screen: choose source and delay | Ctrl+Alt+Shift+S |
-| Open saved screenshot | Ctrl+Alt+Shift+O |
+| Open picture in Inspector | Ctrl+Alt+Shift+O |
 | Screenshot Inspector | Ctrl+Alt+Shift+I |
 | Cancel pending capture | Ctrl+Alt+Shift+X |
 | Screenshot active window now | Ctrl+Alt+Shift+F5 |
@@ -1284,7 +1284,7 @@ The interface's inputs then appear under **Microphone device** in Record a demon
 
 **Capture > New picture with AI...** (Ctrl+Alt+Shift+J) makes a picture from your description, such as a cover for a podcast or the picture for a YouTube video. You describe it in words and change it in words; you never have to see it.
 
-It uses the AI provider you set up in **AI > Accounts and Usage > Set Up AI**, when that provider makes pictures: OpenAI or Google Gemini. Other providers are told plainly that they cannot.
+Choose a supported image provider under **My own key** and configure a billing-enabled API key. Local picture review is available without an account.
 
 ### Making the first picture
 
@@ -1292,13 +1292,11 @@ It uses the AI provider you set up in **AI > Accounts and Usage > Set Up AI**, w
 2. Choose **Shape**: wide for a YouTube video (16 by 9), square for a cover or social post, or tall for Shorts or a phone (9 by 16).
 3. Press **Make the picture**. Studio asks first, naming the provider, model and address the description goes to, and that charges may apply.
 
-The picture is saved in a "QUILL Studio Pictures" folder beside your recordings folder. Then your vision model looks at it separately and describes it: subject, layout, colours, any text exactly as written, and anything odd. You hear that description, not the generator's claim about what it drew, so a misspelt title or an extra hand is reported to you.
+Studio saves the picture in **QUILL Studio Pictures** beside your recordings folder. Choose **Inspect selected version** to read text locally or approve a separate question about the result.
 
-### Changing it
+### Making another version
 
-Type only the change, such as "make the background darker" or "add the title QUILL Talk at the top in large white letters", and press **Make the change**. Every earlier request is kept, so the change is applied to the picture you have rather than starting again.
-
-Every version stays in **Versions**; choose one to hear its description again in **Description of the chosen version**. **Make a video with this picture...** opens the YouTube video window with that picture. **Open folder** opens the pictures folder. A text file beside each picture holds what you asked for and its description.
+Add instructions such as “make the background darker” and press **Make another from text**. The generator receives the accumulated text. Choose **Compare with first version** to measure pixel changes locally, or **Inspect selected version > Edit a copy** to edit the selected pixels. **Make a video with this picture** uses that specific version.
 
 ### Privacy and cost
 
@@ -1308,7 +1306,7 @@ Your description is sent to the provider you approved; nothing is sent until you
 
 1. Describe: "A square podcast cover. A vintage microphone in warm gold light on a deep blue background. The words QUILL Talk in large white letters across the top."
 2. Shape: Square. Make the picture.
-3. Listen to the description. If it says the words read "QUIL Talk", type "the title must read QUILL Talk, spelled Q U I L L" and make the change.
+3. Choose Inspect selected version and review the result. If it says the words read "QUIL Talk", type "the title must read QUILL Talk, spelled Q U I L L" and make the change.
 4. When the description matches what you want, choose **Make a video with this picture...** to pair it with your episode.
 
 ## Make a YouTube video from a picture and sound (unreleased)
@@ -1485,3 +1483,14 @@ If the connection is too slow for the quality, listeners fall behind first. Stud
 - **The stream keeps dropping.** Choose a lower quality. The check warns when a quality needs more than about 70 percent of your measured upload speed.
 - **The password is not remembered.** Windows Credential Manager may be unavailable; enter it each time.
 
+## Inspect and describe a still picture (development build)
+
+Open **Capture > Open picture in Inspector** from the keyboard or command palette. Choose a single-frame PNG, JPEG, BMP, WebP or TIFF. Under **Advanced**, review the filename, origin, dimensions and fingerprint. **Read text locally** uses local OCR. Treat OCR and AI answers as observations. To inspect a crop or flattened redaction, use **Edit a copy**, export the result and open that file in Inspector.
+
+In Picture Maker, arrow through **Versions**, then Tab to **Inspect selected version** or **Compare with first version**. The comparison measures pixel changes locally. **Make another from text** uses the accumulated instructions. For a source-guided edit, select the original or a version, type the edit instructions, and activate **Revise this copy**. From Inspector, **Revise this copy** opens Picture Maker with the current still selected. Review the provider, model, endpoint, image fingerprints, exact instructions and separate API billing before approving. Cancellation keeps the source local. A supported connection returns a new version, with its source identified in the version description. An unsupported connection explains the limitation.
+
+Choose **Suggest alt text**. Short is selected initially. Choose a purpose, enter optional nearby context, then choose Concise, Short, Medium or Long / extended description. Type in **Reviewed text** or approve one image request for all four draft lengths. Switch the length to read each result. Select and copy the words you want with Ctrl+A and Ctrl+C. Reviewed text stays with this picture during the session. A decorative picture may use empty text. A long description can be kept separately. Use **Save reviewed text as** to create a local text file, or paste into your destination explicitly.
+
+Local work needs no key. Optional image questions and suggestions require a supported image-capable provider under **My own key** and a billing-enabled API key. API charges are separate from a chat subscription. Review the named provider, endpoint, picture and instructions before approving. Cancel to keep everything local.
+
+**Capture > Review temporary desktop screenshot** opens Inspector before you decide whether to keep, retake or discard. **Capture > Inspect a video frame** asks for a video and time in seconds and opens the resulting still. In a contact sheet prepared this session, **Open cited frame** lists numbered times and opens the chosen frame at full resolution. F1 provides contextual help.

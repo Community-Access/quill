@@ -71,7 +71,7 @@ class Matrix(unittest.TestCase):
                 patch("quill.apps.scan_scribe.show_message_box", return_value=wx.YES) as consent,
                 patch.object(f, "_scribe") as shared,
             ):
-                shared.return_value.convert_files.return_value=[]
+                shared.return_value.convert_files.return_value = []
                 f.ProcessCommand(f.commands["scribe_file"].GetId())
                 self.assertIn(ordinary.name, consent.call_args.args[0])
                 shared.return_value.convert_files.assert_called_once_with([ordinary])
