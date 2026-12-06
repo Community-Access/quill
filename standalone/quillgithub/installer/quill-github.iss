@@ -67,3 +67,5 @@ Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 [INI]
 Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#AppVersion}"
 Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version_build"; String: "{#AppVersion}+{#AppBuild}"
+
+#include "..\..\..\installer\license-radio-group.isi"

@@ -14010,8 +14010,10 @@ class MainFrame(
         wx = self._wx
         msg = (
             "QUILL Braille Pack is not installed.\n\n"
-            "The Braille Pack adds braille translation, BRF/BRL file export, "
-            "and braille display support. It is a quick on-demand download.\n\n"
+            "The Braille Pack adds Grade 1 and Grade 2 braille translation and "
+            "BRF/BRL file export. It is a quick on-demand download.\n\n"
+            "You do not need it to use a braille display: your screen reader already "
+            "shows QUILL on your display, in computer or contracted braille.\n\n"
             "Choose 'Set Up Braille' to open Download Optional Components with the "
             "Braille Pack ready to fetch. Choose 'Not Now' to skip; you can add it "
             "any time from Help > Download Optional Components. Choose 'Disable "
