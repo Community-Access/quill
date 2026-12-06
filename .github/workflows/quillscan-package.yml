@@ -70,6 +70,8 @@ jobs:
           $installed = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Tesseract-OCR" -ErrorAction Stop
           $env:SCAN_TEST_ENGINE = Join-Path $installed.Path "tesseract.exe"
           if (-not (Test-Path -LiteralPath $env:SCAN_TEST_ENGINE)) { throw "Registered Tesseract executable missing" }
+          & $python -m standalone.quillscan.tests.regions_smoke
+          if ($LASTEXITCODE) { throw "Local card region smoke failed" }
           & $python -m standalone.quillscan.tests.sensitive_routes_smoke
           if ($LASTEXITCODE) { throw "Sensitive Scribe route matrix failed" }
           & $python -m standalone.quillscan.tests.pair_smoke
