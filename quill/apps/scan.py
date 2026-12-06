@@ -117,6 +117,7 @@ class ScanWindow(
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("share", "Safe copy to share...", self.share_page),
+                    *self.alt_text_commands(),
                     (
                         "document_text",
                         "Export corrected document text...",
@@ -235,6 +236,7 @@ class ScanWindow(
             **self.inbox_states(),
             "feeder": not self.busy,
             **self.book_states(selected),
+            **self.alt_text_states(),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
             "copy_text": bool(self.editor.GetLastPosition()),
