@@ -44,6 +44,8 @@ Open the Scan menu or command palette for **Add local images to Batch Inbox**, *
 
 - **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Save retained pages after the operation finishes.
 
+Choose **Scan > Move current page to position**, select its final page number with the arrows and press Enter. Escape cancels. **Undo page move** reverses the most recent move; up to 64 moves can be undone in the open document. The acquired image, OCR, edits and selection travel with their page. Save the session to keep the order. Reopening starts a new undo history.
+
 ## Windows notification area
 
 Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL Scan among the notification icons. Press the Applications key or Shift+F10 and choose **Open QUILL Scan** to return. **View > System tray preferences** controls minimize and launch behavior independently.
