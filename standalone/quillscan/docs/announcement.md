@@ -1,6 +1,6 @@
 # The Twelve Days of QUILLScanmas: Santa’s letters
 
-*A development announcement from QUILLbert, QUILLBee and the North Pole crew. Draft for review.*
+*An announcement of QUILL Scan 1.0 from QUILLbert, QUILLBee and the North Pole crew. Draft for review.*
 
 Santa’s vision is not what it used to be. The cookies are still easy to find, and the sleigh is doing wonderfully, but the letters from boys and girls have become a little hard to read.
 
@@ -12,36 +12,34 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 ## The twelve days of QUILLScanmas
 
-**On the first day**, F4 refreshed the flatbed list. Santa chose the workshop scanner, laid down one letter and pressed F5 to scan and read it.
+**On the first day**, F4 refreshed the flatbed list. Santa chose the workshop scanner, made it his default, laid down one letter and pressed F5 to scan and read it. Ctrl+E took him straight to the words.
 
-**On the second day**, Santa kept two treasures. **Save original page image** kept the picture. Ctrl+S saved the words as he had corrected them. The difference mattered to the child who had asked for a *kitten*.
+**On the second day**, Santa corrected a *kitten* that had been read as a *mitten*. The **Edit** menu had Undo, Redo, Cut, Copy, Paste, Delete and Select All on the keys his fingers already knew. Ctrl+F found “pony” in every letter at once, and F3 and Shift+F3 walked through the matches, saying the page and position of each.
 
-**On the third day**, the elbows at the breakfast table voted for more room. Santa left the mouse by the marmalade, used Ctrl+E to reach the editor, and selected a troublesome word with Shift and the arrow keys.
+**On the third day**, a letter arrived upside down. QUILLBee chose **Check this page**, then **Rotate working copy 180 degrees**, then **Recognize current page**. Santa read the retry before deciding whether to replace his own corrections. The original stayed exactly as the child had drawn it, including a snowman who stood on his head on purpose.
 
-**On the fourth day**, a letter arrived upside down. QUILLBee picked **Rotate working copy 180 degrees**. The original stayed exactly as the child had drawn it, including a snowman who stood on his head on purpose.
+**On the fourth day**, QUILLbert opened **Scan > OCR settings**. Windows OCR read at the desk. RapidOCR came in the box and needed no graphics card. Tesseract handled a letter in another language. For one stubborn page, **Compare OCR models on this page** let two models read it side by side, and Santa chose which reading to keep. Every one of them read the page in the workshop and sent it nowhere.
 
-**On the fifth day**, Santa chose **Recognize current page**. He read the retry before choosing whether to replace his edited text. “A mitten,” he decided this time. “Definitely a mitten.”
+**On the fifth day**, three thousand letters arrived before breakfast. F8 scanned a bound wish book page after page, and Scan said when each page was stored and safe to turn. **Scan from feeder** took a loose stack, one side or both. The **Batch Inbox** read pictures the post elves had already taken, while Santa kept reading.
 
-**On the sixth day**, Windows OCR read at the desk. For a letter in another language, QUILLbert showed Santa the optional local Tesseract engine and its language data. Santa could choose it without buying a graphics card.
+**On the sixth day**, an elf dropped the stack. Santa moved pages back into order, inserted the one found under the sleigh and removed a grocery list, with undo for each step. Ctrl+Shift+S put every page, picture and correction into one scan session, and Ctrl+O brought them back after supper. When a reindeer tripped over the power cord, the next launch offered to restore the unsaved pages.
 
-**On the seventh day**, a snow-covered post elf delivered a drawing without a single word. Shift+F5 kept the page as an image. Even a very clever reader needn’t find a sentence in a picture of a turnip.
+**On the seventh day**, Santa kept his treasures. Ctrl+S saved one letter's corrected words. **Save original page image** kept the picture. **Export corrected document text** gathered every letter into one file, **Export searchable PDF** made a book of them, and **Save all pages and text** packed everything into one ZIP for the archive elf.
 
-**On the eighth day**, the elves wanted to share the drawing. **Safe copy to share** let Santa cover the return address and review the resulting picture. He checked the margins for a second address before saving the new copy.
+**On the eighth day**, the elves wanted to share a drawing of a turnip. **Alternative text for page image** let Santa describe it at four lengths. **Safe copy to share** covered the return address with a black rectangle, removed the hidden details from the file and carried the description Santa had approved.
 
-**On the ninth day**, an elf needed a document in another format. **Scribe for Documents** named the selected file and the online service before conversion. Santa could cancel and carry on reading locally.
+**On the ninth day**, Mrs. Claus renewed her sleigh licence. Santa scanned the front and the back, paired them as one sensitive card, and checked the crop and the mask before exporting the pair. Scan kept both sides in the workshop: no online command would take them.
 
-**On the tenth day**, the elves misplaced the instructions under a tray of gingerbread. F1 explained the focused control. F9 opened the status report. The gingerbread took a little longer.
+**On the tenth day**, some jobs needed help from outside, and each one asked first. **Scribe for Documents** named the file and the service before converting it. **Try online OCR** and **Revise this copy with AI** showed Santa the exact picture and waited for his yes. He could say no and carry on reading locally.
 
-**On the eleventh day**, Ctrl+Shift+S put the pages, their working orientations and Santa’s corrections into one scan session. After supper, Ctrl+O brought them back.
+**On the eleventh day**, Santa opened the **AI** menu, the same one as in the rest of QuillVille. Ctrl+6 asked about the words of a letter. Ctrl+F5, **Ask About This Page**, asked what a wax seal showed. **Compare OCR Results with AI** explained where two models disagreed, sending only their text and never the picture. Each said who would receive what, and No was always the default.
 
-**On the twelfth day**, Santa tucked the paper letters into their envelopes. QUILLBee put the [keyboard reference](keyboard-reference.html) beside the [user guide](userguide.html), where the next elf on duty could find them.
+**On the twelfth day**, the elves misplaced the instructions under a tray of gingerbread. F1 explained the focused control. F9 gave the status report, Shift+F12 repeated the last message, F6 reached the status items and Shift+F10 opened the menu for whatever had focus. QUILLBee put the [keyboard reference](keyboard-reference.html) beside the [user guide](userguide.html), where the next elf on duty could find them, and tucked Scan into the notification area for the night.
 
 From the whole QUILL workshop: happy QUILLScanmas, readable letters and safe travels to Santa, QUILLbert, QUILLBee and the whole North Pole crew.
 
-The workshop is describing the Windows x64 development build. Physical scanner, screen-reader and release qualification are still open.
+## What the workshop has and has not tried
+
+QUILL Scan 1.0.0 is for Windows x64. The elves have tested it with stand-in scanners, made-up pages and stand-in online services, and the installer has been installed, started and removed on a build machine. Nobody has yet tried it with a physical scanner, with JAWS, NVDA or Narrator, or with a real online request. The release notes list these plainly.
 
 This is a review draft. It has not been published.
-
-The Batch Inbox development workflow adds local PNG/JPEG pages and recognizes selected or all waiting and failed pages. Readers can keep editing while recognition runs and inspect page-specific evidence afterward. Issue [#4040](https://github.com/Community-Access/quill/issues/4040) tracks subsequent book, feeder, assembly and searchable PDF work. Manual scanner and assistive-technology verification remains pending.
-
-The Book workflow adds named Read, Archive and Book flatbed presets, F8 next-page capture and a spoken cue after the image is stored. Ctrl+F searches corrected text across pages. Physical scanner and live screen-reader checks remain pending.
