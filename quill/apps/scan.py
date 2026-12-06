@@ -80,9 +80,11 @@ class ScanWindow(
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
-            "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
+            "Sensitive sides stay local. Current-page Scribe is unavailable. "
+            "Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
             "Open Batch Inbox page review for OCR states. Ctrl+F searches all page editors."
-            " File > Safe copy to share reviews redactions and optional accessibility text."
+            " File > Export searchable PDF uses fresh local OCR."
+            " Safe copy to share reviews redactions."
         )
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
@@ -116,6 +118,12 @@ class ScanWindow(
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("share", "Safe copy to share...", self.share_page),
+                    (
+                        "document_text",
+                        "Export corrected document text...",
+                        self.export_document_text,
+                    ),
+                    ("pdf", "Export searchable &PDF...", self.export_pdf),
                     ("working", "Save &working image copy...", self.export_working),
                     *self.scribe_file_commands(),
                     ("exit", "E&xit", self.Close),
@@ -234,6 +242,8 @@ class ScanWindow(
             "clear_default": bool(self.preferred) and not self.busy,
             "refresh": not self.busy,
             "open": not self.busy,
+            "document_text": bool(self.pages) and not self.busy,
+            "pdf": bool(self.pages) and not self.busy,
             "scribe_page": self.current_page_scribe_allowed() and not self.busy,
             "scribe_file": not self.busy,
             "scribe_jobs": self.scribe_jobs_started,
@@ -512,7 +522,7 @@ class ScanWindow(
                 self.storage = staged
                 self.move_history = ()
                 self.current = None
-                self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+                self.page_list.SetItems([p.label(i) for i, p in enumerate(self.pages, 1)])
                 self.select_page(selected)
                 old_storage.cleanup()
             self.unsaved = False

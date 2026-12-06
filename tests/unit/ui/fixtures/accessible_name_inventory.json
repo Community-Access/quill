@@ -108,6 +108,7 @@
   "quill/apps/scan_ocr_settings.py::ScanPreferencesDialog.__init__::wx.TextCtrl#2": "modal-hook",
   "quill/apps/scan_ocr_settings.py::ScanPreferencesDialog.__init__::wx.TextCtrl#3": "modal-hook",
   "quill/apps/scan_page_actions.py::ScanPageActions.share_page.reviewed::wx.TextCtrl": "named",
+  "quill/apps/scan_regions.py::edit_region::wx.SpinCtrl": "named",
   "quill/apps/studio_library_window.py::ensure_library_window::wx.TreeCtrl": "named",
   "quill/apps/transcribe.py::QuillTranscribeFrame._build_main_panel::wx.TextCtrl": "named",
   "quill/apps/transcribe.py::QuillTranscribeFrame._build_main_panel::wx.TextCtrl#2": "named",
