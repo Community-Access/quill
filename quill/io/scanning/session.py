@@ -23,6 +23,8 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
     rows = [
         {
             "id": p.page_id,
+            "pair": p.pair_id,
+            "side": p.side,
             "replacement": p.replacement is not None,
             "original": p.original,
             "corrected": p.corrected,
@@ -119,7 +121,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
         if len(members) != len(rows) + 1 + sum(bool(r.get("replacement")) for r in rows):
             raise ValueError("Invalid archive member count")
         ids: set[str] = set()
-        pages = []
+        pages: list[ScanPage] = []
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
                 raise ValueError("Invalid page")
@@ -146,6 +148,14 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or page_id in ids
             ):
                 raise ValueError("Invalid or duplicate page ID")
+            pair, side = row.get("pair", ""), row.get("side", "")
+            if (pair, side) != ("", "") and (
+                not isinstance(pair, str)
+                or not re.fullmatch(r"[0-9a-f]{32}", pair)
+                or side not in ("Front", "Back")
+                or any(p.pair_id == pair and p.side == side for p in pages)
+            ):
+                raise ValueError("Invalid sensitive side metadata")
             ids.add(page_id)
             turns, history = row.get("turns", 0), row.get("history", [])
             candidate = row.get("candidate")
@@ -191,6 +201,8 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     import_evidence=row.get("import_evidence", ""),
                     page_id=page_id,
                     replacement=replacement,
+                    pair_id=pair,
+                    side=side,
                 )
             )
         return pages, current

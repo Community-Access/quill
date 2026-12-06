@@ -23,6 +23,7 @@ def stage(output: Path) -> None:
             "pneuma-pagescan",
             "wxpython",
             "pillow",
+            "pypdf",
             "pyinstaller",
             "prismatoid",
             "truststore",
