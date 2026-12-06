@@ -307,6 +307,15 @@ outside this slice.</p>
 flatten chosen redactions, review the rendered picture and explicitly
 embed short or extended accessibility text in a new file. Physical
 scanner and live screen-reader verification remain pending.</p></li>
+<li><p>Added recovery of an interrupted session. While work is unsaved,
+Scan keeps one private, atomically replaced copy in your Windows profile
+and removes it on save, discard or normal close. After a crash or power
+cut the next launch asks whether to restore it, delete it or decide
+later; File &gt; Recover interrupted session asks again. Damaged copies
+are refused whole, at most three are kept for two weeks, and File &gt;
+Recovery checkpoints turns the copy off for sensitive work. Tested with
+fictional pages, including ending the process during a scan and during a
+checkpoint; live screen-reader checks remain pending.</p></li>
 <li><p>Added optional tray minimize and start-hidden preferences, a
 native Scan command menu, focus restoration and a visible-window
 fallback. The two options are off by default.</p></li>

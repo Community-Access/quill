@@ -7,6 +7,7 @@
 - Added a standalone native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
 - Added Set as default scanner for the selected USB or LAN flatbed. Refresh and restart restore its device and source identifiers. If unavailable, selection stays empty until you choose another scanner or reconnect.
 - Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.
+- Added recovery of an interrupted session. While work is unsaved, Scan keeps one private, atomically replaced copy in your Windows profile and removes it on save, discard or normal close. After a crash or power cut the next launch asks whether to restore it, delete it or decide later; File > Recover interrupted session asks again. Damaged copies are refused whole, at most three are kept for two weeks, and File > Recovery checkpoints turns the copy off for sensitive work. Tested with fictional pages, including ending the process during a scan and during a checkpoint; live screen-reader checks remain pending.
 - Added atomic save/open for .qscan sessions, including the original and corrected text, images, page order and selection.
 - Added selected-page PNG and UTF-8 text exports, accessible command search, contextual help and a keyboard-queryable status report.
 - Added PageScan project and license credits, Windows x64 dependency qualification and development packaging work.

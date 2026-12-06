@@ -258,6 +258,15 @@ reconnect.</p></li>
 <li><p>Added an editable main-window text field. Each page keeps the
 original image, original OCR and current edits. Switching pages
 preserves the selection.</p></li>
+<li><p>Added recovery of an interrupted session. While work is unsaved,
+Scan keeps one private, atomically replaced copy in your Windows profile
+and removes it on save, discard or normal close. After a crash or power
+cut the next launch asks whether to restore it, delete it or decide
+later; File &gt; Recover interrupted session asks again. Damaged copies
+are refused whole, at most three are kept for two weeks, and File &gt;
+Recovery checkpoints turns the copy off for sensitive work. Tested with
+fictional pages, including ending the process during a scan and during a
+checkpoint; live screen-reader checks remain pending.</p></li>
 <li><p>Added atomic save/open for .qscan sessions, including the
 original and corrected text, images, page order and selection.</p></li>
 <li><p>Added selected-page PNG and UTF-8 text exports, accessible
