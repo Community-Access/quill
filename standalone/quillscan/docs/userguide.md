@@ -85,6 +85,26 @@ During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt
 
 When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Scan > Recognize current page** applies it to a page you already have.
 
+## Compare OCR models on one page
+
+When one model misreads a page, let two or more read it and choose between them. Select the page and choose **Scan > Compare OCR models on this page**. A list offers every model that is ready on this computer, all selected; press Space to clear the ones you do not want, then Enter. At least two must stay selected. If only one model is ready, Scan says so and names OCR settings as the place to set up another.
+
+Each model reads the page's working image, with its rotation, on this computer. Nothing is uploaded and your text is not changed while they run. Scan speaks each model's name as it starts, and Escape stops the comparison. A model that fails does not stop the others; its row gives the reason.
+
+The results open in a dialog. **OCR results** (Alt+O) has one row per model with its time, average confidence where the engine reports one, and the number of lines to review. **Details and recognized text** (Alt+T) holds the selected model's text, followed by its line differences from the first model that produced a result: lines starting with a minus sign are the first model's, lines starting with a plus sign are this one's. The sentence at the top of the dialog says whether the models agree.
+
+- **Copy Result** (Alt+C) copies the selected model's text.
+- **Use This Result** (Alt+U) replaces the page's OCR and text with the selected result. If you have corrected the page, Scan asks first, and No is the default answer.
+- **Close** or Escape changes nothing.
+
+The comparison stays with the page and is saved in the scan session, so it is still there after you reopen the session. Running a new comparison on the page replaces it.
+
+## Save all pages and text in one archive
+
+**File > Save all pages and text** writes one ZIP file holding, for every page in order: the original image, the replacement working image if the page has one, the original OCR, your corrected text, and the text from each model in the page's saved comparison. `all-pages-corrected.txt` joins the corrected text of every page, and `manifest.json` lists which file is which. File names inside the archive come from page numbers and model names only, never from your own file names.
+
+The archive is created on this computer and replaces an existing file only after it is complete, so a failed export leaves the earlier file as it was. If a page image is missing or the document is too large, Scan says which and writes nothing. Working rotation is not applied to the images; export a searchable PDF or a working image copy for the rotated picture.
+
 ## Use Tesseract for local CPU recognition
 
 Windows OCR is the default. To use Tesseract on Windows x64, choose **Scan > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
