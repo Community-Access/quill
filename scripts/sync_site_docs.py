@@ -157,7 +157,7 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     "quillscan": {
         "userguide": "userguide.html",
         "prd": "prd.html",
-        "release-notes": "release-notes-0.1.html",
+        "release-notes": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",
         "announcement": "announcement.html",
     },

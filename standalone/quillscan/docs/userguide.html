@@ -247,14 +247,12 @@
 <p>QUILL Scan turns paper on a flatbed into a page image and editable
 text. You can read with your usual screen reader or work visually. Each
 scan adds a page to the same window.</p>
-<p>This guide describes the development build. From a source checkout
-with QUILL’s wxPython dependencies installed, run
-<code>python -m standalone.quillscan.launcher</code> from the repository
-root. A Windows development installer, when supplied for testing,
-creates a QUILL Scan Start menu entry. The initial development build
-targets Windows x64. Its pinned PageScan dependency passed the native
-import checks. See the release notes for the separate application
-qualification gates.</p>
+<p>This guide describes QUILL Scan 1.0 for Windows x64. Run the
+installer and open <strong>QUILL Scan</strong> from the Start menu, or
+unpack the portable ZIP into a folder of your own and run
+<code>QuillScan.exe</code> there. The release notes say what has and has
+not yet been tested with real scanners, screen readers and online
+services.</p>
 <h2 id="connect-a-scanner">Connect a scanner</h2>
 <ol type="1">
 <li>Turn on the scanner. Connect its USB cable, or connect your computer
@@ -281,16 +279,15 @@ disappears, selection stays empty and the status asks you to refresh or
 choose another flatbed. Selecting another for one scan does not replace
 the saved default. To change the default, invoke Set as default scanner
 again.</p>
-<p>The development build uses a fixed grayscale, 300 DPI flatbed
-profile.</p>
+<p>Flatbed scans are grayscale at 300 DPI.</p>
 <h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
 keep a copy</h2>
 <ol type="1">
 <li>Put one sheet on the glass in the orientation marked on the
 scanner.</li>
 <li>Press <strong>F5</strong>. Acquisition captures the image.
-Recognition then uses the installed Windows OCR language. F9 reports the
-current stage.</li>
+Recognition then runs with the OCR model you chose; Windows OCR is the
+default. F9 reports the current stage.</li>
 <li>When the page is ready, press <strong>Ctrl+E</strong>. The
 recognized text is in a standard multiline editor in the main window.
 Read using arrow keys or your screen reader’s text-reading commands. Use
@@ -447,8 +444,8 @@ the device and wait for the current job to settle. Visually or
 physically check the scanner if safe, then retry.</li>
 <li><strong>Discovery unavailable.</strong> Check the build includes
 PageScan for the computer’s architecture and that the Windows Image
-Acquisition service is available. Use a corrected development package if
-a component is missing.</li>
+Acquisition service is available. Install QUILL Scan again if a
+component is missing.</li>
 <li><strong>OCR unavailable.</strong> Check Windows language and OCR
 components. The original page image can still be saved. On a computer
 without Windows OCR, image capture and text recognition have separate
@@ -459,19 +456,18 @@ an existing destination intact.</li>
 </ul>
 <h2 id="offline-use-credits-and-qualification">Offline use, credits and
 qualification</h2>
-<p>Recognition uses the local Windows OCR engine. A network scanner
-communicates on your local network. Project links in About open the
-browser on your request. Use local, access-controlled destinations for
-sensitive documents. Temporary-file cleanup does not guarantee secure
-erasure.</p>
+<p>Recognition runs on your computer with the OCR model you chose. A
+network scanner communicates on your local network. Project links in
+About open the browser on your request. Use local, access-controlled
+destinations for sensitive documents. Temporary-file cleanup does not
+guarantee secure erasure.</p>
 <p>Pneuma Solutions created PageScan, the MIT-licensed acquisition
 library. Help &gt; About credits PageScan and links to its project,
-license and third-party notices. Packaged builds include local notices.
-Physical USB and LAN testing, screen-reader and braille testing,
-feeder/duplex, recovery, additional exports and release qualification
-are tracked separately in the <a
-href="https://github.com/Community-Access/quill/issues/3990">product
-requirements</a>.</p>
+license and third-party notices. The installed copy includes the notices
+for every bundled component. Testing with physical scanners, screen
+readers and braille displays is recorded in the <a
+href="https://github.com/Community-Access/quill/issues/3990">QUILL Scan
+requirements issue</a>.</p>
 <h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
 <p>Open <strong>Scan &gt; OCR settings</strong>. The <strong>OCR
 models</strong> list names every engine QUILL Scan can use on this
@@ -641,9 +637,8 @@ retry result.</p>
 acquired PNG. <strong>Save working image copy</strong> exports the
 orientation you chose. To inspect it in another local application, open
 the saved copy there.</p>
-<p>Per-image alt text is tracked in <a
-href="https://github.com/Community-Access/quill/issues/4032">the
-alt-text follow-up</a>.</p>
+<p>To describe a page picture, see Write alternative text for a page
+image.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
 require no API key and upload nothing. None of them submits a picture
 question or an edit; the separate AI commands that can, each after its
@@ -661,7 +656,8 @@ recognized text. The <strong>Edit</strong> menu lists the editing
 commands with their keys:</p>
 <ul>
 <li><strong>Undo</strong> (Ctrl+Z) takes back the last change to the
-text. <strong>Redo</strong> (Ctrl+Y) puts it back.</li>
+text. <strong>Redo</strong> (Ctrl+Y) puts it back, and is available only
+straight after Undo: once you type again there is nothing to redo.</li>
 <li><strong>Cut</strong> (Ctrl+X), <strong>Copy</strong> (Ctrl+C) and
 <strong>Paste</strong> (Ctrl+V) use the Windows clipboard.</li>
 <li><strong>Delete</strong> (Del) removes the selection, or the next
@@ -810,16 +806,20 @@ metadata-free PNG of the working image at its current rotation.</li>
 picture’s SHA-256 fingerprint and the exact words that go with it. No is
 the default answer. Choose No and nothing leaves the computer.</li>
 <li>After Yes, one request is sent and the reply appears in
-<strong>Answer</strong> (Alt+N), where focus moves. Press Escape or
-choose <strong>Close</strong> when you are done.</li>
+<strong>Answer</strong> (Alt+N), where focus moves. If the request
+fails, Scan says why and returns you to the question. Press Escape or
+choose <strong>Close</strong> when you are done. If you close while a
+request is out, Scan says that it was already sent and its answer is
+discarded.</li>
 </ol>
 <p>It works exactly as alternative text suggestions do: it needs a
 picture-capable model under <strong>My own key</strong> with a
 billing-enabled API key, chosen in <strong>Choose Your AI</strong>, and
 charges are separate from a chat subscription. The answer is not saved,
-and the page, its OCR and its text are not changed. The command refuses,
-and says why, for either side of a sensitive card, in Safe Mode and when
-AI is turned off. If the page or its rotation changes while the picture
+and the page, its OCR and its text are not changed. The command refuses
+before you type anything, and says why, for either side of a sensitive
+card, in Safe Mode, when AI is turned off and when no picture-capable
+own key is set up. If the page or its rotation changes while the picture
 is prepared, Scan asks you to choose the command again.</p>
 <h3 id="compare-ocr-results-with-ai">Compare OCR Results with AI</h3>
 <p>After <strong>Scan &gt; Compare OCR models on this page</strong>,
@@ -967,15 +967,15 @@ restore it or save the new settings to the preset. Save the resulting
 pages with <strong>Ctrl+Shift+S</strong>.</li>
 </ol>
 <h2 id="find-text-across-pages">Find text across pages</h2>
-<p>After the current operation finishes, press <strong>Ctrl+F</strong>.
-Type a literal word or phrase (up to 256 characters) and press Enter.
-Search uses each page’s editor text, including corrections and
-intentional deletions. Arrow through the numbered results and excerpts.
-Press Enter to select the exact match in the editor. With JAWS or
-another screen reader, use the usual read-selection command to hear it.
-<strong>Edit &gt; Return from document match</strong> restores the
-previous page and selection. Escape from the search or results dialog
-leaves your reading position alone.</p>
+<p>Press <strong>Ctrl+F</strong>. If Scan is busy or there are no pages
+yet, it says so. Type a literal word or phrase (up to 256 characters)
+and press Enter. Search uses each page’s editor text, including
+corrections and intentional deletions. Arrow through the numbered
+results and excerpts. Press Enter to select the exact match in the
+editor. With JAWS or another screen reader, use the usual read-selection
+command to hear it. <strong>Edit &gt; Return from document
+match</strong> restores the previous page and selection. Escape from the
+search or results dialog leaves your reading position alone.</p>
 <p>Press <strong>F3</strong> to find the next match of the same text and
 <strong>Shift+F3</strong> to find the previous one. Both search every
 page from the cursor, move to the page that holds the match, select it

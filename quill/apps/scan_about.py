@@ -19,7 +19,7 @@ def show_about(frame):
             wx.StaticText(
                 dialog,
                 label=(
-                    f"QUILL Scan {VERSION} development build\nQUILL {get_short_version()}"
+                    f"QUILL Scan {VERSION}\nQUILL {get_short_version()}"
                     "\nCopyright 2026 Jeff Bishop\nScanning by Pneuma Solutions PageScan."
                 ),
             ),

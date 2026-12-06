@@ -1,5 +1,5 @@
 #ifndef ScanVersion
-#define ScanVersion "0.1.0"
+#define ScanVersion "1.0.0"
 #endif
 #ifndef TargetArch
 #define TargetArch "x64"
@@ -20,7 +20,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed={#TargetArch}
 ArchitecturesInstallIn64BitMode={#TargetArch}
 OutputDir=..\dist
-OutputBaseFilename=QuillScan-Development-{#TargetArch}
+OutputBaseFilename=QuillScan-Setup-{#ScanVersion}-{#TargetArch}
 UninstallDisplayIcon={app}\QuillScan.exe
 Compression=lzma2
 SolidCompression=yes
