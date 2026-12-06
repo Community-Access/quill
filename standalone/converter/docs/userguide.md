@@ -418,6 +418,29 @@ set of redactions, go back and review the new version before attaching its
 text. Press **F1** for help with the focused control.
 
 
+#### Revise a non-sensitive still as a separate candidate
+
+For example, you might want a different background in a still from a video
+of a toy train. In **Compare Converted Picture**, select **Source** or
+**Converted**, open **Save safe copy of selected frame**, and review the
+prepared pixels. Choose **Revise this copy with AI**. Confirm the picture is
+non-sensitive, type the requested change, and choose **Review request**.
+
+Read the selected frame label, PNG fingerprint, named service, endpoint,
+model, instructions and separate billing notice. Choose **No** to return
+without sending. Approving sends that still and the requested change once.
+A supported picture-edit service and a billing-enabled own key are required.
+The result may change details beyond those named in your instructions.
+
+When the candidate arrives, use the arrow keys in **Compare versions**.
+Tab to **Save candidate as a new PNG** to keep it. Close the dialog to discard
+the candidate. Closing a request already sent can discard its result, but
+the provider may still charge for processing. Your recording, conversion
+output and original descriptions remain available. Review descriptions afresh
+for the candidate. For privacy masking use the local solid rectangles.
+Safe Mode, missing credentials and a declined or failed request leave local
+editing and export available.
+
 ### What you learned, and where to go next
 
 You know what goes in and what comes out, and that a video can become sound or

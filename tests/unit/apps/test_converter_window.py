@@ -999,3 +999,40 @@ def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
         dialog._suggest(None)
         assert calls == [picture.encoded, picture.encoded]
         dialog.stop()
+
+
+def test_safe_copy_revision_action_preserves_selected_png(converter, monkeypatch):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.ui import picture_share_review as share
+    from quill.ui import reviewed_picture_revision as revision
+
+    pixels = io.BytesIO()
+    Image.new("RGB", (12, 8), "green").save(pixels, "PNG")
+    reviewed = []
+
+    def activate(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            return wx.ID_OK
+        button = next(
+            c
+            for c in dialog.GetChildren()
+            if isinstance(c, wx.Button) and "vise this copy with AI" in c.GetLabel()
+        )
+        assert "&" in button.GetLabel() and button.GetHelpText()
+        button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+        return wx.ID_CANCEL
+
+    def capture(parent, host, label, picture):
+        assert host is converter
+        reviewed.append((label, picture.encoded))
+
+    monkeypatch.setattr(share, "show_modal_dialog", activate)
+    monkeypatch.setattr(revision, "review_revision", capture)
+    assert not share.review_frame_copy(
+        converter.frame, converter, "Converted frame", pixels.getvalue(), {}
+    )
+    assert reviewed == [("Converted frame", pixels.getvalue())]

@@ -282,6 +282,13 @@ def generate() -> str:
         "arrow through Versions, then Tab to Inspect or Compare. In Inspector, Tab to Suggest "
         "alt text. Ctrl+A and Ctrl+C copy the focused text field. F1 opens contextual help.",
     ])
+    lines.extend([
+        "",
+        "In the development build, **Revise this copy** opens a separate approval for an "
+        "image-guided edit. Choose a source in Versions, type instructions and Tab to Revise "
+        "this copy. The response becomes a new version. Windows screen-reader verification "
+        "remains pending.",
+    ])
     return "\n".join(lines).rstrip() + "\n"
 
 

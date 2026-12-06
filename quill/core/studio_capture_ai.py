@@ -196,7 +196,7 @@ def _verified_bytes(evidence: CaptureEvidence) -> bytes:
     return raw
 
 
-def _visible_png(raw: bytes) -> bytes:
+def visible_png(raw: bytes) -> bytes:
     """Render oriented visible pixels without embedded metadata or hidden RGB."""
 
     import io
@@ -210,6 +210,11 @@ def _visible_png(raw: bytes) -> bytes:
         snapshot = io.BytesIO()
         visible.save(snapshot, format="PNG")
     return snapshot.getvalue()
+
+
+def revision_pixels(evidence: CaptureEvidence) -> bytes:
+    """Freeze the verified visible raster for review and a single edit request."""
+    return visible_png(_verified_bytes(evidence))
 
 
 def prepare_inspection(
@@ -239,7 +244,7 @@ def prepare_inspection(
         cancellation_token.raise_if_cancelled()
     if can_send is not None and not can_send():
         raise RuntimeError("Automatic screenshot AI permission changed before sending.")
-    raw = _visible_png(raw)
+    raw = visible_png(raw)
     prepared = prepare_request([raw], record)
     image = prepared.images[0]
     target = folder / ("capture.png" if image.mime == "image/png" else "capture.jpg")
@@ -254,7 +259,7 @@ def inspect_screenshot(evidence: CaptureEvidence, *, cancellation_token: Any = N
         cancellation_token.raise_if_cancelled()
     with tempfile.TemporaryDirectory(prefix="quill-inspect-") as folder:
         snapshot = Path(folder) / "capture.png"
-        snapshot.write_bytes(_visible_png(raw))
+        snapshot.write_bytes(visible_png(raw))
         from quill.io.ocr import ocr_image
 
         result = ocr_image(snapshot)

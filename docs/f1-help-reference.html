@@ -3031,7 +3031,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 326 audited sites (11 help-elsewhere, 315
+<p>Control coverage: 327 audited sites (11 help-elsewhere, 316
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3190,8 +3190,9 @@ title and description are saved beside the sound.</p>
 <p><strong>Make a picture with AI.</strong> Choose a shape and approve
 text-only generation with a billing-enabled API key. Arrow through
 Versions. Inspect opens the selected picture. Compare measures pixel
-differences from the first version. Make another from text sends the
-instructions.</p>
+differences from the first version. For source-guided changes, enter
+instructions and choose Revise this copy to review the recipient,
+picture and cost.</p>
 <p><strong>Picture alternative text.</strong> Choose purpose, optional
 context and length. Short is the default. Type reviewed text locally or
 request an AI draft with a billing-enabled API key. Use Ctrl+A and
@@ -4371,6 +4372,9 @@ picture, from a separate look, not the generator’s own claim.</li>
 Inspector. Local OCR and editing work offline.</li>
 <li><code>self.compare</code>: Measure pixel differences between the
 first and selected versions locally.</li>
+<li><code>self.revise</code>: Preview sending the selected version and
+edit instructions to your supported image-edit provider. A
+billing-enabled API key is required.</li>
 <li><code>self.video</code>: Use the chosen version as the picture of a
 YouTube video.</li>
 <li><code>self.folder</code>: Open the folder where the pictures are
@@ -5468,7 +5472,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 73 audited sites (73 helped).</p>
+<p>Control coverage: 77 audited sites (77 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5674,6 +5678,9 @@ this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
 <p><strong>Windows titled “Review safe picture copy…”.</strong> Review
 the selected pixels and approve optional descriptions.</p>
+<p><strong>Windows titled “Revise this copy with AI…”.</strong> Review
+one non-sensitive frame edit, compare the candidate, or save a new
+PNG.</p>
 <h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
@@ -5814,6 +5821,8 @@ download.</li>
 <ul>
 <li><code>alternatives</code>: Edit four lengths locally, copy or save
 reviewed text, or approve one paid suggestion.</li>
+<li><code>revise</code>: Approve a source-guided edit of this
+non-sensitive still as a new candidate.</li>
 <li><code>embed</code>: Off by default. Approve only the text reviewed
 for this exact picture.</li>
 <li><code>field</code>: Edit locally. Select and copy reviewed text with
@@ -5840,6 +5849,18 @@ explicitly. Decorative images can use empty text.</li>
 <li><code>self.suggest</code>: Review one image request for four drafts.
 A billing-enabled API key is required. Charges are separate from a chat
 subscription.</li>
+</ul>
+<h4 id="module-level-quilluireviewed_picture_revisionpy">(module level)
+(<code>quill/ui/reviewed_picture_revision.py</code>)</h4>
+<ul>
+<li><code>eligible</code>: Private paperwork and sensitive images are
+ineligible.</li>
+<li><code>prompt</code>: Describe a change, such as removing an object
+from the background.</li>
+<li><code>send</code>: Review the service, cost notice and exact
+instructions before sending.</li>
+<li><code>save</code>: Save the generated candidate as a new file,
+without descriptions.</li>
 </ul>
 <h4
 id="auphonicdialog-quilluiconverter_auphonic_dialogpy">AuphonicDialog

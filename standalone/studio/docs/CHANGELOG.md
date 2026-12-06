@@ -436,3 +436,5 @@ First release: the QUILL editor's Audio Studio as a self-contained standalone ap
 ## In development
 
 Studio opens supplied stills, selected Picture Maker versions and chosen video frames in Screenshot Inspector. Reviewed alt text is kept per picture in the session. Temporary desktop captures can be kept, retaken or discarded.
+
+In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.

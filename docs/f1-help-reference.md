@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
+Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 
 ### Every window, and what it is for
 
@@ -1313,7 +1313,7 @@ Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
 
 **Make a YouTube video from a picture and sound.** Choose a picture and a sound file, the shape of the video, and optionally a slow zoom, a sound wave and chapters from the recording's markers. The sound is used exactly as it is. The video and its YouTube title and description are saved beside the sound.
 
-**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. Make another from text sends the instructions.
+**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. For source-guided changes, enter instructions and choose Revise this copy to review the recipient, picture and cost.
 
 **Picture alternative text.** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
@@ -1761,6 +1761,7 @@ Control coverage: 326 audited sites (11 help-elsewhere, 315 helped).
 - `self.description`: What the vision model sees in the picture, from a separate look, not the generator's own claim.
 - `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
 - `self.compare`: Measure pixel differences between the first and selected versions locally.
+- `self.revise`: Preview sending the selected version and edit instructions to your supported image-edit provider. A billing-enabled API key is required.
 - `self.video`: Use the chosen version as the picture of a YouTube video.
 - `self.folder`: Open the folder where the pictures are saved.
 - `close`: Close. The pictures stay saved.
@@ -2235,7 +2236,7 @@ Control coverage: 114 audited sites (114 helped).
 
 ## Quill Converter
 
-Control coverage: 73 audited sites (73 helped).
+Control coverage: 77 audited sites (77 helped).
 
 ### Every window, and what it is for
 
@@ -2325,6 +2326,8 @@ Control coverage: 73 audited sites (73 helped).
 
 **Windows titled "Review safe picture copy...".** Review the selected pixels and approve optional descriptions.
 
+**Windows titled "Revise this copy with AI...".** Review one non-sensitive frame edit, compare the candidate, or save a new PNG.
+
 ### Every authored control help sentence
 
 #### QuillConverterFrame (`quill/apps/converter.py`)
@@ -2373,6 +2376,7 @@ Control coverage: 73 audited sites (73 helped).
 #### (module level) (`quill/ui/picture_share_review.py`)
 
 - `alternatives`: Edit four lengths locally, copy or save reviewed text, or approve one paid suggestion.
+- `revise`: Approve a source-guided edit of this non-sensitive still as a new candidate.
 - `embed`: Off by default. Approve only the text reviewed for this exact picture.
 - `field`: Edit locally. Select and copy reviewed text with Ctrl+A and Ctrl+C.
 #### PictureAltDialog (`quill/ui/reviewed_picture_alt.py`)
@@ -2385,6 +2389,12 @@ Control coverage: 73 audited sites (73 helped).
 - `close`: Close review. Local text stays with this picture for the session.
 - `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
 - `self.suggest`: Review one image request for four drafts. A billing-enabled API key is required. Charges are separate from a chat subscription.
+#### (module level) (`quill/ui/reviewed_picture_revision.py`)
+
+- `eligible`: Private paperwork and sensitive images are ineligible.
+- `prompt`: Describe a change, such as removing an object from the background.
+- `send`: Review the service, cost notice and exact instructions before sending.
+- `save`: Save the generated candidate as a new file, without descriptions.
 #### AuphonicDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._mode`: Separate productions process each file on its own with the same preset, one after another. A multitrack production mixes the files together as tracks -- several microphones of one conversation, say -- into one result.

@@ -1,9 +1,11 @@
 """Explicitly saved scan documents. Read and write images one page at a time."""
 
 import json
+import re
 import shutil
 import struct
 from pathlib import Path
+from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
 from quill.core.atomic_io import atomic_output
@@ -20,6 +22,10 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
         raise ValueError("Invalid page count or selection")
     rows = [
         {
+            "id": p.page_id,
+            "pair": p.pair_id,
+            "side": p.side,
+            "replacement": p.replacement is not None,
             "original": p.original,
             "corrected": p.corrected,
             "selection": p.selection,
@@ -30,6 +36,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "attempted": p.attempted,
             "problem": p.problem,
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
+            "import_evidence": p.import_evidence,
         }
         for p in pages
     ]
@@ -42,11 +49,33 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
         archive.writestr("document.json", metadata)
         total = len(metadata)
         for index, page in enumerate(pages):
-            size = page.image.stat().st_size
-            total += size
-            if not 0 < size <= MAX_IMAGE or total > MAX_SESSION:
-                raise ValueError("Image size limit exceeded")
-            archive.write(page.image, f"pages/{index}.png")
+            for member, image in (
+                (f"pages/{index}.png", page.image),
+                (f"working/{index}.png", page.replacement),
+            ):
+                if image is None:
+                    continue
+                size = image.stat().st_size
+                total += size
+                if not 0 < size <= MAX_IMAGE or total > MAX_SESSION:
+                    raise ValueError("Image size limit exceeded")
+                archive.write(image, member)
+
+
+def read_png(archive: ZipFile, name: str, target: Path) -> None:
+    member = archive.getinfo(name)
+    if not 0 < member.file_size <= MAX_IMAGE:
+        raise ValueError("Invalid image size")
+    with archive.open(member) as source, target.open("xb") as output:
+        header = source.read(24)
+        if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+            raise ValueError("Invalid PNG")
+        width = int.from_bytes(header[16:20], "big")
+        height = int.from_bytes(header[20:24], "big")
+        if not 0 < width * height <= 40_000_000:
+            raise ValueError("Image size limit exceeded")
+        output.write(header)
+        shutil.copyfileobj(source, output)
 
 
 def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
@@ -65,7 +94,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             or disk
             or start_disk
             or count != total
-            or not 1 < total <= MAX_PAGES + 1
+            or not 1 < total <= 2 * MAX_PAGES + 1
             or size > 256 * 1024
             or comment
             or offset + size + 22 != stream.tell()
@@ -73,7 +102,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             raise ValueError("Invalid session directory")
     with ZipFile(path) as archive:
         members = archive.infolist()
-        if len(members) > MAX_PAGES + 1 or any(m.compress_type != ZIP_STORED for m in members):
+        if len(members) > 2 * MAX_PAGES + 1 or any(m.compress_type != ZIP_STORED for m in members):
             raise ValueError("Unsupported archive")
         if archive.getinfo("document.json").file_size > MAX_MANIFEST:
             raise ValueError("Text limit exceeded")
@@ -84,9 +113,14 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
         current = data.get("current")
         if not isinstance(rows, list) or type(current) is not int or not 0 <= current < len(rows):
             raise ValueError("Invalid page index")
-        if len(members) != len(rows) + 1:
+        if len(rows) > MAX_PAGES or any(
+            not isinstance(r, dict) or type(r.get("replacement", False)) is not bool for r in rows
+        ):
+            raise ValueError("Invalid pages")
+        if len(members) != len(rows) + 1 + sum(bool(r.get("replacement")) for r in rows):
             raise ValueError("Invalid archive member count")
-        pages = []
+        ids: set[str] = set()
+        pages: list[ScanPage] = []
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
                 raise ValueError("Invalid page")
@@ -100,20 +134,28 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or not all(type(i) is int and i >= 0 for i in selection)
             ):
                 raise ValueError("Invalid selection")
-            member = archive.getinfo(f"pages/{index}.png")
-            if not 0 < member.file_size <= MAX_IMAGE:
-                raise ValueError("Invalid image size")
             target = destination / f"page-{index + 1}.png"
-            with archive.open(member) as source, target.open("xb") as output:
-                header = source.read(24)
-                if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
-                    raise ValueError("Invalid PNG")
-                width = int.from_bytes(header[16:20], "big")
-                height = int.from_bytes(header[20:24], "big")
-                if not 0 < width * height <= 40_000_000:
-                    raise ValueError("Image size limit exceeded")
-                output.write(header)
-                shutil.copyfileobj(source, output)
+            read_png(archive, f"pages/{index}.png", target)
+            replacement = None
+            if row.get("replacement", False):
+                replacement = destination / f"working-{index + 1}.png"
+                read_png(archive, f"working/{index}.png", replacement)
+            page_id = row.get("id", uuid4().hex)
+            if (
+                not isinstance(page_id, str)
+                or not re.fullmatch(r"[0-9a-f]{32}", page_id)
+                or page_id in ids
+            ):
+                raise ValueError("Invalid or duplicate page ID")
+            pair, side = row.get("pair", ""), row.get("side", "")
+            if (pair, side) != ("", "") and (
+                not isinstance(pair, str)
+                or not re.fullmatch(r"[0-9a-f]{32}", pair)
+                or side not in ("Front", "Back")
+                or any(p.pair_id == pair and p.side == side for p in pages)
+            ):
+                raise ValueError("Invalid sensitive side metadata")
+            ids.add(page_id)
             turns, history = row.get("turns", 0), row.get("history", [])
             candidate = row.get("candidate")
             attempted, problem = row.get("attempted", bool(original)), row.get("problem", "")
@@ -126,6 +168,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or (candidate is not None and not isinstance(candidate, str))
                 or type(attempted) is not bool
                 or not isinstance(problem, str)
+                or not isinstance(row.get("import_evidence", ""), str)
             ):
                 raise ValueError("Invalid working page metadata")
             accessibility = row.get("accessibility", ["", "", ""])
@@ -147,7 +190,14 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     candidate,
                     attempted,
                     problem,
-                    *accessibility,
+                    alt_short=accessibility[0],
+                    alt_extended=accessibility[1],
+                    alt_version=accessibility[2],
+                    import_evidence=row.get("import_evidence", ""),
+                    page_id=page_id,
+                    replacement=replacement,
+                    pair_id=pair,
+                    side=side,
                 )
             )
         return pages, current

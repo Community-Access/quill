@@ -5,12 +5,13 @@ from pathlib import Path
 
 import wx
 
+from quill.apps.scan_text_export import DocumentTextExport
 from quill.core.atomic_io import atomic_copy
 from quill.io.scanning.working_page import page_facts, working_image
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
-class ScanPageActions:
+class ScanPageActions(DocumentTextExport):
     def turn_page(self, action):
         page = self.current
         page.orient(action)
@@ -49,6 +50,44 @@ class ScanPageActions:
             self.editor.ChangeValue(page.corrected)
             self.say("Editor text replaced. Original OCR retained.")
 
+    def export_pdf(self, selected=None):
+        from threading import Event
+
+        from quill.io.scanning.searchable_pdf import export_pdf
+
+        if self.busy or not self.pages:
+            return
+        if (
+            show_message_box(
+                "Run fresh local Tesseract OCR on the chosen working images in order? "
+                "Editor corrections are excluded. OCR can miss text. A page with no recognized "
+                "text stops export. Use Escape to cancel.",
+                "Export searchable PDF",
+                wx.YES_NO | wx.NO_DEFAULT,
+                self,
+            )
+            != wx.YES
+        ):
+            return
+        with wx.FileDialog(
+            self, "Choose a new PDF filename", wildcard="PDF (*.pdf)|*.pdf", style=wx.FD_SAVE
+        ) as dialog:
+            if show_modal_dialog(dialog, "Export searchable PDF") != wx.ID_OK:
+                return
+            target = Path(dialog.GetPath())
+        pages = tuple((p.working_source, p.turns) for p in (selected or self.pages))
+        stop = self.ocr_cancel = Event()
+        prefs = self.ocr
+        self.busy = True
+        self.say("Exporting searchable PDF with local Tesseract.")
+
+        def complete(result):
+            self.ocr_cancel = None
+            error = result.exception()
+            self.finish(f"PDF export stopped. {error}" if error else "Searchable PDF saved.")
+
+        self.worker(lambda: export_pdf(pages, target, prefs, stop), complete)
+
     def export_working(self):
         page = self.current
         with wx.FileDialog(
@@ -64,7 +103,7 @@ class ScanPageActions:
         self.say("Saving working copy.")
 
         def export():
-            with working_image(page.image, page.turns) as source:
+            with working_image(page.working_source, page.turns) as source:
                 atomic_copy(source, target)
 
         self.worker(
@@ -91,12 +130,16 @@ class ScanPageActions:
                 return
             target = Path(dialog.GetPath())
             format_name = ("PNG", "JPEG")[dialog.GetFilterIndex()]
+        accepted = getattr(self, "share_mask", None)
+        if accepted and accepted[0] != page.page_id:
+            accepted = None
         with wx.TextEntryDialog(
             self,
             "Enter black rectangles as left, top, width, height percentages "
             "of the working page, one per line. Leave blank for none. "
             "Review visible private details yourself.",
             "Redact safe copy",
+            value=",".join(map(str, accepted[2])) if accepted else "",
             style=wx.OK | wx.CANCEL | wx.TE_MULTILINE,
         ) as dialog:
             if show_modal_dialog(dialog, "Redact safe copy") != wx.ID_OK:
@@ -111,7 +154,12 @@ class ScanPageActions:
                 for line in region_text.splitlines()
                 if line.strip()
             ]
-            with working_image(page.image, turns) as source:
+            with working_image(page.working_source, turns) as source:
+                if accepted:
+                    from quill.io.scanning.card_regions import regions as inspect_regions
+
+                    if inspect_regions(source).version != accepted[1]:
+                        raise ValueError("Working side changed. Review the mask again.")
                 return prepare_share_picture(source, format_name, regions)
 
         def reviewed(result):

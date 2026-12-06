@@ -73,14 +73,11 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "GET to the person's own Icecast or SHOUTcast server's admin address with "
         "the title they typed, while that show is live. Never sent anywhere else."
     ),
-    "core/ai/image_generation.py::generate_image": (
-        "QUILL Studio's Make a picture with AI (Studio roadmap V1). One POST of "
-        "the person's own description, with their own stored key, to the image "
-        "endpoint of the provider they already chose in Set Up AI: OpenAI "
-        "(/v1/images/generations) or Google Gemini Imagen (:predict). Never "
-        "silent and never scheduled: each request is a button the person "
-        "pressed and then approved in a message naming the provider, model and "
-        "endpoint. HTTPS only. Refused in Safe Mode and when AI is turned off."
+    "core/ai/image_generation.py::_send_image": (
+        "Picture Maker sends one HTTPS POST after the person approves the named provider, "
+        "model and destination. Generation sends the approved text. Revise this copy sends "
+        "the approved visible PNG and edit instructions to the supported image-edit endpoint "
+        "using the person's billing-enabled key. Safe Mode and AI Off block these actions."
     ),
     "core/ai/gateway_client.py::_urlopen_json": (
         "The family's free hosted AI (quill-ai-gateway-spec.md sections 12 "
