@@ -1178,7 +1178,16 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         """Play Random Station and Play Random Favorite, after Play Last Station."""
         from quill.apps.radio_random_menu import build_random_items
 
-        self._keep_menu_ids(*build_random_items(self, menu, self._wx))
+        refs = build_random_items(self, menu, self._wx)
+        # The editor's MainFrame is not an AppShell, so it has no
+        # _keep_menu_ids: calling it crashed QUILL at startup on a fresh
+        # profile with Radio on. Pin the id refs on the frame either way.
+        keep = getattr(self, "_keep_menu_ids", None)
+        if callable(keep):
+            keep(*refs)
+        else:
+            pinned = self.__dict__.setdefault("_radio_menu_id_refs", [])
+            pinned.extend(refs)
 
     def _append_radio_recent_submenu(self, menu: object) -> None:
         """A Recently Played submenu: the last stations, newest first.
