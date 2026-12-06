@@ -284,9 +284,13 @@ class OwnKeyDialog(wx.Dialog):
         """The address typed for a provider that has one, else ""."""
         return self.host.GetValue().strip() if self._provider in HOST_PROVIDERS else ""
 
-    def _list(self, key: str, provider: str) -> tuple[list[str], str]:
-        """The provider's model list, at the typed address when it has one."""
-        host = self._host()
+    @staticmethod
+    def _list(key: str, provider: str, host: str) -> tuple[list[str], str]:
+        """The provider's model list, at *host* when one was typed.
+
+        *host* is read on the UI thread by the caller: this runs on a worker,
+        which must never touch a wx control (#3817).
+        """
         return list_models(key, provider, host=host) if host else list_models(key, provider)
 
     def _on_provider(self, _event: Any) -> None:
@@ -403,11 +407,12 @@ class OwnKeyDialog(wx.Dialog):
         from quill.ui.update_download import thread_submit
 
         current = self._selected_model() if self._listed else ""
-        host = self._host() or host_for(provider)
+        typed_host = self._host()  # read here, on the UI thread, never in work()
+        host = typed_host or host_for(provider)
         self._set_status(f"Checking the key with {name}..." if keyed else f"Checking {name}...")
 
         def work(**_kwargs: Any) -> tuple[list[str], str, str]:
-            models, error = self._list(key, provider)
+            models, error = self._list(key, provider, typed_host)
             if error:
                 failed = "The key did not work." if keyed else f"{name} did not answer."
                 return [], "", f"{failed} {error}"

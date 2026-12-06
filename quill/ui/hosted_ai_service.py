@@ -19,6 +19,7 @@ idle or focus; the limits are fetched once, lazily, when a window needs them.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -42,6 +43,11 @@ from quill.ui.hosted_ai_route_guard import RouteGuardMixin
 from quill.ui.hosted_ai_route_words import RouteWords
 from quill.ui.hosted_ai_service_requests import AiRequestMixin
 from quill.ui.hosted_ai_service_support import _call_after, _submit
+
+
+class _SignInCancelled(Exception):
+    """Internal: the sign-in window closed, so the device-code poll stops."""
+
 
 __all__ = ["AiService", "SignInCode"]
 
@@ -250,14 +256,18 @@ class AiService(
         on_code: Callable[[SignInCode], None],
         on_done: Callable[[str], None],
         on_error: Callable[[str], None],
-    ) -> None:
-        """Begin the device-code flow.
+    ) -> threading.Event:
+        """Begin the device-code flow; set the returned event to abandon it.
 
         Two callbacks rather than one because there are two moments worth
         announcing and they are minutes apart: the code appearing, and the
         connection completing. Polling in between says nothing at all -- a
         progress noise every five seconds while somebody is typing a code into
         a phone is the loudest possible way to be unhelpful.
+
+        The window that asked must set the returned event when it closes: an
+        abandoned poll used to finish minutes later, save a token and silently
+        switch the AI in use to the free service (#3816).
         """
         from quill.core.ai.device_login import (
             STATUS_AUTHORIZED,
@@ -275,10 +285,18 @@ class AiService(
             token_url=f"{url}/device/token",
         )
 
+        cancel = threading.Event()
+
+        def sleeper(seconds: float) -> None:
+            if cancel.wait(seconds):
+                raise _SignInCancelled
+
         def work(**_kwargs: Any) -> Any:
             import time
 
             grant = request_device_code(config, poster=poster)
+            if cancel.is_set():
+                raise _SignInCancelled
             _call_after(
                 on_code,
                 SignInCode(
@@ -289,10 +307,12 @@ class AiService(
                 ),
             )
             return run_device_login(
-                config, grant, poster=poster, clock=time.monotonic, sleeper=time.sleep
+                config, grant, poster=poster, clock=time.monotonic, sleeper=sleeper
             )
 
         def done(_name: str, result: Any) -> None:
+            if cancel.is_set():
+                return  # the window was closed: connect nothing, choose nothing
             if result.status != STATUS_AUTHORIZED or not result.tokens:
                 _call_after(on_error, _sign_in_failure(result))
                 return
@@ -313,9 +333,12 @@ class AiService(
             _call_after(on_done, support_id_for(device_id))
 
         def failed(_name: str, error: BaseException) -> None:
+            if cancel.is_set() or isinstance(error, _SignInCancelled):
+                return
             _call_after(on_error, _sentence(error))
 
         _submit("quill-ai-signin", work, on_success=done, on_failure=failed)
+        return cancel
 
     def sign_out(self) -> None:
         """Forget this account locally, and tell the server if we can.
