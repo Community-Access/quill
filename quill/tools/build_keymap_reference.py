@@ -56,6 +56,7 @@ _APP_DISPLAY = {
     "player": "Quill Media Player",
     "inkwell": "Quill Inkwell",
     "beacon": "QuillBeacon",
+    "scan": "QUILL Scan",
     "github_workbench": "GitHub Workbench",
     "wordpress_workbench": "WordPress Workbench",
 }

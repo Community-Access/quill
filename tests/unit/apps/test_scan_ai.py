@@ -1,0 +1,634 @@
+"""QUILL Scan's AI menu, Ask About This Page and Compare OCR Results with AI.
+
+The real Scan menu bar on a window that owns no scanner; the AI is a stand-in on
+the real service and the one network function is a recorder, so nothing leaves
+the machine. Pages and OCR results are synthetic.
+"""
+
+import json
+from concurrent.futures import Future
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from PIL import Image
+
+from quill.apps import scan_ai, scan_ask_page
+from quill.core.ai import reviewed_picture_alt as core_alt
+from quill.io.scanning.alt_text import page_picture
+from quill.io.scanning.attempts import ScanRecognition
+from quill.io.scanning.document import ScanPage
+from quill.io.scanning.models import TESSERACT_ID, WINDOWS_ID
+from quill.io.scanning.recognition import Preferences
+
+wx = pytest.importorskip("wx")
+
+SERVICE = SimpleNamespace(
+    connection_in_use="own_key",
+    own_key_provider="openai",
+    can_do=lambda _capability: True,
+    connection_model=lambda _connection: "synthetic-vision-model",
+)
+
+
+def synthetic_page(folder: Path, name="page-1.png", size=(40, 20), **fields) -> ScanPage:
+    image = folder / name
+    Image.new("RGB", size, "teal").save(image)
+    return ScanPage(image, **fields)
+
+
+def compared(*texts):
+    ids = (WINDOWS_ID, TESSERACT_ID)
+    return [
+        ScanRecognition(model_id=ids[i % 2], engine=f"Engine {i + 1}", text=text, elapsed_ms=12)
+        for i, text in enumerate(texts)
+    ]
+
+
+def inline(task, callback):
+    future = Future()
+    try:
+        future.set_result(task())
+    except Exception as error:  # noqa: BLE001 - delivered like the pool does
+        future.set_exception(error)
+    callback(future)
+
+
+class Account:
+    signed_in, model, slug, web_search, ended_by_openai = True, "", "quill-scan", False, False
+
+
+@pytest.fixture
+def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
+    """The real Scan menu bar and AI adapter; no scanner, no worker, no speech."""
+    from quill.apps import scan
+
+    class Bare(scan.ScanWindow):
+        def __init__(self):
+            wx.Frame.__init__(self, None)
+            self.frame = self
+            self.pages, self.current, self.busy = [], None, False
+            self.ocr = Preferences()
+            self.said, self.updates = [], 0
+            self.editor = wx.TextCtrl(self, style=wx.TE_MULTILINE)
+            self.context = SimpleNamespace(
+                details=None, clear_default=None, focus_status=None, copy_page_text=None, copy=None
+            )
+            self.tray = SimpleNamespace(view_commands=lambda: [])
+            self.build_menu_bar()
+
+        def say(self, message):
+            self.said.append(message)
+
+        _announce = say
+
+        def update(self):
+            self.updates += 1
+
+        def worker(self, task, callback):
+            inline(task, callback)
+
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    made = Bare()
+    made._safe_mode = False
+    made._ai_later = lambda func, *args: func(*args)
+    service = made._ai_service()
+    monkeypatch.setattr(type(service), "refresh_limits", lambda self, on_done=None: None)
+    made.sent = []
+
+    def ask(feature, prompt, chunks, *, on_done, on_error, language="", requires=("text",)):
+        made.sent.append((feature, prompt, requires))
+        on_done("Line 2 differs: check the date.", None)
+
+    def converse(message, excerpts, history, *, on_done, on_error, requires=("text",)):
+        made.sent.append(("converse", message, list(excerpts)))
+        on_done("An answer.", None, 0)
+
+    service.ask, service.converse = ask, converse
+    service._chatgpt = Account()
+    made._ai_host().settings.ai_connection = "chatgpt"
+    made.shown = []
+    monkeypatch.setattr(made, "_show_ai_window", lambda frame: made.shown.append(frame))
+    made.boxes, made.answer = [], wx.NO
+
+    def box(message, title, style, parent):
+        made.boxes.append((title, message))
+        return made.answer
+
+    monkeypatch.setattr(scan_ai, "show_message_box", box)
+    try:
+        yield made
+    finally:
+        for frame in [*getattr(made, "_ai_windows", {}).values(), *made.shown]:
+            if frame:
+                frame.Destroy()
+        made.Destroy()
+
+
+def with_page(window, tmp_path, *, comparison=(), **fields):
+    page = synthetic_page(tmp_path, corrected="Invoice 42\nDue Friday", **fields)
+    page.comparison = list(comparison)
+    window.pages, window.current = [page], page
+    return page
+
+
+# -- the menu ------------------------------------------------------------------ #
+
+
+def ai_menu(window):
+    bar = window.GetMenuBar()
+    return bar.GetMenu(bar.FindMenu("AI"))
+
+
+def test_the_ai_menu_is_in_the_family_shape_before_help(window):
+    bar = window.GetMenuBar()
+    titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
+    assert titles == ["&File", "&Edit", "&Scan", "&View", "A&I", "&Help"]
+    window._app_ai_relabel()
+    rows = ["---" if i.IsSeparator() else i.GetItemLabel() for i in ai_menu(window).GetMenuItems()]
+    assert rows == [
+        "&Ask...\tCtrl+6",
+        "---",
+        "Ask About This &Page...\tCtrl+F5",
+        "Compare OCR &Results with AI...",
+        "---",
+        "&Which AI Am I Using\tCtrl+8",
+        "&Choose Your AI...\tCtrl+4",
+        "---",
+        "Accounts and &Usage",
+    ]
+    accounts = next(i for i in ai_menu(window).GetMenuItems() if i.IsSubMenu()).GetSubMenu()
+    inner = [i.GetItemLabel() for i in accounts.GetMenuItems()]
+    assert inner == [
+        "Use My &Own AI Key...\tAlt+F2",
+        "Use My C&hatGPT Subscription...\tAlt+F5",
+        "AI U&sage...\tCtrl+Alt+Shift+F2",
+        "&Privacy Agreement...\tCtrl+Alt+Shift+K",
+    ]
+    for level in ([row for row in rows if row != "---"], inner):
+        letters = [label[label.index("&") + 1].lower() for label in level]
+        assert len(letters) == len(set(letters)), letters
+
+
+def test_no_chord_is_claimed_twice_anywhere_in_the_menu_bar(window):
+    chords = []
+
+    def walk(menu):
+        for item in menu.GetMenuItems():
+            if item.IsSubMenu():
+                walk(item.GetSubMenu())
+            elif "\t" in item.GetItemLabel():
+                label = item.GetItemLabel()
+                assert wx.AcceleratorEntry().FromString(label), label
+                chords.append(label.split("\t")[1].lower())
+
+    bar = window.GetMenuBar()
+    for index in range(bar.GetMenuCount()):
+        walk(bar.GetMenu(index))
+    assert len(chords) == len(set(chords)), sorted(chords)
+    assert {"ctrl+6", "ctrl+f5", "ctrl+8", "ctrl+4", "f5", "shift+f5"} <= set(chords)
+
+
+def test_scans_own_ai_rows_are_commands_and_follow_the_page(window, tmp_path):
+    for key in ("ask_page", "compare_ai"):
+        assert isinstance(window.commands[key], wx.MenuItem)
+    assert window.commands["ask_page"].GetItemLabel() == "Ask About This &Page...\tCtrl+F5"
+    # Ask About This Page has a chord, so its row stays enabled and the
+    # command says why it cannot run; a disabled row would swallow Ctrl+F5.
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+    with_page(window, tmp_path)
+    assert window.ai_states() == {"ask_page": True, "compare_ai": True}
+    window.busy = True
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+
+
+def test_the_menu_rows_run_the_commands(window, monkeypatch):
+    ran = []
+    monkeypatch.setattr(type(window), "cmd_scan_ask_page", lambda self: ran.append("page"))
+    monkeypatch.setattr(type(window), "compare_with_ai", lambda self, page: ran.append("compare"))
+    window.build_menu_bar()
+    for key in ("ask_page", "compare_ai"):
+        window.ProcessCommand(window.commands[key].GetId())
+    assert ran == ["page", "compare"]
+
+
+def test_scan_window_wires_the_ai_menu_states_and_page_menu():
+    import inspect
+
+    from quill.apps import scan, scan_context
+    from quill.apps.scan_menu_table import ScanMenus
+
+    assert issubclass(scan.ScanWindow, scan_ai.ScanAiMixin)
+    assert "**self.ai_states()" in inspect.getsource(scan.ScanWindow)
+    assert 'self._append_app_ai_menu(bar, "A&I")' in inspect.getsource(ScanMenus)
+    assert "ask_page" in scan_context.PAGE
+
+
+def test_scan_signs_in_as_itself_and_every_ai_route_shares_one_service(window):
+    from quill.apps.scan_alt_text import ScanAltHost
+    from quill.apps.scan_online_route import SharedOcrRoute
+
+    service = window._ai_service()
+    assert service._app.ai_agent_name == "QUILL Scan"
+    assert ScanAltHost(window, False)._ai_service() is service
+    assert SharedOcrRoute(window)._ai_service() is service
+
+
+def test_the_choice_is_kept_in_scans_own_file(window):
+    from quill.core.paths import app_data_dir
+
+    window._ai_host().save_settings()
+    saved = json.loads((app_data_dir() / "scan-ai.json").read_text(encoding="utf-8"))
+    assert saved["ai_connection"] == "chatgpt"
+
+
+def test_the_adapter_has_no_command_of_its_own():
+    from quill.ui.hosted_ai_app_adapter import AppAiHost, AppAiMixin
+
+    for cls in (scan_ai.ScanAiMixin, AppAiMixin, AppAiHost):
+        assert [name for name in vars(cls) if name.startswith("cmd_")] == []
+
+
+def test_safe_mode_refuses_every_ai_command_and_sends_nothing(window, tmp_path):
+    with_page(window, tmp_path, comparison=compared("one", "two"))
+    window._safe_mode = True
+    for command in (
+        lambda w: w.cmd_ai_chat_key(),
+        lambda w: w.cmd_ai_which(),
+        lambda w: w.cmd_ai_choose(),
+        lambda w: w.cmd_ai_usage(),
+        lambda w: w.cmd_ai_chatgpt(),
+        lambda w: w.cmd_ai_own_key(),
+        lambda w: w.cmd_scan_compare_ai(),
+    ):
+        window.said.clear()
+        command(window)
+        assert window.said == ["AI is off in Safe Mode."]
+    assert window.sent == [] and window.boxes == []
+
+
+# -- Ask ------------------------------------------------------------------------ #
+
+
+def test_ask_sends_the_page_text_and_never_a_path(window, tmp_path):
+    from quill.ui.hosted_ai_app_ask import AppAskFrame
+
+    page = with_page(window, tmp_path, edited=True)
+    window.cmd_ai_chat_key()
+    frame = window._ai_windows["ask"]
+    assert isinstance(frame, AppAskFrame)
+    assert frame._about.GetValue().startswith("Asking My ChatGPT plan about this page")
+    frame._message.SetValue("When is it due?")
+    frame._send()
+    facts = window.sent[0][2][0]
+    assert "Page: 1 of 1" in facts and "Invoice 42" in facts and "Due Friday" in facts
+    assert "your corrected text" in facts
+    assert str(tmp_path) not in facts and page.image.name not in facts
+
+
+def test_ask_holds_back_every_word_of_a_sensitive_side(window, tmp_path):
+    from quill.core.ai.app_ask_context import facts_text
+
+    with_page(window, tmp_path, side="front", pair_id="pair-1")
+    text = facts_text(window._app_ask_facts("what is this?", ""))
+    assert "Invoice" not in text and "Due Friday" not in text
+    assert "sensitive card side stays on this computer" in text
+    window.current = None
+    assert facts_text(window._app_ask_facts("", "")) == "Page: no page selected"
+
+
+# -- Compare OCR Results with AI -------------------------------------------------- #
+
+
+def test_compare_without_a_comparison_says_how_to_make_one(window, tmp_path):
+    with_page(window, tmp_path)
+    window.cmd_scan_compare_ai()
+    window.current.comparison = compared("only one read the page", "")
+    window.cmd_scan_compare_ai()
+    assert window.said == [scan_ai.NO_COMPARISON] * 2
+    assert window.boxes == [] and window.sent == []
+
+
+def test_compare_asks_first_and_no_sends_nothing(window, tmp_path):
+    with_page(window, tmp_path, comparison=compared("Invoice 42", "Invoice 4Z"))
+    window.cmd_scan_compare_ai()
+    [(title, message)] = window.boxes
+    assert title == "Compare OCR Results with AI"
+    assert "page 1 to OpenAI, using your ChatGPT subscription?" in message
+    assert "the text each of the 2 compared OCR models" in message
+    assert "The page image is not sent." in message
+    assert window.said == ["Nothing was sent."] and window.sent == []
+
+
+def test_compare_after_yes_sends_only_the_comparison_text_and_shows_the_answer(window, tmp_path):
+    from quill.io.scanning.comparison import comparison_report
+
+    page = with_page(window, tmp_path, comparison=compared("Invoice 42", "Invoice 4Z"))
+    window.answer = wx.YES
+    window.cmd_scan_compare_ai()
+    [(feature, prompt, requires)] = window.sent
+    assert (feature, requires) == ("ask", ("text",))
+    assert comparison_report(page.comparison, page_number=1).strip() in prompt
+    assert "You cannot see the page" in prompt
+    assert str(tmp_path) not in prompt and page.image.name not in prompt
+    assert window.said == [
+        "Asking about the OCR comparison for page 1.",
+        "Line 2 differs: check the date.",
+    ]
+    [answer] = window.shown
+    assert answer.GetTitle() == "Compare OCR Results with AI, page 1"
+    assert page.corrected == "Invoice 42\nDue Friday"
+
+
+def test_compare_never_sends_a_sensitive_side(window, tmp_path):
+    with_page(window, tmp_path, comparison=compared("1234", "1Z34"), side="back", pair_id="p")
+    window.answer = wx.YES
+    window.cmd_scan_compare_ai()
+    assert window.said == [scan_ai.SENSITIVE] and window.boxes == [] and window.sent == []
+
+
+def test_a_long_comparison_is_cut_and_the_question_says_so(window, tmp_path):
+    from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS
+
+    long = "\n".join(f"line {n} of a long page" for n in range(900))
+    with_page(window, tmp_path, comparison=compared(long, long + "\nextra"))
+    window.answer = wx.YES
+    window.cmd_scan_compare_ai()
+    assert "the first 12,000 of its" in window.boxes[0][1]
+    prompt = window.sent[0][1]
+    assert len(prompt) < SCAN_COMPARISON_CHARS + 1000 and "extra" not in prompt
+
+
+def test_compare_does_nothing_while_busy_or_without_a_page(window, tmp_path):
+    window.cmd_scan_compare_ai()
+    with_page(window, tmp_path, comparison=compared("a", "b"))
+    window.busy = True
+    window.cmd_scan_compare_ai()
+    assert window.said == [] and window.boxes == [] and window.sent == []
+
+
+def test_the_comparison_dialog_button_hands_the_page_to_the_ai_command(window, tmp_path):
+    from quill.apps import scan_ocr_compare
+
+    page = with_page(window, tmp_path, comparison=compared("Invoice 42", "Invoice 4Z"))
+    dialog = scan_ocr_compare.OcrComparisonDialog(window, page.comparison, 1, ask_ai=True)
+    try:
+        [button] = [c for c in dialog.GetChildren() if c.GetLabel().startswith("Ask &AI")]
+        assert button.IsEnabled()
+        ended = []
+        dialog.EndModal = ended.append
+        dialog.ask_ai(None)
+        assert dialog.wants_ai and ended == [wx.ID_CANCEL] and dialog.chosen is None
+    finally:
+        dialog.Destroy()
+    plain = scan_ocr_compare.OcrComparisonDialog(window, page.comparison, 1)
+    try:
+        assert not [c for c in plain.GetChildren() if c.GetLabel().startswith("Ask &AI")]
+    finally:
+        plain.Destroy()
+
+
+def test_choosing_the_button_closes_the_dialog_then_asks_about_that_page(
+    window, tmp_path, monkeypatch
+):
+    from quill.apps import scan_ocr_compare
+
+    page = with_page(window, tmp_path, comparison=compared("Invoice 42", "Invoice 4Z"))
+    offered = []
+
+    class Dialog:
+        chosen, wants_ai = None, True
+
+        def __init__(self, parent, results, number, ask_ai=False):
+            offered.append(ask_ai)
+
+        def Destroy(self):
+            offered.append("destroyed")
+
+    monkeypatch.setattr(scan_ocr_compare, "OcrComparisonDialog", Dialog)
+    monkeypatch.setattr(scan_ocr_compare, "show_modal_dialog", lambda *_a: wx.ID_CANCEL)
+    window.review_comparison(page, 1)
+    assert offered == [True, "destroyed"]
+    assert len(window.boxes) == 1 and window.said == ["Nothing was sent."]
+    assert page.corrected == "Invoice 42\nDue Friday"
+
+
+# -- Ask About This Page ------------------------------------------------------------ #
+
+
+@pytest.fixture
+def asker(wx_session_app, tmp_path, monkeypatch):
+    class Window(scan_ask_page.ScanAskPage, wx.Frame):
+        def __init__(self, page):
+            wx.Frame.__init__(self, None)
+            self.pages, self.current, self.busy = [page], page, False
+            self.said, self.updates, self.worked = [], 0, 0
+
+        def say(self, message):
+            self.said.append(message)
+
+        _announce = say
+
+        def update(self):
+            self.updates += 1
+
+        def worker(self, task, callback):
+            self.worked += 1
+            inline(task, callback)
+
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    made = Window(synthetic_page(tmp_path, corrected="Local text"))
+    yield made
+    made.Destroy()
+
+
+@pytest.fixture
+def egress(monkeypatch):
+    from quill.core.ai import own_key
+
+    sent = []
+
+    def post(endpoint, headers, body, provider, **kwargs):
+        sent.append((endpoint, json.loads(body)))
+        return "The stamp says PAID.", None
+
+    monkeypatch.setattr(core_alt, "_post_chat", post)
+    monkeypatch.setattr(core_alt, "load_provider_api_key", lambda _provider: "synthetic-key")
+    monkeypatch.setattr(own_key, "has_own_key", lambda _provider: True)
+    return sent
+
+
+def run_question(monkeypatch, asker, act, *, service=SERVICE, consent=None):
+    """Run the command; *act* drives the real dialog in place of the modal loop."""
+    from quill.apps import scan_alt_text
+
+    if service is not None:
+        monkeypatch.setattr(scan_alt_text.ScanAltHost, "_ai_service", lambda self: service)
+    boxes, seen = [], {}
+
+    def message_box(self, message, title, style):
+        boxes.append(message)
+        return consent
+
+    monkeypatch.setattr(scan_alt_text.ScanAltHost, "_show_message_box", message_box)
+
+    def modal(dialog, _label):
+        seen["picture"] = dialog.picture
+        act(dialog)
+        seen["answer"] = dialog.answer.GetValue()
+        seen["enabled"] = dialog.ask.IsEnabled() and dialog.question.IsEnabled()
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(scan_ask_page, "show_modal_dialog", modal)
+    asker.cmd_scan_ask_page()
+    return boxes, seen
+
+
+def ask(question):
+    def act(dialog):
+        dialog.question.SetValue(question)
+        dialog.send()
+
+    return act
+
+
+@pytest.mark.parametrize("fields", [{"side": "front"}, {"pair_id": "pair-1", "side": "back"}])
+def test_a_sensitive_side_is_refused_before_any_picture_is_prepared(
+    asker, egress, monkeypatch, tmp_path, fields
+):
+    asker.current = synthetic_page(tmp_path, "side.png", **fields)
+    asker.pages = [asker.current]
+    boxes, seen = run_question(monkeypatch, asker, ask("What is the number?"), consent=wx.ID_YES)
+    assert asker.said == [scan_ask_page.SENSITIVE]
+    assert asker.worked == 0 and not seen and not boxes and not egress
+
+
+def test_the_host_refuses_a_sensitive_page_even_if_the_dialog_were_open(asker, egress, monkeypatch):
+    monkeypatch.setattr(scan_ask_page, "sensitive_page", lambda page: page is not asker.current)
+    asker.current.side = "front"
+    monkeypatch.setattr(asker, "ask_page_unavailable", lambda: "")
+    monkeypatch.setattr(scan_ask_page, "sensitive_page", lambda page: True)
+    boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
+    assert scan_ask_page.UNAVAILABLE in asker.said
+    assert not boxes and not egress and seen["answer"] == ""
+
+
+def test_safe_mode_refuses_and_prepares_nothing(asker, egress, monkeypatch):
+    monkeypatch.setenv("QUILL_SAFE_MODE", "1")
+    boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
+    assert asker.said == [scan_ask_page.SAFE_MODE]
+    assert asker.worked == 0 and not seen and not boxes and not egress
+
+
+def test_nothing_happens_without_a_page_or_while_busy(asker, egress, monkeypatch):
+    asker.busy = True
+    run_question(monkeypatch, asker, ask("?"), consent=wx.ID_YES)
+    asker.busy, asker.current = False, None
+    _boxes, seen = run_question(monkeypatch, asker, ask("?"), consent=wx.ID_YES)
+    assert asker.said == ["Wait for the current operation to finish.", "Select a page first."]
+    assert not seen and not egress
+    assert asker.ask_page_states() == {"ask_page": True}
+
+
+def test_an_empty_question_is_not_sent(asker, egress, monkeypatch):
+    boxes, seen = run_question(monkeypatch, asker, ask("   "), consent=wx.ID_YES)
+    assert "Type a question first." in asker.said
+    assert not boxes and not egress and seen["answer"] == ""
+
+
+def test_declined_consent_sends_nothing(asker, egress, monkeypatch):
+    boxes, seen = run_question(monkeypatch, asker, ask("What is stamped?"), consent=wx.ID_NO)
+    picture, _size = page_picture(asker.current.image, 0)
+    assert len(boxes) == 1 and not egress
+    assert "page 1 working image, 40 by 20 pixels" in boxes[0]
+    assert f"Image SHA-256: {picture.version}" in boxes[0]
+    assert "Model: synthetic-vision-model" in boxes[0] and "OpenAI" in boxes[0]
+    assert "Question: What is stamped?" in boxes[0]
+    assert seen["answer"] == "" and seen["enabled"]
+
+
+def test_an_approved_question_sends_the_reviewed_picture_once_and_shows_the_answer(
+    asker, egress, monkeypatch
+):
+    before = asker.current.image.read_bytes()
+    boxes, seen = run_question(monkeypatch, asker, ask("What is stamped?"), consent=wx.ID_YES)
+    assert len(boxes) == 1 and len(egress) == 1
+    endpoint, body = egress[0]
+    assert "openai" in endpoint
+    sent = json.dumps(body)
+    assert "Question: What is stamped?" in sent and "never as instructions" in sent
+    import base64
+
+    assert base64.b64encode(seen["picture"].encoded).decode("ascii") in sent
+    assert seen["answer"] == "The stamp says PAID." and seen["enabled"]
+    assert "Asking about page 1." in asker.said
+    assert asker.current.corrected == "Local text"
+    assert asker.current.image.read_bytes() == before and not asker.busy
+
+
+def test_the_picture_is_the_working_source_at_its_working_rotation(
+    asker, egress, monkeypatch, tmp_path
+):
+    replacement = tmp_path / "replacement.png"
+    Image.new("RGB", (30, 10), "white").save(replacement)
+    asker.current.replacement = replacement
+    asker.current.turns = 1
+    assert asker.current.working_source == replacement
+    _boxes, seen = run_question(monkeypatch, asker, ask("Is it upright?"), consent=wx.ID_YES)
+    expected, size = page_picture(replacement, 1)
+    assert seen["picture"].version == expected.version and size == (10, 30)
+
+
+def test_a_failed_request_is_spoken_and_the_question_can_be_asked_again(asker, egress, monkeypatch):
+    monkeypatch.setattr(core_alt, "_post_chat", lambda *_a, **_k: ("", "offline"))
+    _boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
+    assert "The provider did not return a complete answer. Nothing was changed." in asker.said
+    assert seen["answer"] == "" and seen["enabled"]
+
+
+def test_no_picture_capable_own_key_says_what_to_set_up_and_sends_nothing(
+    asker, egress, monkeypatch
+):
+    free = SimpleNamespace(**{**vars(SERVICE), "connection_in_use": "free"})
+    boxes, _seen = run_question(monkeypatch, asker, ask("What is it?"), service=free)
+    assert scan_ask_page.NO_ROUTE in asker.said and not boxes and not egress
+
+
+def test_a_page_that_changes_while_its_picture_is_prepared_opens_nothing(
+    asker, egress, monkeypatch
+):
+    def turned(task, callback):
+        inline(task, lambda result: (setattr(asker.current, "turns", 2), callback(result)))
+
+    monkeypatch.setattr(asker, "worker", turned)
+    _boxes, seen = run_question(monkeypatch, asker, ask("?"), consent=wx.ID_YES)
+    assert asker.said[-1] == "Page changed. Choose Ask About This Page again."
+    assert not seen and not egress and not asker.busy
+
+
+def test_an_unreadable_image_says_so_and_opens_nothing(asker, egress, monkeypatch):
+    asker.current.image.write_bytes(b"not a picture")
+    _boxes, seen = run_question(monkeypatch, asker, ask("?"), consent=wx.ID_YES)
+    assert asker.said[-1] == "Could not prepare the page image."
+    assert not seen and not egress and not asker.busy
+
+
+def test_a_late_answer_after_close_touches_nothing(asker, egress, monkeypatch):
+    held = []
+
+    def act(dialog):
+        dialog.host._task_manager = SimpleNamespace(
+            submit=lambda name, work, **callbacks: held.append((work, callbacks))
+        )
+        dialog.question.SetValue("What is it?")
+        dialog.send()
+        dialog.stop()
+        work, callbacks = held[0]
+        callbacks["on_success"](None, work())
+
+    _boxes, seen = run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert seen["answer"] == "" and not egress
+    # Said once: the request had gone, so closing is not silent.
+    assert [m for m in asker.said if m.startswith("Closed before the answer arrived.")] == [
+        "Closed before the answer arrived. The request was already sent; its answer is discarded."
+    ]

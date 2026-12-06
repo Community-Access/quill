@@ -12,6 +12,7 @@ from threading import Event
 import wx
 import wx.adv
 
+from quill.apps.scan_ai import ScanAiMixin
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_edit import EditCommands
@@ -53,6 +54,7 @@ class ScanWindow(
     EditCommands,
     FindRepeat,
     RepeatMessage,
+    ScanAiMixin,
     ScanMenus,
     wx.Frame,
 ):
@@ -153,6 +155,7 @@ class ScanWindow(
             **self.compare_states(),
             **self.book_states(selected),
             **self.find_states(),
+            **self.ai_states(),
             **self.alt_text_states(),
             **self.revise_states(),
             "text": bool(self.editor.GetLastPosition()),

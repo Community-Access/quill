@@ -48,8 +48,9 @@ class FindRepeat:
         ]
 
     def find_states(self):
-        ready = bool(self.pages) and not self.busy
-        return {"find_next": ready, "find_previous": ready}
+        # Always enabled: a disabled row swallows F3 and says nothing. The
+        # handler says why it cannot search.
+        return {"find_next": True, "find_previous": True}
 
     def find_next(self):
         self.find_again(1)
@@ -67,7 +68,7 @@ class FindRepeat:
         return (number, *(text_index(self.editor, page.corrected, i) for i in (first, last)))
 
     def find_again(self, direction):
-        if self.busy or not self.pages:
+        if self.find_blocked():
             return
         query = self.find_query
         if not query:

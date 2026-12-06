@@ -57,6 +57,27 @@ def delete_forward(control):
     return True
 
 
+def undo_text(control):
+    """Undo, remembering the text it left so Redo can tell nothing changed since."""
+    control.Undo()
+    control._scan_undone = control.GetValue()
+
+
+def can_redo(control):
+    """Redo only straight after Undo.
+
+    A plain Windows edit control keeps one level of undo and answers Redo by
+    undoing again, so without this Ctrl+Y would take back fresh typing.
+    """
+    undone = getattr(control, "_scan_undone", None)
+    return undone is not None and undone == control.GetValue() and control.CanRedo()
+
+
+def redo_text(control):
+    control.Redo()
+    control._scan_undone = None
+
+
 def text_states(control):
     """What each Edit command can do in *control* now, by row key."""
     if control is None:
@@ -66,7 +87,7 @@ def text_states(control):
     last = control.GetLastPosition()
     return {
         "edit_undo": editable and control.CanUndo(),
-        "edit_redo": editable and control.CanRedo(),
+        "edit_redo": editable and can_redo(control),
         "edit_cut": editable and control.CanCut(),
         "edit_copy": control.CanCopy(),
         "edit_paste": editable and control.CanPaste(),
@@ -76,8 +97,8 @@ def text_states(control):
 
 
 ACTIONS = {
-    "edit_undo": lambda control: control.Undo(),
-    "edit_redo": lambda control: control.Redo(),
+    "edit_undo": undo_text,
+    "edit_redo": redo_text,
     "edit_cut": lambda control: control.Cut(),
     "edit_copy": lambda control: control.Copy(),
     "edit_paste": lambda control: control.Paste(),

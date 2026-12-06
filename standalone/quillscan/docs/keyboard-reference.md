@@ -63,9 +63,27 @@ After Scan stops unexpectedly, the next launch asks whether to restore unsaved p
 
 In **Scan > OCR settings**: Alt+O focuses the OCR models list, Alt+T Model details, Alt+S Set Up Model, Alt+W Cancel Download, Alt+R Remove Model, Alt+P Progress and Alt+U Use Selected Model. Enter uses the selected model; Escape closes without changing it.
 
+## AI menu
+
+Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and sends nothing.
+
+| Key | Action |
+| --- | --- |
+| Ctrl+6 | Ask about the selected page's text. |
+| Ctrl+F5 | Ask About This Page: one question about the page picture, sent only after you confirm. |
+| Alt+I, then R | Compare OCR Results with AI: sends only the comparison text, after you confirm. |
+| Ctrl+8 | Which AI Am I Using. |
+| Ctrl+4 | Choose Your AI. |
+| Alt+F2 | Use My Own AI Key. |
+| Alt+F5 | Use My ChatGPT Subscription. |
+| Ctrl+Alt+Shift+F2 | AI Usage. |
+| Ctrl+Alt+Shift+K | Privacy Agreement. |
+
+In Ask About This Page: Alt+Q the question, Alt+A Ask, Alt+N the answer, Escape to close.
+
 ## Compare OCR models
 
-Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog: Alt+O the results list, Alt+T details and text, Alt+C Copy Result, Alt+U Use This Result, Escape to close without changing the page. Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
+Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog: Alt+O the results list, Alt+T details and text, Alt+C Copy Result, Alt+U Use This Result, Alt+A Ask AI About These Results, Escape to close without changing the page. Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
 
 ## Batch Inbox
 

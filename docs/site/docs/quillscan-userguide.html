@@ -547,6 +547,9 @@ text.</li>
 <li><strong>Use This Result</strong> (Alt+U) replaces the page’s OCR and
 text with the selected result. If you have corrected the page, Scan asks
 first, and No is the default answer.</li>
+<li><strong>Ask AI About These Results</strong> (Alt+A) closes the
+dialog and runs <strong>Compare OCR Results with AI</strong>, described
+under Use the AI menu. It asks before any text is sent.</li>
 <li><strong>Close</strong> or Escape changes nothing.</li>
 </ul>
 <p>The comparison stays with the page and is saved in the scan session,
@@ -642,14 +645,16 @@ the saved copy there.</p>
 href="https://github.com/Community-Access/quill/issues/4032">the
 alt-text follow-up</a>.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
-require no API key and upload nothing. Scan does not submit picture
-questions or edits. If you choose an optional AI picture action in a
-receiving application, it requires a billing-enabled API key for a
-supported image-capable provider. API usage is billed separately. Before
-sending, review the actual selected image pixels, approved crop,
-flattened redaction or image pair, and confirm the named provider and
-payload. OCR text alone cannot represent the image in that request.
-Declining leaves the picture on your computer.</p>
+require no API key and upload nothing. None of them submits a picture
+question or an edit; the separate AI commands that can, each after its
+own confirmation, are described under Use the AI menu. If you choose an
+optional AI picture action in a receiving application, it requires a
+billing-enabled API key for a supported image-capable provider. API
+usage is billed separately. Before sending, review the actual selected
+image pixels, approved crop, flattened redaction or image pair, and
+confirm the named provider and payload. OCR text alone cannot represent
+the image in that request. Declining leaves the picture on your
+computer.</p>
 <h2 id="edit-recognized-text">Edit recognized text</h2>
 <p>Select a page and press <strong>Ctrl+E</strong> to move to its
 recognized text. The <strong>Edit</strong> menu lists the editing
@@ -767,6 +772,75 @@ text is image metadata. When publishing, check the destination’s Alt
 Text field and edit it for the context. Keep details hidden by
 redactions out of both descriptions. For formats other than PNG and
 JPEG, copy the description as plain text.</p>
+<h2 id="use-the-ai-menu">Use the AI menu</h2>
+<p>The <strong>AI</strong> menu (Alt+I) sits before Help and has the
+same shape as in the other QuillVille apps: <strong>Ask</strong>, Scan’s
+own two AI commands, <strong>Which AI Am I Using</strong> and
+<strong>Choose Your AI</strong>, then the <strong>Accounts and
+Usage</strong> submenu. Nothing in it runs by itself: scanning, OCR,
+saving and opening never contact an AI service. QUILL Scan keeps its AI
+choice in its own settings and signs in as QUILL Scan. In Safe Mode
+every command in the menu says “AI is off in Safe Mode.” and sends
+nothing.</p>
+<ul>
+<li><strong>Ask</strong> (Ctrl+6) opens a conversation about the
+selected page. Each question carries the page number, the OCR model and
+the page’s text as the editor has it, shortened when it is long. It
+never carries the page picture or a file path, and for a sensitive card
+side it carries no text at all.</li>
+<li><strong>Which AI Am I Using</strong> (Ctrl+8) says which connection
+is in use. <strong>Choose Your AI</strong> (Ctrl+4) changes it.</li>
+<li><strong>Accounts and Usage</strong> holds <strong>Use My Own AI
+Key</strong> (Alt+F2), <strong>Use My ChatGPT Subscription</strong>
+(Alt+F5), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
+<strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
+</ul>
+<p>Signing in to GitHub Copilot from inside QUILL Scan is not available
+yet.</p>
+<h3 id="ask-about-this-page">Ask About This Page</h3>
+<p><strong>AI &gt; Ask About This Page</strong> (Ctrl+F5) asks one typed
+question about the picture of the selected page, for example what a
+stamp says or how a form is laid out.</p>
+<ol type="1">
+<li>Select the page and press Ctrl+F5. Scan prepares a new,
+metadata-free PNG of the working image at its current rotation.</li>
+<li>Type the question in <strong>Question about this page</strong>
+(Alt+Q) and choose <strong>Ask</strong> (Alt+A).</li>
+<li>A confirmation names the provider, the model, the endpoint, the
+picture’s SHA-256 fingerprint and the exact words that go with it. No is
+the default answer. Choose No and nothing leaves the computer.</li>
+<li>After Yes, one request is sent and the reply appears in
+<strong>Answer</strong> (Alt+N), where focus moves. Press Escape or
+choose <strong>Close</strong> when you are done.</li>
+</ol>
+<p>It works exactly as alternative text suggestions do: it needs a
+picture-capable model under <strong>My own key</strong> with a
+billing-enabled API key, chosen in <strong>Choose Your AI</strong>, and
+charges are separate from a chat subscription. The answer is not saved,
+and the page, its OCR and its text are not changed. The command refuses,
+and says why, for either side of a sensitive card, in Safe Mode and when
+AI is turned off. If the page or its rotation changes while the picture
+is prepared, Scan asks you to choose the command again.</p>
+<h3 id="compare-ocr-results-with-ai">Compare OCR Results with AI</h3>
+<p>After <strong>Scan &gt; Compare OCR models on this page</strong>,
+choose <strong>AI &gt; Compare OCR Results with AI</strong> (Alt+I, then
+R), or <strong>Ask AI About These Results</strong> in the results
+dialog. Scan asks first. The question says what is sent, which is the
+text each compared model recognized, with its name, time, confidence and
+line differences, and names who receives it, which is the AI connection
+you chose. The page image is never sent. No is the default answer, and
+Scan then says “Nothing was sent.”</p>
+<p>After Yes, the answer is spoken and opens in a window you can read
+and copy from. It explains where the models disagree and which lines to
+check against the page. It does not change your text: use <strong>Use
+This Result</strong> in the comparison dialog for that. A very long
+comparison is cut to its first 12,000 characters, and the question says
+so. If the page has no comparison with at least two results, Scan says
+so and names the command that makes one. Sensitive card sides are never
+sent.</p>
+<p>These commands were tested with synthetic pages and a stand-in AI
+service. A real request and checks with JAWS, NVDA and Narrator remain
+pending.</p>
 <h2 id="revise-this-copy-with-ai">Revise this copy with AI</h2>
 <p>This optional command asks an online image service to edit a picture
 of one ordinary page, such as removing a coffee stain from a recipe card

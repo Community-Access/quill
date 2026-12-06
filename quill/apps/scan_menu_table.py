@@ -26,12 +26,12 @@ class ScanMenus:
                     ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     *self.recovery_commands(),
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
-                    ("image", "Save &original page image...", lambda: self.save(True)),
-                    ("share", "Safe copy to share...", self.share_page),
+                    ("image", "Save ori&ginal page image...", lambda: self.save(True)),
+                    ("share", "Safe &copy to share...", self.share_page),
                     *self.alt_text_commands(),
                     (
                         "document_text",
-                        "Export corrected document text...",
+                        "Export corrected &document text...",
                         self.export_document_text,
                     ),
                     ("pdf", "Export searchable &PDF...", self.export_pdf),
@@ -120,6 +120,7 @@ class ScanMenus:
                 self.commands[key] = item
                 self.Bind(wx.EVT_MENU, lambda e, fn=action: fn(), item)
             if title == "&Help":
+                self._append_app_ai_menu(bar, "A&I")  # the family's AI menu, before Help
                 self.palette_id = menu_palette.append_palette_row(self, menu)
             bar.Append(menu, title)
         self.SetMenuBar(bar)

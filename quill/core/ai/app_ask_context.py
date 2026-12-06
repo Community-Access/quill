@@ -61,6 +61,7 @@ __all__ = [
     "place_name",
     "player_context",
     "radio_context",
+    "scan_context",
     "scrub",
     "studio_context",
     "transcribe_context",
@@ -525,4 +526,35 @@ def beacon_context(
         Fact("Note text", _cap(note_text)),
         Fact("Search", search),
         Fact("Search results", listing),
+    )
+
+
+# -- Scan -------------------------------------------------------------------- #
+
+
+def scan_context(
+    *,
+    page_number: int = 0,
+    page_count: int = 0,
+    text: str = "",
+    engine: str = "",
+    edited: bool = False,
+    sensitive: bool = False,
+) -> AppFacts:
+    """The selected page: its number, OCR model and text. Never its picture or path.
+
+    A sensitive card side sends no text at all, only that it is held back.
+    """
+    if not page_number:
+        return _facts("scan", Fact("Page", "no page selected"))
+    kept = "your corrected text" if edited else "as the OCR model recognized it"
+    return _facts(
+        "scan",
+        Fact("Page", f"{page_number} of {page_count}"),
+        Fact("OCR model chosen", engine),
+        Fact(
+            "Page text",
+            "held back: a sensitive card side stays on this computer" if sensitive else kept,
+        ),
+        Fact("Recognized text", "" if sensitive else _cap(text)),
     )
