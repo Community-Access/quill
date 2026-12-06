@@ -96,6 +96,6 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 - **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
 - **F9** reads the whole status. Use **View > Copy status** to copy it.
 
-## Online OCR review (development preview)
+## Online OCR review
 
-Open the Scan menu or command palette and choose **Try online OCR**. A production provider is not connected. In the test workflow use arrows and Enter to choose the source, Tab through the review, and Escape to leave without sending. Tab to the proposed transcription to select and copy text. Choose **Keep current text** or **Replace editor text**. Focus returns to the originating control.
+Open the Scan menu or command palette and choose **Try online OCR**. Use arrows and Enter to choose the current working page or a PDF page. In the review, Tab through the existing text, the confirmation checkbox, **Send this page** and **Cancel**; Send is unavailable until the checkbox is checked, and Escape leaves without sending. In the comparison, Tab to the online transcription to select and copy text, then choose **Keep current text** or **Replace editor text**. Focus returns to the control you started from.

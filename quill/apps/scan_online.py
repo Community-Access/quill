@@ -1,4 +1,4 @@
-"""Keyboard review for one explicitly selected raster. No production sender is installed."""
+"""Keyboard review for one explicitly selected raster, sent on the shared reviewed route."""
 
 import os
 import sys
@@ -77,7 +77,9 @@ class OnlineOcrCommands:
         if self.current and (self.current.pair_id or self.current.side):
             raise ValueError("Sensitive sides stay local.")
         if self.online_handler is None:
-            raise ValueError("Online OCR provider unavailable. Use local OCR.")
+            from quill.apps.scan_online_route import SharedOcrRoute
+
+            self.online_handler = SharedOcrRoute(self)
         route = self.online_handler.eligible_route()
         if not route or len(route) != 3 or not all(route):
             raise ValueError("A supported provider and billing-enabled API key are required.")

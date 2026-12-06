@@ -9,6 +9,7 @@
 - Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.
 - Added atomic save/open for .qscan sessions, including the original and corrected text, images, page order and selection.
 - Added selected-page PNG and UTF-8 text exports, accessible command search, contextual help and a keyboard-queryable status report.
+- Added **Try online OCR** for one explicitly selected, non-sensitive working page or PDF page. After you review the exact picture and confirm it, Scan sends it once to the own-key picture provider chosen in QUILL, shows the transcription beside your text and replaces the editor text only if you choose to. Safe Mode, AI turned off, a missing key and sensitive card sides send nothing. Tested with fictional pages and a mock service; a real request and live screen-reader checks remain pending.
 - Added PageScan project and license credits, Windows x64 dependency qualification and development packaging work.
 - Added a keyboard reference, user guide, development release notes and PRD pointer. Physical scanner, manual screen-reader and release qualification remain open.
 - Added optional local CPU Tesseract OCR, language settings and Get Tesseract. The command verifies the installer and opens interactive Windows setup after confirmation. Captured pages can be retried without rescanning.
