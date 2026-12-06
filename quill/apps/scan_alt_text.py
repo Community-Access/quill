@@ -76,14 +76,15 @@ class ScanAltText:
         page = self.current
         if page is None or self.busy:
             return
-        turns = page.turns
+        source, turns = page.working_source, page.turns
         number = next(i for i, p in enumerate(self.pages, 1) if p is page)
         self.busy = True
         self.say(f"Preparing page {number} image for alternative text.")
 
         def ready(result):
             self.busy = False
-            if result.exception() or self.current is not page or page.turns != turns:
+            changed = page.working_source != source or page.turns != turns
+            if result.exception() or self.current is not page or changed:
                 self.say(
                     "Could not prepare the page image."
                     if result.exception()
@@ -92,7 +93,7 @@ class ScanAltText:
                 return
             self.edit_alt_text(page, number, *result.result())
 
-        self.worker(lambda: page_picture(page.image, turns), ready)
+        self.worker(lambda: page_picture(source, turns), ready)
 
     def edit_alt_text(self, page, number, picture, size):
         from quill.ui.reviewed_picture_alt import PictureAltDialog

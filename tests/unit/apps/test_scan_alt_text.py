@@ -255,3 +255,19 @@ def test_rotated_page_marks_existing_text_for_review(scan, egress, monkeypatch):
     assert any("different version of the page image" in said for said in scan.said)
     assert scan.current.alt_short == "Upright words"
     assert scan.current.alt_version == "an earlier version"
+
+
+def test_a_replaced_working_image_is_the_picture_that_is_described(scan, tmp_path, monkeypatch):
+    from PIL import Image
+
+    replacement = tmp_path / "fictional-replacement.png"
+    Image.new("RGB", (30, 10), "navy").save(replacement)
+    scan.current.replacement = replacement
+    seen = []
+    monkeypatch.setattr(
+        scan, "edit_alt_text", lambda page, number, picture, size: seen.append((picture, size))
+    )
+    scan.review_alt_text()
+    [(picture, size)] = seen
+    assert size == (30, 10)
+    assert picture.version == page_picture(replacement, 0)[0].version
