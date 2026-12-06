@@ -24,6 +24,8 @@ These notes describe development work. No public release has been published. Fol
 
 - Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.
 
+- Added **Revise this copy with AI** for one selected ordinary page. It sends only the reviewed, metadata-free PNG of the working page and your instructions after an explicit confirmation naming the service, model, endpoint and billable own key, and returns a separate candidate you can compare, save as a new PNG or discard. The page, its OCR, text and descriptions are unchanged. Sensitive card sides, Safe Mode, AI turned off and a missing key refuse without sending. Tested with synthetic pictures and a mock service; live screen-reader and real-service checks remain pending.
+
 - Added optional tray minimize and start-hidden preferences, a native Scan command menu, focus restoration and a visible-window fallback. The two options are off by default.
 - Added native context menus for the scanner selector, scanned pages and recognized text. F6 reaches six status items with individual actions, copy and help.
 
