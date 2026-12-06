@@ -50,7 +50,9 @@ SHARED_RUNTIME_INSTALLERS = {
     "standalone/converter/installer/quill-converter.iss",
     "standalone/inkwell/installer/quill-inkwell.iss",
     "standalone/transcribe/installer/quill-transcribe.iss",
+    "standalone/quillgithub/installer/quill-github.iss",
     "standalone/quilllite/installer/quilllite.iss",
+    "standalone/quillpress/installer/quill-press.iss",
     "standalone/radio/installer/quill-radio.iss",
     "standalone/social/installer/quill-social-shared.iss",
     "standalone/studio/installer/quill-audio-studio.iss",
@@ -153,7 +155,7 @@ MEDIA_TOOL_DEFINES = {
     "standalone/cast/installer/quill-cast-shared.iss": {"ToolFfmpeg"},
     "standalone/converter/installer/quill-converter.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/studio/installer/quill-audio-studio.iss": {"ToolFfmpeg", "ToolMpv"},
-    "standalone/quilllite/installer/quilllite.iss": {"ToolFfmpeg"},
+    "standalone/quilllite/installer/quilllite.iss": set(),
 }
 
 #: ``quill/apps/<module>.py`` for each of the above, so the two lists cannot

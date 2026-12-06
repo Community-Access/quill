@@ -10,6 +10,10 @@ Select a page to check its working dimensions, rotation and OCR result. Rotate t
 
 The Windows x64 development package recognized a generated sideways page after rotation and passed installation, two launches and uninstall. Physical scans and live screen-reader checks for this workflow remain outstanding. Per-image alt text is tracked separately in [#4032](https://github.com/Community-Access/quill/issues/4032). [Windows verification](https://github.com/Community-Access/quill/actions/runs/47402592635)
 
+## Optional Scribe for Documents conversion
+
+The File menu offers conversion of a selected page image or a saved document using the same Scribe sign-in and conversion dialog as QUILL and QUILL Lite. A separate confirmation identifies the material and online destination. Safe Mode blocks the command. Local OCR remains the default. A native-window test used an in-process service to check consent, cancellation, a simulated Word result, and preservation of the local page on error. Live account and service behavior still require authorized user testing.
+
 ## Verification evidence
 
 The Linux wxGTK launcher smoke test exercised two synthetic acquisitions with synthetic OCR, keyboard editor focus, native copy/paste and switching between edited pages. Nine focused tests covered partial acquisition errors, duplicate completion, discovery filtering, a missing or reconnected default scanner , a late OCR result, session round-trip and invalid input. The Windows x64 job verified PageScan's wheel architecture, notices and isolated import. The initial x64 development installer at commit 3aebfdf passed install, launch, close, relaunch and uninstall on a clean runner. Each updated build is tested separately.
@@ -19,6 +23,9 @@ The Linux wxGTK launcher smoke test exercised two synthetic acquisitions with sy
 These notes describe development work. No public release has been published. Follow the [application packaging issue](https://github.com/Community-Access/quill/issues/3995) for current installed-launch evidence. Native dependency import covers a different step from installed application qualification. Real USB and LAN scans, offline Windows OCR on physical scans, feeder/duplex and cancellation hardware, manual assistive technology and clean Windows release qualification remain open. Exports include original and working PNGs, edited text, and reviewed PNG or JPEG share copies. General batch exports and automatic crash recovery remain outside this slice.
 
 - Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.
+
+- Added optional tray minimize and start-hidden preferences, a native Scan command menu, focus restoration and a visible-window fallback. The two options are off by default.
+- Added native context menus for the scanner selector, scanned pages and recognized text. F6 reaches six status items with individual actions, copy and help.
 
 The Batch Inbox development workflow adds local PNG/JPEG pages and recognizes selected or all waiting and failed pages. Readers can keep editing while recognition runs and inspect page-specific evidence afterward. Issue [#4040](https://github.com/Community-Access/quill/issues/4040) tracks subsequent book, feeder, assembly and searchable PDF work. Manual scanner and assistive-technology verification remains pending.
 

@@ -1,0 +1,132 @@
+"""A single approved vision request for four editable picture descriptions."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+from dataclasses import dataclass
+
+from quill.core.ai.text_only import with_family_instruction
+from quill.core.ai.vision import build_image_description_body
+from quill.core.assistant_ai import (
+    _post_chat,
+    _validate_endpoint_security,
+    build_chat_headers,
+    chat_endpoint,
+    load_provider_api_key,
+)
+
+LENGTHS = {
+    "Concise": "a compact phrase",
+    "Short": "one purpose-aware sentence",
+    "Medium": "two or three sentences with relevant context",
+    "Long / extended description": "a separate structured description for a complex picture",
+}
+
+
+@dataclass(frozen=True)
+class AltRequest:
+    provider: str
+    host: str
+    model: str
+    version: str
+    prompt: str
+
+
+def alt_prompt(purpose: str, context: str) -> str:
+    formats = "\n".join(f"{label}: {instruction}" for label, instruction in LENGTHS.items())
+    return with_family_instruction(
+        f"Draft four alternatives for {purpose} use. Return only JSON using these exact "
+        f"keys and string values:\n{formats}\nNearby context: {context}. "
+        "Do not guess identities, illegible text or quantities."
+    )
+
+
+def incomplete_response(payload: object) -> str | None:
+    if not isinstance(payload, dict):
+        return "Invalid picture response."
+    reasons = [payload.get("stop_reason"), payload.get("status")]
+    for field, key in (("choices", "finish_reason"), ("candidates", "finishReason")):
+        rows = payload.get(field)
+        if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+            reasons.append(rows[0].get(key))
+    if any(
+        str(reason).lower()
+        in {"length", "max_tokens", "incomplete", "model_context_window_exceeded"}
+        for reason in reasons
+    ):
+        return "The provider marked its answer incomplete. Reviewed text is retained."
+    return None
+
+
+def _unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate draft field.")
+    return fields
+
+
+def parse_drafts(answer: str) -> dict[str, str]:
+    try:
+        value = json.loads(
+            answer.strip().removeprefix("```json").removesuffix("```").strip(),
+            object_pairs_hook=_unique_fields,
+        )
+        if (
+            not isinstance(value, dict)
+            or set(value) != set(LENGTHS)
+            or any(not isinstance(value[key], str) or not value[key].strip() for key in LENGTHS)
+            or len({value[key].strip() for key in LENGTHS}) == 1
+        ):
+            raise ValueError
+    except ValueError as error:
+        raise ValueError("Incomplete picture drafts. Reviewed text is retained.") from error
+    return {key: value[key].strip() for key in LENGTHS}
+
+
+def _request_reviewed_text(pixels: bytes, approval: AltRequest, failure_message: str) -> str:
+    """Send the pinned provider one request. Return its complete text response."""
+    from quill.core.ai.own_key import OWN_KEY_PROVIDERS
+    from quill.core.ai.own_key_providers import needs_key
+
+    if hashlib.sha256(pixels).hexdigest() != approval.version:
+        raise ValueError("The reviewed picture changed. Review it again.")
+    provider = approval.provider
+    if provider not in OWN_KEY_PROVIDERS or not needs_key(provider):
+        raise ValueError("Choose a billing-enabled picture provider in My own key.")
+    error = _validate_endpoint_security(provider, approval.host)
+    if error:
+        raise ValueError(error)
+    key = load_provider_api_key(provider)
+    if not key:
+        raise ValueError("No billing-enabled key is available. Nothing was sent.")
+    body = build_image_description_body(
+        provider,
+        approval.model,
+        approval.prompt,
+        base64.b64encode(pixels).decode("ascii"),
+        "image/png",
+        max_tokens=2000,
+    )
+    text, failure = _post_chat(
+        chat_endpoint(provider, approval.host, approval.model),
+        build_chat_headers(provider, approval.host, key),
+        json.dumps(body).encode(),
+        provider,
+        timeout_seconds=90,
+        check_payload=incomplete_response,
+    )
+    if failure or not text:
+        raise ValueError(failure_message)
+    return text
+
+
+def suggest_drafts(pixels: bytes, approval: AltRequest) -> dict[str, str]:
+    return parse_drafts(
+        _request_reviewed_text(
+            pixels,
+            approval,
+            "The provider did not return complete drafts. Reviewed text is retained.",
+        )
+    )

@@ -109,7 +109,7 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
     ReleaseProduct(
         "quillpress",
         "QuillPress",
-        "quill-press-v",
+        "quill-quillpress-v",
         "Quill-Press",
         "quill/apps/quillpress.py",
         "_VERSION",
@@ -125,7 +125,7 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
     ReleaseProduct(
         "quillgithub",
         "Quill GitHub",
-        "quill-github-v",
+        "quill-quillgithub-v",
         "Quill-GitHub",
         "quill/apps/quillgithub.py",
         "_VERSION",

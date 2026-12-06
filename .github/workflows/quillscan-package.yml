@@ -4,14 +4,11 @@ on:
   pull_request:
     paths:
       - standalone/quillscan/**
-      - quill/apps/scan_page_actions.py
+      - quill/apps/scan*.py
+      - quill/ui/scribe_convert*.py
+      - quill/core/scribe/consent.py
       - quill/io/picture_clean_copy.py
       - quill/io/picture_metadata.py
-      - quill/apps/scan_assembly.py
-      - quill/apps/scan_feeder.py
-      - quill/apps/scan_book.py
-      - quill/apps/scan_inbox.py
-      - quill/apps/scan.py
       - quill/io/scanning/**
       - .github/workflows/quillscan-package.yml
 permissions:
@@ -25,6 +22,7 @@ jobs:
         shell: pwsh
     needs: wheels
     runs-on: windows-2022
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -42,6 +40,10 @@ jobs:
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $compiler) { throw 'Inno Setup compiler missing from runner' }
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
+      - name: Exercise native workspace context menus
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.context_smoke
+      - name: Exercise native Scribe consent and simulated conversion
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.scribe_smoke
       - name: Verify no-replace share copy with hard links unavailable
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.share_copy_smoke
       - name: Render Windows Scan icon for reproducibility checks
@@ -68,6 +70,8 @@ jobs:
           $installed = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Tesseract-OCR" -ErrorAction Stop
           $env:SCAN_TEST_ENGINE = Join-Path $installed.Path "tesseract.exe"
           if (-not (Test-Path -LiteralPath $env:SCAN_TEST_ENGINE)) { throw "Registered Tesseract executable missing" }
+          & $python -m standalone.quillscan.tests.sensitive_routes_smoke
+          if ($LASTEXITCODE) { throw "Sensitive Scribe route matrix failed" }
           & $python -m standalone.quillscan.tests.pair_smoke
           if ($LASTEXITCODE) { throw "Sensitive pair workflow failed" }
           & $python -m standalone.quillscan.tests.pdf_smoke
@@ -113,6 +117,8 @@ jobs:
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.book_smoke
       - name: Exercise batch inbox using synthetic pages and local simulated OCR
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.inbox_smoke
+      - name: Exercise Scan tray activation and failure recovery
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.tray_smoke
       - name: Install, launch twice and uninstall
         run: |
           $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Development-*.exe).FullName
