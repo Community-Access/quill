@@ -16,10 +16,12 @@ through :func:`quill.stability.safe_subprocess.run_subprocess_safely`.
 
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from quill.core.paths import app_data_dir
 from quill.io.ocr import (
@@ -43,18 +45,125 @@ def managed_tesseract_dir() -> Path:
     return app_data_dir() / "ocr" / "tesseract"
 
 
+def _registry_string(key: Any, name: str) -> str:
+    try:
+        import winreg
+
+        value, _kind = winreg.QueryValueEx(key, name)
+    except (ImportError, OSError):
+        return ""
+    return str(value).strip() if isinstance(value, str) else ""
+
+
+def _windows_tesseract_candidates() -> tuple[Path, ...]:
+    """Conventional and installer-recorded Tesseract paths on Windows.
+
+    Users commonly choose another drive or an application-specific folder in
+    the UB Mannheim installer.  Its uninstall registration keeps that choice,
+    which is a precise source of truth and avoids recursively searching every
+    drive on every OCR operation.
+    """
+    if sys.platform != "win32":
+        return ()
+    candidates: list[Path] = []
+
+    configured = (
+        Path(configured_path).expanduser()
+        if (configured_path := os.environ.get("TESSERACT_PATH", "").strip())
+        else None
+    )
+    if configured is not None:
+        candidates.append(configured / "tesseract.exe" if configured.is_dir() else configured)
+
+    env_roots = (
+        "ProgramFiles",
+        "ProgramFiles(x86)",
+        "ProgramW6432",
+        "LOCALAPPDATA",
+        "APPDATA",
+        "USERPROFILE",
+    )
+    for variable in env_roots:
+        root = os.environ.get(variable)
+        if root:
+            candidates.append(Path(root).expanduser() / "Tesseract-OCR" / "tesseract.exe")
+    user_home = os.environ.get("USERPROFILE") or str(Path.home())
+    candidates.append(
+        Path(user_home) / "scoop" / "apps" / "tesseract" / "current" / "tesseract.exe"
+    )
+    chocolatey = os.environ.get("ChocolateyInstall")
+    if chocolatey:
+        candidates.append(Path(chocolatey) / "bin" / "tesseract.exe")
+
+    try:
+        import winreg
+    except ImportError:  # pragma: no cover - only possible on a non-Windows build
+        return tuple(candidates)
+
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            with winreg.OpenKey(hive, r"SOFTWARE\Tesseract-OCR") as key:
+                folder = _registry_string(key, "Path")
+        except OSError:
+            folder = ""
+        if folder:
+            candidates.append(Path(folder).expanduser() / "tesseract.exe")
+
+        for branch in (
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+            r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+        ):
+            try:
+                with winreg.OpenKey(hive, branch) as uninstall:
+                    count = int(winreg.QueryInfoKey(uninstall)[0])
+                    for index in range(count):
+                        try:
+                            name = winreg.EnumKey(uninstall, index)
+                            with winreg.OpenKey(uninstall, name) as entry:
+                                display = _registry_string(entry, "DisplayName")
+                                if "tesseract" not in display.casefold():
+                                    continue
+                                location = _registry_string(entry, "InstallLocation")
+                                icon = _registry_string(entry, "DisplayIcon")
+                                if location:
+                                    candidates.append(
+                                        Path(location.strip('" ')).expanduser() / "tesseract.exe"
+                                    )
+                                if icon:
+                                    executable = Path(icon.split(",", 1)[0].strip('" '))
+                                    if executable.name.casefold() == "tesseract.exe":
+                                        candidates.append(executable.expanduser())
+                        except OSError:
+                            continue
+            except OSError:
+                continue
+    return tuple(dict.fromkeys(candidates))
+
+
+def _configured_executable(override: str | None) -> Path | None:
+    if not override:
+        return None
+    candidate = Path(override).expanduser()
+    if candidate.is_dir():
+        for name in ("tesseract.exe", "tesseract"):
+            nested = candidate / name
+            if nested.is_file():
+                return nested
+        return None
+    return candidate if candidate.is_file() else None
+
+
 def discover_tesseract_executable(override: str | None = None) -> Path | None:
     """Locate ``tesseract`` without running anything.
 
-    Search order: an explicit settings override, the QUILL-managed component
-    folder, ``PATH``, then the conventional Windows install location. Returns
-    ``None`` when no candidate exists so callers can degrade to an honest
-    "engine not installed" state.
+    Search order: an explicit settings override, the QUILL-managed component,
+    ``PATH``, and Windows installer records plus common package-manager and
+    system locations. Installer registration is what lets a user choose their
+    own folder or drive without having to copy that path into QUILL.
     """
-    if override:
-        candidate = Path(override)
-        if candidate.is_file():
-            return candidate
+    configured = _configured_executable(override)
+    if configured is not None:
+        return configured
     managed = managed_tesseract_dir()
     if managed.is_dir():
         for found in sorted(managed.rglob("tesseract.exe")):
@@ -65,10 +174,9 @@ def discover_tesseract_executable(override: str | None = None) -> Path | None:
     on_path = shutil.which("tesseract")
     if on_path:
         return Path(on_path)
-    if sys.platform == "win32":
-        conventional = Path("C:/Program Files/Tesseract-OCR/tesseract.exe")
-        if conventional.is_file():
-            return conventional
+    for candidate in _windows_tesseract_candidates():
+        if candidate.is_file():
+            return candidate
     return None
 
 
