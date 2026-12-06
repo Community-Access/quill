@@ -56,7 +56,7 @@ class BookCommands:
             "preset_run": not self.busy,
             "preset_save": selected and not self.busy,
             "find_back": self.find_origin is not None and not self.busy,
-            "find_pages": bool(self.pages) and not self.busy,
+            "find_pages": True,  # the handler says why it cannot search
         }
 
     def book_commands(self):
@@ -127,7 +127,20 @@ class BookCommands:
         self.scanners.SetSelection(index)
         self.scan(name != "Archive", book=name == "Book")
 
+    def find_blocked(self):
+        """Say why a search cannot run now; False when it can."""
+        reason = (
+            "Wait for the current operation to finish."
+            if self.busy
+            else ("" if self.pages else "No pages to search. Scan or open a page first.")
+        )
+        if reason:
+            self.say(reason)
+        return bool(reason)
+
     def find_in_pages(self):
+        if self.find_blocked():
+            return
         with wx.TextEntryDialog(
             self,
             "Find literal text across page editors (up to 256 characters).",

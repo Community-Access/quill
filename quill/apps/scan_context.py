@@ -4,6 +4,7 @@ from functools import partial
 
 import wx
 
+from quill.apps.scan_edit import can_redo, redo_text, undo_text
 from quill.io.scanning.models import ocr_status
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.native_status_bar import native_status_text
@@ -175,8 +176,8 @@ class ScanContext:
     def editor_rows(self):
         e = self.frame.editor
         return [
-            ("&Undo", e.CanUndo(), e.Undo),
-            ("&Redo", e.CanRedo(), e.Redo),
+            ("&Undo", e.CanUndo(), lambda: undo_text(e)),
+            ("&Redo", can_redo(e), lambda: redo_text(e)),
             ("Cu&t", e.CanCut(), e.Cut),
             ("&Copy", e.CanCopy(), e.Copy),
             ("&Paste", e.IsEditable() and e.CanPaste(), e.Paste),

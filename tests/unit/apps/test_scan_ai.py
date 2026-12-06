@@ -193,11 +193,13 @@ def test_scans_own_ai_rows_are_commands_and_follow_the_page(window, tmp_path):
     for key in ("ask_page", "compare_ai"):
         assert isinstance(window.commands[key], wx.MenuItem)
     assert window.commands["ask_page"].GetItemLabel() == "Ask About This &Page...\tCtrl+F5"
-    assert window.ai_states() == {"ask_page": False, "compare_ai": False}
+    # Ask About This Page has a chord, so its row stays enabled and the
+    # command says why it cannot run; a disabled row would swallow Ctrl+F5.
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
     with_page(window, tmp_path)
     assert window.ai_states() == {"ask_page": True, "compare_ai": True}
     window.busy = True
-    assert window.ai_states() == {"ask_page": False, "compare_ai": False}
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
 
 
 def test_the_menu_rows_run_the_commands(window, monkeypatch):
@@ -523,8 +525,9 @@ def test_nothing_happens_without_a_page_or_while_busy(asker, egress, monkeypatch
     run_question(monkeypatch, asker, ask("?"), consent=wx.ID_YES)
     asker.busy, asker.current = False, None
     _boxes, seen = run_question(monkeypatch, asker, ask("?"), consent=wx.ID_YES)
-    assert asker.said == ["Select a page first."] and not seen and not egress
-    assert asker.ask_page_states() == {"ask_page": False}
+    assert asker.said == ["Wait for the current operation to finish.", "Select a page first."]
+    assert not seen and not egress
+    assert asker.ask_page_states() == {"ask_page": True}
 
 
 def test_an_empty_question_is_not_sent(asker, egress, monkeypatch):
@@ -625,3 +628,7 @@ def test_a_late_answer_after_close_touches_nothing(asker, egress, monkeypatch):
 
     _boxes, seen = run_question(monkeypatch, asker, act, consent=wx.ID_YES)
     assert seen["answer"] == "" and not egress
+    # Said once: the request had gone, so closing is not silent.
+    assert [m for m in asker.said if m.startswith("Closed before the answer arrived.")] == [
+        "Closed before the answer arrived. The request was already sent; its answer is discarded."
+    ]

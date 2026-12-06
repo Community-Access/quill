@@ -21,6 +21,7 @@ import wx
 from quill.apps.scan_alt_text import ScanAltHost
 from quill.apps.scan_revise import page_is_sensitive
 from quill.core.ai.app_requests import SCAN_QUESTION_CHARS, scan_page_question
+from quill.core.ai.reviewed_page_inspection import eligible_picture_route
 from quill.core.ai.reviewed_picture_alt import answer_question
 from quill.core.ai.text_only import with_family_instruction
 from quill.io.scanning.alt_text import is_sensitive, page_picture
@@ -60,6 +61,7 @@ class PageQuestionDialog(wx.Dialog):
         )
         self.host, self.picture, self.picture_label, self.number = host, picture, label, number
         self.closed = threading.Event()
+        self.pending = False
         layout = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(
             self,
@@ -121,16 +123,21 @@ class PageQuestionDialog(wx.Dialog):
         )
         if approval is None:
             return
+        # Move focus before Ask is disabled, or Windows picks where it goes.
+        self.answer.SetFocus()
         for control in (self.question, self.ask):
             control.Disable()
+        self.pending = True
         self.host._announce(f"Asking about page {self.number}.")
 
         def deliver(text, message):
             if self.closed.is_set() or not self:
                 return
+            self.pending = False
             for control in (self.question, self.ask):
                 control.Enable()
             if message:
+                self.question.SetFocus()
                 self.host._announce(message)
                 return
             self.answer.ChangeValue(text)
@@ -150,11 +157,18 @@ class PageQuestionDialog(wx.Dialog):
 
     def stop(self):
         self.closed.set()
+        if self.pending:
+            self.pending = False
+            self.host._announce(
+                "Closed before the answer arrived. The request was already sent; "
+                "its answer is discarded."
+            )
 
 
 class ScanAskPage:
     def ask_page_states(self):
-        return {"ask_page": self.current is not None and not self.busy}
+        # Always enabled: a disabled row swallows Ctrl+F5 and says nothing.
+        return {"ask_page": True}
 
     def ask_page_unavailable(self):
         """Why the selected page cannot be asked about now, or "" when it can."""
@@ -165,13 +179,18 @@ class ScanAskPage:
             return SENSITIVE
         if should_enable_safe_mode(sys.argv[1:], os.environ):
             return SAFE_MODE
-        return ""
+        # Before a question is typed, not after: is there a key that can read a picture?
+        host = ScanAltHost(self, False)
+        route = eligible_picture_route(host._ai_service(), safe_mode=False, ai_enabled=True)
+        return "" if route is not None else NO_ROUTE
 
     def cmd_scan_ask_page(self):
         """Ask About This Page (Ctrl+F5): every route to the command lands here."""
-        if self.busy:
-            return
-        reason = self.ask_page_unavailable()
+        reason = (
+            "Wait for the current operation to finish."
+            if self.busy
+            else self.ask_page_unavailable()
+        )
         if reason:
             self.say(reason)
             return

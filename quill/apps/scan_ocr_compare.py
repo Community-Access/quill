@@ -99,8 +99,6 @@ class OcrComparisonDialog(wx.Dialog):
             "Replace this page's OCR and text with the selected result. If you have "
             "corrected the page, QUILL Scan asks before replacing your corrections."
         )
-        close = wx.Button(self, wx.ID_CANCEL, "Close")
-        close.SetHelpText("Close without changing the page. The comparison stays with the page.")
         row = [copy, self.use]
         if ask_ai:
             explain = wx.Button(self, label="Ask &AI About These Results...")
@@ -111,6 +109,9 @@ class OcrComparisonDialog(wx.Dialog):
             )
             explain.Bind(wx.EVT_BUTTON, self.ask_ai)
             row.append(explain)
+        # Created last, so Tab reaches it last, as the row reads.
+        close = wx.Button(self, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Close without changing the page. The comparison stays with the page.")
         for button in (*row, close):
             buttons.Add(button, 0, wx.RIGHT, 8)
         root.Add(buttons, 0, wx.ALL, 8)
@@ -159,7 +160,7 @@ class OcrComparison:
         return [("compare", "Compare OCR &models on this page...", self.compare_ocr_models)]
 
     def all_pages_commands(self):
-        return [("all_pages", "Save &all pages and text...", self.save_all_pages)]
+        return [("all_pages", "Save a&ll pages and text...", self.save_all_pages)]
 
     def compare_states(self):
         return {

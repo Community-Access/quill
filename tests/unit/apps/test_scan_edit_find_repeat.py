@@ -21,7 +21,10 @@ class Recorder:
         self.can = {"undo": True, "redo": True, "cut": True, "copy": True, "paste": True}
         self.can.update(can)
         self.editable, self.selection, self.last = True, (2, 5), 9
-        self.calls = []
+        self.calls, self.value = [], "some text"
+
+    def GetValue(self):
+        return self.value
 
     def IsEditable(self):
         return self.editable
@@ -92,7 +95,6 @@ def multiline(frame, value):
     ("key", "call"),
     [
         ("edit_undo", "Undo"),
-        ("edit_redo", "Redo"),
         ("edit_cut", "Cut"),
         ("edit_copy", "Copy"),
         ("edit_paste", "Paste"),
@@ -104,6 +106,23 @@ def test_each_command_acts_on_the_focused_text_control(focus, key, call):
     focus.control = Recorder()
     assert Host().edit_text(key) is True
     assert focus.control.calls == [call]
+
+
+def test_redo_runs_only_straight_after_undo(focus):
+    # A plain Windows edit control answers Redo by undoing again, so Ctrl+Y on
+    # fresh typing would take the typing back.
+    focus.control = Recorder()
+    host = Host()
+    assert host.edit_states()["edit_redo"] is False
+    assert host.edit_text("edit_redo") is False
+    assert host.edit_text("edit_undo") is True
+    assert host.edit_states()["edit_redo"] is True
+    focus.control.value = "typed since the undo"
+    assert host.edit_text("edit_redo") is False
+    assert host.edit_text("edit_undo") is True
+    assert host.edit_text("edit_redo") is True
+    assert host.edit_text("edit_redo") is False
+    assert focus.control.calls == ["Undo", "Undo", "Redo"]
 
 
 def test_every_menu_row_reaches_its_command(focus):
@@ -487,8 +506,13 @@ def test_nothing_is_searched_while_busy_or_without_pages(finder):
     finder.find_next()
     finder.busy, finder.pages = False, []
     finder.find_previous()
-    assert finder.said == [] and finder.editor.GetStringSelection() == ""
-    assert finder.find_states() == {"find_next": False, "find_previous": False}
+    # Spoken, not silent: a disabled row would swallow F3 and say nothing.
+    assert finder.said == [
+        "Wait for the current operation to finish.",
+        "No pages to search. Scan or open a page first.",
+    ]
+    assert finder.editor.GetStringSelection() == ""
+    assert finder.find_states() == {"find_next": True, "find_previous": True}
 
 
 def test_return_from_document_match_goes_back_to_where_f3_started(finder):
