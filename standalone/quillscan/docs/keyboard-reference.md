@@ -37,6 +37,10 @@ Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press 
 
 In **Scan > OCR settings**: Alt+O focuses the OCR models list, Alt+T Model details, Alt+S Set Up Model, Alt+W Cancel Download, Alt+R Remove Model, Alt+P Progress and Alt+U Use Selected Model. Enter uses the selected model; Escape closes without changing it.
 
+## Compare OCR models
+
+Alt+S opens the Scan menu; choose **Compare OCR models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog: Alt+O the results list, Alt+T details and text, Alt+C Copy Result, Alt+U Use This Result, Escape to close without changing the page. Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
+
 ## Batch Inbox
 
 Open the Scan menu or command palette for **Add local images to Batch Inbox**, **Recognize selected inbox pages**, **Recognize all waiting or failed pages**, and **Batch Inbox page review**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
