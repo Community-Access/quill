@@ -61,7 +61,7 @@ def detail_text(item, results):
 class OcrComparisonDialog(wx.Dialog):
     """Read each model's result. Nothing is applied unless Use This Result is chosen."""
 
-    def __init__(self, parent, results, page_number):
+    def __init__(self, parent, results, page_number, ask_ai=False):
         super().__init__(
             parent,
             title=f"{TITLE}, page {page_number}",
@@ -69,6 +69,7 @@ class OcrComparisonDialog(wx.Dialog):
         )
         self.results = list(results)
         self.chosen = None
+        self.wants_ai = False
         root = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(self, label=difference_sentence(self.results))
         root.Add(intro, 0, wx.ALL, 8)
@@ -100,7 +101,17 @@ class OcrComparisonDialog(wx.Dialog):
         )
         close = wx.Button(self, wx.ID_CANCEL, "Close")
         close.SetHelpText("Close without changing the page. The comparison stays with the page.")
-        for button in (copy, self.use, close):
+        row = [copy, self.use]
+        if ask_ai:
+            explain = wx.Button(self, label="Ask &AI About These Results...")
+            explain.SetHelpText(
+                "Close this dialog and ask the AI you chose to explain the differences. "
+                "A question first says what text is sent and who receives it. The page "
+                "image is never sent and your text is not changed."
+            )
+            explain.Bind(wx.EVT_BUTTON, self.ask_ai)
+            row.append(explain)
+        for button in (*row, close):
             buttons.Add(button, 0, wx.RIGHT, 8)
         root.Add(buttons, 0, wx.ALL, 8)
         self.rows.Bind(wx.EVT_LISTBOX, self.show)
@@ -137,6 +148,10 @@ class OcrComparisonDialog(wx.Dialog):
     def accept(self, _event):
         self.chosen = self.selected()
         self.EndModal(wx.ID_OK)
+
+    def ask_ai(self, _event):
+        self.wants_ai = True
+        self.EndModal(wx.ID_CANCEL)
 
 
 class OcrComparison:
@@ -209,12 +224,17 @@ class OcrComparison:
         self.worker(lambda: compare_page(read, chosen, stop, progress=progress), compared)
 
     def review_comparison(self, page, number):
-        dialog = OcrComparisonDialog(self, page.comparison, number)
+        # Where the window has the AI menu, the dialog offers its comparison command.
+        explain = getattr(self, "compare_with_ai", None)
+        dialog = OcrComparisonDialog(self, page.comparison, number, ask_ai=callable(explain))
         try:
             accepted = show_modal_dialog(dialog, TITLE) == wx.ID_OK
-            attempt = dialog.chosen
+            attempt, wants_ai = dialog.chosen, dialog.wants_ai
         finally:
             dialog.Destroy()
+        if wants_ai:
+            explain(page)
+            return
         if not accepted or attempt is None or attempt.error:
             self.say("Nothing replaced. The comparison stays with this page.")
             return

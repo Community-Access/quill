@@ -1028,6 +1028,21 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+F5 | Describe picture | `beacon.describe_picture` |
 
+## QUILL Scan (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
+| Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
+| Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
+| Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
+| Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Ctrl+F5 | Ask about this page | `scan.ask_about_this_page` |
+
 ## GitHub Workbench (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.

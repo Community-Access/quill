@@ -24,6 +24,7 @@ PAGE = (
     "working",
     "share",
     "alt_text",
+    "ask_page",
     "revise",
     "scribe_page",
 )

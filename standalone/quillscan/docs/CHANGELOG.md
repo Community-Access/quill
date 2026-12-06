@@ -2,6 +2,9 @@
 
 ## Unreleased development work
 
+- Added the family **AI** menu before Help: Ask (Ctrl+6) about the selected page's text, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4) and an Accounts and Usage submenu. Ask never sends the page picture or a file path, and sends no text from a sensitive card side. Safe Mode refuses every AI command.
+- Added **AI > Ask About This Page** (Ctrl+F5): one typed question about the selected page picture, sent once to your own billing-enabled key after a confirmation that names the provider, model, endpoint and picture. Sensitive card sides, Safe Mode and AI turned off send nothing, and the page is not changed.
+- Added **AI > Compare OCR Results with AI**, also a button in the OCR comparison dialog. After a question that says what text is sent and who receives it, only the comparison text goes to the AI you chose; the page image is never sent and your text is not changed. Tested with synthetic pages and a stand-in service; a real request and live screen-reader checks remain pending.
 - Added an **Edit** menu between File and Scan: Undo (Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del) and Select All (Ctrl+A). They act on the text field that has the focus and do nothing in the page list, the scanner list or the status items. Find in all pages and Return from document match moved from the Scan menu to Edit.
 - Added **Find next** (F3) and **Find previous** (Shift+F3). They repeat the last search across all pages, wrap around, select the match and say the page and position, for example “Page 3, match 2 of 7.” A search that finds nothing always says so. With no earlier search, F3 opens Find.
 - Added **View > Repeat last message** (Shift+F12), which speaks and brailles the last announcement again. Tested with stand-in windows and recorded speech; live screen-reader checks remain pending.
