@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Scan development release notes</title>
+  <title>QUILL Scan 1.0 release notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,275 +242,139 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-scan-development-release-notes">QUILL Scan development
-release notes</h1>
-<h2 id="editable-flatbed-scanning-workspace">Editable flatbed scanning
-workspace</h2>
-<p>This development slice connects a native scanner selector, page list
-and text editor to PageScan and QUILL’s offline Windows OCR adapter.
-Scan one sheet, read or correct it in place, then scan the next without
-losing the previous page’s selection. Save the current text or original
-PNG, or save and reopen all pages in a .qscan session. The shared
-command palette, status report and contextual help are available from
-the main workspace.</p>
-<h2 id="check-and-correct-a-page">Check and correct a page</h2>
-<p>Select a page to check its working dimensions, rotation and OCR
-result. Rotate the working copy, undo or reset its orientation, then
-retry OCR without rescanning. You can keep typing while recognition
-runs. Review the retry result and choose whether to replace the editor
-text. Both PNG export commands are local, and saving the session retains
-the acquired image, original OCR, edits and working state.</p>
-<p>The Windows x64 development package recognized a generated sideways
-page after rotation and passed installation, two launches and uninstall.
-Physical scans and live screen-reader checks for this workflow remain
-outstanding. Per-image alt text is tracked separately in <a
-href="https://github.com/Community-Access/quill/issues/4032">#4032</a>.
-<a
-href="https://github.com/Community-Access/quill/actions/runs/47402592635">Windows
-verification</a></p>
-<h2 id="edit-menu-find-next-and-repeat-last-message">Edit menu, Find
-next and Repeat last message</h2>
-<p>The menu bar has an <strong>Edit</strong> menu between File and Scan
-with Undo, Redo, Cut, Copy, Paste, Delete and Select All on their usual
-Windows keys. They act on the text field that has the focus, so Del in
-the page list still does nothing. Find in all pages (Ctrl+F) now lives
-in Edit, with <strong>Find next</strong> (F3) and <strong>Find
-previous</strong> (Shift+F3): they repeat the last search across every
-page, wrap around, select the match and say the page and position, for
-example “Page 3, match 2 of 7.” A search that finds nothing always says
-so. <strong>View &gt; Repeat last message</strong> (Shift+F12) speaks
-and brailles the last announcement again; F9 stays the status report.
-These commands were tested with stand-in windows, real text fields and
-recorded speech. Checks with a live screen reader remain
-outstanding.</p>
-<h2 id="ai-menu-ask-about-this-page-and-compare-ocr-results-with-ai">AI
-menu, Ask About This Page and Compare OCR Results with AI</h2>
-<p>QUILL Scan now has the family’s <strong>AI</strong> menu before Help:
-<strong>Ask</strong> (Ctrl+6), <strong>Which AI Am I Using</strong>
-(Ctrl+8), <strong>Choose Your AI</strong> (Ctrl+4) and the
-<strong>Accounts and Usage</strong> submenu. Ask is about the selected
-page’s text; it never sends the page picture or a file path, and sends
-no text from a sensitive card side. <strong>Ask About This Page</strong>
-(Ctrl+F5) sends one typed question with the reviewed page picture to
-your own billing-enabled key, after the same confirmation alternative
-text suggestions use. <strong>Compare OCR Results with AI</strong>, in
-the menu and in the comparison dialog, sends only the comparison text to
-the AI you chose, after a question that says what is sent and who
-receives it; the page image is never sent. Neither command changes the
-page or its text. Sensitive card sides are refused, and Safe Mode turns
-the whole menu off. Signing in to GitHub Copilot from inside Scan is not
-available yet. These commands were tested with synthetic pages and a
-stand-in service. A real request and checks with a live screen reader
-remain outstanding.</p>
-<h2 id="optional-scribe-for-documents-conversion">Optional Scribe for
-Documents conversion</h2>
-<p>The File menu offers conversion of a selected page image or a saved
-document using the same Scribe sign-in and conversion dialog as QUILL
-and QUILL Lite. A separate confirmation identifies the material and
-online destination. Safe Mode blocks the command. Local OCR remains the
-default. A native-window test used an in-process service to check
-consent, cancellation, a simulated Word result, and preservation of the
-local page on error. Live account and service behavior still require
-authorized user testing.</p>
-<h2 id="verification-evidence">Verification evidence</h2>
-<p>The Linux wxGTK launcher smoke test exercised two synthetic
-acquisitions with synthetic OCR, keyboard editor focus, native
-copy/paste and switching between edited pages. Nine focused tests
-covered partial acquisition errors, duplicate completion, discovery
-filtering, a missing or reconnected default scanner , a late OCR result,
-session round-trip and invalid input. The Windows x64 job verified
-PageScan’s wheel architecture, notices and isolated import. The initial
-x64 development installer at commit 3aebfdf passed install, launch,
-close, relaunch and uninstall on a clean runner. Each updated build is
-tested separately.</p>
-<h2 id="availability-and-outstanding-gates">Availability and outstanding
-gates</h2>
-<p>These notes describe development work. No public release has been
-published. Follow the <a
-href="https://github.com/Community-Access/quill/issues/3995">application
-packaging issue</a> for current installed-launch evidence. Native
-dependency import covers a different step from installed application
-qualification. Real USB and LAN scans, offline Windows OCR on physical
-scans, feeder/duplex and cancellation hardware, manual assistive
-technology and clean Windows release qualification remain open. Exports
-include original and working PNGs, edited text, and reviewed PNG or JPEG
-share copies. General batch exports and automatic crash recovery remain
-outside this slice.</p>
+<h1 id="quill-scan-10-release-notes">QUILL Scan 1.0 release notes</h1>
+<p>QUILL Scan turns paper into text you can read, correct and keep. Put
+a page on a flatbed scanner, press F5, and the recognized words arrive
+in an ordinary text editor in the main window. Scanning, recognition,
+editing and saving all happen on your computer. Version 1.0 is for
+Windows x64.</p>
+<p>These notes say what is in 1.0, what has been tested and what has
+not. The user guide gives the steps for each task, and the keyboard
+reference lists every key. Both open from the Help menu.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<h3 id="scan-read-and-correct">Scan, read and correct</h3>
 <ul>
-<li><p>Added local Safe copy to share for PNG and JPEG. Users can
-flatten chosen redactions, review the rendered picture and explicitly
-embed short or extended accessibility text in a new file. Physical
-scanner and live screen-reader verification remain pending.</p></li>
-<li><p>Added recovery of an interrupted session. While work is unsaved,
-Scan keeps one private, atomically replaced copy in your Windows profile
-and removes it on save, discard or normal close. After a crash or power
-cut the next launch asks whether to restore it, delete it or decide
-later; File &gt; Recover interrupted session asks again. Damaged copies
-are refused whole, at most three are kept for two weeks, and File &gt;
-Recovery checkpoints turns the copy off for sensitive work. Tested with
-fictional pages, including ending the process during a scan and during a
-checkpoint; live screen-reader checks remain pending.</p></li>
-<li><p>Added <strong>Revise this copy with AI</strong> for one selected
-ordinary page. It sends only the reviewed, metadata-free PNG of the
-working page and your instructions after an explicit confirmation naming
-the service, model, endpoint and billable own key, and returns a
-separate candidate you can compare, save as a new PNG or discard. The
-page, its OCR, text and descriptions are unchanged. Sensitive card
-sides, Safe Mode, AI turned off and a missing key refuse without
-sending. Tested with synthetic pictures and a mock service; live
-screen-reader and real-service checks remain pending.</p></li>
-<li><p>Added local OCR model choice in Scan &gt; OCR settings: Windows
-OCR, the included RapidOCR PP-OCRv6 Small, Tesseract 5, optional
-PP-OCRv5 ONNX and OpenVINO downloads, and an external Granite Docling
-route. Optional models download only after a question that names the
-source, size, folder and licence, are checked against a pinned SHA-256,
-can be cancelled and resumed, and can be removed. Every engine runs on
-this computer.</p></li>
-<li><p>Added Scan &gt; Compare OCR models on this page: two or more
-ready local models read the same working image, a dialog gives each
-result with its time, confidence and line differences, and the text
-changes only when you choose Use This Result. The comparison is saved
-with the session. Added File &gt; Save all pages and text, one ZIP of
-every image and every text version with a manifest.</p></li>
-<li><p>Added optional tray minimize and start-hidden preferences, a
-native Scan command menu, focus restoration and a visible-window
-fallback. The two options are off by default.</p></li>
-<li><p>Added <strong>Try online OCR</strong> for one explicitly
-selected, non-sensitive working page or PDF page. After you review the
-exact picture and confirm it, Scan sends it once to the own-key picture
-provider chosen in QUILL, shows the transcription beside your text and
-replaces the editor text only if you choose to. Safe Mode, AI turned
-off, a missing key and sensitive card sides send nothing. Tested with
-fictional pages and a mock service; a real request and live
-screen-reader checks remain pending.</p></li>
-<li><p>Added native context menus for the scanner selector, scanned
-pages and recognized text. F6 reaches six status items with individual
-actions, copy and help.</p></li>
-<li><p>Added <strong>Alternative text for page image</strong> for the
-selected page: manual Concise, Short, Medium and Long / extended
-descriptions that are kept per page, stored in the saved session and
-marked for review when the working image changes. Optional suggestions
-for all four lengths use one explicitly confirmed request to your own
-billing-enabled key and never replace reviewed text. Sensitive card
-sides and Safe Mode never send. Tested with synthetic pictures and a
-mock service; live screen-reader and real-service checks remain
-pending.</p></li>
+<li>Choose a USB or network flatbed that Windows recognizes, and make it
+your default scanner.</li>
+<li>Press <strong>F5</strong> to scan and recognize a page, or
+<strong>Shift+F5</strong> for the image alone. Each scan adds a page;
+your place in the page you are reading is kept.</li>
+<li>Read and correct the text with your usual editing keys.
+<strong>Ctrl+E</strong> moves to it from anywhere. Each page keeps its
+original image and original OCR apart from your corrections.</li>
+<li>Use the <strong>Edit</strong> menu’s Undo, Redo, Cut, Copy, Paste,
+Delete and Select All on their usual Windows keys.</li>
+<li>Find text across every page with <strong>Ctrl+F</strong>, then
+<strong>F3</strong> and <strong>Shift+F3</strong> for the next and
+previous match. Scan says the page and position of each match.</li>
+<li>Press <strong>F9</strong> for a status report,
+<strong>Shift+F12</strong> to hear the last message again,
+<strong>F6</strong> for the status items and <strong>F1</strong> for
+help on the focused control.</li>
 </ul>
-<p>The Batch Inbox development workflow adds local PNG/JPEG pages and
-recognizes selected or all waiting and failed pages. Readers can keep
-editing while recognition runs and inspect page-specific evidence
-afterward. Issue <a
-href="https://github.com/Community-Access/quill/issues/4040">#4040</a>
-tracks subsequent book, feeder, assembly and searchable PDF work. Manual
-scanner and assistive-technology verification remains pending.</p>
-<p>The Book workflow adds named Read, Archive and Book flatbed presets,
-F8 next-page capture and a spoken cue after the image is stored. Ctrl+F
-searches corrected text across pages. Physical scanner and live
-screen-reader checks remain pending.</p>
-<p>Feeder development support uses explicit reported sources and
-optional duplex, streams ordered pages to bounded local storage, and
-retains completed images on interruption. Physical USB and network
-simplex/duplex, cancellation and assistive-technology checks remain
-open.</p>
-<p>Choose <strong>Scan &gt; Move current page to position</strong>,
-select its final page number with the arrows and press Enter. Escape
-cancels. To add a missing sheet, select the page that should follow it
-and choose <strong>Insert image before current page</strong>. To correct
-a bad capture, choose <strong>Replace working image from file</strong>
-or select your scanner and choose <strong>Rescan current working
-image</strong>. The page keeps its acquired image, original OCR and
-edited text. Choose <strong>Recognize current page</strong> to review
-fresh OCR separately.</p>
-<p>Choose <strong>Remove current page</strong> and confirm to take a
-sheet out of the document. <strong>Undo last page assembly
-change</strong> reverses a move, insertion, removal or working-image
-replacement. Up to 64 assembly changes can be undone during the open
-session. Save and reopen the session to continue with the same page
-order, acquired and replacement images, and edited text. Reopening
-starts a new undo history.</p>
-<h2 id="export-a-searchable-pdf">Export a searchable PDF</h2>
-<p>Open the File menu with Alt+F and choose <strong>Export searchable
-PDF</strong>. Confirm fresh local recognition, enter a new PDF filename
-and press Enter. Escape stops an export in progress. Arrange pages and
-correct their working rotations before exporting. For example, rotate a
-sideways second sheet and move it after the first sheet before opening
-File.</p>
-<p>This command requires an installed local Tesseract engine and
-language data, even when Windows OCR is your default. Use Scan’s OCR
-settings or Get Tesseract to configure it. The PDF combines the working
-pictures with selectable, searchable text recognized from those exact
-pictures. Your corrections stay in the editor. Use Save text when you
-need the corrected wording.</p>
-<p>OCR may omit words. After export, search for a distinctive word on
-each page and check the page order. If a page has no recognized text,
-export stops and reports its number. Check that page’s orientation,
-language and contrast before retrying. Choose a fresh filename if the
-destination already exists. Image-only documents lack the search layer.
-Searchable PDFs from Scan have no accessibility tags or verified
-semantic reading order.</p>
-<h2 id="export-corrected-document-text">Export corrected document
-text</h2>
-<p>Choose <strong>File &gt; Export corrected document text</strong>. All
-pages start selected. Move with the arrow keys and press Space to toggle
-individual pages. Press Enter and choose a new text filename. If a
-selected page is empty, Scan identifies its page number. Continue to
-keep its position or cancel and recognize or edit that page first.</p>
-<p>The UTF-8 file keeps the editor text in document order with a
-form-feed separator between pages. Original images, OCR and the session
-stay on your computer. Ctrl+S still exports only the current editor.
-Searchable PDF uses fresh OCR from the working images and omits manual
-corrections.</p>
-<h2 id="pair-two-sensitive-sides-locally">Pair two sensitive sides
-locally</h2>
-<p>Scan without OCR or import the front. In Scanned pages, select that
-sheet with the arrows. Use the Scan menu or command palette to choose
-<strong>Start sensitive pair with current page as front</strong>. Flip
-the card, capture or import the back, return to the front, and choose
-<strong>Choose back for current front</strong>. Select the correct page
-and press Enter. Escape leaves it unassigned. Scan announces the
-assigned side. Labels and the pair’s identity survive Save session and
-Open session.</p>
-<p>Select either side to <strong>Swap front and back</strong>,
-<strong>Replace working image from file</strong>, or <strong>Rescan
-current working image</strong>. For an upside-down side choose
-180-degree rotation. For an off-center sheet use <strong>Crop working
-side by percentages</strong>. Enter left, top, right and bottom amounts,
-followed optionally by padding. For example, <strong>10 5 0 5 3</strong>
-retains three percentage points of extra border on each cropped edge. If
-a corner is clipped, keep the entire image and recapture it. Undo the
-last assembly change to restore a cropped or replaced image.</p>
-<p>Choose <strong>Export current pair as PDF</strong> to export just its
-front followed by its back. A single assigned side requires
-confirmation. This searchable export runs fresh local OCR. For an
-image-only copy of one side choose Save working image copy and a
-distinct filename. Store the session and any exports privately. Assigned
-sensitive sides disable current-page Scribe conversion; the separate
-saved-file command still requires choosing a file and confirming
-external transfer.</p>
-<h2 id="review-a-card-crop-or-mask-locally">Review a card crop or mask
-locally</h2>
-<p>For an off-center front that you know is upside down, select
-<strong>Rotate working copy 180 degrees</strong>, then <strong>Suggest
-padded side crop</strong>. Scan cannot infer upright text from a
-rectangular border. If all edges are detected, the crop dialog reports
-left, top, right and bottom insets and a fifth value for padding. Keep
-the five-percent cushion, increase it, or cancel. If a corner is
-missing, Scan keeps the full frame. Retake the side rather than cutting
-closer to the missing corner.</p>
-<p>For the back, choose <strong>Suggest mask region</strong>. A possible
-striped code is only a visual suggestion. Scan announces the side,
-possible region type, approximate location and uncertainty without
-reading a value. When the pattern is unclear it offers a manual region.
-Tab through Left, Top, Width and Height; type percentages or adjust with
-the arrow keys. Accept to stage the mask or Escape to dismiss it.
-<strong>Undo last page assembly change</strong> restores the previous
-mask. Staged masks apply to the open session.</p>
-<p>Choose <strong>File &gt; Safe copy to share</strong>. Review the
-rectangle values and the flattened picture before saving a new file.
-Rotation, cropping or replacement invalidates the earlier mask geometry.
-Recheck for visible details outside the mask. Original pixels and
-corrected text remain available. The separate border diagram contains
-only geometry on an opaque canvas.</p>
+<h3 id="work-with-more-than-one-page">Work with more than one page</h3>
+<ul>
+<li>Scan a book with <strong>F8</strong>: Scan says when the page is
+stored and it is safe to turn the page.</li>
+<li>Capture a stack from a document feeder, one side or both where the
+scanner offers it.</li>
+<li>Add PNG or JPEG pictures you already have to the Batch Inbox and
+recognize them while you keep reading.</li>
+<li>Move, insert, replace and remove pages, with undo.</li>
+<li>Pair the two sides of a card and keep them marked as sensitive, so
+they stay on your computer.</li>
+</ul>
+<h3 id="choose-how-pages-are-recognized">Choose how pages are
+recognized</h3>
+<ul>
+<li>Pick a local OCR model in <strong>Scan &gt; OCR settings</strong>:
+Windows OCR, the included RapidOCR PP-OCRv6 Small, Tesseract 5, and
+optional downloads. Optional models are fetched only after a question
+that names the source, size, folder and licence, and each file is
+checked before use.</li>
+<li>Compare two or more models on one page, read each result with its
+differences, and choose which to keep.</li>
+<li>Check a page’s size, rotation and OCR result, rotate the working
+copy and retry recognition without rescanning.</li>
+</ul>
+<h3 id="save-and-share">Save and share</h3>
+<ul>
+<li>Save the whole document as a <code>.qscan</code> session and reopen
+it later, with or without a scanner.</li>
+<li>Export one page’s text or image, the corrected text of every page, a
+searchable PDF, or one ZIP of every image and text version.</li>
+<li>Make a <strong>Safe copy to share</strong>: cover private details
+with black rectangles, remove metadata and embed alternative text you
+have approved.</li>
+<li>Write alternative text for a page image at four lengths, kept with
+the page.</li>
+<li>If Scan stops unexpectedly, the next launch offers to restore your
+unsaved pages. You can turn recovery copies off for documents you do not
+want kept in your profile.</li>
+<li>Keep Scan in the Windows notification area if you want it out of the
+way.</li>
+</ul>
+<h3 id="optional-online-commands">Optional online commands</h3>
+<p>Nothing in this group runs by itself. A command that sends a page
+picture or comparison text asks first, names who receives it, and has No
+or Cancel as the default answer. Safe Mode turns all of them off, and
+the sides of a sensitive card are never sent.</p>
+<ul>
+<li><strong>Scribe for Documents</strong> converts a page image or saved
+file to other formats with your Scribe account.</li>
+<li>The <strong>AI</strong> menu is the same as in the other QuillVille
+apps: <strong>Ask</strong> (Ctrl+6) about the selected page’s text,
+<strong>Which AI Am I Using</strong> (Ctrl+8), <strong>Choose Your
+AI</strong> (Ctrl+4), and <strong>Accounts and Usage</strong>.</li>
+<li><strong>Ask About This Page</strong> (Ctrl+F5) sends one typed
+question with the page picture to your own billing-enabled key.</li>
+<li><strong>Compare OCR Results with AI</strong> sends only the text of
+an OCR comparison and asks the AI you chose to explain the
+differences.</li>
+<li><strong>Try online OCR</strong>, <strong>Suggest alt text</strong>
+and <strong>Revise this copy with AI</strong> each send one reviewed
+page picture to your own billing-enabled key.</li>
+</ul>
+<h2 id="what-has-been-tested">What has been tested</h2>
+<ul>
+<li>Automated tests cover the commands above with stand-in scanners,
+synthetic pages and stand-in online services.</li>
+<li>On Windows x64, the packaged build has been installed, started twice
+and uninstalled without error on a build machine, and has recognized a
+generated page with Tesseract after rotating it.</li>
+</ul>
+<h2 id="what-has-not-been-tested-yet">What has not been tested yet</h2>
+<ul>
+<li><strong>Physical scanners.</strong> No USB or network flatbed,
+feeder or duplex unit has been used with this version.</li>
+<li><strong>Screen readers and braille.</strong> No check with JAWS,
+NVDA or Narrator has been recorded.</li>
+<li><strong>Real online requests.</strong> The AI commands, online OCR
+and Scribe conversion have only been run against stand-in services.</li>
+<li><strong>Installing over an earlier build.</strong></li>
+</ul>
+<p>If you try any of these, please tell us what happened through the <a
+href="https://github.com/Community-Access/quill/issues/3990">QUILL Scan
+requirements issue</a>.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>Windows x64 only. <a
+href="https://github.com/Community-Access/quill/issues/3996">ARM64 is
+planned for a later version</a>.</li>
+<li>Flatbed scans are 300 DPI grayscale.</li>
+<li>Searchable PDF export needs Tesseract installed, and the PDF has no
+accessibility tags.</li>
+<li>A feeder’s duplex pages arrive in the order the driver sends them;
+Scan cannot tell which side is which.</li>
+<li>Signing in to GitHub Copilot from inside QUILL Scan is not
+available.</li>
+<li>An AI check of a redacted card is not part of this version.</li>
+</ul>
+<h2 id="credits">Credits</h2>
+<p>Scanning uses PageScan, the MIT-licensed acquisition library from
+Pneuma Solutions. <strong>Help &gt; About</strong> links to its project,
+licence and third-party notices, and the installed copy includes the
+notices for every bundled component.</p>
 </main>
 </body>
 </html>

@@ -1,29 +1,27 @@
-# QUILL Scan development build
+# QUILL Scan
 
-From the repository root in a QUILL Python environment with wxPython, run
+QUILL Scan 1.0 turns paper on a flatbed scanner into a page image and editable
+text, for Windows x64. The user guide, keyboard reference, release notes and
+changelog are in `docs/`.
+
+## Run from source
+
+From the repository root, with QUILL's wxPython dependencies installed, run
 `python -m standalone.quillscan.launcher`. The workspace opens without a
-scanner. For acquisition, the build environment needs pneuma-pagescan 0.1.0.
-Windows OCR uses the system recognition languages.
+scanner. Acquisition needs the pneuma-pagescan 0.1.0 wheel built by the
+`quillscan-pagescan.yml` workflow.
 
-Press F4 to refresh, select an OS-recognized flatbed, and press F5 for a
-300 DPI grayscale scan and offline recognition. Shift+F5 acquires the image
-alone. Ctrl+E focuses editable page text. Use the page list to revisit an
-earlier page. Later scans preserve edits and the original OCR separately.
-Ctrl+S exports the selected page's edited text. File > Save page image exports
-its PNG. Use Ctrl+Shift+S to save the entire workspace and Ctrl+O to reopen it.
+## Build
 
-F1 explains the focused control. F9 reports status. Help > Find a Setting or
-Command searches the menus. About includes PageScan project and license links.
-
-## Initial platform
-
-Windows x64 is the initial product target.
+`scripts/build_release.ps1` freezes the app, stages licence notices, and makes
+the portable ZIP and the installer. The `QUILL Scan package` workflow runs it
+on Windows, exercises the build, installs it, starts it twice, uninstalls it,
+and uploads the unsigned installer and portable ZIP as workflow artifacts for
+hands-on testing. Those artifacts are not a release.
 
 ## Verification
 
-Run `python -m standalone.quillscan.tests.editor_smoke` in a desktop session
-with an active window manager. It invokes the standalone launcher, supplies a
-synthetic scanner and OCR result, and exercises two acquisitions, native
-keyboard focus, clipboard editing, page switching and selection restoration.
-Physical device, Windows OCR, screen-reader and installer qualification remain
-tracked in #3990. No feeder, duplex or restart recovery is claimed for this slice.
+The unit tests are in `tests/unit` (`test_scan_*.py`, `test_quillscan_*.py`
+and `apps/test_scan_*.py`). The scripts in `tests/` here open real windows
+and are run by the package workflow. Checks with physical scanners, screen
+readers and real online services are recorded in issue #3990.
