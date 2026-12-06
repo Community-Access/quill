@@ -31,6 +31,7 @@ def test_real_renderer_preserves_unicode_and_page_dimensions(tmp_path):
 
 
 def test_cancel_preserves_destination_directory(tmp_path):
+    pytest.importorskip("pypdf")
     from quill.io.scanning.searchable_pdf import export_pdf
 
     stop = Event()
