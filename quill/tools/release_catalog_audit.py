@@ -124,11 +124,15 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
         found.append("release-asset lookup table disagrees with channel-enabled products")
     if set(snapshots._ADAPTERS) != active:
         found.append("channel snapshots disagree with channel-enabled products")
+    # Every released shared-runtime product must be registered; an app that has
+    # a shared-runtime installer but no update channel yet (Quill GitHub, Quill
+    # Press) may be registered too, so its installer's AppRefId resolves.
     runtime_keys = {app.ref_id for app in RUNTIME_APPS}
-    expected_runtime_keys = {
+    required_runtime_keys = {
         product.key for product in PRODUCTS if product.channels_enabled and product.shared_runtime
     }
-    if runtime_keys != expected_runtime_keys:
+    allowed_runtime_keys = {product.key for product in PRODUCTS if product.shared_runtime}
+    if not required_runtime_keys <= runtime_keys <= allowed_runtime_keys:
         found.append("shared-runtime app registry disagrees with channel-enabled products")
     for product in PRODUCTS:
         if not product.channels_enabled:

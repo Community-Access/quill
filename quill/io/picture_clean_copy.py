@@ -7,6 +7,7 @@ import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO
 
 from PIL import Image, ImageOps
 
@@ -60,7 +61,7 @@ class SharePicture:
 
 
 def prepare_share_picture(
-    source: Path, format_name: str, regions: Sequence[Sequence[float]] = ()
+    source: Path | BinaryIO, format_name: str, regions: Sequence[Sequence[float]] = ()
 ) -> SharePicture:
     if format_name not in ("PNG", "JPEG"):
         raise ValueError("Choose PNG or JPEG.")

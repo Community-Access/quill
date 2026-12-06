@@ -50,7 +50,7 @@ class ScanPageActions(DocumentTextExport):
             self.editor.ChangeValue(page.corrected)
             self.say("Editor text replaced. Original OCR retained.")
 
-    def export_pdf(self):
+    def export_pdf(self, selected=None):
         from threading import Event
 
         from quill.io.scanning.searchable_pdf import export_pdf
@@ -59,7 +59,7 @@ class ScanPageActions(DocumentTextExport):
             return
         if (
             show_message_box(
-                "Run fresh local Tesseract OCR on every working image in document order? "
+                "Run fresh local Tesseract OCR on the chosen working images in order? "
                 "Editor corrections are excluded. OCR can miss text. A page with no recognized "
                 "text stops export. Use Escape to cancel.",
                 "Export searchable PDF",
@@ -75,7 +75,7 @@ class ScanPageActions(DocumentTextExport):
             if show_modal_dialog(dialog, "Export searchable PDF") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        pages = tuple((p.working_source, p.turns) for p in self.pages)
+        pages = tuple((p.working_source, p.turns) for p in (selected or self.pages))
         stop = self.ocr_cancel = Event()
         prefs = self.ocr
         self.busy = True
@@ -130,12 +130,16 @@ class ScanPageActions(DocumentTextExport):
                 return
             target = Path(dialog.GetPath())
             format_name = ("PNG", "JPEG")[dialog.GetFilterIndex()]
+        accepted = getattr(self, "share_mask", None)
+        if accepted and accepted[0] != page.page_id:
+            accepted = None
         with wx.TextEntryDialog(
             self,
             "Enter black rectangles as left, top, width, height percentages "
             "of the working page, one per line. Leave blank for none. "
             "Review visible private details yourself.",
             "Redact safe copy",
+            value=",".join(map(str, accepted[2])) if accepted else "",
             style=wx.OK | wx.CANCEL | wx.TE_MULTILINE,
         ) as dialog:
             if show_modal_dialog(dialog, "Redact safe copy") != wx.ID_OK:
@@ -151,6 +155,11 @@ class ScanPageActions(DocumentTextExport):
                 if line.strip()
             ]
             with working_image(page.working_source, turns) as source:
+                if accepted:
+                    from quill.io.scanning.card_regions import regions as inspect_regions
+
+                    if inspect_regions(source).version != accepted[1]:
+                        raise ValueError("Working side changed. Review the mask again.")
                 return prepare_share_picture(source, format_name, regions)
 
         def reviewed(result):
