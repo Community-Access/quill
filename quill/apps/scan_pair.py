@@ -4,12 +4,16 @@ from uuid import uuid4
 
 import wx
 
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.apps.scan_regions import RegionCommands
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
-class PairCommands:
+class PairCommands(RegionCommands):
     def pair_commands(self):
         return [
+            ("side_bounds", "Suggest padded side crop...", lambda: self.suggest_mask(crop=True)),
+            ("mask", "Suggest mask region...", self.suggest_mask),
+            ("outline", "Review local border diagram...", self.review_outline),
             ("front", "Start sensitive pair with current page as front...", self.start_pair),
             ("back", "Choose back for current front...", self.choose_back),
             ("swap_sides", "Swap front and back", self.swap_sides),
@@ -27,6 +31,9 @@ class PairCommands:
     def pair_states(self):
         sides = self.sides()
         return {
+            "side_bounds": bool(sides and not self.busy),
+            "mask": bool(sides and not self.busy),
+            "outline": bool(sides and not self.busy),
             "front": bool(self.current and not sides and not self.busy),
             "back": len(sides) == 1 and sides[0].side == "Front" and not self.busy,
             "swap_sides": len(sides) == 2 and not self.busy,
@@ -89,3 +96,50 @@ class PairCommands:
         ):
             return
         self.export_pdf(sides)
+
+    def review_outline(self):
+        from io import BytesIO
+
+        from quill.io.scanning.card_outline import estimate_bounds, render_outline
+        from quill.io.scanning.working_page import working_image
+
+        if not self.pair_states()["outline"]:
+            return
+        page = self.current
+        source, turns = page.working_source, page.turns
+        self.busy = True
+        self.say("Checking the working side for a complete rectangular outline locally.")
+
+        def prepare():
+            with working_image(source, turns) as oriented:
+                bounds = estimate_bounds(oriented)
+            if bounds is None:
+                raise ValueError("Four clear edges were unavailable. Retain the full image.")
+            return bounds, render_outline(bounds)
+
+        def review(result):
+            if result.exception():
+                self.finish("No safe border diagram available. Retain the full image.")
+                return
+            bounds, data = result.result()
+            self.finish("Local border diagram ready.")
+            if self.current is not page:
+                return
+            with wx.Dialog(self, title="Local border diagram") as dialog:
+                layout = wx.BoxSizer(wx.VERTICAL)
+                message = (
+                    f"Approximate edge margins in percent: left {bounds.left}, top {bounds.top}, "
+                    f"right {100 - bounds.right}, bottom {100 - bounds.bottom}. "
+                    "The outline describes framing only. It cannot show blur, glare or text. "
+                    "Nothing is sent."
+                )
+                layout.Add(wx.StaticText(dialog, label=message), 0, wx.ALL, 8)
+                diagram = wx.StaticBitmap(dialog, bitmap=wx.Bitmap(wx.Image(BytesIO(data))))
+                diagram.SetName("Synthetic border outline")
+                layout.Add(diagram, 0, wx.ALL, 8)
+                layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 8)
+                dialog.SetSizerAndFit(layout)
+                apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
+                show_modal_dialog(dialog, "Local border diagram")
+
+        self.worker(prepare, review)

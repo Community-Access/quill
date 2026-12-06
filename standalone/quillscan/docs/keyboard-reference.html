@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan keyboard reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -304,6 +299,10 @@ engine.</td>
 acquired PNG or <strong>Save working image copy</strong> for the current
 orientation. Press Alt+F4 to close and follow the prompt to discard
 temporary pages. Save anything you want to keep before closing.</p>
+<p>Use the File menu or search the command palette for “Scribe” to start
+an optional online conversion. The confirmation opens before sign-in or
+transfer. Tab through the shared format choices and choose Send and
+Convert, or cancel.</p>
 <h2 id="search-and-help">Search and help</h2>
 <p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
 term, press Down to enter the results, and press Enter to invoke a
@@ -386,6 +385,18 @@ language and contrast before retrying. Choose a fresh filename if the
 destination already exists. Image-only documents lack the search layer.
 Searchable PDFs from Scan have no accessibility tags or verified
 semantic reading order.</p>
+<h2 id="export-corrected-document-text">Export corrected document
+text</h2>
+<p>Choose <strong>File &gt; Export corrected document text</strong>. All
+pages start selected. Move with the arrow keys and press Space to toggle
+individual pages. Press Enter and choose a new text filename. If a
+selected page is empty, Scan identifies its page number. Continue to
+keep its position or cancel and recognize or edit that page first.</p>
+<p>The UTF-8 file keeps the editor text in document order with a
+form-feed separator between pages. Original images, OCR and the session
+stay on your computer. Ctrl+S still exports only the current editor.
+Searchable PDF uses fresh OCR from the working images and omits manual
+corrections.</p>
 <h2 id="adjust-a-photographed-side-locally">Adjust a photographed side
 locally</h2>
 <p>Select the sideways page and use <strong>Rotate working copy
@@ -429,6 +440,56 @@ distinct filename. Store the session and any exports privately. Assigned
 sensitive sides disable current-page Scribe conversion; the separate
 saved-file command still requires choosing a file and confirming
 external transfer.</p>
+<h3 id="review-a-local-border-diagram">Review a local border
+diagram</h3>
+<p>Select an assigned side and choose <strong>Review local border
+diagram</strong> from Scan. Read the four approximate margins in
+percent. The drawing uses only a coarse outline on a plain opaque
+background. An unclear or clipped edge can prevent a diagram. Press
+Enter to return to the document. The diagram shows approximate framing
+and contains no surface detail for judging blur, glare or legibility.
+This command runs locally and sends nothing.</p>
+<h2 id="review-a-card-crop-or-mask-locally">Review a card crop or mask
+locally</h2>
+<p>For an off-center front that you know is upside down, select
+<strong>Rotate working copy 180 degrees</strong>, then <strong>Suggest
+padded side crop</strong>. Scan cannot infer upright text from a
+rectangular border. If all edges are detected, the crop dialog reports
+left, top, right and bottom insets and a fifth value for padding. Keep
+the five-percent cushion, increase it, or cancel. If a corner is
+missing, Scan keeps the full frame. Retake the side rather than cutting
+closer to the missing corner.</p>
+<p>For the back, choose <strong>Suggest mask region</strong>. A possible
+striped code is only a visual suggestion. Scan announces the side,
+possible region type, approximate location and uncertainty without
+reading a value. When the pattern is unclear it offers a manual region.
+Tab through Left, Top, Width and Height; type percentages or adjust with
+the arrow keys. Accept to stage the mask or Escape to dismiss it.
+<strong>Undo last page assembly change</strong> restores the previous
+mask. Staged masks apply to the open session.</p>
+<p>Choose <strong>File &gt; Safe copy to share</strong>. Review the
+rectangle values and the flattened picture before saving a new file.
+Rotation, cropping or replacement invalidates the earlier mask geometry.
+Recheck for visible details outside the mask. Original pixels and
+corrected text remain available. The separate border diagram contains
+only geometry on an opaque canvas.</p>
+<h2 id="windows-notification-area">Windows notification area</h2>
+<p>Use <strong>View &gt; Minimize to tray</strong> for one session. With
+<strong>Windows+B</strong>, find QUILL Scan among the notification
+icons. Press the Applications key or Shift+F10 and choose <strong>Open
+QUILL Scan</strong> to return. <strong>View &gt; System tray
+preferences</strong> controls minimize and launch behavior
+independently.</p>
+<h2 id="context-actions">Context actions</h2>
+<ul>
+<li><strong>Shift+F10 or Menu key</strong> opens actions for the focused
+scanner, page, text editor or status cell. Escape dismisses a menu.</li>
+<li><strong>F6</strong> enters the status items. Arrow keys move between
+them. Home and End select the first and last. Enter or Space opens the
+cell actions. Escape returns to the previous control.</li>
+<li><strong>F9</strong> reads the whole status. Use <strong>View &gt;
+Copy status</strong> to copy it.</li>
+</ul>
 <h2 id="online-ocr-review-development-preview">Online OCR review
 (development preview)</h2>
 <p>Open the Scan menu or command palette and choose <strong>Try online

@@ -27,6 +27,14 @@ The development build uses a fixed grayscale, 300 DPI flatbed profile.
 
 For an image alone, press **Shift+F5**. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
 
+## Convert a document online with Scribe
+
+F5 still recognizes a page on your computer. To request an online conversion, select the page and choose **File > Convert page image with Scribe for Documents**. Save a PNG in a folder you control. Scribe receives that original image, including visible handwriting or signatures. Your corrected editor text is separate. To send corrected text instead, export it with Ctrl+S and choose **File > Convert saved file with Scribe for Documents**.
+
+The confirmation names the selected file or page and Pneuma Solutions. Choose No to stop before contacting the service. If you continue, use the shared QUILL account sign-in when prompted. In the conversion dialog, read **What will be sent**, choose the output formats you need, and choose **Send and Convert**. Cancelling the dialog leaves the document local. Account information and available conversion settings may be retrieved after you choose to continue. Conversion may use Scribe account pages. Check the displayed privacy and retention information before sending a sensitive document.
+
+After submission, **Conversions on This Computer** shows progress, results and available cancellation actions. Reopen it through **View > Scribe conversions on this computer** during this session. Keep the saved source available while a job is pending. A cancellation after sending cannot recall a copy already received by the service. If sign-in or conversion fails, your local scan and edits remain available. In Safe Mode (`--safe-mode`), online conversion is unavailable. No online request starts from scanning, OCR, opening a local session or application startup.
+
 ## Find commands and help
 
 Use Alt to reach the menu bar. **File** saves text or an image and exits. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor and reports status. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
@@ -89,6 +97,15 @@ Per-image alt text is tracked in [the alt-text follow-up](https://github.com/Com
 
 Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. Scan does not submit picture questions or edits. If you choose an optional AI picture action in a receiving application, it requires a billing-enabled API key for a supported image-capable provider. API usage is billed separately. Before sending, review the actual selected image pixels, approved crop, flattened redaction or image pair, and confirm the named provider and payload. OCR text alone cannot represent the image in that request. Declining leaves the picture on your computer.
 
+## Use context menus
+
+Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10** or the **Menu key**, or right-click the control. Page and scanner commands use the current selection. Opening the menu leaves your page, text selection and scanner default in place. Press Escape to dismiss it.
+
+- On the scanner, choose **Scanner source details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. Stop scan becomes available during acquisition or recognition.
+- On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress its image commands may be unavailable.
+- In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
+- Press **F6** to focus the status items. Arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
+
 ## Make a safe copy to share
 
 Select a page and choose **File > Safe copy to share** or find the same command in the palette. Choose a new PNG or JPEG filename. To cover private details, enter one rectangle per line as four percentages of the rotated page: left, top, width, height. For example, `0,0,100,10` covers the top tenth. Leave the field blank to keep all visible pixels. Check the displayed preview, dimensions and rectangle list. Scan paints the regions black and removes source metadata and previews. You decide which visible details to cover.
@@ -140,6 +157,12 @@ This command requires an installed local Tesseract engine and language data, eve
 
 OCR may omit words. After export, search for a distinctive word on each page and check the page order. If a page has no recognized text, export stops and reports its number. Check that page’s orientation, language and contrast before retrying. Choose a fresh filename if the destination already exists. Image-only documents lack the search layer. Searchable PDFs from Scan have no accessibility tags or verified semantic reading order.
 
+## Export corrected document text
+
+Choose **File > Export corrected document text**. All pages start selected. Move with the arrow keys and press Space to toggle individual pages. Press Enter and choose a new text filename. If a selected page is empty, Scan identifies its page number. Continue to keep its position or cancel and recognize or edit that page first.
+
+The UTF-8 file keeps the editor text in document order with a form-feed separator between pages. Original images, OCR and the session stay on your computer. Ctrl+S still exports only the current editor. Searchable PDF uses fresh OCR from the working images and omits manual corrections.
+
 ## Adjust a photographed side locally
 
 Select the sideways page and use **Rotate working copy right** or **left**. For an upside-down sheet, choose the 180-degree command. Open the Scan menu and choose **Crop working side by percentages**. Enter four whole numbers in left, top, right, bottom order. For example, **5 0 0 0** removes five percent from the left after rotation. Press Enter to apply or Escape to keep every edge. If the picture is off-center or a corner is missing, keep the full frame and retake the picture. Cropping cannot restore a missing corner.
@@ -153,6 +176,26 @@ Scan without OCR or import the front. In Scanned pages, select that sheet with t
 Select either side to **Swap front and back**, **Replace working image from file**, or **Rescan current working image**. For an upside-down side choose 180-degree rotation. For an off-center sheet use **Crop working side by percentages**. Enter left, top, right and bottom amounts, followed optionally by padding. For example, **10 5 0 5 3** retains three percentage points of extra border on each cropped edge. If a corner is clipped, keep the entire image and recapture it. Undo the last assembly change to restore a cropped or replaced image.
 
 Choose **Export current pair as PDF** to export just its front followed by its back. A single assigned side requires confirmation. This searchable export runs fresh local OCR. For an image-only copy of one side choose Save working image copy and a distinct filename. Store the session and any exports privately. Assigned sensitive sides disable current-page Scribe conversion; the separate saved-file command still requires choosing a file and confirming external transfer.
+
+### Review a local border diagram
+
+Select an assigned side and choose **Review local border diagram** from Scan. Read the four approximate margins in percent. The drawing uses only a coarse outline on a plain opaque background. An unclear or clipped edge can prevent a diagram. Press Enter to return to the document. The diagram shows approximate framing and contains no surface detail for judging blur, glare or legibility. This command runs locally and sends nothing.
+
+## Review a card crop or mask locally
+
+For an off-center front that you know is upside down, select **Rotate working copy 180 degrees**, then **Suggest padded side crop**. Scan cannot infer upright text from a rectangular border. If all edges are detected, the crop dialog reports left, top, right and bottom insets and a fifth value for padding. Keep the five-percent cushion, increase it, or cancel. If a corner is missing, Scan keeps the full frame. Retake the side rather than cutting closer to the missing corner.
+
+For the back, choose **Suggest mask region**. A possible striped code is only a visual suggestion. Scan announces the side, possible region type, approximate location and uncertainty without reading a value. When the pattern is unclear it offers a manual region. Tab through Left, Top, Width and Height; type percentages or adjust with the arrow keys. Accept to stage the mask or Escape to dismiss it. **Undo last page assembly change** restores the previous mask. Staged masks apply to the open session.
+
+Choose **File > Safe copy to share**. Review the rectangle values and the flattened picture before saving a new file. Rotation, cropping or replacement invalidates the earlier mask geometry. Recheck for visible details outside the mask. Original pixels and corrected text remain available. The separate border diagram contains only geometry on an opaque canvas.
+
+## Keep Scan in the Windows notification area
+
+Open **View > System tray preferences**. Both options start off. Use the arrow keys and Space to select either option independently, then confirm. **Minimize to system tray** changes what happens when you minimize the window. **Start QUILL Scan in the system tray** applies when you launch Scan yourself. Windows sign-in startup is a separate setting. For a one-time move, use **View > Minimize to tray**.
+
+Press **Windows+B** to reach the notification area. Use the arrows to find **QUILL Scan**; open the hidden-icons area if necessary. Open the icon’s context menu with the Applications key or Shift+F10 and choose **Open QUILL Scan**. A single or double left activation also restores the existing window. The icon reports only Ready or Busy. Scanning or OCR already in progress can finish while the window is hidden.
+
+In the tray menu you can refresh scanners, start an available scan, stop an active operation, read status, change tray preferences, open help or exit. Opening the icon restores your workspace without starting acquisition. Exit uses the same unsaved-work confirmation as the main window. If the notification area cannot accept the icon, Scan shows its window and reports the problem. With a screen reader, use F9 there to review status.
 
 ## Try online OCR (development preview)
 

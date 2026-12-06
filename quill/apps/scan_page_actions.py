@@ -5,12 +5,13 @@ from pathlib import Path
 
 import wx
 
+from quill.apps.scan_text_export import DocumentTextExport
 from quill.core.atomic_io import atomic_copy
 from quill.io.scanning.working_page import page_facts, working_image
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
-class ScanPageActions:
+class ScanPageActions(DocumentTextExport):
     def turn_page(self, action):
         page = self.current
         page.orient(action)
@@ -129,12 +130,16 @@ class ScanPageActions:
                 return
             target = Path(dialog.GetPath())
             format_name = ("PNG", "JPEG")[dialog.GetFilterIndex()]
+        accepted = getattr(self, "share_mask", None)
+        if accepted and accepted[0] != page.page_id:
+            accepted = None
         with wx.TextEntryDialog(
             self,
             "Enter black rectangles as left, top, width, height percentages "
             "of the working page, one per line. Leave blank for none. "
             "Review visible private details yourself.",
             "Redact safe copy",
+            value=",".join(map(str, accepted[2])) if accepted else "",
             style=wx.OK | wx.CANCEL | wx.TE_MULTILINE,
         ) as dialog:
             if show_modal_dialog(dialog, "Redact safe copy") != wx.ID_OK:
@@ -150,6 +155,11 @@ class ScanPageActions:
                 if line.strip()
             ]
             with working_image(page.working_source, turns) as source:
+                if accepted:
+                    from quill.io.scanning.card_regions import regions as inspect_regions
+
+                    if inspect_regions(source).version != accepted[1]:
+                        raise ValueError("Working side changed. Review the mask again.")
                 return prepare_share_picture(source, format_name, regions)
 
         def reviewed(result):

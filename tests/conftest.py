@@ -224,39 +224,91 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     _keep_this_shard(config, items)
 
 
+def _shard_spec() -> tuple[int, int] | None:
+    """Parse ``QUILL_TEST_SHARD=k/n`` (1-based), or ``None`` when unset."""
+    spec = os.environ.get("QUILL_TEST_SHARD", "").strip()
+    if not spec:
+        return None
+    index_text, _, count_text = spec.partition("/")
+    index, count = int(index_text), int(count_text)
+    if not 1 <= index <= count:
+        raise pytest.UsageError(f"QUILL_TEST_SHARD={spec!r}: expected k/n with 1 <= k <= n")
+    return index, count
+
+
+_SHARD_OWNERS: dict[tuple[str, int], dict[str, int]] = {}
+
+
+def _shard_owners(root: Path, count: int) -> dict[str, int]:
+    """Deal every test file under *root*/tests to one of *count* shards.
+
+    The split is decided from the file tree alone -- never from collection --
+    so each shard can skip collecting the files it does not own. Collecting
+    the whole tree took about five of a shard's nine minutes (run
+    47471833139), which is why going from four shards to eight first saved
+    nothing. Files are dealt largest first (by bytes, a fair stand-in for
+    test count) to whichever shard holds the fewest bytes so far, so every
+    shard computes the same answer with no shared state.
+    """
+    key = (str(root), count)
+    owners = _SHARD_OWNERS.get(key)
+    if owners is not None:
+        return owners
+    sizes: dict[str, int] = {}
+    for path in (root / "tests").rglob("test_*.py"):
+        if "__pycache__" in path.parts:
+            continue
+        sizes[path.relative_to(root).as_posix()] = path.stat().st_size
+    loads = [0] * count
+    owners = {}
+    for name, size in sorted(sizes.items(), key=lambda pair: (-pair[1], pair[0])):
+        shard = loads.index(min(loads))
+        owners[name] = shard
+        loads[shard] += size
+    _SHARD_OWNERS[key] = owners
+    return owners
+
+
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
+    """Under ``QUILL_TEST_SHARD``, do not even collect another shard's files."""
+    spec = _shard_spec()
+    if spec is None or not collection_path.name.startswith("test_"):
+        return None
+    if collection_path.suffix != ".py":
+        return None
+    root = Path(str(config.rootpath)).resolve()
+    try:
+        name = collection_path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return None
+    owner = _shard_owners(root, spec[1]).get(name)
+    if owner is None:
+        return None
+    return True if owner != spec[0] - 1 else None
+
+
 def _keep_this_shard(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Under ``QUILL_TEST_SHARD=k/n``, keep only shard *k*'s files (1-based).
 
     PR CI splits the suite across *n* runners because one runner no longer
     finishes it inside the job ceiling. Whole files go to one shard, so a
-    module-scoped fixture and a file's ``xdist_group`` stay together. Every
-    shard collects the same tree, so the split is deterministic without any
-    shared state: files are dealt largest first to whichever shard holds the
-    fewest tests so far, which keeps the shards' run times close.
+    module-scoped fixture and a file's ``xdist_group`` stay together.
+    :func:`pytest_ignore_collect` already skips other shards' files; this is
+    the backstop for anything that reached collection another way, using the
+    same deal so the two can never disagree.
     """
-    spec = os.environ.get("QUILL_TEST_SHARD", "").strip()
-    if not spec:
+    spec = _shard_spec()
+    if spec is None:
         return
-    index_text, _, count_text = spec.partition("/")
-    index, count = int(index_text), int(count_text)
-    if not 1 <= index <= count:
-        raise pytest.UsageError(f"QUILL_TEST_SHARD={spec!r}: expected k/n with 1 <= k <= n")
-    root = Path(str(config.rootpath))
-    per_file: dict[str, int] = {}
-    for item in items:
-        key = Path(str(item.fspath)).resolve().relative_to(root.resolve()).as_posix()
-        per_file[key] = per_file.get(key, 0) + 1
-    loads = [0] * count
-    owner: dict[str, int] = {}
-    for key, size in sorted(per_file.items(), key=lambda pair: (-pair[1], pair[0])):
-        shard = loads.index(min(loads))
-        owner[key] = shard
-        loads[shard] += size
+    index, count = spec
+    root = Path(str(config.rootpath)).resolve()
+    owners = _shard_owners(root, count)
     kept: list[pytest.Item] = []
     dropped: list[pytest.Item] = []
     for item in items:
-        key = Path(str(item.fspath)).resolve().relative_to(root.resolve()).as_posix()
-        (kept if owner[key] == index - 1 else dropped).append(item)
+        name = Path(str(item.fspath)).resolve().relative_to(root).as_posix()
+        owner = owners.get(name, 0)
+        (kept if owner == index - 1 else dropped).append(item)
     if dropped:
         config.hook.pytest_deselected(items=dropped)
         items[:] = kept
