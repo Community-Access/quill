@@ -447,3 +447,5 @@ begin
       ewWaitUntilTerminated, ResultCode);
   end;
 end;
+
+#include "..\..\..\installer\license-radio-group.isi"
