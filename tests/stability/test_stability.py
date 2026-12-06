@@ -173,6 +173,38 @@ def test_watchdog_dumps_when_heartbeat_is_stale() -> None:
     assert dumped
 
 
+def test_watchdog_survives_a_failing_dump_callback() -> None:
+    """#2497: one I/O error in the dump must not kill the watchdog thread."""
+    state = heartbeat_module.HeartbeatState()
+    with state.lock:
+        state.last_ui_tick = time.monotonic() - 10
+
+    calls: list[str] = []
+
+    def failing_dump(reason: str) -> None:
+        calls.append(reason)
+        raise OSError("disk full")
+
+    watchdog = heartbeat_module.WxHeartbeatWatchdog(
+        state,
+        dump_callback=failing_dump,
+        warn_after_seconds=0.01,
+        warn_dump_after_seconds=0.01,
+        dump_after_seconds=0.02,
+        poll_seconds=0.01,
+    )
+    watchdog.start()
+    deadline = time.monotonic() + 2.0
+    try:
+        while len(calls) < 2 and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert watchdog._thread.is_alive()
+    finally:
+        watchdog.stop()
+
+    assert len(calls) >= 2
+
+
 def test_task_manager_removes_completed_tasks_and_logs_failures(caplog) -> None:
     manager = TaskManager(max_workers=1)
     try:
