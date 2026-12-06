@@ -27,6 +27,12 @@ class ScanPage:
     page_id: str = field(default_factory=lambda: uuid4().hex)
     replacement: Path | None = None
 
+    pair_id: str = ""
+    side: str = ""
+
+    def label(self, number: int) -> str:
+        return f"Page {number}, sensitive {self.side}" if self.side else f"Page {number}"
+
     @property
     def working_source(self) -> Path:
         return self.replacement or self.image

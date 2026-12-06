@@ -79,7 +79,8 @@ class ScanWindow(
         layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
-            "Select a page. Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
+            "Sensitive sides stay local. Current-page Scribe is unavailable. "
+            "Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
             "Open Batch Inbox page review for OCR states. Ctrl+F searches all page editors."
             " File > Export searchable PDF uses fresh local OCR."
             " Safe copy to share reviews redactions."
@@ -514,7 +515,7 @@ class ScanWindow(
                 self.storage = staged
                 self.move_history = ()
                 self.current = None
-                self.page_list.SetItems([f"Page {i + 1}" for i in range(len(self.pages))])
+                self.page_list.SetItems([p.label(i) for i, p in enumerate(self.pages, 1)])
                 self.select_page(selected)
                 old_storage.cleanup()
             self.unsaved = False
