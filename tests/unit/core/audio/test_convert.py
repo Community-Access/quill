@@ -66,8 +66,29 @@ def test_build_command_mono_downmix_and_sample_rate() -> None:
         ),
     )
     joined = " ".join(cmd)
-    assert "-af" in cmd and "pan=mono" in joined
+    assert "-ac" in cmd and cmd[cmd.index("-ac") + 1] == "1"
+    assert "c1" not in joined
     assert "-ar" in cmd and "22050" in cmd
+
+
+def test_left_and_right_selection_are_safe_for_mono_sources_and_precede_dsp() -> None:
+    for channels, selected in ((Channels.LEFT, "FL"), (Channels.RIGHT, "FR")):
+        cmd = cv.build_convert_command(
+            "ffmpeg",
+            _job(
+                "mono.wav",
+                "out.mp3",
+                ConversionSpec(
+                    fmt="mp3",
+                    channels=channels,
+                    filters=("loudnorm=I=-20.0:TP=-3.1:LRA=11.0",),
+                ),
+            ),
+        )
+        graph = cmd[cmd.index("-af") + 1]
+        assert f"c0={selected}+FC" in graph
+        assert "c1" not in graph
+        assert graph.index("pan") < graph.index("loudnorm")
 
 
 def test_build_command_stereo_uses_ac_two() -> None:

@@ -18,6 +18,7 @@ from quill.apps.scan_context import ScanContext
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_inbox import ScanInbox
+from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_recovery import SessionRecovery
@@ -26,6 +27,7 @@ from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
+from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.session import read_session, write_session
@@ -43,6 +45,7 @@ class ScanWindow(
     ScanPageActions,
     ScanScribeMixin,
     SessionRecovery,
+    OcrComparison,
     GetTesseractMixin,
     wx.Frame,
 ):
@@ -120,6 +123,7 @@ class ScanWindow(
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("image", "Save &original page image...", lambda: self.save(True)),
                     ("share", "Safe copy to share...", self.share_page),
+                    *self.alt_text_commands(),
                     (
                         "document_text",
                         "Export corrected document text...",
@@ -127,6 +131,8 @@ class ScanWindow(
                     ),
                     ("pdf", "Export searchable &PDF...", self.export_pdf),
                     ("working", "Save &working image copy...", self.export_working),
+                    *self.revise_commands(),
+                    *self.all_pages_commands(),
                     *self.scribe_file_commands(),
                     ("exit", "E&xit", self.Close),
                 ],
@@ -141,6 +147,7 @@ class ScanWindow(
                     ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
                     ("ocr", "&OCR settings...", self.configure_ocr),
+                    *self.compare_commands(),
                     *self.inbox_commands(),
                     *self.book_commands(),
                     ("feeder", "Scan from feeder...", self.choose_feeder),
@@ -239,7 +246,10 @@ class ScanWindow(
             **self.inbox_states(),
             "feeder": not self.busy,
             **self.recovery_states(),
+            **self.compare_states(),
             **self.book_states(selected),
+            **self.alt_text_states(),
+            **self.revise_states(),
             "text": bool(self.editor.GetLastPosition()),
             "image": self.current is not None,
             "copy_text": bool(self.editor.GetLastPosition()),
@@ -367,8 +377,8 @@ class ScanWindow(
                 self.say("Could not save OCR settings. Check folder permissions.")
                 return
             self.ocr = prefs
-            self.say(f"Recognition engine set to {prefs.engine}.")
-            if prefs.engine == "Tesseract":
+            self.say(f"Recognition engine set to {engine_label(prefs.engine)}.")
+            if legacy_engine_id(prefs.engine) == TESSERACT_ID:
                 self.check_tesseract(offer=True)
 
     def cancel(self):
@@ -423,7 +433,7 @@ class ScanWindow(
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
         self.say(
             ("Page stored. Safe to turn the book page. " if book else "")
-            + f"Recognizing page {number} with {prefs.engine}. Escape cancels."
+            + f"Recognizing page {number} with {engine_label(prefs.engine)}. Escape cancels."
         )
 
         def recognized(result):
