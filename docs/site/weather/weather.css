@@ -26,7 +26,7 @@
 .quillmas-jump { color: #ffdfa0; font-weight: 700; }
 .quillmas-jump:focus-visible { outline: 3px solid #ffdfa0; outline-offset: 4px; }
 .quillmas-story { max-width: 52rem; padding-block: 3rem 5rem; }
-.quillmas-story p { line-height: 1.7; }
+.quillmas-story p, .quillmas-story li { line-height: 1.7; }
 .quillmas-story h2 { margin-top: 3rem; }
 .quillmas-downloads { border-top: 2px solid var(--border-strong); margin-top: 3rem; }
 @media (forced-colors: active) {
