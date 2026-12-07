@@ -413,14 +413,23 @@ def settle_speech_worker(started_before: bool, timeout: float = 15.0) -> None:
     """
     import time
 
+    del started_before  # no longer decides anything; see below
     prism_bridge = _optional("quill.platform.windows.prism_bridge")
-    # Only a worker this very test started can still be inside its first build.
-    if prism_bridge is None or started_before or not speech_worker_started():
+    if prism_bridge is None or not speech_worker_started():
         return
+    # Wait whoever started the worker (#3917). Checking only "did this test
+    # start it" missed the common case: an earlier machine_global test started
+    # it, a plain test in between dropped the cached voice, and this test's
+    # speech made the worker build a new one -- still running when the patches
+    # went back, so the real SAPI lookup was charged to the next test.
+    # Draining the queue covers both the build and the speech behind it.
     deadline = time.monotonic() + timeout
+    prism_bridge.flush_tts_for_tests(timeout)
     while time.monotonic() < deadline:
         if prism_bridge._tts_voice is not None or prism_bridge._tts_engine_failed:
             return
+        if not prism_bridge._tts_queue.unfinished_tasks:
+            return  # nothing queued, so nothing will build a voice
         time.sleep(0.05)
 
 
