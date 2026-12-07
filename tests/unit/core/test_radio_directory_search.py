@@ -323,4 +323,6 @@ def test_a_resolver_that_raises_never_reaches_the_caller() -> None:
     def _boom(_item):
         raise RuntimeError("no")
 
-    assert directory_search._in_parallel(_boom, [1]) == []
+    # The failed item is a None row (#3393), which every caller drops.
+    assert directory_search._in_parallel(_boom, [1]) == [None]
+    assert directory_search._in_parallel(_boom, [1, 2]) == [None, None]
