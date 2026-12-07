@@ -18,7 +18,16 @@ from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
 
-def review_dialog(frame, title, description, raster=None, comparison=None, replacement=False):
+def review_dialog(
+    frame,
+    title,
+    description,
+    raster=None,
+    comparison=None,
+    replacement=False,
+    consent_label="I reviewed these pixels and confirm they are non-sensitive",
+    send_label="Send this page",
+):
     with wx.Dialog(frame, title=title) as dialog:
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(dialog, label=description), 0, wx.ALL, 8)
@@ -47,15 +56,13 @@ def review_dialog(frame, title, description, raster=None, comparison=None, repla
                 layout.Add(field, 0, wx.EXPAND | wx.ALL, 8)
         consent = None
         if raster is not None:
-            consent = wx.CheckBox(
-                dialog, label="I reviewed these pixels and confirm they are non-sensitive"
-            )
+            consent = wx.CheckBox(dialog, label=consent_label)
             layout.Add(consent, 0, wx.ALL, 8)
         buttons = dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
         layout.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
         accept = dialog.FindWindowById(wx.ID_OK)
         accept.SetLabel(
-            "Send this page" if consent else ("Replace editor text" if replacement else "Done")
+            send_label if consent else ("Replace editor text" if replacement else "Done")
         )
         if consent:
             accept.Disable()

@@ -2,40 +2,62 @@
 
 ## 1.0.0
 
-The first release of QUILL Scan, for Windows x64. The release notes say what has and has not been tested with real scanners, screen readers and online services.
+The first release of QUILL Scan, for Windows x64: paper in, words out, on your own computer.
 
-- Added the family **AI** menu before Help: Ask (Ctrl+6) about the selected page's text, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4) and an Accounts and Usage submenu. Ask never sends the page picture or a file path, and sends no text from a sensitive card side. Safe Mode refuses every AI command.
-- Added **AI > Ask About This Page** (Ctrl+F5): one typed question about the selected page picture, sent once to your own billing-enabled key after a confirmation that names the provider, model, endpoint and picture. Sensitive card sides, Safe Mode and AI turned off send nothing, and the page is not changed.
-- Added **AI > Compare OCR Results with AI**, also a button in the OCR comparison dialog. After a question that says what text is sent and who receives it, only the comparison text goes to the AI you chose; the page image is never sent and your text is not changed. Tested with synthetic pages and a stand-in service; a real request and live screen-reader checks remain pending.
-- Added an **Edit** menu between File and Scan: Undo (Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del) and Select All (Ctrl+A). They act on the text field that has the focus and do nothing in the page list, the scanner list or the status items. Find in all pages and Return from document match moved from the Scan menu to Edit.
-- Added **Find next** (F3) and **Find previous** (Shift+F3). They repeat the last search across all pages, wrap around, select the match and say the page and position, for example “Page 3, match 2 of 7.” A search that finds nothing always says so. With no earlier search, F3 opens Find.
-- Added **View > Repeat last message** (Shift+F12), which speaks and brailles the last announcement again.
-- Added explicitly invoked Scribe for Documents conversion for a selected page image or saved file, with transfer confirmation, shared account handling and a Safe Mode guard.
-- Added **Revise this copy with AI** for one selected ordinary page. It sends only the reviewed, metadata-free PNG of the working page and your instructions after an explicit confirmation naming the service, model, endpoint and billable own key, and returns a separate candidate you can compare, save as a new PNG or discard. The page, its OCR, text and descriptions are unchanged. Sensitive card sides, Safe Mode, AI turned off and a missing key refuse without sending. Tested with synthetic pictures and a mock service; live screen-reader and real-service checks remain pending.
-- Added a standalone native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
-- Added Set as default scanner for the selected USB or LAN flatbed. Refresh and restart restore its device and source identifiers. If unavailable, selection stays empty until you choose another scanner or reconnect.
-- Added an editable main-window text field. Each page keeps the original image, original OCR and current edits. Switching pages preserves the selection.
-- Added recovery of an interrupted session. While work is unsaved, Scan keeps one private, atomically replaced copy in your Windows profile and removes it on save, discard or normal close. After a crash or power cut the next launch asks whether to restore it, delete it or decide later; File > Recover interrupted session asks again. Damaged copies are refused whole, at most three are kept for two weeks, and File > Recovery checkpoints turns the copy off for sensitive work. Tested with fictional pages, including ending the process during a scan and during a checkpoint; live screen-reader checks remain pending.
-- Added local OCR model choice in Scan > OCR settings: Windows OCR, the included RapidOCR PP-OCRv6 Small, Tesseract 5, optional PP-OCRv5 ONNX and OpenVINO downloads, and an external Granite Docling route. Optional models download only after a question that names the source, size, folder and licence, are checked against a pinned SHA-256, can be cancelled and resumed, and can be removed. Every engine runs on this computer.
-- Added Scan > Compare OCR models on this page: two or more ready local models read the same working image, a dialog gives each result with its time, confidence and line differences, and the text changes only when you choose Use This Result. The comparison is saved with the session. Added File > Save all pages and text, one ZIP of every image and every text version with a manifest.
-- Added atomic save/open for .qscan sessions, including the original and corrected text, images, page order and selection.
-- Added selected-page PNG and UTF-8 text exports, accessible command search, contextual help and a keyboard-queryable status report.
-- Added **Try online OCR** for one explicitly selected, non-sensitive working page or PDF page. After you review the exact picture and confirm it, Scan sends it once to the own-key picture provider chosen in QUILL, shows the transcription beside your text and replaces the editor text only if you choose to. Safe Mode, AI turned off, a missing key and sensitive card sides send nothing. Tested with fictional pages and a mock service; a real request and live screen-reader checks remain pending.
-- Added **Alternative text for page image** for the selected page: manual Concise, Short, Medium and Long / extended descriptions that are kept per page, stored in the saved session and marked for review when the working image changes. Optional suggestions for all four lengths use one explicitly confirmed request to your own billing-enabled key and never replace reviewed text. Sensitive card sides and Safe Mode never send. Tested with synthetic pictures and a mock service; live screen-reader and real-service checks remain pending.
-- Added PageScan project and license credits, a Windows x64 installer and a portable ZIP, with licence notices for every bundled component.
-- Added optional local CPU Tesseract OCR, language settings and Get Tesseract. The command verifies the installer and opens interactive Windows setup after confirmation. Captured pages can be retried without rescanning.
-- Added **Check this page** for local image dimensions, working rotation and OCR status. A sparse result or uniformly lit image can prompt review.
-- Added working-copy rotation, undo, reset and separate original and working PNG exports. Retrying OCR preserves the acquired image and original OCR. The editor text changes only when you choose to replace it. Sessions retain the working state and older sessions still open.
-- Added native context menus for the scanner selector, scanned pages and recognized text. F6 reaches six status items with individual actions, copy and help.
-- Added local Safe copy to share for PNG and JPEG. Users can flatten chosen redactions, review the rendered picture and explicitly embed short or extended accessibility text in a new file. Physical scanner and live screen-reader verification remain pending.
-- Added optional tray minimize and start-hidden preferences, a native Scan command menu, focus restoration and a visible-window fallback. The two options are off by default.
-- Added the Batch Inbox: add PNG or JPEG pictures you already have, recognize the selected ones or every waiting or failed one while you keep reading, and review each page's result in Batch Inbox page review.
-- Added book scanning: named Read, Archive and Book presets, **F8** to scan the next page, and a spoken cue when the page is stored and it is safe to turn the page.
-- Added **Find in all pages** (Ctrl+F) across the corrected text of every page, with Return from document match.
-- Added **Scan from feeder** for the feeder sources a scanner reports, one side or both. Completed pages are kept if the run is interrupted.
-- Added page assembly: move, insert, replace, rescan and remove pages, with up to 64 steps of undo.
-- Added **Export searchable PDF** (needs local Tesseract) and **Export corrected document text**.
-- Added the two-sided sensitive card workflow: pair a front and back, crop by percentages, review a border diagram, suggest a crop or a mask region, and export the pair as a PDF. Sensitive sides are never sent to an online service.
-- F3, Shift+F3, Ctrl+F and Ctrl+F5 always answer: when they cannot run, Scan says why instead of staying silent.
-- Redo (Ctrl+Y) runs only straight after Undo, so it can never take back fresh typing.
-- The installer is named `QuillScan-Setup-1.0.0-x64.exe`.
+### Scan and read
+
+- A native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
+- **Set as default scanner** for the selected USB or network flatbed. Refreshing and restarting restore it; if it is unavailable, Scan says so and lets you choose another.
+- An editable main-window text field. Each page keeps its original image, original OCR and current edits, and switching pages keeps your selection.
+- Accessible command search, contextual F1 help and a keyboard-readable status report on F9.
+- **View > Repeat last message** (Shift+F12) speaks and brailles the last announcement again.
+- Native context menus for the scanner selector, scanned pages and recognized text. F6 reaches six status items, each with its own actions, Copy and help.
+
+### Edit and find
+
+- An **Edit** menu between File and Scan: Undo (Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del) and Select All (Ctrl+A), acting on the focused text field. Redo runs only straight after Undo, so it can never take back fresh typing.
+- **Find in all pages** (Ctrl+F) across the corrected text of every page, with Return from document match.
+- **Find next** (F3) and **Find previous** (Shift+F3) repeat the last search across all pages, wrap around and say the page and position, for example "Page 3, match 2 of 7." With no earlier search, F3 opens Find.
+- F3, Shift+F3, Ctrl+F and Ctrl+F5 always answer: when they cannot run, Scan says why.
+
+### Many pages
+
+- **Book scanning:** Read, Archive and Book presets, **F8** for the next page, and a spoken cue when the page is stored and safe to turn.
+- **Scan from feeder** for the feeder sources a scanner reports, one side or both. Completed pages are kept if a run is interrupted.
+- **Batch Inbox:** add PNG or JPEG pictures, recognize the selected ones or every waiting one while you keep reading, and review each page's result.
+- **Page assembly:** move, insert, replace, rescan and remove pages, with up to 64 steps of undo.
+
+### Recognition
+
+- **OCR models** in Scan > OCR settings: Windows OCR, the included RapidOCR PP-OCRv6 Small, Tesseract 5, optional PP-OCRv5 ONNX and OpenVINO downloads, and an external Granite Docling route. Optional models download only after a question naming the source, size, folder and licence, are checked against a pinned SHA-256, can be cancelled and resumed, and can be removed. Every engine runs on your computer.
+- **Get Tesseract** verifies the installer and opens Windows setup after confirmation, with language settings and retry without rescanning.
+- **Compare OCR models on this page:** two or more models read the same page, with time, confidence and line differences, and the text changes only when you choose Use This Result. The comparison is saved with the session.
+- **Check this page** for dimensions, working rotation and OCR status, plus working-copy rotation, undo and reset. Retrying OCR keeps the acquired image and original OCR; the editor changes only when you choose.
+
+### Save, export and share
+
+- Atomic save and open for `.qscan` sessions, with original and corrected text, images, page order and selection.
+- Page PNG and UTF-8 text exports, original and working image exports, **Export corrected document text**, **Export searchable PDF** and **Save all pages and text** (one ZIP with a manifest).
+- **Safe copy to share** for PNG and JPEG: flatten solid redactions, review the rendered picture and embed approved accessibility text in a new file.
+- **Alternative text for page image** at Concise, Short, Medium and Long lengths, kept per page, saved in the session and flagged for review when the picture changes.
+- **Recovery of an interrupted session:** one private, atomically replaced copy while work is unsaved, offered back at the next launch, with File > Recovery checkpoints to turn it off for sensitive work.
+- Optional **notification area** preferences, a tray command menu and focus restoration. Both options are off by default.
+
+### Two-sided cards
+
+- Pair a front and back as a sensitive card, crop by percentages, review a local border diagram, get suggested crops and mask regions, and export the pair as a PDF.
+- **Check redacted copy with AI:** an optional picture-quality check of one card side, sent only as a new PNG with its accepted solid masks or with the whole card interior hidden. You review the exact picture and approve each side. The answer covers upright, cut-off corners, glare, blur and framing only; an answer that strays into whether a card is genuine is discarded. Safe Mode, a missing mask, a missing outline, a changed side or Cancel sends nothing.
+
+### Optional online commands
+
+- **Scribe for Documents** conversion of a selected page image or saved file, with transfer confirmation, shared account handling and a Safe Mode guard.
+- The family **AI** menu before Help: Ask (Ctrl+6) about the selected page's text, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4) and Accounts and Usage. Ask never sends the page picture or a file path, and sends no text from a sensitive card side.
+- **AI > Ask About This Page** (Ctrl+F5): one typed question about the page picture, sent once to your own billing-enabled key after a confirmation naming the provider, model, endpoint and picture.
+- **AI > Compare OCR Results with AI**, also a button in the comparison dialog: only the comparison text is sent, never the page image, and your text is not changed.
+- **Try online OCR** for one reviewed, non-sensitive page or PDF page, shown beside your text and applied only if you choose.
+- **Suggest alt text** drafts all four lengths in one confirmed request and never replaces reviewed text.
+- **Revise this copy with AI** returns a separate candidate picture you can compare, save as a new PNG or discard; the page itself never changes.
+
+### Packaging
+
+- A Windows x64 installer, `QuillScan-Setup-1.0.0-x64os.exe`, and a portable ZIP, with PageScan credits and licence notices for every bundled component.

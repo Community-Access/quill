@@ -18,6 +18,7 @@ from quill.core.ai.model_manager import load_ai_enabled
 from quill.core.ai.own_key import provider_name
 from quill.core.ai.reviewed_page_inspection import (
     InspectionApproval,
+    check_redacted_side,
     eligible_picture_route,
     prepare_ocr_page,
     transcribe_page,
@@ -80,3 +81,13 @@ class SharedOcrRoute(HostedAiServiceMixin):
         if text.strip() == "[unrecognized]":
             raise ValueError(UNRECOGNIZED)
         return text
+
+    def check_card(self, pixels, described):
+        """Send one reviewed, redacted card side once; return a quality-only answer (#4044)."""
+        route = self.picture_route()
+        if route is None or self.described(route) != tuple(described):
+            raise ValueError(CHANGED)
+        approval = InspectionApproval(
+            route, hashlib.sha256(pixels).hexdigest(), "redacted card quality"
+        )
+        return check_redacted_side(pixels, approval, self.picture_route)

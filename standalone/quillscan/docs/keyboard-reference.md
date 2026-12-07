@@ -167,7 +167,7 @@ Choose **Remove current page** and confirm to take a sheet out of the document. 
 
 ## Exports, card sides and masks
 
-Export searchable PDF, Export corrected document text, the sensitive pair commands, the border diagram and the crop and mask suggestions have no keys of their own. Reach them from the File and Scan menus or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
+Export searchable PDF, Export corrected document text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File and Scan menus or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
 
 ## Windows notification area
 

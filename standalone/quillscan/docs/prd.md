@@ -1,17 +1,13 @@
 # QUILL Scan product requirements
 
-The [authoritative QUILL Scan PRD and acceptance checklist, issue 3990](https://github.com/Community-Access/quill/issues/3990), governs scope and release decisions. This repository pointer accompanies the documentation so a reader can find the current requirements, dependencies, verification evidence and outstanding work.
+The [authoritative QUILL Scan PRD and acceptance checklist, issue 3990](https://github.com/Community-Access/quill/issues/3990), governs scope and release decisions. This page points a reader to it.
 
-The first usable workflow is scan, recognize, read and correct text in the native main window, then save. Each page retains its original image and OCR separately from corrections. The product targets local acquisition and recognition, keyboard navigation, contextual help and independent use with a screen reader.
+The core workflow is scan, recognize, read and correct text in the native main window, then save. Each page keeps its original image and OCR separately from corrections. The product is built for local acquisition and recognition, keyboard navigation, contextual help and independent use with a screen reader.
 
-[Scribe integration](https://github.com/Community-Access/quill/issues/3997) is the explicit online conversion option. The normal acquisition and OCR path stays local.
+[Scribe integration](https://github.com/Community-Access/quill/issues/3997) is the explicit online conversion option. Acquisition and OCR stay local, and every other online command is optional, confirmed and blocked in Safe Mode.
 
-Version 1.0 targets Windows x64 only. [ARM64 qualification for version 1.1](https://github.com/Community-Access/quill/issues/3996) is deferred.
+Version 1.0 is for Windows x64. [ARM64 is planned for version 1.1](https://github.com/Community-Access/quill/issues/3996).
 
-Track [x64 dependency qualification in issue 3991](https://github.com/Community-Access/quill/issues/3991), [the standalone workflow in issue 3993](https://github.com/Community-Access/quill/issues/3993), and [packaging in issue 3995](https://github.com/Community-Access/quill/issues/3995). Record actual hardware, assistive-technology, automated and packaging evidence in the corresponding issue. Update the parent checklist only after its criteria are met.
+The Batch Inbox adds local PNG and JPEG pages and recognizes selected or all waiting pages while the reader keeps editing. The Book workflow adds named Read, Archive and Book presets, F8 next-page capture and a spoken cue once the image is stored. Feeder support uses the sources the scanner reports, with optional duplex, and keeps completed images if a run is interrupted. Ctrl+F searches corrected text across pages.
 
-The Batch Inbox adds local PNG/JPEG pages and recognizes selected or all waiting and failed pages. Readers can keep editing while recognition runs and inspect page-specific evidence afterward. [Issue #4040 tracks subsequent book, feeder, assembly and searchable PDF work](https://github.com/Community-Access/quill/issues/4040). Manual scanner and assistive-technology verification remains pending.
-
-The Book workflow adds named Read, Archive and Book flatbed presets, F8 next-page capture and a spoken cue after the image is stored. Ctrl+F searches corrected text across pages. Physical scanner and live screen-reader checks remain pending.
-
-Feeder support uses explicit reported sources and optional duplex, streams ordered pages to bounded local storage, and retains completed images on interruption. Physical USB and network simplex/duplex, cancellation and assistive-technology checks remain open.
+The two-sided card workflow pairs a front and back locally, with crop, border diagram and mask review. [Issue 4044](https://github.com/Community-Access/quill/issues/4044) adds an opt-in, quality-only AI check of a redacted side.

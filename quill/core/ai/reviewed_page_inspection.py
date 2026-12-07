@@ -4,20 +4,39 @@ from __future__ import annotations
 
 import hashlib
 import io
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from PIL import Image
 
 from quill.core.ai.reviewed_picture_alt import AltRequest, _request_reviewed_text
-from quill.io.picture_clean_copy import SharePicture
+from quill.io.picture_clean_copy import SharePicture, prepare_share_picture
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from quill.io.scanning.card_outline import CardBounds
     from quill.ui.hosted_ai_service import AiService
 
-Purpose = Literal["diagram framing", "page OCR"]
+Purpose = Literal["diagram framing", "page OCR", "redacted card quality"]
+_CARD = (
+    "This is one side of a card, prepared for a picture-quality check. Solid black "
+    "rectangles are deliberate privacy masks: ignore them and never guess what they hide. "
+    "Judge only the picture: whether the card is upright, whether any corner or edge is cut "
+    "off, glare, blur and framing. Answer in at most five short sentences. Do not read, "
+    "transcribe or describe any text, number, face, signature or code. Make no statement "
+    "about whether the card is real, valid or unaltered, or about who it belongs to."
+)
+# An answer that strays into authenticity or identity is discarded, not shown:
+# the command must never imply the card was verified (#4044).
+_CLAIMS = re.compile(
+    r"\b(genuine|authentic|counterfeit|fake|forged|forgery|valid|invalid|legitimate|"
+    r"verified|tamper\w*|altered|belongs to|matches)\b",
+    re.IGNORECASE,
+)
+BORDER_BAND = 10
 _FRAMING = (
     "Observe only the coarse rectangular outline in this synthetic diagram. Return just "
     "one framing label: centered, offset, or uncertain. Do not infer document contents."
@@ -110,6 +129,56 @@ def inspect_framing(
     if label not in {"centered", "offset", "uncertain"}:
         raise ValueError("No usable framing result.")
     return label
+
+
+def prepare_redacted_side(
+    source: Path,
+    masks: Sequence[tuple[int, int, int, int]] = (),
+    *,
+    borders_only: CardBounds | None = None,
+) -> SharePicture:
+    """Render one card side as a fresh opaque PNG with solid masks, or fail closed.
+
+    Either at least one accepted mask covers the side, or ``borders_only`` hides
+    everything inside the card except a band along its edges. There is no third
+    way: an unmasked side is never prepared, so it can never be sent.
+    """
+    from quill.io.scanning.card_outline import CardBounds
+
+    regions = [tuple(float(n) for n in mask) for mask in masks]
+    if borders_only is not None:
+        if type(borders_only) is not CardBounds:
+            raise ValueError("A verified outline is required.")
+        b = borders_only
+        width, height = b.right - b.left - 2 * BORDER_BAND, b.bottom - b.top - 2 * BORDER_BAND
+        if width <= 0 or height <= 0:
+            raise ValueError("The card is too small to hide its interior. Retake the picture.")
+        regions.append((b.left + BORDER_BAND, b.top + BORDER_BAND, width, height))
+    if not regions:
+        raise ValueError("Accept a mask for this side, or choose borders only. Nothing is sent.")
+    for x, y, w, h in regions:
+        if w <= 0 or h <= 0 or x < 0 or y < 0 or x + w > 100 or y + h > 100:
+            raise ValueError("A mask extends beyond the side. Review the mask again.")
+    picture = prepare_share_picture(source, "PNG", regions)
+    if len(picture.encoded) > 8_000_000:
+        raise ValueError("Reduce the side's size before review.")
+    return picture
+
+
+def check_redacted_side(
+    pixels: bytes,
+    approval: InspectionApproval | None,
+    current_route: Callable[[], PictureRoute | None],
+) -> str:
+    """Send one approved, already redacted side and return a quality-only answer."""
+    result = _inspect(pixels, "redacted card quality", _CARD, approval, current_route).strip()
+    if not result or len(result) > 2_000:
+        raise ValueError("No usable quality result. The side is unchanged.")
+    if _CLAIMS.search(result):
+        raise ValueError(
+            "The answer went beyond picture quality, so it was discarded. Nothing was changed."
+        )
+    return result
 
 
 def transcribe_page(
