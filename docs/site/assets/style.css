@@ -886,6 +886,8 @@ section.band.splash {
   margin: 0 0 0.5rem;
 }
 .splash .req-note { margin-top: 0.9rem; }
+.splash h3 { margin: 1.4rem 0 0.4rem; }
+.splash .splash-news { max-width: var(--measure); margin: 0 0 0.5rem; padding-left: 1.4rem; }
 .splash-tiles {
   list-style: none;
   padding: 0;
