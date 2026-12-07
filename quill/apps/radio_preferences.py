@@ -555,10 +555,10 @@ def open_preferences(app: Any) -> None:
     # cadence rather than silently losing one.
     schedule_index = choice_indices[podcast_schedule_choice_index]
     cadence_changed = dialog.choice_was_changed(podcast_schedule_choice_index)
+    cadence_said = ""
     if data_load.shared_check_minutes_loaded or cadence_changed:
-        chosen_minutes = refresh_policy.interval_from_index(schedule_index)
-        history.podcast_refresh_minutes = chosen_minutes
-        radio_preferences_load.save_shared_check_minutes(chosen_minutes)
+        history.podcast_refresh_minutes = refresh_policy.interval_from_index(schedule_index)
+        cadence_said = radio_preferences_load.share_check_minutes(history.podcast_refresh_minutes)
     history.reminder_default_lead_seconds = reminders.LEAD_CHOICES[
         min(max(0, choice_indices[8]), len(reminders.LEAD_CHOICES) - 1)
     ][0]
@@ -589,7 +589,7 @@ def open_preferences(app: Any) -> None:
     # have to restart the app to believe.
     from quill.apps import radio_podcast_refresh
 
-    schedule_said = radio_podcast_refresh.reapply(app)
+    schedule_said = f"{radio_podcast_refresh.reapply(app)} {cadence_said}".strip()
     # Apply the Prevent Sleep choice now: acquire the keep-awake lock if a
     # station is already playing, or release it if the user just turned it off.
     app._update_sleep_inhibitor()

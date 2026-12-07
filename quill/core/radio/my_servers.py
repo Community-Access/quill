@@ -38,6 +38,7 @@ import http.client
 import json
 import re
 import ssl
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -59,6 +60,10 @@ from quill.core.storage import (
 _TIMEOUT_SECONDS = 12.0
 _MAX_BYTES = 2_000_000
 _FILE_NAME = "radio-my-servers.json"
+
+#: Held across each read-change-write of the list, so two changes made at the
+#: same moment cannot each save over the other's (#2758).
+_STORE_LOCK = threading.RLock()
 
 #: Probed in order. Icecast first because it is both the most common and the
 #: most informative; the SHOUTcast endpoints are cheap fallbacks.
@@ -165,6 +170,10 @@ class ServerStore:
         root = normalize_root(url)
         if not root:
             return None
+        with _STORE_LOCK:
+            return self._add(root, name)
+
+    def _add(self, root: str, name: str) -> Server | None:
         servers = self._servers_for_write()
         if servers is None:
             return None  # unreadable right now: change nothing
@@ -177,17 +186,20 @@ class ServerStore:
 
     def remove(self, root: str) -> None:
         wanted = normalize_root(root)
-        servers = self._servers_for_write()
-        if servers is not None:
-            self._write([s for s in servers if s.root != wanted])
+        with _STORE_LOCK:
+            servers = self._servers_for_write()
+            if servers is not None:
+                self._write([s for s in servers if s.root != wanted])
 
     def rename(self, root: str, name: str) -> None:
         wanted = normalize_root(root)
-        servers = self._servers_for_write()
-        if servers is not None:
-            self._write([
-                Server(root=s.root, name=name.strip()) if s.root == wanted else s for s in servers
-            ])
+        with _STORE_LOCK:
+            servers = self._servers_for_write()
+            if servers is not None:
+                self._write([
+                    Server(root=s.root, name=name.strip()) if s.root == wanted else s
+                    for s in servers
+                ])
 
     def _write(self, servers: list[Server]) -> None:
         try:

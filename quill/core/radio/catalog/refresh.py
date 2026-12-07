@@ -48,6 +48,9 @@ STARTUP_FLOOR_HOURS = 6
 #: source previously had at least this many stations. A genuinely tiny source
 #: shrinking to zero should be believed.
 EMPTY_GUARD_FLOOR = 25
+#: A source that had ``EMPTY_GUARD_FLOOR`` stations and now answers with fewer
+#: than this share of them is read as a partial answer, not as a real loss.
+PARTIAL_GUARD_SHARE = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,11 +155,18 @@ def refresh(
             if stopped:
                 break
             digest = hasher.hexdigest()
-            if not seen and before >= EMPTY_GUARD_FLOOR:
+            if before >= EMPTY_GUARD_FLOOR and len(seen) < before * PARTIAL_GUARD_SHARE:
                 # The Xiph rule: empty from a source that had thousands is an
-                # outage wearing a 200 status code.
+                # outage wearing a 200 status code. So is a fraction of them:
+                # a mirror that caps the dump at 1,000 rows used to tombstone
+                # the other sixty thousand (#2754).
                 outcome.status = "stale"
-                outcome.error = "returned no stations; treating that as an outage"
+                outcome.error = (
+                    "returned no stations; treating that as an outage"
+                    if not seen
+                    else f"returned only {len(seen)} of {before} stations; "
+                    "treating that as an outage"
+                )
                 writer.record_source(spec.id, status="stale", error=outcome.error, now=moment)
                 continue
             if digest == writer.source_hash(spec.id):

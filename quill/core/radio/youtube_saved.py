@@ -25,6 +25,7 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -32,7 +33,16 @@ from urllib.parse import parse_qs, urlparse
 from quill.core.paths import app_data_dir
 from quill.core.radio.youtube_channels import YouTubeStoreWriteError
 from quill.core.radio.youtube_urls import canonical_youtube_url, is_youtube_url, youtube_video_id
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
+
+#: Held across each read-change-write: ``describe`` lands on a background
+#: thread while the listener removes a row on the UI thread (#2758).
+_LOCK = threading.RLock()
 
 _FILE_NAME = "radio-youtube-saved.json"
 
@@ -266,18 +276,35 @@ class SavedStore:
                 )
         return [i for i in items if kind is None or i.kind == kind]
 
+    def _items_for_write(self) -> list[SavedItem]:
+        """Every saved row, for a change that will be written back.
+
+        Raises :class:`YouTubeStoreWriteError` when the file is there and
+        cannot be read. It used to read as "nothing saved", and the next change
+        wrote that over the whole list (#2758, #2799).
+        """
+        unread = "Your saved YouTube links could not be read, so nothing was changed."
+        try:
+            data = read_json_strict(self._path(), [])
+        except StoreUnreadableError as error:
+            raise YouTubeStoreWriteError(unread) from error
+        if not isinstance(data, list):  # readable, and not a list this store wrote
+            raise YouTubeStoreWriteError(unread)
+        return self.all()
+
     def add(self, kind: str, url: str, name: str = "") -> SavedItem | None:
         """Save a playlist or video. ``None`` when the address is not one."""
         canonical = normalize_playlist_url(url) if kind == PLAYLIST else normalize_video_url(url)
         if not canonical:
             return None
-        items = self.all()
-        for existing in items:
-            if existing.url == canonical:
-                return existing
-        item = SavedItem(kind=kind, url=canonical, name=name.strip())
-        self._write([*items, item])
-        return item
+        with _LOCK:
+            items = self._items_for_write()
+            for existing in items:
+                if existing.url == canonical:
+                    return existing
+            item = SavedItem(kind=kind, url=canonical, name=name.strip())
+            self._write([*items, item])
+            return item
 
     def describe(self, details: SavedItem) -> SavedItem | None:
         """Fill in a saved row's title and facts, keeping its place in the list.
@@ -286,25 +313,27 @@ class SavedStore:
         row the listener removed while the request was in flight is *not*
         resurrected -- ``None`` says so.
         """
-        items = self.all()
-        found = next((i for i in items if i.url == details.url), None)
-        if found is None:
-            return None
-        updated = replace(
-            found,
-            name=details.name or found.name,
-            uploader=details.uploader or found.uploader,
-            duration_ms=details.duration_ms or found.duration_ms,
-            is_live=details.is_live,
-            description=details.description or found.description,
-            item_count=details.item_count or found.item_count,
-        )
-        self._write([updated if i.url == details.url else i for i in items])
-        return updated
+        with _LOCK:
+            items = self._items_for_write()
+            found = next((i for i in items if i.url == details.url), None)
+            if found is None:
+                return None
+            updated = replace(
+                found,
+                name=details.name or found.name,
+                uploader=details.uploader or found.uploader,
+                duration_ms=details.duration_ms or found.duration_ms,
+                is_live=details.is_live,
+                description=details.description or found.description,
+                item_count=details.item_count or found.item_count,
+            )
+            self._write([updated if i.url == details.url else i for i in items])
+            return updated
 
     def remove(self, url: str) -> None:
         wanted = (url or "").strip()
-        self._write([i for i in self.all() if i.url != wanted])
+        with _LOCK:
+            self._write([i for i in self._items_for_write() if i.url != wanted])
 
     def _write(self, items: list[SavedItem]) -> None:
         try:

@@ -83,6 +83,31 @@ def _finite_only(value: object) -> tuple[object, bool]:
     return value, False
 
 
+#: History files that failed to read at load and have no copy yet. Nothing is
+#: saved over one of these until its bytes are safe beside it (#2800).
+_UNREAD: set[Path] = set()
+
+
+def _set_aside_unread(path: Path) -> bool:
+    """Copy a file that could not be read at load; whether saving may go on."""
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        _UNREAD.discard(path)
+        return True
+    except OSError:
+        return False  # still locked: leave it exactly as it is
+    from datetime import datetime
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    try:
+        path.with_name(f"{path.stem}.unread-{stamp}{path.suffix}").write_bytes(data)
+    except OSError:
+        return False
+    _UNREAD.discard(path)
+    return True
+
+
 def load_history(data_dir: Path) -> RadioHistory:
     """Read history (an absent or broken file reads as empty).
 
@@ -92,9 +117,19 @@ def load_history(data_dir: Path) -> RadioHistory:
     beside itself before anything can save over it, and Radio says so once its
     window is up (:mod:`quill.core.settings_recovery`).
     """
+    path = _store_path(data_dir)
     try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return RadioHistory()
     except (OSError, ValueError):
+        # There and unreadable is not "no history yet": the next save used to
+        # write defaults over it (#2800). Keep its bytes and say so; when no
+        # copy could be made (a lock), saving waits until one can.
+        from quill.core.settings_recovery import keep_damaged
+
+        if keep_damaged(path, app="Quill Radio") is None:
+            _UNREAD.add(path)
         return RadioHistory()
     history = RadioHistory()
     raw, damaged = _finite_only(raw)
@@ -462,6 +497,8 @@ def save_history_snapshot(data_dir: Path, snapshot: dict[str, object]) -> None:
     from quill.core.persistence_outcome import guarded_write
 
     path = _store_path(data_dir)
+    if path in _UNREAD and not _set_aside_unread(path):
+        return
     ordered_write(
         path,
         lambda: guarded_write(

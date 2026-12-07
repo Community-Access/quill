@@ -69,12 +69,14 @@ def parse_instant(value: str) -> datetime | None:
     offset = match.group(7)
     try:
         instant = datetime(year, month, day, hour, minute, second, tzinfo=UTC)
-    except ValueError:
+        if offset:
+            sign = 1 if offset[0] == "+" else -1
+            delta = timedelta(hours=int(offset[1:3]), minutes=int(offset[3:5]))
+            # Year 9999 minus an hour's offset is past datetime's range, and
+            # that is an OverflowError, not a ValueError (#2800).
+            instant -= sign * delta
+    except (ValueError, OverflowError):
         return None
-    if offset:
-        sign = 1 if offset[0] == "+" else -1
-        delta = timedelta(hours=int(offset[1:3]), minutes=int(offset[3:5]))
-        instant -= sign * delta
     return instant
 
 

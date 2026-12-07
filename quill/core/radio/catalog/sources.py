@@ -21,6 +21,8 @@ PAGE_SIZE = 10_000
 
 #: Politeness gap between dump pages, seconds.
 PAGE_GAP_SECONDS = 0.5
+#: The most pages one dump may take (a million rows at the default size).
+MAX_PAGES = 100
 
 
 def _normalize_tags(raw: object) -> str:
@@ -74,7 +76,9 @@ def _radio_browser_pages() -> Iterator[list[StationRow]]:
     from quill.core.radio import radio_browser
 
     offset = 0
-    while True:
+    # Bounded: a server that ignores ``offset`` answers a full page for ever
+    # (#2754). MAX_PAGES full pages is many times the whole directory.
+    for _page in range(MAX_PAGES):
         raw = radio_browser.fetch_station_page(offset, PAGE_SIZE)
         rows = [row for row in (row_from_radio_browser(e) for e in raw) if row is not None]
         if rows:

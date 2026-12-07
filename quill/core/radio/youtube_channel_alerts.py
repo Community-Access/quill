@@ -26,15 +26,25 @@ through :func:`quill.core.radio.youtube_requests.run`.
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
 from quill.core.radio.youtube_channels import normalize_channel_url
 from quill.core.radio.youtube_requests import Fetch, YouTubeRequestError, plain, run
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 
 _LOG = logging.getLogger(__name__)
+
+#: Held across each read-change-write. The background channel check and the
+#: bell toggle on the UI thread used to overwrite each other (#2758).
+_LOCK = threading.RLock()
 
 _FILE_NAME = "radio-youtube-channel-alerts.json"
 
@@ -82,6 +92,21 @@ class AlertStore:
             return {}
         return {str(k): v for k, v in channels.items() if isinstance(v, dict)}
 
+    def _read_for_write(self) -> dict[str, dict[str, object]] | None:
+        """The stored channels, or ``None`` when the file is there and unreadable.
+
+        A locked or damaged file used to read as "no channels", and the next
+        change saved that over every bell and every seen list (#2758, #2799).
+        """
+        try:
+            data = read_json_strict(self._path(), {})
+        except StoreUnreadableError:
+            data = None
+        if not isinstance(data, dict):  # unreadable, or not what this store wrote
+            _LOG.warning("YouTube channel alerts could not be read; nothing was changed")
+            return None
+        return self._read()
+
     def _write(self, channels: dict[str, dict[str, object]]) -> bool:
         """Save; ``False`` when the file could not be written (#3528)."""
         try:
@@ -100,13 +125,16 @@ class AlertStore:
         ``False`` when the choice could not be saved, so the caller does not
         announce a bell that will be gone at the next launch (#3528).
         """
-        channels = self._read()
-        entry = dict(channels.get(_key(url), {}))
-        entry["notify"] = bool(on)
-        if on:
-            entry.pop("seen", None)  # the next look is a baseline, not news
-        channels[_key(url)] = entry
-        return self._write(channels)
+        with _LOCK:
+            channels = self._read_for_write()
+            if channels is None:
+                return False
+            entry = dict(channels.get(_key(url), {}))
+            entry["notify"] = bool(on)
+            if on:
+                entry.pop("seen", None)  # the next look is a baseline, not news
+            channels[_key(url)] = entry
+            return self._write(channels)
 
     def notifying(self) -> list[str]:
         """Every channel address with the bell on, in a stable order."""
@@ -118,14 +146,17 @@ class AlertStore:
         return [str(item) for item in value] if isinstance(value, list) else None
 
     def remember(self, url: str, ids: list[str]) -> None:
-        channels = self._read()
-        entry = dict(channels.get(_key(url), {}))
-        previous = entry.get("seen")
-        old = [str(i) for i in previous] if isinstance(previous, list) else []
-        merged = [*ids, *(i for i in old if i not in ids)][:SEEN_LIMIT]
-        entry["seen"] = merged
-        channels[_key(url)] = entry
-        self._write(channels)
+        with _LOCK:
+            channels = self._read_for_write()
+            if channels is None:
+                return
+            entry = dict(channels.get(_key(url), {}))
+            previous = entry.get("seen")
+            old = [str(i) for i in previous] if isinstance(previous, list) else []
+            merged = [*ids, *(i for i in old if i not in ids)][:SEEN_LIMIT]
+            entry["seen"] = merged
+            channels[_key(url)] = entry
+            self._write(channels)
 
     def last_check(self) -> float:
         try:
@@ -136,22 +167,25 @@ class AlertStore:
         return float(value) if isinstance(value, (int, float)) else 0.0
 
     def stamp(self, now: float) -> None:
-        try:
-            raw = read_json(self._path(), {})
-        except OSError:
-            raw = {}
-        data = raw if isinstance(raw, dict) else {}
-        data["last_check"] = float(now)
-        try:
-            write_json_atomic(self._path(), data)
-        except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-            return
+        with _LOCK:
+            try:
+                data = read_json_strict(self._path(), {})
+            except StoreUnreadableError:
+                return  # unreadable right now: the stamp is not worth the bells
+            if not isinstance(data, dict):
+                return
+            data["last_check"] = float(now)
+            try:
+                write_json_atomic(self._path(), data)
+            except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
+                return
 
     def forget(self, url: str) -> None:
         """Drop a channel entirely -- what Stop Following does."""
-        channels = self._read()
-        if channels.pop(_key(url), None) is not None:
-            self._write(channels)
+        with _LOCK:
+            channels = self._read_for_write()
+            if channels is not None and channels.pop(_key(url), None) is not None:
+                self._write(channels)
 
 
 def newest_uploads(url: str, *, fetch: Fetch | None = None) -> tuple[str, list[tuple[str, str]]]:

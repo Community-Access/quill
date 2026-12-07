@@ -158,7 +158,8 @@ def parse_recording(json_text: str) -> RecordingFacts:
     artist = ""
     for credit in first.get("artist-credit", []) or []:
         if isinstance(credit, dict):
-            name = credit.get("name") or (credit.get("artist") or {}).get("name")
+            inner = credit.get("artist")  # a string in a hostile reply (#3479)
+            name = credit.get("name") or (inner.get("name") if isinstance(inner, dict) else "")
             if name:
                 artist = str(name).strip()
                 break
@@ -217,6 +218,15 @@ def _as_json(facts: RecordingFacts) -> dict:
     }
 
 
+def _length_ms(value: object) -> int:
+    """A cached length as a non-negative int; 0 for anything else (#3479)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if value != value or value in (float("inf"), float("-inf")) or value < 0:
+        return 0
+    return int(value)
+
+
 def _from_json(payload: object) -> RecordingFacts:
     if not isinstance(payload, dict):
         return RecordingFacts()
@@ -225,5 +235,5 @@ def _from_json(payload: object) -> RecordingFacts:
         artist=str(payload.get("artist", "")),
         release=str(payload.get("release", "")),
         year=str(payload.get("year", "")),
-        length_ms=int(payload.get("length_ms") or 0),
+        length_ms=_length_ms(payload.get("length_ms")),
     )

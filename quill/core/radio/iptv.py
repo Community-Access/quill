@@ -65,6 +65,7 @@ Mode via :func:`refuse_in_safe_mode`. wx-free, strict-typed.
 from __future__ import annotations
 
 import json
+import logging
 import ssl
 import urllib.error
 import urllib.request
@@ -76,6 +77,8 @@ from quill.core.net import verified_ssl_context
 from quill.core.radio import directory_cache
 from quill.core.radio.models import RadioStation
 from quill.core.radio.natural_order import natural_key
+
+logger = logging.getLogger(__name__)
 
 _BASE = "https://iptv-org.github.io/api/"
 _TIMEOUT_SECONDS = 45.0
@@ -348,7 +351,11 @@ def _guide_note(channel_id: str) -> str:
     """ "Now / Next" for a channel, from the listener's own XMLTV file if any."""
     from quill.core.radio import xmltv
 
-    return xmltv.now_next_note(channel_id)
+    try:
+        return xmltv.now_next_note(channel_id)
+    except Exception:  # noqa: BLE001 - a bad guide costs the note, not the browse (#2800)
+        logger.warning("IPTV guide note failed for %s", channel_id, exc_info=True)
+        return ""
 
 
 def fetch_channels(*, safe_mode: bool = False, refresh: bool = False) -> list[RadioStation]:

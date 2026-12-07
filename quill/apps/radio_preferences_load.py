@@ -42,33 +42,61 @@ def _load_shared_check_minutes(fallback_minutes: int) -> int:
 
     The shared library is authoritative since 3.1.0; Radio's saved field is
     only the fallback for an install that has not been migrated yet.
+
+    Raises ``PodcastLibraryReadError`` when the library is there and cannot be
+    read: that is not "no cadence chosen", and a row filled from it must not be
+    saved back as if the listener had seen the real value (#2888).
     """
+    from quill.core.paths import app_data_dir
     from quill.core.podcasts import episode_alerts
+    from quill.core.podcasts.subscriptions import PodcastLibraryReadError, load_library
 
     try:
-        from quill.core.paths import app_data_dir
-        from quill.core.podcasts.subscriptions import load_library
-
-        shared = episode_alerts.interval_for_show(load_library(app_data_dir()).settings)
-    except Exception:  # noqa: BLE001 - unreadable library: fall back
+        shared = episode_alerts.interval_for_show(
+            load_library(app_data_dir(), strict=True).settings
+        )
+    except PodcastLibraryReadError:
+        raise
+    except Exception:  # noqa: BLE001 - an odd value in a readable library: fall back
         shared = 0
     if shared > 0:
         return shared
     return fallback_minutes
 
 
-def save_shared_check_minutes(minutes: int) -> None:
-    """Write the cadence where QUILL Cast will see it. Best effort."""
+def save_shared_check_minutes(minutes: int) -> bool:
+    """Write the cadence where QUILL Cast will see it; whether it is there now.
+
+    The library is Cast's as much as Radio's. It is read strictly, so a file
+    that is locked or damaged is left exactly as it is instead of being saved
+    back as an empty library holding only the cadence (#2888), and it is not
+    rewritten at all when the cadence in it is already the one chosen.
+    """
     try:
         from quill.core.paths import app_data_dir
         from quill.core.podcasts.subscriptions import load_library, save_library
 
         data_dir = app_data_dir()
-        library = load_library(data_dir)
+        library = load_library(data_dir, strict=True)
+        if library.settings.check_interval_minutes == int(minutes):
+            return True
         library.settings.check_interval_minutes = int(minutes)
         save_library(data_dir, library)
     except Exception:  # noqa: BLE001 - losing the share beats losing the save
-        return
+        return False
+    return True
+
+
+#: Said after OK when the shared library was left alone (#2888).
+CADENCE_NOT_SHARED = (
+    "The podcast library could not be read, so QUILL Cast still has its earlier "
+    "feed check interval."
+)
+
+
+def share_check_minutes(minutes: int) -> str:
+    """Share the cadence with QUILL Cast; the sentence to say when it could not be."""
+    return "" if save_shared_check_minutes(minutes) else CADENCE_NOT_SHARED
 
 
 class PreferencesDataLoad:
@@ -103,7 +131,8 @@ class PreferencesDataLoad:
         self.fallback_shared_check_minutes = fallback_shared_check_minutes
         self.shared_check_minutes_loaded = False
 
-    def _read(self, **_task_kwargs: Any) -> tuple[list[tuple[str, str]], int]:
+    def _read(self, **_task_kwargs: Any) -> tuple[list[tuple[str, str]], int | None]:
+        from quill.core.podcasts.subscriptions import PodcastLibraryReadError
         from quill.ui.radio.mpv_radio_engine import list_audio_devices
 
         if self.cached_devices is not None:
@@ -112,22 +141,35 @@ class PreferencesDataLoad:
             devices = list_audio_devices()
         else:
             devices = []
-        shared_minutes = _load_shared_check_minutes(self.fallback_shared_check_minutes)
+        shared_minutes: int | None
+        try:
+            shared_minutes = _load_shared_check_minutes(self.fallback_shared_check_minutes)
+        except PodcastLibraryReadError:
+            shared_minutes = None  # the device list is still worth showing
         return devices, shared_minutes
 
-    def _loaded(self, _operation_id: str, result: tuple[list[tuple[str, str]], int]) -> None:
+    def _loaded(self, _operation_id: str, result: tuple[list[tuple[str, str]], int | None]) -> None:
         from quill.core.podcasts import refresh_policy
         from quill.ui.audio.output_routing import cache_output_devices
         from quill.ui.dialog_contract import dialog_alive
         from quill.ui.radio.mpv_radio_engine import output_device_choices
 
         dialog = self.dialog
-        devices, shared_minutes = result
-        self.shared_check_minutes_loaded = True
+        devices, read_minutes = result
+        # Only a value that was really read may be saved back unchanged (#2888).
+        self.shared_check_minutes_loaded = read_minutes is not None
+        shared_minutes = (
+            self.fallback_shared_check_minutes if read_minutes is None else read_minutes
+        )
         if self.cached_devices is None and devices:
             cache_output_devices(devices)
         if not dialog_alive(dialog.dialog):
             return
+        if read_minutes is None:
+            self.app._announce(
+                "The podcast library could not be read, so the feed check row shows "
+                "Radio's own saved interval. The shared one is unchanged."
+            )
         if self.cached_devices is None:
             if not devices:
                 # WinRT retains DeviceInformation objects for the UI-thread
