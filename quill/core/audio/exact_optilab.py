@@ -505,7 +505,7 @@ def _run_pipeline(
             except subprocess.TimeoutExpired:
                 child.kill()
         failures = [
-            (name, child.returncode, err)
+            (name, child.returncode, _tail(err))
             for name, child, err in (
                 ("ffmpeg (decode)", p_decode, decode_err),
                 ("the OptiLab adapter", p_adapter, adapter_err),
@@ -514,8 +514,8 @@ def _run_pipeline(
             if child.returncode not in (0, None)
         ]
         if failures:
-            name, code, err = failures[0]
-            raise ExactProcessingError(f"{name} failed ({code}): {_tail(err)}")
+            name, code, detail = cause_of(failures)
+            raise ExactProcessingError(f"{name} failed ({code}): {detail}")
     finally:
         _terminate(children)
         for handle in (decode_err, adapter_err, encode_err):
@@ -562,6 +562,24 @@ def _terminate(children: list[subprocess.Popen[bytes]]) -> None:
                 child.terminate()
             except OSError:
                 pass
+
+
+#: What a stage says when it failed only because a neighbour went away first.
+_PIPE_SYMPTOMS = ("broken pipe", "errno 32", "end of file", "pipe:")
+
+
+def cause_of(failures: list[tuple[str, int, str]]) -> tuple[str, int, str]:
+    """The failure that caused the others, not the first one in the line (#2989).
+
+    When one stage of the pipe dies, its neighbours fail with a broken pipe or
+    an early end of file. Reporting the first stage named that symptom. The
+    first failure whose message is not a pipe symptom is the cause; if every
+    one is, the first is the best guess left.
+    """
+    for failure in failures:
+        if not any(mark in failure[2].lower() for mark in _PIPE_SYMPTOMS):
+            return failure
+    return failures[0]
 
 
 def _tail(handle: object, limit: int = 300) -> str:
