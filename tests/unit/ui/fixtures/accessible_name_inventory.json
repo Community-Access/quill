@@ -102,6 +102,8 @@
   "quill/apps/scan.py::ScanWindow.__init__::wx.Choice": "named",
   "quill/apps/scan.py::ScanWindow.__init__::wx.ListBox": "named",
   "quill/apps/scan.py::ScanWindow.__init__::wx.TextCtrl": "named",
+  "quill/apps/scan_ask_page.py::PageQuestionDialog.__init__::wx.TextCtrl": "named",
+  "quill/apps/scan_ask_page.py::PageQuestionDialog.__init__::wx.TextCtrl#2": "named",
   "quill/apps/scan_ocr_compare.py::OcrComparisonDialog.__init__::wx.ListBox": "named",
   "quill/apps/scan_ocr_compare.py::OcrComparisonDialog.__init__::wx.TextCtrl": "named",
   "quill/apps/scan_ocr_settings.py::ScanPreferencesDialog.__init__::wx.Gauge": "modal-hook",

@@ -294,9 +294,10 @@ def test_scan_window_wires_recovery_into_launch_close_and_the_file_menu():
     import inspect
 
     from quill.apps import scan
+    from quill.apps.scan_menu_table import ScanMenus
 
     assert issubclass(scan.ScanWindow, scan_recovery.SessionRecovery)
-    source = inspect.getsource(scan.ScanWindow)
+    source = inspect.getsource(scan.ScanWindow) + inspect.getsource(ScanMenus)
     for wiring in (
         "*self.recovery_commands()",
         "**self.recovery_states()",

@@ -266,6 +266,11 @@ class AiSignInFrame(wx.Frame):
         super().__init__(parent, title="QUILL AI Sign-In")
         self._service = service
         self._announce = announce
+        self._sign_in_cancel: Any = None
+        # Closing the window abandons the device-code poll (#3816). Close is
+        # the usual way out; Destroy covers a parent tearing the window down.
+        self.Bind(wx.EVT_CLOSE, self._on_close)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
 
         panel = wx.Panel(self)
         self._sizer = wx.BoxSizer(wx.VERTICAL)
@@ -282,6 +287,20 @@ class AiSignInFrame(wx.Frame):
     def _clear(self) -> None:
         self._sizer.Clear(delete_windows=True)
 
+    def _cancel_sign_in(self) -> None:
+        cancel, self._sign_in_cancel = self._sign_in_cancel, None
+        if cancel is not None:
+            cancel.set()
+
+    def _on_close(self, event: wx.CloseEvent) -> None:
+        self._cancel_sign_in()
+        event.Skip()
+
+    def _on_destroy(self, event: wx.WindowDestroyEvent) -> None:
+        if event.GetEventObject() is self:
+            self._cancel_sign_in()
+        event.Skip()
+
     # -- step 1: the code -------------------------------------------------- #
 
     def _on_show_code(self, _event: wx.CommandEvent) -> None:
@@ -297,7 +316,8 @@ class AiSignInFrame(wx.Frame):
         _close_row(self, self._sizer)
         self._panel.Layout()
         focus_on(self, status)
-        self._service.start_sign_in(
+        self._cancel_sign_in()
+        self._sign_in_cancel = self._service.start_sign_in(
             on_code=self._show_code, on_done=self._show_connected, on_error=self._show_error
         )
 

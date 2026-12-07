@@ -271,6 +271,38 @@ each other.</p>
 &gt; Compact Report, to read one figure to a line, such as “Temperature:
 60 degrees Fahrenheit”. It suits a 40-cell braille display. The same
 choice is Report style in Settings.</p>
+<h2 id="301-alerts-you-can-rely-on">3.0.1: alerts you can rely on</h2>
+<p><strong>Alerts on battery.</strong> The background alert check was
+registered with Task Scheduler’s defaults, which skip a task on battery
+and stop it when the charger is pulled, so a laptop on battery heard no
+alerts. It now runs on battery, keeps running when you unplug, and
+catches up a missed check. A check set up by an earlier version is
+updated the next time Quill Weather starts.</p>
+<p><strong>A forecast that does not blank.</strong> One empty field in a
+National Weather Service reply used to blank the whole forecast. Now
+that period says “temperature unknown” and the rest is read as
+before.</p>
+<p><strong>Monitoring restarts cleanly.</strong> Turning monitoring off
+and on, or changing which places are watched, no longer leaves the old
+timer running, and a check still under way from before is not counted in
+the new one.</p>
+<p><strong>Every command answers.</strong> Quick Weather, Listen to NOAA
+Weather Radio and Update NOAA Weather Radio Directory always follow
+“Getting…” with the result or the reason it could not be had, never
+silence.</p>
+<p><strong>HTTPS all the way.</strong> Weather data was already fetched
+over HTTPS; now every redirect must stay on HTTPS too, and a server
+pointing to plain HTTP is refused.</p>
+<h2 id="updating-to-301">Updating to 3.0.1</h2>
+<p><strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U) offers
+3.0.1 to copies on 3.0.0 build 2 or 3 once it is published. Your places,
+settings and alert choices carry over, and the update picks the
+installer or the portable ZIP to match your copy. To update by hand, use
+<strong>File &gt; Exit</strong> first, then run
+<code>Quill-Weather-Setup-Shared-3.0.1.exe</code> over an installed
+copy, or extract <code>Quill-Weather-Portable-3.0.1.zip</code> into a
+new folder and copy your old <code>data</code> folder into it. Do not
+run Setup to update a portable copy.</p>
 <h2 id="301-ai-usage-billing-help">3.0.1: AI Usage billing help</h2>
 <p>The AI Usage window now explains that <strong>Open Billing</strong>
 opens the selected provider’s billing page where available.</p>

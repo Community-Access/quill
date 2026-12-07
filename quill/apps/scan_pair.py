@@ -4,16 +4,18 @@ from uuid import uuid4
 
 import wx
 
+from quill.apps.scan_card_check import CardCheckCommands
 from quill.apps.scan_regions import RegionCommands
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 
-class PairCommands(RegionCommands):
+class PairCommands(RegionCommands, CardCheckCommands):
     def pair_commands(self):
         return [
             ("side_bounds", "Suggest padded side crop...", lambda: self.suggest_mask(crop=True)),
             ("mask", "Suggest mask region...", self.suggest_mask),
             ("outline", "Review local border diagram...", self.review_outline),
+            ("card_ai", "Check redacted copy with AI...", self.check_redacted_card),
             ("front", "Start sensitive pair with current page as front...", self.start_pair),
             ("back", "Choose back for current front...", self.choose_back),
             ("swap_sides", "Swap front and back", self.swap_sides),
@@ -34,6 +36,7 @@ class PairCommands(RegionCommands):
             "side_bounds": bool(sides and not self.busy),
             "mask": bool(sides and not self.busy),
             "outline": bool(sides and not self.busy),
+            "card_ai": bool(sides and not self.busy),
             "front": bool(self.current and not sides and not self.busy),
             "back": len(sides) == 1 and sides[0].side == "Front" and not self.busy,
             "swap_sides": len(sides) == 2 and not self.busy,

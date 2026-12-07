@@ -122,6 +122,15 @@ def _request_reviewed_text(pixels: bytes, approval: AltRequest, failure_message:
     return text
 
 
+def answer_question(pixels: bytes, approval: AltRequest) -> str:
+    """One approved picture request answered in plain text, for a typed question."""
+    return _request_reviewed_text(
+        pixels,
+        approval,
+        "The provider did not return a complete answer. Nothing was changed.",
+    ).strip()
+
+
 def suggest_drafts(pixels: bytes, approval: AltRequest) -> dict[str, str]:
     return parse_drafts(
         _request_reviewed_text(

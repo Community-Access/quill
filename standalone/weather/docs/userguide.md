@@ -11,6 +11,32 @@ monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
 
+## What's new in 3.0.1
+
+Quill Weather 3.0.1 is a free update for everyone on 3.0.0. Nothing you saved
+changes: your places, alert choices and settings carry over.
+
+- **Reports in braille with JAWS.** Every read-only report box is now a plain
+  text box, so JAWS shows the report on a braille display line by line. See
+  "Reading reports in braille" under "How Quill Weather talks to you".
+- **A compact report.** Press **Ctrl+Shift+K** (View > Compact Report) for one
+  figure to a line, sized for a 40-cell display.
+- **Every part of the report names its source.** The current conditions say
+  which station measured them and when; the forecast, hourly forecast and daily
+  outlook say who made them. See "The weather report and the Places menu".
+- **Weather History agrees with the record** in the United States, because the
+  years now come from the same station as the record.
+- **Alerts on battery.** The background alert check now runs on a laptop that
+  is not plugged in. See "Weather Monitoring (Weather Guardian)".
+- **A forecast that does not blank.** One empty field in a National Weather
+  Service reply no longer empties the whole forecast: that period says
+  "temperature unknown" and the rest reads as usual.
+- **Every command answers.** Quick Weather and the two NOAA Weather Radio
+  commands always follow "Getting..." with the result or the reason it could
+  not be had.
+- **HTTPS all the way.** A weather server that tries to redirect to plain HTTP
+  is refused.
+
 ## Starting the app
 
 Launch **Quill Weather** from the Start Menu, or run `QuillWeather.exe` from the
@@ -237,6 +263,20 @@ Quill Weather remembers that monitoring is on and starts it again the next time
 you open the app. The very first time you open it with a saved place and no
 earlier choice, monitoring starts by itself. If you turned it off yourself, it
 stays off. Monitoring is off in Safe Mode, and Quill Weather says so.
+
+**Alerts on a laptop running on battery.** When you turn on the background
+alert check, Quill Weather registers it with Windows Task Scheduler. Before
+3.0.1 that task used Task Scheduler's defaults, which skip a task on battery
+and stop it when the charger is pulled, so a laptop on battery heard no alerts.
+From 3.0.1 the task runs on battery, keeps running when you unplug, and catches
+up a check it missed while the computer was asleep. You do not need to do
+anything: a check set up by an earlier version is updated the next time Quill
+Weather starts.
+
+**Turning monitoring off and on.** Stopping and starting monitoring, or changing
+which places are watched, starts one fresh timer. A check that was still under
+way from before the change is not counted in the new one, so you never get a
+doubled check or a stale summary.
 
 **Alerts already in effect when the watch starts.** An alert issued while Quill
 Weather was closed -- a Wind Advisory sent at 2 AM when you open the app at 6 --
@@ -525,6 +565,21 @@ announcements are brailled at all, the braille wording style, how long an
 identical repeat is suppressed before it may take the display again, whether
 errors stay on the display, and whether the companion apps play sound cues.
 Change them once in QUILL and Quill Weather follows.
+
+### Reading reports in braille
+
+Every read-only box in Quill Weather -- the report on the home screen, the
+Weather Center details, Weather History, Weather on a Past Date, Weather Around
+Me, Alert Feed Status, the Weather Alert window, and the Report Fields and Alert
+Choices boxes -- is a plain multi-line text box. A braille user with JAWS 2027
+found the earlier rich text boxes blank on the display (a cursor on an empty
+line while speech read the text), and a test on a real display showed the plain
+boxes correct every time. NVDA brailles both kinds, so nothing changes for NVDA
+users. Long reports still load in full.
+
+For the shortest lines on a small display, turn on the compact report
+(**Ctrl+Shift+K**): each section starts with a heading line and then gives one
+"Label: value" per line, such as "Temperature: 60 degrees Fahrenheit".
 
 ## Where Quill Weather's own sounds play
 

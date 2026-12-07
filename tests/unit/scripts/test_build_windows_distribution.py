@@ -1494,3 +1494,37 @@ def test_default_bundle_groups_no_longer_pull_feedback_hub() -> None:
     from scripts.build_windows_distribution import DEFAULT_BUNDLED_DEPENDENCY_GROUPS
 
     assert "feedback" not in DEFAULT_BUNDLED_DEPENDENCY_GROUPS
+
+
+def test_installer_readme_keeps_one_crlf_per_line(tmp_path: Path) -> None:
+    # #3980: written in text mode on Windows, every CRLF became CR CR LF and
+    # the installer's closing page ran each line into the next.
+    from scripts.build_windows_distribution import (
+        _build_identity,
+        build_installer_readme,
+        write_installer_readme,
+    )
+
+    repo_root = Path(__file__).resolve().parents[3]
+    text = build_installer_readme("1.0.0", _build_identity(repo_root))
+    target = tmp_path / "README-installer.txt"
+    write_installer_readme(target, text)
+    data = target.read_bytes()
+    assert b"\r\r" not in data
+    assert data.count(b"\r\n") == data.count(b"\n") == text.count("\n")
+
+
+def test_committed_installer_readme_is_in_sync_with_generator() -> None:
+    from scripts.build_windows_distribution import _build_identity, build_installer_readme
+
+    repo_root = Path(__file__).resolve().parents[3]
+    committed = (repo_root / "installer" / "README-installer.txt").read_bytes()
+    assert b"\r\r" not in committed, "README-installer.txt has CR CR LF line endings (#3980)"
+    first = committed.decode("utf-8").splitlines()[0]
+    version_match = re.search(r" (\S+) — Windows Installer$", first)
+    assert version_match, first
+    generated = build_installer_readme(version_match.group(1), _build_identity(repo_root))
+    assert committed == generated.encode("utf-8"), (
+        "installer/README-installer.txt is out of sync with build_installer_readme(); "
+        "regenerate it with write_installer_readme()."
+    )

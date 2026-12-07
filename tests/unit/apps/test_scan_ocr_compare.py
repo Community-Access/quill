@@ -118,7 +118,7 @@ def window(tmp_path, monkeypatch, wx_call_after):
     monkeypatch.setattr(module.wx, "MultiChoiceDialog", Picker)
     monkeypatch.setattr(module.wx, "FileDialog", Picker)
     monkeypatch.setattr(
-        module, "OcrComparisonDialog", lambda parent, results, number: Review(results)
+        module, "OcrComparisonDialog", lambda parent, results, number, ask_ai=False: Review(results)
     )
     monkeypatch.setattr(module, "available_engines", lambda prefs: state.ready)
     state.ready = (WINDOWS_ID, TESSERACT_ID, RAPIDOCR_V6_ID)
@@ -130,7 +130,7 @@ class Review(module.OcrComparisonDialog):
     """The review dialog's state without a native window."""
 
     def __init__(self, results):
-        self.results, self.chosen = list(results), None
+        self.results, self.chosen, self.wants_ai = list(results), None, False
 
     def Destroy(self):
         return True
@@ -270,9 +270,10 @@ def test_scan_window_wires_the_commands():
     import inspect
 
     from quill.apps import scan
+    from quill.apps.scan_menu_table import ScanMenus
 
     assert issubclass(scan.ScanWindow, module.OcrComparison)
-    source = inspect.getsource(scan.ScanWindow)
+    source = inspect.getsource(scan.ScanWindow) + inspect.getsource(ScanMenus)
     for wiring in (
         "*self.compare_commands()",
         "*self.all_pages_commands()",

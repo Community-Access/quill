@@ -320,3 +320,126 @@ def test_a_cancel_during_the_retry_backoff_is_noticed(monkeypatch, tmp_path) -> 
             retries=4,
             should_cancel=lambda: next(flips, True),
         )
+
+
+# -- #2398 / #2405 --------------------------------------------------------
+
+
+class _Body:
+    def __init__(self, chunks: list[bytes], length: str | None) -> None:
+        self._chunks = list(chunks)
+        self.status = 200
+        self.headers = {"Content-Length": length} if length else {}
+
+    def read(self, _n: int) -> bytes:
+        return self._chunks.pop(0) if self._chunks else b""
+
+    def __enter__(self) -> _Body:
+        return self
+
+    def __exit__(self, *_a: object) -> None:
+        return None
+
+
+def _http_error(code: int, headers: dict[str, str] | None = None) -> Exception:
+    import email.message
+    import urllib.error
+
+    msg = email.message.Message()
+    for key, value in (headers or {}).items():
+        msg[key] = value
+    return urllib.error.HTTPError("https://x/m", code, "err", msg, None)
+
+
+def test_a_404_moves_to_the_next_mirror_without_retrying(tmp_path, monkeypatch) -> None:
+    sleeps: list[float] = []
+    monkeypatch.setattr(ra.time, "sleep", sleeps.append)
+    seen: list[str] = []
+
+    def urlopen(request, **_k):  # type: ignore[no-untyped-def]
+        seen.append(request.full_url)
+        if request.full_url.endswith("/a"):
+            raise _http_error(404)
+        return _Body([b"ok"], "2")
+
+    monkeypatch.setattr(ra.urllib.request, "urlopen", urlopen)
+    dest = tmp_path / "m.bin"
+    ra._download_resumable(["https://x/a", "https://x/b"], dest, None)
+    assert seen == ["https://x/a", "https://x/b"]
+    assert sleeps == []
+    assert dest.read_bytes() == b"ok"
+
+
+def test_a_429_honours_retry_after(tmp_path, monkeypatch) -> None:
+    sleeps: list[float] = []
+    monkeypatch.setattr(ra.time, "sleep", sleeps.append)
+    calls = {"n": 0}
+
+    def urlopen(_request, **_k):  # type: ignore[no-untyped-def]
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise _http_error(429, {"Retry-After": "5"})
+        return _Body([b"ok"], "2")
+
+    monkeypatch.setattr(ra.urllib.request, "urlopen", urlopen)
+    ra._download_resumable(["https://x/a"], tmp_path / "m.bin", None)
+    assert sleeps == [5.0]
+
+
+def test_a_body_over_its_content_length_is_refused_and_deleted(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(ra.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(
+        ra.urllib.request, "urlopen", lambda *_a, **_k: _Body([b"x" * 10, b"y" * 10], "10")
+    )
+    dest = tmp_path / "m.bin"
+    with pytest.raises(ra.ReleaseAssetError, match="refused"):
+        ra._download_resumable(["https://x/a"], dest, None)
+    assert not dest.exists()
+
+
+def test_a_download_over_the_ceiling_is_refused(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(ra.urllib.request, "urlopen", lambda *_a, **_k: _Body([b"x" * 50], None))
+    with pytest.raises(ra.ReleaseAssetError, match="limit|more bytes"):
+        ra._download_resumable(["https://x/a"], tmp_path / "m.bin", None, max_bytes=20)
+
+
+def test_install_tree_keeps_other_files_and_replaces_its_own(tmp_path) -> None:
+    source = tmp_path / "src"
+    (source / "sub").mkdir(parents=True)
+    (source / "a.dll").write_text("new")
+    (source / "sub" / "b.txt").write_text("new")
+    target = tmp_path / "dst"
+    target.mkdir()
+    (target / "a.dll").write_text("old")
+    (target / "other.dic").write_text("keep")
+    ra._install_tree(source, target)
+    assert (target / "a.dll").read_text() == "new"
+    assert (target / "sub" / "b.txt").read_text() == "new"
+    assert (target / "other.dic").read_text() == "keep"
+    assert sorted(p.name for p in target.rglob("*.quill-*")) == []
+
+
+def test_install_tree_rolls_back_when_a_file_is_locked(tmp_path, monkeypatch) -> None:
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "a.dll").write_text("new-a")
+    (source / "b.dll").write_text("new-b")
+    target = tmp_path / "dst"
+    target.mkdir()
+    (target / "a.dll").write_text("old-a")
+    (target / "b.dll").write_text("old-b")
+    import quill.core.component_install as ci
+
+    real_replace = ci.os.replace
+
+    def replace(src, dst):  # type: ignore[no-untyped-def]
+        if str(src).endswith("b.dll"):
+            raise PermissionError("in use")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(ci.os, "replace", replace)
+    with pytest.raises(ra.ComponentInstallError, match="in use"):
+        ra._install_tree(source, target)
+    assert (target / "a.dll").read_text() == "old-a"
+    assert (target / "b.dll").read_text() == "old-b"
+    assert sorted(p.name for p in target.iterdir()) == ["a.dll", "b.dll"]

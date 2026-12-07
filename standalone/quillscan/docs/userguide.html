@@ -244,17 +244,19 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-user-guide">QUILL Scan user guide</h1>
 <h2 id="open-the-workspace">Open the workspace</h2>
-<p>QUILL Scan turns paper on a flatbed into a page image and editable
-text. You can read with your usual screen reader or work visually. Each
-scan adds a page to the same window.</p>
-<p>This guide describes the development build. From a source checkout
-with QUILL’s wxPython dependencies installed, run
-<code>python -m standalone.quillscan.launcher</code> from the repository
-root. A Windows development installer, when supplied for testing,
-creates a QUILL Scan Start menu entry. The initial development build
-targets Windows x64. Its pinned PageScan dependency passed the native
-import checks. See the release notes for the separate application
-qualification gates.</p>
+<p>Somewhere near you is a pile of paper: a letter from the bank, a
+recipe in a grandparent’s handwriting, a manual for something that
+beeps. QUILL Scan turns that paper into words you can read, correct and
+keep. Lay a page on the scanner, press <strong>F5</strong>, and a moment
+later the text is waiting in an ordinary editor, ready for your screen
+reader, your braille display or your eyes. Each scan adds a page to the
+same window, so a whole stack becomes one document.</p>
+<p>This guide covers QUILL Scan 1.0 for Windows x64. Run the installer
+and open <strong>QUILL Scan</strong> from the Start menu, or unpack the
+portable ZIP into a folder of your own and run
+<code>QuillScan.exe</code> there. Each section stands on its own, so
+jump to the task in front of you. The keyboard reference on the Help
+menu lists every key in one place.</p>
 <h2 id="connect-a-scanner">Connect a scanner</h2>
 <ol type="1">
 <li>Turn on the scanner. Connect its USB cable, or connect your computer
@@ -281,16 +283,15 @@ disappears, selection stays empty and the status asks you to refresh or
 choose another flatbed. Selecting another for one scan does not replace
 the saved default. To change the default, invoke Set as default scanner
 again.</p>
-<p>The development build uses a fixed grayscale, 300 DPI flatbed
-profile.</p>
+<p>Flatbed scans are grayscale at 300 DPI.</p>
 <h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
 keep a copy</h2>
 <ol type="1">
 <li>Put one sheet on the glass in the orientation marked on the
 scanner.</li>
 <li>Press <strong>F5</strong>. Acquisition captures the image.
-Recognition then uses the installed Windows OCR language. F9 reports the
-current stage.</li>
+Recognition then runs with the OCR model you chose; Windows OCR is the
+default. F9 reports the current stage.</li>
 <li>When the page is ready, press <strong>Ctrl+E</strong>. The
 recognized text is in a standard multiline editor in the main window.
 Read using arrow keys or your screen reader’s text-reading commands. Use
@@ -344,10 +345,12 @@ conversion is unavailable. No online request starts from scanning, OCR,
 opening a local session or application startup.</p>
 <h2 id="find-commands-and-help">Find commands and help</h2>
 <p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
-image and exits. <strong>Scan</strong> refreshes devices, starts
-acquisition or requests cancellation. <strong>View</strong> focuses the
-editor and reports status. <strong>Help</strong> offers contextual help,
-the user guide, keyboard reference, command search and About.</p>
+image and exits. <strong>Edit</strong> holds Undo, Redo, Cut, Copy,
+Paste, Delete, Select All and the Find commands. <strong>Scan</strong>
+refreshes devices, starts acquisition or requests cancellation.
+<strong>View</strong> focuses the editor, reports status and repeats the
+last message. <strong>Help</strong> offers contextual help, the user
+guide, keyboard reference, command search and About.</p>
 <p>Press <strong>Ctrl+Alt+Shift+S</strong> to search menu commands. Type
 part of a name, move into the matching list and press Enter to execute.
 Escape closes the palette. Unavailable results carry their availability
@@ -358,6 +361,14 @@ count.</p>
 <p>The HTML guide opens locally in your browser. Use heading navigation
 or Ctrl+F to find a topic. The packaged docs folder also contains EPUB
 editions for offline reading.</p>
+<h2 id="hear-the-last-message-again">Hear the last message again</h2>
+<p>QUILL Scan announces what it is doing: a page stored, recognition
+finished, a session saved. If you missed one, press
+<strong>Shift+F12</strong> or choose <strong>View &gt; Repeat last
+message</strong>. Scan speaks and brailles the same words again.
+Repeating changes nothing: the Activity status item and
+<strong>F9</strong> still show the same message. <strong>F9</strong>
+remains the full status report.</p>
 <h2 id="recover-an-interrupted-session">Recover an interrupted
 session</h2>
 <p>If QUILL Scan stops unexpectedly, for example in a power cut or a
@@ -399,10 +410,7 @@ unaffected.</p>
 <p>For documents you do not want copied to your profile at all, such as
 identity cards, choose <strong>File &gt; Recovery checkpoints</strong>
 before you scan and turn them off. The existing copy is deleted at once
-and the choice is remembered until you turn them back on. Verification
-so far uses fictional pages on Windows x64, including ending the process
-during a scan and during a checkpoint. Checks with JAWS, NVDA and
-Narrator remain pending.</p>
+and the choice is remembered until you turn them back on.</p>
 <h2 id="stop-retry-or-leave">Stop, retry or leave</h2>
 <p><strong>Scan &gt; Stop scan</strong> or <strong>Escape</strong> asks
 the active acquisition to stop. The driver may take time to acknowledge.
@@ -437,8 +445,8 @@ the device and wait for the current job to settle. Visually or
 physically check the scanner if safe, then retry.</li>
 <li><strong>Discovery unavailable.</strong> Check the build includes
 PageScan for the computer’s architecture and that the Windows Image
-Acquisition service is available. Use a corrected development package if
-a component is missing.</li>
+Acquisition service is available. Install QUILL Scan again if a
+component is missing.</li>
 <li><strong>OCR unavailable.</strong> Check Windows language and OCR
 components. The original page image can still be saved. On a computer
 without Windows OCR, image capture and text recognition have separate
@@ -447,21 +455,16 @@ outcomes.</li>
 writable folder with free space and save again. A failed export leaves
 an existing destination intact.</li>
 </ul>
-<h2 id="offline-use-credits-and-qualification">Offline use, credits and
-qualification</h2>
-<p>Recognition uses the local Windows OCR engine. A network scanner
-communicates on your local network. Project links in About open the
-browser on your request. Use local, access-controlled destinations for
-sensitive documents. Temporary-file cleanup does not guarantee secure
-erasure.</p>
+<h2 id="offline-use-and-credits">Offline use and credits</h2>
+<p>Recognition runs on your computer with the OCR model you chose. A
+network scanner communicates on your local network. Project links in
+About open the browser on your request. Use local, access-controlled
+destinations for sensitive documents. Temporary-file cleanup does not
+guarantee secure erasure.</p>
 <p>Pneuma Solutions created PageScan, the MIT-licensed acquisition
 library. Help &gt; About credits PageScan and links to its project,
-license and third-party notices. Packaged builds include local notices.
-Physical USB and LAN testing, screen-reader and braille testing,
-feeder/duplex, recovery, additional exports and release qualification
-are tracked separately in the <a
-href="https://github.com/Community-Access/quill/issues/3990">product
-requirements</a>.</p>
+license and third-party notices. The installed copy includes the notices
+for every bundled component.</p>
 <h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
 <p>Open <strong>Scan &gt; OCR settings</strong>. The <strong>OCR
 models</strong> list names every engine QUILL Scan can use on this
@@ -537,6 +540,9 @@ text.</li>
 <li><strong>Use This Result</strong> (Alt+U) replaces the page’s OCR and
 text with the selected result. If you have corrected the page, Scan asks
 first, and No is the default answer.</li>
+<li><strong>Ask AI About These Results</strong> (Alt+A) closes the
+dialog and runs <strong>Compare OCR Results with AI</strong>, described
+under Use the AI menu. It asks before any text is sent.</li>
 <li><strong>Close</strong> or Escape changes nothing.</li>
 </ul>
 <p>The comparison stays with the page and is saved in the scan session,
@@ -567,16 +573,22 @@ Tesseract settings checks the engine and selected languages locally. If
 either is missing, choose Yes in the Get Tesseract prompt to download
 setup, or No to keep working. Cancelling the settings dialog skips the
 check. Recognition stays local.</p>
-<p>Open <strong>Scan &gt; OCR settings</strong>. Choose
-<strong>Tesseract</strong>. Tab to <strong>Tesseract executable</strong>
-and enter the full path to tesseract.exe, or leave it blank for QUILL to
-find an installed copy. Enter the language code, such as
-<strong>eng</strong> for English. If the language files are outside the
-standard installation, enter the folder holding
-<strong>eng.traineddata</strong> in <strong>Language data
-folder</strong>. Press OK to remember your settings. Press F5 to scan
-and recognize the next page. Escape stops active Tesseract recognition.
-Press F9 to hear the status or Ctrl+E to focus recognized text.</p>
+<ol type="1">
+<li>Open <strong>Scan &gt; OCR settings</strong>.</li>
+<li>Choose <strong>Tesseract</strong>.</li>
+<li>Tab to <strong>Tesseract executable</strong> and enter the full path
+to tesseract.exe, or leave it blank for QUILL to find an installed
+copy.</li>
+<li>Enter the language code, such as <strong>eng</strong> for
+English.</li>
+<li>If the language files are outside the standard installation, enter
+the folder holding <strong>eng.traineddata</strong> in <strong>Language
+data folder</strong>.</li>
+<li>Press OK to remember your settings.</li>
+<li>Press F5 to scan and recognize the next page. Escape stops active
+Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus
+recognized text.</li>
+</ol>
 <p>If recognition fails, your page image and text edits remain
 available. Check the executable, language code and data folder before
 the next scan. To switch back, choose <strong>Windows OCR</strong> in
@@ -601,13 +613,17 @@ engine and language. For a custom install, first enter its executable
 and language data folder in OCR settings. Choose <strong>Recognize
 current page</strong> to retry. Safe Mode disables downloads. Windows
 OCR remains available without obtaining this component.</p>
-<p><a
+<ul>
+<li><a
 href="https://tesseract-ocr.github.io/tessdoc/Downloads.html">Tesseract
-Windows distributions</a> · <a
+Windows distributions</a></li>
+<li><a
 href="https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606">UB
-Mannheim installer release</a> · <a
+Mannheim installer release</a></li>
+<li><a
 href="https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE">Tesseract
-engine license</a>.</p>
+engine license</a></li>
+</ul>
 <h2 id="check-and-correct-a-page">Check and correct a page</h2>
 <p>Focus the page list and press <strong>F1</strong> for its controls,
 or select a page and choose <strong>Scan &gt; Check this page</strong>
@@ -628,18 +644,43 @@ retry result.</p>
 acquired PNG. <strong>Save working image copy</strong> exports the
 orientation you chose. To inspect it in another local application, open
 the saved copy there.</p>
-<p>Per-image alt text is tracked in <a
-href="https://github.com/Community-Access/quill/issues/4032">the
-alt-text follow-up</a>.</p>
+<p>To describe a page picture, see Write alternative text for a page
+image.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
-require no API key and upload nothing. Scan does not submit picture
-questions or edits. If you choose an optional AI picture action in a
-receiving application, it requires a billing-enabled API key for a
-supported image-capable provider. API usage is billed separately. Before
-sending, review the actual selected image pixels, approved crop,
-flattened redaction or image pair, and confirm the named provider and
-payload. OCR text alone cannot represent the image in that request.
-Declining leaves the picture on your computer.</p>
+require no API key and upload nothing. None of them submits a picture
+question or an edit; the separate AI commands that can, each after its
+own confirmation, are described under Use the AI menu. If you choose an
+optional AI picture action in a receiving application, it requires a
+billing-enabled API key for a supported image-capable provider. API
+usage is billed separately. Before sending, review the actual selected
+image pixels, approved crop, flattened redaction or image pair, and
+confirm the named provider and payload. OCR text alone cannot represent
+the image in that request. Declining leaves the picture on your
+computer.</p>
+<h2 id="edit-recognized-text">Edit recognized text</h2>
+<p>Select a page and press <strong>Ctrl+E</strong> to move to its
+recognized text. The <strong>Edit</strong> menu lists the editing
+commands with their keys:</p>
+<ul>
+<li><strong>Undo</strong> (Ctrl+Z) takes back the last change to the
+text. <strong>Redo</strong> (Ctrl+Y) puts it back, and is available only
+straight after Undo: once you type again there is nothing to redo.</li>
+<li><strong>Cut</strong> (Ctrl+X), <strong>Copy</strong> (Ctrl+C) and
+<strong>Paste</strong> (Ctrl+V) use the Windows clipboard.</li>
+<li><strong>Delete</strong> (Del) removes the selection, or the next
+character when nothing is selected.</li>
+<li><strong>Select All</strong> (Ctrl+A) selects the whole page
+text.</li>
+</ul>
+<p>These commands act on the text field that has the focus. In the page
+list, the scanner list and the status items they do nothing, so pressing
+Del in the page list never removes a page or its text. A command that
+cannot run is unavailable in the menu: Undo before any change, Cut and
+Copy with nothing selected, and every change while Scan is opening or
+saving a session. <strong>View &gt; Copy page text</strong> still copies
+the whole page without selecting it. Edits belong to the selected page
+and are kept when you switch pages. Undo history starts again when you
+move to another page.</p>
 <h2 id="use-context-menus">Use context menus</h2>
 <p>Focus the flatbed scanner, scanned pages, or recognized text. Press
 <strong>Shift+F10</strong> or the <strong>Menu key</strong>, or
@@ -706,9 +747,7 @@ working image has changed since, for example after a rotation, Scan
 keeps the text and tells you at the top of the dialog that it was
 written for a different version and needs review. Nothing is published,
 embedded or overwritten automatically. To embed approved text in an
-exported picture, use <strong>Safe copy to share</strong>. Verification
-so far uses synthetic pictures and a mock service on Windows x64. Checks
-with JAWS, NVDA and Narrator, and a real request, remain pending.</p>
+exported picture, use <strong>Safe copy to share</strong>.</p>
 <h2 id="make-a-safe-copy-to-share">Make a safe copy to share</h2>
 <p>Select a page and choose <strong>File &gt; Safe copy to
 share</strong> or find the same command in the palette. Choose a new PNG
@@ -734,6 +773,76 @@ text is image metadata. When publishing, check the destination’s Alt
 Text field and edit it for the context. Keep details hidden by
 redactions out of both descriptions. For formats other than PNG and
 JPEG, copy the description as plain text.</p>
+<h2 id="use-the-ai-menu">Use the AI menu</h2>
+<p>The <strong>AI</strong> menu (Alt+I) sits before Help and has the
+same shape as in the other QuillVille apps: <strong>Ask</strong>, Scan’s
+own two AI commands, <strong>Which AI Am I Using</strong> and
+<strong>Choose Your AI</strong>, then the <strong>Accounts and
+Usage</strong> submenu. Nothing in it runs by itself: scanning, OCR,
+saving and opening never contact an AI service. QUILL Scan keeps its AI
+choice in its own settings and signs in as QUILL Scan. In Safe Mode
+every command in the menu says “AI is off in Safe Mode.” and sends
+nothing.</p>
+<ul>
+<li><strong>Ask</strong> (Ctrl+6) opens a conversation about the
+selected page. Each question carries the page number, the OCR model and
+the page’s text as the editor has it, shortened when it is long. It
+never carries the page picture or a file path, and for a sensitive card
+side it carries no text at all.</li>
+<li><strong>Which AI Am I Using</strong> (Ctrl+8) says which connection
+is in use. <strong>Choose Your AI</strong> (Ctrl+4) changes it.</li>
+<li><strong>Accounts and Usage</strong> holds <strong>Use My Own AI
+Key</strong> (Alt+F2), <strong>Use My ChatGPT Subscription</strong>
+(Alt+F5), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
+<strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
+</ul>
+<p>Signing in to GitHub Copilot from inside QUILL Scan is not available
+yet.</p>
+<h3 id="ask-about-this-page">Ask About This Page</h3>
+<p><strong>AI &gt; Ask About This Page</strong> (Ctrl+F5) asks one typed
+question about the picture of the selected page, for example what a
+stamp says or how a form is laid out.</p>
+<ol type="1">
+<li>Select the page and press Ctrl+F5. Scan prepares a new,
+metadata-free PNG of the working image at its current rotation.</li>
+<li>Type the question in <strong>Question about this page</strong>
+(Alt+Q) and choose <strong>Ask</strong> (Alt+A).</li>
+<li>A confirmation names the provider, the model, the endpoint, the
+picture’s SHA-256 fingerprint and the exact words that go with it. No is
+the default answer. Choose No and nothing leaves the computer.</li>
+<li>After Yes, one request is sent and the reply appears in
+<strong>Answer</strong> (Alt+N), where focus moves. If the request
+fails, Scan says why and returns you to the question. Press Escape or
+choose <strong>Close</strong> when you are done. If you close while a
+request is out, Scan says that it was already sent and its answer is
+discarded.</li>
+</ol>
+<p>It works exactly as alternative text suggestions do: it needs a
+picture-capable model under <strong>My own key</strong> with a
+billing-enabled API key, chosen in <strong>Choose Your AI</strong>, and
+charges are separate from a chat subscription. The answer is not saved,
+and the page, its OCR and its text are not changed. The command refuses
+before you type anything, and says why, for either side of a sensitive
+card, in Safe Mode, when AI is turned off and when no picture-capable
+own key is set up. If the page or its rotation changes while the picture
+is prepared, Scan asks you to choose the command again.</p>
+<h3 id="compare-ocr-results-with-ai">Compare OCR Results with AI</h3>
+<p>After <strong>Scan &gt; Compare OCR models on this page</strong>,
+choose <strong>AI &gt; Compare OCR Results with AI</strong> (Alt+I, then
+R), or <strong>Ask AI About These Results</strong> in the results
+dialog. Scan asks first. The question says what is sent, which is the
+text each compared model recognized, with its name, time, confidence and
+line differences, and names who receives it, which is the AI connection
+you chose. The page image is never sent. No is the default answer, and
+Scan then says “Nothing was sent.”</p>
+<p>After Yes, the answer is spoken and opens in a window you can read
+and copy from. It explains where the models disagree and which lines to
+check against the page. It does not change your text: use <strong>Use
+This Result</strong> in the comparison dialog for that. A very long
+comparison is cut to its first 12,000 characters, and the question says
+so. If the page has no comparison with at least two results, Scan says
+so and names the command that makes one. Text from sensitive card sides
+is never sent.</p>
 <h2 id="revise-this-copy-with-ai">Revise this copy with AI</h2>
 <p>This optional command asks an online image service to edit a picture
 of one ordinary page, such as removing a coffee stain from a recipe card
@@ -789,9 +898,7 @@ when AI is turned off in QUILL, or when QUILL has no OpenAI own key
 saved. It uses the provider and key you chose in QUILL’s <strong>Choose
 Your AI</strong>; QUILL Scan stores no key of its own. If the page or
 its rotation changes while the picture is being prepared, Scan stops and
-asks you to choose the page again. Verification so far uses synthetic
-pictures and a mock service on Windows x64. Checks with JAWS, NVDA and
-Narrator, and a real request, remain pending.</p>
+asks you to choose the page again.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">
@@ -860,15 +967,24 @@ restore it or save the new settings to the preset. Save the resulting
 pages with <strong>Ctrl+Shift+S</strong>.</li>
 </ol>
 <h2 id="find-text-across-pages">Find text across pages</h2>
-<p>After the current operation finishes, press <strong>Ctrl+F</strong>.
-Type a literal word or phrase (up to 256 characters) and press Enter.
-Search uses each page’s editor text, including corrections and
-intentional deletions. Arrow through the numbered results and excerpts.
-Press Enter to select the exact match in the editor. With JAWS or
-another screen reader, use the usual read-selection command to hear it.
-<strong>Scan &gt; Return from document match</strong> restores the
-previous page and selection. Escape from the search or results dialog
-leaves your reading position alone.</p>
+<p>Press <strong>Ctrl+F</strong>. If Scan is busy or there are no pages
+yet, it says so. Type a literal word or phrase (up to 256 characters)
+and press Enter. Search uses each page’s editor text, including
+corrections and intentional deletions. Arrow through the numbered
+results and excerpts. Press Enter to select the exact match in the
+editor. With JAWS or another screen reader, use the usual read-selection
+command to hear it. <strong>Edit &gt; Return from document
+match</strong> restores the previous page and selection. Escape from the
+search or results dialog leaves your reading position alone.</p>
+<p>Press <strong>F3</strong> to find the next match of the same text and
+<strong>Shift+F3</strong> to find the previous one. Both search every
+page from the cursor, move to the page that holds the match, select it
+in the editor and say where you are, for example “Page 3, match 2 of 7.”
+After the last match F3 returns to the first, and Shift+F3 before the
+first goes to the last; Scan says that the search wrapped. If nothing
+matches, Scan says “No matches” with the text you searched for and
+leaves your place alone. Before any search, F3 opens Find. The Find
+commands are in the <strong>Edit</strong> menu.</p>
 <p>Search ignores letter case and checks up to eight million characters,
 returning up to 100 matches. If you reach a limit, narrow the phrase.
 Pages without editor text need local OCR or manual text before they can
@@ -1022,6 +1138,53 @@ Rotation, cropping or replacement invalidates the earlier mask geometry.
 Recheck for visible details outside the mask. Original pixels and
 corrected text remain available. The separate border diagram contains
 only geometry on an opaque canvas.</p>
+<h2 id="check-a-redacted-card-with-ai">Check a redacted card with
+AI</h2>
+<p>Did the picture of the card come out well? Is a corner cut off, is
+there glare across the middle, is it blurry? <strong>Check redacted copy
+with AI</strong> gets a second opinion on exactly those questions,
+without the private details ever leaving your computer. It is optional
+and never runs by itself. The local tools (rotation, crop, the border
+diagram and masks) do the same job without sending anything.</p>
+<ol type="1">
+<li>Select one side of a sensitive pair. If you want to send the side
+itself, first cover its private details with <strong>Suggest mask
+region</strong> and accept the mask.</li>
+<li>Choose <strong>Scan &gt; Check redacted copy with AI</strong>, or
+find it with Shift+F10 on the page list or in the command palette.</li>
+<li>Choose what to send:
+<ul>
+<li><strong>This side with its accepted solid masks</strong>: the side
+as it looks now, with the mask painted solid black. If no mask is
+accepted for this side, Scan says so and sends nothing.</li>
+<li><strong>Only the card’s borders, with everything inside
+hidden</strong>: Scan finds the card’s four edges and paints its whole
+interior black, so only the border and corners remain. This is the
+cautious choice, and is good for checking framing and cut-off corners.
+If Scan cannot find four clear edges it sends nothing and suggests
+retaking the picture.</li>
+</ul></li>
+<li>Scan prepares a new PNG on your computer, with no file details, and
+opens <strong>Review AI quality check</strong>. Look over the preview,
+or ask someone you trust to look for you, because a mask can miss
+something. The dialog names the service, address and model, and says
+that a billing-enabled API key is required. Check <strong>I reviewed
+this redacted copy and approve sending it</strong>, then choose
+<strong>Send this side</strong>. Cancel is the default and sends
+nothing.</li>
+<li>One request goes out. A few seconds later the answer opens in a
+message: upright or not, cut-off corners, glare, blur and framing.</li>
+</ol>
+<p>The answer is about the picture only. It never says whether a card is
+genuine, valid or whose it is, and if a service tries to, Scan throws
+that answer away and tells you. Each side is checked on its own, so the
+front and back are two separate requests, each with its own review. If
+the side, its mask or your AI connection changes before you send, Scan
+asks you to review again.</p>
+<p>The command uses the own-key picture connection chosen in QUILL’s
+<strong>Choose Your AI</strong>, like <strong>Try online OCR</strong>.
+It is off in Safe Mode and when AI is turned off, and it never sends a
+side without a mask or hidden interior.</p>
 <h2 id="keep-scan-in-the-windows-notification-area">Keep Scan in the
 Windows notification area</h2>
 <p>Open <strong>View &gt; System tray preferences</strong>. Both options
@@ -1051,10 +1214,13 @@ opinion for one difficult, non-sensitive page. It is never a fallback:
 Windows OCR, local Tesseract, editing and every export work without it,
 and nothing is sent unless you start the command, review the picture and
 choose <strong>Send this page</strong>. It is separate from Scribe,
-which converts whole documents with a Scribe account. Which to use:
-local OCR first, always; online OCR when one ordinary page reads badly
-locally and you accept sending its picture to your own AI provider;
-Scribe when you want a document converted to another format.</p>
+which converts whole documents with a Scribe account. Which to use:</p>
+<ul>
+<li>Local OCR first, always.</li>
+<li>Online OCR when one ordinary page reads badly locally and you accept
+sending its picture to your own AI provider.</li>
+<li>Scribe when you want a document converted to another format.</li>
+</ul>
 <p>It uses the own-key provider and model you chose in QUILL’s
 <strong>Choose Your AI</strong>, which must be able to read pictures and
 have a billing-enabled API key saved. Charges are billed by that
@@ -1090,9 +1256,7 @@ it recognized nothing, Scan says so and changes nothing. The
 transcription is a model’s reading and can be wrong or incomplete;
 compare it with the page. Your original image, the original local OCR
 and the session are unchanged unless you choose to replace the editor
-text. Verification so far uses fictional pages and a mock service on
-Windows x64; a real paid request and checks with JAWS, NVDA and Narrator
-remain pending.</p>
+text.</p>
 </main>
 </body>
 </html>

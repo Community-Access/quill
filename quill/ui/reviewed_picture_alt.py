@@ -9,6 +9,59 @@ from quill.core.ai.reviewed_picture_alt import LENGTHS, AltRequest, alt_prompt, 
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
 
+UNAVAILABLE = "Image suggestions are unavailable in Safe Mode or when AI is off."
+NO_ROUTE = (
+    "Choose a picture-capable model under My own key and configure "
+    "a billing-enabled API key. Manual review is available offline."
+)
+
+
+def approve_picture_request(
+    host, label, picture, prompt, *, unavailable=UNAVAILABLE, no_route=NO_ROUTE
+):
+    """Ask once to send these exact picture bytes and this prompt. Nothing is sent here.
+
+    Returns the approval bound to the picture version, the own-key provider,
+    endpoint and model that were named in the question, or None: Safe Mode, AI
+    off, no picture-capable own-key connection, an answer other than Yes, or a
+    connection that changed while the question was open.
+    """
+    from quill.core.ai.own_key import provider_name
+    from quill.core.ai.reviewed_page_inspection import eligible_picture_route
+
+    if host._safe_mode or not host._ai_switched_on():
+        host._announce(unavailable)
+        return None
+
+    def current_route():
+        return eligible_picture_route(
+            host._ai_service(),
+            safe_mode=host._safe_mode,
+            ai_enabled=host._ai_switched_on(),
+        )
+
+    route = current_route()
+    if route is None:
+        host._announce(no_route)
+        return None
+    provider, endpoint, model = route.provider, route.host, route.model
+    confirmed = host._show_message_box(
+        f"Send the reviewed PNG pixels of {label} to {provider_name(provider)}?\n"
+        f"Image SHA-256: {picture.version}\nModel: {model}\nEndpoint: {endpoint}\n\n"
+        "This requires a billing-enabled API key. Usage may incur charges separately "
+        "from a chat subscription.\n\nInstructions and context included:\n" + prompt,
+        "Approve one image request",
+        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+    )
+    if (
+        confirmed not in (wx.YES, wx.ID_YES)
+        or host._safe_mode
+        or not host._ai_switched_on()
+        or current_route() != route
+    ):
+        return None
+    return AltRequest(provider, endpoint, model, picture.version, prompt)
+
 
 class PictureAltDialog(wx.Dialog):
     def __init__(self, parent, host, label, picture, drafts):
@@ -124,45 +177,10 @@ class PictureAltDialog(wx.Dialog):
             self.proposal.ChangeValue("Decorative use: leave the alternative text empty.")
             self.proposal.SetFocus()
             return
-        from quill.core.ai.own_key import provider_name
-        from quill.core.ai.reviewed_page_inspection import eligible_picture_route
-
-        if self.host._safe_mode or not self.host._ai_switched_on():
-            self.host._announce("Image suggestions are unavailable in Safe Mode or when AI is off.")
-            return
-
-        def current_route():
-            return eligible_picture_route(
-                self.host._ai_service(),
-                safe_mode=self.host._safe_mode,
-                ai_enabled=self.host._ai_switched_on(),
-            )
-
-        route = current_route()
-        if route is None:
-            self.host._announce(
-                "Choose a picture-capable model under My own key and configure "
-                "a billing-enabled API key. Manual review is available offline."
-            )
-            return
-        provider, endpoint, model = route.provider, route.host, route.model
         prompt = alt_prompt(self.purpose.GetStringSelection(), self.context.GetValue())
         picture = self.picture
-        approval = AltRequest(provider, endpoint, model, picture.version, prompt)
-        confirmed = self.host._show_message_box(
-            f"Send the reviewed PNG pixels of {self.picture_label} to {provider_name(provider)}?\n"
-            f"Image SHA-256: {picture.version}\nModel: {model}\nEndpoint: {endpoint}\n\n"
-            "This requires a billing-enabled API key. Usage may incur charges separately "
-            "from a chat subscription.\n\nInstructions and context included:\n" + prompt,
-            "Approve one image request",
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-        )
-        if (
-            confirmed not in (wx.YES, wx.ID_YES)
-            or self.host._safe_mode
-            or not self.host._ai_switched_on()
-            or current_route() != route
-        ):
+        approval = approve_picture_request(self.host, self.picture_label, picture, prompt)
+        if approval is None:
             return
         for control in (self.purpose, self.context, self.suggest):
             control.Disable()

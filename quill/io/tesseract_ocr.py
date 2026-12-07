@@ -34,6 +34,15 @@ from quill.io.ocr import (
 #: Stable engine id for the local Tesseract backend.
 ENGINE_TESSERACT = "tesseract"
 
+#: Where the editor installs Tesseract, as the not-installed messages name it.
+#: #3988: they said "Tools > OCR and Document Conversion", which is not a
+#: menu; the submenu lives under Reading and Dictation.
+#: ``tests/unit/io/test_ocr_install_menu_path.py`` checks it against the menu.
+INSTALL_OCR_MENU_PATH = (
+    "Tools > Reading and Dictation > OCR and Document Conversion > "
+    "Install Local OCR Engine (Tesseract)"
+)
+
 #: Default recognition language (Tesseract three-letter code, not BCP-47).
 DEFAULT_LANGUAGE = "eng"
 
@@ -279,7 +288,7 @@ def ocr_image_with_tesseract(
     if exe is None:
         raise OcrUnavailableError(
             "The local Tesseract OCR engine is not installed. "
-            "Install it from Tools > OCR and Document Conversion."
+            f"Install it from {INSTALL_OCR_MENU_PATH}."
         )
     completed = run_subprocess_safely(
         [str(exe), str(path), "stdout", "-l", language or DEFAULT_LANGUAGE, "tsv"],

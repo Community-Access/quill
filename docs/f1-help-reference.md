@@ -2038,7 +2038,7 @@ Control coverage: 44 audited sites (44 helped).
 
 ## Quill Weather
 
-Control coverage: 114 audited sites (114 helped).
+Control coverage: 115 audited sites (115 helped).
 
 ### Every window, and what it is for
 

@@ -60,6 +60,7 @@ from quill.io.office_text import (
 from quill.io.pdf_raster import PdfRasterError, pdf_page_count, render_pdf_pages
 from quill.io.tesseract_ocr import (
     DEFAULT_LANGUAGE,
+    INSTALL_OCR_MENU_PATH,
     ocr_image_with_tesseract,
     tesseract_available,
 )
@@ -378,8 +379,7 @@ def convert_with_local_ocr(
     resolved = deps or _Deps()
     if not resolved.tesseract_ready():
         raise DocConvertError(
-            "The local OCR engine (Tesseract) is not installed. "
-            "Install it from Tools > OCR and Document Conversion, then try again."
+            f"Tesseract OCR is not installed. Install it from {INSTALL_OCR_MENU_PATH}."
         )
     ocr = resolved.ocr_image or (lambda image, lang: ocr_image_with_tesseract(image, lang))
     suffix = path.suffix.lower()
