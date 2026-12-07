@@ -104,9 +104,10 @@ def respond_on_plan(
     from quill.core.ai.chatgpt_usage import record_request
     from quill.core.ai.text_only import with_family_instruction
 
+    token = account.access_token()
     answer = respond(
-        account.access_token(),
-        model=model or account.model,
+        token,
+        model=model or account.model or _recommended_model(account, token),
         items=items,
         instructions=with_family_instruction(instructions),
         tools=tools,
@@ -122,6 +123,29 @@ def respond_on_plan(
             output_tokens=int(getattr(answer, "output_tokens", 0) or 0),
         )
     return answer
+
+
+def _recommended_model(account: ChatGptAccount, token: str) -> str:
+    """No model saved yet: the plan's first (recommended) one, saved and used.
+
+    What Choose Your AI's Model choice shows first, and what ``MODELS_FAILED``
+    promises. "" when the list cannot be read, so the request still says "No
+    model is chosen" rather than guessing a name.
+    """
+    from quill.core.ai.chatgpt_client import list_models
+
+    try:
+        listed = list_models(token)
+    except Exception:  # noqa: BLE001 - the request's own error says what to do
+        return ""
+    if not listed:
+        return ""
+    slug = str(listed[0].slug)
+    try:
+        account.set_model(slug)
+    except Exception:  # noqa: BLE001 - used for this request even if not saved
+        pass
+    return slug
 
 
 def _tools(account: ChatGptAccount) -> list[dict[str, Any]]:

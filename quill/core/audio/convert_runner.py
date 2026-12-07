@@ -20,6 +20,7 @@ failed or stopped conversion never leaves a truncated file behind.
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import shutil
@@ -27,11 +28,16 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
-from quill.core.audio.convert import ConversionJob, JobResult, build_convert_command
+from quill.core.audio.convert import (
+    ConversionJob,
+    JobResult,
+    build_convert_command,
+)
 from quill.core.audio.ffmpeg_live import LiveHooks, run_ffmpeg_live
 from quill.core.speech.audio_tags_core import Chapter
 
 _UNNAMED_LAYOUT = re.compile(r'Unsupported channel layout "(\d+) channels"')
+_ATEMPO = re.compile(r"(?:^|,)atempo=([0-9]+(?:\.[0-9]+)?)")
 
 #: The report line for a file that was being converted when Stop was pressed.
 STOPPED_NOTE = "Stopped part way; the unfinished file was removed."
@@ -49,7 +55,27 @@ def _output_seconds(job: ConversionJob) -> float:
     end = float(job.spec.end_s or 0.0)
     if end > start:
         whole = min(whole, end) if whole else end
-    return max(0.0, whole - start)
+    duration = max(0.0, whole - start)
+    graph = ",".join(job.spec.filters)
+    tempo = 1.0
+    for raw in _ATEMPO.findall(graph):
+        factor = float(raw)
+        if math.isfinite(factor) and factor > 0:
+            tempo *= factor
+    return duration / tempo if tempo else duration
+
+
+def _with_timed_fade(job: ConversionJob) -> ConversionJob:
+    """Resolve a fade-out's output time when filters otherwise preserve length."""
+    if not any(filter_ == "areverse" for filter_ in job.spec.filters):
+        return job
+    graph = ",".join(job.spec.filters)
+    if "silenceremove" in graph:
+        return job
+    from quill.core.audio.dsp import resolve_fade_out
+
+    filters = resolve_fade_out(job.spec.filters, _output_seconds(job))
+    return replace(job, spec=replace(job.spec, filters=filters))
 
 
 def _retry_spec(job: ConversionJob, stderr: str) -> tuple[ConversionJob, str] | None:
@@ -96,6 +122,7 @@ def _default_single_runner(
     if job.dest.exists() and os.path.samefile(job.source, job.dest):
         # The move at the end would put the converted copy over the original.
         return JobResult(job=job, ok=False, error="it would replace the original file")
+    job = _with_timed_fade(job)
     from quill.stability.safe_subprocess import run_subprocess_safely
 
     job.dest.parent.mkdir(parents=True, exist_ok=True)

@@ -374,7 +374,7 @@ class ChapterListWindow:
         self._item(skip, "Skip While &Playing", self.toggle_skip_marks)
         self._item(skip, "Stop Skipping &Any", self.clear_skip_marks)
         self._item(skip, "Mark &Heard", lambda: self.mark_heard(True))
-        self._item(skip, "Mark &Not Heard", lambda: self.mark_heard(False))
+        self._item(skip, "Mark N&ot Heard", lambda: self.mark_heard(False))
         menu.AppendSubMenu(skip, "&Skip")
         share = wx.Menu()
         self._item(share, "Copy &Title and Time", self.copy_title_and_time)
@@ -445,7 +445,7 @@ class ChapterListWindow:
         )
         self._item(
             sub,
-            "&Suggest Titles for Untitled Chapters",
+            "S&uggest Titles for Untitled Chapters",
             lambda: ai.suggest_titles(self, rows),
         )
         menu.AppendSubMenu(sub, "A&I")
@@ -455,7 +455,7 @@ class ChapterListWindow:
     ) -> None:
         item = menu.Append(wx.ID_ANY, label)
         item.Enable(enabled)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: handler(), item)
+        menu.Bind(wx.EVT_MENU, lambda _e: handler(), item)
 
     def _on_close_event(self, event: Any) -> None:
         self._timer.Stop()

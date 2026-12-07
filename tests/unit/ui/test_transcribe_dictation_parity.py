@@ -30,9 +30,12 @@ from quill.core.lite.parity import COMMAND_EQUIVALENTS
 from quill.core.transcribe.parity import (
     ALIASES,
     DIVERGENCES,
+    MENU_KEYS,
     PREFERENCES_OFF,
     SHARED_COMMANDS,
     chord,
+    menu_key,
+    second_keys,
 )
 from tests.wx_session import shared_wx_app
 
@@ -70,6 +73,13 @@ def test_every_shared_command_has_its_handler_here() -> None:
         assert callable(getattr(QuillTranscribeFrame, method, None)), (command, method)
         assert chord(command) == DEFAULT_KEYMAP[command]
     assert set(ALIASES) <= set(SHARED_COMMANDS.values())
+    assert set(MENU_KEYS) <= set(SHARED_COMMANDS)
+
+
+def test_dictation_settings_shows_the_family_settings_key() -> None:
+    """Ctrl+, opens settings in every app (qc.md X-01); Alt+Shift+F6 still works."""
+    assert menu_key("tools.windows_dictation_settings") == "Ctrl+,"
+    assert second_keys()["edit_dictation_settings"] == chord("tools.windows_dictation_settings")
 
 
 class _Host:
@@ -167,8 +177,8 @@ def test_the_menu_shows_the_editors_chord_for_every_shared_command(transcribe_me
     menu_bar, _table = transcribe_menu
     keys = {key for _name, key in _rows(menu_bar)}
     for command in SHARED_COMMANDS:
-        assert chord(command) in keys, (command, chord(command))
-    for old in ALIASES.values():
+        assert menu_key(command) in keys, (command, menu_key(command))
+    for old in second_keys().values():
         assert old not in keys, f"{old} should be the second key, not the one shown"
 
 
@@ -185,7 +195,7 @@ def test_no_key_is_claimed_twice_and_the_1_0_keys_still_work(transcribe_menu: An
             continue
         assert key, f"{name} shows no key"
         claimed[canonical_binding(key) or key].append(name)
-    for method, key in ALIASES.items():
+    for method, key in second_keys().items():
         claimed[canonical_binding(key) or key].append(f"alias for {method}")
     assert {key: who for key, who in claimed.items() if len(who) > 1} == {}
     by_id = {int(item.GetId()): item.GetItemLabel() for item in _items(menu_bar)}
@@ -194,7 +204,7 @@ def test_no_key_is_claimed_twice_and_the_1_0_keys_still_work(transcribe_menu: An
         command = int(entry.GetCommand())
         if command in by_id:
             aliased[entry.ToString()] = by_id[command].partition("\t")[2]
-    expected = {key: chord(_command_for(method)) for method, key in ALIASES.items()}
+    expected = {key: menu_key(_command_for(method)) for method, key in second_keys().items()}
     assert {canonical_binding(k): v for k, v in aliased.items()} == {
         canonical_binding(k): v for k, v in expected.items()
     }

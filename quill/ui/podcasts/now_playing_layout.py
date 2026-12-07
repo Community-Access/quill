@@ -14,7 +14,7 @@ from typing import Any
 
 import wx
 
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.notes_reader import NotesReader
 from quill.ui.podcasts.now_playing_info import bind_info_field
 from quill.ui.podcasts.now_playing_time import slider_value_words
@@ -149,7 +149,7 @@ def build_controls(self: Any, host: Any) -> None:
         ("Start", 90),
         ("Status", 90),
     )):
-        self._chapters.InsertColumn(index, name, width=width)
+        self._chapters.InsertColumn(index, name, width=dip(self._chapters, width))
     self._chapters.SetMinSize(dip_size(self._chapters, -1, 120))
     self._chapters.SetHelpText(
         "This episode's chapters. Enter jumps to the selected one; the playing "

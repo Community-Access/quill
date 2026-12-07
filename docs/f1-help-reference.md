@@ -421,8 +421,6 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 - `dismiss_btn`: Forgets the highlighted reminder. It does not cancel a recording: a recording is cancelled in Schedule Recording, where it was made.
 - `open_btn`: Opens whatever the highlighted row is about.
 - `close_btn`: Closes Upcoming. Nothing is changed.
-- `snooze_btn`: Not available: a scheduled recording has a start time to keep.
-- `dismiss_btn`: Not available: cancel a recording in Schedule Recording, where it was made.
 #### VideoWindow (`quill/ui/radio/video_window.py`)
 
 - `self._status`: A read-on-demand status line -- it never announces itself. Arrow through it for the title, position, chapter and audio track.
@@ -1243,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
+Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 
 ### Every window, and what it is for
 
@@ -1309,11 +1307,15 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 **Folder Podcast Feed.** One folder of finished audio treated as a whole show: name it, describe it, say where the audio will live online, and give any episode its own title or description. Write feed.rss builds the feed with every episode; everything here is local files -- uploading is your server's business.
 
+**Inspect video frame.** Enter a time in seconds. Studio extracts one video frame and opens it in Inspector.
+
 **Live broadcast.** The show on air: its status, the now-playing title, Mute everything public (listeners hear silence at once) and Stop broadcasting. Closing this window hides it.
 
 **Make a YouTube video from a picture and sound.** Choose a picture and a sound file, the shape of the video, and optionally a slow zoom, a sound wave and chapters from the recording's markers. The sound is used exactly as it is. The video and its YouTube title and description are saved beside the sound.
 
-**Make a picture with AI.** Describe the picture you want, choose its shape and press Make the picture. Then ask for changes in words and press it again; every version is kept with a description from a separate look by your vision model. Every request is approved first.
+**Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. For source-guided changes, enter instructions and choose Revise this copy to review the recipient, picture and cost.
+
+**Picture alternative text.** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Play Queue.** The books lined up to play in order. Add a book, jump to the next one, remove or clear entries -- Delete on the list removes the highlighted row. The current book is marked in words, and a row whose file has moved says missing rather than failing silently.
 
@@ -1341,13 +1343,15 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 
 **Rename.** The document's new title in your Scribe account.
 
+**Review temporary screenshot.** Choose Discard, Keep or Retake after reviewing the temporary desktop screenshot.
+
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
 
 **Screen reader in the stream.** Confirm putting your screen reader's speech in the stream: listeners hear everything it says while you are live.
 
 **Screen reader speech.** Confirm putting your screen reader's speech in the recording: everything it says while you record will be in the file.
 
-**Screenshot Inspector.** Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
+**Screenshot Inspector.** Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed descriptions or Edit a copy to crop or flatten a redaction. Open the exported file before asking questions about the edited pixels. Review the saved screenshot's file evidence, read text locally, or explicitly send it to your configured AI provider. File checks prove decode and integrity; observations do not prove privacy or visual correctness.
 
 **Screenshot editing and evidence.** Edit a copy of your screenshot. Choose a plain-language action and a named area, then Add edit. Undo and Redo preserve the original. Find text to select offers recognized text as an anchor. More options reveals specialist geometry, layers, comparison and evidence exports. Review the edited result before sharing.
 
@@ -1374,6 +1378,8 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 **Test recording.** The result of a 5-second test with your exact settings: what the check found in the file. The test file is deleted when this window closes.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
+
+**Windows titled "Alternative text — ...".** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Windows titled "Chapter Workbench:...".** One audiobook or any recording -- a lecture, a meeting -- open for surgery: listen with the chapter-aware player, rename chapters, split at the playhead, move a start, merge, or restore the original list. Book tags are editable below the player, and chapter lists import and export in Audacity, CUE, timestamp, JSON, and CSV forms. An MP3 saves its edits in place without touching the audio; an M4B saves as a new file, losslessly.
 
@@ -1432,7 +1438,7 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self._preset`: A ready-made quality recipe -- bit rate, sample rate, channels -- applied to every file. The Advanced options below can override any part of it; anything you leave alone keeps the preset's value.
 - `self._dest`: Where the converted files land. Leave it blank to use a Converted folder next to the first queued item; a queued folder mirrors its own structure underneath this one.
 - `self._browse_btn`: Picks the output folder with the system folder chooser.
-- `self._conflict`: What happens when a converted file already exists at the destination: skip it (the default, which also makes re-runs resume), rename to keep both, or overwrite it.
+- `self._conflict`: What happens when a converted file already exists at the destination: rename to keep both (the default, which never overwrites), skip it so a re-run resumes, or overwrite it.
 #### FolderFeedDialog (`quill/ui/audio_studio/feed_dialog.py`)
 
 - `self._episode_list`: Every finished master found in the folder, numbered oldest first so the first row is episode 1. Selecting a row loads its title and description overrides into the fields below; a row marked (described) already has one.
@@ -1611,6 +1617,7 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.question`: Ask about this exact screenshot. Follow-ups include the prior conversation and the same image; they do not capture a new screen.
 - `self.automatic`: Off by default. Enabling requires explicit approval to send future user-triggered screenshots to the approved AI connection. AI Off and Safe Mode override it.
 - `close`: Close the inspector and cancel unsent chat work. A request already sent to an AI provider may still finish.
+- `frame_button`: Choose a numbered still to inspect at full resolution.
 #### ScreenshotControlDialog (`quill/ui/studio_capture_controls.py`)
 
 - `self.search`: Filter the selected application's real UIA controls. No AI is used.
@@ -1752,11 +1759,25 @@ Control coverage: 315 audited sites (11 help-elsewhere, 304 helped).
 - `self.make`: Send the description to your AI provider after you approve it, then have the picture described to you.
 - `self.list`: Every picture made so far, newest last. Choose one to hear its description.
 - `self.description`: What the vision model sees in the picture, from a separate look, not the generator's own claim.
+- `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
+- `self.compare`: Measure pixel differences between the first and selected versions locally.
+- `self.revise`: Preview sending the selected version and edit instructions to your supported image-edit provider. A billing-enabled API key is required.
 - `self.video`: Use the chosen version as the picture of a YouTube video.
 - `self.folder`: Open the folder where the pictures are saved.
 - `close`: Close. The pictures stay saved.
 - `self.background`: Normal lets the picture have its own background. Solid colour uses the colour you name. Transparent is offered only when your provider can make one: OpenAI image models can, Google Imagen cannot.
+- `self.make`: Generate from text after approval with a billing-enabled API key. Inspect the result separately.
 - `button`: Your chosen AI reads the page, or the selection, and proposes a description, a shape and a background. They land in these fields for you to change; nothing is made until you press Make the Picture.
+#### PictureAltDialog (`quill/ui/studio_picture_alt.py`)
+
+- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.context`: Optional nearby words help tailor suggestions to the intended use.
+- `self.length`: Choose one of four lengths. Short is the default.
+- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
+- `save`: Save only the selected reviewed text to a new local text file.
+- `close`: Close review. Local text stays with this picture for the session.
+- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
+- `self.suggest`: Preview one request for all four lengths. A billing-enabled API key is required.
 #### GoLiveDialog (`quill/ui/studio_go_live.py`)
 
 - `self.kind`: Which kind of server your stream host runs. Your host's settings page says.
@@ -2017,31 +2038,35 @@ Control coverage: 44 audited sites (44 helped).
 
 ## Quill Weather
 
-Control coverage: 110 audited sites (110 helped).
+Control coverage: 114 audited sites (114 helped).
 
 ### Every window, and what it is for
 
-**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page. Open Billing opens its billing page where available.
 
-**Add Weather Location.** Save a new place to watch. Type a ZIP code, city, county, or address and press Search; the matching places come back as a list so same-named towns are told apart, and Add Selected saves the one you choose. A bare latitude,longitude pair resolves to that exact point with no search.
+**Add Weather Location.** Save a new place to watch. Type a ZIP code, city, county, address, or a forecast zone code such as MDZ013 and press Search; the matching places, anywhere in the world, come back as a list so same-named towns are told apart, and Add Selected saves the one you choose. A bare latitude,longitude pair resolves to that exact point with no search.
 
-**Alert Choices.** Choose which saved places Weather Guardian watches, which alerts it tells you about, how it tells you, and when it stays quiet. Which alerts picks a ready-made set (Everything, Essentials, Safety) or your own; Places switches places on or off, snoozes them, watches one for a while, or sets a schedule; How you are told chooses speech and a sound for each severity; Quiet hours holds back everything below Extreme. Alerts these choices hide are never lost: they stay in the alert list and in Alert Feed Status. Preview says what would happen to a sample alert.
+**Alert Choices.** Choose which saved places Weather Guardian watches, which alerts it tells you about, how it tells you, and when it stays quiet. Which alerts picks a ready-made set (Everything, Essentials, Safety) or your own; Places switches places on or off, snoozes them, watches one for a while, or sets a schedule; How you are told chooses speech and a sound for each severity; Quiet hours holds back everything below Extreme, unless you let Extreme alerts break through. Alerts these choices hide are never lost: they stay in the alert list and in Alert Feed Status. Preview says what would happen to a sample alert, Test Alert plays the whole alert for the sample's severity with the sound you set for it, and Save keeps your choices; Cancel changes nothing.
 
-**Alert Feed Status.** Whether Quill Weather can reach the National Weather Service, and the last alerts it was given. For each place you watch it says the state, the last successful check, the last attempt and, when a check failed, what went wrong in plain words. A check that failed is never the same as no alerts: alerts shown from before are marked last known. Copy puts the report on the clipboard.
+**Alert Feed Status.** Whether Quill Weather can reach the services that give it alerts, and the last alerts it was given. For each place you watch it says the state, the last successful check, the last attempt and, when a check failed, what went wrong in plain words. A check that failed is never the same as no alerts: alerts shown from before are marked last known. Copy puts the report on the clipboard.
+
+**Area Forecast Discussion.** The forecasters' own written discussion of the forecast, from the National Weather Service office for your primary place, cleaned up to read aloud. Read it with the arrow keys; Copy puts it on the clipboard.
 
 **Ask.** A conversation about the weather, on whichever AI is in use: your primary place's name, never its coordinates, the current conditions, the next hours, the forecast and any active alerts by their official names go with every message. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Do I need a coat at 5? and a few more.
 
 **Choose Your AI.** Choose where Quill Weather's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Weather signs in on its own, as QUILL Weather. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
-**Customize Quill Weather Features.** Turn whole areas of Quill Weather on or off -- alert monitoring, NOAA Weather Radio. Turning one off removes its menu items at the next launch; nothing you have saved is deleted.
+**Customize Quill Weather Features.** Turn whole areas of Quill Weather on or off -- alert monitoring, NOAA Weather Radio. Turning one off removes its menu items and Command Palette rows at the next launch; nothing you have saved is deleted.
 
-**Quill Weather.** The main window of the weather watcher. Its real work happens in the background: it monitors official National Weather Service alerts for your saved locations and speaks new warnings as they are issued, even from the system tray. The three buttons open the full Weather Center, start or stop the watch, and add a place to watch; closing the window keeps monitoring in the tray by default.
+**Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
+
+**Quill Weather.** The weather for one of your saved places, as text you read line by line: active alerts first, then current conditions and the forecasts. The Location box switches places (so do Ctrl+Page Down and Ctrl+Page Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a place your primary one or removes it. Every other command is on the menu bar. In the background it watches official alerts for every saved place and speaks new warnings, even from the system tray. Until you have a place, a line at the top says how to add one; closing the window keeps monitoring in the tray by default.
 
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
-**Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in.
+**Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in. Add puts a field on the list, Move Up and Move Down reorder it, Remove takes one out, and OK saves.
 
-**Save Weather for a Date Range.** Save every day between two dates as a spreadsheet file (CSV) or as plain text, in your units, with the data credits.
+**Save Weather for a Date Range.** Save every day between two dates, up to a year, as a spreadsheet file (CSV) or as plain text, in your units, with the data credits. Save asks where to put the file; Close leaves without saving.
 
 **Should I Go Out?.** The AI's answer to Should I Go Out?, in plain words, from the forecast for your primary place. Any active alert comes first, in the Weather Service's own words, never reworded by the AI. Copy puts the answer on the clipboard.
 
@@ -2049,24 +2074,26 @@ Control coverage: 110 audited sites (110 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
-**Weather Around Me.** Rain and snow within about 50 miles of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
+**Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
 
-**Weather Center.** The full text weather report for one location at a time, in reading order: active alerts first, then current conditions, the period forecast, the hourly forecast, and the extended daily outlook. Each list pairs with a read-only detail box below it that follows your selection, so arrowing a list reads the full official text. The Location chooser switches places, Refresh re-pulls, and Add Location and Settings open their own windows.
+**Weather Center.** The full text weather report for one location at a time, in reading order: active alerts first, then current conditions, the period forecast, the hourly forecast, and the extended daily outlook. Each list pairs with a read-only detail box below it that follows your selection, so arrowing a list reads the full official text; a box with nothing to show is hidden, and the period box is also hidden when Show detailed forecast text is cleared in Settings. The Location chooser switches places, Refresh re-pulls (and it refreshes quietly by itself at the Settings interval), Remove Location (or Delete in the chooser) asks first and keeps the place unless you answer Yes, and Add Location and Settings open their own windows.
 
-**Weather History.** The weather of the past for one of your places: today's date over many years, another date over many years, or a date range, with a summary in plain words of how it compares with normal and the records. Every day looked up is saved on your computer, so a second look needs no internet.
+**Weather History.** The weather of the past for one of your places: today's date over many years, another date over many years, or a date range, with a summary in plain words of how it compares with normal and the records. Look Up runs it; Go to Date (Ctrl+G) opens one day from the list hour by hour. Every day looked up is saved on your computer, so a second look needs no internet.
 
-**Weather Settings.** Every weather preference in one place: temperature and wind units, how much forecast to show, which alert severities matter, how often to refresh, what the Quick Weather line includes, and the alert sound. Save applies everything at once; Cancel changes nothing.
+**Weather Settings.** Every weather preference, in categories: the list on the left holds General (units, and in Quill Weather what it shows when it starts), Report and Forecast, Current Conditions, Quick Weather, Alerts and Alert Sound, and the chosen category's settings appear beside it as a named group. Ctrl+Tab and Ctrl+Shift+Tab move between categories from anywhere. Save applies every page at once; Cancel changes nothing.
 
-**Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field, then move a day, a week, a month or a year at a time with the keys the menu bar and buttons name.
+**Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field and press Enter, then move a day, a week, a month or a year at a time with the buttons or the keys their help names; Ctrl+G returns to the Date field and Ctrl+S saves a range.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+
+**Windows titled "Weather Alert...".** A weather alert, in the issuer's own words, opened the moment the watch found it -- also when Quill Weather is in the tray, and at startup for an alert issued while it was closed. Read the text field with the arrow keys; Previous and Next move between alerts when there are several, newest first. Close or Escape closes it, and the watch keeps running.
 
 ### Every authored control help sentence
 
 #### AddLocationDialog (`quill/ui/weather/add_location_dialog.py`)
 
-- `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address. A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
-- `self._search_btn`: Look the typed place up in the free OpenStreetMap US search and fill the results list with the matching places. The search runs in the background; the status line below reports progress.
+- `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address, or a forecast zone code (MDZ013). A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
+- `self._search_btn`: Look the typed place up with the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. Five-digit US ZIPs use a second keyless postal service when OpenStreetMap is empty, times out or fails. The search runs in the background; the status line below reports progress.
 - `self._results_list`: The places that matched your search, each with enough of its state and county to tell same-named towns apart. Arrow to the one you mean; Enter or Add Selected saves it.
 - `self._name`: What Quill Weather should call this place -- Home, Work, Mom's -- in lists, reports, and spoken alerts. Optional: left empty, the place's own name from the search result is used.
 - `self._add_btn`: Save the highlighted place to your locations and close this window. Enabled once the results list has something chosen; the first location you save becomes the primary one.
@@ -2087,7 +2114,7 @@ Control coverage: 110 audited sites (110 helped).
 - `self._skip_list`: Alert types you asked never to hear about.
 - `self._shortcut`: A shortcut that selects this severity and every more serious one.
 - `self._delivery`: As before interrupts for urgent alerts and speaks the rest. Alerts you did not choose are never lost: they stay in the alert list and in Alert Feed Status.
-- `self._quiet_on`: During quiet hours Weather Guardian does not speak or sound alerts below Extreme. They stay in the alert list.
+- `self._quiet_on`: During quiet hours Weather Guardian does not speak or sound alerts below Extreme (Extreme ones still do while the box below is on). They stay in the alert list.
 - `self._quiet_start`: When quiet hours begin, as hours and minutes.
 - `self._quiet_end`: When quiet hours end, as hours and minutes.
 - `self._quiet_extreme`: On by default. Turned off, nothing at all is spoken during quiet hours, Extreme tornado warnings included.
@@ -2103,6 +2130,14 @@ Control coverage: 110 audited sites (110 helped).
 - `self._groups`: Names that let you watch or stop watching several places together.
 - `self._group_pick`: Pick a group, then use the buttons below.
 - `self._place_choice`: Same as everywhere uses the choices on the first page. The others give this place its own ready-made choices.
+#### WeatherAlertWindow (`quill/ui/weather/alert_window.py`)
+
+- `self._label`: Which alert this is, when there is more than one.
+- `self.text`: The whole alert as the weather service issued it: event, area, severity, times, headline, description and instructions. Read it with the arrow keys.
+- `self.prev_btn`: Show the alert before this one, which is the newer one. Available when there is more than one alert.
+- `self.next_btn`: Show the next alert. Available when there is more than one alert.
+- `self.copy_btn`: Copy this alert's whole text to the clipboard.
+- `self.close_btn`: Close this window. Escape does the same. Weather keeps watching for alerts.
 #### FeedStatusDialog (`quill/ui/weather/feed_status_dialog.py`)
 
 - `self._box`: A read-only report. For each watched place it gives the state of the alert feed, the last successful check, the last attempt, what went wrong in plain words, and the last alerts the service provided, marked last known when they are old. Use the arrow keys to read it.
@@ -2159,52 +2194,49 @@ Control coverage: 110 audited sites (110 helped).
 - `close_btn`: Close without saving. Escape does the same.
 #### WeatherSettingsDialog (`quill/ui/weather/settings_dialog.py`)
 
+- `self._categories`: The groups of weather settings. Arrow to one and its settings appear to the right; Tab moves into them. Ctrl+Tab and Ctrl+Shift+Tab move between categories from anywhere in this window.
+- `ok`: Save every setting, on every page of this window, and close it. Changes apply immediately: the weather report is drawn again with the new preferences.
+- `cancel_btn`: Close without changing any setting. Escape does the same.
 - `self._temp`: The scale every temperature is shown and spoken in: Fahrenheit (the default) or Celsius. It applies everywhere -- current conditions, forecasts, and the Quick Weather line.
 - `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Until you choose, it follows the country of your first saved place: metres per second in the Nordic, Baltic and several other countries, kilometres per hour in most of the rest, and miles per hour in the United States and United Kingdom.
-- `self._periods`: How many forecast periods the Weather Center's Forecast list holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
-- `self._daily_days`: How many days the Weather Center's extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
-- `self._hourly_hours`: How many hours the Weather Center's Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and wind. 0 removes the hourly section entirely.
-- `self._severity`: The least severe alert worth showing you. Show all alerts (the default) includes everything the National Weather Service issues; each step up hides the tiers below it, so Extreme only keeps just the worst. Hidden alerts are filtered from the Weather Center and from spoken announcements alike.
-- `self._refresh`: How many minutes pass between automatic re-fetches of the weather data, 1 to 180. A shorter interval is fresher; the default of 15 is plenty for observations that update about hourly.
+- `self._periods`: How many forecast periods the report's Forecast holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
+- `self._hourly_hours`: How many hours the Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and chance of rain. 0 removes the hourly section entirely.
+- `self._daily_days`: How many days the extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.
+- `self._refresh`: How many minutes pass between automatic re-fetches of the weather while its window is open, 1 to 180. The default of 15 is plenty for observations that update about hourly. The refresh is quiet: it speaks only if the alerts change.
+- `self._severity`: The least severe alert worth showing you. Show all alerts (the default) includes everything the weather service issues; each step up hides the tiers below it, so Extreme only keeps just the worst. Hidden alerts are left out of the report, and the alert watch does not speak, sound or show a notification for them.
+- `self._muted`: Alert events you never want to see or hear, one exact event name per line -- for example Rip Current Statement. The name must match what the alert service issues, as the report shows it. Hidden events are left out of the report and are not spoken, sounded or notified. Empty (the default) hides nothing.
 - `self._alert_sound_path`: The sound file that plays when a new alert is announced -- read-only; use Choose to pick a different .wav file. It reads (default chime) when no file of your own is set.
 - `choose_btn`: Pick your own alert sound: a .wav file from anywhere on this computer. It is not copied -- moving or deleting the file later falls back to the default chime.
 - `play_btn`: Hear the alert sound as it is currently set -- your chosen file or the default chime, repeated the number of times set below -- before you save. Press it again, or Escape, to stop it.
 - `default_btn`: Forget the chosen sound file and go back to the built-in default chime.
 - `self._alert_sound_repeat`: How many times the alert sound plays in a row when a new alert arrives, 1 to 10. The default is once; more repeats make an alert harder to miss from another room.
-- `self._muted`: Alert events you never want to see or hear, one exact event name per line -- for example Rip Current Statement. The name must match what the National Weather Service issues, as shown in the Weather Center's alerts list. Empty (the default) hides nothing.
-- `ok`: Save every setting in this window and close it. Changes apply immediately -- an open Weather Center re-renders with the new preferences.
-- `cancel_btn`: Close without changing any setting. Escape does the same.
+- `self._startup`: What Quill Weather shows when it starts: the weather report for your primary place (the default), the Weather Center with its lists of alerts and forecast periods, or nothing at all -- it stays in the tray and keeps watching for alerts.
 #### TextReportDialog (`quill/ui/weather/text_report_dialog.py`)
 
 - `copy_btn`: Copy the whole report to the clipboard.
 - `close_btn`: Close this window. Escape does the same.
 #### WeatherCenterDialog (`quill/ui/weather/weather_center_dialog.py`)
 
-- `self._location_choice`: Which saved place this whole window reports on. Choosing one makes it the primary location -- the one the alert watch and Quick Weather follow -- and fetches its weather right away. Delete removes the chosen place.
+- `self._location_choice`: Which saved place this whole window reports on. Choosing one makes it the primary location -- the one the alert watch and Quick Weather follow -- and fetches its weather right away. Delete removes the chosen place, after asking you to confirm.
 - `self._refresh_btn`: Fetch this location's weather again right now -- alerts, conditions, and every forecast. The status line at the bottom says where the data came from and how fresh it is.
 - `self._add_btn`: Open Add Weather Location: search by ZIP code, city, county, or address and save a new place. It joins the Location chooser as soon as it is added.
-- `self._remove_btn`: Delete the place chosen in the Location list, immediately and without a confirmation. Pressing Delete in the Location list does the same.
+- `self._remove_btn`: Delete the place chosen in the Location list, after asking you to confirm (the default answer keeps it). Pressing Delete in the Location list does the same.
 - `self._settings_btn`: Open Weather Settings: units, how much forecast to show, alert filtering, refresh cadence, and the alert sound. Saved changes re-render this window immediately.
 - `self._alerts_list`: Every alert in effect for this location right now, one line each: the event, the area, and its tier. Arrowing to a row fills the read-only box below with the full official text -- headline, instructions, and timing.
 - `self._alert_detail`: The full official text of the alert highlighted in the list above: headline, severity, area, timing, instructions, and description, exactly as issued. Read-only and copyable; it follows the list selection.
 - `self._current`: The weather right now at this location, as one readable block: temperature and sky always, plus whichever details you have turned on in Settings -- feels-like, wind, humidity, sunrise, and more. Read-only and copyable, with the observation time at the end.
-- `self._forecast_list`: The official forecast, one line per period -- Today, Tonight, and so on -- with its temperature and a short summary. Arrowing to a period fills the read-only box below with its full detailed forecast. Settings chooses how many periods appear.
+- `self._forecast_list`: The official forecast, one line per period -- Today, Tonight, and so on -- with its temperature and a short summary. Arrowing to a period fills the read-only box below with its full detailed forecast. Settings chooses how many periods appear and can hide it.
 - `self._period_detail`: The full detailed forecast for the period highlighted in the list above, with abbreviations spelled out for speech. Read-only and copyable; it follows the list selection.
-- `self._hourly_list`: Hour-by-hour forecast, one line per hour with time, temperature, sky, and wind. Settings chooses how many hours it covers, up to 48, or turns the section off.
+- `self._hourly_list`: Hour-by-hour forecast, one line per hour with time, temperature, sky, and chance of rain. Settings chooses how many hours it covers, up to 48, or turns the section off.
 - `self._hourly_detail`: The highlighted hour's line as read-only, copyable text that wraps instead of scrolling off the edge. It follows the hourly list's selection.
 - `self._daily_list`: A longer-range outlook, one summary line per day, reaching past the week the period forecast covers. Settings chooses how many days it holds, up to 16, or turns the section off.
 - `self._daily_detail`: The highlighted day's line as read-only, copyable text that wraps instead of scrolling off the edge. It follows the daily outlook's selection.
-- `self._status`: Where this report came from and how it is doing: the National Weather Service office and zone, the observing station, and any note about data that could not be fetched. Read-only; it updates with every refresh.
+- `self._status`: Where this report came from and how it is doing: the National Weather Service office and zone (or Open-Meteo, outside the United States), the observing station, and any note about data that could not be fetched. Read-only; it updates with every refresh.
 - `close_btn`: Close the Weather Center. Escape does the same, and alert monitoring keeps running without it.
-#### WeatherAppFrame (`quill/apps/weather.py`)
-
-- `self._open_center_btn`: Open the Weather Center: the full text report for a saved location -- active alerts, current conditions, and the forecasts. Monitoring keeps running whether or not it is open.
-- `self._toggle_monitor_btn`: Turn the background alert watch on or off. On, Quill Weather polls the National Weather Service for your saved locations and speaks each new alert as it is issued; the label always shows which way the button will turn it.
-- `self._add_location_btn`: Add a place to watch, by ZIP code, city, county, or address. The first location you add becomes the primary one the alert watch follows.
 
 ## Quill Converter
 
-Control coverage: 60 audited sites (60 helped).
+Control coverage: 77 audited sites (77 helped).
 
 ### Every window, and what it is for
 
@@ -2282,11 +2314,19 @@ Control coverage: 60 audited sites (60 helped).
 
 **Will This Play on My Device?.** First, type the device you mean, such as an iPhone, a car stereo or an Echo, or leave it empty for the usual ones; Cancel sends nothing. Then the AI's answer, from the queued files' details only: for each kind of file, yes or no and why, and what to choose in Convert to when it will not play. Copy puts the answer on the clipboard.
 
+**Windows titled "Alternative text —...".** Review local text for this picture or approve one paid request.
+
 **Windows titled "Chapter Workbench:...".** Edit the chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split and merge chapters at the playhead, find them at the pauses, or import and export a chapter list. Save writes them into the file itself, and every later conversion carries them.
+
+**Windows titled "Compare pictures —...".** Compare source and encoded frames, read their properties, or save a copy.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
+
+**Windows titled "Review safe picture copy...".** Review the selected pixels and approve optional descriptions.
+
+**Windows titled "Revise this copy with AI...".** Review one non-sensitive frame edit, compare the candidate, or save a new PNG.
 
 ### Every authored control help sentence
 
@@ -2312,6 +2352,12 @@ Control coverage: 60 audited sites (60 helped).
 #### (module level) (`quill/apps/converter_advanced.py`)
 
 - `host._recurse`: When a folder is in the queue, convert the files in its subfolders as well, and rebuild the same folder layout in the output folder. On by default.
+#### (module level) (`quill/apps/converter_picture.py`)
+
+- `safe`: Review flattened redactions and optionally embed approved text in a new PNG.
+- `choice`: Use the arrow keys to select the source or the encoded picture.
+- `report`: Read the measured properties and track losses of the local sample.
+- `save`: Save the selected frame to a new local PNG file for inspection.
 #### ConverterEffectsDialog (`quill/ui/converter_dialogs.py`)
 
 - `self._loudness`: Makes every file the same perceived loudness. -16 LUFS suits podcasts and phones, -20 is Audible's ACX window, -14 is where music services play, and -23 is the television and radio standard.
@@ -2327,6 +2373,28 @@ Control coverage: 60 audited sites (60 helped).
 - `self._scope`: The link points at one video inside a playlist. Choose the video alone, or every video in the playlist.
 - `self._section`: Which part of the channel: its videos, its Shorts, or its past live streams. Only the sections this channel has are listed.
 - `self._since`: Only videos published in this window of time. Together with How many, whichever limit is reached first ends the download.
+#### (module level) (`quill/ui/picture_share_review.py`)
+
+- `alternatives`: Edit four lengths locally, copy or save reviewed text, or approve one paid suggestion.
+- `revise`: Approve a source-guided edit of this non-sensitive still as a new candidate.
+- `embed`: Off by default. Approve only the text reviewed for this exact picture.
+- `field`: Edit locally. Select and copy reviewed text with Ctrl+A and Ctrl+C.
+#### PictureAltDialog (`quill/ui/reviewed_picture_alt.py`)
+
+- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.context`: Optional nearby words help tailor suggestions to the intended use.
+- `self.length`: Choose one of four lengths. Short is the default.
+- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
+- `save`: Save only the selected reviewed text to a new local text file.
+- `close`: Close review. Local text stays with this picture for the session.
+- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
+- `self.suggest`: Review one image request for four drafts. A billing-enabled API key is required. Charges are separate from a chat subscription.
+#### (module level) (`quill/ui/reviewed_picture_revision.py`)
+
+- `eligible`: Private paperwork and sensitive images are ineligible.
+- `prompt`: Describe a change, such as removing an object from the background.
+- `send`: Review the service, cost notice and exact instructions before sending.
+- `save`: Save the generated candidate as a new file, without descriptions.
 #### AuphonicDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._mode`: Separate productions process each file on its own with the same preset, one after another. A multitrack production mixes the files together as tracks -- several microphones of one conversation, say -- into one result.

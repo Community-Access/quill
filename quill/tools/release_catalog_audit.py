@@ -51,10 +51,10 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
             found.append(f"{product.key}: missing build entry {product.build_entry}")
         if product.wave != "held" and not product.build_entry:
             found.append(f"{product.key}: wave {product.wave} requires a build entry")
-        if product.shared_runtime and product.key == "quill":
-            found.append("quill cannot be marked as a shared-runtime app")
-        if not product.shared_runtime and product.key != "quill":
-            found.append(f"{product.key}: companion apps use the shared runtime")
+        # QUILL and the held QUILL Scan x64 installer each bundle their own Python.
+        independent_runtime = product.key in {"quill", "quillscan"}
+        if product.shared_runtime == independent_runtime:
+            found.append(f"{product.key}: runtime identity disagrees with its installer")
         if product.wrapper and not (root / product.wrapper / "pyproject.toml").is_file():
             found.append(f"{product.key}: missing wrapper {product.wrapper}/pyproject.toml")
 
@@ -124,11 +124,15 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
         found.append("release-asset lookup table disagrees with channel-enabled products")
     if set(snapshots._ADAPTERS) != active:
         found.append("channel snapshots disagree with channel-enabled products")
+    # Every released shared-runtime product must be registered; an app that has
+    # a shared-runtime installer but no update channel yet (Quill GitHub, Quill
+    # Press) may be registered too, so its installer's AppRefId resolves.
     runtime_keys = {app.ref_id for app in RUNTIME_APPS}
-    expected_runtime_keys = {
+    required_runtime_keys = {
         product.key for product in PRODUCTS if product.channels_enabled and product.shared_runtime
     }
-    if runtime_keys != expected_runtime_keys:
+    allowed_runtime_keys = {product.key for product in PRODUCTS if product.shared_runtime}
+    if not required_runtime_keys <= runtime_keys <= allowed_runtime_keys:
         found.append("shared-runtime app registry disagrees with channel-enabled products")
     for product in PRODUCTS:
         if not product.channels_enabled:

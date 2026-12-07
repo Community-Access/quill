@@ -64,7 +64,7 @@ station. This mirrors GS-04 for the standalone app.
   **Add to Favorites** button (disabled while nothing plays), a **Record**
   button, a **Browse Stations…** button, and a **Volume, percent** slider.
 - Press **Alt** — the menu bar opens (Station, Playback, and, unless gated off,
-  Record and Weather, then View, QuillVille, Quillins, Window, Help). The first
+  Record and Weather, then View, Quillins, Window, Help). The first
   **Alt** opens the app menu, not the window's system menu.
 
 **Sign off** — `[ ] Pass  [ ] Fail  [ ] Blocked  [ ] N/A`
@@ -1110,12 +1110,13 @@ whole feature areas (Recording, Weather) on or off.
 
 ---
 
-## RADIO-39 — Weather menu and the QuillVille switcher
+## RADIO-39 — Weather menu, and no QuillVille menu
 
 *What & why.* Quill Radio embeds a Weather menu (handing full weather off to the
-Quill Weather app) and a QuillVille switcher to reach sibling apps. This scenario
-proves both are present and reachable; the weather features themselves are tested
-in **`app-weather.md`**.
+Quill Weather app). The QuillVille menu that used to open sibling apps was removed
+on 2026-12-01. This scenario proves the Weather menu is present and reachable and
+the QuillVille menu is gone; the weather features themselves are tested in
+**`app-weather.md`**.
 
 **Before you start**
 - Quill Radio open with the **Weather** area enabled (default). Quill Weather
@@ -1126,14 +1127,13 @@ in **`app-weather.md`**.
    the Quill Weather App**, **Weather Now… (Ctrl+Shift+W)**, **Quick Weather
    (Ctrl+Shift+Q)**, **Active Alerts…**, **Add Location…**, **Settings…**, **Test
    Alert…**, and (if enabled) NOAA Weather Radio items.
-2. Open the **QuillVille** menu and read the app list.
+2. Arrow across the menu bar, then open the tray icon's menu.
 
 **You should see and hear**
 - The **Weather** menu is present and every item announced; **Open the Quill
   Weather App** launches Quill Weather side by side (see `app-weather.md` for the
-  weather features). The **QuillVille** switcher lists the sibling apps **excluding
-  Quill Radio itself** — for a public build that means only QUILL and Quill
-  Weather (the gated apps must not appear; cross-check `gated-absence.md`).
+  weather features). There is **no QuillVille** menu, and the tray menu has no
+  row that opens another app.
 
 **Sign off** — `[ ] Pass  [ ] Fail  [ ] Blocked  [ ] N/A`
 `[ ] Works` `[ ] Surface-exact` `[ ] Accessible`  · Notes: ____________________

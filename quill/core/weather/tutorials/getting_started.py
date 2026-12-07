@@ -26,22 +26,37 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Open Add Location",
                 body=(
                     "On a fresh installation there is no saved place yet, so this "
-                    "is the first thing to do. The main window is deliberately "
-                    "small -- a status line and three buttons -- and everything "
-                    "else lives on the menu bar."
+                    "is the first thing to do. The main window is the weather "
+                    "report for one of your places, and every command lives on "
+                    "the menu bar."
                 ),
                 command="weather.add_location",
-                hear="Entered the Add Location window, with focus in the search box.",
+                hear=("The Add Weather Location window opens with focus in the search field."),
+                note=(
+                    "With no place saved, the main window shows a Getting started "
+                    "line first. It names this same key and says that finding a "
+                    "place uses the internet."
+                ),
             ),
             Step(
                 title="Search the way you think of the place",
                 body=(
                     "A ZIP code, a town and state (Tucson, AZ), a county name, an "
-                    "address, or exact coordinates like 32.2, -110.9 all work. Use "
-                    "whichever you have; there is no right form to learn."
+                    "address, or exact coordinates like 32.2, -110.9 all work, in "
+                    "any country. Use whichever you have; there is no right form "
+                    "to learn. A National Weather Service zone or county code is "
+                    "also accepted, and has a lesson of its own."
                 ),
                 keys=("Enter",),
-                hear="A results list, and how many places matched.",
+                hear=(
+                    "Searching for what you typed, then a count such as: 3 "
+                    "results. Arrow to a place and press Add Selected."
+                ),
+                note=(
+                    "If nothing matches you hear: No places found for what you "
+                    "typed. Try fewer words, a nearby town, or coordinates. "
+                    "Emptying the field empties the results."
+                ),
             ),
             Step(
                 title="Pick the right one out of the results",
@@ -52,7 +67,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "choose Add Selected."
                 ),
                 keys=("Down arrow", "Alt+A"),
-                hear="Each result read as a whole place, then the one you added.",
+                hear="Each result read as a whole place, then: Added, and the name.",
+                note=(
+                    "If you press Add Selected with nothing chosen you hear: "
+                    "Choose a place from the results first. If the place is "
+                    "already saved you hear that, and it is added again."
+                ),
                 check="location-added",
             ),
             Step(
@@ -69,8 +89,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Know what the first place means",
                 body=(
                     "The first place you add becomes your primary location: the one "
-                    "Quick Weather answers about, and the one the local NOAA Weather "
-                    "Radio lookup uses. Add as many more as you like afterwards."
+                    "Quick Weather answers about, and the one the NOAA Weather Radio "
+                    "lookup and the Weather menu's one-place commands use. Choosing "
+                    "another place in the Weather Center's Location list makes that "
+                    "one primary instead. Add as many more as you like afterwards."
                 ),
                 hear="Nothing: this is the fact that explains Quick Weather's answer.",
             ),
@@ -88,9 +110,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
         ),
         closing=(
             "One place is enough to start. Everything comes from free, "
-            "no-account sources -- the National Weather Service for conditions, "
-            "the forecast and alerts, Open-Meteo for the extended outlook and air "
-            "quality, OpenStreetMap for the search."
+            "no-account sources -- the National Weather Service for United States "
+            "conditions, forecasts and alerts, Environment Canada, MET Norway and "
+            "MeteoAlarm for alerts in their countries, Open-Meteo for the "
+            "worldwide forecast, outlook and air quality, and OpenStreetMap for "
+            "the search."
         ),
         then=("read-the-weather", "one-line-answer"),
     ),
@@ -114,7 +138,16 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "prettiest thing."
                 ),
                 command="weather.now",
-                hear="Entered Weather Now, with the alerts list first if there are any.",
+                hear=(
+                    "The Weather Center opens, and the summary is spoken: Weather "
+                    "for Tucson. There is 1 active alert. The most urgent is a "
+                    "Heat Advisory."
+                ),
+                note=(
+                    "Settings can turn that spoken summary off, and can stop the "
+                    "report refreshing when the window opens. With no place saved "
+                    "the status line says so and focus is on Add Location."
+                ),
             ),
             Step(
                 title="Start with the alerts, if there are any",
@@ -137,9 +170,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Temperature, feels-like, sky, humidity, dew point, wind and "
                     "gusts, cloud, pressure, visibility, chance of precipitation, "
-                    "sunrise and sunset, ultraviolet index and air quality -- "
-                    "written out as sentences for speech rather than as a table of "
-                    "abbreviations."
+                    "sunrise and sunset, the moon, ultraviolet index and air quality "
+                    "-- written out as sentences for speech rather than as a table "
+                    "of abbreviations. Any extras you have switched on follow, such "
+                    "as rain starting soon."
                 ),
                 keys=("Tab",),
                 hear="A warm paragraph, with the observation time in the place's own zone.",
@@ -161,7 +195,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "The National Weather Service period forecast -- This "
                     "Afternoon, Tonight, and on. Arrow the list and each period's "
                     "full text appears below, led by its day and temperature so it "
-                    "stands alone when read out of order."
+                    "stands alone when read out of order. Settings can hide the box "
+                    "with Show detailed forecast text."
                 ),
                 keys=("Down arrow",),
                 hear="Each period's name, then its detail in the box below.",
@@ -169,10 +204,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Look further out, and hour by hour",
                 body=(
-                    "The daily outlook reaches about ten days (up to sixteen), each "
-                    "day one friendly line. The hourly list gives temperature, sky "
-                    "and chance of precipitation for the coming hours. Both are "
-                    "lengths you set in Settings, and either can be switched off."
+                    "The daily outlook reaches ten days by default (up to sixteen), "
+                    "each day one friendly line. The hourly list gives the time, "
+                    "temperature, sky and chance of precipitation for the coming "
+                    "24 hours by default (up to 48). Both lengths are set in "
+                    "Settings, and 0 switches either one off."
                 ),
                 keys=("Tab", "Down arrow"),
                 hear=(
@@ -194,12 +230,23 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Refresh, and leave",
                 body=(
-                    "Refresh pulls the latest at any time. Close leaves anything you "
-                    "are playing untouched -- the radio keeps going, which is the "
-                    "point of a weather window that lives beside a radio."
+                    "Refresh pulls the latest at any time, and while the window is "
+                    "open it refreshes itself on the Refresh every (minutes) "
+                    "setting, quietly, speaking only if the alerts change. Close "
+                    "leaves the alert "
+                    "watch untouched: monitoring keeps running whether or not the "
+                    "Weather Center is open."
                 ),
                 keys=("Alt+R", "Escape"),
-                hear="The reading refreshed, then the window closing.",
+                hear=(
+                    "Loading weather for the place, then the summary again. On "
+                    "Escape, Exited Weather Center."
+                ),
+                note=(
+                    "If a refresh fails the window keeps the earlier reading and "
+                    "its status line says so: Could not load weather, Still "
+                    "showing the earlier reading, and that Refresh tries again."
+                ),
             ),
         ),
         closing=(
@@ -228,31 +275,44 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 command="weather.quick",
                 hear=(
-                    "Here is the weather for Tucson, Arizona. It is 96 degrees and "
-                    "mostly clear. It feels like 101. The wind is from the "
-                    "west-northwest at 5 miles per hour. There is one active alert."
+                    "Getting weather for Tucson. Then: Here is the weather for "
+                    "Tucson, Arizona. It is 96 degrees Fahrenheit and mostly "
+                    "clear. It feels like 101 degrees. The wind is blowing from "
+                    "the west-northwest at 5 miles per hour. There is 1 active "
+                    "alert. The most urgent is a Heat Advisory. This reading is 12 "
+                    "minutes old. Then the local time."
+                ),
+                note=(
+                    "With no place saved you hear: No weather location yet. Opening Add Location."
                 ),
             ),
             Step(
                 title="Hear the alert count in it",
                 body=(
-                    "When something is active, the line ends with how many alerts "
-                    "there are and names the most urgent. That is deliberate: the "
-                    "quick answer should never be the one that leaves out the "
-                    "warning."
+                    "When something is active, the line says how many alerts there "
+                    "are and names the most urgent. That is deliberate: the quick "
+                    "answer should never be the one that leaves out the warning. "
+                    "With none it says: There are no active alerts. The count "
+                    "follows your Settings severity floor and hidden events, as "
+                    "Weather Now does."
                 ),
-                hear="There is one active alert. The most urgent is an Excessive Heat Warning.",
+                hear="There is 1 active alert. The most urgent is an Excessive Heat Warning.",
             ),
             Step(
                 title="Decide what the line says",
                 body=(
-                    "Settings has a Quick Weather section: feels-like, wind, "
-                    "humidity, the active-alert count and the age of the data can "
-                    "each be turned on or off. A one-line answer that takes eight "
-                    "seconds to speak is not a quick answer."
+                    "Settings has a Quick Weather line includes section: "
+                    "feels-like, wind, humidity, the active-alert count and the "
+                    "data age can each be switched on or off. Humidity is off until "
+                    "you switch it on; data age, such as This reading is 12 minutes "
+                    "old, is on. A one-line answer that takes eight seconds "
+                    "to speak is not a quick answer."
                 ),
                 command="weather.settings",
-                hear="Each toggle read back as you set it.",
+                hear=(
+                    "Each check box read with its state as you reach it, then, "
+                    "on Save: Weather settings saved."
+                ),
             ),
             Step(
                 title="Jump straight to the alerts instead",
@@ -262,7 +322,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "the official text of a warning."
                 ),
                 command="weather.alerts",
-                hear="Entered Weather Now, on the alerts list.",
+                hear=(
+                    "The Weather Center opens with focus on the Active Alerts "
+                    "list, and the summary is spoken."
+                ),
             ),
         ),
         closing=(

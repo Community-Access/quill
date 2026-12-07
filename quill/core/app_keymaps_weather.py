@@ -23,10 +23,17 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.quick": "Ctrl+Shift+Q",
     "weather.alerts": "Ctrl+Shift+Alt+A",
     "weather.add_location": "Ctrl+Alt+Shift+L",
-    "weather.settings": "Ctrl+Alt+Shift+F",
+    # Settings on Ctrl+, -- the key that opens settings in every app in the
+    # family (qc.md X-01). It was Ctrl+Alt+Shift+F until 2026-12-01. Free on
+    # this bar, and only Quill Weather builds the Weather menu now.
+    "weather.settings": "Ctrl+,",
     "weather.test_alert": "Ctrl+Alt+Shift+T",
-    # Alert Feed Status (H for health); Studio's H is another app's window.
-    "weather.feed_status": "Ctrl+Alt+Shift+H",
+    # Alert Feed Status. Not H: the shared Show and Hide Key item in the File menu owns
+    # Ctrl+Alt+Shift+H in every app, and a chord claimed twice in one menu bar means one of
+    # the pair never fires. Every Ctrl+Alt+Shift letter is taken somewhere in the family (R, Q
+    # and F12 are the show/hide keys, F11 opens QUILL Transcribe), and a once-a-year report
+    # gets *a* key, not a short one (rule 9): Ctrl+Alt+8 is free everywhere.
+    "weather.feed_status": "Ctrl+Alt+8",
     "weather.alert_choices": "Ctrl+Alt+Shift+C",
     "weather.watch_place": "Ctrl+Alt+Shift+U",
     "weather.monitor_toggle": "Ctrl+Alt+Shift+M",

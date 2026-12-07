@@ -251,8 +251,9 @@ VoiceOver focus order.
 **F-31. Verbose diagnostics** with a shareable log, and the ported coded errors.
 **F-32. In-app documentation** -- user guide, release notes, and this PRD,
 readable in the app with full VoiceOver support.
-**F-33. QuillVille menu** -- the family navigation surface, listing every
-QuillVille app with a link to open or install it.
+**F-33. Withdrawn (2026-12-01).** There is no QuillVille menu: the desktop
+apps removed their menu of links to the other apps, so the iOS app has none
+either.
 
 ### 3.8 Non-goals
 

@@ -251,11 +251,12 @@ Converter – the standalone audio converter app (not part of public QUILL
 <p><strong>Not part of the public 1.0 product.</strong> Quill Converter
 is one of the five companion apps gated behind
 <code>RELEASED_APPS</code> (<code>quill/core/app_launcher.py</code>) for
-QUILL 1.0.0. It is not in the QuillVille menu, not in the command
-palette, and its Windows Explorer <strong>“Convert with Quill”</strong>
-shell verb is never registered in a public build
-(<code>quill/core/shell_verbs.py</code> skips the <code>convert</code>
-verb unless <code>is_app_released("converter")</code>).</p>
+QUILL 1.0.0. It is not in the command palette (the QuillVille menu that
+once listed it was removed on 2026-12-01), and its Windows Explorer
+<strong>“Convert with Quill”</strong> shell verb is never registered in
+a public build (<code>quill/core/shell_verbs.py</code> skips the
+<code>convert</code> verb unless
+<code>is_app_released("converter")</code>).</p>
 <p>The <em>engine</em> is public. QUILL’s editor-embedded Universal
 Audio Converter – the <strong>Voices &gt; Convert Audio…</strong>
 dialog, the headless <code>quill convert</code> CLI, and <strong>Convert
@@ -305,9 +306,9 @@ standalone app, as a door onto the shared engine</h3>
 <ul>
 <li><strong>Quill Converter</strong> – a standalone tray app, launched
 with <code>python -m quill.apps.converter</code> (or its own icon). It
-carries the QuillVille menu like the other family apps, minimizes to the
-tray, and can have a show/hide hotkey of your choosing (File &gt; Show
-and Hide Key, Ctrl+Alt+Shift+H; none by default).</li>
+minimizes to the tray like the other family apps, and can have a
+show/hide hotkey of your choosing (File &gt; Show and Hide Key,
+Ctrl+Alt+Shift+H; none by default).</li>
 <li><strong>Windows Explorer</strong> – turn on <strong>Settings -&gt;
 Integration -&gt; Offer “Convert with QUILL”</strong> and right-clicking
 an audio or video file gains a <strong>Convert with Quill</strong> entry

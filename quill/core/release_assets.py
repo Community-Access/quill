@@ -31,8 +31,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.component_install import ComponentInstallError
+from quill.core.component_install import install_tree as _install_tree
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.net_retry import is_transient
 
 # (fraction 0.0-1.0, human message) — same shape as the speech ProgressCallback.
 ProgressCallback = Callable[[float, str], None]
@@ -43,11 +46,25 @@ _RELEASE_BASE = "https://github.com/Community-Access/quill/releases/download"
 
 _CHUNK = 1024 * 1024
 
+#: Hard ceiling on any one download. The largest real asset (a speech model) is
+#: well under this; it exists so a hostile or broken server cannot fill the disk
+#: before the SHA-256 check gets a chance to fail (#2405).
+MAX_DOWNLOAD_BYTES = 4 * 1024 * 1024 * 1024
+
+#: Longest Retry-After we honour on a 429; a longer one fails this source.
+_MAX_RETRY_AFTER = 60.0
+
 
 class ReleaseAssetError(CodedError):
     """A redistributable component could not be fetched/verified/installed."""
 
     code = "QUILL-RELEASE-ASSET-FAILED"
+
+
+class _TooLarge(ReleaseAssetError):
+    """Internal: the body overran its Content-Length or the byte ceiling."""
+
+    code = "QUILL-RELEASE-ASSET-TOO-LARGE"
 
 
 class DownloadCancelled(ReleaseAssetError):
@@ -291,6 +308,13 @@ def _range_total(headers: object) -> int | None:
     return int(tail) if tail.isdigit() else None
 
 
+def _retry_after(headers: object) -> float | None:
+    """Seconds from a ``Retry-After: <seconds>`` header, or None."""
+    getter = getattr(headers, "get", None)
+    raw = str(getter("Retry-After") or "").strip() if getter else ""
+    return float(raw) if raw.isdigit() else None
+
+
 def _wait(seconds: float, should_cancel: Callable[[], bool] | None) -> None:
     """Back off between retries, but notice a cancel within a quarter second."""
     if should_cancel is None:
@@ -315,6 +339,7 @@ def _download_resumable(
     timeout: float = 60.0,
     should_cancel: Callable[[], bool] | None = None,
     label: str = "Downloading...",
+    max_bytes: int = MAX_DOWNLOAD_BYTES,
 ) -> None:
     """Download the first working URL in ``urls`` (primary, then mirrors) to
     ``dest``.
@@ -324,6 +349,11 @@ def _download_resumable(
     mirror. HTTPS-only. Raises :class:`ReleaseAssetError` only when every URL
     fails, or :class:`DownloadCancelled` immediately if ``should_cancel`` becomes
     true. The SHA-256 check the caller runs afterward makes every mirror safe.
+
+    Only a transient failure is retried (``net_retry.is_transient``): a 404 or
+    403 moves straight to the next mirror instead of sleeping 15 seconds first,
+    and a 429 waits for its Retry-After. A body longer than its Content-Length
+    or than *max_bytes* is refused at once and the partial deleted (#2405).
 
     GATE-9: this is the module's only network egress; callers gate it on an
     explicit user action and Safe Mode.
@@ -353,6 +383,8 @@ def _download_resumable(
                     if not append:
                         have = 0
                     total = have + int(resp.headers.get("Content-Length") or 0)
+                    if total > max_bytes:
+                        raise _TooLarge(f"is {total} bytes, over the {max_bytes}-byte limit")
                     downloaded = have
                     with dest.open("ab" if append else "wb") as out:
                         while True:
@@ -363,6 +395,8 @@ def _download_resumable(
                                 break
                             out.write(chunk)
                             downloaded += len(chunk)
+                            if downloaded > max_bytes or (total > have and downloaded > total):
+                                raise _TooLarge("sent more bytes than it announced")
                             if progress is not None and total > 0:
                                 progress(min(downloaded / total, 0.99), label)
                 # A clean early close ends the loop with no error: http.client
@@ -373,6 +407,9 @@ def _download_resumable(
                 return
             except DownloadCancelled:
                 raise  # a cancel is never retried — surface it immediately
+            except _TooLarge as exc:
+                dest.unlink(missing_ok=True)
+                raise ReleaseAssetError(f"The download was refused: the server {exc}.") from exc
             except urllib.error.HTTPError as exc:
                 if exc.code == 416 and have:
                     # Range Not Satisfiable: the kept partial is as long as the
@@ -385,7 +422,16 @@ def _download_resumable(
                         return
                     dest.unlink(missing_ok=True)  # not the same file: start over
                 last_error = exc
-                _wait(min(2**attempt, 8), should_cancel)
+                if exc.code != 416 and not is_transient(exc):
+                    break  # 404/403/...: a retry cannot fix it; try the next mirror
+                delay: float = min(2**attempt, 8)
+                if exc.code == 429:
+                    asked = _retry_after(exc.headers)
+                    if asked is not None:
+                        if asked > _MAX_RETRY_AFTER:
+                            break
+                        delay = max(delay, asked)
+                _wait(delay, should_cancel)
             except OSError as exc:
                 if exc.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", -1)):
                     # A full disk comes back the same on every try, and the
@@ -451,8 +497,13 @@ def fetch_component(
         if progress is not None:
             progress(0.99, "Installing...")
         extract = tmp / "extract"
-        with zipfile.ZipFile(archive) as zf:
-            zf.extractall(extract)
+        from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+        try:
+            with zipfile.ZipFile(archive) as zf:
+                safe_extract_zip(zf, extract)
+        except UnsafeArchiveError as exc:
+            raise ReleaseAssetError(f"{asset.filename} was refused: {exc}") from exc
 
         source_dir = extract
         if asset.expect_member:
@@ -462,7 +513,10 @@ def fetch_component(
             source_dir = hits[0].parent
 
         target.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source_dir, target, dirs_exist_ok=True)
+        try:
+            _install_tree(source_dir, target)
+        except ComponentInstallError as exc:
+            raise ReleaseAssetError(str(exc)) from exc
         if progress is not None:
             progress(1.0, "Done.")
         return target

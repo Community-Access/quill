@@ -71,6 +71,9 @@ class CoalescingBrailleWriter:
         self._schedule = schedule
         self._pending: str = ""
         self._timer: Any = None
+        #: True while a sticky ERROR owns the display: routine text arriving in
+        #: its window is dropped rather than queued to overwrite it.
+        self._held = False
 
     def _default_schedule(self, delay_ms: int, fn: Any) -> Any:
         import wx
@@ -89,15 +92,31 @@ class CoalescingBrailleWriter:
     def __call__(self, text: str) -> str:
         timer = self._timer
         if timer is not None and bool(getattr(timer, "IsRunning", lambda: False)()):
-            self._pending = text
+            if not self._held:
+                self._pending = text
             return ""
+        return self.write_now(text)
+
+    def write_now(self, text: str, *, hold: bool = False) -> str:
+        """Write *text* immediately, discarding anything queued behind the window.
+
+        For WARNING and ERROR: stale routine text pended in the same burst must
+        never be flushed over them. ``hold=True`` (a sticky ERROR) also drops
+        routine text that arrives before the window closes.
+        """
+        self._pending = ""
+        self._held = hold
         result = str(self._write(text) or "")
         self._arm()
         return result
 
+    def hold(self, text: str) -> str:
+        return self.write_now(text, hold=True)
+
     def _flush(self) -> None:
         text = self._pending
         self._pending = ""
+        self._held = False
         if text:
             # Errors are logged by the bridge itself; a deferred write has no
             # caller left to hand them to.
@@ -214,12 +233,14 @@ def build_announcement_service(host: Any) -> AnnouncementService:
 
     engine = getattr(host, "_announcement_engine", None)
     if engine is not None:
-        _install_speech_and_braille(service, engine, settings)
+        _install_speech_and_braille(service, engine, settings, host)
     _install_optional(service, host)
     return service
 
 
-def _install_speech_and_braille(service: AnnouncementService, engine: Any, settings: Any) -> None:
+def _install_speech_and_braille(
+    service: AnnouncementService, engine: Any, settings: Any, host: Any = None
+) -> None:
     """Speech through the engine, braille through the engine's own dispatch."""
     # The engine keeps owning backend selection, the no-double-talk rule and the
     # Prism context lifetime; this is an adapter, not a replacement.
@@ -238,15 +259,24 @@ def _install_speech_and_braille(service: AnnouncementService, engine: Any, setti
     set_enabled = getattr(engine, "set_braille_enabled", None)
     if callable(set_enabled):
         set_enabled(False)
-    sticky = bool(getattr(settings, "announcement_braille_sticky_errors", True))
-    # Normal messages go through the burst coalescer; the sticky-error hold
-    # path keeps the raw writer so an ERROR is never delayed or conflated.
+    coalescer = CoalescingBrailleWriter(braille)
+
+    def _hold(text: str) -> str:
+        # Decided per delivery, so toggling the setting applies without a restart.
+        live = getattr(host, "settings", settings) if host is not None else settings
+        if bool(getattr(live, "announcement_braille_sticky_errors", True)):
+            return coalescer.hold(text)
+        return coalescer.write_now(text)
+
+    # Normal messages go through the burst coalescer; WARNING and ERROR write
+    # through it at once, so neither is delayed, conflated or overwritten.
     service.add_sink(
         BrailleSink(
-            CoalescingBrailleWriter(braille),
+            coalescer,
             supports_braille=getattr(engine, "braille_supported", None),
             backend_name=lambda: str(getattr(engine.state(), "backend_name", "")),
-            hold=braille if sticky else None,
+            hold=_hold,
+            immediate=coalescer.write_now,
         )
     )
 
@@ -283,9 +313,12 @@ def _install_optional(service: AnnouncementService, host: Any) -> None:
 
 
 def _sound_player(host: Any) -> Any | None:
-    """The host's earcon player, or None when this app has no sound."""
-    if not bool(getattr(getattr(host, "settings", None), "announcement_sounds_in_apps", True)):
-        return None
+    """The host's earcon player, or None when this app has no sound stack.
+
+    Whether sounds are *wanted* is the policy's call (``sound_enabled``,
+    refreshed with the settings), never a reason to leave the sink out: a sink
+    skipped at build time could not be switched on without a restart.
+    """
     try:
         from quill.ui.sound_manager import post_sound
     except Exception:  # noqa: BLE001 - a missing sound stack is not an error
@@ -295,9 +328,10 @@ def _sound_player(host: Any) -> Any | None:
 
 def _sound_enabled_check(host: Any) -> Any:
     """Honour settings.sound_events_disabled without the sink knowing it exists."""
-    settings = getattr(host, "settings", None)
 
     def _enabled(event: str) -> bool:
+        # Read at call time: Preferences replaces the settings object.
+        settings = getattr(host, "settings", None)
         raw = str(getattr(settings, "sound_events_disabled", "") or "")
         disabled = {item.strip() for item in raw.split(",") if item.strip()}
         return event not in disabled
@@ -329,7 +363,7 @@ def _transcript_writer() -> Any:
 
     def _write(text: str) -> None:
         try:
-            from quill.platform.sr_announce import announce as capture
+            from quill.platform.sr_announce import capture
         except Exception:  # noqa: BLE001 - capture is best-effort
             return
         capture(text)

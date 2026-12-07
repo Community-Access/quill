@@ -19,19 +19,22 @@ def insert_markdown_image(win: Any, target: str, selected: str) -> None:
     was selected; left empty, the image goes in with empty alt text (the
     decorative-image form) and the announcement says how to get a draft.
     """
-    alt = (
-        ask_text(
-            win,
-            title="Insert Image",
-            label="&Alt text:",
-            help_text=(
-                "What the picture shows and why it is there, in a short "
-                "sentence. Leave it empty only for a decorative image."
-            ),
-            value=selected,
-        )
-        or ""
-    ).strip()
+    answer = ask_text(
+        win,
+        title="Insert Image",
+        label="&Alt text:",
+        help_text=(
+            "What the picture shows and why it is there, in a short "
+            "sentence. Leave it empty only for a decorative image."
+        ),
+        value=selected,
+    )
+    if answer is None:
+        # Escape or Cancel backs out of the whole insertion (#3152); only an
+        # empty box the person confirmed means "decorative".
+        win.control.SetFocus()
+        return
+    alt = answer.strip()
     markup = f"![{alt}]({target or 'https://example.com/image.png'})"
     win._apply_insertion(InsertionResult(markup, len(markup)))
     if alt:

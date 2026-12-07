@@ -57,6 +57,7 @@ class SpeechSink(BaseSink):
         if error:
             self.note_error(str(error))
             raise RuntimeError(error)
+        self.clear_error()
 
     def can_deliver(self) -> bool:
         """Whether speech can be reached; never inferred from a state ``deliver`` sets."""
@@ -100,10 +101,15 @@ class BrailleSink(BaseSink):
         *,
         supports_braille: Callable[[], bool] | None = None,
         backend_name: Callable[[], str] | None = None,
-        hold: Callable[[str], None] | None = None,
+        hold: Callable[[str], str | None] | None = None,
+        immediate: Callable[[str], str | None] | None = None,
     ) -> None:
         super().__init__()
         self._braille = braille
+        #: Writes now, ahead of any burst coalescing, for WARNING (and for ERROR
+        #: when nothing holds): urgent text must not wait behind, or be replaced
+        #: by, a routine message that arrived in the same window.
+        self._immediate = immediate
         self._supports = supports_braille
         self._backend_name = backend_name
         #: Optional "keep this on the display" hook for ERROR; bridges that
@@ -115,12 +121,20 @@ class BrailleSink(BaseSink):
         if not text.strip():
             return
         if announcement.severity is Severity.ERROR and self._hold is not None:
-            self._hold(text)
-            return
-        error = self._braille(text)
+            writer = self._hold
+        elif announcement.severity in (Severity.WARNING, Severity.ERROR) and (
+            self._immediate is not None
+        ):
+            writer = self._immediate
+        else:
+            writer = self._braille
+        # The hold hook's result is checked like any other write: a failed hold
+        # reported as delivered would tell the Self-Test the error reached the display.
+        error = writer(text)
         if error:
             self.note_error(str(error))
             raise RuntimeError(error)
+        self.clear_error()
 
     def can_deliver(self) -> bool:
         """No display connected means nothing to write to (#1297)."""

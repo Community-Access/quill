@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from quill.core.menu_text import escape_mnemonic
 from quill.core.paths import app_data_dir
 from quill.core.sound_events import SoundEvent
 from quill.ui.main_frame_radio_callbacks import RadioCallbacksMixin
@@ -1177,7 +1178,16 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         """Play Random Station and Play Random Favorite, after Play Last Station."""
         from quill.apps.radio_random_menu import build_random_items
 
-        self._keep_menu_ids(*build_random_items(self, menu, self._wx))
+        refs = build_random_items(self, menu, self._wx)
+        # The editor's MainFrame is not an AppShell, so it has no
+        # _keep_menu_ids: calling it crashed QUILL at startup on a fresh
+        # profile with Radio on. Pin the id refs on the frame either way.
+        keep = getattr(self, "_keep_menu_ids", None)
+        if callable(keep):
+            keep(*refs)
+        else:
+            pinned = self.__dict__.setdefault("_radio_menu_id_refs", [])
+            pinned.extend(refs)
 
     def _append_radio_recent_submenu(self, menu: object) -> None:
         """A Recently Played submenu: the last stations, newest first.
@@ -1224,6 +1234,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
             item_id = wx.NewIdRef()
             favorite = self._radio_favorites.find(station.station_uuid or station.stream_url)
             label = favorite.display_label if favorite is not None else station.display_name
+            label = escape_mnemonic(label)
             if position <= 9:
                 label = f"{label}\tAlt+Shift+{position}"
             sub.Append(item_id, label)
@@ -1431,9 +1442,6 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         # same thing. The shared builder now carries the whole transport, so
         # the tray and the status bar offer exactly the same pair.
         self._build_radio_status_bar_menu(menu)
-        # Reach the sibling apps without leaving the tray.
-        menu.AppendSeparator()
-        self._append_sibling_app_tray_items(menu, exclude="radio")
 
     # -- commands ---------------------------------------------------------
 

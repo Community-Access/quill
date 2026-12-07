@@ -364,3 +364,26 @@ def test_buffering_progress_is_clamped() -> None:
             return 7.5
 
     assert engine_buffering_progress(_Nonsense()) == 1.0
+
+
+class _PropertyEngine:
+    """The Windows Media engine: ``audio_device`` is a property, not a method."""
+
+    def __init__(self, refuses: str = "") -> None:
+        self._refuses = refuses
+        self._device = ""
+
+    def set_audio_device(self, name: str) -> None:
+        if name != self._refuses:
+            self._device = name
+
+    @property
+    def audio_device(self) -> str:
+        return self._device
+
+
+def test_a_property_style_engine_that_refuses_a_device_reports_failure() -> None:
+    assert (
+        set_engine_output_device(_PropertyEngine(refuses="wasapi/{gone}"), "wasapi/{gone}") is False
+    )
+    assert set_engine_output_device(_PropertyEngine(), "wasapi/{aaa}") is True

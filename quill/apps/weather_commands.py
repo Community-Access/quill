@@ -81,10 +81,19 @@ def register_weather_commands(host: Any) -> None:
     # which is the same condition their menu items are built under.
     if getattr(host, "listen_local_noaa_radio", None) is None:
         return
+    if not host._weather_area_enabled("noaa_radio"):
+        return  # Customize Features turned NOAA Weather Radio off: no palette rows either
+    # Quill Weather has no radio engine, so it finds the station and cannot play it:
+    # its row says "Find", where Radio and QUILL, which play it, say "Listen".
+    listen_title = (
+        "Weather: Listen to your Local NOAA Weather Radio"
+        if getattr(host, "_NOAA_CAN_PLAY", True)
+        else "Weather: Find your Local NOAA Weather Radio Station"
+    )
     for command_id, title, handler in (
         (
             "weather.noaa_listen",
-            "Weather: Listen to your Local NOAA Weather Radio",
+            listen_title,
             host.listen_local_noaa_radio,
         ),
         (

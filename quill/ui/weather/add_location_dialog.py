@@ -43,6 +43,7 @@ class AddLocationDialog:
         self._announce = announce_cb or (lambda _m: None)
         self._added = False
         self._results: list[geocoding.GeocodeResult] = []
+        self._search_request = 0
 
         self.dialog = wx.Dialog(
             parent, title="Add Weather Location", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -68,16 +69,19 @@ class AddLocationDialog:
         self._query.SetHelpText(
             "The place to look up. Any of these forms works: a ZIP code "
             "(56301), a city (Saint Cloud MN), a county, or a street "
-            "address. A bare latitude,longitude pair (45.56,-94.16) is used "
+            "address, or a forecast zone code (MDZ013). A bare "
+            "latitude,longitude pair (45.56,-94.16) is used "
             "exactly as typed, with no search. Enter searches; clearing the "
             "field clears the results."
         )
         search_row.Add(self._query, 1, wx.EXPAND | wx.RIGHT, 6)
         self._search_btn = wx.Button(self.dialog, label="&Search")
         self._search_btn.SetHelpText(
-            "Look the typed place up in the free OpenStreetMap US search "
-            "and fill the results list with the matching places. The search "
-            "runs in the background; the status line below reports progress."
+            "Look the typed place up with the free OpenStreetMap search, "
+            "anywhere in the world, and fill the results list with the "
+            "matching places. Five-digit US ZIPs use a second keyless postal "
+            "service when OpenStreetMap is empty, times out or fails. The "
+            "search runs in the background; the status line below reports progress."
         )
         search_row.Add(self._search_btn, 0)
         root.Add(search_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -162,7 +166,10 @@ class AddLocationDialog:
 
     def _reset_results(self) -> None:
         """Emptying the search field empties the results list (search_reset.py)."""
+        self._search_request += 1  # a late answer for the cleared query must not refill it
+        self._search_btn.Enable(True)
         if not self._results:
+            self._status.SetLabel("")
             return
         self._results = []
         self._results_list.Set([])
@@ -175,6 +182,8 @@ class AddLocationDialog:
             self._announce("Type a ZIP code, city, county, or address to search.")
             self._query.SetFocus()
             return
+        self._search_request += 1
+        request = self._search_request
         self._search_btn.Enable(False)
         self._status.SetLabel(f"Searching for {query}...")
         self._announce(f"Searching for {query}.")
@@ -186,11 +195,19 @@ class AddLocationDialog:
                 return exc
 
         def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._searched, query, result)
+            self._wx.CallAfter(self._searched, request, query, result)
 
-        self._task_manager.submit("weather-search", _work, on_success=_ok, on_failure=None)
+        def _failed(_op: str, error: BaseException) -> None:
+            self._wx.CallAfter(self._searched, request, query, error)
 
-    def _searched(self, query: str, result: object) -> None:
+        try:
+            self._task_manager.submit("weather-search", _work, on_success=_ok, on_failure=_failed)
+        except RuntimeError as error:
+            self._searched(request, query, error)
+
+    def _searched(self, request: int, query: str, result: object) -> None:
+        if request != self._search_request:
+            return
         self._search_btn.Enable(True)
         if isinstance(result, geocoding.WeatherGeocodeError):
             self._results = []
@@ -199,7 +216,23 @@ class AddLocationDialog:
             self._status.SetLabel(str(result))
             self._announce(str(result))
             return
-        results = result if isinstance(result, list) else []
+        if isinstance(result, BaseException):
+            self._results = []
+            self._results_list.Set([])
+            self._add_btn.Enable(False)
+            message = f"Could not finish searching for '{query}'. Try again."
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
+        if not isinstance(result, list):
+            self._results = []
+            self._results_list.Set([])
+            self._add_btn.Enable(False)
+            message = f"Could not read the search results for '{query}'. Try again."
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
+        results = result
         self._results = results
         self._results_list.Set([r.display_name for r in results])
         self._add_btn.Enable(bool(results))
@@ -257,7 +290,12 @@ class AddLocationDialog:
         if self._store.contains_point(result.latitude, result.longitude):
             self._announce(f"{result.display_name} is already saved; adding again.")
         self._store.add(location)
-        loc_store.save_locations(self._data_dir, self._store)
+        try:
+            loc_store.save_locations(self._data_dir, self._store)
+        except OSError as exc:  # a read-only or full data folder
+            self._store.remove(location.id)  # the list must match what is on disk
+            self._announce(f"Could not save {name}: {exc}. Nothing was added.")
+            return
         self._apply_wind_default(location)
         self._added = True
         self._announce(f"Added {name}.")

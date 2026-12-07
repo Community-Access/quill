@@ -98,36 +98,32 @@ def test_three_hosted_ai_commands_keep_quilllites_chord(handler: str) -> None:
 
 
 @pytest.mark.parametrize("handler", sorted(_MUST_DIVERGE))
-def test_the_two_that_diverge_say_why_and_stay_off_the_launcher_row(handler: str) -> None:
+def test_the_two_that_diverge_say_why(handler: str) -> None:
     """A divergence is allowed; an unexplained one is not (family rule 11).
 
-    And the thing it must not do is sit on a launcher key: a chord claimed twice
-    means one of the pair silently never fires, and nothing announces the loss.
+    The obstacle was QUILL's QuillVille launcher row, removed on 2026-12-01;
+    the reason still has to name it, because it is why the keys differ.
     """
-    from quill.core.app_keymaps import SIBLING_APP_ACCELERATORS
     from quill.core.keymap import DEFAULT_KEYMAP
     from quill.core.lite.parity import DIVERGENCES
 
     quill_chord = DEFAULT_KEYMAP[_PAIRS[handler]]
     assert quill_chord != _lite_chords()[handler], "no divergence to explain"
-    assert quill_chord not in SIBLING_APP_ACCELERATORS
     reason = DIVERGENCES.get(handler, "")
     assert reason, f"{handler} diverges with no row in lite/parity.py DIVERGENCES"
     assert "launcher" in reason, "the reason must name the actual obstacle"
 
 
-def test_quilllite_still_uses_the_launcher_row_for_those_two() -> None:
+def test_quilllite_keeps_its_own_keys_for_those_two() -> None:
     """The divergence is QUILL's, not QUILL Lite's: nothing moved over there.
 
     Worth pinning, because the tempting "fix" for a divergence is to change both
     sides -- which would take a key away from people already using it, to buy a
     symmetry only this test can see.
     """
-    from quill.core.app_keymaps import SIBLING_APP_ACCELERATORS
-
     lite = _lite_chords()
-    assert lite["cmd_ai_usage"] in SIBLING_APP_ACCELERATORS
-    assert lite["cmd_ai_sign_in"] in SIBLING_APP_ACCELERATORS
+    assert lite["cmd_ai_usage"] == "Ctrl+Alt+Shift+F9"
+    assert lite["cmd_ai_sign_in"] == "Ctrl+Alt+Shift+F10"
 
 
 # --------------------------------------------------------------------------- #

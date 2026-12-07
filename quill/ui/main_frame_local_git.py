@@ -22,6 +22,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from quill.ui.local_git_staging import run_change
+
 
 class LocalGitMixin:
     """Adds local git accessibility commands to ``MainFrame``."""
@@ -126,33 +128,27 @@ class LocalGitMixin:
                 working_text = ""
             return head_text, working_text
 
-        UncommittedChangesDialog(
+        shown: list[Any] = []
+        dialog = UncommittedChangesDialog(
             self.frame,
             list(status.changes),
             diff_provider=diff_provider,
-            on_stage=lambda path: self._local_git_stage(root, path),
-            on_unstage=lambda path: self._local_git_unstage(root, path),
-            on_stage_all=lambda: self._local_git_stage_all(root),
+            on_stage=lambda path: self._local_git_stage(root, path, shown[0]),
+            on_unstage=lambda path: self._local_git_unstage(root, path, shown[0]),
+            on_stage_all=lambda: self._local_git_stage_all(root, shown[0]),
             announce_cb=self._announce,
-        ).show()
+        )
+        shown.append(dialog)
+        dialog.show()
 
-    def _local_git_stage(self, root: str, path: str) -> None:
-        from quill.core.local_git import stage_file
+    def _local_git_stage(self, root: str, path: str, dialog: Any = None) -> None:
+        run_change(self, root, "stage", path, dialog)
 
-        stage_file(root, path, runner=self._local_git_runner())
-        self._set_status(f"Staged {path}")
+    def _local_git_unstage(self, root: str, path: str, dialog: Any = None) -> None:
+        run_change(self, root, "unstage", path, dialog)
 
-    def _local_git_unstage(self, root: str, path: str) -> None:
-        from quill.core.local_git import unstage_file
-
-        unstage_file(root, path, runner=self._local_git_runner())
-        self._set_status(f"Unstaged {path}")
-
-    def _local_git_stage_all(self, root: str) -> None:
-        from quill.core.local_git import stage_all
-
-        stage_all(root, runner=self._local_git_runner())
-        self._set_status("Staged all changes")
+    def _local_git_stage_all(self, root: str, dialog: Any = None) -> None:
+        run_change(self, root, "stage all", "", dialog)
 
     # ------------------------------------------------------------------
     # Branches

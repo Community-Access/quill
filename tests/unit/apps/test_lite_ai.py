@@ -178,11 +178,12 @@ def test_every_ai_command_refuses_when_the_area_is_off(lite_window, ai_frames, m
 # --------------------------------------------------------------------------- #
 
 
-def test_the_assistant_offers_sign_in_when_this_computer_is_not_connected(
+def test_the_assistant_offers_the_choice_when_this_computer_is_not_connected(
     lite_window, ai_frames, monkeypatch
 ):
     """Not a refusal. Somebody who presses the AI key wants AI, and the next
-    thing they need is the one window that gets them there."""
+    thing they need is the one window that gets them there: Choose Your AI on
+    the free row, not the free AI's own sign-in for an AI nobody picked."""
     win = lite_window("some text")
 
     from quill.ui.hosted_ai_commands import HostedAiMixin
@@ -198,8 +199,9 @@ def test_the_assistant_offers_sign_in_when_this_computer_is_not_connected(
     (lambda w: w.cmd_ai_assistant())(win)
 
     assert ai_frames["AiPadFrame"].last is None
-    assert ai_frames["AiSignInFrame"].last is not None
-    assert any("not connected" in said for said in win.announcements)
+    assert ai_frames["AiSignInFrame"].last is None
+    assert ai_frames["ChooseAiFrame"].last["kwargs"]["select"] == "free"
+    assert win.announcements[-1] == "Choose which AI to use. Your choice is remembered."
 
 
 def test_usage_opens_when_signed_out_without_asking_the_free_service(

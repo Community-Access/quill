@@ -12,7 +12,12 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.core.ai.field_apply import ApplySession, FieldSuggestion
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
+from quill.ui.dialog_contract import (
+    apply_listbox_activation,
+    apply_modal_ids,
+    set_accessible_name,
+    show_modal_dialog,
+)
 from quill.ui.dpi import dip_size
 
 
@@ -87,6 +92,9 @@ class FieldApplyDialog:
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
 
         self.rows.Bind(wx.EVT_LISTBOX, lambda _e: self._show_current())
+        # The list's name promises "Enter to accept and move on"; without this
+        # Enter reached the default button and closed the review (#3689).
+        apply_listbox_activation(self.rows, lambda _e: self._accept(advance=True))
         self.accept_next_btn.Bind(wx.EVT_BUTTON, lambda _e: self._accept(advance=True))
         self.accept_btn.Bind(wx.EVT_BUTTON, lambda _e: self._accept(advance=False))
         self.skip_btn.Bind(wx.EVT_BUTTON, lambda _e: self._skip())

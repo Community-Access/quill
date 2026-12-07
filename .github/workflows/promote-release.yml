@@ -132,7 +132,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add docs/site/updates/v2 docs/release/promotions.log
+          git add docs/site/updates/v2
+          git add -f docs/release/promotions.log
           git commit -m "release: $APP $VERSION to Beta"
           git push origin "$BRANCH"
           gh pr create --head "$BRANCH" --title "Promote $APP $VERSION to Beta" \
@@ -172,7 +173,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add docs/site/updates/v2 docs/release/promotions.log
+          git add docs/site/updates/v2
+          git add -f docs/release/promotions.log
           git commit -m "release: $APP $VERSION to Stable"
           git push origin "$BRANCH"
           gh pr create --head "$BRANCH" --title "Promote $APP $VERSION to Stable" \

@@ -292,3 +292,32 @@ def test_severity_survives_the_whole_trip() -> None:
     service.announce(error("Disk full"))
 
     assert seen == [Severity.ERROR]
+
+
+def test_a_recovered_channel_stops_reporting_its_old_failure() -> None:
+    """#3267: last_error describes the channel now, not the worst day it ever had."""
+    reply = ["Prism announcement failed: boom"]
+    sink = SpeechSink(lambda _t, _f: reply[0])
+    try:
+        sink.deliver(routine("one"))
+    except RuntimeError:
+        pass
+    assert "boom" in sink.probe().last_error
+
+    reply[0] = ""
+    sink.deliver(routine("two"))
+    assert sink.probe().last_error == ""
+
+
+def test_a_recovered_braille_display_clears_its_old_failure() -> None:
+    reply = ["display unplugged"]
+    sink = BrailleSink(lambda _t: reply[0])
+    try:
+        sink.deliver(routine("one"))
+    except RuntimeError:
+        pass
+    assert "unplugged" in sink.probe().last_error
+
+    reply[0] = ""
+    sink.deliver(routine("two"))
+    assert sink.probe().last_error == ""

@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from quill.core.safe_paths import safe_filename
 from quill.core.storage import read_json, write_json_atomic
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import kind_route, raw_text, rendered
@@ -252,7 +253,9 @@ def _save_files(rows: Sequence[Mapping[str, Any]], folder: Path, fetch: Any) -> 
         try:
             data = fetch(url)
             folder.mkdir(parents=True, exist_ok=True)
-            (folder / f"{int(raw.get('id', 0) or 0)}-{name}").write_bytes(data)
+            # The URL's last part is untrusted: a backslash or device name must not
+            # walk out of the media folder (#3344).
+            (folder / safe_filename(f"{int(raw.get('id', 0) or 0)}-{name}")).write_bytes(data)
         except Exception as exc:  # noqa: BLE001 - one file must not stop the snapshot
             failed.append(f"{url}: {exc}")
     return failed

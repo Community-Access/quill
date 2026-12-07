@@ -25,6 +25,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from quill.core.menu_text import escape_mnemonic
+
 __all__ = ["WorkbenchCommandsMixin", "bound_keys"]
 
 #: The verbs the frame does itself, whatever the provider.
@@ -173,7 +175,7 @@ class WorkbenchCommandsMixin:
                 empty.Enable(False)
                 continue
             for index, (label, action) in enumerate(entries[:9], start=1):
-                item = sub.Append(wx.ID_ANY, f"&{index} {label}")
+                item = sub.Append(wx.ID_ANY, f"&{index} {escape_mnemonic(label)}")
                 self.frame.Bind(wx.EVT_MENU, lambda _e, a=action: a(), item)
 
     def hear_greyed(self, menu: Any) -> None:

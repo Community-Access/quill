@@ -116,27 +116,6 @@ version, Quick Insert was Ctrl+Alt+Shift+K and Expand Word was Ctrl+Alt+Shift+X
 from anywhere; QuillVille apps use both for their own commands, so they are off
 now, and Inkwell tells you once after you update.
 
-### Opening the other QuillVille apps
-
-The **QuillVille** menu (Alt+Q) in Inkwell's window opens the other released
-apps in the family. Each row has its own letter, so Alt+Q and then one letter
-opens an app with nothing held down:
-
-- **Open QUILL**: Alt+Q, then Q (or Ctrl+Alt+Shift+F7)
-- **Open Quill Radio**: Alt+Q, then R (or Ctrl+Alt+Shift+F8)
-- **Open Quill Weather**: Alt+Q, then W (or Ctrl+Alt+Shift+F9)
-- **Open Quill Converter**: Alt+Q, then V (or Ctrl+Alt+Shift+F10)
-- **Open QUILL Transcribe**: Alt+Q, then T (or Ctrl+Alt+Shift+F11). QUILL
-  Transcribe, new in November 2026, types what you say into any
-  program; section 20 explains how it and Dictate Anywhere share the work.
-
-The tray icon's menu has a shorter list: **Open QUILL**, **Open Quill Radio**,
-**Open Quill Weather** and **Open QUILL Transcribe**. For example, with
-Inkwell's window closed to the tray, right-click its icon (or press the
-Applications key on it) and choose Open QUILL Transcribe. If an app is not on
-your computer yet, Inkwell offers to download it, and nothing is downloaded
-until you say yes.
-
 ## 4. Creating abbreviations
 
 **Abbreviations > Manage Abbreviations...** (Ctrl+M) is the full list: search it,
@@ -267,11 +246,10 @@ Inkwell's window also has a **Quick Insert...** button, beside **Manage
 Abbreviations...** (Alt+M). Its letter is N: press Alt+N to open Quick Insert
 from the window. When a button and a menu share a letter, Windows presses the
 button, so the button has moved twice to keep out of a menu's way: until
-2026-10-17 it was Alt+Q, which is the **QuillVille** menu, and until
+2026-10-17 it was Alt+Q, which was then the **QuillVille** menu, and until
 2026-11-01 it was Alt+I, which is now the **AI** menu. For example, in
 Inkwell's window press Alt+N, type "sig", and press Enter to type your
-signature into the program you were in; or press Alt+Q, then R, to open Quill
-Radio.
+signature into the program you were in.
 
 **Expand the word I just typed** -- the key you chose in **File > Expand Word
 Key...** from anywhere, or **Ctrl+Alt+E** in the Abbreviations menu -- expands the word before the cursor without waiting for a
@@ -747,9 +725,7 @@ to QUILL Transcribe, and it does the dictating; Inkwell's status line says so.
 When QUILL Transcribe is not running, Inkwell dictates as described here. If
 QUILL or QUILL Lite's **Dictate in Other Programs...** finds QUILL Transcribe
 running, it hands your settings to QUILL Transcribe instead of Inkwell.
-QUILL Transcribe is new in November 2026. To open it from Inkwell,
-press Alt+Q, then T, or Ctrl+Alt+Shift+F11 (see "Opening the other QuillVille
-apps" in section 3).
+QUILL Transcribe is new in November 2026. Open it from the Start menu.
 
 **Safe Mode.** With Safe Mode on, Dictate Anywhere is off.
 
@@ -800,8 +776,7 @@ because Inkwell looks for the speech part only beside itself.
 1. **Use Windows speech recognition.** Press Ctrl+Alt+D, choose **Windows
    speech recognition** in the **Speech engine** list, and press OK. Remember
    to say the punctuation.
-2. **Install QUILL Transcribe** (new in November 2026; Alt+Q, then T
-   offers to download it). Its installer carries the built-in models and the
+2. **Install QUILL Transcribe** (new in November 2026). Its installer carries the built-in models and the
    speech part. While QUILL Transcribe is running, it does the dictating
    whenever you press your Dictate Anywhere key, with its own model, so you
    get Moonshine, Whisper, downloaded models, OpenAI or a provider, whichever
@@ -847,8 +822,8 @@ Mode refuses them, as it refuses all of Dictate Anywhere.
    Speech engine list, and presses OK.
 2. In Outlook, Alex presses the Dictate Anywhere key and says "thanks for the
    notes period". "Thanks for the notes." is typed.
-3. Alex wants punctuation without saying it, so presses Alt+Q, then T, to
-   download QUILL Transcribe, and checks **Start QUILL Transcribe when I sign
+3. Alex wants punctuation without saying it, so installs QUILL Transcribe
+   and checks **Start QUILL Transcribe when I sign
    in to Windows** in its setup.
 4. Back in Outlook, the same Dictate Anywhere key now reaches QUILL
    Transcribe, which dictates with the built-in Moonshine and punctuates for

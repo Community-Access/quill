@@ -65,7 +65,7 @@
       "app": "weather",
       "app_name": "Quill Weather",
       "path": "weather.json",
-      "sequence": 1
+      "sequence": 6
     }
   ]
 }

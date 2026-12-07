@@ -44,7 +44,7 @@ def test_get_me_parses_profile_and_sends_bearer() -> None:
     assert me["product"] == "premium"
     # Token in the Authorization header, never in the URL.
     request = opener.calls[0]  # type: ignore[attr-defined]
-    assert request.headers.get("Authorization") == "Bearer access-1"
+    assert request.get_header("Authorization") == "Bearer access-1"
     assert "access-1" not in request.full_url
 
 
@@ -129,7 +129,7 @@ def test_lazy_refresh_before_expired_request() -> None:
             assert b"grant_type=refresh_token" in (request.data or b"")
             return 200, b'{"access_token":"fresh","expires_in":3600,"scope":"streaming"}'
         # The API call must carry the freshly minted token.
-        assert request.headers.get("Authorization") == "Bearer fresh"
+        assert request.get_header("Authorization") == "Bearer fresh"
         return 200, b'{"id":"u1"}'
 
     client = SpotifyClient(

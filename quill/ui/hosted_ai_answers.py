@@ -193,7 +193,7 @@ class AiAnswersMixin:
         if callable(app_ask):  # Quill Radio's and QUILL Cast's Ask (hosted_ai_app_ask)
             app_ask()
             return
-        if not self._ai_ready() or not self._ai_capable("text"):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return
         from quill.ui.hosted_ai_chat import open_for
 
@@ -227,7 +227,7 @@ class AiAnswersMixin:
 
     def cmd_ai_prompt_library(self) -> None:
         """Choose a saved prompt and run it on the selection, on the free AI."""
-        if not self._ai_ready() or not self._ai_capable("text"):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return
         service = self._ai_service()
         if not self._ai_direct() and not service.signed_in:

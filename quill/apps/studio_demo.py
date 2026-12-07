@@ -468,7 +468,13 @@ class StudioDemoMixin(
         shown = demo is not None and demo.plan.show_status_window
         visible = getattr(self, "_demo_status", None) if shown else None
         windows = [w for w in wx.GetTopLevelWindows() if w and w is not visible]
-        exclude_from_capture([int(w.GetHandle()) for w in windows], exclude)
+        failed = exclude_from_capture([int(w.GetHandle()) for w in windows], exclude)
+        if failed and exclude:
+            count = len(failed)
+            self._announce(
+                f"{count} Studio window{'s' if count != 1 else ''} could not be hidden from "
+                "the recording and may appear in it."
+            )
 
     def _open_demo_status(self) -> None:
         from quill.ui.studio_demo_status import RecordingStatusFrame

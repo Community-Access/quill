@@ -206,6 +206,11 @@ def show_find_results(
     tree = host._tree
     if not anchor.IsOk():
         return
+    previous = getattr(host, "_find_return_node", None)
+    if previous is not None and previous != anchor and previous.IsOk():
+        # A second folder searched with Find: the first would keep its stale
+        # results, marked loaded, for the rest of the session.
+        _reset_folder(host, previous)
     host._find_return_node = anchor
     host._find_active = True
     tree.DeleteChildren(anchor)
@@ -242,6 +247,17 @@ def show_find_results(
         tree.SetFocus()
 
 
+def _reset_folder(host: Any, node: Any) -> None:
+    """Drop a folder's result leaves and return it to its unexpanded state, so
+    re-opening it browses normally again."""
+    data = host._node_data(node)
+    if host._is_folder_data(data) and data is not None:
+        data["loaded"] = False
+        host._tree.DeleteChildren(node)
+        host._tree.SetItemData(host._tree.AppendItem(node, "Loading..."), dict(host._placeholder()))
+        host._tree.Collapse(node)
+
+
 def clear_find(host: Any) -> None:
     # ChangeValue, not SetValue: this also runs from the empty-query reset
     # (typing then erasing the field), and SetValue would fire EVT_TEXT back
@@ -262,14 +278,7 @@ def clear_find(host: Any) -> None:
     host._find_active = False
     if node is None or not node.IsOk():
         return
-    data = host._node_data(node)
-    if host._is_folder_data(data) and data is not None:
-        # Drop the result leaves and reset the folder to its unexpanded state,
-        # so re-opening it browses normally again.
-        data["loaded"] = False
-        host._tree.DeleteChildren(node)
-        host._tree.SetItemData(host._tree.AppendItem(node, "Loading..."), dict(host._placeholder()))
-        host._tree.Collapse(node)
+    _reset_folder(host, node)
     # The cursor goes back on the folder you searched from -- its result rows
     # have just been deleted, so it has to land somewhere real. Focus is left
     # exactly where it was: clearing is a refresh, not a destination, and

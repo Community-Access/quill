@@ -68,6 +68,7 @@ from quill.core.radio.station_playlist_parsers import (
     parse_time,
     parse_triton,
 )
+from quill.core.safe_redirect import no_downgrade_urlopen
 
 __all__ = [
     "PROVIDER_AZURACAST",
@@ -323,7 +324,7 @@ def _fetch(url: str) -> str | None:
         },
     )
     try:
-        with urllib.request.urlopen(
+        with no_downgrade_urlopen(
             request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
         ) as resp:
             data: bytes = resp.read(_MAX_BYTES + 1)

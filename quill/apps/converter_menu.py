@@ -122,6 +122,9 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
 
     convert_menu = wx.Menu()
     host._convert_item = add(convert_menu, "&Convert Now\tCtrl+Enter", host.convert_or_stop)
+    from quill.apps.converter_picture import preview_picture
+
+    add(convert_menu, "Compare Converted &Picture...\tCtrl+Alt+P", lambda: preview_picture(host))
     add(convert_menu, "Pre&view with Your Settings\tCtrl+P", lambda: host.preview(original=False))
     add(convert_menu, "Preview &Original\tCtrl+Shift+P", lambda: host.preview(original=True))
     convert_menu.AppendSeparator()
@@ -151,15 +154,6 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     # Ask, Which AI, Choose Your AI, Will This Play on My Device? and the
     # accounts (codex.md Phase 3). A&I, not &AI: Alt+A is the Add Files button.
     host._append_app_ai_menu(bar, "A&I")
-
-    from quill.ui.quillville_menu import build_quillville_menu
-
-    bar.Append(
-        build_quillville_menu(
-            wx, host.frame, host._launch_sibling, exclude="converter", retain=host._keep_menu_ids
-        ),
-        "Q&uillVille",  # V is View; the window's own controls avoid every menu letter
-    )
 
     help_menu = wx.Menu()
     add(help_menu, "&Help for This Window\tF1", host.show_context_help)

@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.menu_text import unique_access_keys
+
 __all__ = [
     "episode_row_menu",
     "place_menu",
@@ -92,7 +94,10 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     rows.append(("Move &Up\tAlt+Shift+Up", lambda: host._move_place(place_id, -1)))
     rows.append(("Move &Down\tAlt+Shift+Down", lambda: host._move_place(place_id, 1)))
     rows.append(("&Places...", host.open_places_chooser))
-    return rows
+    # Several rows share a letter on some places (Move &Up and Choose Col&umns,
+    # &Places and &Pause); the first keeps its key, a later one finds a free one.
+    labels = unique_access_keys([label for label, _run in rows])
+    return [(label, run) for label, (_old, run) in zip(labels, rows, strict=True)]
 
 
 def _open_columns(host: Any) -> None:

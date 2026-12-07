@@ -87,9 +87,9 @@ def app_name(app_key: str) -> str:
 #: portable zip (Jeff, 2026-10-16). It is the system-wide half of dictation, as
 #: Inkwell is of abbreviation expansion. Releasing it shows Edit > Dictate Here
 #: (Ctrl+F11) in public Quill Cast and Quill Radio builds (only QUILL Transcribe
-#: answers it, so ``dictate_here_ui`` hid it until now), and lists it on every
-#: QuillVille menu, the tray menus and the companion-install offer. It goes last
-#: in ``QUILLVILLE_APP_ORDER``, so no row anybody has learned changes key.
+#: answers it, so ``dictate_here_ui`` hid it until now), and lists it in the
+#: companion-install offer. (The QuillVille menu and the trays' "Open <app>"
+#: rows, which listed every released app, were removed on 2026-12-01.)
 RELEASED_APPS: frozenset[str] = frozenset(
     item.key for item in PRODUCTS if item.released and item.key in _APPS
 )
@@ -155,6 +155,29 @@ def build_launch_argv(app_key: str) -> list[str] | None:
     return [sys.executable, "-m", module]
 
 
+#: Variables this app's own launcher set for *this* process that must not reach
+#: a sibling. ``PYTHONFAULTHANDLER=1`` is set by the native launcher, which gives
+#: its child a log to write to; a sibling started from here is detached with no
+#: stderr at all, and with nowhere to write the interpreter refuses to start
+#: (exit 1, before any QUILL code). That is why Open Quill Radio from Quill
+#: Weather's tray (since removed) did nothing (2026-12-01). The ``QUILL_PRODUCT_*`` names are this
+#: app's identity, not the sibling's.
+_NOT_INHERITED: tuple[str, ...] = (
+    "PYTHONFAULTHANDLER",
+    "QUILL_PRODUCT_NAME",
+    "QUILL_PRODUCT_DISPLAY",
+    "QUILL_PRODUCT_VERSION",
+)
+
+
+def sibling_environment(base: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment a sibling app starts with: this one's, minus what was ours."""
+    env = dict(os.environ if base is None else base)
+    for name in _NOT_INHERITED:
+        env.pop(name, None)
+    return env
+
+
 def launch_app(app_key: str, *, extra_args: tuple[str, ...] = ()) -> bool:
     """Spawn sibling ``app_key`` detached (best-effort). True if a launch was
     started, False when it could not be (see :func:`build_launch_argv`). Never
@@ -173,7 +196,9 @@ def launch_app(app_key: str, *, extra_args: tuple[str, ...] = ()) -> bool:
             creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
                 subprocess, "CREATE_NEW_PROCESS_GROUP", 0
             )
-        subprocess.Popen(argv, close_fds=True, creationflags=creationflags)  # noqa: S603
+        subprocess.Popen(  # noqa: S603
+            argv, close_fds=True, creationflags=creationflags, env=sibling_environment()
+        )
         return True
     except Exception:  # noqa: BLE001 - a launch failure never disrupts the caller
         return False

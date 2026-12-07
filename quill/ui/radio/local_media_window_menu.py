@@ -308,6 +308,7 @@ def popup(
             continue
         if verb == "move":
             sub = popup(window, wx, list(MOVE_POPUP), run)
+            refs.extend(window._context_id_refs)
             menu.AppendSubMenu(sub, label)
             continue
         key = (keys or {}).get(verb, _row(verb)[1])
@@ -315,5 +316,7 @@ def popup(
         refs.append(item_id)
         menu.Append(item_id, f"{label}\t{key}" if key else label)
         menu.Bind(wx.EVT_MENU, lambda _e, v=verb: run(v), id=item_id)
-    window._context_id_refs = [*getattr(window, "_context_id_refs", []), *refs]
+    # Replace, never append (every right-click builds a fresh menu); the submenu's
+    # ids are carried in this menu's list because its own call has just set it.
+    window._context_id_refs = refs
     return menu

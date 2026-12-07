@@ -324,9 +324,10 @@ def test_a_scheduled_row_cannot_be_marked_and_says_why(recordings) -> None:
 def test_open_in_folder_while_marked_explains_the_marks(
     recordings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from quill.ui.radio import recordings_manager_dialog
 
-    monkeypatch.setattr(recordings_manager_dialog.subprocess, "Popen", lambda *_a, **_k: None)
+    monkeypatch.setattr(
+        "quill.stability.safe_subprocess.run_subprocess_safely", lambda *_a, **_k: None
+    )
     _select_row(recordings, 0)
     recordings._on_key(_key(PERIOD))
     _select_row(recordings, 1)

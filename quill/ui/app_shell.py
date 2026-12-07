@@ -380,7 +380,9 @@ class AppShellFrame(
         taskbar_icon = wx.adv.TaskBarIcon()
         icon = self._app_icon or wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
         taskbar_icon.SetIcon(icon, tooltip)
-        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda _e: self._restore_from_tray())
+        # One click restores (2026-12-01: only a double click did).
+        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_UP, lambda _e: self._on_tray_left_click())
+        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda _e: self._on_tray_left_click())
         taskbar_icon.Bind(
             wx.adv.EVT_TASKBAR_RIGHT_UP, lambda _e: self._on_tray_right_click(build_menu)
         )
@@ -505,29 +507,12 @@ class AppShellFrame(
             pass
 
     def _restore_from_tray(self) -> None:
-        self.frame.Show()
-        self.frame.Iconize(False)
-        self.frame.Raise()
+        from quill.ui.tray_restore import restore_window
 
-    def _append_sibling_app_tray_items(self, menu: wx.Menu, *, exclude: str) -> None:
-        """Add 'Open QUILL / Quill Radio / Quill Weather / QUILL Transcribe' items
-        (``quillville_menu.TRAY_APP_ORDER``, released apps only) so the sibling
-        apps are always one click apart -- each opens in its own window and tray.
-        ``exclude`` is this app's own key, which is left off the list."""
-        from quill.ui.quillville_menu import append_sibling_items
+        restore_window(self.frame, getattr(self, "_focus_initial_control", None))
 
-        append_sibling_items(
-            menu,
-            frame=menu,
-            exclude=exclude,
-            on_launch=self._launch_sibling,
-            retain=self._keep_menu_ids,
-        )
-
-    def _launch_sibling(self, key: str) -> None:
-        from quill.ui.companion_offer import try_open_or_offer
-
-        try_open_or_offer(self, key)
+    def _on_tray_left_click(self) -> None:
+        wx.CallAfter(self._restore_from_tray)  # after the shell's notification returns
 
     def _on_tray_right_click(self, build_menu: Callable[[wx.Menu], None]) -> None:
         """The tray menu: Show, whatever the app adds, and Exit.
@@ -1038,7 +1023,7 @@ class AppShellFrame(
             show_message_box=self._show_message_box,
             show_modal_dialog=self._show_modal_dialog,
             submit=self._task_manager.submit,
-            close_app=self.frame.Close,
+            close_app=self._exit_application,
         )
 
     def _apply_update_and_restart(self, release: object, target: Path) -> None:
@@ -1052,7 +1037,7 @@ class AppShellFrame(
             portable=self._running_portable_build(),
             announce=self._announce,
             show_message_box=self._show_message_box,
-            close_app=self.frame.Close,
+            close_app=self._exit_application,
         )
 
     # -- calling back into full QUILL ----------------------------------------

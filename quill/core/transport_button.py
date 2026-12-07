@@ -38,6 +38,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from quill.core.menu_text import escape_mnemonic
+
 __all__ = [
     "CAST_MNEMONICS",
     "LOADING",
@@ -110,11 +112,6 @@ class ButtonFace:
         """Always. A dimmed Play with nothing selected is a button that cannot
         say why; an enabled one says so when pressed (principle 11.2)."""
         return True
-
-
-def escape_mnemonic(text: str) -> str:
-    """Double every ampersand so a title cannot claim an access key."""
-    return text.replace("&", "&&")
 
 
 def _elide(text: str, room: int) -> str:

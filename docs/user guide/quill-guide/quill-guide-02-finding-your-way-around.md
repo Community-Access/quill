@@ -342,8 +342,8 @@ chapter, covers.
 ### The menu bar
 
 The menus run across the top of the window in the order you know from Windows
-and Office: File, Edit, View, Insert, Format, Navigate, Tools, AI, Window,
-QuillVille and Help. There used to be a Search menu as well. Its commands now
+and Office: File, Edit, View, Insert, Format, Navigate, Tools, AI, Window
+and Help. There used to be a Search menu as well. Its commands now
 live on the **Edit** menu: the folder searches as rows of Edit itself, and the
 rest under **Edit > Search Tools**.
 
@@ -527,52 +527,15 @@ Window lists your open documents and lets you move between them, open a new tab,
 close the others, or send QUILL to the system tray. It is covered later in this
 chapter, under Windows and tabs.
 
-### QuillVille
+### The other QuillVille apps
 
-QuillVille (`Alt+Q`) opens the other apps in the QUILL family. Each row has
-its own letter, so `Alt+Q` and then one letter opens an app with nothing held
-down, and each has a key of its own:
-
-- **Open Quill Radio** (`Ctrl+Alt+Shift+F7`)
-- **Open Quill Weather** (`Ctrl+Alt+Shift+F8`)
-- **Open Quill Converter** (`Ctrl+Alt+Shift+F9`), which changes audio and
-  video files from one format to another
-- **Open Quill Inkwell** (`Ctrl+Alt+Shift+F10`)
-
-The menu lists only the apps that have been released, and the keys are handed
-out in the order the menu lists them, starting at `Ctrl+Alt+Shift+F7`. Quill
-Cast and Audio Studio are not released yet, so they are not on this menu; when
-one is, it joins the list and the keys of the rows below it move down by one.
-The menu always shows each row's current key beside it, so press **Alt+Q** and
-listen rather than relying on memory. (Once Quill Cast is running, its own
-show-and-hide key, `Ctrl+Alt+Shift+F12`, brings it forward from any program.)
-
-- **Open Quill Radio** (`Alt+Q`, `R`, or `Ctrl+Alt+Shift+F7`)
-- **Open Quill Weather** (`Alt+Q`, `W`, or `Ctrl+Alt+Shift+F8`)
-- **Open Quill Converter** (`Alt+Q`, `V`, or `Ctrl+Alt+Shift+F9`), which
-  changes audio and video files from one format to another
-- **Open Quill Inkwell** (`Alt+Q`, `I`, or `Ctrl+Alt+Shift+F10`), which
-  expands your abbreviations in every program
-- **Open QUILL Transcribe** (`Alt+Q`, `T`, or `Ctrl+Alt+Shift+F11`), which
-  types what you say into any program. It is new in November 2026.
-
-For example, to start dictating into an email, press `Ctrl+Alt+Shift+F11`.
-QUILL Transcribe opens (or comes to the front if it is already running), and
-its own start and stop key, Alt+Shift+Backslash unless you changed it, then
-works in your email program. Inside QUILL you do not need it: `Ctrl+F11`
-dictates into the document you are in.
-
-Those five are every row this menu shows. Quill Cast and Audio Studio join it
-when they are released; Cast will keep `Ctrl+Alt+Shift+F12`, the key that
-shows and hides it from any program. Every row is a command you can give a
-different key in **Tools > Customize and Support > Keymap Editor...**
-(`Ctrl+Alt+Shift+Space`): search for
-"QuillVille: Open".
-
-If an app is not on your computer yet, QUILL offers to download it for you.
-Nothing is downloaded until you say yes. QUILL Transcribe has nothing to
-download until 1 November 2026; before then QUILL says it could not fetch it
-and offers to open the download page instead. Chapter 14, Projects, notes and the QuillVille family, says more.
+QUILL has no menu for opening the other apps in the QUILL family. Open each one
+from the Start menu, or with its own shortcut, as you would any other program.
+QUILL still hands a job to one of them where a command needs it, such as
+**Dictate in Other Programs...** in More Dictation Settings, which passes your
+dictation settings to QUILL Transcribe or Quill Inkwell. If the app it needs is
+not on your computer, QUILL tells you. Chapter 14, Projects, notes and the
+QuillVille family, says more.
 
 ### Help
 

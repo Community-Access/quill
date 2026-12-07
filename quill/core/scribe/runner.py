@@ -50,6 +50,7 @@ from quill.core.scribe import sets
 from quill.core.scribe.channel import ChannelEvent, DocumentChannel, default_channel_opener
 from quill.core.scribe.client import ScribeClient
 from quill.core.scribe.errors import (
+    GENERIC_MESSAGE,
     ScribeBusyError,
     ScribeCancelled,
     ScribeError,
@@ -268,6 +269,14 @@ class QueueService:
             if isinstance(error, ScribePasswordError):
                 self._passwords.pop(job.id, None)
             changes, kind = failure_changes(job, error)
+            self._set(job, **changes)
+            self._listener(kind, job)
+        except Exception:  # noqa: BLE001 - a poison job must end, not loop (#2770)
+            # Anything else used to escape to the queue loop, which slept a
+            # second and ran the same job again -- forever, ahead of every
+            # queued job, with nothing shown to the user.
+            logger.exception("Scribe job failed unexpectedly id=%s", job.document_id or "-")
+            changes, kind = failure_changes(job, ScribeError(GENERIC_MESSAGE, reason="unexpected"))
             self._set(job, **changes)
             self._listener(kind, job)
         if job.state in (q.FAILED, q.GONE):

@@ -272,29 +272,26 @@ flag them here.</p>
 <p>Read §5 of <code>README.md</code> for the gated-feature rules and
 §2–§3 for the scenario/box layout.</p>
 <hr />
-<h2
-id="gate-01--quillville-app-switcher-lists-only-the-public-apps">GATE-01
-— QuillVille app switcher lists only the public apps</h2>
-<p><em>What &amp; why.</em> The QuillVille switcher is how a user
-launches sibling apps. In a public build it must offer only the three
-that ship.</p>
+<h2 id="gate-01--no-quillville-app-switcher">GATE-01 — No QuillVille app
+switcher</h2>
+<p><em>What &amp; why.</em> The QuillVille menu, which opened the other
+family apps, was removed on 2026-12-01. No public or gated app may be
+opened from a QUILL menu or tray row.</p>
 <p><strong>Before you start</strong></p>
 <ul>
 <li>Public build, QUILL open.</li>
 </ul>
 <p><strong>Do this</strong></p>
 <ol type="1">
-<li>Open the <strong>QuillVille menu</strong> (from the menu bar,
-<strong>Alt</strong> then across to <strong>QuillVille</strong>), or run
-the app switcher command from the Command Palette
-(<strong>Ctrl+Shift+P</strong>, type “QuillVille”).</li>
-<li>Read every entry with your screen reader.</li>
+<li>Press <strong>Alt</strong> and arrow across the whole menu bar.</li>
+<li>In the Command Palette (<strong>Ctrl+Shift+P</strong>), type
+<strong>Open Quill</strong>.</li>
+<li>Open QUILL’s tray menu, if QUILL is in the tray.</li>
 </ol>
 <p><strong>You should see and hear</strong></p>
 <ul>
-<li>The list contains <strong>only</strong>: Open QUILL, Quill Radio,
-Quill Weather. <strong>Cast, Studio, Converter, and Beacon are
-absent</strong> (per the <code>RELEASED_APPS</code> allowlist). Nothing
+<li>There is <strong>no QuillVille menu</strong>, no palette command
+that opens another app, and no tray row that opens another app. Nothing
 hints at a hidden app.</li>
 </ul>
 <p><strong>Sign off</strong> —
@@ -343,8 +340,8 @@ name clash).</p>
 </ul>
 <p><strong>Do this</strong></p>
 <ol type="1">
-<li>In the QuillVille switcher (GATE-01), confirm no
-<strong>Studio</strong> launcher.</li>
+<li>In the Command Palette, type <strong><code>Studio</code></strong>
+and confirm no command opens the standalone Audio Studio.</li>
 <li>Under <strong>Tools ▸ Speech</strong>, find <strong>Audiobook &amp;
 Batch Speech…</strong> and confirm it <strong>is</strong> present and
 opens.</li>
@@ -371,8 +368,6 @@ entry point, including the Windows Explorer shell integration.</p>
 </ul>
 <p><strong>Do this</strong></p>
 <ol type="1">
-<li>Confirm no Cast / Converter / Beacon in the QuillVille switcher
-(GATE-01).</li>
 <li>In the Command Palette, type <strong><code>Cast</code></strong>,
 then <strong><code>Converter</code></strong>, then
 <strong><code>Beacon</code></strong>.</li>
@@ -486,17 +481,18 @@ a plain public build.)</li>
 <p><strong>Do this</strong></p>
 <ol type="1">
 <li>Relaunch with <code>QUILL_DEV_BUILD=1</code>.</li>
-<li>Re-check GATE-01, GATE-02, and GATE-05: the QuillVille switcher, the
-Media Player, and the <code>Tools ▸ Media</code> submenu with Podcasts /
-Internet Radio / Book Library.</li>
+<li>Re-check GATE-02 and GATE-05: the Media Player, and the
+<code>Tools ▸ Media</code> submenu with Podcasts / Internet Radio / Book
+Library. (GATE-01 does not change: there is no QuillVille menu with the
+flag on either.)</li>
 </ol>
 <p><strong>You should see and hear</strong></p>
 <ul>
-<li>With the flag on, the gated apps and the <code>Tools ▸ Media</code>
-submenu <strong>reappear</strong> and are reachable. Quitting and
-relaunching <strong>without</strong> the flag hides them again. This
-confirms 1.0 gating is a runtime switch, and the public build genuinely
-has the flag off.</li>
+<li>With the flag on, the gated features and the
+<code>Tools ▸ Media</code> submenu <strong>reappear</strong> and are
+reachable. Quitting and relaunching <strong>without</strong> the flag
+hides them again. This confirms 1.0 gating is a runtime switch, and the
+public build genuinely has the flag off.</li>
 </ul>
 <p><strong>Sign off</strong> —
 <code>[ ] Pass  [ ] Fail  [ ] Blocked  [ ] N/A</code>

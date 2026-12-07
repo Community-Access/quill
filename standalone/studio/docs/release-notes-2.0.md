@@ -72,7 +72,7 @@ Professional audio interfaces with an ASIO driver can be used as microphones wit
 
 ## Make a picture with AI
 
-**Capture > New picture with AI...** (Ctrl+Alt+Shift+J) makes a picture from your description with OpenAI or Google Gemini, wide for YouTube, square for a cover, or tall for Shorts. Ask for changes in words; every version is kept. Each picture is then described to you by a separate look from your vision model, so you hear what was actually drawn, including any text exactly as written. Nothing is sent until you approve, and AI Off and Safe Mode stop it.
+**Capture > New picture with AI...** (Ctrl+Alt+Shift+J) generates a picture from text with a supported provider. In the development build, choose Inspect selected version to review the saved result locally or approve a separate image question.
 
 ## A picture and sound as a YouTube video
 
@@ -227,3 +227,9 @@ The drawing was made for the size that actually matters. At 16 by 16 pixels -- t
 - **Windows-first; macOS supported.** SAPI 5 and DECtalk are Windows engines, and stored secrets use the Windows Credential Manager; elsewhere those fields work per-session but are not persisted.
 - **Recording, broadcasting and AI pictures are not yet verified live.** See "Not yet verified" above.
 - **Add-ons are not available here yet.** Quillins - QUILL's small, sandboxed add-ons - run in QUILL, Quill Radio, and QUILL Cast. Audio Studio does not yet offer them.
+
+## Development follow-up (source only)
+
+Still-picture inspection and version-bound alternative-text review are in development. AI suggestions require a billing-enabled API key and separate approval. Shared safe-copy metadata integration and Windows screen-reader verification are pending.
+
+In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.

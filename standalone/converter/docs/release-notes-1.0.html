@@ -246,6 +246,33 @@
 Notes</h1>
 <p><em>Version 1.0.0, the beta, November 2026. Help &gt; About shows the
 exact build you have.</em></p>
+<h2 id="development-builds-after-100">Development builds after
+1.0.0</h2>
+<p>A selected ordinary frame can be revised as a separate candidate. In
+the safe-copy review, choose <strong>Revise this copy with AI</strong>,
+confirm the picture is non-sensitive and review the exact destination,
+billable model and prompt. Compare, save or discard the candidate. Its
+description needs fresh review.</p>
+<p>Select a queued video, choose its output settings and press
+<strong>Ctrl+Alt+P</strong>. Enter the time you want to check. The
+comparison opens on the converted frame. Use the arrow keys to switch
+pictures, then Tab to their measured properties or save the selected
+frame as a new PNG. This runs locally. <strong>Alt+Enter</strong>
+reports expected track losses and, after conversion, the measured
+output. Review Concise, Short, Medium and Long descriptions for the
+selected safe copy locally. Optional suggestions require approval of one
+image request to the named provider using a billing-enabled API key.
+Review and copy wanted words before choosing whether to embed text.</p>
+<p>The comparison also offers <strong>Save safe copy of selected
+frame</strong>. Review any black rectangles and choose whether to embed
+your own reviewed text in a new PNG. The original video and finished
+conversion remain intact. A new text sidecar keeps reviewed words
+available to other applications. Safe Mode, declined consent and an
+unavailable key all leave manual editing available. These changes
+describe development source. Automated checks use local media and a
+simulated provider. Live screen-reader speech and provider billing have
+not been validated for this workflow.</p>
+<h2 id="version-100">Version 1.0.0</h2>
 <p>Somewhere between “I recorded this in the wrong format” and “my
 player will not open this,” almost everybody hits the wall of media
 conversion. The usual answer is a website that wants you to upload your
@@ -594,6 +621,23 @@ and writes nothing to the computer it runs on.</li>
 <hr />
 <h2 id="fixes-since-the-july-build">Fixes since the July build</h2>
 <ul>
+<li><strong>Mono stays audible at its expected level.</strong>
+Converting mono audio to Mono, Left or Right no longer loses 6 dB or
+makes the chosen side silent.</li>
+<li><strong>Long fade-outs use far less memory.</strong> When the output
+length is known, the converter applies a direct fade instead of holding
+the decoded recording in memory.</li>
+<li><strong>Convert File stays responsive.</strong> All Pandoc formats
+are probed in the background, cached, and never leave the checkbox or
+focus in a broken state when the probe fails. Validation failures are
+spoken and brailled.</li>
+<li><strong>Damaged remembered settings no longer stop startup.</strong>
+Infinite or overflowing values are replaced with safe defaults, field by
+field.</li>
+<li><strong>DAISY tracks and Auphonic presets keep their
+meaning.</strong> Numbered DAISY audio uses natural order, and a
+remembered preset that is no longer in the account is named before Quill
+Converter selects the account default.</li>
 <li><strong>AIFF output works.</strong> AIFF and AU are written in the
 byte order those formats require; AIFF files from the July build
 failed.</li>

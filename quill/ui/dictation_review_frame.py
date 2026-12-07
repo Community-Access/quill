@@ -39,6 +39,7 @@ from quill.core.windows_dictation.review_session import ReviewSession, load_resc
 from quill.core.windows_dictation.vocabulary import Command
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.atomic_edit import replace_as_one_undo
+from quill.ui.cancel_prompts import confirm_discard
 from quill.ui.dialog_contract import bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _read_only, focus_on, take_focus
@@ -348,6 +349,10 @@ class DictationReviewFrame(wx.Frame):
         conversation = self.conversation
         if conversation is None:
             return
+        if wx.Window.FindFocus() is self.instruction:
+            # The instruction box keeps its own typing undo (#3693).
+            self.instruction.Undo()
+            return
         if conversation.session.changed or not self.text.CanUndo():
             conversation.undo_change()
             return
@@ -357,8 +362,20 @@ class DictationReviewFrame(wx.Frame):
         """Escape: stop a request on its way, else Discard."""
         if self.conversation is None:
             return
-        if not self.conversation.cancel():
-            self.conversation.discard()
+        if self.conversation.cancel():
+            return
+        # Escape is the key people press to back out, so it must not throw
+        # dictated words away unasked (#3693). The AI-changed case asks inside
+        # discard(); words nobody changed ask here, once.
+        session = self.conversation.session
+        if not session.changed and not confirm_discard(
+            self,
+            "these dictated words",
+            has_input=bool(session.current.strip()),
+            title="Discard These Words",
+        ):
+            return
+        self.conversation.discard(ask=session.changed)
 
     def _on_text(self, event: wx.CommandEvent) -> None:
         event.Skip()

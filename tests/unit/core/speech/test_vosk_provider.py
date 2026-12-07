@@ -116,7 +116,7 @@ def test_transcribe_file_maps_recognizer_output(monkeypatch, tmp_path: Path) -> 
     monkeypatch.setattr(
         vk,
         "_recognize",
-        lambda model, path, progress: [
+        lambda model, path, progress, cancelled=None: [
             {
                 "text": "recognized text",
                 "result": [{"word": "recognized", "start": 0.0, "end": 1.1}],

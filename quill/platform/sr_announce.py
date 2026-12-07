@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from quill.platform.windows.sr_announce import (  # noqa: F401
     announce,
+    capture,
     clear_transcript,
     enable_transcript_capture,
     set_announce_handler,
@@ -17,6 +18,7 @@ from quill.platform.windows.sr_announce import (  # noqa: F401
 
 __all__ = [
     "announce",
+    "capture",
     "clear_transcript",
     "enable_transcript_capture",
     "set_announce_handler",

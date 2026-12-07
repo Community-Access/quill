@@ -26,6 +26,7 @@ from __future__ import annotations
 import io
 import os
 import shutil
+import threading
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,6 +38,7 @@ from quill.core.speech.provider import (
     ProgressCallback,
     ProviderInstallStatus,
     SizeEstimate,
+    SpeechCancelledError,
     SpeechError,
     SpeechModelInfo,
     TranscriptionRequest,
@@ -116,6 +118,7 @@ class FasterWhisperProvider:
     def __init__(self) -> None:
         self._model: Any = None
         self._loaded_model_id: str | None = None
+        self._cancel = threading.Event()
 
     # -- availability ----------------------------------------------------- #
 
@@ -233,6 +236,7 @@ class FasterWhisperProvider:
     ) -> TranscriptionResult:
         if not request.source_path.is_file():
             raise SpeechError(f"The audio file was not found: {request.source_path}")
+        self._cancel.clear()
         model = self._ensure_model(request.model_id)
         if progress is not None:
             progress(0.05, "Transcribing...")
@@ -252,6 +256,8 @@ class FasterWhisperProvider:
             collected: list[Any] = []
             total = float(getattr(info, "duration", 0.0) or 0.0)
             for seg in raw_segments:  # generator: this is where work happens
+                if self._cancel.is_set():
+                    raise SpeechCancelledError("Transcription cancelled.")
                 collected.append(seg)
                 if progress is not None and total > 0:
                     end = float(getattr(seg, "end", 0.0) or 0.0)
@@ -277,7 +283,7 @@ class FasterWhisperProvider:
         )
 
     def cancel(self) -> None:
-        return None
+        self._cancel.set()
 
     def unload(self) -> None:
         self._model = None

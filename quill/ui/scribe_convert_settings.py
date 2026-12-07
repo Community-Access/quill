@@ -76,6 +76,9 @@ class SettingsGroups(VoiceSettingsMixin):
         app_name: str,
         language_hints: list[str] | None = None,
     ) -> None:
+        self._image_descriptions_allowed = getattr(
+            controller.host, "scribe_image_descriptions_allowed", True
+        )
         self._parent = parent
         self._controller = controller
         self._settings = settings
@@ -215,7 +218,8 @@ class SettingsGroups(VoiceSettingsMixin):
             settings.math,
             # What it does today (F7, Pneuma's corpus): no MathML in any format yet.
             "Scribe's beta setting for mathematics. Today it makes no MathML, on or off: "
-            "an equation comes as a picture whose alt text reads it in words.",
+            "an equation comes as a picture whose alt text reads it in words. Results may "
+            "differ with it on and off, and Scribe welcomes feedback on how it does.",
         )
         self.notify = self._check(
             box,
@@ -223,7 +227,8 @@ class SettingsGroups(VoiceSettingsMixin):
             settings.notify_when_complete,
             "Asks Scribe to email you when it finishes, one email for each format. It "
             "starts unchecked unless you checked it last time, because "
-            f"{app_name} already tells you when each result is ready.",
+            f"{app_name} already tells you when each result is ready. This applies to this "
+            "conversion only; it never changes your Scribe account's own email setting.",
         )
 
         self.touched = False
@@ -381,6 +386,8 @@ class SettingsGroups(VoiceSettingsMixin):
                     focus_fallback.SetFocus()
             box.ShowItems(show)
             static.Show(show)
+        if not self._image_descriptions_allowed:
+            self.describe.Hide()
         if not self._lists.get("failed"):
             self.retry.Hide()
         self.fixed_label.Show(self._fixed_shown)
@@ -516,7 +523,7 @@ class SettingsGroups(VoiceSettingsMixin):
             braille_split_into_pages=self.split.GetValue(),
             braille_lines_per_page=self.lines.GetValue(),
             large_print=self.large_print.GetValue(),
-            add_image_descriptions=self.describe.GetValue(),
+            add_image_descriptions=self._image_descriptions_allowed and self.describe.GetValue(),
             math=self.math.GetValue(),
             notify_when_complete=self.notify.GetValue(),
         )

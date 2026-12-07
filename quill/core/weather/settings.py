@@ -29,6 +29,9 @@ WIND_UNITS = ("mph", "km/h", "kts", "m/s")
 MIN_REFRESH_MINUTES = 1
 #: Severity floor options, least-to-most severe. "" (Unknown) is the lowest.
 SEVERITY_FLOOR = ("all", "Minor", "Moderate", "Severe", "Extreme")
+#: What Quill Weather shows when it starts: the weather report on its home
+#: screen, the Weather Center (lists), or nothing (it stays in the tray).
+STARTUP_VIEWS = ("report", "center", "tray")
 
 
 def _default_sections() -> list[str]:
@@ -114,7 +117,11 @@ class WeatherSettings:
     #: rather than exiting -- the whole point of a dedicated weather watcher.
     app_close_to_tray: bool = True
     #: Launch straight into the tray with no window (pairs with run-at-login).
+    #: Kept, and written, for older builds; ``app_startup_view`` decides now.
     app_start_in_tray: bool = False
+    #: What a launch shows (STARTUP_VIEWS). A file from before it existed is
+    #: migrated from ``app_start_in_tray`` in ``load_settings``.
+    app_startup_view: str = "report"
 
     # -- Quick Weather line composition (PRD 6.2) --
     quick_include_feels_like: bool = True
@@ -137,6 +144,9 @@ class WeatherSettings:
             self.alert_severity_floor if self.alert_severity_floor in SEVERITY_FLOOR else "all"
         )
         self.refresh_minutes = max(MIN_REFRESH_MINUTES, min(180, int(self.refresh_minutes)))
+        if self.app_startup_view not in STARTUP_VIEWS:
+            self.app_startup_view = "tray" if self.app_start_in_tray else "report"
+        self.app_start_in_tray = self.app_startup_view == "tray"
         allowed = {"alerts", "current", "forecast"}
         seen: list[str] = []
         for name in self.section_order:
@@ -176,14 +186,18 @@ def load_settings(data_dir: Path) -> WeatherSettings:
     than raising while the app is being built (plan.md, settings review); the
     file is kept beside itself and Quill Weather says so once it is up.
     """
-    import json
     import math
 
-    try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return WeatherSettings()
+    from quill.core.settings_recovery import keep_damaged, read_json_keeping
+
+    # A file that is there but is not JSON is kept beside itself and said once;
+    # the next save must not silently write defaults over it (#3932).
+    raw = read_json_keeping(_store_path(data_dir), app="Quill Weather")
     if not isinstance(raw, dict):
+        if raw != {}:
+            keep_damaged(_store_path(data_dir), app="Quill Weather")
+        return WeatherSettings()
+    if not raw:  # no file, or one that was kept aside: a new user, not an old file
         return WeatherSettings()
     s = WeatherSettings()
     for f in (
@@ -191,6 +205,7 @@ def load_settings(data_dir: Path) -> WeatherSettings:
         "wind_unit",
         "alert_severity_floor",
         "alert_sound_path",
+        "app_startup_view",
     ):
         if isinstance(raw.get(f), str):
             setattr(s, f, raw[f])
@@ -245,6 +260,10 @@ def load_settings(data_dir: Path) -> WeatherSettings:
     ):
         if isinstance(raw.get(f), bool):
             setattr(s, f, raw[f])
+    if not isinstance(raw.get("app_startup_view"), str):
+        # Written before the startup view existed: "start in the tray" was the
+        # only choice, and it carries over as the tray view.
+        s.app_startup_view = "tray" if s.app_start_in_tray else "report"
     if "wind_unit_chosen" not in raw:
         # A file written before the flag existed: its unit may be a choice, and a
         # choice is never overridden, so it counts as one.
@@ -304,6 +323,7 @@ def save_settings(data_dir: Path, settings: WeatherSettings) -> None:
             "refresh_on_open": settings.refresh_on_open,
             "app_close_to_tray": settings.app_close_to_tray,
             "app_start_in_tray": settings.app_start_in_tray,
+            "app_startup_view": settings.app_startup_view,
             "quick_include_feels_like": settings.quick_include_feels_like,
             "quick_include_wind": settings.quick_include_wind,
             "quick_include_humidity": settings.quick_include_humidity,

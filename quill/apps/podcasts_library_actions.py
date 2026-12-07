@@ -87,7 +87,7 @@ class CastLibraryActionsMixin:
             entries = list(folder_items(self, key, settings=False))
             entries += [
                 ("Rena&me Folder...\tF2", self._on_library_rename_folder),
-                ("&Delete Folder...\tDelete", self._on_library_remove),
+                ("Dele&te Folder...\tDelete", self._on_library_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_library_new_folder),
                 # On branches, never on shows or episodes -- those already ARE
                 # subscriptions; Add belongs where new things get filed.

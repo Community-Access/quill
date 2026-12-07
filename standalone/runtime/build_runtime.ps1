@@ -29,7 +29,8 @@
 # one machine, on one drive letter.
 
 param(
-    [string]$Python = ""
+    [string]$Python = "",
+    [switch]$SkipPodcastIndexCredential
 )
 
 $ErrorActionPreference = "Stop"
@@ -67,10 +68,15 @@ if (Test-Path $envCheck) {
 # -- onedir build -------------------------------------------------------------
 Push-Location $repoRoot
 try {
-    # Every app in the runtime reaches the Podcast Index through this bundled
-    # pair; a release without it looks broken to listeners (2026-10-03).
-    & $Python (Join-Path $quillRepo "tools\generate_podcast_index_key.py") --require
-    if ($LASTEXITCODE -ne 0) { throw "The Podcast Index credential is missing; see tools/generate_podcast_index_key.py." }
+    if ($SkipPodcastIndexCredential) {
+        # QuillPress, Quill GitHub, and other apps do not use Podcast Index.
+        # leniently; the credential is not a prerequisite for this app.
+        & $Python (Join-Path $quillRepo "tools\generate_podcast_index_key.py")
+    } else {
+        # Podcast/Radio and Cast releases require the bundled Podcast Index pair.
+        & $Python (Join-Path $quillRepo "tools\generate_podcast_index_key.py") --require
+    }
+    if ($LASTEXITCODE -ne 0) { throw "Could not generate the Podcast Index credential module." }
     # Quill Radio's last.fm API pair, for scrobbling. Lenient: without one the
     # listener pastes their own in Preferences (tools/generate_lastfm_api_key.py).
     & $Python (Join-Path $quillRepo "tools\generate_lastfm_api_key.py")

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Converter 1.0: every sound and video format, from the
 keyboard</title>
@@ -12,7 +12,10 @@ keyboard</title>
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -37,11 +40,16 @@ keyboard</title>
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -54,11 +62,8 @@ keyboard</title>
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +92,11 @@ keyboard</title>
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +120,7 @@ keyboard</title>
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +137,11 @@ keyboard</title>
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -172,7 +180,6 @@ keyboard</title>
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -239,7 +246,7 @@ keyboard</title>
 <h1
 id="quill-converter-10-every-sound-and-video-format-from-the-keyboard">Quill
 Converter 1.0: every sound and video format, from the keyboard</h1>
-<p><strong>September 28, 2026 – from Community Access</strong></p>
+<p><strong>Announcement draft from Community Access</strong></p>
 <p><strong>Right-click a file, choose Convert with Quill Converter,
 press Ctrl+Enter. Hear how far it has got, hear when it is done, and
 hear why if anything went wrong.</strong></p>
@@ -250,9 +257,27 @@ uploaded to a stranger, or a program whose buttons a screen reader
 cannot name.</p>
 <p><strong>Quill Converter</strong> is the other answer. It is a free
 converter for Windows, part of the QuillVille family, built for screen
-readers from the first line. It runs entirely on your own computer, and
-nothing you convert ever leaves it.</p>
+readers from the first line. Conversion and picture comparison run on
+your own computer.</p>
 <hr />
+<h2 id="a-gift-tag-for-the-right-frame">A gift tag for the right
+frame</h2>
+<p>Suppose you want a still of someone turning over a gift tag. In a
+development build, select the video and press
+<strong>Ctrl+Alt+P</strong>. Enter the moment to check. The arrow keys
+switch between the original and the matching converted frame. Press
+<strong>Alt+Enter</strong> back in the queue to check which audio and
+subtitle tracks the chosen format can keep.</p>
+<p>Choose <strong>Save safe copy of selected frame</strong> to cover a
+private detail with a solid rectangle. Give the picture a description in
+your own words, or save the words separately. The copy starts with fresh
+pixels and no inherited metadata. If you choose to embed reviewed words,
+they travel with the PNG. The original recording stays where it was.</p>
+<p>The keyboard walkthrough, manual writing and saving all work offline.
+If you choose suggestions, you review the exact picture, named service
+and model before approving a single request using your billing-enabled
+API key. You can decline and keep writing. This development preview
+describes the source build.</p>
 <h2 id="what-it-does">What it does</h2>
 <ul>
 <li><strong>34 formats out, 82 in.</strong> 25 sound formats and 9 video
@@ -263,11 +288,11 @@ acronym.</li>
 <li><strong>Fast video.</strong> H.264 and H.265 are encoded on your
 graphics chip when it can, several times faster than the processor
 alone.</li>
-<li><strong>Video, with every track that matters.</strong> A film’s
-described-audio track and its second language come through, and MKV
-keeps the subtitles. Video presets are named for the result: Same
-quality, Phones and the web, Smaller file, Smallest file, and Change the
-container only.</li>
+<li><strong>Video with multiple audio tracks.</strong> MP4, MKV, MOV and
+WebM keep multiple audio tracks. Other video formats keep the first
+audio track. MKV can also keep compatible subtitle tracks. Video presets
+are named for the result: Same quality, Phones and the web, Smaller
+file, Smallest file, and Change the container only.</li>
 <li><strong>Effects named for the problem.</strong> Clean up speech,
 Podcast ready, Audiobook ACX ready, Louder dialogue for films and TV,
 Night listening and more. You should not need to know what a de-esser is
@@ -310,8 +335,9 @@ what happened to it, ready to paste into an email.</p>
 <h2 id="everything-is-included">Everything is included</h2>
 <p>Nothing downloads the first time you use a feature. FFmpeg, the mpv
 playback engine, the URL downloader and the tagging library are all
-inside both downloads. Conversion never touches the network; only Check
-for Updates and Convert from URL do, and only when you ask.</p>
+inside both downloads. Conversion never touches the network; network
+features such as updates, URL downloads and optional picture suggestions
+run when you ask.</p>
 <p>Two downloads, choose one:</p>
 <ul>
 <li><strong>The installer</strong> – adds a Start Menu entry, the File

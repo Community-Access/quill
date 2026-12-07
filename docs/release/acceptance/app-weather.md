@@ -84,7 +84,7 @@ the spoken monitoring-status line are all present and reachable by keyboard.
 **You should see and hear**
 - The menu bar reads, in order: **File**, **Weather**, **Options**, (an **Audio
   Description Project** menu may appear — it is a shared pre-release menu, fine to
-  skip), **QuillVille**, **Help**. The standalone app does **not** offer an "Open
+  skip), **Help**. There is no **QuillVille** menu. The standalone app does **not** offer an "Open
   the Quill Weather App" item in its own Weather menu (that item is only for host
   apps like the editor and Radio).
 - Tabbing the body reaches three buttons: **Open Weather Center…**, **Start/Stop
@@ -704,8 +704,8 @@ send it there, drive it from the tray, and summon it with a global hotkey.
 - Minimizing says **"Quill Weather is monitoring in the system tray."** The tray icon
   tooltip reads **Quill Weather**.
 - The tray menu offers a disabled status line **"Monitoring: on/off"**, then **Open
-  Weather Center**, **Quick Weather**, **Start/Stop Monitoring**, and entries to
-  reach the sibling QuillVille apps. Open Weather Center restores the app and opens
+  Weather Center**, **Quick Weather**, **Start/Stop Monitoring**, and no row that
+  opens another app. Open Weather Center restores the app and opens
   the Center.
 - The show and hide key you chose brings the window forward (and hides it again),
   from anywhere. A key another QuillVille app uses is refused, naming the app.

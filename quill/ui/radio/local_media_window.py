@@ -447,7 +447,7 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
         rows = []
         for verb, label in menus.ITEM_POPUP:
             if verb == "play" and is_playing:
-                rows.append(("play", "St&op"))
+                rows.append(("play", "Sto&p"))
                 continue
             if verb == "pause" and not is_playing:
                 continue
@@ -533,10 +533,15 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
 
     def _greet(self) -> None:
         """Say the empty-state sentence once: it is not on any focusable control."""
-        if self.is_empty():
-            self._wx.CallLater(600, lambda: ui.announce(self._host, EMPTY_SENTENCE))
+        # Both timers fire after the window may have been closed (a short visit to
+        # an empty window): a destroyed window is falsy, and touching it raises.
+        if self._win and self.is_empty():
+            self._wx.CallLater(
+                600, lambda: ui.announce(self._host, EMPTY_SENTENCE) if self._win else None
+            )
 
     def _teardown(self) -> None:
+        self._torn_down = True
         self._timer.Stop()
         ui.unregister_window(self._host, self)
 

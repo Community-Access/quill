@@ -47,8 +47,8 @@ def test_main_quill_launcher_is_named_for_portable_detection() -> None:
 
 
 def test_quill_lite_launcher_uses_lites_own_version() -> None:
-    assert product_version(PRODUCTS["quilllite"]) == "2.0.0"
-    assert product_file_version(PRODUCTS["quilllite"]) == "2.0.0.1"
+    assert product_version(PRODUCTS["quilllite"]) == "1.1.2"
+    assert product_file_version(PRODUCTS["quilllite"]) == "1.1.2.1"
 
 
 @pytest.mark.parametrize("key", sorted(PRODUCTS))

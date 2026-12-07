@@ -79,6 +79,14 @@ class WebDavTransport(RemoteTransport):
         port = site.port or 443
         base = (site.extra or {}).get("webdav_base", "").strip()
         if base.startswith("http://") or base.startswith("https://"):
+            # The Basic credential is sent with every request, so plain http is
+            # only for this computer (review #2768, #2403).
+            if base.startswith("http://") and (urllib.parse.urlsplit(base).hostname or "") not in (
+                "localhost",
+                "127.0.0.1",
+                "::1",
+            ):
+                raise RemoteTransportError("WebDAV needs an https:// address")
             return base.rstrip("/")
         if not host:
             raise RemoteTransportError("WebDAV site is missing a host")

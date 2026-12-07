@@ -30,9 +30,7 @@ code (:mod:`quill.ui.copilot_onboarding_dialog`); the own key uses
 ``OwnKeyDialog``; the free AI uses its Connect step, which never happens on its
 own (decision 23). Copilot reads "not available yet" while this app has no
 GitHub registration or the build lacks the engine, and About says which.
-
-The sentences are :mod:`quill.core.ai.connection_words`; this module composes
-none of its own beyond the help text.
+The sentences are :mod:`quill.core.ai.connection_words`, beyond the help text.
 """
 
 from __future__ import annotations
@@ -217,8 +215,7 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         self._rows: list[Any] = []
         self._models: dict[str, tuple[list[tuple[str, str]], str]] = {}
         self._shown_models: list[tuple[str, str]] = []
-        #: Connections whose model list has been asked for in this window.
-        self._asked: set[str] = set()
+        self._asked: set[str] = set()  # connections whose models this window asked for
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -387,6 +384,8 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         ids = [model_id for model_id, _label in models]
         self._model.SetSelection(ids.index(chosen) if chosen in ids else 0)
         self._model.Enable()
+        if chosen not in ids:  # what is shown is what is used: save the recommended one
+            self._save_model(connection, ids[0])
 
     def _discover(self, connection: str) -> None:
         """Ask the connection for its models, off the UI thread, once per window."""
@@ -441,11 +440,13 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         index = self._model.GetSelection()
         if row is None or not 0 <= index < len(self._shown_models):
             return
-        model_id = self._shown_models[index][0]
-        if row.connection == CHATGPT:
+        self._save_model(row.connection, self._shown_models[index][0])
+
+    def _save_model(self, connection: str, model_id: str) -> None:
+        if connection == CHATGPT:
             self._service.chatgpt.set_model(model_id)
-        elif row.connection in (OWN_KEY, COPILOT):
-            field = "ai_own_key_model" if row.connection == OWN_KEY else "ai_copilot_model"
+        elif connection in (OWN_KEY, COPILOT):
+            field = "ai_own_key_model" if connection == OWN_KEY else "ai_copilot_model"
             setattr(self._service._settings(), field, model_id)
             self._service._save_settings()
         self._hooks.changed()  # the reader says the new choice; nothing to add

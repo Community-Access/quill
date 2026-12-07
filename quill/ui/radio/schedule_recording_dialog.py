@@ -17,6 +17,7 @@ from quill.ui.dialog_contract import announce_surface_exit, apply_modal_ids, bin
 from quill.ui.dpi import dip_size
 from quill.ui.radio import schedule_marks
 from quill.ui.radio.marks_shared import say_ignored, with_ignored_note
+from quill.ui.radio.schedule_wake_ui import refreshing_after as wake_after
 from quill.ui.spin_value import spin_value
 
 _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
@@ -154,13 +155,12 @@ class ScheduleRecordingDialog:
         self._app_host = app_host
         self._menu_id_refs: list[object] = []
         self._entries = list(entries)
-        self._on_add = on_add
-        self._on_remove = on_remove
-        self._on_update = on_update or (lambda _entry: False)
+        self._on_add = wake_after(app_host, on_add)
+        self._on_remove = wake_after(app_host, on_remove)
+        self._on_update = wake_after(app_host, on_update or (lambda _entry: False))
         self._favorites = favorites
         self._announce = announce_cb or (lambda _m: None)
-        #: When set, the form is editing this existing entry in place (Save
-        #: Changes) rather than adding a new one.
+        #: When set, the form edits this entry in place (Save Changes), not a new one.
         self._editing_id: str | None = None
 
         # Modeless wx.Frame (menu bar + &Window menu, controls on an inner panel)

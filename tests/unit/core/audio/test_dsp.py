@@ -52,6 +52,14 @@ def test_fade_in_and_out() -> None:
     assert "d=3" in joined
 
 
+def test_a_known_output_length_replaces_the_buffering_fade_out() -> None:
+    filters = d.build_dsp_filters(DspOptions(fade_out_s=3.0))
+    timed = d.resolve_fade_out(filters, 60.0)
+    assert timed == ("afade=t=out:st=57:d=3",)
+    assert "areverse" not in timed
+    assert d.resolve_fade_out(filters, 0.0) == filters
+
+
 def test_filter_order_is_stable_clean_then_shape_then_loudness_then_fades() -> None:
     f = d.build_dsp_filters(
         DspOptions(high_pass=True, gain_db=2, compressor=True, loudness="podcast", fade_in_s=1.0)

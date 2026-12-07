@@ -87,6 +87,8 @@ class LocalMediaCommandsMixin:
             return
 
         def _then(made: Playlist, ids: list[int]) -> None:
+            if getattr(self, "_torn_down", False):
+                return  # the window was closed while the folder was scanned
             rows = [made.index_of(item_id) for item_id in ids]
             self.reload(select_playlist=made.id, select_rows=rows, focus="items")
 

@@ -21,7 +21,6 @@ focus-pause workaround is gone because there is no teardown rebuild to pause.
 
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any
@@ -688,6 +687,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             self._controller.play_station(station)
             # Joins the queue, so shuffle/repeat decide what follows it too.
             self._queue_row = self._list.GetFirstSelected()
+            self._queue_token = getattr(self._controller, "play_token", None)
             self._announce(with_ignored_note(self, f"Playing recording {entry.name}."))
         self._on_selection_changed()
 
@@ -728,9 +728,13 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             return
         # Shared, tested argv: the split "/select," form this used to pass made
         # Explorer ignore the switch and open Documents instead.
-        from quill.core.file_manager import reveal_command
+        from quill.core.file_manager import reveal_in_file_manager
 
-        subprocess.Popen(reveal_command(entry.path))  # noqa: S603
+        try:
+            reveal_in_file_manager(entry.path)
+        except OSError as error:
+            self._announce(f"The file manager could not be opened: {error}.")
+            return
         self._announce(with_ignored_note(self, f"Showing {entry.name} in the file manager."))
 
     def _on_remove(self) -> None:

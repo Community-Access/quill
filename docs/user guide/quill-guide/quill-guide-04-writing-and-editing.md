@@ -935,7 +935,7 @@ any it already has, and tells you how many it added.
 Your abbreviations also work in other programs through **Quill Inkwell**, a
 small free companion app that sits in the system tray. It uses the very same
 library file as QUILL. Add an abbreviation here and it works in your browser;
-add one there and it works here. Open it from the QuillVille menu, and see
+add one there and it works here. Open it from the Start menu, and see
 Quill Inkwell's own user guide for where it will and will not type.
 
 **Abbreviations for certain programs only.** You can limit an abbreviation to

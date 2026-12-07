@@ -463,6 +463,26 @@ def test_the_account_check_fills_presets_and_a_failure_changes_nothing(wx_app, t
         dialog.Destroy()
 
 
+def test_a_missing_remembered_preset_is_announced_and_defaults_safely(wx_app, tmp_path) -> None:
+    from quill.core.publish.auphonic import AccountInfo, Preset
+
+    dialog = _dialog(
+        wx_app,
+        [tmp_path / "a.wav"],
+        initial=AuphonicChoices(preset_uuid="old", preset_label="Old interview"),
+        token="tok",
+    )
+    try:
+        dialog.account_checked([Preset("new", "Speech")], AccountInfo("jeff", 1.0), "")
+        assert dialog._preset.GetSelection() == 0
+        assert dialog.choices().preset_uuid == ""
+        assert "Old interview" in dialog._status.GetValue()
+        assert "not found" in dialog._status.GetValue()
+        assert dialog.said[-1] == dialog._status.GetValue()
+    finally:
+        dialog.Destroy()
+
+
 def test_an_account_check_without_a_token_asks_for_one(wx_app, tmp_path) -> None:
     calls: list[str] = []
     dialog = _dialog(wx_app, [tmp_path / "a.wav"], check=lambda t, _d: calls.append(t))
@@ -522,6 +542,25 @@ def test_review_is_refused_in_words_when_the_choices_cannot_be_sent(wx_app, tmp_
         dialog.Destroy()
 
 
+def test_dismissing_a_waiting_production_asks_first_and_no_keeps_it(wx_app, monkeypatch) -> None:
+    asked: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.dialog_contract.show_message_box",
+        lambda message, *a, **k: asked.append(message) or wx.NO,
+    )
+    forgotten: list[str] = []
+    records = [PendingProduction("U1", "separate", "Talk", ["talk.wav"], "Speech", "C:/out/Talk")]
+    dialog = dialogs.AuphonicWaitingDialog(
+        None, records, dismiss=lambda r: forgotten.append(r.uuid)
+    )
+    try:
+        dialog.dismiss_selected()
+        assert asked and "stays in your Auphonic account" in asked[0]
+        assert forgotten == [] and len(dialog.records()) == 1
+    finally:
+        dialog.Destroy()
+
+
 def test_the_confirmation_shows_the_whole_text(wx_app) -> None:
     dialog = dialogs.AuphonicConfirmDialog(None, "Line one\nLine two")
     try:
@@ -531,7 +570,8 @@ def test_the_confirmation_shows_the_whole_text(wx_app) -> None:
         dialog.Destroy()
 
 
-def test_the_waiting_list_dismisses_locally(wx_app) -> None:
+def test_the_waiting_list_dismisses_locally(wx_app, monkeypatch) -> None:
+    monkeypatch.setattr("quill.ui.dialog_contract.show_message_box", lambda *a, **k: wx.YES)
     forgotten: list[str] = []
     records = [
         PendingProduction("U1", "separate", "Talk", ["talk.wav"], "Speech", "C:/out/Talk"),

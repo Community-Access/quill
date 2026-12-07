@@ -60,8 +60,9 @@ from quill.ui.ai_conversation_tools import (
     export_conversation_to_file,
     show_message_list,
 )
-from quill.ui.dpi import dip_size
+from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
+from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
 
@@ -119,6 +120,7 @@ class AiChatFrame(wx.Frame):
             self._conversation.transcript(),
             "Everything said so far, newest at the end. Read-only -- each reply is "
             "also read aloud as it arrives.",
+            lines=10,
         )
 
         self._add_before_message(panel, sizer)  # an app's quick list (hosted_ai_app_ask)
@@ -191,8 +193,7 @@ class AiChatFrame(wx.Frame):
 
         self.recent = RecentMessageReader(self._pairs, self._announce)
         bind_recent_message_keys(self, self.recent)
-        self.SetInitialSize(dip_size(self, 680, 640))
-        self.Centre()
+        size_window_for_reading(self)
         focus_on(self, self._message)
         if first_message.strip():
             self._message.SetValue(first_message)
@@ -515,9 +516,10 @@ def open_for(
     Reached from the pad's **Have a conversation** row, from **Follow Up** in a
     result window, and as **Ask** on Ctrl+6, which passes *context* -- the
     editor's facts for each turn -- so the window is about this document. The
-    same readiness rules as the pad: the agreement, and a connection.
+    same readiness rules as the pad: the free AI not connected opens Choose
+    Your AI (before the agreement), then the agreement, then a connection.
     """
-    if not host._ai_ready():
+    if choose_first(host) or not host._ai_ready():
         return
     service = host._ai_service()
     if not _direct_service(service) and not service.signed_in:
@@ -525,8 +527,7 @@ def open_for(
             "This computer is not connected to QUILL's free AI. "
             "Choose Connect or Sign Out in the AI menu to connect it."
         )
-        connect = getattr(host, "_ai_open_connect", None) or host.cmd_ai_sign_in
-        connect()
+        (getattr(host, "_ai_open_connect", None) or host.cmd_ai_sign_in)()
         return
     service.refresh_limits()
     frame = AiChatFrame(

@@ -280,7 +280,7 @@ Before tagging a release:
 3. `python scripts/check_docs_artifacts.py`
 4. Windows packaging workflow readiness (`.github/workflows/windows-release.yml`)
 
-Documentation follows the per-app rule (see `standalone/README.md`): a change to a companion app (Radio, Cast, Weather, Converter, Audio Studio, Beacon, Social) is documented in that app's own `standalone/<app>/CHANGELOG.md` and `docs/` files; a change to QUILL proper is documented in the repo-root files below; a shared change (announcement service, QuillVille menu, tray hotkeys, updater, dialog conventions) is documented in QUILL's files and mirrored into every affected app's changelog, so an app's user can learn everything about their app from that app's own docs.
+Documentation follows the per-app rule (see `standalone/README.md`): a change to a companion app (Radio, Cast, Weather, Converter, Audio Studio, Beacon, Social) is documented in that app's own `standalone/<app>/CHANGELOG.md` and `docs/` files; a change to QUILL proper is documented in the repo-root files below; a shared change (announcement service, tray hotkeys, updater, dialog conventions) is documented in QUILL's files and mirrored into every affected app's changelog, so an app's user can learn everything about their app from that app's own docs.
 
 Release notes are prepared in a release notes file with the version as a part of its naming convention ('release0.7.0.md'). The file is then converted to epub and html file formats for distribution by Pandoc. `CHANGELOG.md` carries the same content in abbreviated form. All three files should be
 updated and committed before tagging.

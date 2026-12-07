@@ -7,6 +7,7 @@ sites can dispatch by platform without special-casing the return type.
 from __future__ import annotations
 
 import subprocess
+import time
 from dataclasses import dataclass
 
 
@@ -42,3 +43,21 @@ def _process_snapshot() -> str:
     except OSError:
         return ""
     return completed.stdout
+
+
+_SR_CACHE_TTL = 30.0
+_active_cache: bool | None = None
+_active_cache_timestamp: float = 0.0
+
+
+def cached_screen_reader_active() -> bool:
+    """Cached check for VoiceOver (the announce path asks on every message)."""
+    global _active_cache, _active_cache_timestamp
+    now = time.monotonic()
+    if _active_cache is None or (now - _active_cache_timestamp) > _SR_CACHE_TTL:
+        try:
+            _active_cache = bool(detect_screen_reader().detected)
+        except Exception:  # noqa: BLE001
+            _active_cache = False
+        _active_cache_timestamp = now
+    return _active_cache

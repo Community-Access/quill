@@ -87,6 +87,13 @@ def run_check(
     if not places:
         return HeadlessCheckResult(checked=False, reason="every place is switched off")
     choices = alert_rules_store.load_choices(data_dir)
+    from quill.core.weather import settings as settings_mod
+
+    user_settings = settings_mod.load_settings(data_dir)
+
+    def passes(alert: WeatherAlert) -> bool:
+        return user_settings.alert_passes(alert.severity, alert.event)
+
     at = moment.time()
     quiet_reason = {
         pid: ("a snooze" if st is place_watch.WatchState.SNOOZED else "its schedule")
@@ -113,7 +120,7 @@ def run_check(
             tracker.record_failure(place.id, place.label, error, now())
             continue
         quiet = quiet_reason.get(place.id, "")
-        hidden = alert_delivery.hidden_ids(found, place.id, choices, at, quiet)
+        hidden = alert_delivery.hidden_ids(found, place.id, choices, at, quiet, passes)
         tracker.record_success(place.id, place.label, found, now(), hidden_ids=hidden)
         for alert in found:
             if alert.id and alert.id in where:

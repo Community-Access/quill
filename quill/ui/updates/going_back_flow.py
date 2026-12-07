@@ -107,8 +107,30 @@ def go_back(
     if answer == "wait":
         return wait()
     title = chooser_title(name)
-    restored = False
-    if answer == "restore" and assessment.snapshot is not None:
+    will_restore = answer == "restore" and assessment.snapshot is not None
+    # Settle everything that can still say no BEFORE touching the person's data:
+    # putting the saved copy back and then finding Stable cannot be installed
+    # would leave the old files in place while the message says nothing changed.
+    try:
+        target = authorize_downgrade(assessment, restored=will_restore, losses_confirmed=True)
+    except UnsafeDowngradeError as error:
+        _tell(parent, str(error), title, show_modal)
+        return SwitchOutcome(False, str(error), cancelled=True)
+    offer = next(
+        (
+            o
+            for o in offers_from_feed(feed, portable=_portable(app_key))
+            if o.version == target.version
+        ),
+        None,
+    )
+    if offer is None:
+        message = (
+            f"Stable {target.version} has no download for this copy of {name}, so nothing changed."
+        )
+        _tell(parent, message, title, show_modal)
+        return SwitchOutcome(False, message, cancelled=True)
+    if will_restore and assessment.snapshot is not None:
         try:
             outcome = restore_snapshot(
                 app_key,
@@ -130,26 +152,6 @@ def go_back(
                 f"Put back {assessment.snapshot.name}; this moment saved as {outcome.before.name}."
             ),
         )
-        restored = True
-    try:
-        target = authorize_downgrade(assessment, restored=restored, losses_confirmed=True)
-    except UnsafeDowngradeError as error:
-        _tell(parent, str(error), title, show_modal)
-        return SwitchOutcome(False, str(error), cancelled=True)
-    offer = next(
-        (
-            o
-            for o in offers_from_feed(feed, portable=_portable(app_key))
-            if o.version == target.version
-        ),
-        None,
-    )
-    if offer is None:
-        message = (
-            f"Stable {target.version} has no download for this copy of {name}, so nothing changed."
-        )
-        _tell(parent, message, title, show_modal)
-        return SwitchOutcome(False, message, cancelled=True)
     new_state = ChannelState(channel=STABLE, set_by="you")
     save_channels(load_channels().with_state(app_key, new_state))
     history.record(

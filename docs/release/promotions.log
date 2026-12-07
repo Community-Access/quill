@@ -1,0 +1,4 @@
+Promotions log: every listing change made by scripts/promote_release.py, newest last.
+
+2026-12-02 12:07 UTC  weather 3.0.0+2 promoted to stable (shortened soak: Owner-approved immediate promotion after passing screen-reader testing with JAWS and NVDA.)
+2026-12-02 21:09 UTC  weather 3.0.0+3 promoted to stable (shortened soak: Owner tested the signed portable and approved immediate release; build 3 fixes the F6/Tab focus issue.)

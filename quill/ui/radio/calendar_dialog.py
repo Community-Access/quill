@@ -267,6 +267,9 @@ class _CalendarWindow:
         # (6.6). A verb reachable only by right-click is a verb half the
         # audience does not have.
         self._verb_buttons: list[tuple[str, Any]] = []
+        #: Each verb button's authored F1 text, kept so a disabled row's
+        #: "Not available" sentence is undone when the row is available again.
+        self._verb_help: dict[str, str] = {}
         for action_id, label, help_text in (
             (
                 calendar_actions.PLAY,
@@ -291,7 +294,7 @@ class _CalendarWindow:
                 "is on when it is reached, which is why the label says channel.",
             ),
             (calendar_actions.COPY, "&Copy Details", "Copies what, when and where, as text."),
-            (calendar_actions.DETAILS, "&Show Notes...", "Reads this programme's description."),
+            (calendar_actions.DETAILS, "Show N&otes...", "Reads this programme's description."),
         ):
             button = wx.Button(self.dialog, label=label)
             button.SetHelpText(help_text)
@@ -318,7 +321,7 @@ class _CalendarWindow:
             button.Bind(wx.EVT_BUTTON, lambda _e, h=handler: h())
             row.Add(button, 0, wx.RIGHT, 4)
 
-        self._close_btn = self._wx.Button(self.dialog, self._wx.ID_CLOSE, label="Cl&ose")
+        self._close_btn = self._wx.Button(self.dialog, self._wx.ID_CLOSE, label="Close")
         self._close_btn.SetHelpText("Closes the schedule. Reminders you set stay set.")
         self._close_btn.Bind(self._wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))
         row.Add(self._close_btn, 0)
@@ -452,8 +455,11 @@ class _CalendarWindow:
                 # Play while the channel is on is the bug this fixes.
                 button.SetLabel(action.label)
             button.Enable(action is not None and action.enabled)
+            original = self._verb_help.setdefault(action_id, button.GetHelpText())
             if action is not None and not action.enabled:
                 button.SetHelpText(f"Not available: {action.reason}.")
+            else:
+                button.SetHelpText(original)
 
     # -- verbs ------------------------------------------------------------------
 

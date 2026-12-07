@@ -41,6 +41,7 @@ def wx_app():
 
 
 _CONTROLS = ("Button", "ToggleButton", "CheckBox", "RadioButton", "StaticText")
+_CONTROL_TYPES = tuple(getattr(wx, name) for name in _CONTROLS)
 
 
 def _letter(label: str) -> str:
@@ -65,7 +66,7 @@ def _menu_letters(frame: Any) -> dict[str, str]:
 def _control_labels(window: Any) -> list[str]:
     found: list[str] = []
     for child in window.GetChildren():
-        if type(child).__name__ in _CONTROLS:
+        if isinstance(child, _CONTROL_TYPES):
             found.append(child.GetLabel())
         found.extend(_control_labels(child))
     return found
@@ -153,5 +154,20 @@ def test_the_walk_reaches_a_helper_built_button(wx_app) -> None:
             "'Re&wind' takes Alt+W from '&Window'",
             "'&Forward' takes Alt+F from '&File'",
         ]
+    finally:
+        frame.Destroy()
+
+
+def test_the_walk_reaches_stock_control_subclasses(wx_app) -> None:
+    """Status cells override focus acceptance on an ordinary wx.Button."""
+    frame = wx.Frame(None)
+    try:
+        panel = wx.Panel(frame)
+
+        class _StatusButton(wx.Button):
+            pass
+
+        _StatusButton(panel, label="Location: Tucson")
+        assert _control_labels(frame) == ["Location: Tucson"]
     finally:
         frame.Destroy()

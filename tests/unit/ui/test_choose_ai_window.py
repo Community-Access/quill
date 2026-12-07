@@ -51,6 +51,14 @@ class _Service:
         self.chosen: list[str] = []
         self.changed: list[str] = []
         self.free_signed_out = 0
+        self.settings = SimpleNamespace(ai_own_key_model="", ai_copilot_model="")
+        self.saves = 0
+
+    def _settings(self):
+        return self.settings
+
+    def _save_settings(self) -> None:
+        self.saves += 1
 
     def facts(self) -> ConnectionFacts:
         return ConnectionFacts(
@@ -73,7 +81,9 @@ class _Service:
         return record_for(connection or self.stored)
 
     def connection_model(self, connection=""):
-        return self.chatgpt.model if connection == "chatgpt" else ""
+        if connection == "chatgpt":
+            return self.chatgpt.model
+        return getattr(self.settings, f"ai_{connection}_model", "")
 
     def choose(self, connection: str) -> bool:
         self.chosen.append(connection)
@@ -144,7 +154,9 @@ def test_five_controls_and_focus_on_the_row_in_use(window) -> None:
 
     ensure_help_provider()  # SetHelpText stores nothing without one
     said: list[str] = []
-    frame = window(_Service(stored="chatgpt", chatgpt=True), said)
+    service = _Service(stored="chatgpt", chatgpt=True)
+    service.chatgpt.model = "gpt-a"
+    frame = window(service, said)
 
     assert frame.GetTitle() == "Choose Your AI"
     assert _row_texts(frame)[1] == "My ChatGPT plan, in use"
@@ -209,6 +221,34 @@ def test_the_plan_lists_its_models_recommended_first_and_saves_a_choice(window) 
     assert service.chatgpt.model == "gpt-b"
 
 
+def test_the_recommended_model_is_saved_when_none_is(window) -> None:
+    """What the Model choice shows is what is used: a first sign-in has no saved
+    model, and "No model is chosen" must not follow a window showing one."""
+    said: list[str] = []
+    service = _Service(stored="chatgpt", chatgpt=True)
+    frame = window(service, said)
+
+    assert frame._model.GetSelection() == 0
+    assert service.chatgpt.model == "gpt-a"
+    assert said == ["<changed>"], "menus follow; nothing is spoken (GATE-13)"
+
+
+def test_a_saved_model_is_kept_and_an_own_key_model_is_saved_too(window) -> None:
+    said: list[str] = []
+    service = _Service(stored="chatgpt", chatgpt=True)
+    service.chatgpt.model = "gpt-b"
+    frame = window(service, said)
+
+    assert frame._model.GetSelection() == 1
+    assert service.chatgpt.model == "gpt-b"
+    assert said == []
+
+    service.own_key = True
+    frame.select("own_key")
+    assert service.settings.ai_own_key_model == "gpt-a"
+    assert service.saves == 1
+
+
 def test_a_failed_model_list_says_the_recommended_model_is_used(window) -> None:
     frame = window(
         _Service(stored="chatgpt", chatgpt=True), [], list_models=lambda _c: ([], "no network")
@@ -222,6 +262,7 @@ def test_a_failed_model_list_says_the_recommended_model_is_used(window) -> None:
 def test_use_this_chooses_and_says_so_once(window) -> None:
     said: list[str] = []
     service = _Service(stored="free", free=True, chatgpt=True)
+    service.chatgpt.model = "gpt-a"
     frame = window(service, said, select="chatgpt")
 
     frame.do_action()
@@ -315,6 +356,7 @@ def test_the_plan_sign_in_step_reports_success(window, monkeypatch) -> None:
 
     assert service.changed == ["chatgpt"]
     assert said[-1] == "Signed in to My ChatGPT plan. It is now in use."
+    assert service.chatgpt.model == "gpt-a", "a first sign-in saves the recommended model"
 
 
 def test_cancelling_the_plan_sign_in_says_nothing(window, monkeypatch) -> None:

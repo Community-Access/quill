@@ -45,7 +45,7 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         data_dir: Path,
         places: list[tuple[str, str]],
         announce_cb: Callable[[str], None] | None = None,
-        test_alert_cb: Callable[[], None] | None = None,
+        test_alert_cb: Callable[..., None] | None = None,
     ) -> None:
         import wx
 
@@ -76,7 +76,7 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         root.Add(self._build_preview(), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.AddStretchSpacer()
-        ok = wx.Button(self.dialog, wx.ID_OK, "&Save")
+        ok = wx.Button(self.dialog, wx.ID_OK, "Save")
         ok.SetHelpText("Save these choices and close. A sentence then says what you chose.")
         row.Add(ok, 0, wx.RIGHT, 6)
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")

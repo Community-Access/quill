@@ -18,7 +18,9 @@ Provider page says which provider is in use and has one button, Open Use My Own
 AI Key, which saves the Hub and opens that window. The Ollama address moved
 there too, and so did "reset the provider", which is just choosing another.
 
-Settings are saved on OK; Cancel discards changes."""
+Settings are saved on OK; Cancel discards changes. The Services tab's two
+"Save" buttons are the exception: each applies at once (and says so), and OK
+saves anything on that tab they did not."""
 
 from __future__ import annotations
 
@@ -413,7 +415,8 @@ class AIHubDialog:
         self._auphonic_token_ctrl.SetName(
             "Auphonic API token. Stored securely in the credential vault, never in settings files."
         )
-        self._auphonic_token_ctrl.SetValue(self._load_auphonic_token())
+        self._auphonic_saved = self._load_auphonic_token()
+        self._auphonic_token_ctrl.SetValue(self._auphonic_saved)
         auphonic_grid.Add(self._auphonic_token_ctrl, 0, wx.EXPAND)
         auphonic_box.Add(auphonic_grid, 0, wx.EXPAND | wx.ALL, 6)
 
@@ -452,6 +455,7 @@ class AIHubDialog:
         summary_btn.Bind(wx.EVT_BUTTON, self._on_copy_service_summary)
 
         panel.SetSizer(sizer)
+        self._services_saved = self._services_snapshot()
         self._refresh_services_status()
         return panel
 
@@ -466,6 +470,9 @@ class AIHubDialog:
             return ""
 
     def _on_save_auphonic_token(self, _event: object) -> None:
+        AIHubDialog._persist_auphonic_token(self)
+
+    def _persist_auphonic_token(self) -> bool:
         token = str(self._auphonic_token_ctrl.GetValue()).strip()
         try:
             from quill.core.publish.auphonic import CREDENTIAL_TARGET
@@ -476,12 +483,14 @@ class AIHubDialog:
             self._announce(
                 str(_("The token could not be stored in the credential vault on this system."))
             )
-            return
+            return False
+        self._auphonic_saved = token
         self._announce(
             str(_("Auphonic token saved to the credential vault."))
             if token
             else str(_("Auphonic token cleared."))
         )
+        return True
 
     def _on_check_auphonic_account(self, _event: object) -> None:
         """One explicit, named call to Auphonic: username, credits, preset count."""
@@ -533,6 +542,12 @@ class AIHubDialog:
             "paginate": bool(self._datalab_paginate_cb.GetValue()),
         }
 
+    def _services_snapshot(self) -> dict[str, object]:
+        return self._services_values()
+
+    def _services_dirty(self) -> bool:
+        return self._services_values() != getattr(self, "_services_saved", None)
+
     def _refresh_services_status(self) -> None:
         from quill.core.datalab_ocr import load_datalab_api_key
 
@@ -547,6 +562,10 @@ class AIHubDialog:
         self._services_status.SetLabel(str(status))
 
     def _on_save_services(self, _event: object) -> None:
+        AIHubDialog._persist_services(self)
+
+    def _persist_services(self) -> bool:
+        """Save the Services tab's Datalab fields; False when it refused (bad endpoint)."""
         from quill.core.datalab_ocr import save_datalab_api_key
         from quill.core.live_settings import change_and_save
         from quill.core.settings import Settings
@@ -555,7 +574,7 @@ class AIHubDialog:
         endpoint = str(values["endpoint"])
         if endpoint and not endpoint.lower().startswith("https://"):
             self._announce(str(_("The endpoint must start with https:// - not saved.")))
-            return
+            return False
 
         def change(stored: Settings) -> None:  # the window's own copy: in effect now
             stored.datalab_enabled = bool(values["enabled"])
@@ -577,7 +596,9 @@ class AIHubDialog:
             )
         else:
             self._announce(str(_("Datalab service settings saved.")))
+        self._services_saved = self._services_values()
         self._refresh_services_status()
+        return True
 
     def _on_test_datalab(self, _event: object) -> None:
         """PRD §10.2: never uploads a document — key-presence check plus a
@@ -1088,12 +1109,29 @@ class AIHubDialog:
             self._dg_reveal_btn.SetLabel(_("Show"))
         self._deepgram_key_ctrl.Refresh()
 
+    def _select_tab(self, title: str) -> None:
+        for index in range(self._notebook.GetPageCount()):
+            if self._notebook.GetPageText(index) == title:
+                self._notebook.SetSelection(index)
+                return
+
     def _on_ok(self, event: object) -> None:
         if not self._sessions_panel.save_preferences():
             return
         if not self._lite_mode:
             _save_deepgram_key(self._deepgram_key_ctrl.GetValue())
             _save_deepgram_max_speakers(spin_value(self._max_speakers_spin))
+            # Edits on the Services tab count on OK too: the per-tab Save
+            # buttons are a shortcut, not a required step (#3517). A bad
+            # endpoint refuses the close rather than being dropped.
+            if self._services_dirty():
+                if not self._persist_services():
+                    self._select_tab(str(_("Services")))
+                    return
+            if str(self._auphonic_token_ctrl.GetValue()).strip() != self._auphonic_saved:
+                if not self._persist_auphonic_token():
+                    self._select_tab(str(_("Services")))
+                    return
 
             task_id = self._selected_inst_task_id()
             if task_id and task_id in self._instructions:

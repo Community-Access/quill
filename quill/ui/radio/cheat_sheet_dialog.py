@@ -149,7 +149,10 @@ def show_cheat_sheet(host: Any) -> None:
         dialog.EndModal(wx.ID_CLOSE)
         opener = getattr(host, "open_keymap_editor", None)
         if opener is not None:
-            opener()
+            # After this handler returns and the sheet has gone: opening another
+            # modal from inside a button handler of a dialog being ended nests
+            # the editor in a dying dialog's event loop.
+            wx.CallAfter(opener)
 
     search.Bind(wx.EVT_TEXT, _refilter)
     search.Bind(wx.EVT_TEXT_ENTER, lambda _e: listbox.SetFocus())

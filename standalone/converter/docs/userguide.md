@@ -202,7 +202,7 @@ Tab order, top to bottom, with each control's access key:
 - **AI** -- a read-only line saying which AI is in use. Press Enter on it to
   open Choose Your AI. See [Chapter 8](#chapter-8-asking-the-ai).
 
-The menu bar is File, Queue, View, Convert, AI, QuillVille, Help and Window, and
+The menu bar is File, Queue, View, Convert, AI, Help and Window, and
 no control on the window uses a menu's letter, so Alt+F always opens the File
 menu and Alt+I the AI menu.
 
@@ -363,6 +363,83 @@ When the format is a video format, the Preset list offers:
 
 A size limit never makes a picture bigger: a 480p video on "up to 1080p" stays
 480p.
+
+
+### Compare the converted picture (development builds)
+
+1. Select a video in the queue and choose the video output format and settings.
+   Press **Alt+Enter** to read the source properties and expected track losses.
+2. Press **Ctrl+Alt+P**, enter a time in seconds from the start of the trimmed
+   output, and press **Enter**. Converter encodes up to two seconds starting
+   there. Press **Ctrl+Enter** while it works to stop.
+3. The comparison opens on **Converted**. Use the arrow keys to switch to
+   **Source** and back. Tab to read each file's measured dimensions, frame rate,
+   duration and track details. The encoded sample has its own measured duration.
+4. To inspect a frame in another app, select it and tab to **Save selected
+   picture as PNG**. Choose a new filename. The saved frame is at most 960
+   pixels wide. Press **Escape** to close the comparison.
+   For a shareable copy, choose **Save safe copy of selected frame**. Optionally
+   enter black rectangles as percentages, then review the resulting picture.
+   Edit the short text and extended description locally. Check **Embed** only
+   if you want those words saved in this exact PNG. Choose a new filename.
+5. After a full conversion, select the queue item and press **Alt+Enter** to
+   read the properties of its finished output from the last batch.
+
+The comparison runs locally without a key. It supports video re-encoding.
+Audio-only output, container-only copy and external processing modes cannot
+supply this preview. A track is called described audio when its metadata marks
+it that way. The media queue accepts audio and video.
+
+#### Write a description for the selected version
+
+In **Save safe copy of selected frame**, choose **Review or suggest alt text**.
+Choose a purpose and optionally enter nearby context. Short is the default.
+Use the length list to edit Concise, Short, Medium or Long / extended description.
+For decorative use you can explicitly leave text empty. Copy reviewed words
+with **Ctrl+C**, or use **Save reviewed text as** for a new text file.
+
+Suggestions are optional. In **Choose Your AI**, select **My own key** and a
+picture-capable model with a billing-enabled API key. **Suggest alt text**
+shows the selected picture identity, destination, model, instructions and
+separate API billing. Approving sends the reviewed PNG pixels and those
+instructions once. Incomplete answers leave your reviewed words intact.
+Copy any wanted proposal into the reviewed field yourself. On return, the
+short and extended fields are available for optional embedding in this PNG.
+
+If the approval dialog names an unexpected service or model, choose **No**.
+You can still type or copy text. If a request fails or returns incomplete
+drafts, your reviewed words stay in their fields. Choosing **Suggest alt text**
+again starts a new approval and may incur another charge. Safe Mode keeps
+suggestions off. To keep words beyond this review session, save a text file
+or explicitly embed the reviewed description before closing.
+
+If a destination already exists, choose another filename. To check another
+set of redactions, go back and review the new version before attaching its
+text. Press **F1** for help with the focused control.
+
+
+#### Revise a non-sensitive still as a separate candidate
+
+For example, you might want a different background in a still from a video
+of a toy train. In **Compare Converted Picture**, select **Source** or
+**Converted**, open **Save safe copy of selected frame**, and review the
+prepared pixels. Choose **Revise this copy with AI**. Confirm the picture is
+non-sensitive, type the requested change, and choose **Review request**.
+
+Read the selected frame label, PNG fingerprint, named service, endpoint,
+model, instructions and separate billing notice. Choose **No** to return
+without sending. Approving sends that still and the requested change once.
+A supported picture-edit service and a billing-enabled own key are required.
+The result may change details beyond those named in your instructions.
+
+When the candidate arrives, use the arrow keys in **Compare versions**.
+Tab to **Save candidate as a new PNG** to keep it. Close the dialog to discard
+the candidate. Closing a request already sent can discard its result, but
+the provider may still charge for processing. Your recording, conversion
+output and original descriptions remain available. Review descriptions afresh
+for the candidate. For privacy masking use the local solid rectangles.
+Safe Mode, missing credentials and a declined or failed request leave local
+editing and export available.
 
 ### What you learned, and where to go next
 
@@ -1779,6 +1856,7 @@ every key in a read-only window you can arrow through.
 | Convert Now (Stop while running) | Ctrl+Enter |
 | Preview with Your Settings | Ctrl+P |
 | Preview Original | Ctrl+Shift+P |
+| Compare Converted Picture... (development builds) | Ctrl+Alt+P |
 | Custom Effects... | Ctrl+E |
 | Join into One File... | Ctrl+J |
 | Split by Chapters | Ctrl+Shift+S |
@@ -1830,20 +1908,9 @@ every key in a read-only window you can arrow through.
 | Next window, previous window | Ctrl+Tab, Ctrl+Shift+Tab |
 | Go to window 1 to 9 | Ctrl+1 to Ctrl+9 |
 
-The **QuillVille** menu (Alt+U) opens the other released apps in the family --
-QUILL, Quill Radio, Quill Weather, Quill Inkwell and QUILL Transcribe. Each
-item has an access letter, so Alt+U and then Q, R, W, I or T opens that app
-with nothing held down, and each shows its key, which you can see in Keyboard
-Shortcuts: Ctrl+Alt+Shift+F7 to F11, in that order. QUILL Transcribe,
-new in November 2026, types what you say into any program, so, for
-example, you can press Alt+U, T to open it and then dictate the new name of a
-converted file into Windows Explorer. If an app is not on your computer yet,
-Quill Converter offers to download it, and nothing is downloaded until you say
-yes.
-
 Quill Converter changes recordings from one format to another; it does not
 listen to them or write down what is said, and it has no speech engine of its
-own. To turn a recording into text, open QUILL Transcribe (Alt+U, then T) and
+own. To turn a recording into text, open QUILL Transcribe from the Start menu and
 choose Transcribe a Recording... on its File menu (Shift+F5 in QUILL
 Transcribe), or in QUILL choose Transcribe Audio or Video (Offline)... under
 Tools, then Speech. Both can do the work entirely on your own computer, with

@@ -78,6 +78,10 @@ class PodcastTransfersMixin:
             from quill.ui.podcasts import download_run
 
             download_run.step(self, item.episode_guid, failed_title=str(item.episode_guid))
+        elif item.status == "cancelled":
+            from quill.ui.podcasts import download_run
+
+            download_run.step(self, item.episode_guid, cancelled=True)
         if self._podcast_manager_dialog is not None:
             self._podcast_manager_dialog.on_download_status_changed(item)
 

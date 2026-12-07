@@ -59,6 +59,7 @@ def download_tesseract_installer(
     progress_fn: ProgressCallback | None = None,
     *,
     timeout_seconds: float = _DOWNLOAD_TIMEOUT_S,
+    should_cancel: Callable[[], bool] | None = None,
 ) -> Path:
     """Download and SHA-verify the official installer; return its temp path.
 
@@ -85,6 +86,7 @@ def download_tesseract_installer(
             target,
             sha256=TESSERACT_DOWNLOAD_SHA256,
             progress=progress_fn,
+            should_cancel=should_cancel,
             timeout=timeout_seconds,
             label="Downloading the OCR engine...",
         )

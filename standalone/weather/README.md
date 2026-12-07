@@ -4,7 +4,7 @@ Accessible, screen-reader-first weather -- with background alert monitoring that
 
 Quill Weather is not a fork. The whole application lives in the [quill](https://github.com/Community-Access/quill) package (`quill.apps.weather`) and runs the exact same weather feature code QUILL and Quill Radio use: the same National Weather Service client, the same Weather Center, the same Weather Guardian alert monitoring. This repository holds only what exists because QUILL is not in the picture: the product wrapper (entry point), the installer, and this app's own documentation. Everything shared stays upstream, so Quill Weather tracks QUILL automatically.
 
-**Quill Weather and Quill Radio share weather code.** They are independently released and updated; Quill Weather is now **3.0.0**. Install one, both, or neither. When both are installed they can open each other, and each has its own system-tray icon.
+**Quill Weather and Quill Radio share weather code.** They are independently released and updated; Quill Weather is now **3.0.1**. Install one, both, or neither. When both are installed they can open each other, and each has its own system-tray icon.
 
 ## What it does
 
@@ -46,4 +46,4 @@ python -m quill.apps.weather --tray
 
 ## Versioning and releases
 
-Quill Weather and Quill Radio use the same underlying weather code, but have **separate release cadences and update feeds**. Quill Weather 3.0.0, its first public release, brings friendly location names and offers a shared installer and portable zip. See `docs/release-notes-3.0.md` for this release.
+Quill Weather and Quill Radio use the same underlying weather code, but have **separate release cadences and update feeds**. Quill Weather 3.0.1 adds the billing-page help for the AI Usage window. 3.0.0 brought alert choices and feed health, alerts from Canada, Norway and Europe, weather history, Weather Around Me and more. See `docs/release-notes-3.0.md` for this release and `docs/CHANGELOG.md` for the full record.

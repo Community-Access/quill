@@ -639,16 +639,19 @@ def build_windows_distribution(
         reference_installer_script.write_text(installer_script_text, encoding="utf-8", newline="\n")
 
     installer_readme = build_installer_readme(version, identity)
-    (installer_dir / "README-installer.txt").write_text(installer_readme, encoding="utf-8")
-    (reference_installer_dir / "README-installer.txt").write_text(
-        installer_readme, encoding="utf-8"
-    )
+    write_installer_readme(installer_dir / "README-installer.txt", installer_readme)
+    write_installer_readme(reference_installer_dir / "README-installer.txt", installer_readme)
 
     # Copy LICENSE into the installer dir so ISCC can resolve "LicenseFile=LICENSE"
     # regardless of where output_dir sits relative to the repo root.
     repo_license = resolved_source_root / "LICENSE"
     if repo_license.exists():
         shutil.copy2(repo_license, installer_dir / "LICENSE")
+    # The license-page fix the generated script #includes (#3981).
+    # Guarded like LICENSE; test_installer_license_radios.py proves the real one exists.
+    radio_fragment = resolved_source_root / "installer" / LICENSE_RADIO_FRAGMENT
+    if radio_fragment.exists():
+        shutil.copy2(radio_fragment, installer_dir / LICENSE_RADIO_FRAGMENT)
 
     python_runtime_dir: Path | None = None
     if bundle_python:
@@ -1138,37 +1141,59 @@ def build_installer_readme(version: str, identity: BuildIdentity) -> str:
 
     Deliberately separate from portable\\README.txt which targets users
     running Quill from a USB stick or without an installer.
+
+    Each paragraph is one line: Inno wraps the text itself, and a hard wrap
+    in the middle of a sentence is read aloud as a line break. The lines are
+    joined with CRLF here and written with :func:`write_installer_readme`,
+    which must not translate them again -- until 2026-12 the text was written
+    in text mode on Windows, every CRLF became CR CR LF, and the info page ran
+    every line into the next ("InstallerPublisher", #3980).
     """
-    return (
-        f"{identity.product_name} {version} — Windows Installer\r\n"
-        f"Publisher: {identity.publisher}\r\n"
-        "\r\n"
-        "Thank you for installing Quill.\r\n"
-        "\r\n"
-        "WHERE YOUR DATA LIVES\r\n"
-        "Quill stores settings, autosaves, dictionaries, and session data in:\r\n"
-        "  %APPDATA%\\Quill\r\n"
-        "\r\n"
-        "This folder is separate from the install directory. On uninstall you are\r\n"
-        "asked whether to remove it; upgrades never touch it automatically.\r\n"
-        "\r\n"
-        "GETTING STARTED\r\n"
-        "  * Launch Quill from the Start Menu or the Desktop shortcut (if you chose one).\r\n"
-        "  * Press F1 or open Help > User Guide for the full guided manual.\r\n"
-        "  * An onboarding flow runs on first launch to introduce key features.\r\n"
-        "\r\n"
-        "OPTIONAL TOOLS\r\n"
-        "Tools selected during setup (DECtalk, eSpeak-NG, Piper TTS, Pandoc, Braille Pack)\r\n"
-        "are bundled inside the install directory and require no separate installation.\r\n"
-        "To add or remove tools, re-run this installer and choose Modify.\r\n"
-        "\r\n"
-        "PORTABLE EDITION\r\n"
-        "A portable build (no installer, runs from a USB stick or managed machine) is\r\n"
-        "available from the Quill releases page on GitHub.\r\n"
-        "\r\n"
-        "SUPPORT\r\n"
-        "  https://github.com/Community-Access/quill\r\n"
-    )
+    lines = [
+        f"{identity.product_name} {version} — Windows Installer",
+        f"Publisher: {identity.publisher}",
+        "",
+        "Thank you for installing Quill.",
+        "",
+        "WHERE YOUR DATA LIVES",
+        "Quill stores settings, autosaves, dictionaries, and session data in:",
+        "%APPDATA%\\Quill",
+        "",
+        "This folder is separate from the install folder. When you uninstall, "
+        "you are asked whether to remove it. Upgrades never touch it.",
+        "",
+        "GETTING STARTED",
+        "Launch Quill from the Start menu, or from the desktop shortcut if you chose one.",
+        "Press F1, or open Help > User Guide, for the full guided manual.",
+        "A short setup runs the first time Quill starts, to introduce the key features.",
+        "",
+        "OPTIONAL TOOLS",
+        "Extra voices, braille translation, document conversion and similar tools are "
+        "not part of this install. Quill offers each one when you first need it, and "
+        "you can add any of them at any time from Help > Download Optional Components.",
+        "",
+        "PORTABLE EDITION",
+        "A portable build, which needs no installer and runs from a USB stick or a "
+        "managed machine, is available from the Quill releases page on GitHub.",
+        "",
+        "SUPPORT",
+        "https://github.com/Community-Access/quill",
+    ]
+    return "\r\n".join(lines) + "\r\n"
+
+
+def write_installer_readme(path: Path, text: str) -> None:
+    """Write the installer info page exactly as built, CRLF and all.
+
+    ``newline=""`` turns off text-mode translation: without it, Windows turns
+    each CRLF the builder wrote into CR CR LF (#3980).
+    """
+    path.write_text(text, encoding="utf-8", newline="")
+
+
+#: The Inno fragment that keeps the arrow keys on the license radio buttons
+#: (#3981). It lives in ``installer/``; the generated script includes it by name.
+LICENSE_RADIO_FRAGMENT = "license-radio-group.isi"
 
 
 def build_inno_setup_script(
@@ -2000,6 +2025,10 @@ def build_inno_setup_script(
         "    end;",
         "  end;",
         "end;",
+        "",
+        # #3981: keep Up and Down on the license radio buttons; the fragment
+        # says why. It is copied next to the generated script, like LICENSE.
+        f'#include "{LICENSE_RADIO_FRAGMENT}"',
     ]
     return "\n".join(lines) + "\n"
 

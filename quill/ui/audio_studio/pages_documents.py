@@ -224,11 +224,11 @@ class DocSourcePage(StudioPage):
                     max_file_bytes=max_bytes,
                 )
                 words = sum(count_document_words(f) for f in files)
-            except Exception:  # noqa: BLE001 - a broken folder just shows no count
-                return
-            message = _("{count} document(s) found, about {words:,} words.").format(
-                count=len(files), words=words
-            )
+                message = _("{count} document(s) found, about {words:,} words.").format(
+                    count=len(files), words=words
+                )
+            except Exception as exc:  # noqa: BLE001 - a broken folder must not stick at Counting
+                message = _("The documents could not be counted: {error}").format(error=exc)
 
             def apply() -> None:
                 # A newer count superseded this one while it was running.
@@ -1009,7 +1009,7 @@ class OutputPage(StudioPage):
             "Blank (the default) uses the system temp folder -- point it at a "
             "roomier drive if that one is tight."
         )
-        tmp_browse = wx.Button(self, label=_("Browse temp&..."))
+        tmp_browse = wx.Button(self, label=_("Browse tem&p..."))
         tmp_browse.SetHelpText("Picks the temporary-files folder with the system folder chooser.")
         tmp_browse.Bind(wx.EVT_BUTTON, self._on_browse_temp)
         tmp_row.Add(self.temp_folder, 1, wx.EXPAND | wx.RIGHT, 6)

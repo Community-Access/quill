@@ -209,9 +209,29 @@ class ActionBuilderDialog:
     def _on_preset(self, _event: object) -> None:
         idx = self._preset.GetSelection()
         if idx <= 0:
+            self._applied_preset = 0
             return
         action = BUILTIN_TRANSCRIPT_ACTIONS[idx - 1]
+        current = self._instructions.GetValue().strip()
+        known = {a.instruction.strip() for a in BUILTIN_TRANSCRIPT_ACTIONS}
+        # Only overwrite what is empty or still an untouched template; arrowing
+        # through the Choice must never eat what the person typed (#3506).
+        if current and current not in known:
+            answer = show_message_box(
+                "Replace the instructions you wrote with the "
+                f"{action.name} template? This cannot be undone.",
+                "Replace instructions",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                self.dialog,
+                announce=self._announce,
+            )
+            if answer != wx.YES:
+                self._preset.SetSelection(getattr(self, "_applied_preset", 0))
+                self._announce("Instructions kept.")
+                return
+        self._applied_preset = idx
         self._instructions.SetValue(action.instruction)
+        self._announce(f"Instructions replaced with the {action.name} template")
         if not self._name.GetValue().strip():
             self._name.SetValue(f"My {action.name}")
 

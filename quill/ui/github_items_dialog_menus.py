@@ -11,6 +11,7 @@ from quill.core.github.items_provider import (
     GitHubRelease,
     GitHubReleaseAsset,
 )
+from quill.core.menu_text import escape_mnemonic
 from quill.ui.github_context_rows import ContextRows
 from quill.ui.github_items_view import (
     VIEW_BRANCHES,
@@ -342,7 +343,7 @@ class GitHubItemsMenusMixin:
         for entry in self._saved.favorites:
             item_id = wx.NewIdRef()
             suffix = f" ({entry.subtitle})" if entry.subtitle else ""
-            menu.Append(item_id, f"{entry.repo}: {entry.title}{suffix}")
+            menu.Append(item_id, escape_mnemonic(f"{entry.repo}: {entry.title}{suffix}"))
             ids[int(item_id)] = entry
 
         def _on_pick(event: object) -> None:

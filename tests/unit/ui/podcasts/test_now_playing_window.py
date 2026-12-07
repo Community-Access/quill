@@ -410,14 +410,15 @@ def test_the_speed_choice_applies_the_speed_through_the_shared_verb(host, monkey
     assert applied == [1.5]
 
 
-def test_the_volume_slider_sets_the_volume_and_says_it(host) -> None:
+def test_the_volume_slider_sets_the_volume_and_leaves_speech_to_the_slider(host) -> None:
     window = _open(host)
     window._volume.SetValue(40)
+    before = list(host.announcements)
 
     window._on_volume()
 
     assert host._podcast_controller.volume_percent == 40
-    assert host.announcements[-1] == "Volume 40"
+    assert host.announcements == before, "the slider already speaks its own value"
 
 
 def test_the_favorite_button_names_its_object_and_toggles(host) -> None:
@@ -641,3 +642,36 @@ def test_the_now_playing_field_is_not_rewritten_under_the_caret(host, monkeypatc
     assert window._info.GetValue() == before
     now_playing_info.refresh_info_field(window, force=True)  # leaving the field
     assert "10:00 of 30:00" in window._info.GetValue()
+
+
+def test_custom_speed_prompt_starts_at_the_current_speed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Custom row is already selected when the prompt opens (#3806)."""
+    from quill.ui.podcasts import now_playing_window as module
+    from quill.ui.podcasts import speed as speed_module
+
+    seen: dict[str, Any] = {}
+
+    class _Dialog:
+        def __init__(self, _parent: Any, _msg: str, _title: str, value: str = "") -> None:
+            seen["value"] = value
+
+        def GetValue(self) -> str:
+            return ""
+
+        def Destroy(self) -> None:
+            pass
+
+    monkeypatch.setattr(module.wx, "TextEntryDialog", _Dialog)
+    monkeypatch.setattr(speed_module, "current_speed", lambda _host: 1.25)
+    host = SimpleNamespace(
+        _announce=lambda _t: None, _show_modal_dialog=lambda _d, _t: wx.ID_CANCEL
+    )
+    fake = SimpleNamespace(
+        frame=None,
+        _host=host,
+        _speeds=[0.75, 1.0, 1.25, 1.5, 3.0],
+        _speed=SimpleNamespace(GetSelection=lambda: 5),
+        _refresh_speed=lambda: None,
+    )
+    module.NowPlayingWindow._custom_speed(fake)
+    assert seen["value"] == "1.25"

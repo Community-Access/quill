@@ -636,7 +636,7 @@ def test_changing_the_language_changes_which_row_is_live() -> None:
 # -- an image always comes with its alt text ----------------------------------
 
 
-def _answers(monkeypatch: pytest.MonkeyPatch, *, choice: str, replies: list[str]) -> None:
+def _answers(monkeypatch: pytest.MonkeyPatch, *, choice: str, replies: list[str | None]) -> None:
     import quill.apps.lite_image_insert as image_insert
     import quill.apps.lite_window_markup as markup
 
@@ -652,6 +652,27 @@ def test_inserting_an_image_asks_for_its_alt_text(monkeypatch: pytest.MonkeyPatc
     win.cmd_insert_markdown_tag()
     assert win.text == "![A cat asleep on a keyboard](cat.png)"
     assert win.said[-1] == "Inserted Image"
+
+
+def test_cancelling_the_alt_text_prompt_inserts_no_image(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Escape on 'Alt text' backs out; it is not an empty alt text (#3152)."""
+    win = _Window("", name="notes.md")
+    _answers(monkeypatch, choice="Image", replies=["cat.png", None])
+    win.cmd_insert_markdown_tag()
+    assert win.text == "" and win.said == []
+
+
+@pytest.mark.parametrize("kind", ["Link", "Image"])
+def test_cancelling_the_address_prompt_inserts_nothing(
+    monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """Escape on 'Address' backs out of the link or image (#3220)."""
+    win = _Window("", name="notes.md")
+    _answers(monkeypatch, choice=kind, replies=[None])
+    win.cmd_insert_markdown_tag()
+    assert win.text == "" and win.said == []
 
 
 def test_an_image_with_no_alt_text_says_how_to_get_a_draft(

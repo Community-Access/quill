@@ -68,7 +68,6 @@ class RadioStatusBar:
         #: Where focus was before F6 jumped into the bar, so Escape (or a second
         #: F6) can hand it straight back rather than guessing.
         self._return_focus: Any = None
-        self._entering = False
         #: True while somebody is visiting the bar (F6, or a mouse click on a
         #: cell). Gates keyboard focusability: False keeps Tab traversal out
         #: of the bar entirely; True lets SetFocus land while arrowing inside.
@@ -508,7 +507,6 @@ class RadioStatusBar:
         if not self._cells or not self.is_shown():
             return
         self._return_focus = return_focus
-        self._entering = True
         # Open the visit BEFORE asking for focus: wxMSW refuses SetFocus on a
         # window whose AcceptsFocusFromKeyboard answers False (measured).
         self._inside_bar = True
@@ -531,16 +529,10 @@ class RadioStatusBar:
         # arrows' SetFocus is accepted for as long as focus stays inside.
         self._inside_bar = True
         self._active_index = self._cell_index(spec)
-        entering = self._entering
-        self._entering = False
-        self._announce_cell(spec, with_region=entering)
+        # Nothing is spoken here: the reader already says the button's name
+        # (SetName(_button_name)) on every focus move, and announcing it too
+        # doubled it (GATE-13, #3806).
         event.Skip()
-
-    def _announce_cell(self, spec: CellSpec, *, with_region: bool) -> None:
-        # The same words the button's accessible name carries, so what focus
-        # announces and what a screen reader reads off the control agree.
-        prefix = "Status bar, " if with_region else ""
-        _call(self._host, "_announce", f"{prefix}{self._button_name(spec)}")
 
     def _on_key_down(self, event: Any, spec: CellSpec) -> None:
         wx = self._wx

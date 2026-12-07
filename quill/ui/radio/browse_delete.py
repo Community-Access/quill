@@ -120,7 +120,9 @@ def _ask(dialog: Any, message: str, *, setting: str, question: bool, checkbox: s
     box.ShowCheckBox(checkbox, False)
     try:
         answer = box.ShowModal()
-        if box.IsCheckBoxChecked():
+        # "Don't ask again" belongs to a Yes: answering No with the box ticked
+        # must not switch the confirmation off for good (#3811).
+        if box.IsCheckBoxChecked() and (not question or answer == wx.ID_YES):
             _remember(dialog, setting)
     finally:
         box.Destroy()

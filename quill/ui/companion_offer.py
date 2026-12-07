@@ -1,11 +1,12 @@
 """The gentle "that app isn't installed yet -- shall I get it?" flow.
 
-Shared by every launch site (QUILL's Companion Apps menu, the standalone apps'
-AppShell "Open <sibling>" items, the Weather menu's "Open the Quill Weather
-App"). When a sibling app is already installed this just opens it; when it is
-not, and this is a build that can add one (frozen installer/portable), it warmly
-offers to download and install it, then -- for a portable extract -- opens it
-right away. Works in every direction: Radio<->Weather, QUILL<->either.
+Shared by the launch sites that hand a job to a sibling app (QUILL's Tools >
+Media > Media Player, the Weather menu's "Open the Quill Weather App"). The
+generic QuillVille menu and the trays' "Open <app>" rows that also used it were
+removed on 2026-12-01 (Jeff). When a sibling app is already installed this just
+opens it; when it is not, and this is a build that can add one (frozen
+installer/portable), it warmly offers to download and install it, then -- for a
+portable extract -- opens it right away.
 
 The ``host`` supplies ``_wx``, ``_announce``, ``_show_message_box`` and
 ``_task_manager`` (MainFrame and AppShellFrame both do). The download runs on the

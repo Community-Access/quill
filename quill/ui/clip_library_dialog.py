@@ -15,6 +15,7 @@ import wx
 from quill.core.clip_library import ClipLibrary
 from quill.core.fragment import FragmentFormat, render_fragment
 from quill.ui.dpi import dip_size
+from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 
 
 class ClipLibraryDialog:
@@ -165,7 +166,10 @@ class ClipLibraryDialog:
         self._status.SetLabel(message)
         self._announce(message)
 
-    def _rebuild_list(self, *, query: str = "") -> None:
+    def _rebuild_list(self, *, query: str = "", keep: int | None = None, row: int = 0) -> None:
+        """Refill the list. *keep* is a library index to stay on; *row* is the
+        position to fall back to (the neighbour after a Remove), never just row 1:
+        jumping to the top made the next Remove delete the wrong clip."""
         pairs = self._library.search(query) if query else self._library.all_entries()
         self._indices = [index for index, _entry in pairs]
         self._listbox.Clear()
@@ -173,7 +177,8 @@ class ClipLibraryDialog:
             tag = "[favorite] " if entry.favorite else ""
             self._listbox.Append(f"{tag}{entry.display_label()}")
         if self._indices:
-            self._listbox.SetSelection(0)
+            at = self._indices.index(keep) if keep in self._indices else row
+            self._listbox.SetSelection(max(0, min(at, len(self._indices) - 1)))
         elif not query:
             # An empty list says nothing at all, and the library is off by
             # default on purpose -- so somebody who has just copied four things
@@ -237,10 +242,8 @@ class ClipLibraryDialog:
         if index is None:
             return
         text = render_fragment(self._library.entry(index).fragment, self._content_format)
-        if wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-            wx.TheClipboard.Close()
-        self._set_status("Copied to the system clipboard.")
+        copied = write_clipboard_text(wx, text)
+        self._set_status("Copied to the system clipboard." if copied else CLIPBOARD_FAILED)
 
     def _on_favorite(self, _event: object) -> None:
         index = self._selected_index()
@@ -249,7 +252,7 @@ class ClipLibraryDialog:
         entry = self._library.entry(index)
         now_favorite = not entry.favorite
         self._library.set_favorite(index, now_favorite)
-        self._rebuild_list(query=self._search.GetValue())
+        self._rebuild_list(query=self._search.GetValue(), keep=index)
         message = "Marked as a favorite." if now_favorite else "Removed from favorites."
         self._set_status(message)
 
@@ -269,7 +272,7 @@ class ClipLibraryDialog:
 
         if show_modal_dialog(dialog, "Rename Clip") == wx.ID_OK:
             self._library.rename(index, dialog.GetValue())
-            self._rebuild_list(query=self._search.GetValue())
+            self._rebuild_list(query=self._search.GetValue(), keep=index)
             self._set_status("Renamed.")
         dialog.Destroy()
 
@@ -291,10 +294,10 @@ class ClipLibraryDialog:
         if show_modal_dialog(dialog, "Combine Clips") == wx.ID_OK:
             separator = COMBINE_SEPARATORS[labels[dialog.GetSelection()]]
             text = self._library.combine(indexes, separator)
-            if wx.TheClipboard.Open():
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-                wx.TheClipboard.Close()
-            self._set_status(f"Combined {len(indexes)} clips onto the clipboard.")
+            copied = write_clipboard_text(wx, text)
+            self._set_status(
+                f"Combined {len(indexes)} clips onto the clipboard." if copied else CLIPBOARD_FAILED
+            )
         dialog.Destroy()
 
     def _on_save_as_abbreviation(self, _event: object) -> None:
@@ -339,6 +342,18 @@ class ClipLibraryDialog:
         index = self._selected_index()
         if index is None:
             return
+        from quill.ui.dialog_contract import show_message_box
+
+        answer = show_message_box(
+            "Remove this clip from the library? This cannot be undone.",
+            "Remove Clip",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.dialog,
+        )
+        if answer != wx.YES:
+            self._set_status("Kept the clip.")
+            return
+        rows = self._listbox.GetSelections()
         self._library.remove(index)
-        self._rebuild_list(query=self._search.GetValue())
+        self._rebuild_list(query=self._search.GetValue(), row=rows[0] if rows else 0)
         self._set_status("Clip removed.")

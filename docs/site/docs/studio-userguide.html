@@ -1983,8 +1983,8 @@ verification report and readable Markdown report. File decoding,
 dimensions and the file hash are objective checks. They do not prove
 that the intended content is visible or private. Protected content can
 still be blank. <strong>Screenshot Inspector</strong> opens the latest
-screenshot; <strong>Open saved screenshot</strong> opens a saved PNG for
-review.</p>
+screenshot; <strong>Open picture in Inspector</strong> opens a supported
+still picture.</p>
 <h3 id="guided-regions-no-pixel-calculations-required">Guided regions:
 no pixel calculations required</h3>
 <p>Choose <strong>Guided region</strong> from Target. In <strong>Region
@@ -2041,7 +2041,7 @@ in-app bindings.</p>
 <td>Ctrl+Alt+Shift+S</td>
 </tr>
 <tr>
-<td>Open saved screenshot</td>
+<td>Open picture in Inspector</td>
 <td>Ctrl+Alt+Shift+O</td>
 </tr>
 <tr>
@@ -3221,9 +3221,9 @@ restart Studio.</p>
 makes a picture from your description, such as a cover for a podcast or
 the picture for a YouTube video. You describe it in words and change it
 in words; you never have to see it.</p>
-<p>It uses the AI provider you set up in <strong>AI &gt; Accounts and
-Usage &gt; Set Up AI</strong>, when that provider makes pictures: OpenAI
-or Google Gemini. Other providers are told plainly that they cannot.</p>
+<p>Choose a supported image provider under <strong>My own key</strong>
+and configure a billing-enabled API key. Local picture review is
+available without an account.</p>
 <h3 id="making-the-first-picture">Making the first picture</h3>
 <ol type="1">
 <li>In <strong>Describe the picture, or the change you want</strong>,
@@ -3236,24 +3236,17 @@ square for a cover or social post, or tall for Shorts or a phone (9 by
 the provider, model and address the description goes to, and that
 charges may apply.</li>
 </ol>
-<p>The picture is saved in a “QUILL Studio Pictures” folder beside your
-recordings folder. Then your vision model looks at it separately and
-describes it: subject, layout, colours, any text exactly as written, and
-anything odd. You hear that description, not the generator’s claim about
-what it drew, so a misspelt title or an extra hand is reported to
-you.</p>
-<h3 id="changing-it">Changing it</h3>
-<p>Type only the change, such as “make the background darker” or “add
-the title QUILL Talk at the top in large white letters”, and press
-<strong>Make the change</strong>. Every earlier request is kept, so the
-change is applied to the picture you have rather than starting
-again.</p>
-<p>Every version stays in <strong>Versions</strong>; choose one to hear
-its description again in <strong>Description of the chosen
-version</strong>. <strong>Make a video with this picture…</strong> opens
-the YouTube video window with that picture. <strong>Open folder</strong>
-opens the pictures folder. A text file beside each picture holds what
-you asked for and its description.</p>
+<p>Studio saves the picture in <strong>QUILL Studio Pictures</strong>
+beside your recordings folder. Choose <strong>Inspect selected
+version</strong> to read text locally or approve a separate question
+about the result.</p>
+<h3 id="making-another-version">Making another version</h3>
+<p>Add instructions such as “make the background darker” and press
+<strong>Make another from text</strong>. The generator receives the
+accumulated text. Choose <strong>Compare with first version</strong> to
+measure pixel changes locally, or <strong>Inspect selected version &gt;
+Edit a copy</strong> to edit the selected pixels. <strong>Make a video
+with this picture</strong> uses that specific version.</p>
 <h3 id="privacy-and-cost">Privacy and cost</h3>
 <p>Your description is sent to the provider you approved; nothing is
 sent until you press the button and approve. Picture making is charged
@@ -3266,9 +3259,9 @@ cover</h3>
 light on a deep blue background. The words QUILL Talk in large white
 letters across the top.”</li>
 <li>Shape: Square. Make the picture.</li>
-<li>Listen to the description. If it says the words read “QUIL Talk”,
-type “the title must read QUILL Talk, spelled Q U I L L” and make the
-change.</li>
+<li>Choose Inspect selected version and review the result. If it says
+the words read “QUIL Talk”, type “the title must read QUILL Talk,
+spelled Q U I L L” and make the change.</li>
 <li>When the description matches what you want, choose <strong>Make a
 video with this picture…</strong> to pair it with your episode.</li>
 </ol>
@@ -3451,6 +3444,96 @@ a sound in or leaves it out. <strong>Level in the stream,
 decibels</strong> sets each one’s level, separately from any recording.
 Everything starts left out, and the screen reader asks first. Studio’s
 own sounds can never reach listeners.</p>
+<h3
+id="stream-a-call-zoom-clubdeck-and-a-soundboard-without-cables">Stream
+a call: Zoom, ClubDeck and a soundboard, without cables</h3>
+<p>Many shows stream a call (Zoom, ClubDeck, Teams, Discord) and play
+their own sounds, such as disclaimers and instructions, from a
+soundboard like TG Drop Deck. People often set this up with two virtual
+cables, and then hear every sound twice. Studio does not need the cables
+to <em>capture</em> a program, and it plays nothing of the stream back
+to you, so each sound is heard once.</p>
+<p><strong>Why a sound is heard twice.</strong> A sound reaches your
+ears, or listeners, by two roads at once. The usual two are all system
+sound plus a program that is part of it, and Windows’ <strong>Listen to
+this device</strong> switched on for a cable, which plays the cable into
+your headphones as well as wherever it was already going. Studio’s own
+sounds, including its test tone, are never in the stream.</p>
+<p><strong>How Studio captures a call without a cable.</strong> Windows
+10 version 2004 and later lets Studio take one program’s own sound, so
+Zoom and ClubDeck can each be a source without sending them to a virtual
+cable. Each program keeps playing on the sound card it already uses, so
+you hear your callers exactly as you do now. On an older Windows, Studio
+says so in the guide, and you can take all system sound instead or use a
+cable per program.</p>
+<h4 id="setting-it-up">Setting it up</h4>
+<p>In <strong>Broadcast live</strong>, press <strong>Stream a
+call…</strong> under the list of what goes into the stream.</p>
+<ol type="1">
+<li>Start Zoom, ClubDeck and your soundboard, and make each play a sound
+once. Windows lists a program only after it has made sound. Zoom and
+ClubDeck are always named in the guide, and say “not running” until they
+appear. Choose <strong>Refresh programs</strong> to look again.</li>
+<li>In your soundboard, play on the sound card you listen on, your
+headphones. Do not point it at a cable so that Studio can hear it:
+Studio takes its sound from the program.</li>
+<li>In the <strong>Programs</strong> list, select each program and
+choose <strong>This program is</strong>: <strong>A call
+program</strong>, <strong>My soundboard or player</strong>, or
+<strong>Left out of the stream</strong>. Studio guesses from the name
+(Zoom, ClubDeck, Teams and Discord are calls; TG Drop Deck is a
+soundboard) and remembers your choices.</li>
+<li>Leave <strong>My microphone is in the stream</strong> on, so
+listeners hear you as well as the call. Your screen reader is not
+touched; it starts left out, and Broadcast live asks first if you put it
+in.</li>
+<li>Read <strong>What will happen</strong>. It says, in sentences, which
+programs are in the stream, that you hear each sound once, that nothing
+is sent back into the call, and what to fix. Read
+<strong>Step-by-step</strong> for the steps for your layout.</li>
+<li>Choose <strong>Play a test sound</strong>. You hear one short tone,
+once, and nobody on the stream hears it.</li>
+<li>Choose <strong>Use these settings</strong>. Studio puts the call
+programs and soundboard into the stream, leaves every other program out,
+and turns all system sound off so nothing is taken twice. Then
+<strong>Check</strong> and <strong>Go live</strong> as usual.
+<strong>Level in the stream, decibels</strong> sets each program’s
+level.</li>
+</ol>
+<h4 id="callers-hearing-your-sounds">Callers hearing your sounds</h4>
+<p>Capturing the stream does not put your soundboard into Zoom or
+ClubDeck, because those programs listen to one microphone. If
+participants must hear your disclaimers too, turn on <strong>Callers
+hear my sounds too (needs one cable)</strong>. The steps then add one
+cable only, and a second cable is not needed for the stream:</p>
+<ol type="1">
+<li>Install a cable such as VB-CABLE yourself. Studio never installs a
+driver.</li>
+<li>In your soundboard, play to two places, once each: your headphones,
+and CABLE Input.</li>
+<li>In Zoom or ClubDeck, choose CABLE Output as the microphone.</li>
+<li>Leave <strong>Listen to this device</strong> off for CABLE Output in
+Windows Sound settings. If you have it on, tell Studio with
+<strong>Windows’ Listen to this device is on for a cable</strong>, and
+it says that is why a sound is heard twice.</li>
+</ol>
+<p>Studio does not yet send the stream’s mix back into a call itself;
+that takes a virtual device for the call to listen to.</p>
+<h4
+id="worked-example-zoom-and-clubdeck-out-to-icecast-with-tg-drop-deck">Worked
+example: Zoom and ClubDeck out to Icecast, with TG Drop Deck</h4>
+<ol type="1">
+<li>Start Zoom, ClubDeck and TG Drop Deck. In TG Drop Deck, output to
+your headphones.</li>
+<li>Open <strong>Broadcast live</strong>, fill in the server, and press
+<strong>Stream a call…</strong>.</li>
+<li>Zoom and ClubDeck are call programs and TG Drop Deck is your
+soundboard. Press <strong>Play a test sound</strong>, then <strong>Use
+these settings</strong>.</li>
+<li><strong>Check</strong>, then <strong>Go live</strong>. Play a
+disclaimer in TG Drop Deck: you hear it once in your headphones, and
+listeners hear it once in the stream.</li>
+</ol>
 <h3 id="a-saved-copy">A saved copy</h3>
 <p><strong>Save a copy of the show on this computer</strong> keeps a
 FLAC copy in <strong>Folder for the saved copy</strong>, even through a
@@ -3536,6 +3619,15 @@ http), port, mount or stream number, and password with your host. Some
 hosts give a separate source port for SHOUTcast.</li>
 <li><strong>Listeners hear silence.</strong> Check that something is in
 the stream, and that Mute everything public is off.</li>
+<li><strong>A sound is heard twice.</strong> Open <strong>Stream a
+call…</strong> and read <strong>What will happen</strong>. It names the
+cause: all system sound in the stream together with a program, or
+Windows’ Listen to this device on for a cable. Turn <strong>Listen to
+this device</strong> off for the cable, and leave system sound out when
+programs are in.</li>
+<li><strong>Zoom or ClubDeck is not in the list.</strong> Windows lists
+a program only after it has made sound. Play something in it, then
+choose <strong>Refresh programs</strong>.</li>
 <li><strong>Listeners hear your screen reader.</strong> Take it out of
 the stream list. System sound without the screen reader leaves it out
 automatically.</li>
@@ -3545,6 +3637,50 @@ measured upload speed.</li>
 <li><strong>The password is not remembered.</strong> Windows Credential
 Manager may be unavailable; enter it each time.</li>
 </ul>
+<h2 id="inspect-and-describe-a-still-picture-development-build">Inspect
+and describe a still picture (development build)</h2>
+<p>Open <strong>Capture &gt; Open picture in Inspector</strong> from the
+keyboard or command palette. Choose a single-frame PNG, JPEG, BMP, WebP
+or TIFF. Under <strong>Advanced</strong>, review the filename, origin,
+dimensions and fingerprint. <strong>Read text locally</strong> uses
+local OCR. Treat OCR and AI answers as observations. To inspect a crop
+or flattened redaction, use <strong>Edit a copy</strong>, export the
+result and open that file in Inspector.</p>
+<p>In Picture Maker, arrow through <strong>Versions</strong>, then Tab
+to <strong>Inspect selected version</strong> or <strong>Compare with
+first version</strong>. The comparison measures pixel changes locally.
+<strong>Make another from text</strong> uses the accumulated
+instructions. For a source-guided edit, select the original or a
+version, type the edit instructions, and activate <strong>Revise this
+copy</strong>. From Inspector, <strong>Revise this copy</strong> opens
+Picture Maker with the current still selected. Review the provider,
+model, endpoint, image fingerprints, exact instructions and separate API
+billing before approving. Cancellation keeps the source local. A
+supported connection returns a new version, with its source identified
+in the version description. An unsupported connection explains the
+limitation.</p>
+<p>Choose <strong>Suggest alt text</strong>. Short is selected
+initially. Choose a purpose, enter optional nearby context, then choose
+Concise, Short, Medium or Long / extended description. Type in
+<strong>Reviewed text</strong> or approve one image request for all four
+draft lengths. Switch the length to read each result. Select and copy
+the words you want with Ctrl+A and Ctrl+C. Reviewed text stays with this
+picture during the session. A decorative picture may use empty text. A
+long description can be kept separately. Use <strong>Save reviewed text
+as</strong> to create a local text file, or paste into your destination
+explicitly.</p>
+<p>Local work needs no key. Optional image questions and suggestions
+require a supported image-capable provider under <strong>My own
+key</strong> and a billing-enabled API key. API charges are separate
+from a chat subscription. Review the named provider, endpoint, picture
+and instructions before approving. Cancel to keep everything local.</p>
+<p><strong>Capture &gt; Review temporary desktop screenshot</strong>
+opens Inspector before you decide whether to keep, retake or discard.
+<strong>Capture &gt; Inspect a video frame</strong> asks for a video and
+time in seconds and opens the resulting still. In a contact sheet
+prepared this session, <strong>Open cited frame</strong> lists numbered
+times and opens the chosen frame at full resolution. F1 provides
+contextual help.</p>
 </main>
 </body>
 </html>

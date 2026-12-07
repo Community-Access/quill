@@ -24,7 +24,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-__all__ = ["DOUBLE_PRESS_WINDOW", "ChooseAiMixin"]
+__all__ = ["DOUBLE_PRESS_WINDOW", "ChooseAiMixin", "choose_first"]
 
 #: Seconds between two presses of Which AI that open the window instead. The
 #: same half second as ``MainFrame._ECHO_DOUBLE_PRESS_WINDOW``, so the family's
@@ -32,6 +32,15 @@ __all__ = ["DOUBLE_PRESS_WINDOW", "ChooseAiMixin"]
 DOUBLE_PRESS_WINDOW = 0.5
 
 _CHOOSE_WINDOW = "choose"
+
+
+def choose_first(host: Any) -> bool:
+    """``host._ai_choose_first()`` for a window opened outside the mixin.
+
+    False for a stand-in host without it, and for any answer but True.
+    """
+    method = getattr(host, "_ai_choose_first", None)
+    return callable(method) and method() is True
 
 
 class ChooseAiMixin:
@@ -164,6 +173,30 @@ class ChooseAiMixin:
             frame.select(select)
         if sign_in and callable(getattr(frame, "start_sign_in", None)):
             self._ai_later(frame.start_sign_in, select)
+
+    def _ai_choose_first(self) -> bool:
+        """The free AI, this computer not connected: open Choose Your AI on its row.
+
+        A fresh install starts on the free AI, so Ask used to open QUILL's own
+        sign-in -- after QUILL's agreement -- for an AI nobody had picked, and
+        the person then had to open Choose Your AI to sign in to the one they
+        wanted. Now the first Ask is the choice itself; the free row's Connect
+        asks for the agreement only if that is the AI chosen. True when this
+        handled the command (the window opened, or Safe Mode said why not). An
+        app that stores no choice keeps the Connect step.
+        """
+        if not self._ai_host().feature_enabled("hosted_ai") or not self._ai_choosable():
+            return False
+        if self._ai_direct() or bool(getattr(self._ai_service(), "signed_in", False)):
+            return False
+        if not self._ai_switched_on():
+            return True
+        from quill.core.ai.connection_caps import FREE
+        from quill.core.ai.connection_words import CHOOSE_FIRST
+
+        self._ai_open_choose(FREE)
+        self._announce(CHOOSE_FIRST)
+        return True
 
     def _ai_open_hub(self) -> None:
         """Open the shared AI Hub for QUILL or QUILL Lite."""

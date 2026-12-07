@@ -124,13 +124,6 @@ _MAX_HEIGHT = 640
 #: Pixels per scroll step in the area list.
 _SCROLL_STEP = 12
 
-#: How wide the profile-impact box is. Wide enough that most lines do not wrap,
-#: narrow enough that the dialog does not open wider than the window behind it.
-#: It used to size the per-checkbox description hints too; those moved into F1
-#: on 2026-09-12, because a fixed wrap width inside a scrolling list is a
-#: sentence that gets cut off.
-_HINT_WRAP = 560
-
 #: How a profile's settings are said out loud. Keyed by attribute name, because
 #: the value alone ("plain") is not a sentence and the attribute alone
 #: ("default_mode") is not English. A setting with no entry here is applied
@@ -271,6 +264,7 @@ class AppFeaturesDialog:
     # -- construction -------------------------------------------------------- #
 
     def _build_profile_row(self):  # type: ignore[no-untyped-def]
+        from quill.ui.read_only_text import add_reading_field, reading_field
         from quill.ui.spoken_name import set_spoken_name
 
         wx = self._wx
@@ -308,15 +302,11 @@ class AppFeaturesDialog:
         # those, so the paragraph that explains a seventeen-area profile could
         # be reached only by hearing it all at once. This one can be arrowed
         # through a line at a time, and copied.
-        self.profile_description = wx.TextCtrl(
-            self.dialog,
-            value="",
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_BESTWRAP,
-            size=(_HINT_WRAP, self.dialog.GetCharHeight() * _IMPACT_LINES),
+        self.profile_description = reading_field(
+            self.dialog, name="What this profile does", min_lines=_IMPACT_LINES, min_chars=60
         )
-        set_accessible_name(self.profile_description, "What this profile does")
         set_spoken_name(self.profile_description, "What this profile does")
-        column.Add(self.profile_description, 0, wx.EXPAND | wx.TOP, 4)
+        add_reading_field(column, self.profile_description, flag=wx.TOP, border=4)
         return column
 
     def _build_search_row(self):  # type: ignore[no-untyped-def]

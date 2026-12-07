@@ -157,15 +157,42 @@ class SilenceProposalMixin:
             self._land_proposal(result, existing, choice)
 
         if self._run_background is not None:
-            self._run_background(str(_("Proposing chapters from silences")), work, on_success)
+            self._run_background(
+                str(_("Proposing chapters from silences")), work, self._live(on_success)
+            )
             return
         on_success(work())
+
+    def _live(self, fn: Callable[..., None]) -> Callable[..., None]:
+        """*fn*, unless the Workbench has been left by the time a background job lands.
+
+        A save, an ACX check or a split can finish minutes after Close and Discard;
+        its completion then touched widgets of a window that was gone (or opened a
+        result dialog over whatever the listener had moved on to)."""
+
+        def guarded(*args: Any, **kwargs: Any) -> None:
+            if not self or getattr(self, "_place_kept", False):
+                return
+            fn(*args, **kwargs)
+
+        return guarded
+
+    def _show_result(self, dialog: Any) -> None:
+        """Show a result dialog through the house path and always destroy it."""
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        try:
+            show_modal_dialog(dialog, str(_("Chapter Workbench")))
+        finally:
+            dialog.Destroy()
 
     def _land_proposal(self, result: object, existing: list[Any], choice: str) -> None:
         if not isinstance(result, list) or len(result) < 2:
             self._announce(str(_("No silences long enough were found; no changes made.")))
             return
         if choice == "keep":
+            # The chapters as they are now: edits made while the scan ran are yours too.
+            existing = list(self._book.chapters)
             merged = merge_proposals(existing, result, int(self._book.total_ms))
             added = len(merged) - len(existing)
             if added <= 0:

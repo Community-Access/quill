@@ -1,5 +1,10 @@
 # QUILL Lite changelog
 
+## 1.1.2 — current published release (temporary Weather release hold)
+
+QUILL Lite remains at its published version while Quill Weather 3.0.0 is built.
+The 2.0.0 changes below are in development and are not part of this release.
+
 ## 2.0.0
 
 ### A failed open or save says why, and offers the next step (2026-11-24)

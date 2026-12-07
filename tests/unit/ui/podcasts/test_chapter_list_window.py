@@ -247,3 +247,33 @@ def test_a_cited_time_is_offered_in_minutes_and_seconds(window, monkeypatch) -> 
     window._show = lambda _dialog, _name: ai.wx.ID_CANCEL
     ai._offer_jump(window, [61_000])
     assert seen == [["1:01"]]
+
+
+def test_a_failed_cut_leaves_no_scratch_part_files_behind(window, monkeypatch, tmp_path) -> None:
+    """Joining cuts to ``.quill-part-N`` beside the target; a cut that dies part-way
+    (or a cancel) must not leave those in the listener's folder."""
+    from quill.core.podcasts import chapter_audio as ca
+    from quill.ui.podcasts import chapter_list_actions as act
+
+    audio = tmp_path / "ep.mp3"
+    audio.write_bytes(b"x")
+    target = tmp_path / "out" / "joined.mp3"
+    target.parent.mkdir()
+    monkeypatch.setattr(act, "_audio_path", lambda _w: audio)
+    monkeypatch.setattr(act, "_ask_file", lambda *_a, **_k: target)
+    monkeypatch.setattr(act, "_say_later", lambda *_a, **_k: None)
+    ran: list[object] = []
+    monkeypatch.setattr(act, "_spawn", lambda _w, _n, work, _d: ran.append(work))
+
+    def cut(_src, piece, *_a, **_k):
+        piece.write_bytes(b"partial")
+        if piece.name.startswith(".quill-part-2"):
+            raise ca.ChapterAudioError("ffmpeg failed")
+        return piece
+
+    monkeypatch.setattr(ca, "cut_chapter", cut)
+    act.save_chapters(window, list(window._rows[:3]), fmt=ca.FORMAT_MP3, join=True)
+
+    with pytest.raises(ca.ChapterAudioError):
+        ran[0](act.Job())
+    assert list(target.parent.iterdir()) == []

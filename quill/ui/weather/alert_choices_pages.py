@@ -14,6 +14,7 @@ from quill.core.weather import alert_rules as ar
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.weather import reading_box
 
 _AND_ABOVE = (
     ("Choose a shortcut...", None),
@@ -36,10 +37,17 @@ _SAME = "Same as everywhere"
 
 
 class AlertChoicesPages:
+    def _run_test_alert(self) -> None:
+        """Test Alert with the chosen sample's severity and the sounds as they are set
+        in this window now (saved or not), so each severity's sound can be heard (#3937)."""
+        if self._test_alert is not None:
+            _event, severity = _SAMPLES[max(0, self._sample.GetSelection())]
+            self._test_alert(severity, dict(self.collect().sounds))
+
     _wx: Any
     dialog: Any
     _book: Any
-    _test_alert: Callable[[], None] | None
+    _test_alert: Callable[..., None] | None
 
     # -- building ----------------------------------------------------------------
 
@@ -85,7 +93,7 @@ class AlertChoicesPages:
 
         self._custom_box = wx.StaticBoxSizer(wx.VERTICAL, page, "Custom choices")
         inner = self._custom_box.GetStaticBox()
-        self._add_label(inner, self._custom_box, "Alert &types you want, by category:")
+        self._add_label(inner, self._custom_box, "Alert t&ypes you want, by category:")
         self._cat_list = wx.ListBox(inner, size=dip_size(inner, 260, 90))
         self._cat_list.SetHelpText(
             "The categories you will be told about. Use the chooser below to add one and "
@@ -201,7 +209,7 @@ class AlertChoicesPages:
         for sev in ar.SEVERITIES:
             box = wx.CheckBox(sevs.GetStaticBox(), label=sev)
             set_accessible_name(box, f"Include {sev} severity")
-            box.SetHelpText(f"Tell me about alerts the National Weather Service rates {sev}.")
+            box.SetHelpText(f"Tell me about alerts the weather service rates {sev}.")
             sevs.Add(box, 0, wx.ALL, 6)
             self._sev_boxes[sev] = box
             describe_group(sevs, box)
@@ -285,8 +293,8 @@ class AlertChoicesPages:
         self._quiet_on = wx.CheckBox(page, label="Use &quiet hours")
         set_accessible_name(self._quiet_on, "Use quiet hours")
         self._quiet_on.SetHelpText(
-            "During quiet hours Weather Guardian does not speak or sound alerts below Extreme. "
-            "They stay in the alert list."
+            "During quiet hours Weather Guardian does not speak or sound alerts below Extreme "
+            "(Extreme ones still do while the box below is on). They stay in the alert list."
         )
         sizer.Add(self._quiet_on, 0, wx.ALL, 8)
         self._add_label(page, sizer, "&Start (24-hour, like 22:00):")
@@ -298,7 +306,7 @@ class AlertChoicesPages:
         self._quiet_end.SetHelpText("When quiet hours end, as hours and minutes.")
         self._add_control(sizer, self._quiet_end, "Quiet hours end time")
         self._quiet_extreme = wx.CheckBox(
-            page, label="Let &Extreme alerts break through quiet hours"
+            page, label="Let Extreme alerts &break through quiet hours"
         )
         set_accessible_name(self._quiet_extreme, "Let Extreme alerts break through quiet hours")
         self._quiet_extreme.SetHelpText(
@@ -339,15 +347,15 @@ class AlertChoicesPages:
                 self._button(
                     inner,
                     "&Test Alert",
-                    "Play the whole alert experience, marked as a test.",
-                    self._test_alert,
+                    "Play the whole alert experience, marked as a test, with the sound you "
+                    "chose for the sample alert's severity.",
+                    self._run_test_alert,
                 )
             )
         box.Add(row, 0, wx.EXPAND | wx.ALL, 6)
         box.Add(wx.StaticText(inner, label="What would happen:"), 0, wx.LEFT | wx.TOP, 6)
-        self._preview_text = wx.TextCtrl(
-            inner, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(inner, -1, 48)
-        )
+        self._preview_text = wx.TextCtrl(inner, style=reading_box.style(wx))
+        reading_box.fit(self._preview_text, columns=60, lines=3)  # one sentence, whole
         set_accessible_name(self._preview_text, "What would happen to the sample alert")
         self._preview_text.SetHelpText("The result of Preview, in one sentence.")
         box.Add(self._preview_text, 0, wx.EXPAND | wx.ALL, 6)

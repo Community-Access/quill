@@ -10,6 +10,10 @@ from importlib import import_module
 from typing import Any
 
 from quill.core.speakable import speakable_controls
+from quill.platform.macos.sr_detect import (
+    cached_screen_reader_active as _macos_screen_reader_active,
+)
+from quill.platform.windows import speech_route
 from quill.platform.windows.braille_output import (
     braille_via_accessible_output2,
     braille_via_prism,
@@ -37,31 +41,6 @@ def _screen_reader_active() -> bool:
     from quill.platform.windows.sr_detect import cached_screen_reader_active
 
     return cached_screen_reader_active()
-
-
-_SR_CACHE_TTL = 30.0  # macOS probe; Windows lives in sr_detect
-_macos_sr_active_cache: bool | None = None
-_macos_sr_cache_timestamp: float = 0.0
-
-
-def _macos_screen_reader_active() -> bool:
-    """Cached check for VoiceOver on macOS (mirrors :func:`_screen_reader_active`).
-
-    Used by the darwin announce path to decide between posting to VoiceOver (when
-    it is running) and self-voicing via ``NSSpeechSynthesizer`` (when it is not),
-    so the two paths never double-talk.
-    """
-    global _macos_sr_active_cache, _macos_sr_cache_timestamp
-    now = _time.monotonic()
-    if _macos_sr_active_cache is None or (now - _macos_sr_cache_timestamp) > _SR_CACHE_TTL:
-        try:
-            from quill.platform.macos.sr_detect import detect_screen_reader as _macos_detect
-
-            _macos_sr_active_cache = bool(_macos_detect().detected)
-        except Exception:  # noqa: BLE001
-            _macos_sr_active_cache = False
-        _macos_sr_cache_timestamp = now
-    return _macos_sr_active_cache
 
 
 def normalize_backend_name(value: str | None) -> str:
@@ -164,19 +143,49 @@ def flush_tts_for_tests(timeout: float = 2.0) -> None:
 
 # SAPI SpVoice.Speak flag: treat the text as plain, not XML markup (#doc-content).
 _SVSF_IS_NOT_XML = 16
+# SpVoice.Speak flag: cut off whatever this voice is still saying first.
+_SVSF_PURGE_BEFORE_SPEAK = 2
+# Routine messages older than this many are dropped when a newer one arrives:
+# speech that lags far behind the keystrokes that caused it is worse than none.
+_TTS_STALE_ROUTINE_CAP = 3
 
 # Bound the queue so a wedged/slow SAPI worker cannot let announcements pile up
 # without limit (each is a live document-derived string). When full we drop the
 # oldest queued announcement rather than block the UI thread — the newest status
 # is the one worth speaking.
 _TTS_QUEUE_MAXSIZE = 128
-_tts_queue: _queue.Queue[str | None] = _queue.Queue(maxsize=_TTS_QUEUE_MAXSIZE)
+_tts_queue: _queue.Queue[str | tuple[str, bool] | None] = _queue.Queue(maxsize=_TTS_QUEUE_MAXSIZE)
 _tts_worker_started = False
 _tts_worker_lock = threading.Lock()
 
 
-def _enqueue_tts(message: str) -> None:
-    """Queue *message* for the worker, dropping the oldest item when full."""
+def _drain_tts(keep: int) -> None:
+    """Drop the oldest pending messages until at most *keep* are left."""
+    while _tts_queue.qsize() > keep:
+        try:
+            dropped = _tts_queue.get_nowait()
+        except _queue.Empty:
+            return
+        if dropped is None:  # the stop sentinel is never discarded
+            _tts_queue.put_nowait(None)
+            return
+        _tts_queue.task_done()
+
+
+def _enqueue_tts(message: str, interrupt: bool = False) -> None:
+    """Queue *message* for the worker, dropping the oldest item when full.
+
+    An *interrupt* message (``force_speech``) replaces everything still waiting
+    and purges the voice before it speaks; a routine one leaves only a few stale
+    neighbours, so a burst of status messages never plays out minutes late.
+    """
+    item: str | tuple[str, bool] = message
+    if interrupt:
+        _drain_tts(0)
+        item = (message, True)
+    else:
+        _drain_tts(_TTS_STALE_ROUTINE_CAP - 1)
+    message = item  # type: ignore[assignment]
     while True:
         try:
             _tts_queue.put_nowait(message)
@@ -230,6 +239,9 @@ def _tts_worker_loop() -> None:
         if _tts_voice is None:
             _tts_voice = _build_tts_voice()
         voice = _tts_voice
+        interrupt = False
+        if isinstance(msg, tuple):
+            msg, interrupt = msg
         if voice is not None:
             try:
                 # Synchronous Speak on this dedicated worker thread; the queue
@@ -238,7 +250,8 @@ def _tts_worker_loop() -> None:
                 # content and may begin with '<'. The default (0) makes SAPI
                 # parse them as XML markup, so a line like "<tag>" would be
                 # swallowed or mis-spoken; this flag forces plain-text speaking.
-                voice.Speak(msg, _SVSF_IS_NOT_XML)
+                speech_route.note_self_voice(_screen_reader_active())
+                voice.Speak(msg, _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if interrupt else 0))
             except Exception:  # noqa: BLE001
                 pass
         _tts_queue.task_done()
@@ -353,6 +366,7 @@ class AnnouncementEngine:
             # #1283: the same message to the braille display. After speech,
             # and never in a way that can prevent it.
             self._braille(message, self._ao2_output, kind="ao2")
+            speech_route.record("accessible_output2", "live reader bridge")
             return None
         if self._runtime_backend is None:
             # macOS: when VoiceOver is running, hand the announcement to it via
@@ -404,6 +418,7 @@ class AnnouncementEngine:
                     from quill.platform.windows import narrator_announce
 
                     if narrator_announce.announce(message, important=force_speech):
+                        speech_route.record("uia_notification", "reader detected, no bridge")
                         self._state = replace(
                             self._state,
                             active_backend="uia_notification",
@@ -413,6 +428,7 @@ class AnnouncementEngine:
                         return None
                 except Exception as exc:  # noqa: BLE001 - fall through to status bar
                     logger.debug("UIA notification announce failed: %s", exc)
+                speech_route.record("status_bar_only", "reader detected, UIA failed")
                 return None  # status bar only; no double talk (#966)
             if (
                 self._state.requested_backend in {"auto", "prism"}
@@ -425,7 +441,8 @@ class AnnouncementEngine:
                 # it on the caller (the UI thread) would block for that long on
                 # the first announcement of the session.
                 _ensure_tts_worker()
-                _enqueue_tts(message)
+                _enqueue_tts(message, interrupt=force_speech)
+                speech_route.record("sapi_self_voice", "no screen reader detected")
                 self._state = replace(
                     self._state,
                     active_backend="speech",
@@ -452,6 +469,7 @@ class AnnouncementEngine:
             return error
         # #1283: mirror to the braille display when the backend supports it.
         self._braille(message, self._runtime_backend, kind="prism")
+        speech_route.record(f"prism:{self._state.backend_name}", "live reader bridge")
         return None
 
     def braille(self, message: str) -> str:
@@ -506,6 +524,7 @@ class AnnouncementEngine:
             "announcement_braille_enabled": self._braille_enabled,
             "announcement_braille_supported": self.braille_supported(),
             "announcement_braille_active": self._braille_enabled and self.braille_supported(),
+            **speech_route.diagnostics_block(),
         }
 
 

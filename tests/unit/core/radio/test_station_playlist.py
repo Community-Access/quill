@@ -306,7 +306,7 @@ def test_fetch_treats_404_as_no_list_and_refuses_plain_http(
     def not_found(*_a: object, **_k: object) -> object:
         raise urllib.error.HTTPError("https://x", 404, "Not Found", None, None)  # type: ignore[arg-type]
 
-    monkeypatch.setattr(sp.urllib.request, "urlopen", not_found)
+    monkeypatch.setattr(sp, "no_downgrade_urlopen", not_found)
     assert sp._fetch("https://api.laut.fm/station/x/last_songs") is None
     with pytest.raises(sp.StationPlaylistError):
         sp._fetch("http://api.laut.fm/station/x/last_songs")
@@ -346,7 +346,7 @@ def test_a_cut_off_reply_tries_the_next_triton_mount(monkeypatch: pytest.MonkeyP
         asked.append(url)
         return _Resp(url)
 
-    monkeypatch.setattr(sp.urllib.request, "urlopen", opened)
+    monkeypatch.setattr(sp, "no_downgrade_urlopen", opened)
     result = sp.fetch_station_playlist(
         "https://playerservices.streamtheworld.com/api/livestream-redirect/977_HITS_SC.mp3"
     )

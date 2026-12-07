@@ -248,3 +248,94 @@ def test_the_item_menu_offers_paste_only_when_something_is_held(app, tmp_path: P
     letters = [label[label.index("&") + 1].lower() for _verb, label in menus.ITEM_POPUP if label]
     assert len(letters) == len(set(letters)), "the item menu's access keys are unique"
     window._win.Destroy()
+
+
+def test_tags_are_read_even_when_the_window_that_asked_has_gone(monkeypatch, tmp_path) -> None:
+    """A folder scan finishes after the Local Media window may be closed; its
+    completion callback raising must not skip reading the new files' tags."""
+    from quill.core.radio.local_media import LocalMediaLibrary
+    from quill.ui.radio import local_media_ui as ui
+
+    lib = LocalMediaLibrary()
+    order: list[str] = []
+    monkeypatch.setattr(ui, "library", lambda _host: lib)
+    monkeypatch.setattr(ui, "commit", lambda *_a, **_k: None)
+    monkeypatch.setattr(ui, "announce", lambda *_a, **_k: None)
+    monkeypatch.setattr(ui, "_remember_add", lambda *_a, **_k: None)
+    monkeypatch.setattr(ui, "read_tags_later", lambda *_a, **_k: order.append("tags"))
+
+    def then(_playlist, _ids) -> None:
+        order.append("then")
+        raise RuntimeError("wrapped C/C++ object has been deleted")
+
+    song = tmp_path / "a.mp3"
+    song.write_bytes(b"x")
+    with pytest.raises(RuntimeError):
+        ui._place(object(), [str(song)], "", None, "Mix", "", then)
+    assert order == ["tags", "then"]
+
+
+def test_an_undeletable_song_log_does_not_skip_the_refresh_and_undo_offer(
+    monkeypatch, tmp_path
+) -> None:
+    """The recording is gone; a companion song log that will not go must not
+    escape the handler before the list refreshes and the undo offer is made."""
+    from types import SimpleNamespace
+
+    from quill.core.radio import recording_song_log
+    from quill.ui import undo_last_ui
+    from quill.ui.radio import recordings_delete
+
+    recording = tmp_path / "show.mp3"
+    recording.write_bytes(b"x")
+    stuck = tmp_path / "show.songs.json"
+    stuck.write_text("{}")
+    real_unlink = type(stuck).unlink
+
+    def unlink(self, missing_ok=False):
+        if self == stuck:
+            raise PermissionError("held open")
+        return real_unlink(self, missing_ok=missing_ok)
+
+    monkeypatch.setattr(type(stuck), "unlink", unlink)
+    monkeypatch.setattr(recording_song_log, "companions", lambda _p: [stuck])
+    monkeypatch.setattr(undo_last_ui, "hold_or_delete", lambda _paths: [])
+    monkeypatch.setattr(undo_last_ui, "remember", lambda *_a, **_k: None)
+    monkeypatch.setattr(undo_last_ui, "offer", lambda text: text)
+    monkeypatch.setattr(recordings_delete, "confirm", lambda *_a: True)
+    said: list[str] = []
+    refreshed: list[bool] = []
+    entry = SimpleNamespace(path=recording, status="Recorded", name="show", size_display="1 B")
+    dialog = SimpleNamespace(
+        _selected=lambda: entry,
+        _list=SimpleNamespace(GetFirstSelected=lambda: 0, GetItemCount=lambda: 1),
+        _announce=said.append,
+        _refresh=lambda **_k: refreshed.append(True),
+        _wx=None,
+        dialog=None,
+    )
+
+    recordings_delete.remove_selected(dialog)
+
+    assert refreshed == [True] and said and "Removed recording show" in said[0]
+
+
+def test_the_empty_greeting_does_nothing_once_the_window_is_gone(app, monkeypatch) -> None:
+    """The 600 ms timers fire after a short visit: a closed window must not be touched."""
+    from quill.ui.radio import local_media_window as lmw
+
+    spoken: list[str] = []
+    monkeypatch.setattr(lmw.ui, "announce", lambda _host, text: spoken.append(text))
+    later: list[object] = []
+    window = _window(_Host(LocalMediaLibrary()))
+    monkeypatch.setattr(window._wx, "CallLater", lambda _ms, fn: later.append(fn))
+    window._greet()
+    assert len(later) == 1
+    later[0]()
+    assert spoken == [lmw.EMPTY_SENTENCE]
+    window._win.Destroy()
+    window._win = None  # a destroyed window is falsy; so is a dropped one
+    spoken.clear()
+    window._greet()  # must not raise on the dead window
+    later[0]()
+    assert spoken == []

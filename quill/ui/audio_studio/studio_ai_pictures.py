@@ -216,11 +216,36 @@ class StudioPicturesMixin:
         if route is None:
             return
         from quill.core.ai.picture_batch import (
-            default_ceiling,
             default_results_root,
             load_results,
             results_folder,
         )
+
+        folder = self._studio_last_folder
+        if folder is None:
+            self._studio_describe_again_dialog(route, [])
+            return
+        # Every saved result is a JSON file: a long folder of described pictures
+        # must not be read and parsed inside the command handler (#3828).
+        self._announce("Looking up the pictures described before.")  # type: ignore[attr-defined]
+
+        def ready(_task: Any, done: Any) -> None:
+            self._studio_describe_again_dialog(route, done)
+
+        def failed(_task: Any, _error: BaseException) -> None:
+            self._studio_describe_again_dialog(route, [])
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            "Find the pictures described before",
+            lambda **_kw: load_results(results_folder(default_results_root(), folder)),
+            on_success=ready,
+            on_failure=failed,
+            ui_lifetime=self._demo_lifetime(),  # type: ignore[attr-defined]
+        )
+
+    def _studio_describe_again_dialog(self, route: Any, done: Any) -> None:
+        """The Describe Again chooser, once the earlier results (if any) are known."""
+        from quill.core.ai.picture_batch import default_ceiling
         from quill.ui.audio_studio.studio_picture_dialogs import DescribeAgainDialog
 
         targets: list[tuple[str, str, Any]] = []
@@ -229,7 +254,6 @@ class StudioPicturesMixin:
             targets.append((f"The picture you described last, {last[2]}", "picture", None))
         folder = self._studio_last_folder
         if folder is not None:
-            done = load_results(results_folder(default_results_root(), folder))
             if done:
                 targets.append((f"Every picture in {folder.name}", "folder", folder))
                 targets += [

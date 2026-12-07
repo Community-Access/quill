@@ -442,7 +442,7 @@ class HostedAiMixin(
             take_focus(frame)
 
     def _open_ai_pad(self, action: str = "", *, focus_prompt: bool = False) -> None:
-        if not self._ai_ready() or not self._ai_capable("text"):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return
 
         service = self._ai_service()

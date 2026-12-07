@@ -220,7 +220,7 @@ def test_legacy_single_location_migrates_to_list(tmp_path) -> None:
 def test_start_summary_multi_names_places_and_alerting() -> None:
     cfg = monitor.MonitorConfig(interval_minutes=10, fast_interval_seconds=60).normalized()
     all_clear = monitor.start_summary_multi({"Tucson": 0, "Boston": 0, "Reno": 0}, cfg)
-    assert "3 places" in all_clear and "All clear" in all_clear
+    assert "3 places" in all_clear and "No active alerts right now" in all_clear
     assert "Tucson, Boston, and Reno" in all_clear
 
     some = monitor.start_summary_multi({"Tucson": 0, "Boston": 2}, cfg)

@@ -35,6 +35,7 @@ from quill.core import http_client
 from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.radio.models import RadioStation, _coerce_int, is_retired_somafm_station
+from quill.core.url_guard import web_url
 
 _ALL_HOSTS = "all.api.radio-browser.info"
 #: A RadioBrowser station id. Used to keep other directories' ids out of the
@@ -169,8 +170,10 @@ def _coerce_check(value: object) -> bool | None:
 
 def _station_from_json(entry: dict[str, object]) -> RadioStation | None:
     name = str(entry.get("name", "")).strip()
-    stream_url = str(entry.get("url_resolved") or entry.get("url") or "").strip()
-    homepage = str(entry.get("homepage", "")).strip()
+    # A community directory is not trusted: only http(s) stream addresses reach
+    # the player (a UNC or file path would leak the user's NTLM hash).
+    stream_url = web_url(str(entry.get("url_resolved") or entry.get("url") or ""))
+    homepage = web_url(str(entry.get("homepage", "")))
     if (
         not name
         or not stream_url

@@ -66,6 +66,7 @@ from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.net_retry import retry_transient
 from quill.core.podcasts.itunes_search import PodcastSearchResult
+from quill.core.safe_redirect import keep_credentials_here
 
 __all__ = [
     "CREDENTIAL_KEY",
@@ -221,7 +222,7 @@ def _http_json(url: str, headers: dict[str, str]) -> object:
     """One HTTPS GET returning decoded JSON -- the reviewed egress site."""
     if not url.startswith("https://"):
         raise PodcastIndexError("Refusing a non-HTTPS Podcast Index request.")
-    request = urllib.request.Request(url, headers=headers)
+    request = keep_credentials_here(urllib.request.Request(url, headers=headers))
     context = verified_ssl_context()
 
     def _fetch_once() -> str:

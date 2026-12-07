@@ -386,6 +386,19 @@ def test_pressing_sign_in_while_signed_in_offers_sign_out_no_by_default(
     assert host.said[-1] == "Signed out of Libre.fm."
 
 
+def test_sign_out_that_the_store_refuses_says_so_and_stays_signed_in(
+    monkeypatch: pytest.MonkeyPatch, radio_credential_store: dict[str, Any]
+) -> None:
+    _fake_lastfm(monkeypatch)
+    radio_credential_store[radio_credentials.LIBREFM_SESSION] = ("S", "jeff")
+    monkeypatch.setattr(radio_credentials, "save", lambda *_a, **_k: False)
+    host = _Host()
+    host.box_answer = _Wx.YES
+    scrobble_signin.sign_in(host, lastfm.LIBREFM, lambda: ("K", "S"))
+    assert "Could not sign out of Libre.fm" in host.said[-1]
+    assert "Signed out" not in host.said[-1]
+
+
 # -- Preferences ---------------------------------------------------------------------
 
 

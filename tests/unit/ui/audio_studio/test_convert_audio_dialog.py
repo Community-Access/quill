@@ -265,3 +265,81 @@ def test_url_conversion_contract() -> None:
     assert "ensure_and_download(" in src
     assert "initial_entries=[(path, None)]" in src  # seeds the converter
     assert src.count("dialog_button_contract: exempt") >= 4  # + the URL prompt
+
+
+# --------------------------------------------------------------------------- #
+# Real dialog: access keys and an empty queue (family #3826)
+# --------------------------------------------------------------------------- #
+
+
+def _make_dialog(entries=None):
+    from tests.wx_session import shared_wx_app
+
+    shared_wx_app()
+    return cad.ConvertAudioDialog(
+        None, output_formats=["mp3", "wav"], initial_entries=entries or None
+    )
+
+
+def test_advanced_controls_do_not_reuse_the_main_controls_access_keys() -> None:
+    """r, l, i, o, p were each claimed twice once Advanced options were built."""
+    import re
+
+    import wx
+
+    dlg = _make_dialog()
+    try:
+        claims: dict[str, list[str]] = {}
+        stack = list(dlg.GetChildren())
+        while stack:
+            win = stack.pop()
+            stack.extend(win.GetChildren())
+            if isinstance(win, (wx.StaticText, wx.Button, wx.CheckBox)):
+                for m in re.finditer(r"(?<!&)&([A-Za-z])", win.GetLabel()):
+                    claims.setdefault(m.group(1).lower(), []).append(win.GetLabel())
+        assert {k: v for k, v in claims.items() if len(v) > 1} == {}
+    finally:
+        dlg.Destroy()
+
+
+def test_convert_with_an_empty_queue_stays_open_and_says_why(monkeypatch) -> None:
+    import wx
+
+    dlg = _make_dialog()
+    said: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.dialog_contract.show_message_box",
+        lambda message, *a, **k: said.append(message) or wx.OK,
+    )
+    skipped: list[bool] = []
+    event = SimpleNamespace(Skip=lambda *a: skipped.append(True))
+    try:
+        dlg._on_convert(event)
+        assert said and "at least one" in said[0]
+        assert skipped == []  # the dialog did not close
+        dlg._entries.append((Path("a.wav"), None))
+        dlg._on_convert(event)
+        assert skipped == [True]
+    finally:
+        dlg.Destroy()
+
+
+def test_a_link_download_is_removed_once_the_conversion_is_cancelled(tmp_path) -> None:
+    """Convert from a link made a temp folder that nothing ever cleaned."""
+    folder = tmp_path / "quill-url-import-x"
+    folder.mkdir()
+    audio = folder / "clip.m4a"
+    audio.write_bytes(b"x")
+    cad.discard_import(audio)
+    assert not audio.exists() and not folder.exists()
+
+
+def test_discarding_keeps_a_folder_that_holds_converted_output(tmp_path) -> None:
+    folder = tmp_path / "quill-url-import-y"
+    folder.mkdir()
+    audio = folder / "clip.m4a"
+    audio.write_bytes(b"x")
+    (folder / "clip.mp3").write_bytes(b"converted")
+    cad.discard_import(audio)
+    assert not audio.exists() and (folder / "clip.mp3").exists()
+    cad.discard_import(None)  # nothing to discard is fine

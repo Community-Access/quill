@@ -47,3 +47,23 @@ def test_a_recording_that_ends_on_its_own_still_advances() -> None:
     dialog._controller.stop()  # the engine reached the end: STOPPED, queue row kept
     RecordingsManagerDialog._advance_queue_if_finished(dialog)
     assert dialog.played == [1]
+
+
+def test_a_stop_from_elsewhere_is_not_followed_by_the_next_recording() -> None:
+    """Stop from the main window or a media key never touches the list's own
+    handlers; the controller's play token is what says it was deliberate (#3811)."""
+    dialog = _dialog()
+    dialog._queue_token = 4
+    dialog._controller.play_token = 5  # a Stop (or a new play) elsewhere moved it on
+    dialog._controller.stop()
+    RecordingsManagerDialog._advance_queue_if_finished(dialog)
+    assert dialog.played == []
+
+
+def test_an_unmoved_token_still_advances() -> None:
+    dialog = _dialog()
+    dialog._queue_token = 4
+    dialog._controller.play_token = 4
+    dialog._controller.stop()
+    RecordingsManagerDialog._advance_queue_if_finished(dialog)
+    assert dialog.played == [1]

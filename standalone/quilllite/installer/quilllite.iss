@@ -14,9 +14,7 @@
 ; See standalone\radio\installer\quill-radio.iss for the full rationale.
 ;
 ; QUILL Lite's per-app payload is just the icon, the C launcher, and
-; (optionally) the docs. Its one media tool, ffmpeg (Make a Listening Version,
-; 2026-11-23), lives in the shared runtime's tools\ffmpeg (ToolFfmpeg below);
-; it uses no libmpv.
+; (optionally) the docs. It uses no media tool: no ffmpeg, no libmpv.
 ;
 ; Build inputs (must exist before ISCC runs):
 ;   - the shared runtime at ..\..\runtime\dist\QuillVilleRuntime
@@ -37,7 +35,7 @@
 ; /dAppVersion=<version> to ISCC. The literal below is only the fallback for a
 ; manual ISCC run and must be kept in step with build_release.ps1's $version.
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "1.1.2"
 #endif
 ; The build of this version and the Windows file version (X.Y.Z.B)
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
@@ -46,7 +44,7 @@
   #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "2.0.0.1"
+  #define AppFileVersion "1.1.2.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill"
@@ -59,12 +57,8 @@
 #define RuntimeVersion "3.14.8"
 #define RuntimeSourceDir "..\..\runtime\dist\QuillVilleRuntime"
 #define AppRefId "quilllite"
-; The media tools QUILL Lite declares (quill.apps.lite REQUIRED_COMPONENTS =
-; ("ffmpeg",)). shared-runtime.iss installs it unconditionally, so Make a
-; Listening Version works whatever order the apps were installed in.
-#define ToolFfmpeg
 ; The Node.js tools QUILL Lite uses (quill.core.lite.portable_needs: Navigate >
-; Code language servers, the WordPress Practice Site; ripgrep is excluded there).
+; Code language servers; ripgrep is excluded there).
 ; Without these the installed copy reported them missing (#2503).
 #define ToolNode
 #define ToolLanguageServers
@@ -453,3 +447,5 @@ begin
       ewWaitUntilTerminated, ResultCode);
   end;
 end;
+
+#include "..\..\..\installer\license-radio-group.isi"

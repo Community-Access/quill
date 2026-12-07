@@ -1,9 +1,11 @@
 """QUILL Transcribe's menu bar and its tray menu.
 
 Every enabled item shows its key (the family's menu rule). A dictation command
-the editors have too shows the editors' chord -- Ctrl+F11, Alt+Shift+F6,
-Alt+Shift+F10, Ctrl+Shift+F11, Shift+F5, Alt+F9 -- read from the keymap, and QUILL
+the editors have too shows the editors' chord -- Ctrl+F11, Alt+Shift+F10,
+Ctrl+Shift+F11, Shift+F5, Alt+F9 -- read from the keymap, and QUILL
 Transcribe 1.0's own key for it still works (:mod:`quill.core.transcribe.parity`).
+Dictation Settings shows Ctrl+,, the family's settings key, and the editors'
+Alt+Shift+F6 still opens it.
 The tray menu, which
 has no keys of its own, gives every row a distinct access letter instead, so a
 screen-reader user can reach any row with one letter. The tray menu's commands
@@ -22,7 +24,7 @@ from typing import Any
 
 import wx
 
-from quill.core.transcribe.parity import ALIASES, SHARED_COMMANDS, chord
+from quill.core.transcribe.parity import SHARED_COMMANDS, menu_key, second_keys
 
 __all__ = ["build_menu_bar", "build_tray_menu", "start_stop_label"]
 
@@ -52,7 +54,7 @@ def _check(host: Any, menu: Any, label: str, checked: bool, handler: Callable[[b
 
 
 def build_menu_bar(host: Any, *, title: str, version: str) -> None:
-    """File, Dictation, Model, Options, AI, QuillVille, Help."""
+    """File, Dictation, Model, Options, AI, Help."""
     bar = wx.MenuBar()
 
     shared: dict[str, Any] = {}  # method -> menu id, for the 1.0 keys (rule 5)
@@ -60,7 +62,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     def _shared(menu: Any, label: str, command_id: str) -> Any:
         """A command the editors have too, on the editors' chord (rule 2)."""
         method = SHARED_COMMANDS[command_id]
-        key = chord(command_id)
+        key = menu_key(command_id)
         item_id = _add(host, menu, f"{label}\t{key}" if key else label, getattr(host, method))
         shared[method] = item_id
         return item_id
@@ -181,15 +183,6 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     # Ask, Which AI, Choose Your AI and the accounts (codex.md Phase 3).
     host._append_transcribe_ai_menu(bar)
 
-    from quill.ui.quillville_menu import build_quillville_menu
-
-    bar.Append(
-        build_quillville_menu(
-            wx, host.frame, host._launch_sibling, exclude="transcribe", retain=host._keep_menu_ids
-        ),
-        "&QuillVille",
-    )
-
     help_menu = wx.Menu()
     _add(host, help_menu, "User &Guide\tCtrl+F1", host.open_user_guide)
     _add(host, help_menu, "&Tutorials...\tCtrl+Alt+F1", host.open_transcribe_tutorials)  # D-25
@@ -227,14 +220,15 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
 
 def _install_aliases(host: Any, shared: dict[str, Any]) -> None:
-    """QUILL Transcribe 1.0's keys (Ctrl+D, Ctrl+, and Ctrl+O), still answered.
+    """The keys a row does not show, still answered: 1.0's Ctrl+D and Ctrl+O, and
+    Alt+Shift+F6, the editors' Dictation Settings key (its row shows Ctrl+,).
 
     A menu row shows one key, so the second one goes in the frame's accelerator
     table, beside the Window menu's own rows (a table replaces the one before
     it, so those are folded in: ``WindowManager.accelerator_entries``).
     """
     entries = list(host._windows.accelerator_entries())
-    for method, key in ALIASES.items():
+    for method, key in second_keys().items():
         item_id = shared.get(method)
         if item_id is None:
             continue

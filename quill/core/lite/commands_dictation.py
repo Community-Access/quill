@@ -21,8 +21,8 @@ fails on any difference.
   the background, with any engine dictation has. Rule 9 -- an occasional
   command gets *a* key, not a short one. Shift+F5 is free in both editors and
   is nothing either editor does in Word (Go Back), Notepad or WordPad; every
-  function-key chord past F9 is taken, and Ctrl+Alt+Shift+F11 is a QuillVille
-  launcher row.
+  function-key chord past F9 is taken, and Ctrl+Alt+Shift+F11 was then a
+  QuillVille launcher row.
 * **Ctrl+Shift+PageUp**, Transcriptions on This Computer: the occasional queue
   monitor. Page navigation is free in the editor, and unlike Ctrl+Alt+PageUp it
   does not take one of the show/hide examples that the family reserves.

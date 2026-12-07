@@ -161,19 +161,9 @@ class DocumentTypingMixin(DocumentAbbreviationsMixin, DocumentTypingAssistMixin)
         ``Skip`` is what lets the control do the overtype it was always going
         to do. All this adds is that the status cell knows.
         """
-        # The WordPress keys come first: after their prefix, O is a command and
-        # not a letter to type (lite_window_wordpress.py, wordpress.md 19).
-        wordpress_key = getattr(self, "_wordpress_key_down", None)
-        if wordpress_key is not None and wordpress_key(event):
-            return
         # An open Word Prediction list owns Up, Down, Enter, Tab and Escape.
         prediction_key = getattr(self, "_word_prediction_key_down", None)
         if prediction_key is not None and prediction_key(event):
-            return
-        # Alt+Enter on a GitHub reference opens its sheet; elsewhere it goes on
-        # (GH-R-036; the same shared call as QUILL's, lite_github_line.py).
-        github_alt_enter = getattr(self, "_github_alt_enter", None)
-        if github_alt_enter is not None and github_alt_enter(event):
             return
         code = event.GetKeyCode()
         # A side effect, not a branch: the key goes on to the control, which

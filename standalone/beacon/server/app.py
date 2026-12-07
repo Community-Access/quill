@@ -7,7 +7,8 @@ contract locally and is wire-compatible with the QuillSync client
 
 Endpoints:
   POST /auth/request  {"email": "..."} -> {"ok": true}
-  GET  /auth/verify?token=...&device=... -> {"device_id", "device_token"}
+  POST /auth/verify  {"token": "...", "device": "..."} ->
+  GET  /auth/verify?token=...&device=... (legacy; logs the token) -> {"device_id", "device_token"}
   POST /sync/push   Bearer <device_token> {"commits":[...], "objects":{hash:b64}}
   POST /sync/pull   Bearer <device_token> {"have":[...]} -> {"commits":[...], "objects":{...}}
   GET  /sync/hints  Bearer <device_token> -> {"new": N}
@@ -166,6 +167,18 @@ def make_handler(server: SyncServer):
                     self._json(400, {"error": "email required"})
                     return
                 self._json(200, server.request_magic_link(body["email"]))
+                return
+            if url.path == "/auth/verify":
+                body = self._read()
+                res = server.verify_magic_link(
+                    str(body.get("token", "")), str(body.get("device", "device")))
+                self._json(200 if res else 401, res or {"error": "invalid or expired token"})
+                return
+            if url.path == "/auth/verify":
+                body = self._read()
+                res = server.verify_magic_link(
+                    str(body.get("token", "")), str(body.get("device", "device")))
+                self._json(200 if res else 401, res or {"error": "invalid or expired token"})
                 return
             if url.path == "/sync/push":
                 self._json(200, server.push(self._bearer(), self._read()))

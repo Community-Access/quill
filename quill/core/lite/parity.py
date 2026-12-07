@@ -32,11 +32,7 @@ are right.
 
 from __future__ import annotations
 
-from quill.core.forms.menu import LAYER_KEYS as FORMS_LAYER_KEYS
-from quill.core.forms.menu import lite_handler as forms_lite_handler
-from quill.core.github.workbench_menu import ALL_ROWS as GITHUB_ROWS
 from quill.core.lite.commands_scribe import SCRIBE_EQUIVALENTS
-from quill.core.wordpress.menu import LAYER_KEYS, lite_handler
 
 __all__ = [
     "COMMAND_EQUIVALENTS",
@@ -106,17 +102,17 @@ DIVERGENCES: dict[str, str] = {
         "QUILL, beside indent and outdent, and on the F9 row in QUILL Lite."
     ),
     "cmd_spelling_voice_settings": (
-        "Ctrl+Alt+Shift+F7 is a QuillVille launcher in QUILL -- the "
-        "siblings sit on Ctrl+Alt+Shift+F7 through F12, and QUILL Lite, being "
-        "the editor on its own, has none to launch. QUILL's Announcements "
-        "window is one key down on Ctrl+Alt+Shift+F6: same modifiers, same "
-        "finger shape, so the habit transfers even though the key cannot "
+        "Ctrl+Alt+Shift+F7 was a QuillVille launcher in QUILL when this was "
+        "decided -- the siblings sat on Ctrl+Alt+Shift+F7 through F12 until "
+        "that menu was removed on 2026-12-01. QUILL's Announcements window "
+        "stays one key down on Ctrl+Alt+Shift+F6, the key people learned "
+        "(rule 2): same modifiers, same finger shape, so the habit transfers "
         "(bad.md P1.14)."
     ),
     "cmd_find_open_docs": (
-        "Ctrl+Alt+Shift+F8 is Open Quill Weather in QUILL's QuillVille menu, "
-        "and QUILL Lite has no launchers, so it keeps that key. Every other "
-        "Ctrl+Alt+Shift F-key is taken in QUILL, so Find in Open Documents is "
+        "Ctrl+Alt+Shift+F8 was Open Quill Weather in QUILL's QuillVille menu "
+        "(removed 2026-12-01), and QUILL Lite had no launchers, so it keeps that "
+        "key. Every other Ctrl+Alt+Shift F-key was taken in QUILL, so Find in Open Documents is "
         "Ctrl+Shift+F10 there: free in QUILL, and nowhere near a key that "
         "closes anything (rule 4). In QUILL Lite that key is Unfold "
         "Everything, whose QUILL counterpart lives beside Ctrl+Shift+[ and ]. "
@@ -126,15 +122,16 @@ DIVERGENCES: dict[str, str] = {
         "and 2); QUILL Lite had them in Edit > Matches, QUILL in two places."
     ),
     "cmd_ai_usage": (
-        "Ctrl+Alt+Shift+F9 is a QuillVille launcher in QUILL -- the siblings "
-        "sit on Ctrl+Alt+Shift+F7 through F12 (app_keymaps.SIBLING_APP_ACCELERATORS) "
-        "-- and QUILL Lite, being the editor on its own, has none to launch. QUILL's "
-        "Free AI Usage is Ctrl+Alt+Shift+F2: same modifiers, same finger shape, and "
+        "Ctrl+Alt+Shift+F9 was a QuillVille launcher in QUILL when this was "
+        "decided -- the siblings sat on Ctrl+Alt+Shift+F7 through F12 until that "
+        "menu was removed on 2026-12-01. QUILL's Free AI Usage stays on "
+        "Ctrl+Alt+Shift+F2, the key people learned (rule 2): same modifiers, "
+        "same finger shape, and "
         "a rule 9 command either way. Exactly the argument "
         "cmd_spelling_voice_settings makes below."
     ),
     "cmd_ai_sign_in": (
-        "As cmd_ai_usage: Ctrl+Alt+Shift+F10 is a QuillVille launcher in QUILL. "
+        "As cmd_ai_usage: Ctrl+Alt+Shift+F10 was a QuillVille launcher in QUILL. "
         "QUILL's Connect or Sign Out is Ctrl+Alt+Shift+F4. The other three hosted-AI "
         "commands kept QUILL Lite's chords unchanged (rule 2); these two could not, "
         "and a chord claimed twice means one of the pair silently never fires."
@@ -434,10 +431,9 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     # Release channels: one shared window, and no chord in any of the four
     # channel apps (rules 4 and 9; keymap.py's help.release_channel says why).
     "cmd_release_channel": "help.release_channel",
-    # The guides, opened by one shared module (quill.ui.guide_opener): the User
-    # Guide on Ctrl+Shift+F1 in both, the GitHub Guide keyless in both.
+    # The User Guide, opened by one shared module (quill.ui.guide_opener), is
+    # on Ctrl+Shift+F1 in both editors.
     "cmd_user_guide": "help.open_user_guide",
-    "cmd_github_guide": "help.github_guide",
     # The changelog in the browser, keyless in both (quill.ui.whats_new).
     "cmd_whats_new": "help.whats_new",
     "cmd_remember_clip": "edit.keep_selection_in_clip_library",
@@ -531,13 +527,6 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_zoom_in": "view.text_size_up",
     "cmd_zoom_out": "view.text_size_down",
     "cmd_zoom_reset": "view.text_size_reset",
-    # The WordPress keys (wordpress.md 19): one table, wordpress/menu.py
-    # LAYER_KEYS, gives both editors the same Ctrl+Alt+Shift+Grave letters.
-    **{lite_handler(command_id): command_id for command_id in LAYER_KEYS.values()},
-    # The Forms key on the same layer (forms/menu.py LAYER_KEYS).
-    **{forms_lite_handler(command_id): command_id for command_id in FORMS_LAYER_KEYS.values()},
-    # Every GitHub menu row (workbench_menu.py) names both sides, From This Line's too.
-    **{row.lite_handler: row.command_id for row in GITHUB_ROWS if row.lite_handler},
     **SCRIBE_EQUIVALENTS,  # Scribe for Documents, shared code (quill/ui/scribe_entry.py)
 }
 

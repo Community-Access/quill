@@ -26,7 +26,9 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import tempfile
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -36,6 +38,7 @@ from quill.core.speech.provider import (
     ProgressCallback,
     ProviderInstallStatus,
     SizeEstimate,
+    SpeechCancelledError,
     SpeechError,
     SpeechModelInfo,
     TranscriptionRequest,
@@ -44,6 +47,45 @@ from quill.core.speech.provider import (
 )
 
 PROVIDER_ID = "whispercpp"
+
+
+def _run_cancellable(
+    args: list[str], cancel: threading.Event, *, timeout_seconds: float
+) -> subprocess.CompletedProcess[str]:
+    """Run *args* to completion, but kill the child as soon as *cancel* is set.
+
+    Raises ``SpeechCancelledError`` on cancel and ``subprocess.TimeoutExpired``
+    past ``timeout_seconds``; the child is always reaped.
+    """
+    import time
+
+    from quill.stability.safe_subprocess import spawn_subprocess_safely
+
+    proc = spawn_subprocess_safely(args)
+    deadline = time.monotonic() + timeout_seconds
+    try:
+        while True:
+            if cancel.is_set():
+                raise SpeechCancelledError("Transcription cancelled.")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(args, timeout_seconds)
+            try:
+                out, err = proc.communicate(timeout=min(0.2, remaining))
+                break
+            except subprocess.TimeoutExpired:
+                continue
+    except BaseException:
+        proc.kill()
+        proc.communicate()
+        raise
+    return subprocess.CompletedProcess(
+        args,
+        proc.returncode,
+        stdout=(out or b"").decode("utf-8", errors="replace"),
+        stderr=(err or b"").decode("utf-8", errors="replace"),
+    )
+
 
 # Narrow security allowlist for the whisper.cpp CLI basename (with/without the
 # Windows .exe suffix). QUILL never runs an arbitrary executable for speech.
@@ -251,6 +293,7 @@ class WhisperCppProvider:
 
     def __init__(self, executable_path: str | None = None) -> None:
         self._configured = executable_path
+        self._cancel = threading.Event()
 
     # -- availability ----------------------------------------------------- #
 
@@ -380,8 +423,7 @@ class WhisperCppProvider:
     def transcribe_file(
         self, request: TranscriptionRequest, progress: ProgressCallback | None = None
     ) -> TranscriptionResult:
-        from quill.stability.safe_subprocess import run_subprocess_safely
-
+        self._cancel.clear()
         exe = self.executable()
         if exe is None:
             raise SpeechError(
@@ -402,7 +444,9 @@ class WhisperCppProvider:
             output_base = Path(tmp) / "transcript"
             args = build_whisper_command(exe, model_path, audio_path, output_base, request)
             try:
-                completed = run_subprocess_safely(args, timeout_seconds=_TRANSCRIBE_TIMEOUT_S)
+                completed = _run_cancellable(
+                    args, self._cancel, timeout_seconds=_TRANSCRIBE_TIMEOUT_S
+                )
             except OSError as exc:
                 raise SpeechError(f"Could not run whisper.cpp: {exc}") from exc
             if completed.returncode != 0:
@@ -425,9 +469,9 @@ class WhisperCppProvider:
         )
 
     def cancel(self) -> None:
-        # Subprocess runs are bounded by a timeout; cooperative cancel of an
-        # in-flight whisper.cpp run lands with the streaming work in S3.
-        return None
+        # Ends the in-flight whisper.cpp process (#3356): Cancel must stop the
+        # CPU-heavy child, not merely hide the dialog.
+        self._cancel.set()
 
     def unload(self) -> None:
         return None

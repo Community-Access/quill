@@ -21,7 +21,6 @@ from quill.core.app_keymap_overrides import calculate_app_keymap_overrides
 from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 from quill.core.app_keymaps_weather import WEATHER_KEYMAPS
-from quill.core.family_chords import SHOW_HIDE_DEFAULTS
 from quill.core.keymap import DEFAULT_KEYMAP
 from quill.core.wordpress.workbench_keymaps import WORKBENCH_KEYMAPS
 
@@ -229,78 +228,6 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
     **{app: rows for app, rows in SMALL_APP_AI_KEYMAPS.items() if app != "weather"},
     **WORKBENCH_KEYMAPS,  # the GitHub and WordPress Workbench windows (PRD Part C)
 })
-
-#: The QuillVille menu's sibling launchers, numbered in menu order. Kept here
-#: with the rest of the app-key data rather than inline in the menu builder.
-#:
-#: F-keys, not digits (2026-08-17): Ctrl+Alt+Shift+1..0 belong to Quill Radio's
-#: quick-play favorites (``radio.play_favorite_1..10``), and these launcher
-#: rows claimed 1-3 on top of them — so in the radio app one of each pair
-#: silently never fired. The conflict was invisible until the Favorites
-#: submenu began advertising its real bindings and the menu-accelerator gate
-#: (now walking a profile WITH favorites) caught the double claim.
-#:
-#: **F7-F12, not F1-F3 (2026-09-09), and one per sibling.** The move to F-keys
-#: landed the third launcher on top of ``power.count_occurrences``
-#: (Ctrl+Alt+Shift+F3), so in QUILL the Search menu's Count Occurrences and the
-#: QuillVille menu's Open Quill Inkwell claimed one key and one of them never
-#: fired. The launchers move rather than Count Occurrences: an existing binding
-#: outranks a newcomer's convention, and that chord is QUILL Lite's too
-#: (``core/lite/commands.py``), so moving it would split a key across the two
-#: products for no reason. F4-F6 were already Quill Radio's Sort Favorites
-#: items, which is why the block starts at F7 -- and F7-F12 is exactly six, one
-#: for every row this menu can show (``QUILLVILLE_APP_ORDER`` is seven apps and
-#: an app never lists itself). Before this the tuple held three, so a QuillVille
-#: menu quietly shipped rows with no key at all while the builder's comment
-#: claimed the house rule was met.
-#:
-#: **F7-F11, and Quill Cast on F12 (2026-10-05).** F12 was the sixth positional
-#: key, and Ctrl+Alt+Shift+F12 is Quill Cast's system-wide show/hide key -- so
-#: in a developer build, where all six siblings are listed, the sixth row
-#: (Inkwell in QUILL, Converter in Inkwell) never fired while Cast ran. Cast's
-#: key stays: its users are taught it, and the sixth row only ever existed in
-#: developer builds, where nobody has learned it (rule 2: the key people use
-#: keeps it). Instead Cast's own row takes F12 wherever it appears
-#: (:data:`SIBLING_APP_FIXED_ACCELERATORS`), which makes the key mean "Quill
-#: Cast" everywhere -- it opens Cast when Cast is closed and brings it up when
-#: it is running -- and the other rows count through F7-F11 without it. No
-#: menu loses a key: an app never lists itself, so the longest menu without
-#: Cast is five rows. (Quill Media Player is not in ``QUILLVILLE_APP_ORDER``,
-#: so its developer-build menu lists all seven and its last row had no key
-#: before this change as well as after.)
-#:
-#: **Five keys, and no sixth (Jeff, 2026-10-16).** QUILL Transcribe joins the
-#: menu on 2026-11-01, last in ``QUILLVILLE_APP_ORDER``, and that makes the
-#: developer-build menus one row longer than this tuple: QUILL's lists six
-#: positional siblings, the Media Player's seven. The decision is not to invent
-#: a sixth launcher key. In a public build every menu shows at most five rows,
-#: on Ctrl+Alt+Shift+F7 to F11 (Cast and Audio Studio are gated, and Quill Radio
-#: leaves Inkwell off its own menu), so no row a listener can meet is ever
-#: without a key. Only a developer build shows rows past the fifth, with no key
-#: -- exactly as the Media Player's developer menu already did -- and they are
-#: still reached with Alt+Q and their access letter, or a key bound to
-#: ``quillville.open_<app>`` in Keyboard Shortcuts. The rest of the
-#: Ctrl+Alt+Shift F-row is spoken for (F1 What Can I Do Here, F2 hosted AI
-#: usage, F3 Count Occurrences, F4-F6 Radio's Sort Favorites, F12 Cast), so a
-#: sixth key would be a fight somebody loses silently, for rows no public build
-#: shows.
-#: ``test_keymap_accelerators.py`` holds both halves: five rows at most in a
-#: public build, and the keyless overflow only where a developer build lists
-#: unreleased apps.
-SIBLING_APP_ACCELERATORS: tuple[str, ...] = (
-    "Ctrl+Alt+Shift+F7",
-    "Ctrl+Alt+Shift+F8",
-    "Ctrl+Alt+Shift+F9",
-    "Ctrl+Alt+Shift+F10",
-    "Ctrl+Alt+Shift+F11",
-)
-
-#: Siblings whose QuillVille row keeps one key wherever it appears instead of
-#: the next positional one: the app's own system-wide show/hide key, so the
-#: launcher and the hotkey are one key, not two that fight.
-SIBLING_APP_FIXED_ACCELERATORS: dict[str, str] = {
-    "cast": SHOW_HIDE_DEFAULTS["cast"],
-}
 
 
 def app_keymap_overrides(app_id: str, keymap: dict[str, str]) -> dict[str, str]:

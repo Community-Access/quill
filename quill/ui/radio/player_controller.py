@@ -296,6 +296,13 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     def state(self) -> RadioPlaybackState:
         return self._state
 
+    @property
+    def play_token(self) -> int:
+        """Moves on with every play and every stop, and not when a file simply
+        ends -- so a list that remembers it can tell a deliberate stop from a
+        recording that finished on its own."""
+        return self._play_token
+
     def play_station(self, station: RadioStation) -> None:
         """Start (or switch to) playing *station*.
 
@@ -937,6 +944,10 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     def toggle_mute(self) -> None:
         if self._state.muted:
             self._state.muted = False
+            if self._state.volume_percent == 0:
+                # Muted by turning the volume all the way down: unmuting into
+                # silence would look like the key did nothing.
+                self._state.volume_percent = self._pre_mute_volume or 50
             # volume_percent was never zeroed by muting, so effective
             # volume restores the pre-mute level (boost-aware).
             self._engine.set_volume(self._effective_volume())
@@ -952,6 +963,8 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         what QUILL itself is playing. The 0-100 user scale is preserved;
         Volume Boost multiplies it on the way to the engine."""
         percent = max(0, min(100, int(percent)))
+        if percent == 0 and self._state.volume_percent > 0:
+            self._pre_mute_volume = self._state.volume_percent
         self._state.volume_percent = percent
         self._state.muted = percent == 0
         self._engine.set_volume(self._effective_volume())

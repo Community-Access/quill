@@ -32,6 +32,7 @@ from quill.ui.dialog_contract import (
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spin_value import spin_value
 from quill.ui.surface_lifetime import surface_tasks
+from quill.ui.weather import reading_box
 
 KINDS = (
     ("on_this_day", "On this day, over the years"),
@@ -188,9 +189,9 @@ class WeatherHistoryDialog:
         root.Add(wx.StaticText(dlg, label="&Summary:"), 0, wx.LEFT | wx.RIGHT, dip(dlg, 12))
         self._summary = wx.TextCtrl(
             dlg,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(dlg, 600, 140),
+            style=reading_box.style(wx),
         )
+        reading_box.fit(self._summary, lines=10)  # the list below shares the window
         set_accessible_name(self._summary, "Weather history summary")
         self._summary.SetHelpText(
             "The lookup in plain words: how the day compares with normal, the records, "
@@ -241,6 +242,7 @@ class WeatherHistoryDialog:
         bind_close_button(dlg, close_btn, modeless=False)
         self._show_fields()
         root.Fit(dlg)
+        reading_box.size_window(dlg)
         if not self._store.locations:
             self._go.Disable()
             self._status.SetLabel("No saved places yet. Add one with Weather, Add Location.")

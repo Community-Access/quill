@@ -110,12 +110,8 @@ class MenuEditorMixin:
             )
             notebook.AddPage(items_panel, "Menu Items")
 
-            # Tab 3: Context menu
-            context_panel = wx.Panel(notebook)
-            self._build_context_menu_editor_tab(
-                context_panel, wx, working, context_menu_items, dialog
-            )
-            notebook.AddPage(context_panel, "Context Menu")
+            # The context-menu tab is not offered: its rows are a fixed
+            # placeholder list that no context menu reads (#2693).
 
             outer.Add(notebook, 1, wx.EXPAND | wx.ALL, 8)
 
@@ -159,11 +155,12 @@ class MenuEditorMixin:
                 label = item_obj.GetItemLabelText()
                 # Try to find the command key for this ID
                 key = self._find_command_key_for_id(item_id)
+                # Only rows with a real command id: _menu_label looks a custom
+                # name up by command id, so a synthesized key from the label
+                # text could never match anything (and broke on a language
+                # change). A row with no command id is simply not listed (#2693).
                 if key:
                     items.append((key, label))
-                elif label:  # Fallback: use a synthesized key
-                    synth_key = f"item.{label.lower().replace(' ', '_').replace('&', '')}"
-                    items.append((synth_key, label))
         except Exception:
             pass
         return items
@@ -171,8 +168,8 @@ class MenuEditorMixin:
     def _find_command_key_for_id(self, item_id: int) -> str | None:
         """Find the command key for a given menu item ID."""
         # Build a reverse mapping from ID to command key
-        id_to_command = {v: k for k, v in getattr(self, "_command_to_id", {}).items()}
-        return id_to_command.get(item_id)
+        id_to_command = {int(v): k for k, v in self._command_to_menu_id_map().items()}
+        return id_to_command.get(int(item_id))
 
     def _discover_context_menu_items(self) -> list[tuple[str, str]]:
         """Discover context menu items by building a temporary context menu."""
@@ -327,7 +324,7 @@ class MenuEditorMixin:
         outer.Add(
             wx.StaticText(
                 panel,
-                label="Select a menu, then reorder, rename, or hide its items.",
+                label="Select a menu, then rename its items.",
             ),
             0,
             wx.ALL,
@@ -358,8 +355,10 @@ class MenuEditorMixin:
         down_btn = wx.Button(panel, label="Move &Down")
         rename_btn = wx.Button(panel, label="&Rename...")
         hide_btn = wx.Button(panel, label="&Show/Hide")
-        for btn in (up_btn, down_btn, rename_btn, hide_btn):
-            button_col.Add(btn, 0, wx.EXPAND | wx.BOTTOM, 6)
+        # The build applies a custom name, not order or hidden state (#2693).
+        for btn in (up_btn, down_btn, hide_btn):
+            btn.Hide()
+        button_col.Add(rename_btn, 0, wx.EXPAND | wx.BOTTOM, 6)
         body.Add(button_col, 0)
         outer.Add(body, 1, wx.EXPAND | wx.ALL, 8)
 

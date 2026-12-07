@@ -109,6 +109,22 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Describe a Saved Picture: the family's Describe key (codex.md 10B.6).
         "beacon.describe_picture": "Ctrl+F5",
     },
+    # QUILL Scan's AI rows, in its AI menu. Like Beacon, Scan has no Window menu
+    # and no Ctrl+digit key, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4 hold, as
+    # in DEFAULT_KEYMAP; the rows are written out because Scan's AI menu reads
+    # its keys from here. Scan's other keys are literal labels in its menu table.
+    "scan": {
+        "tools.hosted_ai_chat_key": "Ctrl+6",
+        "tools.hosted_ai_which": "Ctrl+8",
+        "tools.hosted_ai_choose": "Ctrl+4",
+        "tools.hosted_ai_chatgpt": "Alt+F5",
+        "tools.hosted_ai_own_key": "Alt+F2",
+        "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
+        "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
+        # Ask About This Page: a question about a picture, so the family's
+        # Describe key (rule 2). F5 and Shift+F5 scan; Ctrl+F5 was free here.
+        "scan.ask_about_this_page": "Ctrl+F5",
+    },
 }
 
 #: The agent tasks (codex.md Phase 4c), merged into each app's row by
@@ -143,7 +159,7 @@ AGENT_TASK_KEYMAPS["radio"].update({
 #: Ctrl+Shift+F5, Stop Describing the Folder Alt+Shift+F5, Describe Again
 #: Ctrl+Alt+F5 and Save Described Copies Ctrl+Alt+F6. All four were free on
 #: Studio's bar; Ctrl+Alt+Shift+F5 is its Screenshot Active Window, and
-#: Ctrl+Alt+Shift+F7 to F12 belong to the QuillVille launchers. Studio-only
+#: Ctrl+Alt+Shift+F12 is Quill Cast's show/hide key. Studio-only
 #: commands, so no other app's chord moves.
 AGENT_TASK_KEYMAPS["studio"].update({
     "studio.describe_folder": "Ctrl+Shift+F5",

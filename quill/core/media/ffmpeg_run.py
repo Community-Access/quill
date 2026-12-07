@@ -19,7 +19,8 @@ is not an ``OSError``, so it escaped every fallback ("save the WAV instead",
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from quill.core.error_codes import CodedError
@@ -93,3 +94,50 @@ def run_ffmpeg(
         stdout=getattr(completed, "stdout", None) or "",
         stderr=_tail(getattr(completed, "stderr", None), stderr_limit),
     )
+
+
+def run_ffmpeg_cancellable(
+    args: Sequence[str],
+    *,
+    timeout_seconds: float,
+    cancelled: Callable[[], bool],
+    poll_seconds: float = 0.1,
+) -> FfmpegRun | None:
+    """:func:`run_ffmpeg` that gives up the moment *cancelled* turns true.
+
+    Returns ``None`` when it was cancelled (the process is killed and reaped),
+    so a superseded chapter preview stops decoding instead of running on for
+    seconds with nobody listening.  Errors are the same as :func:`run_ffmpeg`.
+    """
+    from quill.stability.safe_subprocess import spawn_subprocess_safely
+
+    try:
+        proc = spawn_subprocess_safely(args)
+    except (OSError, ValueError) as exc:
+        raise FfmpegRunError(f"Could not run ffmpeg: {exc}") from exc
+    deadline = time.monotonic() + timeout_seconds
+    try:
+        while True:
+            if cancelled():
+                proc.kill()
+                proc.communicate()
+                return None
+            try:
+                out, err = proc.communicate(timeout=poll_seconds)
+            except subprocess.TimeoutExpired:
+                if time.monotonic() >= deadline:
+                    proc.kill()
+                    proc.communicate()
+                    raise FfmpegRunError(
+                        f"ffmpeg took longer than {int(timeout_seconds)} seconds and was stopped.",
+                        timed_out=True,
+                    ) from None
+                continue
+            return FfmpegRun(
+                returncode=proc.returncode,
+                stdout=(out or b"").decode("utf-8", "replace"),
+                stderr=_tail((err or b"").decode("utf-8", "replace"), DEFAULT_STDERR_LIMIT),
+            )
+    finally:
+        if proc.poll() is None:
+            proc.kill()

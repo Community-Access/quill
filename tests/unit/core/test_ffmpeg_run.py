@@ -108,12 +108,57 @@ def test_chapter_preview_cut_goes_through_the_shared_runner(monkeypatch, tmp_pat
     monkeypatch.setattr(sp, "find_ffmpeg", lambda: "ffmpeg")
     player = ChapterPreviewPlayer(src)
 
-    def fake(args, **kw):
-        Path(args[-1]).write_bytes(b"RIFFwav")
-        return subprocess.CompletedProcess(args, 0, "", "")
+    class _Proc:
+        returncode = 0
 
-    _patch(monkeypatch, fake)
+        def __init__(self, args):
+            self.args = args
+
+        def communicate(self, timeout=None):
+            Path(self.args[-1]).write_bytes(b"RIFFwav")
+            return b"", b""
+
+        def poll(self):
+            return 0
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.spawn_subprocess_safely", _Proc)
     assert player._cut(0, 1000) == b"RIFFwav"
 
-    _patch(monkeypatch, _timeout)
+    def cannot_start(args, **kw):
+        raise OSError("nope")
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.spawn_subprocess_safely", cannot_start)
     assert player._cut(0, 1000) == b""
+
+
+def test_a_superseded_preview_cut_kills_ffmpeg_instead_of_letting_it_finish(tmp_path: Path):
+    """The cancel token used to discard the *result*; the decode ran to the end anyway."""
+    import sys
+    import time
+
+    from quill.core.media.ffmpeg_run import run_ffmpeg_cancellable
+
+    flips = iter([False, False, True])
+    started = time.monotonic()
+    run = run_ffmpeg_cancellable(
+        [sys.executable, "-c", "import time; time.sleep(60)"],
+        timeout_seconds=60,
+        cancelled=lambda: next(flips, True),
+        poll_seconds=0.05,
+    )
+    assert run is None
+    assert time.monotonic() - started < 20
+
+
+def test_the_cancellable_runner_returns_the_finished_process(tmp_path: Path):
+    import sys
+
+    from quill.core.media.ffmpeg_run import run_ffmpeg_cancellable
+
+    run = run_ffmpeg_cancellable(
+        [sys.executable, "-c", "print('hi')"], timeout_seconds=30, cancelled=lambda: False
+    )
+    assert run is not None and run.ok and "hi" in run.stdout

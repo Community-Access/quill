@@ -89,7 +89,7 @@ from quill.core.ai.own_key_providers import (
     use_for_advanced_features,
 )
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field
 
 __all__ = ["OPENAI_USAGE_URL", "OwnKeyDialog", "own_key_about_text"]
 
@@ -176,18 +176,15 @@ class OwnKeyDialog(wx.Dialog):
         root.Add(self.provider, 0, wx.EXPAND | wx.ALL, _PAD)
 
         about_label = wx.StaticText(self, label="&About this:")
-        self.about = wx.TextCtrl(
-            self,
-            value=_explanation(self._provider),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
-            size=dip_size(self, -1, 150),
+        self.about = reading_field(
+            self, _explanation(self._provider), name="About this", min_lines=8, rich=True
         )
         self.about.SetHelpText(
             "Where your text goes with your own key, and where to make one. Read "
             "with the arrow keys."
         )
         root.Add(about_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.about, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_reading_field(root, self.about, border=_PAD)
 
         saved = has_own_key(self._provider)
         self.key_label = wx.StaticText(self, label=self._key_label(saved))
@@ -224,9 +221,7 @@ class OwnKeyDialog(wx.Dialog):
         root.Add(self.model, 0, wx.EXPAND | wx.ALL, _PAD)
 
         cost_label = wx.StaticText(self, label="&Cost estimate:")
-        self.cost = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2, size=dip_size(self, -1, 80)
-        )
+        self.cost = reading_field(self, name="Cost estimate", min_lines=4, rich=True)
         self.cost.SetHelpText(
             "What the chosen model might cost for a typical request, and where the "
             "provider's real prices are. An estimate, not a price."
@@ -289,9 +284,13 @@ class OwnKeyDialog(wx.Dialog):
         """The address typed for a provider that has one, else ""."""
         return self.host.GetValue().strip() if self._provider in HOST_PROVIDERS else ""
 
-    def _list(self, key: str, provider: str) -> tuple[list[str], str]:
-        """The provider's model list, at the typed address when it has one."""
-        host = self._host()
+    @staticmethod
+    def _list(key: str, provider: str, host: str) -> tuple[list[str], str]:
+        """The provider's model list, at *host* when one was typed.
+
+        *host* is read on the UI thread by the caller: this runs on a worker,
+        which must never touch a wx control (#3817).
+        """
         return list_models(key, provider, host=host) if host else list_models(key, provider)
 
     def _on_provider(self, _event: Any) -> None:
@@ -408,11 +407,12 @@ class OwnKeyDialog(wx.Dialog):
         from quill.ui.update_download import thread_submit
 
         current = self._selected_model() if self._listed else ""
-        host = self._host() or host_for(provider)
+        typed_host = self._host()  # read here, on the UI thread, never in work()
+        host = typed_host or host_for(provider)
         self._set_status(f"Checking the key with {name}..." if keyed else f"Checking {name}...")
 
         def work(**_kwargs: Any) -> tuple[list[str], str, str]:
-            models, error = self._list(key, provider)
+            models, error = self._list(key, provider, typed_host)
             if error:
                 failed = "The key did not work." if keyed else f"{name} did not answer."
                 return [], "", f"{failed} {error}"

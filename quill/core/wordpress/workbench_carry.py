@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
 
+from quill.core.safe_paths import resolve_within
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import kind_route
 
@@ -166,7 +167,13 @@ def document_refs(
             host = urlparse(ref).hostname or "another site"
             refs.left_out.append(f"{source.name}: the picture {ref} stays on {host}, not uploaded")
             continue
-        path = (folder / local).resolve()
+        contained = resolve_within(folder, local)
+        if contained is None:
+            refs.left_out.append(
+                f"{source.name}: the picture {ref} is outside its folder, so it is not uploaded"
+            )
+            continue
+        path = contained.resolve()
         if path.suffix.lower() not in _PICTURES:
             refs.left_out.append(f"{source.name}: {ref} is not a picture, so it is not uploaded")
         elif not path.is_file():

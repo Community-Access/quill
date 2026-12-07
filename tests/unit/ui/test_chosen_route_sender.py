@@ -159,6 +159,7 @@ def test_ai_require_connection_hands_out_the_route() -> None:
     import quill.ui.main_frame as main_frame
 
     frame = SimpleNamespace(
+        _ai_choose_first=lambda: False,  # an AI is chosen and set up
         _ai_ready=lambda: True,
         _ai_capable=lambda capability: capability == "text",
     )

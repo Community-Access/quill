@@ -21,7 +21,7 @@ from typing import Any
 
 from quill.core.list_follow import gone_sentence
 from quill.core.weather import locations as loc_store
-from quill.core.weather import nws, render, report_extras
+from quill.core.weather import render
 from quill.core.weather import settings as settings_mod
 from quill.core.weather.models import WeatherLocation, WeatherReport
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
@@ -29,15 +29,18 @@ from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
 from quill.ui.weather import center_follow as follow
+from quill.ui.weather.center_auto_refresh import AutoRefresh
 from quill.ui.weather.center_text import (
     NO_LOCATIONS,
     _alert_detail_text,
     _alert_list_label,
     _period_detail_text,
     _temp_words,
-    failed_status,
+    failed_report_status,
     local_time_line,
+    status_line,
 )
+from quill.ui.weather.fetch_task import submit_report_fetch
 
 
 class WeatherCenterDialog:
@@ -105,7 +108,7 @@ class WeatherCenterDialog:
             "Which saved place this whole window reports on. Choosing one "
             "makes it the primary location -- the one the alert watch and "
             "Quick Weather follow -- and fetches its weather right away. "
-            "Delete removes the chosen place."
+            "Delete removes the chosen place, after asking you to confirm."
         )
         loc_row.Add(self._location_choice, 1, wx.EXPAND | wx.RIGHT, 6)
         self._refresh_btn = wx.Button(self._surface, label="&Refresh")
@@ -122,9 +125,9 @@ class WeatherCenterDialog:
         )
         self._remove_btn = wx.Button(self._surface, label="Re&move Location")
         self._remove_btn.SetHelpText(
-            "Delete the place chosen in the Location list, immediately and "
-            "without a confirmation. Pressing Delete in the Location list "
-            "does the same."
+            "Delete the place chosen in the Location list, after asking "
+            "you to confirm (the default answer keeps it). Pressing Delete "
+            "in the Location list does the same."
         )
         self._settings_btn = wx.Button(self._surface, label="&Settings...")
         self._settings_btn.SetHelpText(
@@ -155,9 +158,7 @@ class WeatherCenterDialog:
             self._surface, label="Selected aler&t (read-only):"
         )
         root.Add(self._alert_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._alert_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._alert_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._alert_detail, "Selected alert, full official text")
         self._alert_detail.SetHelpText(
             "The full official text of the alert highlighted in the list "
@@ -171,9 +172,7 @@ class WeatherCenterDialog:
         root.Add(
             wx.StaticText(self._surface, label="&Current conditions:"), 0, wx.LEFT | wx.RIGHT, 10
         )
-        self._current = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._current = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._current, "Current conditions")
         self._current.SetHelpText(
             "The weather right now at this location, as one readable block: "
@@ -182,7 +181,6 @@ class WeatherCenterDialog:
             "and more. Read-only and copyable, with the observation time at "
             "the end."
         )
-        self._current.SetMinSize(dip_size(self._current, -1, 150))
         root.Add(self._current, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- forecast --
@@ -193,23 +191,20 @@ class WeatherCenterDialog:
             "The official forecast, one line per period -- Today, Tonight, "
             "and so on -- with its temperature and a short summary. Arrowing "
             "to a period fills the read-only box below with its full "
-            "detailed forecast. Settings chooses how many periods appear."
+            "detailed forecast. Settings chooses how many periods appear and can hide it."
         )
         root.Add(self._forecast_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._period_detail_label = wx.StaticText(
             self._surface, label="Selected &period (read-only):"
         )
         root.Add(self._period_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._period_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._period_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._period_detail, "Selected forecast period, details")
         self._period_detail.SetHelpText(
             "The full detailed forecast for the period highlighted in the "
             "list above, with abbreviations spelled out for speech. "
             "Read-only and copyable; it follows the list selection."
         )
-        self._period_detail.SetMinSize(dip_size(self._period_detail, -1, 72))
         root.Add(self._period_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- hourly forecast (NWS forecastHourly) --
@@ -218,7 +213,7 @@ class WeatherCenterDialog:
         set_accessible_name(self._hourly_list, "Hourly forecast, one line per hour")
         self._hourly_list.SetHelpText(
             "Hour-by-hour forecast, one line per hour with time, "
-            "temperature, sky, and wind. Settings chooses how many hours it "
+            "temperature, sky, and chance of rain. Settings chooses how many hours it "
             "covers, up to 48, or turns the section off."
         )
         root.Add(self._hourly_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -226,16 +221,13 @@ class WeatherCenterDialog:
             self._surface, label="Selected &hour (read-only):"
         )
         root.Add(self._hourly_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._hourly_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._hourly_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._hourly_detail, "Selected hour, full details")
         self._hourly_detail.SetHelpText(
             "The highlighted hour's line as read-only, copyable text that "
             "wraps instead of scrolling off the edge. It follows the hourly "
             "list's selection."
         )
-        self._hourly_detail.SetMinSize(dip_size(self._hourly_detail, -1, 48))
         root.Add(self._hourly_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- extended daily outlook (Open-Meteo, past the NWS 7 days) --
@@ -255,16 +247,13 @@ class WeatherCenterDialog:
         root.Add(self._daily_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._daily_detail_label = wx.StaticText(self._surface, label="Selected &day (read-only):")
         root.Add(self._daily_detail_label, 0, wx.LEFT | wx.RIGHT, 10)
-        self._daily_detail = wx.TextCtrl(
-            self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
-        )
+        self._daily_detail = wx.TextCtrl(self._surface, style=follow.reading_style(wx))
         set_accessible_name(self._daily_detail, "Selected day, full details")
         self._daily_detail.SetHelpText(
             "The highlighted day's line as read-only, copyable text that "
             "wraps instead of scrolling off the edge. It follows the daily "
             "outlook's selection."
         )
-        self._daily_detail.SetMinSize(dip_size(self._daily_detail, -1, 60))
         root.Add(self._daily_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # -- status + close --
@@ -273,9 +262,9 @@ class WeatherCenterDialog:
         set_spoken_name(self._status, "Weather source and freshness status")
         self._status.SetHelpText(
             "Where this report came from and how it is doing: the National "
-            "Weather Service office and zone, the observing station, and "
-            "any note about data that could not be fetched. Read-only; it "
-            "updates with every refresh."
+            "Weather Service office and zone (or Open-Meteo, outside the "
+            "United States), the observing station, and any note about data "
+            "that could not be fetched. Read-only; it updates with every refresh."
         )
         root.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -302,6 +291,7 @@ class WeatherCenterDialog:
         self._hourly_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_hourly_selected())
         self._daily_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_daily_selected())
         self._refresh_btn.Bind(wx.EVT_BUTTON, lambda _e: self._refresh())
+        self._auto = AutoRefresh(wx, self._win, self._on_auto_refresh)  # Refresh every
         self._add_btn.Bind(wx.EVT_BUTTON, lambda _e: self._add_location())
         self._settings_btn.Bind(wx.EVT_BUTTON, lambda _e: self._open_settings())
 
@@ -319,6 +309,7 @@ class WeatherCenterDialog:
         ):
             control.Hide()
 
+        follow.size_for_reading(self)  # boxes that show their text, a roomy window
         self._reload_location_choice()
 
     # -- lifecycle --------------------------------------------------------------
@@ -342,16 +333,25 @@ class WeatherCenterDialog:
         event.Skip()
 
     def _on_close(self, event: object) -> None:
+        self._auto.stop()
         previous = self._windows.previous_key(self._win)
         self._windows.unregister(self._win)
-        self._announce("Exited Weather Center")
+        follow.say_closed(self._announce)  # only if transition cues are on (GATE-13)
         event.Skip()
         self._win.Destroy()
         if previous:
             self._windows.activate(previous)
 
+    def _restart_auto_refresh(self) -> None:
+        self._auto.restart(self._settings.refresh_minutes, bool(self._store.locations))
+
+    def _on_auto_refresh(self) -> None:
+        if self._current_location() is not None:
+            self._refresh(automatic=True)
+
     def show(self, *, focus_alerts: bool = False) -> None:
         if self._store.locations:
+            self._restart_auto_refresh()
             if self._settings.refresh_on_open:
                 self._refresh()
             if focus_alerts:
@@ -398,45 +398,52 @@ class WeatherCenterDialog:
 
     # -- fetch ------------------------------------------------------------------
 
-    def _refresh(self) -> None:
+    def _refresh(self, *, automatic: bool = False) -> None:
+        """Fetch the report. An *automatic* refresh (the Settings interval) is
+        quiet: it speaks only if what it brings changes what the window says."""
         location = self._current_location()
         if location is None:
             return
-        self._status.SetValue(f"Loading weather for {location.label}...")
-        self._announce(f"Loading weather for {location.label}.")
+        if not automatic:
+            self._status.SetValue(f"Loading weather for {location.label}...")
+            self._announce(f"Loading weather for {location.label}.")
         # Only the newest fetch fills the window; a slow earlier answer must not (FUX-06).
         self._fetch_request = request = getattr(self, "_fetch_request", 0) + 1
 
-        def _work(**_kwargs: Any) -> object:
-            try:
-                return report_extras.fetch_report(
-                    location, self._settings, self._data_dir, safe_mode=self._safe_mode
-                )
-            except nws.WeatherError as exc:
-                return exc
-
         def _landed(result: object) -> None:
             if request == self._fetch_request:
-                self._render_report(location, result)
+                self._render_report(location, result, quiet=automatic)
 
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(_landed, result)
-
-        self._task_manager.submit("weather-fetch", _work, on_success=_ok, on_failure=None)
+        submit_report_fetch(
+            self._task_manager,
+            location,
+            self._settings,
+            self._data_dir,
+            self._safe_mode,
+            self._wx.CallAfter,
+            _landed,
+        )
 
     def _render_report(
-        self, location: WeatherLocation, result: object, *, fetched: bool = True
+        self,
+        location: WeatherLocation,
+        result: object,
+        *,
+        fetched: bool = True,
+        quiet: bool = False,
     ) -> None:
         """Show *result*. *fetched* is False for a redraw of the same report
         (after Settings), which says the summary only if what it says changed."""
         place = location.label
-        if isinstance(result, nws.WeatherError):  # the old reading is not called current
-            shown = getattr(self, "_shown_location", ("", ""))[1] if self._report else ""
-            said = failed_status(result, checked=self._checked_at, shown_place=shown, place=place)
-            self._status.SetValue(said)
-            self._announce(said)
-            return
         if not isinstance(result, WeatherReport):
+            # Failed or unusable workers replace Loading with a failure state.
+            shown = getattr(self, "_shown_location", ("", ""))[1] if self._report else ""
+            said = failed_report_status(
+                result, checked=self._checked_at, shown_place=shown, place=place
+            )
+            self._status.SetValue(said)
+            if not quiet:
+                self._announce(said)
             return
         self._report = result
         self._checked_at = datetime.now(UTC) if fetched else self._checked_at  # FUX-13
@@ -452,9 +459,7 @@ class WeatherCenterDialog:
         self._shown_alerts = alerts
         rows = [(a.id, _alert_list_label(a)) for a in alerts]
         at, gone = follow.fill_list(self, "alerts", self._alerts_list, rows, "No active alerts.")
-        self._alerts_label.SetLabel(
-            f"Active &Alerts ({len(alerts)}):" if alerts else "Active &Alerts (none):"
-        )
+        self._alerts_label.SetLabel(f"Act&ive Alerts ({len(alerts) or 'none'}):")
         follow.set_text(self._alert_detail, _alert_detail_text(alerts[at]) if alerts else "")
         # Skip an empty read-only field in the tab order (no alert -> no box).
         self._show_field(self._alert_detail_label, self._alert_detail, bool(alerts))
@@ -484,7 +489,8 @@ class WeatherCenterDialog:
             self, "periods", self._forecast_list, rows, "Forecast unavailable."
         )
         follow.set_text(self._period_detail, _period_detail_text(periods[at]) if periods else "")
-        self._show_field(self._period_detail_label, self._period_detail, bool(periods))
+        shown = bool(periods) and self._settings.show_detailed_forecast
+        self._show_field(self._period_detail_label, self._period_detail, shown)
 
         hourly = result.hourly
         rows = [(h.start or h.time, h.line) for h in hourly]
@@ -499,7 +505,7 @@ class WeatherCenterDialog:
         follow.set_text(self._daily_detail, result.daily[at].line if result.daily else "")
         self._show_field(self._daily_detail_label, self._daily_detail, bool(result.daily))
 
-        self._status.SetValue(self._status_line(result))
+        self._status.SetValue(status_line(result))
         self._surface.Layout()
 
         n = len(alerts)
@@ -521,7 +527,7 @@ class WeatherCenterDialog:
         went = gone_sentence(f"The {before[gone].event}") if gone in before else ""
         speak = ""
         if self._settings.announce_alert_count_on_open and (
-            fetched or said != getattr(self, "_said_summary", None) or went
+            (fetched and not quiet) or said != getattr(self, "_said_summary", None) or went
         ):
             speak = f"{summary} {went}".strip()
         elif went:
@@ -529,7 +535,7 @@ class WeatherCenterDialog:
         if speak and went:
             # After the screen reader has read the alert the reader landed on:
             # a focus change would cut the sentence off.
-            self._wx.CallLater(400, lambda: self._announce(speak) if self else None)
+            self._wx.CallLater(400, lambda: self._announce(speak) if self._win else None)
         elif speak:
             self._announce(speak)
         self._said_summary = said
@@ -539,20 +545,6 @@ class WeatherCenterDialog:
         so a screen-reader user never lands on an empty read-only box."""
         label.Show(visible)
         field.Show(visible)
-
-    def _status_line(self, report: WeatherReport) -> str:
-        bits = [
-            f"Source: National Weather Service office {report.office}"
-            if report.office
-            else "Source: Open-Meteo forecast"
-        ]
-        if report.forecast_zone:
-            bits.append(f"zone {report.forecast_zone}")
-        if report.current and report.current.station_id:
-            bits.append(f"observed at {report.current.station_id}")
-        for note in report.notes:
-            bits.append(note)
-        return " -- ".join(bits)
 
     # -- selection --------------------------------------------------------------
 
@@ -598,6 +590,8 @@ class WeatherCenterDialog:
             self._announce("There is no location to remove.")
             return
         label = location.label
+        if not follow.confirm_remove(self._wx, self._win, label, self._announce):
+            return
         self._store.remove(location.id)
         loc_store.save_locations(self._data_dir, self._store)
         self._reload_location_choice()
@@ -608,28 +602,19 @@ class WeatherCenterDialog:
         self._report = None
         # A fetch still on its way for the place just removed must not refill.
         self._fetch_request = getattr(self, "_fetch_request", 0) + 1
-        for listbox in (
-            self._alerts_list,
-            self._forecast_list,
-            self._hourly_list,
-            self._daily_list,
-        ):
+        lists = (self._alerts_list, self._forecast_list, self._hourly_list, self._daily_list)
+        details = (self._alert_detail, self._period_detail, self._hourly_detail, self._daily_detail)
+        for listbox in lists:
             listbox.Set([])
-        for box in (
-            self._current,
-            self._alert_detail,
-            self._period_detail,
-            self._hourly_detail,
-            self._daily_detail,
-            self._status,
-        ):
+        for box in (self._current, *details, self._status):
             box.SetValue("")
-        for label_ctrl, field in (
-            (self._alert_detail_label, self._alert_detail),
-            (self._period_detail_label, self._period_detail),
-            (self._hourly_detail_label, self._hourly_detail),
-            (self._daily_detail_label, self._daily_detail),
-        ):
+        labels = (
+            self._alert_detail_label,
+            self._period_detail_label,
+            self._hourly_detail_label,
+            self._daily_detail_label,
+        )
+        for label_ctrl, field in zip(labels, details, strict=True):
             self._show_field(label_ctrl, field, False)
         self._surface.Layout()
         self._announce(f"Removed {label}. {NO_LOCATIONS}")
@@ -663,6 +648,7 @@ class WeatherCenterDialog:
         )
         if dlg.show():
             self._settings = settings_mod.load_settings(self._data_dir)
+            self._restart_auto_refresh()
             if self._report is not None:
                 location = self._current_location() or self._report.location
                 self._render_report(location, self._report, fetched=False)

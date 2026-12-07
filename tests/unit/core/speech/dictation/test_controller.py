@@ -290,3 +290,20 @@ def test_toggle_locked_while_transcribing_reports_busy() -> None:
     svc.events.clear()
     ctrl.toggle_locked(_ctx())  # busy
     assert FeedbackEvent.BUSY in svc.events
+
+
+def test_transcribe_start_fault_does_not_wedge_transcribing() -> None:
+    """#3316: if transcription cannot start, the machine returns to IDLE."""
+
+    class Boom(FakeServices):
+        def transcribe(self, session: DictationSession) -> None:
+            raise RuntimeError("progress dialog could not be built")
+
+    svc = Boom()
+    ctrl = DictationController(svc)
+    ctrl.start_hold(_ctx())
+    ctrl.release_hold()
+    assert ctrl.state is DictationState.IDLE
+    assert FeedbackEvent.ERROR in svc.events
+    ctrl.start_hold(_ctx())  # dictation works again
+    assert ctrl.state is DictationState.HOLD_RECORDING

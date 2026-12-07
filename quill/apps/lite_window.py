@@ -48,7 +48,6 @@ from quill.apps.lite_window_dictation import DocumentDictationMixin
 from quill.apps.lite_window_file import DocumentFileMixin
 from quill.apps.lite_window_folding import DocumentFoldingMixin
 from quill.apps.lite_window_format import DocumentFormatCommandsMixin
-from quill.apps.lite_window_forms import DocumentFormsMixin
 from quill.apps.lite_window_headings import DocumentHeadingsMixin
 from quill.apps.lite_window_history import DocumentHistoryMixin
 from quill.apps.lite_window_import import DocumentImportMixin
@@ -75,7 +74,6 @@ from quill.apps.lite_window_typing import DocumentTypingMixin
 from quill.apps.lite_window_view import DocumentViewCommandsMixin
 from quill.apps.lite_window_watch import DocumentDiskWatchMixin
 from quill.apps.lite_window_word_prediction import DocumentWordPredictionMixin
-from quill.apps.lite_window_wordpress import DocumentWordPressMixin
 from quill.apps.lite_window_words import DocumentWordsMixin
 from quill.core.document_text import DocumentText
 from quill.core.lite import APP_NAME
@@ -137,8 +135,6 @@ class DocumentFrame(
     DocumentClipboardMixin,
     DocumentTypingMixin,
     DocumentSpellingMixin,
-    DocumentWordPressMixin,
-    DocumentFormsMixin,
     DocumentFileMixin,
     # Open from URL/clipboard, drops, Reopen with Encoding, disk check: QUILL's.
     DocumentSourcesMixin,

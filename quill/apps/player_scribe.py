@@ -5,11 +5,13 @@ document (only the 23 types Scribe takes), opens the shared Convert dialog
 with MP3 audio and DAISY (text and audio) checked, and queues it. When it is
 ready, and this Player started it and is in front, the book opens here:
 
-* **The DAISY book wins.** Scribe writes DAISY 3 as a zip; it is unpacked
-  beside itself and opened from its ``.ncx``, with its headings as chapters.
-  The MP3 opens only when there is no DAISY.
+* **The DAISY book wins.** Scribe's DAISY is always DAISY 3 (Pneuma, 2026-11-30),
+  written as a zip; it is unpacked beside itself and opened from its ``.ncx``,
+  with its headings as chapters. A "2002" label in its metadata is a mistake at
+  Scribe's end, and is ignored: only the files decide. The MP3 opens only when
+  there is no DAISY.
 * **Loaded, not playing,** so the result sentence is not talked over, and the
-  sentence says how to start: "The DAISY book is open in Media Player, 12
+  sentence says how to start: "The DAISY 3 book is open in Media Player, 12
   headings, at the start. Press Alt+A to play." The Player's own "DAISY book
   opened" is not said on this path (one sentence, FUX-04), and focus does not
   move.
@@ -55,7 +57,11 @@ def open_daisy_zip(path: Path) -> Path | None:
 
 
 def is_daisy2_zip(path: Path) -> bool:
-    """A DAISY 2.02 book, which the Player does not open (it reads DAISY 3)."""
+    """A DAISY 2.02 book, which the Player does not open (it reads DAISY 3).
+
+    For a book somebody else made, never a Scribe result: Scribe's DAISY is always
+    DAISY 3, whatever its metadata says. Decided by the files (``ncc.html``, no
+    ``.ncx``), never by a ``dc:format`` label."""
     try:
         with zipfile.ZipFile(path) as archive:
             names = [name.lower() for name in archive.namelist()]
@@ -162,9 +168,8 @@ class PlayerScribeMixin(AppScribeMixin):
                 return ""
             headings = len(getattr(self, "_chapter_nodes", []))
             noun = "heading" if headings == 1 else "headings"
-            return (
-                f"The DAISY book is open in Media Player, {headings} {noun}, at the start. {press}"
-            )
+            opened = f"The DAISY 3 book is open in Media Player, {headings} {noun}, at the start."
+            return f"{opened} {press}"
         # A Scribe result starts at the beginning: a position left by an earlier
         # conversion of the same name is not this audio's, and Magical mode's
         # welcome-back would be a second sentence (GATE-13).

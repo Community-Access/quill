@@ -568,9 +568,11 @@ Test feeds that publish none (the honest-absence cases):
   X and Exit still exit.
 - [ ] pass  [ ] fail: ______
 
-**R-72. The QuillVille menu**
-- Do: open the **QuillVille** menu.
-- Pass: **QUILL** and **Quill Weather** only. Inkwell is deliberately not there.
+**R-72. No QuillVille menu**
+- Do: press **Alt** and arrow across the menu bar; then open the tray icon's
+  menu.
+- Pass: there is no **QuillVille** menu (removed 2026-12-01), and the tray menu
+  has no row that opens another app.
 - [ ] pass  [ ] fail: ______
 
 ## Block L -- Safe Mode and updates (5 min)

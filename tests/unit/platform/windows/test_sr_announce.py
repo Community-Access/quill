@@ -26,7 +26,8 @@ def test_announce_writes_transcript_file_when_path_set(tmp_path: Path) -> None:
     sr_announce.set_transcript_path(target)
     sr_announce.announce("hello")
 
-    assert target.read_text(encoding="utf-8") == "hello\n"
+    # Metadata only: the words themselves never go to the file.
+    assert target.read_text(encoding="utf-8") == "announcement #1 length=5\n"
 
 
 def test_transcript_file_never_holds_a_remembered_secret(tmp_path: Path) -> None:
@@ -43,4 +44,4 @@ def test_transcript_file_never_holds_a_remembered_secret(tmp_path: Path) -> None
         sr_announce.enable_transcript_capture(False)
     written = path.read_text(encoding="utf-8")
     assert "hunter2-is-my-password" not in written
-    assert "[SECRET]" in written
+    assert "Saved key" not in written  # no announced words on disk at all

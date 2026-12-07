@@ -107,6 +107,9 @@ class ControlSite:
 #: name it. One that names the control itself is ``named-elsewhere`` instead.
 _CONTROL_FACTORIES: dict[str, str] = {
     "virtual_report_list": "ListCtrl",
+    # quill.ui.read_only_text: it names the control from its required name=,
+    # so the site scans as named inline, and keeps its key (and its F1 help).
+    "reading_field": "TextCtrl",
 }
 
 

@@ -153,6 +153,33 @@ def range_dates(start: date, end: date, today: date) -> list[date]:
     return [start + timedelta(days=i) for i in range(count)]
 
 
+def range_trim_note(start: date, end: date, today: date) -> str:
+    """A sentence saying what ``range_dates`` left out of the range asked for,
+    or '' when nothing was: dates before 1940 or after today, and any days past
+    the first year. Said at the start of the answer so a long range is never
+    quietly shortened."""
+    if end < start:
+        start, end = end, start
+    first, last = max(start, EARLIEST), min(end, today)
+    if last < first:
+        return ""
+    notes: list[str] = []
+    if first != start or last != end:
+        notes.append(
+            f"Only {first.isoformat()} to {last.isoformat()} can be looked up "
+            f"(1940 to today), so the rest of the range is left out."
+        )
+    span = (last - first).days + 1
+    if span > MAX_RANGE_DAYS:
+        stop = first + timedelta(days=MAX_RANGE_DAYS - 1)
+        notes.append(
+            f"A range can be at most {MAX_RANGE_DAYS} days, so only the first "
+            f"{MAX_RANGE_DAYS} days, {first.isoformat()} to {stop.isoformat()}, were looked up. "
+            "Look up the rest as a second range."
+        )
+    return " ".join(notes)
+
+
 def _runs(days: Iterable[date]) -> list[tuple[date, date]]:
     """Contiguous stretches of the given days, as (first, last) pairs."""
     ordered = sorted(set(days))

@@ -8,6 +8,11 @@ Quill Media Player runs the same player code as QUILL from the shared `quill` pa
 
 ## Unreleased
 
+### No more QuillVille menu (2026-12-01)
+
+- The QuillVille menu (Alt+Q) and its Ctrl+Alt+Shift+F7 to F11 keys are
+  gone. Open the other QuillVille apps from the Start menu.
+
 ### A missing file says so, never "Playing" (2026-11-28)
 
 - In a book of several files, a track whose file was moved or deleted after

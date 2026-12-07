@@ -32,6 +32,7 @@ from quill.core.keymap_query import (
     find_keymap_conflicts,
 )
 from quill.core.paths import app_data_dir
+from quill.core.retired_commands import is_retired_command
 from quill.core.scribe.keys import default_bindings as scribe_key_bindings
 from quill.core.storage import read_json, write_json_atomic
 from quill.core.wordpress.keys import default_bindings as wordpress_key_bindings
@@ -258,12 +259,11 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.hosted_ai_ask_document": "Ctrl+Alt+Z",  # §edsharp-ok — QUILL Lite's chord
     # Usage and Sign In are the two that could NOT keep QUILL Lite's chord, and
     # the reason is the same one cmd_spelling_voice_settings already carries in
-    # DIVERGENCES: Ctrl+Alt+Shift+F7 through F12 are the six QuillVille sibling
-    # launchers in QUILL, and QUILL Lite -- being the editor on its own -- has no
-    # siblings to launch, so F9 and F10 are free over there and spoken for here.
-    # A chord claimed twice means one of the pair silently never fires, which is
-    # worse than a divergence somebody can read about. Same modifiers, same
-    # finger shape, two keys to the left, and both are rule 9 commands anyway.
+    # DIVERGENCES: when they were bound, Ctrl+Alt+Shift+F7 through F12 were the
+    # QuillVille sibling launchers in QUILL, so F9 and F10 were spoken for here.
+    # That menu and its keys were removed on 2026-12-01 and these keep the
+    # chords people learned (rule 2). Same modifiers, same finger shape, two
+    # keys to the left, and both are rule 9 commands anyway.
     "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
     "tools.hosted_ai_sign_in": "Ctrl+Alt+Shift+F4",
     "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
@@ -295,7 +295,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.hosted_ai_alt_text": "",
     # Project tasks (code.md 6.4), the Developer profile only. No chord is free
     # in both editors (measured 2026-11-04: every three-modifier candidate is a
-    # system-wide hotkey, a QuillVille launcher or a recent-file key), so QUILL
+    # system-wide hotkey, a then-QuillVille launcher or a recent-file key), so QUILL
     # Lite reaches them from Tools > Project and Ctrl+3, and rule 6 lets QUILL put
     # the two a person may need in a hurry on the leader. The rest are a family
     # under rule 7 (tests/unit/core/test_family_rules_and_gates.py).
@@ -374,9 +374,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # twelve rows among four hundred.
     #
     # One key below QUILL Lite's Ctrl+Alt+Shift+F7, and that is the whole
-    # divergence: QUILL carries the QuillVille launchers on
-    # Ctrl+Alt+Shift+F7..F12 and QUILL Lite, being the editor on its own, has no
-    # siblings to launch. Same modifiers, one F-key down, so the habit still
+    # divergence: QUILL carried the QuillVille launchers on
+    # Ctrl+Alt+Shift+F7..F12 until 2026-12-01, and the key people learned
+    # stays (rule 2). Same modifiers, one F-key down, so the habit still
     # transfers. Recorded in lite/parity.py DIVERGENCES (rule 11).
     "tools.spelling_announcements": "Ctrl+Alt+Shift+F6",
     # tools.spell_check_ranked retired 2026-09-16: ranked review is the F7
@@ -427,7 +427,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # Shift for backwards, which is the pattern every other pair in this file
     # follows. It cost tools.ai_thesaurus its H; that moved one letter over in
     # its own Ctrl+Alt+Shift class, to M for synonyMs -- the plain Thesaurus
-    # keeps Word's Shift+F7, and Ctrl+Alt+Shift+F7..F12 are the QuillVille
+    # keeps Word's Shift+F7, and Ctrl+Alt+Shift+F7..F12 were then the QuillVille
     # launcher block, so the F-keys were not free (bad.md P1.4).
     "navigate.previous_heading": "Ctrl+Alt+Shift+H",
     # Ctrl+Alt+1..6 are the six heading levels; 0 is the way back to body
@@ -616,8 +616,8 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # Next Phrase Is a Dictation Command: no key (command-key.md decision 5); F11 is commands only,
     # and the command word ("QUILL scratch that") does this job.
     "tools.windows_dictation_command": "",
-    # D-2: free in both (rule 2). Every F11 chord and Ctrl+Alt+Shift+F11 (a
-    # QuillVille launcher) are taken, and Ctrl+Alt+F4 is one missed Control
+    # D-2: free in both (rule 2). Every F11 chord and Ctrl+Alt+Shift+F11 (then a
+    # QuillVille launcher) were taken, and Ctrl+Alt+F4 is one missed Control
     # from Alt+F4; F4 alone is unbound in both, so a missed Shift does nothing.
     "tools.windows_dictation_review": "Shift+F4",
     "tools.describe_image": "Ctrl+Shift+Grave, I",
@@ -667,10 +667,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "edit.redo": "Ctrl+Y",
     "edit.toggle_selection_marker": "Ctrl+Alt+F8",  # §edsharp-ok — F8 family
     # NOT Ctrl+Alt+Shift+F8, which bad.md 5.3a proposed: the whole
-    # Ctrl+Alt+Shift+F7..F12 block belongs to the QuillVille launchers
-    # (app_keymaps.SIBLING_APP_ACCELERATORS), and that table's own comment
-    # settles who moves -- "an existing binding outranks a newcomer's
-    # convention". Extend Selection Mode is the newcomer to that chord.
+    # Ctrl+Alt+Shift+F7..F12 block then belonged to the QuillVille launchers
+    # (removed 2026-12-01), and "an existing binding outranks a newcomer's
+    # convention". Extend Selection Mode was the newcomer to that chord.
     # Alt+Shift+F9 is free in both editors and keeps the mode beside the F8
     # family it belongs to, whose every other combination is already spoken
     # for: F8 marks, Shift+F8 completes, Ctrl+Shift+F8 reselects,
@@ -1654,8 +1653,9 @@ def merge_keymaps(raw: object) -> dict[str, str]:
         legacy_rebindings["window.previous_document"] = ("Ctrl+Shift+Tab", "Cmd+Shift+[")
     for command_id, binding in raw.items():
         if isinstance(command_id, str) and isinstance(binding, str):
-            # Reserved metadata keys (e.g. the epoch stamp) are not bindings.
-            if command_id.startswith("_"):
+            # Reserved metadata keys (e.g. the epoch stamp) are not bindings, and
+            # a deliberately removed command is dropped (core/retired_commands.py).
+            if command_id.startswith("_") or is_retired_command(command_id):
                 continue
             # A binding for a command id this build does not ship is PRESERVED,
             # not dropped. The shared %APPDATA%\Quill\keymap.json is read and
@@ -1760,10 +1760,9 @@ def export_keymap(target: Path, keymap: dict[str, str]) -> None:
 
 
 def import_keymap(source: Path) -> dict[str, str]:
-    raw = read_json(source, default={})
-    merged = merge_keymaps(raw)
-    save_keymap(merged)
-    return merged
+    from quill.core.keymap_import import import_validated
+
+    return import_validated(source)  # ValueError, nothing written, on a bad file
 
 
 def reset_keymap() -> dict[str, str]:

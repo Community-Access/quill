@@ -33,6 +33,7 @@ class DownloadRun:
     pending: set[str] = field(default_factory=set)
     done: int = 0
     failed: list[str] = field(default_factory=list)
+    cancelled: int = 0
     folder: str = ""
     token: object = field(default_factory=object)
     operation_id: str = field(default_factory=lambda: uuid.uuid4().hex)
@@ -54,6 +55,11 @@ def start(host: Any, title: str, guids: list[str], folder: Path | str | None = N
     """Begin tallying a batch of *guids* the listener started for *title*."""
     if host is None or len(guids) < 2:
         return  # one download already says everything it needs to
+    older: DownloadRun | None = getattr(host, "_download_run", None)
+    if older is not None:
+        # A second batch must not orphan the first: its Activity entry would
+        # run forever and its closing sentence would never be said.
+        _finish(host, older)
     run = DownloadRun(title=title, total=len(guids), pending=set(guids), folder=str(folder or ""))
     run.announcer = activity.ProgressAnnouncer(step=25, owner_token=run.token)
     run.announcer.next_sentence(_progress(run))
@@ -61,7 +67,7 @@ def start(host: Any, title: str, guids: list[str], folder: Path | str | None = N
     host._download_run = run
 
 
-def step(host: Any, guid: str, *, failed_title: str = "") -> None:
+def step(host: Any, guid: str, *, failed_title: str = "", cancelled: bool = False) -> None:
     """One episode of the batch finished (or failed)."""
     run: DownloadRun | None = getattr(host, "_download_run", None)
     if run is None or guid not in run.pending:
@@ -70,6 +76,8 @@ def step(host: Any, guid: str, *, failed_title: str = "") -> None:
     run.done += 1
     if failed_title:
         run.failed.append(failed_title)
+    if cancelled:
+        run.cancelled += 1
     activity.LOG.update(_progress(run))
     if run.done < run.total:
         said = run.announcer.next_sentence(_progress(run)) if run.announcer else None
@@ -78,12 +86,22 @@ def step(host: Any, guid: str, *, failed_title: str = "") -> None:
 
             speak_background(host, said)
         return
-    host._download_run = None
+    _finish(host, run)
+
+
+def _finish(host: Any, run: DownloadRun) -> None:
+    """Close a batch with its one sentence, whether it ran out or was superseded."""
+    if getattr(host, "_download_run", None) is run:
+        host._download_run = None
     activity.LOG.end(run.operation_id)
-    got = run.total - len(run.failed)
+    got = run.done - len(run.failed) - run.cancelled
     sentence = f"Downloaded {got} of {run.total} episodes of {run.title}."
     if run.failed:
         sentence += f" {len(run.failed)} failed; Recent Problems says why."
+    if run.cancelled:
+        sentence += f" {run.cancelled} cancelled."
+    if run.pending:
+        sentence += f" {len(run.pending)} still waiting."
     from quill.ui.outcome_report import report_outcome
 
     report_outcome(

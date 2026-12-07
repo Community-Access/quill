@@ -20,8 +20,6 @@ wx-free on purpose: the tests, the shortcut text and F1 import it without a disp
 
 from __future__ import annotations
 
-from quill.core.forms import menu as forms_menu
-from quill.core.github import workbench_menu
 from quill.core.lite.commands_ai import (
     AI_MENU_ROWS,
     PROJECT_EDIT_ROWS,
@@ -30,14 +28,12 @@ from quill.core.lite.commands_ai import (
     PROJECT_VIEW_ROWS,
 )
 from quill.core.lite.commands_dictation import DICTATION_ROWS
-from quill.core.lite.commands_github import GITHUB_FILE_ROWS
 from quill.core.lite.commands_help import HELP_ROWS
 from quill.core.lite.commands_replace_jobs import REPLACE_JOB_ROWS
 from quill.core.lite.commands_review import EXPORT_ROWS, NOTE_ROWS, NOTE_SUBMENU_ROWS, TASK_ROWS
 from quill.core.lite.commands_say import CLIPBOARD_SAY_ROWS, TIME_SAY_ROWS, WINDOW_SAY_ROWS
 from quill.core.lite.commands_scribe import SCRIBE_ROWS, SCRIBE_WINDOW_ROWS
 from quill.core.lite.commands_words import DICTIONARY_ROWS, DICTIONARY_STATUS_ROWS, WORD_ROWS
-from quill.core.wordpress import menu as wordpress_menu
 
 __all__ = [
     "COMMANDS",
@@ -117,14 +113,12 @@ COMMANDS: list[CommandRow] = [
     # it would have left that row with no keyboard route at all.
     ("&File", "New &Rich Text Document", "Alt+Shift+T", "cmd_new_rich", ""),
     ("&File", "New P&lain Text Document", "Ctrl+Alt+N", "cmd_new_plain", ""),
-    *forms_menu.lite_rows("file"),  # New Form, QUILL's own table (forms/menu.py)
     ("&File", "&Open...", "Ctrl+O", "cmd_open", ""),
     # No letter since 2026-11-21: Scri&be for Documents needed the B (commands_scribe.py).
     ("&File", "Open from Clipboard", "Ctrl+Alt+Shift+Enter", "cmd_open_from_clipboard", ""),
     ("&File", "Open &from URL...", "", "cmd_open_from_url", ""),  # no key, as in QUILL
     ("&File", "&Import / Convert Document (OCR)...", "", "cmd_import_convert", ""),  # as QUILL
     *SCRIBE_ROWS,  # File > Scribe for Documents, the scribe area (commands_scribe.py)
-    *GITHUB_FILE_ROWS,  # GitHub Workbench, Manage GitHub Accounts (commands_github.py)
     ("&File", "Recent &Documents...", "Alt+Shift+0", "cmd_recent_documents", ""),
     *PROJECT_FILE_ROWS,  # Open Project Folder, Close Project: Developer only
     ("&File", "", "", "", "sep"),
@@ -145,7 +139,6 @@ COMMANDS: list[CommandRow] = [
     # past F9 are where a once-in-a-while command goes).
     ("&File", "Reopen Last S&ession...", "Alt+Shift+F12", "cmd_reopen_last_session", ""),
     *EXPORT_ROWS,  # Export as HTML, shared with QUILL (commands_review.py)
-    *wordpress_menu.lite_rows(),  # File > WordPress, QUILL's own table (wordpress/menu.py)
     ("&File", "", "", "", "sep"),
     # Ctrl+Alt+P, not the Ctrl+Alt+U it used to hold: that key is Check
     # for Updates in the eight other QuillVille apps, and P suits Page Setup.
@@ -526,9 +519,6 @@ COMMANDS: list[CommandRow] = [
     ("&View", "Li&ne Statistics", "Ctrl+Alt+W", "cmd_line_statistics", ""),
     *PROJECT_VIEW_ROWS,  # the task's transcript and output: Developer only
     ("&View", "", "", "", "sep"),
-    # GitHub Workbench Mode (quill/core/github/workbench_menu.py): QUILL's row,
-    # per window, no key in either editor (rule 9). See KEYLESS_WITH_REASON.
-    ("&View", workbench_menu.TOGGLE_VIEW_LABEL, "", workbench_menu.TOGGLE_LITE_HANDLER, "check"),
     # -- Insert -------------------------------------------------------------
     # Everything that puts something into the document that is not typing. The
     # top three were Edit > Insert and keep their keys exactly; the bottom three
@@ -1012,7 +1002,7 @@ COMMANDS: list[CommandRow] = [
     # Tools > Dictation, shared with QUILL; each key's reason is in commands_dictation.py.
     *DICTATION_ROWS,
     # Companion launch, not an editing chord (family rules 7 and 9).
-    # Alt+T, Q reaches it without stealing a QuillVille key already used here.
+    # Alt+T, Q reaches it; no chord of its own (rule 9).
     ("&Tools", "Open &QUILL Studio", "", "cmd_open_studio", ""),
     ("&Tools|&Change Case", "&UPPERCASE", "Ctrl+Shift+U", "cmd_upper_case", ""),
     ("&Tools|&Change Case", "&lowercase", "Ctrl+Shift+K", "cmd_lower_case", ""),
@@ -1047,10 +1037,6 @@ COMMANDS: list[CommandRow] = [
     # commands and they are not run in the editing loop.
     ("&Tools|Indentin&g", "Convert to &Spaces", "Alt+F11", "cmd_indentation_to_spaces", ""),
     ("&Tools|Indentin&g", "Convert to &Tabs", "Alt+F12", "cmd_indentation_to_tabs", ""),
-    # -- GitHub (workbench mode only) ---------------------------------------
-    # The GitHub menu's own rows; workbench_menu.lite_arrange builds the menu
-    # itself, with the File rows that move into it, only while the mode is on.
-    *workbench_menu.lite_rows(),
     # -- Window -------------------------------------------------------------
     # Ctrl+F6 is the Windows MDI convention and Ctrl+Tab is what everyone
     # actually presses; both are bound, because a key somebody expects and
@@ -1067,8 +1053,6 @@ COMMANDS: list[CommandRow] = [
     *WINDOW_SAY_ROWS,  # Say Windows Open (commands_say.py)
     *SCRIBE_WINDOW_ROWS,  # Window > Conversions on This Computer (commands_scribe.py)
     *HELP_ROWS,  # the Help menu (commands_help.py)
-    *wordpress_menu.lite_placed_rows(),  # WordPress, at the foot of Edit to Tools
-    *forms_menu.lite_placed_rows(),  # Forms, at the foot of Insert to Tools
 ]
 
 #: Menu-bar labels, in bar order, deduplicated by first appearance.

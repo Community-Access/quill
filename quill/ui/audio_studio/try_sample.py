@@ -25,6 +25,7 @@ import tempfile
 import threading
 import time
 import wave
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -161,7 +162,11 @@ def make_sample(
     if first is None:
         raise RuntimeError("No matching documents were found in that folder.")
     print_fp = sample_fingerprint(host, req, first)
-    word_counts = [count_document_words(path) for path in files]
+    word_counts: list[int] = []
+    for path in files:
+        if stop.is_set():  # Stop must not wait for every document to be counted
+            raise SampleStopped
+        word_counts.append(count_document_words(path))
     total_words = sum(word_counts)
     sample_words = min(SAMPLE_WORDS, word_counts[0])
     dictionaries = runner._active_pronunciation_dictionaries(host, req.engine, req.source_folder)
@@ -265,6 +270,9 @@ class SampleControls:
         self._text = NO_SAMPLE_YET
         self._playing = False
         self._generation = 0
+        self._currency_tokens = {"show": 0, "press": 0}
+        self._checking = False
+        self._closed = False
 
     # -- state ---------------------------------------------------------------
 
@@ -279,11 +287,16 @@ class SampleControls:
         self.button.Show(narrating)
         self.result.Show(narrating)
         if self._outcome is not None:
-            current = self._is_current()
-            self._set_text(self._text if current else f"{stale_sentence()}\n{self._text}")
+            # Walking the folder and loading the dictionaries is disk work: it
+            # runs off the UI thread and the field updates when it answers.
+            self._when_current(self._show_currency, "show")
         self._page.Layout()
 
+    def _show_currency(self, current: bool) -> None:
+        self._set_text(self._text if current else f"{stale_sentence()}\n{self._text}")
+
     def _is_current(self) -> bool:
+        """Whether the finished sample still matches the settings. Blocks: worker only."""
         if self._outcome is None or self._req is None:
             return False
         try:
@@ -292,8 +305,29 @@ class SampleControls:
         except Exception:  # noqa: BLE001 - an unreadable folder is "not current"
             return False
 
+    def _when_current(self, done: Callable[[bool], None], kind: str) -> None:
+        """Answer *done(current)* on the UI thread; only the newest question of its *kind*."""
+        from quill.ui.audio_studio.background import run_one_shot
+
+        self._currency_tokens[kind] += 1
+        token = self._currency_tokens[kind]
+
+        def work() -> None:
+            current = self._is_current()
+            wx.CallAfter(deliver, current)
+
+        def deliver(current: bool) -> None:
+            if self._closed or token != self._currency_tokens[kind]:
+                return  # the page closed, or a newer question replaced this one
+            done(current)
+
+        run_one_shot(work, "studio-try-sample-currency")
+
     def _set_text(self, text: str) -> None:
-        self.result.SetValue(text)
+        try:
+            self.result.SetValue(text)
+        except RuntimeError:
+            pass  # the page is gone
 
     def _say(self, text: str) -> None:
         announce = getattr(self._host, "_announce", None)
@@ -310,10 +344,23 @@ class SampleControls:
         if self._playing:
             self._stop_playback()  # the sound stopping is the answer; nothing is said
             return
-        if self._outcome is not None and self._is_current() and self._outcome.play_path.is_file():
-            self._play(self._outcome.play_path)
+        if self._outcome is None:
+            self.start(changed=False)
             return
-        self.start(changed=self._outcome is not None)
+        if self._checking:
+            return  # still finding out whether the sample is current
+        self._checking = True
+        self._when_current(self._replay_or_remake, "press")
+
+    def _replay_or_remake(self, current: bool) -> None:
+        self._checking = False
+        if self.running or self._playing:
+            return  # something else took over while the check ran
+        outcome = self._outcome
+        if outcome is not None and current and outcome.play_path.is_file():
+            self._play(outcome.play_path)
+            return
+        self.start(changed=outcome is not None)
 
     def start(self, *, changed: bool = False) -> None:
         req = self._req
@@ -329,6 +376,8 @@ class SampleControls:
             self._say(str(_("No sample: the voice engine is not installed.")))
             return
         parent = Path(req.temp_folder) if req.temp_folder.strip() else None
+        if parent is not None and not parent.is_dir():
+            parent = None  # a removed drive or deleted folder: use the system temp
         folder = Path(tempfile.mkdtemp(prefix="quill-studio-sample-", dir=parent))
         self._folders.append(folder)
         stop = threading.Event()
@@ -462,6 +511,7 @@ class SampleControls:
 
     def close(self) -> None:
         """Stop playback and any sample in progress, and remove the samples."""
+        self._closed = True
         if self._stop is not None:
             self._stop.set()
             self._stop = None

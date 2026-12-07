@@ -47,6 +47,8 @@ Installed once per process from ``tests/conftest.py``.
 from __future__ import annotations
 
 import importlib
+import importlib.abc
+import importlib.machinery
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -158,6 +160,7 @@ def install() -> None:
     _install_audio()
     _install_keyboard_hook()
     _install_update_check_network()
+    _install_quiet_launch_checks()
 
 
 def _install_speech() -> None:
@@ -310,6 +313,55 @@ _LAUNCH_CHECK = "_maybe_check_updates_on_startup"
 _REAL_LAUNCH_CHECKS: dict[type, Any] = {}
 
 
+def _quiet_launch_check(module: Any, class_name: str) -> None:
+    """Make *class_name*'s launch check a no-op for the rest of the session."""
+    frame_class = getattr(module, class_name, None)
+    if frame_class is None or _LAUNCH_CHECK not in vars(frame_class):
+        return
+    _REAL_LAUNCH_CHECKS.setdefault(frame_class, vars(frame_class)[_LAUNCH_CHECK])
+    setattr(frame_class, _LAUNCH_CHECK, lambda self: None)
+
+
+class _QuietLaunchFinder(importlib.abc.MetaPathFinder):
+    """Quiets an app frame's launch check the moment its module is imported.
+
+    The check is scheduled with ``wx.CallAfter`` as a *bound* method while the
+    frame is built, so patching the class afterwards is too late: a test that
+    imported Studio inside its own body built a frame whose real check then
+    fired during teardown (CI run 47549905059, once eight shards moved which
+    test is the first on a worker to import Studio). Patching at import time
+    closes that gap without this module importing any app itself.
+    """
+
+    def find_spec(self, name: str, path: Any, target: Any = None) -> Any:
+        class_name = dict(_LAUNCH_CHECKS).get(name)
+        if class_name is None:
+            return None
+        spec = importlib.machinery.PathFinder.find_spec(name, path)
+        loader = getattr(spec, "loader", None)
+        if loader is None or not hasattr(loader, "exec_module"):
+            return None
+        real_exec = loader.exec_module
+
+        def exec_module(module: Any) -> None:
+            real_exec(module)
+            _quiet_launch_check(module, class_name)
+
+        loader.exec_module = exec_module
+        return spec
+
+
+def _install_quiet_launch_checks() -> None:
+    import sys
+
+    for module_name, class_name in _LAUNCH_CHECKS:
+        module = sys.modules.get(module_name)
+        if module is not None:
+            _quiet_launch_check(module, class_name)
+    if not any(isinstance(finder, _QuietLaunchFinder) for finder in sys.meta_path):
+        sys.meta_path.insert(0, _QuietLaunchFinder())
+
+
 def quiet_launch_update_checks(monkeypatch: pytest.MonkeyPatch) -> None:
     """A frame built in a test skips its launch-time update check, for this test.
 
@@ -341,6 +393,35 @@ def drop_real_voice() -> None:
     prism_bridge = _optional("quill.platform.windows.prism_bridge")
     if prism_bridge is not None and not isinstance(prism_bridge._tts_voice, RecordingVoice):
         prism_bridge._tts_voice = None
+
+
+def speech_worker_started() -> bool:
+    prism_bridge = _optional("quill.platform.windows.prism_bridge")
+    return bool(getattr(prism_bridge, "_tts_worker_started", False))
+
+
+def settle_speech_worker(started_before: bool, timeout: float = 15.0) -> None:
+    """Wait for a self-voice worker that is still starting up to finish doing so.
+
+    The worker builds its SAPI voice on its own thread, and building one takes
+    seconds on a cold machine. A machine_global test that started the worker
+    hands the real ``_build_tts_voice`` back when it ends; if the worker is
+    still inside it, its ``create_voice`` lookup lands after the patches are
+    back and is charged to whichever test is running by then. Waiting here, with
+    the real outputs still in place, keeps the work with the test that asked
+    for it.
+    """
+    import time
+
+    prism_bridge = _optional("quill.platform.windows.prism_bridge")
+    # Only a worker this very test started can still be inside its first build.
+    if prism_bridge is None or started_before or not speech_worker_started():
+        return
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if prism_bridge._tts_voice is not None or prism_bridge._tts_engine_failed:
+            return
+        time.sleep(0.05)
 
 
 def restore_originals(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -385,6 +466,8 @@ __all__ = [
     "quiet_launch_update_checks",
     "real_launch_update_check",
     "restore_originals",
+    "settle_speech_worker",
+    "speech_worker_started",
     "spoken_during",
     "take_violations",
 ]

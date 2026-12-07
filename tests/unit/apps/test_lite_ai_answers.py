@@ -127,22 +127,31 @@ def test_ask_opens_the_conversation_about_this_document(
     assert "First idea." in facts[-1]
 
 
-def test_ask_offers_the_way_in_when_not_connected(lite_window, chat_window, monkeypatch):
+def test_ask_opens_choose_your_ai_when_the_free_ai_is_not_connected(
+    lite_window, chat_window, monkeypatch
+):
+    """A fresh install starts on the free AI. Ask opens Choose Your AI on its row
+    -- not the free AI's sign-in, and not QUILL's agreement, which is about the
+    free AI and is asked by that row's Connect only if it is the one chosen."""
     from quill.ui.hosted_ai_commands import HostedAiMixin
 
-    monkeypatch.setattr(HostedAiMixin, "_ai_privacy_accepted", lambda _self: True)
+    asked = []
+    monkeypatch.setattr(HostedAiMixin, "_ai_privacy_accepted", lambda _self: False)
+    monkeypatch.setattr(HostedAiMixin, "_ask_ai_privacy", lambda _self: asked.append(1))
     win = lite_window("text")
     signed_out = _Service()
     signed_out.signed_in = False
     monkeypatch.setattr(win, "_ai_service", lambda: signed_out)
-    connects = []
+    connects, chosen = [], []
     monkeypatch.setattr(win, "_ai_open_connect", lambda: connects.append(True))
+    monkeypatch.setattr(win, "_ai_open_choose", lambda select="", **_k: chosen.append(select))
 
     (lambda w: w.cmd_ai_chat_key())(win)
 
     assert chat_window.last is None
-    assert connects == [True]
-    assert any("not connected" in said for said in win.announcements)
+    assert chosen == ["free"]
+    assert connects == [] and asked == []
+    assert win.announcements[-1] == "Choose which AI to use. Your choice is remembered."
 
 
 # --------------------------------------------------------------------------- #

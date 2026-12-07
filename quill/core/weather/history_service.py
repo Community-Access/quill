@@ -126,6 +126,7 @@ def look_up(
         if query.start is None or query.end is None:
             raise history.HistoryError("A date range needs a start and an end date.")
         wanted = history.range_dates(query.start, query.end, today)
+        trim_note = history.range_trim_note(query.start, query.end, today)
     else:
         if query.kind == "on_this_day":
             month, day = today.month, today.day
@@ -166,6 +167,8 @@ def look_up(
             failed_count=len(result.failed),
             failure_text=failure_text,
         )
+        if trim_note:
+            summary = f"{trim_note} {summary}"
     else:
         from quill.core.weather._http import http_json
 

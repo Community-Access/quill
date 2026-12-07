@@ -2,8 +2,8 @@
 
 > **Not part of the public 1.0 product.** Quill Converter is one of the five
 > companion apps gated behind `RELEASED_APPS` (`quill/core/app_launcher.py`) for
-> QUILL 1.0.0. It is not in the QuillVille menu, not in the command palette, and
-> its Windows Explorer **"Convert with Quill"** shell verb is never registered in
+> QUILL 1.0.0. It is not in the command palette (the QuillVille menu that once
+> listed it was removed on 2026-12-01), and its Windows Explorer **"Convert with Quill"** shell verb is never registered in
 > a public build (`quill/core/shell_verbs.py` skips the `convert` verb unless
 > `is_app_released("converter")`).
 >
@@ -32,7 +32,7 @@ from URL) instead of five._
 
 ### The standalone app, as a door onto the shared engine
 
-- **Quill Converter** -- a standalone tray app, launched with `python -m quill.apps.converter` (or its own icon). It carries the QuillVille menu like the other family apps, minimizes to the tray, and can have a show/hide hotkey of your choosing (File > Show and Hide Key, Ctrl+Alt+Shift+H; none by default).
+- **Quill Converter** -- a standalone tray app, launched with `python -m quill.apps.converter` (or its own icon). It minimizes to the tray like the other family apps, and can have a show/hide hotkey of your choosing (File > Show and Hide Key, Ctrl+Alt+Shift+H; none by default).
 - **Windows Explorer** -- turn on **Settings -> Integration -> Offer "Convert with QUILL"** and right-clicking an audio or video file gains a **Convert with Quill** entry that opens the standalone converter with that file already queued.
 
 ### Advanced mode in the standalone app

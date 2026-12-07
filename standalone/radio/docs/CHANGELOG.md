@@ -6,7 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
 
+## [3.0.4] — current published release (temporary Weather release hold)
+
+Radio remains at its published version while Quill Weather 3.0.0 is built.
+The Unreleased and later-version changes below are not part of this release.
+
 ## [Unreleased] - 2026-11-07
+
+### No more QuillVille menu (2026-12-01)
+
+- **The QuillVille menu (Alt+Q) and the tray's Open Quill Weather row are gone**, with the menu's Ctrl+Alt+Shift+F7 to F11 keys. Open the other QuillVille apps from the Start menu. Features that hand a job to another app, such as Dictate Here, are unchanged.
 
 ### Radio now closes promptly (2026-11-28)
 

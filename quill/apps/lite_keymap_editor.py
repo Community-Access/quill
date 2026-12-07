@@ -49,6 +49,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.hotkey_conflict import claim_sentence
+from quill.ui.outcome_announce import announce_keys_saved
 
 __all__ = ["DocumentKeymapMixin", "KeymapEditorDialog", "row_text", "sort_key"]
 
@@ -602,5 +603,4 @@ class DocumentKeymapMixin:
         if changed is None:
             return
         self.app.keymap = changed
-        self.app.save_keymap()
-        self._announce("Keys saved. Every window's menus have been rebuilt.")
+        announce_keys_saved(self._announce, self.app.save_keymap())

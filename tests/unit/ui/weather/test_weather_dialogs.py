@@ -4,6 +4,8 @@ report-rendering path are exercised, but never shows a modal."""
 
 from __future__ import annotations
 
+import ast
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -83,7 +85,7 @@ def test_period_detail_is_fully_spelled_out() -> None:
     assert center_text._spell_out("gusts to 20 mph") == "gusts to 20 miles per hour"
 
 
-def test_remove_location_clears_when_it_was_the_last(app, tmp_path) -> None:
+def test_remove_location_clears_when_it_was_the_last(app, tmp_path, monkeypatch) -> None:
     from quill.core.weather import locations as loc_store
     from quill.core.weather.models import WeatherLocation
 
@@ -93,9 +95,38 @@ def test_remove_location_clears_when_it_was_the_last(app, tmp_path) -> None:
     dlg = WeatherCenterDialog(
         None, data_dir=tmp_path, task_manager=_FakeTaskManager(), safe_mode=False
     )
+    monkeypatch.setattr("quill.ui.dialog_contract.show_message_box", lambda *a, **k: wx.YES)
     dlg._remove_location()
     assert loc_store.load_locations(tmp_path).locations == []
     assert not dlg._daily_detail.IsShown()  # detail fields hidden again
+    dlg.dialog.Destroy()
+
+
+def test_remove_location_asks_first_and_no_keeps_it(app, tmp_path, monkeypatch) -> None:
+    """Delete on the Location drop-down used to remove the place at once."""
+    from quill.core.weather import locations as loc_store
+    from quill.core.weather.models import WeatherLocation
+
+    store = loc_store.WeatherLocationStore()
+    store.add(WeatherLocation("Home", 1.0, 2.0))
+    loc_store.save_locations(tmp_path, store)
+    said: list[str] = []
+    dlg = WeatherCenterDialog(
+        None,
+        data_dir=tmp_path,
+        task_manager=_FakeTaskManager(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    asked: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.dialog_contract.show_message_box",
+        lambda message, *a, **k: (asked.append(message), wx.NO)[1],
+    )
+    dlg._remove_location()
+    assert asked and "Home" in asked[0]
+    assert len(loc_store.load_locations(tmp_path).locations) == 1
+    assert said[-1] == "Kept the location."
     dlg.dialog.Destroy()
 
 
@@ -229,6 +260,13 @@ class _MenuHost:
     def _show_message_box(self, *_a) -> None:
         pass
 
+    def _menu_label(self, title: str, command_id: str) -> str:
+        """AppShellFrame's: the label plus the Weather app's default key."""
+        from quill.core.app_keymaps import APP_KEYMAPS
+
+        binding = APP_KEYMAPS["weather"].get(command_id)
+        return f"{title}\t{binding}" if binding else title
+
 
 def test_weather_menu_appends_with_expected_items(app) -> None:
     from quill.ui.main_frame_weather import WeatherMixin
@@ -251,8 +289,31 @@ def test_weather_menu_appends_with_expected_items(app) -> None:
     assert any("Quick Weather" in text for text in labels)
     assert any("Active Alerts" in text for text in labels)
     assert any("Add Location" in text for text in labels)
+    assert labels[0].startswith("Add Location")
     assert any("Settings" in text for text in labels)
     assert any("Monitoring" in text for text in labels)
+    frame.Destroy()
+
+
+def test_shared_host_launcher_is_the_only_weather_row_before_add_location(app) -> None:
+    from quill.ui.main_frame_weather import WeatherMixin
+
+    class _Host(WeatherMixin, _MenuHost):
+        _weather_offers_app_launch = True
+
+    frame = wx.Frame(None)
+    bar = wx.MenuBar()
+    _Host(frame, wx)._append_weather_menu(bar)
+    menu = bar.GetMenu(
+        [bar.GetMenuLabelText(i) for i in range(bar.GetMenuCount())].index("Weather")
+    )
+    rows = [
+        menu.FindItemByPosition(i).GetItemLabelText()
+        for i in range(menu.GetMenuItemCount())
+        if not menu.FindItemByPosition(i).IsSeparator()
+    ]
+    assert rows[0].startswith("Open the Quill Weather")
+    assert rows[1].startswith("Add Location")
     frame.Destroy()
 
 
@@ -337,7 +398,7 @@ def test_weather_menu_has_test_alert_and_pause(app) -> None:
     frame.Destroy()
 
 
-def test_test_alert_fires_every_channel(app) -> None:
+def _test_alert_host():
     from quill.ui.main_frame_weather import WeatherMixin
 
     class _Host(WeatherMixin, _MenuHost):
@@ -346,10 +407,32 @@ def test_test_alert_fires_every_channel(app) -> None:
     frame = wx.Frame(None)
     host = _Host(frame, wx)
     calls: list[str] = []
-    host._play_weather_alert_sound = lambda: calls.append("sound")  # type: ignore[method-assign]
+    host._play_weather_alert_sound = lambda *_a: calls.append("sound")  # type: ignore[method-assign]
     host._show_weather_toast = lambda t, b: calls.append(f"toast:{t}")  # type: ignore[method-assign]
     host._announce = lambda m, **k: calls.append(f"speak:{m}")  # type: ignore[method-assign]
     host._show_message_box = lambda m, c, s: calls.append(f"dialog:{c}") or 0  # type: ignore[method-assign]
+    return frame, host, calls
+
+
+def test_test_alert_opens_the_weather_alert_window(app, monkeypatch) -> None:
+    from quill.platform.windows import foreground
+
+    monkeypatch.setattr(foreground, "force_foreground_window", lambda _h: None)
+    frame, host, calls = _test_alert_host()
+    host.weather_test_alert()
+    window = host._weather_alert_window
+    try:
+        assert calls == ["sound"]  # the window speaks for itself (GATE-13)
+        assert window.frame.GetTitle() == "Weather Alert: Test Alert"
+        assert "This is a TEST" in window.text.GetValue()
+    finally:
+        window.frame.Destroy()
+        frame.Destroy()
+
+
+def test_test_alert_without_a_window_fires_every_fallback_channel(app, monkeypatch) -> None:
+    frame, host, calls = _test_alert_host()
+    monkeypatch.setattr(host, "_weather_open_alert_window", lambda *a, **k: False)
     host.weather_test_alert()
     assert "sound" in calls
     assert any(c.startswith("toast:[TEST]") for c in calls)
@@ -410,6 +493,83 @@ def test_settings_dialog_builds_and_saves(app, tmp_path) -> None:
     dlg.dialog.Destroy()
 
 
+def test_add_location_worker_failure_ends_search_once(app, tmp_path, wx_call_after) -> None:
+    from quill.core.weather.locations import WeatherLocationStore
+
+    class _FailingTasks:
+        def submit(self, _name, _work, *, on_success=None, on_failure=None):
+            assert on_failure is not None
+            on_failure("weather-search", RuntimeError("worker failed"))
+
+    wx_call_after()
+    said: list[str] = []
+    dlg = AddLocationDialog(
+        None,
+        store=WeatherLocationStore(),
+        data_dir=tmp_path,
+        task_manager=_FailingTasks(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    try:
+        dlg._query.SetValue("85746")
+        dlg._search()
+        assert dlg._search_btn.IsEnabled()
+        assert not dlg._status.GetLabel().startswith("Searching")
+        assert said.count("Could not finish searching for '85746'. Try again.") == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_weather_center_worker_failure_replaces_loading(app, tmp_path, wx_call_after) -> None:
+    place = WeatherLocation("Home", 32.2, -110.9, id="home")
+
+    class _FailingTasks:
+        def submit(self, _name, _work, *, on_success=None, on_failure=None):
+            assert on_failure is not None
+            on_failure("weather-fetch", RuntimeError("worker failed"))
+
+    wx_call_after()
+    said: list[str] = []
+    dlg = WeatherCenterDialog(
+        None,
+        data_dir=tmp_path,
+        task_manager=_FailingTasks(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    dlg._store.locations.append(place)
+    dlg._reload_location_choice()
+    try:
+        dlg._refresh()
+        assert "Could not load weather for Home" in dlg._status.GetValue()
+        assert "Loading weather" not in dlg._status.GetValue()
+        assert sum("Could not load weather for Home" in line for line in said) == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_every_weather_background_task_has_an_explicit_failure_callback() -> None:
+    root = Path(__file__).resolve().parents[4]
+    paths = [
+        *sorted((root / "quill" / "ui" / "weather").glob("*.py")),
+        *sorted((root / "quill" / "ui").glob("main_frame_weather*.py")),
+        *sorted((root / "quill" / "apps").glob("weather*.py")),
+    ]
+    missing: list[str] = []
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for call in ast.walk(tree):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+                continue
+            if call.func.attr != "submit":
+                continue
+            failure = next((kw.value for kw in call.keywords if kw.arg == "on_failure"), None)
+            if failure is None or isinstance(failure, ast.Constant) and failure.value is None:
+                missing.append(f"{path.relative_to(root)}:{call.lineno}")
+    assert missing == []
+
+
 def test_a_cut_short_reply_or_a_failed_poll_still_arms_the_next_one(
     app, tmp_path, monkeypatch
 ) -> None:
@@ -455,3 +615,72 @@ def test_a_cut_short_reply_or_a_failed_poll_still_arms_the_next_one(
     assert len(armed) == 2
     host.stop_weather_monitoring(announce=False)
     frame.Destroy()
+
+
+def _mnemonics(root) -> dict[str, list[str]]:
+    """Alt+letter claims among *root*'s descendants (labels read live)."""
+    import re
+
+    claims: dict[str, list[str]] = {}
+    stack = list(root.GetChildren())
+    while stack:
+        win = stack.pop()
+        stack.extend(win.GetChildren())
+        label = win.GetLabel() if isinstance(win, (wx.StaticText, wx.Button, wx.CheckBox)) else ""
+        for m in re.finditer(r"(?<!&)&([A-Za-z])", label):
+            claims.setdefault(m.group(1).lower(), []).append(label)
+    return claims
+
+
+def test_weather_settings_access_keys_are_unique_and_save_stays_reachable(app, tmp_path) -> None:
+    """GATE-14 could not see the loop-built labels: A, C, D, E, F, H, L, P, S, T, U,
+    V and W were each claimed twice. Save and Cancel also sit outside the scrolling body."""
+    dlg = WeatherSettingsDialog(None, settings=WeatherSettings(), data_dir=tmp_path)
+    try:
+        dupes = {k: v for k, v in _mnemonics(dlg.dialog).items() if len(v) > 1}
+        assert dupes == {}
+        # Each category page scrolls on its own; Save stays outside every page.
+        assert all(isinstance(page, wx.ScrolledWindow) for page in dlg._pages)
+        assert all(page.GetParent() is dlg.dialog for page in dlg._pages)
+        ok = dlg.dialog.FindWindowById(wx.ID_OK)
+        assert ok.GetParent() is dlg.dialog and ok.GetLabel() == "Save"
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_a_place_that_could_not_be_saved_is_not_left_half_added(app, tmp_path, monkeypatch) -> None:
+    """A read-only or full data folder raised out of the click handler."""
+    from quill.core.weather import locations as loc_store
+
+    said: list[str] = []
+    store = loc_store.WeatherLocationStore()
+    dlg = AddLocationDialog(
+        None,
+        store=store,
+        data_dir=tmp_path,
+        task_manager=_FakeTaskManager(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    dlg._results = [
+        SimpleNamespace(
+            display_name="Springfield",
+            latitude=1.0,
+            longitude=2.0,
+            state="",
+            query="Springfield",
+            zone_id="",
+            country_code="US",
+        )
+    ]
+    dlg._results_list.Set(["Springfield"])
+    dlg._results_list.SetSelection(0)
+
+    def refuse(*_a, **_k):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(loc_store, "save_locations", refuse)
+    dlg._add_selected()  # must not raise
+    assert store.locations == [] and not dlg._added
+    assert any("Could not save Springfield" in s for s in said)
+    dlg.dialog.Destroy()

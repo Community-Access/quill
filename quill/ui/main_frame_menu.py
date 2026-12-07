@@ -1865,8 +1865,6 @@ class MenuBuilderMixin:
             self._id_calculator,
             self._menu_label(_("Ca&lculator..."), "tools.calculator"),
         )
-        # (The cross-app launchers live in the top-level QuillVille menu, built
-        # near the end of the menu bar -- see the QuillVille append below.)
         vault_menu = wx.Menu()
         vault_menu.Append(self._id_vault_open, self._menu_label(_("&Open Vault..."), "vault.open"))
         vault_menu.Append(
@@ -3116,19 +3114,6 @@ class MenuBuilderMixin:
         self._append_github_workbench_menu(menu_bar)  # only in workbench mode
         menu_bar.Append(ai_menu, _("&AI"))
         menu_bar.Append(window_menu, _("&Window"))
-        # The QuillVille cross-app switcher, just before Help, as in every app.
-        from quill.ui.quillville_menu import build_quillville_menu
-
-        self._quillville_menu_ids: list[object] = []
-        quillville_menu = build_quillville_menu(
-            wx,
-            self.frame,
-            self.open_companion_app,
-            exclude="quill",
-            retain=self._quillville_menu_ids.append,
-            host=self,
-        )
-        menu_bar.Append(quillville_menu, _("&QuillVille"))
         menu_bar.Append(help_menu, _("&Help"))
 
         # #76: on macOS, tell wx this is the system Window menu. AppKit then

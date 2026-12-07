@@ -34,34 +34,35 @@ def test_no_place_yet_names_add_location_its_key_and_the_internet(weather) -> No
     line = weather._first_task_line
     assert line.shown
     assert line.text == (
-        "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a US place by "
-        "ZIP code, city or address, over the internet."
+        "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a place anywhere "
+        "in the world by ZIP code, city or address, over the internet."
     )
 
 
-def test_launch_focus_is_the_line_then_open_weather_center(weather, monkeypatch) -> None:
+def test_launch_focus_is_the_line_then_the_weather_report(weather, monkeypatch) -> None:
     from quill.core.weather import locations as loc_store
     from quill.core.weather.models import WeatherLocation
 
     focused: list[str] = []
     monkeypatch.setattr(weather._first_task_line.ctrl, "SetFocus", lambda: focused.append("line"))
-    monkeypatch.setattr(weather._open_center_btn, "SetFocus", lambda: focused.append("center"))
+    monkeypatch.setattr(weather._home_report, "SetFocus", lambda: focused.append("report"))
     weather._focus_initial_control()
     store = loc_store.load_locations(weather._weather_data_dir())
     store.add(WeatherLocation(display_name="Tucson", latitude=32.2, longitude=-110.9))
     loc_store.save_locations(weather._weather_data_dir(), store)
+    weather._home_reload_places()  # what the window coming back does first
     weather._refresh_statusbar()
     assert not weather._first_task_line.shown
     weather._focus_initial_control()
-    assert focused == ["line", "center"]
+    assert focused == ["line", "report"]
 
 
 def test_weather_center_names_its_own_add_location_key() -> None:
     from quill.ui.weather.center_text import NO_LOCATIONS
 
     assert NO_LOCATIONS == (
-        "No weather location yet. Add Location (Alt+A) finds a US place by ZIP code, "
-        "city or address, over the internet."
+        "No weather location yet. Add Location (Alt+A) finds a place anywhere in the world "
+        "by ZIP code, city or address, over the internet."
     )
 
 
@@ -72,7 +73,11 @@ def test_the_window_coming_back_looks_again(weather, wx_call_after) -> None:
 
     calls = wx_call_after(lambda fn, *a: None)
     weather_first_task._on_activate(weather, wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
-    assert [fn for fn, _args, _kw in calls.calls] == [weather_first_task.refresh]
+    assert [fn for fn, _args, _kw in calls.calls] == [
+        weather._home_on_activate,  # places saved elsewhere reach the report first
+        weather_first_task.refresh,
+        weather_first_task.start_for_first_place,
+    ]
 
 
 def test_from_the_tray_with_no_place_the_line_is_said(weather, monkeypatch) -> None:

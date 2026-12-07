@@ -45,6 +45,7 @@ from quill.core.publish.auphonic_plan import (
 )
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.converter_auphonic_status import account_status
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
 
@@ -295,7 +296,9 @@ class AuphonicDialog(wx.Dialog):
 
         single = len(self._files) == 1 or self._mode.GetSelection() == 1
         source = self._source_chapters if len(self._files) == 1 else ()
-        self._extras = edit_tags(self, self._extras, single, source, self._show_modal, self._refuse)
+        self._extras = edit_tags(
+            self, self._extras, single, source, self._show_modal, self._refuse, self._announce
+        )
 
     def edit_more(self) -> None:
         """More Auphonic Options; OK keeps them for this submission."""
@@ -377,17 +380,18 @@ class AuphonicDialog(wx.Dialog):
             # A failed lookup never falls back to a preset silently.
             self._show_status(f"The account check failed: {error or 'no answer'}")
             return
-        wanted = self._preset_ids[max(0, self._preset.GetSelection())]
+        selected = max(0, self._preset.GetSelection())
+        wanted = self._preset_ids[selected]
+        wanted_label = self._preset.GetString(selected) if wanted else ""
         self._presets = list(presets or [])
         self._fill_presets(self._presets, wanted)
         user = getattr(info, "username", "") or "(no name)"
         credits = float(getattr(info, "credits", 0.0) or 0.0)
         self._account = f"account {user}, {credits:g} credit hours left"
         count = len(self._presets)
-        self._show_status(
-            f"Auphonic account {user}: {credits:g} credit hours left, "
-            f"{count} saved preset{'s' if count != 1 else ''} loaded."
-        )
+        gone = wanted and wanted not in self._preset_ids
+        missing = (wanted_label or wanted) if gone else ""
+        self._show_status(account_status(user, credits, count, missing))
 
     def _show_status(self, text: str) -> None:
         self._status.SetValue(text)
@@ -558,6 +562,20 @@ class AuphonicWaitingDialog(wx.Dialog):
     def dismiss_selected(self) -> None:
         index = self._list.GetSelection()
         if index == wx.NOT_FOUND or not 0 <= index < len(self._records):
+            return
+        # This is the only local pointer to a production Auphonic already accepted:
+        # forgetting it by a stray Alt+D meant results could no longer be fetched.
+        from quill.ui.dialog_contract import show_message_box
+
+        answer = show_message_box(
+            "Forget this waiting production? It stays in your Auphonic account, but "
+            "Quill Converter will no longer offer to fetch its results. "
+            + self._records[index].describe(),
+            "Forget Production",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.YES:
             return
         record = self._records.pop(index)
         self._dismiss(record)

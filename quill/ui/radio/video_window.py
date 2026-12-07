@@ -39,7 +39,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.spoken_name import set_spoken_name
 
 #: What the video surface tells assistive technology it is. Not "graphic": it is
@@ -170,7 +170,7 @@ class VideoWindow:
     def resize_to(self, width: int, height: int) -> None:
         """Size the window so the picture is *width* by *height*."""
         if width > 0 and height > 0:
-            self._frame.SetClientSize((int(width), int(height) + 56))
+            self._frame.SetClientSize((int(width), int(height) + dip(self._frame, 56)))
 
     # -- events ----------------------------------------------------------------
 

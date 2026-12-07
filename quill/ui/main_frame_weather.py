@@ -12,17 +12,16 @@ and ``self._show_message_box``.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 
-from quill.core.radio import wxindex
-from quill.core.radio.models import RadioStation
-from quill.core.radio.wxindex_models import local_noaa_radio_station
 from quill.ui.main_frame_weather_choices import WeatherChoicesMixin
 from quill.ui.main_frame_weather_cues import WeatherCuesMixin
 from quill.ui.main_frame_weather_health import WeatherHealthMixin
 from quill.ui.main_frame_weather_more import WeatherMoreMixin
+from quill.ui.main_frame_weather_noaa import WeatherNoaaMixin
+from quill.ui.main_frame_weather_quick import WeatherQuickMixin
 from quill.ui.main_frame_weather_sources import WeatherSourcesMixin
+from quill.ui.main_frame_weather_watch import WeatherWatchMixin
 
 _SAFE_MODE_WEATHER = (
     "Weather is a network service and is turned off in Safe Mode. "
@@ -31,7 +30,14 @@ _SAFE_MODE_WEATHER = (
 
 
 class WeatherMixin(
-    WeatherHealthMixin, WeatherCuesMixin, WeatherChoicesMixin, WeatherMoreMixin, WeatherSourcesMixin
+    WeatherWatchMixin,
+    WeatherHealthMixin,
+    WeatherCuesMixin,
+    WeatherChoicesMixin,
+    WeatherMoreMixin,
+    WeatherSourcesMixin,
+    WeatherNoaaMixin,
+    WeatherQuickMixin,
 ):
     # Attributes provided by the host frame.
     frame: Any
@@ -74,21 +80,29 @@ class WeatherMixin(
             menu.AppendSeparator()
         now_id, quick_id, alerts_id, add_id, settings_id = (wx.NewIdRef() for _ in range(5))
         noaa_listen_id, noaa_update_id = (wx.NewIdRef() for _ in range(2))
+        # The action a new user needs first is first in this menu.  Shared
+        # hosts keep their optional launcher as the one row above it.
+        menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
+        menu.AppendSeparator()
         menu.Append(now_id, "&Weather Now...\tCtrl+Shift+W")
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
         menu.AppendSeparator()
         test_id, feed_id = wx.NewIdRef(), wx.NewIdRef()
-        menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
-        menu.Append(settings_id, "&Settings...\tCtrl+Alt+Shift+F")
+        menu.Append(settings_id, self._menu_label("&Settings...", "weather.settings"))
         menu.Append(test_id, "&Test Alert (preview sound, tray, and dialog)\tCtrl+Alt+Shift+T")
-        menu.Append(feed_id, "Alert &Feed Status...\tCtrl+Alt+Shift+H")
+        menu.Append(feed_id, "Alert &Feed Status...\tCtrl+Alt+8")
         self._append_weather_choice_items(menu)
         self._append_weather_more_items(menu)
         self._append_weather_sources_items(menu)
         if self._weather_area_enabled("noaa_radio"):
             menu.AppendSeparator()
-            menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
+            if self._NOAA_CAN_PLAY:
+                menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
+            else:  # no radio engine here: it finds the station and says where to hear it
+                menu.Append(
+                    noaa_listen_id, "Find your Local NOAA Weather &Radio Station\tCtrl+Alt+N"
+                )
             menu.Append(noaa_update_id, "&Update NOAA Weather Radio Directory\tCtrl+Alt+Shift+N")
             self.frame.Bind(
                 wx.EVT_MENU, lambda _e: self.listen_local_noaa_radio(), id=noaa_listen_id
@@ -210,160 +224,6 @@ class WeatherMixin(
             announce_cb=self._announce,
         ).show()
 
-    def weather_quick(self) -> None:
-        """Speak/announce a one-line summary for the primary location, without
-        opening a window (PRD 6.2). Opens Add Location if none exist yet."""
-        if self._weather_blocked_in_safe_mode():
-            return
-        from quill.core.weather import locations as loc_store
-        from quill.core.weather import nws
-        from quill.core.weather import settings as settings_mod
-
-        data_dir = self._weather_data_dir()
-        store = loc_store.load_locations(data_dir)
-        location = store.primary()
-        if location is None:
-            self._announce("No weather location yet. Opening Add Location.")
-            self.open_weather_add_location()
-            return
-        settings = settings_mod.load_settings(data_dir)
-        self._announce(f"Getting weather for {location.label}.")
-
-        def _work(**_kwargs: Any) -> object:
-            try:
-                return nws.fetch_report_worldwide(
-                    location,
-                    safe_mode=self._safe_mode,
-                    hourly_hours=0,  # Quick Weather is a one-liner; skip the hourly pull
-                    temperature_unit=settings.temperature_unit,
-                    data_dir=data_dir,
-                )
-            except nws.WeatherError as exc:
-                return exc
-
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._weather_quick_done, result, settings)
-
-        self._task_manager.submit("weather-quick", _work, on_success=_ok, on_failure=None)
-
-    def _weather_quick_done(self, result: object, settings: Any) -> None:
-        from quill.core.weather import nws, render
-        from quill.core.weather.models import WeatherReport
-
-        if isinstance(result, nws.WeatherError):
-            self._announce(f"Could not get weather. {result}")
-            return
-        if isinstance(result, WeatherReport):
-            line = render.quick_weather_line(result, settings)
-            if settings.show_local_time and result.time_zone:
-                place = result.location.label
-                local_time = render.time_summary(datetime.now(UTC), result.time_zone, place=place)
-                if local_time:
-                    line = f"{line} {local_time}"
-            self._announce(line)
-
-    # -- NOAA Weather Radio -------------------------------------------------
-
-    def listen_local_noaa_radio(self) -> None:
-        """Weather > Listen to your Local NOAA Weather Radio: resolve the
-        nearest station for the saved (primary) location and play it through
-        the shared Internet Radio controller, offering to pin it to
-        Favorites. Opens Add Location when no location is saved yet."""
-        if self._weather_blocked_in_safe_mode():
-            return
-        from quill.core.weather import locations as loc_store
-
-        data_dir = self._weather_data_dir()
-        store = loc_store.load_locations(data_dir)
-        location = store.primary()
-        if location is None:
-            self._announce("No weather location yet. Opening Add Location.")
-            self.open_weather_add_location()
-            return
-        self._announce(f"Finding your local NOAA Weather Radio station for {location.label}...")
-
-        def _work(**_kwargs: Any) -> object:
-            return local_noaa_radio_station(
-                latitude=location.latitude,
-                longitude=location.longitude,
-                safe_mode=self._safe_mode,
-            )
-
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._play_local_noaa_station, result, location.label)
-
-        self._task_manager.submit("weather-noaa-local", _work, on_success=_ok, on_failure=None)
-
-    def _play_local_noaa_station(self, result: object, location_label: str) -> None:
-        if not isinstance(result, RadioStation):
-            self._show_message_box(
-                f"Could not find a NOAA Weather Radio station near {location_label}.",
-                "NOAA Weather Radio",
-                self._wx.OK | self._wx.ICON_INFORMATION,
-            )
-            return
-        controller = getattr(self, "_radio_controller", None)
-        if controller is None:
-            # A host without the radio engine (e.g. the standalone Quill Weather
-            # app) can find the station but cannot play it -- say so rather than
-            # letting the menu item do nothing.
-            self._show_message_box(
-                f"Your nearest NOAA Weather Radio station is {result.name}. "
-                "Playing it needs the radio engine, which this app does not include -- "
-                "open it in Quill Radio to listen.",
-                "NOAA Weather Radio",
-                self._wx.OK | self._wx.ICON_INFORMATION,
-            )
-            return
-        controller.play_station(result)
-        self._announce(f"Playing {result.name}")
-        favorites = getattr(self, "_radio_favorites", None)
-        if favorites is None or favorites.contains(result):
-            return
-        answer = self._show_message_box(
-            f"Add {result.name} to Favorites?",
-            "NOAA Weather Radio",
-            self._wx.YES_NO | self._wx.ICON_QUESTION,
-        )
-        if answer == self._wx.YES:
-            favorites.add(result)
-            save_favorites = getattr(self, "_save_radio_favorites", None)
-            if save_favorites is not None:
-                save_favorites()
-            self._announce(f"Added {result.name} to Favorites")
-
-    def update_noaa_radio_directory(self) -> None:
-        """Weather > Update NOAA Weather Radio Directory: force a live pull of
-        the whole WeatherIndex directory (states + stations) off-thread, then
-        announce the refreshed counts. Errors are reported honestly rather
-        than silently falling back to a stale cache (matches
-        ``wxindex.refresh_directory``'s own contract)."""
-        if self._weather_blocked_in_safe_mode():
-            return
-        self._announce("Updating the NOAA Weather Radio directory...")
-
-        def _work(**_kwargs: Any) -> object:
-            try:
-                return wxindex.refresh_directory(safe_mode=self._safe_mode)
-            except wxindex.WxIndexError as exc:
-                return exc
-
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._noaa_radio_directory_updated, result)
-
-        self._task_manager.submit(
-            "weather-noaa-directory-update", _work, on_success=_ok, on_failure=None
-        )
-
-    def _noaa_radio_directory_updated(self, result: object) -> None:
-        if isinstance(result, wxindex.RefreshResult):
-            self._announce(
-                f"NOAA Weather Radio directory updated: {result.station_count} stations, "
-                f"{result.state_count} states, as of {result.generated_at}."
-            )
-            return
-        self._announce(f"Could not update the NOAA Weather Radio directory. {result}")
-
     # -- Weather monitoring (Weather Guardian, US alerts) -------------------
 
     def _weather_monitoring_active(self) -> bool:
@@ -448,6 +308,8 @@ class WeatherMixin(
         self._weather_monitor_config = config
         self._weather_monitor_paused = False
         self._weather_monitor_baseline_counts = {}
+        # Read before the baseline overwrites it: which alerts an earlier session told.
+        self._weather_monitor_told_before = monitor.load_notified_ids(data_dir)
         config.enabled = True
         config.location_ids = [loc.id for loc in locations]
         config.location_id = locations[0].id
@@ -528,117 +390,3 @@ class WeatherMixin(
             return
         if config.enabled and not self._safe_mode:
             self.start_weather_monitoring(announce=False)
-
-    def _on_weather_monitor_timer(self, _event: object) -> None:
-        self._weather_monitor_poll()
-
-    def _schedule_next_monitor_poll(self, has_active_alerts: bool) -> None:
-        """Arm the one-shot timer for the next poll, tightening the cadence when
-        an alert is active (severe-weather mode)."""
-        timer = getattr(self, "_weather_monitor_timer", None)
-        config = getattr(self, "_weather_monitor_config", None)
-        if timer is None or config is None:
-            return  # monitoring was stopped
-        timer.StartOnce(self._weather_poll_seconds(config, has_active_alerts) * 1000)
-
-    def _weather_monitor_poll(self) -> None:
-        locations = getattr(self, "_weather_monitor_locations", [])
-        if not locations or getattr(self, "_weather_monitor_paused", False):
-            return
-        from quill.core.weather import alert_sources
-
-        locations = self._weather_locations_to_poll(locations)  # snoozes, schedules, ends
-        if not locations:
-            self._schedule_next_monitor_poll(False)
-            return
-        # One round = one fetch per watched location. The round-pending counter
-        # lets the last poll to return arm the next tick exactly once (so N
-        # locations never spawn N overlapping timers).
-        self._weather_monitor_round_pending = len(locations)
-        self._weather_monitor_round_active = False
-
-        def _make_work(loc: Any) -> Any:
-            def _work(**_kwargs: Any) -> object:
-                try:
-                    return alert_sources.fetch_alerts(
-                        loc.latitude,
-                        loc.longitude,
-                        safe_mode=self._safe_mode,
-                        data_dir=self._weather_data_dir(),
-                        zone=getattr(loc, "zone_id", ""),
-                    )
-                except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
-                    return exc
-
-            return _work
-
-        for location in locations:
-            loc = location
-
-            def _ok(_op: str, result: object, loc: Any = loc) -> None:
-                self._wx.CallAfter(self._weather_monitor_poll_done, loc, result)
-
-            # A failure still completes the round, or the next tick is never armed.
-            self._task_manager.submit(
-                "weather-monitor", _make_work(loc), on_success=_ok, on_failure=_ok
-            )
-
-    def _weather_monitor_poll_done(self, location: Any, result: object) -> None:
-        from quill.core.weather import monitor
-
-        states = getattr(self, "_weather_monitor_states", {})
-        state = states.get(getattr(location, "id", None))
-        if state is None:
-            return  # monitoring was stopped/reconfigured while the poll was in flight
-        if getattr(self, "_weather_monitor_paused", False):
-            return  # paused mid-flight: stay quiet, do not re-arm
-        try:
-            # A failure is *never* an empty answer: it is recorded as a failure and
-            # leaves the last known alerts alone, so no all-clear is spoken.
-            handled = self._weather_handle_poll(location, result, state)
-            if handled is None:
-                return  # a missed poll, never the end; try again next tick
-            update, plan = handled
-            # Persist the union of every watched place's seen ids, so the
-            # OS-scheduled background check never re-toasts an alert this window
-            # already spoke (alert ids are globally unique across locations).
-            seen: set[str] = set()
-            for st in states.values():
-                seen |= st.known_alert_ids
-            monitor.save_notified_ids(self._weather_data_dir(), seen)
-            if result:
-                self._weather_monitor_round_active = True
-            if update.is_baseline:
-                # Each place's baseline count (alerts the user chose to hear about);
-                # the combined "monitoring on" line speaks once, when the last lands.
-                self._weather_monitor_baseline_counts[location.label] = plan.active_told
-                self._weather_monitor_hidden += len(plan.hidden)
-            else:
-                self._weather_deliver(location, update, plan)
-        finally:
-            self._weather_monitor_round_pending -= 1
-            if self._weather_monitor_round_pending <= 0:
-                self._finish_weather_monitor_round()
-
-    def _finish_weather_monitor_round(self) -> None:
-        """Called once per poll round after every location has returned: speak the
-        one-time combined baseline summary (if this was the start round) and arm
-        the next tick with a single timer."""
-        from quill.core.weather import monitor
-
-        config = getattr(self, "_weather_monitor_config", None)
-        counts = self._weather_monitor_baseline_counts
-        failed = dict(self._weather_monitor_unchecked)
-        if (counts or failed) and config is not None:
-            # Every place answered or failed its first check -> the start round.
-            # Speak it once; a place that could not be checked is never counted clear.
-            notes = self._weather_health_unchecked_notes(failed) if failed else None
-            summary = monitor.start_summary_multi(
-                dict(counts), config, notes, hidden=self._weather_monitor_hidden
-            )
-            self._announce(summary + self._weather_not_watched_note())
-            self._weather_monitor_hidden = 0
-            self._weather_monitor_baseline_counts = {}
-            self._weather_monitor_unchecked = {}
-        self._weather_health_round_end()
-        self._schedule_next_monitor_poll(self._weather_monitor_round_active)

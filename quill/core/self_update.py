@@ -79,7 +79,7 @@ def build_apply_update_script(
 
     ``mode="portable"``: robocopy ``source_dir`` over ``install_dir`` excluding
     the ``data_dirname`` folder (favorites/recordings/settings survive), then
-    relaunch ``exe_path``. ``mode="installer"``: run ``setup_exe`` elevated and
+    relaunch ``exe_path``. ``mode="installer"``: run ``setup_exe`` unelevated and
     silent, then relaunch. Both wait for ``pid`` to exit first and tee every
     step to ``log_path``.
 

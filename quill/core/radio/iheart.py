@@ -44,6 +44,7 @@ from quill.core import http_client, safe_xml
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.radio.models import RadioStation
+from quill.core.url_guard import host_matches, web_url
 
 _SITEMAP_INDEX = "https://www.iheart.com/sitemap.xml"
 #: iHeart's free, keyless JSON content API, used for browse-by-genre (the XML
@@ -166,7 +167,9 @@ def _best_stream(streams: object) -> str:
         return ""
     for key in _STREAM_KEYS:
         value = streams.get(key)
-        if isinstance(value, str) and value.strip():
+        # Only an http(s) address is a stream: a directory row must not be able
+        # to hand the player a file:// or UNC path (review #3428).
+        if isinstance(value, str) and web_url(value):
             return value.strip()
     return ""
 
@@ -277,7 +280,7 @@ def parse_livestations_sitemap(xml_text: str) -> list[IHeartStation]:
     stations: list[IHeartStation] = []
     for loc in _sitemap_locs(xml_text):
         match = _LIVE_URL_RE.search(loc)
-        if not match:
+        if not match or not web_url(loc, https_only=True) or not host_matches(loc, "iheart.com"):
             continue
         slug, station_id = match.group(1), match.group(2)
         stations.append(
@@ -320,16 +323,25 @@ def _fetch(url: str) -> str:
 
     HTTPS-only over a verified TLS context, bounded timeout and response size.
     """
+    import http.client
     import ssl
     import urllib.error
     import urllib.request
 
+    if not web_url(url, https_only=True) or not host_matches(url, "iheart.com"):
+        raise IHeartError("Only https addresses on iheart.com are read.")
     request = urllib.request.Request(url, headers={"User-Agent": _user_agent()})
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             payload: bytes = resp.read(_MAX_BYTES)
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except (
+        urllib.error.URLError,
+        http.client.HTTPException,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+    ) as error:
         raise IHeartError(f"Could not reach the iHeart directory: {error}") from error
     return payload.decode("utf-8", errors="replace")
 

@@ -43,11 +43,10 @@ import wx
 from quill.apps.lite_shell import MAX_NUMBERED
 from quill.apps.lite_window_markup import MARKUP_COMMANDS
 from quill.apps.lite_window_typing import overwrite_now
-from quill.core.github import workbench_menu
 from quill.core.lite.commands import SUBMENU_SEP, CommandRow, split_menu
 from quill.core.lite.format_kinds import FORMAT_COMMAND_KINDS, applies_to
 from quill.core.lite.keymap import default_aliases, resolved_commands
-from quill.core.wordpress.keys import is_sequence
+from quill.core.menu_text import escape_mnemonic
 from quill.ui.dimmed_row_keys import DimmedRowKeys
 from quill.ui.markdown_tag_row import HideableMenuRow, markdown_tag_row_shown
 from quill.ui.menu_routes import mnemonic_of, with_mnemonic
@@ -139,14 +138,7 @@ class DocumentMenuMixin:
         self._window_menu_items = []
         rows: dict[str, list[CommandRow]] = {}
         top_level: list[str] = []
-        # GitHub Workbench Mode moves File's GitHub rows into a GitHub menu after
-        # Tools (quill/core/github/workbench_menu.py); per window, off by default.
-        workbench = bool(getattr(self, "_github_workbench_mode", False))
-        for row in workbench_menu.lite_arrange(
-            resolved_commands(self.app.feature_enabled, self.app.keymap),
-            workbench=workbench,
-            repository=self._github_repository() if workbench else "",
-        ):
+        for row in resolved_commands(self.app.feature_enabled, self.app.keymap):
             rows.setdefault(row[0], []).append(row)
             parent_label, _child = split_menu(row[0])
             if parent_label not in top_level:
@@ -177,11 +169,6 @@ class DocumentMenuMixin:
             if kind == "sep":
                 menu.AppendSeparator()
                 continue
-            if kind == "readout":
-                # The GitHub menu's "Repository: owner/name": a status readout,
-                # disabled, which is the one exemption from the key rule.
-                menu.Append(wx.ID_ANY, label).Enable(False)
-                continue
             if kind == "sub":
                 child_path = f"{path}{SUBMENU_SEP}{label}"
                 # visible_commands drops a title whose submenu emptied, so a
@@ -201,12 +188,9 @@ class DocumentMenuMixin:
             gate = getattr(self, "_ai_gated_label", None)  # codex.md 10A.8
             if callable(gate):
                 label = gate(handler, label)
-            # A two-press key (the WordPress keys: "Ctrl+Alt+Shift+Grave, O") goes
-            # in brackets: after the tab wx would try to parse it and drop it.
-            # The layer, not an accelerator, runs it (lite_window_wordpress.py).
             item = menu.Append(
                 wx.ID_ANY,
-                (f"{label} ({key})" if is_sequence(key) else f"{label}	{key}") if key else label,
+                f"{label}	{key}" if key else label,
                 kind=wx.ITEM_CHECK if kind == "check" else wx.ITEM_NORMAL,
             )
             self.Bind(wx.EVT_MENU, self._dispatch(handler), item)
@@ -226,10 +210,6 @@ class DocumentMenuMixin:
         out which rows to add and remove is the same walk as building it, with
         an extra chance to leave a stale accelerator behind.
         """
-        self._build_menus()
-
-    def rebuild_workbench_menus(self) -> None:
-        """GitHub Workbench Mode changed: this window's bar, rebuilt the same way."""
         self._build_menus()
 
     def _apply_alias_accelerators(self) -> None:
@@ -339,7 +319,6 @@ class DocumentMenuMixin:
                 getattr(self.app.settings, "announce_lists", True)
             ),
             # Per window: this window's bar is the one that changed.
-            "cmd_toggle_github_workbench": bool(getattr(self, "_github_workbench_mode", False)),
         }
         for handler, checked in marks.items():
             item = self._check_items.get(handler)
@@ -355,8 +334,6 @@ class DocumentMenuMixin:
         down with it -- an app with no menus, over a row that was only ever
         going to be dimmed.
         """
-        getattr(self, "_sync_wordpress_items", lambda: None)()  # lite_window_wordpress.py
-        getattr(self, "_sync_forms_items", lambda: None)()  # lite_window_forms.py
         language = getattr(self, "document_language", None)
         current = language() if callable(language) else "plain"
         rich = self.editor.mode == RICH if hasattr(self, "editor") else False
@@ -427,9 +404,10 @@ class DocumentMenuMixin:
             self._window_menu.Delete(item_id)
         self._window_menu_items = []
         for frame in sorted(self.app.frames, key=lambda f: f.number):
-            label = f"{frame.number}: {frame.document_name()}"
+            shown = escape_mnemonic(frame.document_name())
+            label = f"{frame.number}: {shown}"
             if frame.number <= MAX_NUMBERED:
-                label = f"&{frame.number} {frame.document_name()}	Alt+{frame.number}"
+                label = f"&{frame.number} {shown}	Alt+{frame.number}"
             item = self._window_menu.Append(wx.ID_ANY, label, kind=wx.ITEM_CHECK)
             item.Check(frame is self)
             self._window_menu_items.append(item.GetId())

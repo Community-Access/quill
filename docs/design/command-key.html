@@ -1608,8 +1608,7 @@ result.</li>
 <h3 id="88-cross-app-requests">8.8 Cross-app requests</h3>
 <ul>
 <li><strong>Examples:</strong> “Radio, pause”, “Weather, any alerts”,
-“pause the radio”, “Cast, play the next episode”, “open Quill
-Radio”.</li>
+“pause the radio”, “Cast, play the next episode”.</li>
 <li><strong>Settled by:</strong> a local match on the app name at the
 start (“Radio”, “the radio”, “podcasts” for Cast). Jev’s
 <code>target_app</code> is used only when no app is named and none is in
@@ -1951,8 +1950,9 @@ listened for only while the shared listening switch is on (section
 window’s list.</li>
 <li><strong>Otherwise, the request starts with an app’s name.</strong>
 “Radio, pause” and “Weather, any alerts” go to that app’s main window
-list, if the app is running. If it isn’t, the only command offered is
-“open Quill Radio”.</li>
+list, if the app is running. If it isn’t, the request is refused;
+nothing here opens the app (the “Open Quill Radio” row went with the
+QuillVille menu on 2026-12-01).</li>
 <li><strong>Otherwise,</strong> one sentence: “Say which app, for
 example ‘Radio, pause’.”</li>
 </ol>
@@ -2823,7 +2823,7 @@ Ctrl+Alt+Shift+T</td>
 <tr>
 <td><code>weather.add_location</code>,
 <code>weather.settings</code></td>
-<td>Ctrl+Alt+Shift+L, Ctrl+Alt+Shift+F</td>
+<td>Ctrl+Alt+Shift+L, Ctrl+,</td>
 <td>Add a place (typed in the dialog); settings</td>
 <td>No</td>
 </tr>
@@ -3104,12 +3104,6 @@ dictation’s side.</p>
 <td>Show or hide the window</td>
 <td>chosen</td>
 <td>Bring Transcribe up, or away</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Open a family app</td>
-<td>none</td>
-<td>“Open Quill Radio” (system-wide)</td>
 <td>No</td>
 </tr>
 </tbody>

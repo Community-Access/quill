@@ -835,16 +835,10 @@ They share QUILL's code, settings and data where that helps you. A station
 you favorite in Quill Radio, or an abbreviation you add in Quill Inkwell, is
 the same on both sides. Each app is documented in its own guide, not here.
 
-**The QuillVille menu** sits just before Help in QUILL's menu bar, and in
-every QuillVille app. It is where they all meet: it lists every app in the
-family, launches the ones you have, and offers to download the ones you
-don't. That menu, and this short note, are all QUILL's guide has to say about
-them.
-
-> **QUILLBert found something:** he opened the QuillVille menu looking for
-> the way back to his document, and launched a radio station instead. He
-> stayed for three songs. If that happens to you, `Ctrl+Alt+Shift+R` tucks
-> Quill Radio into the tray and the music keeps playing.
+Each app is opened on its own, from the Start menu or its own shortcut; QUILL
+has no menu for opening them. Where a QUILL command hands a job to one of them
+and it is not installed yet, QUILL offers to download it. That, and this short
+note, are all QUILL's guide has to say about them.
 
 ## What you learned, and where to go next
 

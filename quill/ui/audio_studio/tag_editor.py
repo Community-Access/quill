@@ -123,7 +123,7 @@ class TagPagePanel(wx.Panel):
             return
 
         style = wx.TE_MULTILINE if tag_field.kind == "multiline" else 0
-        size = wx.Size(-1, 90) if tag_field.kind == "multiline" else wx.DefaultSize
+        size = dip_size(self, -1, 90) if tag_field.kind == "multiline" else wx.DefaultSize
         ctrl = wx.TextCtrl(self, style=style, size=size)
         ctrl.SetHelpText(tag_field.help)
         set_accessible_name(ctrl, _plain(tag_field.label))
@@ -427,17 +427,25 @@ def open_tags_in_editor(frame: object, path: object) -> None:
     shipped a first-run dialog that way for two releases, with passing tests
     and a user guide describing it.
     """
-    from quill.core.speech.audio_tags import AudioTags as _AudioTags
     from quill.core.speech.audio_tags import read_tags, write_tags
 
     target = Path(str(path))
     announce = getattr(frame, "_announce", None)
     try:
         tags = read_tags(target)
-    except Exception as exc:  # noqa: BLE001 - an untagged file is still editable
-        if announce is not None:
-            announce(str(_("Could not read the existing tags: {error}")).format(error=exc))
-        tags = _AudioTags()
+    except Exception as exc:  # noqa: BLE001 - surfaced, never raised through wx
+        # An untagged file reads as empty tags, so a failure here is a real one
+        # (unreadable or corrupt). Opening a blank editor would let OK wipe
+        # every tag and the cover art, so stop and say why, in a dialog.
+        show_message_box(
+            str(
+                _("Could not read the existing tags, so the Tag Editor was not opened: {error}")
+            ).format(error=exc),
+            str(_("Tag Editor")),
+            wx.OK | wx.ICON_ERROR,
+            None,
+        )
+        return
     dlg = TagEditorDialog(
         getattr(frame, "frame", frame),
         tags,

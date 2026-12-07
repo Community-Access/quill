@@ -30,6 +30,7 @@ import wx
 from quill.core.help import HelpRenderer, HelpTopic
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
@@ -174,6 +175,9 @@ class ContextHelpDialog(wx.Dialog):
             name="context_help",
         )
         self._user_guide_opener = user_guide_opener
+        # F1 inside the help must not stack a second help window describing the
+        # read-only help field (#2730); the dialog_contract F1 hook skips it.
+        self._quill_owns_f1 = True
         # A window with a guide of its own (the GitHub windows' GitHub Guide)
         # names it here; otherwise the button is the user guide's, when the
         # topic names a section of it.
@@ -181,8 +185,7 @@ class ContextHelpDialog(wx.Dialog):
         self._ctrl_topic = ctrl_topic
         self._body_text = self._build_ui(dialog_topic, ctrl_topic)
         self.SetMinSize(dip_size(self, 440, 220))
-        self.Fit()
-        self.CentreOnParent()
+        size_window_for_reading(self)
         apply_modal_ids(self, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
         # Explicitly focus the TextCtrl so the SR reads all content on open.
         self._body_text.SetFocus()
@@ -194,15 +197,9 @@ class ContextHelpDialog(wx.Dialog):
         # Single TextCtrl containing dialog context + control help.
         # It is the FIRST focusable control so the SR reads it on dialog open.
         combined = _compose_help_text(dialog_topic, ctrl_topic)
-        body_text = wx.TextCtrl(
-            panel,
-            value=combined,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_AUTO_URL,
-            name="help_body",
-        )
+        body_text = reading_field(panel, value=combined, name="Help text", rich=True, urls=True)
         set_spoken_name(body_text, "Help text")
-        body_text.SetMinSize(dip_size(body_text, -1, 120))
-        sizer.Add(body_text, proportion=1, flag=wx.EXPAND | wx.ALL, border=12)
+        add_reading_field(sizer, body_text, border=12)
 
         btn_sizer = wx.StdDialogButtonSizer()
         close_btn = wx.Button(panel, wx.ID_OK, label="Close")

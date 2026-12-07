@@ -766,7 +766,7 @@ Find out what a Quillin is, where Quillins show up in Quill Radio, and what one 
 *5 steps, about 4 minutes.*
 
 1. **Know that there is no menu to find.** Quillins are small, safe add-ons for Quill apps. Quill Radio uses them, but in this version it has no Quillins menu. The Quillins that come with Quill Radio still work, so what they add shows up where you already look: in Browse Stations and in search.
-   - You should hear: Nothing. The menu bar goes from QuillVille straight to Help, and that is how it should be.
+   - You should hear: Nothing. The menu bar goes from Community straight to Help, and that is how it should be.
    - Worth knowing: Each Quillin says which apps it is for, so only ones made for Quill Radio show up here.
 
 2. **See what one can contribute.** A Quillin can add a whole source of stations, not just search results. When one is installed and turned on, a Quillin Sources branch appears in Browse Stations, with a folder for each source and its categories and stations. You can play them and keep them as favorites like any others.
@@ -1230,7 +1230,7 @@ Find your local NOAA weather radio transmitter by state, call sign or county. Th
    - Keys: Ctrl+Shift+F
    - You should hear: Added, and the transmitter's name.
 
-5. **Know where the rest of weather went.** Forecasts, alerts and watching for alerts in the background now live in Quill Weather, a separate app in the same family. Open it from the QuillVille menu. Quill Radio keeps the radio part of weather, which is this branch.
+5. **Know where the rest of weather went.** Forecasts, alerts and watching for alerts in the background now live in Quill Weather, a separate app in the same family that you open yourself, from the Start menu. Quill Radio keeps the radio part of weather, which is this branch.
    - You should hear: Nothing. This answers the question: where did the Weather menu go?
 
 One favorite, working offline, that you can find by the things people actually know: the call sign, the SAME code, or the county. Stay safe out there.

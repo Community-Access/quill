@@ -45,6 +45,7 @@ from pathlib import Path
 
 from quill.core.glow import glow_engine_versions
 from quill.core.net import verified_ssl_context
+from quill.core.net_read import read_capped
 from quill.core.updates import (
     URLError,
     _validate_remote_url,
@@ -136,7 +137,7 @@ def fetch_glow_manifest(
     from urllib.request import urlopen
 
     with urlopen(url, timeout=timeout, context=verified_ssl_context()) as response:
-        payload = response.read().decode("utf-8", errors="strict")
+        payload = read_capped(response).decode("utf-8", errors="strict")
     return parse_glow_manifest(payload)
 
 

@@ -11,7 +11,7 @@ library, bookmarks, resume positions, and settings:
 
 - **Inside QUILL** — from the Tools menu / command palette.
 - **As its own app** — **Quill Media Player**, a tray-resident window you can open
-  on its own (Start Menu, or the QuillVille launcher).
+  on its own from the Start Menu.
 
 A book you start in one continues in the other, at the same place.
 
@@ -33,11 +33,8 @@ A book you start in one continues in the other, at the same place.
 - **From source (developers):** from the repository root,
   `pip install -e ".[ui]"`, then run `python -m quill.apps.player` (or, inside the
   standalone folder, `python -m quill_media_player`).
-- **Installed build:** open **Quill Media Player** from the Start Menu, or choose
-  it from any QuillVille app's **QuillVille** menu (it offers to download and
-  install it the first time if it isn't present). Until Quill Media Player is
-  released, the QuillVille menus of the other apps do not list it yet; open it
-  from the Start Menu or from source instead.
+- **Installed build:** open **Quill Media Player** from the Start Menu. The other
+  QuillVille apps have no menu that opens it.
 - If you type `! python -m quill.apps.player` in QUILL's prompt, it launches in
   this session so its output lands right here.
 
@@ -57,7 +54,7 @@ the **playback controls**.
 Moving through the window with Tab (or your screen reader's controls), you meet
 these regions in order:
 
-1. **Menu bar** - File, Navigation, Playback, View, AI, QuillVille, Help and
+1. **Menu bar** - File, Navigation, Playback, View, AI, Help and
    Window. Press Alt (or F10) to reach it, Left and Right to move between the
    menus, and Down to open one. For example, to set the sleep timer, press
    Alt, Right twice to Playback, Down, then T for Sleep Timer.
@@ -123,10 +120,10 @@ the menus keep their letters and the buttons moved:
 | N | Navigation menu | T | Stop |
 | P | Playback menu | C | Previous chapter |
 | V | View menu | X | Next chapter |
-| Q | QuillVille menu | R | Rewind |
+| I | AI menu | R | Rewind |
 | H | Help menu | O | Forward |
-| W | Window menu | I | AI menu |
-| D | Speed | U | Mute or Unmute |
+| W | Window menu | U | Mute or Unmute |
+| D | Speed | | |
 | M | Add Bookmark (Bookmarks page) | K | Remove Bookmark (Bookmarks page) |
 | E | Equalizer preset (Audio page) | B | Volume boost (Audio page) |
 | L | Normalize loudness (Audio page) | S | Skip silence (Audio page) |
@@ -677,7 +674,7 @@ pay Scribe for your own pages; a new account has 100 free pages.
    while; use Scribe Status (Alt+Shift+F9) at any time.
 8. When it is done you hear one sentence, for example: "Scribe for Documents
    made Biology.mp3 and Biology.zip in Documents\Scribe for
-   Documents\Biology. The DAISY book is open in Media Player, 24 headings,
+   Documents\Biology. The DAISY 3 book is open in Media Player, 24 headings,
    at the start. Press Alt+A to play."
 9. Press Alt+A to play. The chapters are in the Chapters page, and resume
    and bookmarks work as for any book.

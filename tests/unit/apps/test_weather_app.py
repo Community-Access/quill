@@ -81,6 +81,10 @@ def test_weather_app_builds_with_expected_menus(app, data_dir) -> None:
             if weather_menu.FindItemByPosition(i).GetKind() != wx.ITEM_SEPARATOR
         ]
         assert any("Monitoring" in text for text in labels)
+        assert labels[0].startswith("Add Location")
+        # Since 3.0.1 monitoring is a line of text and the AI a read-only field.
+        assert "monitoring" in frame._status_text.GetLabel().lower()
+        assert frame._ai_text.GetName() == "AI"
     finally:
         _dispose(frame)
 
@@ -164,7 +168,7 @@ def test_tray_menu_reflects_monitoring_state(app, data_dir) -> None:
             menu.FindItemByPosition(i).GetItemLabelText() for i in range(menu.GetMenuItemCount())
         ]
         assert any("Monitoring: off" in t for t in labels)  # not started in Safe Mode
-        assert any("Open Weather Center" in t for t in labels)
+        assert any("Show the Weather Report" in t for t in labels)
         assert any("Start Monitoring" in t for t in labels)
     finally:
         _dispose(frame)

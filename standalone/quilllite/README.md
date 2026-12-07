@@ -10,8 +10,9 @@ replacement: they install side by side and neither touches the other's settings.
 
 Windows · MIT · part of the QuillVille family
 
-Version 2.0.0 (build 1), the beta for testers, October 2026. 2.0.0 is not yet
-published; the last published version is 1.1.2. It was prepared as 1.2.0
+Version 1.1.2, the published release. Source holds 1.1.2 while Quill Weather
+3.0.0 ships; 2.0.0 (build 1), the beta for testers since October 2026, returns
+in its own release commit. It was prepared as 1.2.0
 through six testing builds and renumbered 2.0.0 on 2026-10-31.
 
 ---

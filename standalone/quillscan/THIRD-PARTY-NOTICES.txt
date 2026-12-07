@@ -1,0 +1,10 @@
+QUILL Scan third-party notices
+
+Open licenses/index.html beside QuillScan.exe for the versions and complete
+license texts of the bundled components, including Python, wxPython, PageScan,
+RapidOCR, PP-OCRv6 Small, ONNX Runtime, OpenCV, OpenVINO and truststore.
+
+Tesseract, PP-OCRv5 ONNX, PP-OCRv5 OpenVINO model files and Granite Docling are
+optional, explicitly set up components. PP-OCRv5 files are verified by pinned
+SHA-256. Granite Docling is an external local CLI and is never downloaded
+silently by QUILL Scan. Open Help > About for accessible project and model links.

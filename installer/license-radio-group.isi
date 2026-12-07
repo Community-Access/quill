@@ -1,0 +1,74 @@
+[Code]
+// Keep the arrow keys on the license page's two radio buttons (#3981).
+//
+// #include this at the end of any installer that sets LicenseFile. It opens
+// its own Code section and hooks InitializeWizard through an event
+// attribute, so the script's own InitializeWizard, if it has one, is left
+// alone and both run.
+//
+// Why: Inno's wizard is a Delphi VCL form, and VCL handles Up, Down, Left and
+// Right itself rather than through the Windows dialog manager. It moves focus
+// to the next or previous control with the same parent, wrapping around,
+// whether or not that control is a tab stop; WS_GROUP is never consulted. On
+// the license page the memo and both radio buttons share one parent, so Down
+// from "I do not accept" wraps to the license text, and Up from "I accept"
+// lands there too. The memo keeps the arrow keys for scrolling, so focus can
+// never arrow back out. This is Inno's own behaviour; no directive changes it.
+//
+// The fix: give the two radio buttons a parent of their own -- a borderless,
+// transparent panel in the same place -- so the arrow keys cycle between the
+// two of them only. Tab still moves from the license text to the checked
+// option (the panel is not a tab stop), and screen readers see the same two
+// radio buttons with the same names.
+//
+// Comments here must be Pascal comments: this text is inside a Code section.
+
+procedure QuillGroupLicenseRadios;
+var
+  Page: TWinControl;
+  Accept, Decline: TNewRadioButton;
+  Group: TPanel;
+  GroupLeft, GroupTop: Integer;
+begin
+  Accept := WizardForm.LicenseAcceptedRadio;
+  Decline := WizardForm.LicenseNotAcceptedRadio;
+  Page := Accept.Parent;
+  GroupLeft := Accept.Left;
+  if Decline.Left < GroupLeft then
+    GroupLeft := Decline.Left;
+  GroupTop := Accept.Top;
+
+  Group := TPanel.Create(WizardForm);
+  Group.Parent := Page;
+  Group.BevelOuter := bvNone;
+  Group.BevelInner := bvNone;
+  Group.Caption := '';
+  Group.ParentBackground := True;
+  // High contrast turns themes off, and then ParentBackground does nothing:
+  // take the page colour and font so no odd block shows around the radios.
+  Group.ParentColor := True;
+  Group.ParentFont := True;
+  Group.TabStop := False;
+  Group.SetBounds(GroupLeft, GroupTop, Page.ClientWidth - GroupLeft,
+    Decline.Top + Decline.Height - GroupTop);
+  // The radios sit at the bottom of the page and stretch with it.
+  Group.Anchors := [akLeft, akRight, akBottom];
+  // Same tab position the radios had: straight after the license text.
+  Group.TabOrder := Accept.TabOrder;
+
+  Accept.Parent := Group;
+  Accept.SetBounds(Accept.Left - GroupLeft, 0, Accept.Width, Accept.Height);
+  Accept.Anchors := [akLeft, akTop, akRight];
+  Decline.Parent := Group;
+  Decline.SetBounds(Decline.Left - GroupLeft, Decline.Top - GroupTop,
+    Decline.Width, Decline.Height);
+  Decline.Anchors := [akLeft, akTop, akRight];
+  Accept.TabOrder := 0;
+  Decline.TabOrder := 1;
+end;
+
+<event('InitializeWizard')>
+procedure InitializeWizard_QuillLicenseRadioGroup;
+begin
+  QuillGroupLicenseRadios;
+end;

@@ -100,7 +100,7 @@ def finish(host: Any, show: Any, episode: Any, fresh_url: str, *, ask: bool = Tr
         host._podcast_download_root(),
         show,
         episode,
-        item_id=f"{show.id}:{episode.guid}",
+        item_id=str(episode.guid),
         library=host._podcast_library,
     )
     where = "from its new address" if plan.moved else "again"

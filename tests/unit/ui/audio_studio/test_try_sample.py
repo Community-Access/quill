@@ -141,6 +141,17 @@ def test_stop_between_chunks_keeps_nothing(
         ts.make_sample(_host(), _req(docs), tmp_path, stop)
 
 
+def _pump(until: Any, timeout: float = 10.0) -> None:
+    """Deliver queued ``wx.CallAfter`` work until *until()* holds (the check runs off-thread)."""
+    import time
+
+    deadline = time.monotonic() + timeout
+    while not until() and time.monotonic() < deadline:
+        wx.Yield()
+        time.sleep(0.01)
+    assert until(), "the off-thread check never answered"
+
+
 def _controls(wx_session_app: Any) -> tuple[Any, Any, Any]:
     frame = wx.Frame(None)
     panel = wx.Panel(frame)
@@ -205,13 +216,13 @@ def test_a_changed_setting_marks_the_sample_out_of_date(
         assert host.said[-1] == "Sample ready."
 
         controls.show_for(_req(docs, voice="af_heart"))
-        assert controls.result.GetValue().startswith("Out of date:")
+        _pump(lambda: controls.result.GetValue().startswith("Out of date:"))
         controls.show_for(req)  # back to the settings it tested
-        assert not controls.result.GetValue().startswith("Out of date:")
+        _pump(lambda: not controls.result.GetValue().startswith("Out of date:"))
 
         said = len(host.said)
         controls.press()  # current: replay rather than make another, and say nothing
-        assert played[-1] == ("sample.wav", 0)
+        _pump(lambda: played[-1] == ("sample.wav", 0))
         assert len(host.said) == said
     finally:
         frame.Destroy()
@@ -332,4 +343,49 @@ def test_the_wizard_halts_the_sample_when_the_summary_page_is_left(
         assert halted == [True]
     finally:
         dlg.Destroy()
+        frame.Destroy()
+
+
+def test_showing_the_page_checks_the_sample_off_the_ui_thread(
+    wx_session_app: Any, docs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3828: the folder walk and dictionary load behind 'out of date' are not UI work."""
+    import threading
+
+    threads: list[threading.Thread] = []
+    real = ts.first_document
+
+    def spy(req: Any) -> Any:
+        threads.append(threading.current_thread())
+        return real(req)
+
+    monkeypatch.setattr(ts, "first_document", spy)
+    frame, controls, host = _controls(wx_session_app)
+    try:
+        req = _req(docs)
+        controls.show_for(req)
+        wav = tmp_path / "sample.wav"
+        _silence(wav)
+        from quill.core.rehearsal import SampleResult
+
+        controls._outcome = ts.SampleOutcome(
+            result=SampleResult(
+                fingerprint="stale",
+                covered="x",
+                sample_units=1,
+                total_units=2,
+                elapsed_seconds=1,
+                output_bytes=1,
+                output_seconds=1,
+            ),
+            play_path=wav,
+            summary="s",
+            whole="w",
+        )
+        controls._text = "kept"
+        threads.clear()
+        controls.show_for(req)
+        _pump(lambda: controls.result.GetValue().startswith("Out of date:"))
+        assert threads and all(t is not threading.main_thread() for t in threads)
+    finally:
         frame.Destroy()

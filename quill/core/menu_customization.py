@@ -57,12 +57,12 @@ TOP_MENU_DEFS: tuple[tuple[str, str], ...] = (
     # Only while GitHub Workbench Mode is on (quill/ui/main_frame_github_menu.py).
     # A stable key, so a person's arrangement survives the menu coming and going.
     ("github", "&GitHub"),
-    # AI and QuillVille were missing until 2026-11-08, and a bar holding a menu
-    # this table could not name made the customization pass bail out: top-level
-    # reordering had silently stopped applying.
+    # AI was missing until 2026-11-08, and a bar holding a menu this table
+    # could not name made the customization pass bail out: top-level
+    # reordering had silently stopped applying. (The QuillVille menu left the
+    # bar on 2026-12-01; a saved arrangement naming it is reconciled away.)
     ("ai", "&AI"),
     ("window", "&Window"),
-    ("quillville", "&QuillVille"),
     ("help", "&Help"),
 )
 

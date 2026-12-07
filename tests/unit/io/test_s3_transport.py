@@ -228,3 +228,64 @@ def test_drain_boto_reports_progress() -> None:
     # The boto drainer emits at least one progress event with the final count.
     assert calls[-1][0] == 5
     assert calls[-1][1] is None
+
+
+def _page(keys: list[str], token: str = "") -> bytes:
+    contents = "".join(f"<Contents><Key>{k}</Key><Size>1</Size></Contents>" for k in keys)
+    more = (
+        f"<IsTruncated>true</IsTruncated><NextContinuationToken>{token}</NextContinuationToken>"
+        if token
+        else "<IsTruncated>false</IsTruncated>"
+    )
+    return (
+        f'<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">{contents}{more}'
+        "</ListBucketResult>"
+    ).encode()
+
+
+def test_signed_list_dir_follows_continuation_tokens(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.io import s3_sigv4
+
+    urls: list[str] = []
+
+    def _fake(**kwargs: Any) -> tuple[int, dict[str, str], bytes]:
+        urls.append(kwargs["url"])
+        if "continuation-token=tok%2B1" in kwargs["url"]:
+            return 200, {}, _page(["b.txt"])
+        return 200, {}, _page(["a.txt"], token="tok+1")
+
+    monkeypatch.setattr(s3_sigv4, "signed_request", _fake)
+    entries = s3_transport._signed_list_dir(
+        site=_site(), bucket="docs", prefix="", timeout=30.0, password=""
+    )
+    assert [e.name for e in entries] == ["a.txt", "b.txt"]
+    assert len(urls) == 2
+
+
+class _FakeClientError(Exception):
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.response = {"Error": {"Code": code}}
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        ("NoSuchKey", RemoteNotFoundError),
+        ("AccessDenied", RemoteAuthError),
+        ("InternalError", RemoteTransportError),
+    ],
+)
+def test_boto_get_errors_are_not_all_not_found(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any, code: str, expected: type[Exception]
+) -> None:
+    transport = s3_transport.S3Transport(_site())
+
+    class _Client:
+        def get_object(self, **_kw: Any) -> Any:
+            raise _FakeClientError(code)
+
+    monkeypatch.setattr(transport, "_ensure_boto", lambda: _Client())
+    monkeypatch.setattr(s3_transport, "_boto_not_found", lambda: (_FakeClientError,))
+    with pytest.raises(expected):
+        transport.download("k", str(tmp_path / "out"))

@@ -575,3 +575,22 @@ def test_a_type_with_no_association_is_caught_not_raised(
     monkeypatch.setattr(os, "startfile", none, raising=False)
     monkeypatch.setattr("sys.platform", "win32")
     assert scribe_entry.open_with_default_app(tmp_path / "N.epub") is False
+
+
+def test_a_scribe_daisy_is_daisy_3_whatever_its_metadata_label_says(tmp_path: Path) -> None:
+    """Scribe's DAISY is always DAISY 3 (Pneuma, 2026-11-30); a 2002 label in its
+    metadata is their mistake and is ignored: only the files decide."""
+    from quill.core.scribe.results import OPENED_NAME
+    from quill.ui.scribe_entry import player_target
+
+    assert OPENED_NAME["daisy"] == "The DAISY 3 book"
+    book = tmp_path / "Labelled.zip"
+    with zipfile.ZipFile(book, "w") as archive:
+        archive.writestr("Labelled/dtb.ncx", "<ncx/>")
+        archive.writestr(
+            "Labelled/book.opf",
+            "<package><metadata><dc:format>Daisy 2.02</dc:format>"
+            "<dc:Format>ANSI/NISO Z39.86-2002</dc:Format></metadata></package>",
+        )
+    target = player_target("daisy", book)
+    assert target is not None and target.name == "dtb.ncx"

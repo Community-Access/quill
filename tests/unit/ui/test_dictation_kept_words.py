@@ -139,7 +139,9 @@ def test_the_window_lists_kept_rows_after_this_sessions_and_discards_them(wx_app
 
     said: list[str] = []
     held, earlier = _Row("held words"), _Row("earlier", "history")
-    dialog = RecentPhrasesDialog(None, ["this session"], saved=[held, earlier], say=said.append)
+    dialog = RecentPhrasesDialog(
+        None, ["this session"], saved=[held, earlier], say=said.append, confirm=lambda _q: True
+    )
     try:
         assert dialog.list.GetStrings() == ["this session", "held: held words", "history: earlier"]
         dialog.discard()
@@ -149,6 +151,21 @@ def test_the_window_lists_kept_rows_after_this_sessions_and_discards_them(wx_app
         assert held.discarded and said[-1] == "Discarded."
         assert dialog.list.GetStrings() == ["this session", "history: earlier"]
         assert dialog.list.GetSelection() == 1
+    finally:
+        dialog.Destroy()
+
+
+def test_discard_asks_first_and_no_keeps_the_kept_words(wx_app) -> None:
+    """A mistyped access key must not destroy the only copy of dictated words (#3685)."""
+    from quill.ui.dictation_lists_dialog import RecentPhrasesDialog
+
+    said: list[str] = []
+    held = _Row("held words")
+    dialog = RecentPhrasesDialog(None, [], saved=[held], say=said.append, confirm=lambda _q: False)
+    try:
+        dialog.list.SetSelection(0)
+        dialog.discard()
+        assert not held.discarded and dialog.list.GetCount() == 1 and said == []
     finally:
         dialog.Destroy()
 

@@ -137,6 +137,7 @@ from quill.core.menu_customization import (
     MenuCustomization,
     load_menu_customization,
 )
+from quill.core.menu_text import escape_mnemonic
 from quill.core.metrics import RepeatPress, compute_document_stats, statistics_report
 from quill.core.multi_press import MultiPressDispatcher
 from quill.core.navigation import (
@@ -1764,7 +1765,10 @@ class MainFrame(
             skip()
 
     def _on_menu_close(self, event: object) -> None:
-        self._menu_open_depth = max(0, self._menu_open_depth - 1)
+        # wxMSW fires EVT_MENU_OPEN for every popup the menu bar enters (and each
+        # submenu) but EVT_MENU_CLOSE once, when the whole loop ends, so a count
+        # drifts up and froze every menu refresh (#2691). Close ends the loop.
+        self._menu_open_depth = 0
         if self._menu_open_depth == 0 and getattr(self, "_pending_menu_refresh", False):
             self._request_menu_refresh()
         # After the menu closes, wx may return focus to the splitter or panel
@@ -2860,7 +2864,7 @@ class MainFrame(
             open_link_id = wx.NewIdRef()
             copy_link_id = wx.NewIdRef()
             display_target = link_target if len(link_target) <= 60 else link_target[:57] + "..."
-            menu.Append(open_link_id, f'Open Link  "{display_target}"')
+            menu.Append(open_link_id, f'Open Link  "{escape_mnemonic(display_target)}"')
             menu.Append(copy_link_id, "Copy Link Address")
             menu.AppendSeparator()
             menu.Bind(wx.EVT_MENU, lambda _e: self.follow_link(), id=open_link_id)
@@ -3119,7 +3123,7 @@ class MainFrame(
         close_right_id = wx.NewIdRef()
         copy_path_id = wx.NewIdRef()
         reveal_id = wx.NewIdRef()
-        menu.Append(close_id, f'Close "{tab_label}"')
+        menu.Append(close_id, f'Close "{escape_mnemonic(tab_label)}"')
         menu.Append(close_others_id, "Close Other Tabs")
         menu.Append(close_right_id, "Close Tabs to the Right")
         menu.AppendSeparator()
@@ -4741,7 +4745,9 @@ class MainFrame(
             )
         finally:
             stack.pop(dialog)
-        if restore_editor_focus:
+        # #2726: only when no other modal is still open -- otherwise the editor
+        # steals focus from the outer dialog the listener is working in.
+        if restore_editor_focus and not len(stack):
             editor = getattr(self, "editor", None)
             if editor is not None and hasattr(editor, "SetFocus"):
 
@@ -6600,6 +6606,10 @@ class MainFrame(
         self.frame.Show(True)
         self.frame.Iconize(False)
         self.frame.Raise()
+        if sys.platform.startswith("win"):  # Raise alone loses to focus-stealing prevention
+            from quill.platform.windows.foreground import force_foreground_window
+
+            force_foreground_window(int(self.frame.GetHandle()))
         self.frame.RequestUserAttention()
         self._set_status(f"Restored from {_TRAY_NOUN}")
 
@@ -6688,7 +6698,8 @@ class MainFrame(
         taskbar_icon = wx.adv.TaskBarIcon()
         icon = wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
         taskbar_icon.SetIcon(icon, "Quill")
-        taskbar_icon.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda _e: self._restore_from_tray())
+        for click in (wx.adv.EVT_TASKBAR_LEFT_UP, wx.adv.EVT_TASKBAR_LEFT_DCLICK):  # one click
+            taskbar_icon.Bind(click, lambda _e: wx.CallAfter(self._restore_from_tray))
         taskbar_icon.Bind(wx.adv.EVT_TASKBAR_RIGHT_UP, self._on_tray_right_click)
         self._tray_icon = taskbar_icon
 
@@ -10593,7 +10604,7 @@ class MainFrame(
             from quill.ui.chosen_route_sender import install
 
             install(self)
-        if not self._ai_ready() or not self._ai_capable(capability):
+        if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable(capability):
             return None
         return chosen_route.route_settings(), ""
 
@@ -11318,6 +11329,7 @@ class MainFrame(
             show_modal_dialog=self._show_modal_dialog,
             on_lookup=_lookup,
             on_replace=self._ai_replace_selection,
+            announce=self._announce,
         )
         dlg.show()
 
@@ -13998,8 +14010,10 @@ class MainFrame(
         wx = self._wx
         msg = (
             "QUILL Braille Pack is not installed.\n\n"
-            "The Braille Pack adds braille translation, BRF/BRL file export, "
-            "and braille display support. It is a quick on-demand download.\n\n"
+            "The Braille Pack adds Grade 1 and Grade 2 braille translation and "
+            "BRF/BRL file export. It is a quick on-demand download.\n\n"
+            "You do not need it to use a braille display: your screen reader already "
+            "shows QUILL on your display, in computer or contracted braille.\n\n"
             "Choose 'Set Up Braille' to open Download Optional Components with the "
             "Braille Pack ready to fetch. Choose 'Not Now' to skip; you can add it "
             "any time from Help > Download Optional Components. Choose 'Disable "

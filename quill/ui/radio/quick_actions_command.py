@@ -88,8 +88,13 @@ def open_quick_actions(host: Any) -> None:
     setattr(host, _ATTR, edited)
     try:
         save_radio_quick_actions(app_data_dir(), edited)
+        saved = True
     except Exception:  # noqa: BLE001 - an order that could not be saved still applies now
-        pass
+        saved = False
     announce = getattr(host, "_announce", None)
     if callable(announce):
-        announce("Quick Actions saved.")
+        announce(
+            "Quick Actions saved."
+            if saved
+            else "Quick Actions changed for this session, but could not be saved."
+        )

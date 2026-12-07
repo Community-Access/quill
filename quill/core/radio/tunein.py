@@ -42,6 +42,8 @@ from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.radio.models import RadioStation
+from quill.core.safe_redirect import no_downgrade_urlopen
+from quill.core.url_guard import host_matches, web_url
 
 _TIMEOUT_SECONDS = 12.0
 _MAX_BYTES = 2_000_000
@@ -304,7 +306,7 @@ def _fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": http_client.user_agent()})
     context = verified_ssl_context()
     try:
-        with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+        with no_downgrade_urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             payload: bytes = resp.read(_MAX_BYTES)
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise TuneInError(f"Could not reach the TuneIn directory: {error}") from error
@@ -333,6 +335,10 @@ def _browse_json_url(target: str) -> str:
     if not value:
         return f"{_OPML_BASE}/Browse.ashx?render=json"
     if value.lower().startswith(("http://", "https://")):
+        # A row in the response may name any address; only RadioTime's own
+        # servers are browsed (review #3505).
+        if not web_url(value) or not host_matches(value, "radiotime.com", "tunein.com"):
+            return f"{_OPML_BASE}/Browse.ashx?render=json"
         if value.lower().startswith("http://"):
             value = "https://" + value[len("http://") :]
         if "render=json" not in value:

@@ -513,6 +513,19 @@ int wmain(int argc, wchar_t *wargv[])
         si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
         si.hStdOutput = hLog;
         si.hStdError = hLog;
+    } else {
+        /*
+         * No log means pythonw.exe starts with no stderr at all, and
+         * PYTHONFAULTHANDLER=1 then makes the interpreter refuse to start:
+         * faulthandler has nowhere to write, Py_Initialize fails and the child
+         * exits 1 before any QUILL code runs. That is exactly the second
+         * launch, whose log the running instance holds: the single-instance
+         * hand-off never ran and the user got "did not start ... exited with
+         * code 1 and left no message" instead of the window coming forward
+         * (2026-12-01). With nowhere to write a trace, there is nothing for
+         * faulthandler to do, so it is cleared for this child only.
+         */
+        SetEnvironmentVariableA("PYTHONFAULTHANDLER", NULL);
     }
     ULONGLONG started_at = GetTickCount64();
 

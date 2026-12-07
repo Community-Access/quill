@@ -120,6 +120,8 @@ RECORDING_FILE_SUFFIXES = frozenset(
 
 #: ffmpeg ``-loglevel`` values Quill Radio will pass through (quill-radio #5);
 #: anything else falls back to ``"error"``. Debug mode uses ``"verbose"``.
+#: The only protocols a recording may open: the network ones, never file/smb.
+_PROTOCOL_WHITELIST = "http,https,tcp,tls,crypto,hls,httpproxy,udp,rtp,rtsp,rtmp,rtmps,icecast"
 _FFMPEG_LOGLEVELS = frozenset({"quiet", "error", "warning", "info", "verbose", "debug"})
 
 #: Default ffmpeg ``-rw_timeout`` for network recordings (#1222): abort a read
@@ -260,6 +262,9 @@ def build_record_command(
             "-reconnect_delay_max",
             str(reconnect_delay_max),
         ])
+    # ffmpeg opens whatever protocol an address names, file:, smb: and UNC paths
+    # included; a station entry must only ever reach the network (review #2439).
+    args.extend(["-protocol_whitelist", _PROTOCOL_WHITELIST])
     args.extend(["-i", stream_url, "-vn"])
     if format == "copy":
         # Raw capture: copy packets verbatim -- no filter (nothing is decoded),

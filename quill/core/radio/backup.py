@@ -48,6 +48,8 @@ from quill.core.radio.backup_recordings import (
     restore_recording,
 )
 from quill.core.radio.backup_recordings import free_bytes as default_free_bytes
+from quill.core.safe_archive import DecompressionBombError, check_zip_safety
+from quill.core.safe_paths import is_device_name
 from quill.core.skipped_files import (
     REASON_NO_SPACE_TO_DOWNLOAD,
     SkippedFile,
@@ -413,6 +415,10 @@ def describe_data_files(names: list[str]) -> str:
     return ", ".join(labels) if labels else "no settings files"
 
 
+#: Largest backup (uncompressed) a restore will unpack: recordings are real audio.
+_RESTORE_MAX_UNCOMPRESSED = 64 * 1024 * 1024 * 1024
+
+
 def _is_plain_name(base: str) -> bool:
     """True when *base* is one plain file name inside the target folder.
 
@@ -420,7 +426,7 @@ def _is_plain_name(base: str) -> bool:
     ``C:evil.mp3`` is ``C:evil.mp3`` (drive-relative, outside the folder) and
     ``a.mp3:stream`` writes an NTFS alternate data stream.
     """
-    return bool(base) and not any(c in base for c in "/\\:\x00")
+    return bool(base) and not any(c in base for c in "/\\:\x00") and not is_device_name(base)
 
 
 def restore_backup(
@@ -447,6 +453,11 @@ def restore_backup(
     try:
         with zipfile.ZipFile(Path(src)) as zf:
             manifest = _load_manifest(zf)  # validate before writing anything
+            # A tiny hostile zip must not expand into a full disk (#2442).
+            try:
+                check_zip_safety(zf, max_total=_RESTORE_MAX_UNCOMPRESSED)
+            except DecompressionBombError as exc:
+                raise RadioBackupError(f"The backup was refused: {exc}") from exc
             incomplete = set(manifest.incomplete)
             data_dir.mkdir(parents=True, exist_ok=True)
             for info in zf.infolist():

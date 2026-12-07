@@ -441,3 +441,19 @@ def test_delete_on_a_source_that_is_already_hidden_does_nothing(monkeypatch) -> 
 
     assert browse_delete.delete_selected(dialog) is False
     assert hidden == []
+
+
+def test_ticking_the_box_but_answering_no_keeps_asking(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core.radio.youtube_saved import SavedStore
+
+    removed: list[str] = []
+    monkeypatch.setattr(SavedStore, "remove", lambda self, url: removed.append(url))
+    dialog = _Dialog(_video_row())
+    dialog._wx.answer = _Wx.ID_NO
+    dialog._wx.tick = True
+
+    assert browse_delete.delete_selected(dialog) is False
+
+    assert removed == []
+    assert dialog._download_host._radio_history.confirm_browse_delete is not False
+    assert dialog._download_host.saves == 0

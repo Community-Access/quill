@@ -31,7 +31,7 @@ from quill.core.audio_studio.play_queue import (
     remove as queue_remove,
 )
 from quill.core.i18n import _
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 
 _BOOK_WILDCARD = "Audiobooks (*.m4b;*.mp3;*.m4a)|*.m4b;*.mp3;*.m4a|All files (*.*)|*.*"
 
@@ -160,6 +160,13 @@ class PlayQueueDialog(wx.Dialog):
     def _on_next(self, event: wx.CommandEvent) -> None:
         entry = queue_next(self._queue)
         if entry is None:
+            # Silence here reads as a dead button: say why nothing moved.
+            show_message_box(
+                str(_("There is no next book in the queue.")),
+                str(_("Play Queue")),
+                wx.OK | wx.ICON_INFORMATION,
+                self,
+            )
             return
         self._persist(select=self._queue.current_index)
 
@@ -171,6 +178,18 @@ class PlayQueueDialog(wx.Dialog):
         self._persist(select=sel)
 
     def _on_clear(self, event: wx.CommandEvent) -> None:
+        count = len(self._queue.entries)
+        if count == 0:
+            return
+        # One press used to empty a queue somebody had spent time building.
+        answer = show_message_box(
+            str(_("Remove all {count} books from the play queue?")).format(count=count),
+            str(_("Clear Queue")),
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.YES:
+            return
         queue_clear(self._queue)
         self._persist()
 

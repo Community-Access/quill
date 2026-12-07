@@ -211,3 +211,26 @@ def test_suggested_save_basename_first_line_branches() -> None:
     frame.document = types.SimpleNamespace(path=_Path("/tmp/report.md"), name="report.md")
     frame.settings = Settings(first_line_as_title=True)
     assert frame._suggested_save_basename("x") == "report"
+
+
+def test_a_recommended_update_that_changes_nothing_is_not_reported(monkeypatch, tmp_path) -> None:
+    """#2878: a profile already on the recommended chord is not told it was updated."""
+    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr("quill.ui.main_frame_keymap_io.save_keymap", lambda _k: None)
+    monkeypatch.setattr("quill.core.settings.save_settings", lambda _s: None)
+    frame = _build_frame()
+    frame.keymap = dict(DEFAULT_KEYMAP)  # edit.find is already Ctrl+F
+    frame._apply_recommended_keymap_updates()
+    assert frame._recommended_update_summaries == []
+    assert frame._recommended_update_undo == {}
+
+
+def test_a_recommended_update_that_moves_a_binding_is_still_reported(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr("quill.ui.main_frame_keymap_io.save_keymap", lambda _k: None)
+    monkeypatch.setattr("quill.core.settings.save_settings", lambda _s: None)
+    frame = _build_frame()
+    frame.keymap = {**DEFAULT_KEYMAP, "edit.find": "Ctrl+Alt+F"}
+    frame._apply_recommended_keymap_updates()
+    assert frame._recommended_update_summaries
+    assert frame.keymap["edit.find"] == "Ctrl+F"

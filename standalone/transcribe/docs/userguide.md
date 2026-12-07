@@ -612,7 +612,7 @@ rewording anything, before the words are typed into the other program. It is
 one request you ask for each time, it is off until you turn it on, and it never
 runs by itself.
 
-1. Open **Dictation Settings** (Alt+Shift+F6), press **More Dictation
+1. Open **Dictation Settings** (Ctrl+,), press **More Dictation
    Settings**, and check **Allow polishing my dictation with AI when I ask**
    (Alt+G). Press OK in both windows.
 2. Dictate into your email as usual. When you want the last phrase polished,
@@ -807,7 +807,7 @@ it exists; choosing it says it is not downloaded yet and points you to
 **Model Library...** (Alt+L), which is also a button in this window.
 
 You can also choose in the **Speech engine** list in **Dictation Settings**
-(Alt+Shift+F6). That list shows the built-in engines, the models you have
+(Ctrl+,). That list shows the built-in engines, the models you have
 downloaded (not the ones you have not), OpenAI when a key is saved, and the
 speech providers you have set up. Both windows change the same setting.
 
@@ -1100,7 +1100,7 @@ If you have an OpenAI account, QUILL Transcribe can send your speech to
 OpenAI to be recognised. It is very accurate and punctuates, and it needs the
 internet.
 
-1. Save your OpenAI key. Open **Dictation Settings** (Alt+Shift+F6), press
+1. Save your OpenAI key. Open **Dictation Settings** (Ctrl+,), press
    **More Dictation Settings...**, and press **Add or Change OpenAI Key...**
    (Alt+K). A key you already saved in QUILL's **Use My Own AI Key** is used
    here too. The key is kept in Windows Credential Manager.
@@ -1125,7 +1125,7 @@ Scribe, Gladia, Rev.ai, Groq, Mistral Voxtral and IBM Watson Speech to Text.
 
 To set one up:
 
-1. Open **Dictation Settings** (Alt+Shift+F6) and press **Speech
+1. Open **Dictation Settings** (Ctrl+,) and press **Speech
    Providers...** (Alt+V). The focus is in the **Providers** list.
 2. Choose the company. **About this provider** says what it is and what it
    needs. Fill in its fields, such as the key, the region or the project:
@@ -1219,8 +1219,8 @@ sound settings.
 
 ### Dictation Settings
 
-**Dictation Settings** (Alt+Shift+F6, the key QUILL and QUILL Lite use; Ctrl+,
-still works) is the same window QUILL and QUILL Lite use: language,
+**Dictation Settings** (Ctrl+, opens it, as it opens settings in every
+QuillVille app; Alt+Shift+F6, the key QUILL and QUILL Lite use, also works) is the same window QUILL and QUILL Lite use: language,
 punctuation, filler words, the dictation style and fixing it when you correct
 yourself (see Correcting yourself as you talk), how long a pause ends a phrase,
 what you hear after each phrase, and your dictation word list. **Share dictation settings with every QuillVille program**
@@ -1307,7 +1307,8 @@ that model.
 ### The same keys as QUILL and QUILL Lite
 
 Where QUILL Transcribe has the same dictation command as the editors, it has the
-same key: Ctrl+F11 starts and stops, Alt+Shift+F6 opens Dictation Settings,
+same key: Ctrl+F11 starts and stops, Alt+Shift+F6 also opens Dictation Settings
+(whose menu row shows Ctrl+,, the family's settings key),
 Alt+Shift+F10 opens My Words and Phrases, Ctrl+Shift+F11 switches the language,
 Shift+F11 opens Recent Phrases, Shift+F4 is Review
 Dictation, Alt+F9 is Dictation Status, Shift+F5 transcribes a recording, and
@@ -1452,26 +1453,12 @@ box, say "jazz", pause, and press Enter.
 
 ## The other QuillVille apps
 
-QUILL Transcribe is one of the QuillVille family of free apps. The
-**QuillVille** menu (Alt+Q) in its window opens the others. Each row has its
-own letter, so Alt+Q and then one letter opens an app with nothing held down:
-
-- **Open QUILL**: Alt+Q, then Q (or Ctrl+Alt+Shift+F7)
-- **Open Quill Radio**: Alt+Q, then R (or Ctrl+Alt+Shift+F8)
-- **Open Quill Weather**: Alt+Q, then W (or Ctrl+Alt+Shift+F9)
-- **Open Quill Converter**: Alt+Q, then V (or Ctrl+Alt+Shift+F10)
-- **Open Quill Inkwell**: Alt+Q, then I (or Ctrl+Alt+Shift+F11)
-
-If the app is already running it comes to the front. If it is not on your
-computer yet, QUILL Transcribe offers to download it, and nothing is downloaded
-until you say yes.
-
-The other apps list QUILL Transcribe in the same way, last on their QuillVille
-menu: Alt+Q, then T in QUILL, Quill Radio, Quill Weather and Quill Inkwell, and
-Alt+U, then T in Quill Converter. Its key there is Ctrl+Alt+Shift+F11
-(Ctrl+Alt+Shift+F10 in Quill Radio, whose menu does not list Inkwell). The tray
-menus of Quill Radio, Quill Weather and Quill Inkwell have **Open QUILL
-Transcribe** too.
+QUILL Transcribe is one of the QuillVille family of free apps. Each app is
+opened on its own, from the Start menu or its desktop shortcut; QUILL
+Transcribe has no menu that opens the others, and they have none that opens
+it. What the apps still do together is hand a job across: Dictate Here in Quill
+Cast and Quill Radio, and Dictate Anywhere in Quill Inkwell, pass the dictating
+to QUILL Transcribe when it is the one to do it.
 
 ## One microphone: QUILL, QUILL Lite and QUILL Transcribe
 
@@ -1709,7 +1696,7 @@ In the QUILL Transcribe window:
 | Choose model | Ctrl+M |
 | Choose microphone | Ctrl+Shift+M |
 | Model library | Ctrl+L |
-| Dictation settings | Alt+Shift+F6 (or Ctrl+,) |
+| Dictation settings | Ctrl+, (or Alt+Shift+F6) |
 | Transcribe a recording | Shift+F5 (or Ctrl+O) |
 | Transcriptions on This Computer | Ctrl+Shift+PageUp |
 | Notifications | Ctrl+Shift+N |

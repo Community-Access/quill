@@ -5,8 +5,7 @@ around in it, and line up something to hear next. It takes about ten minutes.
 Every step tells you what to press.
 
 Podcasts have their own app in the QUILL family, called **QUILL Cast**. It is
-free. If you have QUILL, you can find Cast on QUILL's QuillVille menu, which
-offers to download it if you don't have it yet.
+free. Install it as you would any program, then open it from the Start menu.
 
 ## A few words first
 
