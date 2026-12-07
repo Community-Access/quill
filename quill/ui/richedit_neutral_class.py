@@ -10,16 +10,31 @@ the reproduction and the report for Freedom Scientific live outside the repo.
 **How.** wxWidgets has no way to choose the class, so this lets wx build its control as
 usual and then swaps the window underneath it: a *superclass* of ``RICHEDIT50W`` -- the
 same window procedure and extra bytes, a different name -- is created with the old
-window's styles, geometry and id, every setting a caller could have given the old window is
-copied across, and the wx object is moved onto the new handle with ``DissociateHandle`` /
-``AssociateHandle``. The control is msftedit's either way, so TOM, every ``EM_*`` message,
-MSAA and UI Automation answer exactly as before.
+window's styles, geometry and id; the settings below are copied across; and the wx object
+is moved onto the new handle with ``DissociateHandle`` / ``AssociateHandle``. The control
+is msftedit's either way, so TOM, every ``EM_*`` message, and MSAA's role, name and value
+answer as before. UI Automation's ClassName does change, and so may any screen reader that
+chooses its support by window class: NVDA does, so expect NVDA to take a different path.
+
+Copied: the default character and paragraph format (wx sets its font with
+``EM_SETCHARFORMAT``; Rich Edit answers ``WM_GETFONT`` with nothing), the text limit, event
+mask, options, text mode, language and typography options, and both edit styles.
+
+**Not** copied, because nothing can read it back from a window: the ``IRichEditOleCallback``
+wx installs (it backs wx's own fallback context menu and how embedded objects paste -- both
+editors bind their own context menu, so the first is hidden; pasting an image is untested),
+wx's dark-mode theming of the window (QUILL does not turn it on), and automatic URL detection
+(the editors do not ask for it). wx also sends ``EVT_WINDOW_CREATE`` a second time.
 
 **Switch.** Off unless ``QUILL_EDITOR_NEUTRAL_CLASS=1``, so one build can be compared both
-ways. This is a diagnostic switch for a test build, not a setting and not a fix yet.
+ways. This is a diagnostic switch for a test build, not a setting and not a fix: it would be
+the fourth local workaround for JAWS braille in this editor (after ``SES_EMULATESYSEDIT``,
+the hidden border and :mod:`quill.ui.richedit_line_fix`), so making it permanent is a design
+decision, not a patch.
 
-Best-effort and never fatal: off Windows, or if any step fails before the swap, the
-control is left exactly as wx built it.
+Never fatal. Any failure before the swap destroys the new window and leaves the control
+exactly as wx built it. The swap itself moves wx onto the new window *before* the old one is
+destroyed, so if that fails the control goes back to the old window, which still exists.
 """
 
 from __future__ import annotations
@@ -40,9 +55,17 @@ CLASS_NAME = "QuillRichText"
 _BASE_CLASS = "RICHEDIT50W"
 
 _WM_USER = 0x0400
-_WM_GETFONT = 0x0031
-_WM_SETFONT = 0x0030
+_EM_EMPTYUNDOBUFFER = 0x00CD
 _EM_GETLIMITTEXT = 0x00D5
+_EM_GETCHARFORMAT = _WM_USER + 58
+_EM_SETCHARFORMAT = _WM_USER + 68
+_EM_GETPARAFORMAT = _WM_USER + 61
+_EM_SETPARAFORMAT = _WM_USER + 71
+_SCF_DEFAULT = 0x0000
+_SCF_ALL = 0x0004
+#: sizeof(CHARFORMAT2W) and sizeof(PARAFORMAT2): the versions msftedit reads in full.
+_CHARFORMAT2W_SIZE = 116
+_PARAFORMAT2_SIZE = 188
 _EM_EXLIMITTEXT = _WM_USER + 53
 _EM_GETEVENTMASK = _WM_USER + 59
 _EM_SETEVENTMASK = _WM_USER + 69
@@ -143,6 +166,8 @@ def _api() -> tuple[Any, Any]:  # pragma: no cover - Windows only
         _user32.RegisterClassExW.argtypes = [ctypes.POINTER(_WndClassEx)]
         _user32.RegisterClassExW.restype = wintypes.ATOM
         _user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+        _user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+        _user32.IsWindow.argtypes = [wintypes.HWND]
         _user32.MapWindowPoints.argtypes = [
             wintypes.HWND,
             wintypes.HWND,
@@ -202,24 +227,63 @@ def rehost(control: Any) -> bool:
         return False
     try:
         old = int(control.GetHandle())
-    except Exception:  # noqa: BLE001 - no handle, nothing to move
+        if not old or class_name(old) != _BASE_CLASS:
+            return False
+        new = _build_twin(old)
+    except Exception:  # noqa: BLE001 - the experiment must never cost the editor
+        _log.warning("Could not build the %s window", CLASS_NAME, exc_info=True)
         return False
-    if not old or class_name(old) != _BASE_CLASS:
+    if not new:
+        return False
+    return _swap(control, old, new)
+
+
+def _send(hwnd: int, msg: int, wparam: int = 0, lparam: int = 0) -> int:
+    user32, _ = _api()
+    return int(user32.SendMessageW(hwnd, msg, wparam, lparam))
+
+
+def _swap(control: Any, old: int, new: int) -> bool:  # pragma: no cover - Windows only
+    """Move *control* from *old* to *new*; on any failure, back onto *old*.
+
+    The old window is destroyed only once wx is safely on the new one, so the control is
+    never left with no window at all.
+    """
+    user32, _ = _api()
+    try:
+        control.DissociateHandle()
+    except Exception:  # noqa: BLE001
+        _log.warning("Could not detach wx from the editor window", exc_info=True)
+        user32.DestroyWindow(new)
         return False
     try:
-        return _rehost(control, old)
-    except Exception:  # noqa: BLE001 - the experiment must never cost the editor
-        _log.warning("Could not move the editor to the %s class", CLASS_NAME, exc_info=True)
+        control.AssociateHandle(new)
+    except Exception:  # noqa: BLE001
+        _log.warning("Could not attach wx to the %s window", CLASS_NAME, exc_info=True)
+        control.AssociateHandle(old)  # it still exists: nothing has destroyed it
+        user32.DestroyWindow(new)
         return False
+    user32.DestroyWindow(old)
+    return class_name(int(control.GetHandle())) == CLASS_NAME
 
 
-def _rehost(control: Any, old: int) -> bool:  # pragma: no cover - Windows only
+def _copy_format(
+    old: int, new: int, get: int, set_: int, size: int, scopes: tuple[int, ...]
+) -> None:
+    """Copy a CHARFORMAT2W or PARAFORMAT2 from *old* to *new* (raw bytes, sized by cbSize)."""
+    buffer = (ctypes.c_ubyte * 256)()
+    ctypes.c_uint.from_buffer(buffer).value = size
+    _send(old, get, _SCF_DEFAULT, ctypes.addressof(buffer))
+    for scope in scopes:
+        _send(new, set_, scope, ctypes.addressof(buffer))
+
+
+def _build_twin(old: int) -> int:  # pragma: no cover - Windows only
+    """A :data:`CLASS_NAME` window set up like *old*, or 0. Never leaves a window behind."""
     user32, kernel32 = _api()
     if not _register():
-        return False
-
-    def send(hwnd: int, msg: int, wparam: int = 0, lparam: int = 0) -> int:
-        return int(user32.SendMessageW(hwnd, msg, wparam, lparam))
+        return 0
+    send = _send
 
     parent = user32.GetParent(old)
     style = user32.GetWindowLongPtrW(old, _GWL_STYLE) & 0xFFFFFFFF
@@ -235,7 +299,6 @@ def _rehost(control: Any, old: int) -> bool:  # pragma: no cover - Windows only
     width, height = corners[1].x - left, corners[1].y - top
 
     settings = {
-        "font": send(old, _WM_GETFONT),
         "limit": send(old, _EM_GETLIMITTEXT),
         "events": send(old, _EM_GETEVENTMASK),
         "options": send(old, _EM_GETOPTIONS),
@@ -261,23 +324,26 @@ def _rehost(control: Any, old: int) -> bool:  # pragma: no cover - Windows only
         None,
     )
     if not new:
-        return False
-    # Settings first, while the new window is still empty: text mode and the edit style are
-    # only honoured on an empty control.
-    send(new, _EM_SETTEXTMODE, settings["mode"])
-    send(new, _EM_EXLIMITTEXT, 0, settings["limit"])
-    send(new, _EM_SETOPTIONS, _ECOOP_SET, settings["options"])
-    send(new, _EM_SETLANGOPTIONS, 0, settings["lang"])
-    send(new, _EM_SETTYPOGRAPHYOPTIONS, settings["typography"], 0xFFFFFFFF)
-    send(new, _EM_SETEDITSTYLE, settings["edit"], 0xFFFFFFFF)
-    send(new, _EM_SETEDITSTYLEEX, settings["edit_ex"], 0xFFFFFFFF)
-    if settings["font"]:
-        send(new, _WM_SETFONT, settings["font"], 0)
-    send(new, _EM_SETEVENTMASK, 0, settings["events"])
-    # Same place in the tab and z order as the window it replaces.
-    user32.SetWindowPos(new, old, 0, 0, 0, 0, 0x0001 | 0x0002 | _SWP_NOACTIVATE)
-
-    control.DissociateHandle()
-    user32.DestroyWindow(old)
-    control.AssociateHandle(new)
-    return class_name(int(control.GetHandle())) == CLASS_NAME
+        return 0
+    try:
+        # Settings first, while the new window is still empty: text mode and the edit style
+        # are only honoured on an empty control.
+        send(new, _EM_SETTEXTMODE, settings["mode"])
+        send(new, _EM_EXLIMITTEXT, 0, settings["limit"])
+        send(new, _EM_SETOPTIONS, _ECOOP_SET, settings["options"])
+        send(new, _EM_SETLANGOPTIONS, 0, settings["lang"])
+        send(new, _EM_SETTYPOGRAPHYOPTIONS, settings["typography"], 0xFFFFFFFF)
+        send(new, _EM_SETEDITSTYLE, settings["edit"], 0xFFFFFFFF)
+        send(new, _EM_SETEDITSTYLEEX, settings["edit_ex"], 0xFFFFFFFF)
+        # The font wx gave the control lives in its default character format.
+        both = (_SCF_DEFAULT, _SCF_ALL)
+        _copy_format(old, new, _EM_GETCHARFORMAT, _EM_SETCHARFORMAT, _CHARFORMAT2W_SIZE, both)
+        _copy_format(old, new, _EM_GETPARAFORMAT, _EM_SETPARAFORMAT, _PARAFORMAT2_SIZE, (0,))
+        send(new, _EM_EMPTYUNDOBUFFER)
+        send(new, _EM_SETEVENTMASK, 0, settings["events"])
+        # Same place in the tab and z order as the window it replaces.
+        user32.SetWindowPos(new, old, 0, 0, 0, 0, 0x0001 | 0x0002 | _SWP_NOACTIVATE)
+    except Exception:
+        user32.DestroyWindow(new)
+        raise
+    return int(new)

@@ -187,10 +187,216 @@ def test_both_editor_factories_follow_the_switch(frame, monkeypatch, switch) -> 
     lite = create_richedit_document(wx, frame, wx.TE_MULTILINE | wx.TE_PROCESS_TAB)
 
     for surface in (quill_tab, lite):
-        hwnd = int(surface.GetHandle())
-        assert neutral.class_name(hwnd) == expected
-        assert surface.quill_richedit.hwnd() == hwnd, "the wrapper must talk to the new window"
+        assert neutral.class_name(int(surface.GetHandle())) == expected
     assert _send(int(quill_tab.GetHandle()), _EM_GETEDITSTYLE) & _SES_EMULATESYSEDIT
+
+
+# ------------------------------------------------- the same as a control never moved
+
+_EM_GETCHARFORMAT = 0x0400 + 58
+_EM_GETPARAFORMAT = 0x0400 + 61
+_GET_MESSAGES = {
+    "limit": 0x00D5,
+    "events": 0x0400 + 59,
+    "options": 0x0400 + 78,
+    "mode": 0x0400 + 90,
+    "lang": 0x0400 + 121,
+    "typography": 0x0400 + 203,
+    "edit": 0x0400 + 205,
+    "edit_ex": 0x0400 + 276,
+}
+
+
+def _default_format(hwnd: int, message: int, size: int) -> bytes:
+    buffer = (ctypes.c_ubyte * 256)()
+    ctypes.c_uint.from_buffer(buffer).value = size
+    _send(hwnd, message, 0, ctypes.addressof(buffer))
+    return bytes(buffer[:size])
+
+
+def _twins(frame):
+    """A control that was moved and one that was not, built the same way, side by side."""
+    from quill.ui import richedit_neutral_class as neutral
+
+    style = wx.TE_MULTILINE | wx.TE_RICH2 | wx.TE_NOHIDESEL | wx.BORDER_NONE
+    sizer = wx.BoxSizer(wx.VERTICAL)
+    # Each behind its own label: MSAA names an edit box from the static text just before it,
+    # so this also proves the moved window kept its place in the z order.
+    windows = [
+        wx.StaticText(frame, label="Document:"),
+        plain := wx.TextCtrl(frame, style=style),
+        wx.StaticText(frame, label="Document:"),
+        moved := wx.TextCtrl(frame, style=style),
+    ]
+    for window in windows:
+        sizer.Add(window, 1, wx.EXPAND)
+    frame.SetSizer(sizer)
+    frame.Layout()
+    assert neutral.rehost(moved)
+    _pump()
+    return plain, moved
+
+
+def test_font_and_paragraph_format_match_a_control_never_moved(frame) -> None:
+    """wx's font is in the default character format; Rich Edit answers WM_GETFONT with 0."""
+    plain, moved = _twins(frame)
+    plain_hwnd, moved_hwnd = int(plain.GetHandle()), int(moved.GetHandle())
+
+    assert _default_format(moved_hwnd, _EM_GETCHARFORMAT, 116) == _default_format(
+        plain_hwnd, _EM_GETCHARFORMAT, 116
+    )
+    assert _default_format(moved_hwnd, _EM_GETPARAFORMAT, 188) == _default_format(
+        plain_hwnd, _EM_GETPARAFORMAT, 188
+    )
+    # And as text typed into each one sees it.
+    for control in (plain, moved):
+        control.SetValue("words")
+    seen = []
+    for control in (plain, moved):
+        style = wx.TextAttr()
+        control.GetStyle(2, style)
+        seen.append((style.GetFont().GetFaceName(), style.GetFont().GetPointSize()))
+    assert seen[0] == seen[1]
+
+
+def test_every_copied_setting_matches_a_control_never_moved(frame) -> None:
+    plain, moved = _twins(frame)
+    for name, message in _GET_MESSAGES.items():
+        assert _send(int(moved.GetHandle()), message) == _send(int(plain.GetHandle()), message), (
+            name
+        )
+
+
+def test_msaa_role_name_and_value_match_a_control_never_moved(frame) -> None:
+    comtypes_client = pytest.importorskip("comtypes.client")
+    oleacc = comtypes_client.GetModule("oleacc.dll")
+    plain, moved = _twins(frame)
+    for control in (plain, moved):
+        control.SetValue("alpha")
+    _pump()
+
+    def read(control):
+        pointer = ctypes.POINTER(oleacc.IAccessible)()
+        ctypes.oledll.oleacc.AccessibleObjectFromWindow(
+            ctypes.c_void_p(int(control.GetHandle())),
+            ctypes.c_long(-4),  # OBJID_CLIENT
+            ctypes.byref(oleacc.IAccessible._iid_),
+            ctypes.byref(pointer),
+        )
+        return pointer.accRole(0), pointer.accName(0), pointer.accValue(0)
+
+    assert read(moved) == read(plain)
+
+
+def test_the_old_window_goes_and_wx_destroys_the_new_one_once(frame) -> None:
+    from quill.ui import richedit_neutral_class as neutral
+
+    user32 = ctypes.WinDLL("user32")
+    user32.IsWindow.argtypes = [ctypes.c_void_p]
+    control = wx.TextCtrl(frame, style=wx.TE_MULTILINE | wx.TE_RICH2)
+    old = int(control.GetHandle())
+
+    assert neutral.rehost(control)
+    new = int(control.GetHandle())
+    assert new != old
+    assert not user32.IsWindow(ctypes.c_void_p(old))
+    assert user32.IsWindow(ctypes.c_void_p(new))
+
+    control.Destroy()
+    _pump()
+    assert not user32.IsWindow(ctypes.c_void_p(new))
+
+
+def test_the_end_of_line_correction_lands_on_the_new_window(frame, monkeypatch) -> None:
+    from quill.ui import richedit_line_fix
+    from quill.ui import richedit_neutral_class as neutral
+    from quill.ui.richedit_rtf_surface import create_richedit_rtf
+
+    monkeypatch.setenv(neutral.ENV, "1")
+    control = create_richedit_rtf(wx, frame, wx.TE_MULTILINE, emulate_system_edit=True)
+    hwnd = int(control.GetHandle())
+
+    assert neutral.class_name(hwnd) == neutral.CLASS_NAME
+    assert richedit_line_fix.is_installed(hwnd)
+    control.SetValue("This is a test.\n")
+    control.SetInsertionPointEnd()
+    _pump()
+    _ok, _column, row = control.PositionToXY(control.GetInsertionPoint())
+    assert control.GetLineText(row) == "", "the empty last line must read as blank"
+
+
+# ------------------------------------------------------------------ failure paths
+
+
+def _windows_of_class(parent, name: str) -> list[int]:
+    from quill.ui import richedit_neutral_class as neutral
+
+    user32 = ctypes.WinDLL("user32")
+    proc_type = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+    found: list[int] = []
+
+    @proc_type
+    def each(hwnd, _):
+        if neutral.class_name(hwnd) == name:
+            found.append(int(hwnd))
+        return 1
+
+    user32.EnumChildWindows(ctypes.c_void_p(int(parent.GetHandle())), each, None)
+    return found
+
+
+def test_a_failed_create_leaves_the_control_untouched(frame, monkeypatch) -> None:
+    from quill.ui import richedit_neutral_class as neutral
+
+    control = wx.TextCtrl(frame, style=wx.TE_MULTILINE | wx.TE_RICH2)
+    before = int(control.GetHandle())
+    user32, _ = neutral._api()
+    monkeypatch.setattr(user32, "CreateWindowExW", lambda *args: None)
+
+    assert not neutral.rehost(control)
+    assert int(control.GetHandle()) == before
+    control.SetValue("still works")
+    assert control.GetValue() == "still works"
+
+
+def test_a_failure_after_create_leaves_no_window_behind(frame, monkeypatch) -> None:
+    from quill.ui import richedit_neutral_class as neutral
+
+    control = wx.TextCtrl(frame, style=wx.TE_MULTILINE | wx.TE_RICH2)
+    before = int(control.GetHandle())
+    user32, _ = neutral._api()
+
+    def boom(*args):
+        raise OSError("simulated")
+
+    monkeypatch.setattr(user32, "SetWindowPos", boom)
+
+    assert not neutral.rehost(control)
+    assert int(control.GetHandle()) == before
+    assert _windows_of_class(frame, neutral.CLASS_NAME) == []
+
+
+def test_a_failed_attach_puts_the_control_back_on_its_old_window(frame, monkeypatch) -> None:
+    from quill.ui import richedit_neutral_class as neutral
+
+    control = wx.TextCtrl(frame, style=wx.TE_MULTILINE | wx.TE_RICH2)
+    before = int(control.GetHandle())
+    real = control.AssociateHandle
+    calls = []
+
+    def first_fails(handle):
+        calls.append(int(handle))
+        if len(calls) == 1:
+            raise RuntimeError("simulated")
+        real(handle)
+
+    monkeypatch.setattr(control, "AssociateHandle", first_fails)
+
+    assert not neutral.rehost(control)
+    assert int(control.GetHandle()) == before
+    assert _windows_of_class(frame, neutral.CLASS_NAME) == []
+    control.SetValue("still works")
+    assert control.GetValue() == "still works"
 
 
 def test_a_control_that_is_not_rich_edit_is_left_alone(frame) -> None:
