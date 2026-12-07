@@ -1524,7 +1524,8 @@
           },
           "quill.core.radio.favorites:RadioFavoritesStore": {
             "favorites": "list[FavoriteStation]",
-            "folders": "list[str]"
+            "folders": "list[str]",
+            "read_failed": "bool"
           },
           "quill.core.radio.models:RadioStation": {
             "name": "str",
@@ -1549,10 +1550,10 @@
             "match_reason": "str"
           }
         },
-        "function:quill.core.radio.favorites:save_favorites": "sha256:92e742e7b8c764f4"
+        "function:quill.core.radio.favorites:save_favorites": "sha256:3b4bc099c235f758"
       },
       "classification": "additive, compatible",
-      "note": "2026-11-07: FavoriteStation.timeshift_minutes added with default -1 (follow Preferences). Older builds read favorites by named keys and ignore it; if an older build saves the file, the per-station length is dropped and the station follows Preferences again, which is safe."
+      "note": "read_failed is in-memory only; the file shape is unchanged (#3396)"
     },
     "radio.history": {
       "current": 2,
