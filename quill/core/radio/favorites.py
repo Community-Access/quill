@@ -12,8 +12,9 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
-import datetime
 import json
+import logging
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -25,18 +26,24 @@ from quill.core.radio.timeshift import normalise_station_minutes
 
 _FILE_NAME = "radio_favorites.json"
 
+_log = logging.getLogger(__name__)
+
 
 def _coerce_float(value: object, default: float) -> float:
     if isinstance(value, bool):
         return default
     if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
+        number = float(value)
+    elif isinstance(value, str):
         try:
-            return float(value) if value.strip() else default
+            number = float(value) if value.strip() else default
         except ValueError:
             return default
-    return default
+    else:
+        return default
+    # NaN or infinity in a hand-edited or damaged file skips the field rather
+    # than raising out of the whole load (#3396).
+    return number if math.isfinite(number) else default
 
 
 @dataclass(slots=True)
@@ -155,6 +162,11 @@ class RadioFavoritesStore:
     #: show in the tree before any station is filed into it. Entry folders
     #: (paths carried by favorites) are merged in by :meth:`folder_names`.
     folders: list[str] = field(default_factory=list)
+    #: The file existed but could not be read when this store was loaded
+    #: (#3396): a lock, a sync client or damage. Saving over it from an empty
+    #: store would wipe every favorite, so :func:`save_favorites` reads again
+    #: first and keeps what is on disk.
+    read_failed: bool = False
 
     def find(self, key: str) -> FavoriteStation | None:
         for favorite in self.favorites:
@@ -458,12 +470,25 @@ def _store_path(data_dir: Path) -> Path:
 
 
 def load_favorites(data_dir: Path) -> RadioFavoritesStore:
-    """Read saved favorites (an absent or broken file reads as empty)."""
+    """Read saved favorites.
+
+    An absent file reads as empty. A file that exists but cannot be read or
+    parsed also reads as empty, but the store is marked ``read_failed`` so the
+    next save does not overwrite it (#3396).
+    """
     path = _store_path(data_dir)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return RadioFavoritesStore()
+    except (OSError, ValueError) as error:
+        _log.warning("Radio favorites could not be read; keeping the file: %s", error)
+        return RadioFavoritesStore(read_failed=True)
+    return _parse_favorites(raw)
+
+
+def _parse_favorites(raw: object) -> RadioFavoritesStore:
+    """Build a store from the decoded JSON of a favorites file."""
     entries = raw.get("favorites") if isinstance(raw, dict) else None
     store = RadioFavoritesStore()
     if isinstance(raw, dict):
@@ -480,8 +505,7 @@ def load_favorites(data_dir: Path) -> RadioFavoritesStore:
         station = RadioStation.from_dict(station_data)
         if station is None:
             continue
-        volume_raw = entry.get("volume_percent", -1)
-        volume = int(volume_raw) if isinstance(volume_raw, (int, float)) else -1
+        volume = int(_coerce_float(entry.get("volume_percent", -1), -1.0))
         store.favorites.append(
             FavoriteStation(
                 station=station,
@@ -521,49 +545,25 @@ def load_favorites(data_dir: Path) -> RadioFavoritesStore:
     return store
 
 
-#: Directory (under the data dir's ``backups``) and retention for the rolling
-#: favorites backup. Radio favorites are not a versioned store, so this is the
-#: only safety net against an accidental reorder/edit (#1186).
-_BACKUP_DIRNAME = "radio-favorites"
-_BACKUP_KEEP = 20
-
-
-def _backup_favorites_file(data_dir: Path, new_payload: dict) -> None:
-    """Snapshot the prior favorites file when a save actually changes it.
-
-    Keeps a small ring of timestamped copies of the *previous* state under
-    ``{data_dir}/backups/radio-favorites`` so a listener (or support) can roll
-    back a bad change -- radio favorites have no versioned-store backup of their
-    own (#1186). Only snapshots when ``new_payload`` differs from the stored
-    file, so an unchanged re-save adds nothing. Best-effort: a backup failure
-    must never block the actual save.
-    """
-    src = _store_path(data_dir)
-    try:
-        if not src.is_file():
-            return
-        old_bytes = src.read_bytes()
-        try:
-            unchanged = json.loads(old_bytes) == new_payload
-        except ValueError:
-            unchanged = False  # corrupt prior file: keep it, it may be recoverable
-        if unchanged:
-            return
-        backups_dir = data_dir / "backups" / _BACKUP_DIRNAME
-        backups_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-        (backups_dir / f"radio_favorites-{stamp}.json").write_bytes(old_bytes)
-        for old in sorted(backups_dir.glob("radio_favorites-*.json"))[:-_BACKUP_KEEP]:
-            old.unlink(missing_ok=True)
-    except OSError:
-        return
-
-
 def save_favorites(data_dir: Path, store: RadioFavoritesStore) -> None:
-    """Persist favorites atomically, backing up the prior state before a change."""
+    """Persist favorites atomically, backing up the prior state before a change.
+
+    A store whose load failed (#3396) first re-reads the file, so an empty
+    in-memory copy never replaces favorites that are still on disk.
+    """
+    from quill.core.radio.favorites_safety import backup_favorites_file, recover_unread_file
     from quill.core.storage import write_json_atomic
 
-    payload = {
+    if store.read_failed and not recover_unread_file(data_dir, store, _parse_favorites):
+        return
+    payload = _payload(store)
+    backup_favorites_file(data_dir, payload)
+    write_json_atomic(_store_path(data_dir), payload)
+
+
+def _payload(store: RadioFavoritesStore) -> dict:
+    """The JSON a favorites file holds for *store*."""
+    return {
         "folders": list(store.folders),
         "favorites": [
             {
@@ -591,6 +591,3 @@ def save_favorites(data_dir: Path, store: RadioFavoritesStore) -> None:
             for favorite in store.favorites
         ],
     }
-
-    _backup_favorites_file(data_dir, payload)
-    write_json_atomic(_store_path(data_dir), payload)
