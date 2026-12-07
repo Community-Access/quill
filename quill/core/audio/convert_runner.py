@@ -31,6 +31,7 @@ from pathlib import Path
 from quill.core.audio.convert import (
     ConversionJob,
     JobResult,
+    _clip_args,
     build_convert_command,
 )
 from quill.core.audio.ffmpeg_live import LiveHooks, run_ffmpeg_live
@@ -145,12 +146,7 @@ def _default_single_runner(
         if chapter_note:
             notes.append(chapter_note)
         if write_meta and chapters:
-            from quill.core.speech.ffmpeg import build_ffmetadata
-
-            meta.write_text(
-                build_ffmetadata([(c.title, c.start_ms, c.end_ms) for c in chapters]),
-                encoding="utf-8",
-            )
+            _write_chapter_meta(meta, chapters)
         length = _output_seconds(job) if hooks is not None and hooks.on_fraction else 0.0
         for _try in range(4):
             command = build_convert_command(
@@ -180,23 +176,48 @@ def _default_single_runner(
         else:
             tmp_path.unlink(missing_ok=True)
             return JobResult(job=job, ok=False, error="FFmpeg failed after every retry.")
-        if not job.spec.is_video():  # FFmpeg drops most cover art; put it back
-            from quill.core.audio.cover_art import carry_cover_art
-
-            carry_cover_art(job.source, tmp_path)
-        shutil.move(str(tmp_path), str(job.dest))
-        if chapters and not write_meta:  # Ogg/FLAC comments, or a .cue beside it
-            from quill.core.audio.chapter_plan import place_chapters
-
-            placed = place_chapters(job.dest, job.spec.fmt, chapters)
-            if placed:
-                notes.append(placed)
-        return JobResult(job=job, ok=True, error=" ".join(notes))
+        return _place(job, tmp_path, chapters, write_meta, notes)
     except Exception as exc:  # noqa: BLE001 - clean up the temp, report the reason
         tmp_path.unlink(missing_ok=True)
         return JobResult(job=job, ok=False, error=str(exc))
     finally:
         meta.unlink(missing_ok=True)
+
+
+def _write_chapter_meta(meta: Path, chapters: list[Chapter]) -> None:
+    """The FFMETADATA file that hands a chapter list to the encode."""
+    from quill.core.speech.ffmpeg import build_ffmetadata
+
+    meta.write_text(
+        build_ffmetadata([(c.title, c.start_ms, c.end_ms) for c in chapters]),
+        encoding="utf-8",
+    )
+
+
+def _place(
+    job: ConversionJob,
+    tmp_path: Path,
+    chapters: list[Chapter] | None,
+    write_meta: bool,
+    notes: list[str],
+) -> JobResult:
+    """Finish an encoded temp file: cover art, the move, chapters kept outside.
+
+    Shared by the ordinary and the exact-OptiLab runner, so neither can drop
+    what the other carries (#2983).
+    """
+    if not job.spec.is_video():  # FFmpeg drops most cover art; put it back
+        from quill.core.audio.cover_art import carry_cover_art
+
+        carry_cover_art(job.source, tmp_path)
+    shutil.move(str(tmp_path), str(job.dest))
+    if chapters and not write_meta:  # Ogg/FLAC comments, or a .cue beside it
+        from quill.core.audio.chapter_plan import place_chapters
+
+        placed = place_chapters(job.dest, job.spec.fmt, chapters)
+        if placed:
+            notes.append(placed)
+    return JobResult(job=job, ok=True, error=" ".join(notes))
 
 
 def _with_graphics_card(ffmpeg: str, job: ConversionJob) -> ConversionJob:
@@ -212,20 +233,26 @@ def _with_graphics_card(ffmpeg: str, job: ConversionJob) -> ConversionJob:
     return replace(job, spec=replace(spec, video_encoder=encoder)) if encoder else job
 
 
-def _chapters_for(job: ConversionJob) -> tuple[list[Chapter] | None, str, bool]:
+def _chapters_for(
+    job: ConversionJob, *, carried: bool = True
+) -> tuple[list[Chapter] | None, str, bool]:
     """``(chapters, note, write_meta)`` for one job.
 
     ``chapters`` is None when FFmpeg should simply carry the file's own marks
     (a native format, keeping them). ``write_meta`` is True when the list must
     be handed to FFmpeg as an FFMETADATA input; otherwise any list is placed
     after the encode (Ogg/FLAC comments, or a .cue beside the file).
+
+    ``carried=False`` is the exact-OptiLab encode, which reads PCM from a pipe
+    and never sees the source: there FFmpeg carries nothing, so even the file's
+    own marks have to come back as a list.
     """
     from quill.core.audio import chapter_plan as cp
 
     spec = job.spec
     how = spec.chapter_source or cp.KEEP
     native = cp.chapter_home(spec.fmt) == "native"
-    if how == cp.NONE or (how == cp.KEEP and native):
+    if how == cp.NONE or (how == cp.KEEP and native and carried):
         return None, "", False
     from quill.core.audio.media_probe import probe
 
@@ -265,9 +292,20 @@ def _exact_optilab_runner(
         tmp_path.unlink(missing_ok=True)
         return JobResult(job=job, ok=False, error=exact_optilab.unavailable_reason())
     rate, channels = exact_optilab.probe_shape(job.source)
+    meta = tmp_path.with_suffix(".ffmeta")
     try:
+        # The same chapters, clip and cover art as an ordinary conversion: a
+        # polish must not quietly cost the listener the rest of what they chose.
+        chapters, chapter_note, write_meta = _chapters_for(job, carried=False)
+        notes = [chapter_note] if chapter_note else []
+        if write_meta and chapters:
+            _write_chapter_meta(meta, chapters)
         encode_command = build_convert_command(
-            ffmpeg, job, out_path=tmp_path, pcm_input=(rate, channels)
+            ffmpeg,
+            job,
+            out_path=tmp_path,
+            pcm_input=(rate, channels),
+            chapters_meta=meta if meta.is_file() else None,
         )
         exact_optilab.process_file(
             job.source,
@@ -275,14 +313,16 @@ def _exact_optilab_runner(
             exact,
             encode_command=encode_command,
             filter_graph=",".join(spec.filters),
+            clip=tuple(_clip_args(spec)),
             sample_rate=rate,
             channels=channels,
             should_cancel=hooks.cancelled if hooks is not None else None,
         )
-        shutil.move(str(tmp_path), str(job.dest))
-        return JobResult(job=job, ok=True)
+        return _place(job, tmp_path, chapters, write_meta, notes)
     except Exception as exc:  # noqa: BLE001 - one bad file must never sink the batch
         tmp_path.unlink(missing_ok=True)
         if hooks is not None and hooks.cancelled():
             return JobResult(job=job, ok=False, skipped=True, error=STOPPED_NOTE)
         return JobResult(job=job, ok=False, error=str(exc))
+    finally:
+        meta.unlink(missing_ok=True)

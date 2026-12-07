@@ -446,6 +446,8 @@ def build_convert_command(
         from quill.core.audio.exact_optilab import build_pcm_input_args
 
         args += build_pcm_input_args(pcm_input[0], pcm_input[1])
+        if chapters_meta is not None:  # the source is not an input here: marks come by list
+            args += ["-i", str(chapters_meta), "-map_chapters", "1"]
     else:
         args += _clip_args(spec)
         args += ["-i", str(job.source)]
