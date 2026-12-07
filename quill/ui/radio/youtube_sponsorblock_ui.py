@@ -184,7 +184,9 @@ def open_settings(app: Any) -> None:
         )
     finally:
         dialog.Destroy()
-    sb.save(chosen)
+    if not sb.save(chosen):
+        app._announce("Could not save the segment-skipping choice, so nothing changed.")
+        return
     active = watcher(app)
     active.settings = chosen
     active.apply()

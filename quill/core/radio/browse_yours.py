@@ -113,8 +113,6 @@ def browse_youtube(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
 
 
 def browse_youtube_channel(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
-    from quill.core.radio import youtube_channels as yt
-
     if not args or not args[0]:
         return []
     url = args[0]
@@ -122,8 +120,9 @@ def browse_youtube_channel(args: list[str], *, safe_mode: bool) -> list[BrowseNo
         folder(make_id("youtubevideos", url, "1"), "Uploads"),
         folder(make_id("ytstreams", url, "1"), "Live", note="live now and past broadcasts"),
     ]
-    for title, playlist_url in yt.playlists(url, safe_mode=safe_mode):
-        nodes.append(folder(make_id("youtubevideos", playlist_url, "1"), title))
+    from quill.core.radio.browse_youtube_more import playlist_folders
+
+    nodes.extend(playlist_folders(url, page=1, safe_mode=safe_mode))
     return nodes
 
 

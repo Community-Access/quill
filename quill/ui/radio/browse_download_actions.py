@@ -56,13 +56,17 @@ def show_group(dialog: Any, node: Any, station: Any) -> str:
 
 
 def stop_playback(dialog: Any, station: Any) -> None:
-    """Stop, and say so -- whether or not this row is the one playing."""
+    """Stop this row if it is the one playing; never stop another row.
+
+    #3179: this used to stop whatever was playing and then say "Nothing was
+    playing." -- the listener lost their audio and was told it had never been
+    there. Stop on a row now acts on that row only.
+    """
     if dialog._is_playing(station):
         dialog._controller.stop()
         dialog._announce("Stopped.")
         return
-    dialog._controller.stop()
-    dialog._announce("Nothing was playing.")
+    dialog._announce("This is not what is playing.")
 
 
 def remove_download(dialog: Any, node: Any, station: Any) -> None:

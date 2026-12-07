@@ -30,6 +30,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from quill.core.paths import app_data_dir
+from quill.core.radio.youtube_channels import YouTubeStoreWriteError
 from quill.core.radio.youtube_urls import canonical_youtube_url, is_youtube_url, youtube_video_id
 from quill.core.storage import read_json, write_json_atomic
 
@@ -323,8 +324,10 @@ class SavedStore:
                     for i in items
                 ],
             )
-        except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-            return
+        except (OSError, TypeError, ValueError) as error:
+            # Raised, not swallowed (#3528): Save Link must not report a link
+            # that is gone at the next launch.
+            raise YouTubeStoreWriteError("Your saved YouTube links could not be saved.") from error
 
 
 def _as_int(value: object) -> int:

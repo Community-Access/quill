@@ -20,6 +20,7 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 import dataclasses
+import http.client
 import json
 import logging
 import time
@@ -264,3 +265,28 @@ def list_reading_services(
     curated = load_reading_services()
     discovered = _discovered_reading_services(safe_mode=safe_mode, searcher=searcher)
     return _merge_curated_and_discovered(curated, discovered)
+
+
+def refresh_summary(*, safe_mode: bool = False) -> str:
+    """Live-refresh the Radio Reading Services directory and summarize the
+    result as a plain string (pure, no wx) -- so the text
+    ``RadioAppFrame.update_reading_services_directory`` announces is
+    unit-testable without wx. Mirrors ``main_frame_weather``'s
+    ``update_noaa_radio_directory``: a Safe Mode refusal or RadioBrowser
+    error comes back as a clear failure string instead of raising.
+    """
+    try:
+        refresh_reading_services(safe_mode=safe_mode)
+    except RadioBrowserError as exc:
+        return f"Could not update Radio Reading Services. {exc}"
+    except (OSError, ValueError, http.client.HTTPException):
+        # #3148: a dropped body (IncompleteRead / RemoteDisconnected), a reply
+        # that is not UTF-8, or a cache that cannot be written are none of them
+        # RadioBrowserError; uncaught, the user heard "Updating..." and then
+        # nothing at all.
+        _LOG.warning("Radio Reading Services update failed", exc_info=True)
+        return "Could not update Radio Reading Services."
+    # Report the total the user will actually see -- the curated bundled list
+    # plus anything the live refresh discovered -- not just the live count.
+    total = len(list_reading_services(safe_mode=safe_mode))
+    return f"Radio Reading Services updated: {total} services."

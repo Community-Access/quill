@@ -110,14 +110,16 @@ def load(data_dir: Path | None = None) -> SkipSettings:
     )
 
 
-def save(settings: SkipSettings, data_dir: Path | None = None) -> None:
+def save(settings: SkipSettings, data_dir: Path | None = None) -> bool:
+    """Write the choice; ``False`` when it could not be saved (#3528)."""
     try:
         write_json_atomic(
             _path(data_dir),
             {"enabled": settings.enabled, "categories": list(settings.categories)},
         )
-    except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-        return
+    except (OSError, TypeError, ValueError):
+        return False
+    return True
 
 
 def hash_prefix(video_id: str) -> str:

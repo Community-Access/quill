@@ -486,14 +486,24 @@ def add_youtube_link(host: Any) -> None:
             wx.ICON_INFORMATION | wx.OK,
         )
         return
+    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
+
     if kind == "channel":
-        ChannelStore().add(canonical)
+        try:
+            ChannelStore().add(canonical)
+        except YouTubeStoreWriteError:
+            host._announce("Could not save that channel, so it was not followed.")
+            return
         _refresh_browse(host)
         host._announce("Following that channel. Find it under Browse Stations, YouTube.")
         return
-    youtube_saved.SavedStore().add(kind, canonical)
-    _refresh_browse(host)
     what = "playlist" if kind == youtube_saved.PLAYLIST else "video"
+    try:
+        youtube_saved.SavedStore().add(kind, canonical)
+    except YouTubeStoreWriteError:
+        host._announce(f"Could not save that {what}, so it was not added.")
+        return
+    _refresh_browse(host)
     host._announce(f"Added the {what}. Find it under Browse Stations, YouTube.")
     _name_saved_link(host, kind, canonical, what)
 
@@ -523,7 +533,10 @@ def _name_saved_link(host: Any, kind: str, url: str, what: str) -> None:
     def _ok(_op: str, result: object) -> None:
         if not isinstance(result, youtube_saved.SavedItem) or not result.name:
             return
-        youtube_saved.SavedStore().describe(result)
+        try:
+            youtube_saved.SavedStore().describe(result)
+        except youtube_saved.YouTubeStoreWriteError:
+            pass  # the link is saved; only its name could not be kept
         host._wx.CallAfter(_refresh_browse, host)
         note = f", {result.note}" if result.note else ""
         host._wx.CallAfter(host._announce, f"That {what} is {result.name}{note}.")

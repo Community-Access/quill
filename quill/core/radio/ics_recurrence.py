@@ -120,72 +120,100 @@ def _starts(
     until: datetime | None,
     count: int,
 ) -> list[datetime]:
-    """Every start this rule produces, in order, bounded three ways."""
+    """Every start this rule produces inside the window, in order.
+
+    #3608: the steps before the window used to count against
+    :data:`MAX_OCCURRENCES`, so a daily programme that began more than about
+    sixteen months ago produced nothing at all. Stepping now starts at the
+    window (:func:`_steps` jumps there arithmetically), and the ceiling bounds
+    what is *produced*, not what was skipped to get there.
+    """
     finish = min(window_end, until) if until is not None else window_end
-    produced = 0
     out: list[datetime] = []
-    for moment in _steps(anchor, freq, interval, days):
-        produced += 1
-        if produced > MAX_OCCURRENCES:
-            break
+    for ordinal, moment in _steps(anchor, freq, interval, days, window_start):
         # COUNT is over the whole **series**, not over the window: a rule with
         # COUNT=4 that began in March has produced its four by August, and a
         # window-relative count would resurrect them in every later month.
-        # So it is checked against everything stepped over, not against what
-        # survived the window.
-        if count and produced > count:
+        # So it is checked against the series ordinal, which the jump keeps.
+        if count and ordinal > count:
             break
         if moment > finish:
             break
         if moment >= window_start:
             out.append(moment)
+            if len(out) >= MAX_OCCURRENCES:
+                break
     return out
 
 
-def _steps(anchor: datetime, freq: str, interval: int, days: tuple[int, ...]) -> Any:
-    """The rule's moments, in order, without regard to any window.
+def _steps(
+    anchor: datetime,
+    freq: str,
+    interval: int,
+    days: tuple[int, ...],
+    window_start: datetime | None = None,
+) -> Any:
+    """``(series ordinal, moment)`` pairs in order, from just before the window.
 
     A generator so the bounding above can simply stop -- an unbounded ``RRULE``
-    is legal, and materialising one is the shape of a hang.
+    is legal, and materialising one is the shape of a hang. The loop is
+    bounded too, so a step that never advances cannot spin for ever.
     """
     if freq == "WEEKLY" and days:
-        yield from _weekly_by_day(anchor, interval, days)
+        yield from _weekly_by_day(anchor, interval, days, window_start)
         return
     step = {
         "DAILY": timedelta(days=interval),
         "WEEKLY": timedelta(weeks=interval),
     }.get(freq)
-    moment = anchor
-    for _ in range(MAX_OCCURRENCES + 1):
-        yield moment
-        moment = (
-            moment + step
-            if step is not None
-            else _add_months(moment, interval * (12 if freq == "YEARLY" else 1))
-        )
+    months = interval * (12 if freq == "YEARLY" else 1)
+    first = 0
+    if window_start is not None and window_start > anchor:
+        if step is not None:
+            first = max(0, (window_start - anchor) // step - 1)
+        else:
+            elapsed = (window_start.year - anchor.year) * 12 + window_start.month - anchor.month
+            first = max(0, elapsed // months - 1)
+    for index in range(first, first + MAX_OCCURRENCES + 2):
+        # Each moment from the anchor, never from the previous result: a
+        # monthly programme on the 31st clamps to the 28th in February and is
+        # back on the 31st in March, instead of drifting to the 28th for good.
+        moment = anchor + step * index if step is not None else _add_months(anchor, months * index)
+        yield index + 1, moment
 
 
-def _weekly_by_day(anchor: datetime, interval: int, days: tuple[int, ...]) -> Any:
+def _weekly_by_day(
+    anchor: datetime,
+    interval: int,
+    days: tuple[int, ...],
+    window_start: datetime | None = None,
+) -> Any:
     """``FREQ=WEEKLY;BYDAY=MO,WE,FR`` -- three programmes a week, not one.
 
     Weeks are counted from the anchor's own week, so ``INTERVAL=2`` means "the
     same days, every other week" rather than "every other listed day".
     """
     week_start = anchor - timedelta(days=anchor.weekday())
-    produced = 0
-    week = 0
-    while produced <= MAX_OCCURRENCES:
-        base = week_start + timedelta(weeks=week * interval)
-        for weekday in sorted(days):
-            moment = base + timedelta(days=weekday)
-            moment = moment.replace(
-                hour=anchor.hour, minute=anchor.minute, second=anchor.second, microsecond=0
-            )
+    ordered = sorted(days)
+
+    def _on(week: int, weekday: int) -> datetime:
+        moment = week_start + timedelta(weeks=week * interval, days=weekday)
+        return moment.replace(
+            hour=anchor.hour, minute=anchor.minute, second=anchor.second, microsecond=0
+        )
+
+    in_first_week = sum(1 for weekday in ordered if _on(0, weekday) >= anchor)
+    first_week = 0
+    if window_start is not None and window_start > week_start:
+        first_week = max(0, (window_start - week_start) // timedelta(weeks=interval) - 1)
+    ordinal = 0 if first_week == 0 else in_first_week + (first_week - 1) * len(ordered)
+    for week in range(first_week, first_week + MAX_OCCURRENCES + 2):
+        for weekday in ordered:
+            moment = _on(week, weekday)
             if moment < anchor:
                 continue
-            produced += 1
-            yield moment
-        week += 1
+            ordinal += 1
+            yield ordinal, moment
 
 
 def _add_months(moment: datetime, months: int) -> datetime:
