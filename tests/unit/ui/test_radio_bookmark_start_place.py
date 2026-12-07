@@ -33,7 +33,7 @@ def test_a_bookmark_place_is_sought_once_the_recording_loads() -> None:
     seeks = _seekable(fake)
     station = RadioStation(name="Show", stream_url="http://example.test/show.mp3")
     said = bookmarks_wiring._play_from(controller, station, 600_000)
-    assert "from" in said and "could not" not in said
+    assert said.startswith("Starting Show at")
     controller._on_loaded(0)
     assert seeks == [600_000]
 
@@ -41,22 +41,22 @@ def test_a_bookmark_place_is_sought_once_the_recording_loads() -> None:
 def test_a_start_place_for_another_address_is_not_used() -> None:
     controller, fake = _make_controller()
     seeks = _seekable(fake)
-    controller._start_at = ("http://example.test/other.mp3", 600_000)
+    controller._start_at = ("http://example.test/other.mp3", 600_000, controller.play_token + 1)
     controller.play_station(RadioStation(name="A", stream_url="http://example.test/a.mp3"))
     controller._on_loaded(0)
     assert seeks == []
-    assert controller._start_at == ("", 0)
+    assert controller._start_at == ("", 0, -1)
 
 
 def test_the_go_there_station_is_declared_a_recording(monkeypatch: pytest.MonkeyPatch) -> None:
     played: list[RadioStation] = []
-    controller = SimpleNamespace(play_station=played.append)
+    controller = SimpleNamespace(play_station=played.append, play_token=4)
     host = SimpleNamespace(_radio_controller=controller)
     mark = SimpleNamespace(title="Show", position_ms=90_000)
     monkeypatch.setattr(bookmarks_wiring.bookmark_anchors, "body_of", lambda _a: "http://x/y.mp3")
     bookmarks_wiring._play(host, "anchor", mark, seek=True)
     assert played[0].is_recording
-    assert controller._start_at == ("http://x/y.mp3", 90_000)
+    assert controller._start_at == ("http://x/y.mp3", 90_000, 5)
 
 
 def test_a_cast_place_becomes_the_pending_start(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -70,3 +70,14 @@ def test_a_cast_place_becomes_the_pending_start(monkeypatch: pytest.MonkeyPatch)
     host = SimpleNamespace(_pending_resume_ms=0, _announce=announced.append)
     episode_profile._apply_cross_app_place(host, SimpleNamespace(stream_url="http://x/e.mp3"))
     assert host._pending_resume_ms == 1_200_000
+
+
+def test_a_refused_play_leaves_no_place_for_the_next_one() -> None:
+    controller, fake = _make_controller()
+    seeks = _seekable(fake)
+    url = "http://example.test/a.mp3"
+    controller._start_at = (url, 600_000, controller.play_token + 1)
+    controller._play_token += 1  # that play was started and then failed
+    controller.play_station(RadioStation(name="A", stream_url=url))
+    controller._on_loaded(0)
+    assert seeks == []

@@ -154,11 +154,15 @@ def _play_from(controller: Any, station: Any, position_ms: int) -> str:
     its loaded callback seeks once the media can be moved.
     """
     if position_ms > 0:
-        controller._start_at = (station.stream_url, int(position_ms))
+        # Tied to the play this call starts: a refused or failed play leaves
+        # it behind, and the next play's token no longer matches.
+        token = int(getattr(controller, "play_token", 0)) + 1
+        controller._start_at = (station.stream_url, int(position_ms), token)
     controller.play_station(station)
     if position_ms <= 0:
         return f"Playing {station.name}."
-    return f"Playing {station.name} from {bookmark_ops.spoken_position(position_ms)}."
+    # Intent, not a claim: the seek happens once the media has loaded.
+    return f"Starting {station.name} at {bookmark_ops.spoken_position(position_ms)}."
 
 
 __all__ = ["append_menu_item", "register", "target_for"]

@@ -371,9 +371,9 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         self._remember_resume_point()
         self._state.station = station
         # A bookmark or a Cast place names its own start (#3168), for this URL only.
-        url, start_at = getattr(self, "_start_at", ("", 0))
-        self._start_at = ("", 0)
-        mine = url == station.stream_url and start_at > 0
+        url, start_at, token = getattr(self, "_start_at", ("", 0, -1))
+        self._start_at = ("", 0, -1)
+        mine = url == station.stream_url and token == self._play_token and start_at > 0
         self._pending_resume_ms = start_at if mine else self._saved_resume_ms(station)
         if self._resolve_volume is not None:
             memorized = self._resolve_volume(station)
