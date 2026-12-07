@@ -198,4 +198,4 @@ Quill Weather and Quill Radio share weather code but update independently. For s
 
 - Weather Around Me is a rough guide, not radar. History before 1940 is not available, and station records and normals are US only.
 - Pollen is Europe only; the zone and county codes are US only.
-- Quill Weather does not host Quillins yet, so it loads no Quillin alert sources.
+- Quill Weather does not host Quillins.
