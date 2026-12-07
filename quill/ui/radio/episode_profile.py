@@ -252,11 +252,12 @@ def _apply_cross_app_place(host: Any, station: Any) -> None:
         shared = latest_place(app_data_dir(), audio_url)
         if shared is None or shared.app == "radio":
             return  # Radio's own place; its resume store already applied it.
-        current = int(host.position_ms()) if hasattr(host, "position_ms") else 0
+        # This runs right after the load, before the engine can seek, so the
+        # place is handed to the loaded callback rather than sought now (#3168).
+        current = int(getattr(host, "_pending_resume_ms", 0) or 0)
         if not cross_app_resume.should_seek(current, shared):
             return
-        if not host.seek_to(shared.position_ms):
-            return
+        host._pending_resume_ms = int(shared.position_ms)
         spoken = cross_app_resume.describe_resume(shared, this_app="radio")
         if spoken:
             announce = getattr(host, "_announce", None)
