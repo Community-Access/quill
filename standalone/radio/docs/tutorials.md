@@ -167,7 +167,7 @@ Learn the handful of keys that work in every window, and meet the Player window,
 3. **Mute, and hear that you muted.** Press Mute, then press it again. Quill Radio says Muted, and then says the volume when you come back. That way you can always tell a mute apart from a station that has dropped out.
    - Keys: Ctrl+Shift+O
    - You should hear: Muted, then the volume you came back to. Volume 70 percent, say.
-   - Worth knowing: Ctrl+Shift+O is Mute in every window except the main one. In the main window, Mute/Unmute on the Audio menu is Ctrl+M.
+   - Worth knowing: Ctrl+Shift+O is Mute in every window, the main one included. In the main window, Mute/Unmute on the Audio menu is also Ctrl+M.
 
 4. **Summon the player.** Go to Player opens the Player window. If it is already open behind something else, the same key brings it to the front instead of opening a second one. One key, one player, every time.
    - Keys: Ctrl+Shift+G

@@ -373,7 +373,7 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "go back to live"; "jump to the live broadcast"; "catch up to live".
 - **Normal Speed (Ctrl+Shift+0).** Play at normal speed again.
   Say: "back to normal speed"; "reset the speed"; "play at normal speed".
-- **Play a Random Station (Ctrl+Shift+O).** Play a random station from the list in front of you, or from your favourites.
+- **Play a Random Station (Alt+Shift+O).** Play a random station from the list in front of you, or from your favourites.
   Say: "play a random station"; "surprise me with a station"; "put on something random".
 - **Play or Pause (Ctrl+P).** Start the radio, or pause it.
   Say: "play the radio"; "pause it"; "carry on playing".

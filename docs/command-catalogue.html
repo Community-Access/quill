@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
@@ -180,11 +180,68 @@
       vertical-align: middle;
     }
   </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">What you can say in each app</h1>
-</header>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
 <h1 id="what-you-can-say-in-each-app">What you can say in each app</h1>
 <p>This page is made from the command catalogue, the one list every
 QUILL family app reads to understand what you type or say to it. Do not
@@ -199,221 +256,221 @@ Commands that change or lose something ask first.</p>
 <h3 id="quill-edit">QUILL: Edit</h3>
 <ul>
 <li><strong>Find (Ctrl+F).</strong> Find words in the document. Say:
-"find a word"; "search the document"; "look for something".</li>
+“find a word”; “search the document”; “look for something”.</li>
 <li><strong>Find Next (F3).</strong> Find the next match of what you
-last searched for. Say: "find the next one"; "next match please";
-"search again".</li>
+last searched for. Say: “find the next one”; “next match please”;
+“search again”.</li>
 <li><strong>Redo (Ctrl+Y).</strong> Put back the change you just undid.
-Say: "redo that change"; "put the change back"; "redo what I
-undid".</li>
+Say: “redo that change”; “put the change back”; “redo what I
+undid”.</li>
 <li><strong>Say Selection (Ctrl+Shift+Y).</strong> Read out what is
-selected. Say: "what have I selected"; "read me the selected text"; "say
-the selection".</li>
-<li><strong>Select All.</strong> Select the whole document. Say: "select
-the whole document"; "select everything"; "highlight all the text".</li>
+selected. Say: “what have I selected”; “read me the selected text”; “say
+the selection”.</li>
+<li><strong>Select All.</strong> Select the whole document. Say: “select
+the whole document”; “select everything”; “highlight all the text”.</li>
 <li><strong>Undo (Ctrl+Z).</strong> Take back the last change. Say:
-"undo the last change"; "oops take that back"; "revert my last
-edit".</li>
+“undo the last change”; “oops take that back”; “revert my last
+edit”.</li>
 </ul>
 <h3 id="quill-file">QUILL: File</h3>
 <ul>
 <li><strong>Close Document (Ctrl+W).</strong> Close this document. It
-asks before it does it. Say: "close this document"; "I'm done with this
-file"; "close it".</li>
+asks before it does it. Say: “close this document”; “I’m done with this
+file”; “close it”.</li>
 <li><strong>New Document (Ctrl+N).</strong> Start a new blank document.
-Say: "start a new document"; "give me a blank page"; "new file
-please".</li>
+Say: “start a new document”; “give me a blank page”; “new file
+please”.</li>
 <li><strong>Open (Ctrl+O).</strong> Open a document from a folder. Say:
-"open a document"; "open a file from my folders"; "load a file".</li>
-<li><strong>Print (Ctrl+P).</strong> Print this document. Say: "print
-this"; "print the document"; "send it to the printer".</li>
+“open a document”; “open a file from my folders”; “load a file”.</li>
+<li><strong>Print (Ctrl+P).</strong> Print this document. Say: “print
+this”; “print the document”; “send it to the printer”.</li>
 <li><strong>Recent Documents (Alt+Shift+0).</strong> Open a document you
-had open recently. Say: "open my last document"; "show my recent files";
-"what was I working on".</li>
-<li><strong>Save (Ctrl+S).</strong> Save this document. Say: "save
-this"; "save my document"; "keep my changes".</li>
-<li><strong>Save All.</strong> Save every open document. Say: "save all
-my documents"; "save every file"; "save everything that is open".</li>
+had open recently. Say: “open my last document”; “show my recent files”;
+“what was I working on”.</li>
+<li><strong>Save (Ctrl+S).</strong> Save this document. Say: “save
+this”; “save my document”; “keep my changes”.</li>
+<li><strong>Save All.</strong> Save every open document. Say: “save all
+my documents”; “save every file”; “save everything that is open”.</li>
 <li><strong>Save As (Ctrl+Shift+S).</strong> Save a copy of this
-document under a new name or in another place. Say: "save this under a
-new name"; "save a copy"; "save it somewhere else".</li>
+document under a new name or in another place. Say: “save this under a
+new name”; “save a copy”; “save it somewhere else”.</li>
 <li><strong>This Post in the Workbench (Ctrl+Alt+Shift+Grave,
-Shift+H).</strong> Open the WordPress Workbench with this document's
-post selected. Say: "show this post in the wordpress workbench"; "find
-this post in the workbench"; "where is this post on my site".</li>
+Shift+H).</strong> Open the WordPress Workbench with this document’s
+post selected. Say: “show this post in the wordpress workbench”; “find
+this post in the workbench”; “where is this post on my site”.</li>
 </ul>
 <h3 id="quill-format">QUILL: Format</h3>
 <ul>
 <li><strong>Bigger Text (Ctrl+Shift+.).</strong> Make the selected
-text's font bigger in the document itself. Say: "make the text bigger";
-"bigger font"; "increase the font size".</li>
+text’s font bigger in the document itself. Say: “make the text bigger”;
+“bigger font”; “increase the font size”.</li>
 <li><strong>Bold (Ctrl+B).</strong> Make the selected text bold (rich
-documents only). Say: "make this bold"; "bold the selection"; "put it in
-bold".</li>
-<li><strong>Bulleted List.</strong> Start a bulleted list. Say: "start a
-bulleted list"; "make a list with bullets"; "add bullet points".</li>
+documents only). Say: “make this bold”; “bold the selection”; “put it in
+bold”.</li>
+<li><strong>Bulleted List.</strong> Start a bulleted list. Say: “start a
+bulleted list”; “make a list with bullets”; “add bullet points”.</li>
 <li><strong>Italic (Ctrl+I).</strong> Make the selected text italic
-(rich documents only). Say: "make this italic"; "put it in italics";
-"italicise the selection".</li>
+(rich documents only). Say: “make this italic”; “put it in italics”;
+“italicise the selection”.</li>
 <li><strong>Lower Case (Ctrl+Shift+K).</strong> Change the selection to
-small letters. Say: "make this lower case"; "no capitals in this bit";
-"change it to small letters".</li>
-<li><strong>Numbered List.</strong> Start a numbered list. Say: "start a
-numbered list"; "make a list with numbers"; "number these lines".</li>
+small letters. Say: “make this lower case”; “no capitals in this bit”;
+“change it to small letters”.</li>
+<li><strong>Numbered List.</strong> Start a numbered list. Say: “start a
+numbered list”; “make a list with numbers”; “number these lines”.</li>
 <li><strong>Sentence Case (Ctrl+Alt+Shift+U).</strong> Capitalise only
-the first word of each sentence. Say: "make this sentence case"; "fix
-the capitals like a sentence"; "sentence case please".</li>
+the first word of each sentence. Say: “make this sentence case”; “fix
+the capitals like a sentence”; “sentence case please”.</li>
 <li><strong>Smaller Text (Ctrl+Shift+,).</strong> Make the selected
-text's font smaller in the document itself. Say: "make the text
-smaller"; "smaller font"; "decrease the font size".</li>
+text’s font smaller in the document itself. Say: “make the text
+smaller”; “smaller font”; “decrease the font size”.</li>
 <li><strong>Title Case (Ctrl+Shift+T).</strong> Capitalise each main
-word of the selection. Say: "make this title case"; "capitalise each
-word"; "turn it into a title".</li>
+word of the selection. Say: “make this title case”; “capitalise each
+word”; “turn it into a title”.</li>
 <li><strong>Upper Case (Ctrl+Shift+U).</strong> Change the selection to
-capital letters. Say: "make this all capitals"; "change it to upper
-case"; "shout this part".</li>
+capital letters. Say: “make this all capitals”; “change it to upper
+case”; “shout this part”.</li>
 </ul>
 <h3 id="quill-github">QUILL: GitHub</h3>
 <ul>
 <li><strong>Comment on This Line in the Open Pull Request.</strong>
 Leave a review comment on this line in the pull request for this branch.
-It asks before it does it. Say: "comment on this line in the pull
-request"; "leave a review comment on these lines"; "add a pr comment
-here".</li>
+It asks before it does it. Say: “comment on this line in the pull
+request”; “leave a review comment on these lines”; “add a pr comment
+here”.</li>
 <li><strong>Copy GitHub Link to This Line.</strong> Copy a link to this
-line on GitHub that keeps pointing at the same text. Say: "copy the
-github link to this line"; "give me a permalink for these lines"; "copy
-a link to this line on github".</li>
+line on GitHub that keeps pointing at the same text. Say: “copy the
+github link to this line”; “give me a permalink for these lines”; “copy
+a link to this line on github”.</li>
 <li><strong>GitHub Issues Mentioning This File.</strong> List the GitHub
-issues that mention this file. Say: "which issues mention this file";
-"show github issues about this file"; "find issues that talk about this
-file".</li>
+issues that mention this file. Say: “which issues mention this file”;
+“show github issues about this file”; “find issues that talk about this
+file”.</li>
 <li><strong>New GitHub Issue from Selection.</strong> Start a GitHub
-issue that quotes the selected text and links to it. Say: "file an issue
-about the selected code"; "make a github issue from this selection";
-"open an issue quoting these lines".</li>
+issue that quotes the selected text and links to it. Say: “file an issue
+about the selected code”; “make a github issue from this selection”;
+“open an issue quoting these lines”.</li>
 <li><strong>Open the GitHub Reference at the Cursor.</strong> Open the
 issue, pull request, person or commit written where the cursor is. Say:
-"open the issue the cursor is on"; "open this github reference"; "go to
-the pull request mentioned here".</li>
+“open the issue the cursor is on”; “open this github reference”; “go to
+the pull request mentioned here”.</li>
 <li><strong>Open the Pull Request for This Line.</strong> Open the pull
-request that brought this line's last change. Say: "open the pull
-request that changed this line"; "which pull request brought this line";
-"show the pr for this line".</li>
+request that brought this line’s last change. Say: “open the pull
+request that changed this line”; “which pull request brought this line”;
+“show the pr for this line”.</li>
 <li><strong>Open This Line on GitHub.</strong> Open this line on GitHub
-in your browser. Say: "open this line on github"; "show me this line on
-github"; "view these lines on the github website".</li>
+in your browser. Say: “open this line on github”; “show me this line on
+github”; “view these lines on the github website”.</li>
 <li><strong>Who Changed This Line?.</strong> Say who last changed this
-line, when, and why. Say: "who changed this line"; "who last edited this
-line and when"; "blame this line".</li>
+line, when, and why. Say: “who changed this line”; “who last edited this
+line and when”; “blame this line”.</li>
 </ul>
 <h3 id="quill-help">QUILL: Help</h3>
 <ul>
 <li><strong>Command Palette (Ctrl+Shift+P).</strong> Show every command,
-to search them. Say: "show me every command"; "open the command
-palette"; "list all the commands".</li>
+to search them. Say: “show me every command”; “open the command
+palette”; “list all the commands”.</li>
 <li><strong>What Can I Say Here (Ctrl+Alt+Shift+F1).</strong> List what
-you can say or do in this window. Say: "what can I do in this window";
-"list what I can say here"; "what are my options".</li>
+you can say or do in this window. Say: “what can I do in this window”;
+“list what I can say here”; “what are my options”.</li>
 </ul>
 <h3 id="quill-navigate">QUILL: Navigate</h3>
 <ul>
 <li><strong>Clear Bookmarks (Ctrl+Alt+B).</strong> Remove every bookmark
-in this document. It asks before it does it. Say: "clear all my
-bookmarks"; "remove every bookmark"; "get rid of the bookmarks".</li>
+in this document. It asks before it does it. Say: “clear all my
+bookmarks”; “remove every bookmark”; “get rid of the bookmarks”.</li>
 <li><strong>Go to Anything (Ctrl+Alt+Shift+A).</strong> Move to a
-heading, bookmark or line by name. Say: "go to anything"; "jump to a
-heading by name"; "take me somewhere".</li>
+heading, bookmark or line by name. Say: “go to anything”; “jump to a
+heading by name”; “take me somewhere”.</li>
 <li><strong>Go to Line (Ctrl+G).</strong> Move to a line by its number.
-Say: "go to line 120"; "jump to line 5"; "take me to line 40".</li>
+Say: “go to line 120”; “jump to line 5”; “take me to line 40”.</li>
 <li><strong>Headings List (Ctrl+Shift+O).</strong> Show the headings, to
-move to one. Say: "show me the headings"; "list the headings"; "open the
-outline".</li>
+move to one. Say: “show me the headings”; “list the headings”; “open the
+outline”.</li>
 <li><strong>Next Bookmark (F2).</strong> Move to the next bookmark. Say:
-"go to the next bookmark"; "jump to my next bookmark"; "next bookmark
-please".</li>
+“go to the next bookmark”; “jump to my next bookmark”; “next bookmark
+please”.</li>
 <li><strong>Next Heading (Ctrl+Alt+H).</strong> Move to the next
-heading. Say: "go to the next heading"; "jump to the next section";
-"next heading please".</li>
+heading. Say: “go to the next heading”; “jump to the next section”;
+“next heading please”.</li>
 <li><strong>Parameter Hints.</strong> Say which argument of the call at
-the cursor you are on, and its signature. Say: "which parameter am I
-on"; "what arguments does this take"; "say the signature".</li>
+the cursor you are on, and its signature. Say: “which parameter am I
+on”; “what arguments does this take”; “say the signature”.</li>
 <li><strong>Previous Heading (Ctrl+Alt+Shift+H).</strong> Move to the
-previous heading. Say: "go back a heading"; "jump to the previous
-section"; "previous heading please".</li>
+previous heading. Say: “go back a heading”; “jump to the previous
+section”; “previous heading please”.</li>
 <li><strong>Say Time and Date (Alt+Shift+Space).</strong> Say the time
-and the date. Say: "what time is it"; "what is today's date"; "tell me
-the time".</li>
+and the date. Say: “what time is it”; “what is today’s date”; “tell me
+the time”.</li>
 <li><strong>Set Bookmark (Ctrl+Shift+B).</strong> Bookmark this spot.
-Say: "bookmark this spot"; "put a bookmark here"; "remember this
-place".</li>
+Say: “bookmark this spot”; “put a bookmark here”; “remember this
+place”.</li>
 <li><strong>Where Am I (Ctrl+Shift+Grave, Q).</strong> Say where you are
-and the state of the document. Say: "where am I"; "what is the state of
-this document"; "tell me where I am".</li>
+and the state of the document. Say: “where am I”; “what is the state of
+this document”; “tell me where I am”.</li>
 </ul>
 <h3 id="quill-tools">QUILL: Tools</h3>
 <ul>
 <li><strong>Form Responses (Ctrl+Alt+Shift+Grave, F).</strong> Read the
-responses people sent to a form on your WordPress site. Say: "show my
-form responses"; "who filled in the contact form"; "read the newest form
-entries".</li>
+responses people sent to a form on your WordPress site. Say: “show my
+form responses”; “who filled in the contact form”; “read the newest form
+entries”.</li>
 <li><strong>Next Misspelling (Ctrl+F7).</strong> Move to the next
-misspelled word. Say: "go to the next spelling mistake"; "find the next
-typo"; "next misspelled word".</li>
+misspelled word. Say: “go to the next spelling mistake”; “find the next
+typo”; “next misspelled word”.</li>
 <li><strong>Open WordPress Workbench (Ctrl+Alt+Shift+Grave, H).</strong>
-Open the window for your WordPress sites. Say: "open the wordpress
-workbench"; "show me my wordpress sites"; "what needs me on my
-sites".</li>
+Open the window for your WordPress sites. Say: “open the wordpress
+workbench”; “show me my wordpress sites”; “what needs me on my
+sites”.</li>
 <li><strong>Read Aloud (Ctrl+Shift+Grave, R).</strong> Read the document
-aloud, or pause reading. Say: "read this to me"; "read the document out
-loud"; "pause the reading".</li>
-<li><strong>Sounds On or Off (Alt+Shift+M).</strong> Turn QUILL's sounds
-on or off. Say: "turn the sounds off"; "stop the beeps"; "sounds back
-on".</li>
+aloud, or pause reading. Say: “read this to me”; “read the document out
+loud”; “pause the reading”.</li>
+<li><strong>Sounds On or Off (Alt+Shift+M).</strong> Turn QUILL’s sounds
+on or off. Say: “turn the sounds off”; “stop the beeps”; “sounds back
+on”.</li>
 <li><strong>Spelling (F7).</strong> Check the spelling of the document.
-Say: "check my spelling"; "run the spell checker"; "are there any
-spelling mistakes".</li>
+Say: “check my spelling”; “run the spell checker”; “are there any
+spelling mistakes”.</li>
 <li><strong>Stop Reading Aloud (Ctrl+Shift+Grave, Shift+R).</strong>
-Stop reading the document aloud. Say: "stop reading to me"; "stop
-reading aloud"; "that is enough reading".</li>
+Stop reading the document aloud. Say: “stop reading to me”; “stop
+reading aloud”; “that is enough reading”.</li>
 <li><strong>Transcriptions on This Computer
 (Ctrl+Shift+PageUp).</strong> Open the durable queue for recording
-transcriptions. Say: "show the transcription queue"; "what recordings
-are being transcribed"; "open transcriptions on this computer".</li>
+transcriptions. Say: “show the transcription queue”; “what recordings
+are being transcribed”; “open transcriptions on this computer”.</li>
 <li><strong>Word Count (Ctrl+Shift+G).</strong> Say how many words the
-document has. Say: "how many words is this"; "how long is this
-document"; "count the words".</li>
+document has. Say: “how many words is this”; “how long is this
+document”; “count the words”.</li>
 <li><strong>Word Summary (Ctrl+Alt+Shift+[).</strong> The full
-statistics: words, sentences, paragraphs and more. Say: "give me the
-word summary"; "how many sentences are there"; "document
-statistics".</li>
+statistics: words, sentences, paragraphs and more. Say: “give me the
+word summary”; “how many sentences are there”; “document
+statistics”.</li>
 </ul>
 <h3 id="quill-view">QUILL: View</h3>
 <ul>
 <li><strong>Check Spelling As I Type (Ctrl+Alt+F7).</strong> Check
-spelling while you type, or stop. Say: "check my spelling as I type";
-"stop checking spelling while I type"; "live spelling on".</li>
+spelling while you type, or stop. Say: “check my spelling as I type”;
+“stop checking spelling while I type”; “live spelling on”.</li>
 <li><strong>Meeting Mode (Ctrl+Shift+Grave, Shift+M).</strong> Stay
-quiet while you are in a meeting. Say: "I'm in a meeting"; "turn meeting
-mode on"; "meeting mode off".</li>
+quiet while you are in a meeting. Say: “I’m in a meeting”; “turn meeting
+mode on”; “meeting mode off”.</li>
 <li><strong>Normal Zoom (Ctrl+0).</strong> Show the text at its normal
-size on screen. Say: "reset the zoom"; "back to normal size"; "normal
-zoom please".</li>
+size on screen. Say: “reset the zoom”; “back to normal size”; “normal
+zoom please”.</li>
 <li><strong>Quiet Mode (Ctrl+Shift+Grave, Shift+Q).</strong> Make QUILL
-say less as you work, or talk as usual again. Say: "talk less"; "be less
-chatty"; "turn quiet mode on".</li>
+say less as you work, or talk as usual again. Say: “talk less”; “be less
+chatty”; “turn quiet mode on”.</li>
 <li><strong>Say Headings As I Move (Ctrl+Alt+F3).</strong> Say each
-heading you move onto, or stop. Say: "tell me the headings as I move";
-"stop announcing headings"; "announce headings".</li>
+heading you move onto, or stop. Say: “tell me the headings as I move”;
+“stop announcing headings”; “announce headings”.</li>
 <li><strong>Word Wrap (Alt+Z).</strong> Wrap long lines to the window,
-or stop wrapping. Say: "turn word wrap on"; "stop wrapping lines"; "wrap
-the long lines".</li>
+or stop wrapping. Say: “turn word wrap on”; “stop wrapping lines”; “wrap
+the long lines”.</li>
 <li><strong>Zoom In (Ctrl+=).</strong> Magnify the view on screen,
-without changing the document. Say: "zoom in"; "make it larger on
-screen"; "magnify the text".</li>
+without changing the document. Say: “zoom in”; “make it larger on
+screen”; “magnify the text”.</li>
 <li><strong>Zoom Out (Ctrl+-).</strong> Make the view on screen smaller,
-without changing the document. Say: "zoom out"; "make it smaller on
-screen"; "less magnified".</li>
+without changing the document. Say: “zoom out”; “make it smaller on
+screen”; “less magnified”.</li>
 </ul>
 <h3 id="quill-only-from-its-menu-or-key">QUILL: only from its menu or
 key</h3>
@@ -466,152 +523,152 @@ key.</p>
 <h3 id="quill-lite-edit">QUILL Lite: Edit</h3>
 <ul>
 <li><strong>Find (Ctrl+F).</strong> Find words in the document. Say:
-"find a word"; "search the document"; "look for something".</li>
+“find a word”; “search the document”; “look for something”.</li>
 <li><strong>Find Next (F3).</strong> Find the next match of what you
-last searched for. Say: "find the next one"; "next match please";
-"search again".</li>
+last searched for. Say: “find the next one”; “next match please”;
+“search again”.</li>
 <li><strong>Redo (Ctrl+Y).</strong> Put back the change you just undid.
-Say: "redo that change"; "put the change back"; "redo what I
-undid".</li>
+Say: “redo that change”; “put the change back”; “redo what I
+undid”.</li>
 <li><strong>Say Selection (Ctrl+Shift+Y).</strong> Read out what is
-selected. Say: "what have I selected"; "read me the selected text"; "say
-the selection".</li>
+selected. Say: “what have I selected”; “read me the selected text”; “say
+the selection”.</li>
 <li><strong>Undo (Ctrl+Z).</strong> Take back the last change. Say:
-"undo the last change"; "oops take that back"; "revert my last
-edit".</li>
+“undo the last change”; “oops take that back”; “revert my last
+edit”.</li>
 </ul>
 <h3 id="quill-lite-file">QUILL Lite: File</h3>
 <ul>
 <li><strong>Close Document (Ctrl+W).</strong> Close this document. It
-asks before it does it. Say: "close this document"; "I'm done with this
-file"; "close it".</li>
+asks before it does it. Say: “close this document”; “I’m done with this
+file”; “close it”.</li>
 <li><strong>New Document (Ctrl+N).</strong> Start a new blank document.
-Say: "start a new document"; "give me a blank page"; "new file
-please".</li>
+Say: “start a new document”; “give me a blank page”; “new file
+please”.</li>
 <li><strong>Open (Ctrl+O).</strong> Open a document from a folder. Say:
-"open a document"; "open a file from my folders"; "load a file".</li>
-<li><strong>Print (Ctrl+P).</strong> Print this document. Say: "print
-this"; "print the document"; "send it to the printer".</li>
+“open a document”; “open a file from my folders”; “load a file”.</li>
+<li><strong>Print (Ctrl+P).</strong> Print this document. Say: “print
+this”; “print the document”; “send it to the printer”.</li>
 <li><strong>Recent Documents (Alt+Shift+0).</strong> Open a document you
-had open recently. Say: "open my last document"; "show my recent files";
-"what was I working on".</li>
-<li><strong>Save (Ctrl+S).</strong> Save this document. Say: "save
-this"; "save my document"; "keep my changes".</li>
+had open recently. Say: “open my last document”; “show my recent files”;
+“what was I working on”.</li>
+<li><strong>Save (Ctrl+S).</strong> Save this document. Say: “save
+this”; “save my document”; “keep my changes”.</li>
 <li><strong>Save As (Ctrl+Shift+S).</strong> Save a copy of this
-document under a new name or in another place. Say: "save this under a
-new name"; "save a copy"; "save it somewhere else".</li>
+document under a new name or in another place. Say: “save this under a
+new name”; “save a copy”; “save it somewhere else”.</li>
 </ul>
 <h3 id="quill-lite-format">QUILL Lite: Format</h3>
 <ul>
 <li><strong>Bigger Text (Ctrl+Shift+.).</strong> Make the selected
-text's font bigger in the document itself. Say: "make the text bigger";
-"bigger font"; "increase the font size".</li>
+text’s font bigger in the document itself. Say: “make the text bigger”;
+“bigger font”; “increase the font size”.</li>
 <li><strong>Bold (Ctrl+B).</strong> Make the selected text bold (rich
-documents only). Say: "make this bold"; "bold the selection"; "put it in
-bold".</li>
+documents only). Say: “make this bold”; “bold the selection”; “put it in
+bold”.</li>
 <li><strong>Italic (Ctrl+I).</strong> Make the selected text italic
-(rich documents only). Say: "make this italic"; "put it in italics";
-"italicise the selection".</li>
+(rich documents only). Say: “make this italic”; “put it in italics”;
+“italicise the selection”.</li>
 <li><strong>Lower Case (Ctrl+Shift+K).</strong> Change the selection to
-small letters. Say: "make this lower case"; "no capitals in this bit";
-"change it to small letters".</li>
+small letters. Say: “make this lower case”; “no capitals in this bit”;
+“change it to small letters”.</li>
 <li><strong>Sentence Case (Ctrl+Alt+Shift+U).</strong> Capitalise only
-the first word of each sentence. Say: "make this sentence case"; "fix
-the capitals like a sentence"; "sentence case please".</li>
+the first word of each sentence. Say: “make this sentence case”; “fix
+the capitals like a sentence”; “sentence case please”.</li>
 <li><strong>Smaller Text (Ctrl+Shift+,).</strong> Make the selected
-text's font smaller in the document itself. Say: "make the text
-smaller"; "smaller font"; "decrease the font size".</li>
+text’s font smaller in the document itself. Say: “make the text
+smaller”; “smaller font”; “decrease the font size”.</li>
 <li><strong>Title Case (Ctrl+Shift+T).</strong> Capitalise each main
-word of the selection. Say: "make this title case"; "capitalise each
-word"; "turn it into a title".</li>
+word of the selection. Say: “make this title case”; “capitalise each
+word”; “turn it into a title”.</li>
 <li><strong>Upper Case (Ctrl+Shift+U).</strong> Change the selection to
-capital letters. Say: "make this all capitals"; "change it to upper
-case"; "shout this part".</li>
+capital letters. Say: “make this all capitals”; “change it to upper
+case”; “shout this part”.</li>
 </ul>
 <h3 id="quill-lite-help">QUILL Lite: Help</h3>
 <ul>
 <li><strong>Command Palette (Ctrl+Shift+P).</strong> Show every command,
-to search them. Say: "show me every command"; "open the command
-palette"; "list all the commands".</li>
+to search them. Say: “show me every command”; “open the command
+palette”; “list all the commands”.</li>
 <li><strong>What Can I Say Here (Ctrl+Alt+Shift+F1).</strong> List what
-you can say or do in this window. Say: "what can I do in this window";
-"list what I can say here"; "what are my options".</li>
+you can say or do in this window. Say: “what can I do in this window”;
+“list what I can say here”; “what are my options”.</li>
 </ul>
 <h3 id="quill-lite-navigate">QUILL Lite: Navigate</h3>
 <ul>
 <li><strong>Clear Bookmarks (Ctrl+Alt+B).</strong> Remove every bookmark
-in this document. It asks before it does it. Say: "clear all my
-bookmarks"; "remove every bookmark"; "get rid of the bookmarks".</li>
+in this document. It asks before it does it. Say: “clear all my
+bookmarks”; “remove every bookmark”; “get rid of the bookmarks”.</li>
 <li><strong>Go to Anything (Ctrl+Alt+Shift+A).</strong> Move to a
-heading, bookmark or line by name. Say: "go to anything"; "jump to a
-heading by name"; "take me somewhere".</li>
+heading, bookmark or line by name. Say: “go to anything”; “jump to a
+heading by name”; “take me somewhere”.</li>
 <li><strong>Go to Line (Ctrl+G).</strong> Move to a line by its number.
-Say: "go to line 120"; "jump to line 5"; "take me to line 40".</li>
+Say: “go to line 120”; “jump to line 5”; “take me to line 40”.</li>
 <li><strong>Headings List (Ctrl+Alt+L).</strong> Show the headings, to
-move to one. Say: "show me the headings"; "list the headings"; "open the
-outline".</li>
+move to one. Say: “show me the headings”; “list the headings”; “open the
+outline”.</li>
 <li><strong>Next Bookmark (F2).</strong> Move to the next bookmark. Say:
-"go to the next bookmark"; "jump to my next bookmark"; "next bookmark
-please".</li>
+“go to the next bookmark”; “jump to my next bookmark”; “next bookmark
+please”.</li>
 <li><strong>Next Heading (Ctrl+Alt+H).</strong> Move to the next
-heading. Say: "go to the next heading"; "jump to the next section";
-"next heading please".</li>
+heading. Say: “go to the next heading”; “jump to the next section”;
+“next heading please”.</li>
 <li><strong>Parameter Hints.</strong> Say which argument of the call at
-the cursor you are on, and its signature. Say: "which parameter am I
-on"; "what arguments does this take"; "say the signature".</li>
+the cursor you are on, and its signature. Say: “which parameter am I
+on”; “what arguments does this take”; “say the signature”.</li>
 <li><strong>Previous Heading (Ctrl+Alt+Shift+H).</strong> Move to the
-previous heading. Say: "go back a heading"; "jump to the previous
-section"; "previous heading please".</li>
+previous heading. Say: “go back a heading”; “jump to the previous
+section”; “previous heading please”.</li>
 <li><strong>Say Time and Date (Alt+Shift+Space).</strong> Say the time
-and the date. Say: "what time is it"; "what is today's date"; "tell me
-the time".</li>
+and the date. Say: “what time is it”; “what is today’s date”; “tell me
+the time”.</li>
 <li><strong>Set Bookmark (Ctrl+Shift+B).</strong> Bookmark this spot.
-Say: "bookmark this spot"; "put a bookmark here"; "remember this
-place".</li>
+Say: “bookmark this spot”; “put a bookmark here”; “remember this
+place”.</li>
 </ul>
 <h3 id="quill-lite-tools">QUILL Lite: Tools</h3>
 <ul>
 <li><strong>Next Misspelling (Ctrl+F7).</strong> Move to the next
-misspelled word. Say: "go to the next spelling mistake"; "find the next
-typo"; "next misspelled word".</li>
-<li><strong>Sounds On or Off (Alt+Shift+M).</strong> Turn QUILL's sounds
-on or off. Say: "turn the sounds off"; "stop the beeps"; "sounds back
-on".</li>
+misspelled word. Say: “go to the next spelling mistake”; “find the next
+typo”; “next misspelled word”.</li>
+<li><strong>Sounds On or Off (Alt+Shift+M).</strong> Turn QUILL’s sounds
+on or off. Say: “turn the sounds off”; “stop the beeps”; “sounds back
+on”.</li>
 <li><strong>Spelling (F7).</strong> Check the spelling of the document.
-Say: "check my spelling"; "run the spell checker"; "are there any
-spelling mistakes".</li>
+Say: “check my spelling”; “run the spell checker”; “are there any
+spelling mistakes”.</li>
 <li><strong>Transcriptions on This Computer
 (Ctrl+Shift+PageUp).</strong> Open the durable queue for recording
-transcriptions. Say: "show the transcription queue"; "what recordings
-are being transcribed"; "open transcriptions on this computer".</li>
+transcriptions. Say: “show the transcription queue”; “what recordings
+are being transcribed”; “open transcriptions on this computer”.</li>
 <li><strong>Word Count (Ctrl+Shift+G).</strong> Say how many words the
-document has. Say: "how many words is this"; "how long is this
-document"; "count the words".</li>
+document has. Say: “how many words is this”; “how long is this
+document”; “count the words”.</li>
 <li><strong>Word Summary (Ctrl+Alt+Shift+[).</strong> The full
-statistics: words, sentences, paragraphs and more. Say: "give me the
-word summary"; "how many sentences are there"; "document
-statistics".</li>
+statistics: words, sentences, paragraphs and more. Say: “give me the
+word summary”; “how many sentences are there”; “document
+statistics”.</li>
 </ul>
 <h3 id="quill-lite-view">QUILL Lite: View</h3>
 <ul>
 <li><strong>Check Spelling As I Type (Ctrl+Alt+F7).</strong> Check
-spelling while you type, or stop. Say: "check my spelling as I type";
-"stop checking spelling while I type"; "live spelling on".</li>
+spelling while you type, or stop. Say: “check my spelling as I type”;
+“stop checking spelling while I type”; “live spelling on”.</li>
 <li><strong>Normal Zoom (Ctrl+0).</strong> Show the text at its normal
-size on screen. Say: "reset the zoom"; "back to normal size"; "normal
-zoom please".</li>
+size on screen. Say: “reset the zoom”; “back to normal size”; “normal
+zoom please”.</li>
 <li><strong>Say Headings As I Move (Ctrl+Alt+F3).</strong> Say each
-heading you move onto, or stop. Say: "tell me the headings as I move";
-"stop announcing headings"; "announce headings".</li>
+heading you move onto, or stop. Say: “tell me the headings as I move”;
+“stop announcing headings”; “announce headings”.</li>
 <li><strong>Word Wrap (Alt+Z).</strong> Wrap long lines to the window,
-or stop wrapping. Say: "turn word wrap on"; "stop wrapping lines"; "wrap
-the long lines".</li>
+or stop wrapping. Say: “turn word wrap on”; “stop wrapping lines”; “wrap
+the long lines”.</li>
 <li><strong>Zoom In (Ctrl+=).</strong> Magnify the view on screen,
-without changing the document. Say: "zoom in"; "make it larger on
-screen"; "magnify the text".</li>
+without changing the document. Say: “zoom in”; “make it larger on
+screen”; “magnify the text”.</li>
 <li><strong>Zoom Out (Ctrl+-).</strong> Make the view on screen smaller,
-without changing the document. Say: "zoom out"; "make it smaller on
-screen"; "less magnified".</li>
+without changing the document. Say: “zoom out”; “make it smaller on
+screen”; “less magnified”.</li>
 </ul>
 <h3 id="quill-lite-only-from-its-menu-or-key">QUILL Lite: only from its
 menu or key</h3>
@@ -648,119 +705,119 @@ key.</p>
 <h3 id="quill-radio-edit">Quill Radio: Edit</h3>
 <ul>
 <li><strong>Undo (Ctrl+Z).</strong> Undo the last thing you did. Say:
-"undo the last thing"; "put it back how it was"; "take that back".</li>
+“undo the last thing”; “put it back how it was”; “take that back”.</li>
 </ul>
 <h3 id="quill-radio-favourites">Quill Radio: Favourites</h3>
 <ul>
 <li><strong>Favourite This Station (Ctrl+Shift+F).</strong> Save the
-station on air to your favourites list, or take it off. Say: "add this
-station to my favourites"; "make this a favourite"; "take this off my
-favourites".</li>
+station on air to your favourites list, or take it off. Say: “add this
+station to my favourites”; “make this a favourite”; “take this off my
+favourites”.</li>
 <li><strong>Play a Favourite (Alt+Shift+F).</strong> Play one of your
-favourite stations, by number or by name. Say: "play favourite 3"; "play
-my first favourite"; "put on a favourite station".</li>
+favourite stations, by number or by name. Say: “play favourite 3”; “play
+my first favourite”; “put on a favourite station”.</li>
 <li><strong>Play a Random Favourite (Alt+Shift+R).</strong> Play a
-random one of your favourite stations. Say: "play a random favourite";
-"pick one of my favourites for me"; "shuffle my favourites".</li>
+random one of your favourite stations. Say: “play a random favourite”;
+“pick one of my favourites for me”; “shuffle my favourites”.</li>
 </ul>
 <h3 id="quill-radio-playback">Quill Radio: Playback</h3>
 <ul>
 <li><strong>Fast Forward (Ctrl+Shift+Right).</strong> Go forward in what
-is playing. Say: "skip ahead 30 seconds"; "go forward a bit"; "fast
-forward".</li>
-<li><strong>Faster (Ctrl+Shift+Up).</strong> Play faster. Say: "play it
-faster"; "speed it up a bit"; "a lot faster".</li>
+is playing. Say: “skip ahead 30 seconds”; “go forward a bit”; “fast
+forward”.</li>
+<li><strong>Faster (Ctrl+Shift+Up).</strong> Play faster. Say: “play it
+faster”; “speed it up a bit”; “a lot faster”.</li>
 <li><strong>Jump to Live (Ctrl+Shift+L).</strong> Go back to the live
-broadcast. Say: "go back to live"; "jump to the live broadcast"; "catch
-up to live".</li>
+broadcast. Say: “go back to live”; “jump to the live broadcast”; “catch
+up to live”.</li>
 <li><strong>Normal Speed (Ctrl+Shift+0).</strong> Play at normal speed
-again. Say: "back to normal speed"; "reset the speed"; "play at normal
-speed".</li>
-<li><strong>Play a Random Station (Ctrl+Shift+O).</strong> Play a random
+again. Say: “back to normal speed”; “reset the speed”; “play at normal
+speed”.</li>
+<li><strong>Play a Random Station (Alt+Shift+O).</strong> Play a random
 station from the list in front of you, or from your favourites. Say:
-"play a random station"; "surprise me with a station"; "put on something
-random".</li>
+“play a random station”; “surprise me with a station”; “put on something
+random”.</li>
 <li><strong>Play or Pause (Ctrl+P).</strong> Start the radio, or pause
-it. Say: "play the radio"; "pause it"; "carry on playing".</li>
+it. Say: “play the radio”; “pause it”; “carry on playing”.</li>
 <li><strong>Play the Last Station (Ctrl+L).</strong> Play the station
-you listened to last. Say: "play the last station"; "go back to the
-station I had on"; "play what I was listening to".</li>
+you listened to last. Say: “play the last station”; “go back to the
+station I had on”; “play what I was listening to”.</li>
 <li><strong>Rewind (Ctrl+Shift+Left).</strong> Go back in what is
-playing. Say: "skip back 30 seconds"; "go back a bit"; "rewind".</li>
-<li><strong>Slower (Ctrl+Shift+Down).</strong> Play slower. Say: "play
-it slower"; "slow it down a bit"; "a lot slower".</li>
-<li><strong>Stop (Ctrl+.).</strong> Stop the radio. Say: "stop the
-radio"; "turn the radio off"; "stop playing".</li>
+playing. Say: “skip back 30 seconds”; “go back a bit”; “rewind”.</li>
+<li><strong>Slower (Ctrl+Shift+Down).</strong> Play slower. Say: “play
+it slower”; “slow it down a bit”; “a lot slower”.</li>
+<li><strong>Stop (Ctrl+.).</strong> Stop the radio. Say: “stop the
+radio”; “turn the radio off”; “stop playing”.</li>
 <li><strong>Where Is the Sound? (Alt+Shift+A).</strong> Say what is
-playing or recording, and which sound card it is on. Say: "where is the
-sound going"; "which speakers is it playing on"; "why can't I hear the
-radio".</li>
+playing or recording, and which sound card it is on. Say: “where is the
+sound going”; “which speakers is it playing on”; “why can’t I hear the
+radio”.</li>
 </ul>
 <h3 id="quill-radio-recording">Quill Radio: Recording</h3>
 <ul>
 <li><strong>Record a Station (Ctrl+Alt+R).</strong> Set up a recording
 of a station you pick from a list. It asks before it does it. Say:
-"record a station"; "record the jazz station"; "set up a
-recording".</li>
+“record a station”; “record the jazz station”; “set up a
+recording”.</li>
 <li><strong>Record or Stop Recording (Ctrl+R).</strong> Record what is
 playing now, or stop recording it. It asks before it does it. Say:
-"record this"; "start recording"; "stop the recording".</li>
+“record this”; “start recording”; “stop the recording”.</li>
 <li><strong>Recordings (Ctrl+Shift+R).</strong> Show your recordings.
-Say: "show my recordings"; "open the recordings"; "where are my
-recordings".</li>
+Say: “show my recordings”; “open the recordings”; “where are my
+recordings”.</li>
 <li><strong>Stop Every Recording (Ctrl+Alt+X).</strong> Stop every
-recording that is running. It asks before it does it. Say: "stop all the
-recordings"; "stop every recording"; "end all recordings".</li>
+recording that is running. It asks before it does it. Say: “stop all the
+recordings”; “stop every recording”; “end all recordings”.</li>
 </ul>
 <h3 id="quill-radio-song">Quill Radio: Song</h3>
 <ul>
 <li><strong>Identify Song (Ctrl+K).</strong> Find out what song this is.
-Say: "what song is this"; "identify this song"; "who sings this".</li>
+Say: “what song is this”; “identify this song”; “who sings this”.</li>
 <li><strong>Lyrics (Ctrl+Alt+B).</strong> Show the words of the song
-playing. Say: "show me the lyrics"; "what are the words to this";
-"lyrics please".</li>
-<li><strong>Say Song Titles (Ctrl+Alt+T).</strong> Say each song's title
-when it starts, or stop. Say: "tell me each song title"; "stop
-announcing the songs"; "announce titles".</li>
+playing. Say: “show me the lyrics”; “what are the words to this”;
+“lyrics please”.</li>
+<li><strong>Say Song Titles (Ctrl+Alt+T).</strong> Say each song’s title
+when it starts, or stop. Say: “tell me each song title”; “stop
+announcing the songs”; “announce titles”.</li>
 <li><strong>Song History (Ctrl+Shift+H).</strong> List the songs that
-played earlier. Say: "what played earlier"; "show the song history";
-"what was the last song".</li>
-<li><strong>What's Playing (Ctrl+T).</strong> Say the song and station
-playing right now. Say: "what's playing"; "what station is this"; "tell
-me what is on".</li>
+played earlier. Say: “what played earlier”; “show the song history”;
+“what was the last song”.</li>
+<li><strong>What’s Playing (Ctrl+T).</strong> Say the song and station
+playing right now. Say: “what’s playing”; “what station is this”; “tell
+me what is on”.</li>
 </ul>
 <h3 id="quill-radio-stations">Quill Radio: Stations</h3>
 <ul>
 <li><strong>Browse Stations (Ctrl+B).</strong> Look through the stations
-to find one. Say: "browse the stations"; "find me a station"; "show me
-the stations".</li>
+to find one. Say: “browse the stations”; “find me a station”; “show me
+the stations”.</li>
 <li><strong>Find Streams on a Website (Ctrl+Alt+S).</strong> Find the
-radio streams on a web page. Say: "find the streams on a website"; "get
-a station from a web page"; "look for streams on a site".</li>
+radio streams on a web page. Say: “find the streams on a website”; “get
+a station from a web page”; “look for streams on a site”.</li>
 <li><strong>On Now (Ctrl+Alt+H).</strong> Show the programme schedule:
-the shows on the stations now and later. Say: "what's on right now";
-"show what is on now"; "what programmes are on".</li>
+the shows on the stations now and later. Say: “what’s on right now”;
+“show what is on now”; “what programmes are on”.</li>
 </ul>
 <h3 id="quill-radio-timers">Quill Radio: Timers</h3>
 <ul>
 <li><strong>Sleep Timer (Ctrl+Shift+Z).</strong> Stop the radio after a
-set time, such as in half an hour. Say: "sleep in 20 minutes"; "stop
-playing in an hour"; "set a sleep timer".</li>
+set time, such as in half an hour. Say: “sleep in 20 minutes”; “stop
+playing in an hour”; “set a sleep timer”.</li>
 <li><strong>Wake Timer (Ctrl+Alt+Z).</strong> Start the radio at a time
-you choose. Say: "wake me at 7"; "set a wake timer"; "start the radio in
-the morning".</li>
+you choose. Say: “wake me at 7”; “set a wake timer”; “start the radio in
+the morning”.</li>
 </ul>
 <h3 id="quill-radio-volume">Quill Radio: Volume</h3>
 <ul>
 <li><strong>Mute (Ctrl+M).</strong> Mute the radio, or unmute it. Say:
-"mute the radio"; "unmute it"; "silence it for a moment".</li>
+“mute the radio”; “unmute it”; “silence it for a moment”.</li>
 <li><strong>Volume Boost (Ctrl+Shift+B).</strong> Make a quiet station
-louder than full volume allows, or stop boosting. Say: "boost this quiet
-station"; "turn the boost on"; "stop boosting the volume".</li>
+louder than full volume allows, or stop boosting. Say: “boost this quiet
+station”; “turn the boost on”; “stop boosting the volume”.</li>
 <li><strong>Volume Down (Ctrl+Down).</strong> Make the radio quieter.
-Say: "turn it down a bit"; "much quieter"; "it's too loud".</li>
+Say: “turn it down a bit”; “much quieter”; “it’s too loud”.</li>
 <li><strong>Volume Up (Ctrl+Up).</strong> Make the radio louder. Say:
-"turn it up a bit"; "much louder"; "I can't hear it".</li>
+“turn it up a bit”; “much louder”; “I can’t hear it”.</li>
 </ul>
 <h3 id="quill-radio-only-from-its-menu-or-key">Quill Radio: only from
 its menu or key</h3>
@@ -782,142 +839,143 @@ key.</p>
 <h3 id="the-github-workbench-account">The GitHub Workbench: Account</h3>
 <ul>
 <li><strong>Change History (Ctrl+Shift+H).</strong> See every change I
-made from the Workbench. Say: "show change history"; "what did i
-change"; "list my changes".</li>
+made from the Workbench. Say: “show change history”; “what did i
+change”; “list my changes”.</li>
 <li><strong>GitHub API Rate Limit (Ctrl+Shift+L).</strong> Hear how many
-GitHub requests I have left. Say: "how much rate limit is left"; "say
-the rate limit"; "am i near the api limit".</li>
+GitHub requests I have left. Say: “how much rate limit is left”; “say
+the rate limit”; “am i near the api limit”.</li>
 <li><strong>GitHub Permissions (Ctrl+Shift+P).</strong> See what my
-GitHub sign-in may do. Say: "what permissions do i have"; "show my token
-scopes"; "github permissions".</li>
+GitHub sign-in may do. Say: “what permissions do i have”; “show my token
+scopes”; “github permissions”.</li>
 </ul>
 <h3 id="the-github-workbench-file">The GitHub Workbench: File</h3>
 <ul>
 <li><strong>New Here (Ctrl+N).</strong> Make something new where I am,
-such as an issue in Issues; nothing is sent until I press OK. Say: "new
-issue"; "file a bug"; "make something new here".</li>
+such as an issue in Issues; nothing is sent until I press OK. Say: “new
+issue”; “file a bug”; “make something new here”.</li>
 </ul>
 <h3 id="the-github-workbench-go">The GitHub Workbench: Go</h3>
 <ul>
-<li><strong>Actions Runs (Ctrl+Shift+4).</strong> List this repository's
-workflow runs. Say: "show the workflow runs"; "list the actions runs";
-"go to runs".</li>
+<li><strong>Actions Runs (Ctrl+Shift+4).</strong> List this repository’s
+workflow runs. Say: “show the workflow runs”; “list the actions runs”;
+“go to runs”.</li>
 <li><strong>Current Repository (Ctrl+2).</strong> Go to the repository I
-am working in. Say: "go to the repository"; "back to this repository";
-"show the repository".</li>
+am working in. Say: “go to the repository”; “back to this repository”;
+“show the repository”.</li>
 <li><strong>Inbox (Ctrl+1).</strong> See everything waiting on me across
-GitHub. Say: "show my inbox"; "what needs my attention"; "what is
-waiting for me".</li>
-<li><strong>Issues (Ctrl+Shift+1).</strong> List this repository's
-issues. Say: "show the issues"; "list the open issues"; "go to
-issues".</li>
+GitHub. Say: “show my inbox”; “what needs my attention”; “what is
+waiting for me”.</li>
+<li><strong>Issues (Ctrl+Shift+1).</strong> List this repository’s
+issues. Say: “show the issues”; “list the open issues”; “go to
+issues”.</li>
 <li><strong>Projects (Ctrl+6).</strong> List my project boards. Say:
-"show my projects"; "go to projects"; "list my project boards".</li>
+“show my projects”; “go to projects”; “list my project boards”.</li>
 <li><strong>Pull Requests (Ctrl+Shift+2).</strong> List this
-repository's pull requests. Say: "show the pull requests"; "list pull
-requests"; "go to pull requests".</li>
-<li><strong>Search (Ctrl+3).</strong> Search all of GitHub. Say: "search
-github"; "go to search"; "look for something on github".</li>
+repository’s pull requests. Say: “show the pull requests”; “list pull
+requests”; “go to pull requests”.</li>
+<li><strong>Search (Ctrl+3).</strong> Search all of GitHub. Say: “search
+github”; “go to search”; “look for something on github”.</li>
 </ul>
 <h3 id="the-github-workbench-help">The GitHub Workbench: Help</h3>
 <ul>
 <li><strong>Tutorials (Ctrl+F2).</strong> Learn GitHub with a short
-lesson. Say: "open the tutorials"; "show me the lessons"; "teach me
-github".</li>
+lesson. Say: “open the tutorials”; “show me the lessons”; “teach me
+github”.</li>
 </ul>
 <h3 id="the-github-workbench-item">The GitHub Workbench: Item</h3>
 <ul>
 <li><strong>What Failed (Ctrl+Shift+W).</strong> Read why the selected
-run failed. Say: "what failed"; "why did the run fail"; "show me the
-failure".</li>
+run failed. Say: “what failed”; “why did the run fail”; “show me the
+failure”.</li>
 </ul>
 <h3 id="the-github-workbench-tools">The GitHub Workbench: Tools</h3>
 <ul>
 <li><strong>Dry Run (Ctrl+Alt+D).</strong> Practise a change without
-sending it to GitHub. Say: "turn dry run on or off"; "practice without
-sending"; "toggle dry run".</li>
+sending it to GitHub. Say: “turn dry run on or off”; “practice without
+sending”; “toggle dry run”.</li>
 <li><strong>GitHub API Console (Ctrl+Shift+J).</strong> Ask GitHub
-anything it has an API for. Say: "open the api console"; "make an api
-request"; "github api console".</li>
+anything it has an API for. Say: “open the api console”; “make an api
+request”; “github api console”.</li>
 <li><strong>List Speech Templates (Ctrl+Alt+Shift+V).</strong> Choose
-which fields a list row says, and in what order. Say: "edit list speech
-templates"; "change how rows are read"; "set what a row says".</li>
+which fields a list row says, and in what order. Say: “edit list speech
+templates”; “change how rows are read”; “set what a row says”.</li>
 <li><strong>Plain-Language Batch (Ctrl+Shift+S).</strong> Change many
 issues or pull requests by saying it in words, checked before it is
-sent. Say: "plain language batch"; "change many issues in words"; "do a
-batch change by sentence".</li>
+sent. Say: “plain language batch”; “change many issues in words”; “do a
+batch change by sentence”.</li>
 </ul>
 <h3 id="the-github-workbench-view">The GitHub Workbench: View</h3>
 <ul>
 <li><strong>Refresh (F5).</strong> Get the latest from GitHub for this
-list. Say: "refresh"; "reload this list"; "get the latest".</li>
+list. Say: “refresh”; “reload this list”; “get the latest”.</li>
 <li><strong>Say Counts (Alt+4).</strong> Hear how many rows this list
-has. Say: "how many are there"; "say the counts"; "count the rows".</li>
+has. Say: “how many are there”; “say the counts”; “count the rows”.</li>
 <li><strong>Where Am I (Alt+1).</strong> Hear where I am in the
-Workbench. Say: "where am i"; "say where i am"; "what place is
-this".</li>
+Workbench. Say: “where am i”; “say where i am”; “what place is
+this”.</li>
 </ul>
 <h3 id="the-github-workbench-window">The GitHub Workbench: Window</h3>
 <ul>
 <li><strong>Switch to Editor (Ctrl+Shift+E).</strong> Go back to my
-document. Say: "back to the editor"; "switch to my document"; "go to the
-editor".</li>
+document. Say: “back to the editor”; “switch to my document”; “go to the
+editor”.</li>
 </ul>
 <h2 id="the-wordpress-workbench">The WordPress Workbench</h2>
 <p>14 commands can be asked for in a sentence here.</p>
 <h3 id="the-wordpress-workbench-edit">The WordPress Workbench: Edit</h3>
 <ul>
 <li><strong>Change History (Ctrl+Shift+H).</strong> See every change I
-made from the Workbench. Say: "show change history"; "what did i
-change"; "list my changes".</li>
+made from the Workbench. Say: “show change history”; “what did i
+change”; “list my changes”.</li>
 </ul>
 <h3 id="the-wordpress-workbench-go">The WordPress Workbench: Go</h3>
 <ul>
-<li><strong>Comments (Ctrl+Shift+4).</strong> List this site's comments.
-Say: "show the comments"; "list comments"; "go to comments".</li>
+<li><strong>Comments (Ctrl+Shift+4).</strong> List this site’s comments.
+Say: “show the comments”; “list comments”; “go to comments”.</li>
 <li><strong>Current Site (Ctrl+2).</strong> Go to the site I am working
-on. Say: "go to the site"; "back to this site"; "show the site".</li>
-<li><strong>Media (Ctrl+Shift+3).</strong> List this site's pictures and
-files. Say: "show the media"; "list the pictures"; "go to media".</li>
+on. Say: “go to the site”; “back to this site”; “show the site”.</li>
+<li><strong>Media (Ctrl+Shift+3).</strong> List this site’s pictures and
+files. Say: “show the media”; “list the pictures”; “go to media”.</li>
 <li><strong>Needs My Attention (Ctrl+1).</strong> See what waits on
-every connected site. Say: "what needs my attention"; "show what is
-waiting"; "go to needs my attention".</li>
-<li><strong>Pages (Ctrl+Shift+2).</strong> List this site's pages. Say:
-"show the pages"; "list pages"; "go to pages".</li>
-<li><strong>Posts (Ctrl+Shift+1).</strong> List this site's posts. Say:
-"show the posts"; "list posts"; "go to posts".</li>
+every connected site. Say: “what needs my attention”; “show what is
+waiting”; “go to needs my attention”.</li>
+<li><strong>Pages (Ctrl+Shift+2).</strong> List this site’s pages. Say:
+“show the pages”; “list pages”; “go to pages”.</li>
+<li><strong>Posts (Ctrl+Shift+1).</strong> List this site’s posts. Say:
+“show the posts”; “list posts”; “go to posts”.</li>
 <li><strong>Site Health (Ctrl+Shift+9).</strong> See what is wrong with
-this site. Say: "show site health"; "is the site healthy"; "go to site
-health".</li>
+this site. Say: “show site health”; “is the site healthy”; “go to site
+health”.</li>
 </ul>
 <h3 id="the-wordpress-workbench-tools">The WordPress Workbench:
 Tools</h3>
 <ul>
 <li><strong>List Speech Templates (Ctrl+Alt+Shift+V).</strong> Choose
-which fields a list row says, and in what order. Say: "edit list speech
-templates"; "change how rows are read"; "set what a row says".</li>
+which fields a list row says, and in what order. Say: “edit list speech
+templates”; “change how rows are read”; “set what a row says”.</li>
 <li><strong>Plain-Language Batch (Ctrl+Alt+B).</strong> Change many
 posts or comments by saying it in words, checked before it is sent. Say:
-"plain language batch"; "change many posts in words"; "do a batch change
-by sentence".</li>
+“plain language batch”; “change many posts in words”; “do a batch change
+by sentence”.</li>
 <li><strong>REST Console (Ctrl+Shift+T).</strong> Ask the site anything
-its REST API answers. Say: "open the rest console"; "make a rest
-request"; "wordpress rest console".</li>
+its REST API answers. Say: “open the rest console”; “make a rest
+request”; “wordpress rest console”.</li>
 </ul>
 <h3 id="the-wordpress-workbench-view">The WordPress Workbench: View</h3>
 <ul>
 <li><strong>Refresh (F5).</strong> Get the latest from the site for this
-list. Say: "refresh"; "reload this list"; "get the latest".</li>
+list. Say: “refresh”; “reload this list”; “get the latest”.</li>
 <li><strong>Where Am I (Alt+1).</strong> Hear where I am in the
-Workbench. Say: "where am i"; "say where i am"; "what place is
-this".</li>
+Workbench. Say: “where am i”; “say where i am”; “what place is
+this”.</li>
 </ul>
 <h3 id="the-wordpress-workbench-window">The WordPress Workbench:
 Window</h3>
 <ul>
 <li><strong>Switch to Editor (Ctrl+Shift+E).</strong> Go back to my
-document. Say: "back to the editor"; "switch to my document"; "go to the
-editor".</li>
+document. Say: “back to the editor”; “switch to my document”; “go to the
+editor”.</li>
 </ul>
+</main>
 </body>
 </html>

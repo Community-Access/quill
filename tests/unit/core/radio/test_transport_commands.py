@@ -671,3 +671,58 @@ def test_one_sentence_describes_the_volume() -> None:
     assert transport_keys.describe_volume(controller) == "Volume off."
     controller.state.muted = True
     assert transport_keys.describe_volume(controller) == "Muted."
+
+
+# A Radio app key that equals a transport key must be the same verb: the
+# transport table is a per-window accelerator table in every window but the
+# main one, so a chord both claim with different verbs does one thing on the
+# main window and another everywhere else. Ctrl+Shift+O was Play Random Station
+# here and Mute there until #3499. A new pair belongs in this table only when
+# both halves really do the same thing.
+_SAME_VERB = {
+    "radio.play_pause": tc.PLAY_PAUSE,
+    "radio.stop": tc.STOP,
+    "radio.volume_up": tc.VOLUME_UP,
+    "radio.volume_down": tc.VOLUME_DOWN,
+    "radio.rewind": tc.SKIP_BACK,
+    "radio.forward": tc.SKIP_FORWARD,
+    "radio.transport.speed_up": tc.SPEED_UP,
+    "radio.transport.speed_down": tc.SPEED_DOWN,
+    "radio.transport.speed_reset": tc.SPEED_RESET,
+    "radio.transport.skip_silence": tc.SKIP_SILENCE,
+    "radio.transport.next_chapter": tc.NEXT_CHAPTER,
+    "radio.transport.previous_chapter": tc.PREVIOUS_CHAPTER,
+    "radio.transport.chapter_list": tc.CHAPTER_LIST,
+    "radio.transport.announce_position": tc.ANNOUNCE_POSITION,
+    "radio.transport.go_to_player": tc.GO_TO_PLAYER,
+}
+
+
+def _canonical(chord: str) -> str:
+    """Compare chords as wx does: modifier order and case do not matter."""
+    parts = chord.split("+")
+    if chord.endswith("++"):
+        parts = [*chord[:-2].split("+"), "+"]
+    *mods, key = parts
+    return "+".join([*sorted(m.lower() for m in mods), key.lower()])
+
+
+def test_no_radio_app_key_shadows_a_transport_key_with_another_verb() -> None:
+    from quill.core.app_keymaps import APP_KEYMAPS
+
+    transport = {_canonical(c.key): c.id for c in tc.COMMANDS if c.key}
+    clashes = []
+    for command_id, chords in APP_KEYMAPS["radio"].items():
+        for chord in [chords] if isinstance(chords, str) else list(chords):
+            verb = transport.get(_canonical(chord))
+            if verb is not None and _SAME_VERB.get(command_id) != verb:
+                clashes.append((command_id, chord, verb))
+    assert clashes == []
+
+
+def test_play_random_station_is_off_the_transport_mute_chord() -> None:
+    from quill.core.app_keymaps import APP_KEYMAPS
+
+    mute = tc.command(tc.MUTE)
+    assert mute is not None
+    assert _canonical(APP_KEYMAPS["radio"]["radio.play_random"]) != _canonical(mute.key)

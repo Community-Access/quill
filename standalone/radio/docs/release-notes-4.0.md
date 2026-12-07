@@ -70,7 +70,7 @@ recording asks first. See "Say or Type a Command".
 
 ### Put something on without choosing
 
-**Ctrl+Shift+O** plays a random station from the list you last searched, or
+**Alt+Shift+O** plays a random station from the list you last searched, or
 from your favorites; **Alt+Shift+R** always picks a favorite. Find Streams keeps
 its last results, so **Reopen Last Results** (**Alt+P**) brings the list back
 after you close it to listen. Paste a Radio Garden station page and it finds the

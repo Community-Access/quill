@@ -36,7 +36,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core import dimmed_reason
-from quill.core.radio import row_actions_youtube, row_reminders, transport_commands
+from quill.core.radio import (
+    row_actions_youtube,
+    row_mnemonics,
+    row_reminders,
+    transport_commands,
+)
 from quill.core.radio.cast_handoff import CAST_HANDOFFS, cast_offered
 from quill.core.radio.row_state import FolderState as FolderState
 
@@ -268,7 +273,7 @@ def playing_actions(*, has_chapters: bool, has_captions: bool) -> list[RowAction
     actions: list[RowAction] = []
     if has_chapters:
         actions.append(RowAction(PLAYING_PREVIOUS_CHAPTER, "P&revious Chapter"))
-        actions.append(RowAction(PLAYING_NEXT_CHAPTER, "&Next Chapter"))
+        actions.append(RowAction(PLAYING_NEXT_CHAPTER, "Ne&xt Chapter"))  # "&N" is Note to Self
         actions.append(RowAction(PLAYING_CHAPTER_LIST, "Chapter &List..."))
     if has_captions:
         actions.append(RowAction(TOGGLE_CAPTIONS, "Captions &On or Off"))
@@ -621,7 +626,7 @@ def actions_for(
         actions.append(RowAction(LINEUP_ADD, "Add to Line&up..."))
         if not getattr(station, "is_recording", False):  # "T&ags": De&tails holds T
             actions.append(RowAction(EDIT_TAGS, "Edit Station T&ags..."))
-        return actions
+        return row_mnemonics.first_claim_wins(actions)
     if resolve_lazily:
         return lazy_leaf_actions(saved=saved)
     if is_folder:
