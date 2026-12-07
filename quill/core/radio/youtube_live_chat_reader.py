@@ -78,10 +78,11 @@ def open_chat(url: str) -> tuple[Iterable[dict[str, object]], Callable[[], None]
         raise LiveChatError(
             "Live chat support is not installed in this copy of Quill Radio."
         ) from error
-    from quill.core.radio.youtube_signin import cookie_options
+    from quill.core.radio.youtube_signin import cookies_file_path
 
-    cookies = cookie_options().get("cookiefile")
-    downloader = ChatDownloader(cookies=str(cookies) if cookies else None)
+    # The path, which this reader only loads; yt-dlp is given the text instead.
+    cookies = cookies_file_path()
+    downloader = ChatDownloader(cookies=cookies or None)
     chat = downloader.get_chat(
         url,
         message_groups=["messages", "superchat"],

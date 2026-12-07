@@ -106,6 +106,7 @@ class LiveStream:
     ) -> None:
         self.settings = settings
         self._password = password
+        _keep_out_of_reports(password)
         self.ffmpeg = ffmpeg
         self.on_event = on_event
         self.archive_path = archive_path
@@ -538,8 +539,24 @@ class LiveStream:
             self.on_air = False
 
 
+def _keep_out_of_reports(password: str) -> None:
+    """Have every log line and diagnostic bundle scrub the stream *password*.
+
+    FFmpeg takes an Icecast password only as an argument: ``-/password file``
+    is refused ("Unrecognized option '/password'", FFmpeg 9.0.2, 2026-12), so
+    while a stream is live it is on the encoder's command line, where other
+    processes can read it. That part of review #2724 is still open. Until
+    then the command is never logged, and the value is registered so that
+    anything which does quote it has it removed.
+    """
+    from quill.stability.redaction import remember_secret
+
+    remember_secret(password)
+
+
 def test_connection(settings: StreamSettings, password: str, ffmpeg: str) -> str:
     """A private two-second test: ``""`` when the server accepted it, else why not."""
+    _keep_out_of_reports(password)
     if settings.kind == "shoutcast":
         stream = LiveStream(
             settings, password, ffmpeg=ffmpeg, sources=[], on_event=lambda *_a: None
@@ -569,7 +586,10 @@ def test_connection(settings: StreamSettings, password: str, ffmpeg: str) -> str
         result = subprocess.run(
             command, capture_output=True, text=True, timeout=30, creationflags=_NO_WINDOW
         )
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except subprocess.TimeoutExpired:
+        # Never str() this one: it quotes the whole command, password included.
+        return "The test could not run: the server did not answer within 30 seconds."
+    except OSError as error:
         return f"The test could not run: {error}"
     if result.returncode == 0:
         return ""
