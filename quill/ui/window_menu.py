@@ -23,6 +23,10 @@ from typing import Any
 from quill.core.menu_text import escape_mnemonic
 from quill.ui.window_manager import WindowRegistry
 
+#: Set on a frame once its traversal and menu-open handlers are bound, naming
+#: the manager that bound them. See :meth:`WindowManager.install`.
+_WIRED_MARK = "_quill_window_manager_wired"
+
 
 class WindowManager:
     """Shared, per-app registry of open windows with numbered wx traversal."""
@@ -311,12 +315,28 @@ class WindowManager:
         window_menu = wx.Menu()
         menu_bar.Append(window_menu, "&Window")
         self._window_menus[self.key_for(frame)] = window_menu
-        self._bind_accelerators(frame)
+        # The table is set every time: a wx accelerator table is replaced, not
+        # added to, so setting it again costs nothing and undoes nothing.
+        frame.SetAcceleratorTable(wx.AcceleratorTable(self.accelerator_entries()))
+        # The handlers are bound once per frame (#3151). QUILL Cast rebuilds its
+        # menu bar on every Advanced Features or Customize Features switch and
+        # Quill Radio on every key rebind; each rebuild calls this again, and
+        # Bind adds a handler rather than replacing one, so after N rebuilds
+        # every menu that opened ran the Window-menu check N times and every
+        # Ctrl+Tab had N handlers queued behind the first. One handler is
+        # enough for any number of rebuilds: it finds the current Window menu
+        # through ``_window_menus``, and the traversal ids never change. The
+        # mark lives on the frame so it ends with the frame; a table keyed by
+        # window id would refuse a later window that was handed the same id.
+        if getattr(frame, _WIRED_MARK, None) is self:
+            return
+        self._bind_traversal(frame)
         # Rebuild the Window menu each time it opens (windows come and go).
         frame.Bind(
             wx.EVT_MENU_OPEN,
             lambda event, f=frame: self._on_menu_open(event, f),
         )
+        setattr(frame, _WIRED_MARK, self)
 
     def accelerator_entries(self) -> list[Any]:
         """Fresh AcceleratorEntry rows for the traversal keys (Ctrl+Tab /
@@ -338,9 +358,8 @@ class WindowManager:
             entries.append(wx.AcceleratorEntry(wx.ACCEL_CTRL, ord("1") + index, int(num_id)))
         return entries
 
-    def _bind_accelerators(self, frame: Any) -> None:
+    def _bind_traversal(self, frame: Any) -> None:
         wx = self._wx
-        frame.SetAcceleratorTable(wx.AcceleratorTable(self.accelerator_entries()))
         nxt, prv = int(self._next_id), int(self._prev_id)
         frame.Bind(wx.EVT_MENU, lambda _e, f=frame: self.activate_next(f), id=nxt)
         frame.Bind(wx.EVT_MENU, lambda _e, f=frame: self.activate_previous(f), id=prv)

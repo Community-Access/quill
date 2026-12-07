@@ -190,9 +190,7 @@ class CastPlaceRoutesMixin:
 
         carry_id = wx.NewIdRef()
         label = self._menu_label  # type: ignore[attr-defined]
-        subs_menu.Append(
-            carry_id, label("Carry My Place Between Mac&hines...", "media.sync_places")
-        )
+        subs_menu.Append(carry_id, label("Carry My Place Between Machines...", "media.sync_places"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_sync_places(), id=carry_id)  # type: ignore[attr-defined]
         self._keep_menu_ids(carry_id)  # type: ignore[attr-defined]
 

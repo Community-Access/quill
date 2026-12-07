@@ -106,7 +106,7 @@ class CastMenuBarMixin(CastScribeMixin):
         # listener asks in their first month, and the only previous answer was to
         # re-subscribe to each one and watch.
         feed_check_id = wx.NewIdRef()
-        self._area_row(subs_menu, "feed_check", feed_check_id, "Feed C&heck...\tCtrl+Shift+C")
+        self._area_row(subs_menu, "feed_check", feed_check_id, "Feed Chec&k...\tCtrl+Shift+C")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_feed_check(), id=feed_check_id)
         self._keep_menu_ids(feed_check_id)
         quick_actions_id = wx.NewIdRef()
@@ -125,7 +125,7 @@ class CastMenuBarMixin(CastScribeMixin):
 
         columns_id = wx.NewIdRef()
         self._advanced_row(
-            subs_menu, "choose_columns", columns_id, "&Choose Columns...\tCtrl+Alt+Shift+C"
+            subs_menu, "choose_columns", columns_id, "Choose Co&lumns...\tCtrl+Alt+Shift+C"
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_list_columns(self), id=columns_id)
         export_data_id, delete_data_id = wx.NewIdRef(), wx.NewIdRef()
@@ -150,13 +150,13 @@ class CastMenuBarMixin(CastScribeMixin):
             subs_menu,
             "backup",
             backup_id,
-            self._menu_label("&Back Up My Podcasts...", "app.backup"),
+            self._menu_label("Back &Up My Podcasts...", "app.backup"),
         )
         self._advanced_row(
             subs_menu,
             "restore",
             restore_id,
-            self._menu_label("Restore fro&m a Backup...", "app.restore"),
+            self._menu_label("Restore from a Backup...", "app.restore"),
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.back_up_cast_data(), id=backup_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.restore_cast_data(), id=restore_id)
@@ -280,7 +280,7 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_statistics(), id=stats_id)
         lineups_id = wx.NewIdRef()
         self._area_row(
-            episode_menu, "lineups", lineups_id, self._menu_label("Line&ups...", "podcasts.lineups")
+            episode_menu, "lineups", lineups_id, self._menu_label("Lineups...", "podcasts.lineups")
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_lineups(), id=lineups_id)
         self._keep_menu_ids(lineups_id)
@@ -433,8 +433,8 @@ class CastMenuBarMixin(CastScribeMixin):
         # pinning, items shown only while the feature is on and Safe Mode is off.
         spotify_connect_id, spotify_browse_id = wx.NewIdRef(), wx.NewIdRef()
         if self.features.is_enabled("future.spotify") and not self._safe_mode:
-            help_menu.Append(spotify_connect_id, "Connect to Spotif&y...\tCtrl+Alt+S")
-            help_menu.Append(spotify_browse_id, "&Browse Spotify Podcasts...\tCtrl+Alt+V")
+            help_menu.Append(spotify_connect_id, "Connect to Spotify...\tCtrl+Alt+S")
+            help_menu.Append(spotify_browse_id, "Browse Spotify Podcasts...\tCtrl+Alt+V")
             self.frame.Bind(
                 wx.EVT_MENU, lambda _e: self.open_spotify_connect(), id=spotify_connect_id
             )
@@ -452,7 +452,10 @@ class CastMenuBarMixin(CastScribeMixin):
         # four shared surfaces over shared files, wired once for both apps.
         from quill.ui.support_menu import wire_support_surfaces
 
-        wire_support_surfaces(self, menu_bar, help_menu, wx)
+        # P and U are Command Palette and User Guide in this menu; the shared
+        # rows that would claim them too (Recent Problems, Repeat Last Result)
+        # go without a letter (#3147).
+        wire_support_surfaces(self, menu_bar, help_menu, wx, reserved_keys="pu")
         ffmpeg_id = wx.NewIdRef()
         self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "G&et FFmpeg...\tCtrl+Alt+Shift+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
@@ -477,7 +480,7 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("prd"), id=prd_id)
         help_menu.AppendSeparator()
         self._advanced_row(
-            help_menu, "unlock_code", redeem_id, "Redeem U&nlock Code...\tCtrl+Alt+Shift+Y"
+            help_menu, "unlock_code", redeem_id, "Redeem Unlock Code...\tCtrl+Alt+Shift+Y"
         )
         help_menu.Append(updates_id, "&Check for Updates...\tCtrl+Alt+U")
         from quill.ui.updates.shell import append_release_channel_item

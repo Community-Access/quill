@@ -272,7 +272,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Choose the folder, choose encrypted or a plain file, name this "
                     "computer, and press Sync Now."
                 ),
-                keys=("Alt+P", "H"),
+                keys=("Ctrl+Alt+F10",),
                 hear="Cast saying how the sync went.",
                 note=(
                     "If you choose encrypted, write the recovery phrase down. Your "
