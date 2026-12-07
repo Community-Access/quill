@@ -273,13 +273,13 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 75 components</li>
-<li>BSD 3-Clause License: 23 components</li>
-<li>Apache License, version 2.0: 18 components</li>
+<li>MIT License: 76 components</li>
+<li>BSD 3-Clause License: 24 components</li>
+<li>Apache License, version 2.0: 20 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
 <li>GNU General Public License, version 3: 7 components</li>
+<li>GNU Lesser General Public License, version 2.1: 6 components</li>
 <li>Python Software Foundation License, version 2: 6 components</li>
-<li>GNU Lesser General Public License, version 2.1: 5 components</li>
 <li>Mozilla Public License, version 2.0: 5 components</li>
 <li>The Unlicense (public domain dedication): 4 components</li>
 <li>BSD 2-Clause License: 3 components</li>
@@ -2395,6 +2395,81 @@ alongside it or by a written offer valid for at least three years. Any
 program that is a derivative work must also be offered under
 GPL-2.0-compatible terms.</li>
 </ul>
+<h3 id="opencv-opencv-python-headless">OpenCV
+(opencv-python-headless)</h3>
+<ul>
+<li><strong>What it is:</strong> Image processing. Part of QUILL Scan’s
+local OCR stack, carried in the shared runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 5.1.0.95</li>
+<li><strong>Licence:</strong> Apache-2.0; the wheel’s bundled libraries
+carry their own permissive licences, listed in the package</li>
+<li><strong>Copyright:</strong> Copyright (c) OpenCV team and
+contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/opencv/opencv-python">https://github.com/opencv/opencv-python</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component.</li>
+</ul>
+<h3 id="openvino">OpenVINO</h3>
+<ul>
+<li><strong>What it is:</strong> Runs OCR models on the processor. Part
+of QUILL Scan’s local OCR stack, carried in the shared runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 2026.3.0</li>
+<li><strong>Licence:</strong> Apache-2.0</li>
+<li><strong>Copyright:</strong> Copyright (c) Intel Corporation</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/openvinotoolkit/openvino">https://github.com/openvinotoolkit/openvino</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component.</li>
+</ul>
+<h3 id="pyclipper">pyclipper</h3>
+<ul>
+<li><strong>What it is:</strong> Polygon clipping for text detection.
+Part of QUILL Scan’s local OCR stack, carried in the shared
+runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 1.4.0</li>
+<li><strong>Licence:</strong> MIT; the wrapped Clipper library is under
+the Boost Software License 1.0</li>
+<li><strong>Copyright:</strong> Copyright (c) Maxime Schoemans, Angus
+Johnson and contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/fonttools/pyclipper">https://github.com/fonttools/pyclipper</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="shapely">Shapely</h3>
+<ul>
+<li><strong>What it is:</strong> Geometry for text detection. Part of
+QUILL Scan’s local OCR stack, carried in the shared runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 2.2.0</li>
+<li><strong>Licence:</strong> BSD-3-Clause; the bundled GEOS library
+(shapely.libs) is LGPL-2.1</li>
+<li><strong>Copyright:</strong> Copyright (c) 2007, Sean C. Gillies and
+contributors; GEOS: Copyright (c) the GEOS contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/shapely/shapely">https://github.com/shapely/shapely</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice, the conditions and the disclaimer in the documentation that
+ships with the binary. Do not use the authors’ names to promote the
+product without permission. Ship the licence text. Keep the library a
+separate, replaceable file (all are shipped as separate DLLs or
+modules). Offer the library’s source, or point to the exact upstream
+source of the version we ship.</li>
+</ul>
 <h2 id="audio-and-video">Audio and video</h2>
 <p>Separate programs and engines for playing, recording and converting
 media.</p>
@@ -3957,7 +4032,7 @@ app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx,
 ptts (Phonon text-to-speech runtime), Phonon 31m English model and
 voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk
 speech recognition (with Kaldi), typescript-language-server, TypeScript
-(tsserver).</p>
+(tsserver), OpenCV (opencv-python-headless), OpenVINO.</p>
 <p>What it asks of us: Ship the licence text and keep copyright notices.
 Pass on any NOTICE file the component carries. Say so if we changed the
 component.</p>
@@ -4223,7 +4298,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre
 httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil,
 pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil,
 python-soundfile (with libsndfile), python-zstandard, websockets,
-Werkzeug.</p>
+Werkzeug, Shapely.</p>
 <p>What it asks of us: Keep the copyright notice, the conditions and the
 disclaimer in the documentation that ships with the binary. Do not use
 the authors’ names to promote the product without permission.</p>
@@ -5800,7 +5875,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</code></pre>
 <h3 id="gnu-lesser-general-public-license-version-21">GNU Lesser General
 Public License, version 2.1</h3>
 <p>Used by: Prism (prismatoid), PyEnchant, python-soundfile (with
-libsndfile), pywin32, liblouis (QUILL Braille Pack).</p>
+libsndfile), pywin32, liblouis (QUILL Braille Pack), Shapely.</p>
 <p>What it asks of us: Ship the licence text. Keep the library a
 separate, replaceable file (all are shipped as separate DLLs or
 modules). Offer the library’s source, or point to the exact upstream
@@ -6508,7 +6583,7 @@ signal sounds (the VS Code Signals sound pack), Weather alert sound
 (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest,
 ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS,
 JSON and Markdown language servers (vscode-langservers-extracted),
-Pyright, Prettier, GitHub REST API description.</p>
+Pyright, Prettier, GitHub REST API description, pyclipper.</p>
 <p>What it asks of us: Keep the copyright notice and the permission
 notice with every copy.</p>
 <pre class="text"><code>MIT License
