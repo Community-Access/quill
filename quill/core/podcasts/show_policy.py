@@ -35,6 +35,7 @@ from quill.core.podcasts import settings_catalog
 from quill.core.podcasts.models import PodcastShow
 from quill.core.podcasts.models_episode import PodcastEpisode
 from quill.core.podcasts.models_queue import coerce_int
+from quill.core.podcasts.published_date import parse_published, published_key
 from quill.core.podcasts.settings_defs_show import (
     BACKFILL_ALL,
     BACKFILL_MONTHS,
@@ -101,7 +102,7 @@ def backfill_episodes(
     count = coerce_int(setting(library, show, "backfill_count"), 0)
     if mode == BACKFILL_ALL:
         return list(episodes)
-    ordered = sorted(episodes, key=lambda e: (e.published, e.title), reverse=True)
+    ordered = sorted(episodes, key=lambda e: (published_key(e.published), e.title), reverse=True)
     if mode == BACKFILL_NEWEST:
         return ordered[: max(0, count)]
     if mode == BACKFILL_MONTHS:
@@ -121,9 +122,7 @@ def _months_ago(months: int) -> datetime | None:
 
 
 def _moment(published: str) -> datetime:
-    from quill.core.podcasts.row_speech import _parse  # noqa: PLC2701 - one parser, not two
-
-    parsed = _parse(published)
+    parsed = parse_published(published)
     return parsed or datetime.min.replace(tzinfo=UTC)
 
 
@@ -303,7 +302,7 @@ def queue_candidates(
     if order != QUEUE_ORDER_OLDEST:
         return arrived
     unplayed = [episode for episode in show.episodes if not episode.played]
-    unplayed.sort(key=lambda e: (e.published, e.title))
+    unplayed.sort(key=lambda e: (published_key(e.published), e.title))
     return unplayed[:1]
 
 
@@ -378,7 +377,7 @@ def visible_episodes(
     limit = catalog_view_limit(library, show)
     if limit <= 0 or len(episodes) <= limit:
         return list(episodes)
-    ordered = sorted(episodes, key=lambda e: (e.published, e.title), reverse=True)
+    ordered = sorted(episodes, key=lambda e: (published_key(e.published), e.title), reverse=True)
     return ordered[:limit]
 
 

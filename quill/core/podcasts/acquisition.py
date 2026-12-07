@@ -22,15 +22,15 @@ from __future__ import annotations
 import heapq
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 
 def _newest(episodes: list[PodcastEpisode], count: int) -> list[PodcastEpisode]:
     """The *count* newest episodes (``count < 0`` = all of them), newest first.
 
-    ``published`` is the feed's own ISO-ish string; ordering it as text is
-    right for ISO 8601 and harmless for anything else, since a feed with
-    unsortable dates has no better ordering to offer anyway.
+    ``published`` is the feed's own string, RFC 2822 or ISO 8601, read as a
+    date (#3224): ordered as text, RSS dates sorted by weekday name.
 
     ``nlargest`` rather than a full sort for the usual "newest three" case:
     this runs for every show on every refresh, and over a very large library
@@ -40,7 +40,7 @@ def _newest(episodes: list[PodcastEpisode], count: int) -> list[PodcastEpisode]:
     recent ones was one of the memory spikes that made large OPML imports
     unusable there.)
     """
-    key = lambda episode: (episode.published, episode.title)  # noqa: E731
+    key = lambda episode: (published_key(episode.published), episode.title)  # noqa: E731
     if count < 0 or count >= len(episodes):
         return sorted(episodes, key=key, reverse=True)
     return heapq.nlargest(count, episodes, key=key)

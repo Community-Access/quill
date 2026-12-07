@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
-from email.utils import parsedate_to_datetime
-from functools import lru_cache
 from heapq import nlargest, nsmallest
 from typing import TYPE_CHECKING, Any
 
@@ -46,16 +44,11 @@ class _DescendingKey:
         return bool(other.value < self.value)
 
 
-@lru_cache(maxsize=16_384)
 def _parse_published(published: str) -> float:
-    """Best-effort RFC 2822 (typical RSS pubDate) parse to a sortable epoch
-    timestamp; unparseable or empty dates sort as the oldest possible."""
-    if not published:
-        return 0.0
-    try:
-        return parsedate_to_datetime(published).timestamp()
-    except (TypeError, ValueError):
-        return 0.0
+    """A sortable timestamp: RFC 2822 and ISO 8601 alike (#3859); unreadable is oldest."""
+    from quill.core.podcasts.published_date import published_key
+
+    return published_key(published)
 
 
 def _episode_sort_key(mode: str) -> tuple[Callable[[PodcastEpisode], Any], bool]:

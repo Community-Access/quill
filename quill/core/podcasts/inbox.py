@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastFolder, PodcastShow
 from quill.core.podcasts.models_filters import SCOPE_INBOX
+from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary, new_id
 
 
@@ -365,7 +366,7 @@ def trim_inbox(
             if assigned == TRIMMED_MARKER:
                 continue  # already out
             candidates.append(episode)
-        candidates.sort(key=lambda e: (e.published, e.title), reverse=True)
+        candidates.sort(key=lambda e: (published_key(e.published), e.title), reverse=True)
         cutoff = moment - timedelta(hours=age_hours) if age_hours > 0 else None
         for index, episode in enumerate(candidates):
             too_many = max_episodes > 0 and index >= max_episodes
