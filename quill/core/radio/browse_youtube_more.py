@@ -40,6 +40,7 @@ from quill.core.radio.youtube_search import (
     parse_results,
     to_node,
 )
+from quill.core.radio.youtube_urls import is_youtube_host_url
 
 #: One page of a feed or a live tab.
 PAGE_SIZE = 50
@@ -141,6 +142,8 @@ def browse_streams(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     if not args or not args[0] or safe_mode:
         return []
     base = normalize_channel_url(args[0]) or args[0].rstrip("/")
+    if not is_youtube_host_url(base):
+        return []  # #3574: a favourites file must not aim yt-dlp elsewhere
     page = _page(args)
     try:
         info = _flat(f"{base}/streams", page=page)

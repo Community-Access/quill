@@ -12,6 +12,9 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
+from quill.core.ai.response_read import dict_items as _items
+from quill.core.ai.response_read import field as _field
+from quill.core.ai.response_read import read_json
 from quill.core.ai_chat_policy import check_keyed_endpoint as _check_keyed_endpoint
 from quill.core.assistant_ai import provider_credential_target
 from quill.core.error_codes import CodedError
@@ -50,29 +53,24 @@ class AIModel:
 def _post_json(url: str, payload: dict, headers: dict, timeout: int) -> dict:  # type: ignore[type-arg]
     _check_keyed_endpoint(url, headers)
     data = json.dumps(payload).encode()
-    req = keep_credentials_here(urllib.request.Request(url, data=data, headers=headers))
-    try:
-        with no_downgrade_urlopen(req, timeout=timeout, context=_VERIFIED_CTX) as r:
-            return json.loads(r.read())  # type: ignore[no-any-return]
-    except urllib.error.HTTPError as exc:
-        body = ""
-        try:
-            body = exc.read().decode(errors="replace")[:300]
-        except Exception:
-            pass
-        raise AIChatProviderError(f"HTTP {exc.code}: {body}") from exc
-    except TimeoutError as exc:
-        raise AIChatTimeoutError("Request timed out") from exc
-    except Exception as exc:
-        raise AIChatError(str(exc)) from exc
+    request = urllib.request.Request(url, data=data, headers=headers)
+    return _send(request, timeout, "Request timed out")
 
 
 def _get_json(url: str, headers: dict, timeout: int) -> dict:  # type: ignore[type-arg]
     _check_keyed_endpoint(url, headers)
-    req = keep_credentials_here(urllib.request.Request(url, headers=headers))
+    return _send(
+        urllib.request.Request(url, headers=headers), timeout, "Model list fetch timed out"
+    )
+
+
+def _send(request: urllib.request.Request, timeout: int, timed_out: str) -> dict:  # type: ignore[type-arg]
+    """One guarded request: bounded read, and a JSON object or a provider error (#3033)."""
     try:
-        with no_downgrade_urlopen(req, timeout=timeout, context=_VERIFIED_CTX) as r:
-            return json.loads(r.read())  # type: ignore[no-any-return]
+        with no_downgrade_urlopen(
+            keep_credentials_here(request), timeout=timeout, context=_VERIFIED_CTX
+        ) as r:
+            parsed = read_json(r)
     except urllib.error.HTTPError as exc:
         body = ""
         try:
@@ -81,9 +79,12 @@ def _get_json(url: str, headers: dict, timeout: int) -> dict:  # type: ignore[ty
             pass
         raise AIChatProviderError(f"HTTP {exc.code}: {body}") from exc
     except TimeoutError as exc:
-        raise AIChatTimeoutError("Model list fetch timed out") from exc
+        raise AIChatTimeoutError(timed_out) from exc
     except Exception as exc:
         raise AIChatError(str(exc)) from exc
+    if not isinstance(parsed, dict):
+        raise AIChatProviderError("The AI service sent back something QUILL could not read.")
+    return parsed
 
 
 # ---------------------------------------------------------------------------
@@ -139,7 +140,8 @@ def list_models(provider_id: str, api_key: str = "", base_url: str = "") -> list
         data = _get_json(f"{url}/api/tags", {}, TIMEOUT_MODELS_S)
         return [
             AIModel(id=m["name"], display_name=m["name"], provider=provider_id)
-            for m in data.get("models", [])
+            for m in _items(data, "models")
+            if isinstance(m.get("name"), str) and m["name"]
         ]
     else:
         # OpenAI-compatible
@@ -150,9 +152,9 @@ def list_models(provider_id: str, api_key: str = "", base_url: str = "") -> list
             headers["Authorization"] = f"Bearer {api_key}"
         data = _get_json(f"{url}/models", headers, TIMEOUT_MODELS_S)
         models = []
-        for m in data.get("data", []):
-            mid = m.get("id", "")
-            if not mid or mid.startswith("~"):
+        for m in _items(data, "data"):
+            mid = m.get("id")
+            if not isinstance(mid, str) or not mid or mid.startswith("~"):
                 continue
             models.append(AIModel(id=mid, display_name=mid, provider=provider_id))
         models.sort(key=lambda m: m.id)
@@ -174,7 +176,7 @@ def list_models_raw(provider_id: str, api_key: str = "", base_url: str = "") -> 
     url = base_url or pdef["base_url"]
     if pdef["mode"] == "ollama":
         data = _get_json(f"{url}/api/tags", {}, TIMEOUT_MODELS_S)
-        return [dict(m) for m in data.get("models", []) if isinstance(m, dict)]
+        return [dict(m) for m in _items(data, "models")]
     if not api_key and pdef["needs_key"]:
         raise AIChatCredentialError(f"No API key configured for {pdef['label']}")
     headers: dict[str, str] = {}
@@ -183,8 +185,8 @@ def list_models_raw(provider_id: str, api_key: str = "", base_url: str = "") -> 
     data = _get_json(f"{url}/models", headers, TIMEOUT_MODELS_S)
     return [
         dict(m)
-        for m in data.get("data", [])
-        if isinstance(m, dict) and m.get("id") and not str(m.get("id", "")).startswith("~")
+        for m in _items(data, "data")
+        if m.get("id") and not str(m.get("id", "")).startswith("~")
     ]
 
 
@@ -211,7 +213,7 @@ def send_prompt(
     if mode == "ollama":
         payload = {"model": model_id, "messages": messages, "stream": False}
         data = _post_json(f"{url}/api/chat", payload, {}, TIMEOUT_CHAT_S)
-        return data.get("message", {}).get("content", "")  # type: ignore[no-any-return]
+        return str(_field(data.get("message"), "content") or "")
     else:
         # OpenAI-compatible
         if not api_key and pdef["needs_key"]:
@@ -225,18 +227,18 @@ def send_prompt(
             "max_tokens": 4096,
         }
         data = _post_json(f"{url}/chat/completions", payload, headers, TIMEOUT_CHAT_S)
-        choices = data.get("choices", [])
-        if not choices:
+        choices = data.get("choices")
+        if not isinstance(choices, list) or not choices:
             raise AIChatProviderError("No choices in response")
-        message = choices[0].get("message", {})
-        content = str(message.get("content", "") or "")
+        message = _field(choices[0], "message")
+        content = str(_field(message, "content") or "")
         if content.strip():
             return content
         # Reasoning models (e.g. gpt-oss on Ollama Cloud) leave `content` empty
         # and put the answer on a reasoning channel; surface it rather than
         # returning an empty string the caller cannot use.
         for key in ("reasoning_content", "reasoning"):
-            reasoning = message.get(key)
+            reasoning = _field(message, key)
             if isinstance(reasoning, str) and reasoning.strip():
                 return reasoning
         return content

@@ -82,7 +82,7 @@ def test_parse_chapters_raises_on_invalid_json() -> None:
 
 def test_fetch_and_parse_chapters_refuses_in_safe_mode() -> None:
     with pytest.raises(ChaptersError):
-        fetch_and_parse_chapters("https://x/chapters.json", safe_mode=True)
+        fetch_and_parse_chapters("https://chapters.example/chapters.json", safe_mode=True)
 
 
 def test_fetch_and_parse_chapters_empty_url_short_circuits(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -115,7 +115,7 @@ class _FakeResponse:
 def test_fetch_and_parse_chapters_happy_path(monkeypatch: pytest.MonkeyPatch) -> None:
     payload = json.dumps(_SAMPLE).encode()
     monkeypatch.setattr(feed_auth, "urlopen_auth_safe", lambda *a, **k: _FakeResponse(payload))
-    result = fetch_and_parse_chapters("https://x/chapters.json")
+    result = fetch_and_parse_chapters("https://chapters.example/chapters.json")
     assert len(result) == 3
 
 
@@ -125,7 +125,7 @@ def test_fetch_chapters_bytes_raises_on_network_error(monkeypatch: pytest.Monkey
 
     monkeypatch.setattr(feed_auth, "urlopen_auth_safe", always_fail)
     with pytest.raises(ChaptersError):
-        chapters_module._fetch_chapters_bytes("https://x/chapters.json")
+        chapters_module._fetch_chapters_bytes("https://chapters.example/chapters.json")
 
 
 # -- position-based lookup --------------------------------------------------

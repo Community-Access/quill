@@ -250,7 +250,10 @@ def test_bundled_cast_premium_auth_supplies_header_end_to_end() -> None:
             title="Premium",
             feed_url="https://premium.example.com/feed.xml",
         )
+        # No token stored: no header at all, never a made-up demo one (#3482).
+        assert feed_auth.auth_header_for_url(show, "https://premium.example.com/ep.mp3") == ""
+        host._storage_data.setdefault("com.quill.castpremiumauth", {})["api_token"] = "abc"
         header = feed_auth.auth_header_for_url(show, "https://premium.example.com/ep.mp3")
-        assert header == "Bearer demo-premium-token"
+        assert header == "Bearer abc"
     finally:
         host.shutdown()

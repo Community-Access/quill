@@ -200,9 +200,10 @@ own and needs no <code>net</code> capability (least privilege).</p>
 <code>id</code>, its <code>match_hosts</code>, and the
 <code>handler</code> name.</li>
 <li>The handler (<code>feed_auth_header</code>) reads a token from the
-Quillin’s own storage (<code>api_token</code>, falling back to a demo
-token) and writes the resulting <code>Bearer &lt;token&gt;</code> header
-back to storage under the result key the host reads.</li>
+Quillin’s own storage (<code>api_token</code>) and writes the resulting
+<code>Bearer &lt;token&gt;</code> header back to storage under the result
+key the host reads. With no token stored it writes no header, so nothing
+made up is ever sent.</li>
 <li><code>quill.core.podcasts.feed_auth.auth_header_for_url</code>
 consults the registered providers first, then falls back to the built-in
 per-show HTTP Basic path.</li>

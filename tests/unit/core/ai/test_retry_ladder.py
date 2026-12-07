@@ -96,7 +96,7 @@ def test_the_hosted_service_is_asked_again_silently_then_answers(monkeypatch, wa
         def __exit__(self, *_a):
             return None
 
-        def read(self):
+        def read(self, _size=-1):
             return b'{"text": "Answer."}'
 
     def fake_urlopen(*_a, **_k):
@@ -248,7 +248,7 @@ def test_an_own_key_chat_honours_retry_after_and_409(monkeypatch, waits) -> None
         def __exit__(self, *_a):
             return None
 
-        def read(self):
+        def read(self, _size=-1):
             return json.dumps({"choices": [{"message": {"content": "Done."}}]}).encode()
 
     def fake_urlopen(*_a, **_k):
