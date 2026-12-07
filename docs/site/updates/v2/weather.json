@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 7,
-  "generated_at": "2026-12-07T23:39:29Z",
-  "expires_at": "2027-03-07T23:39:29Z",
+  "sequence": 8,
+  "generated_at": "2026-12-07T23:42:44Z",
+  "expires_at": "2027-03-07T23:42:44Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.0.0+3"
+      "current": "3.0.1+2"
     },
     "beta": {
       "current": "3.0.1+2"
@@ -19,6 +19,7 @@
       "version": "3.0.1+2",
       "tag": "quill-weather-v3.0.1-build.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-07T23:39:29Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-07T23:42:44Z",
+          "by": "promote_release.py",
+          "reason": "Owner tested the signed 3.0.1 build 2 with JAWS and NVDA and approved immediate release; it restores braille reports with JAWS and alerts on battery."
         }
       ],
       "published_at": "2026-12-07T23:39:29Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.1-build.2",
-      "notes_summary": "# Quill Weather 3.0 — Release Notes\n\n*Version 3.0.1 (build 2). Help > About shows the exact build you have.*\n\n## What's new in 3.0.1\n\n### Braille, sources and a compact report\n\n**Reports in braille with JAWS.** Every read-only report box in Quill Weather\nis now a plain text box. A braille user with JAWS found the report blank on\nthe display, a cursor on an empty line, while speech was right; a test on a\nreal display showed plain boxes read correctly and the previous kind did not.\nNVDA reads both, so nothing changes for NVDA.\n\n**Each part of the report names its source.** The current conditions say\nwhere and when they were measured, for example \"Observed at Asheville Regional\nAirport, 2:54 PM (National Weather Service).\", and the forecast, the hourly\nforecast and the daily outlook name who made them. When figures come from more\nthan one source, one line says so: \"Figures in different sections can differ\nbecause they come from different sources.\" The next few hours now label their\nfirst figure a forecast (\"Forecast through 5 PM: 66 this hour, rising to 70.\")\nand leave it out when a fresh reading is shown above it.\n\n**Weather History agrees with the record.** In the United States the years in\n\"the same date over the years\" now come from the same weather station as the\nrecord, so the two cannot contradict each other.\n\n**A compact report.** Press Ctrl+Shift+K, or choose View > Compact Report, to\nread one figure to a line, such as \"Temperature: 60 degrees Fahrenheit\". It\nsuits a 40-cell braille display. The same choice is Report style in Settings.\n\n### Alerts you can rely on\n\n**Alerts on battery.** The background alert check was registered with Task\nScheduler's defaults, which skip a task on battery and stop it when the\ncharger is pulled, so a laptop on battery heard no alerts. It now runs on\nbattery, keeps running when you unplug, and catches up a missed check. A check\nset up by an earlier version is updated the next time Quill Weather starts.\n\n**A forecast that does not blank.** One empty field in a National Weather\nService reply used to blank the whole forecast. Now that period says\n\"temperature unknown\" and the rest is read as before.\n\n**Monitoring restarts cleanly.** Turning monitoring off and on, or changing\nwhich places are watched, no longer leaves the old timer running, and a check\nstill under way from before is not counted in the new one.\n\n**Every command answers.** Quick Weather, Listen to NOAA Weather Radio and\nUpdate NOAA Weather Radio Directory always follow \"Getting...\" with the result\nor the reason it could not be had, never silence.\n\n**HTTPS all the way.** Weather data was already fetched over HTTPS; now every\nredirect must stay on HTTPS too, and a server pointing to plain HTTP is\nrefused.\n\n### AI Usage billing help\n\nThe AI Usage window now explains that **Open Billing** opens the selected\nprovider's billing page where available.\n\n## Updating to 3.0.1\n\n**Help > Check for Updates** (Ctrl+Alt+U) offers 3.0.1 to copies on 3.0.0\nbuild 2 or 3. Your places, settings and alert choices\ncarry over, and the update picks the installer or the portable ZIP to match\nyour copy. To update by hand, use **File > Exit** first, then run\n`Quill-Weather-Setup-Shared-3.0.1.exe` over an installed copy, or extract\n`Quill-Weather-Portable-3.0.1.zip` into a new folder and copy your old `data`\nfolder into it. Do not run Setup to update a portable copy.\n\n",
+      "notes_summary": "What's new since 3.0.0\n----------------------\n\nBraille with JAWS: the report boxes are plain text boxes\n--------------------------------------------------------\n\n- A braille user with JAWS found every Weather report blank on the display: a\n  cursor on an empty line while speech read the text. Every read-only report\n  box in Quill Weather (the home report, the Weather Center details, Weather\n  History, Weather on a Past Date, Weather Around Me, Alert Feed Status, the\n  Weather Alert window and the Report Fields and Alert Choices boxes) is now a\n  plain text box, which JAWS shows in braille line by line. NVDA reads both\n  kinds, so nothing changes for NVDA. Long reports still fit in full.\n\nEvery part of the report names its source\n-----------------------------------------\n\n- The current conditions say where and when they were measured, for example\n  \"Observed at Asheville Regional Airport, 2:54 PM (National Weather Service).\",\n  and which details came from Open-Meteo instead. The forecast, the hourly\n  forecast and the daily outlook each name who made them.\n- When the report holds figures from more than one source, one line says:\n  \"Figures in different sections can differ because they come from different\n  sources.\"\n- The next few hours no longer say \"66 now\" under an observed 60. The figure\n  is labelled a forecast (\"Forecast through 5 PM: 66 this hour, rising to\n  70.\"), and it is left out when a reading less than an hour old is shown\n  above it.\n\nWeather History agrees with the record\n--------------------------------------\n\n- In the United States, \"the same date over the years\" now comes from the\n  same weather station as the record and the normals, so the warmest year in\n  the list can no longer be cooler or warmer than the record in a way that\n  contradicts it. Elsewhere, and before a station's record began, the years are\n  ERA5 reanalysis, and the summary says which source each figure came from.\n\nAlerts on battery, a forecast that does not blank, failures said\n------------------------------------------------------------\n\n- The background alert check now runs on battery. It was registered with\n  Task Scheduler's defaults, which skip a task on battery and stop it when the\n  charger is pulled, so a laptop on battery heard no alerts. It is now\n  registered to run on battery, keep running on battery, and catch up a missed\n  check; a check set up by an earlier version is updated the next time Quill\n  Weather starts.\n- One empty field in a National Weather Service reply no longer blanks the\n  whole forecast. The period with no temperature says \"temperature unknown\"\n  and the rest of the forecast is read as before.\n- Turning alert monitoring off and on (or changing which places are watched)\n  no longer leaves the old timer behind, and a check still under way from\n  before the change is no longer counted in the new one.\n- Quick Weather, Listen to NOAA Weather Radio and Update NOAA Weather Radio\n  Directory always answer: after \"Getting...\" you hear the result or why it\n  could not be had, never silence.\n- Weather data is fetched over HTTPS only, every step of the way: a server\n  redirecting to plain HTTP is refused.\n\nA compact report for braille displays\n-------------------------------------\n\n- View > Compact Report (Ctrl+Shift+K), also Report style in Settings,\n  writes each section as a heading line and then one figure to a line, such\n  as \"Temperature: 60 degrees Fahrenheit\", for a 40-cell braille display.\n  Sentences remain the default.\n\nAI Usage billing help\n---------------------\n\n- The AI Usage window now explains that Open Billing opens the selected AI\n  provider's billing page where that provider offers one.",
       "assets": [
         {
           "kind": "portable",
