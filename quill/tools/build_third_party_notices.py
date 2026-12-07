@@ -80,6 +80,9 @@ _WHEEL_DLLS = {
 #: Import or folder names that differ from the distribution's name.
 _ALIASES = {
     "pil": "pillow",
+    # QUILL Scan's OCR stack: OpenCV imports as cv2; Shapely's DLLs sit beside it.
+    "cv2": "opencv-python-headless",
+    "shapely.libs": "shapely",
     # The Microsoft Copilot SDK imports as ``copilot`` (its package data folder).
     "copilot": "microsoft-copilot-sdk",
     # The Phonon 31m model and voices, data folder in the shared runtime.
