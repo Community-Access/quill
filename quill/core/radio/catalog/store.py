@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 
 from quill.core.radio.catalog import CatalogCorruptError
 from quill.core.radio.models import RadioStation
+from quill.core.url_guard import web_url
 
 if TYPE_CHECKING:
     from quill.core.radio.catalog.writer import GenerationWriter
@@ -167,10 +168,12 @@ class StationRow:
     def to_station(self, *, source_label: str) -> RadioStation:
         return RadioStation(
             name=self.name,
-            stream_url=self.stream_url,
+            # Directory data: http(s) only, so an smb:, file: or UNC entry
+            # never reaches the player (#2349).
+            stream_url=web_url(self.stream_url),
             station_uuid=self.source_record_id,
-            homepage=self.homepage,
-            favicon=self.favicon,
+            homepage=web_url(self.homepage),
+            favicon=web_url(self.favicon),
             country=self.country,
             language=self.language,
             tags=tuple(t for t in self.tags.split(",") if t)[:8],

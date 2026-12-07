@@ -90,6 +90,27 @@ def is_youtube_url(url: str) -> bool:
     return any(path.startswith(prefix) for prefix in _ID_PATH_PREFIXES)
 
 
+def is_youtube_host_url(url: str) -> bool:
+    """True when *url* is an http(s) address on a YouTube host, any path.
+
+    The guard for browse ids (``ytstreams:``, ``ytshorts:``, ``youtubevideos:``)
+    whose URL comes from a favourites file: yt-dlp's generic extractor will
+    fetch any address it is handed, so a LAN or other-site URL must stop here
+    (#3574).
+    """
+    candidate = (url or "").strip()
+    if not candidate.lower().startswith(("http://", "https://")):
+        return False
+    try:
+        host = (urlparse(candidate).hostname or "").lower()
+    except ValueError:
+        return False
+    host = host[4:] if host.startswith("www.") else host
+    if host.startswith("m.") and host[2:] in _YOUTUBE_HOSTS:
+        host = host[2:]
+    return host in _YOUTUBE_HOSTS
+
+
 def youtube_video_id(url: str) -> str:
     """The 11-character video id in *url*, or "" when it carries none.
 

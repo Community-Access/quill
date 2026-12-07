@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 
+from quill.core.quillins.host_patterns import host_pattern_ok
 from quill.core.quillins.model import (
     APP_IDS,
     CAP_BEACON_RESOLVER,
@@ -72,9 +73,6 @@ from quill.core.quillins.model import (
 _PIPELINE_STAGES: frozenset[str] = frozenset({"pre", "master", "post"})
 
 _ID_PATTERN = re.compile(r"^[a-z0-9]+([._-][a-z0-9]+)*$")
-_HOSTNAME_PATTERN = re.compile(
-    r"^(\*\.)?[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$"
-)
 _COMMAND_ID_PATTERN = re.compile(r"^ext\.[a-z0-9]+([._-][a-z0-9]+)*$")
 _VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
 _MAIN_PYTHON_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
@@ -723,7 +721,7 @@ def _validate_feed_auth_providers(
                 hlabel = f"{label}.match_hosts[{hi}]"
                 if not isinstance(host, str):
                     errors.append(f"{hlabel} must be a string")
-                elif not _HOSTNAME_PATTERN.match(host):
+                elif not host_pattern_ok(host):
                     errors.append(
                         f"{hlabel} must be a hostname or *.hostname pattern (got '{host}')"
                     )
@@ -1235,7 +1233,7 @@ def _validate_net_allowed_hosts(raw: object, errors: list[str]) -> tuple[str, ..
         if not isinstance(item, str):
             errors.append(f"net_allowed_hosts[{index}] must be a string")
             continue
-        if not _HOSTNAME_PATTERN.match(item):
+        if not host_pattern_ok(item):
             errors.append(
                 f"net_allowed_hosts[{index}] must be a hostname or *.hostname pattern"
                 f" (got '{item}')"

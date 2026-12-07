@@ -35,6 +35,7 @@ from pathlib import Path
 from quill.core.error_codes import CodedError
 from quill.core.paths import app_data_dir, yt_dlp_cache_dir
 from quill.core.radio.models import RadioStation
+from quill.core.radio.youtube_urls import is_youtube_host_url
 from quill.core.storage import read_json, write_json_atomic
 
 _FILE_NAME = "radio-youtube-channels.json"
@@ -226,7 +227,8 @@ def videos(url: str, *, page: int = 1, safe_mode: bool = False) -> tuple[list[Ra
     """
     refuse_in_safe_mode(safe_mode)
     target = normalize_channel_url(url) or url.strip()
-    if not target:
+    if not target or not is_youtube_host_url(target):
+        # #3574: an id from a favourites file must not aim yt-dlp at a LAN host.
         return [], False
     if target.startswith("https://www.youtube.com/") and "list=" not in target:
         target = f"{target}/videos"
