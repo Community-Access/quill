@@ -26,13 +26,13 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 
 ## Summary by licence
 
-- MIT License: 75 components
-- BSD 3-Clause License: 23 components
-- Apache License, version 2.0: 18 components
+- MIT License: 76 components
+- BSD 3-Clause License: 24 components
+- Apache License, version 2.0: 20 components
 - GNU General Public License, version 2: 10 components
 - GNU General Public License, version 3: 7 components
+- GNU Lesser General Public License, version 2.1: 6 components
 - Python Software Foundation License, version 2: 6 components
-- GNU Lesser General Public License, version 2.1: 5 components
 - Mozilla Public License, version 2.0: 5 components
 - The Unlicense (public domain dedication): 4 components
 - BSD 2-Clause License: 3 components
@@ -1332,6 +1332,50 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Ship the licence text. Provide the complete corresponding source of the component, either alongside it or by a written offer valid for at least three years. Any program that is a derivative work must also be offered under GPL-2.0-compatible terms.
 
+### OpenCV (opencv-python-headless)
+
+- **What it is:** Image processing. Part of QUILL Scan's local OCR stack, carried in the shared runtime.
+- **Included in:** QuillVille Runtime.
+- **Version:** 5.1.0.95
+- **Licence:** Apache-2.0; the wheel's bundled libraries carry their own permissive licences, listed in the package
+- **Copyright:** Copyright (c) OpenCV team and contributors
+- **Upstream:** https://github.com/opencv/opencv-python
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
+### OpenVINO
+
+- **What it is:** Runs OCR models on the processor. Part of QUILL Scan's local OCR stack, carried in the shared runtime.
+- **Included in:** QuillVille Runtime.
+- **Version:** 2026.3.0
+- **Licence:** Apache-2.0
+- **Copyright:** Copyright (c) Intel Corporation
+- **Upstream:** https://github.com/openvinotoolkit/openvino
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
+### pyclipper
+
+- **What it is:** Polygon clipping for text detection. Part of QUILL Scan's local OCR stack, carried in the shared runtime.
+- **Included in:** QuillVille Runtime.
+- **Version:** 1.4.0
+- **Licence:** MIT; the wrapped Clipper library is under the Boost Software License 1.0
+- **Copyright:** Copyright (c) Maxime Schoemans, Angus Johnson and contributors
+- **Upstream:** https://github.com/fonttools/pyclipper
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### Shapely
+
+- **What it is:** Geometry for text detection. Part of QUILL Scan's local OCR stack, carried in the shared runtime.
+- **Included in:** QuillVille Runtime.
+- **Version:** 2.2.0
+- **Licence:** BSD-3-Clause; the bundled GEOS library (shapely.libs) is LGPL-2.1
+- **Copyright:** Copyright (c) 2007, Sean C. Gillies and contributors; GEOS: Copyright (c) the GEOS contributors
+- **Upstream:** https://github.com/shapely/shapely
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission. Ship the licence text. Keep the library a separate, replaceable file (all are shipped as separate DLLs or modules). Offer the library's source, or point to the exact upstream source of the version we ship.
+
 ## Audio and video
 
 Separate programs and engines for playing, recording and converting media.
@@ -2505,7 +2549,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 ### Apache License, version 2.0
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver).
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
@@ -2776,7 +2820,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### BSD 3-Clause License
 
-Used by: Click, colorama, cryptography, httpcore, httpx, httpcore2, httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil, pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil, python-soundfile (with libsndfile), python-zstandard, websockets, Werkzeug.
+Used by: Click, colorama, cryptography, httpcore, httpx, httpcore2, httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil, pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil, python-soundfile (with libsndfile), python-zstandard, websockets, Werkzeug, Shapely.
 
 What it asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
 
@@ -4375,7 +4419,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### GNU Lesser General Public License, version 2.1
 
-Used by: Prism (prismatoid), PyEnchant, python-soundfile (with libsndfile), pywin32, liblouis (QUILL Braille Pack).
+Used by: Prism (prismatoid), PyEnchant, python-soundfile (with libsndfile), pywin32, liblouis (QUILL Braille Pack), Shapely.
 
 What it asks of us: Ship the licence text. Keep the library a separate, replaceable file (all are shipped as separate DLLs or modules). Offer the library's source, or point to the exact upstream source of the version we ship.
 
@@ -5062,7 +5106,7 @@ Library.
 
 ### MIT License
 
-Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, Git for Windows (MinGit) and GitHub CLI, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG Drop Deck (adapted code), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest, ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS, JSON and Markdown language servers (vscode-langservers-extracted), Pyright, Prettier, GitHub REST API description.
+Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, Git for Windows (MinGit) and GitHub CLI, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG Drop Deck (adapted code), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest, ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS, JSON and Markdown language servers (vscode-langservers-extracted), Pyright, Prettier, GitHub REST API description, pyclipper.
 
 What it asks of us: Keep the copyright notice and the permission notice with every copy.
 
