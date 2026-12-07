@@ -28,6 +28,7 @@ from __future__ import annotations
 import http.client
 import json
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -50,6 +51,7 @@ _ENDPOINT = "https://musicbrainz.org/ws/2/recording"
 #: than in each caller so nobody can forget it.
 MIN_INTERVAL_SECONDS = 1.1
 _last_request = 0.0
+_throttle_lock = threading.Lock()
 
 #: A song's facts do not change. A month is conservative.
 _MAX_AGE_SECONDS = 30 * 24 * 3600
@@ -107,10 +109,11 @@ def refuse_in_safe_mode(safe_mode: bool) -> None:
 def _throttle() -> None:
     """Hold to one request per second, globally."""
     global _last_request
-    wait = MIN_INTERVAL_SECONDS - (time.monotonic() - _last_request)
-    if wait > 0:
-        time.sleep(wait)
-    _last_request = time.monotonic()
+    with _throttle_lock:  # two threads must not both see "no wait" (#2761)
+        wait = MIN_INTERVAL_SECONDS - (time.monotonic() - _last_request)
+        if wait > 0:
+            time.sleep(wait)
+        _last_request = time.monotonic()
 
 
 def _fetch(url: str) -> str:
@@ -178,6 +181,11 @@ def parse_recording(json_text: str) -> RecordingFacts:
     )
 
 
+def _lucene_phrase(text: str) -> str:
+    """*text* safe inside a quoted Lucene phrase: backslash, then quote (#2761)."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def lookup(artist: str, title: str, *, safe_mode: bool = False) -> RecordingFacts:
     """What MusicBrainz knows about *artist* -- *title*.
 
@@ -188,7 +196,7 @@ def lookup(artist: str, title: str, *, safe_mode: bool = False) -> RecordingFact
     artist, title = (artist or "").strip(), (title or "").strip()
     if not artist or not title:
         return RecordingFacts()
-    query = f'artist:"{artist}" AND recording:"{title}"'
+    query = f'artist:"{_lucene_phrase(artist)}" AND recording:"{_lucene_phrase(title)}"'
     url = f"{_ENDPOINT}?{urllib.parse.urlencode({'query': query, 'fmt': 'json', 'limit': 1})}"
     payload, _age = directory_cache.resolve(
         f"musicbrainz:{artist.casefold()}{title.casefold()}",

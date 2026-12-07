@@ -165,7 +165,7 @@ class StationCatalogSource:
         if not self._path.is_file():
             return
         try:
-            con = sqlite3.connect(f"file:{self._path.as_posix()}?mode=ro", uri=True)
+            con = sqlite3.connect(f"{self._path.resolve().as_uri()}?mode=ro", uri=True)
         except sqlite3.Error:
             return
         try:
