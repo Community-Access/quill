@@ -11,15 +11,12 @@ import json
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
+from quill.core.ai_chat_policy import check_keyed_endpoint as _check_keyed_endpoint
 from quill.core.assistant_ai import provider_credential_target
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
-from quill.core.safe_redirect import keep_credentials_here
-
-if TYPE_CHECKING:
-    pass
+from quill.core.safe_redirect import keep_credentials_here, no_downgrade_urlopen
 
 TIMEOUT_CHAT_S = 60
 TIMEOUT_MODELS_S = 10
@@ -51,10 +48,11 @@ class AIModel:
 
 
 def _post_json(url: str, payload: dict, headers: dict, timeout: int) -> dict:  # type: ignore[type-arg]
+    _check_keyed_endpoint(url, headers)
     data = json.dumps(payload).encode()
     req = keep_credentials_here(urllib.request.Request(url, data=data, headers=headers))
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=_VERIFIED_CTX) as r:
+        with no_downgrade_urlopen(req, timeout=timeout, context=_VERIFIED_CTX) as r:
             return json.loads(r.read())  # type: ignore[no-any-return]
     except urllib.error.HTTPError as exc:
         body = ""
@@ -70,10 +68,10 @@ def _post_json(url: str, payload: dict, headers: dict, timeout: int) -> dict:  #
 
 
 def _get_json(url: str, headers: dict, timeout: int) -> dict:  # type: ignore[type-arg]
+    _check_keyed_endpoint(url, headers)
     req = keep_credentials_here(urllib.request.Request(url, headers=headers))
     try:
-        ctx = _VERIFIED_CTX if url.startswith("https://") else None
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+        with no_downgrade_urlopen(req, timeout=timeout, context=_VERIFIED_CTX) as r:
             return json.loads(r.read())  # type: ignore[no-any-return]
     except urllib.error.HTTPError as exc:
         body = ""

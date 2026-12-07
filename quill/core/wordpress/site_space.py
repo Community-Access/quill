@@ -14,12 +14,14 @@ Wx-free.
 
 from __future__ import annotations
 
+import http.client
 import re
 from dataclasses import dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
+from quill.core.safe_redirect import keep_credentials_here
 from quill.core.wordpress import api as wpapi
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import human_size
@@ -139,14 +141,15 @@ def fetch_bytes(api: WordPressApi, route: str) -> tuple[bytes, dict[str, str]]:
     signature = api.auth.header()
     if signature:
         headers["Authorization"] = signature
-    request = Request(url, headers=headers, method="GET")
+    # The signature stays on this host: a redirect must not replay it (#2480).
+    request = keep_credentials_here(Request(url, headers=headers, method="GET"))
     try:
         with api._opener(request, timeout=max(api.timeout, 60.0), context=wpapi._context(url)) as r:
             body = r.read()
             got = wpapi._headers(r)
     except HTTPError as exc:
         raise wpapi._error_from_http(exc, method="GET", site_name=api.site_name) from exc
-    except (URLError, TimeoutError, OSError) as exc:
+    except (URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
         raise WordPressApiError(wpapi._network_sentence(exc, api.site_name)) from exc
     return body, got
 
