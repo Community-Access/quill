@@ -35,6 +35,7 @@ wx-free, strict-typed. The probe is a reviewed egress site (GATE-9).
 
 from __future__ import annotations
 
+import http.client
 import ssl
 import time
 import urllib.error
@@ -406,7 +407,16 @@ def probe_feed(url: str, *, timeout: float = PROBE_TIMEOUT_SECONDS) -> OpmlValid
         if problem.kind == feed_problems.SIGN_IN:
             return OpmlValidationResult(title, url, True, "", "")
         return OpmlValidationResult(title, url, False, problem.sentence)
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError, ValueError) as error:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        ValueError,
+        # A truncated or malformed reply that outlived its retries (#3062):
+        # urllib does not wrap these, so without this they escape the sweep.
+        http.client.HTTPException,
+    ) as error:
         return OpmlValidationResult(title, url, False, feed_problems.plain(error))
 
 
