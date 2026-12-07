@@ -2,19 +2,71 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 6,
-  "generated_at": "2026-12-02T21:09:17Z",
-  "expires_at": "2027-03-02T21:09:17Z",
+  "sequence": 7,
+  "generated_at": "2026-12-07T23:39:29Z",
+  "expires_at": "2027-03-07T23:39:29Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "3.0.0+3"
     },
     "beta": {
-      "current": "3.0.0+3"
+      "current": "3.0.1+2"
     }
   },
   "releases": [
+    {
+      "version": "3.0.1+2",
+      "tag": "quill-weather-v3.0.1-build.2",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-07T23:39:29Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-07T23:39:29Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.1-build.2",
+      "notes_summary": "# Quill Weather 3.0 — Release Notes\n\n*Version 3.0.1 (build 2). Help > About shows the exact build you have.*\n\n## What's new in 3.0.1\n\n### Braille, sources and a compact report\n\n**Reports in braille with JAWS.** Every read-only report box in Quill Weather\nis now a plain text box. A braille user with JAWS found the report blank on\nthe display, a cursor on an empty line, while speech was right; a test on a\nreal display showed plain boxes read correctly and the previous kind did not.\nNVDA reads both, so nothing changes for NVDA.\n\n**Each part of the report names its source.** The current conditions say\nwhere and when they were measured, for example \"Observed at Asheville Regional\nAirport, 2:54 PM (National Weather Service).\", and the forecast, the hourly\nforecast and the daily outlook name who made them. When figures come from more\nthan one source, one line says so: \"Figures in different sections can differ\nbecause they come from different sources.\" The next few hours now label their\nfirst figure a forecast (\"Forecast through 5 PM: 66 this hour, rising to 70.\")\nand leave it out when a fresh reading is shown above it.\n\n**Weather History agrees with the record.** In the United States the years in\n\"the same date over the years\" now come from the same weather station as the\nrecord, so the two cannot contradict each other.\n\n**A compact report.** Press Ctrl+Shift+K, or choose View > Compact Report, to\nread one figure to a line, such as \"Temperature: 60 degrees Fahrenheit\". It\nsuits a 40-cell braille display. The same choice is Report style in Settings.\n\n### Alerts you can rely on\n\n**Alerts on battery.** The background alert check was registered with Task\nScheduler's defaults, which skip a task on battery and stop it when the\ncharger is pulled, so a laptop on battery heard no alerts. It now runs on\nbattery, keeps running when you unplug, and catches up a missed check. A check\nset up by an earlier version is updated the next time Quill Weather starts.\n\n**A forecast that does not blank.** One empty field in a National Weather\nService reply used to blank the whole forecast. Now that period says\n\"temperature unknown\" and the rest is read as before.\n\n**Monitoring restarts cleanly.** Turning monitoring off and on, or changing\nwhich places are watched, no longer leaves the old timer running, and a check\nstill under way from before is not counted in the new one.\n\n**Every command answers.** Quick Weather, Listen to NOAA Weather Radio and\nUpdate NOAA Weather Radio Directory always follow \"Getting...\" with the result\nor the reason it could not be had, never silence.\n\n**HTTPS all the way.** Weather data was already fetched over HTTPS; now every\nredirect must stay on HTTPS too, and a server pointing to plain HTTP is\nrefused.\n\n### AI Usage billing help\n\nThe AI Usage window now explains that **Open Billing** opens the selected\nprovider's billing page where available.\n\n## Updating to 3.0.1\n\n**Help > Check for Updates** (Ctrl+Alt+U) offers 3.0.1 to copies on 3.0.0\nbuild 2 or 3. Your places, settings and alert choices\ncarry over, and the update picks the installer or the portable ZIP to match\nyour copy. To update by hand, use **File > Exit** first, then run\n`Quill-Weather-Setup-Shared-3.0.1.exe` over an installed copy, or extract\n`Quill-Weather-Portable-3.0.1.zip` into a new folder and copy your old `data`\nfolder into it. Do not run Setup to update a portable copy.\n\n",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.1-build.2/Quill-Weather-Portable-3.0.1.zip",
+          "size": 118984657,
+          "sha256": "7a4f32c537af9167c8223fc83099c150dfb840c2597952146724d8f63e5825d0"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.1-build.2/Quill-Weather-Setup-Shared-3.0.1.exe",
+          "size": 348733480,
+          "sha256": "5c71dbcbede22fad4ee3ff352c8d1797eac3cd11f523b01e66f28d3f2722e212"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.0.0+3",
       "tag": "quill-weather-v3.0.0-build.3",
