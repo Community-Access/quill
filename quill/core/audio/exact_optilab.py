@@ -175,6 +175,7 @@ def build_decode_command(
     sample_rate: int,
     channels: int,
     filter_graph: str = "",
+    clip: tuple[str, ...] = (),
 ) -> list[str]:
     """ffmpeg argv that decodes *source* to raw PCM on stdout.
 
@@ -184,7 +185,8 @@ def build_decode_command(
     :data:`_MAX_CHANNELS`); a 5.1 source is downmixed here, visibly, by ffmpeg.
 
     A ``filter_graph`` runs *before* the engine, which is the same order the live
-    chain uses: everything else first, broadcast polish last.
+    chain uses: everything else first, broadcast polish last. ``clip`` is the
+    input-side seek and length ("keep only part"), which only a decode can honour.
     """
     rate = _clamp_rate(sample_rate)
     count = _clamp_channels(channels)
@@ -194,6 +196,7 @@ def build_decode_command(
         "-hide_banner",
         "-loglevel",
         "error",
+        *clip,
         "-i",
         str(source),
         "-vn",
@@ -337,6 +340,7 @@ def process_file(
     encode_args: list[str] | None = None,
     encode_command: list[str] | None = None,
     filter_graph: str = "",
+    clip: tuple[str, ...] = (),
     sample_rate: int = 0,
     channels: int = 0,
     should_cancel: Callable[[], bool] | None = None,
@@ -379,7 +383,7 @@ def process_file(
     rate, count = _clamp_rate(rate), _clamp_channels(count)
 
     decode = build_decode_command(
-        ffmpeg, source, sample_rate=rate, channels=count, filter_graph=filter_graph
+        ffmpeg, source, sample_rate=rate, channels=count, filter_graph=filter_graph, clip=clip
     )
     process = optilab_adapter.adapter_command(
         adapter,
