@@ -39,6 +39,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.richedit_neutral_class import apply_if_wanted
 from quill.ui.richedit_rtf_surface import (
     _MAX_HEADING_SCAN_PARAGRAPHS,
     _TOM_AVAILABLE,
@@ -596,6 +597,7 @@ def create_richedit_document(wx_module: Any, parent: Any, style: int, mode: str 
     except Exception:  # noqa: BLE001 - hosting is best effort; fall back to wx
         surface = wx_module.TextCtrl(parent, style=style)
     try:
+        apply_if_wanted(surface)  # experiment: a class JAWS does not special-case
         surface.surface_kind = SURFACE_KIND
         wrapper = RichEditDocument(surface, mode)
         surface.quill_richedit = wrapper
