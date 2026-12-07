@@ -3,7 +3,7 @@
 **Status: the extension seam already exists — do not add the main QUILL Quillins
 framework here.**
 
-The Part-3 sample-Quillins wave (radio.directory, weather.alerts,
+The Part-3 sample-Quillins wave (radio.directory,
 studio.pipeline, beacon.resolver) added per-app, host-mediated provider
 contributions to the **main** QUILL Quillins framework (`quill/core/quillins`,
 `quill/quillins_bundled`). Quill Social is deliberately **excluded** from that
@@ -41,7 +41,7 @@ To add a network, implement that Protocol under
 `adapters/registry.py` (the one place that maps an `Account` to its adapter and
 resolves credentials at the boundary, PRD 31.1). This mirrors, in Quill Social's
 own idiom, exactly what the main framework's `radio.directory` /
-`weather.alerts` / `studio.pipeline` / `beacon.resolver` registries do for their
+`studio.pipeline` / `beacon.resolver` registries do for their
 apps: one interface, host-mediated, credentials resolved at the edge.
 
 ## Deferred, not dropped
