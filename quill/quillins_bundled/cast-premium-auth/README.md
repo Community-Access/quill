@@ -23,8 +23,9 @@ network call of its own and needs no `net` capability (least privilege).
 - `contributes.feed_auth_providers` declares the provider `id`, its
   `match_hosts`, and the `handler` name.
 - The handler (`feed_auth_header`) reads a token from the Quillin's own storage
-  (`api_token`, falling back to a demo token) and writes the resulting
-  `Bearer <token>` header back to storage under the result key the host reads.
+  (`api_token`) and writes the resulting `Bearer <token>` header back to
+  storage under the result key the host reads. With no token stored it writes
+  no header, so nothing made up is ever sent.
 - `quill.core.podcasts.feed_auth.auth_header_for_url` consults the registered
   providers first, then falls back to the built-in per-show HTTP Basic path.
 

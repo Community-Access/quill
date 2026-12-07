@@ -18,6 +18,7 @@ import json
 import re
 import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ from pathlib import Path
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.net_public import host_is_private
 from quill.core.podcasts import feed_auth, transport
 from quill.core.podcasts.time_values import ms_or_none, seconds_to_ms_or_none
 
@@ -66,6 +68,10 @@ def _fetch_transcript_bytes(url: str, *, auth_header: str = "") -> bytes:
     """One HTTPS GET returning raw transcript bytes -- the reviewed egress site."""
     if not transport.is_allowed(url):
         raise TranscriptError("A transcript link must start with https:// or http://.")
+    # A feed names this address, and the body is shown: it must not reach into
+    # the listener's own network (#2416).
+    if host_is_private(urllib.parse.urlsplit(url).hostname or ""):
+        raise TranscriptError("That transcript is on your own network. Nothing was read.")
     headers = {"User-Agent": http_client.podcast_user_agent()}
     if auth_header:
         headers["Authorization"] = auth_header

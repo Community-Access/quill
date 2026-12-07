@@ -298,6 +298,10 @@ def build_probe_codec_command(ffprobe: str, stream_url: str, *, user_agent: str 
         "stream=codec_name",
         "-of",
         "default=nokey=1:noprint_wrappers=1",
+        # The same network-only rule the recorder follows (#2439): a probe of a
+        # station address must not open file:, smb: or a UNC path either.
+        "-protocol_whitelist",
+        _PROTOCOL_WHITELIST,
         stream_url,
     ])
     return args

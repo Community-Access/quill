@@ -28,7 +28,7 @@ class _FakeResponse:
     def __exit__(self, *_args: object) -> bool:
         return False
 
-    def read(self) -> bytes:
+    def read(self, _size: int = -1) -> bytes:
         return self._data
 
 

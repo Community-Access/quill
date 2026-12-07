@@ -334,7 +334,7 @@ def _fetch(url: str) -> str:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            payload: bytes = resp.read(_MAX_BYTES)
+            payload: bytes = resp.read(_MAX_BYTES + 1)
     except (
         urllib.error.URLError,
         http.client.HTTPException,
@@ -343,6 +343,10 @@ def _fetch(url: str) -> str:
         OSError,
     ) as error:
         raise IHeartError(f"Could not reach the iHeart directory: {error}") from error
+    if len(payload) > _MAX_BYTES:
+        # A cut-off sitemap parses as a shorter directory with no sign anything
+        # is missing (#2479), so an answer past the cap is a failure, said so.
+        raise IHeartError("The iHeart directory sent more than QUILL reads at once.")
     return payload.decode("utf-8", errors="replace")
 
 

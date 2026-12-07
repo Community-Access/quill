@@ -49,6 +49,9 @@ from quill.core.ai.providers import (
 from quill.core.ai.providers import (
     recommended_models_for_provider as recommended_models_for_provider,
 )
+from quill.core.ai.response_read import NETWORK_ERRORS
+from quill.core.ai.response_read import detail_from_http_error as _detail_from_http_error
+from quill.core.ai.response_read import read_json as _read_reply
 from quill.core.ai.retry_ladder import wait_after_failure
 from quill.core.paths import app_data_dir
 from quill.core.safe_redirect import Request, urlopen
@@ -430,7 +433,7 @@ def _fetch_models_from_endpoint(
     request = Request(endpoint, headers=headers, method="GET")
     try:
         with urlopen(request, timeout=timeout_seconds, context=_context_for(endpoint)) as response:
-            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            payload = _read_reply(response)
     except HTTPError as exc:
         category = _category_for_status(exc.code)
         return [], _FetchError(
@@ -447,6 +450,10 @@ def _fetch_models_from_endpoint(
         )
     except TimeoutError:
         return [], _FetchError("timeout", _message_for_category("timeout", endpoint=endpoint))
+    except NETWORK_ERRORS as exc:  # a dropped connection, a TLS failure (#2642)
+        return [], _FetchError(
+            "unreachable", _message_for_category("x", endpoint=endpoint, reason=exc)
+        )
     except json.JSONDecodeError:
         return [], _FetchError(
             "bad_response", _message_for_category("bad_response", endpoint=endpoint)
@@ -470,39 +477,6 @@ def _category_for_url_error(exc: URLError) -> str:
     if "timed out" in text:
         return "timeout"
     return "unreachable"
-
-
-def _detail_from_http_error(exc: HTTPError) -> str | None:
-    """Extract a human-facing error detail from an HTTPError response body.
-
-    Ollama returns ``{"error": "model ... does not support images"}``; OpenAI and
-    OpenAI-compatible servers return ``{"error": {"message": "..."}}``. Anything
-    we cannot parse is left as ``None`` so the caller falls back to the status
-    code alone. Best-effort: a read/parse failure never raises.
-    """
-    try:
-        raw = exc.read()
-    except Exception:  # noqa: BLE001 - best-effort body extraction
-        return None
-    if not raw:
-        return None
-    try:
-        parsed = json.loads(raw.decode("utf-8", errors="replace"))
-    except (ValueError, UnicodeDecodeError):
-        return None
-    if not isinstance(parsed, dict):
-        return None
-    error = parsed.get("error")
-    if isinstance(error, str) and error.strip():
-        return error.strip()
-    if isinstance(error, dict):
-        message = error.get("message")
-        if isinstance(message, str) and message.strip():
-            return message.strip()
-    message = parsed.get("message")
-    if isinstance(message, str) and message.strip():
-        return message.strip()
-    return None
 
 
 def _extract_model_names(payload: object) -> list[str]:
@@ -1190,7 +1164,7 @@ def _post_chat(
     request = Request(endpoint, data=body, headers=headers, method="POST")
     try:
         with urlopen(request, timeout=timeout_seconds, context=_context_for(endpoint)) as response:
-            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            payload = _read_reply(response)
             if on_headers is not None:  # the answer's own headers: no second request
                 on_headers(response.headers)
     except HTTPError as exc:
@@ -1209,6 +1183,10 @@ def _post_chat(
         )
     except TimeoutError:
         return None, _FetchError("timeout", _message_for_category("timeout", endpoint=endpoint))
+    except NETWORK_ERRORS as exc:  # a dropped connection, a TLS failure (#2642)
+        return None, _FetchError(
+            "unreachable", _message_for_category("x", endpoint=endpoint, reason=exc)
+        )
     except json.JSONDecodeError:
         payload = None
     if check_payload is not None and (reason := check_payload(payload)):
@@ -1496,6 +1474,9 @@ def _post_chat_stream(
             _FetchError("timeout", _message_for_category("timeout", endpoint=endpoint)),
             emitted,
         )
+    except NETWORK_ERRORS as exc:  # a dropped connection mid-stream (#2642)
+        reason = _message_for_category("x", endpoint=endpoint, reason=exc)
+        return None, _FetchError("unreachable", reason), emitted
     text = "".join(chunks)
     if not text:
         return (

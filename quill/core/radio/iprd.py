@@ -42,6 +42,7 @@ from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.radio import directory_cache
 from quill.core.radio.models import RadioStation
+from quill.core.url_guard import web_url
 
 SOURCE = "IPRD"
 CATALOG_URL = "https://iprd-org.github.io/iprd/site_data/metadata/catalog.json"
@@ -242,8 +243,10 @@ def to_station(row: Row, *, with_country: bool = True) -> RadioStation:
     name, url, country, genres, codec, bitrate, homepage = row
     return RadioStation(
         name=name,
-        stream_url=url,
-        homepage=homepage,
+        # http(s) only: a hostile catalogue row must not hand the player an
+        # smb:, file: or UNC address (#2349).
+        stream_url=web_url(url),
+        homepage=web_url(homepage),
         country=country if with_country else "",
         tags=tuple(g.title() for g in genres),
         codec=codec,

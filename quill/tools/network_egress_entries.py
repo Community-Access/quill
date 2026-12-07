@@ -632,16 +632,19 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "WebDAV file download. Same gating and TLS guarantees as _request; "
         "streams the response body to a temp file with a visible progress callback."
     ),
-    "core/ai_chat.py::_post_json": (
-        "AI chat request from the Ask AI dialog (Alt+Q), on an explicit user action; also "
-        "Ollama /api/show, asked when Use My Own AI Key lists a local Ollama's models, to "
-        "learn which can read pictures (no prompt, no key). HTTPS enforced for cloud; "
-        "local Ollama uses HTTP on localhost only. No silent background calls."
+    "core/ai_chat.py::_send": (
+        "The one sender behind the Ask AI dialog's two requests (#3845). The chat request "
+        "(Alt+Q) runs on an explicit user action; so does Ollama /api/show, asked when Use "
+        "My Own AI Key lists a local Ollama's models, to learn which can read pictures (no "
+        "prompt, no key). The model list is fetched when the dialog opens or the user "
+        "changes the provider. HTTPS enforced for cloud; local Ollama uses HTTP on "
+        "localhost only. The reply is read with a ceiling. No silent background calls."
     ),
-    "core/ai_chat.py::_get_json": (
-        "AI model list fetch. Triggered when the Ask AI dialog opens or when the "
-        "user changes the provider selector, to populate the model list. Same HTTPS "
-        "guarantee as _post_json."
+    "core/radio/icy.py::_read_icy_v1": (
+        "Now-playing title for the station the user is playing, from an old server that "
+        "answers 'ICY 200 OK' and so cannot be read by urllib (#3845). Same station URL, "
+        "same one metadata block and same timeout as the urllib path it falls back from; "
+        "TLS is verified for https. Nothing is sent but the request line and headers."
     ),
     "core/contributors.py::fetch_contributors": (
         "Developer tooling only — not called at runtime. The About screen uses the "

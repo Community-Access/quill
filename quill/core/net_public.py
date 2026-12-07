@@ -71,6 +71,7 @@ __all__ = [
     "address_is_public",
     "check_url",
     "fetch",
+    "host_is_private",
     "host_is_refused",
 ]
 
@@ -172,6 +173,23 @@ def host_is_refused(host: str) -> bool:
         return True
     # 127.1 and 0x7f.0.0.1 are not names: resolvers read them as addresses.
     return all(_numeric_label(label) for label in name.split("."))
+
+
+def host_is_private(host: str) -> bool:
+    """True when *host* is, or resolves to, any address off the public internet.
+
+    :func:`host_is_refused` first (no lookup), then every address the name
+    resolves to. A name that does not resolve is not called private: the
+    connect that follows fails on its own. For redirect guards that must stop a
+    public address bouncing a request into the listener's own network (#3845).
+    """
+    if host_is_refused(host):
+        return True
+    try:
+        answers = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        return False
+    return not all(address_is_public(str(answer[4][0])) for answer in answers)
 
 
 def check_url(url: str) -> urllib.parse.SplitResult:

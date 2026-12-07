@@ -66,6 +66,25 @@ def _same_origin(url_a: str, url_b: str) -> bool:
     )
 
 
+def _refuse_redirect(old_url: str, new_url: str) -> None:
+    """Stop a redirect off http(s), or from a public host into a private one.
+
+    urllib follows a redirect to ``ftp:`` by default, and a feed-supplied
+    address (chapters, transcript, enclosure) could otherwise bounce a request
+    into the router, a NAS or this computer (#2416). A feed that is itself on
+    the home network may still redirect within it.
+    """
+    from quill.core.net_public import NotPublicAddress, host_is_private
+    from quill.core.podcasts import transport
+
+    if not transport.is_allowed(new_url):
+        raise NotPublicAddress("That address moved to one Cast does not fetch.")
+    old_host = urllib.parse.urlsplit(old_url).hostname or ""
+    new_host = urllib.parse.urlsplit(new_url).hostname or ""
+    if not host_is_private(old_host) and host_is_private(new_host):
+        raise NotPublicAddress("That address moved into your own network. Nothing was read.")
+
+
 class _AuthStrippingRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Redirect handler that drops the ``Authorization`` header whenever a
     redirect crosses origin (scheme/host/port).
@@ -80,6 +99,7 @@ class _AuthStrippingRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(
         self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str
     ) -> Any:
+        _refuse_redirect(req.full_url, newurl)
         new = super().redirect_request(req, fp, code, msg, headers, newurl)
         hops = getattr(_REDIRECTS, "hops", None)
         if new is not None and hops is not None:

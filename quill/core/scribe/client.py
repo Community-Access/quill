@@ -33,7 +33,7 @@ import urllib.request
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 from quill.core.scribe.errors import (
     GENERIC_MESSAGE,
@@ -443,9 +443,9 @@ class ScribeClient:
         file_name = content_disposition_file_name(response.headers.get("content-disposition", ""))
         target_url = ""
         if 300 <= response.status < 400:
-            target_url = response.headers.get("location", "")
+            target_url = urljoin(f"{self.base_url}{api}", response.headers.get("location", ""))
             response.close()
-            if not target_url:
+            if target_url == f"{self.base_url}{api}":  # no Location; relative ones resolve (#3687)
                 raise ScribeError(GENERIC_MESSAGE, reason="redirect_without_location")
             response = None  # type: ignore[assignment]
         elif response.status >= 400:

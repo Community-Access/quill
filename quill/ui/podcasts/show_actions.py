@@ -191,7 +191,10 @@ def enqueue_episode_download(
         episode_guid=episode.guid,
         url=url,
         destination=destination,
-        auth_header=feed_auth.auth_header_for_url(show, episode.audio_url),
+        # Computed for the address actually fetched (#3012): an alternate
+        # enclosure on another host, or over plain http, must not get the
+        # credentials the publisher's own enclosure would.
+        auth_header=feed_auth.auth_header_for_url(show, url),
     )
 
 
