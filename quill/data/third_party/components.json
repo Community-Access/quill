@@ -3109,6 +3109,79 @@
         "all"
       ],
       "delivery": "bundled"
+    },
+    {
+      "id": "opencv-python-headless",
+      "name": "OpenCV (opencv-python-headless)",
+      "group": "runtime",
+      "version": "5.1.0.95",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0; the wheel's bundled libraries carry their own permissive licences, listed in the package",
+      "copyright": "Copyright (c) OpenCV team and contributors",
+      "homepage": "https://github.com/opencv/opencv-python",
+      "what": "Image processing. Part of QUILL Scan's local OCR stack, carried in the shared runtime.",
+      "products": [
+        "runtime"
+      ],
+      "delivery": "bundled",
+      "pypi": "opencv-python-headless"
+    },
+    {
+      "id": "openvino",
+      "name": "OpenVINO",
+      "group": "runtime",
+      "version": "2026.3.0",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0",
+      "copyright": "Copyright (c) Intel Corporation",
+      "homepage": "https://github.com/openvinotoolkit/openvino",
+      "what": "Runs OCR models on the processor. Part of QUILL Scan's local OCR stack, carried in the shared runtime.",
+      "products": [
+        "runtime"
+      ],
+      "delivery": "bundled",
+      "pypi": "openvino"
+    },
+    {
+      "id": "pyclipper",
+      "name": "pyclipper",
+      "group": "runtime",
+      "version": "1.4.0",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT; the wrapped Clipper library is under the Boost Software License 1.0",
+      "copyright": "Copyright (c) Maxime Schoemans, Angus Johnson and contributors",
+      "homepage": "https://github.com/fonttools/pyclipper",
+      "what": "Polygon clipping for text detection. Part of QUILL Scan's local OCR stack, carried in the shared runtime.",
+      "products": [
+        "runtime"
+      ],
+      "delivery": "bundled",
+      "pypi": "pyclipper"
+    },
+    {
+      "id": "shapely",
+      "name": "Shapely",
+      "group": "runtime",
+      "version": "2.2.0",
+      "licenses": [
+        "BSD-3-Clause",
+        "LGPL-2.1"
+      ],
+      "license_label": "BSD-3-Clause; the bundled GEOS library (shapely.libs) is LGPL-2.1",
+      "copyright": "Copyright (c) 2007, Sean C. Gillies and contributors; GEOS: Copyright (c) the GEOS contributors",
+      "homepage": "https://github.com/shapely/shapely",
+      "what": "Geometry for text detection. Part of QUILL Scan's local OCR stack, carried in the shared runtime.",
+      "products": [
+        "runtime"
+      ],
+      "delivery": "bundled",
+      "pypi": "shapely"
     }
   ]
 }
