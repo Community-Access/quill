@@ -941,7 +941,7 @@ rather than something to learn.
   newest YouTube helper.
 - **Find Streams from a Website...** (Ctrl+Alt+S): look through a station's web
   page for its stream.
-- **Play Random Station** (Ctrl+Shift+O) and **Play Random Favorite**
+- **Play Random Station** (Alt+Shift+O) and **Play Random Favorite**
   (Alt+Shift+R): put something on without choosing. Play Random Station
   picks from the list you last searched or scanned, and from your favorites when
   none is open; Play Random Favorite always picks from your favorites. It never
@@ -3477,7 +3477,7 @@ and results are waiting, it says so, for example "Your last results are saved:
 nothing plays; the status line says how long ago they were found, and **Test**
 checks a stream again by playing it. A new scan that finds streams replaces the
 saved results, and one that finds nothing clears them. Clear Recent Searches...
-forgets them too. Ctrl+Shift+O in the list plays a random stream from the rows
+forgets them too. Alt+Shift+O in the list plays a random stream from the rows
 shown.
 
 **Sounds and names while it works.** A long scan makes a soft sound every two
@@ -8833,7 +8833,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Find in this folder (inside Browse Stations) | Ctrl+F |
 | Add Custom Station | Ctrl+N |
 | Find Streams from a Website | Ctrl+Alt+S |
-| Play Random Station | Ctrl+Shift+O |
+| Play Random Station | Alt+Shift+O |
 | Play Random Favorite | Alt+Shift+R |
 | Search Sources | Ctrl+Alt+Shift+U |
 | Choose Browse Sources | Ctrl+Shift+Alt+O |

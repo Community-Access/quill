@@ -80,7 +80,7 @@ The Unreleased and later-version changes below are not part of this release.
 Several things arrive together, each an idea from StreamSift, a screen-reader-first
 stream finder by Andre Louis (github.com/OnjLouis/StreamSift, MIT). Thank you.
 
-- **Play Random Station and Play Random Favorite** (Ctrl+Shift+O and
+- **Play Random Station and Play Random Favorite** (Alt+Shift+O and
   Alt+Shift+R, 2026-11-27). Put something on without choosing. Play Random
   Station picks from the list you last searched or scanned, or from your
   favorites when none is open; Play Random Favorite always uses favorites. It
@@ -92,7 +92,7 @@ stream finder by Andre Louis (github.com/OnjLouis/StreamSift, MIT). Thank you.
   with results waiting it says so, and Reopen Last Results (Alt+P) puts them back
   without scanning or playing anything. A new scan replaces them, a search that
   finds nothing clears them, and a damaged or missing saved file is ignored
-  without a word. Ctrl+Shift+O in the list plays a random stream from the rows
+  without a word. Alt+Shift+O in the list plays a random stream from the rows
   shown.
 - **Sounds and names while Find Streams works** (2026-11-27). A soft sound every
   two seconds during a long scan, a different sound when a search finds nothing,
