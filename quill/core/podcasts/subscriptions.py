@@ -30,6 +30,7 @@ from quill.core.podcasts.models import (
 )
 from quill.core.podcasts.models_filters import EpisodeFilterConfiguration
 from quill.core.podcasts.onboarding import OnboardingState
+from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.watched_folders import WatchedFolder
 from quill.core.podcasts.watched_folders import parse as parse_watched
 
@@ -398,7 +399,7 @@ def merge_episodes(
             republished is not None
             and fetched_episode.published
             and current.published
-            and fetched_episode.published > current.published
+            and published_key(fetched_episode.published) > published_key(current.published)
         ):
             republished.append(current.guid)
         merge_episode_metadata(current, fetched_episode)

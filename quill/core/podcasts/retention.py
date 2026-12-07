@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastSettings, PodcastShow
+from quill.core.podcasts.published_date import parse_published, published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 #: Optional hook consulted before every retention deletion. Given the path,
@@ -103,7 +104,7 @@ def apply_keep_last_n(show: PodcastShow, settings: PodcastSettings) -> list[Podc
     downloaded = [e for e in show.episodes if e.downloaded_path]
     if len(downloaded) <= settings.retention_count:
         return []
-    downloaded.sort(key=lambda e: e.published, reverse=True)
+    downloaded.sort(key=lambda e: published_key(e.published), reverse=True)
     to_prune = downloaded[settings.retention_count :]
     return [episode for episode in to_prune if remove_downloaded_copy(episode)]
 
@@ -181,11 +182,9 @@ def file_size(path_str: str) -> int:
 
 
 def _published_moment(episode: PodcastEpisode) -> datetime:
-    try:
-        parsed = datetime.fromisoformat((episode.published or "").strip())
-    except ValueError:
-        return datetime.min.replace(tzinfo=UTC)
-    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
+    """When *episode* was published; an unreadable date sorts oldest."""
+    parsed = parse_published(episode.published or "")
+    return parsed if parsed is not None else datetime.min.replace(tzinfo=UTC)
 
 
 def downloaded_episodes(
@@ -290,7 +289,10 @@ def apply_age_limit(
                 library, show, episode, queued=queued, pinned=pinned
             ):
                 continue
-            if _published_moment(episode) >= cutoff:
+            published = parse_published(episode.published or "")
+            # An unreadable date is no evidence of age: kept, never deleted
+            # as "older than the limit" (#3257).
+            if published is None or published >= cutoff:
                 continue
             size = (
                 file_size(episode.downloaded_path)

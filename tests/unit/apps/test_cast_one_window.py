@@ -1094,6 +1094,10 @@ def test_dismissing_from_the_inbox_deletes_the_download_when_done_means_deleted(
     pair = frame._selected_episode()
     assert pair is not None
     _show, episode = pair
+    # The Inbox lists newest first, now that ISO dates are read as dates (#3257),
+    # so the top row is the fixture's part-played episode, which is protected.
+    # This test is about an ordinary one.
+    episode.position_ms = 0
     copy = tmp_path / "episode.mp3"
     copy.write_bytes(b"audio")
     episode.downloaded_path = str(copy)

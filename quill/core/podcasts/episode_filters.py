@@ -84,6 +84,7 @@ from quill.core.podcasts.models_filters import (
     EpisodeFilterRule,
     wildcard_to_regex,
 )
+from quill.core.podcasts.published_date import published_key
 
 #: How many stored episodes Preview evaluates: the newest 50.
 #:
@@ -253,7 +254,7 @@ def newest_episodes(
     policy does: right for ISO 8601, harmless for anything else, and a feed
     with unsortable dates has no better order to offer.
     """
-    ordered = sorted(episodes, key=lambda e: (e.published, e.title), reverse=True)
+    ordered = sorted(episodes, key=lambda e: (published_key(e.published), e.title), reverse=True)
     return ordered[: max(0, limit)]
 
 
