@@ -65,10 +65,6 @@ CAP_PODCAST_FEED_AUTH = "podcast.feed.auth"
 # into the Find Stations fan-out. Host-mediated; the handler returns station rows
 # (from its own storage/static data) and makes no network call of its own.
 CAP_RADIO_DIRECTORY = "radio.directory"
-# weather.alerts lets a Quillin contribute an alert source (Quill Weather): the
-# host asks its handler for extra active alerts and merges them into the alert
-# watch. Host-mediated; the handler returns alert rows and makes no network call.
-CAP_WEATHER_ALERTS = "weather.alerts"
 # studio.pipeline lets a Quillin contribute an audio-processing step (Audio
 # Studio): the host asks its handler for an ffmpeg filter fragment for a named
 # processing stage and appends it to the export/enhancement graph. Host-mediated;
@@ -104,7 +100,6 @@ CAPABILITIES: frozenset[str] = frozenset({
     CAP_UI_LOG,
     CAP_PODCAST_FEED_AUTH,
     CAP_RADIO_DIRECTORY,
-    CAP_WEATHER_ALERTS,
     CAP_STUDIO_PIPELINE,
     CAP_BEACON_RESOLVER,
 })
@@ -468,28 +463,6 @@ class DirectoryProviderContribution:
 
 
 @dataclass(frozen=True, slots=True)
-class AlertSourceContribution:
-    """An extra weather-alert source declared by a Quillin (Quill Weather).
-
-    Declarative + host-mediated: the Quillin declares a ``handler`` the host
-    calls to obtain additional active alerts (``{"id", "event", ...}`` rows),
-    merged into the alert watch alongside the built-in NWS feed. The Quillin
-    makes no network call of its own -- it returns rows from its own storage or
-    a static list. Requires the ``weather.alerts`` capability and a ``main``
-    module.
-
-    ``id`` is namespaced under ``ext.`` and must be unique across enabled
-    Quillins. ``interval_seconds`` is the provider's suggested poll cadence
-    (60-86400); the host may use it to schedule refreshes.
-    """
-
-    id: str
-    handler: str
-    interval_seconds: int = 300
-    description: str = ""
-
-
-@dataclass(frozen=True, slots=True)
 class AudioPipelineStepContribution:
     """An audio-processing step declared by a Quillin (Audio Studio).
 
@@ -595,9 +568,6 @@ class Contributions:
     # Host-mediated station-directory providers (Quill Radio). Each entry is a
     # DirectoryProviderContribution; requires the 'radio.directory' capability.
     directory_providers: tuple[DirectoryProviderContribution, ...] = ()
-    # Host-mediated weather alert sources (Quill Weather). Each entry is an
-    # AlertSourceContribution; requires the 'weather.alerts' capability.
-    alert_sources: tuple[AlertSourceContribution, ...] = ()
     # Host-mediated audio-processing steps (Audio Studio). Each entry is an
     # AudioPipelineStepContribution; requires the 'studio.pipeline' capability.
     pipeline_steps: tuple[AudioPipelineStepContribution, ...] = ()

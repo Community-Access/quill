@@ -20,7 +20,6 @@ from quill.core.quillins.app_host import QuillinAppHost
 from quill.core.quillins.loader import InstalledExtension
 from quill.core.quillins.validation import parse_manifest
 from quill.core.radio import directory_registry, directory_search
-from quill.core.weather import alert_source_registry
 
 _BUNDLED = Path(__file__).resolve().parents[3] / "quill" / "quillins_bundled"
 
@@ -29,7 +28,6 @@ _BUNDLED = Path(__file__).resolve().parents[3] / "quill" / "quillins_bundled"
 def _clear_registries() -> Iterator[None]:
     for clear in (
         directory_registry.clear_providers,
-        alert_source_registry.clear_sources,
         pipeline_registry.clear_steps,
         resolver_registry.clear_resolvers,
     ):
@@ -37,7 +35,6 @@ def _clear_registries() -> Iterator[None]:
     yield
     for clear in (
         directory_registry.clear_providers,
-        alert_source_registry.clear_sources,
         pipeline_registry.clear_steps,
         resolver_registry.clear_resolvers,
     ):
@@ -143,25 +140,6 @@ def test_directory_provider_safe_mode_registers_nothing(monkeypatch: pytest.Monk
     assert directory_registry.registered_provider_ids() == ()
 
 
-def test_alert_source_registered(monkeypatch: pytest.MonkeyPatch) -> None:
-    manifest = parse_manifest({
-        "schema": "quill.extension/1",
-        "id": "com.example.alerts",
-        "name": "Alerts",
-        "version": "1.0.0",
-        "targets": ["weather"],
-        "capabilities": ["weather.alerts", "storage"],
-        "main": "extension.py",
-        "contributes": {"alert_sources": [{"id": "ext.al.s", "handler": "alerts"}]},
-    })
-    _patch(monkeypatch, [manifest], [_install(manifest)])
-    host = _make_host("weather")
-    host.load()
-    assert "ext.al.s" in alert_source_registry.registered_source_ids()
-    host.shutdown()
-    assert alert_source_registry.registered_source_ids() == ()
-
-
 def test_pipeline_step_registered(monkeypatch: pytest.MonkeyPatch) -> None:
     manifest = parse_manifest({
         "schema": "quill.extension/1",
@@ -217,17 +195,6 @@ def test_bundled_radio_directory_end_to_end() -> None:
         stations = directory_search.directory_provider_stations("community")
         assert any(s.name == "Community Voices FM" for s in stations)
         assert all(s.source == "Community Directory" for s in stations)
-    finally:
-        host.shutdown()
-
-
-def test_bundled_weather_alerts_end_to_end() -> None:
-    host = _make_host("weather", root=None)
-    host.load()
-    try:
-        assert "ext.weatherextraalerts.source" in alert_source_registry.registered_source_ids()
-        alerts = alert_source_registry.alerts_from_sources()
-        assert any(a.event == "Community Advisory" for a in alerts)
     finally:
         host.shutdown()
 
