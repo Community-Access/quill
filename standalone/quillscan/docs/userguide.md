@@ -2,9 +2,9 @@
 
 ## Open the workspace
 
-QUILL Scan turns paper on a flatbed into a page image and editable text. You can read with your usual screen reader or work visually. Each scan adds a page to the same window.
+Somewhere near you is a pile of paper: a letter from the bank, a recipe in a grandparent's handwriting, a manual for something that beeps. QUILL Scan turns that paper into words you can read, correct and keep. Lay a page on the scanner, press **F5**, and a moment later the text is waiting in an ordinary editor, ready for your screen reader, your braille display or your eyes. Each scan adds a page to the same window, so a whole stack becomes one document.
 
-This guide describes QUILL Scan 1.0 for Windows x64. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there. The release notes say what has and has not yet been tested with real scanners, screen readers and online services.
+This guide covers QUILL Scan 1.0 for Windows x64. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there. Each section stands on its own, so jump to the task in front of you. The keyboard reference on the Help menu lists every key in one place.
 
 ## Connect a scanner
 
@@ -61,7 +61,7 @@ If you already have unsaved pages open, restoring asks before replacing them. A 
 
 Recovery is a safety net, not a save. A change made in the last few seconds before an interruption may be missing, a session with more than about 512 MB of page images is not copied (Scan says so once, and you should save it), and if the copy cannot be written, for example because the disk is full, Scan says so once and your open work is unaffected.
 
-For documents you do not want copied to your profile at all, such as identity cards, choose **File > Recovery checkpoints** before you scan and turn them off. The existing copy is deleted at once and the choice is remembered until you turn them back on. Verification so far uses fictional pages on Windows x64, including ending the process during a scan and during a checkpoint. Checks with JAWS, NVDA and Narrator remain pending.
+For documents you do not want copied to your profile at all, such as identity cards, choose **File > Recovery checkpoints** before you scan and turn them off. The existing copy is deleted at once and the choice is remembered until you turn them back on.
 
 ## Stop, retry or leave
 
@@ -80,11 +80,11 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 - **OCR unavailable.** Check Windows language and OCR components. The original page image can still be saved. On a computer without Windows OCR, image capture and text recognition have separate outcomes.
 - **Save failed.** Keep the window open. Choose a writable folder with free space and save again. A failed export leaves an existing destination intact.
 
-## Offline use, credits and qualification
+## Offline use and credits
 
 Recognition runs on your computer with the OCR model you chose. A network scanner communicates on your local network. Project links in About open the browser on your request. Use local, access-controlled destinations for sensitive documents. Temporary-file cleanup does not guarantee secure erasure.
 
-Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. The installed copy includes the notices for every bundled component. Testing with physical scanners, screen readers and braille displays is recorded in the [QUILL Scan requirements issue](https://github.com/Community-Access/quill/issues/3990).
+Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. The installed copy includes the notices for every bundled component.
 
 ## Choose a local OCR model
 
@@ -195,7 +195,7 @@ Select a page and choose **File > Alternative text for page image**, press **Shi
 
 **Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request and needs a billing-enabled API key for an image-capable provider chosen in QUILL's **Choose Your AI**; charges are separate from a chat subscription. Before anything is sent, a confirmation names the service and the exact picture. Choose No and nothing leaves the computer. Drafts appear in **AI draft for review** and never replace your reviewed text: copy the words you want across yourself. Suggestions are unavailable in Safe Mode and when AI is turned off, and the button is disabled for the sides of a two-sided sensitive card, whose text stays on this computer.
 
-The text belongs to the picture it was written for. If the page's working image has changed since, for example after a rotation, Scan keeps the text and tells you at the top of the dialog that it was written for a different version and needs review. Nothing is published, embedded or overwritten automatically. To embed approved text in an exported picture, use **Safe copy to share**. Verification so far uses synthetic pictures and a mock service on Windows x64. Checks with JAWS, NVDA and Narrator, and a real request, remain pending.
+The text belongs to the picture it was written for. If the page's working image has changed since, for example after a rotation, Scan keeps the text and tells you at the top of the dialog that it was written for a different version and needs review. Nothing is published, embedded or overwritten automatically. To embed approved text in an exported picture, use **Safe copy to share**.
 
 ## Make a safe copy to share
 
@@ -230,9 +230,7 @@ It works exactly as alternative text suggestions do: it needs a picture-capable 
 
 After **Scan > Compare OCR models on this page**, choose **AI > Compare OCR Results with AI** (Alt+I, then R), or **Ask AI About These Results** in the results dialog. Scan asks first. The question says what is sent, which is the text each compared model recognized, with its name, time, confidence and line differences, and names who receives it, which is the AI connection you chose. The page image is never sent. No is the default answer, and Scan then says "Nothing was sent."
 
-After Yes, the answer is spoken and opens in a window you can read and copy from. It explains where the models disagree and which lines to check against the page. It does not change your text: use **Use This Result** in the comparison dialog for that. A very long comparison is cut to its first 12,000 characters, and the question says so. If the page has no comparison with at least two results, Scan says so and names the command that makes one. Sensitive card sides are never sent.
-
-These commands were tested with synthetic pages and a stand-in AI service. A real request and checks with JAWS, NVDA and Narrator remain pending.
+After Yes, the answer is spoken and opens in a window you can read and copy from. It explains where the models disagree and which lines to check against the page. It does not change your text: use **Use This Result** in the comparison dialog for that. A very long comparison is cut to its first 12,000 characters, and the question says so. If the page has no comparison with at least two results, Scan says so and names the command that makes one. Text from sensitive card sides is never sent.
 
 ## Revise this copy with AI
 
@@ -247,7 +245,7 @@ This optional command asks an online image service to edit a picture of one ordi
 
 The candidate is never added to the session. Your original scan, working copy, original OCR, edited text and any accessibility descriptions stay exactly as they were. Those descriptions describe the page, not the candidate: write fresh ones for a saved candidate before you share it. Rotation, Safe copy to share and the other exports keep working whether or not you use this command.
 
-The command is unavailable, and says why, for the sides of a two-sided sensitive card or any page marked sensitive, in Safe Mode, when AI is turned off in QUILL, or when QUILL has no OpenAI own key saved. It uses the provider and key you chose in QUILL's **Choose Your AI**; QUILL Scan stores no key of its own. If the page or its rotation changes while the picture is being prepared, Scan stops and asks you to choose the page again. Verification so far uses synthetic pictures and a mock service on Windows x64. Checks with JAWS, NVDA and Narrator, and a real request, remain pending.
+The command is unavailable, and says why, for the sides of a two-sided sensitive card or any page marked sensitive, in Safe Mode, when AI is turned off in QUILL, or when QUILL has no OpenAI own key saved. It uses the provider and key you chose in QUILL's **Choose Your AI**; QUILL Scan stores no key of its own. If the page or its rotation changes while the picture is being prepared, Scan stops and asks you to choose the page again.
 
 ## Batch Inbox: read a stack of local images
 
@@ -326,6 +324,22 @@ For the back, choose **Suggest mask region**. A possible striped code is only a 
 
 Choose **File > Safe copy to share**. Review the rectangle values and the flattened picture before saving a new file. Rotation, cropping or replacement invalidates the earlier mask geometry. Recheck for visible details outside the mask. Original pixels and corrected text remain available. The separate border diagram contains only geometry on an opaque canvas.
 
+## Check a redacted card with AI
+
+Did the picture of the card come out well? Is a corner cut off, is there glare across the middle, is it blurry? **Check redacted copy with AI** gets a second opinion on exactly those questions, without the private details ever leaving your computer. It is optional and never runs by itself. The local tools (rotation, crop, the border diagram and masks) do the same job without sending anything.
+
+1. Select one side of a sensitive pair. If you want to send the side itself, first cover its private details with **Suggest mask region** and accept the mask.
+2. Choose **Scan > Check redacted copy with AI**, or find it with Shift+F10 on the page list or in the command palette.
+3. Choose what to send:
+   - **This side with its accepted solid masks**: the side as it looks now, with the mask painted solid black. If no mask is accepted for this side, Scan says so and sends nothing.
+   - **Only the card's borders, with everything inside hidden**: Scan finds the card's four edges and paints its whole interior black, so only the border and corners remain. This is the cautious choice, and is good for checking framing and cut-off corners. If Scan cannot find four clear edges it sends nothing and suggests retaking the picture.
+4. Scan prepares a new PNG on your computer, with no file details, and opens **Review AI quality check**. Look over the preview, or ask someone you trust to look for you, because a mask can miss something. The dialog names the service, address and model, and says that a billing-enabled API key is required. Check **I reviewed this redacted copy and approve sending it**, then choose **Send this side**. Cancel is the default and sends nothing.
+5. One request goes out. A few seconds later the answer opens in a message: upright or not, cut-off corners, glare, blur and framing.
+
+The answer is about the picture only. It never says whether a card is genuine, valid or whose it is, and if a service tries to, Scan throws that answer away and tells you. Each side is checked on its own, so the front and back are two separate requests, each with its own review. If the side, its mask or your AI connection changes before you send, Scan asks you to review again.
+
+The command uses the own-key picture connection chosen in QUILL's **Choose Your AI**, like **Try online OCR**. It is off in Safe Mode and when AI is turned off, and it never sends a side without a mask or hidden interior.
+
 ## Keep Scan in the Windows notification area
 
 Open **View > System tray preferences**. Both options start off. Use the arrow keys and Space to select either option independently, then confirm. **Minimize to system tray** changes what happens when you minimize the window. **Start QUILL Scan in the system tray** applies when you launch Scan yourself. Windows sign-in startup is a separate setting. For a one-time move, use **View > Minimize to tray**.
@@ -349,4 +363,4 @@ It uses the own-key provider and model you chose in QUILL's **Choose Your AI**, 
 3. Scan sends that exact picture once. It does not retry. If the page, its rotation or the provider changed while you were reviewing, Scan stops and asks you to review again.
 4. **Compare online OCR** shows your current text and the online transcription in separate read-only fields. Tab to either to select and copy. Choose **Keep current text** to discard the suggestion, or **Replace editor text** to put the transcription in the editor for that page. A page or editor text that changed in the meantime is never replaced. For a PDF page there is nothing to replace: copy the text you want.
 
-Words the service could not read appear as `[unclear]`. If it recognized nothing, Scan says so and changes nothing. The transcription is a model's reading and can be wrong or incomplete; compare it with the page. Your original image, the original local OCR and the session are unchanged unless you choose to replace the editor text. Verification so far uses fictional pages and a mock service on Windows x64; a real paid request and checks with JAWS, NVDA and Narrator remain pending.
+Words the service could not read appear as `[unclear]`. If it recognized nothing, Scan says so and changes nothing. The transcription is a model's reading and can be wrong or incomplete; compare it with the page. Your original image, the original local OCR and the session are unchanged unless you choose to replace the editor text.

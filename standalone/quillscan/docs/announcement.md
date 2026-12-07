@@ -1,6 +1,6 @@
 # The Twelve Days of QUILLScanmas: Santa’s letters
 
-*An announcement of QUILL Scan 1.0 from QUILLbert, QUILLBee and the North Pole crew. Draft for review.*
+*An announcement of QUILL Scan 1.0 from QUILLbert, QUILLBee and the North Pole crew.*
 
 Santa’s vision is not what it used to be. The cookies are still easy to find, and the sleigh is doing wonderfully, but the letters from boys and girls have become a little hard to read.
 
@@ -28,7 +28,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the eighth day**, the elves wanted to share a drawing of a turnip. **Alternative text for page image** let Santa describe it at four lengths. **Safe copy to share** covered the return address with a black rectangle, removed the hidden details from the file and carried the description Santa had approved.
 
-**On the ninth day**, Mrs. Claus renewed her sleigh licence. Santa scanned the front and the back, paired them as one sensitive card, and checked the crop and the mask before exporting the pair. Scan kept both sides in the workshop: its page commands for online services refused them.
+**On the ninth day**, Mrs. Claus renewed her sleigh licence. Santa scanned the front and the back, paired them as one sensitive card, and checked the crop and the mask before exporting the pair. Was the picture any good? **Check redacted copy with AI** painted every private detail solid black, showed Santa exactly what would leave the workshop, and sent it only when he said yes. "Upright, all four corners, a little glare on the left," came the answer, and not one word about who Mrs. Claus is or whether her licence is real. That stays her business.
 
 **On the tenth day**, some jobs needed help from outside, and each one asked first. **Scribe for Documents** named the file and the service before converting it. **Try online OCR** and **Revise this copy with AI** showed Santa the exact picture and waited for his yes. He could say no and carry on reading locally.
 
@@ -38,8 +38,6 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 From the whole QUILL workshop: happy QUILLScanmas, readable letters and safe travels to Santa, QUILLbert, QUILLBee and the whole North Pole crew.
 
-## What the workshop has and has not tried
+## Get QUILL Scan
 
-QUILL Scan 1.0.0 is for Windows x64. The elves have tested it with stand-in scanners, made-up pages and stand-in online services, and the installer has been installed, started and removed on a build machine. Nobody has yet tried it with a physical scanner, with JAWS, NVDA or Narrator, or with a real online request. The release notes list these plainly.
-
-This is a review draft. It has not been published.
+QUILL Scan 1.0 is for Windows x64, as an installer or a portable ZIP. Every letter, recipe and wish list is read on your own computer, and nothing goes online unless you ask. The [release notes](release-notes-1.0.html) give the full tour, the [user guide](userguide.html) walks through every task, and the [keyboard reference](keyboard-reference.html) keeps every key in one place.
