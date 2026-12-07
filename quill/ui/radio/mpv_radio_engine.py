@@ -537,14 +537,14 @@ class MpvRadioEngine(VideoOutputMixin):
             )
             if action == ACTION_LOADED:
                 self._loaded = True
-                self._on_loaded(0)
+                self._host_call(self._on_loaded, 0)
             elif action == ACTION_ERROR:
                 self._timer.Stop()
-                self._on_error("That stream could not be opened.")
+                self._host_call(self._on_error, "That stream could not be opened.")
             elif action == ACTION_FINISHED and not self._finish_fired:
                 self._finish_fired = True
                 self._timer.Stop()
-                self._on_finished()
+                self._host_call(self._on_finished)
             elif action == ACTION_NONE and self._loaded:
                 # Stall detection: mpv pauses itself to rebuffer when the
                 # network hiccups; say so once per stall instead of dead air.
@@ -554,13 +554,30 @@ class MpvRadioEngine(VideoOutputMixin):
                 # stop claiming a stalled stream is playing, and reporting only
                 # the start left it stuck in BUFFERING until the next real
                 # transition.
-                self.live_extras.on_poll(stalled=stalled, was_stalled=self._buffering)
+                self._host_call(
+                    self.live_extras.on_poll, stalled=stalled, was_stalled=self._buffering
+                )
                 if stalled is not self._buffering and self._on_buffering is not None:
-                    self._on_buffering(stalled)
+                    self._host_call(self._on_buffering, stalled)
                 self._buffering = stalled
         except Exception:  # noqa: BLE001 - polling must never take the app down
+            # libmpv itself failed: the poll cannot go on, and silence would
+            # leave the player claiming to play (#3808). Say so once.
             _log.exception("mpv radio poll failed")
             self._timer.Stop()
+            self._host_call(self._on_error, "Playback stopped responding.")
+
+    @staticmethod
+    def _host_call(callback, *args: object, **kwargs: object) -> None:
+        """Run a host callback; one that raises is logged, never ends the poll.
+
+        Before #3808 any callback exception stopped the poll timer for good, so
+        one bad announcement silenced every later load, end and stall.
+        """
+        try:
+            callback(*args, **kwargs)
+        except Exception:  # noqa: BLE001 - a host bug must not kill playback tracking
+            _log.exception("mpv radio poll callback failed")
 
     def _on_parent_destroyed(self, evt: wx.WindowDestroyEvent) -> None:
         evt.Skip()
