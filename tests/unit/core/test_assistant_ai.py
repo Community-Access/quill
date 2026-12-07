@@ -119,7 +119,7 @@ class _FakeResponse:
     def __init__(self, payload: dict[str, object]) -> None:
         self._payload = payload
 
-    def read(self) -> bytes:
+    def read(self, _size=-1) -> bytes:
         return json.dumps(self._payload).encode("utf-8")
 
     def __enter__(self) -> _FakeResponse:
