@@ -537,8 +537,8 @@ QUILL's own Weather menus play it ("Listen to your Local NOAA Weather Radio").
 ## Quillins
 
 **Quillins** -- QUILL's small, sandboxed, permission-gated add-ons -- are not
-loaded by Quill Weather. This app has no Quillins menu and does not load Quillin
-alert sources, so every alert you hear comes from the official alert services
+loaded by Quill Weather. This app has no Quillins menu, so every alert you hear
+comes from the official alert services
 named in Alert Feed Status (the National Weather Service, Environment Canada, MET
 Norway, MeteoAlarm). A Quillin installed in Quill Radio or QUILL does not add
 alerts here.
@@ -1717,8 +1717,7 @@ being watched. Open Alert Choices to switch one on." In Safe Mode it shows the
 Safe Mode message. In the Quill Weather app the first place you save, even
 while the app is running, starts the watch for you (when you have never changed
 the watch yourself), and says so. Quill Weather does not load Quillins, so it
-watches only the official services described in this guide; it has no way to add
-alert sources from Quillins. In the Quill Weather app, the Start/Stop Weather Monitoring
+watches only the official services described in this guide. In the Quill Weather app, the Start/Stop Weather Monitoring
 and Pause Alert Checks items appear only while the **Alert Monitoring** area is
 on in Options > Customize Features (on by default).
 

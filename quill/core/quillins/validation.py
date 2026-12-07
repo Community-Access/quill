@@ -34,7 +34,6 @@ from quill.core.quillins.model import (
     CAP_STUDIO_PIPELINE,
     CAP_UI_COMMAND,
     CAP_UI_STATUS,
-    CAP_WEATHER_ALERTS,
     CAPABILITIES,
     CONTEXT_WHEN_ALWAYS,
     CONTEXT_WHEN_VALUES,
@@ -47,7 +46,6 @@ from quill.core.quillins.model import (
     RUNTIMES,
     SCHEMA_ID,
     TRANSCRIPTION_PROVIDER_KINDS,
-    AlertSourceContribution,
     AudioPipelineStepContribution,
     ContextMenuContribution,
     Contributions,
@@ -118,7 +116,6 @@ _CONTRIBUTES_KEYS = frozenset({
     "transcription_providers",
     "feed_auth_providers",
     "directory_providers",
-    "alert_sources",
     "pipeline_steps",
     "location_resolvers",
 })
@@ -136,12 +133,6 @@ _DIRECTORY_PROVIDER_KEYS = frozenset({
     "categories_handler",
     "stations_handler",
     "resolve_handler",
-})
-_ALERT_SOURCE_KEYS = frozenset({
-    "id",
-    "handler",
-    "interval_seconds",
-    "description",
 })
 _PIPELINE_STEP_KEYS = frozenset({
     "id",
@@ -842,40 +833,6 @@ def _validate_directory_providers(
     return tuple(result)
 
 
-def _validate_alert_sources(raw: object, errors: list[str]) -> tuple[AlertSourceContribution, ...]:
-    if not isinstance(raw, list):
-        errors.append("contributes.alert_sources must be an array")
-        return ()
-    result: list[AlertSourceContribution] = []
-    seen_ids: set[str] = set()
-    for index, item in enumerate(raw):
-        label = f"contributes.alert_sources[{index}]"
-        if not isinstance(item, dict):
-            errors.append(f"{label} must be an object")
-            continue
-        _check_unknown_keys(item, _ALERT_SOURCE_KEYS, label, errors)
-        provider_id = _validate_ext_id(item.get("id"), label, seen_ids, errors)
-        handler = _validate_handler(item.get("handler"), label, errors)
-        interval = 300
-        if "interval_seconds" in item:
-            value = item.get("interval_seconds")
-            if not isinstance(value, int) or isinstance(value, bool) or not (60 <= value <= 86400):
-                errors.append(f"{label}.interval_seconds must be an integer 60-86400")
-            else:
-                interval = value
-        description = _validate_optional_desc(item, label, errors)
-        if provider_id is not None and handler is not None:
-            result.append(
-                AlertSourceContribution(
-                    id=provider_id,
-                    handler=handler,
-                    interval_seconds=interval,
-                    description=description,
-                )
-            )
-    return tuple(result)
-
-
 def _validate_pipeline_steps(
     raw: object, errors: list[str]
 ) -> tuple[AudioPipelineStepContribution, ...]:
@@ -1375,10 +1332,6 @@ def _validate_contributes(
     if "directory_providers" in raw:
         directory_providers = _validate_directory_providers(raw["directory_providers"], errors)
 
-    alert_sources: tuple[AlertSourceContribution, ...] = ()
-    if "alert_sources" in raw:
-        alert_sources = _validate_alert_sources(raw["alert_sources"], errors)
-
     pipeline_steps: tuple[AudioPipelineStepContribution, ...] = ()
     if "pipeline_steps" in raw:
         pipeline_steps = _validate_pipeline_steps(raw["pipeline_steps"], errors)
@@ -1405,7 +1358,6 @@ def _validate_contributes(
         transcription_providers=transcription_providers,
         feed_auth_providers=feed_auth_providers,
         directory_providers=directory_providers,
-        alert_sources=alert_sources,
         pipeline_steps=pipeline_steps,
         location_resolvers=location_resolvers,
     )
@@ -1645,15 +1597,6 @@ def validate_manifest(
             )
         if main is None:
             errors.append("contributes.directory_providers requires a top-level 'main' module")
-
-    # Weather alert sources (Quill Weather) are host-mediated: the handler
-    # returns extra active alerts merged into the watch. They require the
-    # weather.alerts capability and a main module.
-    if contributions.alert_sources:
-        if CAP_WEATHER_ALERTS not in capabilities:
-            errors.append("contributes.alert_sources requires the 'weather.alerts' capability")
-        if main is None:
-            errors.append("contributes.alert_sources requires a top-level 'main' module")
 
     # Audio-processing steps (Audio Studio) are host-mediated: the handler
     # returns an ffmpeg filter fragment the host appends to the graph. They

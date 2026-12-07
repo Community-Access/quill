@@ -1895,13 +1895,9 @@ target, not classes. The shipped providers are functions in
 <code>quill/core/weather/</code> (section 33.1), each wx-free,
 strict-typed, HTTPS-only through one shared request chokepoint
 (<code>_http.py</code>), refused in Safe Mode, and each with a recorded
-health. The one contribution point that exists is
-<code>alert_source_registry.py</code>, a registry for alert sources
-contributed by a Quillin (<code>weather.alerts</code>); both the live
-watch and the background check merge what it holds. Only an app that
-hosts Quillins (Quill Radio and Quill Cast) fills it; Quill Weather does
-not host Quillins yet, so there it is empty and nothing in Quill Weather
-promises Quillin alert sources.</p>
+health. Quill Weather does not host Quillins, so there is no
+contribution point for alert sources: every alert comes from the
+built-in services (#3933).</p>
 </blockquote>
 <h3 id="113-normalized-weather-model">11.3 Normalized weather model</h3>
 <p>QUILL stores:</p>
@@ -3760,8 +3756,7 @@ here is not shipped.</p>
 <code>fetch_alerts</code>), <code>coverage.py</code>,
 <code>nws.py</code>, <code>eccc.py</code>, <code>met_no.py</code>,
 <code>meteoalarm.py</code>, <code>cap.py</code>, <code>zones.py</code>,
-<code>source_cache.py</code>, <code>alert_source_registry.py</code>
-(Quillin-contributed sources)</td>
+<code>source_cache.py</code></td>
 </tr>
 <tr>
 <td>Which alerts are told</td>
@@ -4090,13 +4085,9 @@ and Quill Weather says plainly that it cannot check while it is not
 running. A MeteoAlarm place’s country is found once (the area list is a
 30 MB download, kept thinned to a few hundred kilobytes) and its area
 codes remembered.</p>
-<p>The <strong>Quillin alert-source registry</strong>
-(<code>alert_source_registry.py</code>) lets a Quillin contribute extra
-active alerts as rows with no network call of its own; the live watch
-and the background check both merge what it holds, skipping an id
-already present. Quill Weather does not host Quillins yet, so the
-registry is empty in it and nothing here promises Quillin alert
-sources.</p>
+<p>Quill Weather does not host Quillins, so no add-on can contribute
+alerts: the alert-source contribution type and its sample were removed
+(#3933).</p>
 <h3 id="334-alert-rules-alert-choices-and-the-watched-places">33.4 Alert
 rules, Alert Choices and the watched places</h3>
 <p>Weather &gt; Alert Choices… (Ctrl+Alt+Shift+C) opens one window with

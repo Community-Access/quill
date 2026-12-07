@@ -45,7 +45,6 @@ from quill.core.quillins.model import (
     CAP_PODCAST_FEED_AUTH,
     CAP_RADIO_DIRECTORY,
     CAP_STUDIO_PIPELINE,
-    CAP_WEATHER_ALERTS,
     ExtensionManifest,
 )
 from quill.core.quillins.registry import ContributionRegistry, build_registry
@@ -60,7 +59,6 @@ FEED_AUTH_RESULT_KEY = "__quill_feed_auth_header__"
 #: FEED_AUTH_RESULT_KEY. Each handler writes its result (JSON for structured
 #: payloads, a plain string for scalars) to its key; the host reads it back.
 DIRECTORY_RESULT_KEY = "__quill_radio_directory_result__"
-ALERTS_RESULT_KEY = "__quill_weather_alerts_result__"
 PIPELINE_RESULT_KEY = "__quill_studio_pipeline_result__"
 RESOLVER_RESULT_KEY = "__quill_beacon_resolver_result__"
 
@@ -214,7 +212,6 @@ class QuillinAppHost:
         # reload/shutdown so a reload never leaves stale providers behind.
         self._feed_auth_provider_ids: set[str] = set()
         self._directory_provider_ids: set[str] = set()
-        self._alert_source_ids: set[str] = set()
         self._pipeline_step_ids: set[str] = set()
         self._resolver_ids: set[str] = set()
 
@@ -284,7 +281,6 @@ class QuillinAppHost:
                 self._event_index[manifest.id] = (manifest, directory)
             self._register_feed_auth_providers(manifest, directory)
             self._register_directory_providers(manifest, directory)
-            self._register_alert_sources(manifest, directory)
             self._register_pipeline_steps(manifest, directory)
             self._register_location_resolvers(manifest, directory)
             if manifest.contributes.schedule:
@@ -330,12 +326,6 @@ class QuillinAppHost:
                 directory_registry.clear_provider(provider_id)
                 directory_registry.clear_browse_provider(provider_id)
             self._directory_provider_ids = set()
-        if self._alert_source_ids:
-            from quill.core.weather import alert_source_registry
-
-            for source_id in self._alert_source_ids:
-                alert_source_registry.clear_source(source_id)
-            self._alert_source_ids = set()
         if self._pipeline_step_ids:
             from quill.core.audio_studio import pipeline_registry
 
@@ -593,27 +583,6 @@ class QuillinAppHost:
                     stations=_stations,
                     resolve=resolve,
                 )
-
-    # -- weather alert sources (weather.alerts) ------------------------------
-    def _register_alert_sources(self, manifest: ExtensionManifest, directory: Path) -> None:
-        sources = manifest.contributes.alert_sources
-        if not sources or not manifest.has_capability(CAP_WEATHER_ALERTS):
-            return
-        from quill.core.weather import alert_source_registry
-
-        for source in sources:
-            handler_name = source.handler
-
-            def _handler(
-                m: ExtensionManifest = manifest,
-                d: Path = directory,
-                hn: str = handler_name,
-            ) -> list[dict[str, str]]:
-                raw = self._invoke_result_handler(m, d, hn, {}, ALERTS_RESULT_KEY)
-                return _decode_rows(raw)
-
-            alert_source_registry.register_source(source.id, _handler, source.interval_seconds)
-            self._alert_source_ids.add(source.id)
 
     # -- audio-processing steps (studio.pipeline) ----------------------------
     def _register_pipeline_steps(self, manifest: ExtensionManifest, directory: Path) -> None:
