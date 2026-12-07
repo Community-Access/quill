@@ -11,8 +11,8 @@ from typing import Any
 import pytest
 
 from quill.core import settings_recovery
-from quill.core.weather import alert_source_registry, monitor
 from quill.core.weather import locations as loc_store
+from quill.core.weather import monitor
 from quill.core.weather import settings as settings_mod
 from quill.core.weather.models import WeatherAlert, WeatherLocation
 
@@ -79,33 +79,6 @@ def test_3932_no_file_at_all_is_not_damage(tmp_path: Path, fresh_recovery) -> No
     assert settings_recovery.take_notice("Quill Weather") == ""
 
 
-# -- 3933: the live watch merges Quillin-contributed alerts -----------------------
-
-
-@pytest.fixture
-def one_source():
-    alert_source_registry.clear_sources()
-    alert_source_registry.register_source(
-        "test", lambda: [{"id": "q1", "event": "Community Advisory", "severity": "Minor"}]
-    )
-    yield
-    alert_source_registry.clear_sources()
-
-
-def test_3933_merge_into_adds_contributed_alerts_once(one_source) -> None:
-    feed = [WeatherAlert(id="nws1", event="Flood Watch")]
-    merged = alert_source_registry.merge_into(feed)
-    assert [a.id for a in merged] == ["nws1", "q1"]
-    assert [a.id for a in alert_source_registry.merge_into(merged)] == ["nws1", "q1"]
-    assert [a.id for a in feed] == ["nws1"]  # the feed's own list is untouched
-
-
-def test_3933_with_no_sources_nothing_changes() -> None:
-    alert_source_registry.clear_sources()
-    feed = [WeatherAlert(id="nws1", event="Flood Watch")]
-    assert alert_source_registry.merge_into(feed) == feed
-
-
 class _Now:
     """Runs a submitted task at once, handing its result to the callbacks."""
 
@@ -137,9 +110,7 @@ def weather(tmp_path, monkeypatch, wx_session_app):
             frame.frame.Destroy()
 
 
-def test_3933_the_live_poll_merges_what_a_quillin_contributes(
-    weather, monkeypatch, one_source
-) -> None:
+def test_the_live_poll_returns_the_feeds_alerts(weather, monkeypatch) -> None:
     from quill.core.weather import alert_sources
 
     monkeypatch.setattr(
@@ -153,10 +124,10 @@ def test_3933_the_live_poll_merges_what_a_quillin_contributes(
     monkeypatch.setattr(weather, "_weather_locations_to_poll", lambda locs: locs)
     weather._weather_monitor_poll()
     (result,) = tasks.results
-    assert [a.id for a in result] == ["nws1", "q1"]
+    assert [a.id for a in result] == ["nws1"]
 
 
-def test_3933_a_failed_fetch_stays_a_failure(weather, monkeypatch, one_source) -> None:
+def test_a_failed_fetch_stays_a_failure(weather, monkeypatch) -> None:
     from quill.core.weather import alert_sources
 
     def boom(*_a, **_k):

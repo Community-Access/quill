@@ -1172,7 +1172,7 @@ WeatherAudioStreamProvider
 
 Providers register capabilities through stable contribution points. Provider provenance is available in text and speech.
 
-> **Status in 3.0.0.** The interfaces above are a design target, not classes. The shipped providers are functions in `quill/core/weather/` (section 33.1), each wx-free, strict-typed, HTTPS-only through one shared request chokepoint (`_http.py`), refused in Safe Mode, and each with a recorded health. The one contribution point that exists is `alert_source_registry.py`, a registry for alert sources contributed by a Quillin (`weather.alerts`); both the live watch and the background check merge what it holds. Only an app that hosts Quillins (Quill Radio and Quill Cast) fills it; Quill Weather does not host Quillins yet, so there it is empty and nothing in Quill Weather promises Quillin alert sources.
+> **Status in 3.0.0.** The interfaces above are a design target, not classes. The shipped providers are functions in `quill/core/weather/` (section 33.1), each wx-free, strict-typed, HTTPS-only through one shared request chokepoint (`_http.py`), refused in Safe Mode, and each with a recorded health. Quill Weather does not host Quillins, so there is no contribution point for alert sources: every alert comes from the built-in services (#3933).
 
 ### 11.3 Normalized weather model
 
@@ -2697,7 +2697,7 @@ The layering is the repository's: logic with no window code in `quill/core/weath
 
 | Concern | Modules |
 | --- | --- |
-| Alert pipeline | `alert_sources.py` (the one entry, `fetch_alerts`), `coverage.py`, `nws.py`, `eccc.py`, `met_no.py`, `meteoalarm.py`, `cap.py`, `zones.py`, `source_cache.py`, `alert_source_registry.py` (Quillin-contributed sources) |
+| Alert pipeline | `alert_sources.py` (the one entry, `fetch_alerts`), `coverage.py`, `nws.py`, `eccc.py`, `met_no.py`, `meteoalarm.py`, `cap.py`, `zones.py`, `source_cache.py` |
 | Which alerts are told | `alert_rules.py`, `alert_rules_store.py`, `alert_rules_text.py`, `alert_delivery.py`, `place_watch.py`, `monitor.py` |
 | Health | `feed_health.py`, `feed_health_store.py`, `source_health.py`, `data_feed_health.py` |
 | The report | `models.py`, `render.py`, `nws.py`, `open_meteo.py`, `astronomy.py`, `report_extras.py`, `nowcast.py`, `sea_and_pollen.py`, `around.py`, `area_sources.py`, `nws_extra.py`, `open_meteo_extra.py`, `severe_outlook.py` |
@@ -2769,7 +2769,7 @@ The issuers' own words are never rewritten. Environment Canada's text is passed 
 
 MET Norway's terms limit polling to once every ten minutes, and each CAP file is fetched once; the watch still checks on its own cadence, and the answer comes from the cache until it expires. MeteoAlarm asks for delivery within five minutes on average, so while a MeteoAlarm place is watched the watch's next check is never later than five minutes away, and Quill Weather says plainly that it cannot check while it is not running. A MeteoAlarm place's country is found once (the area list is a 30 MB download, kept thinned to a few hundred kilobytes) and its area codes remembered.
 
-The **Quillin alert-source registry** (`alert_source_registry.py`) lets a Quillin contribute extra active alerts as rows with no network call of its own; the live watch and the background check both merge what it holds, skipping an id already present. Quill Weather does not host Quillins yet, so the registry is empty in it and nothing here promises Quillin alert sources.
+Quill Weather does not host Quillins, so no add-on can contribute alerts: the alert-source contribution type and its sample were removed (#3933).
 
 ### 33.4 Alert rules, Alert Choices and the watched places
 

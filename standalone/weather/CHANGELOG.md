@@ -118,7 +118,7 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 #### Weather Guardian watches every place you have saved
 
 - Monitoring covers every location in your list, with no extra setup. Each place is checked on the same schedule, and each new alert is spoken with its place named ("A Tornado Warning is in effect for Tucson, Arizona"), plays the alert sound and drops its own tray notification. When monitoring starts, one summary covers all of them ("3 places: Tucson, Boston, and Reno. No active alerts right now."), and says how often it checks ("every minute", "every 2 minutes"). It never says "all clear": an alert app does not claim certainty it does not have.
-- The watch counts alerts that a Quillin contributes, as the background check does. Quill Weather does not host Quillins yet, so it loads no Quillin alert sources and has no Quillins menu.
+- Quill Weather does not host Quillins and has no Quillins menu: every alert comes from the official alert services.
 - It interrupts speech for the most serious events (tornado, flash flood), tells you when alerts have cleared, keeps watching while minimized to the tray, resumes on launch, checks as often as once a minute while a warning is live and eases off when the sky clears.
 - **Start Weather Monitoring** (Ctrl+Alt+Shift+M) and **Pause Alert Checks** (Ctrl+Alt+Shift+P) are on the Weather menu.
 - **Test Alert** (Ctrl+Alt+Shift+T) rehearses the whole experience (words, sound, tray notification and alert window), clearly marked as a test, and sends nothing over the internet.
