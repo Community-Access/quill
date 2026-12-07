@@ -497,6 +497,7 @@ def refresh_subscribed_feeds(
         library.last_auto_check = refresh_policy.stamp_now(now)
         save_library(data_dir, library)
     found: list[FeedCheck] = []
+    fetched: list[tuple[Any, str, Any]] = []
     gained = 0
     #: A first read adds episodes without counting them as new, and those
     #: still have to be saved.
@@ -525,19 +526,31 @@ def refresh_subscribed_feeds(
             info = feed_reader.fetch_and_parse_feed(
                 show.feed_url, username=username, password=password, safe_mode=safe_mode
             )
-            # A show's first read is a starting point, not news (check.md bug
-            # 2): a podcast imported from an OPML file has no episodes yet, and
-            # its whole back catalogue is not "new episodes" to alert about.
-            first_read = not show.episodes
-            count = merge_episodes(show, info.episodes)
-            if first_read:
-                seeded = seeded or bool(show.episodes)
-                count = 0
-            if not info.tags.is_empty:
-                show.tags = info.tags
         except Exception:  # noqa: BLE001 - one bad feed never stops the rest
             logger.exception("Podcast refresh failed for %s", title)
             continue
+        fetched.append((show, title, info))
+    if not fetched:
+        return found
+    # The fetches can take tens of seconds, and Radio or Cast may have saved
+    # the shared library meanwhile (a play position, a new subscription). The
+    # answers are merged into a fresh read, so this save never puts back the
+    # copy read before the fetches began (#3808).
+    library = load_library(data_dir)
+    for stale, title, info in fetched:
+        show = library.find_show(str(getattr(stale, "id", "") or ""))
+        if show is None:
+            continue  # unsubscribed while its feed was being read
+        # A show's first read is a starting point, not news (check.md bug
+        # 2): a podcast imported from an OPML file has no episodes yet, and
+        # its whole back catalogue is not "new episodes" to alert about.
+        first_read = not show.episodes
+        count = merge_episodes(show, info.episodes)
+        if first_read:
+            seeded = seeded or bool(show.episodes)
+            count = 0
+        if not info.tags.is_empty:
+            show.tags = info.tags
         gained += count
         alert = episode_alerts.alert_for_show(library.effective_settings(show))
         found.append(
