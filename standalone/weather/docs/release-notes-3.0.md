@@ -1,6 +1,6 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.1 (build 2). Help > About shows the exact build you have.*
+*Version 3.0.1 (build 2), published 7 December 2026. It is the current Stable build. Help > About shows the exact build you have.*
 
 ## What's new in 3.0.1
 
@@ -61,7 +61,7 @@ provider's billing page where available.
 ## Updating to 3.0.1
 
 **Help > Check for Updates** (Ctrl+Alt+U) offers 3.0.1 to copies on 3.0.0
-build 2 or 3 once it is published. Your places, settings and alert choices
+build 2 or 3. Your places, settings and alert choices
 carry over, and the update picks the installer or the portable ZIP to match
 your copy. To update by hand, use **File > Exit** first, then run
 `Quill-Weather-Setup-Shared-3.0.1.exe` over an installed copy, or extract
@@ -70,7 +70,7 @@ folder into it. Do not run Setup to update a portable copy.
 
 ## 3.0.0: the first public release
 
-*Version 3.0.0, published 2 December 2026 as build 2 and then build 3. Build 3 is the current Stable build. Help > About shows the exact build you have.*
+*Version 3.0.0, published 2 December 2026 as build 2 and then build 3. Build 3 was its last build; 3.0.1 replaces it. Help > About shows the exact build you have.*
 
 Quill Weather watches the sky for you and speaks up when it matters. It is built for screen-reader use: every report is plain text you can read with the arrow keys, every command has a key and a name in the Command Palette, and everything it says also reaches a braille display.
 

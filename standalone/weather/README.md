@@ -4,7 +4,7 @@ Accessible, screen-reader-first weather -- with background alert monitoring that
 
 Quill Weather is not a fork. The whole application lives in the [quill](https://github.com/Community-Access/quill) package (`quill.apps.weather`) and runs the exact same weather feature code QUILL and Quill Radio use: the same National Weather Service client, the same Weather Center, the same Weather Guardian alert monitoring. This repository holds only what exists because QUILL is not in the picture: the product wrapper (entry point), the installer, and this app's own documentation. Everything shared stays upstream, so Quill Weather tracks QUILL automatically.
 
-**Quill Weather and Quill Radio share weather code.** They are independently released and updated. Quill Weather 3.0.0 (build 3) is the current release, and this tree is **3.0.1** (build 2), the next update, not yet published. Install one, both, or neither. When both are installed, Quill Weather hands NOAA Weather Radio stations to Quill Radio to play, and each app has its own system-tray icon.
+**Quill Weather and Quill Radio share weather code.** They are independently released and updated. Quill Weather **3.0.1** (build 2), published on 7 December 2026, is the current release. Install one, both, or neither. When both are installed, Quill Weather hands NOAA Weather Radio stations to Quill Radio to play, and each app has its own system-tray icon.
 
 ## What it does
 

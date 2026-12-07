@@ -9,7 +9,7 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
-## [3.0.1] - Unreleased
+## [3.0.1] - 2026-12-07
 
 ### Braille with JAWS: the report boxes are plain text boxes
 
@@ -77,7 +77,7 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
 ## [3.0.0] - 2026-12-02
 
-**Quill Weather 3.0.0 is the first public release**, published on 2 December 2026 as build 2 and then build 3; build 3 is the current Stable build. Earlier numbers (2.2.0, 2.2.1 and 2.3.0) and the November previews were test copies, never public releases. If you ran one, the release notes explain how to move to 3.0.0 by hand. This section is the complete record of the app, grouped by what you do with it; fixes found during testing are collected under Fixes, and the two builds follow under their own headings.
+**Quill Weather 3.0.0 is the first public release**, published on 2 December 2026 as build 2 and then build 3; build 3 was its last build, and 3.0.1 replaces it. Earlier numbers (2.2.0, 2.2.1 and 2.3.0) and the November previews were test copies, never public releases. If you ran one, the release notes explain how to move to 3.0.0 by hand. This section is the complete record of the app, grouped by what you do with it; fixes found during testing are collected under Fixes, and the two builds follow under their own headings.
 
 ### The first things you notice
 
