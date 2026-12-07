@@ -39,7 +39,7 @@ After submission, **Conversions on This Computer** shows progress, results and a
 
 Use Alt to reach the menu bar. **File** saves text or an image and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor, reports status and repeats the last message. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
 
-Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. Unavailable results carry their availability state. **F1** opens help for the focused control. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
+Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. A command that cannot run right now says so in the list. **F1** opens help for the focused control, and **Ctrl+F1** opens this guide. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
 
 The HTML guide opens locally in your browser. Use heading navigation or Ctrl+F to find a topic. The packaged docs folder also contains EPUB editions for offline reading.
 
@@ -76,7 +76,7 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 - **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
 - **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
 - **Busy scanner.** Close other acquisition apps using the device and wait for the current job to settle. Visually or physically check the scanner if safe, then retry.
-- **Discovery unavailable.** Check the build includes PageScan for the computer's architecture and that the Windows Image Acquisition service is available. Install QUILL Scan again if a component is missing.
+- **Discovery unavailable.** Check that the Windows Image Acquisition service is running (Services, Windows Image Acquisition). If Scan still finds nothing, install QUILL Scan again to restore any missing component.
 - **OCR unavailable.** Check Windows language and OCR components. The original page image can still be saved. On a computer without Windows OCR, image capture and text recognition have separate outcomes.
 - **Save failed.** Keep the window open. Choose a writable folder with free space and save again. A failed export leaves an existing destination intact.
 
@@ -162,7 +162,7 @@ Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo
 
 To describe a page picture, see Write alternative text for a page image.
 
-Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. None of them submits a picture question or an edit; the separate AI commands that can, each after its own confirmation, are described under Use the AI menu. If you choose an optional AI picture action in a receiving application, it requires a billing-enabled API key for a supported image-capable provider. API usage is billed separately. Before sending, review the actual selected image pixels, approved crop, flattened redaction or image pair, and confirm the named provider and payload. OCR text alone cannot represent the image in that request. Declining leaves the picture on your computer.
+Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. None of them sends a picture anywhere. The optional AI commands that can send a picture, such as Ask About This Page and Revise this copy with AI, each show you the exact picture and ask first; they are described under Use the AI menu and Revise this copy with AI. Declining leaves the picture on your computer.
 
 ## Edit recognized text
 
@@ -276,9 +276,11 @@ Search ignores letter case and checks up to eight million characters, returning 
 
 Load sheets as instructed by the scanner. Choose **Scan > Scan from feeder** or find that command in the palette. The chooser lists the reported device and feeder source. Choose **one side** or, when offered, **both sides**. Press Enter to start, or Escape in the chooser to leave the scanner idle. The flatbed default is independent of this choice.
 
-Each completed image is stored on disk in the order PageScan delivers it. Duplex uses the driver’s order; PageScan 0.1.0 does not label individual fronts and backs or confirm which physical surface produced a page. Use a small marked sample stack to learn your device’s loading direction. Acquisition keeps the editor available and leaves OCR for the Batch Inbox. Press **F9** for status or **Escape** to stop. After completion, review the last retained page and use **Ctrl+Shift+S** to save the session.
+Each completed image is stored on disk in the order the scanner delivers it. Duplex uses the driver’s order; Scan cannot yet label individual fronts and backs or confirm which physical surface produced a page. Use a small marked sample stack to learn your device’s loading direction. Acquisition keeps the editor available and leaves OCR for the Batch Inbox. Press **F9** for status or **Escape** to stop. After completion, review the last retained page and use **Ctrl+Shift+S** to save the session.
 
 If the feeder jams or empties, clear the paper path using the scanner’s instructions. After disconnect or timeout, reconnect and invoke **Scan from feeder** again to refresh sources. Check the last retained image before loading only the remaining sheets. Scan asks for a feeder again on each run. If a device disappears or loses duplex support, it stops before acquisition. When the local spool cannot keep up, the disk fills, or page/order limits are reached, Scan stops and keeps the images already stored. Do not assume every sheet pulled by the mechanism reached the document.
+
+## Put pages in order
 
 Choose **Scan > Move current page to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Insert image before current page**. To correct a bad capture, choose **Replace working image from file** or select your scanner and choose **Rescan current working image**. The page keeps its acquired image, original OCR and edited text. Choose **Recognize current page** to review fresh OCR separately.
 

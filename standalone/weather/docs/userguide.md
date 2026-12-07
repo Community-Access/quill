@@ -3,8 +3,8 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This is the first public release of Quill Weather,
-version 3.0.1.
+hidden in the system tray. This guide is for Quill Weather 3.0.1, the first
+update after 3.0.0, the first public release.
 
 The first half of this guide covers the app itself: its window, the tray, how
 monitoring and alert choices work, its menus, help and updates. The second half,
@@ -71,8 +71,8 @@ The main window is the weather itself. From top to bottom it holds:
 - a read-only **AI** line saying which AI is in use (see "Asking the AI about the
   weather").
 
-Every command is on the menu bar: **File**, **Places**, **Weather**, **Options**,
-**AI**, **Help** and **Window**. Alt plus the underlined letter
+Every command is on the menu bar: **File**, **Places**, **Weather**, **View**,
+**Options**, **AI**, **Help** and **Window**. Alt plus the underlined letter
 opens each.
 
 ## The weather report and the Places menu
@@ -156,6 +156,14 @@ In Safe Mode the report says that weather is turned off in Safe Mode.
 ## The window, the tray, and starting at login
 
 Quill Weather is built to keep running.
+
+**The status bar.** The bottom of the window has four cells: Location, Alerts,
+Monitoring and AI. Press **F6** (or **Shift+F6**) to move into them, the Left
+and Right arrows to go from cell to cell, and Home or End to jump to the first
+or last. Press Enter on a cell to act on it: Alerts opens the active alerts,
+and AI opens Choose Your AI. Press Escape, F6 or Shift+F6 to go back to where
+you were. The cells are not Tab stops, so Tab still moves only among the
+window's own controls.
 
 - **Minimize to Tray** (File menu, or Ctrl+W) tucks the window into the system
   tray; monitoring keeps going. Your screen reader says where focus went, so
@@ -727,7 +735,7 @@ the app, do the step there, and hear the lesson move on behind you. A modal
 dialog would own the keyboard for the whole lesson, which is the wrong shape
 for teaching somebody to use the thing underneath it.
 
-**The contents.** Three tracks, in teaching order. Each row says how many
+**The contents.** Four tracks, in teaching order: your first ten minutes, being warned, looking further, and making it yours. Each row says how many
 steps it has, roughly how long it takes, and whether you have finished it. The
 filter box narrows the list -- every word you type has to appear somewhere in a
 tutorial -- and typing **here** narrows it to the tutorials about the window you
@@ -739,14 +747,14 @@ my progress** clears the lot and changes nothing else. Nothing about your
 progress leaves this computer.
 
 **Reading rather than doing.** **Read it all** shows a whole tutorial as one
-page of text, and **The whole book as a document** opens all 11 of them as
+page of text, and **The whole book as a document** opens all 25 of them as
 one page -- generated from the same lessons the window teaches from, so the two
 cannot disagree. It ships as `docs/tutorials.md` beside this guide. The document states the
 keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating
 
-Help > About shows your version with a build number, such as 3.0.1 (build 2). The
+Help > About shows your version with a build number, such as 3.0.0 (build 3) or 3.0.1 (build 2). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
@@ -760,16 +768,14 @@ new one is required, and again with a fully accessible progress bar.
 
 **Help > Release Channel...** chooses Stable, Beta or Dev for Weather. Opening
 it changes nothing. A move to Beta or Dev explains the risk and saves a copy
-of Weather's settings before anything changes. Weather is in the first release
-wave: different products can follow different channels together, and this one
-Weather installation has one active channel at a time.
+of Weather's settings before anything changes. Each QuillVille app keeps its own
+channel, so Weather can be on Stable while another app is on Beta.
 
 ## Asking the AI about the weather
 
 Quill Weather can ask an AI (artificial intelligence) about your forecast, if you want it to. Nothing
 is sent anywhere until you press one of these keys, and nothing runs on a timer.
-The menu is called AI, and Alt+I opens it (Alt+A is still the Add Location
-button).
+The menu is called AI, and Alt+I opens it.
 
 | What | Key |
 |---|---|
@@ -794,9 +800,9 @@ Quill Weather. If you already use your own key in QUILL, its provider and model
 are copied over once, so you do not have to set them again. The key itself
 stays in the Windows credential store.
 
-**The AI line.** The main window has a read-only line under the buttons that
-says which AI is in use, like "AI: ChatGPT plan". Tab to it and press Enter to
-open Choose Your AI.
+**The AI cell.** The status bar at the bottom of the window says which AI is
+in use, like "AI: ChatGPT plan". Press **F6** to enter the status bar, arrow to
+the AI cell, and press Enter to open Choose Your AI.
 
 **Should I Go Out?** (Ctrl+Shift+G) gets the forecast for your primary place
 and asks for a plain answer: whether the next few hours are a good time to be

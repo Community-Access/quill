@@ -2,7 +2,9 @@
 
 *Version 3.0.1 (build 2). Help > About shows the exact build you have.*
 
-## 3.0.1: braille, sources and a compact report
+## What's new in 3.0.1
+
+### Braille, sources and a compact report
 
 **Reports in braille with JAWS.** Every read-only report box in Quill Weather
 is now a plain text box. A braille user with JAWS found the report blank on
@@ -27,7 +29,7 @@ record, so the two cannot contradict each other.
 read one figure to a line, such as "Temperature: 60 degrees Fahrenheit". It
 suits a 40-cell braille display. The same choice is Report style in Settings.
 
-## 3.0.1: alerts you can rely on
+### Alerts you can rely on
 
 **Alerts on battery.** The background alert check was registered with Task
 Scheduler's defaults, which skip a task on battery and stop it when the
@@ -51,6 +53,11 @@ or the reason it could not be had, never silence.
 redirect must stay on HTTPS too, and a server pointing to plain HTTP is
 refused.
 
+### AI Usage billing help
+
+The AI Usage window now explains that **Open Billing** opens the selected
+provider's billing page where available.
+
 ## Updating to 3.0.1
 
 **Help > Check for Updates** (Ctrl+Alt+U) offers 3.0.1 to copies on 3.0.0
@@ -61,36 +68,15 @@ your copy. To update by hand, use **File > Exit** first, then run
 `Quill-Weather-Portable-3.0.1.zip` into a new folder and copy your old `data`
 folder into it. Do not run Setup to update a portable copy.
 
-## 3.0.1: AI Usage billing help
+## 3.0.0: the first public release
 
-The AI Usage window now explains that **Open Billing** opens the selected
-provider's billing page where available.
-
-*Version 3.0.0 (build 2). Help > About shows the exact build you have.*
-
-## Build 2: exit completely when applying an update
-
-Immediate updates now use the deliberate application Exit action. The close-to-tray setting cannot intercept that action, so the update helper can wait for a real exit and restart the correct app. The shared fix also applies to the companion apps that use AppShell when they ship a build containing it. Failed staging leaves the app open. The installer and current shared update helper already run without forced administrator elevation for a per-user installation; family regression checks cover that policy.
-
-This build cannot repair updater code already running in an older copy. Use the manual steps below to move from 2.2 or 3.0.0 build 1 to build 2. The family tracking issue is [#3964](https://github.com/Community-Access/quill/issues/3964).
-
-## Updating an older copy
-
-**Update older copies manually.** A real 2.2.0 portable test found that its launcher used an older shared runtime: Check for Updates downloaded the Setup executable, asked for administrator permission and hid Weather in the tray rather than exiting. The download succeeded, but applying the update did not pass. Use the portable ZIP for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is fixed in build 2.
-
-The November 28, 29 and 30 previews use the same signed feed format and can select the matching 3.0.0 installer or portable ZIP with **Help > Check for Updates** (Ctrl+Alt+U). Build 2 is now listed on Stable and remains available on Beta for preview users. **Help > Release Channel** shows your current channel.
-
-The actual updater code shipped in all three previews was checked, and its portable data preservation, failed-start rollback and installer helper were exercised in disposable folders. Their signed-feed selection also passed against the live feed. Those isolated checks did not establish that a real menu-driven upgrade exits Weather and applies successfully; the owner later confirmed the screen-reader upgrade test passed with JAWS and NVDA and approved promotion to Stable.
-
-**For the November 28 and 29 previews, update manually if your Windows user name or Weather folder contains accented or other non-English characters.** Their helper predates the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run one update at a time.
-
-Use **File > Exit** to quit Weather completely before manually updating. For an installed copy, run the new installer over the same installation. The installer defaults to per-user installation without administrator rights; an older updater's forced elevation is not required for that installation. For a portable copy, back up the whole old folder, extract the new ZIP into a new folder, and copy your existing `data` folder into the new `QuillWeather` folder before starting it. If the older copy used a separate settings location, preserve that too; migration from every older layout has not been verified. Check your places, settings and alert choices before discarding the old copy. Do not run Setup to update a portable copy. [Downloads, release notes and checksums](https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.2).
+*Version 3.0.0, published 2 December 2026 as build 2 and then build 3. Build 3 is the current Stable build. Help > About shows the exact build you have.*
 
 Quill Weather watches the sky for you and speaks up when it matters. It is built for screen-reader use: every report is plain text you can read with the arrow keys, every command has a key and a name in the Command Palette, and everything it says also reaches a braille display.
 
-The most important change in this release is trust. Quill Weather now tells "there are no alerts" apart from "I could not reach the service", lets you choose which places and which alerts you hear about, and gets alerts for Canada, Norway and most of Europe as well as the United States.
+The most important part of this release is trust. Quill Weather tells "there are no alerts" apart from "I could not reach the service", lets you choose which places and which alerts you hear about, and gets alerts for Canada, Norway and most of Europe as well as the United States.
 
-## The weather is the first thing you see
+### The weather is the first thing you see
 
 - **The main window is a readable forecast**, with active alerts first, then current conditions and forecasts. Its Location box (Alt+L) switches places without changing your primary place. Ctrl+Page Up and Ctrl+Page Down move between places; F5 refreshes. Places and watch commands live on the menu bar, and Ctrl+Comma opens Settings.
 - **Settings are grouped by task**, including the report, Quick Weather, alerts and sounds. Each group has a spoken name. You can choose to start on the report, in the Weather Center, or in the tray. Quick Weather now gives a result or a plain-language failure, including when Weather is in the tray. App Sounds On is a switch, while App Sounds Play On chooses the sound device.
@@ -99,7 +85,7 @@ The most important change in this release is trust. Quill Weather now tells "the
 - **First-run Ask takes one choice and one sign-in.** Choose Your AI opens when no AI is set up; the recommended model is saved before the first question. Weather's alert watch itself never uses AI.
 - **Starting and returning are reliable.** A second launch brings the running copy forward; one click on the tray icon restores it with focus. A bare US ZIP search lists real postcodes first and names each country. The QuillVille cross-app menu, its open-app shortcuts and the tray's other-app links are gone; feature hand-offs such as NOAA Weather Radio to Quill Radio remain.
 
-## Alerts you can trust
+### Alerts you can trust
 
 - **"No alerts" is never confused with "could not reach the service".** If checks keep failing for about ten minutes, Quill Weather says so once, with the time of the last good check, and says once when it recovers. **Weather > Alert Feed Status** (Ctrl+Alt+8) is a report, with Copy, of how the feed is doing for each place you watch.
 - **Alert Choices** (Ctrl+Alt+Shift+C) lets you switch places on or off and pick Everything, Essentials, Safety or your own alerts by category, kind and severity, with a way to hear each one (speak and interrupt, speak quietly, sound only, or list only) and quiet hours. If you never open it, nothing changes, and Extreme alerts always get through unless you turn that off.
@@ -108,7 +94,7 @@ The most important change in this release is trust. Quill Weather now tells "the
 - **Canada, Norway and Europe.** Places in Canada (Environment Canada), Norway (MET Norway) and most of Europe (MeteoAlarm) get their own services' alerts, with no setup or account. A place no service covers is told so, never shown as all clear.
 - **Watch a whole US zone or county.** In Add Location, type a code such as MDZ013 or MDC031 to get the alerts issued for the whole area.
 
-## Weather reports
+### Weather reports
 
 - **Weather Now** (Ctrl+Shift+W) opens the Weather Center: alerts with their official instructions, current conditions, an hourly forecast, the period forecast, a daily outlook of up to 16 days, and the moon. **Quick Weather** (Ctrl+Shift+Q) speaks one line.
 - **Next Few Hours** (Ctrl+Shift+U) speaks the next four hours, whether rain or snow is starting in the next two hours, and how much more or less daylight there is than yesterday.
@@ -122,12 +108,12 @@ The most important change in this release is trust. Quill Weather now tells "the
 - **NOAA Weather Radio:** Weather > Find your Local NOAA Weather Radio Station (Ctrl+Alt+N) names your nearest station and says where to hear it; Quill Radio plays it.
 - Places are called by the friendly name you gave them, such as Home or Summer Home.
 
-## History
+### History
 
 - **Weather on a Past Date** (Ctrl+Alt+D) shows any day since 1940 for a saved place, hour by hour, and how it compared with normal. Type the date in plain words, such as March 14, 2011 or 3 days ago, and move by day, week, month or year with the keys it describes.
 - **Weather History** (Ctrl+Shift+T) says how today's date, or any date or range up to 85 years back, compares with normal and what the records are, from NOAA station records and Copernicus ERA5.
 
-## Everyday use
+### Everyday use
 
 - **Before your first place**, the window says how to add one, with the key.
 - **Settings keep Save and Cancel in view** on a small or high-magnification screen, **Remove Location asks first** (default No), and a failed refresh says what the window is still showing and when it was checked.
@@ -135,7 +121,7 @@ The most important change in this release is trust. Quill Weather now tells "the
 - **Your own sounds, where you want them.** **Options > App Sounds Play On** (Ctrl+Shift+S) sends Weather's sounds to the system default, any sound card or headset by name, or nowhere; Alt+Shift+M turns them off and on.
 - **No system-wide show and hide key** until you choose one, under File > Show and Hide Key.
 
-## AI, when you ask for it
+### AI, when you ask for it
 
 The AI menu (Alt+I) does nothing until you use it.
 
@@ -144,21 +130,71 @@ The AI menu (Alt+I) does nothing until you use it.
 - **Choose Your AI** (Ctrl+Shift+F8) picks the free AI, your ChatGPT subscription (Alt+F5) or your own key (Alt+F2).
 - Text only: no radar or maps. The alert watch never uses AI, and Safe Mode turns every AI command off.
 
-## Two complete editions
+### Two complete editions
 
 - **The installer** runs per user with no administrator prompt and includes the runtime it needs. **The portable ZIP** keeps settings and places in its own `data` folder. Both include the program and runtime; weather reports and alerts need an internet connection.
 - **Check for Updates** offers a portable copy the portable ZIP and an installed copy the installer.
 - A portable copy never adds a Windows startup entry or a background task; install Weather to use those two Windows features.
 - Text stays sharp at 125, 150 and 200 percent display scaling, and Weather has its own sun-and-cloud icon.
 
-## Download and install
+### Build 3: faster searches, reports and a status row
+
+- A five-digit US ZIP code is searched worldwide first; if that search finds
+  nothing, times out or fails, Quill Weather looks the ZIP code up in a US
+  postcode directory instead and names the country of each result. Every
+  search and every weather request now ends in a result or a plain failure, so
+  you never hear "Searching..." or "Loading..." and then nothing.
+- The parts of a report are fetched at the same time, and a part that could
+  not be had is a note in the report rather than a reason to show nothing. A
+  place known to be outside the United States no longer waits on the National
+  Weather Service.
+- Add Location is the first item in the Weather menu.
+- F6 or Shift+F6 moves into a row of status cells: Location, Alerts,
+  Monitoring and AI. Left and Right Arrow, Home and End move along the row,
+  Enter acts on a cell, and Escape, F6 or Shift+F6 takes you back to where you
+  were. The cells add no Tab stops.
+
+### Build 2: Exit really exits when an update is applied
+
+When you install an update right away, Quill Weather now exits completely, even
+if the Close button is set to keep monitoring in the tray, so the update can
+finish and start the new copy. If the update cannot be prepared, the app stays
+open. Installing never asks for administrator permission: the installer is per
+user.
+
+### Updating a preview or development copy
+
+Before 3.0.0 some people ran preview and development copies, numbered 2.2 or
+dated 28, 29 and 30 November. 3.0.0 build 1 had the same problem build 2 fixed.
+These copies cannot be repaired from the inside, so move them to 3.0.0 by hand
+the first time:
+
+1. Use **File > Exit** to quit Quill Weather completely. Closing the window
+   may only send it to the tray.
+2. For an installed copy, run the new installer over it. It installs for your
+   Windows user only, with no administrator prompt.
+3. For a portable copy, back up the whole old folder, extract the new ZIP into
+   a new folder, and copy your old `data` folder into the new `QuillWeather`
+   folder before you start it. Do not run Setup to update a portable copy.
+4. Start the new copy and check your places, settings and alert choices before
+   you delete the old one.
+
+A 2.2.0 portable copy offers the installer and asks for administrator
+permission when you choose Check for Updates; use the portable ZIP by hand
+instead. The 28 and 29 November previews can update themselves with **Help >
+Check for Updates** (Ctrl+Alt+U), except when your Windows user name or Weather
+folder contains accented or other non-English letters: then update by hand. The
+30 November preview updates itself normally. **Help > Release Channel** shows
+your channel.
+
+### Download and install
 
 - `Quill-Weather-Portable-3.0.0.zip`: extract it and run `QuillWeather\QuillWeather.exe` from the extracted folder.
 - `Quill-Weather-Setup-Shared-3.0.0.exe`: run the installer for a Start Menu entry, uninstaller and shared QuillVille Runtime.
 
 Quill Weather and Quill Radio share weather code but update independently. For setup and everyday use, open **Help > User Guide**. For the complete record, open **Help > What's New**.
 
-## Known limits
+### Known limits
 
 - Weather Around Me is a rough guide, not radar. History before 1940 is not available, and station records and normals are US only.
 - Pollen is Europe only; the zone and county codes are US only.

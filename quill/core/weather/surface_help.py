@@ -52,9 +52,11 @@ PURPOSES: dict[str, str] = {
         "The Location box switches places (so do Ctrl+Page Down and Ctrl+Page "
         "Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a "
         "place your primary one or removes it. Every other command is on the "
-        "menu bar. In the background it watches official alerts for every saved "
-        "place and speaks new warnings, even from the system tray. Until you "
-        "have a place, a line at the top says how to add one; closing the "
+        "menu bar. F6 or Shift+F6 enters the status bar: arrow among Location, "
+        "Alerts, Monitoring and AI, Home and End jump to an end, and Escape, F6 "
+        "or Shift+F6 returns here. In the background it watches official alerts for every "
+        "saved place and speaks new warnings, even from the system tray. Until "
+        "you have a place, a line at the top says how to add one; closing the "
         "window keeps monitoring in the tray by default."
     ),
     "Ask": (
@@ -129,8 +131,10 @@ PURPOSES: dict[str, str] = {
         "Save a new place to watch. Type a ZIP code, city, county, address, or "
         "a forecast zone code such as MDZ013 and press Search; the matching "
         "places, anywhere in the world, come back as a list so same-named towns "
-        "are told apart, and Add Selected saves the one you choose. A bare "
-        "latitude,longitude pair resolves to that exact point with no search."
+        "are told apart. A five-digit US ZIP can use a second keyless postal "
+        "service when OpenStreetMap is empty, times out or fails. Add Selected "
+        "saves the one you choose. A bare latitude,longitude pair resolves to "
+        "that exact point with no search."
     ),
     "Weather Settings": (
         "Every weather preference, in categories: the list on the left holds "

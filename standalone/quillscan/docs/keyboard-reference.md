@@ -9,6 +9,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Key | Action |
 | --- | --- |
 | F1 | Help for the focused control. |
+| Ctrl+F1 | Open the user guide. |
 | F3 | Find the next match on any page. |
 | Shift+F3 | Find the previous match on any page. |
 | F4 | Refresh scanners. |
@@ -86,7 +87,7 @@ F3 and Shift+F3 wrap around, select the match and say the page and position, suc
 
 ## Search and help
 
-Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
+Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control, and Ctrl+F1 opens the user guide. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
 
 ## Recover an interrupted session
 

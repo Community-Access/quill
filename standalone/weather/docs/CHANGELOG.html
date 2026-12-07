@@ -248,7 +248,7 @@
 href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="301---2026-12-03">[3.0.1] - 2026-12-03</h2>
+<h2 id="301---unreleased">[3.0.1] - Unreleased</h2>
 <h3 id="braille-with-jaws-the-report-boxes-are-plain-text-boxes">Braille
 with JAWS: the report boxes are plain text boxes</h3>
 <ul>
@@ -318,34 +318,22 @@ heading line and then one figure to a line, such as “Temperature: 60
 degrees Fahrenheit”, for a 40-cell braille display. Sentences remain the
 default.</li>
 </ul>
-<h3 id="ai-usage-help">AI Usage help</h3>
+<h3 id="ai-usage-billing-help">AI Usage billing help</h3>
 <ul>
-<li>The AI Usage window help now tells users that <strong>Open
-Billing</strong> opens the selected AI provider’s billing page where
-that provider offers one.</li>
+<li>The AI Usage window now explains that <strong>Open Billing</strong>
+opens the selected AI provider’s billing page where that provider offers
+one.</li>
 </ul>
-<h2 id="300---2026-12-03">[3.0.0] - 2026-12-03</h2>
-<p><strong>Quill Weather 3.0.0</strong> brings together the complete
-app, grouped by what you do with it. Earlier 2.x and development copies
-exist; use the migration instructions in the 3.0 release notes when
-updating them.</p>
-<h3 id="build-2-applying-updates-exits-completely">Build 2: applying
-updates exits completely</h3>
-<ul>
-<li>Immediate updates use the deliberate application Exit action, so
-close-to-tray cannot leave the helper waiting for Weather to finish.
-Failed staging keeps the app open.</li>
-<li>The per-user installer and current shared helper do not force
-administrator elevation. The legacy shared runtime used during a 2.2.0
-portable test did; it also selected Setup for a portable copy. Older
-copies need a one-time manual update to build 2.</li>
-<li>Family tracking and remaining end-to-end verification: <a
-href="https://github.com/Community-Access/quill/issues/3964">#3964</a>.
-A successful download or helper-only test is not a passing real
-upgrade.</li>
-</ul>
-<h3 id="release-day-weather-usability-and-reliability">Release-day
-Weather usability and reliability</h3>
+<h2 id="300---2026-12-02">[3.0.0] - 2026-12-02</h2>
+<p><strong>Quill Weather 3.0.0 is the first public release</strong>,
+published on 2 December 2026 as build 2 and then build 3; build 3 is the
+current Stable build. Earlier numbers (2.2.0, 2.2.1 and 2.3.0) and the
+November previews were test copies, never public releases. If you ran
+one, the release notes explain how to move to 3.0.0 by hand. This
+section is the complete record of the app, grouped by what you do with
+it; fixes found during testing are collected under Fixes, and the two
+builds follow under their own headings.</p>
+<h3 id="the-first-things-you-notice">The first things you notice</h3>
 <ul>
 <li>The home window now opens on the selected place’s readable forecast,
 with a Location chooser and Places menu. Settings are named groups,
@@ -366,9 +354,9 @@ opens Choose Your AI and saves the recommended model, avoiding the extra
 sign-in and missing-model error.</li>
 <li>A second launch returns to the running copy, and a single click on
 the tray icon restores the window with focus. Bare ZIP searches prefer
-real US postcodes and identify the country. The cross-app QuillVille
-menu, open-app keys and tray links to other apps are removed, while
-feature hand-offs remain.</li>
+real US postcodes and identify the country. There is no menu for opening
+the other QuillVille apps, and no keys or tray links for them; hand-offs
+such as sending a NOAA Weather Radio station to Quill Radio remain.</li>
 </ul>
 <h3 id="the-window-is-the-weather">The window is the weather</h3>
 <ul>
@@ -708,10 +696,11 @@ Weather Settings</h4>
 <ul>
 <li>Before you have a place, the main window shows a <strong>Getting
 started</strong> line: “No weather location yet. Add Location
-(Ctrl+Alt+Shift+L) finds a US place by ZIP code, city or address, over
-the internet.” The window opens with focus on it, and the line goes as
-soon as you have a place. An empty Weather Center shows the same with
-its own button’s key, Alt+A, and opens on Add Location.</li>
+(Ctrl+Alt+Shift+L) finds a place anywhere in the world by ZIP code, city
+or address, over the internet.” The window opens with focus on it, and
+the line goes as soon as you have a place. An empty Weather Center shows
+the same with its own button’s key, Alt+A, and opens on Add
+Location.</li>
 <li>Weather Settings holds its controls in a scrolling area with Save
 and Cancel always in view, so they stay reachable on a small or
 high-magnification screen. Every control has its own access key, or none
@@ -759,8 +748,8 @@ I Go Out? (Ctrl+Shift+G), Which AI Am I Using (Ctrl+F8), Choose Your AI
 Use My Own AI Key (Alt+F2), Use My ChatGPT Subscription (Alt+F5), AI
 Usage (Ctrl+Alt+Shift+F2) and the Privacy Agreement (Ctrl+Alt+Shift+K).
 The menu reads in the same four groups in every QuillVille app. Quill
-Weather signs in as “QUILL Weather” and keeps its choice in
-<code>weather-ai.json</code>.</li>
+Weather signs in on its own, as “QUILL Weather”, so signing in here does
+not sign in any other app.</li>
 <li><strong>Should I Go Out?</strong> answers in plain words from the
 forecast for your primary place. Any active alert comes first, in the
 Weather Service’s own words; the AI never rewords one.</li>
@@ -797,10 +786,9 @@ family</h3>
 <h4 id="windows-tray-and-starting-at-login">Windows, tray and starting
 at login</h4>
 <ul>
-<li>A small home window (monitoring status plus Open Weather Center,
-Start/Stop Monitoring and Add Location), a menu bar, a system tray and
-single-instance behavior, so it runs alongside QUILL, Quill Radio and
-the other apps.</li>
+<li>A main window that is the weather report, a menu bar, a system tray
+icon, and one running copy at a time, so it runs alongside QUILL, Quill
+Radio and the other apps.</li>
 <li>Closing the window can keep the watch going in the tray;
 <strong>Options &gt; Start Quill Weather with Windows</strong> begins
 the watch at sign-in; <strong>Check for alerts in the
@@ -814,15 +802,6 @@ Radio) on or off.</li>
 it empty, and refuses a key any QuillVille app uses.</li>
 <li>Tray preferences and Windows startup or background choices report a
 failed change and keep the menu check marks accurate.</li>
-</ul>
-<h4 id="the-quillville-menu">The QuillVille menu</h4>
-<ul>
-<li>The <strong>QuillVille</strong> menu (Alt+Q) lists the other
-released apps with their keys: QUILL (Ctrl+Alt+Shift+F7), Quill Radio
-(Ctrl+Alt+Shift+F8), Quill Converter (Ctrl+Alt+Shift+F9), Quill Inkwell
-(Ctrl+Alt+Shift+F10) and QUILL Transcribe (Ctrl+Alt+Shift+F11); the tray
-offers the same list. If an app is not installed, Quill Weather asks
-before downloading it, and downloads nothing without your yes.</li>
 </ul>
 <h4 id="editions-installing-and-updating">Editions, installing and
 updating</h4>
@@ -842,13 +821,14 @@ sharp at 125, 150 and 200 percent. Setting the environment variable
 diagnosing a display problem.</li>
 <li>Quill Weather has its own icon, a sun behind a cloud on a sky-blue
 tile.</li>
-<li>The shared runtime includes PyMuPDF under AGPL-3.0 through the
-shared GLOW dependency; Weather does not itself expose GLOW. Its exact
-source, and that of every other GPL, LGPL or AGPL part, is published
-with each release, and the portable edition leaves it out. See Licences
-and Notices.</li>
+<li>The installer’s shared runtime includes PyMuPDF, under the AGPL-3.0
+licence, for other apps in the family; Quill Weather does not itself
+expose it. Its exact source, and that of every other GPL, LGPL or AGPL
+part, is published with each release, and the portable edition leaves it
+out. See Licences and Notices.</li>
 </ul>
 <h3 id="fixes">Fixes</h3>
+<h4 id="everyday-use-1">Everyday use</h4>
 <ul>
 <li>Quick Weather always says something: the line, why the weather could
 not be had (also for errors that were not the weather service’s own), or
@@ -896,6 +876,35 @@ when the forecast could not be read; it now says it could not get the
 weather.</li>
 <li>Starting Quill Weather with the <code>--safe-mode</code> option now
 turns Safe Mode on, as the environment variable already did.</li>
+</ul>
+<h3 id="build-3-faster-searches-reports-and-a-status-row">Build 3:
+faster searches, reports and a status row</h3>
+<ul>
+<li>A five-digit US ZIP code is searched worldwide first; if that finds
+nothing, times out or fails, Quill Weather looks it up in a US postcode
+directory and names the country of each result. Every search and weather
+request ends in a result or a plain failure, never a “Searching…” that
+goes quiet.</li>
+<li>The parts of a report are fetched at the same time, and a part that
+could not be had is a note in the report. A place known to be outside
+the United States no longer waits on the National Weather Service.</li>
+<li>Add Location is the first item in the Weather menu.</li>
+<li>F6 or Shift+F6 moves into a row of status cells: Location, Alerts,
+Monitoring and AI. Left and Right Arrow, Home and End move along the
+row, Enter acts on a cell, and Escape, F6 or Shift+F6 takes you back.
+The cells add no Tab stops.</li>
+</ul>
+<h3 id="build-2-exit-really-exits-when-an-update-is-applied">Build 2:
+Exit really exits when an update is applied</h3>
+<ul>
+<li>When you install an update right away, Quill Weather now exits
+completely, even if the Close button keeps monitoring in the tray, so
+the update can finish and start the new copy. If the update cannot be
+prepared, the app stays open. The installer is per user and never asks
+for administrator permission.</li>
+<li>Copies older than build 2 cannot be repaired from the inside: move
+them to 3.0.0 by hand the first time, as the release notes
+describe.</li>
 </ul>
 </main>
 </body>

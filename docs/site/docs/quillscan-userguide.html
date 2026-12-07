@@ -353,11 +353,11 @@ last message. <strong>Help</strong> offers contextual help, the user
 guide, keyboard reference, command search and About.</p>
 <p>Press <strong>Ctrl+Alt+Shift+S</strong> to search menu commands. Type
 part of a name, move into the matching list and press Enter to execute.
-Escape closes the palette. Unavailable results carry their availability
-state. <strong>F1</strong> opens help for the focused control.
-<strong>F9</strong> gives a readable status summary including scanner,
-settings, acquisition or recognition state, current page and page
-count.</p>
+Escape closes the palette. A command that cannot run right now says so
+in the list. <strong>F1</strong> opens help for the focused control, and
+<strong>Ctrl+F1</strong> opens this guide. <strong>F9</strong> gives a
+readable status summary including scanner, settings, acquisition or
+recognition state, current page and page count.</p>
 <p>The HTML guide opens locally in your browser. Use heading navigation
 or Ctrl+F to find a topic. The packaged docs folder also contains EPUB
 editions for offline reading.</p>
@@ -443,10 +443,10 @@ local policy. QUILL Scan does not change system settings.</li>
 <li><strong>Busy scanner.</strong> Close other acquisition apps using
 the device and wait for the current job to settle. Visually or
 physically check the scanner if safe, then retry.</li>
-<li><strong>Discovery unavailable.</strong> Check the build includes
-PageScan for the computer’s architecture and that the Windows Image
-Acquisition service is available. Install QUILL Scan again if a
-component is missing.</li>
+<li><strong>Discovery unavailable.</strong> Check that the Windows Image
+Acquisition service is running (Services, Windows Image Acquisition). If
+Scan still finds nothing, install QUILL Scan again to restore any
+missing component.</li>
 <li><strong>OCR unavailable.</strong> Check Windows language and OCR
 components. The original page image can still be saved. On a computer
 without Windows OCR, image capture and text recognition have separate
@@ -647,15 +647,11 @@ the saved copy there.</p>
 <p>To describe a page picture, see Write alternative text for a page
 image.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
-require no API key and upload nothing. None of them submits a picture
-question or an edit; the separate AI commands that can, each after its
-own confirmation, are described under Use the AI menu. If you choose an
-optional AI picture action in a receiving application, it requires a
-billing-enabled API key for a supported image-capable provider. API
-usage is billed separately. Before sending, review the actual selected
-image pixels, approved crop, flattened redaction or image pair, and
-confirm the named provider and payload. OCR text alone cannot represent
-the image in that request. Declining leaves the picture on your
+require no API key and upload nothing. None of them sends a picture
+anywhere. The optional AI commands that can send a picture, such as Ask
+About This Page and Revise this copy with AI, each show you the exact
+picture and ask first; they are described under Use the AI menu and
+Revise this copy with AI. Declining leaves the picture on your
 computer.</p>
 <h2 id="edit-recognized-text">Edit recognized text</h2>
 <p>Select a page and press <strong>Ctrl+E</strong> to move to its
@@ -996,8 +992,8 @@ chooser lists the reported device and feeder source. Choose <strong>one
 side</strong> or, when offered, <strong>both sides</strong>. Press Enter
 to start, or Escape in the chooser to leave the scanner idle. The
 flatbed default is independent of this choice.</p>
-<p>Each completed image is stored on disk in the order PageScan delivers
-it. Duplex uses the driver’s order; PageScan 0.1.0 does not label
+<p>Each completed image is stored on disk in the order the scanner
+delivers it. Duplex uses the driver’s order; Scan cannot yet label
 individual fronts and backs or confirm which physical surface produced a
 page. Use a small marked sample stack to learn your device’s loading
 direction. Acquisition keeps the editor available and leaves OCR for the
@@ -1014,6 +1010,7 @@ duplex support, it stops before acquisition. When the local spool cannot
 keep up, the disk fills, or page/order limits are reached, Scan stops
 and keeps the images already stored. Do not assume every sheet pulled by
 the mechanism reached the document.</p>
+<h2 id="put-pages-in-order">Put pages in order</h2>
 <p>Choose <strong>Scan &gt; Move current page to position</strong>,
 select its final page number with the arrows and press Enter. Escape
 cancels. To add a missing sheet, select the page that should follow it
