@@ -111,16 +111,16 @@ def _play(host: Any, anchor: str, mark: MediaBookmark, *, seek: bool) -> str:
     controller = getattr(host, "_radio_controller", None)
     if controller is None:
         return "Nothing here can play that."
-    station = RadioStation(name=mark.title or url, stream_url=url)
-    controller.play_station(station)
     if not seek:
         # Live radio has no shared timeline: ten minutes in meant ten minutes
         # into *that* listening, and today it means something else. Tuning in
         # is the honest version of "take me back"; a seek would be theatre.
+        station = RadioStation(name=mark.title or url, stream_url=url)
+        controller.play_station(station)
         return f"Tuned in to {station.name}. A live station has no saved place to return to."
-    if _seek(controller, mark.position_ms):
-        return f"Playing {station.name} from {bookmark_ops.spoken_position(mark.position_ms)}."
-    return f"Playing {station.name}. It could not be moved to that point."
+    # A recording, video or episode: declared as one so it loads seekable.
+    station = RadioStation(name=mark.title or url, stream_url=url, is_recording=True)
+    return _play_from(controller, station, mark.position_ms)
 
 
 def _play_episode(host: Any, anchor: str, mark: MediaBookmark) -> str:
@@ -142,27 +142,23 @@ def _play_episode(host: Any, anchor: str, mark: MediaBookmark) -> str:
     if controller is None:
         return "Nothing here can play that."
     url = str(getattr(episode, "downloaded_path", "") or episode.audio_url)
-    controller.play_station(RadioStation(name=str(episode.title), stream_url=url))
-    if _seek(controller, mark.position_ms):
-        return f"Playing {episode.title} from {bookmark_ops.spoken_position(mark.position_ms)}."
-    return f"Playing {episode.title}. It could not be moved to that point."
+    station = RadioStation(name=str(episode.title), stream_url=url, is_recording=True)
+    return _play_from(controller, station, mark.position_ms)
 
 
-def _seek(controller: Any, position_ms: int) -> bool:
-    """Move to *position_ms*, once the engine is ready to be moved.
+def _play_from(controller: Any, station: Any, position_ms: int) -> str:
+    """Play *station* starting at *position_ms*, and say so.
 
-    Best-effort and immediate: an engine that is still connecting answers
-    False, and the caller says so rather than claiming a jump that did not
-    happen. Waiting for the connection would mean holding the UI thread on a
-    network, which is the one thing the player never does.
+    The engine cannot seek until the load finishes, so an immediate seek
+    always failed (#3168). The place is handed to the controller instead, and
+    its loaded callback seeks once the media can be moved.
     """
-    seek_to = getattr(controller, "seek_to", None)
-    if not callable(seek_to) or position_ms <= 0:
-        return False
-    try:
-        return bool(seek_to(int(position_ms)))
-    except Exception:  # noqa: BLE001 - a failed seek is reported, never raised
-        return False
+    if position_ms > 0:
+        controller._start_at = (station.stream_url, int(position_ms))
+    controller.play_station(station)
+    if position_ms <= 0:
+        return f"Playing {station.name}."
+    return f"Playing {station.name} from {bookmark_ops.spoken_position(position_ms)}."
 
 
 __all__ = ["append_menu_item", "register", "target_for"]
