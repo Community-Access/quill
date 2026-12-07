@@ -50,11 +50,9 @@ class FeedStatusDialog:
             "alerts it provided.",
         )
         root.Add(intro_label, 0, wx.ALL, 12)
-        self._box = wx.TextCtrl(
-            self.dialog,
-            value=text,
-            style=reading_box.style(wx),
-        )
+        # Made empty, filled after (reading_box: over 64 KB would be RichEdit).
+        self._box = wx.TextCtrl(self.dialog, style=reading_box.style(wx))
+        self._box.ChangeValue(text)
         reading_box.fit(self._box)  # room to read, not a slot
         set_accessible_name(self._box, box_name)
         self._box.SetHelpText(

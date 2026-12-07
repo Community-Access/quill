@@ -375,8 +375,18 @@ def _hour(iso: str) -> str:
     return format_time(iso).replace(":00 ", " ")
 
 
-def glance_text(cast: Nowcast, *, wind_word: str = "miles per hour") -> str:
-    """The next four hours in two or three sentences, the first hour as 'now'."""
+def glance_text(
+    cast: Nowcast, *, wind_word: str = "miles per hour", first_figure: bool = True
+) -> str:
+    """The next four hours in two or three sentences, labelled a forecast.
+
+    The first hour's temperature is the forecast model's figure for this hour,
+    not a reading, so it is said as "49 this hour" under a "Forecast" label: a
+    reader saw "now: 66" under an observed 60 and could not tell which to
+    believe (Weather 3.0.1). With *first_figure* False -- the report already
+    shows a fresh observation -- the figure is left out ("falling to 46"), so
+    the two never stand side by side.
+    """
     if cast.wind_unit in _WIND_WORDS:
         wind_word = _WIND_WORDS[cast.wind_unit]
     hours = [h for h in cast.hours if h.temperature is not None]
@@ -384,19 +394,20 @@ def glance_text(cast: Nowcast, *, wind_word: str = "miles per hour") -> str:
         return ""
     first, last = hours[0], hours[-1]
     t0, t1 = round(first.temperature or 0), round(last.temperature or 0)
-    lead = f"Through {_hour(last.time)}"
+    lead = f"Forecast through {_hour(last.time)}"
     if t1 == t0:
         temps = f"{lead}: steady near {t0}."
     else:
         verb = "rising" if t1 > t0 else "falling"
-        temps = f"{lead}: {t0} now, {verb} to {t1}."
+        start = f"{t0} this hour, " if first_figure else ""
+        temps = f"{lead}: {start}{verb} to {t1}."
     parts = [temps]
     changes: list[str] = []
     previous = ""
     for h in hours:
         sky = weather_code_text(h.code) if h.code is not None else ""
         if sky and sky != previous:
-            when = "now" if h is first else f"from {_hour(h.time)}"
+            when = "this hour" if h is first else f"from {_hour(h.time)}"
             changes.append(f"{sky.lower()} {when}")
             previous = sky
     if changes:
@@ -503,11 +514,12 @@ def extra_field_text(key: str, value: Any, sent_unit: str, *, metric: bool) -> s
     return f"{info.label}: {_one(words)}."
 
 
-def extras_text(cast: Nowcast, order: list[str]) -> str:
-    """The chosen fields, in the order the user put them."""
+def extras_text(cast: Nowcast, order: list[str], *, joiner: str = " ") -> str:
+    """The chosen fields, in the order the user put them, joined by *joiner*
+    (a newline puts one field on each line, for the compact report style)."""
     bits = [
         extra_field_text(key, *cast.extras[key], metric=cast.metric)
         for key in order
         if key in cast.extras
     ]
-    return " ".join(b for b in bits if b)
+    return joiner.join(b for b in bits if b)

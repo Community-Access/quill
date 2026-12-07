@@ -33,8 +33,9 @@ def test_the_hour_under_way_is_skipped() -> None:
 
 def test_glance() -> None:
     glance = nowcast.glance_text(nowcast.parse(_reply(), unit="F"))
-    assert glance.startswith("Through 7 PM: 49 now, falling to 46.")
-    assert "Sky: overcast now, then light rain from 5 PM, then overcast from 7 PM." in glance
+    # Weather 3.0.1: the first hour's figure is a forecast, and says so.
+    assert glance.startswith("Forecast through 7 PM: 49 this hour, falling to 46.")
+    assert "Sky: overcast this hour, then light rain from 5 PM, then overcast from 7 PM." in glance
     assert "Chance of precipitation up to 60 percent." in glance
     assert "Wind up to 18 miles per hour." in glance
 

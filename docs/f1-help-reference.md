@@ -2038,7 +2038,7 @@ Control coverage: 44 audited sites (44 helped).
 
 ## Quill Weather
 
-Control coverage: 114 audited sites (114 helped).
+Control coverage: 115 audited sites (115 helped).
 
 ### Every window, and what it is for
 
@@ -2199,6 +2199,7 @@ Control coverage: 114 audited sites (114 helped).
 - `cancel_btn`: Close without changing any setting. Escape does the same.
 - `self._temp`: The scale every temperature is shown and spoken in: Fahrenheit (the default) or Celsius. It applies everywhere -- current conditions, forecasts, and the Quick Weather line.
 - `self._wind`: The unit wind speeds are shown and spoken in, wherever wind appears: current conditions, forecasts, and the Quick Weather line. Until you choose, it follows the country of your first saved place: metres per second in the Nordic, Baltic and several other countries, kilometres per hour in most of the rest, and miles per hour in the United States and United Kingdom.
+- `self._style`: How the weather report is written. Sentences, the default, reads as full sentences. Compact gives each section a heading and then one figure to a line, such as Temperature: 60 degrees Fahrenheit, which suits a 40-cell braille display. View > Compact Report switches it too.
 - `self._periods`: How many forecast periods the report's Forecast holds, 1 to 14. The National Weather Service issues two periods per day (Today, Tonight, and so on), so 14 covers the full week.
 - `self._hourly_hours`: How many hours the Hourly forecast covers, up to 48 -- one line per hour with temperature, sky, and chance of rain. 0 removes the hourly section entirely.
 - `self._daily_days`: How many days the extended Daily outlook covers, up to 16 -- one summary line per day, reaching past the week the period forecast covers. 0 removes the outlook section entirely.

@@ -32,6 +32,10 @@ SEVERITY_FLOOR = ("all", "Minor", "Moderate", "Severe", "Extreme")
 #: What Quill Weather shows when it starts: the weather report on its home
 #: screen, the Weather Center (lists), or nothing (it stays in the tray).
 STARTUP_VIEWS = ("report", "center", "tray")
+#: How the home report is written: whole sentences (the default), or compact --
+#: a heading line for each section and one "Label: value" line per figure, which
+#: fits a 40-cell braille display in a pan or two (Weather 3.0.1).
+REPORT_STYLES = ("sentences", "compact")
 
 
 def _default_sections() -> list[str]:
@@ -90,6 +94,8 @@ class WeatherSettings:
     #: Extra Open-Meteo fields added to the report, in the order read
     #: (Report Fields...; ids from nowcast.FIELD_CATALOG).
     report_fields: list[str] = field(default_factory=list)
+    #: REPORT_STYLES: sentences or compact (View > Compact Report).
+    report_style: str = "sentences"
     #: How many years Weather History looks back for one date (1-85).
     history_years: int = 20
 
@@ -144,6 +150,8 @@ class WeatherSettings:
             self.alert_severity_floor if self.alert_severity_floor in SEVERITY_FLOOR else "all"
         )
         self.refresh_minutes = max(MIN_REFRESH_MINUTES, min(180, int(self.refresh_minutes)))
+        if self.report_style not in REPORT_STYLES:
+            self.report_style = "sentences"
         if self.app_startup_view not in STARTUP_VIEWS:
             self.app_startup_view = "tray" if self.app_start_in_tray else "report"
         self.app_start_in_tray = self.app_startup_view == "tray"
@@ -206,6 +214,7 @@ def load_settings(data_dir: Path) -> WeatherSettings:
         "alert_severity_floor",
         "alert_sound_path",
         "app_startup_view",
+        "report_style",
     ):
         if isinstance(raw.get(f), str):
             setattr(s, f, raw[f])
@@ -313,6 +322,7 @@ def save_settings(data_dir: Path, settings: WeatherSettings) -> None:
             "show_marine": settings.show_marine,
             "history_years": settings.history_years,
             "report_fields": list(settings.report_fields),
+            "report_style": settings.report_style,
             "alert_severity_floor": settings.alert_severity_floor,
             "muted_events": list(settings.muted_events),
             "announce_alert_count_on_open": settings.announce_alert_count_on_open,

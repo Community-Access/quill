@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.weather.settings import (
+    REPORT_STYLES,
     SEVERITY_FLOOR,
     STARTUP_VIEWS,
     TEMPERATURE_UNITS,
@@ -182,6 +183,17 @@ class WeatherSettingsDialog:
 
     def _build_report(self, group: Any) -> None:
         wx, settings = self._wx, self._settings
+        self._style = wx.Choice(self._body, choices=["Sentences", "Compact, one figure to a line"])
+        set_spoken_name(self._style, "Report style")
+        self._style.SetHelpText(
+            "How the weather report is written. Sentences, the default, reads as "
+            "full sentences. Compact gives each section a heading and then one "
+            "figure to a line, such as Temperature: 60 degrees Fahrenheit, which "
+            "suits a 40-cell braille display. View > Compact Report switches it too."
+        )
+        self._style.SetSelection(REPORT_STYLES.index(settings.report_style))
+        # No access key: every letter of "Report style" is taken in this window (GATE-14).
+        self._add_row(group, "Report style:", self._style)
         self._periods = wx.SpinCtrl(
             self._body, min=1, max=14, initial=settings.forecast_period_count
         )
@@ -535,6 +547,7 @@ class WeatherSettingsDialog:
             s.wind_unit_chosen = True
         if self._startup is not None:
             s.app_startup_view = STARTUP_VIEWS[self._startup.GetSelection()]
+        s.report_style = REPORT_STYLES[self._style.GetSelection()]
         s.forecast_period_count = spin_value(self._periods)
         s.daily_outlook_days = spin_value(self._daily_days)
         s.hourly_hours = spin_value(self._hourly_hours)

@@ -1,6 +1,65 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.1 (build 1). Help > About shows the exact build you have.*
+*Version 3.0.1 (build 2). Help > About shows the exact build you have.*
+
+## 3.0.1: braille, sources and a compact report
+
+**Reports in braille with JAWS.** Every read-only report box in Quill Weather
+is now a plain text box. A braille user with JAWS found the report blank on
+the display, a cursor on an empty line, while speech was right; a test on a
+real display showed plain boxes read correctly and the previous kind did not.
+NVDA reads both, so nothing changes for NVDA.
+
+**Each part of the report names its source.** The current conditions say
+where and when they were measured, for example "Observed at Asheville Regional
+Airport, 2:54 PM (National Weather Service).", and the forecast, the hourly
+forecast and the daily outlook name who made them. When figures come from more
+than one source, one line says so: "Figures in different sections can differ
+because they come from different sources." The next few hours now label their
+first figure a forecast ("Forecast through 5 PM: 66 this hour, rising to 70.")
+and leave it out when a fresh reading is shown above it.
+
+**Weather History agrees with the record.** In the United States the years in
+"the same date over the years" now come from the same weather station as the
+record, so the two cannot contradict each other.
+
+**A compact report.** Press Ctrl+Shift+K, or choose View > Compact Report, to
+read one figure to a line, such as "Temperature: 60 degrees Fahrenheit". It
+suits a 40-cell braille display. The same choice is Report style in Settings.
+
+## 3.0.1: alerts you can rely on
+
+**Alerts on battery.** The background alert check was registered with Task
+Scheduler's defaults, which skip a task on battery and stop it when the
+charger is pulled, so a laptop on battery heard no alerts. It now runs on
+battery, keeps running when you unplug, and catches up a missed check. A check
+set up by an earlier version is updated the next time Quill Weather starts.
+
+**A forecast that does not blank.** One empty field in a National Weather
+Service reply used to blank the whole forecast. Now that period says
+"temperature unknown" and the rest is read as before.
+
+**Monitoring restarts cleanly.** Turning monitoring off and on, or changing
+which places are watched, no longer leaves the old timer running, and a check
+still under way from before is not counted in the new one.
+
+**Every command answers.** Quick Weather, Listen to NOAA Weather Radio and
+Update NOAA Weather Radio Directory always follow "Getting..." with the result
+or the reason it could not be had, never silence.
+
+**HTTPS all the way.** Weather data was already fetched over HTTPS; now every
+redirect must stay on HTTPS too, and a server pointing to plain HTTP is
+refused.
+
+## Updating to 3.0.1
+
+**Help > Check for Updates** (Ctrl+Alt+U) offers 3.0.1 to copies on 3.0.0
+build 2 or 3 once it is published. Your places, settings and alert choices
+carry over, and the update picks the installer or the portable ZIP to match
+your copy. To update by hand, use **File > Exit** first, then run
+`Quill-Weather-Setup-Shared-3.0.1.exe` over an installed copy, or extract
+`Quill-Weather-Portable-3.0.1.zip` into a new folder and copy your old `data`
+folder into it. Do not run Setup to update a portable copy.
 
 ## 3.0.1: AI Usage billing help
 

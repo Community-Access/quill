@@ -137,7 +137,8 @@ def test_switching_place_fetches_off_thread_and_says_only_the_headline(home) -> 
     text = home._home_report.GetValue()
     assert text.startswith("Weather for Denver.")
     assert "Active alerts: 1 in effect." in text and "Current conditions:" in text
-    assert "Forecast:\n\nTonight: 55 degrees Fahrenheit" in text  # a paragraph per period
+    # The source under the heading (Weather 3.0.1), then a paragraph per period.
+    assert "Forecast:\nForecast from Open-Meteo, for this location.\n\nTonight: 55" in text
     assert home.said == ["Denver: 70 degrees Fahrenheit, sunny. 1 alert, Flood Warning."]
 
 
@@ -210,9 +211,12 @@ def test_weather_now_and_active_alerts_focus_the_report(home, monkeypatch) -> No
     monkeypatch.setattr(home._home_report, "SetFocus", lambda: focused.append(True))
     home.open_weather_center(focus_alerts=True)
     assert focused == [True]
-    caret = home._home_report.GetInsertionPoint()
-    line = home._home_report.GetValue()[caret:].splitlines()[0]
-    assert line == "Active alerts: 1 in effect."
+    # By line and column: the plain EDIT box counts a line break as two
+    # positions, so slicing the string by the caret would hide an early caret.
+    box = home._home_report
+    caret = box.GetInsertionPoint()
+    expected = "Active alerts: 1 in effect."
+    assert box.GetRange(caret, caret + len(expected)) == expected
 
 
 def test_safe_mode_says_so_in_the_report_and_fetches_nothing(home) -> None:
@@ -548,3 +552,24 @@ def test_a_failure_for_a_new_place_does_not_claim_an_earlier_reading(home) -> No
     home.home_show_place(1)
     _land(home, nws.WeatherError("down"))
     assert "Still showing" not in home._home_report.GetValue()
+
+
+def test_view_compact_report_switches_redraws_and_says_the_style(home) -> None:
+    """Weather 3.0.1: View > Compact Report (Ctrl+Shift+K) for braille readers."""
+    location = home._home_location()
+    home.home_refresh(say_place=False)
+    home.jobs.jobs[-1]["on_success"]("weather-home", _report(location))
+    assert "Right now it is 70 degrees" in home._home_report.GetValue()
+    item = home.frame.GetMenuBar().FindItemById(home._report_style_item_id)
+    assert "\tCtrl+Shift+K" in item.GetItemLabel()
+    assert not item.IsChecked()
+    home.toggle_report_style()
+    text = home._home_report.GetValue()
+    assert "Temperature: 70 degrees Fahrenheit" in text.splitlines()
+    assert settings_mod.load_settings(home.data_dir).report_style == "compact"
+    assert item.IsChecked()
+    assert home.said[-1] == "Compact report, one figure to a line. At the top of the report."
+    assert home._home_report.GetInsertionPoint() == 0
+    home.toggle_report_style()
+    assert "Right now it is 70 degrees" in home._home_report.GetValue()
+    assert home.said[-1] == "Report in sentences. At the top of the report."

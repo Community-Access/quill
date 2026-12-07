@@ -40,7 +40,7 @@ _TITLE = "Quill Weather"
 #: version line with Quill Radio, but the two update independently (each
 #: resolves its own release asset), so nothing requires the numbers to agree.
 _VERSION = "3.0.1"
-_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
 _REPO = "Community-Access/quill"
@@ -146,7 +146,7 @@ class WeatherAppFrame(
         # The shared Weather menu (Weather Now, Quick Weather, Active Alerts,
         # Add Location, Settings, NOAA radio, and the Monitoring toggle).
         self._append_weather_menu(menu_bar)
-        self._home_relabel_weather_menu(menu_bar)  # Weather Now opens no window here
+        self._home_after_weather_menu(menu_bar)  # relabel Weather Now; then View (weather_view)
 
         options_menu = wx.Menu()
         append_windows_startup_items(  # and Start minimized when Windows starts, Ctrl+Alt+L

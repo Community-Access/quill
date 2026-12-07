@@ -1878,6 +1878,7 @@
             "show_pollen": "bool",
             "show_marine": "bool",
             "report_fields": "list[str]",
+            "report_style": "str",
             "history_years": "int",
             "alert_severity_floor": "str",
             "muted_events": "list[str]",
@@ -1897,10 +1898,10 @@
             "quick_include_data_age": "bool"
           }
         },
-        "function:quill.core.weather.settings:save_settings": "sha256:719fc3d469630251"
+        "function:quill.core.weather.settings:save_settings": "sha256:93e61e273fe6335b"
       },
       "classification": "additive, compatible",
-      "note": "adds app_startup_view (what a launch shows); app_start_in_tray is still written, kept in step with it, so an older build reads the tray choice and ignores the new key"
+      "note": "3.0.1 adds report_style (sentences or compact); older builds read only the keys they know and ignore it, newer builds read a missing key as sentences."
     }
   }
 }

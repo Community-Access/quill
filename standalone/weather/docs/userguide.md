@@ -11,6 +11,32 @@ monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
 
+## What's new in 3.0.1
+
+Quill Weather 3.0.1 is a free update for everyone on 3.0.0. Nothing you saved
+changes: your places, alert choices and settings carry over.
+
+- **Reports in braille with JAWS.** Every read-only report box is now a plain
+  text box, so JAWS shows the report on a braille display line by line. See
+  "Reading reports in braille" under "How Quill Weather talks to you".
+- **A compact report.** Press **Ctrl+Shift+K** (View > Compact Report) for one
+  figure to a line, sized for a 40-cell display.
+- **Every part of the report names its source.** The current conditions say
+  which station measured them and when; the forecast, hourly forecast and daily
+  outlook say who made them. See "The weather report and the Places menu".
+- **Weather History agrees with the record** in the United States, because the
+  years now come from the same station as the record.
+- **Alerts on battery.** The background alert check now runs on a laptop that
+  is not plugged in. See "Weather Monitoring (Weather Guardian)".
+- **A forecast that does not blank.** One empty field in a National Weather
+  Service reply no longer empties the whole forecast: that period says
+  "temperature unknown" and the rest reads as usual.
+- **Every command answers.** Quick Weather and the two NOAA Weather Radio
+  commands always follow "Getting..." with the result or the reason it could
+  not be had.
+- **HTTPS all the way.** A weather server that tries to redirect to plain HTTP
+  is refused.
+
 ## Starting the app
 
 Launch **Quill Weather** from the Start Menu, or run `QuillWeather.exe` from the
@@ -62,13 +88,39 @@ reading, with a title line and a blank line before each part:
    effect.", then each alert as its own paragraph: "Alert 1 of 2:", the event,
    the area and its tier, then the full official text with its instructions.
 3. **Current conditions** -- the local time, then the conditions as one
-   paragraph, with the details you chose in Settings.
-4. **Forecast** -- one paragraph per period ("Tonight: 55 degrees Fahrenheit.
-   Clear, with a low around 55."), then the hourly forecast and the daily
-   outlook, one line each.
-5. Where the report came from.
+   paragraph, with the details you chose in Settings. A line after them says
+   where they were measured, for example "Observed at Asheville Regional
+   Airport, 2:54 PM (National Weather Service)." In the United States some
+   details come from Open-Meteo rather than the station, such as cloud cover
+   and sunrise; a short line names them. The next few hours, and any Report
+   Fields, follow under "From the Open-Meteo forecast for this location."
+4. **Forecast** -- a line naming who made it ("Forecast from the National
+   Weather Service, office GSP."), then one paragraph per period ("Tonight: 55
+   degrees Fahrenheit. Clear, with a low around 55."), then the hourly forecast
+   and the daily outlook, one line each, each heading naming its source.
+5. Where the report came from. When the report holds figures from more than
+   one source, a line before it says: "Figures in different sections can
+   differ because they come from different sources."
+
+**Why a figure in the next few hours can differ from the current
+temperature.** The current conditions are a reading at a weather station, up
+to about an hour old. The next few hours are a forecast. So the glance ahead
+says "Forecast through 5 PM: 66 this hour, rising to 70." and, when a reading
+less than an hour old is shown above it, leaves its own figure for this hour
+out: "Forecast through 5 PM: rising to 70."
 
 Settings decides what the report includes and in what order (see "Settings").
+
+**A compact report for braille.** To read one figure to a line, press
+**Ctrl+Shift+K** or choose **View > Compact Report**. Each section then starts
+with a heading line, followed by lines such as "Temperature: 60 degrees
+Fahrenheit" and "Humidity: 50 percent", and the forecast gives one line per
+period. On a 40-cell braille display each figure fits in one or two pans.
+Press Ctrl+Shift+K again to go back to sentences. The same choice is
+**Report style** in Settings, on the Report and Forecast page; the setting is
+saved as `report_style`. Compact shows the same details as sentences, in the
+same order, and your Report Fields follow one to a line. Copying from the
+report copies it in the style it is shown in.
 
 **Changing places.** Arrow in **Location** and the weather for that place loads
 at once. Your screen reader already says the place's name, so Quill Weather says
@@ -211,6 +263,20 @@ Quill Weather remembers that monitoring is on and starts it again the next time
 you open the app. The very first time you open it with a saved place and no
 earlier choice, monitoring starts by itself. If you turned it off yourself, it
 stays off. Monitoring is off in Safe Mode, and Quill Weather says so.
+
+**Alerts on a laptop running on battery.** When you turn on the background
+alert check, Quill Weather registers it with Windows Task Scheduler. Before
+3.0.1 that task used Task Scheduler's defaults, which skip a task on battery
+and stop it when the charger is pulled, so a laptop on battery heard no alerts.
+From 3.0.1 the task runs on battery, keeps running when you unplug, and catches
+up a check it missed while the computer was asleep. You do not need to do
+anything: a check set up by an earlier version is updated the next time Quill
+Weather starts.
+
+**Turning monitoring off and on.** Stopping and starting monitoring, or changing
+which places are watched, starts one fresh timer. A check that was still under
+way from before the change is not counted in the new one, so you never get a
+doubled check or a stale summary.
 
 **Alerts already in effect when the watch starts.** An alert issued while Quill
 Weather was closed -- a Wind Advisory sent at 2 AM when you open the app at 6 --
@@ -500,6 +566,21 @@ identical repeat is suppressed before it may take the display again, whether
 errors stay on the display, and whether the companion apps play sound cues.
 Change them once in QUILL and Quill Weather follows.
 
+### Reading reports in braille
+
+Every read-only box in Quill Weather -- the report on the home screen, the
+Weather Center details, Weather History, Weather on a Past Date, Weather Around
+Me, Alert Feed Status, the Weather Alert window, and the Report Fields and Alert
+Choices boxes -- is a plain multi-line text box. A braille user with JAWS 2027
+found the earlier rich text boxes blank on the display (a cursor on an empty
+line while speech read the text), and a test on a real display showed the plain
+boxes correct every time. NVDA brailles both kinds, so nothing changes for NVDA
+users. Long reports still load in full.
+
+For the shortest lines on a small display, turn on the compact report
+(**Ctrl+Shift+K**): each section starts with a heading line and then gives one
+"Label: value" per line, such as "Temperature: 60 degrees Fahrenheit".
+
 ## Where Quill Weather's own sounds play
 
 Quill Weather makes short sounds of its own, such as the one that marks a new weather alert. You choose where they play, and you can turn them off.
@@ -665,7 +746,7 @@ keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating
 
-Help > About shows your version with a build number, such as 3.0.1 (build 1). The
+Help > About shows your version with a build number, such as 3.0.1 (build 2). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
@@ -1237,6 +1318,18 @@ The **Summary** says what the numbers mean, in plain words. For example:
 > low is 44. Records at Tucson International Airport since 1946: warmest high 92
 > in 2017, coldest low 26 in 1984. Rain or snow fell on this date in 3 of 19
 > years.
+
+**Where the figures come from.** In the United States the records, the
+normals and each year's figures all come from the same nearby weather station,
+through the NOAA Regional Climate Centers, so the warmest year in the list can
+never be warmer than the record. Elsewhere, and for years before the station's
+record began, each year's figures are ERA5 reanalysis from Open-Meteo: a
+model's estimate for the area, which often runs a few degrees cooler than a
+station's thermometer. The summary ends with a line for each source, for
+example "Records and normals: Tucson International Airport (NOAA Regional
+Climate Centers)." and "Each year's figures: ERA5 reanalysis for this location
+(Open-Meteo)." When the summary holds both kinds, it adds "Figures in different
+sections can differ because they come from different sources."
 
 The **Summary** (Alt+S) is a read-only box that ends with the data sources.
 **Day by day** (Alt+B) lists every day found, newest first, with its conditions,

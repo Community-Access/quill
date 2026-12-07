@@ -56,8 +56,9 @@ def test_one_alert_is_titled_by_its_event_and_shows_its_own_words(window: Any) -
 
 def test_the_text_is_a_large_read_only_multiline_field(window: Any) -> None:
     style = window.text.GetWindowStyleFlag()
-    for flag in (wx.TE_MULTILINE, wx.TE_READONLY, wx.TE_RICH2):
+    for flag in (wx.TE_MULTILINE, wx.TE_READONLY, wx.TE_WORDWRAP):
         assert style & flag
+    assert not style & wx.TE_RICH2  # plain EDIT: JAWS shows RichEdit blank in braille
     size = window.text.GetMinSize()
     assert size.width >= window.text.GetCharWidth() * 60
     assert size.height >= window.text.GetCharHeight() * 15

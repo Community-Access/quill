@@ -244,33 +244,72 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-30--release-notes">Quill Weather 3.0 — Release
 Notes</h1>
-<p><em>Version 3.0.0 (build 3). Help &gt; About shows the exact build
+<p><em>Version 3.0.1 (build 2). Help &gt; About shows the exact build
 you have.</em></p>
-<h2 id="build-3-responsive-search-reports-and-a-real-status-bar">Build
-3: responsive search, reports and a real status bar</h2>
-<p>Build 3 is the current Stable release. The signed portable and
-installer completed owner screen-reader and live-network testing before
-promotion.</p>
-<ul>
-<li>Five-digit US ZIP searches remain worldwide through OpenStreetMap
-and use a bounded, country-labelled Zippopotam.us fallback when that
-search is empty, times out or fails. Every search and weather worker has
-an explicit failure path, so Searching and Loading cannot remain as the
-final state.</li>
-<li>Independent report requests overlap, and a failed feed remains a
-note on the partial report. A location already known to be outside the
-US skips the National Weather Service point lookup.</li>
-<li>Add Location is first in the Weather menu, after the optional app
-launcher in hosts that share the menu.</li>
-<li>F6 or Shift+F6 enters real Location, Alerts, Monitoring and AI
-status cells. Arrow keys, Home and End move within the row, Enter
-activates a cell, and Escape, F6 or Shift+F6 returns to the prior
-control. The cells add no Tab stops, the AI line is now the AI cell, and
-the native status bar mirrors the row.</li>
-</ul>
-<h2
-id="build-2-exit-completely-when-applying-an-update-previous-stable">Build
-2: exit completely when applying an update (previous Stable)</h2>
+<h2 id="301-braille-sources-and-a-compact-report">3.0.1: braille,
+sources and a compact report</h2>
+<p><strong>Reports in braille with JAWS.</strong> Every read-only report
+box in Quill Weather is now a plain text box. A braille user with JAWS
+found the report blank on the display, a cursor on an empty line, while
+speech was right; a test on a real display showed plain boxes read
+correctly and the previous kind did not. NVDA reads both, so nothing
+changes for NVDA.</p>
+<p><strong>Each part of the report names its source.</strong> The
+current conditions say where and when they were measured, for example
+“Observed at Asheville Regional Airport, 2:54 PM (National Weather
+Service).”, and the forecast, the hourly forecast and the daily outlook
+name who made them. When figures come from more than one source, one
+line says so: “Figures in different sections can differ because they
+come from different sources.” The next few hours now label their first
+figure a forecast (“Forecast through 5 PM: 66 this hour, rising to 70.”)
+and leave it out when a fresh reading is shown above it.</p>
+<p><strong>Weather History agrees with the record.</strong> In the
+United States the years in “the same date over the years” now come from
+the same weather station as the record, so the two cannot contradict
+each other.</p>
+<p><strong>A compact report.</strong> Press Ctrl+Shift+K, or choose View
+&gt; Compact Report, to read one figure to a line, such as “Temperature:
+60 degrees Fahrenheit”. It suits a 40-cell braille display. The same
+choice is Report style in Settings.</p>
+<h2 id="301-alerts-you-can-rely-on">3.0.1: alerts you can rely on</h2>
+<p><strong>Alerts on battery.</strong> The background alert check was
+registered with Task Scheduler’s defaults, which skip a task on battery
+and stop it when the charger is pulled, so a laptop on battery heard no
+alerts. It now runs on battery, keeps running when you unplug, and
+catches up a missed check. A check set up by an earlier version is
+updated the next time Quill Weather starts.</p>
+<p><strong>A forecast that does not blank.</strong> One empty field in a
+National Weather Service reply used to blank the whole forecast. Now
+that period says “temperature unknown” and the rest is read as
+before.</p>
+<p><strong>Monitoring restarts cleanly.</strong> Turning monitoring off
+and on, or changing which places are watched, no longer leaves the old
+timer running, and a check still under way from before is not counted in
+the new one.</p>
+<p><strong>Every command answers.</strong> Quick Weather, Listen to NOAA
+Weather Radio and Update NOAA Weather Radio Directory always follow
+“Getting…” with the result or the reason it could not be had, never
+silence.</p>
+<p><strong>HTTPS all the way.</strong> Weather data was already fetched
+over HTTPS; now every redirect must stay on HTTPS too, and a server
+pointing to plain HTTP is refused.</p>
+<h2 id="updating-to-301">Updating to 3.0.1</h2>
+<p><strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U) offers
+3.0.1 to copies on 3.0.0 build 2 or 3 once it is published. Your places,
+settings and alert choices carry over, and the update picks the
+installer or the portable ZIP to match your copy. To update by hand, use
+<strong>File &gt; Exit</strong> first, then run
+<code>Quill-Weather-Setup-Shared-3.0.1.exe</code> over an installed
+copy, or extract <code>Quill-Weather-Portable-3.0.1.zip</code> into a
+new folder and copy your old <code>data</code> folder into it. Do not
+run Setup to update a portable copy.</p>
+<h2 id="301-ai-usage-billing-help">3.0.1: AI Usage billing help</h2>
+<p>The AI Usage window now explains that <strong>Open Billing</strong>
+opens the selected provider’s billing page where available.</p>
+<p><em>Version 3.0.0 (build 2). Help &gt; About shows the exact build
+you have.</em></p>
+<h2 id="build-2-exit-completely-when-applying-an-update">Build 2: exit
+completely when applying an update</h2>
 <p>Immediate updates now use the deliberate application Exit action. The
 close-to-tray setting cannot intercept that action, so the update helper
 can wait for a real exit and restart the correct app. The shared fix
@@ -293,9 +332,10 @@ for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is
 fixed in build 2.</p>
 <p>The November 28, 29 and 30 previews use the same signed feed format
 and can select the matching 3.0.0 installer or portable ZIP with
-<strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U). Build 3 is
-now listed on Stable. <strong>Help &gt; Release Channel</strong> shows
-your current channel.</p>
+<strong>Help &gt; Check for Updates</strong> (Ctrl+Alt+U). Build 2 is
+now listed on Stable and remains available on Beta for preview users.
+<strong>Help &gt; Release Channel</strong> shows your current
+channel.</p>
 <p>The actual updater code shipped in all three previews was checked,
 and its portable data preservation, failed-start rollback and installer
 helper were exercised in disposable folders. Their signed-feed selection
@@ -319,7 +359,7 @@ folder before starting it. If the older copy used a separate settings
 location, preserve that too; migration from every older layout has not
 been verified. Check your places, settings and alert choices before
 discarding the old copy. Do not run Setup to update a portable copy. <a
-href="https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.3">Downloads,
+href="https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.2">Downloads,
 release notes and checksums</a>.</p>
 <p>Quill Weather watches the sky for you and speaks up when it matters.
 It is built for screen-reader use: every report is plain text you can

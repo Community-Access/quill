@@ -1,14 +1,52 @@
 """Reviewed egress for the keyless Weather sources (Quill Weather 3.0.0).
 
 Split out of ``network_egress_entries`` under GATE-11 (extract, never rebaseline).
-The shared Weather chokepoint ``http_json`` keeps its entry there; the raw-reply
-twin ``http_get`` and the services reached through it are reviewed here.
+Since 3.0.1 both ``http_json`` and its raw-reply twin ``http_get`` open every
+request through ``_open`` (HTTPS-only redirects), so the one entry for ``_open``
+reviews the services reached through either of them.
 """
 
 from __future__ import annotations
 
 WEATHER_SOURCES_EGRESS: dict[str, str] = {
-    "core/weather/_http.py::http_get": (
+    "core/weather/_http.py::_open": (
+        "The single opener every Weather request goes through, for http_json and "
+        "http_get alike, in the one Weather "
+        "chokepoint (Quill Weather 3.0.1, #2767): verified TLS and an HTTPS-only "
+        "redirect handler that refuses any hop to another scheme, where urllib's "
+        "default would follow a redirect to plain http without a word. It adds no "
+        "destination of its own: it opens only the requests those two build, for "
+        "the services and user actions reviewed under them, so Safe Mode and every "
+        "rate limit below still apply. No key or credential is ever sent."
+        " THROUGH http_json: "
+        "Single egress chokepoint for QUILL Weather (the top-level Weather "
+        "menu, a text-first accessible weather view -- QUILL-Weather-PRD.md). "
+        "Free, no-account providers are reached through it: Zippopotam.us and "
+        "Nominatim/OpenStreetMap (geocoding.py -- resolve or search a US ZIP, "
+        "city, county, or address the user typed into coordinates and a "
+        "pick-list), the National Weather Service api.weather.gov (nws.py -- "
+        "point metadata, period forecast, latest observation, and active "
+        "watches/warnings/advisories), and Open-Meteo -- api.open-meteo.com "
+        "for the extended daily outlook and current cloud cover, and "
+        "air-quality-api.open-meteo.com for the current air-quality index "
+        "(open_meteo.py). Weather History and Weather on a Past Date add "
+        "archive-api.open-meteo.com (ERA5 history, history.py and past_day.py) "
+        "and data.rcc-acis.org, NOAA's keyless Regional Climate Centers service "
+        "(US station normals and records, acis.py); rain soon, the glance and daylight "
+        "add one api.open-meteo.com request per refresh (nowcast.py), and pollen (Europe "
+        "only) and the sea (marine-api, once a session inland) one each "
+        "(sea_and_pollen.py); Weather Around Me asks for 17 points in one request "
+        "(around.py). Every Open-Meteo request goes through "
+        "open_meteo_limits.get_json: a daily budget far under the free limit, "
+        "a back-off on HTTP 429, and a permanent per-place cache for the past. "
+        "Reached only by an explicit user action "
+        "(adding a location, opening Weather Now, or Refresh); the refresh "
+        "cadence never polls alerts more than once per 30 seconds per NWS "
+        "guidance. HTTPS-only over a verified TLS context with a bounded "
+        "timeout and an identifying User-Agent (which NWS requires); no key or "
+        "credential is ever sent. Disabled in Safe Mode via "
+        "nws.refuse_in_safe_mode / geocoding.refuse_in_safe_mode."
+        " THROUGH http_get: "
         "The raw-reply sibling of http_json in the same Weather chokepoint: HTTPS "
         "only, verified TLS, the project's identifying User-Agent exactly as "
         "http_client.user_agent builds it, a bounded timeout. It reaches the keyless "
