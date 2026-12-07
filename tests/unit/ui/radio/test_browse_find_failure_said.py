@@ -30,4 +30,4 @@ def test_a_failed_folder_search_is_spoken(monkeypatch: pytest.MonkeyPatch) -> No
     assert said == ["Searching Music for jazz..."]
     assert submitted["failure"] is not None
     submitted["failure"]("radio-browse-find", OSError("The network is down"))
-    assert said[-1] == "Could not search Music for jazz. The network is down"
+    assert said[-1] == "Could not search Music for jazz. The network is down."

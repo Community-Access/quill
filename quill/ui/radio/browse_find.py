@@ -192,7 +192,8 @@ def on_find(host: Any) -> None:
     def _failed(_op: str, error: BaseException) -> None:
         # "Searching..." was said, so silence here read as a hang (#3808).
         if host._tree:
-            host._announce(f"Could not search {label} for {query}. {error}")
+            reason = str(error).strip().rstrip(".") or "No reason was given"
+            host._announce(f"Could not search {label} for {query}. {reason}.")
 
     host._task_manager.submit("radio-browse-find", _work, on_success=_ok, on_failure=_failed)
 
