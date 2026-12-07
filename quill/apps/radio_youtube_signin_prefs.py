@@ -81,7 +81,8 @@ def apply(enabled: bool, source_index: int, *, app: Any = None) -> str:
         source=youtube_signin.source_from_index(source_index),
         cookies_file=before.cookies_file,
     )
-    youtube_signin.save(after)
+    if not youtube_signin.save(after):
+        return "Could not save the YouTube sign-in choice, so it is unchanged."
     if app is not None and after != before:
         try:  # My YouTube appears or goes in an open Browse Stations right away
             from quill.ui.radio import browse_refresh
@@ -122,11 +123,13 @@ def choose_cookies_file(app: Any) -> None:
     if not path:
         return
     current = youtube_signin.load()
-    youtube_signin.save(
+    if not youtube_signin.save(
         youtube_signin.SignInSettings(
             enabled=current.enabled, source=current.source, cookies_file=path
         )
-    )
+    ):
+        app._announce("Could not save the cookies file choice.")
+        return
     app._announce(
         "Cookies file chosen. Set Read the YouTube sign-in from to A cookies.txt "
         "file I choose, then Save."

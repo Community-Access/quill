@@ -56,6 +56,17 @@ class YouTubeChannelsError(CodedError):
     code = "QUILL-RADIO-YTCHANNEL-REQUEST"
 
 
+class YouTubeStoreWriteError(CodedError):
+    """A followed channel or saved link could not be written to disk.
+
+    Raised rather than swallowed (#3528, #3631): a read-only, full or
+    sync-locked data folder used to let Follow and Remove report success for a
+    change that was gone at the next launch.
+    """
+
+    code = "QUILL-RADIO-YTSTORE-WRITE"
+
+
 @dataclass(frozen=True, slots=True)
 class Channel:
     """One channel the listener added."""
@@ -147,10 +158,11 @@ class ChannelStore:
         ])
 
     def _write(self, channels: list[Channel]) -> None:
+        """Save *channels*; :class:`YouTubeStoreWriteError` when it cannot."""
         try:
             write_json_atomic(self._path(), [{"url": c.url, "name": c.name} for c in channels])
-        except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-            return
+        except (OSError, TypeError, ValueError) as error:
+            raise YouTubeStoreWriteError("Your followed channels could not be saved.") from error
 
 
 # --- enumeration --------------------------------------------------------------
@@ -200,13 +212,20 @@ def _is_playlist(entry: dict) -> bool:
     return kind in ("playlist", "url") and ("list=" in url or "/playlist" in url)
 
 
-def playlists(channel_url: str, *, safe_mode: bool = False) -> list[tuple[str, str]]:
-    """A channel's playlists as ``(title, url)`` (one flat request)."""
+def playlists(channel_url: str, *, page: int = 1, safe_mode: bool = False) -> list[tuple[str, str]]:
+    """One page of a channel's playlists as ``(title, url)`` (one flat request).
+
+    Up to ``PAGE_SIZE + 1`` rows: the extra row only says there is another
+    page (the same trick :func:`videos` uses), so a channel with 120 playlists
+    is no longer silently cut to its first 50 (#3543). Callers show the first
+    ``PAGE_SIZE`` and a More row when there are more.
+    """
     refuse_in_safe_mode(safe_mode)
     canonical = normalize_channel_url(channel_url)
     if not canonical:
         return []
-    _title, entries = _flat_entries(f"{canonical}/playlists", limit=PAGE_SIZE, offset=0)
+    offset = max(0, (page - 1) * PAGE_SIZE)
+    _title, entries = _flat_entries(f"{canonical}/playlists", limit=PAGE_SIZE + 1, offset=offset)
     found: list[tuple[str, str]] = []
     for entry in entries:
         title = str(entry.get("title", "") or "").strip()

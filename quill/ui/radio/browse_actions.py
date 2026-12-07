@@ -237,7 +237,11 @@ def _add_channel(host: Any) -> None:
                 "rather than a single video."
             )
             return
-        channel = yt.ChannelStore().add(normalized)
+        try:
+            channel = yt.ChannelStore().add(normalized)
+        except yt.YouTubeStoreWriteError:
+            host._announce("Could not save that channel, so it was not added.")
+            return
         name = channel.display_name if channel is not None else normalized
         host._announce(f"Added {name}.")
         _reload_branch(host, "youtube", select=make_id("youtubechannel", normalized))
@@ -272,7 +276,7 @@ def _add_playlist(host: Any) -> None:
         return
     if not _youtube_allowed(host):
         return
-    item = youtube_saved.SavedStore().add(youtube_saved.PLAYLIST, normalized)
+    item = _save_link(host, youtube_saved.PLAYLIST, normalized, "playlist")
     if item is None:
         return
     host._announce("Added the playlist. Reading its name...")
@@ -308,7 +312,7 @@ def _add_video(host: Any) -> None:
         return
     if not _youtube_allowed(host):
         return
-    item = youtube_saved.SavedStore().add(youtube_saved.VIDEO, normalized)
+    item = _save_link(host, youtube_saved.VIDEO, normalized, "video")
     if item is None:
         return
     # Stored first, described second. A network round trip that fails must
@@ -324,6 +328,17 @@ def _add_video(host: Any) -> None:
         node_kind="ytvideo",
         node_args=(normalized,),
     )
+
+
+def _save_link(host: Any, kind: str, url: str, what: str) -> Any:
+    """Save a playlist or video link; ``None`` (and said) when it cannot be."""
+    from quill.core.radio import youtube_saved
+
+    try:
+        return youtube_saved.SavedStore().add(kind, url)
+    except youtube_saved.YouTubeStoreWriteError:
+        host._announce(f"Could not save that {what}, so it was not added.")
+        return None
 
 
 def _describe_saved(
@@ -355,7 +370,10 @@ def _describe_saved(
         if details is None or not details.name:
             host._announce(fallback)
             return
-        youtube_saved.SavedStore().describe(details)
+        try:
+            youtube_saved.SavedStore().describe(details)
+        except youtube_saved.YouTubeStoreWriteError:
+            pass  # the link itself is saved; only its title could not be kept
         _reload_branch(host, "youtube", select=make_id(node_kind, *node_args))
         spoken = f"Added {details.name}"
         if details.note:

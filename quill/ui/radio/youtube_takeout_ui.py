@@ -91,8 +91,17 @@ def _import_file(host: Any, path: str) -> None:
     store = ChannelStore()
     already = {channel.url for channel in store.all()}
     added = 0
+    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
+
     for channel in channels:
-        saved = store.add(channel.url, channel.name)
+        try:
+            saved = store.add(channel.url, channel.name)
+        except YouTubeStoreWriteError:
+            # #3528: say how far it got rather than count unsaved channels.
+            host._announce(
+                f"Could not save your followed channels. {added} were imported before it stopped."
+            )
+            return
         if saved is not None and saved.url not in already:
             already.add(saved.url)
             added += 1

@@ -25,6 +25,7 @@ through :func:`quill.core.radio.youtube_requests.run`.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +33,8 @@ from quill.core.paths import app_data_dir
 from quill.core.radio.youtube_channels import normalize_channel_url
 from quill.core.radio.youtube_requests import Fetch, YouTubeRequestError, plain, run
 from quill.core.storage import read_json, write_json_atomic
+
+_LOG = logging.getLogger(__name__)
 
 _FILE_NAME = "radio-youtube-channel-alerts.json"
 
@@ -79,24 +82,31 @@ class AlertStore:
             return {}
         return {str(k): v for k, v in channels.items() if isinstance(v, dict)}
 
-    def _write(self, channels: dict[str, dict[str, object]]) -> None:
+    def _write(self, channels: dict[str, dict[str, object]]) -> bool:
+        """Save; ``False`` when the file could not be written (#3528)."""
         try:
             write_json_atomic(self._path(), {"channels": channels, "last_check": self.last_check()})
-        except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-            return
+        except (OSError, TypeError, ValueError):
+            _LOG.warning("Could not save YouTube channel alerts", exc_info=True)
+            return False
+        return True
 
     def is_notifying(self, url: str) -> bool:
         return bool(self._read().get(_key(url), {}).get("notify", False))
 
-    def set_notifying(self, url: str, on: bool) -> None:
-        """Turn the bell on or off. Turning it on starts a fresh baseline."""
+    def set_notifying(self, url: str, on: bool) -> bool:
+        """Turn the bell on or off. Turning it on starts a fresh baseline.
+
+        ``False`` when the choice could not be saved, so the caller does not
+        announce a bell that will be gone at the next launch (#3528).
+        """
         channels = self._read()
         entry = dict(channels.get(_key(url), {}))
         entry["notify"] = bool(on)
         if on:
             entry.pop("seen", None)  # the next look is a baseline, not news
         channels[_key(url)] = entry
-        self._write(channels)
+        return self._write(channels)
 
     def notifying(self) -> list[str]:
         """Every channel address with the bell on, in a stable order."""
