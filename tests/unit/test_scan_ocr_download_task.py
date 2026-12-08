@@ -152,3 +152,30 @@ def test_the_freeze_collects_the_bundled_ocr_engine_and_its_models():
         encoding="utf-8"
     )
     assert "--collect-all rapidocr" in script and "--collect-all openvino" in script
+
+
+class Box:
+    def __init__(self, value=""):
+        self.value = value
+
+    def GetValue(self):
+        return self.value
+
+
+def test_tesseract_details_say_where_discovery_found_it(monkeypatch, tmp_path):
+    exe = tmp_path / "tesseract.exe"
+    monkeypatch.setattr(scan_ocr_settings, "installed_engine", lambda override: exe)
+    stand = SimpleNamespace(executable=Box())
+    text = scan_ocr_settings.ScanPreferencesDialog._tesseract_location(stand)
+    assert text == f"Found: {exe}"
+
+
+def test_tesseract_details_say_what_to_do_when_not_found(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        scan_ocr_settings, "installed_engine", lambda override: seen.append(override)
+    )
+    stand = SimpleNamespace(executable=Box("  D:\OCR  "))
+    text = scan_ocr_settings.ScanPreferencesDialog._tesseract_location(stand)
+    assert seen == ["D:\OCR"]
+    assert text.startswith("Not found") and "Tesseract executable" in text

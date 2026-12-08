@@ -96,6 +96,11 @@ def _windows_tesseract_candidates() -> tuple[Path, ...]:
         root = os.environ.get(variable)
         if root:
             candidates.append(Path(root).expanduser() / "Tesseract-OCR" / "tesseract.exe")
+    # A per-user ("install just for me") setup lands here and, unlike the
+    # machine-wide one, may leave no registry record for the loop below.
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        candidates.append(Path(local).expanduser() / "Programs" / "Tesseract-OCR" / "tesseract.exe")
     user_home = os.environ.get("USERPROFILE") or str(Path.home())
     candidates.append(
         Path(user_home) / "scoop" / "apps" / "tesseract" / "current" / "tesseract.exe"

@@ -19,7 +19,7 @@ from quill.io.scanning.models import (
     WINDOWS_ID,
     ModelSpec,
 )
-from quill.io.scanning.recognition import Preferences, engine_available
+from quill.io.scanning.recognition import Preferences, engine_available, installed_engine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
@@ -151,6 +151,9 @@ class ScanPreferencesDialog(wx.Dialog):
             set_spoken_name(control, spoken)
             control.SetHelpText(help_text)
             setattr(self, attribute, control)
+            # Statuses re-check on leaving a box, not per keystroke (each check
+            # walks the registry); Use Selected Model re-checks regardless.
+            control.Bind(wx.EVT_KILL_FOCUS, self._paths_changed)
             tesseract_box.Add(control, 0, wx.EXPAND | wx.ALL, 4)
         root.Add(tesseract_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
 
@@ -232,9 +235,27 @@ class ScanPreferencesDialog(wx.Dialog):
             f"Download: {spec.download_size}. On disk: {spec.disk_size}.",
             f"Status: {self._status(spec)}.",
         ]
+        if spec.id == TESSERACT_ID:
+            rows.append(self._tesseract_location())
         if spec.setup:
             rows.append(f"Setup: {spec.setup}")
         return "\n".join(row for row in rows if row)
+
+    def _tesseract_location(self) -> str:
+        # The path boxes are overrides, so they are blank when discovery works;
+        # say what discovery found, or a blank box reads as "nothing installed".
+        found = installed_engine(self.executable.GetValue().strip())
+        if found is None:
+            return (
+                "Not found on PATH, in the registry or in the usual install folders. "
+                "Type the folder that holds tesseract.exe into Tesseract executable."
+            )
+        return f"Found: {found}"
+
+    def _paths_changed(self, event: Any) -> None:
+        event.Skip()
+        if self and not self.IsBeingDeleted():
+            self._refresh_rows()
 
     def _refresh_rows(self) -> None:
         for index, spec in enumerate(CATALOGUE):
