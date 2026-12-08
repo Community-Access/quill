@@ -90,17 +90,38 @@ def _pdf_texts(source: Path, count: int) -> list[str]:
     return texts
 
 
+def _check_open_picture(image: Image.Image) -> None:
+    """Raise ValueError, in words, unless this open picture can become a page."""
+    if image.format == PHONE_JPEG:
+        image.seek(0)
+    elif image.format not in PICTURE_FORMATS or getattr(image, "n_frames", 1) != 1:
+        raise ValueError("Choose a single picture: PNG, JPEG, HEIC, BMP, TIFF or WebP.")
+    if image.width * image.height > 40_000_000:
+        raise ValueError("Page exceeds 40 million pixels.")
+
+
+def check_picture(source: Path) -> None:
+    """Raise ValueError, in words, unless *source* can become a page.
+
+    The same rules :func:`import_image` applies, without making the page, so a
+    sender can be told at once (Receive from phone answers the phone with it).
+    """
+    if source.stat().st_size > MAX_IMAGE:
+        raise ValueError("Source exceeds the per-page size limit.")
+    _allow_heic()
+    try:
+        with Image.open(source) as image:
+            _check_open_picture(image)
+    except (OSError, Image.DecompressionBombError) as error:
+        raise ValueError("This picture could not be read.") from error
+
+
 def import_image(source: Path, target: Path, remaining: int) -> str:
     if source.stat().st_size > MAX_IMAGE:
         raise ValueError("Source exceeds the per-page size limit.")
     _allow_heic()
     with Image.open(source) as image:
-        if image.format == PHONE_JPEG:
-            image.seek(0)
-        elif image.format not in PICTURE_FORMATS or getattr(image, "n_frames", 1) != 1:
-            raise ValueError("Choose a single picture: PNG, JPEG, HEIC, BMP, TIFF or WebP.")
-        if image.width * image.height > 40_000_000:
-            raise ValueError("Page exceeds 40 million pixels.")
+        _check_open_picture(image)
         image.load()
         evidence = []
         if image.getexif().get(274, 1) in range(2, 9):

@@ -123,3 +123,60 @@ def test_too_many_wrong_codes_close_the_receiver(receiver, monkeypatch):
 def test_ten_quiet_minutes_count_as_idle(receiver):
     assert not receiver.idle()
     assert receiver.idle(time.monotonic() + pr.IDLE_SECONDS + 1)
+
+
+@pytest.fixture
+def checking_receiver(tmp_path):
+    """A receiver with Scan's own page check, as the app builds it."""
+    from quill.io.scanning.inbox import check_picture
+
+    got = []
+    receiver = pr.Receiver(
+        tmp_path / "in", got.extend, lambda _r: None, host="127.0.0.1", check=check_picture
+    )
+    receiver.start()
+    receiver.got = got
+    yield receiver
+    receiver.stop()
+
+
+def _picture(kind, **save):
+    import io
+
+    from PIL import Image
+
+    data = io.BytesIO()
+    frames = [Image.new("RGB", (60, 40), "white"), Image.new("RGB", (60, 40), "black")]
+    if save.pop("two", False):
+        frames[0].save(data, kind, save_all=True, append_images=frames[1:], **save)
+    else:
+        frames[0].save(data, kind, **save)
+    return data.getvalue()
+
+
+def test_a_picture_scan_cannot_make_a_page_of_is_told_to_the_phone(checking_receiver):
+    """Once, a refused photo was reported as sent and dropped in silence (2026-12-08)."""
+    good = _picture("JPEG")
+    animated = _picture("TIFF", two=True)
+    status, text = fetch(
+        checking_receiver.address, *reversed(form(("a.jpg", good), ("b.tif", animated)))
+    )
+    assert status == 200
+    assert "1 page sent to QUILL Scan. 1 picture was not sent: Choose a single picture" in text
+    assert len(checking_receiver.got) == 1 and checking_receiver.received == 1
+    assert len(list(checking_receiver.folder.iterdir())) == 1  # the refused one is not kept
+
+
+def test_when_every_picture_is_refused_the_phone_hears_not_sent(checking_receiver):
+    status, text = fetch(
+        checking_receiver.address, *reversed(form(("b.tif", _picture("TIFF", two=True))))
+    )
+    assert status == 400 and checking_receiver.got == []
+    assert "Not sent: Choose a single picture" in text
+
+
+def test_a_phone_photo_with_a_second_picture_is_received(checking_receiver):
+    status, text = fetch(
+        checking_receiver.address, *reversed(form(("p.jpg", _picture("MPO", two=True))))
+    )
+    assert status == 200 and "1 page sent to QUILL Scan." in text and "not sent" not in text

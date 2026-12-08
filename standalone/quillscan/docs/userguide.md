@@ -453,6 +453,9 @@ Whichever way you send it, the reading is only as good as the picture.
 
 - "Not sent: Choose a photo, a picture or a PDF, then Send." Nothing readable was chosen, or the file is not a picture or a PDF. Choose again.
 - "Not sent: That is too much to send at once." Send fewer files, or smaller ones, in more than one go.
+- "Not sent: Choose a single picture: PNG, JPEG, HEIC, BMP, TIFF or WebP." Scan checks each picture before it answers the phone, and this one cannot become a page (an animation, or a format Scan does not read). Save or share it as a JPEG and send again.
+
+When only some of a send can become pages, the phone says both, for example "2 pages sent to QUILL Scan. 1 picture was not sent:" followed by the reason. The pages that were sent are added as usual.
 
 **If the phone cannot open the address:**
 

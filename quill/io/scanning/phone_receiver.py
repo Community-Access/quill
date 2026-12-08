@@ -171,8 +171,13 @@ class Receiver:
         on_files: Callable[[list[Path]], None],
         on_closed: Callable[[str], None],
         host: str = "",
+        check: Callable[[Path], None] | None = None,
     ) -> None:
         self.folder = folder
+        #: Raises ValueError, in words, for a picture Scan would refuse as a page,
+        #: so the phone hears it now instead of being told it was sent.
+        self.check = check
+        self.refused: list[str] = []
         self.on_files = on_files
         self.on_closed = on_closed
         self.host = host
@@ -226,10 +231,19 @@ class Receiver:
         return False
 
     def keep(self, files: list[tuple[str, bytes]]) -> list[Path]:
+        """Write the files; any the check refuses are removed, their reasons in ``refused``."""
         paths = []
+        self.refused = []
         for suffix, data in files:
             path = self.folder / f"phone-{uuid.uuid4().hex}{suffix}"
             path.write_bytes(data)
+            if self.check is not None and suffix != ".pdf":
+                try:
+                    self.check(path)
+                except ValueError as error:
+                    path.unlink(missing_ok=True)
+                    self.refused.append(str(error))
+                    continue
             paths.append(path)
         self.received += len(paths)
         return paths
@@ -286,9 +300,18 @@ class Receiver:
                     self.reply(400, page(receiver.code, str(error), True))
                     return
                 receiver.last = time.monotonic()
+                refused = receiver.refused
+                if not paths:
+                    self.reply(400, page(receiver.code, refused[0] if refused else "", True))
+                    return
                 receiver.on_files(paths)
                 count = len(paths)
                 sent = f"{count} page{'s' if count != 1 else ''} sent to QUILL Scan."
+                if refused:
+                    many = len(refused)
+                    sent += (
+                        f" {many} picture{'s were' if many != 1 else ' was'} not sent: {refused[0]}"
+                    )
                 self.reply(200, page(receiver.code, f"{sent} You can send more."))
 
         return Handler

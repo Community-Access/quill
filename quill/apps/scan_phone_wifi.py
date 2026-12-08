@@ -16,6 +16,7 @@ from tempfile import gettempdir
 
 import wx
 
+from quill.io.scanning.inbox import check_picture
 from quill.io.scanning.phone_receiver import Receiver
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
@@ -60,6 +61,7 @@ class ReceiveDialog(wx.Dialog):
             Path(gettempdir()) / "quill-scan-phone",
             lambda paths: wx.CallAfter(self.arrived, paths),
             lambda reason: wx.CallAfter(self.closed_by_receiver, reason),
+            check=check_picture,
         )
         root = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(self, label=INTRO)
