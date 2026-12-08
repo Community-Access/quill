@@ -202,8 +202,10 @@ def scan_source(source: str, rel: str) -> list[Finding]:
 #: Built output is a copy of the source, not source. ``standalone/runtime/dist``
 #: holds a whole second tree of ``quill`` after ``build.ps1 runtime`` (the helper's
 #: own path no longer matches, so it was flagged), which failed this gate on any
-#: machine that had built the runtime and on none that had not.
-_BUILD_OUTPUT_DIRS = frozenset({"dist"})
+#: machine that had built the runtime and on none that had not. An app's own
+#: ``standalone/<app>/build`` holds the frozen build's Python environment, with
+#: wx's own sample dialogs in it, for the same reason.
+_BUILD_OUTPUT_DIRS = frozenset({"dist", "build"})
 
 
 def module_paths(globs: Sequence[str]) -> list[Path]:

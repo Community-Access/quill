@@ -335,7 +335,7 @@ class ScanDescribe:
         def done(result):
             error = result.exception()
             if isinstance(error, OriginalProtectedError):
-                self.say(str(error))
+                self.say(error.args[0])  # the sentence, without its error code
             elif error is not None:
                 self.say("Could not save the described picture. Check the folder and space.")
             else:

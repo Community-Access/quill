@@ -47,6 +47,10 @@ FAMILY_ENTRIES: dict[str, str] = {
     # Beacon's own settings, atomic since the family settings audit
     # (2026-11-20): accessibility, the external player, routing rules and
     # sync. Small, self-describing; an unreadable file reads as defaults.
+    # QUILL Scan's camera window (camera.json, beside its settings): the
+    # camera last chosen and the auto-capture and tone switches. Three
+    # small values; an unreadable file reads as defaults (qs.md stage 12).
+    "apps/scan_camera.py::save_settings": "marker",
     "apps/beacon/a11y.py::save": "marker",
     "apps/beacon/external_player.py::save_settings": "marker",
     "apps/beacon/routing.py::save_rules": "content",

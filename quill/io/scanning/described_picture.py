@@ -25,6 +25,7 @@ from pathlib import Path
 from PIL import Image, PngImagePlugin
 
 from quill.core.atomic_io import atomic_output
+from quill.core.error_codes import CodedError
 from quill.io.scanning.working_page import working_image
 
 #: EXIF tags Windows reads for Title, Comments and the classic description.
@@ -35,8 +36,10 @@ IMAGE_DESCRIPTION = 0x010E
 MAX_FIELD = 8_000
 
 
-class OriginalProtectedError(ValueError):
+class OriginalProtectedError(CodedError):
     """The chosen file is the picture being described; Scan never overwrites it."""
+
+    code = "QUILL-IO-SCAN-ORIGINAL-PROTECTED"
 
 
 def described_name(number: int, summary_words: str, moment: datetime, suffix: str) -> str:

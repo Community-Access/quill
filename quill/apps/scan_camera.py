@@ -32,6 +32,7 @@ from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
 from quill.io.scanning import camera_frames as cf
 from quill.io.scanning import face_model
+from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
 
@@ -90,7 +91,7 @@ class CameraDialog(wx.Dialog):
             "you used is chosen."
         )
         root.Add(self.camera, 0, wx.EXPAND | wx.ALL, 8)
-        self.mode = wx.RadioBox(self, label="&What to capture", choices=list(MODES))
+        self.mode = GroupedRadioBox(self, label="&What to capture", choices=list(MODES))
         self.mode.SetSelection(1 if face else 0)
         self.mode.SetHelpText(
             "A page is straightened, added to the document and read. Face in View guides "

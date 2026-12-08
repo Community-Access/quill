@@ -534,6 +534,7 @@ class ScanWindow(
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         self.closed = True
+        self.idle_timer.Stop()
         self.tray.dispose()
         if self.__dict__.get("_scribe_host") is not None:
             self._scribe().shutdown()
