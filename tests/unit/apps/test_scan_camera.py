@@ -12,6 +12,7 @@ pytest.importorskip("cv2")
 
 from quill.apps import scan_camera  # noqa: E402
 from quill.apps import scan_camera_devices as devices  # noqa: E402
+from quill.apps import scan_camera_notes as notes  # noqa: E402
 from quill.io.scanning import camera_frames as cf  # noqa: E402
 
 
@@ -198,7 +199,7 @@ def test_what_was_taken_stays_in_the_box_until_the_view_changes(window, monkeypa
     ],
 )
 def test_the_quality_note_says_what_scan_saw_in_the_picture(view, face, note):
-    assert scan_camera.quality_note(view, face) == note
+    assert notes.quality_note(view, face) == note
 
 
 def test_with_auto_capture_off_only_space_takes_the_picture(window):
@@ -486,9 +487,7 @@ def test_how_a_camera_opened_is_remembered_and_tried_first_next_time(window, mon
 
 def test_check_this_pc_says_how_each_camera_last_opened():
     opened = {"route": "dshow", "width": 1920, "height": 1080}
-    assert scan_camera.opened_sentence("Integrated Webcam", opened) == (
+    assert notes.opened_sentence("Integrated Webcam", opened) == (
         "Integrated Webcam (last opened through DirectShow, 1920 by 1080)"
     )
-    assert scan_camera.opened_sentence("Document Camera", None) == (
-        "Document Camera (not opened yet)"
-    )
+    assert notes.opened_sentence("Document Camera", None) == ("Document Camera (not opened yet)")

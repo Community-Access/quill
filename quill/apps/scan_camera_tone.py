@@ -58,6 +58,13 @@ class GuideTonePlayer:
             _log.warning("The guiding tone could not start", exc_info=True)
             return False
         self.stream = stream
+        try:
+            device = sounddevice.query_devices(kind="output").get("name", "?")
+        except Exception:  # noqa: BLE001 - the name is only for the log
+            device = "?"
+        _log.info(
+            "The guiding tone started on %s (volume %d percent)", device, self.synth.volume * 100
+        )
         return True
 
     def _fill(self, out, frames, _time, _status):
@@ -77,6 +84,7 @@ class GuideTonePlayer:
         stream, self.stream = self.stream, None
         if stream is None:
             return
+        _log.info("The guiding tone stopped")
         self.synth.aim(None)
         time.sleep(0.25)
         try:

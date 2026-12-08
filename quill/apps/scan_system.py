@@ -271,8 +271,8 @@ class ScanSystem:
 
     def cameras_line(self):
         """Each camera by name, and how Scan last opened it (the Camera window remembers)."""
-        from quill.apps.scan_camera import opened_sentence
         from quill.apps.scan_camera_devices import list_cameras
+        from quill.apps.scan_camera_notes import opened_sentence
 
         try:
             path = Path(self.settings_path).with_name("camera.json")

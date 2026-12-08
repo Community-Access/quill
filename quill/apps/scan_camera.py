@@ -35,6 +35,7 @@ from quill.apps.scan_camera_devices import (
     open_camera,
     ordered_ways,
 )
+from quill.apps.scan_camera_notes import quality_note, view_summary
 from quill.apps.scan_camera_tone import GuideTonePlayer
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
@@ -134,36 +135,6 @@ def encode(frame, suffix):
     return data.tobytes()
 
 
-def quality_note(view, face):
-    """What Scan saw in the picture it took, from that frame's own measurements.
-
-    Follows "Selfie taken" or "Page taken", and stays in the guidance box until
-    the view changes, so it can be read again. No AI, nothing sent anywhere.
-    """
-    if view is None:
-        return ""
-    worries, glare = [], ""
-    if getattr(view, "dark", False):
-        worries.append("a little dark")
-    if not getattr(view, "sharp", True):
-        worries.append("a little blurred")
-    if face:
-        if getattr(view, "count", 1) != 1:
-            return " No single face was in view, so check it."
-        if view.cut:
-            worries.append("cut off at the " + " and ".join(view.cut))
-    else:
-        if not getattr(view, "found", False):
-            return " No page was found in it, so it is the whole picture."
-        if view.glare:
-            glare = f" There is glare at the {view.glare}."
-    if worries:
-        return " It may be " + " and ".join(worries) + "." + glare
-    if glare:
-        return glare
-    return " Face centred, well lit and sharp." if face else " Page whole, well lit and sharp."
-
-
 def chosen_camera(cameras, saved):
     """The list position of the saved camera: by name, or by the old saved number."""
     if isinstance(saved, str):
@@ -174,16 +145,6 @@ def chosen_camera(cameras, saved):
     if isinstance(saved, int) and not isinstance(saved, bool):
         return max(0, min(saved, len(cameras) - 1))
     return 0
-
-
-def opened_sentence(name, opened):
-    """For Check this PC: "Integrated Webcam (last opened through DirectShow, 1920 by 1080)"."""
-    if not opened or opened.get("route") not in ROUTE_NAMES:
-        return f"{name} (not opened yet)"
-    size = ""
-    if opened.get("width") and opened.get("height"):
-        size = f", {opened['width']} by {opened['height']}"
-    return f"{name} (last opened through {ROUTE_NAMES[opened['route']]}{size})"
 
 
 class CameraDialog(wx.Dialog):
@@ -318,6 +279,8 @@ class CameraDialog(wx.Dialog):
                 )
         if mode != "guide":
             self.player.stop()
+        if mode != self.sound_mode:
+            _log.info("Camera: position sound is %s", dict(SOUNDS)[mode])
         self.sound_mode = mode
         self.locked = False
 
@@ -340,6 +303,7 @@ class CameraDialog(wx.Dialog):
 
     def mode_changed(self):
         self.face = self.mode.GetSelection() == 1
+        _log.info("Camera: capturing %s", "selfies (Face in View)" if self.face else "pages")
         self.speaker = cf.Speaker()
         self.steady.reset()
         if self.face and not face_model.installed():
@@ -353,9 +317,11 @@ class CameraDialog(wx.Dialog):
             face_model.QUESTION, "Face in View", wx.YES_NO | wx.ICON_QUESTION, self
         )
         if answer != wx.YES:
+            _log.info("Camera: the face model was not downloaded (declined)")
             self.mode.SetSelection(0)
             self.mode_changed()
             return
+        _log.info("Camera: downloading the face model to %s", face_model.model_path())
         self.show("Downloading the face-finding model.")
         self.fetching = ThreadPoolExecutor(max_workers=1)
         future = self.fetching.submit(face_model.download, self.stop.is_set)
@@ -366,10 +332,12 @@ class CameraDialog(wx.Dialog):
             return
         error = done.exception()
         if error is not None:
+            _log.warning("Camera: the face model download failed: %s", error)
             self.show(f"The face-finding model could not be downloaded: {error}")
             self.mode.SetSelection(0)
             self.mode_changed()
             return
+        _log.info("Camera: the face model is downloaded and checked")
         self.show("Face in View is ready.")
         self.restart()
 
@@ -472,11 +440,13 @@ class CameraDialog(wx.Dialog):
             _log.info("Camera: the view changed, ready for the next picture")
         if self.guidance.GetValue() != sentence:
             self.guidance.SetValue(sentence)
+            _log.info("Camera guidance: %s [%s]", sentence, view_summary(view))
         spoken = self.speaker.next(sentence, now)
         if spoken:
             self.player.duck(DUCK_SECONDS)
             self.scan.say(spoken)
         if view.good and not self.locked and self.sound_mode != "off":
+            _log.info("Camera: lined up, lock-on chime")
             self.scan.cue(SoundEvent.SCAN_CAMERA_LOCKED)
         self.locked = bool(view.good)
         if self.steady.update(view.good, cf.where_of(view), now) and self.auto.GetValue():
