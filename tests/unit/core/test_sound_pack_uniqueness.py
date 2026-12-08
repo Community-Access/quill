@@ -43,7 +43,7 @@ import pytest
 _PACK = Path(__file__).resolve().parents[3] / "quill" / "assets" / "sound_packs" / "ink"
 
 #: Families whose members are *supposed* to be neighbours: one scale, stepped.
-_LADDERS = ("progress_", "copy_slot_", "bookmark_slot_", "indent_")
+_LADDERS = ("progress_", "copy_slot_", "bookmark_slot_", "indent_", "scan_camera_position_")
 
 #: Below this, two sounds are alike enough that a listener would have to think
 #: about which one they just heard -- which is the whole cost an earcon exists

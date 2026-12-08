@@ -190,6 +190,18 @@ class SoundEvent(StrEnum):
     BEACON_SYNC_COMPLETE = "beacon_sync_complete"
     #: QUILL Scan's camera took a picture: a shutter, not a tone.
     SCAN_CAMERA_SHUTTER = "scan_camera_shutter"
+    #: QUILL Scan's position tone, a ladder: 0 is nothing in view, 9 is fully
+    #: in view. One step per tenth of "closeness" (camera_frames.closeness).
+    SCAN_CAMERA_POSITION_0 = "scan_camera_position_0"
+    SCAN_CAMERA_POSITION_1 = "scan_camera_position_1"
+    SCAN_CAMERA_POSITION_2 = "scan_camera_position_2"
+    SCAN_CAMERA_POSITION_3 = "scan_camera_position_3"
+    SCAN_CAMERA_POSITION_4 = "scan_camera_position_4"
+    SCAN_CAMERA_POSITION_5 = "scan_camera_position_5"
+    SCAN_CAMERA_POSITION_6 = "scan_camera_position_6"
+    SCAN_CAMERA_POSITION_7 = "scan_camera_position_7"
+    SCAN_CAMERA_POSITION_8 = "scan_camera_position_8"
+    SCAN_CAMERA_POSITION_9 = "scan_camera_position_9"
 
     # Connectivity
     SSH_CONNECTED = "ssh_connected"

@@ -36,6 +36,20 @@ from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
 
+#: The position tone's ladder, nothing in view (0) to fully in view (9).
+POSITION_CUES = (
+    SoundEvent.SCAN_CAMERA_POSITION_0,
+    SoundEvent.SCAN_CAMERA_POSITION_1,
+    SoundEvent.SCAN_CAMERA_POSITION_2,
+    SoundEvent.SCAN_CAMERA_POSITION_3,
+    SoundEvent.SCAN_CAMERA_POSITION_4,
+    SoundEvent.SCAN_CAMERA_POSITION_5,
+    SoundEvent.SCAN_CAMERA_POSITION_6,
+    SoundEvent.SCAN_CAMERA_POSITION_7,
+    SoundEvent.SCAN_CAMERA_POSITION_8,
+    SoundEvent.SCAN_CAMERA_POSITION_9,
+)
+
 CAMERAS = ("Camera 1, usually the built-in or front camera", "Camera 2", "Camera 3")
 MODES = ("A &page", "&Face in View, for a selfie")
 #: Seconds between frames looked at: enough to guide, little enough to stay cool.
@@ -267,13 +281,14 @@ class CameraDialog(wx.Dialog):
         finally:
             capture.release()
 
-    @staticmethod
-    def play_tone(closeness):
-        if not sys.platform.startswith("win"):
-            return
-        import winsound
+    def play_tone(self, closeness):
+        """One step of the position tone, as a Scan sound (scan_camera_position_N).
 
-        winsound.Beep(int(300 + 900 * closeness), 60)
+        A sound file rather than the Windows beep, so it follows Play sound cues,
+        the chosen output and sound schemes, and can be heard on its own.
+        """
+        step = max(0, min(9, round(closeness * 9)))
+        self.scan.cue(POSITION_CUES[step])
 
     # -- on the UI thread ----------------------------------------------------------------
 

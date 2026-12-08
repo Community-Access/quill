@@ -1174,12 +1174,28 @@ def generate_diff_lines() -> None:
     write_wav("diff_line_removed.wav", removed, vol=0.30)
 
 
-# scan_camera_shutter.wav is NOT generated here. It is a real recording -- the
-# shutter of a Holga 120S, public domain, from Wikimedia Commons
-# (File:Holga_shuttersound.ogg, by Doitashimashite, 2006) -- trimmed of silence
-# and levelled to a 0.6 peak with a 30 ms fade. A synthesized shutter was tried
-# first (2026-12-08) and did not sound like a camera; "a picture was taken" has a
-# sound everyone already knows, so the cue is that sound.
+# scan_camera_shutter.wav is NOT generated here. It is a real recording: one shot
+# (0.305 s to 0.560 s) of a digital SLR's burst, CC0, from Wikimedia Commons
+# (File:Auslösegeräusch SLR Serienaufnahme mit AF Schärfepriorität.ogg, by
+# Smial), levelled to a 0.6 peak with a 30 ms fade. A synthesized shutter and a
+# Holga toy camera were tried first (2026-12-08) and did not sound like a camera.
+
+
+def generate_camera_position() -> None:
+    """QUILL Scan's position tone: scan_camera_position_0..9.
+
+    One soft sine blip per step, rising in equal musical steps from about 300 Hz
+    (nothing in view) to about 1200 Hz (fully in view) -- the same range the
+    Windows beep it replaces used, so the tone sounds as it always did, but now
+    as files: it follows Play sound cues, the chosen output and sound schemes.
+    """
+    for step in range(10):
+        freq = 300.0 * (4.0 ** (step / 9))
+        write_wav(
+            f"scan_camera_position_{step}.wav",
+            _tone(freq, 60, sine_at, _swell_env(4, 10, 0.6, 24)),
+            vol=0.35,
+        )
 
 
 if __name__ == "__main__":
@@ -1197,5 +1213,7 @@ if __name__ == "__main__":
         generate_radio_resumed()
     elif "--find-streams-cues" in sys.argv:
         generate_find_streams_cues()
+    elif "--camera-position" in sys.argv:
+        generate_camera_position()
     else:
         generate_all()

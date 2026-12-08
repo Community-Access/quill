@@ -67,11 +67,11 @@ def stage(output: Path) -> None:
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         "<title>QUILL Scan open-source notices</title><main><h1>Open-source notices</h1>"
         + "".join(rows)
-        + "<h2>Camera shutter sound</h2><p>A recording of a Holga 120S camera's shutter, "
-        "made by Doitashimashite (Dutch Wikipedia) in 2006 and released into the public "
-        'domain: <a href="https://commons.wikimedia.org/wiki/File:Holga_shuttersound.ogg">'
-        "Holga shuttersound.ogg on Wikimedia Commons</a>. Trimmed and levelled for QUILL.</p>"
-        + "</main></html>",
+        + "<h2>Camera shutter sound</h2><p>One shot from a recording of a digital SLR "
+        "camera's shutter by Smial, released under CC0 1.0 (public domain dedication): "
+        '<a href="https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_'
+        'Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg">the recording on Wikimedia '
+        "Commons</a>. Trimmed and levelled for QUILL.</p>" + "</main></html>",
         encoding="utf-8",
     )
 

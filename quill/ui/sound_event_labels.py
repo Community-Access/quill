@@ -180,8 +180,11 @@ EVENT_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "weather_alert",
             "beacon_captured",
             "beacon_sync_complete",
-            "scan_camera_shutter",
         ),
+    ),
+    (
+        "QUILL Scan camera",
+        ("scan_camera_shutter", *(f"scan_camera_position_{n}" for n in range(10))),
     ),
     (
         "Copy tray slots",
@@ -331,6 +334,11 @@ LABELS: dict[str, str] = {
 
 LABELS.update({f"copy_slot_{n}": f"Copy tray slot {n}" for n in range(1, 13)})
 LABELS.update({f"bookmark_slot_{n}": f"Bookmark slot {n}" for n in range(10)})
+LABELS.update({
+    f"scan_camera_position_{n}": f"Camera position tone {n} of 9"
+    + (" (nothing in view)" if n == 0 else " (fully in view)" if n == 9 else "")
+    for n in range(10)
+})
 LABELS.update({f"progress_{n}": f"Progress {n} percent" for n in range(5, 101, 5)})
 LABELS.update({
     f"indent_level_{level}_{direction}": (

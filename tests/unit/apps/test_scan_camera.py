@@ -119,3 +119,17 @@ def test_declining_the_face_model_goes_back_to_pages(window, monkeypatch):
     window.mode.SetSelection(1)
     window.mode_changed()
     assert window.mode.GetSelection() == 0 and not window.face
+
+
+def test_a_picture_taken_plays_the_camera_shutter(window):
+    frame = page_frame()
+    window.take_page(frame, cf.look_at_page(frame))
+    assert window.scan.cues == [scan_camera.SoundEvent.SCAN_CAMERA_SHUTTER]
+
+
+@pytest.mark.parametrize(
+    ("closeness", "step"), [(0.0, 0), (0.05, 0), (0.5, 4), (0.95, 9), (1.0, 9), (1.4, 9)]
+)
+def test_the_position_tone_is_a_scan_sound_one_step_per_tenth(window, closeness, step):
+    window.play_tone(closeness)
+    assert window.scan.cues == [f"scan_camera_position_{step}"]
