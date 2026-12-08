@@ -133,7 +133,9 @@ def test_ask_about_the_page_text(provider, monkeypatch):
         [f"Page: 1 of 1\n{LETTER}"],
         provider=provider,
     )
-    assert "58.20" in answer, answer[:300]
+    # The family instruction asks for words a screen reader says well, so a
+    # model may write "fifty-eight dollars and twenty cents".
+    assert "58.20" in answer or "fifty-eight" in answer.lower(), answer[:300]
 
 
 @pytest.mark.parametrize("provider", list(PROVIDERS))
@@ -266,3 +268,21 @@ def test_revise_this_copy_with_ai_returns_a_separate_candidate(letter, quill_dat
     with Image.open(io.BytesIO(candidate.encoded)) as made:
         assert made.size[0] > 100
     assert hashlib.sha256(candidate.encoded).hexdigest()
+
+
+def test_picture_generation_with_a_transparent_background(quill_data_dir, monkeypatch):
+    """QUILL's picture maker on the default OpenAI model (not a Scan command, but
+    the same default model as Revise this copy, which OpenAI once retired)."""
+    from quill.core.ai.image_generation import ImageRequest, generate_image
+
+    keyed("openai", monkeypatch)
+    request = ImageRequest(
+        "openai",
+        os.environ["OPENAI_API_KEY"],
+        "A plain blue circle",
+        size="square",
+        background="transparent",
+    )
+    made = generate_image(request)
+    with Image.open(io.BytesIO(made)) as picture:
+        assert picture.mode in ("RGBA", "LA", "P") and picture.size[0] >= 256

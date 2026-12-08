@@ -38,7 +38,7 @@ def test_openai_request_shape():
     assert headers["Authorization"] == "Bearer sk-test"
     data = json.loads(body)
     assert data == {
-        "model": "gpt-image-1",
+        "model": "gpt-image-2",
         "prompt": "A suitcase and a cane",
         "size": "1024x1024",
         "n": 1,

@@ -92,8 +92,16 @@ class PictureConnection:
 
     @property
     def can_make_transparent(self) -> bool:
-        """OpenAI image models can; Imagen cannot (wordpress.md 6.9)."""
-        return self.image_provider == "openai"
+        """Whether the default model this connection names can make one.
+
+        OpenAI's gpt-image-1 could; it was retired, and the default that
+        replaced it, gpt-image-2, refuses ("Transparent background is not
+        supported for this model", live run 2026-12-08). Imagen never could
+        (wordpress.md 6.9). Until a model that can is chosen -- and named in the
+        consent question, which names :attr:`model` -- a transparent request
+        asks for a plain background in words instead, as it does for Imagen.
+        """
+        return False
 
 
 @dataclass(frozen=True)

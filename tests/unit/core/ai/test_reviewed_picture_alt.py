@@ -115,3 +115,19 @@ def test_a_refusal_says_the_providers_own_reason_without_the_key(monkeypatch):
     assert "OpenAI said: HTTP 429: You have no credits remaining" in said
     assert "synthetic-test-key" not in said and "[your key]" in said
     assert "_FetchError" not in said and "category=" not in said
+
+
+def test_a_stray_extra_key_is_ignored_but_an_object_for_a_length_is_refused():
+    """What gpt-4o-mini actually sent on 2026-12-08: an echoed context key, and
+    the Long draft as an object. The first is harmless; the second is no text."""
+    drafts = {key: f"{key} words" for key in alt.LENGTHS}
+    assert alt.parse_drafts(json.dumps({**drafts, "Nearby context": "A bill."})) == drafts
+    nested = {**drafts, "Long / extended description": {"Company": "Riverbend"}}
+    with pytest.raises(ValueError, match="Reviewed text is retained"):
+        alt.parse_drafts(json.dumps(nested))
+
+
+def test_the_prompt_asks_for_plain_text_and_keeps_the_context_apart():
+    prompt = alt.alt_prompt("Informative", "A utility bill")
+    assert "exactly these four keys" in prompt and "never an object" in prompt
+    assert "Nearby context:" not in prompt and "A utility bill" in prompt

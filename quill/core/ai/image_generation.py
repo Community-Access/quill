@@ -3,7 +3,8 @@
 Two providers make pictures today and both are already QUILL providers, so the
 key is the one the person stored in Set Up AI and nothing new is configured:
 
-- **OpenAI** image models (``gpt-image-1`` by default), ``POST /v1/images/generations``.
+- **OpenAI** image models (``gpt-image-2`` by default; OpenAI retired
+  ``gpt-image-1``, found 2026-12-08), ``POST /v1/images/generations``.
 - **Google Gemini** Imagen models (``imagen-4.0-generate-001`` by default),
   ``POST /v1beta/models/<model>:predict``.
 
@@ -39,7 +40,7 @@ IMAGE_SIZES: dict[str, tuple[str, str, str]] = {
     "square": ("Square, for a cover or social post", "1024x1024", "1:1"),
     "portrait": ("Tall, for Shorts or a phone (9 by 16)", "1024x1536", "9:16"),
 }
-DEFAULT_MODELS: dict[str, str] = {"openai": "gpt-image-1", "gemini": "imagen-4.0-generate-001"}
+DEFAULT_MODELS: dict[str, str] = {"openai": "gpt-image-2", "gemini": "imagen-4.0-generate-001"}
 DEFAULT_HOSTS: dict[str, str] = {
     "openai": "https://api.openai.com",
     "gemini": "https://generativelanguage.googleapis.com",

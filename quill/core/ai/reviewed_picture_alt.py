@@ -21,7 +21,10 @@ LENGTHS = {
     "Concise": "a compact phrase",
     "Short": "one purpose-aware sentence",
     "Medium": "two or three sentences with relevant context",
-    "Long / extended description": "a separate structured description for a complex picture",
+    "Long / extended description": (
+        "a fuller description for a complex picture, in plain sentences; "
+        "separate parts with line breaks, never nested JSON"
+    ),
 }
 
 
@@ -36,9 +39,14 @@ class AltRequest:
 
 def alt_prompt(purpose: str, context: str) -> str:
     formats = "\n".join(f"{label}: {instruction}" for label, instruction in LENGTHS.items())
+    # The context is a sentence of its own, not a fifth "Label: text" line: laid
+    # out like the keys, a model echoed it back as one, and wrote the Long draft
+    # as an object when asked for something "structured" (live run, 2026-12-08).
     return with_family_instruction(
-        f"Draft four alternatives for {purpose} use. Return only JSON using these exact "
-        f"keys and string values:\n{formats}\nNearby context: {context}. "
+        f"Draft four alternatives for {purpose} use. Return only a JSON object with "
+        "exactly these four keys and no others; every value is plain text, never an "
+        f"object or a list:\n{formats}\n"
+        f"What the person says about where the picture is used: {context or 'nothing'}. "
         "Do not guess identities, illegible text or quantities."
     )
 
@@ -73,6 +81,9 @@ def parse_drafts(answer: str) -> dict[str, str]:
             answer.strip().removeprefix("```json").removesuffix("```").strip(),
             object_pairs_hook=_unique_fields,
         )
+        if isinstance(value, dict):
+            # A stray extra key is harmless; only the four lengths are read.
+            value = {key: value[key] for key in LENGTHS if key in value}
         if (
             not isinstance(value, dict)
             or set(value) != set(LENGTHS)

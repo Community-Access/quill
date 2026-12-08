@@ -39,8 +39,8 @@ def test_falls_back_to_the_set_up_provider(monkeypatch) -> None:
     )
     connection = pm.picture_connection(own_key_provider="anthropic")
     assert isinstance(connection, pm.PictureConnection)
-    assert connection.image_provider == "openai" and connection.can_make_transparent
-    assert connection.model == "gpt-image-1" and connection.host == "api.openai.com"
+    assert connection.image_provider == "openai" and not connection.can_make_transparent
+    assert connection.model == "gpt-image-2" and connection.host == "api.openai.com"
 
 
 def test_a_provider_that_cannot_draw_says_so(monkeypatch) -> None:
@@ -66,7 +66,7 @@ def test_no_key_says_so(monkeypatch) -> None:
 def test_consent_names_provider_model_and_endpoint() -> None:
     message = pm.consent_message(pm.PictureConnection("OpenAI", "openai", "k"))
     assert "Send this description to OpenAI" in message
-    assert "gpt-image-1" in message
+    assert "gpt-image-2" in message
     # The endpoint is named as a word of its own, not merely somewhere inside it.
     assert any(word.strip(".,;:()") == "api.openai.com" for word in message.split())
     assert "your chosen AI" in pm.consent_message(
@@ -93,7 +93,8 @@ def test_make_picture_saves_png_and_a_description_file(tmp_path) -> None:
     )
     assert made.path.name == "Picture - A radio mast - 2026-11-04 093000.png"
     assert made.path.read_bytes().startswith(b"\x89PNG")
-    assert sent[0].background == "transparent" and sent[0].size == "square"
+    # The default model cannot make one, so it is asked for in words only.
+    assert sent[0].background == "" and sent[0].size == "square"
     assert "transparent background" in sent[0].prompt and "make it darker" in sent[0].prompt
     words = made.path.with_suffix(".description.txt").read_text(encoding="utf-8")
     assert "A dark mast." in words and made.description == "A dark mast."
