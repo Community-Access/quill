@@ -45,6 +45,11 @@ TOGGLE_SPEECH = {
         "When a page reads poorly, Scan will try a second model and keep the better reading.",
         "Scan will read each page with your chosen model only.",
     ),
+    "read_while_scanning": (
+        "Each page will be read aloud once it is read.",
+        "Pages will not be read aloud.",
+    ),
+    "sound_cues": ("Sound cues on.", "Sound cues off."),
     "auto_turn": (
         "Scan will turn pages that read better another way up.",
         "Scan will read pages the way they were scanned.",
@@ -85,6 +90,7 @@ class ScanMenus:
             *self.compare_commands(),
             *self.inbox_commands(),
             *self.book_commands(),
+            *self.proofread_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -170,6 +176,12 @@ class ScanMenus:
                                 "placement_warnings",
                             ),
                             Toggle("blank_toggle", "Skip &blank pages", "skip_blank"),
+                            Toggle(
+                                "aloud_toggle",
+                                "Read each page &aloud when it is read",
+                                "read_while_scanning",
+                            ),
+                            Toggle("sound_toggle", "Play &sound cues", "sound_cues"),
                         ],
                     ),
                     Sub(
@@ -238,6 +250,11 @@ class ScanMenus:
                         lambda: self.recognize_page(self.current, retry=True),
                     ),
                     ("review", "&Use the second reading...", self.review_retry),
+                    None,
+                    row("next_check", "&Next line to check\tF7"),
+                    row("previous_check", "&Previous line to check\tShift+F7"),
+                    row("spell_word", "Spe&ll the word at the cursor\tCtrl+F7"),
+                    None,
                     row("compare", "&Compare reading models on this page..."),
                     None,
                     row("revise", "Re&vise this copy with AI..."),

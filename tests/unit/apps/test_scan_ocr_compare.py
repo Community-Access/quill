@@ -118,7 +118,9 @@ def window(tmp_path, monkeypatch, wx_call_after):
     monkeypatch.setattr(module.wx, "MultiChoiceDialog", Picker)
     monkeypatch.setattr(module.wx, "FileDialog", Picker)
     monkeypatch.setattr(
-        module, "OcrComparisonDialog", lambda parent, results, number, ask_ai=False: Review(results)
+        module,
+        "OcrComparisonDialog",
+        lambda parent, results, number, ask_ai=False, page_text=None: Review(results, page_text),
     )
     monkeypatch.setattr(module, "available_engines", lambda prefs: state.ready)
     state.ready = (WINDOWS_ID, TESSERACT_ID, RAPIDOCR_V6_ID)
@@ -129,8 +131,9 @@ def window(tmp_path, monkeypatch, wx_call_after):
 class Review(module.OcrComparisonDialog):
     """The review dialog's state without a native window."""
 
-    def __init__(self, results):
+    def __init__(self, results, page_text=None):
         self.results, self.chosen, self.wants_ai = list(results), None, False
+        self.page_text = page_text
 
     def Destroy(self):
         return True
@@ -142,7 +145,8 @@ def test_one_ready_model_says_how_to_get_another_and_runs_nothing(window):
     frame.compare_ocr_models()
     assert frame.read == [] and state.modal == []
     assert frame.said == [
-        "Only one OCR model is ready. Open Scan, OCR settings to set up another, then compare."
+        "Only one OCR model is ready. Open Read, Reading models and settings to set up "
+        "another, then compare."
     ]
 
 

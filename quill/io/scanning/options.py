@@ -30,6 +30,9 @@ class ScanOptions:
     skip_blank: bool = True
     #: Say a short summary (who from, date, amount due) before the text.
     summary_first: bool = True
+    #: Short sounds for scanning started, page read and lines to check. The
+    #: sentences are always spoken too: they carry counts, which no tone can.
+    sound_cues: bool = True
 
     @classmethod
     def load(cls, path: Path) -> Self:

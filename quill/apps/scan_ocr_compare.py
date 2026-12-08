@@ -13,7 +13,13 @@ import wx
 
 from quill.apps.scan_context import copy_text
 from quill.io.ocr import OcrCancelledError
-from quill.io.scanning.comparison import compare_page, difference_sentence, readable_unified_diff
+from quill.io.scanning.comparison import (
+    compare_page,
+    difference_sentence,
+    differing_lines,
+    readable_unified_diff,
+    take_line,
+)
 from quill.io.scanning.export import export_all_pages
 from quill.io.scanning.models import CATALOGUE, engine_label, plain_label
 from quill.io.scanning.recognition import available_engines
@@ -61,7 +67,7 @@ def detail_text(item, results):
 class OcrComparisonDialog(wx.Dialog):
     """Read each model's result. Nothing is applied unless Use This Result is chosen."""
 
-    def __init__(self, parent, results, page_number, ask_ai=False):
+    def __init__(self, parent, results, page_number, ask_ai=False, page_text=None):
         super().__init__(
             parent,
             title=f"{TITLE}, page {page_number}",
@@ -70,6 +76,10 @@ class OcrComparisonDialog(wx.Dialog):
         self.results = list(results)
         self.chosen = None
         self.wants_ai = False
+        # The page's own text, which Use This Line changes one line at a time;
+        # None when the caller offers no line-by-line choice.
+        self.page_text = page_text
+        self.pairs = []
         root = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(self, label=difference_sentence(self.results))
         root.Add(intro, 0, wx.ALL, 8)
@@ -91,6 +101,19 @@ class OcrComparisonDialog(wx.Dialog):
             "lines starting with plus are this model's."
         )
         root.Add(self.details, 2, wx.EXPAND | wx.ALL, 8)
+        self.lines = self.take = None
+        if page_text is not None:
+            label = wx.StaticText(self, label="&Lines that differ from your page:")
+            root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            self.lines = wx.ListBox(self)
+            self.lines.SetName("Lines that differ from your page")
+            self.lines.SetHelpText(
+                "Each line where the selected model read your page differently: your "
+                "line, then the model's. Press Enter, or choose Use This Line, to take "
+                "the model's line into your page; the rest of your text is unchanged."
+            )
+            self.lines.Bind(wx.EVT_KEY_DOWN, self.line_key)
+            root.Add(self.lines, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         copy = wx.Button(self, label="&Copy Result")
         copy.SetHelpText("Copy the selected model's recognized text to the clipboard.")
@@ -100,6 +123,14 @@ class OcrComparisonDialog(wx.Dialog):
             "corrected the page, QUILL Scan asks before replacing your corrections."
         )
         row = [copy, self.use]
+        if self.lines is not None:
+            self.take = wx.Button(self, label="Use This Li&ne")
+            self.take.SetHelpText(
+                "Put the selected model's reading of the selected line into your page, "
+                "in place of your line. Other lines are not changed."
+            )
+            self.take.Bind(wx.EVT_BUTTON, self.use_line)
+            row.append(self.take)
         if ask_ai:
             explain = wx.Button(self, label="Ask &AI About These Results...")
             explain.SetHelpText(
@@ -135,6 +166,44 @@ class OcrComparisonDialog(wx.Dialog):
         item = self.selected()
         self.use.Enable(item is not None and not item.error and bool(item.text.strip()))
         self.details.SetValue("" if item is None else detail_text(item, self.results))
+        self.show_lines()
+
+    def show_lines(self):
+        if self.lines is None:
+            return
+        item = self.selected()
+        usable = item is not None and not item.error and bool(item.text.strip())
+        self.pairs = differing_lines(self.page_text, item.text) if usable else []
+        name = engine_label(item.model_id) if item is not None else ""
+        self.lines.Set([
+            f"Line {number}. Yours: {mine.replace(chr(10), ' ')}. {name}: {theirs}."
+            for number, mine, theirs in self.pairs
+        ])
+        if self.pairs:
+            self.lines.SetSelection(0)
+        self.take.Enable(bool(self.pairs))
+
+    def line_key(self, event):
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            self.use_line()
+        else:
+            event.Skip()
+
+    def use_line(self, _event=None):
+        index = self.lines.GetSelection()
+        item = self.selected()
+        if not 0 <= index < len(self.pairs) or item is None:
+            return
+        number, mine, theirs = self.pairs[index]
+        try:
+            self.page_text = take_line(self.page_text, number, mine, theirs)
+        except ValueError as problem:
+            self.GetParent().say(str(problem))
+            return
+        self.show_lines()
+        if self.pairs:
+            self.lines.SetSelection(min(index, len(self.pairs) - 1))
+        self.GetParent().say(f"Line {number} now uses {engine_label(item.model_id)}'s reading.")
 
     def copy(self, _event):
         item = self.selected()
@@ -176,8 +245,8 @@ class OcrComparison:
         choices = [spec for spec in CATALOGUE if spec.id in ready]
         if len(choices) < 2:
             self.say(
-                "Only one OCR model is ready. Open Scan, OCR settings to set up another, "
-                "then compare."
+                "Only one OCR model is ready. Open Read, Reading models and settings to set up "
+                "another, then compare."
             )
             return
         with wx.MultiChoiceDialog(
@@ -227,12 +296,22 @@ class OcrComparison:
     def review_comparison(self, page, number):
         # Where the window has the AI menu, the dialog offers its comparison command.
         explain = getattr(self, "compare_with_ai", None)
-        dialog = OcrComparisonDialog(self, page.comparison, number, ask_ai=callable(explain))
+        dialog = OcrComparisonDialog(
+            self, page.comparison, number, ask_ai=callable(explain), page_text=page.corrected
+        )
         try:
             accepted = show_modal_dialog(dialog, TITLE) == wx.ID_OK
             attempt, wants_ai = dialog.chosen, dialog.wants_ai
+            lined = dialog.page_text
         finally:
             dialog.Destroy()
+        if not accepted and lined is not None and lined != page.corrected:
+            page.corrected, page.edited = lined, True
+            self.unsaved = True
+            if self.current is page:
+                self.editor.ChangeValue(page.corrected)
+                self.editor.SetSelection(0, 0)
+            self.say("The lines you chose are in your page.")
         if wants_ai:
             explain(page)
             return

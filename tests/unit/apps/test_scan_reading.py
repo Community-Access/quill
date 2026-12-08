@@ -189,3 +189,22 @@ def test_the_same_sheet_twice_is_noticed(tmp_path, ready):
     window.recognize_page(window.pages[0])
     window.recognize_page(window.pages[1])
     assert window.said[-1] == "Page 2 ready to read. It looks the same as page 1."
+
+
+def test_a_read_page_cues_and_can_be_read_aloud(tmp_path, ready):
+    table = {RAPIDOCR_V6_ID: ocr("Dear reader", 95)}
+    window = Window(tmp_path, table, ScanOptions(auto_turn=False, read_while_scanning=True))
+    cues, spoken = [], []
+    window.cue, window._announce = cues.append, spoken.append
+    window.recognize_page(window.current)
+    assert cues == ["task_complete"]
+    assert spoken == ["Dear reader"]
+
+
+def test_a_page_with_doubtful_lines_cues_differently_and_stays_quiet(tmp_path, ready):
+    table = {RAPIDOCR_V6_ID: ocr("Dcar", 40)}
+    window = Window(tmp_path, table, ScanOptions(second_model=False, auto_turn=False))
+    cues, spoken = [], []
+    window.cue, window._announce = cues.append, spoken.append
+    window.recognize_page(window.current)
+    assert cues == ["spelling_alert"] and spoken == []

@@ -124,3 +124,38 @@ def comparison_report(results: Sequence[ScanRecognition], *, page_number: int = 
                 ])
         chunks.append("")
     return "\n".join(chunks).rstrip() + "\n"
+
+
+def differing_lines(mine: str, theirs: str) -> list[tuple[int, str, str]]:
+    """(line number in *mine*, my line, their line) for each line that differs.
+
+    Lines are paired where the two texts replace one run of lines with another
+    of the same length; a run of different length is paired as one joined line,
+    so every choice still replaces whole lines. Lines only one side has are left
+    out: there is nothing of mine to replace, or nothing of theirs to take.
+    """
+    from difflib import SequenceMatcher
+
+    left, right = mine.splitlines(), theirs.splitlines()
+    pairs: list[tuple[int, str, str]] = []
+    matcher = SequenceMatcher(a=left, b=right, autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag != "replace":
+            continue
+        if i2 - i1 == j2 - j1:
+            pairs.extend((i1 + k + 1, left[i1 + k], right[j1 + k]) for k in range(i2 - i1))
+        else:
+            pairs.append((i1 + 1, "\n".join(left[i1:i2]), " ".join(right[j1:j2])))
+    return pairs
+
+
+def take_line(mine: str, number: int, old: str, new: str) -> str:
+    """*mine* with line *number* (1-based, possibly a joined run) replaced by *new*."""
+    lines = mine.splitlines()
+    span = old.count("\n") + 1
+    start = number - 1
+    if lines[start : start + span] != old.split("\n"):
+        raise ValueError("The page text changed; compare again.")
+    lines[start : start + span] = [new]
+    ending = "\n" if mine.endswith("\n") else ""
+    return "\n".join(lines) + ending

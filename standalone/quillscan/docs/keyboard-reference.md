@@ -17,6 +17,9 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Shift+F5 | Scan one page the other way: without reading it when **Read pages after scanning** is on, or reading it when that is off. |
 | Ctrl+F5 | Ask About This Page. |
 | F6 | Move to the status items. |
+| F7 | Next line to check: select the next line the model was unsure of. |
+| Shift+F7 | Previous line to check. |
+| Ctrl+F7 | Spell the word at the cursor, or the selection, letter by letter. |
 | F8 | Scan the next book page with the Book preset. |
 | F9 | Report status. |
 | Shift+F12 | Repeat the last message. |

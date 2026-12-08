@@ -510,8 +510,9 @@ def test_choosing_the_button_closes_the_dialog_then_asks_about_that_page(
     class Dialog:
         chosen, wants_ai = None, True
 
-        def __init__(self, parent, results, number, ask_ai=False):
+        def __init__(self, parent, results, number, ask_ai=False, page_text=None):
             offered.append(ask_ai)
+            self.page_text = page_text
 
         def Destroy(self):
             offered.append("destroyed")

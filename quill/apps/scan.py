@@ -25,12 +25,14 @@ from quill.apps.scan_menu_table import ScanMenus
 from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_proofread import ScanProofread
 from quill.apps.scan_reading import ScanReading
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
+from quill.core.sound_events import SoundEvent
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.options import ScanOptions
@@ -40,6 +42,7 @@ from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
+from quill.ui.companion_cues import init_app_sound, post_cue
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
 
@@ -62,6 +65,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 class ScanWindow(
     ScanReading,
+    ScanProofread,
     FeederCommands,
     BookCommands,
     ScanInbox,
@@ -94,6 +98,7 @@ class ScanWindow(
         self.ocr_cancel = None
         self.preferred = read_default(self.settings_path)
         self.feedback = AnnouncementEngine("prism")
+        init_app_sound(app_id="quillscan", app_name="QUILL Scan")
         self.devices = []
         self.handle = None
         self.busy = False
@@ -339,6 +344,7 @@ class ScanWindow(
         if self.busy or index == wx.NOT_FOUND:
             return
         self.busy = True
+        self.cue(SoundEvent.PRINT_STARTED)
         self.say("Acquiring page.")
         try:
             self.handle = start_flatbed(
@@ -371,6 +377,11 @@ class ScanWindow(
         if self.handle is not None:
             self.handle.cancel()
             self.say("Stopping scanner.")
+
+    def cue(self, event):
+        """A short sound beside a sentence, when Scanning options allow sounds."""
+        if self.options.sound_cues:
+            post_cue(event)
 
     def finish(self, message):
         self.handle = None

@@ -36,6 +36,8 @@ Before reading a page, Scan looks at the picture, and afterwards it says anythin
 - **The same sheet twice is noticed.** If a page looks the same as the one before it, Scan says so, and you can remove it with **Page > Arrange > Remove this page**.
 - **Badly placed paper is mentioned.** When text runs off an edge, Scan says which, and which way to move the paper: "The right edge looks cut off. Move the paper left and scan again." A crooked page gets "The page is tilted about 5 degrees clockwise."
 
+Two more switches in the same submenu are about hearing a scan. **Read each page aloud when it is read** (off by default) speaks the whole page after the sentence about it, so a stack of pages never goes quiet; starting the next scan cuts it short. **Play sound cues** (on by default) adds a short sound when a scan starts, when a page is read, a different one when it has lines to check, and one when reading fails. The sentences are spoken either way, because no sound can carry a count.
+
 Each of these can be turned off in **Scan > Scanning options**: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
 
 ## When a command cannot run yet
@@ -156,6 +158,8 @@ The results open in a dialog. **OCR results** (Alt+O) has one row per model with
 - **Ask AI About These Results** (Alt+A) closes the dialog and runs **Compare OCR Results with AI**, described under Use the AI menu. It asks before any text is sent.
 - **Close** or Escape changes nothing.
 
+You can also take one line at a time. **Lines that differ from your page** (Alt+L) lists each line where the selected model read the page differently from your text: "Line 4. Yours: Thc quick fox. Tesseract: The quick fox." Press Enter, or choose **Use This Line** (Alt+N), to put that model's line into your page; the line leaves the list and the rest of your text is untouched. Arrow to another model in OCR results and its lines are listed instead, so you can take each line from whichever model read it best. When you close the dialog, the lines you chose are in your page.
+
 The comparison stays with the page and is saved in the scan session, so it is still there after you reopen the session. Running a new comparison on the page replaces it.
 
 ## Save all pages and text in one archive
@@ -197,6 +201,12 @@ Focus the page list and press **F1** for its controls, or select a page and choo
 Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo steps back through the last 64 changes. Reset restores the original orientation. Choose **Read this page again** to retry on the working image. Switch pages or continue editing while it runs. Escape discards the pending result. **Use the second reading** lets you read the result and choose Yes to replace the current editor text. No keeps your edits. Save the session to keep the orientation, undo history, original text, editor text and retry result.
 
 **File > Export > Save original page image** exports the acquired PNG. **Save working image copy** exports the orientation you chose. To inspect it in another local application, open the saved copy there.
+
+### Go straight to the lines worth checking
+
+A model that reads a page says how sure it is of each line. **Read > Next line to check** (F7) selects the next line it was unsure of and says it with its place: "Line to check, 2 of 5: Thc quick fox." **Previous line to check** (Shift+F7) goes back. At the end, F7 wraps to the first and says so. A line you have already corrected beyond recognition is no longer offered.
+
+**Spell the word at the cursor** (Ctrl+F7) spells the word, or the selected text, letter by letter, naming capitals, spaces and punctuation, so you can tell "rn" from "m" without a braille display.
 
 To describe a page picture, see Write alternative text for a page image.
 

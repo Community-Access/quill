@@ -348,6 +348,14 @@ an edge, Scan says which, and which way to move the paper: “The right
 edge looks cut off. Move the paper left and scan again.” A crooked page
 gets “The page is tilted about 5 degrees clockwise.”</li>
 </ul>
+<p>Two more switches in the same submenu are about hearing a scan.
+<strong>Read each page aloud when it is read</strong> (off by default)
+speaks the whole page after the sentence about it, so a stack of pages
+never goes quiet; starting the next scan cuts it short. <strong>Play
+sound cues</strong> (on by default) adds a short sound when a scan
+starts, when a page is read, a different one when it has lines to check,
+and one when reading fails. The sentences are spoken either way, because
+no sound can carry a count.</p>
 <p>Each of these can be turned off in <strong>Scan &gt; Scanning
 options</strong>: <strong>Turn pages that are sideways or upside
 down</strong>, <strong>Say when the paper looks badly placed</strong>
@@ -639,6 +647,15 @@ dialog and runs <strong>Compare OCR Results with AI</strong>, described
 under Use the AI menu. It asks before any text is sent.</li>
 <li><strong>Close</strong> or Escape changes nothing.</li>
 </ul>
+<p>You can also take one line at a time. <strong>Lines that differ from
+your page</strong> (Alt+L) lists each line where the selected model read
+the page differently from your text: “Line 4. Yours: Thc quick fox.
+Tesseract: The quick fox.” Press Enter, or choose <strong>Use This
+Line</strong> (Alt+N), to put that model’s line into your page; the line
+leaves the list and the rest of your text is untouched. Arrow to another
+model in OCR results and its lines are listed instead, so you can take
+each line from whichever model read it best. When you close the dialog,
+the lines you chose are in your page.</p>
 <p>The comparison stays with the page and is saved in the scan session,
 so it is still there after you reopen the session. Running a new
 comparison on the page replaces it.</p>
@@ -739,6 +756,18 @@ result.</p>
 exports the acquired PNG. <strong>Save working image copy</strong>
 exports the orientation you chose. To inspect it in another local
 application, open the saved copy there.</p>
+<h3 id="go-straight-to-the-lines-worth-checking">Go straight to the
+lines worth checking</h3>
+<p>A model that reads a page says how sure it is of each line.
+<strong>Read &gt; Next line to check</strong> (F7) selects the next line
+it was unsure of and says it with its place: “Line to check, 2 of 5: Thc
+quick fox.” <strong>Previous line to check</strong> (Shift+F7) goes
+back. At the end, F7 wraps to the first and says so. A line you have
+already corrected beyond recognition is no longer offered.</p>
+<p><strong>Spell the word at the cursor</strong> (Ctrl+F7) spells the
+word, or the selected text, letter by letter, naming capitals, spaces
+and punctuation, so you can tell “rn” from “m” without a braille
+display.</p>
 <p>To describe a page picture, see Write alternative text for a page
 image.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy

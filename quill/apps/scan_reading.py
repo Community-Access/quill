@@ -10,6 +10,7 @@ from dataclasses import replace
 from threading import Event
 from typing import NamedTuple
 
+from quill.core.sound_events import SoundEvent
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import page_quality
 from quill.io.scanning.models import RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID, engine_label
@@ -84,6 +85,7 @@ class ScanReading:
                 return
             if result.exception():
                 issue = result.exception()
+                self.page_cue(SoundEvent.ERROR)
                 record.problem = (
                     str(issue)
                     if isinstance(issue, (RecognitionError, OcrUnavailableError))
@@ -136,10 +138,27 @@ class ScanReading:
             said = " ".join(part for part in heard if part)
             if not kept.text:
                 self.finish(f"Page {number}. Image retained. No text recognized. {said}".strip())
-            else:
-                self.finish(f"Page {number} ready to read. {said}".strip())
+                return
+            doubtful = kept.low_confidence_count
+            self.page_cue(SoundEvent.SPELLING_ALERT if doubtful else SoundEvent.TASK_COMPLETE)
+            self.finish(f"Page {number} ready to read. {said}".strip())
+            if options.read_while_scanning:
+                # The page itself, after the sentence about it; the next F5 or
+                # F8 starts its own sentence, which cuts this one short.
+                self.read_aloud(record.corrected)
 
         self.worker(task, recognized)
+
+    def page_cue(self, event):
+        cue = getattr(self, "cue", None)
+        if callable(cue):
+            cue(event)
+
+    def read_aloud(self, text):
+        """Speak *text* without making it the status line."""
+        speak = getattr(self, "_announce", None)
+        if callable(speak) and text.strip():
+            speak(text)
 
     def previous_twin(self, record):
         """The number of the page just before *record*, when it is the same sheet."""

@@ -7,6 +7,9 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 ### Scan and read
 
 - **Nine menus instead of one long Scan menu.** File, Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into the computer (with a Scanners submenu); Page acts on the page in front of you (Rotate, Arrange and Card sides submenus); Read turns the picture into text and holds the reading models and settings; Batch works on many pages at once. Saving lives in File, with the rarer exports in File > Export. Every row has its own underlined letter.
+- **Proofread by the doubtful lines.** F7 and Shift+F7 move to the next and previous line the model was unsure of and say it; Ctrl+F7 spells the word at the cursor.
+- **Take one line at a time in Compare.** Lines that differ from your page lists each disagreement; Enter or Use This Line takes that model's line and leaves the rest of your text alone.
+- **Hear a scan.** Read each page aloud when it is read (off by default) and Play sound cues (on), both in Scan > Scanning options.
 - **Scan notices things about a page.** It turns a sideways or upside-down page that reads better another way up, skips blank pages (with undo), says when a page looks the same as the one before it, and says when text runs off an edge (and which way to move the paper) or the page is tilted. Each has a switch in **Scan > Scanning options**; the original image is never changed.
 - **A second reading when a page reads poorly, on by default.** When the chosen model reads a page unsurely or fails, Scan reads it again with the next ready model, keeps the better reading and says which it used and how many lines are worth checking. **Read > Try a second model when a page reads poorly** turns it off.
 - **The first launch picks a model for you.** With no saved choice, Scan uses the best model already on the computer (RapidOCR, then Tesseract, then Windows OCR) and says so with the scanner count.
