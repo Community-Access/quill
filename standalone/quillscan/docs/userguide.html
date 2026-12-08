@@ -318,6 +318,30 @@ export command even if recognition fails or finds no text. An empty
 editor can indicate a blank sheet, an upside-down original or an
 unavailable recognition language. F9 distinguishes these outcomes where
 the engine supplies enough information.</p>
+<h2 id="when-a-command-cannot-run-yet">When a command cannot run
+yet</h2>
+<p>Scan’s menus never grey out a command to tell you it cannot run.
+Every command stays in its menu and answers its key, and when it cannot
+run yet it says why and what to do instead, in one sentence. For
+example:</p>
+<ul>
+<li>“There is no page yet. Press F5 to scan one, or add images to the
+Batch Inbox.”</li>
+<li>“Choose a scanner in the scanner list first.” or, when none was
+found, “No scanner was found. Check that it is on and connected, then
+press F4.”</li>
+<li>“This page has not been rotated, so there is nothing to undo.”</li>
+<li>“Scan is still working. Press Escape to stop it, or wait until it
+finishes.”</li>
+<li>“No AI is set up yet. In the AI menu, Choose Your AI sets one
+up.”</li>
+</ul>
+<p>The shortcut keys work the same way: F5 with no scanner chosen tells
+you so instead of doing nothing. Press Shift+F12 to hear the last
+sentence again. Two places still follow the usual Windows habit: the
+Edit menu, whose Cut, Copy and Undo dim when the focused text has
+nothing to act on, and the AI menu’s own rows, which dim together while
+no AI is set up.</p>
 <h2 id="convert-a-document-online-with-scribe">Convert a document online
 with Scribe</h2>
 <p>F5 still recognizes a page on your computer. To request an online
@@ -700,7 +724,7 @@ available during acquisition or recognition.</li>
 <li>On a page, check its image, rotate the working copy, undo or reset
 orientation, retry OCR, focus recognized text or export. Review a retry
 before replacing editor text. Select a page first; while an operation is
-in progress its image commands may be unavailable.</li>
+in progress, a page command says that Scan is still working.</li>
 <li>In recognized text, Copy uses the selected range. <strong>Copy page
 text</strong> copies the complete editor contents. Editing commands
 follow the native control’s selection, clipboard and undo state.</li>

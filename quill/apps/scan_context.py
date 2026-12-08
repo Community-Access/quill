@@ -156,7 +156,7 @@ class ScanContext:
         return [
             (
                 f.commands[k].GetItemLabel(),
-                f.commands[k].IsEnabled(),
+                f.command_allowed(k) and f.commands[k].IsEnabled(),
                 partial(self.run_command, k),
             )
             for k in keys
@@ -164,9 +164,7 @@ class ScanContext:
         ]
 
     def run_command(self, key):
-        item = self.frame.commands[key]
-        if item.IsEnabled():
-            self.frame.ProcessCommand(item.GetId())
+        self.frame.ProcessCommand(self.frame.commands[key].GetId())
 
     def available(self, keys):
         rows = [(label, action) for label, enabled, action in self.command_rows(keys) if enabled]

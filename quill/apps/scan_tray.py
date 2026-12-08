@@ -27,12 +27,11 @@ class ScanIcon(wx.adv.TaskBarIcon):
         for key in ("scan", "raw", "refresh", "cancel", "status", "tray_settings", "guide", "exit"):
             command = frame.commands[key]
             item = menu.Append(wx.ID_ANY, command.GetItemLabelText())
-            item.Enable(command.IsEnabled())
 
             def invoke(event, cmd=command):
-                if cmd.IsEnabled():
-                    self.owner.restore()
-                    wx.CallAfter(frame.ProcessCommand, cmd.GetId())
+                # Every row runs: a command that cannot says why (run_or_explain).
+                self.owner.restore()
+                wx.CallAfter(frame.ProcessCommand, cmd.GetId())
 
             menu.Bind(wx.EVT_MENU, invoke, item)
         return menu

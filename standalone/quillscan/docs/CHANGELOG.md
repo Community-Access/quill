@@ -6,6 +6,9 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 
 ### Scan and read
 
+- **Commands say why they cannot run, instead of greying out.** Every Scan command stays in its menu and answers its key; when it cannot run yet it says why and what to do next, such as "There is no page yet. Press F5 to scan one." The Edit menu and the AI menu's own rows still dim, as Windows and the family AI menu do.
+- **A Tesseract installed "just for me" is found.** Scan now looks in `AppData\Local\Programs\Tesseract-OCR`, where a per-user install goes, and OCR settings says where it found Tesseract, so the optional path boxes being empty no longer reads as "not installed".
+
 - A native workspace with flatbed selection, explicit refresh, cancellable acquisition and separate local OCR feedback.
 - **Scan says how many scanners it found**, at startup and each time you press F4: "1 flatbed scanner found and set as your default: (its name). Press F5 to scan.", "3 flatbed scanners found. Choose one in Flatbed scanner, then press F5.", or that none was found and what to check.
 - **A lone scanner is selected for you and becomes your default.** With one flatbed there is nothing to choose between, so F5 works as soon as the search ends, and Scan says "1 flatbed scanner found and set as your default". It stays the one selected if a second scanner appears later. A default you already saved is never replaced this way. With several, your default scanner is selected and named after the count; if it is missing, Scan says so.

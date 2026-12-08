@@ -248,46 +248,56 @@
 out, on your own computer.</p>
 <h3 id="scan-and-read">Scan and read</h3>
 <ul>
-<li>A native workspace with flatbed selection, explicit refresh,
-cancellable acquisition and separate local OCR feedback.</li>
-<li><strong>Scan says how many scanners it found</strong>, at startup
+<li><p><strong>Commands say why they cannot run, instead of greying
+out.</strong> Every Scan command stays in its menu and answers its key;
+when it cannot run yet it says why and what to do next, such as “There
+is no page yet. Press F5 to scan one.” The Edit menu and the AI menu’s
+own rows still dim, as Windows and the family AI menu do.</p></li>
+<li><p><strong>A Tesseract installed “just for me” is found.</strong>
+Scan now looks in <code>AppData\Local\Programs\Tesseract-OCR</code>,
+where a per-user install goes, and OCR settings says where it found
+Tesseract, so the optional path boxes being empty no longer reads as
+“not installed”.</p></li>
+<li><p>A native workspace with flatbed selection, explicit refresh,
+cancellable acquisition and separate local OCR feedback.</p></li>
+<li><p><strong>Scan says how many scanners it found</strong>, at startup
 and each time you press F4: “1 flatbed scanner found and set as your
 default: (its name). Press F5 to scan.”, “3 flatbed scanners found.
 Choose one in Flatbed scanner, then press F5.”, or that none was found
-and what to check.</li>
-<li><strong>A lone scanner is selected for you and becomes your
+and what to check.</p></li>
+<li><p><strong>A lone scanner is selected for you and becomes your
 default.</strong> With one flatbed there is nothing to choose between,
 so F5 works as soon as the search ends, and Scan says “1 flatbed scanner
 found and set as your default”. It stays the one selected if a second
 scanner appears later. A default you already saved is never replaced
 this way. With several, your default scanner is selected and named after
-the count; if it is missing, Scan says so.</li>
-<li><strong>A search that fails says so and is logged.</strong> Scan
+the count; if it is missing, Scan says so.</p></li>
+<li><p><strong>A search that fails says so and is logged.</strong> Scan
 says it could not look for scanners and what to check, and writes the
 reason to <code>quill.log</code> in the <code>QUILL Scan\logs</code>
 folder under <code>%APPDATA%</code>. A scan that will not start is
-logged the same way.</li>
-<li><strong>Alt+B</strong> reaches the Flatbed scanner list. Its access
-key was F, which took Alt+F away from the File menu.</li>
-<li><strong>Alt always reaches the menu bar.</strong> The scanner list
-was switched off during a search or a scan; when it held the focus, the
-keyboard was left on nothing and Alt did nothing until you moved. The
-list now stays on (a search or a scan already in progress still cannot
-be started twice), and focus returns to the page list after a session is
-opened or saved from there.</li>
-<li><strong>Set as default scanner</strong> for the selected USB or
+logged the same way.</p></li>
+<li><p><strong>Alt+B</strong> reaches the Flatbed scanner list. Its
+access key was F, which took Alt+F away from the File menu.</p></li>
+<li><p><strong>Alt always reaches the menu bar.</strong> The scanner
+list was switched off during a search or a scan; when it held the focus,
+the keyboard was left on nothing and Alt did nothing until you moved.
+The list now stays on (a search or a scan already in progress still
+cannot be started twice), and focus returns to the page list after a
+session is opened or saved from there.</p></li>
+<li><p><strong>Set as default scanner</strong> for the selected USB or
 network flatbed. Refreshing and restarting restore it; if it is
-unavailable, Scan says so and lets you choose another.</li>
-<li>An editable main-window text field. Each page keeps its original
+unavailable, Scan says so and lets you choose another.</p></li>
+<li><p>An editable main-window text field. Each page keeps its original
 image, original OCR and current edits, and switching pages keeps your
-selection.</li>
-<li>Accessible command search, contextual F1 help and a
-keyboard-readable status report on F9.</li>
-<li><strong>View &gt; Repeat last message</strong> (Shift+F12) speaks
-and brailles the last announcement again.</li>
-<li>Native context menus for the scanner selector, scanned pages and
+selection.</p></li>
+<li><p>Accessible command search, contextual F1 help and a
+keyboard-readable status report on F9.</p></li>
+<li><p><strong>View &gt; Repeat last message</strong> (Shift+F12) speaks
+and brailles the last announcement again.</p></li>
+<li><p>Native context menus for the scanner selector, scanned pages and
 recognized text. F6 reaches six status items, each with its own actions,
-Copy and help.</li>
+Copy and help.</p></li>
 </ul>
 <h3 id="edit-and-find">Edit and find</h3>
 <ul>

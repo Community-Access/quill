@@ -118,7 +118,7 @@ class ScanMenus:
                 key, label, action = entry
                 item = menu.Append(wx.ID_ANY, label)
                 self.commands[key] = item
-                self.Bind(wx.EVT_MENU, lambda e, fn=action: fn(), item)
+                self.Bind(wx.EVT_MENU, lambda e, k=key, fn=action: self.run_or_explain(k, fn), item)
             if title == "&Help":
                 self._append_app_ai_menu(bar, "A&I")  # the family's AI menu, before Help
                 self.palette_id = menu_palette.append_palette_row(self, menu)

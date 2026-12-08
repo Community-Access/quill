@@ -27,6 +27,25 @@ Flatbed scans are grayscale at 300 DPI.
 
 For an image alone, press **Shift+F5**. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
 
+## When a command cannot run yet
+
+Scan's menus never grey out a command to tell you it cannot run. Every command
+stays in its menu and answers its key, and when it cannot run yet it says why
+and what to do instead, in one sentence. For example:
+
+- "There is no page yet. Press F5 to scan one, or add images to the Batch Inbox."
+- "Choose a scanner in the scanner list first." or, when none was found, "No
+  scanner was found. Check that it is on and connected, then press F4."
+- "This page has not been rotated, so there is nothing to undo."
+- "Scan is still working. Press Escape to stop it, or wait until it finishes."
+- "No AI is set up yet. In the AI menu, Choose Your AI sets one up."
+
+The shortcut keys work the same way: F5 with no scanner chosen tells you so
+instead of doing nothing. Press Shift+F12 to hear the last sentence again. Two
+places still follow the usual Windows habit: the Edit menu, whose Cut, Copy and
+Undo dim when the focused text has nothing to act on, and the AI menu's own
+rows, which dim together while no AI is set up.
+
 ## Convert a document online with Scribe
 
 F5 still recognizes a page on your computer. To request an online conversion, select the page and choose **File > Convert page image with Scribe for Documents**. Save a PNG in a folder you control. Scribe receives that original image, including visible handwriting or signatures. Your corrected editor text is separate. To send corrected text instead, export it with Ctrl+S and choose **File > Convert saved file with Scribe for Documents**.
@@ -180,7 +199,7 @@ These commands act on the text field that has the focus. In the page list, the s
 Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10** or the **Menu key**, or right-click the control. Page and scanner commands use the current selection. Opening the menu leaves your page, text selection and scanner default in place. Press Escape to dismiss it.
 
 - On the scanner, choose **Scanner source details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. Stop scan becomes available during acquisition or recognition.
-- On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress its image commands may be unavailable.
+- On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress, a page command says that Scan is still working.
 - In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
 - Press **F6** to focus the status items. Arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
 

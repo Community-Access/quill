@@ -13,7 +13,8 @@ from threading import Event
 import wx
 import wx.adv
 
-from quill.apps.scan_ai import ScanAiMixin
+from quill.apps import scan_why_not as why_not
+from quill.apps.scan_ai import COMMAND_KEYS, ScanAiMixin
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_edit import EditCommands
@@ -53,6 +54,10 @@ def scanners_found_message(names):
     if len(names) == 1:
         return f"1 flatbed scanner found and selected: {names[0]}. Press F5 to scan."
     return f"{len(names)} flatbed scanners found. Choose one in Flatbed scanner, then press F5."
+
+
+#: The family AI menu's own rows: they dim by the family rule, not Scan's.
+FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 
 class ScanWindow(
@@ -201,13 +206,27 @@ class ScanWindow(
             and not self.busy,
             "cancel": self.handle is not None or self.ocr_cancel is not None,
         }
-        for key, value in self.ai_action_states(enabled).items():
-            self.commands[key].Enable(value)
+        self.allowed = self.ai_action_states(enabled)
+        for key, value in self.allowed.items():
+            # Scan's own rows stay enabled and say why they cannot run
+            # (run_or_explain); only the family AI menu's rows dim, by its rule.
+            self.commands[key].Enable(value or key not in FAMILY_AI_KEYS)
         # The scanner list stays enabled while Scan is busy. Disabling the
         # control that holds focus leaves the keyboard nowhere: Alt stops
         # reaching the menu bar until something is clicked. scan() and
         # refresh() refuse to start while busy, so a changed choice is harmless.
         self.context.refresh()
+
+    def command_allowed(self, key):
+        """Whether *key* can run now; a command not in the table always can."""
+        return bool(getattr(self, "allowed", {}).get(key, True))
+
+    def run_or_explain(self, key, action):
+        """Run *action*, or say in one sentence why it cannot run and what to do."""
+        if self.command_allowed(key):
+            action()
+        else:
+            self.say(why_not.reason(self, key))
 
     def select_page(self, index):
         if not (0 <= index < len(self.pages)):
