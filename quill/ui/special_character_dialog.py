@@ -123,7 +123,7 @@ class SpecialCharacterDialog:
         root.Add(body, 3, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
 
         detail_label = wx.StaticText(panel, label="&Description")
-        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
         set_accessible_name(self._detail, "Description")
         self._detail.SetHelpText(
             "Everything known about the character you are on: its name, its code point "

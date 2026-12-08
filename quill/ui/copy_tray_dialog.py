@@ -84,7 +84,7 @@ class CopyTrayDialog:
         )
         self._content_ctrl = wx.TextCtrl(
             self.dialog,
-            style=wx.TE_MULTILINE | wx.TE_PROCESS_ENTER | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_PROCESS_ENTER,
         )
         self._content_ctrl.SetName("Slot content — fully editable text")
         right.Add(self._content_ctrl, 1, wx.EXPAND)

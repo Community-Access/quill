@@ -479,9 +479,7 @@ class ReportDialog(wx.Dialog):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.SetHelpText(help_text)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.text = wx.TextCtrl(
-            self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.text = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.text.SetHelpText(help_text + " Read it line by line; copy any part with Ctrl+C.")
         self.text.SetMinSize(dip_size(self, 560, 320))
         labelled_row(sizer, self, "&Report:", self.text)

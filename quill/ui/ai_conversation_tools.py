@@ -269,9 +269,7 @@ class _MessageTextDialog(wx.Dialog):
         super().__init__(parent, title=TEXT_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(self, label=f"&{message.position}"), 0, wx.ALL, 8)
-        self.text = wx.TextCtrl(
-            self, value=message.text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.text = wx.TextCtrl(self, value=message.text, style=wx.TE_MULTILINE | wx.TE_READONLY)
         set_accessible_name(self.text, message.position)
         self.text.SetHelpText(
             "The message exactly as it arrived, Markdown and all. Arrow through it, "

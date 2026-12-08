@@ -30,9 +30,7 @@ class DictationCommandsDialog(wx.Dialog):
         )
         root = wx.BoxSizer(wx.VERTICAL)
         label = wx.StaticText(self, label="&Commands:")
-        self.text = wx.TextCtrl(
-            self, value=body, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.text = wx.TextCtrl(self, value=body, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.text.SetHelpText(
             "Every phrase dictation acts on and what it does. Read with the arrow "
             "keys; Escape closes. The same list is in the user guide."

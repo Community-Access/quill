@@ -80,9 +80,7 @@ class ProjectReviewDialog(wx.Dialog):
         sizer.Add(
             wx.StaticText(self, label="Change &details"), 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD
         )
-        self.details = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.TE_DONTWRAP
-        )
+        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP)
         set_accessible_name(self.details, "Change details")
         self.details.SetHelpText(
             "The change shown now: where it is, what it does, and each line with its "

@@ -145,7 +145,7 @@ class ActionBuilderDialog:
             wx.LEFT | wx.RIGHT,
             8,
         )
-        self._instructions = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self._instructions = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE)
         self._instructions.SetName("Action instructions")
         root.Add(self._instructions, 1, wx.EXPAND | wx.ALL, 8)
 

@@ -115,7 +115,7 @@ class PromptLibraryDialog:
             wx.TOP | wx.BOTTOM,
             4,
         )
-        self._input = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self._input = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE)
         self._input.SetName("Input text for prompt")
         self._input.SetHelpText(
             "The text the prompt works on: what you had selected, which you can "

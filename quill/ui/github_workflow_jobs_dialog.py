@@ -106,9 +106,7 @@ class WorkflowJobsDialog(WorkflowJobFollowMixin):
         set_spoken_name(self._list, "Workflow jobs")
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         root.Add(wx.StaticText(panel, label="Job details and log"), 0, wx.ALL, 8)
-        self._detail = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
-        )
+        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
         self._detail.SetHelpText(
             "The selected item in full, read-only. Arrow through it line by line."
         )

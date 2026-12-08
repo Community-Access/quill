@@ -243,7 +243,7 @@ class AITranscriptionResultDialog:
         self._text_ctrl = wx.TextCtrl(
             self.dialog,
             value=self._transcript,
-            style=wx.TE_MULTILINE | wx.TE_RICH2 | wx.BORDER_SIMPLE,
+            style=wx.TE_MULTILINE | wx.BORDER_SIMPLE,
         )
         self._text_ctrl.SetName("Transcript")
         root.Add(self._text_ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)

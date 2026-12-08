@@ -100,7 +100,7 @@ def _labelled_text(
     naturally the other way round.
     """
     static = wx.StaticText(parent, label=label)
-    style = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 if multiline else 0
+    style = wx.TE_MULTILINE | wx.TE_READONLY if multiline else 0
     field = wx.TextCtrl(parent, value=value, style=style)
     # Named here rather than left to the modal show path's runtime walker: two
     # of this helper's callers (Find and Replace) are *modeless*, so they never
@@ -416,7 +416,7 @@ def show_text_window(
     caller with more to add once it knows it -- About adds the AI usage, which
     arrives from the server while the window is open.
 
-    The body sits in a ``TE_RICH2`` read-only field rather than in a static
+    The body sits in a plain read-only edit field rather than in a static
     label, because a screen reader can only *read through* text it can put a
     cursor in -- a long label is announced once, in one breath, and cannot be
     reviewed line by line afterwards.

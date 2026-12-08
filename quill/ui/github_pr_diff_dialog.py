@@ -97,9 +97,7 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
         root.Add(self._files, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         root.Add(wx.StaticText(panel, label="Differences"), 0, wx.LEFT | wx.TOP, 8)
-        self._detail = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
-        )
+        self._detail = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
         self._detail.SetHelpText(
             "The differences of the selected file, read-only. Arrow through it line by line; "
             "F8 and Shift+F8 move to the next and previous difference and say which one it is."
@@ -110,9 +108,7 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
         root.Add(self._detail, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         root.Add(wx.StaticText(panel, label="Selected review hunk"), 0, wx.LEFT | wx.TOP, 8)
-        self._hunk = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
-        )
+        self._hunk = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
         self._hunk.SetName(
             "Exact changed line and surrounding hunk for the selected review comment"
         )

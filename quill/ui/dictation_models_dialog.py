@@ -135,7 +135,7 @@ class SpeechModelsDialog(wx.Dialog):
         self.priority.SetSelection(0)
         self.priority.Bind(wx.EVT_CHOICE, self._on_priority)
         advice_label = wx.StaticText(self, label="Re&commendation:")
-        self.advice = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.advice = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.advice.SetHelpText(
             "The model that suits this computer and why: whether it keeps up, about "
             "how soon your words appear after you pause, its tier and its download "
@@ -178,7 +178,7 @@ class SpeechModelsDialog(wx.Dialog):
         root.Add(self.models, 1, wx.EXPAND | wx.ALL, _PAD)
 
         details_label = wx.StaticText(self, label="De&tails:")
-        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.details.SetHelpText(
             "About the chosen model: what it is better at, its languages, download and "
             "disk size, what computer suits it and whether this one should keep up, its "

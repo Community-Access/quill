@@ -770,7 +770,7 @@ class AIHubDialog:
             wx.LEFT | wx.RIGHT | wx.BOTTOM,
             6,
         )
-        self._inst_editor = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self._inst_editor = wx.TextCtrl(page, style=wx.TE_MULTILINE)
         self._inst_editor.SetName("Instruction text")
         self._inst_editor.SetMinSize(dip_size(self._inst_editor, 400, 200))
         right.Add(self._inst_editor, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
@@ -860,7 +860,7 @@ class AIHubDialog:
             wx.LEFT | wx.RIGHT | wx.BOTTOM,
             6,
         )
-        self._img_editor = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self._img_editor = wx.TextCtrl(page, style=wx.TE_MULTILINE)
         self._img_editor.SetName("Image prompt override")
         self._img_editor.SetMinSize(dip_size(self._img_editor, 400, 200))
         right.Add(self._img_editor, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)

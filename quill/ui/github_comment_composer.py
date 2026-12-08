@@ -67,7 +67,7 @@ class CommentComposer(wx.Dialog):
         )
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(self, label="&Comment:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.box = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self.box = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE)
         self.box.SetMinSize(dip_size(self, 520, 200))
         self.box.SetHelpText(
             "The comment, in Markdown. Enter starts a new line; Ctrl+Enter posts it."

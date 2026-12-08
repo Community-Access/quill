@@ -91,7 +91,7 @@ class CompareDialog:
         # Detail area for current difference.
         self._detail = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._detail.SetName("Difference detail")
         set_spoken_name(self._detail, "Difference detail")
