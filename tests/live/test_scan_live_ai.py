@@ -128,7 +128,10 @@ def test_ask_about_the_page_text(provider, monkeypatch):
 
     keyed(provider, monkeypatch)
     answer = ask_with_own_key(
-        "ask", "How much is due, and by when?", [f"Page: 1 of 1\n{LETTER}"], provider=provider
+        "chat",  # what Scan's Ask window sends (hosted_ai_service_requests)
+        "How much is due, and by when?",
+        [f"Page: 1 of 1\n{LETTER}"],
+        provider=provider,
     )
     assert "58.20" in answer, answer[:300]
 

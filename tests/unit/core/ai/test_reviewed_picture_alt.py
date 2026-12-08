@@ -101,7 +101,11 @@ def test_a_refusal_says_the_providers_own_reason_without_the_key(monkeypatch):
     """Found by the live run on 2026-12-08: an account out of credit read as
     "did not return a complete result", so a person could not tell why."""
     pixels, approval = image_request()
-    reason = "HTTP 429: You have no credits remaining (key synthetic-test-key)."
+    from quill.core.assistant_ai import _FetchError
+
+    reason = _FetchError(
+        "http_error", "HTTP 429: You have no credits remaining (key synthetic-test-key).", 429
+    )
     monkeypatch.setattr(alt, "_post_chat", lambda *a, **kw: ("", reason))
     monkeypatch.setattr(alt, "load_provider_api_key", lambda provider: "synthetic-test-key")
     with pytest.raises(ValueError) as raised:
@@ -110,3 +114,4 @@ def test_a_refusal_says_the_providers_own_reason_without_the_key(monkeypatch):
     assert said.startswith("The provider did not return a complete answer. Nothing was changed.")
     assert "OpenAI said: HTTP 429: You have no credits remaining" in said
     assert "synthetic-test-key" not in said and "[your key]" in said
+    assert "_FetchError" not in said and "category=" not in said

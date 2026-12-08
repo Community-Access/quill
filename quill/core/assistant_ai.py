@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import ssl
 import time
 from collections.abc import Callable, Iterable, Iterator
@@ -254,6 +255,14 @@ class _FetchError:
     headers: object = None  # the reply's headers, for Retry-After (retry_ladder)
 
 
+#: Words a provider uses when a 429 means the account has no credit or quota
+#: left, rather than that requests came too fast.
+_OUT_OF_CREDIT = re.compile(
+    r"insufficient[_ ]quota|exceeded your current quota|no credits|credit balance|billing",
+    re.IGNORECASE,
+)
+
+
 def _category_for_status(code: int) -> str:
     if code == 401:
         return "auth_invalid"
@@ -282,6 +291,11 @@ def _message_for_category(
             "model or region. Check the provider's model access, billing, or quota."
         )
     if category == "rate_limited":
+        if detail and _OUT_OF_CREDIT.search(detail):
+            # OpenAI answers 429 both for "too many requests" and for an account
+            # with no credit left; waiting fixes only the first (live run,
+            # 2026-12-08). Its own sentence says which, and what to do.
+            return f"The AI provider says the account is out of credit or quota: {detail}"
         return "Rate limited by the AI provider. Wait a moment and try again."
     if category == "warming_up":
         return "The AI provider is warming up. Try again in a moment."

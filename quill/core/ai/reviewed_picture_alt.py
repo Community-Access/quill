@@ -134,7 +134,9 @@ def _provider_reason(provider: str, failure: object, key: str) -> str:
     """
     from quill.core.ai.own_key import provider_name, scrub
 
-    reason = scrub(str(failure or "").strip(), key)
+    # _post_chat reports a _FetchError; its message is the sentence to say.
+    text = getattr(failure, "message", failure)
+    reason = scrub(str(text or "").strip(), key)
     if not reason:
         return ""
     if len(reason) > 300:
