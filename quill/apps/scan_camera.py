@@ -30,13 +30,29 @@ import wx
 
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
-from quill.io.scanning import camera_frames as cf
 from quill.io.scanning import face_model
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
 
+
 #: The position tone's ladder, nothing in view (0) to fully in view (9).
+class _Frames:
+    """camera_frames, imported when the camera is first used rather than with Scan.
+
+    It needs OpenCV, which comes with the ocr extra; importing it at load time
+    stopped Scan itself from importing wherever OpenCV is absent (the unit-test
+    CI, 2026-12-08), though nothing but the camera ever needs it.
+    """
+
+    def __getattr__(self, name):
+        from quill.io.scanning import camera_frames
+
+        return getattr(camera_frames, name)
+
+
+cf = _Frames()
+
 POSITION_CUES = (
     SoundEvent.SCAN_CAMERA_POSITION_0,
     SoundEvent.SCAN_CAMERA_POSITION_1,

@@ -97,6 +97,7 @@ def test_safe_mode_refuses(scan, monkeypatch):
 
 
 def test_the_address_is_also_a_qr_code_the_phone_camera_can_read(scan):
+    pytest.importorskip("segno")  # the ocr extra; the unit-test CI installs .[dev]
     dialog = scan_phone_wifi.ReceiveDialog(scan, FakeReceiver())
     try:
         assert dialog.start()
