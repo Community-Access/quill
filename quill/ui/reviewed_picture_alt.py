@@ -11,9 +11,20 @@ from quill.ui.dpi import dip_size
 
 UNAVAILABLE = "Image suggestions are unavailable in Safe Mode or when AI is off."
 NO_ROUTE = (
-    "Choose a picture-capable model under My own key and configure "
-    "a billing-enabled API key. Manual review is available offline."
+    "Suggestions need your own AI key, with billing turned on, and a model that can "
+    "see pictures. Add one in AI, Choose Your AI, under My own key. QUILL's free AI "
+    "does not describe pictures. You can still write the text yourself; it works "
+    "offline."
 )
+
+
+def _explain(host, message, title):
+    """Say why nothing can be sent, in a dialog the person must close.
+
+    A spoken sentence alone was easy to miss (2026-12-08): pressing Suggest with
+    no key seemed to do nothing at all.
+    """
+    host._show_message_box(message, title, wx.OK | wx.ICON_INFORMATION)
 
 
 def approve_picture_request(
@@ -30,7 +41,7 @@ def approve_picture_request(
     from quill.core.ai.reviewed_page_inspection import eligible_picture_route
 
     if host._safe_mode or not host._ai_switched_on():
-        host._announce(unavailable)
+        _explain(host, unavailable, "Suggestions are off")
         return None
 
     def current_route():
@@ -42,7 +53,7 @@ def approve_picture_request(
 
     route = current_route()
     if route is None:
-        host._announce(no_route)
+        _explain(host, no_route, "Suggestions need your own AI key")
         return None
     provider, endpoint, model = route.provider, route.host, route.model
     confirmed = host._show_message_box(
@@ -65,7 +76,11 @@ def approve_picture_request(
 
 class PictureAltDialog(wx.Dialog):
     def __init__(self, parent, host, label, picture, drafts):
-        super().__init__(parent, title=f"Alternative text — {label}")
+        super().__init__(
+            parent,
+            title=f"Alternative text — {label}",
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
         self.host = host
         self.picture = picture
         self.picture_label = label
@@ -90,7 +105,8 @@ class PictureAltDialog(wx.Dialog):
         layout.Add(
             wx.StaticText(self, label="Nearby &context or intended use (optional)"), 0, wx.ALL, 4
         )
-        self.context = wx.TextCtrl(self)
+        # Several lines: this is the prompt, and a sentence of context is common.
+        self.context = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 640, 60))
         set_accessible_name(self.context, "Nearby context or intended use")
         self.context.SetHelpText(
             "Optional nearby words help tailor suggestions to the intended use."
@@ -102,29 +118,33 @@ class PictureAltDialog(wx.Dialog):
         self.length.SetHelpText("Choose one of four lengths. Short is the default.")
         add(self.length)
         self.length.SetSelection(1)
-        layout.Add(
-            wx.StaticText(self, label="&Reviewed text (Ctrl+A, Ctrl+C to copy)"), 0, wx.ALL, 4
-        )
-        self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 480, 80))
-        set_accessible_name(self.text, "Reviewed text")
-        add(self.text)
-        self.text.ChangeValue(drafts.get("Short", ""))
-        self.length.Bind(wx.EVT_CHOICE, self._change_length)
-        self.text.Bind(wx.EVT_TEXT, self._remember)
-        layout.Add(wx.StaticText(self, label="AI &draft for review"), 0, wx.ALL, 4)
-        self.proposal = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 480, 80)
-        )
-        set_accessible_name(self.proposal, "AI draft for review")
-        self.proposal.SetHelpText(
-            "Read the selected AI draft. Copy reviewed words into the reviewed text field."
-        )
-        add(self.proposal)
+        # The order of the job, which is also the Tab order (2026-12-08, Jeff):
+        # what you want described, then ask, then read the draft, then keep your
+        # reviewed words, then save. Suggest used to come after both text boxes,
+        # so the AI draft was reached before there could be one.
         self.purpose.Bind(wx.EVT_CHOICE, self._clear_proposals)
         self.context.Bind(wx.EVT_TEXT, self._clear_proposals)
         self.suggest = wx.Button(self, label="&Suggest alt text...")
         self.suggest.Bind(wx.EVT_BUTTON, self._suggest)
         layout.Add(self.suggest, 0, wx.ALL, 4)
+        layout.Add(wx.StaticText(self, label="AI &draft for review"), 0, wx.ALL, 4)
+        self.proposal = wx.TextCtrl(
+            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 640, 120)
+        )
+        set_accessible_name(self.proposal, "AI draft for review")
+        self.proposal.SetHelpText(
+            "Read the selected AI draft. Copy reviewed words into the reviewed text field."
+        )
+        layout.Add(self.proposal, 1, wx.EXPAND | wx.ALL, 4)  # grows with the window
+        layout.Add(
+            wx.StaticText(self, label="&Reviewed text (Ctrl+A, Ctrl+C to copy)"), 0, wx.ALL, 4
+        )
+        self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 640, 120))
+        set_accessible_name(self.text, "Reviewed text")
+        layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 4)
+        self.text.ChangeValue(drafts.get("Short", ""))
+        self.length.Bind(wx.EVT_CHOICE, self._change_length)
+        self.text.Bind(wx.EVT_TEXT, self._remember)
         save = wx.Button(self, label="Save reviewed text &as...")
         save.SetHelpText("Save only the selected reviewed text to a new local text file.")
         save.Bind(wx.EVT_BUTTON, self._save)
@@ -143,7 +163,7 @@ class PictureAltDialog(wx.Dialog):
             "Review one image request for four drafts. A billing-enabled API key is required. "
             "Charges are separate from a chat subscription."
         )
-        self.text.SetFocus()
+        self.purpose.SetFocus()  # the top of the job, and of the Tab order
 
     def _change_length(self, _event):
         self.text.ChangeValue(self.drafts.get(self.length.GetStringSelection(), ""))

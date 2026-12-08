@@ -184,8 +184,9 @@ def test_key_absence_offers_manual_text_and_sends_nothing(
 
     monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
     boxes, _ = run_dialog(monkeypatch, scan, lambda dialog: dialog._suggest(None))
-    assert not boxes and not egress
-    assert any("billing-enabled API key" in said for said in scan.said)
+    # The reason is a dialog to close, not only a sentence that was easy to miss.
+    assert len(boxes) == 1 and "your own AI key" in boxes[0] and not egress
+    assert not any("Send the reviewed" in box for box in boxes)
     assert scan.current.alt_short == "Existing words"
 
 
@@ -245,7 +246,8 @@ def test_sensitive_card_side_is_never_sent(scan, egress, monkeypatch):
     boxes, seen = run_dialog(
         monkeypatch, scan, lambda d: d._suggest(None), service=SERVICE, consent=wx.ID_YES
     )
-    assert not seen["suggest_enabled"] and not boxes and not egress
+    assert not seen["suggest_enabled"] and not egress
+    assert not any("Send the reviewed" in box for box in boxes)  # never even asked
     assert any("sensitive card side" in said for said in scan.said)
 
 
@@ -273,3 +275,47 @@ def test_a_replaced_working_image_is_the_picture_that_is_described(scan, tmp_pat
     [(picture, size)] = seen
     assert size == (30, 10)
     assert picture.version == page_picture(replacement, 0)[0].version
+
+
+# -- Describe (Ctrl+D) with no AI that can see pictures --------------------------- #
+
+
+def describer(scan, monkeypatch, service):
+    from quill.apps import scan_alt_text, scan_describe
+    from quill.apps.scan_describe import ScanDescribe
+
+    monkeypatch.setattr(scan_alt_text.ScanAltHost, "_ai_service", lambda self: service)
+    boxes, opened = [], []
+    monkeypatch.setattr(
+        scan_describe, "show_message_box", lambda message, title, *a, **k: boxes.append(title)
+    )
+    monkeypatch.setattr(
+        type(scan), "review_alt_text", lambda self, describe=False: opened.append(describe)
+    )
+    monkeypatch.setattr(type(scan), "describe_page", ScanDescribe.describe_page, raising=False)
+    monkeypatch.setattr(
+        type(scan), "describing_possible", ScanDescribe.describing_possible, raising=False
+    )
+    return boxes, opened
+
+
+def test_describe_with_no_key_says_so_in_a_dialog_and_opens_nothing(scan, egress, monkeypatch):
+    from quill.core.ai import own_key
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
+    boxes, opened = describer(scan, monkeypatch, SimpleNamespace(connection_in_use="free"))
+    scan.describe_page()
+    assert boxes == ["Describing needs your own AI key"] and opened == [] and not egress
+
+
+def test_describe_with_a_key_opens_the_window_as_before(scan, egress, monkeypatch):
+    boxes, opened = describer(scan, monkeypatch, SERVICE)
+    scan.describe_page()
+    assert boxes == [] and opened == [True]
+
+
+def test_describe_in_safe_mode_says_it_is_off(scan, egress, monkeypatch):
+    monkeypatch.setenv("QUILL_SAFE_MODE", "1")
+    boxes, opened = describer(scan, monkeypatch, SERVICE)
+    scan.describe_page()
+    assert boxes == ["Describing is off"] and opened == []

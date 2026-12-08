@@ -35,6 +35,7 @@ from quill.io.scanning.summary import summarize
 from quill.ui.dialog_contract import (
     apply_modal_ids,
     bind_close_button,
+    show_message_box,
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
@@ -207,11 +208,43 @@ class ScanDescribe:
     # -- describing ---------------------------------------------------------------
 
     def describe_page(self):
-        """Ctrl+D: the reviewed-picture dialog, steered to describe the page."""
+        """Ctrl+D: the reviewed-picture dialog, steered to describe the page.
+
+        With no AI able to see pictures, a dialog says what is needed instead,
+        rather than opening a window whose one purpose cannot work (2026-12-08).
+        Alternative text (on the Page menu) still opens for writing by hand.
+        """
+        if self.current is not None and not self.describing_possible():
+            return
         note = getattr(self, "first_description_note", lambda: "")()
         if note and self.current is not None:
             self.say(note)
         self.review_alt_text(describe=True)
+
+    def describing_possible(self):
+        """True when a description can be asked for; otherwise say why, in a dialog."""
+        from quill.apps.scan_alt_text import ScanAltHost
+        from quill.core.ai.reviewed_page_inspection import eligible_picture_route
+        from quill.io.scanning.alt_text import is_sensitive
+        from quill.ui.reviewed_picture_alt import NO_ROUTE, UNAVAILABLE
+
+        page = self.current
+        if is_sensitive(page):
+            return True  # the window explains that suggestions stay off for this side
+        host = ScanAltHost(self, False)
+        try:
+            if host._safe_mode or not host._ai_switched_on():
+                message, title = UNAVAILABLE, "Describing is off"
+            elif eligible_picture_route(
+                host._ai_service(), safe_mode=host._safe_mode, ai_enabled=True
+            ):
+                return True
+            else:
+                message, title = NO_ROUTE, "Describing needs your own AI key"
+        except Exception:  # noqa: BLE001 - when unsure, open the window as before
+            return True
+        show_message_box(message, title, wx.OK | wx.ICON_INFORMATION, self)
+        return False
 
     def describing_context(self, page):
         kind, wording = self.describe_settings()

@@ -1021,15 +1021,23 @@ use</strong> if they help.</li>
 <li>Choose a <strong>Description length</strong>: Concise, Short, Medium
 or Long / extended description. Each length keeps its own text, and
 switching between them loses nothing.</li>
+<li>To ask AI for drafts, choose <strong>Suggest alt text</strong> (see
+below); they appear in <strong>AI draft for review</strong>, which comes
+next.</li>
 <li>Type or edit in <strong>Reviewed text</strong>. Press Ctrl+A then
 Ctrl+C to copy it for another application, or choose <strong>Save
-reviewed text as</strong> to write it to a new text file.</li>
+reviewed text as</strong>, just after it, to write it to a new text
+file.</li>
 <li>Press <strong>Escape</strong> or choose <strong>Close</strong>. Scan
 says “Page N alternative text kept with the page” when something
 changed, or “Alternative text unchanged”. The four lengths stay with the
 page and are stored in the session when you save it with
 Ctrl+Shift+S.</li>
 </ol>
+<p>The window is laid out in that order, top to bottom, and Tab follows
+it: Purpose, Nearby context, Description length, Suggest alt text, AI
+draft for review, Reviewed text, Save reviewed text as, Close. The
+window can be resized, and the text boxes grow with it.</p>
 <p><strong>Suggest alt text</strong> is optional. It asks an online
 service for drafts of all four lengths in one request and needs a
 billing-enabled API key for an image-capable provider chosen in QUILL’s
@@ -1037,10 +1045,13 @@ billing-enabled API key for an image-capable provider chosen in QUILL’s
 subscription. Before anything is sent, a confirmation names the service
 and the exact picture. Choose No and nothing leaves the computer. Drafts
 appear in <strong>AI draft for review</strong> and never replace your
-reviewed text: copy the words you want across yourself. Suggestions are
-unavailable in Safe Mode and when AI is turned off, and the button is
-disabled for the sides of a two-sided sensitive card, whose text stays
-on this computer.</p>
+reviewed text: copy the words you want across yourself. Without such a
+key, Suggest alt text says so in a dialog, and <strong>Describe this
+page</strong> (Ctrl+D) shows that dialog instead of opening the window;
+QUILL’s free AI does not describe pictures. Suggestions are unavailable
+in Safe Mode and when AI is turned off, and the button is disabled for
+the sides of a two-sided sensitive card, whose text stays on this
+computer.</p>
 <p>The text belongs to the picture it was written for. If the page’s
 working image has changed since, for example after a rotation, Scan
 keeps the text and tells you at the top of the dialog that it was

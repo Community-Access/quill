@@ -621,8 +621,8 @@ def test_the_host_refuses_a_sensitive_page_even_if_the_dialog_were_open(asker, e
     monkeypatch.setattr(asker, "ask_page_unavailable", lambda: "")
     monkeypatch.setattr(scan_ask_page, "sensitive_page", lambda page: True)
     boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
-    assert scan_ask_page.UNAVAILABLE in asker.said
-    assert not boxes and not egress and seen["answer"] == ""
+    assert boxes == [scan_ask_page.UNAVAILABLE]  # said in a dialog, not asked
+    assert not egress and seen["answer"] == ""
 
 
 def test_safe_mode_refuses_and_prepares_nothing(asker, egress, monkeypatch):
