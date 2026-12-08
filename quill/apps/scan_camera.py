@@ -126,6 +126,29 @@ def encode(frame, suffix):
     return data.tobytes()
 
 
+def open_camera(index):
+    """The camera at *index*, opened through the first Windows route that works.
+
+    Media Foundation first, the modern route; then DirectShow. On a Dell
+    laptop's Integrated Webcam (2026-12-08) Media Foundation would not open
+    the camera at all, from Scan or anywhere else, while DirectShow opened it
+    and read frames, with Teams running, so Capture from camera and Face in
+    View said "could not be started" on a camera that worked. Returns the last
+    attempt, unopened, when none works, so the caller says why.
+    """
+    import cv2
+
+    routes = (cv2.CAP_MSMF, cv2.CAP_DSHOW) if sys.platform.startswith("win") else (cv2.CAP_ANY,)
+    capture = None
+    for route in routes:
+        if capture is not None:
+            capture.release()
+        capture = cv2.VideoCapture(index, route)
+        if capture.isOpened():
+            return capture
+    return capture
+
+
 class CameraDialog(wx.Dialog):
     def __init__(self, parent, face=False):
         super().__init__(parent, title="Capture from camera")
@@ -315,10 +338,7 @@ class CameraDialog(wx.Dialog):
 
     def watch(self, index, face, stop):
         """The worker: read frames, look at each, hand the result to the window."""
-        import cv2
-
-        backend = cv2.CAP_MSMF if sys.platform.startswith("win") else cv2.CAP_ANY
-        capture = cv2.VideoCapture(index, backend)
+        capture = open_camera(index)
         try:
             if not capture.isOpened():
                 from quill.apps.scan_system import camera_access

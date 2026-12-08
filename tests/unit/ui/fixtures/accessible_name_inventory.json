@@ -108,6 +108,7 @@
   "quill/apps/scan_ask_page.py::PageQuestionDialog.__init__::wx.TextCtrl": "named",
   "quill/apps/scan_ask_page.py::PageQuestionDialog.__init__::wx.TextCtrl#2": "named",
   "quill/apps/scan_camera.py::CameraDialog.__init__::wx.Choice": "modal-hook",
+  "quill/apps/scan_camera.py::CameraDialog.__init__::wx.Choice#2": "modal-hook",
   "quill/apps/scan_camera.py::CameraDialog.__init__::wx.TextCtrl": "modal-hook",
   "quill/apps/scan_describe.py::DescriptionWordingDialog.__init__::wx.Choice": "modal-hook",
   "quill/apps/scan_describe.py::DescriptionWordingDialog.__init__::wx.TextCtrl": "modal-hook",

@@ -232,3 +232,56 @@ def test_the_tone_fades_when_the_picture_is_taken(window):
         window.latest, window.view = frame, cf.look_at_page(frame)
     window.capture()
     assert window.player.aims[-1] is None
+
+
+# -- opening the camera ------------------------------------------------------------------
+
+
+class FakeCapture:
+    def __init__(self, index, route, works):
+        self.index, self.route, self.opened, self.released = index, route, route in works, False
+
+    def isOpened(self):
+        return self.opened
+
+    def release(self):
+        self.released = True
+
+
+def routes_tried(monkeypatch, works):
+    import cv2
+
+    made = []
+
+    def capture(index, route):
+        made.append(FakeCapture(index, route, works))
+        return made[-1]
+
+    monkeypatch.setattr(scan_camera.sys, "platform", "win32")
+    monkeypatch.setattr(cv2, "VideoCapture", capture)
+    return made, cv2
+
+
+def test_a_camera_media_foundation_will_not_open_is_opened_through_directshow(monkeypatch):
+    made, cv2 = routes_tried(monkeypatch, works={"dshow"})
+    monkeypatch.setattr(cv2, "CAP_MSMF", "msmf")
+    monkeypatch.setattr(cv2, "CAP_DSHOW", "dshow")
+    camera = scan_camera.open_camera(0)
+    assert camera.isOpened() and camera.route == "dshow"
+    assert [c.route for c in made] == ["msmf", "dshow"]
+    assert made[0].released  # the failed attempt does not hold the camera
+
+
+def test_media_foundation_is_tried_first_and_kept_when_it_works(monkeypatch):
+    made, cv2 = routes_tried(monkeypatch, works={"msmf", "dshow"})
+    monkeypatch.setattr(cv2, "CAP_MSMF", "msmf")
+    monkeypatch.setattr(cv2, "CAP_DSHOW", "dshow")
+    assert scan_camera.open_camera(1).route == "msmf"
+    assert len(made) == 1
+
+
+def test_no_route_leaves_an_unopened_camera_so_the_window_says_why(monkeypatch):
+    made, cv2 = routes_tried(monkeypatch, works=set())
+    monkeypatch.setattr(cv2, "CAP_MSMF", "msmf")
+    monkeypatch.setattr(cv2, "CAP_DSHOW", "dshow")
+    assert not scan_camera.open_camera(0).isOpened()
