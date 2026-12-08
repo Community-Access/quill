@@ -60,3 +60,14 @@ def test_the_same_sheet_twice_and_a_different_sheet(tmp_path):
     blank = page_quality.look(page(tmp_path, name="d.png", lines=False))
     assert not page_quality.same_sheet(first.fingerprint, blank.fingerprint)
     assert different.fingerprint != first.fingerprint
+
+
+def test_a_picture_too_small_to_have_margins_is_looked_at_without_error(tmp_path):
+    for size in ((1, 1), (2, 40), (40, 2)):
+        path = tmp_path / f"tiny-{size[0]}x{size[1]}.png"
+        Image.new("RGB", size, "black").save(path)
+        seen = page_quality.look(path)
+        assert seen.cut_edges == () and seen.tilt == 0
+    small = tmp_path / "small-8x8.png"  # has margins: looked at in full, never raises
+    Image.new("RGB", (8, 8), "black").save(small)
+    page_quality.look(small)

@@ -128,6 +128,11 @@ def look(path: Path) -> PageLook:
     ink = _ink(grey)
     width, height = ink.size
     edge_x, edge_y = max(1, round(width * EDGE)), max(1, round(height * EDGE))
+    if width <= 2 * edge_x or height <= 2 * edge_y:
+        # Too small to have margins (a pasted icon, a sliver): the boxes below
+        # would turn inside out, so say nothing about blankness, edges or tilt
+        # (the smoke run's tiny pages raised here, 2026-12-08).
+        return PageLook(blank=False, fingerprint=fingerprint(grey), cut_edges=(), tilt=0)
     inner = (edge_x, edge_y, width - edge_x, height - edge_y)
     blank = _share(ink, inner) < BLANK_SHARE
     strips = {
