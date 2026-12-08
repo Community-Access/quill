@@ -1,9 +1,12 @@
 """Camera guidance on drawn frames: no photo, and no person, is ever a fixture (qs.md 7.1, 7.4)."""
 
-import cv2
 import numpy as np
+import pytest
 
-from quill.io.scanning import camera_frames as cf
+# OpenCV comes with the ocr extra; the unit-test CI installs only .[dev].
+cv2 = pytest.importorskip("cv2")
+
+from quill.io.scanning import camera_frames as cf  # noqa: E402
 
 
 def frame(page=None, angle=0, background=60, texture=True):

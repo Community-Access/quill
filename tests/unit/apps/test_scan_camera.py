@@ -7,8 +7,11 @@ import numpy as np
 import pytest
 import wx
 
-from quill.apps import scan_camera
-from quill.io.scanning import camera_frames as cf
+# OpenCV comes with the ocr extra; the unit-test CI installs only .[dev].
+pytest.importorskip("cv2")
+
+from quill.apps import scan_camera  # noqa: E402
+from quill.io.scanning import camera_frames as cf  # noqa: E402
 
 
 def test_a_camera_that_will_not_start_says_why():
