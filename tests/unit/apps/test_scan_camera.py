@@ -37,7 +37,7 @@ class Scan(wx.Frame):
     def __init__(self, folder):
         super().__init__(None)
         self.settings_path = folder / "scanner.json"
-        self.said, self.cues, self.added = [], [], []
+        self.said, self.cues, self.added, self.captions = [], [], [], []
 
     def say(self, message):
         self.said.append(message)
@@ -45,8 +45,9 @@ class Scan(wx.Frame):
     def cue(self, event):
         self.cues.append(event)
 
-    def add_pictures(self, paths, origin="", then=None, read=True):
+    def add_pictures(self, paths, origin="", then=None, read=True, caption=""):
         self.added.append(([Path(p) for p in paths], origin, read))
+        self.captions.append(caption)
         if then is not None:
             then()
         return True
@@ -137,10 +138,44 @@ def test_the_next_picture_is_taken_once_the_view_has_changed(window):
     window.latest, window.view = frame, view
     for now in (0.0, 0.5, 1.2, 2.0, 3.0):
         window.seen(view, cf.page_guidance(view), now, window.stop)
-    window.seen(cf.PageView(), "No page found.", 3.5, window.stop)  # the page is taken away
-    for now in (4.0, 4.5, 5.2):  # and the next one put in view
+    for now in (3.5, 4.2, 5.1):  # the page is taken away, for more than a flicker
+        window.seen(cf.PageView(), "No page found.", now, window.stop)
+    for now in (5.5, 6.0, 6.7):  # and the next one put in view
         window.seen(view, cf.page_guidance(view), now, window.stop)
     assert len(window.scan.added) == 2
+
+
+def test_a_view_flickering_at_the_edge_of_good_takes_one_picture_and_one_chime(window):
+    # A face at the edge of big enough: good, then small, a sixth of a second each.
+    window.face = True
+    window.latest = page_frame()
+    good = cf.FaceView(count=1, x=0.5, y=0.45, size=0.20)
+    small = cf.FaceView(count=1, x=0.5, y=0.45, size=0.17)
+    frames = [good] * 8 + [small, good] * 30  # still enough for one picture, then ten seconds
+    for step, view in enumerate(frames):  # of flicker at the edge, as in the log
+        window.view = view
+        sentence = "Face centred." if view.good else "Face is small; move closer."
+        window.seen(view, sentence, step / 6, window.stop)
+    assert window.taken == 1
+    assert window.scan.cues.count(scan_camera.SoundEvent.SCAN_CAMERA_LOCKED) == 1
+
+
+def test_a_selfie_page_says_what_it_is_in_the_main_window(window, monkeypatch, tmp_path):
+    monkeypatch.setattr(scan_camera, "selfie_path", lambda *_a: tmp_path / "Selfies" / "s.jpg")
+    window.face = True
+    window.latest = page_frame()
+    window.view = cf.FaceView(count=1, x=0.5, y=0.45, size=0.35)
+    window.capture()
+    caption = window.scan.captions[-1]
+    assert caption.startswith("Selfie, ") and "Face centred, well lit and sharp." in caption
+    assert caption.endswith("Saved in Pictures, Selfies, as s.jpg. Ctrl+D describes it.")
+
+
+def test_the_selfie_caption_names_the_day_and_time():
+    from datetime import datetime as dt
+
+    caption = notes.selfie_caption(Path("Selfie.jpg"), None, dt(2026, 12, 8, 13, 30, 59))
+    assert caption.startswith("Selfie, 8 December 2026 at 1:30 PM. Saved in Pictures, Selfies")
 
 
 def test_space_still_takes_a_picture_while_waiting_for_the_view_to_change(window):
@@ -155,7 +190,7 @@ def test_space_still_takes_a_picture_while_waiting_for_the_view_to_change(window
 
 
 def test_after_a_selfie_it_says_how_to_take_another(window, monkeypatch, tmp_path):
-    monkeypatch.setattr(scan_camera, "selfie_path", lambda: tmp_path / "Selfies" / "s.jpg")
+    monkeypatch.setattr(scan_camera, "selfie_path", lambda *_a: tmp_path / "Selfies" / "s.jpg")
     window.face = True
     window.latest = page_frame()
     window.capture()
@@ -164,7 +199,7 @@ def test_after_a_selfie_it_says_how_to_take_another(window, monkeypatch, tmp_pat
 
 
 def test_what_was_taken_stays_in_the_box_until_the_view_changes(window, monkeypatch, tmp_path):
-    monkeypatch.setattr(scan_camera, "selfie_path", lambda: tmp_path / "Selfies" / "s.jpg")
+    monkeypatch.setattr(scan_camera, "selfie_path", lambda *_a: tmp_path / "Selfies" / "s.jpg")
     window.face = True
     good = cf.FaceView(count=1, x=0.5, y=0.45, size=0.35)
     window.latest, window.view = page_frame(), good
@@ -174,6 +209,8 @@ def test_what_was_taken_stays_in_the_box_until_the_view_changes(window, monkeypa
     window.seen(good, "Hold still.", 1.0, window.stop)
     assert window.guidance.GetValue() == taken  # not replaced while the view stays good
     window.seen(cf.FaceView(), "No face in view.", 2.0, window.stop)
+    assert window.guidance.GetValue() == taken  # a moment out of view is not a change
+    window.seen(cf.FaceView(), "No face in view.", 3.6, window.stop)
     assert window.guidance.GetValue() == "No face in view." and not window.waiting
 
 
@@ -222,7 +259,7 @@ def test_uncertain_corners_leave_the_page_whole_and_say_so(window):
 
 def test_a_selfie_is_saved_and_added_without_reading(window, monkeypatch, tmp_path):
     target = tmp_path / "Selfies" / "Selfie.jpg"
-    monkeypatch.setattr(scan_camera, "selfie_path", lambda: target)
+    monkeypatch.setattr(scan_camera, "selfie_path", lambda *_a: target)
     window.face = True
     window.latest = np.full((480, 640, 3), 120, np.uint8)
     window.capture()

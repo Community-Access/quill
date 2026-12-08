@@ -90,13 +90,15 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             paths = [Path(p) for p in dialog.GetPaths()]
         self.add_pictures(paths)
 
-    def add_pictures(self, paths, origin="", then=None, read=True):
+    def add_pictures(self, paths, origin="", then=None, read=True, caption=""):
         """Add pictures and PDF pages to the document, then read what needs it.
 
         The one way in for the file dialog, a drop, a paste and the phone
         folder. *origin* finishes the sentence ("from your phone folder");
         *then* runs after the pages are in, before reading. *read* False adds
-        them without reading (a selfie has nothing to read).
+        them without reading (a selfie has nothing to read). *caption*, when
+        given, is each page's text, written by Scan rather than read: a selfie's
+        "Selfie, 8 December 2026 at 1:30 PM..." line, so its page is not blank.
         """
         paths = [Path(p) for p in paths if accepted(Path(p))]
         if self.busy:
@@ -156,6 +158,10 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 if incoming.text:
                     record.recognize(incoming.text)
                     record.notes = ("Text taken from the PDF, not read again.",)
+                elif caption:
+                    record.original = record.corrected = caption
+                    record.attempted = True  # never read as a document later
+                    record.notes = ("Written by Scan: a selfie has nothing on it to read.",)
                 self.pages.append(record)
                 self.page_list.Append(f"Page {len(self.pages)}")
                 if self.current is None:

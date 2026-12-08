@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from quill.apps.scan_camera_devices import ROUTE_NAMES
 
-__all__ = ["opened_sentence", "quality_note", "view_summary"]
+__all__ = ["opened_sentence", "quality_note", "selfie_caption", "view_summary"]
 
 
 def quality_note(view, face):
@@ -66,6 +66,20 @@ def view_summary(view):
     if not view.sharp:
         parts.append("blurred")
     return " ".join(parts)
+
+
+def selfie_caption(path, view, when):
+    """The line a selfie's page holds in the main window, where a page's text goes.
+
+    A selfie has nothing on it to read, so without this its page was blank:
+    "Selfie, 8 December 2026 at 1:30 PM. Face centred, well lit and sharp. Saved
+    in Pictures, Selfies, as Selfie 2026-12-08 13-30-59.jpg. Ctrl+D describes it."
+    """
+    hour = when.strftime("%I:%M %p").lstrip("0")
+    return (
+        f"Selfie, {when.day} {when:%B %Y} at {hour}.{quality_note(view, face=True)} "
+        f"Saved in Pictures, Selfies, as {path.name}. Ctrl+D describes it."
+    )
 
 
 def opened_sentence(name, opened):

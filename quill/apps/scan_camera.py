@@ -35,7 +35,7 @@ from quill.apps.scan_camera_devices import (
     open_camera,
     ordered_ways,
 )
-from quill.apps.scan_camera_notes import quality_note, view_summary
+from quill.apps.scan_camera_notes import quality_note, selfie_caption, view_summary
 from quill.apps.scan_camera_tone import GuideTonePlayer
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
@@ -90,6 +90,12 @@ SOUNDS = (
     ("beeps", "Rising beeps"),
     ("guide", "Guiding tone (best with headphones)"),
 )
+#: Seconds the view must stay off before it counts as changed: the next automatic
+#: picture, and before that the lock-on chime again. A face at the edge of "big
+#: enough" flickered between good and not for a sixth of a second at a time, and
+#: each flicker took another selfie (4 in 6 seconds, 2026-12-08).
+AWAY_SECONDS = 1.5
+UNLOCK_SECONDS = 0.75
 #: How long the guiding tone stays quieter after a spoken sentence.
 DUCK_SECONDS = 1.5
 
@@ -238,6 +244,7 @@ class CameraDialog(wx.Dialog):
         # took a selfie every second and a half (10 in 13 seconds, the first
         # real-camera test, 2026-12-08), and a page would be added again and again.
         self.waiting = False
+        self.bad_since = None  # when the view last stopped being good
         self.sound_mode = ""
         self.set_sound_mode(SOUNDS[self.sound.GetSelection()][0], quiet=True)
         self.face = face
@@ -457,13 +464,18 @@ class CameraDialog(wx.Dialog):
     def seen(self, view, sentence, now, stop):
         if stop.is_set() or not self:
             return
+        if view.good:
+            self.bad_since = None
+        elif self.bad_since is None:
+            self.bad_since = now
+        off_for = 0.0 if self.bad_since is None else now - self.bad_since
         if self.waiting:
-            # "Selfie taken..." stays in the box, not spoken over, until the view changes.
-            self.locked = bool(view.good)
+            # "Selfie taken..." stays in the box, not spoken over, until the view
+            # has truly changed: off for AWAY_SECONDS, not a flicker.
             self.steady.reset()
-            if view.good:
+            if off_for < AWAY_SECONDS:
                 return
-            self.waiting = False  # the view changed: ready for the next picture
+            self.waiting = False
             _log.info("Camera: the view changed, ready for the next picture")
         if self.guidance.GetValue() != sentence:
             self.guidance.SetValue(sentence)
@@ -475,7 +487,10 @@ class CameraDialog(wx.Dialog):
         if view.good and not self.locked and self.sound_mode != "off":
             _log.info("Camera: lined up, lock-on chime")
             self.scan.cue(SoundEvent.SCAN_CAMERA_LOCKED)
-        self.locked = bool(view.good)
+        if view.good:
+            self.locked = True
+        elif off_for >= UNLOCK_SECONDS:
+            self.locked = False
         if self.steady.update(view.good, cf.where_of(view), now) and self.auto.GetValue():
             self.steady.reset()
             _log.info("Camera: taking the %s by itself", "selfie" if self.face else "page")
@@ -524,7 +539,8 @@ class CameraDialog(wx.Dialog):
         self.scan.add_pictures([path], "from the camera", then)
 
     def take_selfie(self, frame, view=None):
-        path = selfie_path()
+        when = datetime.now()
+        path = selfie_path(when)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(encode(frame, ".jpg"))
         self.scan.cue(SoundEvent.SCAN_CAMERA_SHUTTER)
@@ -534,7 +550,8 @@ class CameraDialog(wx.Dialog):
             f"Selfie taken.{quality_note(view, face=True)} Saved in Pictures, Selfies. "
             "For another, move out of view and back, or press Space."
         )
-        self.scan.add_pictures([path], "from the camera", read=False)
+        caption = selfie_caption(path, view, when)
+        self.scan.add_pictures([path], "from the camera", read=False, caption=caption)
 
     def finish(self):
         """Stop the camera and keep the choices. Safe to call twice."""
