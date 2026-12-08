@@ -222,6 +222,13 @@ class CameraDialog(wx.Dialog):
         self.stop = Event()
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.fetching = None
+        self.fetch_future = None
+        # The download's own cancel, set only when the window closes. It once
+        # shared the camera's stop event, which is already set while the model
+        # is missing, so a download the user agreed to quit at once and
+        # silently, and every visit to Face in View asked again (2026-12-08).
+        self.fetch_cancel = Event()
+        self.needs_model = False
         self.detector = None
         self.taken = 0
         self.player = GuideTonePlayer()
@@ -306,40 +313,60 @@ class CameraDialog(wx.Dialog):
         _log.info("Camera: capturing %s", "selfies (Face in View)" if self.face else "pages")
         self.speaker = cf.Speaker()
         self.steady.reset()
-        if self.face and not face_model.installed():
+        self.needs_model = self.face and not face_model.installed()
+        if self.needs_model:
+            # Never a dialog here: arrowing onto a radio button selects it, so a
+            # question on selection would come up on every pass through the list.
             self.stop_camera()
-            self.ask_for_face_model()
+            _log.info("Camera: Face in View chosen, the face model is not downloaded yet")
+            if self.fetching is None:
+                self.show(
+                    "Face in View needs a small face-finding model, downloaded once. Press "
+                    "Space to get it, or choose A page."
+                )
             return
         self.restart()
 
     def ask_for_face_model(self):
+        """Space (or Take picture) while the model is missing: ask, then fetch."""
+        if self.fetching is not None:
+            self.show("The face-finding model is still downloading.")
+            return
         answer = show_message_box(
             face_model.QUESTION, "Face in View", wx.YES_NO | wx.ICON_QUESTION, self
         )
         if answer != wx.YES:
             _log.info("Camera: the face model was not downloaded (declined)")
-            self.mode.SetSelection(0)
-            self.mode_changed()
+            self.show(
+                "The face model was not downloaded. Press Space to ask again, or choose A page."
+            )
             return
         _log.info("Camera: downloading the face model to %s", face_model.model_path())
         self.show("Downloading the face-finding model.")
         self.fetching = ThreadPoolExecutor(max_workers=1)
-        future = self.fetching.submit(face_model.download, self.stop.is_set)
-        future.add_done_callback(lambda done: wx.CallAfter(self.model_fetched, done))
+        self.fetch_future = self.fetching.submit(face_model.download, self.fetch_cancel.is_set)
+        self.fetch_future.add_done_callback(lambda done: wx.CallAfter(self.model_fetched, done))
 
     def model_fetched(self, done):
-        if self.stop.is_set() or not self:
+        if self.fetch_cancel.is_set() or not self:
             return
+        if self.fetching is not None:
+            self.fetching.shutdown(wait=False)
+            self.fetching = None
         error = done.exception()
         if error is not None:
             _log.warning("Camera: the face model download failed: %s", error)
-            self.show(f"The face-finding model could not be downloaded: {error}")
-            self.mode.SetSelection(0)
-            self.mode_changed()
+            self.show(
+                f"The face-finding model could not be downloaded: {error} Press Space to try again."
+            )
             return
         _log.info("Camera: the face model is downloaded and checked")
-        self.show("Face in View is ready.")
-        self.restart()
+        self.needs_model = False
+        if self.face:
+            self.show("Face in View is ready.")
+            self.restart()
+        else:
+            self.show("The face-finding model is ready; Face in View can be chosen.")
 
     def restart(self):
         self.stop_camera()
@@ -459,6 +486,9 @@ class CameraDialog(wx.Dialog):
         self.scan.say(sentence)
 
     def capture(self):
+        if self.needs_model:
+            self.ask_for_face_model()
+            return
         with self.lock:
             frame, view = self.latest, self.view
         if frame is None:
@@ -512,7 +542,9 @@ class CameraDialog(wx.Dialog):
             _log.info("Camera: window closed after %d picture(s)", self.taken)
         self.stop_camera()
         self.player.stop()
+        self.fetch_cancel.set()
         if self.fetching is not None:
+            _log.info("Camera: the face model download was cancelled (window closed)")
             self.fetching.shutdown(wait=False, cancel_futures=True)
             self.fetching = None
         self.save_settings()

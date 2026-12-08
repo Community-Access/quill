@@ -237,12 +237,72 @@ def test_nothing_to_capture_before_the_first_frame(window):
     assert window.scan.said[-1] == "The camera has not shown a picture yet."
 
 
-def test_declining_the_face_model_goes_back_to_pages(window, monkeypatch):
+class Asked(list):
+    answer = wx.NO
+
+
+@pytest.fixture
+def no_face_model(window, monkeypatch):
     monkeypatch.setattr(scan_camera.face_model, "installed", lambda: False)
-    monkeypatch.setattr(scan_camera, "show_message_box", lambda *a, **k: wx.NO)
+    asked = Asked()
+    monkeypatch.setattr(
+        scan_camera, "show_message_box", lambda *a, **k: asked.append(a) or asked.answer
+    )
     window.mode.SetSelection(1)
     window.mode_changed()
-    assert window.mode.GetSelection() == 0 and not window.face
+    return asked
+
+
+def test_arrowing_onto_face_in_view_asks_nothing_and_says_what_is_needed(window, no_face_model):
+    assert no_face_model == []  # no dialog on selection: arrowing past it is not a choice
+    assert window.face and window.needs_model and window.stop.is_set()
+    assert window.scan.said[-1].endswith("Press Space to get it, or choose A page.")
+
+
+def test_space_asks_for_the_model_and_declining_stays_put(window, no_face_model):
+    window.capture()
+    assert len(no_face_model) == 1
+    assert window.mode.GetSelection() == 1 and window.needs_model
+    assert window.scan.said[-1].startswith("The face model was not downloaded.")
+
+
+def test_an_agreed_download_is_not_cancelled_by_the_stopped_camera(
+    window, no_face_model, monkeypatch
+):
+    seen = []
+
+    def download(should_cancel):
+        seen.append(should_cancel())
+        return Path("model.onnx")
+
+    monkeypatch.setattr(scan_camera.face_model, "download", download)
+    monkeypatch.setattr(scan_camera.CameraDialog, "restart", lambda self: seen.append("restart"))
+    no_face_model.answer = wx.YES
+    window.capture()
+    window.fetch_future.result(timeout=5)
+    assert seen == [False]  # the camera's stop is set; the download's own cancel is not
+    window.model_fetched(window.fetch_future)
+    assert seen == [False, "restart"] and not window.needs_model
+    assert window.scan.said[-1] == "Face in View is ready."
+
+
+def test_a_failed_download_says_why_and_space_tries_again(window, no_face_model, monkeypatch):
+    def download(should_cancel):
+        raise OSError("no internet")
+
+    monkeypatch.setattr(scan_camera.face_model, "download", download)
+    no_face_model.answer = wx.YES
+    window.capture()
+    future = window.fetch_future
+    assert isinstance(future.exception(timeout=5), OSError)
+    window.model_fetched(future)
+    assert window.needs_model and window.fetching is None
+    assert window.scan.said[-1].endswith("Press Space to try again.")
+
+
+def test_closing_the_window_cancels_the_download(window, no_face_model):
+    window.finish()
+    assert window.fetch_cancel.is_set()
 
 
 def test_a_picture_taken_plays_the_camera_shutter(window):
