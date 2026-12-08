@@ -120,6 +120,87 @@ def test_a_good_still_page_is_captured_straightened_and_read(window):
     assert window.scan.cues and window.taken == 1
 
 
+def test_a_view_that_stays_good_is_taken_once_not_again_and_again(window):
+    # The first real-camera test: a face held still took 10 selfies in 13 seconds.
+    frame = page_frame()
+    view = cf.look_at_page(frame)
+    window.latest, window.view = frame, view
+    for step in range(40):  # ten seconds of the same good, still page
+        window.seen(view, cf.page_guidance(view), step * 0.25, window.stop)
+    assert len(window.scan.added) == 1 and window.taken == 1
+
+
+def test_the_next_picture_is_taken_once_the_view_has_changed(window):
+    frame = page_frame()
+    view = cf.look_at_page(frame)
+    window.latest, window.view = frame, view
+    for now in (0.0, 0.5, 1.2, 2.0, 3.0):
+        window.seen(view, cf.page_guidance(view), now, window.stop)
+    window.seen(cf.PageView(), "No page found.", 3.5, window.stop)  # the page is taken away
+    for now in (4.0, 4.5, 5.2):  # and the next one put in view
+        window.seen(view, cf.page_guidance(view), now, window.stop)
+    assert len(window.scan.added) == 2
+
+
+def test_space_still_takes_a_picture_while_waiting_for_the_view_to_change(window):
+    frame = page_frame()
+    view = cf.look_at_page(frame)
+    window.latest, window.view = frame, view
+    for now in (0.0, 0.5, 1.2):
+        window.seen(view, cf.page_guidance(view), now, window.stop)
+    assert window.waiting
+    window.capture()
+    assert len(window.scan.added) == 2
+
+
+def test_after_a_selfie_it_says_how_to_take_another(window, monkeypatch, tmp_path):
+    monkeypatch.setattr(scan_camera, "selfie_path", lambda: tmp_path / "Selfies" / "s.jpg")
+    window.face = True
+    window.latest = page_frame()
+    window.capture()
+    assert window.scan.said[-1].endswith("move out of view and back, or press Space.")
+    assert window.waiting
+
+
+def test_what_was_taken_stays_in_the_box_until_the_view_changes(window, monkeypatch, tmp_path):
+    monkeypatch.setattr(scan_camera, "selfie_path", lambda: tmp_path / "Selfies" / "s.jpg")
+    window.face = True
+    good = cf.FaceView(count=1, x=0.5, y=0.45, size=0.35)
+    window.latest, window.view = page_frame(), good
+    window.capture()
+    taken = window.guidance.GetValue()
+    assert taken.startswith("Selfie taken. Face centred, well lit and sharp.")
+    window.seen(good, "Hold still.", 1.0, window.stop)
+    assert window.guidance.GetValue() == taken  # not replaced while the view stays good
+    window.seen(cf.FaceView(), "No face in view.", 2.0, window.stop)
+    assert window.guidance.GetValue() == "No face in view." and not window.waiting
+
+
+@pytest.mark.parametrize(
+    ("view", "face", "note"),
+    [
+        (cf.FaceView(count=1, size=0.35), True, " Face centred, well lit and sharp."),
+        (
+            cf.FaceView(count=1, dark=True, sharp=False),
+            True,
+            " It may be a little dark and a little blurred.",
+        ),
+        (cf.FaceView(count=1, cut=("top",)), True, " It may be cut off at the top."),
+        (cf.FaceView(count=2), True, " No single face was in view, so check it."),
+        (cf.PageView(found=True), False, " Page whole, well lit and sharp."),
+        (
+            cf.PageView(found=True, glare="top left"),
+            False,
+            " There is glare at the top left.",
+        ),
+        (cf.PageView(), False, " No page was found in it, so it is the whole picture."),
+        (None, True, ""),
+    ],
+)
+def test_the_quality_note_says_what_scan_saw_in_the_picture(view, face, note):
+    assert scan_camera.quality_note(view, face) == note
+
+
 def test_with_auto_capture_off_only_space_takes_the_picture(window):
     window.auto.SetValue(False)
     frame = page_frame()
@@ -146,7 +227,8 @@ def test_a_selfie_is_saved_and_added_without_reading(window, monkeypatch, tmp_pa
     window.capture()
     assert target.is_file()
     assert window.scan.added == [([target], "from the camera", False)]
-    assert window.scan.said[-1] == "Selfie taken. Saved in Pictures, Selfies."
+    assert window.scan.said[-1].startswith("Selfie taken.")
+    assert "Saved in Pictures, Selfies." in window.scan.said[-1]
 
 
 def test_nothing_to_capture_before_the_first_frame(window):

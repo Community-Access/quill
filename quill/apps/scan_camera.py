@@ -18,6 +18,7 @@ Frames are analysed and dropped. Face in View finds where a face is, never whose
 from __future__ import annotations
 
 import json
+import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -41,6 +42,8 @@ from quill.io.scanning import face_model, guide_tone
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
+
+_log = logging.getLogger(__name__)
 
 
 #: The position tone's ladder, nothing in view (0) to fully in view (9).
@@ -129,6 +132,36 @@ def encode(frame, suffix):
     if not ok:
         raise OSError("The picture could not be encoded.")
     return data.tobytes()
+
+
+def quality_note(view, face):
+    """What Scan saw in the picture it took, from that frame's own measurements.
+
+    Follows "Selfie taken" or "Page taken", and stays in the guidance box until
+    the view changes, so it can be read again. No AI, nothing sent anywhere.
+    """
+    if view is None:
+        return ""
+    worries, glare = [], ""
+    if getattr(view, "dark", False):
+        worries.append("a little dark")
+    if not getattr(view, "sharp", True):
+        worries.append("a little blurred")
+    if face:
+        if getattr(view, "count", 1) != 1:
+            return " No single face was in view, so check it."
+        if view.cut:
+            worries.append("cut off at the " + " and ".join(view.cut))
+    else:
+        if not getattr(view, "found", False):
+            return " No page was found in it, so it is the whole picture."
+        if view.glare:
+            glare = f" There is glare at the {view.glare}."
+    if worries:
+        return " It may be " + " and ".join(worries) + "." + glare
+    if glare:
+        return glare
+    return " Face centred, well lit and sharp." if face else " Page whole, well lit and sharp."
 
 
 def chosen_camera(cameras, saved):
@@ -232,6 +265,11 @@ class CameraDialog(wx.Dialog):
         self.taken = 0
         self.player = GuideTonePlayer()
         self.locked = False
+        # After an automatic picture, none other until the view changes: the
+        # page or face leaves the good view. Without this, a face held still
+        # took a selfie every second and a half (10 in 13 seconds, the first
+        # real-camera test, 2026-12-08), and a page would be added again and again.
+        self.waiting = False
         self.sound_mode = ""
         self.set_sound_mode(SOUNDS[self.sound.GetSelection()][0], quiet=True)
         self.face = face
@@ -358,15 +396,25 @@ class CameraDialog(wx.Dialog):
             if route is None:
                 from quill.apps.scan_system import camera_access
 
+                _log.warning("Camera: %s would not open by any route (%s)", name, camera.ways)
                 wx.CallAfter(self.failed, camera_problem(name, camera_access()))
                 return
             width, height = frame_size(capture)
+            _log.info(
+                "Camera: %s opened through %s at %d by %d, for %s",
+                name,
+                ROUTE_NAMES.get(route, route),
+                width,
+                height,
+                "selfies" if face else "pages",
+            )
             wx.CallAfter(self.camera_opened, camera.key, route, width, height)
             detect = face_model.detector() if face else None
             last_tone = 0.0
             while not stop.is_set():
                 ok, frame = capture.read()
                 if not ok or frame is None:
+                    _log.warning("Camera: %s stopped giving pictures", name)
                     wx.CallAfter(self.failed, camera_problem(name, ""))
                     return
                 view = cf.look_at_faces(frame, detect) if face else cf.look_at_page(frame)
@@ -378,8 +426,13 @@ class CameraDialog(wx.Dialog):
                 if self.sound_mode == "guide":
                     # Every Scan sound follows Play sound cues; the tone too.
                     hear = getattr(getattr(self.scan, "options", None), "sound_cues", True)
-                    self.player.aim(guide_tone.target_for(view) if hear else None)
-                elif self.sound_mode == "beeps" and now - last_tone >= TONE_EVERY:
+                    aim = hear and not self.waiting
+                    self.player.aim(guide_tone.target_for(view) if aim else None)
+                elif (
+                    self.sound_mode == "beeps"
+                    and not self.waiting
+                    and now - last_tone >= TONE_EVERY
+                ):
                     last_tone = now
                     self.play_tone(cf.closeness(view))
                 stop.wait(EVERY)
@@ -409,6 +462,14 @@ class CameraDialog(wx.Dialog):
     def seen(self, view, sentence, now, stop):
         if stop.is_set() or not self:
             return
+        if self.waiting:
+            # "Selfie taken..." stays in the box, not spoken over, until the view changes.
+            self.locked = bool(view.good)
+            self.steady.reset()
+            if view.good:
+                return
+            self.waiting = False  # the view changed: ready for the next picture
+            _log.info("Camera: the view changed, ready for the next picture")
         if self.guidance.GetValue() != sentence:
             self.guidance.SetValue(sentence)
         spoken = self.speaker.next(sentence, now)
@@ -420,6 +481,7 @@ class CameraDialog(wx.Dialog):
         self.locked = bool(view.good)
         if self.steady.update(view.good, cf.where_of(view), now) and self.auto.GetValue():
             self.steady.reset()
+            _log.info("Camera: taking the %s by itself", "selfie" if self.face else "page")
             self.capture()
 
     def show(self, sentence):
@@ -433,10 +495,11 @@ class CameraDialog(wx.Dialog):
             self.show("The camera has not shown a picture yet.")
             return
         self.steady.reset()
+        self.waiting = True  # quiet, and no automatic picture, until the view changes
         self.player.aim(None)  # the tone fades under the shutter
         try:
             if self.face:
-                self.take_selfie(frame)
+                self.take_selfie(frame, view)
             else:
                 self.take_page(frame, view)
         except OSError as error:
@@ -454,20 +517,29 @@ class CameraDialog(wx.Dialog):
         path.write_bytes(encode(page if page is not None else frame, ".png"))
         self.scan.cue(SoundEvent.SCAN_CAMERA_SHUTTER)
         self.taken += 1
+        _log.info("Camera: page %d taken", self.taken)
+        taken = f"Page taken.{quality_note(view, face=False)} For the next, move it out of view."
+        self.guidance.SetValue(taken + (f" {note}" if note else ""))
         then = (lambda: self.scan.say(note)) if note else None
         self.scan.add_pictures([path], "from the camera", then)
 
-    def take_selfie(self, frame):
+    def take_selfie(self, frame, view=None):
         path = selfie_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(encode(frame, ".jpg"))
         self.scan.cue(SoundEvent.SCAN_CAMERA_SHUTTER)
         self.taken += 1
-        self.show("Selfie taken. Saved in Pictures, Selfies.")
+        _log.info("Camera: selfie %d taken", self.taken)
+        self.show(
+            f"Selfie taken.{quality_note(view, face=True)} Saved in Pictures, Selfies. "
+            "For another, move out of view and back, or press Space."
+        )
         self.scan.add_pictures([path], "from the camera", read=False)
 
     def finish(self):
         """Stop the camera and keep the choices. Safe to call twice."""
+        if not self.stop.is_set():
+            _log.info("Camera: window closed after %d picture(s)", self.taken)
         self.stop_camera()
         self.player.stop()
         if self.fetching is not None:
