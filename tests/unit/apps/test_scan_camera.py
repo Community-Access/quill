@@ -48,6 +48,7 @@ def window(wx_session_app, tmp_path, monkeypatch):
     dialog = scan_camera.CameraDialog(scan)
     dialog.mode_changed()
     yield dialog
+    dialog.finish()
     dialog.Destroy()
     scan.Destroy()
 

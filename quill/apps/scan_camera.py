@@ -336,12 +336,17 @@ class CameraDialog(wx.Dialog):
         self.show("Selfie taken. Saved in Pictures, Selfies.")
         self.scan.add_pictures([path], "from the camera", read=False)
 
+    def finish(self):
+        """Stop the camera and keep the choices. Safe to call twice."""
+        self.stop_camera()
+        if self.fetching is not None:
+            self.fetching.shutdown(wait=False, cancel_futures=True)
+            self.fetching = None
+        self.save_settings()
+
     def on_destroy(self, event):
         if event.GetEventObject() is self:
-            self.stop_camera()
-            if self.fetching is not None:
-                self.fetching.shutdown(wait=False, cancel_futures=True)
-            self.save_settings()
+            self.finish()
         event.Skip()
 
 
@@ -360,4 +365,7 @@ class ScanCamera:
         from quill.ui.dialog_contract import show_modal_dialog
 
         with CameraDialog(self, face=face) as dialog:
-            show_modal_dialog(dialog, "Capture from camera")
+            try:
+                show_modal_dialog(dialog, "Capture from camera")
+            finally:
+                dialog.finish()

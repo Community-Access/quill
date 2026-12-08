@@ -30,6 +30,7 @@ from quill.apps.scan_menu_table import ScanMenus
 from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_phone_wifi import ScanPhoneWifi
 from quill.apps.scan_proofread import ScanProofread
 from quill.apps.scan_reading import ScanReading
 from quill.apps.scan_recovery import SessionRecovery
@@ -72,6 +73,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 class ScanWindow(
     ScanReading,
     ScanCamera,
+    ScanPhoneWifi,
     ScanBackground,
     ScanSystem,
     ScanDescribe,

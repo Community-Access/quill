@@ -351,6 +351,8 @@ Scan reads any picture as a page, wherever it comes from (a camera too: see Capt
 - **By pasting.** Copy a picture, a screenshot (Windows+Shift+S) or picture files, then press **Ctrl+V** anywhere outside the text box, or **Batch > Paste a picture as a page** (Ctrl+Shift+V) from anywhere.
 - **From your phone.** **Batch > Phone folder** chooses the folder your phone already copies pictures to, such as the iCloud Photos or OneDrive camera-roll folder. Pictures already there are left alone; each new one becomes a page within about 15 seconds, and Scan says "Added 2 pages from your phone folder." Choose Phone folder again to pick another folder or to stop. On an iPhone, the document scanner in Notes or Files is the best camera: it speaks framing hints with VoiceOver and straightens the page. Save its result to the synced folder.
 
+- **From your phone over Wi-Fi.** See Send pages from your phone over Wi-Fi, below.
+
 Your own files are never changed: Scan keeps its own copy of each page.
 
 ## Capture a page with a camera
@@ -376,6 +378,27 @@ Scan says where your face is, only when that changes: "No face in view." "Face n
 The first time, Face in View asks to download a small face-finding model: 227 KB from OpenCV, MIT licence. After that it works without the internet.
 
 This is face **detection**, not recognition. Scan finds where a face is in the picture; it never works out whose face it is, keeps nothing about it, and sends nothing anywhere unless you choose an AI command afterwards.
+
+## Send pages from your phone over Wi-Fi
+
+**Batch > Receive from phone over Wi-Fi** lets your phone send photos and PDFs straight to Scan, with no app and no account. The phone and the computer must be on the same Wi-Fi.
+
+1. Open **Receive from phone over Wi-Fi**. Focus goes to the **Address**, something like `http://192.168.1.20:52814/482913`, and your screen reader reads it. The six digits at the end are a code that changes every time.
+2. On the phone, open that address in Safari or Chrome. The page has one button, **Take photo or choose files**, and **Send**.
+3. Take the photo, or choose pictures or PDFs, then Send. Scan says how many arrived and reads them like any other page. Send as many times as you like.
+4. Close the window when you are done. Scan stops listening at once.
+
+**Copy address** puts the address on the clipboard, if it is easier to send it to your phone another way.
+
+The first time, Windows Firewall may ask whether to let QUILL Scan communicate on networks. Allow **private networks** only.
+
+What keeps it safe:
+
+- Scan listens only while the window is open, and closes it after ten minutes with nothing sent.
+- Only this computer's address on your own network is used; nothing on the internet can reach it.
+- Every request must carry the code. After twenty wrong guesses Scan stops listening.
+- Only pictures and PDFs are accepted, up to 20 files and 30 MB each at a time, judged by what the file is rather than its name.
+- Nothing is sent out: Scan only receives what you choose to send. It is off in Safe Mode.
 
 ## Batch Inbox: read a stack of local images
 

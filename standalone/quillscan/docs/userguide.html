@@ -1165,18 +1165,18 @@ scanner</h2>
 too: see Capture a page with a camera), and reads it straight away when
 <strong>Read pages after scanning</strong> is on.</p>
 <ul>
-<li><strong>From a file.</strong> <strong>Batch &gt; Add pictures or
+<li><p><strong>From a file.</strong> <strong>Batch &gt; Add pictures or
 PDFs from this computer</strong> accepts PNG, JPEG, HEIC (iPhone
 photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a
 page; a page that already has text of its own keeps that text instead of
-being read again, and its notes say so.</li>
-<li><strong>By dropping.</strong> Drag pictures or PDFs from File
-Explorer onto the Scan window.</li>
-<li><strong>By pasting.</strong> Copy a picture, a screenshot
+being read again, and its notes say so.</p></li>
+<li><p><strong>By dropping.</strong> Drag pictures or PDFs from File
+Explorer onto the Scan window.</p></li>
+<li><p><strong>By pasting.</strong> Copy a picture, a screenshot
 (Windows+Shift+S) or picture files, then press <strong>Ctrl+V</strong>
 anywhere outside the text box, or <strong>Batch &gt; Paste a picture as
-a page</strong> (Ctrl+Shift+V) from anywhere.</li>
-<li><strong>From your phone.</strong> <strong>Batch &gt; Phone
+a page</strong> (Ctrl+Shift+V) from anywhere.</p></li>
+<li><p><strong>From your phone.</strong> <strong>Batch &gt; Phone
 folder</strong> chooses the folder your phone already copies pictures
 to, such as the iCloud Photos or OneDrive camera-roll folder. Pictures
 already there are left alone; each new one becomes a page within about
@@ -1184,7 +1184,9 @@ already there are left alone; each new one becomes a page within about
 Phone folder again to pick another folder or to stop. On an iPhone, the
 document scanner in Notes or Files is the best camera: it speaks framing
 hints with VoiceOver and straightens the page. Save its result to the
-synced folder.</li>
+synced folder.</p></li>
+<li><p><strong>From your phone over Wi-Fi.</strong> See Send pages from
+your phone over Wi-Fi, below.</p></li>
 </ul>
 <p>Your own files are never changed: Scan keeps its own copy of each
 page.</p>
@@ -1242,6 +1244,44 @@ internet.</p>
 where a face is in the picture; it never works out whose face it is,
 keeps nothing about it, and sends nothing anywhere unless you choose an
 AI command afterwards.</p>
+<h2 id="send-pages-from-your-phone-over-wi-fi">Send pages from your
+phone over Wi-Fi</h2>
+<p><strong>Batch &gt; Receive from phone over Wi-Fi</strong> lets your
+phone send photos and PDFs straight to Scan, with no app and no account.
+The phone and the computer must be on the same Wi-Fi.</p>
+<ol type="1">
+<li>Open <strong>Receive from phone over Wi-Fi</strong>. Focus goes to
+the <strong>Address</strong>, something like
+<code>http://192.168.1.20:52814/482913</code>, and your screen reader
+reads it. The six digits at the end are a code that changes every
+time.</li>
+<li>On the phone, open that address in Safari or Chrome. The page has
+one button, <strong>Take photo or choose files</strong>, and
+<strong>Send</strong>.</li>
+<li>Take the photo, or choose pictures or PDFs, then Send. Scan says how
+many arrived and reads them like any other page. Send as many times as
+you like.</li>
+<li>Close the window when you are done. Scan stops listening at
+once.</li>
+</ol>
+<p><strong>Copy address</strong> puts the address on the clipboard, if
+it is easier to send it to your phone another way.</p>
+<p>The first time, Windows Firewall may ask whether to let QUILL Scan
+communicate on networks. Allow <strong>private networks</strong>
+only.</p>
+<p>What keeps it safe:</p>
+<ul>
+<li>Scan listens only while the window is open, and closes it after ten
+minutes with nothing sent.</li>
+<li>Only this computer’s address on your own network is used; nothing on
+the internet can reach it.</li>
+<li>Every request must carry the code. After twenty wrong guesses Scan
+stops listening.</li>
+<li>Only pictures and PDFs are accepted, up to 20 files and 30 MB each
+at a time, judged by what the file is rather than its name.</li>
+<li>Nothing is sent out: Scan only receives what you choose to send. It
+is off in Safe Mode.</li>
+</ul>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">

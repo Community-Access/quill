@@ -211,6 +211,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "compare": ("page",),
     "feeder": (),
     "camera": (),
+    "receive_phone": (),
     "selfie": (),
     "check": ("page",),
     "left": ("page",),

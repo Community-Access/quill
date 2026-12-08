@@ -118,6 +118,7 @@
   "quill/apps/scan_page_actions.py::ScanPageActions.share_page::wx.TextEntryDialog": "native",
   "quill/apps/scan_pair.py::PairCommands.choose_back::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_pair.py::PairCommands.review_outline.review::wx.Dialog": "hardened_custom",
+  "quill/apps/scan_phone_wifi.py::ReceiveDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_regions.py::edit_region::wx.Dialog": "hardened_custom",
   "quill/apps/scan_text_export.py::DocumentTextExport.export_document_text::wx.FileDialog": "native",
   "quill/apps/scan_text_export.py::DocumentTextExport.export_document_text::wx.MultiChoiceDialog": "native",

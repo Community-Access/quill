@@ -109,6 +109,7 @@ class ScanMenus:
             *self.describe_commands(),
             *self.system_commands(),
             *self.camera_commands(),
+            *self.phone_wifi_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -330,6 +331,7 @@ class ScanMenus:
                     row("import_images", "&Add pictures or PDFs from this computer..."),
                     row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
                     row("phone_folder", "P&hone folder..."),
+                    row("receive_phone", "Receive from phone over Wi-&Fi..."),
                     row("batch_report", "&Batch report..."),
                     row("ocr_chosen", "&Read selected pages..."),
                     row("ocr_all", "Read all &waiting pages"),
