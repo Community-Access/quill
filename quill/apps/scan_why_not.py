@@ -169,6 +169,8 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "paste_picture": ("room",),
     "phone_folder": (),
     "page_info": ("page",),
+    "scan_key": (),
+    "check_pc": (),
     "describe": ("page", "ai", "not_sensitive"),
     "description_type": (),
     "description_wording": (),

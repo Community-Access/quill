@@ -33,6 +33,7 @@ from quill.apps.scan_reading import ScanReading
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
+from quill.apps.scan_system import ScanSystem
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.core.sound_events import SoundEvent
@@ -68,6 +69,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 class ScanWindow(
     ScanReading,
+    ScanSystem,
     ScanDescribe,
     ScanArrivals,
     ScanAfterwards,
@@ -158,6 +160,7 @@ class ScanWindow(
         self.editor.Bind(wx.EVT_TEXT, self.edited)
         self.build_menu_bar()
         self.start_arrivals()
+        self.start_system()
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
         self.refresh()
@@ -394,7 +397,7 @@ class ScanWindow(
     def finish(self, message):
         self.handle = None
         self.busy = False
-        self.say(message)
+        self.hold_or_say(message)
 
     def acquired(self, page, issue, recognize, book=False, replace_page=None):
         if self.closed:
@@ -550,7 +553,7 @@ def main():
     logs = Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "logs"
     log_listener = configure_logging(logs)
     try:
-        ScanWindow().tray.launch()
+        ScanWindow().tray.launch(hidden="--tray" in sys.argv[1:])
         app.MainLoop()
     finally:
         log_listener.stop()

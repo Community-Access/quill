@@ -202,10 +202,10 @@ class PageLabelsDialog(wx.Dialog):
 
 
 class PageInformationDialog(wx.Dialog):
-    def __init__(self, parent, text, number):
+    def __init__(self, parent, text, number, title=""):
         super().__init__(
             parent,
-            title=f"Page {number} information",
+            title=title or f"Page {number} information",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.text = text

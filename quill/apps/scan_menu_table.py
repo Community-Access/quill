@@ -99,6 +99,7 @@ class ScanMenus:
             *self.afterwards_commands(),
             *self.arrivals_commands(),
             *self.describe_commands(),
+            *self.system_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -158,6 +159,7 @@ class ScanMenus:
                     row("repeat", "&Repeat last message\tShift+F12"),
                     None,
                     row("tray_settings", "System tray pr&eferences..."),
+                    row("scan_key", "Scan &key for any program..."),
                     row("tray_hide", "&Minimize to tray"),
                 ],
             ),
@@ -324,6 +326,7 @@ class ScanMenus:
                     ("guide", "Open &user guide...\tCtrl+F1", lambda: self.open_doc("userguide")),
                     ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
                     ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
+                    row("check_pc", "Check this &PC..."),
                     ("about", "&About QUILL Scan...", lambda: show_about(self)),
                 ],
             ),

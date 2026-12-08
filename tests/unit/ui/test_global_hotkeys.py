@@ -204,6 +204,9 @@ _REGISTER_HOTKEY_SITES: dict[str, str] = {
     # nothing to add to default_system_wide_keys(); each one the listener
     # chooses passes family_chords.show_hide_key_problem first.
     "ui/radio/favorite_hotkeys_ui.py": "per-favourite keys, none by default",
+    # QUILL Scan's Scan key (qs.md stage 10): none until the listener chooses
+    # one through the shared picker, so nothing to add to the defaults.
+    "apps/scan_system.py": "Scan key, none by default",
     # A momentary probe of who owns a key the listener asked about; registers
     # nothing that stays.
     "platform/windows/hotkey_owner.py": "probe only",

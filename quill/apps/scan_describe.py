@@ -208,6 +208,9 @@ class ScanDescribe:
 
     def describe_page(self):
         """Ctrl+D: the reviewed-picture dialog, steered to describe the page."""
+        note = getattr(self, "first_description_note", lambda: "")()
+        if note and self.current is not None:
+            self.say(note)
         self.review_alt_text(describe=True)
 
     def describing_context(self, page):

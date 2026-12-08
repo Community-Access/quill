@@ -419,6 +419,9 @@ diagrams, maps and forms).</li>
 <li><strong>Description wording</strong> shows the words each type
 sends, so you can change them; <strong>Reset This Type</strong> puts
 Scan’s own back.</li>
+<li><strong>The first description takes longest</strong>, up to half a
+minute; Scan says so the first time. Pages that are mostly text are
+better read than described.</li>
 <li><strong>Describing again</strong> keeps the earlier description in
 the page’s notes, so Page information shows both and you can compare
 them.</li>
@@ -605,6 +608,13 @@ offers to restore unsaved work at the next launch; see Recover an
 interrupted session. You can also open your last explicitly saved
 session.</p>
 <h2 id="troubleshoot-a-windows-setup">Troubleshoot a Windows setup</h2>
+<p>Start with <strong>Help &gt; Check this PC</strong>. It lists, in one
+readable window, every reading model and whether it is ready, where
+Tesseract was found, the scanners found at the last refresh, whether
+Windows lets desktop apps use the camera, which editor Open in QUILL
+will use, your Scan key, your phone folder, and whether Scan starts at
+sign-in. <strong>Copy All</strong> puts the report on the clipboard, for
+an email to support.</p>
 <ul>
 <li><strong>USB scanner missing.</strong> Check the cable and power,
 then confirm the scanner works in Windows Scan. The manufacturer’s WIA
@@ -1453,12 +1463,14 @@ It is off in Safe Mode and when AI is turned off, and it never sends a
 side without a mask or hidden interior.</p>
 <h2 id="keep-scan-in-the-windows-notification-area">Keep Scan in the
 Windows notification area</h2>
-<p>Open <strong>View &gt; System tray preferences</strong>. Both options
-start off. Use the arrow keys and Space to select either option
+<p>Open <strong>View &gt; System tray preferences</strong>. All three
+options start off. Use the arrow keys and Space to select each option
 independently, then confirm. <strong>Minimize to system tray</strong>
 changes what happens when you minimize the window. <strong>Start QUILL
 Scan in the system tray</strong> applies when you launch Scan yourself.
-Windows sign-in startup is a separate setting. For a one-time move, use
+<strong>Start QUILL Scan quietly when I sign in to Windows</strong>
+starts it hidden in the notification area each time you sign in; a
+portable copy never adds itself to sign-in. For a one-time move, use
 <strong>View &gt; Minimize to tray</strong>.</p>
 <p>Press <strong>Windows+B</strong> to reach the notification area. Use
 the arrows to find <strong>QUILL Scan</strong>; open the hidden-icons
@@ -1474,6 +1486,21 @@ acquisition. Exit uses the same unsaved-work confirmation as the main
 window. If the notification area cannot accept the icon, Scan shows its
 window and reports the problem. With a screen reader, use F9 there to
 review status.</p>
+<h3 id="scan-from-any-program">Scan from any program</h3>
+<p><strong>View &gt; Scan key for any program</strong> chooses one key
+that scans and reads a page in QUILL Scan from whatever program you are
+in, with Scan in the notification area or not. There is none until you
+choose one; Ctrl+Alt+Shift+S is a good choice. The window that asks
+warns you if another program already uses the key, and refuses keys
+every program needs. Leave the box empty to remove the key. The result
+is said where you are: “Page 1 ready to read.”</p>
+<h3 id="results-wait-until-you-come-back">Results wait until you come
+back</h3>
+<p>If you switch to another program while a page is being read, Scan
+does not talk over it. The result waits, and when you come back to Scan
+it says “While you were away:” followed by the result. A scan started
+with the Scan key is said at once, because you asked for it from
+there.</p>
 <h2 id="try-online-ocr">Try online OCR</h2>
 <p><strong>Read &gt; Try online OCR</strong> is an optional second
 opinion for one difficult, non-sensitive page. It is never a fallback:

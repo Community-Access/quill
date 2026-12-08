@@ -71,15 +71,26 @@ class ScanTray:
         ]
 
     def configure(self):
-        labels = ["Minimize to system tray", "Start QUILL Scan in the system tray"]
+        from quill.platform.windows.scan_startup import (
+            is_launch_at_startup_enabled,
+            set_launch_at_startup,
+        )
+
+        labels = [
+            "Minimize to system tray",
+            "Start QUILL Scan in the system tray",
+            "Start QUILL Scan quietly when I sign in to Windows",
+        ]
+        signed_in = is_launch_at_startup_enabled()
         with wx.MultiChoiceDialog(
             self.frame,
-            "Choose notification area settings. Windows login startup is separate.",
+            "Choose notification area settings.",
             "QUILL Scan tray settings",
             labels,
         ) as dlg:
             dlg.SetHelpText("Space selects each option independently. Press OK to save.")
-            dlg.SetSelections([i for i, v in enumerate((self.minimize, self.start)) if v])
+            chosen = (self.minimize, self.start, signed_in)
+            dlg.SetSelections([i for i, v in enumerate(chosen) if v])
             if show_modal_dialog(dlg, "QUILL Scan tray settings") != wx.ID_OK:
                 return
             selected = dlg.GetSelections()
@@ -91,6 +102,10 @@ class ScanTray:
             self.frame.say("Could not save tray preferences.")
             return
         self.minimize, self.start = values["minimize"], values["start"]
+        wanted = 2 in selected
+        if wanted != signed_in and not set_launch_at_startup(wanted):
+            self.frame.say("Tray settings saved, but Windows sign-in could not be changed.")
+            return
         self.frame.say("Tray settings saved.")
 
     def install(self):
@@ -173,8 +188,8 @@ class ScanTray:
                 self.icon.Destroy()
                 self.icon = None
 
-    def launch(self):
-        if self.start:
+    def launch(self, hidden=False):
+        if self.start or hidden:
             self.hide()
         else:
             self.frame.Show()

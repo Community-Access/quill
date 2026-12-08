@@ -58,6 +58,7 @@ Reading gives you a page's words. **Page > Describe > Describe this page** (Ctrl
 
 - **Description type** chooses how pages are described: **Accessible** (the default, written for people who are blind or have low vision), **Detailed**, **Brief**, or **Diagram** (for charts, diagrams, maps and forms).
 - **Description wording** shows the words each type sends, so you can change them; **Reset This Type** puts Scan's own back.
+- **The first description takes longest**, up to half a minute; Scan says so the first time. Pages that are mostly text are better read than described.
 - **Describing again** keeps the earlier description in the page's notes, so Page information shows both and you can compare them.
 
 ### Share a picture with its description
@@ -141,6 +142,8 @@ To keep the entire document, choose **File > Save session** (Ctrl+Shift+S). A .q
 Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption, Scan offers to restore unsaved work at the next launch; see Recover an interrupted session. You can also open your last explicitly saved session.
 
 ## Troubleshoot a Windows setup
+
+Start with **Help > Check this PC**. It lists, in one readable window, every reading model and whether it is ready, where Tesseract was found, the scanners found at the last refresh, whether Windows lets desktop apps use the camera, which editor Open in QUILL will use, your Scan key, your phone folder, and whether Scan starts at sign-in. **Copy All** puts the report on the clipboard, for an email to support.
 
 - **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
 - **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
@@ -442,11 +445,19 @@ The command uses the own-key picture connection chosen in QUILL's **Choose Your 
 
 ## Keep Scan in the Windows notification area
 
-Open **View > System tray preferences**. Both options start off. Use the arrow keys and Space to select either option independently, then confirm. **Minimize to system tray** changes what happens when you minimize the window. **Start QUILL Scan in the system tray** applies when you launch Scan yourself. Windows sign-in startup is a separate setting. For a one-time move, use **View > Minimize to tray**.
+Open **View > System tray preferences**. All three options start off. Use the arrow keys and Space to select each option independently, then confirm. **Minimize to system tray** changes what happens when you minimize the window. **Start QUILL Scan in the system tray** applies when you launch Scan yourself. **Start QUILL Scan quietly when I sign in to Windows** starts it hidden in the notification area each time you sign in; a portable copy never adds itself to sign-in. For a one-time move, use **View > Minimize to tray**.
 
 Press **Windows+B** to reach the notification area. Use the arrows to find **QUILL Scan**; open the hidden-icons area if necessary. Open the icon’s context menu with the Applications key or Shift+F10 and choose **Open QUILL Scan**. A single or double left activation also restores the existing window. The icon reports only Ready or Busy. Scanning or OCR already in progress can finish while the window is hidden.
 
 In the tray menu you can refresh scanners, start an available scan, stop an active operation, read status, change tray preferences, open help or exit. Opening the icon restores your workspace without starting acquisition. Exit uses the same unsaved-work confirmation as the main window. If the notification area cannot accept the icon, Scan shows its window and reports the problem. With a screen reader, use F9 there to review status.
+
+### Scan from any program
+
+**View > Scan key for any program** chooses one key that scans and reads a page in QUILL Scan from whatever program you are in, with Scan in the notification area or not. There is none until you choose one; Ctrl+Alt+Shift+S is a good choice. The window that asks warns you if another program already uses the key, and refuses keys every program needs. Leave the box empty to remove the key. The result is said where you are: "Page 1 ready to read."
+
+### Results wait until you come back
+
+If you switch to another program while a page is being read, Scan does not talk over it. The result waits, and when you come back to Scan it says "While you were away:" followed by the result. A scan started with the Scan key is said at once, because you asked for it from there.
 
 ## Try online OCR
 
