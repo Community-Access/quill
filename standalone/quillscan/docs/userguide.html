@@ -314,6 +314,27 @@ without switching away from your reading position. Tab to
 press Ctrl+E. Edits and the selection are kept separately for each page
 while the window is open.</li>
 </ol>
+<h3 id="what-f5-does">What F5 does</h3>
+<p>F5 scans by whatever route is in front of you, so you rarely need
+another key:</p>
+<ul>
+<li><strong>No scanner chosen yet:</strong> Scan looks for one and scans
+as soon as it is found. A lone scanner is chosen for you; with several,
+Scan asks you to choose one in <strong>Flatbed scanner</strong> (Alt+C)
+and press F5 again.</li>
+<li><strong>After Scan from feeder:</strong> F5 runs the same feeder
+again, every sheet, without asking which one. Choosing a flatbed in
+<strong>Flatbed scanner</strong> makes F5 the flatbed again, and Scan
+says so.</li>
+<li><strong>With Book mode on</strong> (<strong>Scan &gt; Book mode: F5
+scans the next book page</strong>): F5 scans the next book page and says
+when it is safe to turn it.</li>
+<li><strong>Otherwise:</strong> F5 scans one page on the chosen
+flatbed.</li>
+</ul>
+<p>The scanner driver does not tell Scan whether paper is waiting in a
+feeder, so Scan follows the way you last scanned rather than
+guessing.</p>
 <p>To keep a page as a picture only, press <strong>Shift+F5</strong>,
 which scans one page without reading it. If you scan many pages that
 way, turn off <strong>Scan &gt; Read pages after scanning</strong>: then
@@ -848,10 +869,10 @@ English is included. Additional languages selected in setup may need
 internet access.</p>
 <p>After setup, choose <strong>Get Tesseract</strong> again to check the
 engine and language. For a custom install, first enter its executable
-and language data folder in Read &gt; Reading models and settings.
-Choose <strong>Read this page again</strong> to retry. Safe Mode
-disables downloads. Windows OCR remains available without obtaining this
-component.</p>
+and language data folder in <strong>Read &gt; Reading models and
+settings</strong>. Choose <strong>Read this page again</strong> to
+retry. Safe Mode disables downloads. Windows OCR remains available
+without obtaining this component.</p>
 <ul>
 <li><a
 href="https://tesseract-ocr.github.io/tessdoc/Downloads.html">Tesseract
@@ -891,6 +912,11 @@ it was unsure of and says it with its place: “Line to check, 2 of 5: Thc
 quick fox.” <strong>Previous line to check</strong> (Shift+F7) goes
 back. At the end, F7 wraps to the first and says so. A line you have
 already corrected beyond recognition is no longer offered.</p>
+<p><strong>Next heading</strong> (F11) and <strong>Previous
+heading</strong> (Shift+F11), in the Read menu, select the next or
+previous line that looks like a heading and say it with its place, such
+as “Heading, 2 of 4: Account summary”. They wrap at the ends and say
+so.</p>
 <p><strong>Spell the word at the cursor</strong> (Ctrl+F7) spells the
 word, or the selected text, letter by letter, naming capitals, spaces
 and punctuation, so you can tell “rn” from “m” without a braille
@@ -1342,6 +1368,10 @@ follows successful acquisition and image storage. On cancellation or
 capture failure, check the status before moving the page. When
 recognition finishes, press F8 for the next page. You can keep reading
 or correcting an earlier page. Use F9 to request status.</li>
+<li>To scan a book with F5 instead, turn on <strong>Scan &gt; Book mode:
+F5 scans the next book page</strong>. F5 then scans the chosen flatbed
+with your current settings and gives the same safe-to-turn cue; F8 still
+uses the saved Book preset. The choice is kept between sessions.</li>
 <li>To use Read or Archive, choose <strong>Scan &gt; Scan with saved
 preset</strong>. If the scanner is missing, reconnect and refresh or
 explicitly save a replacement. If the OCR configuration has changed,
@@ -1390,12 +1420,15 @@ session.</p>
 <p>If the feeder jams or empties, clear the paper path using the
 scanner’s instructions. After disconnect or timeout, reconnect and
 invoke <strong>Scan from feeder</strong> again to refresh sources. Check
-the last retained image before loading only the remaining sheets. Scan
-asks for a feeder again on each run. If a device disappears or loses
-duplex support, it stops before acquisition. When the local spool cannot
-keep up, the disk fills, or page/order limits are reached, Scan stops
-and keeps the images already stored. Do not assume every sheet pulled by
-the mechanism reached the document.</p>
+the last retained image before loading only the remaining sheets. After
+the first run, F5 scans from the same feeder again without asking;
+choose <strong>Scan from feeder</strong> to pick another source or side,
+or choose a flatbed in <strong>Flatbed scanner</strong> to make F5 the
+flatbed again. If a device disappears or loses duplex support, it stops
+before acquisition. When the local spool cannot keep up, the disk fills,
+or page/order limits are reached, Scan stops and keeps the images
+already stored. Do not assume every sheet pulled by the mechanism
+reached the document.</p>
 <h2 id="put-pages-in-order">Put pages in order</h2>
 <p>Choose <strong>Page &gt; Arrange &gt; Move to position</strong>,
 select its final page number with the arrows and press Enter. Escape

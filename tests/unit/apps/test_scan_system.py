@@ -31,6 +31,11 @@ class Window(scan_system.ScanSystem):
     def update(self):
         pass
 
+    feeder_route = None
+
+    def go(self, read):
+        self.scan(read)
+
     def scan(self, read):
         self.scanned.append(read)
 

@@ -6,31 +6,38 @@ This is the first release, and it is a big one. Here is the tour. The user guide
 
 ## Read your first page in three keys
 
-- **F5** scans and recognizes a page. **Shift+F5** captures the picture alone.
+- **F5** scans and recognizes a page. No scanner chosen yet? F5 finds one first. Scanned from the feeder last time? F5 runs it again. Book mode on? F5 scans the next book page. **Shift+F5** scans one page the other way: the picture alone, unless you have turned reading off in **Scan > Read pages after scanning**.
 - **Ctrl+E** takes you to the text, in an ordinary editor where your usual reading and editing keys just work.
 - **Ctrl+S** saves the page's text. Every page keeps its original picture and original reading safely apart from your corrections, so you can never lose either.
 
-Choose a USB or network flatbed that Windows knows about, make it your default, and Scan remembers it next time.
+Choose a USB or network flatbed that Windows knows about, make it your default, and Scan remembers it next time. With only one scanner, Scan picks it for you. The first time you open Scan, it also picks the best reading model already on your computer and says which.
+
+Nine menus keep it tidy: **File, Edit, View, Scan, Page, Read, Batch, AI and Help**. Nothing greys out: a command that cannot run yet says why and what to do, such as "There is no page yet. Press F5 to scan one."
 
 ## Correct and find like you would anywhere else
 
 - The **Edit** menu has Undo, Redo, Cut, Copy, Paste, Delete and Select All on the keys your fingers already know.
 - **Ctrl+F** finds a word across every page at once. **F3** and **Shift+F3** walk through the matches and say where each one is, for example "Page 3, match 2 of 7."
-- **F9** reports the status, **Shift+F12** repeats the last message, **F6** reaches the status items and **F1** explains whatever has the focus. Every command answers, even when it cannot run, so you are never left wondering.
+- **F7** and **Shift+F7** go straight to the lines the model was unsure of, **Ctrl+F7** spells a word letter by letter so you can tell "rn" from "m", and **F11** moves by heading.
+- **F9** reports the status, **Shift+F12** repeats the last message, **F6** moves between the scanners, pages, text and status items, and **F1** explains whatever has the focus.
+- Letters, bills and receipts start with a short summary (who from, the date, the amount due), and Save suggests a name from it. **Ctrl+Shift+Q** opens every page's text in QUILL.
 
 ## Take on the whole stack
 
-- **Books:** press **F8** for each page. Scan tells you when the page is stored and it is safe to turn.
+- **Books:** press **F8** for each page, or turn on **Book mode** and use F5. Scan tells you when the page is stored and it is safe to turn.
 - **Feeders:** capture a stack from a document feeder, one side or both.
-- **Pictures you already have:** drop PNG and JPEG files into the **Batch Inbox** and let Scan read them while you carry on reading.
+- **Pictures you already have:** paste a picture or screenshot, drop files on the window, or add HEIC, BMP, TIFF, WebP and PDFs from the **Batch** menu, and let Scan read them while you carry on reading.
+- **A camera:** **Capture from camera** (Ctrl+Shift+C) talks you into position and takes the picture by itself when the whole page is in view and still. **Face in View** does the same for a selfie.
+- **Your phone:** point **Batch > Phone folder** at your synced camera roll, or use **Receive from phone over Wi-Fi** to send photos from the phone's browser. No app and no account.
+- **Scan notices things:** it turns sideways and upside-down pages, skips blank ones (with undo), says when a page repeats the one before it, and says when the paper is cut off or tilted, and which way to move it.
 - **Tidy up:** move, insert, replace, rescan and remove pages, with undo for every step.
 - **Upside down? Off-center?** Check a page, rotate the working copy and read it again without rescanning. Your corrections stay put.
 
 ## Pick the reader that suits the page
 
-Open **Scan > OCR settings** and choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6 Small, Tesseract 5 with its huge range of languages, or an optional extra model. Optional models download only after a question that tells you exactly where they come from, how big they are and where they go, and every file is checked before it is used. They all read on your computer.
+Open **Read > Reading models and settings** and choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6 Small, Tesseract 5 with its huge range of languages, or an optional extra model. Optional models download only after a question that tells you exactly where they come from, how big they are and where they go, and every file is checked before it is used. They all read on your computer. When a page reads poorly, Scan quietly tries a second model and keeps the better reading.
 
-Not sure which is best for a tricky page? **Compare OCR models on this page** lets two or more read it side by side, shows you where they disagree, and lets you keep the reading you like.
+Not sure which is best for a tricky page? **Read > Compare reading models on this page** lets two or more read it side by side, shows you where they disagree, and lets you take the reading you like, or one line at a time.
 
 ## Keep it, share it, never lose it
 
@@ -38,8 +45,9 @@ Not sure which is best for a tricky page? **Compare OCR models on this page** le
 - Export a page's text or picture, the corrected text of every page, a searchable PDF, or one ZIP with every picture and every version of the text.
 - **Safe copy to share** covers private details with solid black, strips hidden file details and can carry alternative text you have approved.
 - **Alternative text for page image** lets you describe a picture at four lengths, kept with the page.
+- **Describe this page** (Ctrl+D) says what a picture shows, in four styles. **Copy picture and description** (Ctrl+Shift+D) puts both on the clipboard at once, and **Save described picture** writes the description into the file. A **Batch report** lists every page as a web page or a CSV.
 - If the power goes out mid-stack, the next launch offers to bring your unsaved pages back. For documents you would rather not keep a recovery copy of, switch recovery copies off.
-- Tuck Scan into the Windows notification area when you want it out of the way.
+- Tuck Scan into the Windows notification area when you want it out of the way, give it a **Scan key for any program**, and let it start quietly when you sign in. Results that finish while you are elsewhere wait and are said when you come back. **Help > Check this PC** reports what Scan found on your computer in one place.
 
 ## Cards, front and back
 
@@ -59,12 +67,12 @@ Nothing in this group runs by itself. Each command shows what would be sent and 
 
 - QUILL Scan 1.0 is for Windows x64. [ARM64 is on the way in a later version](https://github.com/Community-Access/quill/issues/3996).
 - Flatbed scans are 300 DPI grayscale, the sweet spot for reading text.
-- Searchable PDF export uses Tesseract, so install it from **Scan > Get Tesseract** first.
+- Searchable PDF export uses Tesseract, so install it from **Read > Get Tesseract** first.
 - With a duplex feeder, pages arrive in the order your scanner's driver sends them.
 - The AI commands use your own API key, chosen in QUILL's **Choose Your AI**.
 
 ## Thank you
 
-Scanning is powered by PageScan, the MIT-licensed acquisition library from Pneuma Solutions. **Help > About** links to its project, licence and third-party notices, and the installed copy carries the notices for every bundled component.
+Scanning is powered by PageScan, the MIT-licensed acquisition library from Pneuma Solutions. **Help > About QUILL Scan** links to its project, licence and third-party notices, and the installed copy carries the notices for every bundled component.
 
 Happy scanning.

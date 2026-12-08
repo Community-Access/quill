@@ -129,11 +129,11 @@ class ScanSystem:
         if self.busy:
             self._announce("QUILL Scan is busy. Escape in Scan stops it.")
             return
-        if self.scanners.GetSelection() == wx.NOT_FOUND:
+        if self.scanners.GetSelection() == wx.NOT_FOUND and self.feeder_route is None:
             self._announce("QUILL Scan has no scanner selected. Open Scan to choose one.")
             return
         self.key_scan = True
-        self.scan(self.options.read_after_scan)
+        self.go(self.options.read_after_scan)
 
     # -- results that wait --------------------------------------------------------
 

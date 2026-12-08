@@ -25,6 +25,7 @@ from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
 from quill.apps.scan_get_tesseract import GetTesseractMixin
+from quill.apps.scan_go import ScanGo
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_menu_table import ScanMenus
 from quill.apps.scan_ocr_compare import OcrComparison
@@ -76,6 +77,7 @@ class ScanWindow(
     ScanPhoneWifi,
     ScanBackground,
     ScanSystem,
+    ScanGo,
     ScanDescribe,
     ScanArrivals,
     ScanAfterwards,
@@ -162,7 +164,7 @@ class ScanWindow(
         self.context = ScanContext(self, panel, layout)
         self.tray = ScanTray(self)
         panel.SetSizer(layout)
-        self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
+        self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.flatbed_chosen())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
         self.build_menu_bar()
         self.start_arrivals()
@@ -292,7 +294,8 @@ class ScanWindow(
         if not self.closed:
             callback(result)
 
-    def refresh(self):
+    def refresh(self, then=None):
+        """Look for flatbeds; *then* runs once one is chosen (F5 with no scanner yet)."""
         if self.busy:
             return
         index = self.scanners.GetSelection()
@@ -354,6 +357,8 @@ class ScanWindow(
                 message = f"{message} {self.first_model_note}"
                 self.first_model_note = ""
             self.say(message)
+            if then is not None and failed is None and index != wx.NOT_FOUND:
+                then()
 
         self.worker(discover_flatbeds, found)
 

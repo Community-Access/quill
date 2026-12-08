@@ -70,9 +70,11 @@ def test_no_page_says_how_to_get_one():
 
 
 def test_scanner_sentence_depends_on_whether_any_were_found():
-    assert "No scanner was found" in why_not.reason(stand(), "scan")
+    assert "No scanner was found" in why_not.reason(stand(), "default")
     found = stand(scanners=Scanners(count=2))
-    assert why_not.reason(found, "scan") == "Choose a scanner in the scanner list first."
+    assert why_not.reason(found, "default") == "Choose a scanner in the scanner list first."
+    # F5 needs no scanner first: it looks for one itself (scan_go).
+    assert why_not.NEEDS["scan"] == () == why_not.NEEDS["raw"]
 
 
 def test_page_specific_reasons():

@@ -43,36 +43,45 @@ class FeederCommands:
                     self.finish("Feeder selection cancelled.")
                     return
                 feeder, duplex = choices[dialog.GetSelection()]
-            stop = self.ocr_cancel = Event()
-            existing = [p.image for p in self.pages]
-            self.say("Feeder acquisition started. Escape stops; completed images are retained.")
-
-            def append(path):
-                if self.closed:
-                    return
-                self.pages.append(ScanPage(path))
-                self.page_list.Append(f"Page {len(self.pages)}")
-                self.unsaved = True
-                if self.current is None:
-                    self.select_page(0)
-                self.update()
-
-            def run():
-                remaining = MAX_SESSION - sum(p.stat().st_size for p in existing)
-                return spool_feeder(
-                    feeder,
-                    duplex,
-                    Path(self.storage.name),
-                    MAX_PAGES - len(existing),
-                    remaining,
-                    stop,
-                    lambda p: wx.CallAfter(append, p),
-                )
-
-            def done(result):
-                self.ocr_cancel = None
-                self.finish(str(result.exception() or result.result()))
-
-            self.worker(run, done)
+            # F5 now runs this feeder again, until a flatbed is chosen (scan_go).
+            self.feeder_route = (feeder, duplex)
+            self.say(
+                "Feeder acquisition started. Escape stops; completed images are retained. "
+                "F5 now scans from this feeder."
+            )
+            self.start_feeder(feeder, duplex)
 
         self.worker(discover_feeders, found)
+
+    def start_feeder(self, feeder, duplex):
+        """Spool every sheet in *feeder*. The caller has already set ``busy``."""
+        stop = self.ocr_cancel = Event()
+        existing = [p.image for p in self.pages]
+
+        def append(path):
+            if self.closed:
+                return
+            self.pages.append(ScanPage(path))
+            self.page_list.Append(f"Page {len(self.pages)}")
+            self.unsaved = True
+            if self.current is None:
+                self.select_page(0)
+            self.update()
+
+        def run():
+            remaining = MAX_SESSION - sum(p.stat().st_size for p in existing)
+            return spool_feeder(
+                feeder,
+                duplex,
+                Path(self.storage.name),
+                MAX_PAGES - len(existing),
+                remaining,
+                stop,
+                lambda p: wx.CallAfter(append, p),
+            )
+
+        def done(result):
+            self.ocr_cancel = None
+            self.finish(str(result.exception() or result.result()))
+
+        self.worker(run, done)

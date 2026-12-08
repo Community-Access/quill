@@ -282,7 +282,9 @@ the selected page.</p>
 </tr>
 <tr>
 <td>F5</td>
-<td>Scan a page and recognize it.</td>
+<td>Scan by the route in front of you: the chosen flatbed, the feeder
+you last used, or the next book page in Book mode. With no scanner yet,
+Scan looks for one first.</td>
 </tr>
 <tr>
 <td>Shift+F5</td>
@@ -347,6 +349,14 @@ letter.</td>
 <tr>
 <td>F8</td>
 <td>Scan the next book page with the Book preset.</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Next heading on the page.</td>
+</tr>
+<tr>
+<td>Shift+F11</td>
+<td>Previous heading.</td>
 </tr>
 <tr>
 <td>F9</td>
@@ -488,7 +498,10 @@ lone scanner and saves it as your default; with several, choose one
 </tr>
 <tr>
 <td>F5</td>
-<td>Scan one page. With <strong>Scan &gt; Read pages after
+<td>Scan one page: from the feeder you last used until you choose a
+flatbed, or the next book page with <strong>Scan &gt; Book mode: F5
+scans the next book page</strong> on. With no scanner chosen, Scan looks
+for one and then scans. With <strong>Scan &gt; Read pages after
 scanning</strong> on (the default) Scan then reads it with your reading
 model; with it off, Scan keeps the picture only.</td>
 </tr>
@@ -735,8 +748,8 @@ image and text version as one ZIP.</p>
 </tbody>
 </table>
 <h2 id="batch-inbox">Batch Inbox</h2>
-<p>Open the Scan menu or command palette for <strong>Add images from
-this computer</strong>, <strong>Read selected pages</strong>,
+<p>Open the Batch menu or command palette for <strong>Add pictures or
+PDFs from this computer</strong>, <strong>Read selected pages</strong>,
 <strong>Read all waiting pages</strong>, and <strong>Review batch
 pages</strong>. Escape stops the current queue. Enter in page review
 jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the
@@ -746,6 +759,9 @@ session after the queue finishes; Ctrl+O reopens it.</p>
 <li><strong>F8</strong> captures one page using the saved Book preset.
 Listen for the page-stored cue before turning the page; wait for OCR to
 finish before pressing F8 again.</li>
+<li><strong>Scan &gt; Book mode: F5 scans the next book page</strong>
+makes F5 do the same with the chosen flatbed and your current
+settings.</li>
 <li><strong>Ctrl+F</strong> finds a phrase across all page editors.
 Arrows choose a result, Enter selects it, and <strong>Edit &gt; Return
 from document match</strong> restores the earlier selection.
@@ -753,7 +769,8 @@ from document match</strong> restores the earlier selection.
 previous match.</li>
 <li><strong>Scan &gt; Scan from feeder</strong> opens the source and
 side chooser. Arrows choose an advertised mode, Enter starts, Escape
-stops. F9 reports status. Save retained pages after the operation
+stops. F9 reports status. Afterwards F5 runs the same feeder again until
+you choose a flatbed. Save retained pages after the operation
 finishes.</li>
 </ul>
 <h2 id="page-assembly">Page assembly</h2>

@@ -75,6 +75,10 @@ TOGGLE_SPEECH = {
         "Blank pages will be skipped. Undo last arrangement brings one back.",
         "Blank pages will be kept and flagged.",
     ),
+    "book_mode": (
+        "Book mode on. F5 scans the next book page.",
+        "Book mode off. F5 scans a page.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -176,11 +180,12 @@ class ScanMenus:
             (
                 "&Scan",
                 [
-                    ("scan", "&Scan\tF5", lambda: self.scan(self.options.read_after_scan)),
-                    ("raw", RAW_LABELS[0], lambda: self.scan(not self.options.read_after_scan)),
+                    ("scan", "&Scan\tF5", lambda: self.go(self.options.read_after_scan)),
+                    ("raw", RAW_LABELS[0], lambda: self.go(not self.options.read_after_scan)),
                     Toggle("read_toggle", "&Read pages after scanning", "read_after_scan"),
                     None,
                     row("book", "Scan next &book page\tF8"),
+                    Toggle("book_toggle", "Boo&k mode: F5 scans the next book page", "book_mode"),
                     ("feeder", "Scan from &feeder...", self.choose_feeder),
                     row("camera", "Capture from ca&mera...\tCtrl+Shift+C"),
                     row("selfie", "Take a selfie with Face &in View..."),
@@ -309,6 +314,8 @@ class ScanMenus:
                     row("next_check", "&Next line to check\tF7"),
                     row("previous_check", "&Previous line to check\tShift+F7"),
                     row("spell_word", "Spe&ll the word at the cursor\tCtrl+F7"),
+                    row("next_heading", "Next &heading\tF11"),
+                    row("previous_heading", "Previous h&eading\tShift+F11"),
                     None,
                     row("compare", "&Compare reading models on this page..."),
                     None,

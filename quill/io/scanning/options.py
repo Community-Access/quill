@@ -39,6 +39,8 @@ class ScanOptions:
     #: Pausing on a page in the page list says what its row does not: the
     #: summary and description made when it was read or described.
     pause_speak: bool = False
+    #: F5 scans the next book page and says when it is safe to turn it.
+    book_mode: bool = False
 
     @classmethod
     def load(cls, path: Path) -> Self:

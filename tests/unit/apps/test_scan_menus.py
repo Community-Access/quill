@@ -29,7 +29,8 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
             self.options_path = tmp_path / "options.json"
             self.options = ScanOptions()
             self.editor = wx.TextCtrl(self, style=wx.TE_MULTILINE)
-            self.scanners = wx.ListBox(self)
+            self.scanners = wx.ListBox(self, choices=["Flatbed"])
+            self.scanners.SetSelection(0)
             self.context = SimpleNamespace(
                 details=None, clear_default=None, focus_status=None, copy_page_text=None, copy=None
             )

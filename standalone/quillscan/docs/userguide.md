@@ -25,6 +25,17 @@ Flatbed scans are grayscale at 300 DPI.
 4. Press **Ctrl+S** to save the selected page's current text as a UTF-8 text file. Choose a folder and filename. Use **File > Export > Save original page image** to keep a PNG of the original. Saving text and saving the image are separate operations.
 5. Put the next sheet on the glass and press **F5** again. You can continue reading the first page. Completion appends a new page without switching away from your reading position. Tab to **Scanned pages**, select a page with the arrows, then press Ctrl+E. Edits and the selection are kept separately for each page while the window is open.
 
+### What F5 does
+
+F5 scans by whatever route is in front of you, so you rarely need another key:
+
+- **No scanner chosen yet:** Scan looks for one and scans as soon as it is found. A lone scanner is chosen for you; with several, Scan asks you to choose one in **Flatbed scanner** (Alt+C) and press F5 again.
+- **After Scan from feeder:** F5 runs the same feeder again, every sheet, without asking which one. Choosing a flatbed in **Flatbed scanner** makes F5 the flatbed again, and Scan says so.
+- **With Book mode on** (**Scan > Book mode: F5 scans the next book page**): F5 scans the next book page and says when it is safe to turn it.
+- **Otherwise:** F5 scans one page on the chosen flatbed.
+
+The scanner driver does not tell Scan whether paper is waiting in a feeder, so Scan follows the way you last scanned rather than guessing.
+
 To keep a page as a picture only, press **Shift+F5**, which scans one page without reading it. If you scan many pages that way, turn off **Scan > Read pages after scanning**: then F5 keeps pictures only, and Shift+F5 scans and reads one page. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
 
 ## What Scan notices about a page
@@ -233,7 +244,7 @@ After correcting settings, choose **Read > Read this page again** to retry the s
 
 You can also choose **Read > Get Tesseract** later. Scan checks the local executable and the selected language first. If something is missing, confirm the approximately 50 MB download to open the UB Mannheim Windows x64 installer. QUILL verifies the installer against a pinned SHA-256. Press Escape during download to cancel. Windows setup lets you review the destination and languages, or cancel. English is included. Additional languages selected in setup may need internet access.
 
-After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in Read > Reading models and settings. Choose **Read this page again** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
+After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in **Read > Reading models and settings**. Choose **Read this page again** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
 
 - [Tesseract Windows distributions](https://tesseract-ocr.github.io/tessdoc/Downloads.html)
 - [UB Mannheim installer release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606)
@@ -250,6 +261,8 @@ Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo
 ### Go straight to the lines worth checking
 
 A model that reads a page says how sure it is of each line. **Read > Next line to check** (F7) selects the next line it was unsure of and says it with its place: "Line to check, 2 of 5: Thc quick fox." **Previous line to check** (Shift+F7) goes back. At the end, F7 wraps to the first and says so. A line you have already corrected beyond recognition is no longer offered.
+
+**Next heading** (F11) and **Previous heading** (Shift+F11), in the Read menu, select the next or previous line that looks like a heading and say it with its place, such as "Heading, 2 of 4: Account summary". They wrap at the ends and say so.
 
 **Spell the word at the cursor** (Ctrl+F7) spells the word, or the selected text, letter by letter, naming capitals, spaces and punctuation, so you can tell "rn" from "m" without a braille display.
 
@@ -415,7 +428,8 @@ If an image cannot be imported, Scan identifies it and keeps the preceding pages
 1. Refresh scanners with **F4**. Choose the flatbed, set the local OCR engine and, for Tesseract, the installed language. Windows OCR uses the system recognition languages.
 2. Choose **Scan > Scanners > Save this scanner as a preset** and select **Book**. This saves the exact device and source, 300 DPI grayscale, and the current OCR configuration on this computer. Saving again replaces that named preset. **Read** also recognizes each scan. **Archive** captures an image without OCR.
 3. Place the first page and press **F8**. Wait for **“Page stored. Safe to turn the book page.”** This cue follows successful acquisition and image storage. On cancellation or capture failure, check the status before moving the page. When recognition finishes, press F8 for the next page. You can keep reading or correcting an earlier page. Use F9 to request status.
-4. To use Read or Archive, choose **Scan > Scan with saved preset**. If the scanner is missing, reconnect and refresh or explicitly save a replacement. If the OCR configuration has changed, restore it or save the new settings to the preset. Save the resulting pages with **Ctrl+Shift+S**.
+4. To scan a book with F5 instead, turn on **Scan > Book mode: F5 scans the next book page**. F5 then scans the chosen flatbed with your current settings and gives the same safe-to-turn cue; F8 still uses the saved Book preset. The choice is kept between sessions.
+5. To use Read or Archive, choose **Scan > Scan with saved preset**. If the scanner is missing, reconnect and refresh or explicitly save a replacement. If the OCR configuration has changed, restore it or save the new settings to the preset. Save the resulting pages with **Ctrl+Shift+S**.
 
 ## Find text across pages
 
@@ -431,7 +445,7 @@ Load sheets as instructed by the scanner. Choose **Scan > Scan from feeder** or 
 
 Each completed image is stored on disk in the order the scanner delivers it. Duplex uses the driver’s order; Scan cannot yet label individual fronts and backs or confirm which physical surface produced a page. Use a small marked sample stack to learn your device’s loading direction. Acquisition keeps the editor available and leaves OCR for the Batch Inbox. Press **F9** for status or **Escape** to stop. After completion, review the last retained page and use **Ctrl+Shift+S** to save the session.
 
-If the feeder jams or empties, clear the paper path using the scanner’s instructions. After disconnect or timeout, reconnect and invoke **Scan from feeder** again to refresh sources. Check the last retained image before loading only the remaining sheets. Scan asks for a feeder again on each run. If a device disappears or loses duplex support, it stops before acquisition. When the local spool cannot keep up, the disk fills, or page/order limits are reached, Scan stops and keeps the images already stored. Do not assume every sheet pulled by the mechanism reached the document.
+If the feeder jams or empties, clear the paper path using the scanner’s instructions. After disconnect or timeout, reconnect and invoke **Scan from feeder** again to refresh sources. Check the last retained image before loading only the remaining sheets. After the first run, F5 scans from the same feeder again without asking; choose **Scan from feeder** to pick another source or side, or choose a flatbed in **Flatbed scanner** to make F5 the flatbed again. If a device disappears or loses duplex support, it stops before acquisition. When the local spool cannot keep up, the disk fills, or page/order limits are reached, Scan stops and keeps the images already stored. Do not assume every sheet pulled by the mechanism reached the document.
 
 ## Put pages in order
 

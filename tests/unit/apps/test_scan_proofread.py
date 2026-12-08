@@ -120,3 +120,22 @@ def test_a_run_of_different_length_is_taken_whole():
 def test_taking_a_line_from_changed_text_refuses():
     with pytest.raises(ValueError, match="changed"):
         take_line("a\nb\n", 2, "x", "y")
+
+
+def test_f11_moves_between_headings_and_says_when_there_are_none(window):
+    window.current.recognize("BILL\nAmount due today.\nPAYMENT\nPay online.")
+    lines = [OcrLine("BILL", 90), OcrLine("Amount due today.", 90)]
+    lines += [OcrLine("PAYMENT", 90), OcrLine("Pay online.", 90)]
+    result = OcrResult(text=window.current.corrected, engine="x", lines=lines)
+    window.current.reading = ScanRecognition.from_result("w", result, elapsed_ms=0)
+    window.editor.value = window.current.corrected
+    window.step_heading(1)
+    assert window.said[-1] == "Heading, 1 of 2: BILL"
+    window.editor.selection = (0, 4)
+    window.step_heading(1)
+    assert window.said[-1] == "Heading, 2 of 2: PAYMENT"
+    window.step_heading(-1)
+    assert window.said[-1] == "Heading, 1 of 2: BILL"
+    window.current.reading = None
+    window.step_heading(1)
+    assert window.said[-1] == "No headings found on this page."

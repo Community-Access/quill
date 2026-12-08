@@ -11,6 +11,7 @@ import re
 
 from quill.apps.scan_book import editor_offset
 from quill.io.ocr import LOW_CONFIDENCE_THRESHOLD
+from quill.io.scanning.headings import heading_spans
 from quill.ui.text_positions import text_index
 
 #: Words a screen reader says for characters it would otherwise skip or slur.
@@ -57,6 +58,8 @@ class ScanProofread:
             ("next_check", "&Next line to check\tF7", lambda: self.step_check(1)),
             ("previous_check", "&Previous line to check\tShift+F7", lambda: self.step_check(-1)),
             ("spell_word", "Spe&ll the word at the cursor\tCtrl+F7", self.spell_at_cursor),
+            ("next_heading", "Next &heading\tF11", lambda: self.step_heading(1)),
+            ("previous_heading", "Previous h&eading\tShift+F11", lambda: self.step_heading(-1)),
         ]
 
     def step_check(self, direction):
@@ -69,9 +72,34 @@ class ScanProofread:
         if not spans:
             self.say("This page has no lines to check.")
             return
-        here = text_index(self.editor, text, self.editor.GetSelection()[0])
+        self.step_to(text, spans, direction, "Line to check")
+
+    def step_heading(self, direction):
+        """F11 and Shift+F11: the next or previous line that looks like a heading."""
+        page = self.current
+        if page is None:
+            self.say("There is no page yet. Press F5 to scan one.")
+            return
+        text = page.corrected
+        spans = heading_spans(text, page.reading.lines if page.reading else [])
+        if not spans:
+            self.say("No headings found on this page.")
+            return
+        self.step_to(text, spans, direction, "Heading")
+
+    def step_to(self, text, spans, direction, noun):
+        """Select the next or previous of *spans* from the cursor and say it."""
+        first, last = self.editor.GetSelection()
+        here = text_index(self.editor, text, first)
+        # A bare cursor sitting on a match finds it (a page's title, at the very
+        # start); a selection is the one already found, so the next is beyond it.
+        on_it = first == last
         if direction > 0:
-            ahead = [i for i, (start, _end, _t) in enumerate(spans) if start > here]
+            ahead = [
+                i
+                for i, (start, _end, _t) in enumerate(spans)
+                if start > here or (on_it and start == here)
+            ]
             pick, wrapped = (ahead[0], False) if ahead else (0, True)
         else:
             behind = [i for i, (start, _end, _t) in enumerate(spans) if start < here]
@@ -82,7 +110,7 @@ class ScanProofread:
         )
         self.editor.ShowPosition(editor_offset(self.editor, text, start))
         self.editor.SetFocus()
-        message = f"Line to check, {pick + 1} of {len(spans)}: {words}"
+        message = f"{noun}, {pick + 1} of {len(spans)}: {words}"
         if wrapped:
             message += f" Wrapped to the {'first' if direction > 0 else 'last'}."
         self.say(message)
