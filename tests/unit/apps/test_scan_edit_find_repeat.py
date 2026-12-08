@@ -256,10 +256,10 @@ def access_key(label):
     return text[text.index("&") + 1].lower() if "&" in text else ""
 
 
-def test_edit_sits_between_file_and_scan_and_every_row_has_a_key_route(window):
+def test_edit_sits_between_file_and_view_and_every_row_has_a_key_route(window):
     bar = window.GetMenuBar()
     titles = [bar.GetMenuLabelText(i) for i in range(bar.GetMenuCount())]
-    assert titles[:3] == ["File", "Edit", "Scan"]
+    assert titles[:4] == ["File", "Edit", "View", "Scan"]
     rows = [item for item in bar.GetMenu(1).GetMenuItems() if not item.IsSeparator()]
     labels = [item.GetItemLabel() for item in rows]
     assert [label.split("\t")[0].replace("&", "") for label in labels] == [

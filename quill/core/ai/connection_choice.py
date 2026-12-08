@@ -193,8 +193,13 @@ class ConnectionFacts:
     codex_available: bool = False
     #: GitHub said Copilot is switched off for this account (R15).
     copilot_policy_off: bool = False
+    #: Connections this app never offers (``connection_caps.excluded_connections``):
+    #: no row, never ready, never one of Auto's candidates.
+    excluded: frozenset[str] = frozenset()
 
     def available(self, connection: str) -> bool:
+        if connection in self.excluded:
+            return False
         if connection == AUTO:
             return any(self.available(candidate) for candidate in CONNECTIONS)
         if connection == COPILOT:
@@ -292,11 +297,12 @@ def _row_name(facts: ConnectionFacts, connection: str) -> str:
 
 
 def row_states(facts: ConnectionFacts) -> list[ConnectionRow]:
-    """Every connection row, then Auto, with the state each one reads."""
+    """Every connection row this app offers, then Auto, with the state each reads."""
     active = in_use(facts)
     return [
         ConnectionRow(c, _row_name(facts, c), _row_state(facts, c, active))
         for c in (*CONNECTIONS, AUTO)
+        if c not in facts.excluded
     ]
 
 

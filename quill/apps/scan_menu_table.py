@@ -44,6 +44,23 @@ class ScanMenus:
             ),
             ("&Edit", [*self.edit_commands(), None, *self.find_commands()]),
             (
+                "&View",
+                [
+                    ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
+                    *self.tray.view_commands(),
+                    ("focus_status", "Focus status items\tF6", self.context.focus_status),
+                    ("copy_text", "Copy &page text", self.context.copy_page_text),
+                    ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
+                    (
+                        "scribe_jobs",
+                        "Scribe &conversions on this computer...",
+                        self.open_scribe_jobs,
+                    ),
+                    ("status", "Report &status\tF9", self.report),
+                    *self.repeat_commands(),
+                ],
+            ),
+            (
                 "&Scan",
                 [
                     ("refresh", "&Refresh scanners\tF4", self.refresh),
@@ -71,23 +88,6 @@ class ScanMenus:
                     ),
                     ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
                     ("cancel", "S&top scan\tEsc", self.cancel),
-                ],
-            ),
-            (
-                "&View",
-                [
-                    ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
-                    *self.tray.view_commands(),
-                    ("focus_status", "Focus status items\tF6", self.context.focus_status),
-                    ("copy_text", "Copy &page text", self.context.copy_page_text),
-                    ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
-                    (
-                        "scribe_jobs",
-                        "Scribe &conversions on this computer...",
-                        self.open_scribe_jobs,
-                    ),
-                    ("status", "Report &status\tF9", self.report),
-                    *self.repeat_commands(),
                 ],
             ),
             (

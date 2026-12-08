@@ -1,5 +1,6 @@
 """QUILL Scan single-page flatbed workspace."""
 
+import logging
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -40,6 +41,18 @@ from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
+
+_log = logging.getLogger(__name__)
+
+
+def scanners_found_message(names):
+    """What a finished search says: how many flatbeds, and which one when there is one."""
+    if not names:
+        # "and", not "&": this text also lands on a status cell that reads "&" as a key marker.
+        return "No flatbed scanner found. Check power, then Windows Printers and scanners."
+    if len(names) == 1:
+        return f"1 flatbed scanner found and selected: {names[0]}. Press F5 to scan."
+    return f"{len(names)} flatbed scanners found. Choose one in Flatbed scanner, then press F5."
 
 
 class ScanWindow(
@@ -83,7 +96,9 @@ class ScanWindow(
         app_context_help.install(self)
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(panel, label="&Flatbed scanner"), 0, wx.ALL, 5)
+        # B, not F: Alt+F is the File menu's, and a control claiming the same
+        # letter takes the key from the menu bar without a word.
+        layout.Add(wx.StaticText(panel, label="Flat&bed scanner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
             "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan. "
@@ -186,9 +201,12 @@ class ScanWindow(
             and not self.busy,
             "cancel": self.handle is not None or self.ocr_cancel is not None,
         }
-        for key, value in enabled.items():
+        for key, value in self.ai_action_states(enabled).items():
             self.commands[key].Enable(value)
-        self.scanners.Enable(not self.busy)
+        # The scanner list stays enabled while Scan is busy. Disabling the
+        # control that holds focus leaves the keyboard nowhere: Alt stops
+        # reaching the menu bar until something is clicked. scan() and
+        # refresh() refuse to start while busy, so a changed choice is harmless.
         self.context.refresh()
 
     def select_page(self, index):
@@ -229,6 +247,8 @@ class ScanWindow(
             callback(result)
 
     def refresh(self):
+        if self.busy:
+            return
         index = self.scanners.GetSelection()
         previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
         self.busy = True
@@ -236,25 +256,39 @@ class ScanWindow(
 
         def found(result):
             self.busy = False
-            try:
-                self.devices = result.result()
-            except Exception:
+            failed = result.exception()
+            if failed is not None:
                 self.devices = []
-                message = "Discovery unavailable. Check PageScan, WIA and scanner drivers."
-            else:
+                _log.error("Scanner discovery failed.", exc_info=failed)
                 message = (
-                    "Select a flatbed scanner."
-                    if self.devices
-                    else "No flatbed found. Check power and Windows Printers & scanners."
+                    "Could not look for scanners. Check that the scanner is on and its "
+                    "Windows driver is installed, then press F4. The reason is in quill.log, "
+                    "in the QUILL Scan logs folder."
                 )
+            else:
+                self.devices = result.result()
+                _log.info("Scanner discovery found %d flatbed source(s).", len(self.devices))
+                message = scanners_found_message([d[0] for d in self.devices])
             self.scanners.SetItems([d[0] for d in self.devices])
             index = find_source(self.devices, self.preferred or previous)
+            if index == wx.NOT_FOUND and len(self.devices) == 1:
+                index = 0  # one scanner: there is nothing to choose between
             self.scanners.SetSelection(index)
-            if self.preferred and not result.exception():
-                if index == wx.NOT_FOUND:
-                    message = "Default scanner unavailable. Refresh or choose another flatbed."
+            if self.preferred and failed is None and len(self.devices) > 1:
+                count = f"{len(self.devices)} flatbed scanners found. "
+                if find_source(self.devices, self.preferred) == wx.NOT_FOUND:
+                    message = count + "Your default scanner is not among them. Choose another."
                 else:
-                    message = f"Default scanner selected: {self.devices[index][0]}."
+                    message = count + f"Default scanner selected: {self.devices[index][0]}."
+            elif self.preferred and failed is None and len(self.devices) == 1:
+                if find_source(self.devices, self.preferred) == wx.NOT_FOUND:
+                    message += " Your default scanner was not found."
+            elif len(self.devices) > 1 and index != wx.NOT_FOUND:
+                # The scanner chosen before this search is still there and still chosen.
+                message = (
+                    f"{len(self.devices)} flatbed scanners found. "
+                    f"{self.devices[index][0]} is still selected."
+                )
             self.say(message)
 
         self.worker(discover_flatbeds, found)
@@ -273,6 +307,7 @@ class ScanWindow(
                 ),
             )
         except Exception:
+            _log.exception("Could not start a flatbed scan.")
             self.finish("Could not start scanning. Refresh scanners and try again.")
         self.update()
 
@@ -418,6 +453,7 @@ class ScanWindow(
             target = Path(dialog.GetPath())
         self.busy = True
         self.editor.SetEditable(False)
+        in_pages = self.page_list.HasFocus()
         self.page_list.Disable()
         self.say(label + " in progress.")
         staged = None
@@ -432,6 +468,11 @@ class ScanWindow(
 
         def complete(result):
             self.page_list.Enable()
+            if in_pages and not self.page_list.HasFocus():
+                # Disabling the focused list moved or dropped the keyboard's focus.
+                # Put it back where the command was given, or Alt and every other
+                # key land somewhere the user did not go.
+                self.page_list.SetFocus()
             self.editor.SetEditable(self.current is not None)
             if result.exception():
                 if staged:
@@ -483,6 +524,15 @@ def main():
     if should_enable_safe_mode(sys.argv[1:], os.environ):
         os.environ["QUILL_SAFE_MODE"] = "1"
     app = wx.App(False)
-    ScanWindow().tray.launch()
-    app.MainLoop()
+    # A scanner that cannot be found, or a scan that will not start, is written
+    # to the log with its reason; the sentence spoken tells the user it is there.
+    from quill.stability.logging_config import configure_logging
+
+    logs = Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "logs"
+    log_listener = configure_logging(logs)
+    try:
+        ScanWindow().tray.launch()
+        app.MainLoop()
+    finally:
+        log_listener.stop()
     return 0

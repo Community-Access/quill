@@ -10,7 +10,7 @@ This guide covers QUILL Scan 1.0 for Windows x64. Run the installer and open **Q
 
 1. Turn on the scanner. Connect its USB cable, or connect your computer and the scanner to the same local network.
 2. In Windows Settings, open Bluetooth & devices, then Printers & scanners. Confirm Windows recognizes the scanner. Try a flatbed scan in Windows Scan if the device appears there.
-3. Open QUILL Scan. Discovery runs in the background. Tab to **Flatbed scanner** and use the arrow keys to choose a device. F4 refreshes the list after connecting or waking a scanner.
+3. Open QUILL Scan. Scan looks for scanners as it opens and says how many it found. When there is exactly one, it is selected for you and Scan says its name, so F5 is ready. With more than one, Tab to **Flatbed scanner** (Alt+B) and use the arrow keys to choose a device. F4 looks again after connecting or waking a scanner, and says the count again.
 4. If the list is empty, press F9 to read the status. You can still open the Help menu, search commands and read this guide.
 
 QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows. A network scanner needs an OS-recognized scanning driver. An IP address, a printer-only queue or a TWAIN-only device is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again.
@@ -37,7 +37,7 @@ After submission, **Conversions on This Computer** shows progress, results and a
 
 ## Find commands and help
 
-Use Alt to reach the menu bar. **File** saves text or an image and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **Scan** refreshes devices, starts acquisition or requests cancellation. **View** focuses the editor, reports status and repeats the last message. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
+Use Alt to reach the menu bar. **File** saves text or an image and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **View** focuses the editor, reports status and repeats the last message. **Scan** refreshes devices, starts acquisition or requests cancellation. **AI** holds Ask and the other AI commands. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
 
 Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. A command that cannot run right now says so in the list. **F1** opens help for the focused control, and **Ctrl+F1** opens this guide. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
 
@@ -76,7 +76,7 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 - **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
 - **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
 - **Busy scanner.** Close other acquisition apps using the device and wait for the current job to settle. Visually or physically check the scanner if safe, then retry.
-- **Discovery unavailable.** Check that the Windows Image Acquisition service is running (Services, Windows Image Acquisition). If Scan still finds nothing, install QUILL Scan again to restore any missing component.
+- **Could not look for scanners.** The search itself failed, and the reason is written to `quill.log` in the `QUILL Scan\logs` folder under your Windows roaming application data folder (`%APPDATA%`). Check that the Windows Image Acquisition service is running (Services, Windows Image Acquisition). If Scan still finds nothing, install QUILL Scan again to restore any missing component.
 - **OCR unavailable.** Check Windows language and OCR components. The original page image can still be saved. On a computer without Windows OCR, image capture and text recognition have separate outcomes.
 - **Save failed.** Keep the window open. Choose a writable folder with free space and save again. A failed export leaves an existing destination intact.
 
@@ -209,11 +209,13 @@ This local workflow requires no account. Embedded IPTC accessibility text is ima
 
 The **AI** menu (Alt+I) sits before Help and has the same shape as in the other QuillVille apps: **Ask**, Scan's own two AI commands, **Which AI Am I Using** and **Choose Your AI**, then the **Accounts and Usage** submenu. Nothing in it runs by itself: scanning, OCR, saving and opening never contact an AI service. QUILL Scan keeps its AI choice in its own settings and signs in as QUILL Scan. In Safe Mode every command in the menu says "AI is off in Safe Mode." and sends nothing.
 
+The commands that send something to an AI are unavailable (dimmed) while no AI can receive it: in Safe Mode, when AI is turned off, and when the plan or key you chose has been signed out or removed. That covers **Ask**, **Ask About This Page**, **Compare OCR Results with AI**, **Revise this copy with AI** and **Try online OCR**. **Which AI Am I Using**, **Choose Your AI** and **Accounts and Usage** are always available, because they are how you get an AI; Which AI Am I Using says "No AI is in use. Choose one." when that is the case.
+
 - **Ask** (Ctrl+6) opens a conversation about the selected page. Each question carries the page number, the OCR model and the page's text as the editor has it, shortened when it is long. It never carries the page picture or a file path, and for a sensitive card side it carries no text at all.
 - **Which AI Am I Using** (Ctrl+8) says which connection is in use. **Choose Your AI** (Ctrl+4) changes it.
 - **Accounts and Usage** holds **Use My Own AI Key** (Alt+F2), **Use My ChatGPT Subscription** (Alt+F5), **AI Usage** (Ctrl+Alt+Shift+F2) and **Privacy Agreement** (Ctrl+Alt+Shift+K).
 
-Signing in to GitHub Copilot from inside QUILL Scan is not available yet.
+**Choose Your AI** in QUILL Scan lists QUILL's free AI, your ChatGPT plan, your own key and Auto. GitHub Copilot and Codex are for writing and code, so QUILL Scan does not offer them.
 
 ### Ask About This Page
 

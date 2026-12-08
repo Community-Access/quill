@@ -252,3 +252,63 @@ def test_chart_like_answers_are_shown_as_the_text_they_are() -> None:
     assert "```mermaid" not in shown and "```text" in shown and "A-->B" in shown
     assert "![" not in shown and "(picture link: Sales chart, https://x.test/c.png)" in shown
     assert as_text("Bars: ##### 50%") == "Bars: ##### 50%"
+
+
+# -- connections an app never offers ------------------------------------------------- #
+
+
+def test_scan_and_weather_never_offer_copilot_or_codex() -> None:
+    from quill.core.ai.app_connections import excluded_connections
+    from quill.core.ai.connection_caps import CODEX, COPILOT
+
+    assert excluded_connections("scan") == {COPILOT, CODEX}
+    assert excluded_connections("weather") == {COPILOT, CODEX}
+    assert excluded_connections("radio") == frozenset()
+    assert excluded_connections("") == frozenset()
+
+
+def test_an_excluded_connection_has_no_row_and_is_never_ready() -> None:
+    facts = ConnectionFacts(
+        stored="free",
+        free_connected=True,
+        chatgpt_signed_in=True,
+        copilot_available=True,
+        copilot_signed_in=True,
+        codex_available=True,
+        excluded=frozenset({"copilot", "codex"}),
+    )
+    rows = [row.connection for row in choice.row_states(facts)]
+    assert rows == ["free", "chatgpt", "own_key", "auto"]
+    assert not facts.available("copilot") and not facts.available("codex")
+    assert not choice.ready(facts, "copilot") and not choice.ready(facts, "codex")
+    # The same facts without the exclusion offer all five, so the rows above
+    # are missing because of the exclusion and nothing else.
+    offered = ConnectionFacts(
+        stored="free", copilot_available=True, copilot_signed_in=True, codex_available=True
+    )
+    assert [row.connection for row in choice.row_states(offered)] == [
+        "free",
+        "chatgpt",
+        "copilot",
+        "codex",
+        "own_key",
+        "auto",
+    ]
+
+
+def test_a_choice_made_before_the_exclusion_reads_as_no_ai_in_use() -> None:
+    facts = ConnectionFacts(
+        stored="copilot",
+        copilot_available=True,
+        copilot_signed_in=True,
+        excluded=frozenset({"copilot", "codex"}),
+    )
+    assert choice.in_use(facts) == ""
+    assert usage.which_ai_sentence(facts) == choice.NO_AI_IN_USE
+
+
+def test_usage_has_no_copilot_line_where_copilot_is_never_offered() -> None:
+    excluded = ConnectionFacts(stored="free", excluded=frozenset({"copilot", "codex"}))
+    assert [row.connection for row in usage.usage_rows(excluded)] == ["free"]
+    offered = ConnectionFacts(stored="free")
+    assert [row.connection for row in usage.usage_rows(offered)] == ["free", "copilot"]

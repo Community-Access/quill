@@ -76,9 +76,24 @@ COMMAND_KEYS = {"cmd_scan_ask_page": "ask_page", "cmd_scan_compare_ai": "compare
 class ScanAiFeaturesMixin(ScanAskPage):
     """Compare OCR Results with AI, and Ask About This Page through ``ScanAskPage``."""
 
+    #: The rows in ``ScanWindow.commands`` that send something to an AI. They
+    #: dim while no AI can receive it, whatever else would enable them.
+    AI_ACTION_KEYS = ("ask_page", "compare_ai", "revise", "online_ocr")
+
     def ai_states(self):
         ready = self.current is not None and not self.busy
         return {**self.ask_page_states(), "compare_ai": ready}
+
+    def ai_action_states(self, enabled):
+        """*enabled* with every AI action off while no AI is chosen and signed in."""
+        # Read once per connection change, not once per keystroke: update() runs
+        # on every edit, and reading the connections touches the disk.
+        can_act = getattr(self, "_scan_ai_can_act", None)
+        if can_act is None:
+            can_act = self._scan_ai_can_act = self._app_ai_can_act()
+        if can_act:
+            return enabled
+        return {key: value and key not in self.AI_ACTION_KEYS for key, value in enabled.items()}
 
     def scan_ai_recipient(self):
         """Who receives a text request now, as the consent question names them."""
@@ -158,6 +173,13 @@ class ScanAiMixin(ScanAiFeaturesMixin, AppAiMixin):
         if host is None:
             host = self._scan_ai_host = AppAiHost(self, app="scan", agent_name=AGENT_NAME)
         return host
+
+    def _app_ai_refresh_enabled(self):
+        """The shared rows, then Scan's own: its page commands follow the same rule."""
+        self._scan_ai_can_act = None  # the connection may have changed: read it again
+        super()._app_ai_refresh_enabled()
+        if self.GetMenuBar() is not None:  # not while the bar is still being built
+            self.update()
 
     def _register_app_ai_commands(self):
         """Scan's ``commands`` maps a key to its menu item; add Scan's own AI rows."""

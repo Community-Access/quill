@@ -64,6 +64,13 @@ class AppAiHost:
             return ""
 
     @property
+    def ai_excluded_connections(self) -> frozenset[str]:
+        """The connections this app never offers (Copilot and Codex in Scan and Weather)."""
+        from quill.core.ai.app_connections import excluded_connections
+
+        return excluded_connections(self._app)
+
+    @property
     def data_dir(self):  # noqa: ANN201 - Path
         from quill.core.paths import app_data_dir
 
@@ -237,6 +244,11 @@ class AppAiMixin(HostedAiMixin):
         if callable(keep):
             keep(*refs)
         self._register_app_ai_commands()
+        if not getattr(self, "_app_ai_keys_bound", False):
+            self._app_ai_keys_bound = True
+            frame.Bind(wx.EVT_CHAR_HOOK, self._app_ai_dimmed_key)
+            frame.Bind(wx.EVT_ACTIVATE, self._app_ai_activated)
+        self._app_ai_refresh_enabled()
 
     def _append_app_ai_menu(self, menu_bar: Any, title: str = "&AI") -> Any:
         """A top-level AI menu holding the rows; returns it."""
@@ -275,6 +287,115 @@ class AppAiMixin(HostedAiMixin):
                 if item is not None:
                     shown = self._ai_gated_label(handler_name, label)
                     item.SetItemLabel(self._ai_menu_label(shown, command_id))
+            except RuntimeError:  # the window is going
+                return
+        self._app_ai_refresh_enabled()
+
+    def _app_ai_can_act(self) -> bool:
+        """Whether a request could go to an AI now: AI is on, and one is in use.
+
+        False in Safe Mode, with AI switched off, and when no AI is in use: the
+        plan or key chosen was signed out or removed, or the choice is one this
+        app does not offer. QUILL's free AI counts as in use before its first
+        connection, because that step is offered by the first command that
+        needs it (decision 23); dimming Ask there would leave no way to begin.
+        A stand-in service that knows nothing about connections counts as
+        able, so an older test double keeps its rows.
+        """
+        if self._ai_safe_mode():
+            return False
+        try:
+            if not self._ai_host().feature_enabled("hosted_ai"):
+                return False
+            facts = self._ai_service().connection_facts()
+        except Exception:  # noqa: BLE001 - a row's state is never worth a crash
+            return True
+        from quill.core.ai.connection_choice import in_use
+
+        return bool(in_use(facts))
+
+    def _app_ai_activated(self, event: Any) -> None:
+        """Coming back to the window: a key saved or a plan signed out elsewhere shows."""
+        event.Skip()
+        if event.GetActive():
+            self._app_ai_refresh_enabled()
+
+    def _app_ai_dimmed_key(self, event: Any) -> None:
+        """A dimmed row's key still answers, by running the command that says why.
+
+        Windows drops the key of a disabled menu row without a sound, so Ctrl+6
+        with no AI in use would do nothing at all. The row stays dimmed, which
+        is what a person reading the menu needs; the key reaches the same
+        command it always did, and that command speaks: "AI is off in Safe
+        Mode.", or "No AI is in use. Choose one." and Choose Your AI.
+        """
+        handler = self._app_ai_dimmed_handler(event) if self._app_ai_dimmed_now() else None
+        if handler is None:
+            event.Skip()
+            return
+        handler()
+
+    def _app_ai_dimmed_now(self) -> bool:
+        return bool(getattr(self, "_app_ai_dimmed", False))
+
+    def _app_ai_dimmed_handler(self, event: Any) -> Any:
+        """The command behind the dimmed row whose key *event* is, or None."""
+        import wx
+
+        from quill.core.ai.ai_menu_layout import arrange
+
+        menu = getattr(self, "_app_ai_menu", None)
+        items = getattr(self, "_app_ai_items", None) or {}
+        if menu is None:
+            return None
+        pressed = (event.GetModifiers(), event.GetKeyCode())
+        for _command_id, _label, handler_name in arrange(self._AI_ROWS)[0]:
+            entry = items.get(handler_name)
+            if entry is None:
+                continue
+            try:
+                item = menu.FindItemById(entry[0])
+            except RuntimeError:  # the window is going
+                return None
+            _text, _tab, chord = (item.GetItemLabel() if item is not None else "").partition("\t")
+            accel = wx.AcceleratorEntry()
+            if (
+                chord
+                and accel.FromString(chord)
+                and pressed
+                == (
+                    accel.GetFlags(),
+                    accel.GetKeyCode(),
+                )
+            ):
+                return getattr(self, handler_name, None)
+        return None
+
+    def _app_ai_refresh_enabled(self) -> None:
+        """Dim the rows that send something to an AI while none can receive it.
+
+        Ask and the app's own AI features are the rows that act; Which AI Am I
+        Using, Choose Your AI and Accounts and Usage are how a person gets an
+        AI, so they never dim. Run when the menu is built and again whenever the
+        connection changes (a sign-in, a sign-out, a choice).
+        """
+        menu = getattr(self, "_app_ai_menu", None)
+        items = getattr(self, "_app_ai_items", None)
+        if menu is None or not items:
+            return
+        from quill.core.ai.ai_menu_layout import arrange
+
+        ready = self._app_ai_can_act()
+        self._app_ai_dimmed = not ready
+        features, _choose, _accounts = arrange(self._AI_ROWS)
+        for _command_id, _label, handler_name in features:
+            entry = items.get(handler_name)
+            if entry is None:
+                continue
+            try:
+                item = menu.FindItemById(entry[0])
+                if item is not None:
+                    item.Enable(ready)
             except RuntimeError:  # the window is going
                 return
 

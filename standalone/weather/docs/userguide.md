@@ -793,7 +793,8 @@ and Choose Your AI are the same ones Quill Radio, QUILL Cast and QUILL
 Transcribe use, rather than QUILL's Ctrl+6, Ctrl+8 and Ctrl+4.
 
 **Choose Your AI** is where you pick where the answers come from: QUILL's free
-AI, your ChatGPT plan, GitHub Copilot, Codex, or your own OpenAI or Gemini key.
+AI, your ChatGPT plan, or your own OpenAI or Gemini key. GitHub Copilot and
+Codex are for writing and code, so Quill Weather does not offer them.
 Quill Weather signs in on its own, as "QUILL Weather". Signing in here does not
 sign in QUILL or any other app, and signing in somewhere else does not sign in
 Quill Weather. If you already use your own key in QUILL, its provider and model

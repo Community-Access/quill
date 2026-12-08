@@ -9,6 +9,19 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
+## [Unreleased]
+
+### Choose Your AI lists only what Weather can use
+
+- **Choose Your AI** no longer lists GitHub Copilot or Codex. They are for
+  writing and code, and Weather reads forecasts, so the two rows were heard on
+  every visit and could never be used here. The list is now QUILL's free AI,
+  your ChatGPT plan, your own key and Auto; Auto never picks the two, and AI
+  Usage has no line for them.
+- **Ask is unavailable while no AI can receive anything:** in Safe Mode, with AI
+  turned off, or when the plan or key you chose was signed out or removed.
+  Which AI Am I Using, Choose Your AI and Accounts and Usage stay available.
+
 ## [3.0.1] - 2026-12-07
 
 ### Braille with JAWS: the report boxes are plain text boxes

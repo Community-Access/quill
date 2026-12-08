@@ -28,8 +28,14 @@ try {
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
     & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prismatoid --hidden-import prism --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all prism --copy-metadata prismatoid --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
+    # The frozen app must carry what it loads by name at run time. PyInstaller
+    # leaves a package it was told to collect under the wrong name out without
+    # a word: "--collect-all prismatoid" (the install name of the package that
+    # imports as prism) shipped a build with no screen-reader speech at all.
+    & $Python "$PSScriptRoot\verify_frozen_payload.py" "$app\dist\QuillScan"
+    if ($LASTEXITCODE) { throw "The frozen QUILL Scan build is missing files it needs at run time." }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }
     Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
@@ -39,7 +45,9 @@ try {
     $signer = Join-Path $root "scripts\code_signing.py"
     & $Python $signer sign-build "$app\dist\QuillScan" --label "QUILL Scan payload"
     if ($LASTEXITCODE) { throw "Payload signing failed." }
-    Compress-Archive "$app\dist\QuillScan\*" "$app\dist\QuillScan-Portable-$arch.zip" -Force
+    # The folder itself goes in the ZIP, as in every other QuillVille portable:
+    # it extracts to QuillScan\ instead of spilling files into the chosen folder.
+    Compress-Archive -Path "$app\dist\QuillScan" -DestinationPath "$app\dist\QuillScan-Portable-$version-$arch.zip" -Force
     $target = "x64os"
     $innoSign = @()
     if ($env:QUILL_SIGN -eq "1") {

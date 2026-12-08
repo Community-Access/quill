@@ -143,7 +143,7 @@ def ai_menu(window):
 def test_the_ai_menu_is_in_the_family_shape_before_help(window):
     bar = window.GetMenuBar()
     titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
-    assert titles == ["&File", "&Edit", "&Scan", "&View", "A&I", "&Help"]
+    assert titles == ["&File", "&Edit", "&View", "&Scan", "A&I", "&Help"]
     window._app_ai_relabel()
     rows = ["---" if i.IsSeparator() else i.GetItemLabel() for i in ai_menu(window).GetMenuItems()]
     assert rows == [
@@ -200,6 +200,107 @@ def test_scans_own_ai_rows_are_commands_and_follow_the_page(window, tmp_path):
     assert window.ai_states() == {"ask_page": True, "compare_ai": True}
     window.busy = True
     assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+
+
+def test_view_follows_edit_as_in_every_other_editor(window):
+    bar = window.GetMenuBar()
+    titles = [bar.GetMenuLabel(i).replace("&", "") for i in range(bar.GetMenuCount())]
+    assert titles.index("View") == titles.index("Edit") + 1
+
+
+def test_choose_your_ai_never_offers_copilot_or_codex_in_scan(window):
+    rows = [row.connection for row in window._ai_service().connection_rows()]
+    assert rows == ["free", "chatgpt", "own_key", "auto"]
+
+
+def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path):
+    with_page(window, tmp_path, comparison=compared("one", "two"))
+    items = window._app_ai_items
+    menu = ai_menu(window)
+
+    def enabled(handler):
+        return menu.FindItemById(items[handler][0]).IsEnabled()
+
+    window._app_ai_relabel()
+    assert window._app_ai_can_act()
+    assert enabled("cmd_ai_chat_key") and enabled("cmd_scan_ask_page")
+    every = {"ask_page": True, "compare_ai": True, "revise": True, "online_ocr": True, "pdf": True}
+    assert window.ai_action_states(every) == every
+
+    signed_in = window._ai_service()._chatgpt
+    window._ai_service()._chatgpt = SimpleNamespace(
+        signed_in=False, model="", slug="", web_search=False, ended_by_openai=False
+    )  # signed out of the plan in use
+    window._app_ai_relabel()
+    assert not window._app_ai_can_act()
+    # The rows that send something dim; the rows that get you an AI never do.
+    assert not enabled("cmd_ai_chat_key")
+    assert not enabled("cmd_scan_ask_page") and not enabled("cmd_scan_compare_ai")
+    assert enabled("cmd_ai_which") and enabled("cmd_ai_choose")
+    accounts = next(i for i in menu.GetMenuItems() if i.IsSubMenu()).GetSubMenu()
+    assert all(item.IsEnabled() for item in accounts.GetMenuItems())
+    assert window.ai_action_states(every) == {
+        "ask_page": False,
+        "compare_ai": False,
+        "revise": False,
+        "online_ocr": False,
+        "pdf": True,
+    }
+
+    window._ai_service()._chatgpt = signed_in
+    window._app_ai_relabel()
+    assert enabled("cmd_ai_chat_key") and window.ai_action_states(every) == every
+
+
+def test_the_free_ai_keeps_ask_available_before_its_first_connection(window):
+    window._ai_host().settings.ai_connection = "free"
+    window._app_ai_relabel()
+    assert window._app_ai_can_act()
+
+
+def test_a_dimmed_rows_key_still_runs_the_command_that_says_why(window, monkeypatch):
+    window._safe_mode = True
+    window._app_ai_relabel()
+    ran = []
+    monkeypatch.setattr(type(window), "cmd_ai_chat_key", lambda self: ran.append("ask"))
+    monkeypatch.setattr(type(window), "cmd_scan_ask_page", lambda self: ran.append("page"))
+
+    class Key:
+        skipped = False
+
+        def __init__(self, modifiers, code):
+            self.modifiers, self.code = modifiers, code
+
+        def GetModifiers(self):
+            return self.modifiers
+
+        def GetKeyCode(self):
+            return self.code
+
+        def Skip(self):
+            self.skipped = True
+
+    for key in (Key(wx.MOD_CONTROL, ord("6")), Key(wx.MOD_CONTROL, wx.WXK_F5)):
+        window._app_ai_dimmed_key(key)
+        assert not key.skipped
+    assert ran == ["ask", "page"]
+    other = Key(wx.MOD_CONTROL, ord("S"))  # not an AI key: left for the menu bar
+    window._app_ai_dimmed_key(other)
+    assert other.skipped and ran == ["ask", "page"]
+
+    window._safe_mode = False
+    window._app_ai_relabel()
+    enabled = Key(wx.MOD_CONTROL, ord("6"))  # the row is live again: the menu owns the key
+    window._app_ai_dimmed_key(enabled)
+    assert enabled.skipped and ran == ["ask", "page"]
+
+
+def test_ai_actions_dim_in_safe_mode(window):
+    window._safe_mode = True
+    window._app_ai_relabel()
+    assert not window._app_ai_can_act()
+    item_id = window._app_ai_items["cmd_ai_chat_key"][0]
+    assert not ai_menu(window).FindItemById(item_id).IsEnabled()
 
 
 def test_the_menu_rows_run_the_commands(window, monkeypatch):

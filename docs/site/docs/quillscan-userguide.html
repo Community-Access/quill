@@ -264,9 +264,12 @@ and the scanner to the same local network.</li>
 <li>In Windows Settings, open Bluetooth &amp; devices, then Printers
 &amp; scanners. Confirm Windows recognizes the scanner. Try a flatbed
 scan in Windows Scan if the device appears there.</li>
-<li>Open QUILL Scan. Discovery runs in the background. Tab to
-<strong>Flatbed scanner</strong> and use the arrow keys to choose a
-device. F4 refreshes the list after connecting or waking a scanner.</li>
+<li>Open QUILL Scan. Scan looks for scanners as it opens and says how
+many it found. When there is exactly one, it is selected for you and
+Scan says its name, so F5 is ready. With more than one, Tab to
+<strong>Flatbed scanner</strong> (Alt+B) and use the arrow keys to
+choose a device. F4 looks again after connecting or waking a scanner,
+and says the count again.</li>
 <li>If the list is empty, press F9 to read the status. You can still
 open the Help menu, search commands and read this guide.</li>
 </ol>
@@ -346,11 +349,12 @@ opening a local session or application startup.</p>
 <h2 id="find-commands-and-help">Find commands and help</h2>
 <p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
 image and exits. <strong>Edit</strong> holds Undo, Redo, Cut, Copy,
-Paste, Delete, Select All and the Find commands. <strong>Scan</strong>
-refreshes devices, starts acquisition or requests cancellation.
-<strong>View</strong> focuses the editor, reports status and repeats the
-last message. <strong>Help</strong> offers contextual help, the user
-guide, keyboard reference, command search and About.</p>
+Paste, Delete, Select All and the Find commands. <strong>View</strong>
+focuses the editor, reports status and repeats the last message.
+<strong>Scan</strong> refreshes devices, starts acquisition or requests
+cancellation. <strong>AI</strong> holds Ask and the other AI commands.
+<strong>Help</strong> offers contextual help, the user guide, keyboard
+reference, command search and About.</p>
 <p>Press <strong>Ctrl+Alt+Shift+S</strong> to search menu commands. Type
 part of a name, move into the matching list and press Enter to execute.
 Escape closes the palette. A command that cannot run right now says so
@@ -443,10 +447,13 @@ local policy. QUILL Scan does not change system settings.</li>
 <li><strong>Busy scanner.</strong> Close other acquisition apps using
 the device and wait for the current job to settle. Visually or
 physically check the scanner if safe, then retry.</li>
-<li><strong>Discovery unavailable.</strong> Check that the Windows Image
-Acquisition service is running (Services, Windows Image Acquisition). If
-Scan still finds nothing, install QUILL Scan again to restore any
-missing component.</li>
+<li><strong>Could not look for scanners.</strong> The search itself
+failed, and the reason is written to <code>quill.log</code> in the
+<code>QUILL Scan\logs</code> folder under your Windows roaming
+application data folder (<code>%APPDATA%</code>). Check that the Windows
+Image Acquisition service is running (Services, Windows Image
+Acquisition). If Scan still finds nothing, install QUILL Scan again to
+restore any missing component.</li>
 <li><strong>OCR unavailable.</strong> Check Windows language and OCR
 components. The original page image can still be saved. On a computer
 without Windows OCR, image capture and text recognition have separate
@@ -779,6 +786,16 @@ saving and opening never contact an AI service. QUILL Scan keeps its AI
 choice in its own settings and signs in as QUILL Scan. In Safe Mode
 every command in the menu says “AI is off in Safe Mode.” and sends
 nothing.</p>
+<p>The commands that send something to an AI are unavailable (dimmed)
+while no AI can receive it: in Safe Mode, when AI is turned off, and
+when the plan or key you chose has been signed out or removed. That
+covers <strong>Ask</strong>, <strong>Ask About This Page</strong>,
+<strong>Compare OCR Results with AI</strong>, <strong>Revise this copy
+with AI</strong> and <strong>Try online OCR</strong>. <strong>Which AI
+Am I Using</strong>, <strong>Choose Your AI</strong> and
+<strong>Accounts and Usage</strong> are always available, because they
+are how you get an AI; Which AI Am I Using says “No AI is in use. Choose
+one.” when that is the case.</p>
 <ul>
 <li><strong>Ask</strong> (Ctrl+6) opens a conversation about the
 selected page. Each question carries the page number, the OCR model and
@@ -792,8 +809,9 @@ Key</strong> (Alt+F2), <strong>Use My ChatGPT Subscription</strong>
 (Alt+F5), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
 <strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
 </ul>
-<p>Signing in to GitHub Copilot from inside QUILL Scan is not available
-yet.</p>
+<p><strong>Choose Your AI</strong> in QUILL Scan lists QUILL’s free AI,
+your ChatGPT plan, your own key and Auto. GitHub Copilot and Codex are
+for writing and code, so QUILL Scan does not offer them.</p>
 <h3 id="ask-about-this-page">Ask About This Page</h3>
 <p><strong>AI &gt; Ask About This Page</strong> (Ctrl+F5) asks one typed
 question about the picture of the selected page, for example what a

@@ -250,6 +250,28 @@ out, on your own computer.</p>
 <ul>
 <li>A native workspace with flatbed selection, explicit refresh,
 cancellable acquisition and separate local OCR feedback.</li>
+<li><strong>Scan says how many scanners it found</strong>, at startup
+and each time you press F4: “1 flatbed scanner found and selected: (its
+name). Press F5 to scan.”, “3 flatbed scanners found. Choose one in
+Flatbed scanner, then press F5.”, or that none was found and what to
+check.</li>
+<li><strong>A lone scanner is selected for you.</strong> With one
+flatbed there is nothing to choose between, so F5 works as soon as the
+search ends. With several, your default scanner is selected and named
+after the count; if it is missing, Scan says so.</li>
+<li><strong>A search that fails says so and is logged.</strong> Scan
+says it could not look for scanners and what to check, and writes the
+reason to <code>quill.log</code> in the <code>QUILL Scan\logs</code>
+folder under <code>%APPDATA%</code>. A scan that will not start is
+logged the same way.</li>
+<li><strong>Alt+B</strong> reaches the Flatbed scanner list. Its access
+key was F, which took Alt+F away from the File menu.</li>
+<li><strong>Alt always reaches the menu bar.</strong> The scanner list
+was switched off during a search or a scan; when it held the focus, the
+keyboard was left on nothing and Alt did nothing until you moved. The
+list now stays on (a search or a scan already in progress still cannot
+be started twice), and focus returns to the page list after a session is
+opened or saved from there.</li>
 <li><strong>Set as default scanner</strong> for the selected USB or
 network flatbed. Refreshing and restarting restore it; if it is
 unavailable, Scan says so and lets you choose another.</li>
@@ -266,10 +288,12 @@ Copy and help.</li>
 </ul>
 <h3 id="edit-and-find">Edit and find</h3>
 <ul>
-<li>An <strong>Edit</strong> menu between File and Scan: Undo (Ctrl+Z),
-Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del)
-and Select All (Ctrl+A), acting on the focused text field. Redo runs
-only straight after Undo, so it can never take back fresh typing.</li>
+<li>The menus read <strong>File, Edit, View, Scan, AI, Help</strong>:
+View follows Edit, as in QUILL, Word and Notepad.</li>
+<li>An <strong>Edit</strong> menu after File: Undo (Ctrl+Z), Redo
+(Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del) and
+Select All (Ctrl+A), acting on the focused text field. Redo runs only
+straight after Undo, so it can never take back fresh typing.</li>
 <li><strong>Find in all pages</strong> (Ctrl+F) across the corrected
 text of every page, with Return from document match.</li>
 <li><strong>Find next</strong> (F3) and <strong>Find previous</strong>
@@ -365,6 +389,17 @@ picture.</li>
 <li><strong>AI &gt; Compare OCR Results with AI</strong>, also a button
 in the comparison dialog: only the comparison text is sent, never the
 page image, and your text is not changed.</li>
+<li><strong>Choose Your AI lists only what Scan can use:</strong>
+QUILL’s free AI, your ChatGPT plan, your own key and Auto. GitHub
+Copilot and Codex are for writing and code, so they have no row here,
+are never picked by Auto and have no line in AI Usage.</li>
+<li><strong>AI commands are unavailable while no AI can receive
+anything:</strong> in Safe Mode, with AI turned off, or when the plan or
+key you chose was signed out or removed. Ask, Ask About This Page,
+Compare OCR Results with AI, Revise this copy with AI and Try online OCR
+dim together and come back when you sign in or choose another AI. Which
+AI Am I Using, Choose Your AI and Accounts and Usage never dim, and
+Which AI Am I Using says “No AI is in use. Choose one.”</li>
 <li><strong>Try online OCR</strong> for one reviewed, non-sensitive page
 or PDF page, shown beside your text and applied only if you choose.</li>
 <li><strong>Suggest alt text</strong> drafts all four lengths in one
@@ -378,6 +413,17 @@ page itself never changes.</li>
 <li>A Windows x64 installer,
 <code>QuillScan-Setup-1.0.0-x64os.exe</code>, and a portable ZIP, with
 PageScan credits and licence notices for every bundled component.</li>
+<li><strong>The portable ZIP unpacks into one <code>QuillScan</code>
+folder</strong>, like every other QuillVille portable, instead of
+spilling its files into the folder you chose. Its name carries the
+version: <code>QuillScan-Portable-1.0.0-amd64.zip</code>.</li>
+<li><strong>Speech and braille are checked into every build.</strong> A
+test build left out Prism, the library that talks to your screen reader,
+so F4, Which AI Am I Using and every other announcement were silent
+while the window looked normal. The build now collects Prism by the name
+it is imported under, and stops with an error naming what is missing if
+speech, braille, the scanner library or the window library is absent
+from the finished folder.</li>
 </ul>
 </main>
 </body>

@@ -4,6 +4,19 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Choose Your AI lists only what Weather can use
+
+- **Choose Your AI** no longer lists GitHub Copilot or Codex. They are for
+  writing and code, and Weather reads forecasts, so the two rows were heard on
+  every visit and could never be used here. The list is now QUILL's free AI,
+  your ChatGPT plan, your own key and Auto; Auto never picks the two, and AI
+  Usage has no line for them.
+- **Ask is unavailable while no AI can receive anything:** in Safe Mode, with AI
+  turned off, or when the plan or key you chose was signed out or removed.
+  Which AI Am I Using, Choose Your AI and Accounts and Usage stay available.
+
 ## [3.0.1] - 2026-12-07
 
 ### Braille with JAWS: the report boxes are plain text boxes

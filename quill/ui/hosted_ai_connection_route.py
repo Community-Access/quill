@@ -180,6 +180,7 @@ class ConnectionRouteMixin:
             chatgpt_ended=ended,
             own_key_ready=bool(self.own_key_ready),
             own_key_provider=self.own_key_provider or "openai",
+            excluded=frozenset(getattr(self._app, "ai_excluded_connections", None) or ()),
             **self._engine_facts(),
         )
 

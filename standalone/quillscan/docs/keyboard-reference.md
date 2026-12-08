@@ -44,7 +44,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Shift+F10 or the Menu key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
 
-The menus are **File** (Alt+F), **Edit** (Alt+E), **Scan** (Alt+S), **View** (Alt+V), **AI** (Alt+I) and **Help** (Alt+H). Every command without a key of its own is in a menu and in the command palette.
+The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **AI** (Alt+I) and **Help** (Alt+H). Every command without a key of its own is in a menu and in the command palette.
 
 ## Scan, save and query
 
@@ -52,7 +52,7 @@ The menus are **File** (Alt+F), **Edit** (Alt+E), **Scan** (Alt+S), **View** (Al
 | --- | --- |
 | Ctrl+O | Open a previously saved scan session. |
 | Ctrl+Shift+S | Save all pages and edits to a scan session. |
-| F4 | Refresh flatbed sources. Choose a device explicitly. |
+| F4 | Refresh flatbed sources. Scan says how many it found and selects a lone scanner; with several, choose one (Alt+B reaches the list). |
 | F5 | Acquire one page and recognize it using the selected local OCR engine. |
 | Shift+F5 | Acquire one page as an image. |
 | Escape during acquisition | Request cancellation. Wait for the scanner's response. |

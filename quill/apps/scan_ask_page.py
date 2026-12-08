@@ -167,7 +167,10 @@ class PageQuestionDialog(wx.Dialog):
 
 class ScanAskPage:
     def ask_page_states(self):
-        # Always enabled: a disabled row swallows Ctrl+F5 and says nothing.
+        # Enabled whatever the page is, so Ctrl+F5 can say why a page cannot be
+        # asked about. It dims only while no AI is chosen and signed in
+        # (``ScanAiFeaturesMixin.ai_action_states``), as every AI action does,
+        # and its key still answers then (``AppAiMixin._app_ai_dimmed_key``).
         return {"ask_page": True}
 
     def ask_page_unavailable(self):

@@ -216,7 +216,9 @@ def usage_rows(
                 manage_url=CHATGPT_USAGE_URL,
             )
         )
-    if not facts.copilot_available:
+    if COPILOT in facts.excluded:
+        pass  # this app never offers Copilot: no line for it
+    elif not facts.copilot_available:
         rows.append(UsageRow(COPILOT, f"{CONNECTION_NAMES[COPILOT]}: not available yet."))
     elif facts.copilot_signed_in:
         rows.append(
