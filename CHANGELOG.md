@@ -2,6 +2,38 @@
 
 ## 1.0.0
 
+### Convert to Rich Text no longer deletes the document (2026-12-07)
+
+Pressing Ctrl+B in a plain text document and choosing **Convert to Rich Text
+(RTF)** emptied the document, and Ctrl+Z did not bring it back. The cause was
+the braille setting QUILL's editor has by default (the system edit fix): it
+also puts the editor's control into a plain-text mode in which rich text loaded
+into it is silently thrown away. The editor now switches the control to rich
+text mode before any rich load, keeps the braille setting on, and puts your
+text back if the load fails. The same fault could affect any rich text loaded
+into the editor, so opening an RTF or Word document is covered by the same fix.
+Reported by Kelly Ford.
+
+### Cancelling Personalise QUILL on first run is remembered (2026-12-07)
+
+Closing the first-run **Personalise QUILL** wizard with Cancel or Alt+F4 could
+end in an internal error, after which the wizard came back on every start.
+Closing it any way but Finish now counts as "not now": QUILL starts as a clean
+text editor and does not ask again. You can run it any time from Help >
+Personalise QUILL. Reported by Kelly Ford.
+
+### Plain edit boxes for text you read, across the family (2026-12-07)
+
+Read-only boxes of text (reports, details, summaries, AI answers, GitHub diffs
+and logs) and simple typing boxes (prompts, comments, instructions) are now the
+standard Windows edit control instead of the rich edit control. JAWS shows a
+plain edit box on a braille display line by line, where rich edit boxes could
+show blank, as Quill Weather 3.0.1 found. NVDA reads both. This covers QUILL
+Scan, QuillBeacon, the Converter, QUILL Cast, Quill Radio, Studio, Transcribe
+and the dialogs QUILL and QUILL Lite share. The editors themselves, the Notes
+reader and the update notice still use rich edit, because they show real
+formatting or links.
+
 ### Quill Weather: wind starts in your country's own unit (2026-11-28)
 
 Wind is shown in meters per second where the national forecasters use it (Norway, Sweden,

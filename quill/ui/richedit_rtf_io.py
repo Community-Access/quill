@@ -37,12 +37,20 @@ class RtfIoMixin:
         """Load an RTF file via ``ITextDocument::Open``, pipe rows as real tables."""
         from quill.io.rtf_tables import pipe_rows_as_tables
         from quill.ui import richedit_rtf_surface as surface
+        from quill.ui import richedit_text_mode
 
-        itd = surface._get_text_document(self.hwnd())
+        hwnd = self.hwnd()
+        itd = surface._get_text_document(hwnd)
+        # A control in plain-text mode (what the braille system-edit setting
+        # leaves it in) takes RTF without an error and ends up empty. Switch it
+        # first, and keep the text it held in case the load fails.
+        held = richedit_text_mode.enter_rich_text_mode(hwnd)
         with pipe_rows_as_tables(str(path)) as readable:
             try:
                 itd.Open(readable, surface._TOM_OPEN_EXISTING | surface._TOM_RTF, 0)
             except Exception as exc:  # noqa: BLE001 - map COM/file errors to our type
+                if held is not None:
+                    richedit_text_mode.restore_text(hwnd, held)
                 raise surface.RichEditRtfError(f"Could not open RTF file: {exc}") from exc
 
     def _save_tom(self, path: str) -> None:
