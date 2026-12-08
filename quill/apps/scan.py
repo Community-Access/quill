@@ -551,12 +551,13 @@ class ScanWindow(
 
 
 def main():
-    # First of all: a portable copy confines every path, temp files included,
-    # to its own data folder before anything else can ask where to write.
-    scan_paths.enter_portable_mode()
     from quill.core.net import configure_ssl_trust
 
     configure_ssl_trust()
+    # Then at once: a portable copy confines every path, temp files included,
+    # to its own data folder before anything else can ask where to write.
+    # (Trust comes first by rule, test_tls_one_check; it writes nothing.)
+    scan_paths.enter_portable_mode()
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()

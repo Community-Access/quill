@@ -27,6 +27,8 @@ REQUIRED = {
     # camera shutter, scan done, errors -- played into nothing (2026-12-08).
     "quill/assets/sound_packs/ink/manifest.json": "sound cues (the Ink sound pack)",
     "quill/assets/sound_packs/ink/scan_camera_shutter.wav": "the camera shutter sound",
+    "quill/assets/sound_packs/ink/scan_camera_locked.wav": "the camera's lined-up chime",
+    "_sounddevice_data/portaudio-binaries/libportaudio64bit.dll": "the camera's guiding tone",
 }
 
 

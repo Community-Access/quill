@@ -860,7 +860,7 @@ What the licence asks of us: Keep the copyright notice and the permission notice
 python-sounddevice (with PortAudio)
 -----------------------------------
 
-What it is: Microphone capture for dictation.
+What it is: Microphone capture for dictation, and QUILL Scan's guiding tone for the camera, played as it is made.
 Version: 0.5.6
 Licence: MIT; PortAudio is MIT-style
 Copyright: Copyright (c) 2015-2025 Matthias Geier; PortAudio: Copyright (c) 1999-2011 Ross Bencina and Phil Burk

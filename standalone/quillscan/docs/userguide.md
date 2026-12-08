@@ -373,7 +373,22 @@ Your own files are never changed: Scan keeps its own copy of each page.
 
 Put the page under the camera. Scan says what it sees, only when that changes and never more than once every second and a half: "No page found." "Page found, top edge cut off." "Move the page left." "Tilted about 10 degrees." "Glare at the bottom right." "Too dark." "Hold still." "Page fully in view." The same words are in the **Guidance** box, to review at any time.
 
-When the page has been fully in view and still for about a second, Scan takes the picture by itself, plays the sound of a real camera shutter and adds the page. The shutter, like every Scan sound, follows **Scan > Scanning options > Play sound cues**. **Space** takes it at any time. Turn off **Take the picture by itself when the view is good** if you would rather always press Space. **Play a position tone** adds a short tone that rises as the page gets closer to fully in view, in ten steps from low (nothing in view) to high (fully in view); it is off until you turn it on. Like the shutter, it follows **Scan > Scanning options > Play sound cues**.
+When the page has been fully in view and still for about a second, Scan takes the picture by itself, plays the sound of a real camera shutter and adds the page. The shutter, like every Scan sound, follows **Scan > Scanning options > Play sound cues**. **Space** takes it at any time. Turn off **Take the picture by itself when the view is good** if you would rather always press Space. **Position sound** chooses a sound that helps you line up the picture without waiting for words (see "Line up by ear: the guiding tone", below).
+
+### Line up by ear: the guiding tone
+
+**Position sound** in the Camera window has three choices:
+
+- **Guiding tone (best with headphones)**, the first choice Scan makes for you. One smooth, steady tone tells you where the page or your face is, all at once:
+  - **Where it comes from** is which side it is on. It slides to the middle as you centre it. For a page, that is the side of the picture, the same as "Move the page left". For a selfie, it is your own side, the same as "Move the camera to your right".
+  - **How high it is** is up and down: higher when it is too high, lower when too low, and a middle note when it is level.
+  - **How loud it is** is distance: quiet when you are too far away, a comfortable middle loudness when the distance is right, and loud when you are too close. It is never louder than the sound volume you chose for QUILL's sounds.
+  - When everything is right, a **two-note chime** means hold still, and the shutter follows when the picture is taken.
+  - The tone steps back to a third of its loudness while Scan speaks, so the words stay clear, and falls silent when nothing is in view.
+- **Rising beeps**: a short beep every 0.6 seconds that rises in ten steps from low (nothing in view) to high (fully in view). Choose this with one ear or one speaker, since the guiding tone's left and right need two.
+- **Off**: the spoken guidance only.
+
+The guiding tone needs a sound device; if it cannot start, Scan says so and uses the rising beeps. Like the shutter and every Scan sound, the position sound follows **Scan > Scanning options > Play sound cues**.
 
 Each page is straightened from its four corners and cropped, then read like a scanned page. If Scan is not certain of a corner it leaves the page whole and says so. Keep the window open to capture page after page; **Escape** closes it.
 
@@ -385,7 +400,7 @@ The camera's pictures are looked at and dropped; only the pictures you take are 
 
 **Scan > Take a selfie with Face in View** opens the same Camera window ready for a selfie, or press **F** in the Camera window to switch between a page and Face in View. It helps you frame yourself without sight, for a selfie or before a video call.
 
-Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), plays the shutter sound, says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture and description** (Ctrl+Shift+D) can share it.
+Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Too close; move back." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), plays the shutter sound, says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture and description** (Ctrl+Shift+D) can share it.
 
 The first time, Face in View asks to download a small face-finding model: 227 KB from OpenCV, MIT licence. After that it works without the internet. To get it ahead of time, say before you go somewhere without Wi-Fi, choose **Help > Get the face model for Face in View**; it asks the same question first, and if the model is already there it says where.
 

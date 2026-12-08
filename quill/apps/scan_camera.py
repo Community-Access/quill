@@ -28,9 +28,10 @@ from threading import Event, Lock
 
 import wx
 
+from quill.apps.scan_camera_tone import GuideTonePlayer
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
-from quill.io.scanning import face_model
+from quill.io.scanning import face_model, guide_tone
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
@@ -72,6 +73,26 @@ MODES = ("A &page", "&Face in View, for a selfie")
 EVERY = 0.15
 #: Seconds between position tones.
 TONE_EVERY = 0.6
+#: The Position sound choices, as saved and as shown. The guiding tone is
+#: Jeff's design (C:/QS/sound.md, 2026-12-08): one smooth tone whose side, pitch
+#: and loudness say where the page or face is and how far away.
+SOUNDS = (
+    ("off", "Off"),
+    ("beeps", "Rising beeps"),
+    ("guide", "Guiding tone (best with headphones)"),
+)
+#: How long the guiding tone stays quieter after a spoken sentence.
+DUCK_SECONDS = 1.5
+
+
+def saved_sound(saved):
+    """The saved Position sound, reading the old Play a position tone check box too."""
+    value = saved.get("sound")
+    if value in {key for key, _label in SOUNDS}:
+        return value
+    if "tone" in saved:
+        return "beeps" if saved.get("tone") else "off"
+    return "guide"
 
 
 def camera_problem(index, access):
@@ -135,13 +156,19 @@ class CameraDialog(wx.Dialog):
             "view and still for about a second. When off, only Space or Capture takes it."
         )
         root.Add(self.auto, 0, wx.ALL, 8)
-        self.tone = wx.CheckBox(self, label="Play a position t&one")
-        self.tone.SetValue(bool(saved.get("tone", False)))
-        self.tone.SetHelpText(
-            "A short tone that rises as the page or your face gets closer to being fully "
-            "in view, between the spoken guidance."
+        root.Add(wx.StaticText(self, label="Position s&ound:"), 0, wx.LEFT | wx.RIGHT, 8)
+        self.sound = wx.Choice(self, choices=[label for _key, label in SOUNDS])
+        self.sound.SetSelection([key for key, _label in SOUNDS].index(saved_sound(saved)))
+        self.sound.SetHelpText(
+            "A sound that helps you line up the picture without waiting for words. "
+            "Guiding tone, best with headphones: one smooth tone that comes from the side "
+            "the page or your face is on and moves to the middle as you centre it, is "
+            "higher when it is too high and lower when too low, and is quiet when too far "
+            "away and loud when too close. A two-note chime means hold still. Rising "
+            "beeps: a short beep that rises as the view gets better, for one ear or one "
+            "speaker. Off: the spoken guidance only."
         )
-        root.Add(self.tone, 0, wx.ALL, 8)
+        root.Add(self.sound, 0, wx.EXPAND | wx.ALL, 8)
         root.Add(wx.StaticText(self, label="&Guidance:"), 0, wx.LEFT | wx.RIGHT, 8)
         self.guidance = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 380, 90)
@@ -172,12 +199,17 @@ class CameraDialog(wx.Dialog):
         self.fetching = None
         self.detector = None
         self.taken = 0
-        self.tone_on = self.tone.GetValue()
+        self.player = GuideTonePlayer()
+        self.locked = False
+        self.sound_mode = ""
+        self.set_sound_mode(SOUNDS[self.sound.GetSelection()][0], quiet=True)
         self.face = face
         self.capture_button.Bind(wx.EVT_BUTTON, lambda _e: self.capture())
         self.camera.Bind(wx.EVT_CHOICE, lambda _e: self.restart())
         self.mode.Bind(wx.EVT_RADIOBOX, lambda _e: self.mode_changed())
-        self.tone.Bind(wx.EVT_CHECKBOX, lambda _e: setattr(self, "tone_on", self.tone.GetValue()))
+        self.sound.Bind(
+            wx.EVT_CHOICE, lambda _e: self.set_sound_mode(SOUNDS[self.sound.GetSelection()][0])
+        )
         self.Bind(wx.EVT_CHAR_HOOK, self.on_key)
         self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
         self.camera.SetFocus()
@@ -196,12 +228,28 @@ class CameraDialog(wx.Dialog):
         data = {
             "camera": self.camera.GetSelection(),
             "auto": self.auto.GetValue(),
-            "tone": self.tone.GetValue(),
+            "sound": SOUNDS[self.sound.GetSelection()][0],
         }
         try:
             write_json_atomic(self.settings, data)
         except OSError:
             pass
+
+    # -- the position sound ------------------------------------------------------------
+
+    def set_sound_mode(self, mode, quiet=False):
+        """Switch the position sound; the guiding tone falls back to beeps if it cannot play."""
+        if mode == "guide" and not self.player.start():
+            mode = "beeps"
+            self.sound.SetSelection([key for key, _label in SOUNDS].index("beeps"))
+            if not quiet:
+                self.show(
+                    "The guiding tone could not start on this computer, so Scan uses rising beeps."
+                )
+        if mode != "guide":
+            self.player.stop()
+        self.sound_mode = mode
+        self.locked = False
 
     # -- keys ------------------------------------------------------------------------
 
@@ -290,7 +338,11 @@ class CameraDialog(wx.Dialog):
                 with self.lock:
                     self.latest, self.view = frame, view
                 wx.CallAfter(self.seen, view, sentence, now, stop)
-                if self.tone_on and now - last_tone >= TONE_EVERY:
+                if self.sound_mode == "guide":
+                    # Every Scan sound follows Play sound cues; the tone too.
+                    hear = getattr(getattr(self.scan, "options", None), "sound_cues", True)
+                    self.player.aim(guide_tone.target_for(view) if hear else None)
+                elif self.sound_mode == "beeps" and now - last_tone >= TONE_EVERY:
                     last_tone = now
                     self.play_tone(cf.closeness(view))
                 stop.wait(EVERY)
@@ -320,7 +372,11 @@ class CameraDialog(wx.Dialog):
             self.guidance.SetValue(sentence)
         spoken = self.speaker.next(sentence, now)
         if spoken:
+            self.player.duck(DUCK_SECONDS)
             self.scan.say(spoken)
+        if view.good and not self.locked and self.sound_mode != "off":
+            self.scan.cue(SoundEvent.SCAN_CAMERA_LOCKED)
+        self.locked = bool(view.good)
         if self.steady.update(view.good, cf.where_of(view), now) and self.auto.GetValue():
             self.steady.reset()
             self.capture()
@@ -336,6 +392,7 @@ class CameraDialog(wx.Dialog):
             self.show("The camera has not shown a picture yet.")
             return
         self.steady.reset()
+        self.player.aim(None)  # the tone fades under the shutter
         try:
             if self.face:
                 self.take_selfie(frame)
@@ -371,6 +428,7 @@ class CameraDialog(wx.Dialog):
     def finish(self):
         """Stop the camera and keep the choices. Safe to call twice."""
         self.stop_camera()
+        self.player.stop()
         if self.fetching is not None:
             self.fetching.shutdown(wait=False, cancel_futures=True)
             self.fetching = None

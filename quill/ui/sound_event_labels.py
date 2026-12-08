@@ -184,7 +184,11 @@ EVENT_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "QUILL Scan camera",
-        ("scan_camera_shutter", *(f"scan_camera_position_{n}" for n in range(10))),
+        (
+            "scan_camera_shutter",
+            "scan_camera_locked",
+            *(f"scan_camera_position_{n}" for n in range(10)),
+        ),
     ),
     (
         "Copy tray slots",
@@ -329,6 +333,7 @@ LABELS: dict[str, str] = {
     "beacon_captured": "Item captured",
     "beacon_sync_complete": "Sync finished",
     "scan_camera_shutter": "Camera picture taken",
+    "scan_camera_locked": "Camera lined up, hold still",
     "progress_tick": "Working (indeterminate)",
 }
 

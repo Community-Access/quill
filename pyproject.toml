@@ -257,6 +257,9 @@ ocr = [
     # The QR code in Scan's Receive from phone window, so a phone camera can open
     # the address instead of typing it. Pure Python, BSD-3-Clause, no service.
     "segno==1.6.6",
+    # The camera's guiding tone, streamed as it is made (quill/apps/scan_camera_tone.py):
+    # Windows' clip player cannot glide one sound into the next. MIT, with PortAudio.
+    "sounddevice==0.5.6",
     "onnxruntime==1.32.0; sys_platform == 'win32'",
     "opencv-python-headless==5.1.0.95; sys_platform == 'win32'",
     "openvino==2026.3.0; sys_platform == 'win32'",

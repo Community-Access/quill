@@ -44,6 +44,10 @@ TILT = 6
 OFF_CENTRE = 0.15
 #: A face narrower than this share of the frame is small.
 SMALL_FACE = 0.18
+#: A face wider than this share of the frame is too close for a selfie: it
+#: fills the picture and its edges are lost (2026-12-08, with the guiding tone,
+#: which says "too close" by loudness and needed the words to match).
+LARGE_FACE = 0.55
 
 
 def downscale(frame: np.ndarray) -> np.ndarray:
@@ -228,7 +232,7 @@ class FaceView:
         return (
             self.count == 1
             and not self.cut
-            and self.size >= SMALL_FACE
+            and SMALL_FACE <= self.size <= LARGE_FACE
             and centred
             and not self.dark
             and self.sharp
@@ -276,6 +280,8 @@ def face_guidance(view: FaceView) -> str:
         return f"Face is cut off at the {view.cut[0]}."
     if view.size < SMALL_FACE:
         return "Face is small; move closer."
+    if view.size > LARGE_FACE:
+        return "Too close; move back."
     if view.x < 0.5 - OFF_CENTRE:
         return f"Face near the left of the picture. Move the camera {_CAMERA_MOVE['left']}."
     if view.x > 0.5 + OFF_CENTRE:

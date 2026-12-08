@@ -34,6 +34,13 @@ def stage(output: Path) -> None:
             "truststore",
             "comtypes",
             "websockets",
+            # Bundled as well, and missing from this list until 2026-12-08:
+            # segno (the phone QR code), sounddevice (the guiding tone), and
+            # numpy and cffi, which OCR, the camera and Prism load.
+            "segno",
+            "sounddevice",
+            "numpy",
+            "cffi",
         } and not (key.startswith("winrt-")):
             continue
         links = []

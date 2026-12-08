@@ -903,7 +903,7 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 
 ### python-sounddevice (with PortAudio)
 
-- **What it is:** Microphone capture for dictation.
+- **What it is:** Microphone capture for dictation, and QUILL Scan's guiding tone for the camera, played as it is made.
 - **Included in:** Every product in the family.
 - **Version:** 0.5.6
 - **Licence:** MIT; PortAudio is MIT-style

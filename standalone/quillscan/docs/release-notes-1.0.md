@@ -27,7 +27,7 @@ Nine menus keep it tidy: **File, Edit, View, Scan, Page, Read, Batch, AI and Hel
 - **Books:** press **F8** for each page, or turn on **Book mode** and use F5. Scan tells you when the page is stored and it is safe to turn.
 - **Feeders:** capture a stack from a document feeder, one side or both.
 - **Pictures you already have:** paste a picture or screenshot, drop files on the window, or add HEIC, BMP, TIFF, WebP and PDFs from the **Batch** menu, and let Scan read them while you carry on reading.
-- **A camera:** **Capture from camera** (Ctrl+Shift+C) talks you into position and takes the picture by itself when the whole page is in view and still. **Face in View** does the same for a selfie.
+- **A camera:** **Capture from camera** (Ctrl+Shift+C) talks you into position and takes the picture by itself when the whole page is in view and still. **Face in View** does the same for a selfie. With headphones, the **guiding tone** lets you line up by ear: one smooth tone comes from the side the page or your face is on, rises and falls with up and down, and grows louder as you come closer, until a chime says hold still.
 - **Your phone:** point **Batch > Phone folder** at your synced camera roll, or use **Receive from phone over Wi-Fi** to send photos from the phone's browser; point the phone's camera at the QR code and there is nothing to type. No app and no account.
 - **Scan notices things:** it turns sideways and upside-down pages, skips blank ones (with undo), says when a page repeats the one before it, and says when the paper is cut off or tilted, and which way to move it.
 - **Tidy up:** move, insert, replace, rescan and remove pages, with undo for every step.

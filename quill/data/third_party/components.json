@@ -1654,7 +1654,7 @@
       "license_label": "MIT; PortAudio is MIT-style",
       "copyright": "Copyright (c) 2015-2025 Matthias Geier; PortAudio: Copyright (c) 1999-2011 Ross Bencina and Phil Burk",
       "homepage": "https://python-sounddevice.readthedocs.io/",
-      "what": "Microphone capture for dictation.",
+      "what": "Microphone capture for dictation, and QUILL Scan's guiding tone for the camera, played as it is made.",
       "products": [
         "all"
       ],

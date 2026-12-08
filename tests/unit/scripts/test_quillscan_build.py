@@ -46,6 +46,8 @@ def test_a_folder_without_speech_or_scanning_fails_the_check(tmp_path):
         "_cffi_backend.cp314-win_amd64.pyd",
         "quill/assets/sound_packs/ink/manifest.json",
         "quill/assets/sound_packs/ink/scan_camera_shutter.wav",
+        "quill/assets/sound_packs/ink/scan_camera_locked.wav",
+        "_sounddevice_data/portaudio-binaries/libportaudio64bit.dll",
     )
     for relative in present:
         (internal / relative).parent.mkdir(parents=True, exist_ok=True)

@@ -43,9 +43,32 @@ class Scan(wx.Frame):
         return True
 
 
+class FakePlayer:
+    """Stands in for the sound device: records what the tone was asked to do."""
+
+    works = True
+
+    def __init__(self):
+        self.aims, self.ducks, self.playing = [], [], False
+
+    def start(self):
+        self.playing = self.works
+        return self.works
+
+    def stop(self):
+        self.playing = False
+
+    def aim(self, target):
+        self.aims.append(target)
+
+    def duck(self, seconds):
+        self.ducks.append(seconds)
+
+
 @pytest.fixture
 def window(wx_session_app, tmp_path, monkeypatch):
     monkeypatch.setattr(scan_camera.CameraDialog, "watch", lambda *a: None)
+    monkeypatch.setattr(scan_camera, "GuideTonePlayer", FakePlayer)
     monkeypatch.setattr(scan_camera, "gettempdir", lambda: str(tmp_path))
     scan = Scan(tmp_path)
     dialog = scan_camera.CameraDialog(scan)
@@ -136,3 +159,76 @@ def test_a_picture_taken_plays_the_camera_shutter(window):
 def test_the_position_tone_is_a_scan_sound_one_step_per_tenth(window, closeness, step):
     window.play_tone(closeness)
     assert window.scan.cues == [f"scan_camera_position_{step}"]
+
+
+# -- the guiding tone (C:/QS/sound.md, 2026-12-08) --------------------------------------
+
+
+def test_the_guiding_tone_is_the_position_sound_unless_another_was_chosen(window):
+    assert window.sound_mode == "guide"
+    assert window.player.playing
+    assert window.sound.GetStringSelection() == "Guiding tone (best with headphones)"
+
+
+@pytest.mark.parametrize(
+    ("saved", "mode"),
+    [
+        ({}, "guide"),
+        ({"tone": True}, "beeps"),  # the old Play a position tone check box, on
+        ({"tone": False}, "off"),
+        ({"sound": "off", "tone": True}, "off"),
+        ({"sound": "nonsense"}, "guide"),
+    ],
+)
+def test_the_saved_choice_and_the_old_check_box_are_both_read(saved, mode):
+    assert scan_camera.saved_sound(saved) == mode
+
+
+def test_the_choice_is_saved_by_name(window):
+    window.sound.SetSelection(1)
+    window.set_sound_mode("beeps")
+    window.save_settings()
+    import json
+
+    assert json.loads(window.settings.read_text(encoding="utf-8"))["sound"] == "beeps"
+    assert not window.player.playing
+
+
+def test_with_no_sound_device_the_guiding_tone_falls_back_to_beeps_and_says_so(window, monkeypatch):
+    window.set_sound_mode("off")
+    monkeypatch.setattr(FakePlayer, "works", False)
+    window.set_sound_mode("guide")
+    assert window.sound_mode == "beeps"
+    assert window.sound.GetStringSelection() == "Rising beeps"
+    assert window.scan.said[-1].startswith("The guiding tone could not start")
+
+
+def test_the_chime_plays_once_when_the_view_lines_up(window):
+    stop = window.stop
+    good = cf.PageView(True, corners=((0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)))
+    window.auto.SetValue(False)
+    window.seen(cf.PageView(True, cut=("left",)), "Page found, left edge cut off.", 0.0, stop)
+    window.seen(good, "Page fully in view.", 2.0, stop)
+    window.seen(good, "Page fully in view.", 2.2, stop)
+    assert window.scan.cues.count(scan_camera.SoundEvent.SCAN_CAMERA_LOCKED) == 1
+
+
+def test_no_chime_when_the_position_sound_is_off(window):
+    window.set_sound_mode("off")
+    good = cf.PageView(True, corners=((0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)))
+    window.auto.SetValue(False)
+    window.seen(good, "Page fully in view.", 0.0, window.stop)
+    assert scan_camera.SoundEvent.SCAN_CAMERA_LOCKED not in window.scan.cues
+
+
+def test_the_tone_steps_back_while_guidance_is_spoken(window):
+    window.seen(cf.PageView(), "No page found.", 0.0, window.stop)
+    assert window.player.ducks == [scan_camera.DUCK_SECONDS]
+
+
+def test_the_tone_fades_when_the_picture_is_taken(window):
+    frame = page_frame()
+    with window.lock:
+        window.latest, window.view = frame, cf.look_at_page(frame)
+    window.capture()
+    assert window.player.aims[-1] is None

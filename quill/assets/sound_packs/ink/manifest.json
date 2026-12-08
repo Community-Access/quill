@@ -17,6 +17,7 @@
     "beacon_captured": "beacon_captured.wav",
     "beacon_sync_complete": "beacon_sync_complete.wav",
     "scan_camera_shutter": "scan_camera_shutter.wav",
+    "scan_camera_locked": "scan_camera_locked.wav",
     "scan_camera_position_0": "scan_camera_position_0.wav",
     "scan_camera_position_1": "scan_camera_position_1.wav",
     "scan_camera_position_2": "scan_camera_position_2.wav",

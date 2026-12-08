@@ -1198,6 +1198,21 @@ def generate_camera_position() -> None:
         )
 
 
+def generate_camera_locked() -> None:
+    """QUILL Scan's guiding tone has lined up: scan_camera_locked.
+
+    Two soft notes a rising fifth apart (660 then 990 Hz, 140 ms each, quick
+    attack, gentle decay): "hold still". Heard in the 2026-12-08 listening demo
+    (C:/QS/sound-demo, file 05) and approved there, before the shutter.
+    """
+
+    def note(freq: float) -> list[float]:
+        n = ms(140)
+        return [sine_at(freq, i) * exp_decay(i, 55) * edge(i, n, ramp_ms=5) for i in range(n)]
+
+    write_wav("scan_camera_locked.wav", _concat(note(660), _silence(20), note(990)), vol=0.45)
+
+
 if __name__ == "__main__":
     import sys
 
@@ -1215,5 +1230,7 @@ if __name__ == "__main__":
         generate_find_streams_cues()
     elif "--camera-position" in sys.argv:
         generate_camera_position()
+    elif "--camera-locked" in sys.argv:
+        generate_camera_locked()
     else:
         generate_all()

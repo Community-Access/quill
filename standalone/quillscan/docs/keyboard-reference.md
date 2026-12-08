@@ -171,6 +171,7 @@ Alt+F then **Save all pages and text** exports every image and text version as o
 | --- | --- |
 | Space | Take the picture now. |
 | F | Switch between a page and Face in View. |
+| Alt+O | Move to Position sound: Off, Rising beeps or Guiding tone. |
 | Escape | Close the camera and go back to Scan. |
 
 ## Receive from phone window

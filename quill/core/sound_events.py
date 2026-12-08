@@ -202,6 +202,8 @@ class SoundEvent(StrEnum):
     SCAN_CAMERA_POSITION_7 = "scan_camera_position_7"
     SCAN_CAMERA_POSITION_8 = "scan_camera_position_8"
     SCAN_CAMERA_POSITION_9 = "scan_camera_position_9"
+    #: The guiding tone has lined up: hold still (then the shutter).
+    SCAN_CAMERA_LOCKED = "scan_camera_locked"
 
     # Connectivity
     SSH_CONNECTED = "ssh_connected"
