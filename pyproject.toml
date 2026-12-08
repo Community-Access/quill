@@ -801,6 +801,8 @@ module = [
     "pdfplumber",
     "comtypes",
     "comtypes.client",
+    # OpenCV comes with the ocr extra (camera and Face in View), not .[dev].
+    "cv2",
     # Pydantic is installed with the optional Copilot SDK, not the dev extra.
     "pydantic",
     "pydantic.*",

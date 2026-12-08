@@ -86,7 +86,7 @@ def _share(ink: Image.Image, box: tuple[int, int, int, int]) -> float:
     if not pixels:
         return 0.0
     histogram = region.histogram()
-    return histogram[255] / pixels
+    return float(histogram[255]) / pixels
 
 
 def fingerprint(image: Image.Image) -> int:
