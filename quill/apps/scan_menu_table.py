@@ -45,6 +45,18 @@ TOGGLE_SPEECH = {
         "When a page reads poorly, Scan will try a second model and keep the better reading.",
         "Scan will read each page with your chosen model only.",
     ),
+    "auto_turn": (
+        "Scan will turn pages that read better another way up.",
+        "Scan will read pages the way they were scanned.",
+    ),
+    "placement_warnings": (
+        "Scan will say when the paper looks cut off or tilted.",
+        "Scan will not comment on placement.",
+    ),
+    "skip_blank": (
+        "Blank pages will be skipped. Undo last arrangement brings one back.",
+        "Blank pages will be kept and flagged.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -144,6 +156,22 @@ class ScanMenus:
                     row("preset_run", "Scan with saved &preset..."),
                     ("cancel", "S&top\tEsc", self.cancel),
                     None,
+                    Sub(
+                        "Scanning &options",
+                        [
+                            Toggle(
+                                "turn_toggle",
+                                "&Turn pages that are sideways or upside down",
+                                "auto_turn",
+                            ),
+                            Toggle(
+                                "place_toggle",
+                                "Say when the paper looks badly &placed",
+                                "placement_warnings",
+                            ),
+                            Toggle("blank_toggle", "Skip &blank pages", "skip_blank"),
+                        ],
+                    ),
                     Sub(
                         "S&canners",
                         [

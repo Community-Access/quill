@@ -12,6 +12,7 @@ returns an ``OcrResult`` or raises, which is how the tests drive it.
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from functools import partial
 from time import monotonic
 
 from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrResult
@@ -139,3 +140,43 @@ def outcome_sentence(outcome: ReadOutcome) -> str:
     if count:
         parts.append(f"{count} line{'s' if count != 1 else ''} worth checking.")
     return " ".join(parts)
+
+
+#: Quarter turns to try, most likely first: upside down, then each side.
+TURNS_TO_TRY = (2, 1, 3)
+#: How much more sure a turned reading must be before Scan turns the page.
+TURN_MARGIN = 10.0
+TURN_WORDS = {1: "a quarter turn right", 2: "upside down", 3: "a quarter turn left"}
+
+
+def _turned(read_turned: Callable[[int], OcrResult], turns: int, _model: str) -> OcrResult:
+    return read_turned(turns)
+
+
+def find_upright(
+    read_turned: Callable[[int], OcrResult],
+    model_id: str,
+    kept: ScanRecognition,
+    *,
+    cancelled: Callable[[], bool] = lambda: False,
+) -> tuple[int, ScanRecognition] | None:
+    """When *kept* reads poorly or finds nothing, try the page turned.
+
+    Returns the quarter turns and the reading that are clearly better, or None
+    to leave the page as it is. Only a sure reading wins: a page turned the
+    wrong way reads as nonsense, and nonsense is never confident.
+    """
+    if kept.text.strip() and not reads_poorly(kept):
+        return None
+    for turns in TURNS_TO_TRY:
+        if cancelled():
+            raise OcrCancelledError("OCR recognition stopped.")
+        attempt = _attempt(partial(_turned, read_turned, turns), model_id)
+        sure = attempt.text.strip() and not reads_poorly(attempt)
+        if sure and score(attempt) >= score(kept) + TURN_MARGIN:
+            return turns, attempt
+    return None
+
+
+def turned_sentence(turns: int) -> str:
+    return f"The page was {TURN_WORDS[turns]}, so Scan turned it." if turns in TURN_WORDS else ""

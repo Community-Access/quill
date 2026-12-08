@@ -322,6 +322,37 @@ image export command even if recognition fails or finds no text. An
 empty editor can indicate a blank sheet, an upside-down original or an
 unavailable recognition language. F9 distinguishes these outcomes where
 the engine supplies enough information.</p>
+<h2 id="what-scan-notices-about-a-page">What Scan notices about a
+page</h2>
+<p>Before reading a page, Scan looks at the picture, and afterwards it
+says anything worth knowing in the same sentence as “ready to read”. It
+never changes the original image: anything it does is to the working
+copy, and the page’s notes keep a record.</p>
+<ul>
+<li><strong>Upside-down and sideways pages are turned.</strong> When a
+page reads poorly or not at all, Scan tries it upside down and turned a
+quarter each way, and keeps a turn only when the text then reads
+clearly. It says “The page was upside down, so Scan turned it.”
+<strong>Page &gt; Rotate &gt; Undo rotation</strong> turns it back.</li>
+<li><strong>Blank pages are skipped.</strong> A sheet with almost no
+ink, such as the blank back of a page from the feeder, is not read. Scan
+says “Page 4 looks blank, so Scan skipped it.” and <strong>Page &gt;
+Arrange &gt; Undo last arrangement</strong> brings it back. With
+skipping turned off, a blank page stays in the document and is only
+flagged.</li>
+<li><strong>The same sheet twice is noticed.</strong> If a page looks
+the same as the one before it, Scan says so, and you can remove it with
+<strong>Page &gt; Arrange &gt; Remove this page</strong>.</li>
+<li><strong>Badly placed paper is mentioned.</strong> When text runs off
+an edge, Scan says which, and which way to move the paper: “The right
+edge looks cut off. Move the paper left and scan again.” A crooked page
+gets “The page is tilted about 5 degrees clockwise.”</li>
+</ul>
+<p>Each of these can be turned off in <strong>Scan &gt; Scanning
+options</strong>: <strong>Turn pages that are sideways or upside
+down</strong>, <strong>Say when the paper looks badly placed</strong>
+and <strong>Skip blank pages</strong>. All three are on by default, and
+Scan remembers your choices.</p>
 <h2 id="when-a-command-cannot-run-yet">When a command cannot run
 yet</h2>
 <p>Scan’s menus never grey out a command to tell you it cannot run.

@@ -27,6 +27,17 @@ Flatbed scans are grayscale at 300 DPI.
 
 To keep a page as a picture only, press **Shift+F5**, which scans one page without reading it. If you scan many pages that way, turn off **Scan > Read pages after scanning**: then F5 keeps pictures only, and Shift+F5 scans and reads one page. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
 
+## What Scan notices about a page
+
+Before reading a page, Scan looks at the picture, and afterwards it says anything worth knowing in the same sentence as "ready to read". It never changes the original image: anything it does is to the working copy, and the page's notes keep a record.
+
+- **Upside-down and sideways pages are turned.** When a page reads poorly or not at all, Scan tries it upside down and turned a quarter each way, and keeps a turn only when the text then reads clearly. It says "The page was upside down, so Scan turned it." **Page > Rotate > Undo rotation** turns it back.
+- **Blank pages are skipped.** A sheet with almost no ink, such as the blank back of a page from the feeder, is not read. Scan says "Page 4 looks blank, so Scan skipped it." and **Page > Arrange > Undo last arrangement** brings it back. With skipping turned off, a blank page stays in the document and is only flagged.
+- **The same sheet twice is noticed.** If a page looks the same as the one before it, Scan says so, and you can remove it with **Page > Arrange > Remove this page**.
+- **Badly placed paper is mentioned.** When text runs off an edge, Scan says which, and which way to move the paper: "The right edge looks cut off. Move the paper left and scan again." A crooked page gets "The page is tilted about 5 degrees clockwise."
+
+Each of these can be turned off in **Scan > Scanning options**: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
+
 ## When a command cannot run yet
 
 Scan's menus never grey out a command to tell you it cannot run. Every command

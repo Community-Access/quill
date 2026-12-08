@@ -47,13 +47,14 @@ class Window(scan_reading.ScanReading):
         self.current = self.pages[0]
         self.ocr = Preferences(engine=RAPIDOCR_V6_ID)
         self.ocr_path = tmp_path / "ocr.json"
-        self.options, self.editor = options or ScanOptions(), Editor()
+        self.options = options or ScanOptions(auto_turn=False)
+        self.editor = Editor()
         self.busy, self.ocr_cancel, self.unsaved = False, None, False
         self.worker = inline
 
     def read_working_page(self, record, turns, prefs, stop):
-        self.asked.append(prefs.engine)
-        return self.table[prefs.engine]
+        self.asked.append(prefs.engine if not turns else (prefs.engine, turns))
+        return self.table[prefs.engine if not turns else (prefs.engine, turns)]
 
     def finish(self, message):
         self.busy = False
@@ -94,7 +95,7 @@ def test_read_this_page_again_uses_only_the_chosen_model(tmp_path, ready):
 
 def test_with_the_toggle_off_one_model_reads(tmp_path, ready):
     table = {RAPIDOCR_V6_ID: ocr("Dcar", 40)}
-    window = Window(tmp_path, table, ScanOptions(second_model=False))
+    window = Window(tmp_path, table, ScanOptions(second_model=False, auto_turn=False))
     window.recognize_page(window.current)
     assert window.asked == [RAPIDOCR_V6_ID]
     assert window.said[-1] == "Page 1 ready to read. 1 line worth checking."
@@ -125,3 +126,66 @@ def test_the_settings_dialog_says_where_each_model_is(monkeypatch):
     assert locate(stand, MODEL_BY_ID[WINDOWS_ID]) == "Found: built into Windows."
     assert locate(stand, MODEL_BY_ID[RAPIDOCR_V6_ID]) == "Found: included with QUILL Scan."
     assert locate(stand, MODEL_BY_ID[TESSERACT_ID]) == "Found: T"
+
+
+def drawn(tmp_path, name, lines=True):
+    from PIL import Image, ImageDraw
+
+    image = Image.new("L", (850, 1100), 255)
+    if lines:
+        draw = ImageDraw.Draw(image)
+        for y in range(150, 950, 40):
+            draw.rectangle((120, y, 730, y + 14), fill=0)
+    path = tmp_path / name
+    image.save(path)
+    return path
+
+
+def test_an_upside_down_page_is_turned_and_said(tmp_path, ready):
+    table = {
+        RAPIDOCR_V6_ID: ocr("uaq ʇxǝʇ", 20),
+        TESSERACT_ID: ocr("still nonsense", 25),
+        (TESSERACT_ID, 2): ocr("Dear reader", 95),
+    }
+    window = Window(tmp_path, table, ScanOptions())
+    window.recognize_page(window.current)
+    assert window.current.turns == 2 and window.current.history == (0,)
+    assert window.current.corrected == "Dear reader"
+    assert "The page was upside down, so Scan turned it." in window.said[-1]
+    assert window.current.notes == ("The page was upside down, so Scan turned it.",)
+
+
+def test_a_blank_sheet_is_not_read_and_is_skipped_with_undo(tmp_path, ready):
+    window = Window(tmp_path, {})
+    window.pages = [
+        ScanPage(drawn(tmp_path, "one.png")),
+        ScanPage(drawn(tmp_path, "two.png", False)),
+    ]
+    removed, remembered = [], []
+    window.remove_record = lambda page: (removed.append(page), window.pages.remove(page))
+    window.remember = remembered.append
+    window.redraw_pages = lambda page: None
+    blank = window.pages[1]
+    window.recognize_page(blank)
+    assert window.asked == []
+    assert removed == [blank] and len(remembered) == 1
+    assert window.said[-1].startswith("Page 2 looks blank, so Scan skipped it.")
+    remembered[0]()
+    assert window.pages[1] is blank
+
+
+def test_a_blank_sheet_is_only_flagged_when_skipping_is_off(tmp_path, ready):
+    window = Window(tmp_path, {}, ScanOptions(skip_blank=False))
+    window.pages = [ScanPage(drawn(tmp_path, "blank.png", False))]
+    window.recognize_page(window.pages[0])
+    assert window.said[-1] == "Page 1 looks blank, so it was not read."
+    assert window.pages[0].notes == ("Blank page.",)
+
+
+def test_the_same_sheet_twice_is_noticed(tmp_path, ready):
+    table = {RAPIDOCR_V6_ID: ocr("Dear reader", 95)}
+    window = Window(tmp_path, table)
+    window.pages = [ScanPage(drawn(tmp_path, "a.png")), ScanPage(drawn(tmp_path, "b.png"))]
+    window.recognize_page(window.pages[0])
+    window.recognize_page(window.pages[1])
+    assert window.said[-1] == "Page 2 ready to read. It looks the same as page 1."

@@ -45,6 +45,9 @@ class ScanPage:
     summary: str = ""
     description: str = ""
     notes: tuple[str, ...] = ()
+    # The picture's fingerprint when it was scanned (page_quality), for noticing
+    # the same sheet twice in a row. Not saved: it only compares neighbours.
+    fingerprint: int = 0
 
     def label(self, number: int) -> str:
         return f"Page {number}, sensitive {self.side}" if self.side else f"Page {number}"
