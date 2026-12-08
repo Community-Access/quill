@@ -12,7 +12,7 @@ from time import perf_counter
 
 from quill.io.ocr import OcrCancelledError, OcrResult
 from quill.io.scanning.attempts import MAX_ATTEMPTS, ScanRecognition
-from quill.io.scanning.models import model
+from quill.io.scanning.models import engine_label, model
 
 __all__ = [
     "compare_page",
@@ -92,7 +92,7 @@ def difference_sentence(results: Sequence[ScanRecognition]) -> str:
     if len({item.text.strip() for item in successful}) == 1:
         return f"All {len(successful)} OCR results agree on every line."
     return (
-        f"The OCR models disagree. {successful[0].engine} is the baseline; "
+        f"The OCR models disagree. {engine_label(successful[0].engine)} is the baseline; "
         "each other result lists its differences from it."
     )
 
@@ -102,7 +102,7 @@ def comparison_report(results: Sequence[ScanRecognition], *, page_number: int = 
     chunks = [heading, difference_sentence(results), ""]
     baseline = next((item for item in results if not item.error), None)
     for item in results:
-        bits = [item.engine or item.model_id]
+        bits = [engine_label(item.engine or item.model_id)]
         if item.elapsed_ms:
             bits.append(f"{item.elapsed_ms} milliseconds")
         confidence = item.average_confidence
@@ -119,7 +119,10 @@ def comparison_report(results: Sequence[ScanRecognition], *, page_number: int = 
                 chunks.extend([
                     "",
                     readable_unified_diff(
-                        baseline.text, item.text, from_name=baseline.engine, to_name=item.engine
+                        baseline.text,
+                        item.text,
+                        from_name=engine_label(baseline.engine),
+                        to_name=engine_label(item.engine),
                     ),
                 ])
         chunks.append("")
