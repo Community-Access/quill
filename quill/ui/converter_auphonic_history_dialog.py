@@ -81,7 +81,7 @@ class AuphonicHistoryDialog(wx.Dialog):
         root.Add(wx.StaticText(self, label="D&etails:"), 0, wx.LEFT | wx.TOP, 8)
         self._details = wx.TextCtrl(
             self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 600, 140),
         )
         set_accessible_name(self._details, "Details")
@@ -290,7 +290,7 @@ class AuphonicAccountDialog(wx.Dialog):
         root.Add(wx.StaticText(self, label="Account &details:"), 0, wx.ALL, 8)
         self._details = wx.TextCtrl(
             self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 520, 150),
         )
         set_accessible_name(self._details, "Account details")

@@ -761,7 +761,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
 
         details_label = wx.StaticText(right, label="D&etails")
         right_sizer.Add(details_label, 0, wx.LEFT | wx.RIGHT, 8)
-        self.details = wx.TextCtrl(right, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.details = wx.TextCtrl(right, style=wx.TE_MULTILINE | wx.TE_READONLY)
         _name(self.details, "Details for the selected bookmark")
         self.details.SetHelpText(
             "Everything stored about the selected bookmark, as read-only "

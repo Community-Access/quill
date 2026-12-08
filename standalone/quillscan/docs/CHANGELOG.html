@@ -251,14 +251,17 @@ out, on your own computer.</p>
 <li>A native workspace with flatbed selection, explicit refresh,
 cancellable acquisition and separate local OCR feedback.</li>
 <li><strong>Scan says how many scanners it found</strong>, at startup
-and each time you press F4: “1 flatbed scanner found and selected: (its
-name). Press F5 to scan.”, “3 flatbed scanners found. Choose one in
-Flatbed scanner, then press F5.”, or that none was found and what to
-check.</li>
-<li><strong>A lone scanner is selected for you.</strong> With one
-flatbed there is nothing to choose between, so F5 works as soon as the
-search ends. With several, your default scanner is selected and named
-after the count; if it is missing, Scan says so.</li>
+and each time you press F4: “1 flatbed scanner found and set as your
+default: (its name). Press F5 to scan.”, “3 flatbed scanners found.
+Choose one in Flatbed scanner, then press F5.”, or that none was found
+and what to check.</li>
+<li><strong>A lone scanner is selected for you and becomes your
+default.</strong> With one flatbed there is nothing to choose between,
+so F5 works as soon as the search ends, and Scan says “1 flatbed scanner
+found and set as your default”. It stays the one selected if a second
+scanner appears later. A default you already saved is never replaced
+this way. With several, your default scanner is selected and named after
+the count; if it is missing, Scan says so.</li>
 <li><strong>A search that fails says so and is logged.</strong> Scan
 says it could not look for scanners and what to check, and writes the
 reason to <code>quill.log</code> in the <code>QUILL Scan\logs</code>

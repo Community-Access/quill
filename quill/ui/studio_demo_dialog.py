@@ -482,7 +482,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         outer.Add(wx.StaticText(panel, label="Check result"), 0, wx.LEFT, 10)
         self.summary = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(panel, -1, 160),
         )
         set_accessible_name(self.summary, "Check result")

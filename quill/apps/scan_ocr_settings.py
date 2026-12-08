@@ -74,7 +74,9 @@ class ScanPreferencesDialog(wx.Dialog):
         root.Add(self.models, 1, wx.EXPAND | wx.ALL, _PAD)
 
         details_label = wx.StaticText(self, label="Model de&tails:")
-        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        # A plain EDIT control, not RichEdit: JAWS reads and brailles it by line
+        # (the Weather 3.0.1 lesson). No app but the two editors needs RichEdit.
+        self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         set_spoken_name(self.details, "OCR model details")
         self.details.SetHelpText(
             "What the model does, recommendation, languages, speed and accuracy cautions, "

@@ -29,7 +29,7 @@ def test_the_message_counts_the_scanners_and_names_a_lone_one():
 
 
 @pytest.fixture
-def searching(wx_session_app, monkeypatch):
+def searching(wx_session_app, monkeypatch, tmp_path):
     """A window with the real scanner list and the real ``refresh``; nothing else."""
 
     class Bare(scan.ScanWindow):
@@ -37,6 +37,7 @@ def searching(wx_session_app, monkeypatch):
             wx.Frame.__init__(self, None)
             self.scanners = wx.Choice(self)
             self.devices, self.preferred, self.busy = [], None, False
+            self.settings_path = tmp_path / "scan-default.json"
             self.said = []
 
         def say(self, message):
@@ -70,11 +71,31 @@ def searching(wx_session_app, monkeypatch):
         made.Destroy()
 
 
-def test_one_scanner_is_selected_without_being_chosen(searching):
+def test_one_scanner_is_selected_and_saved_as_the_default(searching):
+    from quill.io.scanning.preferences import read_default
+
+    said = searching.search([HP])
+    assert said == (
+        "1 flatbed scanner found and set as your default: HP OfficeJet. Press F5 to scan."
+    )
+    assert searching.scanners.GetSelection() == 0
+    assert searching.preferred == HP[1:]
+    assert read_default(searching.settings_path) == HP[1:]
+    assert not searching.busy
+    # A second scanner appearing later does not unseat it.
+    said = searching.search([EPSON, HP])
+    assert said == "2 flatbed scanners found. Default scanner selected: HP OfficeJet."
+    assert searching.scanners.GetSelection() == 1
+
+
+def test_a_default_that_cannot_be_saved_still_selects_the_scanner(searching, monkeypatch):
+    def refuse(*_args):
+        raise OSError("read-only")
+
+    monkeypatch.setattr(scan, "save_default", refuse)
     said = searching.search([HP])
     assert said == "1 flatbed scanner found and selected: HP OfficeJet. Press F5 to scan."
-    assert searching.scanners.GetSelection() == 0
-    assert not searching.busy
+    assert searching.scanners.GetSelection() == 0 and searching.preferred is None
 
 
 def test_several_scanners_are_counted_and_none_is_picked_for_you(searching):
@@ -96,6 +117,9 @@ def test_a_missing_default_is_said_and_the_lone_scanner_is_still_selected(search
     assert said.startswith("1 flatbed scanner found and selected: HP OfficeJet.")
     assert said.endswith("Your default scanner was not found.")
     assert searching.scanners.GetSelection() == 0
+    # The saved default is kept: that scanner may only be switched off today.
+    assert searching.preferred == ("gone", "flatbed")
+    assert not searching.settings_path.exists()
 
 
 def test_a_second_search_keeps_the_scanner_already_chosen_and_says_so(searching):
@@ -145,3 +169,16 @@ def test_the_scanner_list_is_never_disabled_while_it_may_hold_focus():
 
 def test_the_window_logs_to_a_file_from_start():
     assert "configure_logging" in inspect.getsource(scan.main)
+
+
+def test_scan_builds_no_rich_edit_control():
+    """Every text box in Scan is a plain EDIT control, which JAWS brailles by line."""
+    from pathlib import Path
+
+    apps = Path(scan.__file__).parent
+    rich = [
+        path.name
+        for path in sorted(apps.glob("scan*.py"))
+        if "TE_RICH" in path.read_text(encoding="utf-8")
+    ]
+    assert rich == []

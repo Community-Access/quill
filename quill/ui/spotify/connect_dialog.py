@@ -168,9 +168,7 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
             set_accessible_name(self._status, "Sign-in status")
             outer.Add(self._status, 0, wx.ALL, 8)
 
-            self._report = wx.TextCtrl(
-                self, value="", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-            )
+            self._report = wx.TextCtrl(self, value="", style=wx.TE_MULTILINE | wx.TE_READONLY)
             set_accessible_name(self._report, "Spotify diagnostics")
             self._report.SetHelpText(
                 "What QUILL knows about your Spotify setup: the redirect address, "

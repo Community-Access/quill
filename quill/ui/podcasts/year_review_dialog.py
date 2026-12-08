@@ -78,7 +78,7 @@ class YearInReviewWindow:
         # order, so the "Year:" label belongs to the combo after it and this
         # field, carrying only a SetName, announced as a bare read-only "edit".
         report_label = wx.StaticText(panel, label="&Report:")
-        self._report = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self._report = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self._report.SetHelpText(
             "Your year in listening, in sentences. Read-only -- arrow through it "
             "line by line, or Copy takes the whole thing."

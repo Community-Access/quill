@@ -20,6 +20,7 @@ from pathlib import Path
 REQUIRED = {
     "prism/_native/prism.dll": "screen-reader speech and braille (Prism)",
     "prism/_native/_prism_cffi.pyd": "screen-reader speech and braille (Prism's bridge)",
+    "_cffi_backend*.pyd": "screen-reader speech and braille (the bridge's own loader)",
     "pagescan/_native.pyd": "finding scanners and scanning (PageScan)",
     "wx/_core*.pyd": "the window itself (wxPython)",
 }

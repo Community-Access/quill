@@ -168,7 +168,7 @@ class PodcastStatsWindow:
         report_label = wx.StaticText(panel, label="Listening &report:")
         self._report = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.BORDER_SIMPLE,
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
         )
         self._report.SetHelpText(
             "Your listening figures for the chosen period. Read-only -- arrow "

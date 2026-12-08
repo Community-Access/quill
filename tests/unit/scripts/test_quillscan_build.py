@@ -40,7 +40,12 @@ def test_the_build_checks_the_frozen_folder_before_it_packs_it():
 def test_a_folder_without_speech_or_scanning_fails_the_check(tmp_path):
     verifier = _verifier()
     internal = tmp_path / "_internal"
-    for relative in ("pagescan/_native.pyd", "wx/_core.cp314-win_amd64.pyd"):
+    present = (
+        "pagescan/_native.pyd",
+        "wx/_core.cp314-win_amd64.pyd",
+        "_cffi_backend.cp314-win_amd64.pyd",
+    )
+    for relative in present:
         (internal / relative).parent.mkdir(parents=True, exist_ok=True)
         (internal / relative).write_bytes(b"x")
     problems = verifier.missing(tmp_path)

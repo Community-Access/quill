@@ -52,7 +52,7 @@ The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Al
 | --- | --- |
 | Ctrl+O | Open a previously saved scan session. |
 | Ctrl+Shift+S | Save all pages and edits to a scan session. |
-| F4 | Refresh flatbed sources. Scan says how many it found and selects a lone scanner; with several, choose one (Alt+B reaches the list). |
+| F4 | Refresh flatbed sources. Scan says how many it found, and selects a lone scanner and saves it as your default; with several, choose one (Alt+B reaches the list). |
 | F5 | Acquire one page and recognize it using the selected local OCR engine. |
 | Shift+F5 | Acquire one page as an image. |
 | Escape during acquisition | Request cancellation. Wait for the scanner's response. |

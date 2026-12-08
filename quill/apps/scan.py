@@ -274,7 +274,22 @@ class ScanWindow(
             if index == wx.NOT_FOUND and len(self.devices) == 1:
                 index = 0  # one scanner: there is nothing to choose between
             self.scanners.SetSelection(index)
-            if self.preferred and failed is None and len(self.devices) > 1:
+            if failed is None and len(self.devices) == 1 and not self.preferred:
+                # And it becomes the default, so it is still the one chosen when a
+                # second scanner appears later. A default already saved is left
+                # alone: that scanner may only be switched off today.
+                name, device, source = self.devices[0]
+                try:
+                    save_default(self.settings_path, device, source)
+                except OSError:
+                    _log.exception("Could not save the lone scanner as the default.")
+                else:
+                    self.preferred = (device, source)
+                    message = (
+                        f"1 flatbed scanner found and set as your default: {name}. "
+                        "Press F5 to scan."
+                    )
+            elif self.preferred and failed is None and len(self.devices) > 1:
                 count = f"{len(self.devices)} flatbed scanners found. "
                 if find_source(self.devices, self.preferred) == wx.NOT_FOUND:
                     message = count + "Your default scanner is not among them. Choose another."

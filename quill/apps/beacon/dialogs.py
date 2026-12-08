@@ -839,7 +839,7 @@ class RepairReviewDialog(wx.Dialog):
 
         info = wx.TextCtrl(
             self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 420, 160),
         )
         _name(info, "Repair details. Previous location and proposed repair.")
@@ -1036,7 +1036,7 @@ class StatusCenterDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.text = wx.TextCtrl(
             self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 420, 240),
         )
         _name(self.text, "Status center. Capture bridge, sync, and library health.")
@@ -1987,7 +1987,7 @@ class TrailStepDialog(wx.Dialog):
         note_box = wx.StaticBoxSizer(wx.VERTICAL, self, "Current step &note")
         self.note = wx.TextCtrl(
             note_box.GetStaticBox(),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(None, 440, 90),
         )
         _name(self.note, "Note for the current step")

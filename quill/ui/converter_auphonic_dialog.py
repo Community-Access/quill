@@ -448,7 +448,7 @@ class AuphonicConfirmDialog(wx.Dialog):
         self._body = wx.TextCtrl(
             self,
             value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 560, 300),
         )
         set_accessible_name(self._body, "What will happen")
