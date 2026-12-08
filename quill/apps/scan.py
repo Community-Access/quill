@@ -41,7 +41,7 @@ from quill.apps.scan_system import ScanSystem
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.core.sound_events import SoundEvent
-from quill.io.scanning import discover_flatbeds, start_flatbed
+from quill.io.scanning import discover_flatbeds, scan_paths, start_flatbed
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
@@ -104,8 +104,9 @@ class ScanWindow(
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
-        config_dir = Path(wx.StandardPaths.Get().GetUserConfigDir())
-        self.settings_path = config_dir / "QUILL Scan" / "scanner.json"
+        # %APPDATA%\QUILL Scan installed; the portable copy's own data folder
+        # otherwise, so a portable copy never writes to this computer's AppData.
+        self.settings_path = scan_paths.config_dir() / "scanner.json"
         self.ocr_path = self.settings_path.with_name("ocr.json")
         self.ocr = Preferences.load(self.ocr_path)
         self.options_path = self.settings_path.with_name("options.json")
@@ -550,6 +551,9 @@ class ScanWindow(
 
 
 def main():
+    # First of all: a portable copy confines every path, temp files included,
+    # to its own data folder before anything else can ask where to write.
+    scan_paths.enter_portable_mode()
     from quill.core.net import configure_ssl_trust
 
     configure_ssl_trust()
@@ -563,7 +567,7 @@ def main():
     # to the log with its reason; the sentence spoken tells the user it is there.
     from quill.stability.logging_config import configure_logging
 
-    logs = Path(wx.StandardPaths.Get().GetUserConfigDir()) / "QUILL Scan" / "logs"
+    logs = scan_paths.logs_dir()
     log_listener = configure_logging(logs)
     try:
         ScanWindow().tray.launch(hidden="--tray" in sys.argv[1:])

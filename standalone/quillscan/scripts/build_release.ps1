@@ -47,7 +47,14 @@ try {
     if ($LASTEXITCODE) { throw "Payload signing failed." }
     # The folder itself goes in the ZIP, as in every other QuillVille portable:
     # it extracts to QuillScan\ instead of spilling files into the chosen folder.
+    # A data folder beside QuillScan.exe is what makes a copy portable: it keeps
+    # every setting, log, model and temporary file inside the folder and never
+    # writes to this computer's AppData (quill/io/scanning/scan_paths.py). The
+    # ZIP gets one; the installer, compiled from the same folder next, must not.
+    New-Item -ItemType Directory -Force "$app\dist\QuillScan\data" | Out-Null
+    Set-Content -Encoding utf8 "$app\dist\QuillScan\data\README.txt" "QUILL Scan keeps its settings, logs, recovery copy, downloaded models and temporary files in this folder, so this portable copy never writes to the computer's AppData folder. Keep this folder with QuillScan.exe. Delete it to start afresh."
     Compress-Archive -Path "$app\dist\QuillScan" -DestinationPath "$app\dist\QuillScan-Portable-$version-$arch.zip" -Force
+    Remove-Item -Recurse -Force "$app\dist\QuillScan\data"
     $target = "x64os"
     $innoSign = @()
     if ($env:QUILL_SIGN -eq "1") {

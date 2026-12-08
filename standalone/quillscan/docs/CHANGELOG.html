@@ -563,6 +563,13 @@ PageScan credits and licence notices for every bundled component.</li>
 folder</strong>, like every other QuillVille portable, instead of
 spilling its files into the folder you chose. Its name carries the
 version: <code>QuillScan-Portable-1.0.0-amd64.zip</code>.</li>
+<li><strong>The portable copy keeps everything in its own
+<code>data</code> folder</strong>, like a portable QUILL: settings,
+logs, the recovery copy, downloaded models, saved keys and temporary
+files. It never writes to the computer’s AppData folder and never adds
+itself to Windows sign-in. The installer has no <code>data</code> folder
+and keeps its settings in <code>%APPDATA%\QUILL Scan</code> as
+before.</li>
 <li><strong>Speech and braille are checked into every build.</strong> A
 test build left out Prism, the library that talks to your screen reader,
 so F4, Which AI Am I Using and every other announcement were silent
