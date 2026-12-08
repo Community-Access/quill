@@ -16,6 +16,7 @@ from quill.apps import scan_why_not as why_not
 from quill.apps.scan_afterwards import ScanAfterwards
 from quill.apps.scan_ai import COMMAND_KEYS, ScanAiMixin
 from quill.apps.scan_arrivals import ScanArrivals
+from quill.apps.scan_background import ScanBackground
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_describe import ScanDescribe
@@ -69,6 +70,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 class ScanWindow(
     ScanReading,
+    ScanBackground,
     ScanSystem,
     ScanDescribe,
     ScanArrivals,
@@ -161,6 +163,7 @@ class ScanWindow(
         self.build_menu_bar()
         self.start_arrivals()
         self.start_system()
+        self.start_background()
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
         self.refresh()

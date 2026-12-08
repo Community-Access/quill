@@ -204,6 +204,8 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "blank_toggle": (),
     "aloud_toggle": (),
     "sound_toggle": (),
+    "background_toggle": (),
+    "pause_toggle": (),
     "summary_toggle": (),
     "ocr": (),
     "compare": ("page",),

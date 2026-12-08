@@ -51,6 +51,14 @@ TOGGLE_SPEECH = {
         "Pages will not be read aloud.",
     ),
     "sound_cues": ("Sound cues on.", "Sound cues off."),
+    "background_read": (
+        "Pages waiting to be read will be read while Scan is idle.",
+        "Waiting pages will be read only when you ask.",
+    ),
+    "pause_speak": (
+        "Pausing on a page will say its summary and description.",
+        "Pausing on a page will say nothing more.",
+    ),
     "summary_first": (
         "Letters, bills and receipts will be summarized first.",
         "Pages will be read without a summary.",
@@ -195,6 +203,16 @@ class ScanMenus:
                                 "read_while_scanning",
                             ),
                             Toggle("sound_toggle", "Play &sound cues", "sound_cues"),
+                            Toggle(
+                                "background_toggle",
+                                "Read waiting pages in the bac&kground",
+                                "background_read",
+                            ),
+                            Toggle(
+                                "pause_toggle",
+                                "Say a page's summary and description when I pa&use on it",
+                                "pause_speak",
+                            ),
                             Toggle(
                                 "summary_toggle",
                                 "Say a short summary &first for letters and bills",

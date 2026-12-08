@@ -33,6 +33,12 @@ class ScanOptions:
     #: Short sounds for scanning started, page read and lines to check. The
     #: sentences are always spoken too: they carry counts, which no tone can.
     sound_cues: bool = True
+    #: Read pages that have never been read while Scan is otherwise idle.
+    #: Reading only: describing sends a picture, which is always asked first.
+    background_read: bool = False
+    #: Pausing on a page in the page list says what its row does not: the
+    #: summary and description made when it was read or described.
+    pause_speak: bool = False
 
     @classmethod
     def load(cls, path: Path) -> Self:

@@ -377,6 +377,22 @@ sound cues</strong> (on by default) adds a short sound when a scan
 starts, when a page is read, a different one when it has lines to check,
 and one when reading fails. The sentences are spoken either way, because
 no sound can carry a count.</p>
+<p>Two more switches, both off by default, are for long batches:</p>
+<ul>
+<li><strong>Read waiting pages in the background.</strong> While Scan
+has nothing else to do, pages that have never been read are read
+quietly, one at a time, and one sentence says how many when they are
+done. Escape stops it, as it stops any reading. A page that failed waits
+for you rather than being tried again and again. This only reads:
+describing a page sends its picture to an AI, and Scan never does that
+without asking.</li>
+<li><strong>Say a page’s summary and description when I pause on
+it.</strong> As you arrow through the page list your screen reader reads
+each row; rest on one for a moment and Scan adds what the row does not
+say: the summary made when the page was read, and its description if it
+has one. Nothing is made again; both were kept with the page when they
+were first made.</li>
+</ul>
 <p>Each of these can be turned off in <strong>Scan &gt; Scanning
 options</strong>: <strong>Turn pages that are sideways or upside
 down</strong>, <strong>Say when the paper looks badly placed</strong>

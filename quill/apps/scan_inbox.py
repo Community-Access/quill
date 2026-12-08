@@ -168,7 +168,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         self.worker(lambda: expand(paths, Path(self.storage.name)), expanded)
         return True
 
-    def batch_ocr(self, choose):
+    def batch_ocr(self, choose, quiet=False):
         if self.busy:
             return
         selected = list(self.pages)
@@ -182,18 +182,31 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 if show_modal_dialog(dialog, "Recognize selected inbox pages") != wx.ID_OK:
                     return
                 selected = [self.pages[i] for i in dialog.GetSelections()]
-        queue = deque(p for p in selected if needs_ocr(p))
+        # In the background only pages never tried: a failed page waits for
+        # the person, or it would be retried every few seconds.
+        wanted = (lambda p: not p.attempted and not p.problem) if quiet else needs_ocr
+        queue = deque(p for p in selected if wanted(p))
         if not queue:
-            self.say("No waiting or failed pages selected.")
+            if not quiet:
+                self.say("No waiting or failed pages selected.")
             return
         stop = self.ocr_cancel = Event()
         self.busy = True
-        self.say(f"Recognizing {len(queue)} pages locally. Escape stops the queue.")
+        if quiet:
+            self.state = f"Reading {len(queue)} waiting pages in the background."
+            self.update()
+        else:
+            self.say(f"Recognizing {len(queue)} pages locally. Escape stops the queue.")
         done = failed = 0
 
         def advance():
             if not queue or stop.is_set():
                 self.ocr_cancel = None
+                if quiet:
+                    read = f"{done} waiting page{'s' if done != 1 else ''}"
+                    gone = f", {failed} could not be read" if failed else ""
+                    self.finish(f"Read {read} in the background{gone}.")
+                    return
                 self.finish(
                     f"Batch ended. {done} recognized, {failed} failed, {len(queue)} waiting. "
                     "Open Batch Inbox page review for details."

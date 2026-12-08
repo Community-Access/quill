@@ -7,6 +7,7 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 ### Scan and read
 
 - **Nine menus instead of one long Scan menu.** File, Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into the computer (with a Scanners submenu); Page acts on the page in front of you (Rotate, Arrange and Card sides submenus); Read turns the picture into text and holds the reading models and settings; Batch works on many pages at once. Saving lives in File, with the rarer exports in File > Export. Every row has its own underlined letter.
+- **Read waiting pages in the background** and **say a page's summary and description when you pause on it**, two switches in Scan > Scanning options, both off by default.
 - **A Scan key for any program** (none until you choose one), **start quietly at sign-in**, and **results that wait** while you are in another program, said when you come back.
 - **Help > Check this PC**: reading models, Tesseract, scanners, camera access, editor, keys and folders in one report.
 - **Describe this page (Ctrl+D)** in four types (Accessible, Detailed, Brief, Diagram) with wording you can change; describing again keeps the earlier one to compare.
