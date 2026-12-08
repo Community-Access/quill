@@ -95,30 +95,39 @@ def is_private(address: str) -> bool:
     return a == 10 or (a == 172 and 16 <= b <= 31) or (a == 192 and b == 168)
 
 
-def page(code: str, message: str = "") -> bytes:
-    status = f'<p role="status">{escape(message)}</p>' if message else '<p role="status"></p>'
+def page(code: str, message: str = "", error: bool = False) -> bytes:
+    """The phone's page. A result arrives with a fresh page, where a live region
+    says nothing, so it leads the <title> (what VoiceOver and TalkBack read on
+    load) and is the first thing in <main>; an error says so in words and is
+    tied to the file control."""
+    said = f"Not sent: {message}" if error and message else message
+    title = f"{escape(said)} - Send to QUILL Scan" if said else "Send to QUILL Scan"
+    result = f'<p id="result">{escape(said)}</p>\n' if said else ""
+    invalid = ' aria-invalid="true" aria-describedby="result"' if error and said else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Send to QUILL Scan</title>
+<meta name="color-scheme" content="light dark">
+<title>{title}</title>
 <style>
 body {{ font: 1.25rem/1.5 system-ui, sans-serif; margin: 1.5rem; max-width: 32rem; }}
 label, button {{ display: block; margin: 1rem 0; }}
 input, button {{ font-size: 1.25rem; padding: 0.75rem; }}
+input {{ max-width: 100%; box-sizing: border-box; }}
 </style>
 </head>
 <body>
 <main>
-<h1>Send to QUILL Scan</h1>
-{status}
+{result}<h1>Send to QUILL Scan</h1>
+<p>Pictures and PDFs go only to the computer running QUILL Scan, on this Wi-Fi.</p>
 <form method="post" action="/{code}" enctype="multipart/form-data">
 <label for="pages">Take photo or choose files</label>
-<input id="pages" name="pages" type="file" accept="image/*,application/pdf" multiple>
+<input id="pages" name="pages" type="file" accept="image/*,application/pdf"
+ multiple required{invalid}>
 <button type="submit">Send</button>
 </form>
-<p>Pictures and PDFs go only to the computer running QUILL Scan, on this Wi-Fi.</p>
 </main>
 </body>
 </html>
@@ -267,14 +276,14 @@ class Receiver:
                     length = -1
                 if length < 0 or length > MAX_SEND:
                     self.close_connection = True
-                    self.reply(413, page(receiver.code, "That is too much to send at once."))
+                    self.reply(413, page(receiver.code, "That is too much to send at once.", True))
                     return
                 body = self.rfile.read(length)
                 try:
                     files = files_in(self.headers.get("Content-Type", ""), body)
                     paths = receiver.keep(files)
                 except (ValueError, OSError) as error:
-                    self.reply(400, page(receiver.code, str(error)))
+                    self.reply(400, page(receiver.code, str(error), True))
                     return
                 receiver.last = time.monotonic()
                 receiver.on_files(paths)

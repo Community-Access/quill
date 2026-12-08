@@ -97,7 +97,18 @@ def test_sent_pictures_are_kept_and_handed_on(receiver):
 
 def test_a_send_with_nothing_readable_is_refused_and_explained(receiver):
     status, text = fetch(receiver.address, *reversed(form(("x.exe", b"MZ"))))
-    assert status == 400 and "Choose a photo" in text and receiver.got == []
+    assert status == 400 and receiver.got == []
+    # Said in words, first in the title a screen reader reads on load, and tied to the control.
+    assert "<title>Not sent: Choose a photo" in text
+    assert '<p id="result">Not sent: Choose a photo' in text
+    assert 'aria-invalid="true" aria-describedby="result"' in text
+
+
+def test_a_result_leads_the_title_and_the_page():
+    text = pr.page("123456", "2 pages sent to QUILL Scan.").decode()
+    assert "<title>2 pages sent to QUILL Scan. - Send to QUILL Scan</title>" in text
+    assert text.index('id="result"') < text.index("<h1>")
+    assert "aria-invalid" not in text and 'id="result"' not in pr.page("123456").decode()
 
 
 def test_too_many_wrong_codes_close_the_receiver(receiver, monkeypatch):
