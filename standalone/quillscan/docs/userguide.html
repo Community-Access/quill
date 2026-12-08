@@ -656,11 +656,11 @@ session.</p>
 <p>Start with <strong>Help &gt; Check this PC</strong>. It lists, in one
 readable window, every reading model and whether it is ready, where
 Tesseract was found, the scanners found at the last refresh, whether
-Windows lets desktop apps use the camera, whether Face in View’s face
-model is downloaded, which editor Open in QUILL will use, your Scan key,
-your phone folder, and whether Scan starts at sign-in. <strong>Copy
-All</strong> puts the report on the clipboard, for an email to
-support.</p>
+Windows lets desktop apps use the camera, each camera by name and how it
+last opened, whether Face in View’s face model is downloaded, which
+editor Open in QUILL will use, your Scan key, your phone folder, and
+whether Scan starts at sign-in. <strong>Copy All</strong> puts the
+report on the clipboard, for an email to support.</p>
 <ul>
 <li><strong>USB scanner missing.</strong> Check the cable and power,
 then confirm the scanner works in Windows Scan. The manufacturer’s WIA
@@ -1236,10 +1236,15 @@ QUILL Scan”, below.</li>
 page.</p>
 <h2 id="capture-a-page-with-a-camera">Capture a page with a camera</h2>
 <p><strong>Scan &gt; Capture from camera</strong> (Ctrl+Shift+C) opens
-the Camera window, with focus on the camera list. Camera 1 is usually
-the camera built into the computer; a document camera, or a phone used
-as a webcam, is usually Camera 2. Scan remembers the last one you
-used.</p>
+the Camera window, with focus on the camera list. Each camera is listed
+by the name Windows gives it, such as Integrated Webcam; a document
+camera, or a phone used as a webcam, has its own name. Scan remembers
+the last one you used. It asks every camera for its best picture, up to
+1920 by 1080, so a page has enough detail to read well. Windows has two
+ways for a program to open a camera, and some cameras open only one way:
+Scan tries both and remembers which works, so there is nothing to
+choose. Check this PC (Help menu) lists your cameras and how each last
+opened.</p>
 <p>Put the page under the camera. Scan says what it sees, only when that
 changes and never more than once every second and a half: “No page
 found.” “Page found, top edge cut off.” “Move the page left.” “Tilted
@@ -1509,7 +1514,7 @@ changes or deletes the photos in the folder.</p>
 on Windows 11 with an Android phone). When yours does, <strong>Scan &gt;
 Capture from camera</strong> (Ctrl+Shift+C) works with it like any
 camera, with spoken guidance as you place the page: choose it in the
-camera list, usually Camera 2. See “Capture a page with a camera”.</p>
+camera list by its name. See “Capture a page with a camera”.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">

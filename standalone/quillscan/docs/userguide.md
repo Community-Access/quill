@@ -159,7 +159,7 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 
 ## Troubleshoot a Windows setup
 
-Start with **Help > Check this PC**. It lists, in one readable window, every reading model and whether it is ready, where Tesseract was found, the scanners found at the last refresh, whether Windows lets desktop apps use the camera, whether Face in View's face model is downloaded, which editor Open in QUILL will use, your Scan key, your phone folder, and whether Scan starts at sign-in. **Copy All** puts the report on the clipboard, for an email to support.
+Start with **Help > Check this PC**. It lists, in one readable window, every reading model and whether it is ready, where Tesseract was found, the scanners found at the last refresh, whether Windows lets desktop apps use the camera, each camera by name and how it last opened, whether Face in View's face model is downloaded, which editor Open in QUILL will use, your Scan key, your phone folder, and whether Scan starts at sign-in. **Copy All** puts the report on the clipboard, for an email to support.
 
 - **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
 - **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
@@ -369,7 +369,7 @@ Your own files are never changed: Scan keeps its own copy of each page.
 
 ## Capture a page with a camera
 
-**Scan > Capture from camera** (Ctrl+Shift+C) opens the Camera window, with focus on the camera list. Camera 1 is usually the camera built into the computer; a document camera, or a phone used as a webcam, is usually Camera 2. Scan remembers the last one you used.
+**Scan > Capture from camera** (Ctrl+Shift+C) opens the Camera window, with focus on the camera list. Each camera is listed by the name Windows gives it, such as Integrated Webcam; a document camera, or a phone used as a webcam, has its own name. Scan remembers the last one you used. It asks every camera for its best picture, up to 1920 by 1080, so a page has enough detail to read well. Windows has two ways for a program to open a camera, and some cameras open only one way: Scan tries both and remembers which works, so there is nothing to choose. Check this PC (Help menu) lists your cameras and how each last opened.
 
 Put the page under the camera. Scan says what it sees, only when that changes and never more than once every second and a half: "No page found." "Page found, top edge cut off." "Move the page left." "Tilted about 10 degrees." "Glare at the bottom right." "Too dark." "Hold still." "Page fully in view." The same words are in the **Guidance** box, to review at any time.
 
@@ -484,7 +484,7 @@ How quickly a photo reaches the computer depends on iCloud or OneDrive, not on S
 
 ### Use the phone as a webcam
 
-Some phones can act as the computer's webcam (for example, Phone Link on Windows 11 with an Android phone). When yours does, **Scan > Capture from camera** (Ctrl+Shift+C) works with it like any camera, with spoken guidance as you place the page: choose it in the camera list, usually Camera 2. See "Capture a page with a camera".
+Some phones can act as the computer's webcam (for example, Phone Link on Windows 11 with an Android phone). When yours does, **Scan > Capture from camera** (Ctrl+Shift+C) works with it like any camera, with spoken guidance as you place the page: choose it in the camera list by its name. See "Capture a page with a camera".
 
 ## Batch Inbox: read a stack of local images
 

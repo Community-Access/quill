@@ -18,7 +18,6 @@ Frames are analysed and dropped. Face in View finds where a face is, never whose
 from __future__ import annotations
 
 import json
-import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -28,6 +27,13 @@ from threading import Event, Lock
 
 import wx
 
+from quill.apps.scan_camera_devices import (
+    ROUTE_NAMES,
+    frame_size,
+    list_cameras,
+    open_camera,
+    ordered_ways,
+)
 from quill.apps.scan_camera_tone import GuideTonePlayer
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
@@ -67,7 +73,6 @@ POSITION_CUES = (
     SoundEvent.SCAN_CAMERA_POSITION_9,
 )
 
-CAMERAS = ("Camera 1, usually the built-in or front camera", "Camera 2", "Camera 3")
 MODES = ("A &page", "&Face in View, for a selfie")
 #: Seconds between frames looked at: enough to guide, little enough to stay cool.
 EVERY = 0.15
@@ -95,7 +100,7 @@ def saved_sound(saved):
     return "guide"
 
 
-def camera_problem(index, access):
+def camera_problem(name, access):
     """The sentence for a camera that would not start."""
     if access == "off":
         return (
@@ -104,7 +109,7 @@ def camera_problem(index, access):
             "your camera."
         )
     return (
-        f"Camera {index + 1} could not be started. It may be in use by another program, "
+        f"{name} could not be started. It may be in use by another program, "
         "or not connected. Choose another camera, or close the other program."
     )
 
@@ -126,27 +131,26 @@ def encode(frame, suffix):
     return data.tobytes()
 
 
-def open_camera(index):
-    """The camera at *index*, opened through the first Windows route that works.
+def chosen_camera(cameras, saved):
+    """The list position of the saved camera: by name, or by the old saved number."""
+    if isinstance(saved, str):
+        for i, camera in enumerate(cameras):
+            if saved in (camera.key, camera.label):
+                return i
+        return 0
+    if isinstance(saved, int) and not isinstance(saved, bool):
+        return max(0, min(saved, len(cameras) - 1))
+    return 0
 
-    Media Foundation first, the modern route; then DirectShow. On a Dell
-    laptop's Integrated Webcam (2026-12-08) Media Foundation would not open
-    the camera at all, from Scan or anywhere else, while DirectShow opened it
-    and read frames, with Teams running, so Capture from camera and Face in
-    View said "could not be started" on a camera that worked. Returns the last
-    attempt, unopened, when none works, so the caller says why.
-    """
-    import cv2
 
-    routes = (cv2.CAP_MSMF, cv2.CAP_DSHOW) if sys.platform.startswith("win") else (cv2.CAP_ANY,)
-    capture = None
-    for route in routes:
-        if capture is not None:
-            capture.release()
-        capture = cv2.VideoCapture(index, route)
-        if capture.isOpened():
-            return capture
-    return capture
+def opened_sentence(name, opened):
+    """For Check this PC: "Integrated Webcam (last opened through DirectShow, 1920 by 1080)"."""
+    if not opened or opened.get("route") not in ROUTE_NAMES:
+        return f"{name} (not opened yet)"
+    size = ""
+    if opened.get("width") and opened.get("height"):
+        size = f", {opened['width']} by {opened['height']}"
+    return f"{name} (last opened through {ROUTE_NAMES[opened['route']]}{size})"
 
 
 class CameraDialog(wx.Dialog):
@@ -157,12 +161,16 @@ class CameraDialog(wx.Dialog):
         saved = self.read_settings()
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Camera:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.camera = wx.Choice(self, choices=list(CAMERAS))
-        self.camera.SetSelection(min(int(saved.get("camera", 0)), len(CAMERAS) - 1))
+        # Each camera by the name Windows gives it; how it opens is Scan's business
+        # (scan_camera_devices: Media Foundation or DirectShow, whichever works).
+        self.cameras = list_cameras()
+        self.opened = dict(saved.get("opened") or {})
+        self.camera = wx.Choice(self, choices=[camera.label for camera in self.cameras])
+        self.camera.SetSelection(chosen_camera(self.cameras, saved.get("camera")))
         self.camera.SetHelpText(
-            "Which camera to use. Camera 1 is usually the one built into the computer; a "
-            "document camera or a phone used as a webcam is usually Camera 2. The last one "
-            "you used is chosen."
+            "Which camera to use, by the name Windows gives it, such as Integrated Webcam. "
+            "A document camera, or a phone used as a webcam, has its own name. The last "
+            "one you used is chosen."
         )
         root.Add(self.camera, 0, wx.EXPAND | wx.ALL, 8)
         self.mode = GroupedRadioBox(self, label="&What to capture", choices=list(MODES))
@@ -249,7 +257,8 @@ class CameraDialog(wx.Dialog):
 
     def save_settings(self):
         data = {
-            "camera": self.camera.GetSelection(),
+            "camera": self.chosen().key,
+            "opened": self.opened,
             "auto": self.auto.GetValue(),
             "sound": SOUNDS[self.sound.GetSelection()][0],
         }
@@ -330,27 +339,35 @@ class CameraDialog(wx.Dialog):
         self.stop_camera()
         self.stop = Event()
         self.pool = ThreadPoolExecutor(max_workers=1)
-        self.pool.submit(self.watch, self.camera.GetSelection(), self.face, self.stop)
+        camera = self.chosen()
+        remembered = (self.opened.get(camera.key) or {}).get("route")
+        self.pool.submit(self.watch, camera, remembered, self.face, self.stop)
 
     def stop_camera(self):
         self.stop.set()
         self.pool.shutdown(wait=False, cancel_futures=True)
 
-    def watch(self, index, face, stop):
+    def chosen(self):
+        return self.cameras[max(0, self.camera.GetSelection())]
+
+    def watch(self, camera, remembered, face, stop):
         """The worker: read frames, look at each, hand the result to the window."""
-        capture = open_camera(index)
+        capture, route = open_camera(ordered_ways(camera, remembered))
+        name = camera.name or f"Camera {self.camera.GetSelection() + 1}"
         try:
-            if not capture.isOpened():
+            if route is None:
                 from quill.apps.scan_system import camera_access
 
-                wx.CallAfter(self.failed, camera_problem(index, camera_access()))
+                wx.CallAfter(self.failed, camera_problem(name, camera_access()))
                 return
+            width, height = frame_size(capture)
+            wx.CallAfter(self.camera_opened, camera.key, route, width, height)
             detect = face_model.detector() if face else None
             last_tone = 0.0
             while not stop.is_set():
                 ok, frame = capture.read()
                 if not ok or frame is None:
-                    wx.CallAfter(self.failed, camera_problem(index, ""))
+                    wx.CallAfter(self.failed, camera_problem(name, ""))
                     return
                 view = cf.look_at_faces(frame, detect) if face else cf.look_at_page(frame)
                 sentence = cf.face_guidance(view) if face else cf.page_guidance(view)
@@ -368,6 +385,10 @@ class CameraDialog(wx.Dialog):
                 stop.wait(EVERY)
         finally:
             capture.release()
+
+    def camera_opened(self, key, route, width, height):
+        """Remember how this camera opened, so next time that way is tried first."""
+        self.opened[key] = {"route": route, "width": width, "height": height}
 
     def play_tone(self, closeness):
         """One step of the position tone, as a Scan sound (scan_camera_position_N).

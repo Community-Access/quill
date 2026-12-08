@@ -437,6 +437,12 @@ model for Face in View</strong>.</li>
 <li><strong>Opens cameras that the newer Windows camera route will
 not</strong>: Scan tries Media Foundation first, then DirectShow, so a
 laptop webcam that only opens one way still works.</li>
+<li><strong>Cameras by name, at full detail</strong>: the camera list
+says “Integrated Webcam” rather than “Camera 1”; every camera is asked
+for up to 1920 by 1080 (DirectShow otherwise gives 640 by 480, too
+little to read a page well); Scan remembers which way each camera opens
+and tries that first; and Check this PC lists each camera and how it
+last opened.</li>
 <li><strong>Says when Windows blocks the camera</strong>, and where to
 turn it on. The camera’s frames are looked at and dropped; only the
 pictures you take are kept.</li>

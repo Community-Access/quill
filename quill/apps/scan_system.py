@@ -16,6 +16,7 @@
 import json
 import logging
 import sys
+from pathlib import Path
 
 import wx
 
@@ -244,6 +245,7 @@ class ScanSystem:
                 camera, "not known"
             )
         )
+        rows.append("Cameras: " + self.cameras_line())
         rows.append(
             "Face model for Face in View: "
             + (
@@ -266,6 +268,22 @@ class ScanSystem:
             + ("yes, in the notification area" if is_launch_at_startup_enabled() else "no")
         )
         return "\n".join(rows)
+
+    def cameras_line(self):
+        """Each camera by name, and how Scan last opened it (the Camera window remembers)."""
+        from quill.apps.scan_camera import opened_sentence
+        from quill.apps.scan_camera_devices import list_cameras
+
+        try:
+            path = Path(self.settings_path).with_name("camera.json")
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            saved = {}
+        opened = (saved.get("opened") if isinstance(saved, dict) else None) or {}
+        cameras = [camera for camera in list_cameras() if camera.name]
+        if not cameras:
+            return "none named by Windows"
+        return "; ".join(opened_sentence(c.name, opened.get(c.key)) for c in cameras)
 
     def tesseract_where(self):
         try:

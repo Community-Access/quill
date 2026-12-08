@@ -11,12 +11,20 @@ import wx
 pytest.importorskip("cv2")
 
 from quill.apps import scan_camera  # noqa: E402
+from quill.apps import scan_camera_devices as devices  # noqa: E402
 from quill.io.scanning import camera_frames as cf  # noqa: E402
 
 
+def scan_camera_platform_is_windows():
+    import sys
+
+    return sys.platform.startswith("win")
+
+
 def test_a_camera_that_will_not_start_says_why():
-    assert "Privacy and security, Camera" in scan_camera.camera_problem(0, "off")
-    assert scan_camera.camera_problem(1, "on").startswith("Camera 2 could not be started.")
+    assert "Privacy and security, Camera" in scan_camera.camera_problem("Camera 1", "off")
+    sentence = scan_camera.camera_problem("Integrated Webcam", "on")
+    assert sentence.startswith("Integrated Webcam could not be started.")
 
 
 def test_a_selfie_is_named_by_date_in_pictures_selfies(tmp_path):
@@ -65,10 +73,17 @@ class FakePlayer:
         self.ducks.append(seconds)
 
 
+CAMERAS = (
+    devices.Camera("Integrated Webcam", (("msmf", 0), ("dshow", 0)), "Integrated Webcam"),
+    devices.Camera("Document Camera", (("dshow", 1),), "Document Camera"),
+)
+
+
 @pytest.fixture
 def window(wx_session_app, tmp_path, monkeypatch):
     monkeypatch.setattr(scan_camera.CameraDialog, "watch", lambda *a: None)
     monkeypatch.setattr(scan_camera, "GuideTonePlayer", FakePlayer)
+    monkeypatch.setattr(scan_camera, "list_cameras", lambda: list(CAMERAS))
     monkeypatch.setattr(scan_camera, "gettempdir", lambda: str(tmp_path))
     scan = Scan(tmp_path)
     dialog = scan_camera.CameraDialog(scan)
@@ -234,12 +249,58 @@ def test_the_tone_fades_when_the_picture_is_taken(window):
     assert window.player.aims[-1] is None
 
 
-# -- opening the camera ------------------------------------------------------------------
+# -- which cameras, and opening one ----------------------------------------------------------
+
+
+def test_each_camera_is_listed_once_by_name_with_both_ways_to_open_it():
+    cameras = devices.cameras_from(["Integrated Webcam"], ["Integrated Webcam"])
+    assert [c.label for c in cameras] == ["Integrated Webcam"]
+    assert cameras[0].ways == (("msmf", 0), ("dshow", 0))
+
+
+def test_routes_that_number_cameras_differently_are_matched_by_name():
+    # Phone Link's virtual camera is Media Foundation's only; the order differs.
+    cameras = devices.cameras_from(
+        ["Windows Virtual Camera", "Integrated Webcam"], ["Integrated Webcam", "OBS Camera"]
+    )
+    assert [(c.label, c.ways) for c in cameras] == [
+        ("Windows Virtual Camera", (("msmf", 0),)),
+        ("Integrated Webcam", (("msmf", 1), ("dshow", 0))),
+        ("OBS Camera", (("dshow", 1),)),
+    ]
+
+
+def test_two_cameras_with_one_name_are_told_apart_and_matched_in_order():
+    cameras = devices.cameras_from(["USB Camera", "USB Camera"], ["USB Camera", "USB Camera"])
+    assert [c.label for c in cameras] == ["USB Camera", "USB Camera 2"]
+    assert cameras[1].ways == (("msmf", 1), ("dshow", 1))
+    assert cameras[0].key != cameras[1].key
+
+
+def test_when_windows_names_no_camera_the_numbered_rows_remain():
+    cameras = devices.cameras_from([], [])
+    assert cameras[0].label.startswith("Camera 1")
+    assert cameras[2].ways == (("msmf", 2), ("dshow", 2))
+    assert cameras[0].key == "#0"
+
+
+@pytest.mark.skipif(not scan_camera_platform_is_windows(), reason="Windows camera lists")
+def test_windows_own_camera_lists_are_read_without_failing():
+    for names in (devices.media_foundation_names(), devices.directshow_names()):
+        assert all(isinstance(name, str) for name in names)
+
+
+def test_the_way_that_worked_last_time_is_tried_first():
+    camera = CAMERAS[0]
+    assert devices.ordered_ways(camera, "dshow") == (("dshow", 0), ("msmf", 0))
+    assert devices.ordered_ways(camera, None) == camera.ways
 
 
 class FakeCapture:
-    def __init__(self, index, route, works):
-        self.index, self.route, self.opened, self.released = index, route, route in works, False
+    def __init__(self, index, route, works, big_ok=True):
+        self.index, self.route = index, route
+        self.opened, self.released, self.big_ok = route in works, False, big_ok
+        self.asked = {}
 
     def isOpened(self):
         return self.opened
@@ -247,41 +308,105 @@ class FakeCapture:
     def release(self):
         self.released = True
 
+    def set(self, prop, value):
+        self.asked[prop] = value
 
-def routes_tried(monkeypatch, works):
+    def get(self, prop):
+        return self.asked.get(prop, 0)
+
+    def read(self):
+        return (self.big_ok, np.zeros((4, 4, 3), np.uint8) if self.big_ok else None)
+
+
+@pytest.fixture
+def fake_cv2(monkeypatch):
     import cv2
 
     made = []
+    state = {"works": set(), "big_ok": True}
 
     def capture(index, route):
-        made.append(FakeCapture(index, route, works))
+        made.append(FakeCapture(index, route, state["works"], state["big_ok"]))
         return made[-1]
 
-    monkeypatch.setattr(scan_camera.sys, "platform", "win32")
     monkeypatch.setattr(cv2, "VideoCapture", capture)
-    return made, cv2
-
-
-def test_a_camera_media_foundation_will_not_open_is_opened_through_directshow(monkeypatch):
-    made, cv2 = routes_tried(monkeypatch, works={"dshow"})
     monkeypatch.setattr(cv2, "CAP_MSMF", "msmf")
     monkeypatch.setattr(cv2, "CAP_DSHOW", "dshow")
-    camera = scan_camera.open_camera(0)
-    assert camera.isOpened() and camera.route == "dshow"
+    return made, state, cv2
+
+
+def test_a_camera_media_foundation_will_not_open_is_opened_through_directshow(fake_cv2):
+    made, state, _cv2 = fake_cv2
+    state["works"] = {"dshow"}
+    capture, route = devices.open_camera(CAMERAS[0].ways)
+    assert route == "dshow" and capture.isOpened()
     assert [c.route for c in made] == ["msmf", "dshow"]
     assert made[0].released  # the failed attempt does not hold the camera
 
 
-def test_media_foundation_is_tried_first_and_kept_when_it_works(monkeypatch):
-    made, cv2 = routes_tried(monkeypatch, works={"msmf", "dshow"})
-    monkeypatch.setattr(cv2, "CAP_MSMF", "msmf")
-    monkeypatch.setattr(cv2, "CAP_DSHOW", "dshow")
-    assert scan_camera.open_camera(1).route == "msmf"
+def test_media_foundation_is_kept_when_it_works(fake_cv2):
+    made, state, _cv2 = fake_cv2
+    state["works"] = {"msmf", "dshow"}
+    assert devices.open_camera(CAMERAS[0].ways)[1] == "msmf"
     assert len(made) == 1
 
 
-def test_no_route_leaves_an_unopened_camera_so_the_window_says_why(monkeypatch):
-    made, cv2 = routes_tried(monkeypatch, works=set())
-    monkeypatch.setattr(cv2, "CAP_MSMF", "msmf")
-    monkeypatch.setattr(cv2, "CAP_DSHOW", "dshow")
-    assert not scan_camera.open_camera(0).isOpened()
+def test_every_camera_is_asked_for_a_full_size_picture(fake_cv2):
+    made, state, cv2 = fake_cv2
+    state["works"] = {"dshow"}
+    devices.open_camera((("dshow", 0),))
+    asked = made[-1].asked
+    assert (asked[cv2.CAP_PROP_FRAME_WIDTH], asked[cv2.CAP_PROP_FRAME_HEIGHT]) == (1920, 1080)
+    assert asked[cv2.CAP_PROP_FOURCC] == cv2.VideoWriter_fourcc(*"MJPG")  # smooth at that size
+    assert devices.frame_size(made[-1]) == (1920, 1080)
+
+
+def test_a_camera_that_cannot_give_the_size_asked_is_opened_again_as_it_was(fake_cv2):
+    made, state, _cv2 = fake_cv2
+    state["works"], state["big_ok"] = {"msmf"}, False
+    capture, route = devices.open_camera((("msmf", 0),))
+    assert route == "msmf" and capture is made[-1] and not capture.asked
+    assert made[0].released and len(made) == 2
+
+
+def test_no_way_leaves_an_unopened_camera_so_the_window_says_why(fake_cv2):
+    capture, route = devices.open_camera(CAMERAS[0].ways)
+    assert route is None and not capture.isOpened()
+
+
+def test_the_window_lists_cameras_by_name_and_chooses_the_saved_one(window):
+    assert [window.camera.GetString(i) for i in range(window.camera.GetCount())] == [
+        "Integrated Webcam",
+        "Document Camera",
+    ]
+    assert scan_camera.chosen_camera(CAMERAS, "Document Camera") == 1
+    assert scan_camera.chosen_camera(CAMERAS, 1) == 1  # the number saved before names
+    assert scan_camera.chosen_camera(CAMERAS, "Unplugged Camera") == 0
+    assert scan_camera.chosen_camera(CAMERAS, None) == 0
+
+
+def test_how_a_camera_opened_is_remembered_and_tried_first_next_time(window, monkeypatch):
+    import json
+
+    window.camera.SetSelection(1)
+    window.camera_opened("Document Camera", "dshow", 1920, 1080)
+    window.save_settings()
+    saved = json.loads(window.settings.read_text(encoding="utf-8"))
+    assert saved["camera"] == "Document Camera"
+    assert saved["opened"]["Document Camera"] == {"route": "dshow", "width": 1920, "height": 1080}
+    calls = []
+    monkeypatch.setattr(scan_camera.CameraDialog, "watch", lambda self, *a: calls.append(a))
+    window.restart()
+    window.pool.shutdown(wait=True)
+    camera, remembered, _face, _stop = calls[-1]
+    assert camera.label == "Document Camera" and remembered == "dshow"
+
+
+def test_check_this_pc_says_how_each_camera_last_opened():
+    opened = {"route": "dshow", "width": 1920, "height": 1080}
+    assert scan_camera.opened_sentence("Integrated Webcam", opened) == (
+        "Integrated Webcam (last opened through DirectShow, 1920 by 1080)"
+    )
+    assert scan_camera.opened_sentence("Document Camera", None) == (
+        "Document Camera (not opened yet)"
+    )
