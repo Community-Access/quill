@@ -97,6 +97,7 @@ class ScanMenus:
             *self.book_commands(),
             *self.proofread_commands(),
             *self.afterwards_commands(),
+            *self.arrivals_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -148,7 +149,9 @@ class ScanMenus:
                 "&View",
                 [
                     ("editor", "Focus page &text\tCtrl+E", self.editor.SetFocus),
-                    ("focus_status", "Focus &status items\tF6", self.context.focus_status),
+                    row("next_area", "&Next area\tF6"),
+                    row("previous_area", "&Previous area\tShift+F6"),
+                    row("page_labels", "Page &labels..."),
                     ("status", "Report st&atus\tF9", self.report),
                     ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
                     row("repeat", "&Repeat last message\tShift+F12"),
@@ -213,6 +216,7 @@ class ScanMenus:
                 [
                     ("check", "Chec&k this page...", self.check_page),
                     ("copy_text", "&Copy page text", self.context.copy_page_text),
+                    row("page_info", "Page &information...\tAlt+Enter"),
                     row("alt_text", "Alternative &text for page image..."),
                     None,
                     Sub(
@@ -285,7 +289,9 @@ class ScanMenus:
             (
                 "&Batch",
                 [
-                    row("import_images", "&Add images from this computer..."),
+                    row("import_images", "&Add pictures or PDFs from this computer..."),
+                    row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
+                    row("phone_folder", "P&hone folder..."),
                     row("ocr_chosen", "&Read selected pages..."),
                     row("ocr_all", "Read all &waiting pages"),
                     row("inbox_review", "Re&view batch pages..."),

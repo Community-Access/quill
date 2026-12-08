@@ -52,6 +52,12 @@ When you save text, a searchable PDF or a session, the Save dialog suggests a na
 
 **File > Open in QUILL** (Ctrl+Shift+Q) puts the text of every page into the QUILL editor, pages separated by a blank line. Scan checks what is installed first: if QUILL is not but QUILL Lite is, the menu says **Open in QUILL Lite** and uses it. If neither is installed, the command still works: the text opens in your default text editor, and Scan says where QUILL can be had. The text is also kept in the Opened folder beside Scan's settings.
 
+## Page information and page labels
+
+**Page > Page information** (Alt+Enter) shows everything Scan knows about the selected page, one fact to a line: the picture's size and resolution, how far it was turned, which model read it, its confidence and lines to check, how long reading took, the word count, the summary, any description, and the notes Scan made. **Copy All** puts it on the clipboard.
+
+**View > Page labels** chooses what each row of the page list says after its number, and in what order, because that is the order a screen reader reads them. The items are Status (read, not read, no text or failed), Confidence, Lines to check, Summary and First line. Arrow through **Items, in order**; **Move Up**, **Move Down** and **Remove** change the list, and **Add an item** with **Add** puts one back. By default a row says its number and status: "Page 3, read".
+
 ## When a command cannot run yet
 
 Scan's menus never grey out a command to tell you it cannot run. Every command
@@ -242,7 +248,7 @@ Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10*
 - On the scanner, choose **Scan > Scanners > Scanner details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. Stop scan becomes available during acquisition or recognition.
 - On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress, a page command says that Scan is still working.
 - In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
-- Press **F6** to focus the status items. Arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
+- Press **F6** to move between the window's areas: scanners, pages, text and the status items, and round again; **Shift+F6** goes the other way. In the status items, arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
 
 ## Write alternative text for a page image
 
@@ -309,9 +315,20 @@ The candidate is never added to the session. Your original scan, working copy, o
 
 The command is unavailable, and says why, for the sides of a two-sided sensitive card or any page marked sensitive, in Safe Mode, when AI is turned off in QUILL, or when QUILL has no OpenAI own key saved. It uses the provider and key you chose in QUILL's **Choose Your AI**; QUILL Scan stores no key of its own. If the page or its rotation changes while the picture is being prepared, Scan stops and asks you to choose the page again.
 
+## Bring pages in without a scanner
+
+Scan reads any picture as a page, wherever it comes from, and reads it straight away when **Read pages after scanning** is on.
+
+- **From a file.** **Batch > Add pictures or PDFs from this computer** accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so.
+- **By dropping.** Drag pictures or PDFs from File Explorer onto the Scan window.
+- **By pasting.** Copy a picture, a screenshot (Windows+Shift+S) or picture files, then press **Ctrl+V** anywhere outside the text box, or **Batch > Paste a picture as a page** (Ctrl+Shift+V) from anywhere.
+- **From your phone.** **Batch > Phone folder** chooses the folder your phone already copies pictures to, such as the iCloud Photos or OneDrive camera-roll folder. Pictures already there are left alone; each new one becomes a page within about 15 seconds, and Scan says "Added 2 pages from your phone folder." Choose Phone folder again to pick another folder or to stop. On an iPhone, the document scanner in Notes or Files is the best camera: it speaks framing hints with VoiceOver and straightens the page. Save its result to the synced folder.
+
+Your own files are never changed: Scan keeps its own copy of each page.
+
 ## Batch Inbox: read a stack of local images
 
-1. Open **Batch > Add images from this computer**. In the file picker, select single-frame PNG or JPEG images. Scan appends them in the order returned by the picker, after any captured pages. Use separate imports if you need a precise order. The source files stay in place. Scan stores a PNG page in the session; JPEG metadata is not an archive of the original.
+1. Open **Batch > Add pictures or PDFs from this computer**. In the file picker, select pictures or PDFs. Scan appends them in the order returned by the picker, after any captured pages. Use separate imports if you need a precise order. The source files stay in place. Scan stores a PNG page in the session; JPEG metadata is not an archive of the original.
 2. Choose **Read selected pages** or **Read all waiting pages**. In the selection dialog, use the platform’s multiple-selection keys and confirm the pages before starting. Both commands use the configured local OCR engine. Completed pages are skipped. For a deliberate second attempt on a completed page, use **Read this page again** and review the replacement.
 3. You can stay in recognized text and read or correct it while the worker processes one page at a time. With JAWS or another screen reader, use **F9** to request current status. Scan announces the batch start and end. Escape stops pending OCR. A running engine call may take time to return. Finished pages and your corrections are retained.
 4. Choose **Review batch pages**. Each row identifies a page and the available evidence: waiting, ready, empty or sparse OCR, uniform pixels, an applied source orientation tag, or an error. Press Enter on a row to move to that page and focus its editor. Use **Check this page**, working rotation and OCR retry to investigate. A rotated tag records how the image was displayed; it cannot prove the text is upright. A uniformly lit or sparsely recognized page can be intentional. Review never deletes it.

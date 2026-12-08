@@ -115,14 +115,32 @@ class EditCommands:
             None,
             ("edit_cut", "Cu&t\tCtrl+X", lambda: self.edit_text("edit_cut")),
             ("edit_copy", "&Copy\tCtrl+C", lambda: self.edit_text("edit_copy")),
-            ("edit_paste", "&Paste\tCtrl+V", lambda: self.edit_text("edit_paste")),
+            ("edit_paste", "&Paste\tCtrl+V", self.paste),
             ("edit_delete", "&Delete\tDel", lambda: self.edit_text("edit_delete")),
             ("edit_select_all", "Select &All\tCtrl+A", lambda: self.edit_text("edit_select_all")),
         ]
 
     def edit_states(self):
-        """The real state of each Edit row for the focused control."""
-        return text_states(focused_text())
+        """The real state of each Edit row for the focused control.
+
+        Outside a text box, Paste stays available when the clipboard holds a
+        picture: it becomes a page (qs.md Part 6, item 5).
+        """
+        control = focused_text()
+        states = text_states(control)
+        if control is None and not states["edit_paste"]:
+            has_picture = getattr(self, "clipboard_has_picture", None)
+            states["edit_paste"] = bool(callable(has_picture) and has_picture())
+        return states
+
+    def paste(self):
+        """Ctrl+V: text into a text box; anywhere else, a picture as a page."""
+        if focused_text() is not None:
+            self.edit_text("edit_paste")
+            return
+        paste_picture = getattr(self, "paste_picture", None)
+        if callable(paste_picture):
+            paste_picture()
 
     def edit_text(self, key):
         """Run one Edit command on the focused text control, if it can do it now."""

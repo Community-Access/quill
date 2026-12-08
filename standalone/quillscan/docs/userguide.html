@@ -397,6 +397,23 @@ the menu says <strong>Open in QUILL Lite</strong> and uses it. If
 neither is installed, the command still works: the text opens in your
 default text editor, and Scan says where QUILL can be had. The text is
 also kept in the Opened folder beside Scan’s settings.</p>
+<h2 id="page-information-and-page-labels">Page information and page
+labels</h2>
+<p><strong>Page &gt; Page information</strong> (Alt+Enter) shows
+everything Scan knows about the selected page, one fact to a line: the
+picture’s size and resolution, how far it was turned, which model read
+it, its confidence and lines to check, how long reading took, the word
+count, the summary, any description, and the notes Scan made.
+<strong>Copy All</strong> puts it on the clipboard.</p>
+<p><strong>View &gt; Page labels</strong> chooses what each row of the
+page list says after its number, and in what order, because that is the
+order a screen reader reads them. The items are Status (read, not read,
+no text or failed), Confidence, Lines to check, Summary and First line.
+Arrow through <strong>Items, in order</strong>; <strong>Move
+Up</strong>, <strong>Move Down</strong> and <strong>Remove</strong>
+change the list, and <strong>Add an item</strong> with
+<strong>Add</strong> puts one back. By default a row says its number and
+status: “Page 3, read”.</p>
 <h2 id="when-a-command-cannot-run-yet">When a command cannot run
 yet</h2>
 <p>Scan’s menus never grey out a command to tell you it cannot run.
@@ -856,11 +873,13 @@ in progress, a page command says that Scan is still working.</li>
 <li>In recognized text, Copy uses the selected range. <strong>Copy page
 text</strong> copies the complete editor contents. Editing commands
 follow the native control’s selection, clipboard and undo state.</li>
-<li>Press <strong>F6</strong> to focus the status items. Arrow across
-Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s
-menu for its available actions, <strong>Copy</strong> and <strong>Help
-for This Cell</strong>. Escape returns to your previous control.
-<strong>F9</strong> reports the complete status.</li>
+<li>Press <strong>F6</strong> to move between the window’s areas:
+scanners, pages, text and the status items, and round again;
+<strong>Shift+F6</strong> goes the other way. In the status items, arrow
+across Scanner, Acquisition, OCR, Activity, Page and Document. Open a
+cell’s menu for its available actions, <strong>Copy</strong> and
+<strong>Help for This Cell</strong>. Escape returns to your previous
+control. <strong>F9</strong> reports the complete status.</li>
 </ul>
 <h2 id="write-alternative-text-for-a-page-image">Write alternative text
 for a page image</h2>
@@ -1066,15 +1085,44 @@ saved. It uses the provider and key you chose in QUILL’s <strong>Choose
 Your AI</strong>; QUILL Scan stores no key of its own. If the page or
 its rotation changes while the picture is being prepared, Scan stops and
 asks you to choose the page again.</p>
+<h2 id="bring-pages-in-without-a-scanner">Bring pages in without a
+scanner</h2>
+<p>Scan reads any picture as a page, wherever it comes from, and reads
+it straight away when <strong>Read pages after scanning</strong> is
+on.</p>
+<ul>
+<li><strong>From a file.</strong> <strong>Batch &gt; Add pictures or
+PDFs from this computer</strong> accepts PNG, JPEG, HEIC (iPhone
+photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a
+page; a page that already has text of its own keeps that text instead of
+being read again, and its notes say so.</li>
+<li><strong>By dropping.</strong> Drag pictures or PDFs from File
+Explorer onto the Scan window.</li>
+<li><strong>By pasting.</strong> Copy a picture, a screenshot
+(Windows+Shift+S) or picture files, then press <strong>Ctrl+V</strong>
+anywhere outside the text box, or <strong>Batch &gt; Paste a picture as
+a page</strong> (Ctrl+Shift+V) from anywhere.</li>
+<li><strong>From your phone.</strong> <strong>Batch &gt; Phone
+folder</strong> chooses the folder your phone already copies pictures
+to, such as the iCloud Photos or OneDrive camera-roll folder. Pictures
+already there are left alone; each new one becomes a page within about
+15 seconds, and Scan says “Added 2 pages from your phone folder.” Choose
+Phone folder again to pick another folder or to stop. On an iPhone, the
+document scanner in Notes or Files is the best camera: it speaks framing
+hints with VoiceOver and straightens the page. Save its result to the
+synced folder.</li>
+</ul>
+<p>Your own files are never changed: Scan keeps its own copy of each
+page.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">
-<li>Open <strong>Batch &gt; Add images from this computer</strong>. In
-the file picker, select single-frame PNG or JPEG images. Scan appends
-them in the order returned by the picker, after any captured pages. Use
-separate imports if you need a precise order. The source files stay in
-place. Scan stores a PNG page in the session; JPEG metadata is not an
-archive of the original.</li>
+<li>Open <strong>Batch &gt; Add pictures or PDFs from this
+computer</strong>. In the file picker, select pictures or PDFs. Scan
+appends them in the order returned by the picker, after any captured
+pages. Use separate imports if you need a precise order. The source
+files stay in place. Scan stores a PNG page in the session; JPEG
+metadata is not an archive of the original.</li>
 <li>Choose <strong>Read selected pages</strong> or <strong>Read all
 waiting pages</strong>. In the selection dialog, use the platform’s
 multiple-selection keys and confirm the pages before starting. Both

@@ -16,7 +16,11 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | F5 | Scan a page and recognize it. |
 | Shift+F5 | Scan one page the other way: without reading it when **Read pages after scanning** is on, or reading it when that is off. |
 | Ctrl+F5 | Ask About This Page. |
-| F6 | Move to the status items. |
+| F6 | Next area: scanners, pages, text, status items. |
+| Shift+F6 | Previous area. |
+| Alt+Enter | Page information. |
+| Ctrl+V | Outside the text box: paste a picture as a page. |
+| Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
 | F7 | Next line to check: select the next line the model was unsure of. |
 | Shift+F7 | Previous line to check. |
@@ -183,7 +187,7 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 ## Context actions
 
 - **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
-- **F6** enters the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
+- **F6** moves between areas and reaches the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
 - **F9** reads the whole status. Use **View > Copy status** to copy it.
 
 ## Online OCR review

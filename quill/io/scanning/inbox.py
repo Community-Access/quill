@@ -1,6 +1,7 @@
 """Local still-image ingestion and evidence for the batch review list."""
 
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -9,13 +10,89 @@ from quill.core.atomic_io import atomic_output
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.session import MAX_IMAGE
 
+#: Picture formats a page can come from: a scan, a camera, a phone or a screenshot.
+PICTURE_FORMATS = ("PNG", "JPEG", "HEIF", "BMP", "TIFF", "WEBP")
+#: What the open dialog, the drop target and the phone folder accept.
+PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".heic", ".heif", ".bmp", ".tif", ".tiff", ".webp")
+PDF_SUFFIX = ".pdf"
+#: A page with this much text of its own in a PDF is not read again.
+PDF_TEXT_ENOUGH = 40
+
+
+def _allow_heic() -> None:
+    """Let Pillow open iPhone pictures, when pillow-heif is installed."""
+    try:
+        import pillow_heif  # type: ignore[import-untyped,import-not-found,unused-ignore]
+    except ImportError:
+        return
+    pillow_heif.register_heif_opener()
+
+
+def accepted(path: Path) -> bool:
+    return path.suffix.lower() in (*PICTURE_SUFFIXES, PDF_SUFFIX)
+
+
+@dataclass(frozen=True)
+class Incoming:
+    """One page on its way in: a picture, and the text a PDF already had."""
+
+    picture: Path
+    name: str
+    text: str = ""
+
+
+def expand(sources: list[Path], work_dir: Path) -> list[Incoming]:
+    """Pictures as they are; each PDF page drawn as a picture, with its own text.
+
+    Raises ValueError for a PDF that cannot be drawn, naming it.
+    """
+    from quill.io.pdf_raster import PdfRasterError, render_pdf_pages
+
+    pages: list[Incoming] = []
+    for source in sources:
+        if source.suffix.lower() != PDF_SUFFIX:
+            pages.append(Incoming(source, source.name))
+            continue
+        folder = work_dir / f"pdf-{len(pages)}-{source.stem[:20]}"
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            drawn = render_pdf_pages(source, folder)
+        except (PdfRasterError, OSError, ValueError) as problem:
+            raise ValueError(f"{source.name} could not be opened as a PDF: {problem}") from problem
+        texts = _pdf_texts(source, len(drawn))
+        for number, (picture, text) in enumerate(zip(drawn, texts, strict=True), 1):
+            pages.append(Incoming(picture, f"{source.name}, page {number}", text))
+    return pages
+
+
+def _pdf_texts(source: Path, count: int) -> list[str]:
+    """Each page's own text, or "" where it has none worth using."""
+    try:
+        import pypdfium2 as pdfium  # type: ignore[import-untyped,import-not-found,unused-ignore]
+    except ImportError:
+        return [""] * count
+    texts = []
+    document = pdfium.PdfDocument(str(source))
+    try:
+        for index in range(count):
+            page = document[index]
+            textpage = page.get_textpage()
+            text = str(textpage.get_text_range()).replace("\r\n", "\n").strip()
+            textpage.close()
+            page.close()
+            texts.append(text if len(text) >= PDF_TEXT_ENOUGH else "")
+    finally:
+        document.close()
+    return texts
+
 
 def import_image(source: Path, target: Path, remaining: int) -> str:
     if source.stat().st_size > MAX_IMAGE:
         raise ValueError("Source exceeds the per-page size limit.")
+    _allow_heic()
     with Image.open(source) as image:
-        if image.format not in ("PNG", "JPEG") or getattr(image, "n_frames", 1) != 1:
-            raise ValueError("Choose a single-frame PNG or JPEG.")
+        if image.format not in PICTURE_FORMATS or getattr(image, "n_frames", 1) != 1:
+            raise ValueError("Choose a single picture: PNG, JPEG, HEIC, BMP, TIFF or WebP.")
         if image.width * image.height > 40_000_000:
             raise ValueError("Page exceeds 40 million pixels.")
         image.load()

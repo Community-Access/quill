@@ -15,6 +15,7 @@ import wx.adv
 from quill.apps import scan_why_not as why_not
 from quill.apps.scan_afterwards import ScanAfterwards
 from quill.apps.scan_ai import COMMAND_KEYS, ScanAiMixin
+from quill.apps.scan_arrivals import ScanArrivals
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_edit import EditCommands
@@ -66,6 +67,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 class ScanWindow(
     ScanReading,
+    ScanArrivals,
     ScanAfterwards,
     ScanProofread,
     FeederCommands,
@@ -145,7 +147,7 @@ class ScanWindow(
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
             control.SetHelpText(
-                control.GetHelpText() + " Shift+F10 opens actions. F6 reaches status items."
+                control.GetHelpText() + " Shift+F10 opens actions. F6 moves between areas."
             )
         self.context = ScanContext(self, panel, layout)
         self.tray = ScanTray(self)
@@ -153,6 +155,7 @@ class ScanWindow(
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.update())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
         self.build_menu_bar()
+        self.start_arrivals()
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
         self.refresh()
@@ -227,6 +230,7 @@ class ScanWindow(
         # reaching the menu bar until something is clicked. scan() and
         # refresh() refuse to start while busy, so a changed choice is harmless.
         self.context.refresh()
+        self.refresh_page_rows()
 
     def command_allowed(self, key):
         """Whether *key* can run now; a command not in the table always can."""

@@ -11,12 +11,22 @@ from quill.apps.scan_assembly import AssemblyCommands
 from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.ocr import ocr_image
 from quill.io.scanning.document import ScanPage
-from quill.io.scanning.inbox import import_image, needs_ocr, review_state
+from quill.io.scanning.inbox import (
+    PDF_SUFFIX,
+    PICTURE_SUFFIXES,
+    accepted,
+    expand,
+    import_image,
+    needs_ocr,
+    review_state,
+)
 from quill.io.scanning.models import WINDOWS_ID, legacy_engine_id
 from quill.io.scanning.recognition import recognize as recognize_selected
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
 from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_modal_dialog
+
+OPEN_WILDCARD = "Pictures and PDFs|" + ";".join(f"*{s}" for s in (*PICTURE_SUFFIXES, PDF_SUFFIX))
 
 
 class ScanInbox(AssemblyCommands, OnlineOcrCommands):
@@ -31,7 +41,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         return [
             *self.assembly_commands(),
             ("online_ocr", "Try online OCR...", self.try_online_ocr),
-            ("import_images", "Add local images to Batch Inbox...", self.import_images),
+            ("import_images", "Add pictures or PDFs...", self.import_images),
             ("ocr_chosen", "Recognize selected inbox pages...", lambda: self.batch_ocr(True)),
             ("ocr_all", "Recognize all waiting or failed pages", lambda: self.batch_ocr(False)),
             ("inbox_review", "Batch Inbox page review...", self.inbox_review),
@@ -71,45 +81,80 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             return
         with wx.FileDialog(
             self,
-            "Add local still images",
-            wildcard="PNG or JPEG|*.png;*.jpg;*.jpeg",
+            "Add pictures or PDFs",
+            wildcard=OPEN_WILDCARD,
             style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
         ) as dialog:
-            if show_modal_dialog(dialog, "Add local still images") != wx.ID_OK:
+            if show_modal_dialog(dialog, "Add pictures or PDFs") != wx.ID_OK:
                 return
-            paths = deque(Path(p) for p in dialog.GetPaths())
-        if not paths or len(paths) + len(self.pages) > MAX_PAGES:
-            self.say(f"Choose images that fit within the {MAX_PAGES}-page document limit.")
-            return
+            paths = [Path(p) for p in dialog.GetPaths()]
+        self.add_pictures(paths)
+
+    def add_pictures(self, paths, origin="", then=None):
+        """Add pictures and PDF pages to the document, then read what needs it.
+
+        The one way in for the file dialog, a drop, a paste and the phone
+        folder. *origin* finishes the sentence ("from your phone folder");
+        *then* runs after the pages are in, before reading.
+        """
+        paths = [Path(p) for p in paths if accepted(Path(p))]
+        if self.busy:
+            self.say("Scan is busy. Add the pictures again when it has finished.")
+            return False
+        if not paths:
+            self.say("Those are not pictures or PDFs Scan can read.")
+            return False
         stop = self.ocr_cancel = Event()
         self.busy = True
-        self.say("Adding images locally. Escape stops after the current image.")
+        self.say("Adding pages locally. Escape stops after the current one.")
         added = 0
+        queue = deque()
+
+        def expanded(result):
+            if result.exception():
+                self.ocr_cancel = None
+                self.finish(str(result.exception()))
+                return
+            queue.extend(result.result())
+            if len(queue) + len(self.pages) > MAX_PAGES:
+                queue.clear()
+                self.ocr_cancel = None
+                self.finish(f"Those would pass the {MAX_PAGES}-page document limit. Nothing added.")
+                return
+            advance()
 
         def advance():
-            if not paths or stop.is_set():
+            if not queue or stop.is_set():
                 self.ocr_cancel = None
-                self.finish(
-                    f"Added {added} pages; {len(paths)} remaining. Save the session to keep them."
-                )
+                left = f"; {len(queue)} remaining" if queue else ""
+                pages = f"{added} page{'s' if added != 1 else ''}"
+                self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.")
+                if then is not None:
+                    then()
+                if added and not stop.is_set() and self.options.read_after_scan:
+                    if any(needs_ocr(p) for p in self.pages):
+                        self.batch_ocr(False)
                 return
-            source = paths.popleft()
+            incoming = queue.popleft()
             record = ScanPage(Path(self.storage.name) / f"inbox-{uuid4().hex}.png")
             existing = [p.image for p in self.pages]
 
             def ingest():
                 available = MAX_SESSION - sum(path.stat().st_size for path in existing)
-                return import_image(source, record.image, available)
+                return import_image(incoming.picture, record.image, available)
 
             def received(result):
                 nonlocal added
                 if result.exception():
                     self.ocr_cancel = None
                     self.finish(
-                        f"Stopped at {source.name}: {result.exception()}. {added} pages retained."
+                        f"Stopped at {incoming.name}: {result.exception()}. {added} pages retained."
                     )
                     return
                 record.import_evidence = result.result()
+                if incoming.text:
+                    record.recognize(incoming.text)
+                    record.notes = ("Text taken from the PDF, not read again.",)
                 self.pages.append(record)
                 self.page_list.Append(f"Page {len(self.pages)}")
                 if self.current is None:
@@ -120,7 +165,8 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
 
             self.worker(ingest, received)
 
-        advance()
+        self.worker(lambda: expand(paths, Path(self.storage.name)), expanded)
+        return True
 
     def batch_ocr(self, choose):
         if self.busy:
