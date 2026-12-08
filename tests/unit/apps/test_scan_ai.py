@@ -694,7 +694,10 @@ def test_the_picture_is_the_working_source_at_its_working_rotation(
 def test_a_failed_request_is_spoken_and_the_question_can_be_asked_again(asker, egress, monkeypatch):
     monkeypatch.setattr(core_alt, "_post_chat", lambda *_a, **_k: ("", "offline"))
     _boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
-    assert "The provider did not return a complete answer. Nothing was changed." in asker.said
+    assert (
+        "The provider did not return a complete answer. Nothing was changed. OpenAI said: offline"
+        in asker.said
+    )
     assert seen["answer"] == "" and seen["enabled"]
 
 

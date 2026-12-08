@@ -118,8 +118,28 @@ def _request_reviewed_text(pixels: bytes, approval: AltRequest, failure_message:
         check_payload=incomplete_response,
     )
     if failure or not text:
-        raise ValueError(failure_message)
+        raise ValueError(failure_message + _provider_reason(provider, failure, key))
     return text
+
+
+def _provider_reason(provider: str, failure: object, key: str) -> str:
+    """The provider's own reason, as ' Anthropic Claude said: ...', or "".
+
+    The reason is what a person can act on: "Your credit balance is too low",
+    "Rate limited", a refused model. Every picture request (Try online OCR,
+    Suggest alt text, Ask About This Page, the card check) once said only "did
+    not return a complete result", so an account out of credit looked like a
+    broken feature (found by the live run, 2026-12-08). The key is scrubbed
+    from it whatever the provider echoed.
+    """
+    from quill.core.ai.own_key import provider_name, scrub
+
+    reason = scrub(str(failure or "").strip(), key)
+    if not reason:
+        return ""
+    if len(reason) > 300:
+        reason = reason[:299].rstrip() + "…"
+    return f" {provider_name(provider)} said: {reason}"
 
 
 def answer_question(pixels: bytes, approval: AltRequest) -> str:
