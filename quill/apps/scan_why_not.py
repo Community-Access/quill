@@ -210,6 +210,8 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "ocr": (),
     "compare": ("page",),
     "feeder": (),
+    "camera": (),
+    "selfie": (),
     "check": ("page",),
     "left": ("page",),
     "right": ("page",),

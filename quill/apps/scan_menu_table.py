@@ -108,6 +108,7 @@ class ScanMenus:
             *self.arrivals_commands(),
             *self.describe_commands(),
             *self.system_commands(),
+            *self.camera_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -180,6 +181,8 @@ class ScanMenus:
                     None,
                     row("book", "Scan next &book page\tF8"),
                     ("feeder", "Scan from &feeder...", self.choose_feeder),
+                    row("camera", "Capture from ca&mera...\tCtrl+Shift+C"),
+                    row("selfie", "Take a selfie with Face &in View..."),
                     row("preset_run", "Scan with saved &preset..."),
                     ("cancel", "S&top\tEsc", self.cancel),
                     None,

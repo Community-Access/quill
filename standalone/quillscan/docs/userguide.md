@@ -344,7 +344,7 @@ The command is unavailable, and says why, for the sides of a two-sided sensitive
 
 ## Bring pages in without a scanner
 
-Scan reads any picture as a page, wherever it comes from, and reads it straight away when **Read pages after scanning** is on.
+Scan reads any picture as a page, wherever it comes from (a camera too: see Capture a page with a camera), and reads it straight away when **Read pages after scanning** is on.
 
 - **From a file.** **Batch > Add pictures or PDFs from this computer** accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so.
 - **By dropping.** Drag pictures or PDFs from File Explorer onto the Scan window.
@@ -352,6 +352,30 @@ Scan reads any picture as a page, wherever it comes from, and reads it straight 
 - **From your phone.** **Batch > Phone folder** chooses the folder your phone already copies pictures to, such as the iCloud Photos or OneDrive camera-roll folder. Pictures already there are left alone; each new one becomes a page within about 15 seconds, and Scan says "Added 2 pages from your phone folder." Choose Phone folder again to pick another folder or to stop. On an iPhone, the document scanner in Notes or Files is the best camera: it speaks framing hints with VoiceOver and straightens the page. Save its result to the synced folder.
 
 Your own files are never changed: Scan keeps its own copy of each page.
+
+## Capture a page with a camera
+
+**Scan > Capture from camera** (Ctrl+Shift+C) opens the Camera window, with focus on the camera list. Camera 1 is usually the camera built into the computer; a document camera, or a phone used as a webcam, is usually Camera 2. Scan remembers the last one you used.
+
+Put the page under the camera. Scan says what it sees, only when that changes and never more than once every second and a half: "No page found." "Page found, top edge cut off." "Move the page left." "Tilted about 10 degrees." "Glare at the bottom right." "Too dark." "Hold still." "Page fully in view." The same words are in the **Guidance** box, to review at any time.
+
+When the page has been fully in view and still for about a second, Scan takes the picture by itself, plays the capture sound and adds the page. **Space** takes it at any time. Turn off **Take the picture by itself when the view is good** if you would rather always press Space. **Play a position tone** adds a short tone that rises as the page gets closer to fully in view; it is off until you turn it on.
+
+Each page is straightened from its four corners and cropped, then read like a scanned page. If Scan is not certain of a corner it leaves the page whole and says so. Keep the window open to capture page after page; **Escape** closes it.
+
+If Windows is not letting desktop apps use the camera, Scan says so and where to turn it on: Windows Settings, Privacy and security, Camera. If the camera is in use by another program, close that program or choose another camera.
+
+The camera's pictures are looked at and dropped; only the pictures you take are kept.
+
+## Take a selfie with Face in View
+
+**Scan > Take a selfie with Face in View** opens the same Camera window ready for a selfie, or press **F** in the Camera window to switch between a page and Face in View. It helps you frame yourself without sight, for a selfie or before a video call.
+
+Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture and description** (Ctrl+Shift+D) can share it.
+
+The first time, Face in View asks to download a small face-finding model: 227 KB from OpenCV, MIT licence. After that it works without the internet.
+
+This is face **detection**, not recognition. Scan finds where a face is in the picture; it never works out whose face it is, keeps nothing about it, and sends nothing anywhere unless you choose an AI command afterwards.
 
 ## Batch Inbox: read a stack of local images
 

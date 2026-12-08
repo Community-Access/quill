@@ -1161,9 +1161,9 @@ its rotation changes while the picture is being prepared, Scan stops and
 asks you to choose the page again.</p>
 <h2 id="bring-pages-in-without-a-scanner">Bring pages in without a
 scanner</h2>
-<p>Scan reads any picture as a page, wherever it comes from, and reads
-it straight away when <strong>Read pages after scanning</strong> is
-on.</p>
+<p>Scan reads any picture as a page, wherever it comes from (a camera
+too: see Capture a page with a camera), and reads it straight away when
+<strong>Read pages after scanning</strong> is on.</p>
 <ul>
 <li><strong>From a file.</strong> <strong>Batch &gt; Add pictures or
 PDFs from this computer</strong> accepts PNG, JPEG, HEIC (iPhone
@@ -1188,6 +1188,60 @@ synced folder.</li>
 </ul>
 <p>Your own files are never changed: Scan keeps its own copy of each
 page.</p>
+<h2 id="capture-a-page-with-a-camera">Capture a page with a camera</h2>
+<p><strong>Scan &gt; Capture from camera</strong> (Ctrl+Shift+C) opens
+the Camera window, with focus on the camera list. Camera 1 is usually
+the camera built into the computer; a document camera, or a phone used
+as a webcam, is usually Camera 2. Scan remembers the last one you
+used.</p>
+<p>Put the page under the camera. Scan says what it sees, only when that
+changes and never more than once every second and a half: “No page
+found.” “Page found, top edge cut off.” “Move the page left.” “Tilted
+about 10 degrees.” “Glare at the bottom right.” “Too dark.” “Hold
+still.” “Page fully in view.” The same words are in the
+<strong>Guidance</strong> box, to review at any time.</p>
+<p>When the page has been fully in view and still for about a second,
+Scan takes the picture by itself, plays the capture sound and adds the
+page. <strong>Space</strong> takes it at any time. Turn off <strong>Take
+the picture by itself when the view is good</strong> if you would rather
+always press Space. <strong>Play a position tone</strong> adds a short
+tone that rises as the page gets closer to fully in view; it is off
+until you turn it on.</p>
+<p>Each page is straightened from its four corners and cropped, then
+read like a scanned page. If Scan is not certain of a corner it leaves
+the page whole and says so. Keep the window open to capture page after
+page; <strong>Escape</strong> closes it.</p>
+<p>If Windows is not letting desktop apps use the camera, Scan says so
+and where to turn it on: Windows Settings, Privacy and security, Camera.
+If the camera is in use by another program, close that program or choose
+another camera.</p>
+<p>The camera’s pictures are looked at and dropped; only the pictures
+you take are kept.</p>
+<h2 id="take-a-selfie-with-face-in-view">Take a selfie with Face in
+View</h2>
+<p><strong>Scan &gt; Take a selfie with Face in View</strong> opens the
+same Camera window ready for a selfie, or press <strong>F</strong> in
+the Camera window to switch between a page and Face in View. It helps
+you frame yourself without sight, for a selfie or before a video
+call.</p>
+<p>Scan says where your face is, only when that changes: “No face in
+view.” “Face near the left of the picture. Move the camera to your
+right.” “Face is small; move closer.” “Face is cut off at the top.” “Two
+faces in view.” “Too dark.” “Face centered.” When your face has been
+centred and still for about a second, Scan takes the picture (or press
+Space), says “Selfie taken” and saves it in your
+<strong>Pictures</strong> folder, in <strong>Selfies</strong>, named
+with the date and time. It is also added as a page, not read, so
+<strong>Describe this page</strong> (Ctrl+D) can tell you what is in the
+picture and <strong>Copy picture and description</strong> (Ctrl+Shift+D)
+can share it.</p>
+<p>The first time, Face in View asks to download a small face-finding
+model: 227 KB from OpenCV, MIT licence. After that it works without the
+internet.</p>
+<p>This is face <strong>detection</strong>, not recognition. Scan finds
+where a face is in the picture; it never works out whose face it is,
+keeps nothing about it, and sends nothing anywhere unless you choose an
+AI command afterwards.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">

@@ -93,6 +93,7 @@
   "quill/apps/scan_book.py::BookCommands.choose_preset_name::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_book.py::BookCommands.find_in_pages::wx.TextEntryDialog": "native",
+  "quill/apps/scan_camera.py::CameraDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_card_check.py::CardCheckCommands.check_redacted_card::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_describe.py::DescriptionWordingDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_describe.py::ScanDescribe.choose_description_type::wx.SingleChoiceDialog": "native",

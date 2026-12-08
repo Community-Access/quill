@@ -1,0 +1,363 @@
+"""Capture from camera: a page, or Face in View for a selfie (qs.md Part 7.1, 7.4).
+
+The window watches the camera on a worker thread, looks at each frame with the
+wx-free ``camera_frames`` module, and says only what changes, never more than
+once every 1.5 seconds. When the view has been good and still for about a
+second it takes the picture by itself (a check box turns that off); Space takes
+it at any time and F switches between a page and Face in View.
+
+A page goes into the document like a scanned page: straightened from its four
+corners when they are certain, left whole and said so when they are not, and
+then read. A selfie is saved in Pictures, Selfies and added as a page that is
+not read, so Describe (Ctrl+D) and Copy picture and description (Ctrl+Shift+D)
+work on it at once.
+
+Frames are analysed and dropped. Face in View finds where a face is, never whose.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+from tempfile import gettempdir
+from threading import Event, Lock
+
+import wx
+
+from quill.core.sound_events import SoundEvent
+from quill.core.storage import write_json_atomic
+from quill.io.scanning import camera_frames as cf
+from quill.io.scanning import face_model
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
+from quill.ui.dpi import dip_size
+
+CAMERAS = ("Camera 1, usually the built-in or front camera", "Camera 2", "Camera 3")
+MODES = ("A &page", "&Face in View, for a selfie")
+#: Seconds between frames looked at: enough to guide, little enough to stay cool.
+EVERY = 0.15
+#: Seconds between position tones.
+TONE_EVERY = 0.6
+
+
+def camera_problem(index, access):
+    """The sentence for a camera that would not start."""
+    if access == "off":
+        return (
+            "Windows is not letting desktop apps use the camera. Turn on camera access in "
+            "Windows Settings, Privacy and security, Camera, under Let desktop apps access "
+            "your camera."
+        )
+    return (
+        f"Camera {index + 1} could not be started. It may be in use by another program, "
+        "or not connected. Choose another camera, or close the other program."
+    )
+
+
+def selfie_path(now=None, pictures=None):
+    """Pictures\\Selfies\\Selfie 2026-12-08 21-05-03.jpg"""
+    when = (now or datetime.now()).strftime("%Y-%m-%d %H-%M-%S")
+    folder = (pictures or Path.home() / "Pictures") / "Selfies"
+    return folder / f"Selfie {when}.jpg"
+
+
+def encode(frame, suffix):
+    """Image bytes; cv2.imwrite cannot write to a path with non-ASCII letters on Windows."""
+    import cv2
+
+    ok, data = cv2.imencode(suffix, frame)
+    if not ok:
+        raise OSError("The picture could not be encoded.")
+    return data.tobytes()
+
+
+class CameraDialog(wx.Dialog):
+    def __init__(self, parent, face=False):
+        super().__init__(parent, title="Capture from camera")
+        self.scan = parent
+        self.settings = Path(parent.settings_path).with_name("camera.json")
+        saved = self.read_settings()
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(wx.StaticText(self, label="&Camera:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        self.camera = wx.Choice(self, choices=list(CAMERAS))
+        self.camera.SetSelection(min(int(saved.get("camera", 0)), len(CAMERAS) - 1))
+        self.camera.SetHelpText(
+            "Which camera to use. Camera 1 is usually the one built into the computer; a "
+            "document camera or a phone used as a webcam is usually Camera 2. The last one "
+            "you used is chosen."
+        )
+        root.Add(self.camera, 0, wx.EXPAND | wx.ALL, 8)
+        self.mode = wx.RadioBox(self, label="&What to capture", choices=list(MODES))
+        self.mode.SetSelection(1 if face else 0)
+        self.mode.SetHelpText(
+            "A page is straightened, added to the document and read. Face in View guides "
+            "you to centre your face and takes a selfie. F switches between them."
+        )
+        root.Add(self.mode, 0, wx.EXPAND | wx.ALL, 8)
+        self.auto = wx.CheckBox(self, label="&Take the picture by itself when the view is good")
+        self.auto.SetValue(bool(saved.get("auto", True)))
+        self.auto.SetHelpText(
+            "When on, Scan takes the picture once the page or your face has been fully in "
+            "view and still for about a second. When off, only Space or Capture takes it."
+        )
+        root.Add(self.auto, 0, wx.ALL, 8)
+        self.tone = wx.CheckBox(self, label="Play a position t&one")
+        self.tone.SetValue(bool(saved.get("tone", False)))
+        self.tone.SetHelpText(
+            "A short tone that rises as the page or your face gets closer to being fully "
+            "in view, between the spoken guidance."
+        )
+        root.Add(self.tone, 0, wx.ALL, 8)
+        root.Add(wx.StaticText(self, label="&Guidance:"), 0, wx.LEFT | wx.RIGHT, 8)
+        self.guidance = wx.TextCtrl(
+            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 380, 90)
+        )
+        self.guidance.SetHelpText(
+            "What the camera sees now, the same words Scan says. Review it here at any time."
+        )
+        root.Add(self.guidance, 1, wx.EXPAND | wx.ALL, 8)
+        buttons = wx.BoxSizer(wx.HORIZONTAL)
+        self.capture_button = wx.Button(self, label="C&apture (Space)")
+        self.capture_button.SetHelpText("Take the picture now, whatever the guidance says.")
+        close = wx.Button(self, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Stop the camera and go back to Scan. Escape does the same.")
+        buttons.Add(self.capture_button, 0, wx.RIGHT, 6)
+        buttons.Add(close, 0)
+        root.Add(buttons, 0, wx.ALL, 8)
+        self.SetSizerAndFit(root)
+        apply_modal_ids(self, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL)
+        bind_close_button(self, close, modeless=False)
+
+        self.lock = Lock()
+        self.latest = None
+        self.view = None
+        self.speaker = cf.Speaker()
+        self.steady = cf.Steady()
+        self.stop = Event()
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.fetching = None
+        self.detector = None
+        self.taken = 0
+        self.tone_on = self.tone.GetValue()
+        self.face = face
+        self.capture_button.Bind(wx.EVT_BUTTON, lambda _e: self.capture())
+        self.camera.Bind(wx.EVT_CHOICE, lambda _e: self.restart())
+        self.mode.Bind(wx.EVT_RADIOBOX, lambda _e: self.mode_changed())
+        self.tone.Bind(wx.EVT_CHECKBOX, lambda _e: setattr(self, "tone_on", self.tone.GetValue()))
+        self.Bind(wx.EVT_CHAR_HOOK, self.on_key)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
+        self.camera.SetFocus()
+        wx.CallAfter(self.mode_changed)
+
+    # -- settings --------------------------------------------------------------------
+
+    def read_settings(self):
+        try:
+            data = json.loads(self.settings.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def save_settings(self):
+        data = {
+            "camera": self.camera.GetSelection(),
+            "auto": self.auto.GetValue(),
+            "tone": self.tone.GetValue(),
+        }
+        try:
+            write_json_atomic(self.settings, data)
+        except OSError:
+            pass
+
+    # -- keys ------------------------------------------------------------------------
+
+    def on_key(self, event):
+        key = event.GetKeyCode()
+        plain = not (event.ControlDown() or event.AltDown() or event.ShiftDown())
+        focus = self.FindFocus()
+        if plain and key == wx.WXK_SPACE and not isinstance(focus, (wx.CheckBox, wx.Button)):
+            self.capture()
+            return
+        if plain and key in (ord("F"), ord("f")) and not isinstance(focus, wx.Choice):
+            self.mode.SetSelection(1 - self.mode.GetSelection())
+            self.mode_changed()
+            return
+        event.Skip()
+
+    # -- the camera ------------------------------------------------------------------
+
+    def mode_changed(self):
+        self.face = self.mode.GetSelection() == 1
+        self.speaker = cf.Speaker()
+        self.steady.reset()
+        if self.face and not face_model.installed():
+            self.stop_camera()
+            self.ask_for_face_model()
+            return
+        self.restart()
+
+    def ask_for_face_model(self):
+        answer = show_message_box(
+            face_model.QUESTION, "Face in View", wx.YES_NO | wx.ICON_QUESTION, self
+        )
+        if answer != wx.YES:
+            self.mode.SetSelection(0)
+            self.mode_changed()
+            return
+        self.show("Downloading the face-finding model.")
+        self.fetching = ThreadPoolExecutor(max_workers=1)
+        future = self.fetching.submit(face_model.download, self.stop.is_set)
+        future.add_done_callback(lambda done: wx.CallAfter(self.model_fetched, done))
+
+    def model_fetched(self, done):
+        if self.stop.is_set() or not self:
+            return
+        error = done.exception()
+        if error is not None:
+            self.show(f"The face-finding model could not be downloaded: {error}")
+            self.mode.SetSelection(0)
+            self.mode_changed()
+            return
+        self.show("Face in View is ready.")
+        self.restart()
+
+    def restart(self):
+        self.stop_camera()
+        self.stop = Event()
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.pool.submit(self.watch, self.camera.GetSelection(), self.face, self.stop)
+
+    def stop_camera(self):
+        self.stop.set()
+        self.pool.shutdown(wait=False, cancel_futures=True)
+
+    def watch(self, index, face, stop):
+        """The worker: read frames, look at each, hand the result to the window."""
+        import cv2
+
+        backend = cv2.CAP_MSMF if sys.platform.startswith("win") else cv2.CAP_ANY
+        capture = cv2.VideoCapture(index, backend)
+        try:
+            if not capture.isOpened():
+                from quill.apps.scan_system import camera_access
+
+                wx.CallAfter(self.failed, camera_problem(index, camera_access()))
+                return
+            detect = face_model.detector() if face else None
+            last_tone = 0.0
+            while not stop.is_set():
+                ok, frame = capture.read()
+                if not ok or frame is None:
+                    wx.CallAfter(self.failed, camera_problem(index, ""))
+                    return
+                view = cf.look_at_faces(frame, detect) if face else cf.look_at_page(frame)
+                sentence = cf.face_guidance(view) if face else cf.page_guidance(view)
+                now = time.monotonic()
+                with self.lock:
+                    self.latest, self.view = frame, view
+                wx.CallAfter(self.seen, view, sentence, now, stop)
+                if self.tone_on and now - last_tone >= TONE_EVERY:
+                    last_tone = now
+                    self.play_tone(cf.closeness(view))
+                stop.wait(EVERY)
+        finally:
+            capture.release()
+
+    @staticmethod
+    def play_tone(closeness):
+        if not sys.platform.startswith("win"):
+            return
+        import winsound
+
+        winsound.Beep(int(300 + 900 * closeness), 60)
+
+    # -- on the UI thread ----------------------------------------------------------------
+
+    def failed(self, sentence):
+        if not self:
+            return
+        self.show(sentence)
+
+    def seen(self, view, sentence, now, stop):
+        if stop.is_set() or not self:
+            return
+        if self.guidance.GetValue() != sentence:
+            self.guidance.SetValue(sentence)
+        spoken = self.speaker.next(sentence, now)
+        if spoken:
+            self.scan.say(spoken)
+        if self.steady.update(view.good, cf.where_of(view), now) and self.auto.GetValue():
+            self.steady.reset()
+            self.capture()
+
+    def show(self, sentence):
+        self.guidance.SetValue(sentence)
+        self.scan.say(sentence)
+
+    def capture(self):
+        with self.lock:
+            frame, view = self.latest, self.view
+        if frame is None:
+            self.show("The camera has not shown a picture yet.")
+            return
+        self.steady.reset()
+        try:
+            if self.face:
+                self.take_selfie(frame)
+            else:
+                self.take_page(frame, view)
+        except OSError as error:
+            self.show(f"The picture could not be saved: {error}")
+
+    def take_page(self, frame, view):
+        folder = Path(gettempdir()) / "quill-scan-camera"
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        page = cf.straighten(frame, view.corners) if view is not None else None
+        note = (
+            "" if page is not None else "The corners were not certain, so the page is not cropped."
+        )
+        path = folder / f"camera-{stamp}.png"
+        path.write_bytes(encode(page if page is not None else frame, ".png"))
+        self.scan.cue(SoundEvent.BEACON_CAPTURED)
+        self.taken += 1
+        then = (lambda: self.scan.say(note)) if note else None
+        self.scan.add_pictures([path], "from the camera", then)
+
+    def take_selfie(self, frame):
+        path = selfie_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(encode(frame, ".jpg"))
+        self.scan.cue(SoundEvent.BEACON_CAPTURED)
+        self.taken += 1
+        self.show("Selfie taken. Saved in Pictures, Selfies.")
+        self.scan.add_pictures([path], "from the camera", read=False)
+
+    def on_destroy(self, event):
+        if event.GetEventObject() is self:
+            self.stop_camera()
+            if self.fetching is not None:
+                self.fetching.shutdown(wait=False, cancel_futures=True)
+            self.save_settings()
+        event.Skip()
+
+
+class ScanCamera:
+    def camera_commands(self):
+        return [
+            ("camera", "Capture from &camera...\tCtrl+Shift+C", self.capture_from_camera),
+            (
+                "selfie",
+                "Take a selfie with Face &in View...",
+                lambda: self.capture_from_camera(True),
+            ),
+        ]
+
+    def capture_from_camera(self, face=False):
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        with CameraDialog(self, face=face) as dialog:
+            show_modal_dialog(dialog, "Capture from camera")

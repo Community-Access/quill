@@ -90,12 +90,13 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             paths = [Path(p) for p in dialog.GetPaths()]
         self.add_pictures(paths)
 
-    def add_pictures(self, paths, origin="", then=None):
+    def add_pictures(self, paths, origin="", then=None, read=True):
         """Add pictures and PDF pages to the document, then read what needs it.
 
         The one way in for the file dialog, a drop, a paste and the phone
         folder. *origin* finishes the sentence ("from your phone folder");
-        *then* runs after the pages are in, before reading.
+        *then* runs after the pages are in, before reading. *read* False adds
+        them without reading (a selfie has nothing to read).
         """
         paths = [Path(p) for p in paths if accepted(Path(p))]
         if self.busy:
@@ -131,7 +132,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.")
                 if then is not None:
                     then()
-                if added and not stop.is_set() and self.options.read_after_scan:
+                if added and read and not stop.is_set() and self.options.read_after_scan:
                     if any(needs_ocr(p) for p in self.pages):
                         self.batch_ocr(False)
                 return

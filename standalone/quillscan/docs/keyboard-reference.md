@@ -21,6 +21,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Alt+Enter | Page information. |
 | Ctrl+D | Describe this page. |
 | Ctrl+Shift+D | Copy the picture and its description. |
+| Ctrl+Shift+C | Capture from camera. |
 | Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
@@ -161,6 +162,14 @@ Alt+S opens the Scan menu; choose **Compare reading models on this page**. In th
 - Escape: close without changing the page.
 
 Alt+F then **Save all pages and text** exports every image and text version as one ZIP.
+
+## Camera window
+
+| Key | Action |
+| --- | --- |
+| Space | Take the picture now. |
+| F | Switch between a page and Face in View. |
+| Escape | Close the camera and go back to Scan. |
 
 ## Batch Inbox
 

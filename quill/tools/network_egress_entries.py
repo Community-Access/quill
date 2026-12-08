@@ -480,7 +480,12 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "person presses Download in Dictation Settings, Speech Models and agrees to "
         "a question naming source, size, licence and folder (asked first on a "
         "metered connection); a .part file is kept so a cancelled download resumes. "
-        "Sends nothing but the fixed URL; no audio or QUILL data ever leaves."
+        "Sends nothing but the fixed URL; no audio or QUILL data ever leaves. "
+        "Also QUILL Scan's Face in View model (2026-12-08, "
+        "quill/io/scanning/face_model.py): OpenCV's 227 KB MIT YuNet from "
+        "huggingface.co/opencv/face_detection_yunet, pinned to a commit and SHA-256, "
+        "fetched only after the person chooses Face in View and agrees to a question "
+        "naming source, size and licence; no picture or face data is ever sent."
     ),
     "core/speech/piper_install.py::_download_zip": (
         "User-initiated optional Piper TTS engine download (#669) from the pinned "
