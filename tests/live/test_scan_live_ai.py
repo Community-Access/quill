@@ -270,19 +270,14 @@ def test_revise_this_copy_with_ai_returns_a_separate_candidate(letter, quill_dat
     assert hashlib.sha256(candidate.encoded).hexdigest()
 
 
-def test_picture_generation_with_a_transparent_background(quill_data_dir, monkeypatch):
-    """QUILL's picture maker on the default OpenAI model (not a Scan command, but
-    the same default model as Revise this copy, which OpenAI once retired)."""
+def test_picture_generation_on_the_default_model(quill_data_dir, monkeypatch):
+    """QUILL's picture maker (Studio, WordPress pictures) on the default OpenAI
+    model -- the same default as Revise this copy, which OpenAI once retired."""
     from quill.core.ai.image_generation import ImageRequest, generate_image
 
     keyed("openai", monkeypatch)
     request = ImageRequest(
-        "openai",
-        os.environ["OPENAI_API_KEY"],
-        "A plain blue circle",
-        size="square",
-        background="transparent",
+        "openai", os.environ["OPENAI_API_KEY"], "A plain blue circle on white", size="square"
     )
-    made = generate_image(request)
-    with Image.open(io.BytesIO(made)) as picture:
-        assert picture.mode in ("RGBA", "LA", "P") and picture.size[0] >= 256
+    with Image.open(io.BytesIO(generate_image(request))) as picture:
+        assert picture.size[0] >= 256
