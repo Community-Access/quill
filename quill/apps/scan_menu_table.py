@@ -357,6 +357,7 @@ class ScanMenus:
                     ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
                     ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
                     row("check_pc", "Check this &PC..."),
+                    row("face_model", "Get the &face model for Face in View..."),
                     ("about", "&About QUILL Scan...", lambda: show_about(self)),
                 ],
             ),

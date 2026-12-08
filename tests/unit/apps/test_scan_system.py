@@ -125,3 +125,67 @@ def test_check_this_pc_reports_models_scanners_and_editor(tmp_path, monkeypatch)
 
 def test_sign_in_starts_scan_in_the_tray():
     assert scan_startup.launch_command().endswith(scan_startup.TRAY_ARGUMENT)
+
+
+class Done:
+    def __init__(self, error=None):
+        self.error = error
+
+    def exception(self):
+        return self.error
+
+
+def face_window(tmp_path, monkeypatch, *, installed=False, answer=None, error=None):
+    import wx
+
+    from quill.ui import dialog_contract
+
+    window = Window(tmp_path)
+    window.asked = []
+    monkeypatch.setattr(scan_system.face_model, "installed", lambda: installed)
+    monkeypatch.setattr(
+        dialog_contract,
+        "show_message_box",
+        lambda message, *a, **k: window.asked.append(message) or (answer or wx.NO),
+    )
+    window.worker = lambda task, callback: callback(Done(error))
+    return window
+
+
+def test_get_the_face_model_says_where_it_is_when_already_downloaded(tmp_path, monkeypatch):
+    window = face_window(tmp_path, monkeypatch, installed=True)
+    window.get_face_model()
+    assert window.asked == []
+    assert window.said[-1].startswith("The face model is already on this computer, at ")
+
+
+def test_get_the_face_model_asks_first_and_no_downloads_nothing(tmp_path, monkeypatch):
+    window = face_window(tmp_path, monkeypatch)
+    window.get_face_model()
+    assert window.asked == [scan_system.face_model.QUESTION] and window.said == []
+
+
+def test_get_the_face_model_downloads_after_yes(tmp_path, monkeypatch):
+    import wx
+
+    window = face_window(tmp_path, monkeypatch, answer=wx.YES)
+    window.get_face_model()
+    assert window.said == [
+        "Downloading the face model.",
+        "Face in View is ready. It now works without the internet.",
+    ]
+
+
+def test_a_failed_face_model_download_says_why(tmp_path, monkeypatch):
+    import wx
+
+    window = face_window(tmp_path, monkeypatch, answer=wx.YES, error=OSError("no network"))
+    window.get_face_model()
+    assert window.said[-1] == "The face model could not be downloaded: no network"
+
+
+def test_check_this_pc_says_whether_the_face_model_is_here(tmp_path, monkeypatch):
+    monkeypatch.setattr(scan_system.face_model, "installed", lambda: False)
+    report = Window(tmp_path).pc_report()
+    assert "Face model for Face in View: not downloaded yet" in report
+    assert "Copilot" not in report

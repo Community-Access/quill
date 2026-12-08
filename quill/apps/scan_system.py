@@ -8,6 +8,9 @@
   Scan is next active: "While you were away: Page 3 ready to read." A scan
   started with the Scan key is the exception, because you asked from there.
 - **Help > Check this PC**: one report of what this computer has for Scan.
+- **Help > Get the face model**: download Face in View's face-finding model ahead
+  of time, after the same question the Camera window asks, so the first selfie
+  needs no internet.
 """
 
 import json
@@ -17,6 +20,7 @@ import sys
 import wx
 
 from quill.core.atomic_io import atomic_output
+from quill.io.scanning import face_model
 from quill.io.scanning.models import CATALOGUE
 from quill.io.scanning.recognition import available_engines
 
@@ -52,7 +56,39 @@ class ScanSystem:
         return [
             ("scan_key", "Scan &key for any program...", self.choose_scan_key),
             ("check_pc", "Check this &PC...", self.check_this_pc),
+            ("face_model", "Get the &face model for Face in View...", self.get_face_model),
         ]
+
+    # -- the face model -------------------------------------------------------------
+
+    def get_face_model(self):
+        """Help > Get the face model: the Camera window's download, asked for ahead of time."""
+        if self.busy:
+            self.say("Scan is still working. Press Escape to stop it, or wait.")
+            return
+        if face_model.installed():
+            self.say(f"The face model is already on this computer, at {face_model.model_path()}.")
+            return
+        from quill.ui.dialog_contract import show_message_box
+
+        if (
+            show_message_box(
+                face_model.QUESTION, "Face in View", wx.YES_NO | wx.ICON_QUESTION, self
+            )
+            != wx.YES
+        ):
+            return
+        self.say("Downloading the face model.")
+
+        def fetched(result):
+            error = result.exception()
+            if error is not None:
+                _log.warning("face model download failed: %s", error)
+                self.say(f"The face model could not be downloaded: {error}")
+                return
+            self.say("Face in View is ready. It now works without the internet.")
+
+        self.worker(face_model.download, fetched)
 
     # -- the Scan key -------------------------------------------------------------
 
@@ -209,8 +245,12 @@ class ScanSystem:
             )
         )
         rows.append(
-            "Windows on-device AI: not used yet. On a Copilot+ PC a later Scan will describe "
-            "pages with it; until then the AI menu describes, and only when you ask."
+            "Face model for Face in View: "
+            + (
+                f"downloaded, at {face_model.model_path()}"
+                if face_model.installed()
+                else "not downloaded yet; Help > Get the face model for Face in View gets it"
+            )
         )
         editor = self.editor_found()
         rows.append(

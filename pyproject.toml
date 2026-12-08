@@ -254,6 +254,9 @@ ocr = [
     # PP-OCRv5 ONNX and OpenVINO assets stay optional and are downloaded only
     # after an explicit, SHA-256-verified choice in OCR Preferences.
     "rapidocr==3.10.0; sys_platform == 'win32'",
+    # The QR code in Scan's Receive from phone window, so a phone camera can open
+    # the address instead of typing it. Pure Python, BSD-3-Clause, no service.
+    "segno==1.6.6",
     "onnxruntime==1.32.0; sys_platform == 'win32'",
     "opencv-python-headless==5.1.0.95; sys_platform == 'win32'",
     "openvino==2026.3.0; sys_platform == 'win32'",

@@ -51,3 +51,53 @@ def test_dismissed_menu_leaves_focus_alone_when_it_never_moved(wx_session_app, m
     monkeypatch.setattr(scan_context.wx.Window, "FindFocus", staticmethod(lambda: control))
     context.popup(control, wx.DefaultPosition)
     control.SetFocus.assert_not_called()
+
+
+def _page_context(monkeypatch, *, ready, engine="windows", current=True, busy=False):
+    monkeypatch.setattr(scan_context, "available_engines", lambda prefs: ready)
+    frame = SimpleNamespace(
+        ocr=SimpleNamespace(engine=engine),
+        current=object() if current else None,
+        busy=busy,
+        commands={},
+        read=[],
+    )
+    frame.recognize_page = lambda record, retry=False, model=None: frame.read.append((
+        record,
+        retry,
+        model,
+    ))
+    context = ScanContext.__new__(ScanContext)
+    context.frame = frame
+    return context
+
+
+def test_read_again_with_lists_only_ready_models_and_marks_the_one_in_use(monkeypatch):
+    from quill.io.scanning.models import TESSERACT_ID, WINDOWS_ID
+
+    context = _page_context(monkeypatch, ready=(WINDOWS_ID, TESSERACT_ID), engine=WINDOWS_ID)
+    label, enabled, models = context.read_with_row()
+    assert label == "Read this page again &with" and enabled
+    names = [name for name, _run in models]
+    assert len(names) == 2 and names[0].endswith(", in use")
+    assert "Tesseract" in names[1] and "in use" not in names[1]
+
+
+def test_choosing_a_model_reads_this_page_once_with_it(monkeypatch):
+    from quill.io.scanning.models import TESSERACT_ID, WINDOWS_ID
+
+    context = _page_context(monkeypatch, ready=(WINDOWS_ID, TESSERACT_ID))
+    _label, _enabled, models = context.read_with_row()
+    models[1][1]()
+    assert context.frame.read == [(context.frame.current, True, TESSERACT_ID)]
+    assert context.frame.ocr.engine == "windows"  # the chosen model for every page is unchanged
+
+
+def test_read_again_with_is_off_without_a_page_or_while_busy(monkeypatch):
+    from quill.io.scanning.models import WINDOWS_ID
+
+    assert not _page_context(monkeypatch, ready=(WINDOWS_ID,), current=False).read_with_row()[1]
+    busy = _page_context(monkeypatch, ready=(WINDOWS_ID,), busy=True)
+    assert not busy.read_with_row()[1]
+    busy.read_with(WINDOWS_ID)
+    assert busy.frame.read == []

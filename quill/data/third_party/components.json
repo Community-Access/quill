@@ -2811,7 +2811,24 @@
       "license_label": "MIT (QUILL's own work)",
       "copyright": "Copyright (c) 2026 Jeff Bishop",
       "homepage": "https://github.com/Community-Access/quill",
-      "what": "Interface sounds, synthesised by scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. No third-party recordings.",
+      "what": "Interface sounds, synthesised by scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. The one recording among them, the camera shutter, is listed on its own.",
+      "products": [
+        "all"
+      ],
+      "delivery": "bundled"
+    },
+    {
+      "id": "scan-camera-shutter",
+      "name": "Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav)",
+      "group": "fonts-sounds",
+      "version": "one shot, trimmed and levelled",
+      "licenses": [
+        "CC0-1.0"
+      ],
+      "license_label": "CC0 1.0 (public domain dedication)",
+      "copyright": "Recorded by Smial (Wikimedia Commons), dedicated to the public domain",
+      "homepage": "https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg",
+      "what": "The sound QUILL Scan plays when its camera takes a picture: one shot from a recording of a digital SLR camera's shutter.",
       "products": [
         "all"
       ],
@@ -3163,6 +3180,24 @@
       ],
       "delivery": "bundled",
       "pypi": "pyclipper"
+    },
+    {
+      "id": "segno",
+      "name": "Segno",
+      "group": "runtime",
+      "version": "1.6.6",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "license_label": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2016 - 2025, Lars Heuer",
+      "homepage": "https://github.com/heuer/segno",
+      "what": "Draws the QR code in QUILL Scan's Receive from phone window, so a phone's camera can open the address. Pure Python; runs on this computer.",
+      "products": [
+        "runtime"
+      ],
+      "delivery": "bundled",
+      "pypi": "segno"
     },
     {
       "id": "shapely",

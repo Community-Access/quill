@@ -171,6 +171,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "page_info": ("page",),
     "scan_key": (),
     "check_pc": (),
+    "face_model": (),
     "describe": ("page", "ai", "not_sensitive"),
     "description_type": (),
     "description_wording": (),

@@ -45,10 +45,14 @@ FIRST_CHOICES = (RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID)
 
 
 class ScanReading:
-    def recognize_page(self, record, retry=False, book=False):
+    def recognize_page(self, record, retry=False, book=False, model=None):
+        """Read *record*; with *model*, once with that reading model (the context
+        menu's Read this page again with), leaving the chosen model unchanged."""
         self.busy = True
         stop = self.ocr_cancel = Event()
         prefs, turns, options = self.ocr, record.turns, self.options
+        if model is not None:
+            prefs = replace(prefs, engine=model)
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
         self.say(
             ("Page stored. Safe to turn the book page. " if book else "")

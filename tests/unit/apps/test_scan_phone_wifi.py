@@ -94,3 +94,24 @@ def test_safe_mode_refuses(scan, monkeypatch):
     window = Window()
     window.receive_from_phone()
     assert window.said == ["Receive from phone is off in Safe Mode."]
+
+
+def test_the_address_is_also_a_qr_code_the_phone_camera_can_read(scan):
+    dialog = scan_phone_wifi.ReceiveDialog(scan, FakeReceiver())
+    try:
+        assert dialog.start()
+        assert dialog.qr.IsShown() and dialog.qr.GetBitmap().IsOk()
+        assert dialog.qr.GetBitmap().GetWidth() > 100
+    finally:
+        dialog.finish()
+        dialog.Destroy()
+
+
+def test_without_segno_the_address_alone_serves(scan, monkeypatch):
+    monkeypatch.setattr(scan_phone_wifi, "qr_image", lambda address, scale: None)
+    dialog = scan_phone_wifi.ReceiveDialog(scan, FakeReceiver())
+    try:
+        assert dialog.start() and not dialog.qr.IsShown()
+    finally:
+        dialog.finish()
+        dialog.Destroy()

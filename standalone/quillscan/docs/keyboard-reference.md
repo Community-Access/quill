@@ -173,6 +173,17 @@ Alt+F then **Save all pages and text** exports every image and text version as o
 | F | Switch between a page and Face in View. |
 | Escape | Close the camera and go back to Scan. |
 
+## Receive from phone window
+
+Batch > Receive from phone over Wi-Fi. Focus starts on the address, which your screen reader reads; the QR code below it holds the same address for the phone's camera.
+
+| Key | Action |
+| --- | --- |
+| Alt+A | Move to the address. |
+| Alt+C | Copy the address. |
+| F1 | Help for the focused control. |
+| Escape | Close the window and stop listening for the phone. |
+
 ## Batch Inbox
 
 Open the Batch menu or command palette for **Add pictures or PDFs from this computer**, **Read selected pages**, **Read all waiting pages**, and **Review batch pages**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.

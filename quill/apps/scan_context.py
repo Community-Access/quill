@@ -5,7 +5,9 @@ from functools import partial
 import wx
 
 from quill.apps.scan_edit import can_redo, redo_text, undo_text
+from quill.io.scanning.models import model as model_spec
 from quill.io.scanning.models import ocr_status
+from quill.io.scanning.recognition import available_engines
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.native_status_bar import native_status_text
 from quill.ui.workbench_status_bar import StatusCell, WorkbenchStatusBar
@@ -18,6 +20,7 @@ PAGE = (
     "undo",
     "reset",
     "retry",
+    "rescan_page",
     "review",
     "editor",
     "text",
@@ -183,6 +186,44 @@ class ScanContext:
             *self.command_rows(("copy_text", "text", "review")),
         ]
 
+    def after_retry(self, rows):
+        """Where Read this page again with goes: just after Read this page again."""
+        retry = self.frame.commands.get("retry")
+        label = retry.GetItemLabel() if retry is not None else None
+        return next((i + 1 for i, row in enumerate(rows) if row[0] == label), len(rows))
+
+    def read_with_row(self):
+        """Read this page again with > one row per reading model ready on this computer.
+
+        Picking one reads the current page once with that model, the same as Read
+        this page again (the new reading waits for review), without changing the
+        model chosen for every page. The model in use says so.
+        """
+        f = self.frame
+        try:
+            ready = available_engines(f.ocr)
+        except Exception:  # noqa: BLE001 - a menu shows what it could find
+            ready = ()
+        models = []
+        for model_id in ready:
+            spec = model_spec(model_id)
+            name = (
+                f"{spec.plain_name} ({spec.name})"
+                if spec and spec.plain_name
+                else (spec.name if spec else model_id)
+            )
+            if model_id == f.ocr.engine:
+                name += ", in use"
+            models.append((name, partial(self.read_with, model_id)))
+        enabled = bool(models) and f.current is not None and not f.busy
+        return ("Read this page again &with", enabled, models)
+
+    def read_with(self, model_id):
+        f = self.frame
+        if f.current is None or f.busy:
+            return
+        f.recognize_page(f.current, retry=True, model=model_id)
+
     def key(self, control, event):
         if is_context_key(event):
             self.popup(control, wx.DefaultPosition)
@@ -212,11 +253,19 @@ class ScanContext:
             rows = self.editor_rows()
         else:
             rows = self.command_rows(("focus_status", "status", "copy_status"))
+        if control in (f.page_list, f.editor):
+            rows.insert(self.after_retry(rows), self.read_with_row())
         menu = wx.Menu()
         try:
             actions = {}
             labels = unique_access_keys([label for label, _enabled, _action in rows])
             for label, (_label, enabled, action) in zip(labels, rows, strict=True):
+                if isinstance(action, list):
+                    sub = wx.Menu()
+                    for name, run in action:
+                        actions[sub.Append(wx.ID_ANY, name).GetId()] = run
+                    menu.AppendSubMenu(sub, label).Enable(enabled)
+                    continue
                 item = menu.Append(wx.ID_ANY, label)
                 item.Enable(enabled)
                 actions[item.GetId()] = action

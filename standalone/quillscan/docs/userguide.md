@@ -159,7 +159,7 @@ Your working copy is temporary. Closing prompts before discarding unsaved work. 
 
 ## Troubleshoot a Windows setup
 
-Start with **Help > Check this PC**. It lists, in one readable window, every reading model and whether it is ready, where Tesseract was found, the scanners found at the last refresh, whether Windows lets desktop apps use the camera, which editor Open in QUILL will use, your Scan key, your phone folder, and whether Scan starts at sign-in. **Copy All** puts the report on the clipboard, for an email to support.
+Start with **Help > Check this PC**. It lists, in one readable window, every reading model and whether it is ready, where Tesseract was found, the scanners found at the last refresh, whether Windows lets desktop apps use the camera, whether Face in View's face model is downloaded, which editor Open in QUILL will use, your Scan key, your phone folder, and whether Scan starts at sign-in. **Copy All** puts the report on the clipboard, for an email to support.
 
 - **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
 - **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
@@ -193,7 +193,7 @@ To add an optional model, select it and choose **Set Up Model** (Alt+S). Scan as
 
 During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Set Up Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
 
-When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Read > Read this page again** applies it to a page you already have.
+When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Read > Read this page again** applies it to a page you already have. To try a model on one page without changing your choice, use **Read this page again with** in the page's context menu (see Use context menus).
 
 ## A second reading when a page reads poorly
 
@@ -287,6 +287,7 @@ Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10*
 
 - On the scanner, choose **Scan > Scanners > Scanner details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. Stop scan becomes available during acquisition or recognition.
 - On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress, a page command says that Scan is still working.
+- **Read a page again with another model, from the context menu.** On a page, or in its recognized text, open the context menu and choose **Read this page again with**. Its submenu lists only the reading models that are ready on this computer, in plain words, and the one you use now ends in "in use". Choose one, and Scan reads the page once with it: "Reading page 2 with Tesseract. Escape cancels." Nothing is scanned again, and your chosen model for every other page stays as it is. As with **Read this page again**, the new reading waits for you: **Read > Use the second reading** shows it and asks before replacing your text. The context menu also has **Rescan this page**, for when the paper itself needs scanning again.
 - In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
 - Press **F6** to move between the window's areas: scanners, pages, text and the status items, and round again; **Shift+F6** goes the other way. In the status items, arrow across Scanner, Acquisition, OCR, Activity, Page and Document. Open a cell’s menu for its available actions, **Copy** and **Help for This Cell**. Escape returns to your previous control. **F9** reports the complete status.
 
@@ -362,9 +363,7 @@ Scan reads any picture as a page, wherever it comes from (a camera too: see Capt
 - **From a file.** **Batch > Add pictures or PDFs from this computer** accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so.
 - **By dropping.** Drag pictures or PDFs from File Explorer onto the Scan window.
 - **By pasting.** Copy a picture, a screenshot (Windows+Shift+S) or picture files, then press **Ctrl+V** anywhere outside the text box, or **Batch > Paste a picture as a page** (Ctrl+Shift+V) from anywhere.
-- **From your phone.** **Batch > Phone folder** chooses the folder your phone already copies pictures to, such as the iCloud Photos or OneDrive camera-roll folder. Pictures already there are left alone; each new one becomes a page within about 15 seconds, and Scan says "Added 2 pages from your phone folder." Choose Phone folder again to pick another folder or to stop. On an iPhone, the document scanner in Notes or Files is the best camera: it speaks framing hints with VoiceOver and straightens the page. Save its result to the synced folder.
-
-- **From your phone over Wi-Fi.** See Send pages from your phone over Wi-Fi, below.
+- **From your phone.** Send photos over Wi-Fi with **Batch > Receive from phone over Wi-Fi**, or let Scan pick up new photos from a synced folder with **Batch > Phone folder**. Both are explained step by step in "Use your phone with QUILL Scan", below.
 
 Your own files are never changed: Scan keeps its own copy of each page.
 
@@ -388,30 +387,89 @@ The camera's pictures are looked at and dropped; only the pictures you take are 
 
 Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), plays the shutter sound, says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture and description** (Ctrl+Shift+D) can share it.
 
-The first time, Face in View asks to download a small face-finding model: 227 KB from OpenCV, MIT licence. After that it works without the internet.
+The first time, Face in View asks to download a small face-finding model: 227 KB from OpenCV, MIT licence. After that it works without the internet. To get it ahead of time, say before you go somewhere without Wi-Fi, choose **Help > Get the face model for Face in View**; it asks the same question first, and if the model is already there it says where.
 
 This is face **detection**, not recognition. Scan finds where a face is in the picture; it never works out whose face it is, keeps nothing about it, and sends nothing anywhere unless you choose an AI command afterwards.
 
-## Send pages from your phone over Wi-Fi
+## Use your phone with QUILL Scan
 
-**Batch > Receive from phone over Wi-Fi** lets your phone send photos and PDFs straight to Scan, with no app and no account. The phone and the computer must be on the same Wi-Fi.
+Your phone's camera is a good scanner in your pocket. QUILL Scan gives you two ways to get its pictures onto your computer as pages, and neither needs an app, an account or a cable:
 
-1. Open **Receive from phone over Wi-Fi**. Focus goes to the **Address**, something like `http://192.168.1.20:52814/482913`, and your screen reader reads it. The six digits at the end are a code that changes every time.
-2. On the phone, open that address in Safari or Chrome. The page has one button, **Take photo or choose files**, and **Send**.
-3. Take the photo, or choose pictures or PDFs, then Send. Scan says how many arrived and reads them like any other page. Send as many times as you like.
-4. Close the window when you are done. Scan stops listening at once.
+- **Receive from phone over Wi-Fi** sends photos straight from the phone's web browser to Scan while a window is open. Use it when you are sitting at the computer with a few pages to read now.
+- **Phone folder** picks up new photos that your phone already copies to the computer, through iCloud Photos or OneDrive. Use it when you take pictures away from the computer and want them waiting when you sit down.
 
-**Copy address** puts the address on the clipboard, if it is easier to send it to your phone another way.
+Both end the same way: each picture becomes a page, and Scan reads it like a scanned page when **Scan > Read pages after scanning** is on.
 
-The first time, Windows Firewall may ask whether to let QUILL Scan communicate on networks. Allow **private networks** only.
+### Take a good picture of a page
 
-What keeps it safe:
+Whichever way you send it, the reading is only as good as the picture.
 
-- Scan listens only while the window is open, and closes it after ten minutes with nothing sent.
-- Only this computer's address on your own network is used; nothing on the internet can reach it.
-- Every request must carry the code. After twenty wrong guesses Scan stops listening.
-- Only pictures and PDFs are accepted, up to 20 files and 30 MB each at a time, judged by what the file is rather than its name.
-- Nothing is sent out: Scan only receives what you choose to send. It is off in Safe Mode.
+- **Use your phone's document scanner if it has one.** On an iPhone, the Notes app (attachment button, then Scan Documents) and the Files app (More, then Scan Documents) find the page's edges, speak framing hints with VoiceOver, take the picture when the page is steady and straighten it. Many Android phones do the same in Google Drive (Add, then Scan). Save the result as a photo or a PDF and send that.
+- **Otherwise, use the camera.** Lay the page flat on a dark surface in good, even light. Hold the phone level, about a forearm's length above the page, so the whole sheet fits with a little space around it. Turn the flash off if it makes a bright patch.
+- **One page per picture.** Two pages in one photo are read as one page.
+
+### Send pages from your phone over Wi-Fi
+
+**Batch > Receive from phone over Wi-Fi** opens a window that listens for your phone. While it is open, the phone opens a small web page that Scan serves on your own network, and sends pictures and PDFs through it.
+
+**Before you start:**
+
+- The phone and the computer must be on the **same Wi-Fi network**. A phone on mobile data, a guest network or a different Wi-Fi network cannot reach Scan.
+- The first time, Windows Firewall may ask whether QUILL Scan may communicate on networks. Allow **private networks** only. If you chose Cancel by mistake, see "If the phone cannot open the address" below.
+
+**Step by step:**
+
+1. In Scan, choose **Batch > Receive from phone over Wi-Fi**. Focus goes to the **Address** box and your screen reader reads the address, something like `http://192.168.1.20:52814/482913`. The six digits at the end are a code that changes each time the window opens, so only the person who can see this window can send.
+2. Open the address on the phone, either way:
+   - **With the QR code (nothing to type).** Under the address is a QR code holding the same address. Open the phone's camera and point it at the computer screen, about a hand's width to an arm's length away. On an iPhone, the Camera app shows a link button when it sees the code, and VoiceOver reads it; double-tap it to open the page in Safari. On Android, the Camera app or Google Lens does the same; with TalkBack, double-tap the link it offers. If nothing is found, move the phone slowly closer or farther, and make sure the Scan window is in front.
+   - **By typing it.** Open Safari or Chrome on the phone and type the address exactly, including `http://`, the colon and the number after it, and the six-digit code. **Copy address** (Alt+C in the window) puts it on the clipboard, if it is easier to send it to your phone another way, such as an email or a message to yourself.
+3. The page on the phone is called **Send to QUILL Scan**. It has a heading, one sentence saying the pictures go only to this computer, a **Take photo or choose files** button and a **Send** button. Its text is large and it follows the phone's light or dark setting.
+4. Double-tap **Take photo or choose files**. The phone offers to take a photo or to choose from your photos or files. Take one photo, or choose several pictures or PDFs at once.
+5. Double-tap **Send**. When the pictures arrive, the phone's page reloads and its first words, which VoiceOver and TalkBack read, are "3 pages sent to QUILL Scan. You can send more." In Scan, the window says "3 pages received." and the pages are added and read. If Scan is busy reading, the pages wait their turn; none is dropped.
+6. Send as many times as you like, without opening anything again.
+7. When you are done, close the window (Escape, or **Close**). Scan stops listening at once, and the address no longer works.
+
+**What can be sent:** photos and other pictures Scan reads (JPEG, PNG, HEIC from an iPhone, BMP, TIFF and WebP) and PDFs. Up to 20 files and 120 MB in one send, and up to 30 MB a file. Scan checks what each file really is, not just its name. Each PDF page becomes its own page.
+
+**If the phone says "Not sent":**
+
+- "Not sent: Choose a photo, a picture or a PDF, then Send." Nothing readable was chosen, or the file is not a picture or a PDF. Choose again.
+- "Not sent: That is too much to send at once." Send fewer files, or smaller ones, in more than one go.
+
+**If the phone cannot open the address:**
+
+- Check that the phone is on the same Wi-Fi as the computer, and that mobile data is not being used instead (on some phones, turn mobile data off for a moment).
+- Guest networks and some office or hotel networks keep devices from seeing each other. Use your home network, or the Phone folder instead.
+- A VPN on the phone or the computer can hide one from the other. Pause it while you send.
+- If you answered the Windows Firewall question with Cancel, open Windows Security, then Firewall and network protection, then Allow an app through firewall, and allow QUILL Scan on **Private** networks. Also check that Windows treats your home Wi-Fi as a private network: Settings, Network and internet, Wi-Fi, your network's properties, Private network.
+- Each time the window opens, the address is new. An address saved from an earlier time will not work; open the window and use its current address or QR code.
+
+**When the window closes by itself:** after ten minutes with nothing sent, Scan stops listening and says "Receive from phone closed after ten minutes with nothing sent." Open it again to carry on. If something keeps trying wrong addresses, Scan stops after twenty and says so.
+
+**What keeps it safe:**
+
+- Scan listens only while this window is open, and only on your own network. The address is your computer's own address on your home network; nothing on the internet can reach it.
+- Every request must carry the six-digit code, which is new each time. After twenty wrong guesses Scan stops listening.
+- Only the files you choose on the phone cross your Wi-Fi, and only to this computer. Scan sends nothing out; it only receives. Pictures are not stored anywhere else.
+- The page uses plain `http`, which is how a file can be sent from a browser on your own network without a certificate. On your home Wi-Fi only you and your household are on that network; avoid using it on public Wi-Fi.
+- Receive from phone is off in Safe Mode.
+
+### Use a phone folder
+
+If your phone already copies its photos to the computer, Scan can watch that folder and turn each new picture into a page.
+
+1. Set up the copying once, on the phone and the computer:
+   - **iPhone:** install iCloud for Windows from the Microsoft Store, sign in with your Apple Account and turn on **Photos**. New photos appear in the iCloud Photos folder in File Explorer.
+   - **iPhone or Android with OneDrive:** in the OneDrive app on the phone, turn on **Camera upload**. New photos appear in OneDrive's Pictures, Camera Roll folder on the computer.
+2. In Scan, choose **Batch > Phone folder** and choose that folder.
+3. Take pictures on the phone as usual. Each new one becomes a page within about 15 seconds of reaching the computer, and Scan says, for example, "Added 2 pages from your phone folder." Pictures already in the folder when you chose it are left alone.
+4. To watch another folder, or to stop, choose **Batch > Phone folder** again. Scan asks whether to choose a different folder; No stops watching.
+
+How quickly a photo reaches the computer depends on iCloud or OneDrive, not on Scan: usually seconds on Wi-Fi, longer on mobile data or in a low-power mode. Scan keeps its own copy of each page and never changes or deletes the photos in the folder.
+
+### Use the phone as a webcam
+
+Some phones can act as the computer's webcam (for example, Phone Link on Windows 11 with an Android phone). When yours does, **Scan > Capture from camera** (Ctrl+Shift+C) works with it like any camera, with spoken guidance as you place the page: choose it in the camera list, usually Camera 2. See "Capture a page with a camera".
 
 ## Batch Inbox: read a stack of local images
 

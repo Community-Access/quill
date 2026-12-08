@@ -256,9 +256,10 @@ into text and holds the reading models and settings; Batch works on many
 pages at once. Saving lives in File, with the rarer exports in File &gt;
 Export. Every row has its own underlined letter.</li>
 <li><strong>Receive from phone over Wi-Fi</strong> (Batch menu): open an
-address on your phone, take a photo or choose files, and Send. No app or
-account; listens only while the window is open, guarded by a code that
-changes each time.</li>
+address on your phone, or point the phone’s camera at the QR code beside
+it, then take a photo or choose files, and Send. No app or account;
+listens only while the window is open, guarded by a code that changes
+each time.</li>
 <li><strong>Read waiting pages in the background</strong> and
 <strong>say a page’s summary and description when you pause on
 it</strong>, two switches in Scan &gt; Scanning options, both off by
@@ -268,7 +269,8 @@ one), <strong>start quietly at sign-in</strong>, and <strong>results
 that wait</strong> while you are in another program, said when you come
 back.</li>
 <li><strong>Help &gt; Check this PC</strong>: reading models, Tesseract,
-scanners, camera access, editor, keys and folders in one report.</li>
+scanners, camera access, the face model, editor, keys and folders in one
+report.</li>
 <li><strong>Describe this page (Ctrl+D)</strong> in four types
 (Accessible, Detailed, Brief, Diagram) with wording you can change;
 describing again keeps the earlier one to compare.</li>
@@ -301,6 +303,11 @@ when neither is.</li>
 move to the next and previous line the model was unsure of and say it;
 Ctrl+F7 spells the word at the cursor. F11 and Shift+F11 move to the
 next and previous line that looks like a heading.</li>
+<li><strong>Read a page again with any ready model, from the context
+menu.</strong> <strong>Read this page again with</strong> lists the
+reading models ready on this computer and reads the page once with the
+one you pick, leaving your chosen model alone; <strong>Rescan this
+page</strong> is on the same menu.</li>
 <li><strong>Take one line at a time in Compare.</strong> Lines that
 differ from your page lists each disagreement; Enter or Use This Line
 takes that model’s line and leaves the rest of your text alone.</li>
@@ -417,7 +424,9 @@ Move the camera to your right.” “Face is small; move closer.” “Face
 centered.” The selfie is saved in Pictures\Selfies and added as a page,
 so Describe this page can say what is in it. It finds where a face is,
 never whose, and keeps nothing about it. The small face-finding model
-(227 KB, OpenCV, MIT licence) downloads once, after asking.</li>
+(227 KB, OpenCV, MIT licence) downloads once, after asking, or ahead of
+time from <strong>Help &gt; Get the face model for Face in
+View</strong>.</li>
 <li><strong>Says when Windows blocks the camera</strong>, and where to
 turn it on. The camera’s frames are looked at and dropped; only the
 pictures you take are kept.</li>

@@ -274,7 +274,7 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
 <li>MIT License: 76 components</li>
-<li>BSD 3-Clause License: 24 components</li>
+<li>BSD 3-Clause License: 25 components</li>
 <li>Apache License, version 2.0: 20 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
 <li>GNU General Public License, version 3: 7 components</li>
@@ -286,12 +286,12 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <li>GNU Lesser General Public License, version 3: 3 components</li>
 <li>Public domain: 3 components</li>
 <li>No single licence: 3 components</li>
+<li>Creative Commons Zero 1.0 (public domain dedication): 2
+components</li>
 <li>ISC License: 2 components</li>
 <li>BSD Zero Clause License: 1 component</li>
 <li>GNU Affero General Public License, version 3: 1 component</li>
 <li>BASS licence (Un4seen Developments, proprietary freeware): 1
-component</li>
-<li>Creative Commons Zero 1.0 (public domain dedication): 1
 component</li>
 <li>Commons Clause License Condition v1.0, with Apache-2.0: 1
 component</li>
@@ -2448,6 +2448,25 @@ installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
+<h3 id="segno">Segno</h3>
+<ul>
+<li><strong>What it is:</strong> Draws the QR code in QUILL Scan’s
+Receive from phone window, so a phone’s camera can open the address.
+Pure Python; runs on this computer.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 1.6.6</li>
+<li><strong>Licence:</strong> BSD-3-Clause</li>
+<li><strong>Copyright:</strong> Copyright (c) 2016 - 2025, Lars
+Heuer</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/heuer/segno">https://github.com/heuer/segno</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice, the conditions and the disclaimer in the documentation that
+ships with the binary. Do not use the authors’ names to promote the
+product without permission.</li>
+</ul>
 <h3 id="shapely">Shapely</h3>
 <ul>
 <li><strong>What it is:</strong> Geometry for text detection. Part of
@@ -3188,8 +3207,8 @@ notice and the permission notice with every copy.</li>
 packs (Ink and the indent-tone packs)</h3>
 <ul>
 <li><strong>What it is:</strong> Interface sounds, synthesised by
-scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. No
-third-party recordings.</li>
+scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. The one
+recording among them, the camera shutter, is listed on its own.</li>
 <li><strong>Included in:</strong> Every product in the family.</li>
 <li><strong>Version:</strong> generated</li>
 <li><strong>Licence:</strong> MIT (QUILL’s own work)</li>
@@ -3200,6 +3219,25 @@ href="https://github.com/Community-Access/quill">https://github.com/Community-Ac
 installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
+</ul>
+<h3
+id="camera-shutter-sound-quillassetssound_packsinkscan_camera_shutterwav">Camera
+shutter sound
+(quill/assets/sound_packs/ink/scan_camera_shutter.wav)</h3>
+<ul>
+<li><strong>What it is:</strong> The sound QUILL Scan plays when its
+camera takes a picture: one shot from a recording of a digital SLR
+camera’s shutter.</li>
+<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>Version:</strong> one shot, trimmed and levelled</li>
+<li><strong>Licence:</strong> CC0 1.0 (public domain dedication)</li>
+<li><strong>Copyright:</strong> Recorded by Smial (Wikimedia Commons),
+dedicated to the public domain</li>
+<li><strong>Upstream:</strong> <a
+href="https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg">https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> None.</li>
 </ul>
 <h3
 id="vs-code-accessibility-signal-sounds-the-vs-code-signals-sound-pack">VS
@@ -4298,7 +4336,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre
 httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil,
 pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil,
 python-soundfile (with libsndfile), python-zstandard, websockets,
-Werkzeug, Shapely.</p>
+Werkzeug, Segno, Shapely.</p>
 <p>What it asks of us: Keep the copyright notice, the conditions and the
 disclaimer in the documentation that ships with the binary. Do not use
 the authors’ names to promote the product without permission.</p>
@@ -4333,7 +4371,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre>
 <h3 id="creative-commons-zero-10-public-domain-dedication">Creative
 Commons Zero 1.0 (public domain dedication)</h3>
-<p>Used by: Radio station catalog seed.</p>
+<p>Used by: Radio station catalog seed, Camera shutter sound
+(quill/assets/sound_packs/ink/scan_camera_shutter.wav).</p>
 <p>What it asks of us: None.</p>
 <pre class="text"><code>CC0 1.0 Universal
 

@@ -8,6 +8,7 @@ while this window is open, and closes itself after ten minutes with nothing
 sent. The listening itself is ``quill.io.scanning.phone_receiver``.
 """
 
+import io
 import os
 import sys
 from pathlib import Path
@@ -25,8 +26,29 @@ TICK = 2_000
 
 INTRO = (
     "On your phone, connected to the same Wi-Fi as this computer, open this address "
-    "in Safari or Chrome. Then choose Take photo or choose files, and Send."
+    "in Safari or Chrome, or point the phone's camera at the QR code below it. Then "
+    "choose Take photo or choose files, and Send."
 )
+
+#: Said by F1 on the QR code, and its accessible name.
+QR_HELP = (
+    "A QR code holding the address above. Point your phone's camera at the screen and "
+    "open the link it offers; with VoiceOver or TalkBack the camera says when it sees "
+    "the code."
+)
+
+
+def qr_image(address, scale):
+    """A wx.Image of *address* as a QR code, or None when segno is missing."""
+    try:
+        import segno
+    except ImportError:
+        return None
+    data = io.BytesIO()
+    segno.make(address, error="m").save(data, kind="png", scale=scale, border=4)
+    data.seek(0)
+    image = wx.Image(data, wx.BITMAP_TYPE_PNG)
+    return image if image.IsOk() else None
 
 
 class ReceiveDialog(wx.Dialog):
@@ -50,6 +72,11 @@ class ReceiveDialog(wx.Dialog):
             "code that changes every time this window opens."
         )
         root.Add(self.address, 0, wx.EXPAND | wx.ALL, 8)
+        # Filled in by start(), once the address (and its code) is known.
+        self.qr = wx.StaticBitmap(self, name="QR code for the address")
+        self.qr.SetHelpText(QR_HELP)
+        self.qr.Hide()
+        root.Add(self.qr, 0, wx.ALIGN_CENTER_HORIZONTAL | wx.ALL, 8)
         self.status = wx.StaticText(self, label="Nothing received yet.")
         root.Add(self.status, 0, wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -78,10 +105,21 @@ class ReceiveDialog(wx.Dialog):
         except OSError as error:
             self.error = f"Receive from phone could not start: {error}"
             return False
+        self.show_qr(self.address.GetValue())
         self.timer.Start(TICK)
         self.address.SetFocus()
         self.address.SelectAll()
         return True
+
+    def show_qr(self, address):
+        """Draw *address* as a QR code under it; without segno the address alone serves."""
+        scale = max(4, round(5 * self.GetDPIScaleFactor()))
+        image = qr_image(address, scale)
+        if image is None:
+            return
+        self.qr.SetBitmap(wx.Bitmap(image))
+        self.qr.Show()
+        self.Fit()
 
     def copy_address(self):
         if wx.TheClipboard.Open():

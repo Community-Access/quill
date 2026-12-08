@@ -13,7 +13,7 @@ Summary by licence
 ------------------
 
   MIT License: 76 components
-  BSD 3-Clause License: 24 components
+  BSD 3-Clause License: 25 components
   Apache License, version 2.0: 20 components
   GNU General Public License, version 2: 10 components
   GNU General Public License, version 3: 7 components
@@ -25,11 +25,11 @@ Summary by licence
   GNU Lesser General Public License, version 3: 3 components
   Public domain: 3 components
   No single licence: 3 components
+  Creative Commons Zero 1.0 (public domain dedication): 2 components
   ISC License: 2 components
   BSD Zero Clause License: 1 component
   GNU Affero General Public License, version 3: 1 component
   BASS licence (Un4seen Developments, proprietary freeware): 1 component
-  Creative Commons Zero 1.0 (public domain dedication): 1 component
   Commons Clause License Condition v1.0, with Apache-2.0: 1 component
   GCC Runtime Library Exception, version 3.1: 1 component
   GitHub Copilot CLI License (proprietary): 1 component
@@ -1469,6 +1469,18 @@ Upstream: https://github.com/fonttools/pyclipper
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
 
+Segno
+-----
+
+What it is: Draws the QR code in QUILL Scan's Receive from phone window, so a phone's camera can open the address. Pure Python; runs on this computer.
+Included in: QuillVille Runtime.
+Version: 1.6.6
+Licence: BSD-3-Clause
+Copyright: Copyright (c) 2016 - 2025, Lars Heuer
+Upstream: https://github.com/heuer/segno
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
+
 Shapely
 -------
 
@@ -1912,7 +1924,7 @@ What the licence asks of us: Keep the copyright notice and the permission notice
 QUILL sound packs (Ink and the indent-tone packs)
 -------------------------------------------------
 
-What it is: Interface sounds, synthesised by scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. No third-party recordings.
+What it is: Interface sounds, synthesised by scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. The one recording among them, the camera shutter, is listed on its own.
 Included in: Every product in the family.
 Version: generated
 Licence: MIT (QUILL's own work)
@@ -1920,6 +1932,18 @@ Copyright: Copyright (c) 2026 Jeff Bishop
 Upstream: https://github.com/Community-Access/quill
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
+
+Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav)
+---------------------------------------------------------------------------
+
+What it is: The sound QUILL Scan plays when its camera takes a picture: one shot from a recording of a digital SLR camera's shutter.
+Included in: Every product in the family.
+Version: one shot, trimmed and levelled
+Licence: CC0 1.0 (public domain dedication)
+Copyright: Recorded by Smial (Wikimedia Commons), dedicated to the public domain
+Upstream: https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: None.
 
 VS Code accessibility signal sounds (the VS Code Signals sound pack)
 --------------------------------------------------------------------
@@ -2969,7 +2993,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 BSD 3-Clause License
 --------------------
 
-Used by: Click, colorama, cryptography, httpcore, httpx, httpcore2, httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil, pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil, python-soundfile (with libsndfile), python-zstandard, websockets, Werkzeug, Shapely.
+Used by: Click, colorama, cryptography, httpcore, httpx, httpcore2, httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil, pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil, python-soundfile (with libsndfile), python-zstandard, websockets, Werkzeug, Segno, Shapely.
 
 What it asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
 
@@ -3006,7 +3030,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Creative Commons Zero 1.0 (public domain dedication)
 ----------------------------------------------------
 
-Used by: Radio station catalog seed.
+Used by: Radio station catalog seed, Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav).
 
 What it asks of us: None.
 
