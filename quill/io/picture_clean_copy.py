@@ -66,7 +66,9 @@ def prepare_share_picture(
     if format_name not in ("PNG", "JPEG"):
         raise ValueError("Choose PNG or JPEG.")
     with Image.open(source) as original:
-        if original.width * original.height > 40_000_000 or getattr(original, "n_frames", 1) != 1:
+        # A phone JPEG with a second picture inside ("MPO") is one photo: its first frame.
+        frames = 1 if original.format == "MPO" else getattr(original, "n_frames", 1)
+        if original.width * original.height > 40_000_000 or frames != 1:
             raise ValueError("Choose a single picture of up to 40 million pixels.")
         visible = ImageOps.exif_transpose(original).convert("RGBA")
         pixels = Image.new("RGB", visible.size, "white")

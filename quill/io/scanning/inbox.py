@@ -12,6 +12,10 @@ from quill.io.scanning.session import MAX_IMAGE
 
 #: Picture formats a page can come from: a scan, a camera, a phone or a screenshot.
 PICTURE_FORMATS = ("PNG", "JPEG", "HEIF", "BMP", "TIFF", "WEBP")
+# A phone photo carrying a second picture (depth, a preview) is a JPEG that
+# Pillow names "MPO"; its first frame is the photo. Refusing it refused nearly
+# every photo a recent phone sends (found with a real iPhone, 2026-12-08).
+PHONE_JPEG = "MPO"
 #: What the open dialog, the drop target and the phone folder accept.
 PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".heic", ".heif", ".bmp", ".tif", ".tiff", ".webp")
 PDF_SUFFIX = ".pdf"
@@ -91,7 +95,9 @@ def import_image(source: Path, target: Path, remaining: int) -> str:
         raise ValueError("Source exceeds the per-page size limit.")
     _allow_heic()
     with Image.open(source) as image:
-        if image.format not in PICTURE_FORMATS or getattr(image, "n_frames", 1) != 1:
+        if image.format == PHONE_JPEG:
+            image.seek(0)
+        elif image.format not in PICTURE_FORMATS or getattr(image, "n_frames", 1) != 1:
             raise ValueError("Choose a single picture: PNG, JPEG, HEIC, BMP, TIFF or WebP.")
         if image.width * image.height > 40_000_000:
             raise ValueError("Page exceeds 40 million pixels.")
