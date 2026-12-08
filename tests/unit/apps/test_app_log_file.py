@@ -22,7 +22,6 @@ NO_LOG_YET = {
     "lite_check.py",  # a short diagnostic run, not an app a user keeps open
     "quillgithub.py",
     "quillpress.py",
-    "scan.py",  # left until the open Scan pull requests have merged
 }
 
 

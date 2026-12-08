@@ -243,7 +243,76 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-lite-changelog">QUILL Lite changelog</h1>
+<h2
+id="112--current-published-release-temporary-weather-release-hold">1.1.2
+— current published release (temporary Weather release hold)</h2>
+<p>QUILL Lite remains at its published version while Quill Weather 3.0.0
+is built. The 2.0.0 changes below are in development and are not part of
+this release.</p>
 <h2 id="200">2.0.0</h2>
+<h3 id="no-to-save-changes-means-no-even-with-altf4-2026-12-07">“No” to
+Save changes means no, even with Alt+F4 (2026-12-07)</h3>
+<p>Closing QUILL Lite with Alt+F4 and answering <strong>No</strong> to
+“Save changes?” kept a hidden recovery copy of the text. The next start
+opened <strong>Unsaved Work from Last Time</strong> and offered back the
+very text you had just chosen not to keep, before the editor appeared,
+so the first keys you typed went to that window. Closing a single
+document with Ctrl+W, and File &gt; Exit, already discarded the copy;
+closing the main window did not. Now it does. One case still keeps the
+copy on purpose: when Windows closes QUILL Lite without asking, at
+sign-out or shutdown, nobody answered for that work, so it is offered
+back next time.</p>
+<p>In that same window, the read-only box after <strong>What this would
+do</strong> now has that as its name. Its accessible name used to be its
+whole text, so a screen reader read the description as the name and
+never said what the box was.</p>
+<p>Reported by Kelly Ford.</p>
+<h3 id="the-editor-has-quills-two-braille-settings-2026-12-07">The
+editor has QUILL’s two braille settings (2026-12-07)</h3>
+<p>QUILL’s editor is built with no border and with system-edit
+emulation, the two settings that put text in the first braille cell and
+show the selection with dots 7 and 8. QUILL Lite built the same control
+without either. It now has both. This has not yet been checked on a
+braille display in QUILL Lite, and it does not fix the separate JAWS
+fault on Windows on ARM, which is being reported to Freedom
+Scientific.</p>
+<h3
+id="a-failed-open-or-save-says-why-and-offers-the-next-step-2026-11-24">A
+failed open or save says why, and offers the next step (2026-11-24)</h3>
+<p>A file that does not open and a save that does not work no longer
+show an OK-only box with the error’s raw text. The message says what did
+not happen, why in plain words, and what was kept: “Nothing was opened”,
+or “your text is still open and unsaved”, which a failed save never said
+before. Its first button is the next step: <strong>Retry</strong>,
+<strong>Choose Another File…</strong> or <strong>Save As…</strong>. A
+failed save now uses QUILL’s words for a full disk, a read-only folder
+and a character the encoding cannot hold. The technical text is behind
+<strong>Show Details</strong>, which you can edit, and <strong>Copy
+Details</strong>, which copies it and sends nothing.</p>
+<h3
+id="find-a-person-or-organization-in-the-github-workbench-2026-11-27">Find
+a person or organization in the GitHub Workbench (2026-11-27)</h3>
+<p><strong>Find a Person or Organization…</strong>
+(<code>Ctrl+Alt+E</code>) in the GitHub Workbench searches GitHub as you
+type and says, for each match, whether it is a person or an
+organization, with the username, name, public repositories and
+description. From a match you can list its repositories, keep it in
+<strong>People &gt; Tracked Accounts</strong>, mark a local favorite,
+follow a person, star a repository or add it to a GitHub List. A
+favorite is a shortcut on this computer; a star and a follow are public,
+and QUILL says what GitHub reports afterward. Organizations open on
+GitHub to follow.</p>
+<h3
+id="the-recovery-window-says-how-each-copy-differs-from-its-file-2026-11-24">The
+recovery window says how each copy differs from its file
+(2026-11-24)</h3>
+<p>Each row of the recovery window now says how the copy stands against
+the file it came from: “1,200 words more than the saved file”, “the same
+as the saved file”, or “the saved file is no longer there”. <strong>What
+this would do</strong> says that each document opens under its own name,
+unsaved, and that the file on disk changes only when you save it. A copy
+that cannot be read says so in words, without the error text
+(FUX-05).</p>
 <h3 id="recording-transcriptions-survive-a-restart-2026-11-25">Recording
 transcriptions survive a restart (2026-11-25)</h3>
 <ul>
@@ -310,17 +379,6 @@ if it moved.</li>
 last session’s documents used to leave the last one in front; now it is
 the one you were working in.</li>
 </ul>
-<h3
-id="the-recovery-window-says-how-each-copy-differs-from-its-file-2026-11-24">The
-recovery window says how each copy differs from its file
-(2026-11-24)</h3>
-<p>Each row of the recovery window now says how the copy stands against
-the file it came from: “1,200 words more than the saved file”, “the same
-as the saved file”, or “the saved file is no longer there”. <strong>What
-this would do</strong> says that each document opens under its own name,
-unsaved, and that the file on disk changes only when you save it. A copy
-that cannot be read says so in words, without the error text
-(FUX-05).</p>
 <h3
 id="f8-moves-from-one-change-to-the-next-in-every-read-only-diff-2026-11-24">F8
 moves from one change to the next in every read-only diff

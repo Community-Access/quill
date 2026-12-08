@@ -7,6 +7,32 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### "No" to Save changes means no, even with Alt+F4 (2026-12-07)
+
+Closing QUILL Lite with Alt+F4 and answering **No** to "Save changes?" kept a
+hidden recovery copy of the text. The next start opened **Unsaved Work from
+Last Time** and offered back the very text you had just chosen not to keep,
+before the editor appeared, so the first keys you typed went to that window.
+Closing a single document with Ctrl+W, and File > Exit, already discarded the
+copy; closing the main window did not. Now it does. One case still keeps the
+copy on purpose: when Windows closes QUILL Lite without asking, at sign-out or
+shutdown, nobody answered for that work, so it is offered back next time.
+
+In that same window, the read-only box after **What this would do** now has
+that as its name. Its accessible name used to be its whole text, so a screen
+reader read the description as the name and never said what the box was.
+
+Reported by Kelly Ford.
+
+### The editor has QUILL's two braille settings (2026-12-07)
+
+QUILL's editor is built with no border and with system-edit emulation, the two
+settings that put text in the first braille cell and show the selection with
+dots 7 and 8. QUILL Lite built the same control without either. It now has
+both. This has not yet been checked on a braille display in QUILL Lite, and it
+does not fix the separate JAWS fault on Windows on ARM, which is being reported
+to Freedom Scientific.
+
 ### A failed open or save says why, and offers the next step (2026-11-24)
 
 A file that does not open and a save that does not work no longer show an

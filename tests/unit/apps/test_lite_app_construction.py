@@ -254,6 +254,7 @@ def test_shell_close_stops_app_sources_only_after_consent(monkeypatch, can_veto,
         confirm_discard=lambda: consent,
         stop_timers=lambda: calls.append("child"),
         remember_document_memory=lambda: calls.append("place"),
+        _discard_slot=lambda: calls.append("discard"),
     )
     app = SimpleNamespace(
         frames=[child],
@@ -267,7 +268,48 @@ def test_shell_close_stops_app_sources_only_after_consent(monkeypatch, can_veto,
     # "place" (FUX-01): each document's cursor, which the shell's Destroy would
     # otherwise take down without the window's own close ever writing it --
     # including the close Windows sends at sign-out, which cannot be vetoed.
-    expected = (
-        ["veto"] if can_veto and not consent else ["place", "session", "app", "child", "destroy"]
-    )
+    after = ["place", "session", "app", "child", "destroy"]
+    if can_veto and not consent:
+        expected = ["veto"]
+    elif can_veto:
+        # Answered for (saved, or No): the saved-aside copy goes, so the next
+        # start does not offer back text the user chose not to keep.
+        expected = ["discard", *after]
+    else:
+        # A close Windows forced: nobody was asked, so the copy is kept.
+        expected = after
     assert calls == expected
+
+
+def test_the_editor_is_built_with_quills_two_braille_settings(monkeypatch) -> None:
+    """No border and system-edit emulation, as QUILL's editor has by default."""
+    import inspect
+
+    from quill.apps import lite_window
+    from quill.ui import richedit_document_surface as surface_mod
+
+    assert "create_braille_ready_document(" in inspect.getsource(lite_window.DocumentFrame)
+    made = {}
+
+    class Control:
+        def __init__(self, parent, style=0):
+            made["style"] = style
+
+    class Wrapper:
+        def __init__(self, surface, mode):
+            made["calls"] = []
+
+        def set_emulate_system_edit(self, enabled):
+            made["calls"].append(("emulate", enabled))
+
+        def set_text_mode(self, mode):
+            made["calls"].append(("mode", mode))
+
+    wx_like = SimpleNamespace(
+        TextCtrl=Control, TE_RICH2=0x8000, TE_NOHIDESEL=0x100, BORDER_NONE=0x200000
+    )
+    monkeypatch.setattr(surface_mod, "RichEditDocument", Wrapper)
+    surface_mod.create_braille_ready_document(wx_like, None, 0x20, "plain")
+    assert made["style"] & wx_like.BORDER_NONE
+    # Emulation first: the style is set-once, so it goes on before the mode.
+    assert made["calls"] == [("emulate", True), ("mode", "plain")]
