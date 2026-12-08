@@ -917,6 +917,7 @@
   ["a QuillVille app", "apps/quillpress.py Open Page or Post...", "Ctrl+O"],
   ["a QuillVille app", "apps/quillpress.py QuillPress Guide", "Ctrl+F1"],
   ["a QuillVille app", "apps/quillpress.py Save Local As...", "Ctrl+S"],
+  ["a QuillVille app", "apps/scan_afterwards.py ", "Ctrl+Shift+Q"],
   ["a QuillVille app", "apps/scan_book.py Scan next book page", "F8"],
   ["a QuillVille app", "apps/scan_edit.py Copy", "Ctrl+C"],
   ["a QuillVille app", "apps/scan_edit.py Cut", "Ctrl+X"],

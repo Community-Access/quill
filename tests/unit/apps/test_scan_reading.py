@@ -208,3 +208,14 @@ def test_a_page_with_doubtful_lines_cues_differently_and_stays_quiet(tmp_path, r
     window.cue, window._announce = cues.append, spoken.append
     window.recognize_page(window.current)
     assert cues == ["spelling_alert"] and spoken == []
+
+
+def test_a_bill_is_summarized_before_anything_else(tmp_path, ready):
+    text = "Consumers Energy\nStatement date December 1, 2026\nAmount due $84.12"
+    table = {RAPIDOCR_V6_ID: ocr(text, 95, 95, 95)}
+    window = Window(tmp_path, table)
+    window.recognize_page(window.current)
+    assert window.said[-1] == (
+        "Page 1 ready to read. Bill from Consumers Energy, December 1, 2026. Amount due $84.12."
+    )
+    assert window.current.summary.startswith("Bill from")

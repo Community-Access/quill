@@ -21,6 +21,7 @@ from typing import NamedTuple
 import wx
 
 from quill.apps.scan_about import show_about
+from quill.apps.scan_afterwards import open_label
 from quill.io.scanning.options import ScanOptions
 from quill.ui import app_context_help, menu_palette
 
@@ -50,6 +51,10 @@ TOGGLE_SPEECH = {
         "Pages will not be read aloud.",
     ),
     "sound_cues": ("Sound cues on.", "Sound cues off."),
+    "summary_first": (
+        "Letters, bills and receipts will be summarized first.",
+        "Pages will be read without a summary.",
+    ),
     "auto_turn": (
         "Scan will turn pages that read better another way up.",
         "Scan will read pages the way they were scanned.",
@@ -91,6 +96,7 @@ class ScanMenus:
             *self.inbox_commands(),
             *self.book_commands(),
             *self.proofread_commands(),
+            *self.afterwards_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -113,6 +119,7 @@ class ScanMenus:
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
                     ("pdf", "Save as searchable &PDF...", self.export_pdf),
                     ("document_text", "Save &all text...", self.export_document_text),
+                    row("open_quill", open_label(self.editor_found())),
                     Sub(
                         "&Export",
                         [
@@ -182,6 +189,11 @@ class ScanMenus:
                                 "read_while_scanning",
                             ),
                             Toggle("sound_toggle", "Play &sound cues", "sound_cues"),
+                            Toggle(
+                                "summary_toggle",
+                                "Say a short summary &first for letters and bills",
+                                "summary_first",
+                            ),
                         ],
                     ),
                     Sub(

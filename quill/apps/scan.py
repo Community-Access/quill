@@ -13,6 +13,7 @@ import wx
 import wx.adv
 
 from quill.apps import scan_why_not as why_not
+from quill.apps.scan_afterwards import ScanAfterwards
 from quill.apps.scan_ai import COMMAND_KEYS, ScanAiMixin
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
@@ -65,6 +66,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 class ScanWindow(
     ScanReading,
+    ScanAfterwards,
     ScanProofread,
     FeederCommands,
     BookCommands,
@@ -428,10 +430,12 @@ class ScanWindow(
             "Save page image" if image else "Save recognized text",
             wildcard=kind,
             style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+            **self.save_dialog_defaults(".png" if image else ".txt"),
         ) as dialog:
             if show_modal_dialog(dialog, "Save page") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
+            self.remember_folder(target)
         try:
             if image:
                 atomic_copy(self.current.image, target)
@@ -451,12 +455,15 @@ class ScanWindow(
         style = (
             wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT if saving else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
         )
+        named = self.save_dialog_defaults(".qscan") if saving else {}
         with wx.FileDialog(
-            self, label, wildcard="QUILL Scan session (*.qscan)|*.qscan", style=style
+            self, label, wildcard="QUILL Scan session (*.qscan)|*.qscan", style=style, **named
         ) as dialog:
             if show_modal_dialog(dialog, label) != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
+            if saving:
+                self.remember_folder(target)
         self.busy = True
         self.editor.SetEditable(False)
         in_pages = self.page_list.HasFocus()

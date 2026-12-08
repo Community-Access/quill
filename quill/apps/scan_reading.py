@@ -22,6 +22,12 @@ from quill.io.scanning.smart_read import (
     read_best,
     turned_sentence,
 )
+from quill.io.scanning.summary import (
+    HANDWRITING_SENTENCE,
+    may_be_handwriting,
+    reading_order,
+    summarize,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -128,6 +134,18 @@ class ScanReading:
             if placement and options.placement_warnings:
                 heard.append(placement)
                 notes.append(placement)
+            ordered = reading_order(kept.lines)
+            if ordered is not None and ordered != kept.text:
+                kept = replace(kept, text=ordered)
+                heard.append("Two columns, read left column first.")
+                notes.append("Two columns, read left column first.")
+            if may_be_handwriting(kept):
+                heard.append(HANDWRITING_SENTENCE)
+                notes.append(HANDWRITING_SENTENCE)
+            summary = summarize(kept.text) if options.summary_first else None
+            record.summary = summary.sentence() if summary else ""
+            if record.summary:
+                heard.insert(0, record.summary)
             record.recognize(kept.text)
             record.reading = kept
             record.notes = tuple(notes)

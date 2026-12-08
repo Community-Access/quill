@@ -74,11 +74,16 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
         ):
             return
         with wx.FileDialog(
-            self, "Choose a new PDF filename", wildcard="PDF (*.pdf)|*.pdf", style=wx.FD_SAVE
+            self,
+            "Choose a new PDF filename",
+            wildcard="PDF (*.pdf)|*.pdf",
+            style=wx.FD_SAVE,
+            **self.save_dialog_defaults(".pdf"),
         ) as dialog:
             if show_modal_dialog(dialog, "Export searchable PDF") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
+            self.remember_folder(target)
         pages = tuple((p.working_source, p.turns) for p in (selected or self.pages))
         stop = self.ocr_cancel = Event()
         prefs = self.ocr

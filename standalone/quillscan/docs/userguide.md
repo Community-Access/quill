@@ -36,9 +36,21 @@ Before reading a page, Scan looks at the picture, and afterwards it says anythin
 - **The same sheet twice is noticed.** If a page looks the same as the one before it, Scan says so, and you can remove it with **Page > Arrange > Remove this page**.
 - **Badly placed paper is mentioned.** When text runs off an edge, Scan says which, and which way to move the paper: "The right edge looks cut off. Move the paper left and scan again." A crooked page gets "The page is tilted about 5 degrees clockwise."
 
+Scan also notices what kind of page it read:
+
+- **Letters, bills and receipts get a short summary first.** Using plain patterns on this computer, with no AI, Scan looks for who it is from, the date, an amount due and a due date, and says them before anything else: "Page 1 ready to read. Bill from Consumers Energy, December 1, 2026. Amount due $84.12 by December 20, 2026." When it is unsure, it says nothing rather than guess. **Say a short summary first for letters and bills** turns this off.
+- **Two-column pages are read in order.** When a model reports where each line sits (RapidOCR and Windows OCR do), and the page has two clear columns, Scan puts the left column before the right, with a title across both kept at the top. Tesseract keeps columns apart by itself.
+- **Handwriting is mentioned.** When most lines are unsure and come back as fragments, Scan says the page may be handwriting, which the built-in readers do poorly, and suggests **AI > Ask About This Page**, which asks before sending anything.
+
 Two more switches in the same submenu are about hearing a scan. **Read each page aloud when it is read** (off by default) speaks the whole page after the sentence about it, so a stack of pages never goes quiet; starting the next scan cuts it short. **Play sound cues** (on by default) adds a short sound when a scan starts, when a page is read, a different one when it has lines to check, and one when reading fails. The sentences are spoken either way, because no sound can carry a count.
 
 Each of these can be turned off in **Scan > Scanning options**: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
+
+## Suggested names, and Open in QUILL
+
+When you save text, a searchable PDF or a session, the Save dialog suggests a name from the first page's summary, such as "2026-12-07 Consumers Energy bill.pdf", in the folder you last used for that kind of document (bills with bills, letters with letters). A page with no summary is suggested as "2026-12-07 Scanned page". Change either freely; it is only a suggestion.
+
+**File > Open in QUILL** (Ctrl+Shift+Q) puts the text of every page into the QUILL editor, pages separated by a blank line. Scan checks what is installed first: if QUILL is not but QUILL Lite is, the menu says **Open in QUILL Lite** and uses it. If neither is installed, the command still works: the text opens in your default text editor, and Scan says where QUILL can be had. The text is also kept in the Opened folder beside Scan's settings.
 
 ## When a command cannot run yet
 

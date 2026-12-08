@@ -7,6 +7,9 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 ### Scan and read
 
 - **Nine menus instead of one long Scan menu.** File, Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into the computer (with a Scanners submenu); Page acts on the page in front of you (Rotate, Arrange and Card sides submenus); Read turns the picture into text and holds the reading models and settings; Batch works on many pages at once. Saving lives in File, with the rarer exports in File > Export. Every row has its own underlined letter.
+- **A short summary first.** Letters, bills and receipts are summarized locally (who from, date, amount due, due date) before the rest of the sentence; Save dialogs suggest a name from it, in the folder last used for that kind of document.
+- **Two-column pages in reading order**, and a hint when a page may be handwriting.
+- **Open in QUILL (Ctrl+Shift+Q).** Every page's text, in QUILL, or QUILL Lite when that is what is installed, or your text editor when neither is.
 - **Proofread by the doubtful lines.** F7 and Shift+F7 move to the next and previous line the model was unsure of and say it; Ctrl+F7 spells the word at the cursor.
 - **Take one line at a time in Compare.** Lines that differ from your page lists each disagreement; Enter or Use This Line takes that model's line and leaves the rest of your text alone.
 - **Hear a scan.** Read each page aloud when it is read (off by default) and Play sound cues (on), both in Scan > Scanning options.

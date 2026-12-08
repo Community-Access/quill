@@ -38,11 +38,16 @@ class DocumentTextExport:
         ):
             return
         with wx.FileDialog(
-            self, "Choose a new UTF-8 text file", wildcard="Text (*.txt)|*.txt", style=wx.FD_SAVE
+            self,
+            "Choose a new UTF-8 text file",
+            wildcard="Text (*.txt)|*.txt",
+            style=wx.FD_SAVE,
+            **self.save_dialog_defaults(".txt"),
         ) as dlg:
             if show_modal_dialog(dlg, "Save corrected document text") != wx.ID_OK:
                 return
             target = Path(dlg.GetPath())
+            self.remember_folder(target)
         self.busy = True
         self.say("Exporting corrected document text.")
 
