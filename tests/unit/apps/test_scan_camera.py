@@ -166,16 +166,21 @@ def test_a_selfie_page_says_what_it_is_in_the_main_window(window, monkeypatch, t
     window.latest = page_frame()
     window.view = cf.FaceView(count=1, x=0.5, y=0.45, size=0.35)
     window.capture()
-    caption = window.scan.captions[-1]
-    assert caption.startswith("Selfie, ") and "Face centred, well lit and sharp." in caption
-    assert caption.endswith("Saved in Pictures, Selfies, as s.jpg. Ctrl+D describes it.")
+    lines = window.scan.captions[-1].split("\n")
+    assert lines[0] == "Selfie" and lines[2] == "Face centred, well lit and sharp."
+    assert lines[-2:] == ["Saved in Pictures, Selfies, as s.jpg", "Ctrl+D describes it."]
 
 
 def test_the_selfie_caption_names_the_day_and_time():
     from datetime import datetime as dt
 
     caption = notes.selfie_caption(Path("Selfie.jpg"), None, dt(2026, 12, 8, 13, 30, 59))
-    assert caption.startswith("Selfie, 8 December 2026 at 1:30 PM. Saved in Pictures, Selfies")
+    assert caption.split("\n") == [  # one fact a line
+        "Selfie",
+        "8 December 2026, 1:30 PM",
+        "Saved in Pictures, Selfies, as Selfie.jpg",
+        "Ctrl+D describes it.",
+    ]
 
 
 def test_space_still_takes_a_picture_while_waiting_for_the_view_to_change(window):

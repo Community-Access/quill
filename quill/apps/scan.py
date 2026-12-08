@@ -168,6 +168,15 @@ class ScanWindow(
         self.scanners.Bind(wx.EVT_CHOICE, lambda e: self.flatbed_chosen())
         self.editor.Bind(wx.EVT_TEXT, self.edited)
         self.build_menu_bar()
+        # Maximized on a fresh machine, then the size it was left at, like every
+        # app in the family. Scan had no size at all and opened at wx's default,
+        # about 500 by 300, so the recognized text wrapped every few words
+        # (2026-12-08, the first scan from source). In a portable copy the
+        # store is in its data folder, as everything else is.
+        from quill.ui.dpi import dip_size
+        from quill.ui.window_state import apply_window_geometry
+
+        apply_window_geometry(self, "scan", default_size=dip_size(self, 1000, 720))
         self.start_arrivals()
         self.start_system()
         self.start_background()
