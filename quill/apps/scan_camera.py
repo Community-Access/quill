@@ -323,7 +323,7 @@ class CameraDialog(wx.Dialog):
         )
         path = folder / f"camera-{stamp}.png"
         path.write_bytes(encode(page if page is not None else frame, ".png"))
-        self.scan.cue(SoundEvent.BEACON_CAPTURED)
+        self.scan.cue(SoundEvent.SCAN_CAMERA_SHUTTER)
         self.taken += 1
         then = (lambda: self.scan.say(note)) if note else None
         self.scan.add_pictures([path], "from the camera", then)
@@ -332,7 +332,7 @@ class CameraDialog(wx.Dialog):
         path = selfie_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(encode(frame, ".jpg"))
-        self.scan.cue(SoundEvent.BEACON_CAPTURED)
+        self.scan.cue(SoundEvent.SCAN_CAMERA_SHUTTER)
         self.taken += 1
         self.show("Selfie taken. Saved in Pictures, Selfies.")
         self.scan.add_pictures([path], "from the camera", read=False)

@@ -75,7 +75,7 @@ APP_SOURCES: dict[str, tuple[str, ...]] = {
 
 #: Which app owns each cue, for the "is it posted anywhere?" question. Anything
 #: not listed belongs to the editor.
-COMPANION_PREFIXES: tuple[str, ...] = ("radio_", "cast_", "weather_", "beacon_")
+COMPANION_PREFIXES: tuple[str, ...] = ("radio_", "cast_", "weather_", "beacon_", "scan_")
 
 #: Keyword arguments that carry a cue to something that will play it. The
 #: announcement service takes ``sound=`` and hands it to a SoundSink, so a call

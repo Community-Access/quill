@@ -1174,6 +1174,42 @@ def generate_diff_lines() -> None:
     write_wav("diff_line_removed.wav", removed, vol=0.30)
 
 
+def generate_camera_shutter() -> None:
+    """QUILL Scan's camera: a picture taken sounds like a camera.
+
+    Two mechanical clicks -- the shutter opening, then closing -- each a short
+    burst of darkened noise over a low body thump, the second softer, with a
+    faint spring rattle between them. Unlike every other Ink cue it is not a
+    tone, because "a picture was taken" already has a sound everyone knows.
+    """
+    rng = random.Random(7)
+
+    def burst(dur_ms: float, smooth: float, decay_ms: float, level: float) -> list[float]:
+        n = ms(dur_ms)
+        out, prev = [], 0.0
+        for i in range(n):
+            prev = prev * smooth + rng.uniform(-1.0, 1.0) * (1.0 - smooth)
+            out.append(prev * level * math.exp(-i / max(1, ms(decay_ms))))
+        return out
+
+    def thump(freq: float, dur_ms: float, level: float) -> list[float]:
+        n = ms(dur_ms)
+        return [
+            math.sin(2 * math.pi * freq * i / SR) * level * math.exp(-i / ms(dur_ms / 4))
+            for i in range(n)
+        ]
+
+    def mix(a: list[float], b: list[float]) -> list[float]:
+        size = max(len(a), len(b))
+        a, b = a + [0.0] * (size - len(a)), b + [0.0] * (size - len(b))
+        return [x + y for x, y in zip(a, b, strict=True)]
+
+    opening = mix(burst(22, 0.35, 4, 2.6), thump(180, 30, 0.55))
+    rattle = burst(38, 0.75, 14, 0.5)
+    closing = mix(burst(26, 0.45, 5, 2.0), thump(140, 40, 0.45))
+    write_wav("scan_camera_shutter.wav", _concat(opening, rattle, closing, _silence(10)), vol=0.6)
+
+
 if __name__ == "__main__":
     import sys
 
@@ -1189,5 +1225,7 @@ if __name__ == "__main__":
         generate_radio_resumed()
     elif "--find-streams-cues" in sys.argv:
         generate_find_streams_cues()
+    elif "--camera-shutter" in sys.argv:
+        generate_camera_shutter()
     else:
         generate_all()

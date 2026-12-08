@@ -180,6 +180,7 @@ EVENT_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "weather_alert",
             "beacon_captured",
             "beacon_sync_complete",
+            "scan_camera_shutter",
         ),
     ),
     (
@@ -324,6 +325,7 @@ LABELS: dict[str, str] = {
     "weather_alert": "Weather alert",
     "beacon_captured": "Item captured",
     "beacon_sync_complete": "Sync finished",
+    "scan_camera_shutter": "Camera picture taken",
     "progress_tick": "Working (indeterminate)",
 }
 

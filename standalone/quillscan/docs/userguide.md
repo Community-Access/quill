@@ -374,7 +374,7 @@ Your own files are never changed: Scan keeps its own copy of each page.
 
 Put the page under the camera. Scan says what it sees, only when that changes and never more than once every second and a half: "No page found." "Page found, top edge cut off." "Move the page left." "Tilted about 10 degrees." "Glare at the bottom right." "Too dark." "Hold still." "Page fully in view." The same words are in the **Guidance** box, to review at any time.
 
-When the page has been fully in view and still for about a second, Scan takes the picture by itself, plays the capture sound and adds the page. **Space** takes it at any time. Turn off **Take the picture by itself when the view is good** if you would rather always press Space. **Play a position tone** adds a short tone that rises as the page gets closer to fully in view; it is off until you turn it on.
+When the page has been fully in view and still for about a second, Scan takes the picture by itself, plays a camera shutter sound and adds the page. The shutter, like every Scan sound, follows **Scan > Scanning options > Play sound cues**. **Space** takes it at any time. Turn off **Take the picture by itself when the view is good** if you would rather always press Space. **Play a position tone** adds a short tone that rises as the page gets closer to fully in view; it is off until you turn it on.
 
 Each page is straightened from its four corners and cropped, then read like a scanned page. If Scan is not certain of a corner it leaves the page whole and says so. Keep the window open to capture page after page; **Escape** closes it.
 
@@ -386,7 +386,7 @@ The camera's pictures are looked at and dropped; only the pictures you take are 
 
 **Scan > Take a selfie with Face in View** opens the same Camera window ready for a selfie, or press **F** in the Camera window to switch between a page and Face in View. It helps you frame yourself without sight, for a selfie or before a video call.
 
-Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture and description** (Ctrl+Shift+D) can share it.
+Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), plays the shutter sound, says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture and description** (Ctrl+Shift+D) can share it.
 
 The first time, Face in View asks to download a small face-finding model: 227 KB from OpenCV, MIT licence. After that it works without the internet.
 

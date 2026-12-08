@@ -188,6 +188,8 @@ class SoundEvent(StrEnum):
     WEATHER_ALERT = "weather_alert"
     BEACON_CAPTURED = "beacon_captured"
     BEACON_SYNC_COMPLETE = "beacon_sync_complete"
+    #: QUILL Scan's camera took a picture: a shutter, not a tone.
+    SCAN_CAMERA_SHUTTER = "scan_camera_shutter"
 
     # Connectivity
     SSH_CONNECTED = "ssh_connected"

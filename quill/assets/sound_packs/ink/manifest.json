@@ -16,6 +16,7 @@
     "autocomplete_accepted": "autocomplete.wav",
     "beacon_captured": "beacon_captured.wav",
     "beacon_sync_complete": "beacon_sync_complete.wav",
+    "scan_camera_shutter": "scan_camera_shutter.wav",
     "bookmark_slot_0": "bookmark_slot_0.wav",
     "bookmark_slot_1": "bookmark_slot_1.wav",
     "bookmark_slot_2": "bookmark_slot_2.wav",

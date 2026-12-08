@@ -23,6 +23,10 @@ REQUIRED = {
     "_cffi_backend*.pyd": "screen-reader speech and braille (the bridge's own loader)",
     "pagescan/_native.pyd": "finding scanners and scanning (PageScan)",
     "wx/_core*.pyd": "the window itself (wxPython)",
+    # Scan starts the sound manager, but without the pack every cue -- the
+    # camera shutter, scan done, errors -- played into nothing (2026-12-08).
+    "quill/assets/sound_packs/ink/manifest.json": "sound cues (the Ink sound pack)",
+    "quill/assets/sound_packs/ink/scan_camera_shutter.wav": "the camera shutter sound",
 }
 
 
