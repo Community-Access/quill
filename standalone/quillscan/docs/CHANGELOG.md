@@ -15,6 +15,7 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 - **Copy picture and description (Ctrl+Shift+D)** for Word, text boxes and File Explorer at once, and **Save described picture**, with Title, Comments and IPTC alt-text fields inside the file. Your own pictures are never changed.
 - **Batch report** of every page, as an accessible web page or a CSV.
 - **Pages from anywhere.** Paste a picture or screenshot (Ctrl+V outside the text, or Ctrl+Shift+V), drop files on the window, add HEIC, BMP, TIFF, WebP and PDFs (a PDF page with its own text keeps it), or point Batch > Phone folder at your phone's synced camera roll and new pictures become pages.
+- **Delete in the page list removes a page.** When the page came from a picture file (a selfie, a phone photo), Scan asks whether to send that file to the Recycle Bin too. Two switches in Scan > Scanning options let you stop being asked and choose what happens to the file. Undo last arrangement brings the page back.
 - **Page information (Alt+Enter)** and **View > Page labels**, which choose what each page row says and in what order.
 - **F6 and Shift+F6 move between areas**: scanners, pages, text and status items.
 - **A short summary first.** Letters, bills and receipts are summarized locally (who from, date, amount due, due date) before the rest of the sentence; Save dialogs suggest a name from it, in the folder last used for that kind of document.

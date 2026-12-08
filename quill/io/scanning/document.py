@@ -45,6 +45,10 @@ class ScanPage:
     summary: str = ""
     description: str = ""
     notes: tuple[str, ...] = ()
+    # The picture file on this computer the page was added from (a selfie, a
+    # phone photo, a picture chosen or dropped), or "" for a scan, a PDF page or
+    # a camera page. Removing the page can also send this file to the Recycle Bin.
+    source_file: str = ""
     # The picture's fingerprint when it was scanned (page_quality), for noticing
     # the same sheet twice in a row. Not saved: it only compares neighbours.
     fingerprint: int = 0

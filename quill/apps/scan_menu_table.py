@@ -79,6 +79,14 @@ TOGGLE_SPEECH = {
         "Book mode on. F5 scans the next book page.",
         "Book mode off. F5 scans a page.",
     ),
+    "ask_before_removing": (
+        "Scan will ask before removing a page, and whether to delete its picture file.",
+        "Delete removes a page at once. Undo last arrangement brings it back.",
+    ),
+    "remove_picture_files": (
+        "When Scan does not ask, a removed page's picture file goes to the Recycle Bin too.",
+        "A removed page's picture file is kept.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -226,6 +234,16 @@ class ScanMenus:
                                 "summary_toggle",
                                 "Say a short summary &first for letters and bills",
                                 "summary_first",
+                            ),
+                            Toggle(
+                                "remove_ask_toggle",
+                                "Ask before re&moving a page",
+                                "ask_before_removing",
+                            ),
+                            Toggle(
+                                "remove_file_toggle",
+                                "Also &delete a removed page's picture file, when not asked",
+                                "remove_picture_files",
                             ),
                         ],
                     ),

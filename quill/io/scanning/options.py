@@ -41,6 +41,12 @@ class ScanOptions:
     pause_speak: bool = False
     #: F5 scans the next book page and says when it is safe to turn it.
     book_mode: bool = False
+    #: Removing a page (Delete in the page list) asks first. Off removes it at
+    #: once; Undo last arrangement still brings it back.
+    ask_before_removing: bool = True
+    #: When Scan does not ask, also send a removed page's picture file (a
+    #: selfie, a phone photo) to the Recycle Bin. Off keeps the file.
+    remove_picture_files: bool = False
 
     @classmethod
     def load(cls, path: Path) -> Self:

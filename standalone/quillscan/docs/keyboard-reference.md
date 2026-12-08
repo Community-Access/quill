@@ -2,7 +2,7 @@
 
 ## Move around the workspace
 
-Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
+Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Delete in the page list removes the selected page (see Remove a page in the user guide). Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
 
 ## Every key at a glance
 
@@ -222,4 +222,4 @@ Open the Scan menu or command palette and choose **Try online OCR**. Use arrows 
 
 ## Alternative text review
 
-**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Reviewed text, AI draft for review, Suggest alt text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.
+**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, AI draft for review, Reviewed text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.

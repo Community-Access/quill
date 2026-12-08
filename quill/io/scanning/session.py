@@ -48,6 +48,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "summary": p.summary,
             "description": p.description,
             "notes": list(p.notes),
+            "source_file": p.source_file,
         }
         for p in pages
     ]
@@ -186,8 +187,11 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             reading = attempts_from_json(row.get("reading", []))
             summary, description = row.get("summary", ""), row.get("description", "")
             notes = row.get("notes", [])
+            source_file = row.get("source_file", "")
             if (
-                len(reading) > 1
+                not isinstance(source_file, str)
+                or len(source_file) > 1024
+                or len(reading) > 1
                 or not isinstance(summary, str)
                 or not isinstance(description, str)
                 or len(summary) > MAX_NOTE_TEXT
@@ -233,6 +237,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     summary=summary,
                     description=description,
                     notes=tuple(notes),
+                    source_file=source_file,
                 )
             )
         return pages, current

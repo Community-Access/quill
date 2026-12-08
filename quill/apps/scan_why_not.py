@@ -209,6 +209,8 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "background_toggle": (),
     "pause_toggle": (),
     "summary_toggle": (),
+    "remove_ask_toggle": (),
+    "remove_file_toggle": (),
     "ocr": (),
     "compare": ("page",),
     "feeder": (),

@@ -29,6 +29,20 @@ from quill.ui.dialog_contract import show_modal_dialog
 OPEN_WILDCARD = "Pictures and PDFs|" + ";".join(f"*{s}" for s in (*PICTURE_SUFFIXES, PDF_SUFFIX))
 
 
+def _scan_made(path):
+    """True for a file Scan wrote for itself (a camera page, a temporary copy).
+
+    Those are not the person's pictures, so removing a page never offers to
+    delete them; a selfie in Pictures, or a photo from the phone folder, is.
+    """
+    from tempfile import gettempdir
+
+    try:
+        return Path(path).resolve().is_relative_to(Path(gettempdir()).resolve())
+    except (OSError, ValueError):
+        return True
+
+
 class ScanInbox(AssemblyCommands, OnlineOcrCommands):
     def read_working_page(self, record, turns, prefs, stop):
         """Recognize a page's working image with the chosen engine."""
@@ -101,6 +115,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         "Selfie, 8 December 2026 at 1:30 PM..." line, so its page is not blank.
         """
         paths = [Path(p) for p in paths if accepted(Path(p))]
+        originals = set(paths)
         if self.busy:
             self.say("Scan is busy. Add the pictures again when it has finished.")
             return False
@@ -155,6 +170,8 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     )
                     return
                 record.import_evidence = result.result()
+                if incoming.picture in originals and not _scan_made(incoming.picture):
+                    record.source_file = str(incoming.picture)
                 if incoming.text:
                     record.recognize(incoming.text)
                     record.notes = ("Text taken from the PDF, not read again.",)

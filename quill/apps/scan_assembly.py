@@ -113,21 +113,35 @@ class AssemblyCommands(PairCommands):
         self.unsaved = True
         self.update()
 
+    def picture_file_of(self, page):
+        """The person's own picture file behind *page*, if it is still there and
+        no other page in the document came from it; otherwise None."""
+        if not page.source_file:
+            return None
+        path = Path(page.source_file)
+        shared = any(p is not page and p.source_file == page.source_file for p in self.pages)
+        return path if path.is_file() and not shared else None
+
     def remove_page(self):
+        """Remove the current page (Delete in the page list, or the Page menu).
+
+        Scan > Scanning options decides whether to ask, and, when it does not,
+        whether the page's own picture file goes to the Recycle Bin with it.
+        The page comes back with Undo last arrangement; a file sent to the
+        Recycle Bin comes back from there.
+        """
         page = self.current
         if page is None or self.busy:
             return
         index = self.pages.index(page)
-        if (
-            show_message_box(
-                f"Remove page {index + 1} from this document?",
-                "Remove page",
-                wx.YES_NO | wx.NO_DEFAULT,
-                self,
-            )
-            != wx.YES
-        ):
-            return
+        picture = self.picture_file_of(page)
+        options = self.options
+        delete_file = bool(picture) and options.remove_picture_files
+        if options.ask_before_removing:
+            answer = self.ask_to_remove(index, picture)
+            if answer is None:
+                return
+            delete_file = answer
         self.remove_record(page)
 
         def undo():
@@ -136,7 +150,44 @@ class AssemblyCommands(PairCommands):
             self.say("Removed page restored.")
 
         self.remember(undo)
-        self.say("Page removed. Undo is available.")
+        if not delete_file:
+            self.say("Page removed. Undo is available.")
+            return
+        from quill.platform.windows.recycle_bin import send_to_recycle_bin
+
+        if send_to_recycle_bin(picture):
+            self.say(
+                f"Page removed, and {picture.name} sent to the Recycle Bin. "
+                "Undo brings the page back."
+            )
+        else:
+            self.say(f"Page removed. {picture.name} could not be deleted and is still there.")
+
+    def ask_to_remove(self, index, picture):
+        """True: remove the page and its file; False: the page only; None: neither."""
+        if picture is None:
+            answer = show_message_box(
+                f"Remove page {index + 1} from this document?",
+                "Remove page",
+                wx.YES_NO | wx.NO_DEFAULT,
+                self,
+            )
+            return False if answer == wx.YES else None
+        answer = show_message_box(
+            f"Remove page {index + 1} from this document?\n\n"
+            f"It came from a picture on this computer: {picture.name}, in {picture.parent}. "
+            "Also send that picture to the Recycle Bin?\n\n"
+            "Yes removes the page and the picture. No removes only the page. "
+            "Cancel keeps both.\n\n"
+            "To stop being asked, turn off Ask before removing a page, under Scan, "
+            "Scanning options.",
+            "Remove page",
+            wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT,
+            self,
+        )
+        if answer == wx.CANCEL:
+            return None
+        return answer == wx.YES
 
     def remove_record(self, page):
         index = self.pages.index(page)
