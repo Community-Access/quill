@@ -116,7 +116,7 @@ class EditCommands:
             ("edit_cut", "Cu&t\tCtrl+X", lambda: self.edit_text("edit_cut")),
             ("edit_copy", "&Copy\tCtrl+C", lambda: self.edit_text("edit_copy")),
             ("edit_paste", "&Paste\tCtrl+V", self.paste),
-            ("edit_delete", "&Delete\tDel", lambda: self.edit_text("edit_delete")),
+            ("edit_delete", "&Delete\tDel", self.delete),
             ("edit_select_all", "Select &All\tCtrl+A", lambda: self.edit_text("edit_select_all")),
         ]
 
@@ -128,6 +128,8 @@ class EditCommands:
         """
         control = focused_text()
         states = text_states(control)
+        if control is None and self.page_list_has_focus():
+            states["edit_delete"] = getattr(self, "current", None) is not None
         if control is None and not states["edit_paste"]:
             has_picture = getattr(self, "clipboard_has_picture", None)
             states["edit_paste"] = bool(callable(has_picture) and has_picture())
@@ -141,6 +143,26 @@ class EditCommands:
         paste_picture = getattr(self, "paste_picture", None)
         if callable(paste_picture):
             paste_picture()
+
+    def delete(self):
+        """Del: forward delete in a text box; in the page list, remove the page.
+
+        The menu's Del accelerator takes the key before the focused control
+        sees it, so the page list cannot answer Delete with a key handler of
+        its own (found on the built copy, 2026-12-08). It answers here instead,
+        as Paste does for a picture.
+        """
+        if focused_text() is not None:
+            self.edit_text("edit_delete")
+            return
+        if self.page_list_has_focus():
+            remove_page = getattr(self, "remove_page", None)
+            if callable(remove_page):
+                remove_page()
+
+    def page_list_has_focus(self):
+        page_list = getattr(self, "page_list", None)
+        return page_list is not None and wx.Window.FindFocus() is page_list
 
     def edit_text(self, key):
         """Run one Edit command on the focused text control, if it can do it now."""

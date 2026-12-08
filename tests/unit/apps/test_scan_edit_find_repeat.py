@@ -341,8 +341,10 @@ def test_the_menu_row_runs_the_command_on_the_editor(window, focus):
     assert window.editor.GetSelection() == (0, 4)
 
 
-def test_delete_in_the_page_list_still_does_nothing(window, focus):
-    focus.control = None  # the page list has the focus
+def test_delete_outside_a_text_box_leaves_the_text_alone(window, focus):
+    # No text box has the focus (in the page list, Delete removes the page
+    # instead: tests/unit/apps/test_scan_remove_page.py).
+    focus.control = None
     window.editor.SetSelection(0, 3)
     window.ProcessCommand(window.commands["edit_delete"].GetId())
     window.ProcessCommand(window.commands["edit_cut"].GetId())

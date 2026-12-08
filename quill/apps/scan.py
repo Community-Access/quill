@@ -150,7 +150,6 @@ class ScanWindow(
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
         )
-        self.page_list.Bind(wx.EVT_KEY_DOWN, self.page_list_key)
         layout.Add(self.page_list, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="Recognized &text"), 0, wx.ALL, 5)
         self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
@@ -269,14 +268,6 @@ class ScanWindow(
             action()
         else:
             self.say(why_not.reason(self, key))
-
-    def page_list_key(self, event):
-        """Delete in the page list removes the page, as Page > Remove this page does."""
-        plain = not (event.ControlDown() or event.AltDown() or event.ShiftDown())
-        if plain and event.GetKeyCode() in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
-            self.remove_page()
-            return
-        event.Skip()
 
     def select_page(self, index):
         if not (0 <= index < len(self.pages)):

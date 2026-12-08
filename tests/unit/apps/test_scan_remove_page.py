@@ -8,7 +8,6 @@ being asked. A file is never erased: it goes to the Recycle Bin.
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 import wx
@@ -151,26 +150,41 @@ def test_a_file_that_could_not_be_deleted_is_said(tmp_path, selfie, answers, mon
 
 
 def test_delete_in_the_page_list_removes_the_page(monkeypatch):
-    from quill.apps.scan import ScanWindow
+    """Del is the Edit menu's accelerator, so it arrives as Edit > Delete, never
+    as a key in the page list (the built copy proved a key handler there never
+    ran, 2026-12-08). Edit > Delete with the page list focused removes the page;
+    in a text box it still deletes forward."""
+    from quill.apps import scan_edit
+    from quill.apps.scan_edit import EditCommands
 
-    removed = []
-    holder = SimpleNamespace(remove_page=lambda: removed.append(True))
+    removed, deleted = [], []
+    page_list, text_box = object(), object()
 
-    def key(code, ctrl=False):
-        skipped = []
-        event = SimpleNamespace(
-            GetKeyCode=lambda: code,
-            ControlDown=lambda: ctrl,
-            AltDown=lambda: False,
-            ShiftDown=lambda: False,
-            Skip=lambda: skipped.append(True),
-        )
-        ScanWindow.page_list_key(holder, event)
-        return skipped
+    class Holder(EditCommands):
+        current = "a page"
 
-    assert key(wx.WXK_DELETE) == [] and removed == [True]
-    assert key(wx.WXK_DELETE, ctrl=True) == [True] and removed == [True]  # not plain Delete
-    assert key(wx.WXK_DOWN) == [True]
+        def __init__(self):
+            self.page_list = page_list
+
+        def remove_page(self):
+            removed.append(True)
+
+        def edit_text(self, key):
+            deleted.append(key)
+
+    holder = Holder()
+    focus = {"now": page_list, "text": None}
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: focus["now"]))
+    monkeypatch.setattr(scan_edit, "focused_text", lambda: focus["text"])
+    rows = {key: handler for key, _label, handler in filter(None, holder.edit_commands())}
+    rows["edit_delete"]()
+    assert removed == [True] and deleted == []
+    focus["now"] = focus["text"] = text_box
+    rows["edit_delete"]()
+    assert removed == [True] and deleted == ["edit_delete"]
+    focus["now"], focus["text"] = None, None  # somewhere else: nothing happens
+    rows["edit_delete"]()
+    assert removed == [True] and deleted == ["edit_delete"]
 
 
 def test_files_scan_made_for_itself_are_never_offered(tmp_path, monkeypatch):

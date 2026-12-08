@@ -83,7 +83,7 @@ To request an optional AI edit of an ordinary page picture, select the page, pre
 
 ## Edit recognized text
 
-These keys are in the **Edit** menu and act on the text field that has the focus. In the page list, the scanner list and the status items they do nothing.
+These keys are in the **Edit** menu and act on the text field that has the focus. In the page list, Del removes the selected page (Scan asks first) and Ctrl+V adds a copied picture as a page; otherwise, in the page list, the scanner list and the status items they do nothing.
 
 | Key | Action |
 | --- | --- |
