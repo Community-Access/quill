@@ -107,9 +107,11 @@ Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > 
 
 ## Choose a local OCR model
 
-Open **Read > Reading models and settings**. The **OCR models** list names every engine QUILL Scan can use on this computer. Arrow through it; **Model details** below the list gives what the selected model is good at, where it runs, its licence, its size and any caveat. Selecting a row downloads nothing.
+The first time QUILL Scan opens, it chooses the best reading model already on this computer and says so with the scanner count, for example "Reading with RapidOCR v6 Small." It tries RapidOCR first, then Tesseract, then Windows OCR. Once you choose a model yourself, Scan never changes it.
 
-- **Windows OCR** is the default and needs no setup. It uses the OCR languages installed in Windows.
+Open **Read > Reading models and settings**. The **OCR models** list names every engine QUILL Scan can use on this computer. Each row starts with what the model is best at, in plain words, such as "Best for many languages: Tesseract 5", and ends with whether it is ready. Arrow through it; **Model details** below the list gives what the selected model is good at, where it runs, its licence, its size and any caveat, and ends by saying where the model was found on this computer, such as "Found: C:\...\tesseract.exe", or what is missing. The optional path boxes for Tesseract and Docling can stay empty: empty means Scan looks for the program itself. Selecting a row downloads nothing.
+
+- **Windows OCR** needs no setup. It uses the OCR languages installed in Windows.
 - **RapidOCR PP-OCRv6 Small** is included with QUILL Scan and is the recommended choice for fast recognition on the CPU. It needs no download and no graphics card.
 - **Tesseract 5** is an optional install with very broad language coverage; see the next section.
 - **PP-OCRv5 ONNX** is a larger optional model for comparison, a download of about 91 MB.
@@ -123,6 +125,12 @@ To add an optional model, select it and choose **Set Up Model** (Alt+S). Scan as
 During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Set Up Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
 
 When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Read > Read this page again** applies it to a page you already have.
+
+## A second reading when a page reads poorly
+
+When a page's reading is unsure (its lines have low confidence) or the model fails, Scan reads the page once more with the next model that is ready, and keeps whichever reading is better. It says so in one sentence after the page is ready, for example "Page 3 ready to read. Read with Tesseract, because RapidOCR v6 Small read it less surely. 2 lines worth checking." If the first reading was better, Scan keeps it and only says how many lines are worth checking.
+
+This is on by default. To turn it off, choose **Read > Try a second model when a page reads poorly**; Scan says which way it is now set and remembers it. The second model is chosen from Tesseract, RapidOCR, Windows OCR and PP-OCRv5 ONNX, whichever are ready, and never the experimental OpenVINO or Docling models. **Read > Read this page again** always uses only your chosen model, because then you asked for that model's reading.
 
 ## Compare OCR models on one page
 

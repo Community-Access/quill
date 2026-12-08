@@ -213,8 +213,9 @@ class ScanPreferencesDialog(wx.Dialog):
     def _row_text(self, spec: ModelSpec, prefs: Preferences | None = None) -> str:
         badge = "Recommended" if spec.recommended else "Experimental" if spec.experimental else ""
         prefix = f"{badge}. " if badge else ""
+        plain = f"{spec.plain_name}: " if spec.plain_name else ""
         return (
-            f"{spec.name}. {prefix}{spec.tagline}. "
+            f"{plain}{spec.name}. {prefix}{spec.tagline}. "
             f"{self._status(spec, prefs) if prefs is not None else self._status(spec)}."
         )
 
@@ -235,11 +236,30 @@ class ScanPreferencesDialog(wx.Dialog):
             f"Download: {spec.download_size}. On disk: {spec.disk_size}.",
             f"Status: {self._status(spec)}.",
         ]
-        if spec.id == TESSERACT_ID:
-            rows.append(self._tesseract_location())
+        rows.append(self._location(spec))
         if spec.setup:
             rows.append(f"Setup: {spec.setup}")
         return "\n".join(row for row in rows if row)
+
+    def _location(self, spec: ModelSpec) -> str:
+        """Where this model is on this computer, or what is missing (qs.md 4.5)."""
+        if spec.id == TESSERACT_ID:
+            return self._tesseract_location()
+        if spec.id == WINDOWS_ID:
+            return "Found: built into Windows."
+        if spec.id == RAPIDOCR_V6_ID:
+            return "Found: included with QUILL Scan."
+        if spec.id == DOCLING_ID:
+            from quill.io.scanning.docling_engine import discover_docling
+
+            found = discover_docling(self.docling.GetValue().strip())
+            return f"Found: {found}" if found else "Not found: no Docling command on this computer."
+        if spec.is_downloadable:
+            folder = model_store.model_folder(spec)
+            if model_store.installed(spec):
+                return f"Found: {folder}"
+            return "Not downloaded yet. Download Model saves it on this computer."
+        return ""
 
     def _tesseract_location(self) -> str:
         # The path boxes are overrides, so they are blank when discovery works;

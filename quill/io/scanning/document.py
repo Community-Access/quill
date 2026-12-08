@@ -37,6 +37,15 @@ class ScanPage:
     # The last OCR comparison run on this page, one attempt per model.
     comparison: list[ScanRecognition] = field(default_factory=list)
 
+    # The reading the page's text came from, with its line confidences: what
+    # "next line to check" walks and Page information reports (qs.md Parts 4-6).
+    reading: ScanRecognition | None = None
+    # A short local summary (who from, date, amount due), a picture description
+    # the person asked for, and what Scan did on its own ("Turned upside down").
+    summary: str = ""
+    description: str = ""
+    notes: tuple[str, ...] = ()
+
     def label(self, number: int) -> str:
         return f"Page {number}, sensitive {self.side}" if self.side else f"Page {number}"
 

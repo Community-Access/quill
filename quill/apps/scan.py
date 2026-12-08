@@ -8,7 +8,6 @@ from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Event
 
 import wx
 import wx.adv
@@ -26,17 +25,17 @@ from quill.apps.scan_menu_table import ScanMenus
 from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
+from quill.apps.scan_reading import ScanReading
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
-from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
-from quill.io.scanning.recognition import Preferences, RecognitionError
+from quill.io.scanning.recognition import Preferences
 from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
@@ -62,6 +61,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 
 class ScanWindow(
+    ScanReading,
     FeederCommands,
     BookCommands,
     ScanInbox,
@@ -90,6 +90,7 @@ class ScanWindow(
         self.ocr = Preferences.load(self.ocr_path)
         self.options_path = self.settings_path.with_name("options.json")
         self.options = ScanOptions.load(self.options_path)
+        self.first_model_note = self.choose_first_model()
         self.ocr_cancel = None
         self.preferred = read_default(self.settings_path)
         self.feedback = AnnouncementEngine("prism")
@@ -326,6 +327,9 @@ class ScanWindow(
                     f"{len(self.devices)} flatbed scanners found. "
                     f"{self.devices[index][0]} is still selected."
                 )
+            if getattr(self, "first_model_note", ""):  # said once, with the first count
+                message = f"{message} {self.first_model_note}"
+                self.first_model_note = ""
             self.say(message)
 
         self.worker(discover_flatbeds, found)
@@ -405,52 +409,6 @@ class ScanWindow(
             self.recognize_page(record, book=book)
 
         self.worker(spool, saved)
-
-    def recognize_page(self, record, retry=False, book=False):
-        self.busy = True
-        stop = self.ocr_cancel = Event()
-        prefs, turns = self.ocr, record.turns
-        number = next(i for i, p in enumerate(self.pages, 1) if p is record)
-        self.say(
-            ("Page stored. Safe to turn the book page. " if book else "")
-            + f"Recognizing page {number} with {engine_label(prefs.engine)}. Escape cancels."
-        )
-
-        def recognized(result):
-            if self.ocr_cancel is not stop:
-                return
-            self.ocr_cancel = None
-            if stop.is_set() or not any(p is record for p in self.pages) or turns != record.turns:
-                self.finish(f"Page {number} recognition cancelled. Text retained.")
-                return
-            if result.exception():
-                issue = result.exception()
-                record.problem = (
-                    str(issue)
-                    if isinstance(issue, (RecognitionError, OcrUnavailableError))
-                    else "Recognition failed. Check the image and installed OCR languages."
-                )
-                self.unsaved = True
-                self.finish(f"Page {number}. Image retained. {record.problem}")
-                return
-            self.unsaved = True
-            record.problem = ""
-            text = result.result().text
-            if retry:
-                record.attempted = True
-                record.candidate = text
-                self.finish(
-                    f"Page {number} retry ready. Choose Review and replace with retry text."
-                )
-                return
-            record.recognize(text)
-            if self.current is record and not record.edited:
-                selection = self.editor.GetSelection()
-                self.editor.ChangeValue(record.corrected)
-                self.editor.SetSelection(*selection)
-            self.finish("Page ready to read." if text else "Image retained. No text recognized.")
-
-        self.worker(lambda: self.read_working_page(record, turns, prefs, stop), recognized)
 
     def save(self, image):
         kind = "PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt"

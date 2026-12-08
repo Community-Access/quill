@@ -503,14 +503,25 @@ library. Help &gt; About credits PageScan and links to its project,
 license and third-party notices. The installed copy includes the notices
 for every bundled component.</p>
 <h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
+<p>The first time QUILL Scan opens, it chooses the best reading model
+already on this computer and says so with the scanner count, for example
+“Reading with RapidOCR v6 Small.” It tries RapidOCR first, then
+Tesseract, then Windows OCR. Once you choose a model yourself, Scan
+never changes it.</p>
 <p>Open <strong>Read &gt; Reading models and settings</strong>. The
 <strong>OCR models</strong> list names every engine QUILL Scan can use
-on this computer. Arrow through it; <strong>Model details</strong> below
-the list gives what the selected model is good at, where it runs, its
-licence, its size and any caveat. Selecting a row downloads nothing.</p>
+on this computer. Each row starts with what the model is best at, in
+plain words, such as “Best for many languages: Tesseract 5”, and ends
+with whether it is ready. Arrow through it; <strong>Model
+details</strong> below the list gives what the selected model is good
+at, where it runs, its licence, its size and any caveat, and ends by
+saying where the model was found on this computer, such as “Found:
+C:...\tesseract.exe”, or what is missing. The optional path boxes for
+Tesseract and Docling can stay empty: empty means Scan looks for the
+program itself. Selecting a row downloads nothing.</p>
 <ul>
-<li><strong>Windows OCR</strong> is the default and needs no setup. It
-uses the OCR languages installed in Windows.</li>
+<li><strong>Windows OCR</strong> needs no setup. It uses the OCR
+languages installed in Windows.</li>
 <li><strong>RapidOCR PP-OCRv6 Small</strong> is included with QUILL Scan
 and is the recommended choice for fast recognition on the CPU. It needs
 no download and no graphics card.</li>
@@ -548,6 +559,22 @@ Escape leaves your current model unchanged. While a model is
 downloading, wait or cancel the download before choosing a model. The
 new model is used for the next page you scan, and <strong>Read &gt; Read
 this page again</strong> applies it to a page you already have.</p>
+<h2 id="a-second-reading-when-a-page-reads-poorly">A second reading when
+a page reads poorly</h2>
+<p>When a page’s reading is unsure (its lines have low confidence) or
+the model fails, Scan reads the page once more with the next model that
+is ready, and keeps whichever reading is better. It says so in one
+sentence after the page is ready, for example “Page 3 ready to read.
+Read with Tesseract, because RapidOCR v6 Small read it less surely. 2
+lines worth checking.” If the first reading was better, Scan keeps it
+and only says how many lines are worth checking.</p>
+<p>This is on by default. To turn it off, choose <strong>Read &gt; Try a
+second model when a page reads poorly</strong>; Scan says which way it
+is now set and remembers it. The second model is chosen from Tesseract,
+RapidOCR, Windows OCR and PP-OCRv5 ONNX, whichever are ready, and never
+the experimental OpenVINO or Docling models. <strong>Read &gt; Read this
+page again</strong> always uses only your chosen model, because then you
+asked for that model’s reading.</p>
 <h2 id="compare-ocr-models-on-one-page">Compare OCR models on one
 page</h2>
 <p>When one model misreads a page, let two or more read it and choose

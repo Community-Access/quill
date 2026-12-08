@@ -185,6 +185,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "scan": ("scanner",),
     "get_ocr": (),
     "read_toggle": (),
+    "second_toggle": (),
     "ocr": (),
     "compare": ("page",),
     "feeder": (),

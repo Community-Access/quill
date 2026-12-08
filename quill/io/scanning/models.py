@@ -75,6 +75,8 @@ class ModelSpec:
     experimental: bool = False
     assets: tuple[ModelAsset, ...] = ()
     setup: str = ""
+    #: What the model is best at, in a few plain words, read before its name.
+    plain_name: str = ""
 
     @property
     def download_size(self) -> str:
@@ -170,6 +172,7 @@ _OPENVINO_ASSETS = (
 CATALOGUE: tuple[ModelSpec, ...] = (
     ModelSpec(
         id=WINDOWS_ID,
+        plain_name="Fast and built into Windows",
         name="Windows OCR",
         short_name="Windows OCR",
         tagline="The familiar zero-setup reader already in Windows",
@@ -193,6 +196,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=TESSERACT_ID,
+        plain_name="Best for many languages",
         name="Tesseract 5",
         short_name="Tesseract",
         tagline="The trusted local workhorse with exceptionally broad languages",
@@ -218,6 +222,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=RAPIDOCR_V6_ID,
+        plain_name="Fast and accurate, included with Scan",
         name="RapidOCR PP-OCRv6 Small",
         short_name="RapidOCR v6 Small",
         tagline="Fast, fully local CPU OCR — recommended",
@@ -244,6 +249,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=PPOCRV5_ONNX_ID,
+        plain_name="A larger model, for comparing",
         name="PP-OCRv5 ONNX",
         short_name="PP-OCRv5 ONNX",
         tagline="A larger compatibility and comparison choice",
@@ -274,6 +280,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=OPENVINO_ID,
+        plain_name="An experimental speed-up for Intel computers",
         name="PP-OCRv5 OpenVINO",
         short_name="PP-OCRv5 OpenVINO",
         tagline="An experimental speed path for Intel computers",
@@ -305,6 +312,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=DOCLING_ID,
+        plain_name="Best for tables and page structure",
         name="Granite Docling 258M",
         short_name="Granite Docling 258M",
         tagline="Structure-aware Markdown for pages with tables and formulas",
@@ -368,6 +376,18 @@ def legacy_engine_id(value: str) -> str:
 
 def model(model_id: str) -> ModelSpec | None:
     return MODEL_BY_ID.get(legacy_engine_id(model_id))
+
+
+def plain_label(engine: str) -> str:
+    """The plain words and the name, for lists: "Best for many languages (Tesseract)"."""
+    selected = model(engine)
+    if selected is None:
+        return str(engine)
+    return (
+        f"{selected.plain_name} ({selected.short_name})"
+        if selected.plain_name
+        else selected.short_name
+    )
 
 
 def engine_label(engine: str) -> str:

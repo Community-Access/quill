@@ -15,7 +15,7 @@ from quill.apps.scan_context import copy_text
 from quill.io.ocr import OcrCancelledError
 from quill.io.scanning.comparison import compare_page, difference_sentence, readable_unified_diff
 from quill.io.scanning.export import export_all_pages
-from quill.io.scanning.models import CATALOGUE, engine_label
+from quill.io.scanning.models import CATALOGUE, engine_label, plain_label
 from quill.io.scanning.recognition import available_engines
 from quill.ui.dialog_contract import (
     apply_modal_ids,
@@ -185,7 +185,7 @@ class OcrComparison:
             "Choose two or more OCR models. Each reads this page on this computer; "
             "nothing is uploaded and your text is not changed.",
             TITLE,
-            [f"{spec.short_name}: {spec.tagline}" for spec in choices],
+            [plain_label(spec.id) for spec in choices],
         ) as picker:
             picker.SetSelections(list(range(len(choices))))
             if show_modal_dialog(picker, TITLE) != wx.ID_OK:

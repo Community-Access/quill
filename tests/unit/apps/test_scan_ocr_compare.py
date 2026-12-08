@@ -164,7 +164,7 @@ def test_every_model_reads_the_working_page_and_the_result_is_kept_not_applied(w
     page = frame.current
     page.turns = 1
     frame.compare_ocr_models()
-    assert len(Picker.offered) == 3 and all(": " in row for row in Picker.offered)
+    assert len(Picker.offered) == 3 and all(row.endswith(")") for row in Picker.offered)
     assert [(turns, engine) for _page, turns, engine in frame.read] == [
         (1, WINDOWS_ID),
         (1, TESSERACT_ID),

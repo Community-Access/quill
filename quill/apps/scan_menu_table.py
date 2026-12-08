@@ -41,6 +41,10 @@ ABSENT = ("absent",)
 
 #: What each toggle says when it changes, on and off.
 TOGGLE_SPEECH = {
+    "second_model": (
+        "When a page reads poorly, Scan will try a second model and keep the better reading.",
+        "Scan will read each page with your chosen model only.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -210,6 +214,12 @@ class ScanMenus:
                     None,
                     row("revise", "Re&vise this copy with AI..."),
                     row("online_ocr", "Try &online OCR..."),
+                    None,
+                    Toggle(
+                        "second_toggle",
+                        "Try a &second model when a page reads poorly",
+                        "second_model",
+                    ),
                     None,
                     ("ocr", "Reading &models and settings...", self.configure_ocr),
                     ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),

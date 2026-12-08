@@ -18,6 +18,10 @@ MAX_MANIFEST = 16 * 1024 * 1024
 MAX_SESSION = 4 * 1024**3
 
 
+#: The longest summary or description a session may hold for one page.
+MAX_NOTE_TEXT = 20_000
+
+
 def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
     if not 0 <= current < len(pages) <= MAX_PAGES:
         raise ValueError("Invalid page count or selection")
@@ -40,6 +44,10 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
             "alternatives": [p.alt_concise, p.alt_medium],
             "import_evidence": p.import_evidence,
+            "reading": [p.reading.to_json()] if p.reading is not None else [],
+            "summary": p.summary,
+            "description": p.description,
+            "notes": list(p.notes),
         }
         for p in pages
     ]
@@ -175,6 +183,20 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or not isinstance(row.get("import_evidence", ""), str)
             ):
                 raise ValueError("Invalid working page metadata")
+            reading = attempts_from_json(row.get("reading", []))
+            summary, description = row.get("summary", ""), row.get("description", "")
+            notes = row.get("notes", [])
+            if (
+                len(reading) > 1
+                or not isinstance(summary, str)
+                or not isinstance(description, str)
+                or len(summary) > MAX_NOTE_TEXT
+                or len(description) > MAX_NOTE_TEXT
+                or not isinstance(notes, list)
+                or len(notes) > 16
+                or not all(isinstance(n, str) and len(n) <= 200 for n in notes)
+            ):
+                raise ValueError("Invalid page reading metadata")
             accessibility = row.get("accessibility", ["", "", ""])
             alternatives = row.get("alternatives", ["", ""])
             if any(
@@ -207,6 +229,10 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     pair_id=pair,
                     side=side,
                     comparison=comparison,
+                    reading=reading[0] if reading else None,
+                    summary=summary,
+                    description=description,
+                    notes=tuple(notes),
                 )
             )
         return pages, current
