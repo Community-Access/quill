@@ -30,6 +30,7 @@ from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_view import pull_diff_file_label, render_pull_file_diff
 from quill.ui.github_pr_diff_comments import GitHubPullDiffCommentsMixin
+from quill.ui.text_positions import control_position
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -191,7 +192,8 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
             else:
                 hunk_text, offset = target
                 self._hunk.SetValue(hunk_text)
-                self._hunk.SetInsertionPoint(offset)
+                # *offset* indexes the text; a plain box counts line breaks twice.
+                self._hunk.SetInsertionPoint(control_position(self._hunk, hunk_text, offset))
                 self._hunk.SetFocus()
                 self._announce(
                     f"Review comment at {pull_file.filename}, line {self._initial_line}."

@@ -9,6 +9,7 @@ import wx
 
 from quill.core.atomic_io import atomic_output
 from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.text_positions import control_position
 
 PRESETS = ("Read", "Archive", "Book")
 RESULT_LIMIT = 100
@@ -39,11 +40,7 @@ def document_matches(pages, query):
 
 def editor_offset(editor, text, index):
     """wxMSW multiline text positions count CRLFs and UTF-16 code units."""
-    prefix = text[:index]
-    line = prefix.count("\n")
-    column = prefix.rsplit("\n", 1)[-1]
-    length = len(column.encode("utf-16-le")) // 2 if wx.Platform == "__WXMSW__" else len(column)
-    return editor.XYToPosition(0, line) + length
+    return control_position(editor, text, index)
 
 
 class BookCommands:

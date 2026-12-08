@@ -35,6 +35,7 @@ from quill.ui.cancel_prompts import confirm_discard
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
+from quill.ui.text_positions import text_index
 
 __all__ = ["CommentComposer", "compose_comment", "compose_with_provider", "thread_background"]
 
@@ -173,8 +174,10 @@ class CommentComposer(wx.Dialog):
 
     def insert(self, words: str, said: str) -> None:
         """Put *words* at the cursor, with a space before when it would touch a word."""
-        at = self.box.GetInsertionPoint()
-        before = self.text()[at - 1 : at] if at else ""
+        text = self.text()
+        # A plain box counts a line break as two positions; GetValue has one.
+        at = text_index(self.box, text, self.box.GetInsertionPoint())
+        before = text[at - 1 : at] if at else ""
         lead = " " if before and not before.isspace() and not words.startswith("\n") else ""
         self.box.WriteText(lead + words)
         self.box.SetFocus()
