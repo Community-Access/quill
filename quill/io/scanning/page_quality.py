@@ -86,7 +86,9 @@ def _share(ink: Image.Image, box: tuple[int, int, int, int]) -> float:
     if not pixels:
         return 0.0
     histogram = region.histogram()
-    return float(histogram[255]) / pixels
+    # Pillow is untyped where the strict-typing CI runs, so name the type here.
+    share: float = histogram[255] / pixels
+    return share
 
 
 def fingerprint(image: Image.Image) -> int:
