@@ -209,6 +209,7 @@ class MpvRadioEngine(VideoOutputMixin):
         self._mpv = _MpvClient(dll_path)
         self._mpv.set_str("network-timeout", str(_NETWORK_TIMEOUT_SECONDS))
         # Self-heal a transient read failure instead of ending the stream.
+        # Re-decided for every load (see load()), because YouTube must not get it.
         self._mpv.set_str("stream-lavf-o", _STREAM_LAVF_OPTIONS)
         # Identify as Quill Radio (not the default "libmpv") in station logs
         # (quill-radio #6).
@@ -378,9 +379,16 @@ class MpvRadioEngine(VideoOutputMixin):
             self._mpv.set_str("pause", "no")
             # Per-host Referer (ccMixter answers 403 without one); empty
             # clears it so one station's header never leaks onto the next.
-            from quill.core.radio.stream_headers import referrer_for
+            from quill.core.radio.stream_headers import referrer_for, wants_streamed_reconnect
 
             self._mpv.set_str("referrer", referrer_for(path))
+            # Reconnect options, per stream for the same reason: they are a
+            # client-wide option, and on a YouTube live stream they turn the
+            # end of every five-second segment into a half-minute stall
+            # (stream_headers._NO_STREAMED_RECONNECT has the measurements).
+            self._mpv.set_str(
+                "stream-lavf-o", _STREAM_LAVF_OPTIONS if wants_streamed_reconnect(path) else ""
+            )
             # And the same rule for the external audio track. Showing the
             # picture for a YouTube video sets ``audio-files`` to that video's
             # separate audio stream (YouTube serves the two apart) -- and

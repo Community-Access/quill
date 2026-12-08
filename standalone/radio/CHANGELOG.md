@@ -9,6 +9,10 @@ The Unreleased and later-version changes below are not part of this release.
 
 ## [Unreleased] - 2026-11-07
 
+### YouTube live streams no longer keep buffering (2026-12-08)
+
+- **A YouTube live stream plays straight through.** It used to say "buffering" every few seconds and wait longer than it played, because a reconnect setting meant for ordinary internet radio treated the end of each five-second piece of a YouTube live stream as a dropped connection and waited up to half a minute before going on. YouTube streams no longer get that setting; radio stations, including HLS stations such as KFI, keep it. Checked against a live YouTube event: no stalls in 35 seconds, where it had stalled three times in 90.
+
 ### No more QuillVille menu (2026-12-01)
 
 - **The QuillVille menu (Alt+Q) and the tray's Open Quill Weather row are gone**, with the menu's Ctrl+Alt+Shift+F7 to F11 keys. Open the other QuillVille apps from the Start menu. Features that hand a job to another app, such as Dictate Here, are unchanged.
