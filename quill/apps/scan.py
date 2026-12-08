@@ -34,6 +34,7 @@ from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
+from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences, RecognitionError
 from quill.io.scanning.session import read_session, write_session
@@ -87,6 +88,8 @@ class ScanWindow(
         self.settings_path = config_dir / "QUILL Scan" / "scanner.json"
         self.ocr_path = self.settings_path.with_name("ocr.json")
         self.ocr = Preferences.load(self.ocr_path)
+        self.options_path = self.settings_path.with_name("options.json")
+        self.options = ScanOptions.load(self.options_path)
         self.ocr_cancel = None
         self.preferred = read_default(self.settings_path)
         self.feedback = AnnouncementEngine("prism")
@@ -103,14 +106,14 @@ class ScanWindow(
         layout = wx.BoxSizer(wx.VERTICAL)
         # B, not F: Alt+F is the File menu's, and a control claiming the same
         # letter takes the key from the menu bar without a word.
-        layout.Add(wx.StaticText(panel, label="Flat&bed scanner"), 0, wx.ALL, 5)
+        layout.Add(wx.StaticText(panel, label="Flatbed s&canner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
             "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan. "
             "Use Scan from feeder for advertised automatic sources."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
-        layout.Add(wx.StaticText(panel, label="&Pages"), 0, wx.ALL, 5)
+        layout.Add(wx.StaticText(panel, label="Pa&ges"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
         self.page_list.SetHelpText(
             "Sensitive sides stay local. Current-page Scribe is unavailable. "

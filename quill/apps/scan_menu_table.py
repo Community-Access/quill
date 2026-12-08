@@ -1,44 +1,116 @@
 """The QUILL Scan menu bar: every menu and its rows, in the order they are read.
 
-Each row is ``(key, label, handler)``; ``None`` is a separator. The key names the row in
-``ScanWindow.commands`` (key -> ``wx.MenuItem``), which is how ``update()``
-enables rows and how the context menus and the smoke scripts find them. A
-feature adds its rows by spreading its own ``xxx_commands()`` into a menu here.
+Nine menus (qs.md Part 3): File, Edit, View, Scan, Page, Read, Batch, the
+family's AI menu and Help. A row is ``(key, label, handler)``; ``None`` is a
+separator; ``Sub(label, rows)`` is a submenu; ``Toggle(key, label, option)`` is a
+checkable row bound to one ``ScanOptions`` switch. The key names the row in
+``ScanWindow.commands`` (key -> ``wx.MenuItem``), which is how ``update()`` finds
+rows and how the context menus, the tray and the smoke scripts reach them.
+
+Features still offer their rows through their own ``xxx_commands()``; the table
+places each by key and gives it the label it reads with here, so one place owns
+the menu's words and its access keys. Every row has an access key that is unique
+in its menu (``tests/unit/apps/test_scan_menus.py``).
 """
 
 import sys
+from dataclasses import replace
 from pathlib import Path
+from typing import NamedTuple
 
 import wx
 
 from quill.apps.scan_about import show_about
+from quill.io.scanning.options import ScanOptions
 from quill.ui import app_context_help, menu_palette
 
 
+class Sub(NamedTuple):
+    label: str
+    rows: list
+
+
+class Toggle(NamedTuple):
+    key: str
+    label: str
+    option: str  # a ScanOptions field
+
+
+#: A row placed by key that no feature offered.
+ABSENT = ("absent",)
+
+#: What each toggle says when it changes, on and off.
+TOGGLE_SPEECH = {
+    "read_after_scan": (
+        "Pages will be read after scanning.",
+        "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
+    ),
+}
+
+#: Shift+F5's label follows the reading toggle: it always scans the other way.
+RAW_LABELS = ("Scan &without reading\tShift+F5", "Scan and &read once\tShift+F5")
+
+
 class ScanMenus:
+    #: Defaults until the window loads its own (and for stand-in test windows).
+    options = ScanOptions()
+    options_path = None
+
+    def feature_rows(self):
+        """Every row the features offer, by key: (label, handler)."""
+        rows = [
+            *self.recovery_commands(),
+            *self.alt_text_commands(),
+            *self.revise_commands(),
+            *self.all_pages_commands(),
+            *self.scribe_file_commands(),
+            *self.tray.view_commands(),
+            *self.repeat_commands(),
+            *self.compare_commands(),
+            *self.inbox_commands(),
+            *self.book_commands(),
+        ]
+        return {key: (label, action) for key, label, action in rows}
+
     def menu_table(self):
         """Every menu as ``(title, rows)``."""
+        found = self.feature_rows()
+
+        def row(key, label):
+            # A feature a window does not offer (a stand-in, say) leaves no row.
+            return (key, label, found[key][1]) if key in found else ABSENT
+
         return [
             (
                 "&File",
                 [
-                    ("open", "&Open scan session...\tCtrl+O", lambda: self.session(False)),
-                    ("session", "Save scan &session...\tCtrl+Shift+S", lambda: self.session(True)),
-                    *self.recovery_commands(),
+                    ("open", "&Open session...\tCtrl+O", lambda: self.session(False)),
+                    ("session", "Save &session...\tCtrl+Shift+S", lambda: self.session(True)),
+                    row("recover", "&Recover interrupted session..."),
+                    None,
                     ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
-                    ("image", "Save ori&ginal page image...", lambda: self.save(True)),
-                    ("share", "Safe &copy to share...", self.share_page),
-                    *self.alt_text_commands(),
-                    (
-                        "document_text",
-                        "Export corrected &document text...",
-                        self.export_document_text,
+                    ("pdf", "Save as searchable &PDF...", self.export_pdf),
+                    ("document_text", "Save &all text...", self.export_document_text),
+                    Sub(
+                        "&Export",
+                        [
+                            row("all_pages", "Save all pages and te&xt..."),
+                            ("image", "Save &original page image...", lambda: self.save(True)),
+                            ("working", "Save &working image copy...", self.export_working),
+                            ("share", "Safe &copy to share...", self.share_page),
+                            None,
+                            row("scribe_page", "Convert page &image with Scribe for Documents..."),
+                            row("scribe_file", "Convert saved &file with Scribe for Documents..."),
+                            (
+                                "scribe_jobs",
+                                "Scribe co&nversions on this computer...",
+                                self.open_scribe_jobs,
+                            ),
+                            None,
+                            row("recovery_keep", "Recovery chec&kpoints..."),
+                        ],
                     ),
-                    ("pdf", "Export searchable &PDF...", self.export_pdf),
-                    ("working", "Save &working image copy...", self.export_working),
-                    *self.revise_commands(),
-                    *self.all_pages_commands(),
-                    *self.scribe_file_commands(),
+                    None,
                     ("exit", "E&xit", self.Close),
                 ],
             ),
@@ -46,48 +118,110 @@ class ScanMenus:
             (
                 "&View",
                 [
-                    ("editor", "Focus recognized &text\tCtrl+E", self.editor.SetFocus),
-                    *self.tray.view_commands(),
-                    ("focus_status", "Focus status items\tF6", self.context.focus_status),
-                    ("copy_text", "Copy &page text", self.context.copy_page_text),
+                    ("editor", "Focus page &text\tCtrl+E", self.editor.SetFocus),
+                    ("focus_status", "Focus &status items\tF6", self.context.focus_status),
+                    ("status", "Report st&atus\tF9", self.report),
                     ("copy_status", "C&opy status", lambda: self.context.copy(self.status)),
-                    (
-                        "scribe_jobs",
-                        "Scribe &conversions on this computer...",
-                        self.open_scribe_jobs,
-                    ),
-                    ("status", "Report &status\tF9", self.report),
-                    *self.repeat_commands(),
+                    row("repeat", "&Repeat last message\tShift+F12"),
+                    None,
+                    row("tray_settings", "System tray pr&eferences..."),
+                    row("tray_hide", "&Minimize to tray"),
                 ],
             ),
             (
                 "&Scan",
                 [
-                    ("refresh", "&Refresh scanners\tF4", self.refresh),
-                    ("details", "Scanner source detai&ls...", self.context.details),
-                    ("clear_default", "Clear de&fault scanner", self.context.clear_default),
-                    ("default", "Set as &default scanner", self.set_default),
-                    ("scan", "Quick &scan and read\tF5", lambda: self.scan(True)),
-                    ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
-                    ("ocr", "&OCR settings...", self.configure_ocr),
-                    *self.compare_commands(),
-                    *self.inbox_commands(),
-                    *self.book_commands(),
-                    ("feeder", "Scan from feeder...", self.choose_feeder),
+                    ("scan", "&Scan\tF5", lambda: self.scan(self.options.read_after_scan)),
+                    ("raw", RAW_LABELS[0], lambda: self.scan(not self.options.read_after_scan)),
+                    Toggle("read_toggle", "&Read pages after scanning", "read_after_scan"),
+                    None,
+                    row("book", "Scan next &book page\tF8"),
+                    ("feeder", "Scan from &feeder...", self.choose_feeder),
+                    row("preset_run", "Scan with saved &preset..."),
+                    ("cancel", "S&top\tEsc", self.cancel),
+                    None,
+                    Sub(
+                        "S&canners",
+                        [
+                            ("refresh", "&Refresh scanners\tF4", self.refresh),
+                            ("default", "Set as &default scanner", self.set_default),
+                            ("clear_default", "&Clear default scanner", self.context.clear_default),
+                            ("details", "Scanner deta&ils...", self.context.details),
+                            row("preset_save", "Save this scanner as a &preset..."),
+                        ],
+                    ),
+                ],
+            ),
+            (
+                "&Page",
+                [
                     ("check", "Chec&k this page...", self.check_page),
-                    ("left", "Rotate working copy left", lambda: self.turn_page("left")),
-                    ("right", "Rotate working copy right", lambda: self.turn_page("right")),
-                    ("half", "Rotate working copy 180 degrees", lambda: self.turn_page("half")),
-                    ("undo", "Undo working rotation", lambda: self.turn_page("undo")),
-                    ("reset", "Reset working orientation", lambda: self.turn_page("reset")),
-                    ("review", "Review and replace with retry text...", self.review_retry),
+                    ("copy_text", "&Copy page text", self.context.copy_page_text),
+                    row("alt_text", "Alternative &text for page image..."),
+                    None,
+                    Sub(
+                        "&Rotate",
+                        [
+                            ("left", "Rotate &left", lambda: self.turn_page("left")),
+                            ("right", "Rotate &right", lambda: self.turn_page("right")),
+                            ("half", "Rotate &180 degrees", lambda: self.turn_page("half")),
+                            ("undo", "&Undo rotation", lambda: self.turn_page("undo")),
+                            ("reset", "Re&set orientation", lambda: self.turn_page("reset")),
+                        ],
+                    ),
+                    Sub(
+                        "&Arrange",
+                        [
+                            row("move_page", "&Move to position..."),
+                            row("insert_page", "&Insert image before this page..."),
+                            row("replace_page", "Re&place working image from file..."),
+                            row("crop_page", "&Crop by percentages..."),
+                            row("rescan_page", "Re&scan this page..."),
+                            row("remove_page", "Remo&ve this page..."),
+                            row("undo_move", "&Undo last arrangement"),
+                        ],
+                    ),
+                    Sub(
+                        "Card si&des",
+                        [
+                            row("front", "&Start a card pair with this page as the front..."),
+                            row("back", "Choose the &back for this front..."),
+                            row("swap_sides", "S&wap front and back"),
+                            None,
+                            row("side_bounds", "Suggest padded side &crop..."),
+                            row("mask", "Suggest &mask region..."),
+                            row("outline", "Review local border &diagram..."),
+                            row("card_ai", "Check redacted copy with &AI..."),
+                            row("pair_pdf", "&Export pair as PDF..."),
+                        ],
+                    ),
+                ],
+            ),
+            (
+                "&Read",
+                [
                     (
                         "retry",
-                        "Recognize current &page",
+                        "&Read this page again",
                         lambda: self.recognize_page(self.current, retry=True),
                     ),
-                    ("raw", "Scan &without OCR\tShift+F5", lambda: self.scan(False)),
-                    ("cancel", "S&top scan\tEsc", self.cancel),
+                    ("review", "&Use the second reading...", self.review_retry),
+                    row("compare", "&Compare reading models on this page..."),
+                    None,
+                    row("revise", "Re&vise this copy with AI..."),
+                    row("online_ocr", "Try &online OCR..."),
+                    None,
+                    ("ocr", "Reading &models and settings...", self.configure_ocr),
+                    ("get_ocr", "&Get Tesseract...", lambda: self.check_tesseract(True)),
+                ],
+            ),
+            (
+                "&Batch",
+                [
+                    row("import_images", "&Add images from this computer..."),
+                    row("ocr_chosen", "&Read selected pages..."),
+                    row("ocr_all", "Read all &waiting pages"),
+                    row("inbox_review", "Re&view batch pages..."),
                 ],
             ),
             (
@@ -109,22 +243,58 @@ class ScanMenus:
     def build_menu_bar(self):
         bar = wx.MenuBar()
         self.commands = {}
+        self.toggles = {}
         for title, entries in self.menu_table():
             menu = wx.Menu()
-            for entry in entries:
-                if entry is None:
-                    menu.AppendSeparator()
-                    continue
-                key, label, action = entry
-                item = menu.Append(wx.ID_ANY, label)
-                self.commands[key] = item
-                self.Bind(wx.EVT_MENU, lambda e, k=key, fn=action: self.run_or_explain(k, fn), item)
+            self.fill_menu(menu, entries)
             if title == "&Help":
                 self._append_app_ai_menu(bar, "A&I")  # the family's AI menu, before Help
                 self.palette_id = menu_palette.append_palette_row(self, menu)
             bar.Append(menu, title)
         self.SetMenuBar(bar)
         self.watch_edit_menu()
+        self.show_toggles()
+
+    def fill_menu(self, menu, entries):
+        for entry in entries:
+            if entry is ABSENT:
+                continue
+            if entry is None:
+                menu.AppendSeparator()
+            elif isinstance(entry, Sub):
+                submenu = wx.Menu()
+                self.fill_menu(submenu, entry.rows)
+                menu.AppendSubMenu(submenu, entry.label)
+            elif isinstance(entry, Toggle):
+                item = menu.AppendCheckItem(wx.ID_ANY, entry.label)
+                self.commands[entry.key] = item
+                self.toggles[entry.key] = entry.option
+                self.Bind(wx.EVT_MENU, lambda e, t=entry: self.flip_option(t.option), item)
+            else:
+                key, label, action = entry
+                item = menu.Append(wx.ID_ANY, label)
+                self.commands[key] = item
+                self.Bind(wx.EVT_MENU, lambda e, k=key, fn=action: self.run_or_explain(k, fn), item)
+
+    def show_toggles(self):
+        """Check each toggle row as its option stands, and label Shift+F5 to match."""
+        for key, option in self.toggles.items():
+            self.commands[key].Check(bool(getattr(self.options, option)))
+        if "raw" in self.commands:
+            self.commands["raw"].SetItemLabel(RAW_LABELS[0 if self.options.read_after_scan else 1])
+
+    def flip_option(self, option):
+        """Turn one option over, keep it, and say what it now means."""
+        value = not getattr(self.options, option)
+        self.options = replace(self.options, **{option: value})
+        try:
+            if self.options_path is not None:
+                self.options.save(self.options_path)
+        except OSError:
+            self.say("Could not save that setting. It applies until Scan closes.")
+        self.show_toggles()
+        on, off = TOGGLE_SPEECH.get(option, ("On.", "Off."))
+        self.say(on if value else off)
 
     def open_doc(self, stem):
         base = (

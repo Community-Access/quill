@@ -286,7 +286,9 @@ the selected page.</p>
 </tr>
 <tr>
 <td>Shift+F5</td>
-<td>Scan a page as an image, without OCR.</td>
+<td>Scan one page the other way: without reading it when <strong>Read
+pages after scanning</strong> is on, or reading it when that is
+off.</td>
 </tr>
 <tr>
 <td>Ctrl+F5</td>
@@ -404,9 +406,17 @@ the selected page.</p>
 </table>
 <p>The menus are <strong>File</strong> (Alt+F), <strong>Edit</strong>
 (Alt+E), <strong>View</strong> (Alt+V), <strong>Scan</strong> (Alt+S),
-<strong>AI</strong> (Alt+I) and <strong>Help</strong> (Alt+H). Every
-command without a key of its own is in a menu and in the command
-palette.</p>
+<strong>Page</strong> (Alt+P), <strong>Read</strong> (Alt+R),
+<strong>Batch</strong> (Alt+B), <strong>AI</strong> (Alt+I) and
+<strong>Help</strong> (Alt+H). Scan gets paper into the computer; Page
+acts on the page in front of you, with Rotate, Arrange and Card sides as
+submenus; Read turns the picture into text; Batch works on many pages at
+once. Every row has its own underlined letter, and every command without
+a key of its own is in a menu and in the command palette. A command that
+cannot run yet stays in its menu and says why when you choose it.</p>
+<p>In the main window, Alt+C moves to the <strong>Flatbed
+scanner</strong> list, Alt+G to the <strong>Pages</strong> list and
+Alt+T to the <strong>Recognized text</strong>.</p>
 <h2 id="scan-save-and-query">Scan, save and query</h2>
 <table>
 <thead>
@@ -428,16 +438,17 @@ palette.</p>
 <td>F4</td>
 <td>Refresh flatbed sources. Scan says how many it found, and selects a
 lone scanner and saves it as your default; with several, choose one
-(Alt+B reaches the list).</td>
+(Alt+C reaches the list).</td>
 </tr>
 <tr>
 <td>F5</td>
-<td>Acquire one page and recognize it using the selected local OCR
-engine.</td>
+<td>Scan one page. With <strong>Scan &gt; Read pages after
+scanning</strong> on (the default) Scan then reads it with your reading
+model; with it off, Scan keeps the picture only.</td>
 </tr>
 <tr>
 <td>Shift+F5</td>
-<td>Acquire one page as an image.</td>
+<td>Scan one page the other way from the reading toggle.</td>
 </tr>
 <tr>
 <td>Escape during acquisition</td>
@@ -457,17 +468,18 @@ engine.</td>
 </tr>
 </tbody>
 </table>
-<p>Use <strong>File &gt; Save original page image</strong> for the
-acquired PNG or <strong>Save working image copy</strong> for the current
-orientation. Press Alt+F4 to close and follow the prompt to discard
-temporary pages. Save anything you want to keep before closing.</p>
-<p>Use the File menu or search the command palette for “Scribe” to start
-an optional online conversion. The confirmation opens before sign-in or
-transfer. Tab through the shared format choices and choose Send and
-Convert, or cancel.</p>
+<p>Use <strong>File &gt; Export &gt; Save original page image</strong>
+for the acquired PNG or <strong>Save working image copy</strong> for the
+current orientation. Press Alt+F4 to close and follow the prompt to
+discard temporary pages. Save anything you want to keep before
+closing.</p>
+<p>Use <strong>File &gt; Export</strong> or search the command palette
+for “Scribe” to start an optional online conversion. The confirmation
+opens before sign-in or transfer. Tab through the shared format choices
+and choose Send and Convert, or cancel.</p>
 <p>To request an optional AI edit of an ordinary page picture, select
 the page, press Shift+F10 and choose <strong>Revise this copy with
-AI</strong>, or find it in the File menu or the command palette. Tab
+AI</strong>, or find it in the Read menu or the command palette. Tab
 moves through the confirmation checkbox, Requested change, Review
 request, Compare versions and Save candidate as a new PNG. Arrow keys
 switch between the page and the AI candidate. Escape closes the dialog,
@@ -545,23 +557,23 @@ restore unsaved pages. Press <strong>Y</strong> to restore,
 <strong>N</strong> to delete the recovery copy (Scan asks once more), or
 <strong>Enter</strong> or <strong>Escape</strong> to decide later;
 Cancel is the default button. Later, press Alt+F and choose
-<strong>Recover interrupted session</strong>. <strong>File &gt; Recovery
-checkpoints</strong> turns the private recovery copy off or on; No is
-the default answer, so Enter changes nothing.</p>
+<strong>Recover interrupted session</strong>. <strong>File &gt; Export
+&gt; Recovery checkpoints</strong> turns the private recovery copy off
+or on; No is the default answer, so Enter changes nothing.</p>
 <h2 id="check-a-page-and-retry-ocr-from-the-keyboard">Check a page and
 retry OCR from the keyboard</h2>
 <ol type="1">
 <li>Tab to the page list and select a page with the arrow keys. Press F1
-for page-list help. Open <strong>Scan &gt; Check this page</strong> to
+for page-list help. Open <strong>Page &gt; Check this page</strong> to
 read its dimensions, working rotation and OCR result.</li>
-<li>Use the Scan menu or command search to find <strong>Rotate working
-copy left</strong>, <strong>Rotate working copy right</strong> or
-<strong>Rotate working copy 180 degrees</strong>. <strong>Undo working
-rotation</strong> reverses the last change. <strong>Reset working
-orientation</strong> restores the acquired orientation.</li>
-<li>Choose <strong>Recognize current page</strong>. Escape cancels the
-pending recognition result. Choose <strong>Review and replace with retry
-text</strong> to read the result. Choose Yes to replace the selected
+<li>Choose <strong>Page &gt; Rotate</strong>, then <strong>Rotate
+left</strong>, <strong>Rotate right</strong> or <strong>Rotate 180
+degrees</strong>. <strong>Undo rotation</strong> reverses the last
+change. <strong>Reset orientation</strong> restores the acquired
+orientation.</li>
+<li>Choose <strong>Read this page again</strong>. Escape cancels the
+pending recognition result. Choose <strong>Use the second
+reading</strong> to read the result. Choose Yes to replace the selected
 page’s editor text or No to keep it. The original OCR remains in the
 session.</li>
 <li>Press Ctrl+Shift+S to save the session, including the working
@@ -569,8 +581,8 @@ orientation and retry result. Ctrl+S exports the current editor
 text.</li>
 </ol>
 <h2 id="choose-an-ocr-model">Choose an OCR model</h2>
-<p>In <strong>Scan &gt; OCR settings</strong>, these access keys move to
-a field or press a button:</p>
+<p>In <strong>Read &gt; Reading models and settings</strong>, these
+access keys move to a field or press a button:</p>
 <ul>
 <li>Alt+O: the OCR models list.</li>
 <li>Alt+T: Model details.</li>
@@ -640,8 +652,8 @@ you confirm.</td>
 <li>Escape: close.</li>
 </ul>
 <h2 id="compare-ocr-models">Compare OCR models</h2>
-<p>Alt+S opens the Scan menu; choose <strong>Compare OCR models on this
-page</strong>. In the list, Space toggles a model and Enter starts.
+<p>Alt+S opens the Scan menu; choose <strong>Compare reading models on
+this page</strong>. In the list, Space toggles a model and Enter starts.
 Escape stops a comparison in progress. In the results dialog:</p>
 <ul>
 <li>Alt+O: the results list.</li>
@@ -654,13 +666,12 @@ Escape stops a comparison in progress. In the results dialog:</p>
 <p>Alt+F then <strong>Save all pages and text</strong> exports every
 image and text version as one ZIP.</p>
 <h2 id="batch-inbox">Batch Inbox</h2>
-<p>Open the Scan menu or command palette for <strong>Add local images to
-Batch Inbox</strong>, <strong>Recognize selected inbox pages</strong>,
-<strong>Recognize all waiting or failed pages</strong>, and
-<strong>Batch Inbox page review</strong>. Escape stops the current
-queue. Enter in page review jumps to the selected editor. F9 reports
-status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O
-reopens it.</p>
+<p>Open the Scan menu or command palette for <strong>Add images from
+this computer</strong>, <strong>Read selected pages</strong>,
+<strong>Read all waiting pages</strong>, and <strong>Review batch
+pages</strong>. Escape stops the current queue. Enter in page review
+jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the
+session after the queue finishes; Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
 <ul>
 <li><strong>F8</strong> captures one page using the saved Book preset.
@@ -677,27 +688,28 @@ stops. F9 reports status. Save retained pages after the operation
 finishes.</li>
 </ul>
 <h2 id="page-assembly">Page assembly</h2>
-<p>Choose <strong>Scan &gt; Move current page to position</strong>,
+<p>Choose <strong>Page &gt; Arrange &gt; Move to position</strong>,
 select its final page number with the arrows and press Enter. Escape
 cancels. To add a missing sheet, select the page that should follow it
-and choose <strong>Insert image before current page</strong>. To correct
-a bad capture, choose <strong>Replace working image from file</strong>
-or select your scanner and choose <strong>Rescan current working
-image</strong>. The page keeps its acquired image, original OCR and
-edited text. Choose <strong>Recognize current page</strong> to review
+and choose <strong>Page &gt; Arrange &gt; Insert image before this
+page</strong>. To correct a bad capture, choose <strong>Page &gt;
+Arrange &gt; Replace working image from file</strong> or select your
+scanner and choose <strong>Page &gt; Arrange &gt; Rescan this
+page</strong>. The page keeps its acquired image, original OCR and
+edited text. Choose <strong>Read this page again</strong> to review
 fresh OCR separately.</p>
-<p>Choose <strong>Remove current page</strong> and confirm to take a
-sheet out of the document. <strong>Undo last page assembly
-change</strong> reverses a move, insertion, removal or working-image
-replacement. Up to 64 assembly changes can be undone during the open
-session. Save and reopen the session to continue with the same page
-order, acquired and replacement images, and edited text. Reopening
-starts a new undo history.</p>
+<p>Choose <strong>Page &gt; Arrange &gt; Remove this page</strong> and
+confirm to take a sheet out of the document. <strong>Page &gt; Arrange
+&gt; Undo last arrangement</strong> reverses a move, insertion, removal
+or working-image replacement. Up to 64 assembly changes can be undone
+during the open session. Save and reopen the session to continue with
+the same page order, acquired and replacement images, and edited text.
+Reopening starts a new undo history.</p>
 <h2 id="exports-card-sides-and-masks">Exports, card sides and masks</h2>
-<p>Export searchable PDF, Export corrected document text, the sensitive
-pair commands, the border diagram, the crop and mask suggestions and
-<strong>Check redacted copy with AI</strong> have no keys of their own.
-Reach them from the File and Scan menus or from the command palette
+<p>Export searchable PDF, Save all text, the sensitive pair commands,
+the border diagram, the crop and mask suggestions and <strong>Check
+redacted copy with AI</strong> have no keys of their own. Reach them
+from the File and Scan menus or from the command palette
 (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to
 toggle a page, Enter to accept and Escape to cancel. The user guide
 gives the steps for each.</p>

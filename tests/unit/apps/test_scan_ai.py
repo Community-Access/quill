@@ -143,7 +143,17 @@ def ai_menu(window):
 def test_the_ai_menu_is_in_the_family_shape_before_help(window):
     bar = window.GetMenuBar()
     titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
-    assert titles == ["&File", "&Edit", "&View", "&Scan", "A&I", "&Help"]
+    assert titles == [
+        "&File",
+        "&Edit",
+        "&View",
+        "&Scan",
+        "&Page",
+        "&Read",
+        "&Batch",
+        "A&I",
+        "&Help",
+    ]
     window._app_ai_relabel()
     rows = ["---" if i.IsSeparator() else i.GetItemLabel() for i in ai_menu(window).GetMenuItems()]
     assert rows == [

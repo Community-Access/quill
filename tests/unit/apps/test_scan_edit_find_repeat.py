@@ -298,7 +298,7 @@ def test_commands_is_a_dict_of_menu_items_and_no_chord_is_claimed_twice(window):
     assert all(isinstance(item, wx.MenuItem) for item in window.commands.values())
     for key in (*scan_edit.EDIT_KEYS, "find_pages", "find_next", "find_previous", "repeat"):
         assert key in window.commands
-    assert window.commands["copy_text"].GetItemLabel() == "Copy &page text"
+    assert window.commands["copy_text"].GetItemLabel() == "&Copy page text"
     bar = window.GetMenuBar()
     chords = []
     for index in range(bar.GetMenuCount()):

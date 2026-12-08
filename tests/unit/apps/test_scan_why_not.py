@@ -79,7 +79,7 @@ def test_page_specific_reasons():
     window = stand(current=page(), pages=[page()])
     assert "not been rotated" in why_not.reason(window, "undo")
     assert "already the way it was scanned" in why_not.reason(window, "reset")
-    assert "Recognize current page" in why_not.reason(window, "review")
+    assert "Read this page again" in why_not.reason(window, "review")
     assert "nowhere to move" in why_not.reason(window, "move_page")
 
 

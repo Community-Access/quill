@@ -268,7 +268,7 @@ scan in Windows Scan if the device appears there.</li>
 many it found. When there is exactly one, it is selected for you, saved
 as your default scanner, and Scan says its name, so F5 is ready. A
 default you already saved is never replaced this way. With more than
-one, Tab to <strong>Flatbed scanner</strong> (Alt+B) and use the arrow
+one, Tab to <strong>Flatbed scanner</strong> (Alt+C) and use the arrow
 keys to choose a device. F4 looks again after connecting or waking a
 scanner, and says the count again.</li>
 <li>If the list is empty, press F9 to read the status. You can still
@@ -279,14 +279,14 @@ from Windows. A network scanner needs an OS-recognized scanning driver.
 An IP address, a printer-only queue or a TWAIN-only device is
 insufficient. If a previously selected source disappears, choose another
 explicitly. To remember a USB or network flatbed, select it and choose
-<strong>Scan &gt; Set as default scanner</strong>. The same action
-appears in the command palette. The status confirms the scanner name.
-The app stores the device and source identifiers in your own settings
-and reselects them when you refresh or restart. If the default
-disappears, selection stays empty and the status asks you to refresh or
-choose another flatbed. Selecting another for one scan does not replace
-the saved default. To change the default, invoke Set as default scanner
-again.</p>
+<strong>Scan &gt; Scanners &gt; Set as default scanner</strong>. The
+same action appears in the command palette. The status confirms the
+scanner name. The app stores the device and source identifiers in your
+own settings and reselects them when you refresh or restart. If the
+default disappears, selection stays empty and the status asks you to
+refresh or choose another flatbed. Selecting another for one scan does
+not replace the saved default. To change the default, invoke Set as
+default scanner again.</p>
 <p>Flatbed scans are grayscale at 300 DPI.</p>
 <h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
 keep a copy</h2>
@@ -304,8 +304,9 @@ word. Check names, numbers and punctuation against the source where
 accuracy matters.</li>
 <li>Press <strong>Ctrl+S</strong> to save the selected page’s current
 text as a UTF-8 text file. Choose a folder and filename. Use
-<strong>File &gt; Save original page image</strong> to keep a PNG of the
-original. Saving text and saving the image are separate operations.</li>
+<strong>File &gt; Export &gt; Save original page image</strong> to keep
+a PNG of the original. Saving text and saving the image are separate
+operations.</li>
 <li>Put the next sheet on the glass and press <strong>F5</strong> again.
 You can continue reading the first page. Completion appends a new page
 without switching away from your reading position. Tab to
@@ -313,9 +314,12 @@ without switching away from your reading position. Tab to
 press Ctrl+E. Edits and the selection are kept separately for each page
 while the window is open.</li>
 </ol>
-<p>For an image alone, press <strong>Shift+F5</strong>. Use the image
-export command even if recognition fails or finds no text. An empty
-editor can indicate a blank sheet, an upside-down original or an
+<p>To keep a page as a picture only, press <strong>Shift+F5</strong>,
+which scans one page without reading it. If you scan many pages that
+way, turn off <strong>Scan &gt; Read pages after scanning</strong>: then
+F5 keeps pictures only, and Shift+F5 scans and reads one page. Use the
+image export command even if recognition fails or finds no text. An
+empty editor can indicate a blank sheet, an upside-down original or an
 unavailable recognition language. F9 distinguishes these outcomes where
 the engine supplies enough information.</p>
 <h2 id="when-a-command-cannot-run-yet">When a command cannot run
@@ -345,12 +349,12 @@ no AI is set up.</p>
 <h2 id="convert-a-document-online-with-scribe">Convert a document online
 with Scribe</h2>
 <p>F5 still recognizes a page on your computer. To request an online
-conversion, select the page and choose <strong>File &gt; Convert page
-image with Scribe for Documents</strong>. Save a PNG in a folder you
-control. Scribe receives that original image, including visible
-handwriting or signatures. Your corrected editor text is separate. To
-send corrected text instead, export it with Ctrl+S and choose
-<strong>File &gt; Convert saved file with Scribe for
+conversion, select the page and choose <strong>File &gt; Export &gt;
+Convert page image with Scribe for Documents</strong>. Save a PNG in a
+folder you control. Scribe receives that original image, including
+visible handwriting or signatures. Your corrected editor text is
+separate. To send corrected text instead, export it with Ctrl+S and
+choose <strong>File &gt; Export &gt; Convert saved file with Scribe for
 Documents</strong>.</p>
 <p>The confirmation names the selected file or page and Pneuma
 Solutions. Choose No to stop before contacting the service. If you
@@ -364,13 +368,14 @@ privacy and retention information before sending a sensitive
 document.</p>
 <p>After submission, <strong>Conversions on This Computer</strong> shows
 progress, results and available cancellation actions. Reopen it through
-<strong>View &gt; Scribe conversions on this computer</strong> during
-this session. Keep the saved source available while a job is pending. A
-cancellation after sending cannot recall a copy already received by the
-service. If sign-in or conversion fails, your local scan and edits
-remain available. In Safe Mode (<code>--safe-mode</code>), online
-conversion is unavailable. No online request starts from scanning, OCR,
-opening a local session or application startup.</p>
+<strong>File &gt; Export &gt; Scribe conversions on this
+computer</strong> during this session. Keep the saved source available
+while a job is pending. A cancellation after sending cannot recall a
+copy already received by the service. If sign-in or conversion fails,
+your local scan and edits remain available. In Safe Mode
+(<code>--safe-mode</code>), online conversion is unavailable. No online
+request starts from scanning, OCR, opening a local session or
+application startup.</p>
 <h2 id="find-commands-and-help">Find commands and help</h2>
 <p>Use Alt to reach the menu bar. <strong>File</strong> saves text or an
 image and exits. <strong>Edit</strong> holds Undo, Redo, Cut, Copy,
@@ -437,22 +442,22 @@ should save it), and if the copy cannot be written, for example because
 the disk is full, Scan says so once and your open work is
 unaffected.</p>
 <p>For documents you do not want copied to your profile at all, such as
-identity cards, choose <strong>File &gt; Recovery checkpoints</strong>
-before you scan and turn them off. The existing copy is deleted at once
-and the choice is remembered until you turn them back on.</p>
+identity cards, choose <strong>File &gt; Export &gt; Recovery
+checkpoints</strong> before you scan and turn them off. The existing
+copy is deleted at once and the choice is remembered until you turn them
+back on.</p>
 <h2 id="stop-retry-or-leave">Stop, retry or leave</h2>
-<p><strong>Scan &gt; Stop scan</strong> or <strong>Escape</strong> asks
-the active acquisition to stop. The driver may take time to acknowledge.
-A page already delivered may still be available: check the page list and
+<p><strong>Scan &gt; Stop</strong> or <strong>Escape</strong> asks the
+active acquisition to stop. The driver may take time to acknowledge. A
+page already delivered may still be available: check the page list and
 F9 before retrying. If discovery or acquisition fails, wake the scanner,
 check its connection, refresh and try again.</p>
-<p>To keep the entire document, choose <strong>File &gt; Save scan
+<p>To keep the entire document, choose <strong>File &gt; Save
 session</strong> (Ctrl+Shift+S). A .qscan file stores the ordered
 images, original OCR, corrected text, selected page and text selections.
 Choose a location you control. Reopen it after restarting with
-<strong>File &gt; Open scan session</strong> (Ctrl+O), even when no
-scanner is connected. To share just one page, export its text or
-PNG.</p>
+<strong>File &gt; Open session</strong> (Ctrl+O), even when no scanner
+is connected. To share just one page, export its text or PNG.</p>
 <p>Your working copy is temporary. Closing prompts before discarding
 unsaved work. Save again after editing or adding pages. If a save fails,
 the previous session file stays intact. Following an interruption, Scan
@@ -498,10 +503,10 @@ library. Help &gt; About credits PageScan and links to its project,
 license and third-party notices. The installed copy includes the notices
 for every bundled component.</p>
 <h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
-<p>Open <strong>Scan &gt; OCR settings</strong>. The <strong>OCR
-models</strong> list names every engine QUILL Scan can use on this
-computer. Arrow through it; <strong>Model details</strong> below the
-list gives what the selected model is good at, where it runs, its
+<p>Open <strong>Read &gt; Reading models and settings</strong>. The
+<strong>OCR models</strong> list names every engine QUILL Scan can use
+on this computer. Arrow through it; <strong>Model details</strong> below
+the list gives what the selected model is good at, where it runs, its
 licence, its size and any caveat. Selecting a row downloads nothing.</p>
 <ul>
 <li><strong>Windows OCR</strong> is the default and needs no setup. It
@@ -541,18 +546,17 @@ Model</strong> (Alt+U) or press Enter. If the selected model is not
 ready, Scan says so and keeps the dialog open. <strong>Close</strong> or
 Escape leaves your current model unchanged. While a model is
 downloading, wait or cancel the download before choosing a model. The
-new model is used for the next page you scan, and <strong>Scan &gt;
-Recognize current page</strong> applies it to a page you already
-have.</p>
+new model is used for the next page you scan, and <strong>Read &gt; Read
+this page again</strong> applies it to a page you already have.</p>
 <h2 id="compare-ocr-models-on-one-page">Compare OCR models on one
 page</h2>
 <p>When one model misreads a page, let two or more read it and choose
-between them. Select the page and choose <strong>Scan &gt; Compare OCR
-models on this page</strong>. A list offers every model that is ready on
-this computer, all selected; press Space to clear the ones you do not
-want, then Enter. At least two must stay selected. If only one model is
-ready, Scan says so and names OCR settings as the place to set up
-another.</p>
+between them. Select the page and choose <strong>Read &gt; Compare
+reading models on this page</strong>. A list offers every model that is
+ready on this computer, all selected; press Space to clear the ones you
+do not want, then Enter. At least two must stay selected. If only one
+model is ready, Scan says so and names OCR settings as the place to set
+up another.</p>
 <p>Each model reads the page’s working image, with its rotation, on this
 computer. Nothing is uploaded and your text is not changed while they
 run. Scan speaks each model’s name as it starts, and Escape stops the
@@ -582,8 +586,8 @@ so it is still there after you reopen the session. Running a new
 comparison on the page replaces it.</p>
 <h2 id="save-all-pages-and-text-in-one-archive">Save all pages and text
 in one archive</h2>
-<p><strong>File &gt; Save all pages and text</strong> writes one ZIP
-file holding, for every page in order: the original image, the
+<p><strong>File &gt; Export &gt; Save all pages and text</strong> writes
+one ZIP file holding, for every page in order: the original image, the
 replacement working image if the page has one, the original OCR, your
 corrected text, and the text from each model in the page’s saved
 comparison. <code>all-pages-corrected.txt</code> joins the corrected
@@ -599,14 +603,14 @@ picture.</p>
 <h2 id="use-tesseract-for-local-cpu-recognition">Use Tesseract for local
 CPU recognition</h2>
 <p>Windows OCR is the default. To use Tesseract on Windows x64, choose
-<strong>Scan &gt; Get Tesseract</strong> or use an existing
+<strong>Read &gt; Get Tesseract</strong> or use an existing
 installation. QUILL Scan uses the CPU and the local page image. Saving
 Tesseract settings checks the engine and selected languages locally. If
 either is missing, choose Yes in the Get Tesseract prompt to download
 setup, or No to keep working. Cancelling the settings dialog skips the
 check. Recognition stays local.</p>
 <ol type="1">
-<li>Open <strong>Scan &gt; OCR settings</strong>.</li>
+<li>Open <strong>Read &gt; Reading models and settings</strong>.</li>
 <li>Choose <strong>Tesseract</strong>.</li>
 <li>Tab to <strong>Tesseract executable</strong> and enter the full path
 to tesseract.exe, or leave it blank for QUILL to find an installed
@@ -625,14 +629,14 @@ recognized text.</li>
 available. Check the executable, language code and data folder before
 the next scan. To switch back, choose <strong>Windows OCR</strong> in
 the same dialog. Each settings control has contextual F1 help.</p>
-<p>After correcting settings, choose <strong>Scan &gt; Recognize current
-page</strong> to retry the selected page, even if it already has
+<p>After correcting settings, choose <strong>Read &gt; Read this page
+again</strong> to retry the selected page, even if it already has
 recognized text. The command also works on pages scanned without OCR.
 Existing edits stay in the editor. F9 includes the selected engine in
 the status report.</p>
 <h3 id="obtain-the-optional-engine-or-missing-languages">Obtain the
 optional engine or missing languages</h3>
-<p>You can also choose <strong>Scan &gt; Get Tesseract</strong> later.
+<p>You can also choose <strong>Read &gt; Get Tesseract</strong> later.
 Scan checks the local executable and the selected language first. If
 something is missing, confirm the approximately 50 MB download to open
 the UB Mannheim Windows x64 installer. QUILL verifies the installer
@@ -642,9 +646,10 @@ English is included. Additional languages selected in setup may need
 internet access.</p>
 <p>After setup, choose <strong>Get Tesseract</strong> again to check the
 engine and language. For a custom install, first enter its executable
-and language data folder in OCR settings. Choose <strong>Recognize
-current page</strong> to retry. Safe Mode disables downloads. Windows
-OCR remains available without obtaining this component.</p>
+and language data folder in Read &gt; Reading models and settings.
+Choose <strong>Read this page again</strong> to retry. Safe Mode
+disables downloads. Windows OCR remains available without obtaining this
+component.</p>
 <ul>
 <li><a
 href="https://tesseract-ocr.github.io/tessdoc/Downloads.html">Tesseract
@@ -658,24 +663,24 @@ engine license</a></li>
 </ul>
 <h2 id="check-and-correct-a-page">Check and correct a page</h2>
 <p>Focus the page list and press <strong>F1</strong> for its controls,
-or select a page and choose <strong>Scan &gt; Check this page</strong>
+or select a page and choose <strong>Page &gt; Check this page</strong>
 for working dimensions, rotation relative to the original, and the last
 OCR result. Sparse text or uniform brightness can warrant review even
 when a page is valid. These checks cannot establish that all content was
 captured.</p>
 <p>Use the Scan menu or command palette to rotate left, right, or 180
 degrees. Undo steps back through the last 64 changes. Reset restores the
-original orientation. Choose <strong>Recognize current page</strong> to
+original orientation. Choose <strong>Read this page again</strong> to
 retry on the working image. Switch pages or continue editing while it
-runs. Escape discards the pending result. <strong>Review and replace
-with retry text</strong> lets you read the result and choose Yes to
-replace the current editor text. No keeps your edits. Save the session
-to keep the orientation, undo history, original text, editor text and
-retry result.</p>
-<p><strong>File &gt; Save original page image</strong> exports the
-acquired PNG. <strong>Save working image copy</strong> exports the
-orientation you chose. To inspect it in another local application, open
-the saved copy there.</p>
+runs. Escape discards the pending result. <strong>Use the second
+reading</strong> lets you read the result and choose Yes to replace the
+current editor text. No keeps your edits. Save the session to keep the
+orientation, undo history, original text, editor text and retry
+result.</p>
+<p><strong>File &gt; Export &gt; Save original page image</strong>
+exports the acquired PNG. <strong>Save working image copy</strong>
+exports the orientation you chose. To inspect it in another local
+application, open the saved copy there.</p>
 <p>To describe a page picture, see Write alternative text for a page
 image.</p>
 <p>Page checks, rotation, local OCR and saving or opening a working copy
@@ -705,7 +710,7 @@ list, the scanner list and the status items they do nothing, so pressing
 Del in the page list never removes a page or its text. A command that
 cannot run is unavailable in the menu: Undo before any change, Cut and
 Copy with nothing selected, and every change while Scan is opening or
-saving a session. <strong>View &gt; Copy page text</strong> still copies
+saving a session. <strong>Page &gt; Copy page text</strong> still copies
 the whole page without selecting it. Edits belong to the selected page
 and are kept when you switch pages. Undo history starts again when you
 move to another page.</p>
@@ -716,11 +721,11 @@ right-click the control. Page and scanner commands use the current
 selection. Opening the menu leaves your page, text selection and scanner
 default in place. Press Escape to dismiss it.</p>
 <ul>
-<li>On the scanner, choose <strong>Scanner source details</strong> for
-its device and source identifiers and availability at the last refresh.
-Refresh after reconnecting a device. Select a listed flatbed to scan,
-set a default or start image-only acquisition. Stop scan becomes
-available during acquisition or recognition.</li>
+<li>On the scanner, choose <strong>Scan &gt; Scanners &gt; Scanner
+details</strong> for its device and source identifiers and availability
+at the last refresh. Refresh after reconnecting a device. Select a
+listed flatbed to scan, set a default or start image-only acquisition.
+Stop scan becomes available during acquisition or recognition.</li>
 <li>On a page, check its image, rotate the working copy, undo or reset
 orientation, retry OCR, focus recognized text or export. Review a retry
 before replacing editor text. Select a page first; while an operation is
@@ -736,7 +741,7 @@ for This Cell</strong>. Escape returns to your previous control.
 </ul>
 <h2 id="write-alternative-text-for-a-page-image">Write alternative text
 for a page image</h2>
-<p>Select a page and choose <strong>File &gt; Alternative text for page
+<p>Select a page and choose <strong>Page &gt; Alternative text for page
 image</strong>, press <strong>Shift+F10</strong> on the page list and
 choose it there, or find it in the command palette. Scan prepares the
 visible working page, with its current rotation, as a metadata-free
@@ -777,7 +782,7 @@ written for a different version and needs review. Nothing is published,
 embedded or overwritten automatically. To embed approved text in an
 exported picture, use <strong>Safe copy to share</strong>.</p>
 <h2 id="make-a-safe-copy-to-share">Make a safe copy to share</h2>
-<p>Select a page and choose <strong>File &gt; Safe copy to
+<p>Select a page and choose <strong>File &gt; Export &gt; Safe copy to
 share</strong> or find the same command in the palette. Choose a new PNG
 or JPEG filename. To cover private details, enter one rectangle per line
 as four percentages of the rotated page: left, top, width, height. For
@@ -866,7 +871,7 @@ card, in Safe Mode, when AI is turned off and when no picture-capable
 own key is set up. If the page or its rotation changes while the picture
 is prepared, Scan asks you to choose the command again.</p>
 <h3 id="compare-ocr-results-with-ai">Compare OCR Results with AI</h3>
-<p>After <strong>Scan &gt; Compare OCR models on this page</strong>,
+<p>After <strong>Read &gt; Compare reading models on this page</strong>,
 choose <strong>AI &gt; Compare OCR Results with AI</strong> (Alt+I, then
 R), or <strong>Ask AI About These Results</strong> in the results
 dialog. Scan asks first. The question says what is sent, which is the
@@ -941,27 +946,26 @@ asks you to choose the page again.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">
-<li>Open <strong>Scan &gt; Add local images to Batch Inbox</strong>. In
+<li>Open <strong>Batch &gt; Add images from this computer</strong>. In
 the file picker, select single-frame PNG or JPEG images. Scan appends
 them in the order returned by the picker, after any captured pages. Use
 separate imports if you need a precise order. The source files stay in
 place. Scan stores a PNG page in the session; JPEG metadata is not an
 archive of the original.</li>
-<li>Choose <strong>Recognize selected inbox pages</strong> or
-<strong>Recognize all waiting or failed pages</strong>. In the selection
-dialog, use the platform’s multiple-selection keys and confirm the pages
-before starting. Both commands use the configured local OCR engine.
-Completed pages are skipped. For a deliberate second attempt on a
-completed page, use <strong>Recognize current page</strong> and review
-the replacement.</li>
+<li>Choose <strong>Read selected pages</strong> or <strong>Read all
+waiting pages</strong>. In the selection dialog, use the platform’s
+multiple-selection keys and confirm the pages before starting. Both
+commands use the configured local OCR engine. Completed pages are
+skipped. For a deliberate second attempt on a completed page, use
+<strong>Read this page again</strong> and review the replacement.</li>
 <li>You can stay in recognized text and read or correct it while the
 worker processes one page at a time. With JAWS or another screen reader,
 use <strong>F9</strong> to request current status. Scan announces the
 batch start and end. Escape stops pending OCR. A running engine call may
 take time to return. Finished pages and your corrections are
 retained.</li>
-<li>Choose <strong>Batch Inbox page review</strong>. Each row identifies
-a page and the available evidence: waiting, ready, empty or sparse OCR,
+<li>Choose <strong>Review batch pages</strong>. Each row identifies a
+page and the available evidence: waiting, ready, empty or sparse OCR,
 uniform pixels, an applied source orientation tag, or an error. Press
 Enter on a row to move to that page and focus its editor. Use
 <strong>Check this page</strong>, working rotation and OCR retry to
@@ -987,19 +991,19 @@ leaving your place</h2>
 <li>Refresh scanners with <strong>F4</strong>. Choose the flatbed, set
 the local OCR engine and, for Tesseract, the installed language. Windows
 OCR uses the system recognition languages.</li>
-<li>Choose <strong>Scan &gt; Save current scanner as preset</strong> and
-select <strong>Book</strong>. This saves the exact device and source,
-300 DPI grayscale, and the current OCR configuration on this computer.
-Saving again replaces that named preset. <strong>Read</strong> also
-recognizes each scan. <strong>Archive</strong> captures an image without
-OCR.</li>
+<li>Choose <strong>Scan &gt; Scanners &gt; Save this scanner as a
+preset</strong> and select <strong>Book</strong>. This saves the exact
+device and source, 300 DPI grayscale, and the current OCR configuration
+on this computer. Saving again replaces that named preset.
+<strong>Read</strong> also recognizes each scan.
+<strong>Archive</strong> captures an image without OCR.</li>
 <li>Place the first page and press <strong>F8</strong>. Wait for
 <strong>“Page stored. Safe to turn the book page.”</strong> This cue
 follows successful acquisition and image storage. On cancellation or
 capture failure, check the status before moving the page. When
 recognition finishes, press F8 for the next page. You can keep reading
 or correcting an earlier page. Use F9 to request status.</li>
-<li>To use Read or Archive, choose <strong>Scan with saved
+<li>To use Read or Archive, choose <strong>Scan &gt; Scan with saved
 preset</strong>. If the scanner is missing, reconnect and refresh or
 explicitly save a replacement. If the OCR configuration has changed,
 restore it or save the new settings to the preset. Save the resulting
@@ -1054,22 +1058,23 @@ keep up, the disk fills, or page/order limits are reached, Scan stops
 and keeps the images already stored. Do not assume every sheet pulled by
 the mechanism reached the document.</p>
 <h2 id="put-pages-in-order">Put pages in order</h2>
-<p>Choose <strong>Scan &gt; Move current page to position</strong>,
+<p>Choose <strong>Page &gt; Arrange &gt; Move to position</strong>,
 select its final page number with the arrows and press Enter. Escape
 cancels. To add a missing sheet, select the page that should follow it
-and choose <strong>Insert image before current page</strong>. To correct
-a bad capture, choose <strong>Replace working image from file</strong>
-or select your scanner and choose <strong>Rescan current working
-image</strong>. The page keeps its acquired image, original OCR and
-edited text. Choose <strong>Recognize current page</strong> to review
+and choose <strong>Page &gt; Arrange &gt; Insert image before this
+page</strong>. To correct a bad capture, choose <strong>Page &gt;
+Arrange &gt; Replace working image from file</strong> or select your
+scanner and choose <strong>Page &gt; Arrange &gt; Rescan this
+page</strong>. The page keeps its acquired image, original OCR and
+edited text. Choose <strong>Read this page again</strong> to review
 fresh OCR separately.</p>
-<p>Choose <strong>Remove current page</strong> and confirm to take a
-sheet out of the document. <strong>Undo last page assembly
-change</strong> reverses a move, insertion, removal or working-image
-replacement. Up to 64 assembly changes can be undone during the open
-session. Save and reopen the session to continue with the same page
-order, acquired and replacement images, and edited text. Reopening
-starts a new undo history.</p>
+<p>Choose <strong>Page &gt; Arrange &gt; Remove this page</strong> and
+confirm to take a sheet out of the document. <strong>Page &gt; Arrange
+&gt; Undo last arrangement</strong> reverses a move, insertion, removal
+or working-image replacement. Up to 64 assembly changes can be undone
+during the open session. Save and reopen the session to continue with
+the same page order, acquired and replacement images, and edited text.
+Reopening starts a new undo history.</p>
 <h2 id="export-a-searchable-pdf">Export a searchable PDF</h2>
 <p>Open the File menu with Alt+F and choose <strong>Export searchable
 PDF</strong>. Confirm fresh local recognition, enter a new PDF filename
@@ -1078,11 +1083,11 @@ correct their working rotations before exporting. For example, rotate a
 sideways second sheet and move it after the first sheet before opening
 File.</p>
 <p>This command requires an installed local Tesseract engine and
-language data, even when Windows OCR is your default. Use Scan’s OCR
-settings or Get Tesseract to configure it. The PDF combines the working
-pictures with selectable, searchable text recognized from those exact
-pictures. Your corrections stay in the editor. Use Save text when you
-need the corrected wording.</p>
+language data, even when Windows OCR is your default. Use Read &gt;
+Reading models and settings or Get Tesseract to configure it. The PDF
+combines the working pictures with selectable, searchable text
+recognized from those exact pictures. Your corrections stay in the
+editor. Use Save text when you need the corrected wording.</p>
 <p>OCR may omit words. After export, search for a distinctive word on
 each page and check the page order. If a page has no recognized text,
 export stops and reports its number. Check that page’s orientation,
@@ -1090,13 +1095,12 @@ language and contrast before retrying. Choose a fresh filename if the
 destination already exists. Image-only documents lack the search layer.
 Searchable PDFs from Scan have no accessibility tags or verified
 semantic reading order.</p>
-<h2 id="export-corrected-document-text">Export corrected document
-text</h2>
-<p>Choose <strong>File &gt; Export corrected document text</strong>. All
-pages start selected. Move with the arrow keys and press Space to toggle
-individual pages. Press Enter and choose a new text filename. If a
-selected page is empty, Scan identifies its page number. Continue to
-keep its position or cancel and recognize or edit that page first.</p>
+<h2 id="save-all-text">Save all text</h2>
+<p>Choose <strong>File &gt; Save all text</strong>. All pages start
+selected. Move with the arrow keys and press Space to toggle individual
+pages. Press Enter and choose a new text filename. If a selected page is
+empty, Scan identifies its page number. Continue to keep its position or
+cancel and recognize or edit that page first.</p>
 <p>The UTF-8 file keeps the editor text in document order with a
 form-feed separator between pages. Original images, OCR and the session
 stay on your computer. Ctrl+S still exports only the current editor.
@@ -1104,52 +1108,53 @@ Searchable PDF uses fresh OCR from the working images and omits manual
 corrections.</p>
 <h2 id="adjust-a-photographed-side-locally">Adjust a photographed side
 locally</h2>
-<p>Select the sideways page and use <strong>Rotate working copy
-right</strong> or <strong>left</strong>. For an upside-down sheet,
-choose the 180-degree command. Open the Scan menu and choose
-<strong>Crop working side by percentages</strong>. Enter four whole
-numbers in left, top, right, bottom order. For example, <strong>5 0 0
-0</strong> removes five percent from the left after rotation. Press
-Enter to apply or Escape to keep every edge. If the picture is
-off-center or a corner is missing, keep the full frame and retake the
-picture. Cropping cannot restore a missing corner.</p>
-<p>Choose <strong>Undo last page assembly change</strong> to recover the
-previous working picture. Original pixels and editor corrections are
-retained. OCR runs only when you request it. This manual command does
-not identify a front or back, detect glare, or assess an identity
-document.</p>
+<p>Select the sideways page and use <strong>Page &gt; Rotate &gt; Rotate
+right</strong> or <strong>Rotate left</strong>. For an upside-down
+sheet, choose the 180-degree command. Choose <strong>Page &gt; Arrange
+&gt; Crop by percentages</strong>. Enter four whole numbers in left,
+top, right, bottom order. For example, <strong>5 0 0 0</strong> removes
+five percent from the left after rotation. Press Enter to apply or
+Escape to keep every edge. If the picture is off-center or a corner is
+missing, keep the full frame and retake the picture. Cropping cannot
+restore a missing corner.</p>
+<p>Choose <strong>Page &gt; Arrange &gt; Undo last arrangement</strong>
+to recover the previous working picture. Original pixels and editor
+corrections are retained. OCR runs only when you request it. This manual
+command does not identify a front or back, detect glare, or assess an
+identity document.</p>
 <h2 id="pair-two-sensitive-sides-locally">Pair two sensitive sides
 locally</h2>
-<p>Scan without OCR or import the front. In Scanned pages, select that
-sheet with the arrows. Use the Scan menu or command palette to choose
-<strong>Start sensitive pair with current page as front</strong>. Flip
-the card, capture or import the back, return to the front, and choose
-<strong>Choose back for current front</strong>. Select the correct page
-and press Enter. Escape leaves it unassigned. Scan announces the
-assigned side. Labels and the pair’s identity survive Save session and
-Open session.</p>
-<p>Select either side to <strong>Swap front and back</strong>,
-<strong>Replace working image from file</strong>, or <strong>Rescan
-current working image</strong>. For an upside-down side choose
-180-degree rotation. For an off-center sheet use <strong>Crop working
-side by percentages</strong>. Enter left, top, right and bottom amounts,
+<p>Scan the front (Shift+F5 scans it without reading when reading is on)
+or import it. In Scanned pages, select that sheet with the arrows.
+Choose <strong>Page &gt; Card sides &gt; Start a card pair with this
+page as the front</strong>. Flip the card, capture or import the back,
+return to the front, and choose <strong>Choose back for current
+front</strong>. Select the correct page and press Enter. Escape leaves
+it unassigned. Scan announces the assigned side. Labels and the pair’s
+identity survive Save session and Open session.</p>
+<p>Select either side to <strong>Page &gt; Card sides &gt; Swap front
+and back</strong>, <strong>Page &gt; Arrange &gt; Replace working image
+from file</strong>, or <strong>Page &gt; Arrange &gt; Rescan this
+page</strong>. For an upside-down side choose 180-degree rotation. For
+an off-center sheet use <strong>Page &gt; Arrange &gt; Crop by
+percentages</strong>. Enter left, top, right and bottom amounts,
 followed optionally by padding. For example, <strong>10 5 0 5 3</strong>
 retains three percentage points of extra border on each cropped edge. If
 a corner is clipped, keep the entire image and recapture it. Undo the
 last assembly change to restore a cropped or replaced image.</p>
-<p>Choose <strong>Export current pair as PDF</strong> to export just its
-front followed by its back. A single assigned side requires
-confirmation. This searchable export runs fresh local OCR. For an
-image-only copy of one side choose Save working image copy and a
+<p>Choose <strong>Page &gt; Card sides &gt; Export pair as PDF</strong>
+to export just its front followed by its back. A single assigned side
+requires confirmation. This searchable export runs fresh local OCR. For
+an image-only copy of one side choose Save working image copy and a
 distinct filename. Store the session and any exports privately. Assigned
 sensitive sides disable current-page Scribe conversion; the separate
 saved-file command still requires choosing a file and confirming
 external transfer.</p>
 <h3 id="review-a-local-border-diagram">Review a local border
 diagram</h3>
-<p>Select an assigned side and choose <strong>Review local border
-diagram</strong> from Scan. Read the four approximate margins in
-percent. The drawing uses only a coarse outline on a plain opaque
+<p>Select an assigned side and choose <strong>Page &gt; Card sides &gt;
+Review local border diagram</strong>. Read the four approximate margins
+in percent. The drawing uses only a coarse outline on a plain opaque
 background. An unclear or clipped edge can prevent a diagram. Press
 Enter to return to the document. The diagram shows approximate framing
 and contains no surface detail for judging blur, glare or legibility.
@@ -1157,27 +1162,28 @@ This command runs locally and sends nothing.</p>
 <h2 id="review-a-card-crop-or-mask-locally">Review a card crop or mask
 locally</h2>
 <p>For an off-center front that you know is upside down, select
-<strong>Rotate working copy 180 degrees</strong>, then <strong>Suggest
-padded side crop</strong>. Scan cannot infer upright text from a
-rectangular border. If all edges are detected, the crop dialog reports
-left, top, right and bottom insets and a fifth value for padding. Keep
-the five-percent cushion, increase it, or cancel. If a corner is
-missing, Scan keeps the full frame. Retake the side rather than cutting
-closer to the missing corner.</p>
-<p>For the back, choose <strong>Suggest mask region</strong>. A possible
-striped code is only a visual suggestion. Scan announces the side,
-possible region type, approximate location and uncertainty without
-reading a value. When the pattern is unclear it offers a manual region.
-Tab through Left, Top, Width and Height; type percentages or adjust with
-the arrow keys. Accept to stage the mask or Escape to dismiss it.
-<strong>Undo last page assembly change</strong> restores the previous
-mask. Staged masks apply to the open session.</p>
-<p>Choose <strong>File &gt; Safe copy to share</strong>. Review the
-rectangle values and the flattened picture before saving a new file.
-Rotation, cropping or replacement invalidates the earlier mask geometry.
-Recheck for visible details outside the mask. Original pixels and
-corrected text remain available. The separate border diagram contains
-only geometry on an opaque canvas.</p>
+<strong>Page &gt; Rotate &gt; Rotate 180 degrees</strong>, then
+<strong>Page &gt; Card sides &gt; Suggest padded side crop</strong>.
+Scan cannot infer upright text from a rectangular border. If all edges
+are detected, the crop dialog reports left, top, right and bottom insets
+and a fifth value for padding. Keep the five-percent cushion, increase
+it, or cancel. If a corner is missing, Scan keeps the full frame. Retake
+the side rather than cutting closer to the missing corner.</p>
+<p>For the back, choose <strong>Page &gt; Card sides &gt; Suggest mask
+region</strong>. A possible striped code is only a visual suggestion.
+Scan announces the side, possible region type, approximate location and
+uncertainty without reading a value. When the pattern is unclear it
+offers a manual region. Tab through Left, Top, Width and Height; type
+percentages or adjust with the arrow keys. Accept to stage the mask or
+Escape to dismiss it. <strong>Page &gt; Arrange &gt; Undo last
+arrangement</strong> restores the previous mask. Staged masks apply to
+the open session.</p>
+<p>Choose <strong>File &gt; Export &gt; Safe copy to share</strong>.
+Review the rectangle values and the flattened picture before saving a
+new file. Rotation, cropping or replacement invalidates the earlier mask
+geometry. Recheck for visible details outside the mask. Original pixels
+and corrected text remain available. The separate border diagram
+contains only geometry on an opaque canvas.</p>
 <h2 id="check-a-redacted-card-with-ai">Check a redacted card with
 AI</h2>
 <p>Did the picture of the card come out well? Is a corner cut off, is
@@ -1190,8 +1196,9 @@ diagram and masks) do the same job without sending anything.</p>
 <li>Select one side of a sensitive pair. If you want to send the side
 itself, first cover its private details with <strong>Suggest mask
 region</strong> and accept the mask.</li>
-<li>Choose <strong>Scan &gt; Check redacted copy with AI</strong>, or
-find it with Shift+F10 on the page list or in the command palette.</li>
+<li>Choose <strong>Page &gt; Card sides &gt; Check redacted copy with
+AI</strong>, or find it with Shift+F10 on the page list or in the
+command palette.</li>
 <li>Choose what to send:
 <ul>
 <li><strong>This side with its accepted solid masks</strong>: the side
@@ -1249,7 +1256,7 @@ window. If the notification area cannot accept the icon, Scan shows its
 window and reports the problem. With a screen reader, use F9 there to
 review status.</p>
 <h2 id="try-online-ocr">Try online OCR</h2>
-<p><strong>Scan &gt; Try online OCR</strong> is an optional second
+<p><strong>Read &gt; Try online OCR</strong> is an optional second
 opinion for one difficult, non-sensitive page. It is never a fallback:
 Windows OCR, local Tesseract, editing and every export work without it,
 and nothing is sent unless you start the command, review the picture and

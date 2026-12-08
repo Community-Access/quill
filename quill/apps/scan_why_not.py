@@ -80,7 +80,7 @@ CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
     "retry_text": (
         lambda w: bool(w.current and w.current.candidate is not None),
         _message(
-            "There is no second reading of this page yet. Choose Recognize current page "
+            "There is no second reading of this page yet. Choose Read this page again "
             "first; when the result differs, this command lets you use it."
         ),
     ),
@@ -184,6 +184,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "default": ("scanner",),
     "scan": ("scanner",),
     "get_ocr": (),
+    "read_toggle": (),
     "ocr": (),
     "compare": ("page",),
     "feeder": (),

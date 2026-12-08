@@ -6,6 +6,8 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 
 ### Scan and read
 
+- **Nine menus instead of one long Scan menu.** File, Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into the computer (with a Scanners submenu); Page acts on the page in front of you (Rotate, Arrange and Card sides submenus); Read turns the picture into text and holds the reading models and settings; Batch works on many pages at once. Saving lives in File, with the rarer exports in File > Export. Every row has its own underlined letter.
+- **Reading is a toggle.** **Scan** (F5) scans a page, and **Scan > Read pages after scanning**, on by default, decides whether Scan then reads it. Turn it off to keep pictures only; Shift+F5 always scans one page the other way, and its menu label says which. The choice is kept between sessions.
 - **Commands say why they cannot run, instead of greying out.** Every Scan command stays in its menu and answers its key; when it cannot run yet it says why and what to do next, such as "There is no page yet. Press F5 to scan one." The Edit menu and the AI menu's own rows still dim, as Windows and the family AI menu do.
 - **A Tesseract installed "just for me" is found.** Scan now looks in `AppData\Local\Programs\Tesseract-OCR`, where a per-user install goes, and OCR settings says where it found Tesseract, so the optional path boxes being empty no longer reads as "not installed".
 
@@ -13,7 +15,7 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 - **Scan says how many scanners it found**, at startup and each time you press F4: "1 flatbed scanner found and set as your default: (its name). Press F5 to scan.", "3 flatbed scanners found. Choose one in Flatbed scanner, then press F5.", or that none was found and what to check.
 - **A lone scanner is selected for you and becomes your default.** With one flatbed there is nothing to choose between, so F5 works as soon as the search ends, and Scan says "1 flatbed scanner found and set as your default". It stays the one selected if a second scanner appears later. A default you already saved is never replaced this way. With several, your default scanner is selected and named after the count; if it is missing, Scan says so.
 - **A search that fails says so and is logged.** Scan says it could not look for scanners and what to check, and writes the reason to `quill.log` in the `QUILL Scan\logs` folder under `%APPDATA%`. A scan that will not start is logged the same way.
-- **Alt+B** reaches the Flatbed scanner list. Its access key was F, which took Alt+F away from the File menu.
+- **Alt+C** reaches the Flatbed scanner list and **Alt+G** the Pages list. Their letters had been F, then B and P, each of which a menu now needs (Alt+F File, Alt+B Batch, Alt+P Page).
 - **Alt always reaches the menu bar.** The scanner list was switched off during a search or a scan; when it held the focus, the keyboard was left on nothing and Alt did nothing until you moved. The list now stays on (a search or a scan already in progress still cannot be started twice), and focus returns to the page list after a session is opened or saved from there.
 - **Set as default scanner** for the selected USB or network flatbed. Refreshing and restarting restore it; if it is unavailable, Scan says so and lets you choose another.
 - An editable main-window text field. Each page keeps its original image, original OCR and current edits, and switching pages keeps your selection.

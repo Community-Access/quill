@@ -153,9 +153,10 @@ def test_a_search_that_fails_is_said_and_logged_with_its_reason(searching, caplo
 def test_no_control_takes_a_menus_access_key():
     """Alt+F is File's. A label claiming F sends Alt+F to its control instead."""
     table = inspect.getsource(ScanMenus.menu_table) + inspect.getsource(ScanMenus.build_menu_bar)
-    menus = {m.lower() for m in re.findall(r'"[^"\n]*&(\w)[^"\n]*",\s*\[', table)}
+    # Top-level menus only: a submenu's letter (Sub(...)) belongs to its own menu.
+    menus = {m.lower() for m in re.findall(r'(?<!Sub)\(\s*"[^"\n]*&(\w)[^"\n]*",\s*\[', table)}
     menus |= {m.lower() for m in re.findall(r'_append_app_ai_menu\(bar, "[^"]*&(\w)', table)}
-    assert menus == set("fevsih"), menus
+    assert menus == set("fevsprbih"), menus
     window = inspect.getsource(scan.ScanWindow.__init__)
     labels = {m.lower() for m in re.findall(r'label="[^"]*&(\w)', window)}
     assert labels and not labels & menus, labels & menus
