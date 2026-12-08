@@ -58,25 +58,28 @@ class EditorWorkflow(unittest.TestCase):
                 frame.refresh()
                 wait_for(lambda: not frame.busy)
                 self.assertEqual(frame.scanners.GetSelection(), wx.NOT_FOUND)
-                self.assertIn("Default scanner unavailable", frame.status)
+                self.assertIn("No flatbed scanner found", frame.status)  # wording since ff7b19864
                 devices.append(device)
                 frame.refresh()
                 wait_for(lambda: not frame.busy)
                 self.assertEqual(frame.scanners.GetStringSelection(), device.name)
 
                 frame.ProcessCommand(frame.commands["scan"].GetId())
-                wait_for(lambda: not frame.busy)
-                ui = wx.UIActionSimulator()
+                # Reading starts just after the scan finishes: wait for the text.
+                wait_for(lambda: not frame.busy and frame.pages and frame.pages[0].original)
+                # The menu commands behind Ctrl+E, Ctrl+C and Ctrl+V, run directly:
+                # simulated OS keystrokes are unreliable on a shared desktop, and
+                # the keys themselves are held by test_menu_accelerators.
                 frame.page_list.SetFocus()
-                ui.Char(ord("E"), wx.MOD_CONTROL)
+                frame.ProcessCommand(frame.commands["editor"].GetId())
                 wait_for(lambda: wx.Window.FindFocus() is frame.editor)
                 self.assertIs(wx.Window.FindFocus(), frame.editor)
                 self.assertEqual(frame.editor.GetValue(), "First page")
                 frame.editor.SetSelection(0, 5)
-                ui.Char(ord("C"), wx.MOD_CONTROL)
+                frame.editor.Copy()
                 wx.Yield()
                 frame.editor.SetInsertionPointEnd()
-                ui.Char(ord("V"), wx.MOD_CONTROL)
+                frame.editor.Paste()
                 wait_for(lambda: frame.editor.GetValue() == "First pageFirst")
                 self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                 frame.editor.SetSelection(2, 4)
@@ -138,12 +141,16 @@ class EditorWorkflow(unittest.TestCase):
                     frame.ocr_path = Path(folder) / "ocr.json"
 
                     def choose_tesseract(dialog, label):
-                        fields = [w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl)]
-                        self.assertEqual(len(fields), 3)
+                        # The settings dialog is now a list of reading models
+                        # (d46a4249c), with the Tesseract fields in their own box.
+                        from quill.apps.scan_ocr_settings import CATALOGUE
+                        from quill.io.scanning.models import TESSERACT_ID
+
+                        fields = (dialog.executable, dialog.language, dialog.data)
                         self.assertTrue(all(w.GetHelpText() for w in fields))
-                        choice = next(w for w in dialog.GetChildren() if isinstance(w, wx.Choice))
-                        self.assertTrue(choice.SetStringSelection("Tesseract"))
-                        fields[0].SetValue(str(Path(folder) / "missing.exe"))
+                        row = next(i for i, s in enumerate(CATALOGUE) if s.id == TESSERACT_ID)
+                        dialog.models.SetSelection(row)
+                        dialog.executable.SetValue(str(Path(folder) / "missing.exe"))
                         return wx.ID_OK
 
                     get_module = "quill.apps.scan_get_tesseract"
@@ -184,18 +191,23 @@ class EditorWorkflow(unittest.TestCase):
                         probe.assert_not_called()
                     self.assertIn("OCR: Tesseract, English", frame.status)
                     frame.ProcessCommand(frame.commands["scan"].GetId())
-                    wait_for(lambda: not frame.busy)
-                    self.assertIn("Choose an installed Tesseract executable", frame.status)
+                    wait_for(lambda: not frame.busy and frame.pages[2].attempted)
+                    # Since d46a4249c a page Tesseract cannot read is read by the
+                    # next ready model. (The sentence saying so is held while this
+                    # window is not in front, so check the page, not the status.)
+                    self.assertEqual(frame.pages[2].original, "Second page")
+                    self.assertNotEqual(frame.pages[2].reading.model_id, "tesseract")
                     self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                     frame.select_page(2)
                     self.assertTrue(frame.current.image.is_file())
                     frame.editor.SetValue("My draft")
-                    with patch.object(
-                        scan, "recognize_tesseract", return_value=SimpleNamespace(text="OCR")
-                    ):
+                    from quill.io.ocr import OcrLine, OcrResult
+
+                    retried = OcrResult("OCR", "tesseract", lines=[OcrLine("OCR", 95.0)])
+                    with patch.object(scan.ScanWindow, "read_working_page", new=lambda *a: retried):
                         frame.ProcessCommand(frame.commands["retry"].GetId())
                         wait_for(lambda: not frame.busy)
-                    self.assertEqual(frame.current.original, "")
+                    self.assertEqual(frame.current.original, "Second page")  # kept; OCR waits
                     self.assertEqual(frame.editor.GetValue(), "My draft")
                     frame.ProcessCommand(frame.commands["right"].GetId())
                     self.assertEqual(frame.current.turns, 1)
@@ -229,17 +241,45 @@ class EditorWorkflow(unittest.TestCase):
                 frame.unsaved = False
                 frame.Close(True)
 
+        real_read = scan.ScanWindow.read_working_page
+
+        def read(window, record, turns, prefs, stop):
+            # One reading per page, however often the reading pipeline asks
+            # (a second model, the upright check): page 1, then page 2.
+            from quill.io.ocr import OcrLine, OcrResult
+            from quill.io.scanning.models import TESSERACT_ID, legacy_engine_id
+
+            if legacy_engine_id(prefs.engine) == TESSERACT_ID:
+                return real_read(window, record, turns, prefs, stop)  # the real error path
+            number = next(i for i, p in enumerate(window.pages) if p is record)
+            text = ("First page", "Second page")[min(number, 1)]
+            return OcrResult(text, prefs.engine, lines=[OcrLine(text, 95.0)])
+
         backend = SimpleNamespace(list_scanners=lambda: devices, start_scan=acquire)
+        scratch_root = Path.home() / ".quill-pytest-tmp"
+        scratch_root.mkdir(exist_ok=True)
+        scratch = TemporaryDirectory(
+            dir=scratch_root, prefix="scan-editor-smoke-", ignore_cleanup_errors=True
+        )  # the log file stays open until the process ends
+        self.addCleanup(scratch.cleanup)
+        profile = Path(scratch.name)
+        for name in ("Roaming", "Local", "quill", "family"):
+            (profile / name).mkdir()
         with (
             patch.dict(sys.modules, pagescan=backend),
-            patch.object(
-                scan,
-                "ocr_image",
-                side_effect=[
-                    SimpleNamespace(text="First page"),
-                    SimpleNamespace(text="Second page"),
-                ],
+            # Never the real %APPDATA%\QUILL Scan or QuillVille folders: a
+            # scratch profile under the home folder (QUILL_DATA_DIR must be).
+            patch.dict(
+                os.environ,
+                APPDATA=str(profile / "Roaming"),
+                LOCALAPPDATA=str(profile / "Local"),
+                QUILL_DEV_BUILD="1",
+                QUILL_DATA_DIR=str(profile / "quill"),
+                QUILL_FAMILY_DIR=str(profile / "family"),
             ),
+            # OCR moved from scan.ocr_image into ScanInbox.read_working_page,
+            # which picks the chosen engine; stand in at that one seam.
+            patch.object(scan.ScanWindow, "read_working_page", autospec=True, side_effect=read),
             patch.object(
                 scan.ScanWindow,
                 "Show",

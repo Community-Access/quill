@@ -38,15 +38,18 @@ class Matrix(unittest.TestCase):
                 for i in range(2):
                     f.select_page(i)
                     item = f.commands["scribe_page"]
-                    self.assertFalse(item.IsEnabled())
-                    f.ProcessCommand(item.GetId())
-                    row = next(
-                        r
-                        for r in menu_palette.menu_rows(f.GetMenuBar())
-                        if r.item_id == item.GetId()
-                    )
-                    self.assertFalse(row.enabled)
-                    menu_palette._run(f, row)
+                    # Rows stay enabled and say why (scan_why_not); nothing is sent.
+                    self.assertFalse(f.command_allowed("scribe_page"))
+                    said = []
+                    with patch.object(f, "say", side_effect=said.append):
+                        f.ProcessCommand(item.GetId())
+                        row = next(
+                            r
+                            for r in menu_palette.menu_rows(f.GetMenuBar())
+                            if r.item_id == item.GetId()
+                        )
+                        menu_palette._run(f, row)
+                    self.assertTrue(said and all("card side" in s for s in said), said)
 
                     def pick(menu, pos):
                         result = next(

@@ -2,6 +2,7 @@
 
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -30,6 +31,9 @@ class InboxWorkflow(unittest.TestCase):
             self.assertTrue(predicate())
 
         release = Event()
+        # Pictures are read as they arrive when reading after scanning is on
+        # (10c738b35); off here so they wait for the batch commands under test.
+        frame.options = replace(frame.options, read_after_scan=False)
         try:
             with TemporaryDirectory() as folder:
                 root = Path(folder)

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import wx
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from quill.apps.scan import ScanWindow
 from quill.apps.scan_book import RESULT_LIMIT, document_matches
@@ -43,7 +43,10 @@ class BookWorkflow(unittest.TestCase):
             ):
                 frame.ProcessCommand(frame.commands["preset_save"].GetId())
             buf = io.BytesIO()
-            Image.new("RGB", (8, 8), "white").save(buf, "PNG")
+            # Not blank: Scan skips a blank page by default (Skip blank pages).
+            picture = Image.new("RGB", (400, 300), "white")
+            ImageDraw.Draw(picture).rectangle((40, 60, 360, 90), fill="black")
+            picture.save(buf, "PNG")
 
             def capture(device, source, done):
                 self.assertEqual((device, source), ("unit", "glass"))
