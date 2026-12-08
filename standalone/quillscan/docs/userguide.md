@@ -52,6 +52,25 @@ When you save text, a searchable PDF or a session, the Save dialog suggests a na
 
 **File > Open in QUILL** (Ctrl+Shift+Q) puts the text of every page into the QUILL editor, pages separated by a blank line. Scan checks what is installed first: if QUILL is not but QUILL Lite is, the menu says **Open in QUILL Lite** and uses it. If neither is installed, the command still works: the text opens in your default text editor, and Scan says where QUILL can be had. The text is also kept in the Opened folder beside Scan's settings.
 
+## Describe a page, not only read it
+
+Reading gives you a page's words. **Page > Describe > Describe this page** (Ctrl+D) says what the picture shows: a photo, a chart, a form's layout, a logo, a signature. It opens the same window as Alternative text, with **Context** already filled in from the description type and the start of the page's read text; change it if you like. Choose **Suggest** to ask your chosen AI. As always, Scan shows you the exact picture and asks before anything is sent, and sensitive card sides are never sent. When you close the window, Scan keeps the description with the page and reads it out: "Page 2 described. A description can be wrong; the read text is more reliable." followed by the description.
+
+- **Description type** chooses how pages are described: **Accessible** (the default, written for people who are blind or have low vision), **Detailed**, **Brief**, or **Diagram** (for charts, diagrams, maps and forms).
+- **Description wording** shows the words each type sends, so you can change them; **Reset This Type** puts Scan's own back.
+- **Describing again** keeps the earlier description in the page's notes, so Page information shows both and you can compare them.
+
+### Share a picture with its description
+
+- **Copy picture and description** (Ctrl+Shift+D) copies the page in one go. Paste into Word or an email and you get the picture with its description as alt text, followed by the read text; paste into a text box and you get the words; paste into File Explorer and you get a picture file.
+- **Save described picture** saves a PNG or JPEG with the description and read text inside the file: File Explorer shows them as Title and Comments, and photo apps find the description in the standard IPTC accessibility fields. The suggested name says what and when, such as "Page 3, Consumers Energy bill 2026-12-07 14.05.png".
+
+**Your own pictures are never changed.** Pictures you scan, add, drop or paste are read and left as they are; Scan only ever writes new files, and refuses to save over a page's own picture.
+
+### A report of the whole batch
+
+**Batch > Batch report** saves every page in one table: its status, the model that read it, confidence, lines to check, summary, description and first line. Save it as a web page, which reads as a table in any browser, or as a CSV spreadsheet.
+
 ## Page information and page labels
 
 **Page > Page information** (Alt+Enter) shows everything Scan knows about the selected page, one fact to a line: the picture's size and resolution, how far it was turned, which model read it, its confidence and lines to check, how long reading took, the word count, the summary, any description, and the notes Scan made. **Copy All** puts it on the clipboard.

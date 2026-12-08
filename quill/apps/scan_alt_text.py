@@ -72,7 +72,7 @@ class ScanAltText:
     def alt_text_states(self):
         return {"alt_text": self.current is not None and not self.busy}
 
-    def review_alt_text(self):
+    def review_alt_text(self, describe=False):
         page = self.current
         if page is None or self.busy:
             return
@@ -91,11 +91,11 @@ class ScanAltText:
                     else "Page changed. Choose alternative text again."
                 )
                 return
-            self.edit_alt_text(page, number, *result.result())
+            self.edit_alt_text(page, number, *result.result(), describe=describe)
 
         self.worker(lambda: page_picture(source, turns), ready)
 
-    def edit_alt_text(self, page, number, picture, size):
+    def edit_alt_text(self, page, number, picture, size, describe=False):
         from quill.ui.reviewed_picture_alt import PictureAltDialog
 
         sensitive = is_sensitive(page)
@@ -113,15 +113,24 @@ class ScanAltText:
             try:
                 if sensitive:
                     dialog.suggest.Disable()
+                if describe:
+                    # Describe this page: the type's wording and the read text
+                    # steer the suggestion; the person can still change it.
+                    dialog.context.SetValue(self.describing_context(page))
                 if notes:
                     dialog.GetSizer().Insert(0, wx.StaticText(dialog, label=notes), 0, wx.ALL, 4)
                     dialog.Fit()
                     self._announce(notes)
-                show_modal_dialog(dialog, "Alternative text")
+                show_modal_dialog(dialog, "Describe this page" if describe else "Alternative text")
             finally:
                 dialog.stop()
-        if keep_drafts(page, drafts, picture.version):
+        kept = keep_drafts(page, drafts, picture.version)
+        if describe and self.keep_description(page, number, drafts):
+            return
+        if kept:
             self.unsaved = True
             self.say(f"Page {number} alternative text kept with the page.")
+        elif describe:
+            self.say("Description unchanged.")
         else:
             self.say("Alternative text unchanged.")

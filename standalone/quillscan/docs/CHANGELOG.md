@@ -7,6 +7,9 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 ### Scan and read
 
 - **Nine menus instead of one long Scan menu.** File, Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into the computer (with a Scanners submenu); Page acts on the page in front of you (Rotate, Arrange and Card sides submenus); Read turns the picture into text and holds the reading models and settings; Batch works on many pages at once. Saving lives in File, with the rarer exports in File > Export. Every row has its own underlined letter.
+- **Describe this page (Ctrl+D)** in four types (Accessible, Detailed, Brief, Diagram) with wording you can change; describing again keeps the earlier one to compare.
+- **Copy picture and description (Ctrl+Shift+D)** for Word, text boxes and File Explorer at once, and **Save described picture**, with Title, Comments and IPTC alt-text fields inside the file. Your own pictures are never changed.
+- **Batch report** of every page, as an accessible web page or a CSV.
 - **Pages from anywhere.** Paste a picture or screenshot (Ctrl+V outside the text, or Ctrl+Shift+V), drop files on the window, add HEIC, BMP, TIFF, WebP and PDFs (a PDF page with its own text keeps it), or point Batch > Phone folder at your phone's synced camera roll and new pictures become pages.
 - **Page information (Alt+Enter)** and **View > Page labels**, which choose what each page row says and in what order.
 - **F6 and Shift+F6 move between areas**: scanners, pages, text and status items.

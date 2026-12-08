@@ -18,6 +18,7 @@ from quill.apps.scan_ai import COMMAND_KEYS, ScanAiMixin
 from quill.apps.scan_arrivals import ScanArrivals
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_context import ScanContext
+from quill.apps.scan_describe import ScanDescribe
 from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
@@ -67,6 +68,7 @@ FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 class ScanWindow(
     ScanReading,
+    ScanDescribe,
     ScanArrivals,
     ScanAfterwards,
     ScanProofread,

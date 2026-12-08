@@ -19,6 +19,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | F6 | Next area: scanners, pages, text, status items. |
 | Shift+F6 | Previous area. |
 | Alt+Enter | Page information. |
+| Ctrl+D | Describe this page. |
+| Ctrl+Shift+D | Copy the picture and its description. |
 | Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |

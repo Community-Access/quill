@@ -98,6 +98,7 @@ class ScanMenus:
             *self.proofread_commands(),
             *self.afterwards_commands(),
             *self.arrivals_commands(),
+            *self.describe_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -218,6 +219,20 @@ class ScanMenus:
                     ("copy_text", "&Copy page text", self.context.copy_page_text),
                     row("page_info", "Page &information...\tAlt+Enter"),
                     row("alt_text", "Alternative &text for page image..."),
+                    Sub(
+                        "Describ&e",
+                        [
+                            row("describe", "&Describe this page...\tCtrl+D"),
+                            row(
+                                "copy_described",
+                                "&Copy picture and description\tCtrl+Shift+D",
+                            ),
+                            row("save_described", "&Save described picture..."),
+                            None,
+                            row("description_type", "Description t&ype..."),
+                            row("description_wording", "Description &wording..."),
+                        ],
+                    ),
                     None,
                     Sub(
                         "&Rotate",
@@ -292,6 +307,7 @@ class ScanMenus:
                     row("import_images", "&Add pictures or PDFs from this computer..."),
                     row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
                     row("phone_folder", "P&hone folder..."),
+                    row("batch_report", "&Batch report..."),
                     row("ocr_chosen", "&Read selected pages..."),
                     row("ocr_all", "Read all &waiting pages"),
                     row("inbox_review", "Re&view batch pages..."),

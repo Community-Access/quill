@@ -265,7 +265,9 @@ def test_a_replaced_working_image_is_the_picture_that_is_described(scan, tmp_pat
     scan.current.replacement = replacement
     seen = []
     monkeypatch.setattr(
-        scan, "edit_alt_text", lambda page, number, picture, size: seen.append((picture, size))
+        scan,
+        "edit_alt_text",
+        lambda page, number, picture, size, describe=False: seen.append((picture, size)),
     )
     scan.review_alt_text()
     [(picture, size)] = seen
