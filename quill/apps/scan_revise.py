@@ -37,13 +37,18 @@ def prepare_page_picture(page_image, turns):
         return prepare_share_picture(source, "PNG")
 
 
-def own_key_route():
-    """The own-key connection QUILL uses: (active, provider), from shared settings."""
-    from quill.core.ai.own_key import chosen_provider, own_key_active
-    from quill.core.settings import load_settings
+def own_key_route(frame):
+    """Scan's own key: (ready, provider), from Scan's own AI settings.
 
-    settings = load_settings()
-    return own_key_active(settings), chosen_provider(settings)
+    Read through the window's AI service, which holds Scan's settings
+    (scan-ai.json), the ones Choose Your AI in Scan saves -- never the QUILL
+    editor's. Gemini chosen and signed in to in Scan once read as the editor's
+    OpenAI default with no key, and Make the picture said no key was saved
+    (2026-12-08). Ready, not "in use": a picture needs the key whichever
+    connection Ask uses, Auto included.
+    """
+    service = frame._ai_service()
+    return bool(service.own_key_ready), str(service.own_key_provider or "")
 
 
 class ScanRevisionHost:
@@ -66,7 +71,7 @@ class ScanRevisionHost:
         return self._manager
 
     def _ai_service(self):
-        active, provider = own_key_route()
+        active, provider = own_key_route(self._frame)
         return SimpleNamespace(own_key_active=active, own_key_provider=provider)
 
     def _announce(self, message):
@@ -102,7 +107,7 @@ class ScanReviseMixin:
             return "Revision unavailable in Safe Mode. Nothing is sent."
         if not load_ai_enabled():
             return "Revision unavailable. AI features are turned off in QUILL settings."
-        active, provider = own_key_route()
+        active, provider = own_key_route(self)
         route = revision_route(provider if active else "", safe_mode=False, ai_enabled=True)
         return "" if route is not None else NO_ROUTE
 

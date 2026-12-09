@@ -78,7 +78,7 @@ class ScanPictureMaker:
             if not quiet:
                 self.say(OFF)
             return None
-        active, provider = own_key_route()
+        active, provider = own_key_route(self)
         connection = picture_connection(
             own_key_provider=provider if active else "", follows_choice=True
         )

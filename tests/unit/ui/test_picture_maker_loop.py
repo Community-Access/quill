@@ -311,7 +311,7 @@ def test_scan_opens_the_window_without_a_picture_making_key(tmp_path, monkeypatc
     host.page_list = SimpleNamespace(SetFocus=lambda: None)
     opened = []
     monkeypatch.setattr(spm.ScanPictureMaker, "_picture_ai_on", lambda self: True)
-    monkeypatch.setattr("quill.apps.scan_revise.own_key_route", lambda: (True, "claude"))
+    monkeypatch.setattr("quill.apps.scan_revise.own_key_route", lambda *_: (True, "claude"))
     monkeypatch.setattr(core, "picture_connection", lambda **k: core.NEEDS_OWN_PICTURE_KEY)
     monkeypatch.setattr(
         "quill.ui.studio_picture_maker.open_picture_maker", lambda *a, **k: opened.append(k)
@@ -333,3 +333,42 @@ def test_safe_mode_or_ai_off_still_opens_nothing(tmp_path, monkeypatch):
     )
     host.open_picture_maker()
     assert host.said == [spm.OFF]
+
+
+def test_scan_reads_its_own_ai_choice_not_the_editors(monkeypatch):
+    """Gemini chosen and signed in to in Scan, with Auto as the connection: the
+    Picture Maker once read the QUILL editor's settings instead, found its OpenAI
+    default with no key, and said no picture key was saved (2026-12-08)."""
+    from quill.apps import scan_revise
+    from quill.core.ai import picture_maker as core
+
+    def never(*_a, **_k):
+        raise AssertionError("the editor's settings were read")
+
+    monkeypatch.setattr("quill.core.settings.load_settings", never)
+    scan_service = SimpleNamespace(own_key_ready=True, own_key_provider="gemini", route="auto")
+    frame = SimpleNamespace(_ai_service=lambda: scan_service)
+    assert scan_revise.own_key_route(frame) == (True, "gemini")
+
+    monkeypatch.setattr(core, "_key_for", lambda provider: "k" if provider == "gemini" else "")
+    ready, provider = scan_revise.own_key_route(frame)
+    connection = core.picture_connection(
+        own_key_provider=provider if ready else "", follows_choice=True
+    )
+    assert isinstance(connection, core.PictureConnection)
+    assert connection.provider_label == "Google Gemini"
+
+
+def test_scan_without_a_picture_key_still_says_why(monkeypatch):
+    from quill.apps import scan_revise
+    from quill.core.ai import picture_maker as core
+
+    frame = SimpleNamespace(
+        _ai_service=lambda: SimpleNamespace(own_key_ready=False, own_key_provider="claude")
+    )
+    ready, provider = scan_revise.own_key_route(frame)
+    assert (ready, provider) == (False, "claude")
+    assert (
+        core.picture_connection(own_key_provider=provider if ready else "", follows_choice=True)
+        == core.NEEDS_OWN_PICTURE_KEY
+    )

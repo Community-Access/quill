@@ -61,7 +61,7 @@ def no_network(monkeypatch):
 def ready(monkeypatch):
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
     monkeypatch.setattr(scan_revise, "load_ai_enabled", lambda: True)
-    monkeypatch.setattr(scan_revise, "own_key_route", lambda: (True, "openai"))
+    monkeypatch.setattr(scan_revise, "own_key_route", lambda *_: (True, "openai"))
     monkeypatch.setattr(revision, "load_provider_api_key", lambda _: "fictional")
 
 
@@ -95,7 +95,7 @@ def test_safe_mode_ai_off_or_missing_key_is_unavailable_with_a_reason(
 ):
     monkeypatch.setenv("QUILL_SAFE_MODE", safe)
     monkeypatch.setattr(scan_revise, "load_ai_enabled", lambda: enabled)
-    monkeypatch.setattr(scan_revise, "own_key_route", lambda: route)
+    monkeypatch.setattr(scan_revise, "own_key_route", lambda *_: route)
     monkeypatch.setattr(revision, "load_provider_api_key", lambda _: key)
     host = Host(synthetic_page(tmp_path))
     host.worker = Mock()
@@ -187,7 +187,7 @@ def test_declined_consent_or_cancellation_never_sends(tmp_path, ready, no_networ
 def test_revision_host_reads_the_shared_own_key_route_and_safe_mode(monkeypatch):
     frame = SimpleNamespace(say=Mock())
     host = scan_revise.ScanRevisionHost(frame)
-    monkeypatch.setattr(scan_revise, "own_key_route", lambda: (True, "openai"))
+    monkeypatch.setattr(scan_revise, "own_key_route", lambda *_: (True, "openai"))
     service = host._ai_service()
     assert service.own_key_active and service.own_key_provider == "openai"
     monkeypatch.setenv("QUILL_SAFE_MODE", "1")
