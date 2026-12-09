@@ -28,18 +28,19 @@ from threading import Event, Lock
 
 import wx
 
-from quill.apps.scan_camera_devices import (
-    ROUTE_NAMES,
-    frame_size,
-    list_cameras,
-    open_camera,
-    ordered_ways,
-)
 from quill.apps.scan_camera_notes import quality_note, selfie_caption, view_summary
 from quill.apps.scan_camera_tone import GuideTonePlayer
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
 from quill.io.scanning import face_model, guide_tone
+from quill.io.scanning.camera_devices import (
+    ROUTE_NAMES,
+    camera_problem,
+    frame_size,
+    list_cameras,
+    open_camera,
+    ordered_ways,
+)
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
@@ -111,20 +112,6 @@ def saved_sound(saved):
     return "guide"
 
 
-def camera_problem(name, access):
-    """The sentence for a camera that would not start."""
-    if access == "off":
-        return (
-            "Windows is not letting desktop apps use the camera. Turn on camera access in "
-            "Windows Settings, Privacy and security, Camera, under Let desktop apps access "
-            "your camera."
-        )
-    return (
-        f"{name} could not be started. It may be in use by another program, "
-        "or not connected. Choose another camera, or close the other program."
-    )
-
-
 def selfie_path(now=None, pictures=None):
     """Pictures\\Selfies\\Selfie 2026-12-08 21-05-03.jpg"""
     when = (now or datetime.now()).strftime("%Y-%m-%d %H-%M-%S")
@@ -163,7 +150,7 @@ class CameraDialog(wx.Dialog):
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Camera:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         # Each camera by the name Windows gives it; how it opens is Scan's business
-        # (scan_camera_devices: Media Foundation or DirectShow, whichever works).
+        # (camera_devices: Media Foundation or DirectShow, whichever works).
         self.cameras = list_cameras()
         self.opened = dict(saved.get("opened") or {})
         self.camera = wx.Choice(self, choices=[camera.label for camera in self.cameras])

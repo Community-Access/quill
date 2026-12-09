@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Describe from Camera** (Ctrl+Alt+C, in the Assist menu, 2026-12-09). Hold
+  a letter, a label or a packet up to the camera and hear what it says. You are
+  asked every time before the camera turns on, with No as the default; you hear
+  when the camera is on and when the picture is taken; a camera that does not
+  start or sends no picture in time is turned off and nothing is sent; and the
+  picture is kept nowhere unless you choose Save the Picture. Off in Safe Mode.
 - **Places in Scribe for Documents results** (2026-11-21). A Scribe
   Documents destination lists places in what Scribe for Documents made.
   Tools > Scribe for Documents > Add Documents in My Scribe Account as Places

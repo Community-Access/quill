@@ -11,8 +11,8 @@ import wx
 pytest.importorskip("cv2")
 
 from quill.apps import scan_camera  # noqa: E402
-from quill.apps import scan_camera_devices as devices  # noqa: E402
 from quill.apps import scan_camera_notes as notes  # noqa: E402
+from quill.io.scanning import camera_devices as devices  # noqa: E402
 from quill.io.scanning import camera_frames as cf  # noqa: E402
 
 

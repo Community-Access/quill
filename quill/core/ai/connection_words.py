@@ -264,6 +264,9 @@ COMMAND_NEEDS: dict[str, str] = {
     "cmd_player_recap": TEXT,
     "cmd_inkwell_suggest": TEXT,
     "cmd_beacon_describe_picture": PICTURES,
+    # Describe from Camera (issue #2285) sends the picture it takes.
+    "cmd_beacon_describe_camera": PICTURES,
+    "cmd_studio_describe_camera": PICTURES,
     "cmd_dictation_tidy": TEXT,
     "cmd_ai_task": AGENT_TOOLS,
     "cmd_ai_alt_text": AGENT_TOOLS,

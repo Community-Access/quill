@@ -129,6 +129,12 @@ PURPOSES: dict[str, str] = {
         "picture on this computer, fits it to the AI in use and reads the description "
         "aloud. Asking about the same picture again sends nothing."
     ),
+    "Describe from Camera": (
+        "The AI's description of the one picture the camera took of what you held up. "
+        "It is labelled with the AI that wrote it. Save the Picture saves the picture "
+        "in a folder you choose; until you do, it is kept nowhere on this computer. "
+        "Copy puts the description on the clipboard."
+    ),
     "Describe a Folder": (
         "Choose a folder of pictures and a prompt style. Studio counts the pictures and asks "
         "once before sending any, then describes them one at a time and opens all the "

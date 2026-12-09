@@ -6,7 +6,7 @@ Split from ``scan_camera`` under GATE-11. Pure functions over the views
 
 from __future__ import annotations
 
-from quill.apps.scan_camera_devices import ROUTE_NAMES
+from quill.io.scanning.camera_devices import ROUTE_NAMES
 
 __all__ = ["opened_sentence", "quality_note", "selfie_caption", "view_summary"]
 

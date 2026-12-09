@@ -120,6 +120,7 @@ def test_the_ai_menu_has_the_family_rows_on_the_editors_keys(studio) -> None:
         "&Recording Pre-flight Check (needs an AI that runs tasks)...\tCtrl+3",
         "&Narrate a Recording (needs an AI that runs tasks)...\tCtrl+Shift+3",
         "&Describe a Picture...\tCtrl+F5",
+        "Describe from Ca&mera...\tCtrl+Alt+C",
         "Describe a &Folder...\tCtrl+Shift+F5",
         "Stop Describing the Fo&lder\tAlt+Shift+F5",
         "Describ&e Again...\tCtrl+Alt+F5",

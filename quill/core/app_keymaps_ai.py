@@ -108,6 +108,10 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
         # Describe a Saved Picture: the family's Describe key (codex.md 10B.6).
         "beacon.describe_picture": "Ctrl+F5",
+        # Describe from Camera (issue #2285): C for camera, the same key as in
+        # QUILL Studio (rule 2), free in both bars; Studio's camera framing
+        # check is Ctrl+Alt+Shift+C beside it.
+        "beacon.describe_camera": "Ctrl+Alt+C",
     },
     # QUILL Scan's AI rows, in its AI menu. Like Beacon, Scan has no Window menu
     # and no Ctrl+digit key, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4 hold, as
@@ -168,6 +172,9 @@ AGENT_TASK_KEYMAPS["studio"].update({
     "studio.describe_folder_stop": "Alt+Shift+F5",
     "studio.describe_again": "Ctrl+Alt+F5",
     "studio.save_described_copies": "Ctrl+Alt+F6",
+    # Describe from Camera (issue #2285): QuillBeacon's key too (rule 2), C for
+    # camera beside Check Camera Framing's Ctrl+Alt+Shift+C.
+    "studio.describe_camera": "Ctrl+Alt+C",
 })
 
 

@@ -273,6 +273,8 @@
   "quill/ui/bookmarks_dialog.py::show_bookmarks::wx.Dialog": "hardened_custom",
   "quill/ui/bulk_close_dialog.py::ask_bulk_unsaved::wx.Dialog": "hardened_custom",
   "quill/ui/calculator_dialog.py::CalculatorDialog.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/camera_describe.py::choose_camera::wx.SingleChoiceDialog": "native",
+  "quill/ui/camera_describe.py::save_picture::wx.FileDialog": "native",
   "quill/ui/cancel_prompts.py::ask_text::wx.TextEntryDialog": "native",
   "quill/ui/cancel_prompts.py::ask_yes_no_cancel::wx.MessageDialog": "native",
   "quill/ui/cancellable_progress.py::run_cancellable::wx.ProgressDialog": "native",

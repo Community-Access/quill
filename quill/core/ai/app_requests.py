@@ -33,6 +33,7 @@ __all__ = [
     "TEXT_ONLY",
     "alerts_preface",
     "beacon_picture_question",
+    "camera_picture_question",
     "go_out_prompt",
     "inkwell_suggest_prompt",
     "parse_suggestions",
@@ -158,6 +159,22 @@ def beacon_picture_question(ocr_text: str = "") -> str:
             + read[:4000]
         )
     return question
+
+
+def camera_picture_question() -> str:
+    """What Describe from Camera asks (QuillBeacon and QUILL Studio, issue #2285).
+
+    The person is holding something up to read it -- mail, a label, packaging --
+    so the words come first, then what the thing is.
+    """
+    return (
+        "This picture was just taken with a camera by someone who cannot see it. "
+        "If it shows printed or written words, such as a letter, a label or "
+        "packaging, read them out first, in reading order, and say who it is from "
+        "or what product it is. Then describe briefly what the picture shows. If "
+        "the picture is blurred, dark or cut off, say so and how to hold it better. "
+        f"{TEXT_ONLY}"
+    )
 
 
 # -- Scan ---------------------------------------------------------------------- #

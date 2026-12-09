@@ -25,6 +25,12 @@ The names come straight from Windows through ctypes (no comtypes or WinRT
 package, neither of which is in the Scan build). Anything that goes wrong
 gives an empty list, and the window falls back to "Camera 1", "Camera 2",
 "Camera 3", opened both ways.
+
+Moved here from ``quill/apps/scan_camera_devices.py`` (2026-12-09) when
+Describe from Camera came to QuillBeacon and QUILL Studio (issue #2285), so the
+family has one camera stack, not one per app. :class:`OpenCvCamera` is the
+part they use: one opened camera handing over still pictures, for
+:mod:`quill.core.camera_snapshot` to take one of with its timeouts.
 """
 
 from __future__ import annotations
@@ -32,7 +38,9 @@ from __future__ import annotations
 import ctypes
 import logging
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -341,3 +349,81 @@ def frame_size(capture) -> tuple[int, int]:  # type: ignore[no-untyped-def]
     import cv2
 
     return int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+
+# -- when a camera will not start --------------------------------------------------------------
+
+
+def camera_access() -> str:
+    """Windows' camera privacy switch for desktop apps: "on", "off" or ""."""
+    if not sys.platform.startswith("win"):
+        return ""
+    try:
+        import winreg
+
+        path = (
+            r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam"
+        )
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
+            value, _kind = winreg.QueryValueEx(key, "Value")
+    except OSError:
+        return ""
+    return "on" if str(value).lower() == "allow" else "off"
+
+
+def camera_problem(name: str, access: str) -> str:
+    """The sentence for a camera that would not start."""
+    if access == "off":
+        return (
+            "Windows is not letting desktop apps use the camera. Turn on camera access in "
+            "Windows Settings, Privacy and security, Camera, under Let desktop apps access "
+            "your camera."
+        )
+    return (
+        f"{name} could not be started. It may be in use by another program, "
+        "or not connected. Choose another camera, or close the other program."
+    )
+
+
+# -- one still picture (Describe from Camera) ----------------------------------------------------
+
+#: JPEG quality for a still: plenty for print on mail and packaging.
+STILL_QUALITY = 92
+
+
+class OpenCvCamera:
+    """One opened camera handing over still pictures as JPEG bytes.
+
+    The shape :class:`quill.core.camera_snapshot.CameraHandle` asks for. The
+    frame is encoded in memory and dropped; nothing is written to disk.
+    """
+
+    def __init__(self, capture: Any) -> None:
+        self._capture = capture
+
+    def still(self) -> bytes | None:
+        """The camera's next picture as JPEG, or None when it gave none."""
+        import cv2
+
+        ok, frame = self._capture.read()
+        if not ok or frame is None:
+            return None
+        done, data = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, STILL_QUALITY])
+        return bytes(data.tobytes()) if done else None
+
+    def close(self) -> None:
+        self._capture.release()
+
+
+def opener_for(camera: Camera, remembered: str | None = None) -> Callable[[], OpenCvCamera | None]:
+    """A function that opens *camera* the way that works, or returns None."""
+
+    def open_it() -> OpenCvCamera | None:
+        capture, route = open_camera(ordered_ways(camera, remembered))
+        if route is None:
+            if capture is not None:
+                capture.release()
+            return None
+        return OpenCvCamera(capture)
+
+    return open_it

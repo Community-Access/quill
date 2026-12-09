@@ -45,6 +45,7 @@ class AiResultFrame(wx.Frame):
         announce: Callable[[str], None],
         on_follow_up: Callable[[], None] | None = None,
         on_review: Callable[[str], None] | None = None,
+        on_save: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(parent, title=ACTION_TITLES.get(action, "AI Result"))
         self._text = text
@@ -93,6 +94,21 @@ class AiResultFrame(wx.Frame):
             )
             insert.Bind(wx.EVT_BUTTON, lambda _e: self._apply(on_insert, "Inserted."))
             extra.append(insert)
+
+        if on_save is not None:
+            # Describe from Camera (quill.ui.camera_describe): the picture is in
+            # memory only, and this is the one way it reaches the disk.
+            save = wx.Button(panel, label="&Save the Picture...")
+            save.SetHelpText(
+                "Saves the picture this describes, in a folder you choose. Until you do, "
+                "it is kept nowhere on this computer."
+            )
+
+            def _save(_event: wx.CommandEvent) -> None:
+                on_save()
+
+            save.Bind(wx.EVT_BUTTON, _save)
+            extra.append(save)
 
         copy = wx.Button(panel, label="&Copy")
         copy.SetHelpText("Puts the answer on the clipboard.")

@@ -22,6 +22,9 @@ import wx
 
 from quill.core.atomic_io import atomic_output
 from quill.io.scanning import face_model
+
+# Windows' camera privacy switch, shared with Describe from Camera (camera_devices).
+from quill.io.scanning.camera_devices import camera_access
 from quill.io.scanning.models import CATALOGUE
 from quill.io.scanning.recognition import available_engines
 
@@ -33,23 +36,6 @@ FIRST_DESCRIPTION = (
     "The first description takes longest, up to half a minute. Pages that are mostly "
     "text are better read than described."
 )
-
-
-def camera_access():
-    """Windows' camera privacy switch for desktop apps: "on", "off" or ""."""
-    if not sys.platform.startswith("win"):
-        return ""
-    try:
-        import winreg
-
-        path = (
-            r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam"
-        )
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
-            value, _kind = winreg.QueryValueEx(key, "Value")
-    except OSError:
-        return ""
-    return "on" if str(value).lower() == "allow" else "off"
 
 
 class ScanSystem:
@@ -271,8 +257,8 @@ class ScanSystem:
 
     def cameras_line(self):
         """Each camera by name, and how Scan last opened it (the Camera window remembers)."""
-        from quill.apps.scan_camera_devices import list_cameras
         from quill.apps.scan_camera_notes import opened_sentence
+        from quill.io.scanning.camera_devices import list_cameras
 
         try:
             path = Path(self.settings_path).with_name("camera.json")

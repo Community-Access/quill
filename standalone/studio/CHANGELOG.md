@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Describe from Camera** (Ctrl+Alt+C, in the AI menu, 2026-12-09). Hold a letter, a label or a packet up to the camera and hear what it says. You are asked every time before the camera turns on, with No as the default; you hear when the camera is on and when the picture is taken; a camera that does not start or sends no picture in time is turned off and nothing is sent; and the picture is kept nowhere unless you choose Save the Picture. Off in Safe Mode. QuillBeacon has the same command on the same key.
+
 QUILL Studio 2.0.0 is the next Studio release after Audio Studio 1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 for the QUILL Studio rename. Shared-runtime compatibility does not require matching the other apps' version numbers.
 
 This version is built but not yet published: Audio Studio is not offered in the QuillVille menu, and there is no 2.0.0 download page. Everything below is in the build.

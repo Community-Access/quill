@@ -21,6 +21,10 @@ What Beacon *does* with AI is :class:`BeaconAiFeaturesMixin`:
   fitted and sent once (10B.2). The answer is shown, then offered as a note in
   one Yes/No, No the default. A connection that cannot see, when the person
   does not switch, gets the words read on this computer and nothing is sent.
+* **Describe from Camera** (Ctrl+Alt+C, :mod:`quill.apps.beacon.ai_camera`):
+  one picture of what you hold up to the camera -- mail, a label, packaging --
+  asked every time before the camera turns on, with a spoken capture cue, time
+  limits and nothing kept unless you save it.
 * **Organize What I Saved...** (Ctrl+3): the agent task
   (:mod:`quill.apps.beacon.ai_task`): search, read, tag and move saved items,
   each change shown as text and made only on Apply, one Ctrl+Z each.
@@ -42,6 +46,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from quill.apps.beacon.ai_camera import BeaconCameraMixin
 from quill.ui.hosted_ai_app_adapter import AppAiMixin
 
 __all__ = [
@@ -62,7 +67,7 @@ NOTE_CAPTION = "Add to Note"
 #: The AI rows appended to the Assist menu, after its three local helpers
 #: (Suggest &Tags, Suggest &Relationships, &Summarize Note): command id, label,
 #: handler name; "" is a separator. Letters are unique within Assist
-#: (T R S, then A W C D G H O I P).
+#: (T R S, then A W C D M G H O I P).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("", "", ""),
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
@@ -70,6 +75,7 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_choose", "&Choose Your AI...", "cmd_ai_choose"),
     ("", "", ""),
     ("beacon.describe_picture", "&Describe a Saved Picture...", "cmd_beacon_describe_picture"),
+    ("beacon.describe_camera", "Describe from Ca&mera...", "cmd_beacon_describe_camera"),
     ("tools.hosted_ai_task", "Or&ganize What I Saved...", "cmd_ai_task"),
     ("", "", ""),
     ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
@@ -112,8 +118,11 @@ def _ocr_text(path: Path) -> str:
         return ""
 
 
-class BeaconAiFeaturesMixin:
-    """Describe a Saved Picture and what Ask reads. Mixed in through ``BeaconAiMixin``."""
+class BeaconAiFeaturesMixin(BeaconCameraMixin):
+    """Describe a Saved Picture and what Ask reads. Mixed in through ``BeaconAiMixin``.
+
+    Describe from Camera is :class:`~quill.apps.beacon.ai_camera.BeaconCameraMixin`.
+    """
 
     # -- Describe a Saved Picture ------------------------------------------------ #
 
@@ -223,9 +232,20 @@ class BeaconAiFeaturesMixin:
         )
 
     def _beacon_describe_bytes(
-        self, beacon_id: str, data: bytes, words: str, connection: str
+        self,
+        beacon_id: str,
+        data: bytes,
+        words: str,
+        connection: str,
+        *,
+        question: str = "",
+        deliver: Callable[[str], None] | None = None,
     ) -> None:
-        """Fit the picture to the connection, answer from the cache or ask once."""
+        """Fit the picture to the connection, answer from the cache or ask once.
+
+        *question* and *deliver* replace the saved picture's question and its
+        answer-and-note offer (Describe from Camera, :mod:`.ai_camera`).
+        """
         import shutil
         import tempfile
 
@@ -243,16 +263,19 @@ class BeaconAiFeaturesMixin:
         except (PicturePrepError, CapabilityMissing) as error:
             self._announce(str(error.args[0]) if error.args else str(error))  # type: ignore[attr-defined]
             return
-        question = beacon_picture_question(words)
+        question = question or beacon_picture_question(words)
+
+        def answer_with(text: str) -> None:
+            if deliver is not None:
+                deliver(text)
+            else:
+                self._beacon_picture_answer(beacon_id, text, DESCRIBE_TITLE)
+
         image = prepared.images[0]
         cache = self._beacon_picture_cache()
         cached = cache.get(image.digest, question, connection)
         if cached is not None:
-            self._beacon_picture_answer(
-                beacon_id,
-                f"{cached} Nothing was sent: this picture was asked about already.",
-                DESCRIBE_TITLE,
-            )
+            answer_with(f"{cached} Nothing was sent: this picture was asked about already.")
             return
         scratch = Path(tempfile.mkdtemp(prefix="quill-beacon-picture-"))
         target = scratch / ("picture.png" if image.mime == "image/png" else "picture.jpg")
@@ -264,7 +287,7 @@ class BeaconAiFeaturesMixin:
             answer = f"{prepared.inspected} {described_by_sentence(connection)} {text.strip()}"
             cache.put(image.digest, question, answer, connection=connection, prepared=prepared)
             if self:
-                self._beacon_picture_answer(beacon_id, answer, DESCRIBE_TITLE)
+                answer_with(answer)
 
         def failed(sentence: str) -> None:
             shutil.rmtree(scratch, ignore_errors=True)

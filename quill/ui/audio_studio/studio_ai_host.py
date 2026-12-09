@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.audio_studio.studio_ai_camera import StudioCameraMixin
 from quill.ui.audio_studio.studio_ai_features import StudioAiFeaturesMixin
 from quill.ui.audio_studio.studio_ai_pictures import StudioPicturesMixin
 from quill.ui.audio_studio.studio_ai_watch import StudioWatchMixin
@@ -46,7 +47,7 @@ AGENT_NAME = "QUILL Studio"
 _SAFE_MODE = "AI is off in Safe Mode."
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique within the menu (A W C R N D F L E V H T G O S P, and U for Set Up AI).
+#: unique within the menu (A W C R N D M F L E V H T G O S P, and U for Set Up AI).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
@@ -56,6 +57,8 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_task", "&Recording Pre-flight Check...", "cmd_ai_task"),
     ("studio.ai_narrative", "&Narrate a Recording...", "cmd_studio_ai_narrative"),
     ("studio.describe_picture", "&Describe a Picture...", "cmd_studio_describe_picture"),
+    # Describe from Camera (issue #2285), in studio_ai_features: M.
+    ("studio.describe_camera", "Describe from Ca&mera...", "cmd_studio_describe_camera"),
     # The picture batch, in studio_ai_pictures: F, L, E and V.
     ("studio.describe_folder", "Describe a &Folder...", "cmd_studio_describe_folder"),
     (
@@ -151,7 +154,9 @@ class StudioAiHost:
                 pass
 
 
-class StudioAiMixin(StudioAiFeaturesMixin, StudioPicturesMixin, StudioWatchMixin, HostedAiMixin):
+class StudioAiMixin(
+    StudioAiFeaturesMixin, StudioCameraMixin, StudioPicturesMixin, StudioWatchMixin, HostedAiMixin
+):
     """The shared hosted-AI commands on Studio's frame: hooks, no commands."""
 
     #: Studio has no document: an answer is copied, never inserted.

@@ -160,6 +160,12 @@ PURPOSES: dict[str, str] = {
         "description on the clipboard, and you are asked once whether to add it to "
         "the beacon's note."
     ),
+    "Describe from Camera": (
+        "The AI's description of the one picture the camera took of what you held up. "
+        "It is labelled with the AI that wrote it. Save the Picture saves the picture "
+        "in a folder you choose; until you do, it is kept nowhere on this computer. "
+        "Copy puts the description on the clipboard."
+    ),
     "Read on This Computer": (
         "The words read in the selected beacon's picture on this computer, because the "
         "AI in use cannot see pictures. Nothing was sent. Copy puts the words on the "
