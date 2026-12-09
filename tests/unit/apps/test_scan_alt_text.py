@@ -340,7 +340,9 @@ def test_decorative_is_kept_with_the_page_and_its_words_stay(scan, egress, monke
     def decorative(dialog):
         dialog.purpose.SetStringSelection("Decorative")
         dialog._on_purpose(wx.CommandEvent())
-        assert not dialog.suggest.IsEnabled() and not dialog.text.IsEnabled()
+        dialog.purpose_settled()
+        assert not dialog.suggest.IsEnabled()
+        assert dialog.text.IsEnabled() and not dialog.text.IsEditable()  # reachable
         dialog._suggest(None)  # never sent
 
     run_dialog(monkeypatch, scan, decorative, service=SERVICE)

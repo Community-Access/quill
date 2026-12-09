@@ -20,7 +20,12 @@ from typing import Any
 import wx
 
 from quill.core.ai import picture_tag as pt
-from quill.core.ai.reviewed_picture_alt import DECORATIVE_NOTE, PURPOSES, is_decorative
+from quill.core.ai.reviewed_picture_alt import (
+    DECORATIVE_NOTE,
+    PURPOSE_SETTLE_MS,
+    PURPOSES,
+    is_decorative,
+)
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
 
@@ -94,6 +99,8 @@ class PictureTagDialog(wx.Dialog):
         self._waiting = False
         self.purpose_name = purpose if purpose in PURPOSES else "Informative"
         self._drafted_for = ""  # the purpose the drafts on screen were written for
+        self._settled = self.purpose_name  # the purpose whose consequences have run
+        self._settle: wx.CallLater | None = None
         layout = wx.BoxSizer(wx.VERTICAL)
 
         # Why the picture is there comes first: it decides what good alternative
@@ -110,6 +117,7 @@ class PictureTagDialog(wx.Dialog):
         self.purpose.Bind(wx.EVT_CHOICE, self._on_purpose)
         layout.Add(self.purpose, 0, wx.LEFT | wx.RIGHT, 8)
         self.note = wx.StaticText(self, label=DECORATIVE_NOTE)
+        self.note.Wrap(self.FromDIP(520))  # sized in, then hidden: no gap, no squeeze
         layout.Add(self.note, 0, wx.ALL, 8)
 
         layout.Add(
@@ -222,6 +230,8 @@ class PictureTagDialog(wx.Dialog):
         if self._ask is None or self._waiting or is_decorative(self.purpose_name):
             return
         self._waiting = True
+        if wx.Window.FindFocus() is self.again:  # a disabled button drops focus to nowhere
+            self.alt.SetFocus()
         self.again.Enable(False)
         self._drafted_for = self.purpose_name
         self._announce("Asking your picture AI for alternative text.")
@@ -258,17 +268,34 @@ class PictureTagDialog(wx.Dialog):
         return is_decorative(self.purpose_name)
 
     def _apply_purpose(self) -> None:
-        """Decorative sets the words aside (kept, not used); any other purpose uses them."""
+        """Decorative sets the words aside: read only, still readable, never used.
+
+        Read only rather than disabled: a disabled box leaves the Tab order, and a
+        screen reader user could no longer reach the words kept for them. Length
+        stays usable for the same reason; only Try again, which would send, is off.
+        """
         decorative = self.decorative()
-        for control in (self.context, self.length, self.alt):
-            control.Enable(not decorative)
+        for control in (self.context, self.alt):
+            control.SetEditable(not decorative)
         self.again.Enable(not decorative and not self._waiting)
         self.note.Show(decorative)
         self.Layout()
 
-    def _on_purpose(self, _event: wx.Event) -> None:
+    def _on_purpose(self, _event: wx.Event | None) -> None:
+        """At once: the tag and what can be edited. After a rest: everything else."""
         self.purpose_name = self.purpose.GetStringSelection() or "Informative"
         self._apply_purpose()
+        self.refresh_tag()
+        if self._settle is not None:
+            self._settle.Stop()
+        self._settle = wx.CallLater(PURPOSE_SETTLE_MS, self.purpose_settled)
+
+    def purpose_settled(self) -> None:
+        """The purpose has rested: pick its length and say what changed, once."""
+        self._settle = None
+        if not self or self.purpose_name == self._settled:
+            return
+        self._settled = self.purpose_name
         # The length that suits the purpose: a chart wants its long description.
         if self.purpose_name == "Complex":
             self.length.SetStringSelection("Long")
@@ -276,9 +303,8 @@ class PictureTagDialog(wx.Dialog):
         elif self.purpose_name in ("Functional", "Image of text"):
             self.length.SetStringSelection("Short")
             self._show("Short")
-        self.refresh_tag()
         if self.decorative():
-            self._announce('Tag now has alt="" so screen readers skip the picture.')
+            self._announce(DECORATIVE_NOTE)
         elif self._ask is not None and self._drafted_for and self._drafted_for != self.purpose_name:
             self._announce(f"Press Try again for drafts written for {self.purpose_name}.")
 

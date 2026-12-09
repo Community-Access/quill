@@ -57,9 +57,13 @@ DECORATIVE = "Decorative"
 PURPOSE_KEY = "Purpose"
 #: What a person hears and reads about a decorative picture, everywhere.
 DECORATIVE_NOTE = (
-    "Decorative: its alternative text is empty on purpose, so screen readers skip "
-    "the picture. Choose another purpose to describe it."
+    "Decorative: the alternative text is empty on purpose, so screen readers skip "
+    "the picture. Your words are kept, read only, until you choose another purpose."
 )
+#: How long the purpose must rest before its consequences run. A closed
+#: wx.Choice fires on every arrow press, so arrowing from Informative to
+#: Functional passes Decorative and Complex on the way (review, 2026-12-09).
+PURPOSE_SETTLE_MS = 500
 
 
 def is_decorative(purpose: object) -> bool:

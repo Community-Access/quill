@@ -9,6 +9,7 @@ from quill.core.ai.reviewed_picture_alt import (
     DECORATIVE_NOTE,
     LENGTHS,
     PURPOSE_KEY,
+    PURPOSE_SETTLE_MS,
     PURPOSES,
     AltRequest,
     alt_prompt,
@@ -104,14 +105,16 @@ class PictureAltDialog(wx.Dialog):
         self.proposals = {}
         self.closed = threading.Event()
         self.suggest_allowed = True  # a host may forbid sending (Scan: a sensitive card)
+        self._proposed_for = ""  # the purpose the AI drafts were written for
+        self._settle = None
         layout = wx.BoxSizer(wx.VERTICAL)
 
         def add(control):
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
 
-        layout.Add(wx.StaticText(self, label="&Purpose"), 0, wx.ALL, 4)
+        layout.Add(wx.StaticText(self, label="&Purpose of the picture"), 0, wx.ALL, 4)
         self.purpose = wx.Choice(self, choices=list(PURPOSES))
-        set_accessible_name(self.purpose, "Purpose")
+        set_accessible_name(self.purpose, "Purpose of the picture")
         self.purpose.SetHelpText(
             "Why the picture is there. Informative: it shows something. Decorative: it adds "
             "nothing, so its alternative text is empty and it is never sent to AI; your "
@@ -122,7 +125,9 @@ class PictureAltDialog(wx.Dialog):
         add(self.purpose)
         # The purpose chosen last time for this picture, kept beside its words.
         self.purpose.SetStringSelection(known_purpose(drafts.get(PURPOSE_KEY)))
+        self._settled = self.purpose.GetStringSelection()
         self.note = wx.StaticText(self, label=DECORATIVE_NOTE)
+        self.note.Wrap(self.FromDIP(620))  # sized in, then hidden: no squeeze when shown
         add(self.note)
         layout.Add(
             wx.StaticText(self, label="Nearby &context or intended use (optional)"), 0, wx.ALL, 4
@@ -137,7 +142,11 @@ class PictureAltDialog(wx.Dialog):
         layout.Add(wx.StaticText(self, label="Description &length"), 0, wx.ALL, 4)
         self.length = wx.Choice(self, choices=list(LENGTHS))
         set_accessible_name(self.length, "Description length")
-        self.length.SetHelpText("Choose one of four lengths. Short is the default.")
+        self.length.SetHelpText(
+            "Concise is a phrase; Short, one sentence; Medium, two or three sentences; "
+            "Long, a full description for a complex picture. Each length keeps its own "
+            "words. Short is the default."
+        )
         add(self.length)
         self.length.SetSelection(1)
         # The order of the job, which is also the Tab order (2026-12-08, Jeff):
@@ -176,8 +185,8 @@ class PictureAltDialog(wx.Dialog):
         bind_close_button(self, close, modeless=False)
         layout.Add(close, 0, wx.ALL, 4)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
+        self.SetSizerAndFit(layout)  # with the note in, so showing it squeezes nothing
         self._apply_purpose()
-        self.SetSizerAndFit(layout)
         self.text.SetHelpText(
             "Edit locally. Text stays with these exact picture bytes during this session. "
             "Copy and paste reviewed words explicitly. Decorative images can use empty text."
@@ -197,21 +206,42 @@ class PictureAltDialog(wx.Dialog):
         self._apply_purpose()
 
     def _apply_purpose(self):
-        """Decorative sets the words aside, kept but unused; any other purpose uses them."""
+        """Decorative sets the words aside: read only, still readable, never used.
+
+        Read only rather than disabled: a disabled box leaves the Tab order, so a
+        screen reader user could not reach the words kept for them, and Length
+        stays usable to read each kept length. Only Suggest, which sends, is off.
+        """
         decorative = self.decorative()
         self.drafts[PURPOSE_KEY] = self.purpose.GetStringSelection()
-        for control in (self.context, self.length, self.proposal, self.text):
-            control.Enable(not decorative)
+        for control in (self.context, self.text):
+            control.SetEditable(not decorative)
         self.suggest.Enable(self.suggest_allowed and not decorative)
         self.note.Show(decorative)
         self.Layout()
 
-    def _on_purpose(self, event):
-        self._clear_proposals(event)
+    def _on_purpose(self, _event):
+        """At once: what can be edited. After a rest: drafts, length and speech."""
         self._apply_purpose()
+        if self._settle is not None:
+            self._settle.Stop()
+        self._settle = wx.CallLater(PURPOSE_SETTLE_MS, self.purpose_settled)
+
+    def purpose_settled(self):
+        """The purpose has rested: drop drafts written for another, and say so once."""
+        self._settle = None
+        if not self:
+            return
+        purpose = self.purpose.GetStringSelection()
+        if purpose == self._settled:
+            return
+        self._settled = purpose
+        if self.proposals and self._proposed_for != purpose:
+            self.proposals = {}
+            self.proposal.Clear()
         if self.decorative():
-            self.host._announce("Alternative text will be empty, so screen readers skip it.")
-        elif self.purpose.GetStringSelection() == "Complex":
+            self.host._announce(DECORATIVE_NOTE)
+        elif purpose == "Complex":
             self.length.SetStringSelection("Long / extended description")
             self._change_length(None)
 
@@ -250,6 +280,8 @@ class PictureAltDialog(wx.Dialog):
         approval = approve_picture_request(self.host, self.picture_label, picture, prompt)
         if approval is None:
             return
+        self._proposed_for = self.purpose.GetStringSelection()
+        self.proposal.SetFocus()  # Suggest is about to be disabled: never leave focus on it
         for control in (self.purpose, self.context, self.suggest):
             control.Disable()
 
@@ -257,9 +289,12 @@ class PictureAltDialog(wx.Dialog):
             if self.closed.is_set() or not self:
                 return
             self.purpose.Enable()
+            self.context.Enable()
             self._apply_purpose()
             if message:
                 self.host._announce(message)
+                if self.suggest.IsEnabled():
+                    self.suggest.SetFocus()  # where to try again
                 return
             self.proposals = proposals
             self.proposal.ChangeValue(proposals[self.length.GetStringSelection()])

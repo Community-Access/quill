@@ -115,9 +115,12 @@ def open_tag_window(parent, tmp_path, monkeypatch, **kwargs):
     return dialog, questions, spoken, copied
 
 
-def choose(dialog, purpose):
+def choose(dialog, purpose, settle=True):
     dialog.purpose.SetStringSelection(purpose)
     dialog._on_purpose(None)
+    if settle:  # the half second's rest, without waiting for it
+        dialog._settle.Stop()
+        dialog.purpose_settled()
 
 
 def test_choosing_decorative_empties_the_tag_and_keeps_the_words(
@@ -129,9 +132,11 @@ def test_choosing_decorative_empties_the_tag_and_keeps_the_words(
         assert dialog.alt.GetValue() == DRAFTS["Short"]
         choose(dialog, "Decorative")
         assert 'alt=""' in dialog.tag.GetValue()
-        assert not dialog.alt.IsEnabled() and not dialog.again.IsEnabled()
+        # Read only, not disabled: the kept words stay reachable with Tab.
+        assert dialog.alt.IsEnabled() and not dialog.alt.IsEditable()
+        assert dialog.length.IsEnabled() and not dialog.again.IsEnabled()
         assert dialog.note.IsShown()
-        assert any('alt=""' in s for s in spoken)
+        assert spoken[-1] == alt.DECORATIVE_NOTE and '"' not in spoken[-1]
         dialog.request_drafts()  # never sent
         assert len(questions) == 1
         dialog.copy_alt()
@@ -192,5 +197,22 @@ def test_the_browser_page_is_told_the_picture_is_decorative(
         choose(dialog, "Decorative")
         dialog.open_page()
         assert seen == {"decorative": True}
+    finally:
+        dialog.Destroy()
+
+
+def test_arrowing_past_decorative_and_complex_does_nothing_until_it_rests(
+    parent, tmp_path, monkeypatch, wx_call_after
+):
+    """A closed choice fires on every arrow press (accessibility review, 2026-12-09)."""
+    wx_call_after()
+    dialog, _questions, spoken, _copied = open_tag_window(parent, tmp_path, monkeypatch)
+    try:
+        before = list(spoken)
+        for purpose in ("Decorative", "Functional", "Image of text", "Complex"):
+            choose(dialog, purpose, settle=False)
+        assert spoken == before and dialog.length.GetStringSelection() == "Short"
+        choose(dialog, "Informative")  # rests where it started: nothing to say
+        assert spoken == before
     finally:
         dialog.Destroy()

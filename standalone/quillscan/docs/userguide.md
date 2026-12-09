@@ -312,7 +312,7 @@ Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10*
 
 Select a page and choose **Page > Alternative text for page image**, press **Shift+F10** on the page list and choose it there, or find it in the command palette. Scan prepares the visible working page, with its current rotation, as a metadata-free picture and opens the review dialog. No account is needed to write, edit or copy text.
 
-1. Choose a **Purpose**: Informative, Decorative, Functional, Image of text or Complex (see **Choose the purpose first**, below). Decorative sets everything else aside and needs nothing more. Otherwise add nearby words in **Nearby context or intended use** if they help: the AI writes for that place.
+1. Choose the **Purpose of the picture** (Alt+P): Informative, Decorative, Functional, Image of text or Complex (see **Choose the purpose first**, below). Decorative sets everything else aside and needs nothing more. Otherwise add nearby words in **Nearby context or intended use** if they help: the AI writes for that place.
 2. Choose a **Description length**: Concise, Short, Medium or Long / extended description. Each length keeps its own text, and switching between them loses nothing.
 3. To ask AI for drafts, choose **Suggest alt text** (see below); they appear in **AI draft for review**, which comes next.
 4. Type or edit in **Reviewed text**. Press Ctrl+A then Ctrl+C to copy it for another application, or choose **Save reviewed text as**, just after it, to write it to a new text file.
@@ -337,11 +337,13 @@ Why a picture is there decides what good alternative text is, far more than how 
 **Decorative is a real answer, not a blank one.** A picture with *no* alternative text is read out by its file name ("IMG underscore 4471 dot jpg"); a decorative picture's text is empty on purpose, and that is what tells a screen reader to skip it. So:
 
 - **Nothing is sent to AI** for a decorative picture. There is nothing to draft, and Suggest alt text and Try again are unavailable while Decorative is chosen.
-- **Your words are kept.** Whatever you had written is set aside, not deleted. Choose another purpose and it is all still there.
+- **Your words are kept.** Whatever you had written is set aside, not deleted: the boxes become read only, so you can still Tab to them and read them, and Length still steps through each one. Choose another purpose and you can edit them again.
 - **The tag is `alt=""` and never a figure**, even when a long description was written: a caption would be read aloud, which is exactly what decorative means not to be.
 - **Copy alternative text** copies nothing and says why; **Save with description** saves nothing and says why, because a described copy is there to carry words to a phone's screen reader, and a decorative picture has none.
 - **Describe this page** keeps no description for a page marked Decorative.
 - The purpose is **kept with the page** and saved in the session, so a decorative page stays decorative next time.
+
+Arrowing through the purposes is safe: nothing is cleared or said until you rest on one for half a second.
 
 Not sure? Ask whether a listener would miss anything if the picture were not there. If not, it is decorative. If they would miss what it *does*, it is functional.
 
