@@ -1567,7 +1567,8 @@ Control coverage: 332 audited sites (11 help-elsewhere, 321 helped).
 - `self.style`: How the pictures are described. Accessibility suits most people; Concise is short, Detailed is long, and AI Alt Text writes three lengths of alt text.
 - `self.details`: Read the date taken, the camera and the lens from the picture on this computer and send them with it, so the description can say when it was taken.
 - `self.location`: Off unless you check it, every time. When checked, the picture's GPS coordinates go to the same AI as the picture, and to nobody else. No place name is looked up.
-- `self.ceiling`: The run stops after this many pictures. Run it again for the rest; pictures already described are never sent twice.
+- `self.retry`: Off unless you check it. When the AI declines to describe a picture, ask it again with a differently worded prompt: each try is one more request. Never used with a prompt you wrote yourself.
+- `self.ceiling`: The run stops after this many pictures are described; a picture the AI declines does not count. Run it again for the rest; pictures already described are never sent twice.
 #### DescribeFolderDialog (`quill/ui/audio_studio/studio_picture_dialogs.py`)
 
 - `self.folder`: The folder whose pictures you want described.

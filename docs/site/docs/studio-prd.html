@@ -1141,18 +1141,166 @@ geocoded. The fitted picture is re-encoded without its EXIF block, so no
 location leaves inside it. Coordinates are never written to the result
 files.</p></li>
 <li><p>AS-118. Save Described Copies (Ctrl+Alt+F6) must write each
-picture’s newest description into a copy in a folder the person chooses,
-which may not be the source folder, never replacing an existing file
-(<code>quill/io/picture_metadata.py</code>): JPEG gets EXIF
-ImageDescription, EXIF XPComment and XMP dc:description, spliced in
-without re-encoding; PNG gets iTXt Description and XMP chunks. Other
-kinds are left out by name. Nothing is sent.</p></li>
-<li><p>AS-119. My own key sees pictures on OpenAI and Anthropic Claude
-as well as Gemini and per-model local Ollama, each claim in
+picture’s chosen description (the newest, unless the person kept an
+edit) into a copy in a folder the person chooses, which may not be the
+source folder, never replacing an existing file. Every QUILL app that
+puts words into a picture – Save Described Copies, QUILL Scan’s saved
+and shared pages, Quill Converter’s safe frame copies and the Picture
+Maker – writes through one wx-free writer
+(<code>quill/io/picture_xmp.py</code>,
+<code>quill/io/picture_metadata.py</code>,
+<code>quill/io/picture_containers.py</code>) and reads back through one
+reader (<code>quill/io/picture_description_read.py</code>) (#2278,
+#2279). The alternative text is the description when it is 250
+characters or fewer, otherwise the whole sentences that fit (never a
+hard cut); the extended description is the full text, written only when
+the alternative text was shortened or a separate extended description
+exists. An XMP packet already in the file is merged, never replaced.
+Pixels are never re-encoded: JPEG segments and PNG chunks are spliced, a
+TIFF gets a new first directory appended, a WebP an XMP chunk and a VP8X
+flag. Words that cannot fit (a JPEG’s 64 KB XMP segment) are refused in
+a sentence, never cut; a format that cannot carry words is left out by
+name with the reason. Nothing is sent. The fields, by format (each cell
+has a round-trip test in
+<code>tests/unit/io/test_picture_words_every_format.py</code>):</p></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>JPEG</th>
+<th>PNG</th>
+<th>TIFF</th>
+<th>WebP</th>
+<th>HEIC</th>
+<th>GIF, BMP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XMP dc:description</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>IPTC Alt Text (Accessibility)</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>IPTC Extended Description (Accessibility)</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>QUILL provenance (quillpd)</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>dc:title, when there is one</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>write, read</td>
+<td>read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>EXIF ImageDescription (ASCII)</td>
+<td>write, read</td>
+<td>none</td>
+<td>write, read</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>EXIF XPComment (Windows Comments)</td>
+<td>write, read</td>
+<td>none</td>
+<td>write, read</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>PNG iTXt Description</td>
+<td>none</td>
+<td>write, read</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>HEIC is read only: no available writer adds metadata to a HEIC file
+without re-encoding its images, so a HEIC picture is left out and the
+person is told to save a JPEG copy and describe that. Safe copies
+(Scan’s Safe copy to share, Converter’s Save safe copy of selected
+frame) write only the XMP fields, never EXIF, and the saved file is
+opened again and its pixels and every field compared with what was
+approved before it is published.</p>
+<ul>
+<li>AS-120. Provenance and Edited by you (#2281): each description
+records the connection, model, prompt style and time that wrote it
+(<code>quill/core/ai/picture_batch.py</code> <code>Description</code>),
+and a person’s edit, saved in the descriptions document in QUILL, is
+read back (<code>quill/core/ai/picture_batch_document.py</code>
+<code>adopt_document_edits</code>) as <code>edited_text</code> and
+<code>edited_at</code> beside the AI’s words, never in place of them.
+The copy’s XMP carries the provenance in QUILL’s namespace,
+<code>https://quill.app/ns/picture-description/1.0/</code> (prefix
+<code>quillpd</code>): <code>Origin</code> (<code>ai</code>,
+<code>edited</code> or <code>person</code>), <code>DescribedBy</code>,
+<code>Model</code>, <code>PromptStyle</code>, <code>DescribedAt</code>,
+<code>EditedAt</code>, <code>ReviewedAt</code> and <code>App</code>.
+Safe copies record only <code>ReviewedAt</code> and <code>App</code>,
+because the approved words may be the person’s own. Describe Again must
+ask once, No the default, before a new description takes an edited one’s
+place in copies; with No, the new description is kept beside the edit as
+held. Before Save Described Copies replaces a description a picture
+already carries that QUILL did not write, it must ask once; No leaves
+those pictures out by name.</li>
+<li>AS-121. Declined pictures (#2277): an answer the AI declined to give
+is its own state (<code>quill/core/ai/picture_declines.py</code>): kept
+as a declined description, never counted as described or as a failure,
+never written into a copy, and not counted toward the run’s ceiling (the
+next pending picture takes its place, and the confirmation question says
+so). Detection is conservative: a short answer (400 characters or fewer)
+whose first sentence refuses to help, describe or comply, or a provider
+failure naming a content or safety policy. With “Try a declined picture
+again” checked (off by default, named in the confirmation question), a
+declined picture is asked again in the Technical style, then the
+Artistic style, never for a custom prompt; each description records the
+style that wrote it and the styles declined before it. The end sentence
+counts described, described after a retry (with the style), declined
+(with the AI’s reason) and unreadable pictures separately, and the
+document lists each decline. The approach follows Kelly Ford’s Image
+Description Toolkit.</li>
+<li>AS-119. My own key sees pictures on OpenAI and Anthropic Claude as
+well as Gemini and per-model local Ollama, each claim in
 <code>connection_caps.py</code> citing the provider’s vision page; a
 picture is fitted to 2048 pixels for OpenAI and 1568 for Claude. These
 features follow the approach of Kelly Ford’s Image Description Toolkit
-(MIT), credited in the third-party notices and the user guide.</p></li>
+(MIT), credited in the third-party notices and the user guide.</li>
 </ul>
 <h3
 id="415-implemented-recording-and-production-baseline-acceptance-open">4.15

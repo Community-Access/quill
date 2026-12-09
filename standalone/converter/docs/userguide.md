@@ -425,7 +425,12 @@ window then shows the result, its size and the rectangles, with two boxes of
 your own words: **Short alternative text** and **Extended description**.
 
 Check **Embed this reviewed text in this PNG copy** (Alt+E) only if you want
-those words saved inside this PNG; it is off by default. **Choose new
+those words saved inside this PNG; it is off by default. The short text
+goes in the IPTC Alt Text (Accessibility) field that websites and publishing
+tools read, the extended description in Extended Description
+(Accessibility), and both in the description photo apps show, with a note
+that you approved them in Quill Converter and when. The copy is opened again
+and checked before it is saved. **Choose new
 file...** asks for a new file name, and an existing file is never written
 over. The copy starts from fresh pixels with none of the original's metadata,
 and the video and the finished conversion are not changed.

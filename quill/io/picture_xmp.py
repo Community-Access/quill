@@ -68,9 +68,9 @@ IPTC_NAMESPACE = "http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/"
 QUILL_NAMESPACE = "https://quill.app/ns/picture-description/1.0/"
 
 _ELLIPSIS = "…"
-_BOM = "﻿"
+_BOM = "\ufeff"
 #: Characters XML 1.0 cannot carry at all; they are dropped, never the words.
-_NOT_XML = re.compile("[^\t\n\r\x20-퟿-�\U00010000-\U0010ffff]")
+_NOT_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 _ABBREVIATIONS = frozenset({
     "mr",
     "mrs",

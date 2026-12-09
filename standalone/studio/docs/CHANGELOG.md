@@ -9,7 +9,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Describe from Camera** (Ctrl+Alt+C, in the AI menu, 2026-12-09). Hold a letter, a label or a packet up to the camera and hear what it says. You are asked every time before the camera turns on, with No as the default; you hear when the camera is on and when the picture is taken; a camera that does not start or sends no picture in time is turned off and nothing is sent; and the picture is kept nowhere unless you choose Save the Picture. Off in Safe Mode. QuillBeacon has the same command on the same key.
 - **Check AI Description** (Alt+Shift+F3, AI menu; #2284, 2026-12-09). Sends one small sample picture that comes with Studio -- three coloured shapes, nothing of yours -- to the AI in use, after asking, and checks that the description names each shape and colour, by meaning rather than exact words. The result is said once (passed, partly, failed, or why it could not finish) and kept in the diagnostic bundle with the AI, the model and the answer, so a bug report says where a problem lies. The same command is in QUILL Scan and Quill Converter.
 - **Describe a Folder says what it may cost on your own key** (#2283, 2026-12-09). The question before a run adds one line: "no charge" for Ollama on this computer, "your plan" for Ollama Cloud, "no price known" for your own service or a model the price list does not have, or a dated estimate such as "Estimated cost: about $0.42 for 50 pictures on your OpenAI account with gpt-4.1-mini, from QUILL's price list of 2026-12-09." Nothing is said for QUILL's free AI, a ChatGPT plan or Copilot, and the line never stops a run.
-
+- **Described pictures carry real alternative text, say who wrote it, and keep
+  your corrections** (2026-12-09). Save Described Copies now writes the IPTC
+  Alt Text and Extended Description (Accessibility) fields that websites and
+  publishing tools read, beside the description it wrote before; a description
+  over 250 characters becomes whole sentences of alt text with the full text
+  as the extended description. TIFF and WebP pictures get descriptions too,
+  without their pixels changing; HEIC is left out and named, with what to do
+  instead. Each copy says which AI, model and prompt style wrote the words and
+  when. Correct a description in the document that opens in QUILL and save it:
+  Studio keeps your words as **Edited by you**, saves them into copies, and
+  Describe Again asks before a new description takes their place. When a
+  picture already carries a description from another app, Studio asks before
+  replacing it. A picture the AI declines is now counted on its own, never
+  toward the run's limit, listed with the AI's reason, and can be asked again
+  in the Technical and then the Artistic style. These follow Kelly Ford's
+  Image Description Toolkit and MyPhotoLibraryDescribed.
 - **Stream a call: Zoom and ClubDeck without cables, and every sound heard once**
   (2026-11-28). In Broadcast live, **Stream a call...** names each program as a
   call, your soundboard (such as TG Drop Deck) or left out, takes each program's

@@ -82,6 +82,8 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 
 ### Save, export and share
 
+- **Pictures and their alternative text travel together** (2026-12-09). Save described picture and Safe copy to share write through the same code as QUILL Studio's Save Described Copies: IPTC Alt Text and Extended Description (Accessibility), the description photo apps show, and a note of which app saved it. Long words are never cut; a JPEG too small for them says so. A picture you add that already carries alternative text offers it as the page's alternative text to review, and never replaces text the page already has.
+
 - Atomic save and open for `.qscan` sessions, with original and corrected text, images, page order and selection.
 - Page PNG and UTF-8 text exports, original and working image exports, **Export corrected document text**, **Export searchable PDF** and **Save all pages and text** (one ZIP with a manifest).
 - **Safe copy to share** for PNG and JPEG: flatten solid redactions, review the rendered picture and embed approved accessibility text in a new file.

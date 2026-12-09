@@ -12,6 +12,15 @@ engine under `quill/core/audio/` -- so a fix to the engine lands in QUILL's
 Audio Studio at the same time. The `standalone/converter` folder carries only
 the launcher, installer, icon and these documents.
 
+## Unreleased
+
+- **A safe frame copy's words go where other apps look** (2026-12-09). Embed
+  this reviewed text now writes the IPTC Alt Text and Extended Description
+  (Accessibility) fields, the description photo apps show, and a note that
+  you approved it in Quill Converter, through the same code QUILL Studio and
+  QUILL Scan use. The saved copy is still opened again and every field
+  checked before it is published.
+
 ## 1.0.0
 
 The first public release of Quill Converter, for Windows x64: sound to sound,

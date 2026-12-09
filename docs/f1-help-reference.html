@@ -3892,9 +3892,13 @@ description can say when it was taken.</li>
 <li><code>self.location</code>: Off unless you check it, every time.
 When checked, the picture’s GPS coordinates go to the same AI as the
 picture, and to nobody else. No place name is looked up.</li>
-<li><code>self.ceiling</code>: The run stops after this many pictures.
-Run it again for the rest; pictures already described are never sent
-twice.</li>
+<li><code>self.retry</code>: Off unless you check it. When the AI
+declines to describe a picture, ask it again with a differently worded
+prompt: each try is one more request. Never used with a prompt you wrote
+yourself.</li>
+<li><code>self.ceiling</code>: The run stops after this many pictures
+are described; a picture the AI declines does not count. Run it again
+for the rest; pictures already described are never sent twice.</li>
 </ul>
 <h4
 id="describefolderdialog-quilluiaudio_studiostudio_picture_dialogspy">DescribeFolderDialog
