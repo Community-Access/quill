@@ -456,7 +456,15 @@ class AddPodcastWindow:
         if username and password:
             from quill.core.podcasts import feed_auth
 
-            feed_auth.save_feed_password(show.id, password)
+            try:
+                feed_auth.save_feed_password(show.id, password)
+            except OSError as error:  # followed anyway; the password is said lost (#2427)
+                from quill.core.error_codes import user_facing_message
+
+                self._announce(
+                    f"Following {show.title}, but its password could not be saved: "
+                    f"{user_facing_message(error)} Use Feed credentials to enter it again."
+                )
         self._on_library_changed()
         backfilled = _apply_backfill(self._library, show)
         # The fuller sentence (with the back-catalogue) is spoken below.

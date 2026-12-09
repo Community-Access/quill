@@ -308,9 +308,17 @@ def feed_credentials_prompt(
         feed_auth.delete_feed_password(show.id)
         announce(f"Cleared feed credentials for {show.title}")
         return True
-    show.feed_username = result.username
     if result.password:
-        feed_auth.save_feed_password(show.id, result.password)
+        try:
+            feed_auth.save_feed_password(show.id, result.password)
+        except OSError as error:  # never "Saved" for a password that was not (#2427)
+            from quill.core.error_codes import user_facing_message
+
+            announce(
+                f"Feed credentials for {show.title} were not saved: {user_facing_message(error)}"
+            )
+            return False
+    show.feed_username = result.username
     announce(f"Saved feed credentials for {show.title}")
     return True
 

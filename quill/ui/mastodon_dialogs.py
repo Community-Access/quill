@@ -458,15 +458,26 @@ class MastodonAccountsDialog:
                 handle = client.verify_credentials(instance, token)
         except client.MastodonError:
             handle = ""
-        account_store.add_account(
-            nickname=nickname,
-            instance_url=client.normalize_instance_url(instance),
-            handle=handle,
-            client_id=credentials.client_id,
-            client_secret=credentials.client_secret,
-            access_token=token,
-            scopes=client.SCOPES,
-        )
+        try:
+            account_store.add_account(
+                nickname=nickname,
+                instance_url=client.normalize_instance_url(instance),
+                handle=handle,
+                client_id=credentials.client_id,
+                client_secret=credentials.client_secret,
+                access_token=token,
+                scopes=client.SCOPES,
+            )
+        except OSError as error:
+            # The sign-in could not be stored (#2427): nothing was added, and
+            # saying "Added" would leave an account that fails at the next post.
+            from quill.core.error_codes import user_facing_message
+
+            self._announce(
+                f"{handle or nickname} was not added: its sign-in could not be saved. "
+                f"{user_facing_message(error)}"
+            )
+            return
         self._refresh()
         self._announce(f"Added {handle or nickname}.")
 

@@ -53,3 +53,30 @@ def test_context_menus_offer_feed_credentials() -> None:
     assert "Feed Cre&dentials..." in menus
     assert "_on_feed_credentials(show)" in menus
     assert "feed_credentials_prompt(" in _read("ui/podcasts/manager_actions.py")
+
+
+def test_a_password_that_could_not_be_saved_is_never_said_saved(monkeypatch) -> None:
+    """#2427: the key store now raises instead of reporting success."""
+    from types import SimpleNamespace
+
+    from quill.core.podcasts import feed_auth
+    from quill.platform.windows.credential_store import CredentialStoreError
+    from quill.ui.podcasts import feed_credentials_dialog, show_actions
+
+    class Dialog:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def show(self):
+            return SimpleNamespace(action="save", username="jo", password="pw")
+
+    def refuse(_show_id, _password):
+        raise CredentialStoreError("the key file is in use by another program")
+
+    monkeypatch.setattr(feed_credentials_dialog, "FeedCredentialsDialog", Dialog)
+    monkeypatch.setattr(feed_auth, "save_feed_password", refuse)
+    show = SimpleNamespace(id="s1", title="Night Show", feed_username="")
+    said: list[str] = []
+    changed = show_actions.feed_credentials_prompt(None, None, show, announce=said.append)
+    assert changed is False and show.feed_username == ""
+    assert said and "were not saved" in said[-1] and "Saved" not in said[-1]
