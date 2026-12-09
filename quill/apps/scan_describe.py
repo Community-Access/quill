@@ -22,6 +22,7 @@ from uuid import uuid4
 
 import wx
 
+from quill.core.ai.reviewed_picture_alt import is_decorative
 from quill.core.atomic_io import atomic_output
 from quill.io.scanning.batch_report import report_csv, report_html
 from quill.io.scanning.described_picture import (
@@ -314,6 +315,7 @@ class ScanDescribe:
                 title=title,
                 description=page.description,
                 text=page.corrected,
+                decorative=is_decorative(page.alt_purpose),
             )
             return staged.read_bytes()
 
@@ -364,6 +366,7 @@ class ScanDescribe:
             target = Path(dialog.GetPath())
         title = self.page_title(page, number)
         protected = self.protected_pictures()
+        decorative = is_decorative(page.alt_purpose)
 
         def task():
             save_described(
@@ -374,6 +377,7 @@ class ScanDescribe:
                 description=page.description,
                 text=page.corrected,
                 protected=protected,
+                decorative=decorative,
             )
 
         def done(result):
@@ -384,6 +388,12 @@ class ScanDescribe:
                 self.say("Could not save the described picture. Check the folder and space.")
             else:
                 self.remember_folder(target)
+                if decorative:
+                    self.say(
+                        f"Saved {target.name}. The page is marked Decorative, so no words "
+                        "were put inside the file."
+                    )
+                    return
                 held = "description and text" if page.description else "text"
                 self.say(f"Saved {target.name}, with its {held} inside the file.")
 

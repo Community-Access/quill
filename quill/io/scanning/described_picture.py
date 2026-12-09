@@ -65,12 +65,16 @@ def save_described(
     description: str,
     text: str = "",
     protected: tuple[Path, ...] = (),
+    decorative: bool = False,
 ) -> None:
     """Write the working picture to *target* with the description inside it.
 
-    PNG or JPEG by *target*'s suffix. Raises OriginalProtectedError when
-    *target* is *source* or any of *protected*, and DescribedCopyError (a
-    sentence) when the words do not fit a JPEG.
+    A *decorative* picture gets no words at all -- no alt text, description or
+    read text -- because alternative text for decoration is empty, and words in
+    the file would be read out wherever it goes. PNG or JPEG by *target*'s
+    suffix. Raises OriginalProtectedError when *target* is *source* or any of
+    *protected*, and DescribedCopyError (a sentence) when the words do not fit
+    a JPEG.
     """
     resolved = target.resolve()
     if any(resolved == Path(p).resolve() for p in (source, *protected)):
@@ -85,7 +89,7 @@ def save_described(
         else:
             picture.save(encoded, "PNG")
     data = encoded.getvalue()
-    if description.strip() or text.strip():
+    if not decorative and (description.strip() or text.strip()):
         extended = f"{description.strip()}\n\n{text.strip()}".strip() if text.strip() else ""
         words = picture_words(
             description or text,

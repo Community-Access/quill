@@ -46,7 +46,7 @@ __all__ = ["AGENT_NAME", "AI_ROWS", "COMPARE_TITLE", "ScanAiFeaturesMixin", "Sca
 AGENT_NAME = "QUILL Scan"
 COMPARE_TITLE = "Compare OCR Results with AI"
 NO_COMPARISON = (
-    "This page has no OCR comparison yet. Choose Scan, Compare OCR models on this page, "
+    "This page has no OCR comparison yet. Choose Read, Compare reading models on this page, "
     "then ask again. Nothing was sent."
 )
 SENSITIVE = "Sensitive card sides stay on this computer. Nothing was sent."

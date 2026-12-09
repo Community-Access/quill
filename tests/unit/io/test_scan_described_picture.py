@@ -95,3 +95,20 @@ def test_the_batch_report_is_a_captioned_table_and_a_csv():
     assert "2 pages, 1 line to check." in page
     csv_text = batch_report.report_csv([read, waiting])
     assert csv_text.splitlines()[1].startswith("1,Read,Windows OCR,40 percent,1,Letter from A.")
+
+
+@pytest.mark.parametrize("suffix", [".png", ".jpg"])
+def test_a_decorative_page_embeds_no_words_at_all(tmp_path, suffix):
+    # Alternative text for decoration is empty; words in the file would be read
+    # out wherever it goes, so neither the description nor the read text is kept.
+    source = picture(tmp_path / "page.png")
+    target = tmp_path / f"described{suffix}"
+    save_described(
+        source, 0, target, title="Page 1", description=DESCRIPTION, text=TEXT, decorative=True
+    )
+    raw = target.read_bytes()
+    for words in ("utility bill", "Consumers Energy", "AltTextAccessibility", "Page 1"):
+        assert words.encode("utf-8") not in raw
+        assert words.encode("utf-16-le") not in raw
+    with Image.open(target) as saved:
+        assert saved.size == (120, 80)
