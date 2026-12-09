@@ -19,22 +19,26 @@ Conversion and picture comparison run on your own computer.
 
 ## A gift tag for the right frame
 
-Suppose you want a still of someone turning over a gift tag. In a development
-build, select the video and press **Ctrl+Alt+P**. Enter the moment to check.
-The arrow keys switch between the original and the matching converted frame.
+Suppose you want a still of someone turning over a gift tag. Select the video
+and press **Ctrl+Alt+P**. Enter the moment to check, in seconds. The arrow keys
+switch between the original and the matching converted frame, and the picture
+fits the window for anyone looking with you, without ever being a Tab stop.
 Press **Alt+Enter** back in the queue to check which audio and subtitle tracks
 the chosen format can keep.
 
 Choose **Save safe copy of selected frame** to cover a private detail with a
-solid rectangle. Give the picture a description in your own words, or save
-the words separately. The copy starts with fresh pixels and no inherited
+solid rectangle. Say what the picture is for first -- Informative,
+Decorative, Functional, Image of text or Complex -- then give it a description
+in your own words, or save the words separately. A decorative picture gets
+empty alternative text on purpose, so screen readers skip it. The copy starts with fresh pixels and no inherited
 metadata. If you choose to embed reviewed words, they travel with the PNG.
 The original recording stays where it was.
 
 The keyboard walkthrough, manual writing and saving all work offline. If you
 choose suggestions, you review the exact picture, named service and model
-before approving a single request using your billing-enabled API key. You can
-decline and keep writing. This development preview describes the source build.
+before approving a single request using your billing-enabled API key, and
+the purpose you chose steers what it writes. You can decline and keep
+writing.
 
 ## What it does
 

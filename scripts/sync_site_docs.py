@@ -111,6 +111,8 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The 1.0 announcement, generated from the repo like Radio's and QUILL
         # Lite's, so the page a newsletter links to matches the release.
         "announcement": "announcement.html",
+        # Every key in one place, like QUILL Scan's (2026-12-09).
+        "keyboard-reference": "keyboard-reference.html",
     },
     "player": {
         "userguide": "userguide.html",

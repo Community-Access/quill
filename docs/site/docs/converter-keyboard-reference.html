@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Quill Converter keyboard reference</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-converter-keyboard-reference">Quill Converter keyboard
+reference</h1>
+<p>Every key in Quill Converter 1.0.0, in one place, grouped by where
+you use it. The menus come first, then the main window, then each window
+Quill Converter opens. In the app, <strong>Help &gt; Keyboard
+Shortcuts…</strong> (Ctrl+Alt+K) lists the menu keys in a read-only
+window you can arrow through, and F1 on any control says what it
+does.</p>
+<p>Keys are written the way you press them, such as Ctrl+Alt+P. “Alt+T”
+beside a control is its access key: hold Alt and press the letter to
+move straight to it. OK, Cancel and Close need no access key: Enter and
+Escape press them.</p>
+<h2 id="move-around">Move around</h2>
+<ul>
+<li><strong>Tab</strong> and <strong>Shift+Tab</strong> move between the
+controls of a window, in the order this reference lists them.</li>
+<li><strong>Alt</strong> on its own, or <strong>F10</strong>, opens the
+menu bar. No control on the main window uses a menu’s letter, so Alt+F
+always opens the File menu and Alt+I the AI menu.</li>
+<li><strong>F1</strong> says what the window is for, then what the
+focused control does.</li>
+<li><strong>Shift+F10</strong> or the <strong>Applications key</strong>
+opens a list’s context menu, where it has one.</li>
+<li><strong>Escape</strong> closes a dialog without doing anything
+more.</li>
+</ul>
+<h2 id="menus">Menus</h2>
+<p>The menu bar is <strong>File</strong> (Alt+F), <strong>Queue</strong>
+(Alt+Q), <strong>View</strong> (Alt+V), <strong>Convert</strong>
+(Alt+C), <strong>AI</strong> (Alt+I), <strong>Help</strong> (Alt+H) and
+<strong>Window</strong> (Alt+W). Every command shows its key beside its
+name, and every command without one is reached by its underlined letter
+or by <strong>Find a Setting or Command</strong> (Ctrl+Alt+Shift+S).</p>
+<h3 id="file-menu">File menu</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add Files…</td>
+<td>Ctrl+O</td>
+</tr>
+<tr>
+<td>Add Folder…</td>
+<td>Ctrl+Shift+O</td>
+</tr>
+<tr>
+<td>Paste Files</td>
+<td>Ctrl+V (outside a text box)</td>
+</tr>
+<tr>
+<td>Convert from URL…</td>
+<td>Ctrl+U</td>
+</tr>
+<tr>
+<td>Convert Documents with Scribe for Documents…</td>
+<td>Alt+Shift+F6</td>
+</tr>
+<tr>
+<td>Scribe for Documents, Conversions on This Computer…</td>
+<td>Alt+Shift+F7</td>
+</tr>
+<tr>
+<td>Scribe for Documents, Documents in My Scribe Account…</td>
+<td>Alt+Shift+F8</td>
+</tr>
+<tr>
+<td>Scribe for Documents, Scribe Status</td>
+<td>Alt+Shift+F9</td>
+</tr>
+<tr>
+<td>Scribe for Documents, Repeat Last Scribe Message</td>
+<td>Alt+Shift+F10</td>
+</tr>
+<tr>
+<td>Scribe for Documents, Scribe for Documents Options…</td>
+<td>Alt+Shift+F11</td>
+</tr>
+<tr>
+<td>Open Output Folder</td>
+<td>Ctrl+Shift+F</td>
+</tr>
+<tr>
+<td>Upload to WordPress…</td>
+<td>Ctrl+Alt+W</td>
+</tr>
+<tr>
+<td>Preferences…</td>
+<td>Ctrl+,</td>
+</tr>
+<tr>
+<td>App Sounds (on or off)</td>
+<td>Alt+Shift+M</td>
+</tr>
+<tr>
+<td>Minimize to Tray</td>
+<td>Ctrl+W</td>
+</tr>
+<tr>
+<td>Show and Hide Key…</td>
+<td>Ctrl+Alt+Shift+H</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>Ctrl+Q</td>
+</tr>
+</tbody>
+</table>
+<h3 id="queue-menu">Queue menu</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File Properties…</td>
+<td>Alt+Enter</td>
+</tr>
+<tr>
+<td>Chapter Workbench…</td>
+<td>Ctrl+H</td>
+</tr>
+<tr>
+<td>Edit Tags…</td>
+<td>Ctrl+T</td>
+</tr>
+<tr>
+<td>Remove from Queue</td>
+<td>Ctrl+Delete</td>
+</tr>
+<tr>
+<td>Clear Queue</td>
+<td>Ctrl+Shift+Delete</td>
+</tr>
+<tr>
+<td>Move Up</td>
+<td>Alt+Up</td>
+</tr>
+<tr>
+<td>Move Down</td>
+<td>Alt+Down</td>
+</tr>
+</tbody>
+</table>
+<h3 id="view-menu">View menu</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advanced Options (show or hide)</td>
+<td>Ctrl+Alt+V</td>
+</tr>
+</tbody>
+</table>
+<h3 id="convert-menu">Convert menu</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convert Now (Stop while a job runs)</td>
+<td>Ctrl+Enter</td>
+</tr>
+<tr>
+<td>Compare Converted Picture…</td>
+<td>Ctrl+Alt+P</td>
+</tr>
+<tr>
+<td>Preview with Your Settings</td>
+<td>Ctrl+P</td>
+</tr>
+<tr>
+<td>Preview Original</td>
+<td>Ctrl+Shift+P</td>
+</tr>
+<tr>
+<td>Custom Effects…</td>
+<td>Ctrl+E</td>
+</tr>
+<tr>
+<td>Join into One File…</td>
+<td>Ctrl+J</td>
+</tr>
+<tr>
+<td>Split by Chapters</td>
+<td>Ctrl+Shift+S</td>
+</tr>
+<tr>
+<td>Process with Auphonic…</td>
+<td>Ctrl+Shift+A</td>
+</tr>
+<tr>
+<td>Auphonic Work Waiting…</td>
+<td>Ctrl+Alt+A</td>
+</tr>
+<tr>
+<td>Auphonic Production History…</td>
+<td>Ctrl+Alt+H</td>
+</tr>
+<tr>
+<td>Auphonic Account…</td>
+<td>Ctrl+Alt+Shift+A</td>
+</tr>
+<tr>
+<td>Conversion Report…</td>
+<td>Ctrl+R</td>
+</tr>
+<tr>
+<td>Open Output Folder When Done (on or off)</td>
+<td>Ctrl+Shift+W</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-menu">AI menu</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ask…</td>
+<td>Ctrl+Shift+8</td>
+</tr>
+<tr>
+<td>Will This Play on My Device?…</td>
+<td>Ctrl+Shift+D</td>
+</tr>
+<tr>
+<td>Make This Right for My Player…</td>
+<td>Ctrl+F3</td>
+</tr>
+<tr>
+<td>Which AI Am I Using</td>
+<td>Ctrl+F8</td>
+</tr>
+<tr>
+<td>Choose Your AI…</td>
+<td>Ctrl+Shift+F8</td>
+</tr>
+<tr>
+<td>Accounts and Usage, Use My Own AI Key…</td>
+<td>Alt+F2</td>
+</tr>
+<tr>
+<td>Accounts and Usage, Use My ChatGPT Subscription…</td>
+<td>Alt+F5</td>
+</tr>
+<tr>
+<td>Accounts and Usage, AI Usage…</td>
+<td>Ctrl+Alt+Shift+F2</td>
+</tr>
+<tr>
+<td>Accounts and Usage, Privacy Agreement…</td>
+<td>Ctrl+Alt+Shift+K</td>
+</tr>
+</tbody>
+</table>
+<p>While the AI in use cannot run tasks, Make This Right for My Player
+says “(needs an AI that runs tasks)” in its name. Its key still works,
+and offers to switch instead of sending anything.</p>
+<h3 id="help-menu">Help menu</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find a Setting or Command…</td>
+<td>Ctrl+Alt+Shift+S</td>
+</tr>
+<tr>
+<td>Help for This Window</td>
+<td>F1</td>
+</tr>
+<tr>
+<td>User Guide</td>
+<td>Ctrl+F1</td>
+</tr>
+<tr>
+<td>Release Notes</td>
+<td>Shift+F1</td>
+</tr>
+<tr>
+<td>What’s New (the changelog)</td>
+<td>Ctrl+Shift+F1</td>
+</tr>
+<tr>
+<td>Product Requirements</td>
+<td>Alt+Shift+F1</td>
+</tr>
+<tr>
+<td>Keyboard Shortcuts…</td>
+<td>Ctrl+Alt+K</td>
+</tr>
+<tr>
+<td>Activity…</td>
+<td>Shift+F9</td>
+</tr>
+<tr>
+<td>Repeat Last Result</td>
+<td>F9</td>
+</tr>
+<tr>
+<td>Get Help from Support…</td>
+<td>Ctrl+Alt+F2</td>
+</tr>
+<tr>
+<td>Get FFmpeg…</td>
+<td>Ctrl+Alt+F</td>
+</tr>
+<tr>
+<td>Check for Updates…</td>
+<td>Ctrl+Alt+U</td>
+</tr>
+<tr>
+<td>Release Channel…</td>
+<td>Alt+H, then N</td>
+</tr>
+<tr>
+<td>About Quill Converter</td>
+<td>Alt+F1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="window-menu">Window menu</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next window</td>
+<td>Ctrl+Tab</td>
+</tr>
+<tr>
+<td>Previous window</td>
+<td>Ctrl+Shift+Tab</td>
+</tr>
+<tr>
+<td>Go to window 1 to 9</td>
+<td>Ctrl+1 to Ctrl+9</td>
+</tr>
+</tbody>
+</table>
+<p>The Window menu lists the open Quill Converter windows, numbered,
+with the one you are in checked.</p>
+<h3 id="anywhere-in-windows">Anywhere in Windows</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show or hide Quill Converter</td>
+<td>The key you choose in File &gt; Show and Hide Key… (none at
+first)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-main-window">The main window</h2>
+<p>The controls, in Tab order, with their access keys:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Getting started (only while the queue is empty)</td>
+<td>Focus starts here while nothing is queued</td>
+</tr>
+<tr>
+<td>Files to convert (the queue)</td>
+<td>Focus starts here once something is queued</td>
+</tr>
+<tr>
+<td>Add Files…</td>
+<td>Alt+A</td>
+</tr>
+<tr>
+<td>Add Folder…</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Remove</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Convert to</td>
+<td>Alt+T</td>
+</tr>
+<tr>
+<td>Preset</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Effects</td>
+<td>Alt+E</td>
+</tr>
+<tr>
+<td>Custom Effects…</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>Chapter marks</td>
+<td>Alt+K</td>
+</tr>
+<tr>
+<td>Chapter Workbench…</td>
+<td>Tab (or Ctrl+H)</td>
+</tr>
+<tr>
+<td>Output folder</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Browse…</td>
+<td>Alt+B</td>
+</tr>
+<tr>
+<td>Convert (Stop Converting while a job runs)</td>
+<td>Ctrl+Enter</td>
+</tr>
+<tr>
+<td>Play Preview</td>
+<td>Alt+Y</td>
+</tr>
+<tr>
+<td>Hear Original</td>
+<td>Alt+G</td>
+</tr>
+<tr>
+<td>From URL…</td>
+<td>Alt+L</td>
+</tr>
+<tr>
+<td>AI (which AI is in use)</td>
+<td>Tab, then Enter opens Choose Your AI</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>Progress</strong> bar under the buttons is not a Tab
+stop; the status bar says the same in words.</p>
+<p><strong>In the queue list:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete</td>
+<td>Remove the highlighted row (nothing is deleted from disk)</td>
+</tr>
+<tr>
+<td>Alt+Up, Alt+Down</td>
+<td>Move the highlighted row up or down</td>
+</tr>
+<tr>
+<td>Alt+Enter</td>
+<td>File Properties for the highlighted file</td>
+</tr>
+<tr>
+<td>Ctrl+V</td>
+<td>Paste files copied in File Explorer</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Help, and after a conversion what happened to that file</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The Advanced section</strong>, shown with View &gt; Advanced
+Options (Ctrl+Alt+V), sits above the Convert button:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bit rate (size and quality)</td>
+<td>Alt+Z</td>
+</tr>
+<tr>
+<td>Sample rate</td>
+<td>Alt+M</td>
+</tr>
+<tr>
+<td>Channels</td>
+<td>Alt+N</td>
+</tr>
+<tr>
+<td>Bit depth</td>
+<td>Tab</td>
+</tr>
+<tr>
+<td>If a file already exists</td>
+<td>Alt+X</td>
+</tr>
+<tr>
+<td>Broadcast polish</td>
+<td>Tab</td>
+</tr>
+<tr>
+<td>Look in subfolders too</td>
+<td>Tab, then Space</td>
+</tr>
+</tbody>
+</table>
+<h2 id="converting-and-checking">Converting and checking</h2>
+<h3 id="custom-effects-ctrle">Custom Effects (Ctrl+E)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove low rumble</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Remove electrical hum</td>
+<td>Alt+H</td>
+</tr>
+<tr>
+<td>Reduce background noise</td>
+<td>Alt+N</td>
+</tr>
+<tr>
+<td>Remove long silences</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>De-ess (soften harsh s sounds)</td>
+<td>Alt+E</td>
+</tr>
+<tr>
+<td>Voice clarity</td>
+<td>Alt+V</td>
+</tr>
+<tr>
+<td>Bass boost</td>
+<td>Alt+B</td>
+</tr>
+<tr>
+<td>Treble boost</td>
+<td>Alt+T</td>
+</tr>
+<tr>
+<td>Dialogue boost (films and TV)</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Compress dynamics</td>
+<td>Alt+C</td>
+</tr>
+<tr>
+<td>Speech leveling</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Night mode leveler</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Peak limiter</td>
+<td>Alt+M</td>
+</tr>
+<tr>
+<td>Loudness target</td>
+<td>Alt+L</td>
+</tr>
+<tr>
+<td>Gain in decibels</td>
+<td>Alt+G</td>
+</tr>
+<tr>
+<td>Playback speed</td>
+<td>Alt+A</td>
+</tr>
+<tr>
+<td>Fade in, seconds</td>
+<td>Alt+I</td>
+</tr>
+<tr>
+<td>Fade out, seconds</td>
+<td>Alt+F</td>
+</tr>
+<tr>
+<td>Keep from, seconds into each file</td>
+<td>Alt+K</td>
+</tr>
+<tr>
+<td>Keep until, seconds</td>
+<td>Alt+U</td>
+</tr>
+</tbody>
+</table>
+<p>Space checks or clears a check box. Enter is OK; Escape is
+Cancel.</p>
+<h3
+id="conversion-report-ctrlr-and-keyboard-shortcuts-ctrlaltk">Conversion
+Report (Ctrl+R) and Keyboard Shortcuts (Ctrl+Alt+K)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Details</td>
+<td>Alt+D (focus starts here)</td>
+</tr>
+<tr>
+<td>Copy All</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="compare-converted-picture-ctrlaltp">Compare Converted Picture
+(Ctrl+Alt+P)</h3>
+<p>First a box asks for the time to check, in seconds from the start of
+the trimmed output. Type it and press Enter. While the sample is made,
+Ctrl+Enter stops it. Then the <strong>Compare pictures</strong> window
+opens:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selected picture: Source or Converted</td>
+<td>Focus starts here; Up and Down arrows switch</td>
+</tr>
+<tr>
+<td>Measured source and encoded sample properties</td>
+<td>Tab</td>
+</tr>
+<tr>
+<td>Save selected picture as PNG…</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>Save safe copy of selected frame…</td>
+<td>Alt+F</td>
+</tr>
+<tr>
+<td>OK (close)</td>
+<td>Enter or Escape</td>
+</tr>
+</tbody>
+</table>
+<p>The picture itself is not a Tab stop.</p>
+<p><strong>Save safe copy of selected frame</strong> first asks for
+black rectangles, one a line (Tab to OK, or Escape to cancel), then
+opens <strong>Review safe picture copy</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short alternative text</td>
+<td>Focus starts here</td>
+</tr>
+<tr>
+<td>Extended description</td>
+<td>Tab</td>
+</tr>
+<tr>
+<td>Review or suggest alt text…</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>Revise this copy with AI…</td>
+<td>Alt+V</td>
+</tr>
+<tr>
+<td>Embed this reviewed text in this PNG copy</td>
+<td>Alt+E</td>
+</tr>
+<tr>
+<td>Choose new file… (OK)</td>
+<td>Tab to it, then Space</td>
+</tr>
+<tr>
+<td>Cancel</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-text-review-or-suggest-alt-text">Alternative text
+(Review or suggest alt text)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose of the picture</td>
+<td>Alt+P (focus starts here)</td>
+</tr>
+<tr>
+<td>Nearby context or intended use</td>
+<td>Alt+C</td>
+</tr>
+<tr>
+<td>Description length</td>
+<td>Alt+L</td>
+</tr>
+<tr>
+<td>Suggest alt text…</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>AI draft for review</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Reviewed text</td>
+<td>Alt+R; Ctrl+A, then Ctrl+C, copies it</td>
+</tr>
+<tr>
+<td>Save reviewed text as…</td>
+<td>Alt+A</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="revise-this-copy-with-ai">Revise this copy with AI</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I confirm this is a non-sensitive picture</td>
+<td>Alt+N</td>
+</tr>
+<tr>
+<td>Requested change</td>
+<td>Alt+C</td>
+</tr>
+<tr>
+<td>Review request…</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Compare versions</td>
+<td>Tab; Up and Down arrows switch</td>
+</tr>
+<tr>
+<td>Save candidate as a new PNG…</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="download-a-playlist-or-channel-from-convert-from-url">Download a
+Playlist or Channel (from Convert from URL)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What to download</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Section</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>How many</td>
+<td>Alt+M</td>
+</tr>
+<tr>
+<td>Published</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Skip videos already downloaded from here</td>
+<td>Alt+K</td>
+</tr>
+</tbody>
+</table>
+<p>Only the controls that apply to the link you pasted are shown.</p>
+<h3 id="preferences-ctrl">Preferences (Ctrl+,)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find a setting</td>
+<td>Focus starts here; Ctrl+F comes back to it</td>
+</tr>
+<tr>
+<td>Open the output folder when a conversion finishes</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Show Advanced Options in the main window</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>App Sounds Play On…</td>
+<td>Tab</td>
+</tr>
+<tr>
+<td>OK</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Cancel</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<p>Type a few letters of any setting’s name in <strong>Find a
+setting</strong>. Down moves into the matches, and Enter goes to the
+setting without changing it. Escape clears the search first, then closes
+the window.</p>
+<h2 id="auphonic">Auphonic</h2>
+<h3 id="process-with-auphonic-ctrlshifta">Process with Auphonic
+(Ctrl+Shift+A)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files to send, in queue order</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>How to send them</td>
+<td>Alt+H</td>
+</tr>
+<tr>
+<td>Production title</td>
+<td>Alt+T</td>
+</tr>
+<tr>
+<td>Auphonic API token</td>
+<td>Alt+K</td>
+</tr>
+<tr>
+<td>Remember the token on this computer</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Check Account and Load Presets</td>
+<td>Alt+A</td>
+</tr>
+<tr>
+<td>Preset</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td>Alt+G</td>
+</tr>
+<tr>
+<td>Reduce background noise</td>
+<td>Alt+N</td>
+</tr>
+<tr>
+<td>Output format</td>
+<td>Alt+F</td>
+</tr>
+<tr>
+<td>Tags, Cover and Chapter Marks…</td>
+<td>Alt+M</td>
+</tr>
+<tr>
+<td>More Options…</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Cancel</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="send-to-auphonic-the-confirmation">Send to Auphonic? (the
+confirmation)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What will happen</td>
+<td>Alt+W</td>
+</tr>
+<tr>
+<td>Upload and Process</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Cancel (sends nothing)</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tags-cover-and-chapter-marks">Tags, Cover and Chapter Marks</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Artist</td>
+<td>Alt+A</td>
+</tr>
+<tr>
+<td>Album</td>
+<td>Alt+L</td>
+</tr>
+<tr>
+<td>Cover image</td>
+<td>Alt+V</td>
+</tr>
+<tr>
+<td>Choose Cover Image…</td>
+<td>Alt+C</td>
+</tr>
+<tr>
+<td>Remove Cover</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Send these chapter marks instead of the file’s own</td>
+<td>Alt+M</td>
+</tr>
+<tr>
+<td>Chapter marks, one a line</td>
+<td>Alt+H</td>
+</tr>
+</tbody>
+</table>
+<h3 id="more-auphonic-options">More Auphonic Options</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Even out the levels</td>
+<td>Alt+E</td>
+</tr>
+<tr>
+<td>Filter the sound</td>
+<td>Alt+F</td>
+</tr>
+<tr>
+<td>Loudness target</td>
+<td>Alt+L</td>
+</tr>
+<tr>
+<td>Peak limit</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Noise reduction</td>
+<td>Alt+N</td>
+</tr>
+<tr>
+<td>Noise reduction method</td>
+<td>Alt+M</td>
+</tr>
+<tr>
+<td>Reverb reduction</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Breath reduction</td>
+<td>Alt+B</td>
+</tr>
+<tr>
+<td>Also save as</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>Make captions and a transcript</td>
+<td>Alt+T</td>
+</tr>
+<tr>
+<td>Transcript language</td>
+<td>Alt+G</td>
+</tr>
+<tr>
+<td>Generate chapters and show notes</td>
+<td>Alt+C</td>
+</tr>
+</tbody>
+</table>
+<h3 id="auphonic-work-waiting-ctrlalta">Auphonic Work Waiting
+(Ctrl+Alt+A)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Productions not fetched yet</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Dismiss</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Resume All</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="auphonic-production-history-ctrlalth">Auphonic Production
+History (Ctrl+Alt+H)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Productions, newest first</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Download Again</td>
+<td>Enter in the list, or the button</td>
+</tr>
+<tr>
+<td>Remove from List</td>
+<td>Alt+M, or Delete in the list</td>
+</tr>
+<tr>
+<td>Details</td>
+<td>Alt+E</td>
+</tr>
+<tr>
+<td>Refresh from Auphonic</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Open Folder</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="auphonic-account-ctrlaltshifta">Auphonic Account
+(Ctrl+Alt+Shift+A)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account details</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Check Account</td>
+<td>Alt+C</td>
+</tr>
+<tr>
+<td>API token to sign in with</td>
+<td>Alt+K</td>
+</tr>
+<tr>
+<td>Sign In</td>
+<td>Alt+S</td>
+</tr>
+<tr>
+<td>Sign Out</td>
+<td>Alt+O</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h2 id="documents-with-scribe-for-documents">Documents, with Scribe for
+Documents</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversions on This Computer list</td>
+<td>Enter</td>
+<td>Open Result</td>
+</tr>
+<tr>
+<td>Conversions on This Computer list</td>
+<td>Delete</td>
+<td>Remove from List</td>
+</tr>
+<tr>
+<td>Conversions on This Computer and Documents in My Scribe Account
+lists</td>
+<td>Applications key or Shift+F10</td>
+<td>Every command for the row</td>
+</tr>
+<tr>
+<td>Conversions on This Computer</td>
+<td>Escape</td>
+<td>Closes it, back to where you were</td>
+</tr>
+<tr>
+<td>Documents in My Scribe Account list</td>
+<td>Enter</td>
+<td>Download Formats</td>
+</tr>
+<tr>
+<td>Convert dialog, What will be sent</td>
+<td>Enter</td>
+<td>Send and Convert</td>
+</tr>
+<tr>
+<td>Convert dialog, while a voice sample plays</td>
+<td>Escape</td>
+<td>Stops the sample</td>
+</tr>
+<tr>
+<td>Any Scribe window</td>
+<td>F1</td>
+<td>What the window is for, then the control you are on</td>
+</tr>
+</tbody>
+</table>
+<h2 id="help-windows">Help windows</h2>
+<h3 id="activity-shiftf9">Activity (Shift+F9)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What happened</td>
+<td>Alt+W</td>
+</tr>
+<tr>
+<td>Details</td>
+<td>Alt+D</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>Alt+R</td>
+</tr>
+<tr>
+<td>Undo</td>
+<td>Alt+U</td>
+</tr>
+<tr>
+<td>Open</td>
+<td>Alt+P</td>
+</tr>
+<tr>
+<td>Open Folder</td>
+<td>Alt+F</td>
+</tr>
+<tr>
+<td>Copy Details</td>
+<td>Alt+C</td>
+</tr>
+<tr>
+<td>Clear List</td>
+<td>Alt+L</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<p>Retry, Undo, Open and Open Folder are available only when they can do
+something for the result you have selected.</p>
+<h3 id="find-a-setting-or-command-ctrlaltshifts">Find a Setting or
+Command (Ctrl+Alt+Shift+S)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find a setting or command</td>
+<td>Alt+F (focus starts here)</td>
+</tr>
+<tr>
+<td>Matches</td>
+<td>Alt+M, or Down from the search box</td>
+</tr>
+<tr>
+<td>Run the highlighted row</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Close without doing anything</td>
+<td>Escape</td>
+</tr>
+</tbody>
+</table>
+<h2 id="windows-shared-with-quill">Windows shared with QUILL</h2>
+<p>The <strong>Tag Editor</strong> (Ctrl+T) and the <strong>Chapter
+Workbench</strong> (Ctrl+H) are the same windows QUILL’s Audio Studio
+uses. In the Tag Editor, Ctrl+Tab and Ctrl+Shift+Tab move between its
+five pages and Tab moves between the fields. F1 in either window says
+what each control does. The <strong>Ask</strong> window and the task
+window that <strong>Make This Right for My Player</strong> opens are the
+QUILL family’s own AI windows; F1 there says how they work.</p>
+</main>
+</body>
+</html>

@@ -7,10 +7,12 @@ in -- with presets, named effect recipes you can preview before you convert,
 chapters carried through every conversion (kept, written by you in a text file
 beside the source, found at pauses or every few minutes, and saved inside the
 file or in a `.cue` beside it), a Chapter Workbench, Join into One File, and
-Split by Chapters. Everything runs on your own computer through the bundled
-FFmpeg; nothing is uploaded.
+Split by Chapters, and a look at one converted video frame before you
+convert. Converting runs on your own computer through the bundled FFmpeg;
+nothing is uploaded unless you ask for one of the optional online features
+(Auphonic, Scribe for Documents, the AI menu, WordPress or a download link).
 
-Version 1.0.0, released 2026-09-27. See `docs/userguide.md`,
+Version 1.0.0. See `docs/userguide.md`, `docs/keyboard-reference.md`,
 `docs/release-notes-1.0.md` and `docs/CHANGELOG.md`.
 
 ## Downloads
@@ -19,8 +21,9 @@ Version 1.0.0, released 2026-09-27. See `docs/userguide.md`,
   Installs the shared QuillVille runtime if it is absent, then the app, and
   offers (checked by default) a "Convert with Quill Converter" entry on the
   File Explorer right-click menu for audio and video files.
-- `Quill-Converter-Portable-1.0.0.zip` -- unpack anywhere; settings stay in its
-  own `data` folder next to the app.
+- `Quill-Converter-Portable-1.0.0.zip` -- unpack anywhere; it unpacks into one
+  `QuillConverter` folder, and settings stay in its own `data` folder next to
+  the app.
 
 ### What is bundled
 
@@ -29,7 +32,7 @@ Neither download fetches anything on first use. Both contain:
 - FFmpeg and ffprobe (pinned, SHA-256-verified) -- converting, and reading
   what is in a file.
 - libmpv (the mpv playback engine) -- the Chapter Workbench's player.
-- yt-dlp -- Convert from URL.
+- yt-dlp, and deno, its JavaScript runtime for YouTube -- Convert from URL.
 - mutagen -- carrying cover art and chapters into converted copies.
 - The OptiLab Core adapter -- broadcast polish in Advanced Options, when the
   build machine has a C++ toolchain.
@@ -46,6 +49,7 @@ package and runs the same wx-free conversion engine QUILL and Audio Studio use:
   Chapter Workbench.
 - `quill/apps/converter_advanced.py` -- the Advanced section shown from
   View > Advanced Options.
+- `quill/apps/converter_picture.py` -- Compare Converted Picture.
 - `quill/ui/converter_dialogs.py` -- Custom Effects and the read-only report
   window.
 - `quill/core/audio/` -- the engine (`convert`, `formats`, `presets`, `dsp`,
@@ -91,7 +95,9 @@ mutagen are inside it, adds the OptiLab Core adapter when it can be built, and
 writes:
 
 - `dist\QuillConverter\` -- the staged portable folder,
-- `dist\Quill-Converter-Portable-1.0.0.zip`,
+- `dist\Quill-Converter-Portable-1.0.0.zip` -- made with Windows' own
+  `tar.exe`, so it unpacks into one `QuillConverter` folder with forward-slash
+  paths under any unzipping program,
 - `dist\Quill-Converter-Setup-Shared-1.0.0.exe` -- compiled with **Inno Setup
   7** (`ISCC.exe`) from `installer\quill-converter.iss`.
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quill Converter: convert audio and video files</title>
-  <meta name="description" content="Quill Converter 1.0.0 is a free audio and video converter for Windows that works with your screen reader. Add your files, pick a format, hear a preview, and convert.">
+  <meta name="description" content="Quill Converter is a free audio and video converter for Windows that works with your screen reader. Add your files, pick a format, hear a preview, and convert. Version 1.0 is coming soon.">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -17,19 +17,10 @@
       </a>
       <nav class="site" aria-label="Primary">
         <ul>
-          <li class="nav-has-sub">
-            <details class="nav-dropdown">
-              <summary>Download Quill Converter</summary>
-              <ul>
-                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-converter-v1.0.0/Quill-Converter-Setup-Shared-1.0.0.exe">Quill Converter 1.0.0 installer for Windows</a></li>
-                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-converter-v1.0.0/Quill-Converter-Portable-1.0.0.zip">Quill Converter 1.0.0 portable ZIP for Windows</a></li>
-                <li><a href="https://github.com/Community-Access/quill/releases/tag/quill-converter-v1.0.0">Quill Converter 1.0.0 release page on GitHub</a></li>
-              </ul>
-            </details>
-          </li>
           <li><a href="/index.html">QUILL home</a></li>
           <li><a href="/docs/converter-announcement.html">Announcement</a></li>
           <li><a href="/docs/converter-userguide.html">User guide</a></li>
+          <li><a href="/docs/converter-keyboard-reference.html">Keyboard reference</a></li>
           <li><a href="/docs/converter-release-notes.html">Release notes</a></li>
           <li><a href="/docs/converter-changelog.html">Changelog</a></li>
           <li><a href="/faq.html">FAQ</a></li>
@@ -50,28 +41,33 @@
           your screen reader from the moment it opens.
         </p>
         <div class="cta">
-          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-converter-v1.0.0/Quill-Converter-Setup-Shared-1.0.0.exe">Download the Quill Converter 1.0.0 installer (recommended)</a>
-          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-converter-v1.0.0/Quill-Converter-Portable-1.0.0.zip">Download the Quill Converter 1.0.0 portable ZIP</a>
-          <a class="btn secondary" href="/docs/converter-announcement.html">Read the announcement</a>
+          <a class="btn" href="/docs/converter-announcement.html">Read the announcement</a>
           <a class="btn secondary" href="/docs/converter-userguide.html">Read the user guide</a>
           <a class="btn secondary" href="/docs/converter-release-notes.html">Read the release notes</a>
         </div>
-        <p class="req-note">Version 1.0.0, released September 28, 2026. You need Windows 10 or later, 64-bit. Most people should pick the installer. It adds Quill Converter to your Start menu, and it can add "Convert with Quill Converter" to the menu you get when you right-click a file in File Explorer. The portable ZIP is for running from a folder or a USB stick; it keeps its settings next to QuillConverter.exe. Both downloads already include everything the app needs, so nothing else downloads later. To get a newer version, use Help &gt; Check for Updates (Ctrl+Alt+U).</p>
       </div>
     </div>
+
+    <section class="band callout" aria-labelledby="when-h">
+      <div class="wrap">
+        <h2 id="when-h">Coming soon: Quill Converter 1.0</h2>
+        <p>Quill Converter 1.0 is in its final round of testing. When it is released, the installer and the portable ZIP will be offered right here, and announced on the <a href="/index.html">QUILL home page</a>. Until then, everything about it is below: read the user guide now, and you will know your way around before you install it.</p>
+        <p>It will run on Windows 10 or later, 64-bit. The installer adds Quill Converter to your Start menu, and it can add "Convert with Quill Converter" to the menu you get when you right-click a file in File Explorer. The portable ZIP runs from any folder or a USB stick, unpacks into one folder, and keeps its settings in its own data folder. Both include everything Quill Converter needs, so nothing else downloads later.</p>
+      </div>
+    </section>
 
     <section class="band" aria-labelledby="start-h">
       <div class="wrap">
         <h2 id="start-h">Your first conversion, step by step</h2>
         <p>When Quill Converter opens, you are in the list of files to convert. From there:</p>
         <ol>
-          <li>Press Alt+A to add files, or Alt+O to add a whole folder. You can also copy files in File Explorer and paste them into the list with Ctrl+V.</li>
-          <li>Press Alt+T to go to Convert to, and arrow through the formats. Each one tells you what it is good for, like "MP3 audio, plays everywhere".</li>
-          <li>If you want the sound cleaned up, press Alt+E for Effects and pick one, such as "Clean up speech". If not, skip this step.</li>
-          <li>Press Alt+Y to hear fifteen seconds of how the new file will sound. Press it again to stop.</li>
-          <li>Press Ctrl+Enter to convert.</li>
+          <li>Press <kbd>Alt+A</kbd> to add files, or <kbd>Alt+O</kbd> to add a whole folder. You can also copy files in File Explorer and paste them into the list with <kbd>Ctrl+V</kbd>.</li>
+          <li>Press <kbd>Alt+T</kbd> to go to Convert to, and arrow through the formats. Each one tells you what it is good for, like "MP3 audio, plays everywhere".</li>
+          <li>If you want the sound cleaned up, press <kbd>Alt+E</kbd> for Effects and pick one, such as "Clean up speech". If not, skip this step.</li>
+          <li>Press <kbd>Alt+Y</kbd> to hear fifteen seconds of how the new file will sound. Press it again to stop.</li>
+          <li>Press <kbd>Ctrl+Enter</kbd> to convert.</li>
         </ol>
-        <p>You hear how far along it is at 25, 50 and 75 percent, and it tells you when it is done. Your new files go into a folder called Converted, next to the first file in your list. Your original files are never changed. If something goes wrong, press Ctrl+R and the Conversion Report tells you why, in plain words.</p>
+        <p>You hear how far along it is at 25, 50 and 75 percent, and it tells you where the new files went when it is done. They go into a folder called Converted, next to the first file in your list. Your original files are never changed. If something goes wrong, press <kbd>Ctrl+R</kbd> and the Conversion Report tells you why, in plain words.</p>
       </div>
     </section>
 
@@ -81,36 +77,47 @@
         <ul class="intro">
           <li><strong>Open almost anything.</strong> It reads more than 80 kinds of files and writes 34, including MP3, M4A, M4B audiobooks, FLAC, WAV and Opus, plus nine video formats such as MP4 and MKV. It only offers the formats it can really make.</li>
           <li><strong>Get the sound out of a video.</strong> Pick a sound format and you get just the audio. Or make a new, smaller video for your phone. If a video has a described-audio track, it comes along.</li>
-          <li><strong>Save audio from a web link.</strong> Press Alt+L, paste a YouTube link, and choose one video, a whole playlist, or a channel's newest videos. The files come in order, ready to listen to.</li>
-          <li><strong>Fix the sound while you convert.</strong> The effects are named for the problem they fix: clean up speech, make a podcast, remove hum or background noise, cut long silences, or make film dialogue easier to hear. Press Ctrl+E for Custom Effects if you want to choose each setting yourself.</li>
-          <li><strong>Keep your chapters.</strong> If a book has chapters, they come along. You can also write your own in a plain text file, with lines like "0:00 Welcome". The Chapter Workbench (Ctrl+H) lets you listen to a book and set chapters where you hear them.</li>
-          <li><strong>Join files or split them.</strong> Ctrl+J joins a folder of chapter files into one audiobook. Ctrl+Shift+S splits a book back into its chapters, or cuts a long recording into pieces.</li>
-          <li><strong>Fix the title and cover.</strong> Ctrl+T opens the Tag Editor, where you can change the title, artist and cover art of MP3, M4A, M4B and MP4 files.</li>
-          <li><strong>Find any command by name.</strong> Press Ctrl+Alt+Shift+S, type part of what you want, such as "tags", and press Enter. Ctrl+W tucks Quill Converter into the tray while a long job runs, and File &gt; Show and Hide Key lets you choose one key to bring it back from any program.</li>
-          <li><strong>Ask a person for help.</strong> Help &gt; Get Help from Support (Ctrl+Alt+F2) starts an email to our support team in your own mail program, with the details they need already filled in.</li>
+          <li><strong>See one moment first.</strong> <kbd>Ctrl+Alt+P</kbd> shows a converted frame of a video beside the original, so you can check the picture before converting the whole film. Save a safe copy with private details covered, and say what the picture is for before you describe it.</li>
+          <li><strong>Save audio from a web link.</strong> Press <kbd>Alt+L</kbd>, paste a YouTube link, and choose one video, a whole playlist, or a channel's newest videos. The files come in order, ready to listen to.</li>
+          <li><strong>Fix the sound while you convert.</strong> The effects are named for the problem they fix: clean up speech, make a podcast, remove hum or background noise, cut long silences, or make film dialogue easier to hear. Press <kbd>Ctrl+E</kbd> for Custom Effects if you want to choose each setting yourself.</li>
+          <li><strong>Keep your chapters.</strong> If a book has chapters, they come along. You can also write your own in a plain text file, with lines like "0:00 Welcome". The Chapter Workbench (<kbd>Ctrl+H</kbd>) lets you listen to a book and set chapters where you hear them.</li>
+          <li><strong>Join files or split them.</strong> <kbd>Ctrl+J</kbd> joins a folder of chapter files into one audiobook. <kbd>Ctrl+Shift+S</kbd> splits a book back into its chapters, or cuts a long recording into pieces.</li>
+          <li><strong>Fix the title and cover.</strong> <kbd>Ctrl+T</kbd> opens the Tag Editor, where you can change the title, artist and cover art of MP3, M4A, M4B and MP4 files.</li>
+          <li><strong>Find any command by name.</strong> Press <kbd>Ctrl+Alt+Shift+S</kbd>, type part of what you want, such as "tags", and press Enter. <kbd>Ctrl+W</kbd> tucks Quill Converter into the tray while a long job runs, and File &gt; Show and Hide Key lets you choose one key to bring it back from any program.</li>
+          <li><strong>Ask a person for help.</strong> Help &gt; Get Help from Support (<kbd>Ctrl+Alt+F2</kbd>) starts an email to our support team in your own mail program, with the details they need already filled in.</li>
         </ul>
+        <p>Optional online help is there when you ask for it, and only then: post-production through your own Auphonic account, documents converted by Scribe for Documents, an AI of your choosing that knows your files' details but never hears them, and uploads to your own WordPress site. Each says what will be sent, and where, before anything goes. Safe Mode turns them all off.</p>
       </div>
     </section>
 
     <section class="band" aria-labelledby="docs-h">
       <div class="wrap">
         <h2 id="docs-h">Documentation</h2>
+        <p>Every document is a web page to read online, with headings to move by. Most are also an EPUB, to read in a book reader, on a braille display or on your phone.</p>
         <div class="cards">
+          <div class="card">
+            <h3><a href="/docs/converter-userguide.html">User guide</a></h3>
+            <p>Start here. How to install it, your first conversion, and every format, effect and window, explained one step at a time.</p>
+            <p><a href="/docs/converter-userguide.epub">Download the user guide as an EPUB (47 KB)</a></p>
+          </div>
           <div class="card">
             <h3><a href="/docs/converter-announcement.html">Announcement</a></h3>
             <p>A short note on what Quill Converter 1.0 is and who it is for.</p>
+            <p><a href="/docs/converter-announcement.epub">Download the announcement as an EPUB (9 KB)</a></p>
           </div>
           <div class="card">
-            <h3><a href="/docs/converter-userguide.html">User guide</a></h3>
-            <p>Start here. How to install it, your first conversion, and every format, effect and key, explained one step at a time.</p>
+            <h3><a href="/docs/converter-keyboard-reference.html">Keyboard reference</a></h3>
+            <p>Every key in one place, by menu and by window, with every access key.</p>
+            <p><a href="/docs/converter-keyboard-reference.epub">Download the keyboard reference as an EPUB (13 KB)</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/converter-release-notes.html">Release notes</a></h3>
-            <p>What is in version 1.0.0, and anything we know does not work yet.</p>
+            <p>The tour of version 1.0, and anything we know does not work yet.</p>
+            <p><a href="/docs/converter-release-notes.epub">Download the release notes as an EPUB (17 KB)</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/converter-changelog.html">Changelog</a></h3>
-            <p>The full list of changes in 1.0.0.</p>
+            <p>The full list of changes in 1.0.</p>
           </div>
           <div class="card">
             <h3><a href="/docs/converter-prd.html">Product requirements</a></h3>
@@ -132,14 +139,15 @@
         <ul>
           <li><a href="/docs/converter-announcement.html">Announcement</a></li>
           <li><a href="/docs/converter-userguide.html">User guide</a></li>
+          <li><a href="/docs/converter-keyboard-reference.html">Keyboard reference</a></li>
           <li><a href="/docs/converter-release-notes.html">Release notes</a></li>
           <li><a href="/docs/converter-changelog.html">Changelog</a></li>
+          <li><a href="/docs/converter-prd.html">Product requirements</a></li>
         </ul>
       </nav>
       <nav aria-label="Project">
         <h2>Project</h2>
         <ul>
-          <li><a href="https://github.com/Community-Access/quill/releases/tag/quill-converter-v1.0.0">Quill Converter 1.0.0 release</a></li>
           <li><a href="mailto:support@community-access.org">Email QUILL support</a></li>
         </ul>
       </nav>
