@@ -161,6 +161,7 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
         "---",
         "Ask About This &Page...\tCtrl+F5",
         "Compare OCR &Results with AI...",
+        "Picture &Maker...\tCtrl+Alt+Shift+J",
         "---",
         "&Which AI Am I Using\tCtrl+8",
         "&Choose Your AI...\tCtrl+4",
@@ -205,11 +206,12 @@ def test_scans_own_ai_rows_are_commands_and_follow_the_page(window, tmp_path):
     assert window.commands["ask_page"].GetItemLabel() == "Ask About This &Page...\tCtrl+F5"
     # Ask About This Page has a chord, so its row stays enabled and the
     # command says why it cannot run; a disabled row would swallow Ctrl+F5.
-    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+    # Picture Maker needs no page: it starts from words, and only waits while busy.
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False, "picture_maker": True}
     with_page(window, tmp_path)
-    assert window.ai_states() == {"ask_page": True, "compare_ai": True}
+    assert window.ai_states() == {"ask_page": True, "compare_ai": True, "picture_maker": True}
     window.busy = True
-    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False, "picture_maker": False}
 
 
 def test_view_follows_edit_as_in_every_other_editor(window):

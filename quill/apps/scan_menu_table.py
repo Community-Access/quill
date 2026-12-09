@@ -197,6 +197,13 @@ class ScanMenus:
                     ("feeder", "Scan from &feeder...", self.choose_feeder),
                     row("camera", "Capture from ca&mera...\tCtrl+Shift+C"),
                     row("selfie", "Take a selfie with Face &in View..."),
+                    Sub(
+                        "From your p&hone",
+                        [
+                            row("receive_phone", "Receive over &Wi-Fi..."),
+                            row("phone_folder", "&Phone folder..."),
+                        ],
+                    ),
                     row("preset_run", "Scan with saved &preset..."),
                     ("cancel", "S&top\tEsc", self.cancel),
                     None,
@@ -355,8 +362,6 @@ class ScanMenus:
                 [
                     row("import_images", "&Add pictures or PDFs from this computer..."),
                     row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
-                    row("phone_folder", "P&hone folder..."),
-                    row("receive_phone", "Receive from phone over Wi-&Fi..."),
                     row("batch_report", "&Batch report..."),
                     row("ocr_chosen", "&Read selected pages..."),
                     row("ocr_all", "Read all &waiting pages"),

@@ -49,9 +49,55 @@ def test_gemini_request_shape():
     endpoint, headers, body = build_request(
         ImageRequest("gemini", "g-key", "A cover", size="portrait")
     )
-    assert endpoint.endswith("/v1beta/models/imagen-4.0-generate-001:predict")
+    assert endpoint == (
+        "https://generativelanguage.googleapis.com"
+        "/v1beta/models/gemini-2.5-flash-image:generateContent"
+    )
     assert headers["x-goog-api-key"] == "g-key"
-    assert json.loads(body)["parameters"]["aspectRatio"] == "9:16"
+    assert json.loads(body) == {
+        "contents": [{"parts": [{"text": "A cover"}]}],
+        "generationConfig": {
+            "responseModalities": ["IMAGE"],
+            "imageConfig": {"aspectRatio": "9:16"},
+        },
+    }
+
+
+def test_gemini_reply_with_an_inline_image_part():
+    encoded = base64.b64encode(PNG).decode()
+    reply = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {"text": "Here is your circle."},
+                        {"inlineData": {"mimeType": "image/png", "data": encoded}},
+                    ]
+                },
+                "finishReason": "STOP",
+            }
+        ]
+    }
+    assert parse_image("gemini", reply) == PNG
+    snake = {"candidates": [{"content": {"parts": [{"inline_data": {"data": encoded}}]}}]}
+    assert parse_image("gemini", snake) == PNG
+
+
+def test_gemini_reply_without_an_image_part_says_why():
+    reply = {
+        "candidates": [
+            {
+                "content": {"parts": [{"text": "I can't draw that."}]},
+                "finishReason": "IMAGE_SAFETY",
+            }
+        ]
+    }
+    with pytest.raises(ImageGenerationError, match="without a picture") as raised:
+        parse_image("gemini", reply)
+    assert "I can't draw that." in str(raised.value)
+    assert "IMAGE_SAFETY" in str(raised.value)
+    with pytest.raises(ImageGenerationError, match="may have refused"):
+        parse_image("gemini", {"candidates": []})
 
 
 def test_refuses_without_key_or_over_plain_http():
@@ -64,7 +110,6 @@ def test_refuses_without_key_or_over_plain_http():
 def test_answers_are_parsed_and_refusals_explained():
     encoded = base64.b64encode(PNG).decode()
     assert parse_image("openai", {"data": [{"b64_json": encoded}]}) == PNG
-    assert parse_image("gemini", {"predictions": [{"bytesBase64Encoded": encoded}]}) == PNG
     with pytest.raises(ImageGenerationError, match="without a picture"):
         parse_image("openai", {"data": []})
 

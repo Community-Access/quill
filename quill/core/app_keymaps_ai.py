@@ -124,6 +124,8 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Ask About This Page: a question about a picture, so the family's
         # Describe key (rule 2). F5 and Shift+F5 scan; Ctrl+F5 was free here.
         "scan.ask_about_this_page": "Ctrl+F5",
+        # Picture Maker: Studio's Make a picture with AI chord (rule 2), free here.
+        "scan.picture_maker": "Ctrl+Alt+Shift+J",
     },
 }
 

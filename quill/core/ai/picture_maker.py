@@ -25,6 +25,7 @@ from typing import Any
 from quill.core.ai.image_generation import (
     DEFAULT_HOSTS,
     DEFAULT_MODELS,
+    ImageGenerationError,
     ImageProvider,
     ImageRequest,
     conversation_prompt,
@@ -96,10 +97,12 @@ class PictureConnection:
 
         OpenAI's gpt-image-1 could; it was retired, and the default that
         replaced it, gpt-image-2, refuses ("Transparent background is not
-        supported for this model", live run 2026-12-08). Imagen never could
-        (wordpress.md 6.9). Until a model that can is chosen -- and named in the
-        consent question, which names :attr:`model` -- a transparent request
-        asks for a plain background in words instead, as it does for Imagen.
+        supported for this model", live run 2026-12-08). Gemini never could:
+        not Imagen (wordpress.md 6.9), and not the Gemini image models that
+        replaced it, whose request has no background setting. Until a model
+        that can is chosen -- and named in the consent question, which names
+        :attr:`model` -- a transparent request asks for a plain background in
+        words instead, as it does for Gemini.
         """
         return False
 
@@ -307,3 +310,109 @@ def parse_suggestion(answer: str) -> PictureSuggestion | None:
         background = "solid"
         colour = background_words.split("solid", 1)[1].strip(" ,.:-") or "white"
     return PictureSuggestion(description, shape, background, colour, fields.get("why", ""))
+
+
+def check_question(asked: str) -> str:
+    """The question Check with AI asks about one version of a picture.
+
+    Describe first, verdict last: asked "did the mustache go?" before looking,
+    all three companies' default models found a mustache that was not there
+    (live run, 2026-12-08); describing first fixed Gemini's answer.
+    """
+    asked = " ".join(asked.split())
+    if not asked:
+        return (
+            "What is in this picture? In two or three plain sentences, say what it shows: "
+            "the subject, the setting, the colours, and any words in it."
+        )
+    return (
+        f'Someone asked for this picture: "{asked}". Look closely at the picture as it is '
+        "now, and do not assume the request was or was not carried out. First, in two or "
+        "three plain sentences, describe what the picture shows, including each person's "
+        "face and everything the request mentions. Then, on a last line of its own, write "
+        "Verdict: Yes, Verdict: Partly or Verdict: No, for whether the picture now does "
+        "what was asked."
+    )
+
+
+def check_verdict(answer: str) -> tuple[str, str]:
+    """``(verdict, description)`` from a check's answer; verdict is "" when none was given."""
+    lines = [line.strip() for line in answer.strip().splitlines()]
+    for index in range(len(lines) - 1, -1, -1):
+        found = re.match(r"\W*verdict\W*:?\W*(yes|partly|no)\b", lines[index], re.IGNORECASE)
+        if found:
+            rest = " ".join(" ".join(lines[:index] + lines[index + 1 :]).split())
+            return found.group(1).capitalize(), rest
+    return "", " ".join(answer.split())
+
+
+def revise_consent_message(connection: PictureConnection, name: str, change: str) -> str:
+    """The approval question before one change to the picture *name* is sent."""
+    from quill.core.ai.image_generation import EDIT_ENDPOINT
+
+    return (
+        f"Send the picture {name} and this change to {connection.provider_label}?\n"
+        f"Model: {connection.model}\nEndpoint: {EDIT_ENDPOINT}\n\nChange: {change}\n\n"
+        "A billing-enabled API key is required; charges are separate from a chat "
+        "subscription. The new version may change more than you asked, so it is checked "
+        "and kept beside the others."
+    )
+
+
+def clean_png(path: Path) -> bytes:
+    """The picture at *path* as a plain PNG: turned upright, no hidden details kept."""
+    from PIL import Image, ImageOps
+
+    with Image.open(path) as source:
+        if source.width * source.height > 40_000_000:
+            raise ValueError("Choose a picture of up to 40 million pixels.")
+        visible = ImageOps.exif_transpose(source).convert("RGBA")
+    flat = Image.new("RGB", visible.size, "white")
+    flat.paste(visible, mask=visible.getchannel("A"))
+    out = io.BytesIO()
+    flat.save(out, "PNG")
+    return out.getvalue()
+
+
+def revise_picture_file(
+    connection: PictureConnection,
+    path: Path,
+    change: str,
+    folder: Path,
+    *,
+    edit: Callable[..., bytes] | None = None,
+) -> Path:
+    """One change to the picture at *path*, saved beside the others; on a worker.
+
+    Only OpenAI has a picture editor. The original file is never touched; the
+    new version is ``<name> - changed.png`` (numbered when that exists).
+    """
+    from quill.core.ai.image_generation import edit_image
+    from quill.core.demo_recording import unique_path
+
+    if connection.image_provider != "openai":
+        raise ImageGenerationError(
+            "Changing a picture needs your own OpenAI key: OpenAI is the one company with "
+            "a picture editor. Nothing was sent."
+        )
+    send = edit or edit_image
+    data = send("openai", connection.api_key, clean_png(path), change, model=connection.model)
+    folder.mkdir(parents=True, exist_ok=True)
+    target = unique_path(folder / f"{path.stem} - changed.png")
+    save_png(data, target)
+    return target
+
+
+#: Words that end in a full stop without ending the sentence.
+_ABBREVIATIONS = frozenset("mr mrs ms dr st jr sr prof mt no vs etc e.g i.e approx fig".split())
+
+
+def first_sentence(text: str) -> str:
+    """The first sentence of *text*, not cut short by "Mrs." or "Dr."."""
+    words = " ".join(text.split())
+    for found in re.finditer(r"[.!?](?=\s+[A-Z0-9\"'(])", words):
+        before = words[: found.start()].rsplit(" ", 1)[-1].lower().strip("\"'(")
+        if found.group() == "." and before in _ABBREVIATIONS:
+            continue
+        return words[: found.end()]
+    return words

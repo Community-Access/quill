@@ -28,7 +28,7 @@ Nine menus keep it tidy: **File, Edit, View, Scan, Page, Read, Batch, AI and Hel
 - **Feeders:** capture a stack from a document feeder, one side or both.
 - **Pictures you already have:** paste a picture or screenshot, drop files on the window, or add HEIC, BMP, TIFF, WebP and PDFs from the **Batch** menu, and let Scan read them while you carry on reading.
 - **A camera:** **Capture from camera** (Ctrl+Shift+C) talks you into position and takes the picture by itself when the whole page is in view and still. **Face in View** does the same for a selfie. With headphones, the **guiding tone** lets you line up by ear: one smooth tone comes from the side the page or your face is on, rises and falls with up and down, and grows louder as you come closer, until a chime says hold still.
-- **Your phone:** point **Batch > Phone folder** at your synced camera roll, or use **Receive from phone over Wi-Fi** to send photos from the phone's browser; point the phone's camera at the QR code and there is nothing to type. No app and no account.
+- **Your phone:** point **Scan > From your phone > Phone folder** at your synced camera roll, or use **Scan > From your phone > Receive over Wi-Fi** to send photos from the phone's browser; point the phone's camera at the QR code and there is nothing to type. No app and no account.
 - **Scan notices things:** it turns sideways and upside-down pages, skips blank ones (with undo), says when a page repeats the one before it, and says when the paper is cut off or tilted, and which way to move it.
 - **Tidy up:** move, insert, replace, rescan and remove pages, with undo for every step.
 - **Upside down? Off-center?** Check a page, rotate the working copy and read it again without rescanning. Your corrections stay put.
@@ -61,7 +61,21 @@ Nothing in this group runs by itself. Each command shows what would be sent and 
 
 - **Scribe for Documents** converts a page or saved file to other formats with your Scribe account.
 - The **AI** menu matches the rest of QuillVille: **Ask** (Ctrl+6) about the page's text, **Ask About This Page** (Ctrl+F5) about its picture, **Compare OCR Results with AI**, **Which AI Am I Using** (Ctrl+8), **Choose Your AI** (Ctrl+4) and **Accounts and Usage**.
-- **Try online OCR**, **Suggest alt text** and **Revise this copy with AI** each send one reviewed page picture to your own billing-enabled API key.
+- **Try online OCR** and **Suggest alt text** each send one reviewed page picture to your own billing-enabled API key.
+
+## Make a picture, change it, check it, share it
+
+**AI > Picture Maker** (Ctrl+Alt+Shift+J) makes a picture from your words, with your own OpenAI or Google Gemini key. Not quite right? Type a change and choose **Revise this copy**, as often as you like. Every version is checked by your picture AI, which describes what it sees and then says **Yes**, **Partly** or **No**: did it do what you asked? Start from words, from any picture on your computer, or from a page with **Revise this copy with AI**.
+
+When you have the one you want:
+
+- **Add as a page**, or **Save As**.
+- **Picture tag and alt text:** Short, Medium or Long alternative text from your picture AI, **Try again** until you like it, a width that shrinks to fit phones, and **Copy tag** for your web page.
+- **Descriptions that travel:** **Save As** writes what the AI saw into the file, and **Save with description** writes the alternative text you chose. iPhone Photos shows it and VoiceOver reads it wherever the picture goes, and Windows shows it under Details.
+- **View in browser** shows the picture and its words to anyone who can see the screen.
+- **Make a video with this picture:** add an MP3 greeting or a podcast episode and get a video ready for YouTube.
+
+Each send is approved first, a check is one AI's opinion (check again with another AI when it matters), and the picture you started with is never changed. The same window is in QUILL Studio, QUILLPress and QUILL.
 
 ## Good to know
 

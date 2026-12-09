@@ -268,7 +268,7 @@ A model that reads a page says how sure it is of each line. **Read > Next line t
 
 To describe a page picture, see Write alternative text for a page image.
 
-Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. None of them sends a picture anywhere. The optional AI commands that can send a picture, such as Ask About This Page and Revise this copy with AI, each show you the exact picture and ask first; they are described under Use the AI menu and Revise this copy with AI. Declining leaves the picture on your computer.
+Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. None of them sends a picture anywhere. The optional AI commands that can send a picture, such as Ask About This Page and Revise this copy with AI, each show you the exact picture and ask first; they are described under Use the AI menu and Picture Maker. Declining leaves the picture on your computer.
 
 ## Edit recognized text
 
@@ -317,9 +317,9 @@ This local workflow requires no account. Embedded IPTC accessibility text is ima
 
 ## Use the AI menu
 
-The **AI** menu (Alt+I) sits before Help and has the same shape as in the other QuillVille apps: **Ask**, Scan's own two AI commands, **Which AI Am I Using** and **Choose Your AI**, then the **Accounts and Usage** submenu. Nothing in it runs by itself: scanning, OCR, saving and opening never contact an AI service. QUILL Scan keeps its AI choice in its own settings and signs in as QUILL Scan. In Safe Mode every command in the menu says "AI is off in Safe Mode." and sends nothing.
+The **AI** menu (Alt+I) sits before Help and has the same shape as in the other QuillVille apps: **Ask**, Scan's own three AI commands (Ask About This Page, Compare OCR Results with AI and Picture Maker), **Which AI Am I Using** and **Choose Your AI**, then the **Accounts and Usage** submenu. Nothing in it runs by itself: scanning, OCR, saving and opening never contact an AI service. QUILL Scan keeps its AI choice in its own settings and signs in as QUILL Scan. In Safe Mode every command in the menu says "AI is off in Safe Mode." and sends nothing.
 
-The commands that send something to an AI are unavailable (dimmed) while no AI can receive it: in Safe Mode, when AI is turned off, and when the plan or key you chose has been signed out or removed. That covers **Ask**, **Ask About This Page**, **Compare OCR Results with AI**, **Revise this copy with AI** and **Try online OCR**. **Which AI Am I Using**, **Choose Your AI** and **Accounts and Usage** are always available, because they are how you get an AI; Which AI Am I Using says "No AI is in use. Choose one." when that is the case.
+The commands that send something to an AI are unavailable (dimmed) while no AI can receive it: in Safe Mode, when AI is turned off, and when the plan or key you chose has been signed out or removed. That covers **Ask**, **Ask About This Page**, **Compare OCR Results with AI**, **Picture Maker**, **Revise this copy with AI** and **Try online OCR**. **Which AI Am I Using**, **Choose Your AI** and **Accounts and Usage** are always available, because they are how you get an AI; Which AI Am I Using says "No AI is in use. Choose one." when that is the case.
 
 - **Ask** (Ctrl+6) opens a conversation about the selected page. Each question carries the page number, the OCR model and the page's text as the editor has it, shortened when it is long. It never carries the page picture or a file path, and for a sensitive card side it carries no text at all.
 - **Which AI Am I Using** (Ctrl+8) says which connection is in use. **Choose Your AI** (Ctrl+4) changes it.
@@ -344,20 +344,91 @@ After **Read > Compare reading models on this page**, choose **AI > Compare OCR 
 
 After Yes, the answer is spoken and opens in a window you can read and copy from. It explains where the models disagree and which lines to check against the page. It does not change your text: use **Use This Result** in the comparison dialog for that. A very long comparison is cut to its first 12,000 characters, and the question says so. If the page has no comparison with at least two results, Scan says so and names the command that makes one. Text from sensitive card sides is never sent.
 
-## Revise this copy with AI
+## Picture Maker: make, change and check pictures
 
-This optional command asks an online image service to edit a picture of one ordinary page, such as removing a coffee stain from a recipe card or a stray object from the edge of a photograph. It is off the path of scanning, OCR and saving: nothing is sent unless you start it, review the request and choose Yes. It is not a privacy tool. To hide private details, use the black rectangles in **Safe copy to share**, which are painted on your computer and never guessed at by a model.
+**AI > Picture Maker** (Ctrl+Alt+Shift+J) makes a picture from your words, changes it as often as you like, and has each version checked by an AI that did not make it. You keep the version you want: as a page, as a file, as a web tag with alternative text, or as a video with your own sound. The same window is in QUILL Studio, QUILLPress and QUILL.
 
-1. Select the page in the page list. Press **Shift+F10** and choose **Revise this copy with AI**, or choose it from the **File** menu or the command palette. Scan prepares the visible working page, with its current rotation, as a PNG without metadata, OCR text, filename or descriptions.
-2. In the dialog, check **I confirm this is a non-sensitive picture**. Leave it unchecked and close the dialog for identity documents, financial, medical or legal paperwork, or anything showing another person's private details.
-3. Tab to **Requested change** and type the edit, for example `Remove the coffee stain in the lower right corner. Keep all the text.` Background or object removal works only as far as the service supports it.
-4. Choose **Review request**. The confirmation names the service, model, endpoint, the SHA-256 of the exact PNG and your instructions, and says that a billing-enabled API key is required. Charges are separate from any chat subscription. Choose **No** to stop; Scan says "Revision declined. Nothing was sent." Choose **Yes** to send one request. Scan does not retry.
-5. When the result arrives, focus moves to **Compare versions** and Scan announces that the AI candidate is selected. Use the arrow keys to switch between the page's working copy and **AI candidate**; each choice announces its name and pixel size. The candidate is generated by a model and may change more than you asked, including text. Compare it with the page before relying on it.
-6. Choose **Save candidate as a new PNG** to keep it as a new file, or press **Escape** to discard it. Closing the dialog while a request is running discards the result. Focus returns to the page list and Scan announces that the page is unchanged.
+Nothing is sent until you approve it. Safe Mode and AI turned off refuse every part of it. The picture you start from is never changed: every result is a new file in **Pictures\QUILL Scan Pictures**.
 
-The candidate is never added to the session. Your original scan, working copy, original OCR, edited text and any accessibility descriptions stay exactly as they were. Those descriptions describe the page, not the candidate: write fresh ones for a saved candidate before you share it. Rotation, Safe copy to share and the other exports keep working whether or not you use this command.
+### Make a picture from words
 
-The command is unavailable, and says why, for the sides of a two-sided sensitive card or any page marked sensitive, in Safe Mode, when AI is turned off in QUILL, or when QUILL has no OpenAI own key saved. It uses the provider and key you chose in QUILL's **Choose Your AI**; QUILL Scan stores no key of its own. If the page or its rotation changes while the picture is being prepared, Scan stops and asks you to choose the page again.
+1. Press **Ctrl+Alt+Shift+J**. Focus is in **Describe the picture, or the change you want** (Alt+D).
+2. Type what you want, for example `A warm watercolour holiday card: Santa and Mrs. Claus in a red sleigh over a snowy village at night`. Choose the **Shape** (Alt+H): wide, square or tall.
+3. Choose **Make the picture** (Alt+M). A question names the company, the model and the address it is sent to, and says that a billing-enabled API key is needed. No is the default answer.
+4. After Yes, the picture arrives as **Version 1** in the **Versions** list (Alt+V), and is checked at once (see "Check with AI" below).
+
+Making a picture needs your own **OpenAI** or **Google Gemini** key, chosen in **AI > Choose Your AI** (Ctrl+4).
+
+### Start from a picture you already have
+
+- **Open a picture** (Alt+T) in the Picture Maker adds any picture file on your computer as a new version.
+- **Revise this copy with AI**, on the page's context menu (Shift+F10) or in the File menu, opens the Picture Maker with the selected page as Version 1. It is offered for ordinary pages only, never for a sensitive card side.
+
+Either way, the picture is described straight away: you hear what is in it.
+
+### Change it, and change it again
+
+1. Choose a version in the **Versions** list.
+2. Type the change in the first box, for example `Remove the coffee stain in the lower right corner. Keep all the text.`
+3. Choose **Revise this copy** (Alt+R). A question shows the change and where it is sent. After Yes, the result arrives as a new version and is checked against what you asked.
+4. Not right yet? Choose a version, the newest or an earlier one, and change that. Every version stays in the list.
+
+Changing a picture needs your own **OpenAI** key: OpenAI is the one company with a picture editor. A changed picture may differ in more than you asked, including text, which is why each one is checked.
+
+### Check with AI
+
+Every new version is checked by itself. The check is sent to your picture AI, the one **Ask About This Page** uses, which you approve once per window. The AI first describes what the picture shows, then gives a verdict: **Yes**, **Partly** or **No**, does it now do what you asked? You hear "Version 2 checked: Partly. Both have curly mustaches.", and the answer is added to the version's description, which you can read in **Description of the chosen version**.
+
+**Check with AI** (Alt+C) checks the chosen version again. A check is one AI's opinion, and AIs make mistakes about small details: in our own test, two of three companies' default models saw a mustache that had already gone. When it matters, check again after choosing another AI in **Choose Your AI**, or use **View in browser** so someone who can see the picture can look.
+
+### Keep the version you want
+
+- **Add as a page** (Alt+G) adds it at the end of the page list, where it is read like any other page.
+- **Save As** (Alt+A) saves a copy wherever you like, as JPEG (best for phones) or PNG. When the version has been checked, the copy carries what the AI saw **inside the file**: the first sentence as its alternative text and the whole description beside it, in the same fields Save with description uses (below). The verdict stays out, because it is about your request, not the picture. A version not checked yet is saved plain, and Scan says so.
+- **Picture tag and alt text** (Alt+X) makes the web tag, and the copy with its words inside (below).
+- **View in browser** (Alt+B) opens a simple page on this computer with the picture, its description and its tag, for anyone who can see the screen. Nothing is sent.
+- **Make a video with this picture** (Alt+W) puts the picture and a sound file into a video (below).
+- **Open folder** (Alt+F) opens Pictures\QUILL Scan Pictures.
+
+### Picture tag and alternative text
+
+**Picture tag and alt text** opens a window for the chosen version. Your picture AI drafts alternative text at three lengths as soon as it opens.
+
+1. **Length of the alternative text** (Alt+L): **Short** (one sentence), **Medium** (with context) or **Long**. Each draft is in **Alternative text** (Alt+A), where you can change it.
+2. Do not like the drafts? **Try again** (Alt+T) asks for three new ones, as often as you like.
+3. **Width** (Alt+W): actual size, or 1200, 800, 600 or 400 pixels wide. The height keeps its proportion. **Shrink to fit small screens** (Alt+S, on by default) keeps the picture from running off a phone screen.
+4. **Picture tag** (Alt+G) shows the HTML, read-only, updated as you change the choices. Read it line by line. With **Long**, the tag is a figure: a short alt on the picture and the long description as a caption under it, which is how the web expects long descriptions.
+5. **Copy tag** (Alt+C) puts the tag on the clipboard; **Copy alternative text** (Alt+X) copies only the words.
+6. **Save with description** (Alt+D) saves a copy of the picture with its alternative text written inside it: the IPTC accessibility alt text, and the description iPhone Photos shows and VoiceOver reads, Windows shows as Comments and photo libraries keep. Send the copy to an iPhone and the words go with it. JPEG is what every phone reads; PNG is offered too.
+7. **View in browser** (Alt+B) opens the picture, the words and the tag in your web browser.
+
+The file name in the tag is the picture's own name: put the picture beside the web page, or change the name to where you put it.
+
+### Make a video for YouTube
+
+**Make a video with this picture** turns the chosen version and a sound file, such as an MP3 greeting or a podcast episode, into an MP4 video ready for YouTube. Choose the sound file, the shape (YouTube, Shorts or square), and optionally a slow zoom, a sound wave along the bottom, a title and a description. The sound goes in exactly as it is. The video is made on your computer and nothing is sent.
+
+FFmpeg, which makes the video, comes with QUILL Scan in the **tools\ffmpeg** folder beside QuillScan.exe, with its licence. If it has been removed, Scan says so and how to put it back.
+
+### Descriptions that travel with the picture
+
+A picture saved from the Picture Maker keeps its words wherever it goes: email it, AirDrop it to an iPhone, put it in a photo library or open it in Windows Explorer.
+
+- **What is written:** IPTC **Alt Text (Accessibility)** and, for a long description, **Extended Description (Accessibility)**; XMP **dc:description**; EXIF **ImageDescription**; and the **Comments** field Windows shows. All of it goes in one XMP packet, so photo apps agree on what it says.
+- **Who reads it:** iPhone and iPad Photos show the description as the caption, and VoiceOver reads it. Windows Explorer shows it under Details. Photo libraries and web publishing tools that honour IPTC accessibility fields pick up the alt text.
+- **Which buttons write it:** **Save As**, with the AI check's description, and **Save with description**, with the alternative text you chose and edited in Picture tag and alt text. Use Save with description when the words matter: you have read them and chosen them.
+- **What is never touched:** the picture you started from, the versions in Pictures\QUILL Scan Pictures and your pages. Every described file is a new copy, and an existing file is replaced only when you say so in the Save dialog.
+
+The same fields come from Kelly Ford's Image Description Toolkit, which QUILL Studio's Save Described Copies also follows.
+
+### What is sent, and to whom
+
+| Step | Sent to | Asked |
+| --- | --- | --- |
+| Make the picture | Your own OpenAI or Google Gemini key | Every time |
+| Revise this copy | Your own OpenAI key | Every time, with the change |
+| Check, describe, alternative text | Your picture AI (Choose Your AI) | Once per window |
+| Tag, Save As, Save with description, View in browser, video | Nothing: on your computer | Never needed |
 
 ## Bring pages in without a scanner
 
@@ -366,7 +437,7 @@ Scan reads any picture as a page, wherever it comes from (a camera too: see Capt
 - **From a file.** **Batch > Add pictures or PDFs from this computer** accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so.
 - **By dropping.** Drag pictures or PDFs from File Explorer onto the Scan window.
 - **By pasting.** Copy a picture, a screenshot (Windows+Shift+S) or picture files, then press **Ctrl+V** anywhere outside the text box, or **Batch > Paste a picture as a page** (Ctrl+Shift+V) from anywhere.
-- **From your phone.** Send photos over Wi-Fi with **Batch > Receive from phone over Wi-Fi**, or let Scan pick up new photos from a synced folder with **Batch > Phone folder**. Both are explained step by step in "Use your phone with QUILL Scan", below.
+- **From your phone.** Send photos over Wi-Fi with **Scan > From your phone > Receive over Wi-Fi**, or let Scan pick up new photos from a synced folder with **Scan > From your phone > Phone folder**. Both are explained step by step in "Use your phone with QUILL Scan", below.
 
 Your own files are never changed: Scan keeps its own copy of each page.
 
@@ -413,7 +484,7 @@ This is face **detection**, not recognition. Scan finds where a face is in the p
 
 Your phone's camera is a good scanner in your pocket. QUILL Scan gives you two ways to get its pictures onto your computer as pages, and neither needs an app, an account or a cable:
 
-- **Receive from phone over Wi-Fi** sends photos straight from the phone's web browser to Scan while a window is open. Use it when you are sitting at the computer with a few pages to read now.
+- **Receive over Wi-Fi** sends photos straight from the phone's web browser to Scan while a window is open. Use it when you are sitting at the computer with a few pages to read now.
 - **Phone folder** picks up new photos that your phone already copies to the computer, through iCloud Photos or OneDrive. Use it when you take pictures away from the computer and want them waiting when you sit down.
 
 Both end the same way: each picture becomes a page, and Scan reads it like a scanned page when **Scan > Read pages after scanning** is on.
@@ -428,7 +499,7 @@ Whichever way you send it, the reading is only as good as the picture.
 
 ### Send pages from your phone over Wi-Fi
 
-**Batch > Receive from phone over Wi-Fi** opens a window that listens for your phone. While it is open, the phone opens a small web page that Scan serves on your own network, and sends pictures and PDFs through it.
+**Scan > From your phone > Receive over Wi-Fi** opens a window that listens for your phone. While it is open, the phone opens a small web page that Scan serves on your own network, and sends pictures and PDFs through it.
 
 **Before you start:**
 
@@ -437,7 +508,7 @@ Whichever way you send it, the reading is only as good as the picture.
 
 **Step by step:**
 
-1. In Scan, choose **Batch > Receive from phone over Wi-Fi**. Focus goes to the **Address** box and your screen reader reads the address, something like `http://192.168.1.20:52814/482913`. The six digits at the end are a code that changes each time the window opens, so only the person who can see this window can send.
+1. In Scan, choose **Scan > From your phone > Receive over Wi-Fi**. Focus goes to the **Address** box and your screen reader reads the address, something like `http://192.168.1.20:52814/482913`. The six digits at the end are a code that changes each time the window opens, so only the person who can see this window can send.
 2. Open the address on the phone, either way:
    - **With the QR code (nothing to type).** Under the address is a QR code holding the same address. Open the phone's camera and point it at the computer screen, about a hand's width to an arm's length away. On an iPhone, the Camera app shows a link button when it sees the code, and VoiceOver reads it; double-tap it to open the page in Safari. On Android, the Camera app or Google Lens does the same; with TalkBack, double-tap the link it offers. If nothing is found, move the phone slowly closer or farther, and make sure the Scan window is in front.
    - **By typing it.** Open Safari or Chrome on the phone and type the address exactly, including `http://`, the colon and the number after it, and the six-digit code. **Copy address** (Alt+C in the window) puts it on the clipboard, if it is easier to send it to your phone another way, such as an email or a message to yourself.
@@ -482,9 +553,9 @@ If your phone already copies its photos to the computer, Scan can watch that fol
 1. Set up the copying once, on the phone and the computer:
    - **iPhone:** install iCloud for Windows from the Microsoft Store, sign in with your Apple Account and turn on **Photos**. New photos appear in the iCloud Photos folder in File Explorer.
    - **iPhone or Android with OneDrive:** in the OneDrive app on the phone, turn on **Camera upload**. New photos appear in OneDrive's Pictures, Camera Roll folder on the computer.
-2. In Scan, choose **Batch > Phone folder** and choose that folder.
+2. In Scan, choose **Scan > From your phone > Phone folder** and choose that folder.
 3. Take pictures on the phone as usual. Each new one becomes a page within about 15 seconds of reaching the computer, and Scan says, for example, "Added 2 pages from your phone folder." Pictures already in the folder when you chose it are left alone.
-4. To watch another folder, or to stop, choose **Batch > Phone folder** again. Scan asks whether to choose a different folder; No stops watching.
+4. To watch another folder, or to stop, choose **Scan > From your phone > Phone folder** again. Scan asks whether to choose a different folder; No stops watching.
 
 How quickly a photo reaches the computer depends on iCloud or OneDrive, not on Scan: usually seconds on Wi-Fi, longer on mobile data or in a low-power mode. Scan keeps its own copy of each page and never changes or deletes the photos in the folder.
 

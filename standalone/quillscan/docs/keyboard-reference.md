@@ -16,6 +16,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | F5 | Scan by the route in front of you: the chosen flatbed, the feeder you last used, or the next book page in Book mode. With no scanner yet, Scan looks for one first. |
 | Shift+F5 | Scan one page the other way: without reading it when **Read pages after scanning** is on, or reading it when that is off. |
 | Ctrl+F5 | Ask About This Page. |
+| Ctrl+Alt+Shift+J | Picture Maker: make, change and check pictures. |
 | F6 | Next area: scanners, pages, text, status items. |
 | Shift+F6 | Previous area. |
 | Alt+Enter | Page information. |
@@ -79,7 +80,7 @@ Use **File > Export > Save original page image** for the acquired PNG or **Save 
 
 Use **File > Export** or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
 
-To request an optional AI edit of an ordinary page picture, select the page, press Shift+F10 and choose **Revise this copy with AI**, or find it in the Read menu or the command palette. Tab moves through the confirmation checkbox, Requested change, Review request, Compare versions and Save candidate as a new PNG. Arrow keys switch between the page and the AI candidate. Escape closes the dialog, discards an unsaved candidate and returns to the page list. Nothing is sent before you choose Yes in the confirmation.
+To change an ordinary page picture with AI, select the page, press Shift+F10 and choose **Revise this copy with AI**, or find it in the File menu or the command palette. It opens the Picture Maker with the page as Version 1; see the Picture Maker section below. Nothing is sent before you choose Yes.
 
 ## Edit recognized text
 
@@ -138,6 +139,7 @@ Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and send
 | Ctrl+6 | Ask about the selected page's text. |
 | Ctrl+F5 | Ask About This Page: one question about the page picture, sent only after you confirm. |
 | Alt+I, then R | Compare OCR Results with AI: sends only the comparison text, after you confirm. |
+| Ctrl+Alt+Shift+J | Picture Maker: make a picture from words, change it and have each version checked. |
 | Ctrl+8 | Which AI Am I Using. |
 | Ctrl+4 | Choose Your AI. |
 | Alt+F2 | Use My Own AI Key. |
@@ -151,6 +153,43 @@ In Ask About This Page:
 - Alt+A: Ask.
 - Alt+N: the answer.
 - Escape: close.
+
+## Picture Maker
+
+Ctrl+Alt+Shift+J opens it from anywhere in Scan. Inside it:
+
+| Key | Action |
+| --- | --- |
+| Alt+D | Describe the picture, or the change you want. |
+| Alt+H | Shape: wide, square or tall. |
+| Alt+M | Make the picture. |
+| Alt+V | Versions: every picture so far, newest last. |
+| Alt+R | Revise this copy: change the chosen version. |
+| Alt+C | Check with AI: check the chosen version again. |
+| Alt+T | Open a picture from this computer as a new version. |
+| Alt+A | Save As, with the AI's description inside the file. |
+| Alt+X | Picture tag and alt text. |
+| Alt+B | View in browser. |
+| Alt+W | Make a video with this picture. |
+| Alt+F | Open folder. |
+| Alt+G | Add as a page. |
+| Escape | Close. The pictures stay saved. |
+
+In Picture tag and alt text:
+
+| Key | Action |
+| --- | --- |
+| Alt+L | Length: Short, Medium or Long. |
+| Alt+A | Alternative text, which you can change. |
+| Alt+T | Try again: three new drafts. |
+| Alt+W | Width. |
+| Alt+S | Shrink to fit small screens. |
+| Alt+G | Picture tag, read-only. |
+| Alt+C | Copy tag. |
+| Alt+X | Copy alternative text. |
+| Alt+B | View in browser. |
+| Alt+D | Save with description: a copy with the words inside, for phones. |
+| Escape | Close. |
 
 ## Compare OCR models
 
@@ -176,7 +215,7 @@ Alt+F then **Save all pages and text** exports every image and text version as o
 
 ## Receive from phone window
 
-Batch > Receive from phone over Wi-Fi. Focus starts on the address, which your screen reader reads; the QR code below it holds the same address for the phone's camera.
+Scan > From your phone > Receive over Wi-Fi. Focus starts on the address, which your screen reader reads; the QR code below it holds the same address for the phone's camera.
 
 | Key | Action |
 | --- | --- |

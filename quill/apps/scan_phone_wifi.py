@@ -1,4 +1,4 @@
-"""Batch > Receive from phone over Wi-Fi (qs.md Part 7.2, Route B).
+"""Scan > From your phone > Receive over Wi-Fi (qs.md Part 7.2, Route B).
 
 The window shows, and puts focus on, the address to open on the phone; the
 screen reader reads it there, so Scan does not say it again. Pages that arrive
@@ -179,7 +179,7 @@ class ReceiveDialog(wx.Dialog):
 
 class ScanPhoneWifi:
     def phone_wifi_commands(self):
-        return [("receive_phone", "Receive from phone over Wi-&Fi...", self.receive_from_phone)]
+        return [("receive_phone", "Receive over &Wi-Fi...", self.receive_from_phone)]
 
     def receive_from_phone(self):
         if should_enable_safe_mode(sys.argv[1:], os.environ):

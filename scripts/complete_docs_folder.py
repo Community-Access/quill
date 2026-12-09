@@ -86,6 +86,10 @@ def render(source: Path, lacking: list[str], folder: Path, pandoc: str) -> None:
                     "epub3",
                     "--metadata",
                     f"identifier={_identifier(source, folder)}",
+                    # Pictures beside the document go into the book; the joined
+                    # source may sit in a temporary folder of its own.
+                    "--resource-path",
+                    str(source.parent),
                     *extra,
                     "-o",
                     str(source.with_suffix(".epub")),

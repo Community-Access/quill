@@ -42,6 +42,27 @@ try {
     Copy-Item "$app\docs" "$app\dist\QuillScan\docs" -Recurse -Force
     Copy-Item "$app\README.md" "$app\dist\QuillScan\README.txt"
     Copy-Item "$app\THIRD-PARTY-NOTICES.txt" "$app\dist\QuillScan"
+    # FFmpeg, for Picture Maker's "Make a video with this picture": the pinned
+    # build from QUILL's release assets (never whatever is on PATH), in
+    # tools\ffmpeg beside QuillScan.exe, where find_ffmpeg looks first. It is a
+    # GPLv3 build, so its licence and source offer ship beside it, and
+    # check_ffmpeg_notices.py fails the build if they do not.
+    & $Python "$root\scripts\fetch_build_deps.py" --only ffmpeg
+    if ($LASTEXITCODE) { throw "Could not stage ffmpeg (see scripts/fetch_build_deps.py)." }
+    $ffmpegDir = "$root\build\deps\ffmpeg"
+    $toolsDir = "$app\dist\QuillScan\tools\ffmpeg"
+    New-Item -ItemType Directory -Force $toolsDir | Out-Null
+    foreach ($exe in @("ffmpeg.exe", "ffprobe.exe")) {
+        if (-not (Test-Path "$ffmpegDir\$exe")) { throw "$exe not found in $ffmpegDir." }
+        Copy-Item "$ffmpegDir\$exe" $toolsDir -Force
+    }
+    foreach ($notice in @("LICENSE.GPLv3.txt", "README-SOURCE.txt")) {
+        $noticePath = "$root\quill\data\notices\ffmpeg\$notice"
+        if (-not (Test-Path $noticePath)) { throw "FFmpeg licence notice '$noticePath' not found." }
+        Copy-Item $noticePath $toolsDir -Force
+    }
+    & $Python "$root\scripts\check_ffmpeg_notices.py" "$app\dist\QuillScan"
+    if ($LASTEXITCODE) { throw "QUILL Scan would ship ffmpeg.exe without its licence notices." }
     $signer = Join-Path $root "scripts\code_signing.py"
     & $Python $signer sign-build "$app\dist\QuillScan" --label "QUILL Scan payload"
     if ($LASTEXITCODE) { throw "Payload signing failed." }

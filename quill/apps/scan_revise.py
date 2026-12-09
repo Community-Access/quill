@@ -11,8 +11,10 @@ from types import SimpleNamespace
 
 import wx
 
+from quill.apps.scan_picture_maker import pictures_folder
 from quill.core.ai.model_manager import load_ai_enabled
 from quill.core.ai.reviewed_picture_revision import revision_route
+from quill.core.demo_recording import unique_path
 from quill.io.picture_clean_copy import prepare_share_picture
 from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
@@ -125,17 +127,19 @@ class ScanReviseMixin:
                     else "Page changed. Choose the page again."
                 )
                 return
-            self.finish(f"Page {number} picture ready for review.")
-            from quill.ui.reviewed_picture_revision import review_revision
-
-            # One host per review: the dialog is modal, so its single request
-            # is finished or cancelled by the time the review returns.
-            host = ScanRevisionHost(self)
+            self.finish(f"Page {number} picture ready.")
+            # The page, as a clean copy, is version 1 of the Picture Maker: it is
+            # checked ("what is in this picture?"), changed and checked again as
+            # often as wanted, and the version kept is added as a new page.
+            folder = pictures_folder()
             try:
-                review_revision(self, host, f"page {number} working copy", result.result())
-            finally:
-                host.shutdown()
-            self.page_list.SetFocus()
-            self.say(f"Page {number} unchanged. Any AI candidate was kept separate.")
+                folder.mkdir(parents=True, exist_ok=True)
+                start = unique_path(folder / f"Page {number}.png")
+                start.write_bytes(result.result().encoded)
+            except OSError as error:
+                self.say(f"Could not prepare the page picture: {error}")
+                return
+            self.open_picture_maker(start=start)
+            self.say(f"Page {number} unchanged.")
 
         self.worker(lambda: prepare_page_picture(source, turns), prepared)

@@ -239,7 +239,7 @@ class ScanArrivals:
     def arrivals_commands(self):
         return [
             ("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V", self.paste_picture),
-            ("phone_folder", "P&hone folder...", self.choose_phone_folder),
+            ("phone_folder", "&Phone folder...", self.choose_phone_folder),
             ("page_info", "Page &information...\tAlt+Enter", self.show_page_information),
             ("page_labels", "Page &labels...", self.choose_page_labels),
             ("next_area", "&Next area\tF6", lambda: self.move_area(1)),

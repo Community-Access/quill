@@ -26,6 +26,9 @@ class StudioPictureMakerMixin:
             revise=self._request_revision,
             make_video=lambda picture: wx.CallAfter(self.make_picture_video, "", str(picture)),
             announce=self._announce,
+            check=self._check_picture_version
+            if callable(getattr(self, "_ai_service", None))
+            else None,
         )
         if evidence is not None:
             dialog.add_version(evidence, "Selected source picture.")
@@ -36,6 +39,16 @@ class StudioPictureMakerMixin:
             dialog.revision_lifetime.invalidate()
             self._picture_maker = None
             dialog.Destroy()
+
+    def _check_picture_version(self, path, question, answered, failed):
+        """Check with AI: Studio's chosen AI looks at the version, as Describe Image does."""
+        from quill.ui.wordpress_media_host import ask_editor_ai
+
+        if self._safe_mode:
+            failed("Studio is in Safe Mode, so nothing is sent.")
+            return
+        if not ask_editor_ai(self, Path(path), question, answered, failed):
+            failed("Not checked; nothing was sent.")
 
     def _inspect_picture_version(self, evidence):
         notes = getattr(self, "_capture_notes", {}).get(evidence.sha256, "")

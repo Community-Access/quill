@@ -37,6 +37,10 @@ class PictureVideoDialog(wx.Dialog):
         choose_file: Callable[[wx.Window, str, str], str | None],
         picture: str = "",
         sound: str = "",
+        intro: str = (
+            "The sound goes into the video exactly as it is. To record new sound first, use "
+            "Record a demonstration with the screen and camera turned off."
+        ),
     ) -> None:
         super().__init__(
             parent,
@@ -45,13 +49,7 @@ class PictureVideoDialog(wx.Dialog):
         )
         self._choose_file = choose_file
         layout = wx.BoxSizer(wx.VERTICAL)
-        intro = wx.StaticText(
-            self,
-            label=(
-                "The sound goes into the video exactly as it is. To record new sound first, use "
-                "Record a demonstration with the screen and camera turned off."
-            ),
-        )
+        intro = wx.StaticText(self, label=intro)
         intro.Wrap(560)
         layout.Add(intro, 0, wx.ALL, 10)
         grid = wx.FlexGridSizer(cols=3, hgap=8, vgap=8)

@@ -38,6 +38,10 @@ class Host(scan_revise.ScanReviseMixin):
         self.finish = Mock()
         self.page_list = Mock(GetSelection=Mock(return_value=1))
         self.callbacks = []
+        self.opened = []
+
+    def open_picture_maker(self, start=None):
+        self.opened.append(start)
 
     def worker(self, task, callback):
         future = Future()
@@ -101,25 +105,21 @@ def test_safe_mode_ai_off_or_missing_key_is_unavailable_with_a_reason(
     host.worker.assert_not_called()
 
 
-def test_ordinary_page_opens_the_shared_review_with_the_sanitized_working_png(
+def test_ordinary_page_opens_the_picture_maker_with_the_sanitized_working_png(
     tmp_path, ready, no_network, monkeypatch
 ):
-    seen = []
-    monkeypatch.setattr(
-        "quill.ui.reviewed_picture_revision.review_revision",
-        lambda parent, host, label, picture: seen.append((parent, host, label, picture)),
-    )
+    """Revise this copy: the page, as a clean copy, is version 1 of the Picture Maker."""
+    monkeypatch.setattr(scan_revise, "pictures_folder", lambda: tmp_path / "made")
     page = synthetic_page(tmp_path)
     host = Host(page)
     host.revise_page()
-    [(parent, revision_host, label, picture)] = seen
-    assert parent is host and isinstance(revision_host, scan_revise.ScanRevisionHost)
-    assert label == "page 2 working copy" and picture.format == "PNG"
-    with Image.open(io.BytesIO(picture.encoded)) as sent:
+    [start] = host.opened
+    assert start.parent == tmp_path / "made" and start.name == "Page 2.png"
+    with Image.open(start) as sent:
         assert sent.mode == "RGB" and sent.size == (4, 6)
     with Image.open(page.image) as original:
         assert original.mode == "RGBA" and original.size == (6, 4)
-    host.page_list.SetFocus.assert_called_once()
+    host.say.assert_called_with("Page 2 unchanged.")
 
 
 def test_page_change_while_preparing_discards_the_picture(tmp_path, ready, monkeypatch):
@@ -246,16 +246,16 @@ def test_shared_review_through_the_scan_host_declines_or_discards_without_sendin
             worker(cancellation_token=token)
 
 
-def test_review_host_is_shut_down_even_when_the_review_raises(tmp_path, ready, monkeypatch):
-    closed = Mock()
-    monkeypatch.setattr(scan_revise.ScanRevisionHost, "shutdown", closed)
-    monkeypatch.setattr(
-        "quill.ui.reviewed_picture_revision.review_revision",
-        Mock(side_effect=RuntimeError("fictional")),
-    )
-    with pytest.raises(RuntimeError):
-        Host(synthetic_page(tmp_path)).revise_page()
-    closed.assert_called_once_with()
+def test_a_picture_folder_that_cannot_be_written_says_why_and_opens_nothing(
+    tmp_path, ready, monkeypatch
+):
+    blocked = tmp_path / "blocked"
+    blocked.write_text("a file where the folder would go")
+    monkeypatch.setattr(scan_revise, "pictures_folder", lambda: blocked)
+    host = Host(synthetic_page(tmp_path))
+    host.revise_page()
+    assert host.opened == []
+    assert "Could not prepare the page picture" in host.say.call_args[0][0]
 
 
 def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
@@ -274,14 +274,11 @@ def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
 
 
 def test_a_replaced_working_image_is_the_picture_that_is_reviewed(tmp_path, ready, monkeypatch):
-    seen = []
-    monkeypatch.setattr(
-        "quill.ui.reviewed_picture_revision.review_revision",
-        lambda parent, host, label, picture: seen.append(picture),
-    )
+    monkeypatch.setattr(scan_revise, "pictures_folder", lambda: tmp_path / "made")
     replacement = tmp_path / "fictional-replacement.png"
     Image.new("RGB", (9, 3), "navy").save(replacement)
-    Host(synthetic_page(tmp_path, working_source=replacement)).revise_page()
-    [picture] = seen
-    with Image.open(io.BytesIO(picture.encoded)) as sent:
+    host = Host(synthetic_page(tmp_path, working_source=replacement))
+    host.revise_page()
+    [start] = host.opened
+    with Image.open(start) as sent:
         assert sent.size == (3, 9)

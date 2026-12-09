@@ -5,8 +5,10 @@ key is the one the person stored in Set Up AI and nothing new is configured:
 
 - **OpenAI** image models (``gpt-image-2`` by default; OpenAI retired
   ``gpt-image-1``, found 2026-12-08), ``POST /v1/images/generations``.
-- **Google Gemini** Imagen models (``imagen-4.0-generate-001`` by default),
-  ``POST /v1beta/models/<model>:predict``.
+- **Google Gemini** image models (``gemini-2.5-flash-image`` by default),
+  ``POST /v1beta/models/<model>:generateContent`` asking for an IMAGE reply.
+  Google retired the Imagen model QUILL used (``imagen-4.0-generate-001`` and
+  its ``:predict`` endpoint answered 404, found 2026-12-08).
 
 One request makes one picture; it is never sent without the caller's explicit
 approval (the Studio window asks every time, naming the provider, model and
@@ -40,7 +42,7 @@ IMAGE_SIZES: dict[str, tuple[str, str, str]] = {
     "square": ("Square, for a cover or social post", "1024x1024", "1:1"),
     "portrait": ("Tall, for Shorts or a phone (9 by 16)", "1024x1536", "9:16"),
 }
-DEFAULT_MODELS: dict[str, str] = {"openai": "gpt-image-2", "gemini": "imagen-4.0-generate-001"}
+DEFAULT_MODELS: dict[str, str] = {"openai": "gpt-image-2", "gemini": "gemini-2.5-flash-image"}
 DEFAULT_HOSTS: dict[str, str] = {
     "openai": "https://api.openai.com",
     "gemini": "https://generativelanguage.googleapis.com",
@@ -121,27 +123,70 @@ def build_request(request: ImageRequest) -> tuple[str, dict[str, str], bytes]:
             body["background"] = "transparent"
             body["output_format"] = "png"
     else:
-        endpoint = f"{request.effective_host}/v1beta/models/{request.effective_model}:predict"
+        endpoint = (
+            f"{request.effective_host}/v1beta/models/{request.effective_model}:generateContent"
+        )
         headers = {"x-goog-api-key": request.api_key, "Content-Type": "application/json"}
         body = {
-            "instances": [{"prompt": request.prompt}],
-            "parameters": {"sampleCount": 1, "aspectRatio": aspect},
+            "contents": [{"parts": [{"text": request.prompt}]}],
+            "generationConfig": {
+                "responseModalities": ["IMAGE"],
+                "imageConfig": {"aspectRatio": aspect},
+            },
         }
     return endpoint, headers, json.dumps(body).encode("utf-8")
 
 
 def parse_image(provider: ImageProvider, payload: Any) -> bytes:
     """The picture's bytes from a provider's JSON answer."""
+    if provider == "gemini":
+        return _parse_gemini_image(payload)
     try:
-        if provider == "openai":
-            encoded = payload["data"][0]["b64_json"]
-        else:
-            encoded = payload["predictions"][0]["bytesBase64Encoded"]
+        encoded = payload["data"][0]["b64_json"]
         return base64.b64decode(encoded)
     except (KeyError, IndexError, TypeError, ValueError) as error:
         raise ImageGenerationError(
             "The provider answered, but without a picture. It may have refused the description."
         ) from error
+
+
+def _parse_gemini_image(payload: Any) -> bytes:
+    """The first inline image part of a ``generateContent`` answer.
+
+    The REST reply spells it ``inlineData``; some proxies and SDK dumps use
+    ``inline_data``, so both are read. With no picture, the model's own words
+    (or why it stopped, or why the prompt was blocked) become the reason."""
+    reasons: list[str] = []
+    candidates = payload.get("candidates") if isinstance(payload, dict) else None
+    for candidate in candidates if isinstance(candidates, list) else []:
+        if not isinstance(candidate, dict):
+            continue
+        content = candidate.get("content")
+        parts = content.get("parts") if isinstance(content, dict) else None
+        for part in parts if isinstance(parts, list) else []:
+            if not isinstance(part, dict):
+                continue
+            blob = part.get("inlineData") or part.get("inline_data")
+            if isinstance(blob, dict) and blob.get("data"):
+                try:
+                    return base64.b64decode(blob["data"])
+                except (TypeError, ValueError) as error:
+                    raise ImageGenerationError(
+                        "The provider answered with a picture that could not be read."
+                    ) from error
+            text = part.get("text")
+            if isinstance(text, str) and text.strip():
+                reasons.append(text.strip())
+        finish = candidate.get("finishReason") or candidate.get("finish_reason")
+        if isinstance(finish, str) and finish and finish != "STOP":
+            reasons.append(f"it stopped with {finish}")
+    feedback = payload.get("promptFeedback") if isinstance(payload, dict) else None
+    if isinstance(feedback, dict) and feedback.get("blockReason"):
+        reasons.append(f"the description was blocked ({feedback['blockReason']})")
+    message = "The provider answered, but without a picture."
+    if reasons:
+        raise ImageGenerationError(f"{message} It said: {'; '.join(reasons)}")
+    raise ImageGenerationError(f"{message} It may have refused the description.")
 
 
 def generate_image(request: ImageRequest, *, opener: Callable[..., Any] | None = None) -> bytes:

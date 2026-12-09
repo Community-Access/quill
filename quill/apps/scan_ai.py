@@ -31,6 +31,7 @@ are, on the page: each has its own review window and is not an AI-menu row.
 import wx
 
 from quill.apps.scan_ask_page import ScanAskPage, sensitive_page
+from quill.apps.scan_picture_maker import ScanPictureMaker
 from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS, scan_comparison_prompt
 from quill.io.scanning.comparison import comparison_report
 from quill.io.scanning.models import engine_label
@@ -54,12 +55,13 @@ PURPOSE = (
 )
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique at each level (A P R W C, then U for the submenu; inside it H O S P).
+#: unique at each level (A P R M W C, then U for the submenu; inside it H O S P).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("", "", ""),
     ("scan.ask_about_this_page", "Ask About This &Page...", "cmd_scan_ask_page"),
     ("scan.compare_ocr_results_with_ai", "Compare OCR &Results with AI...", "cmd_scan_compare_ai"),
+    ("scan.picture_maker", "Picture &Maker...", "cmd_scan_picture_maker"),
     ("", "", ""),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "&Choose Your AI...", "cmd_ai_choose"),
@@ -70,19 +72,23 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
 )
 
 #: Scan's own rows in ``ScanWindow.commands``, by the handler that runs them.
-COMMAND_KEYS = {"cmd_scan_ask_page": "ask_page", "cmd_scan_compare_ai": "compare_ai"}
+COMMAND_KEYS = {
+    "cmd_scan_ask_page": "ask_page",
+    "cmd_scan_compare_ai": "compare_ai",
+    "cmd_scan_picture_maker": "picture_maker",
+}
 
 
-class ScanAiFeaturesMixin(ScanAskPage):
-    """Compare OCR Results with AI, and Ask About This Page through ``ScanAskPage``."""
+class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
+    """Compare OCR Results with AI, Ask About This Page and the Picture Maker."""
 
     #: The rows in ``ScanWindow.commands`` that send something to an AI. They
     #: dim while no AI can receive it, whatever else would enable them.
-    AI_ACTION_KEYS = ("ask_page", "compare_ai", "revise", "online_ocr")
+    AI_ACTION_KEYS = ("ask_page", "compare_ai", "revise", "online_ocr", "picture_maker")
 
     def ai_states(self):
         ready = self.current is not None and not self.busy
-        return {**self.ask_page_states(), "compare_ai": ready}
+        return {**self.ask_page_states(), "compare_ai": ready, **self.picture_maker_states()}
 
     def ai_action_states(self, enabled):
         """*enabled* with every AI action off while no AI is chosen and signed in."""

@@ -372,3 +372,52 @@ def attach_accessibility_packet(clean: bytes, packet: bytes) -> bytes:
     if clean.startswith(b"\xff\xd8"):
         return clean[:2] + _segment(0xE1, _XMP_HEADER + packet) + clean[2:]
     raise ValueError("Choose a PNG or JPEG copy.")
+
+
+def write_accessible_copy(source: Path, target: Path, alt: str, description: str = "") -> Path:
+    """A copy of *source* at *target* carrying its words, for any photo app.
+
+    *alt* goes in IPTC ``AltTextAccessibility`` and, with *description*, in the
+    description fields iPhone Photos, Windows and photo libraries read (EXIF
+    ``ImageDescription``, ``XPComment``, XMP ``dc:description``). A ``.jpg``
+    target from a PNG is re-encoded once (JPEG is what every phone reads); the
+    source is only read and a target that exists gets a new name.
+    """
+    from PIL import Image
+
+    alt = " ".join(alt.split())
+    extended = description.strip()
+    if not alt:
+        raise DescribedCopyError("Write the alternative text before saving it into the picture.")
+    suffix = target.suffix.lower()
+    if suffix not in SUPPORTED_SUFFIXES:
+        raise DescribedCopyError("Save as a JPEG or PNG picture.")
+    target = _free_name(target)
+    if target.resolve() == source.resolve():
+        raise DescribedCopyError("A described copy never replaces the picture itself.")
+    try:
+        with Image.open(source) as image:
+            kind = "PNG" if suffix == ".png" else "JPEG"
+            if image.format == kind:
+                data = source.read_bytes()
+            else:
+                out = io.BytesIO()
+                flat = image.convert("RGBA" if kind == "PNG" else "RGB")
+                flat.save(out, kind, **({"quality": 92} if kind == "JPEG" else {}))
+                data = out.getvalue()
+    except OSError as error:
+        raise DescribedCopyError(f"{source.name} could not be read: {error}") from error
+    packet = accessibility_packet(alt, extended if extended != alt else "")
+    data = attach_accessibility_packet(data, packet)
+    words = alt if not extended or extended == alt else f"{alt}\n\n{extended}"
+    data = (
+        png_with_description(data, words) if kind == "PNG" else jpeg_with_description(data, words)
+    )
+    from quill.core.storage import write_bytes_atomic
+
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        write_bytes_atomic(target, data)
+    except OSError as error:
+        raise DescribedCopyError(f"The copy could not be saved: {error}") from error
+    return target

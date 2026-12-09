@@ -1762,6 +1762,11 @@ Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 - `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
 - `self.compare`: Measure pixel differences between the first and selected versions locally.
 - `self.revise`: Preview sending the selected version and edit instructions to your supported image-edit provider. A billing-enabled API key is required.
+- `self.checker`: Ask your picture AI, separately, about the chosen version: did it do what was asked, Yes, Partly or No, and what does it show now. Every new version is checked by itself; this checks the chosen one again.
+- `self.opener`: Start from a picture on this computer: it becomes a new version, is described, and can then be changed with Revise this copy as often as you like.
+- `self.saver`: Save a copy of the chosen version wherever you like.
+- `self.tagger`: The web tag for the chosen version: Short, Medium or Long alternative text from your picture AI (Try again for new drafts), a width, and Copy Tag.
+- `self.viewer`: Open a simple page on this computer with the chosen version and its description, for anyone who can see the screen. Nothing is sent.
 - `self.video`: Use the chosen version as the picture of a YouTube video.
 - `self.folder`: Open the folder where the pictures are saved.
 - `close`: Close. The pictures stay saved.
