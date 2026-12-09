@@ -105,7 +105,10 @@ reached by its underlined letter or by **Find a Setting or Command**
 
 While the AI in use cannot run tasks, Make This Right for My Player says
 "(needs an AI that runs tasks)" in its name. Its key still works, and offers to
-switch instead of sending anything.
+switch instead of sending anything. In the same way, while the AI in use
+cannot see pictures, Check AI Description says "(needs a connection that
+sees)" in its name, and its key offers to switch instead of sending the
+sample.
 
 ### Help menu
 

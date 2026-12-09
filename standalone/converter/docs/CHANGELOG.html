@@ -256,15 +256,6 @@ and <code>converter_advanced.py</code>, its windows in
 Audio Studio at the same time. The <code>standalone/converter</code>
 folder carries only the launcher, installer, icon and these
 documents.</p>
-<h2 id="unreleased">Unreleased</h2>
-<ul>
-<li><strong>A safe frame copy’s words go where other apps look</strong>
-(2026-12-09). Embed this reviewed text now writes the IPTC Alt Text and
-Extended Description (Accessibility) fields, the description photo apps
-show, and a note that you approved it in Quill Converter, through the
-same code QUILL Studio and QUILL Scan use. The saved copy is still
-opened again and every field checked before it is published.</li>
-</ul>
 <h2 id="100">1.0.0</h2>
 <p>The first public release of Quill Converter, for Windows x64: sound
 to sound, video to sound and video to video, on your own computer. The
@@ -343,9 +334,8 @@ says why.</li>
 <li>Video files are encoded one at a time, since each encoder already
 uses every core.</li>
 <li>H.264 and H.265 video are encoded on the graphics chip when it has a
-video encoder (NVIDIA NVENC, Intel Quick Sync, AMD AMF), typically
-several times faster: 1080p H.265 went from 0.6x to 5x real time on an
-AMD laptop, at the same file size. Each encoder is tried once per
+video encoder (NVIDIA NVENC, Intel Quick Sync, AMD AMF), which is
+usually faster than the processor alone. Each encoder is tried once per
 session on a test picture; a real encode that fails is retried on the
 processor, and the card is not used again that session. No setting.</li>
 <li>The sound format and the video format each remember their own last
@@ -376,6 +366,12 @@ properties of the finished file after.</li>
 with black rectangles over anything private, fresh pixels and none of
 the original’s metadata. Your own short text and extended description
 can be embedded in it, off by default.</li>
+<li><strong>A safe frame copy’s words go where other apps look</strong>
+(2026-12-09). Embed this reviewed text writes the IPTC Alt Text and
+Extended Description (Accessibility) fields, the description photo apps
+show, and a note that you approved it in Quill Converter, through the
+same code QUILL Studio and QUILL Scan use. The saved copy is opened
+again and every field checked before it is published.</li>
 <li><strong>Copy picture with description…</strong> (Alt+C in the safe
 copy review, Alt+W in the Alternative text window) copies the safe copy
 so its alternative text arrives as alt text in Word, Outlook or a web
@@ -653,11 +649,6 @@ follows track 1 rather than track 10.</li>
 <li>File &gt; Scribe for Documents also holds Documents in My Scribe
 Account, Scribe Status, Repeat Last Scribe Message and Scribe for
 Documents Options.</li>
-<li><strong>Show all Pandoc formats no longer freezes Convert
-File.</strong> Pandoc is probed in the background and the result is
-cached. A failed or timed-out probe returns to the standard list, clears
-the option, and explains why. Convert File’s validation, including
-missing source files and output folders, is spoken and brailled.</li>
 </ul>
 <h3 id="auphonic-when-you-want-it-online">Auphonic, when you want it
 online</h3>
@@ -755,6 +746,11 @@ to the AI in use after asking, and checks the description names its
 three shapes and colours. The result is said once and kept for the
 diagnostic bundle. The same command is in QUILL Studio and QUILL
 Scan.</li>
+<li><strong>AI picture text arrives as plain words.</strong> Alternative
+text drafts and every other AI description of a picture have any
+Markdown (stars for bold, hashes for headings) and invisible characters
+removed before they are shown, spoken, copied or saved, so a screen
+reader reads the words and not the markup.</li>
 <li><strong>Your own key is not only OpenAI.</strong> Choose Your AI’s
 own-key row names every service it can use: OpenAI, Google Gemini,
 Anthropic Claude, OpenRouter, Ollama Cloud, a service of your own, or
@@ -877,8 +873,8 @@ next build, which Check for Updates offers.</li>
 <li>Check for Updates offers Quill Converter’s own downloads, the same
 kind you have, installer or portable. <strong>Help &gt; Release
 Channel…</strong> chooses Stable, Beta or Dev.</li>
-<li>Stable builds are code-signed; every release build checks its
-version against what is published.</li>
+<li>Every release build checks its version against what is
+published.</li>
 <li>Web requests made through the shared HTTP client name Quill
 Converter.</li>
 <li>QUILL’s own “Convert with Quill” Explorer entry opens Quill
@@ -890,10 +886,8 @@ engine.</li>
 </ul>
 <h3 id="fixes-found-before-release">Fixes found before release</h3>
 <ul>
-<li><strong>Mono and left/right audio no longer go quiet by
-accident.</strong> Mono conversion keeps a one-channel source at its
-expected level, and choosing Left or Right duplicates a mono source
-safely before taking the requested channel.</li>
+<li><strong>Mono no longer goes quiet by accident.</strong> Mono
+conversion keeps a one-channel source at its expected level.</li>
 <li><strong>Fade-out no longer buffers the whole converted file</strong>
 when its output length is known; long recordings no longer take their
 full decoded size in memory.</li>

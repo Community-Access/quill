@@ -1106,8 +1106,8 @@ The same picture question as Ask About an Image is asked the first time, with
 **No** the default, and nothing is sent on an AI that cannot see.
 
 None of the four has a key in QUILL Lite: every likely key is already taken. In
-QUILL each one can be a key that works from any program (Tools > Global Hotkeys),
-and Describe the Active Window has one out of the box. QUILL Lite has no
+QUILL each one can be a key that works from any program, chosen in QUILL's
+Global Hotkeys list, and Describe the Active Window has one out of the box. QUILL Lite has no
 system-wide keys, because two apps claiming one key means one of them silently
 loses it.
 

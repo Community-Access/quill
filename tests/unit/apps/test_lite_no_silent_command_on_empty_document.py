@@ -156,6 +156,22 @@ def _no_real_update_check(monkeypatch) -> list[str]:
     return submitted
 
 
+@pytest.fixture(autouse=True)
+def _no_real_screen_capture(monkeypatch) -> list[str]:
+    """The four Describe commands record their capture and never take one.
+
+    Unfaked, the sweep took a real screenshot of the test machine on a real
+    thread. The command passes on what it says at once ("Capturing the screen.").
+    """
+    from quill.ui import describe_screen_commands
+
+    submitted: list[str] = []
+    monkeypatch.setattr(
+        describe_screen_commands, "_submit", lambda name, *_a, **_k: submitted.append(name)
+    )
+    return submitted
+
+
 @pytest.fixture
 def opened_windows(monkeypatch, wx_session_app, wx_call_after) -> list[str]:
     """Every wx window a command tried to show, by class name."""

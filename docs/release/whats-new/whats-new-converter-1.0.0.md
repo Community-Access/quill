@@ -30,14 +30,15 @@ Quill Converter changes a sound or video file's format on your own computer, wit
 - A new AI menu (Alt+I) does nothing until you use it. Choose Your AI (Ctrl+Shift+F8) picks the free AI, your ChatGPT subscription or your own key.
 - **Will This Play on My Device? (Ctrl+Shift+D)** asks which device and says what to convert to if the files will not play.
 - **Make This Right for My Player... (Ctrl+F3)** starts one conversion from a sentence, after telling you exactly what it will do. It needs an AI that runs tasks; Choose Your AI says which do.
-- The AI gets file details, never folders or the sound. Safe Mode turns the menu off.
+- **Check AI Description (Alt+Shift+F3)** sends a sample picture, after asking, to test whether your AI can describe pictures.
+- About your files, the AI gets details, never folders or the sound. Picture text comes back as plain words, without Markdown. Safe Mode turns the menu off.
 
 ## Also in 1.0
 
 - **Reasons, not error codes.** The Conversion Report (Ctrl+R) says why a file failed in words you can act on.
 - **File Properties (Alt+Enter)** says what is inside a file, and the drive it is on.
 - **Process with Auphonic (Ctrl+Shift+A)** if you have an account, a work in progress in this version: it has not yet had its full test with a real Auphonic account. Nothing is sent until you confirm.
-- **Compare Converted Picture (Ctrl+Alt+P)** encodes two seconds of a video and shows the source and converted frames side by side, in the same picture panel as QUILL Scan. A safe copy of a frame can be redacted, given reviewed alternative text, and saved as a PNG. Its text review starts with the picture's purpose: Informative, Decorative, Functional, Image of text or Complex. A Decorative picture gets empty alternative text on purpose, and nothing about it is sent to AI or embedded.
+- **Compare Converted Picture (Ctrl+Alt+P)** encodes two seconds of a video and lets you switch between the converted frame and its source. A safe copy of a frame can be redacted, given reviewed alternative text, saved as a PNG, or copied with its alt text for Word or Outlook. Its text review starts with the picture's purpose, such as Decorative.
 - **A key that cannot be saved says so.** Saving an AI key says "Your key was not saved" and why, and never costs the other keys you saved.
 - Its windows stay sharp at 150 and 200 percent display scaling.
 - Help > What's New (Ctrl+Shift+F1) opens the full changelog in your browser, and the new keyboard reference lists every key, menu by menu and window by window.

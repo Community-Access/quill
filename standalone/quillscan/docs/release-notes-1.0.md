@@ -46,7 +46,7 @@ Not sure which is best for a tricky page? **Read > Compare reading models on thi
 - Export a page's text or picture, the corrected text of every page, a searchable PDF, or one ZIP with every picture and every version of the text.
 - **Safe copy to share** covers private details with solid black, strips hidden file details and can carry alternative text you have approved.
 - **Alternative text for page image** lets you describe a picture at four lengths, kept with the page.
-- **Describe this page** (Ctrl+D) says what a picture shows, in four styles. **Copy picture and description** (Ctrl+Shift+D) puts both on the clipboard at once, and **Save described picture** writes the description into the file. A **Batch report** lists every page as a web page or a CSV.
+- **Describe this page** (Ctrl+D) says what a picture shows, in four styles. **Copy picture with description** (Ctrl+Shift+D) asks how to copy the page, such as the picture with its description as alt text for Word or Outlook, and **Save described picture** writes the description into the file. A **Batch report** lists every page as a web page or a CSV.
 - If the power goes out mid-stack, the next launch offers to bring your unsaved pages back. For documents you would rather not keep a recovery copy of, switch recovery copies off.
 - Tuck Scan into the Windows notification area when you want it out of the way, give it a **Scan key for any program**, and let it start quietly when you sign in. Results that finish while you are elsewhere wait and are said when you come back. **Help > Check this PC** reports what Scan found on your computer in one place.
 
@@ -63,6 +63,7 @@ Nothing in this group runs by itself. Each command shows what would be sent and 
 - **Scribe for Documents** converts a page or saved file to other formats with your Scribe account.
 - The **AI** menu matches the rest of QuillVille: **Ask** (Ctrl+6) about the page's text, **Ask About This Page** (Ctrl+F5) about its picture, **Compare OCR Results with AI**, **Which AI Am I Using** (Ctrl+8), **Choose Your AI** (Ctrl+4) and **Accounts and Usage**.
 - **Try online OCR** and **Suggest alt text** each send one reviewed page picture to your own billing-enabled API key.
+- **AI > Check AI Description** (Alt+Shift+F3) sends one small sample picture that comes with Scan, nothing of yours, and checks that the answer names its shapes and colours, so you know whether your key and model can describe pictures at all.
 
 ## Make a picture, change it, check it, share it
 

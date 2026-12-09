@@ -56,6 +56,16 @@ _SAFE_MODE = (
     "Restart QUILL normally to use it."
 )
 
+#: Said the moment a Describe command starts: the capture and the text read on
+#: this computer take a moment, and a command is never silent (the 2026-11-02
+#: report behind test_lite_no_silent_command_on_empty_document.py).
+_CAPTURING: dict[DescribeMode, str] = {
+    "screen": "Capturing the screen.",
+    "window": "Capturing the active window.",
+    "focus": "Capturing the focused item.",
+    "clipboard": "Reading the clipboard picture.",
+}
+
 #: What the progress announcement names, by kind.
 _WORKING: dict[DescribeMode, str] = {
     "screen": "Describing the screen.",
@@ -130,6 +140,7 @@ class DescribeScreenMixin:
             on_success=captured,
             on_failure=failed,
         )
+        self._announce(_CAPTURING[mode])
 
     def _describe_captured(
         self, mode: DescribeMode, captured: Any, screen_text: str, picture: bytes

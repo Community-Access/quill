@@ -12,15 +12,6 @@ engine under `quill/core/audio/` -- so a fix to the engine lands in QUILL's
 Audio Studio at the same time. The `standalone/converter` folder carries only
 the launcher, installer, icon and these documents.
 
-## Unreleased
-
-- **A safe frame copy's words go where other apps look** (2026-12-09). Embed
-  this reviewed text now writes the IPTC Alt Text and Extended Description
-  (Accessibility) fields, the description photo apps show, and a note that
-  you approved it in Quill Converter, through the same code QUILL Studio and
-  QUILL Scan use. The saved copy is still opened again and every field
-  checked before it is published.
-
 ## 1.0.0
 
 The first public release of Quill Converter, for Windows x64: sound to sound,
@@ -93,11 +84,10 @@ shows its key. The Quill Converter Keyboard Reference
 - Video files are encoded one at a time, since each encoder already uses every
   core.
 - H.264 and H.265 video are encoded on the graphics chip when it has a video
-  encoder (NVIDIA NVENC, Intel Quick Sync, AMD AMF), typically several times
-  faster: 1080p H.265 went from 0.6x to 5x real time on an AMD laptop, at the
-  same file size. Each encoder is tried once per session on a test picture; a
-  real encode that fails is retried on the processor, and the card is not used
-  again that session. No setting.
+  encoder (NVIDIA NVENC, Intel Quick Sync, AMD AMF), which is usually faster
+  than the processor alone. Each encoder is tried once per session on a test
+  picture; a real encode that fails is retried on the processor, and the card
+  is not used again that session. No setting.
 - The sound format and the video format each remember their own last preset.
 
 ### Compare the converted picture
@@ -121,6 +111,12 @@ shows its key. The Quill Converter Keyboard Reference
   rectangles over anything private, fresh pixels and none of the original's
   metadata. Your own short text and extended description can be embedded in
   it, off by default.
+- **A safe frame copy's words go where other apps look** (2026-12-09). Embed
+  this reviewed text writes the IPTC Alt Text and Extended Description
+  (Accessibility) fields, the description photo apps show, and a note that
+  you approved it in Quill Converter, through the same code QUILL Studio and
+  QUILL Scan use. The saved copy is opened again and every field checked
+  before it is published.
 - **Copy picture with description...** (Alt+C in the safe copy review, Alt+W
   in the Alternative text window) copies the safe copy so its alternative
   text arrives as alt text in Word, Outlook or a web editor. One list chooses
@@ -367,11 +363,6 @@ shows its key. The Quill Converter Keyboard Reference
   10.
 - File > Scribe for Documents also holds Documents in My Scribe Account,
   Scribe Status, Repeat Last Scribe Message and Scribe for Documents Options.
-- **Show all Pandoc formats no longer freezes Convert File.** Pandoc is probed
-  in the background and the result is cached. A failed or timed-out probe
-  returns to the standard list, clears the option, and explains why. Convert
-  File's validation, including missing source files and output folders, is
-  spoken and brailled.
 
 ### Auphonic, when you want it online
 
@@ -456,6 +447,11 @@ shows its key. The Quill Converter Keyboard Reference
   checks the description names its three shapes and colours. The result is said
   once and kept for the diagnostic bundle. The same command is in QUILL Studio and
   QUILL Scan.
+- **AI picture text arrives as plain words.** Alternative text drafts and
+  every other AI description of a picture have any Markdown (stars for bold,
+  hashes for headings) and invisible characters removed before they are
+  shown, spoken, copied or saved, so a screen reader reads the words and not
+  the markup.
 - **Your own key is not only OpenAI.** Choose Your AI's own-key row names
   every service it can use: OpenAI, Google Gemini, Anthropic Claude,
   OpenRouter, Ollama Cloud, a service of your own, or Ollama on this computer,
@@ -560,8 +556,7 @@ shows its key. The Quill Converter Keyboard Reference
 - Check for Updates offers Quill Converter's own downloads, the same kind you
   have, installer or portable. **Help > Release Channel...** chooses Stable,
   Beta or Dev.
-- Stable builds are code-signed; every release build checks its version
-  against what is published.
+- Every release build checks its version against what is published.
 - Web requests made through the shared HTTP client name Quill Converter.
 - QUILL's own "Convert with Quill" Explorer entry opens Quill Converter.
 - The tile icon is drawn by the family generator, `scripts/build_app_icons.py`.
@@ -569,10 +564,8 @@ shows its key. The Quill Converter Keyboard Reference
 
 ### Fixes found before release
 
-- **Mono and left/right audio no longer go quiet by accident.** Mono
-  conversion keeps a one-channel source at its expected level, and choosing
-  Left or Right duplicates a mono source safely before taking the requested
-  channel.
+- **Mono no longer goes quiet by accident.** Mono conversion keeps a
+  one-channel source at its expected level.
 - **Fade-out no longer buffers the whole converted file** when its output
   length is known; long recordings no longer take their full decoded size in
   memory.

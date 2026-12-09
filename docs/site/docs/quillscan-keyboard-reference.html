@@ -247,11 +247,11 @@ reference</h1>
 <h2 id="move-around-the-workspace">Move around the workspace</h2>
 <p>Tab and Shift+Tab move between the scanner selector, page list and
 text editor. Arrow keys select a scanner or page. Delete in the page
-list removes the selected page (see Remove a page in the user guide).
-Ctrl+E moves directly to the recognized text. Alt reaches the menu bar.
-Editor navigation follows native text conventions: arrows move, Shift
-extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes.
-Changes belong to the selected page.</p>
+list removes the selected page (see Put pages in order in the user
+guide). Ctrl+E moves directly to the recognized text. Alt reaches the
+menu bar. Editor navigation follows native text conventions: arrows
+move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and
+Ctrl+V pastes. Changes belong to the selected page.</p>
 <h2 id="every-key-at-a-glance">Every key at a glance</h2>
 <table>
 <thead>
@@ -449,6 +449,11 @@ letter.</td>
 <td>Privacy Agreement.</td>
 </tr>
 <tr>
+<td>Alt+Shift+F3</td>
+<td>Check AI Description: describe the sample picture that comes with
+Scan and check the answer, sent only after you confirm.</td>
+</tr>
+<tr>
 <td>Ctrl+Alt+Shift+S</td>
 <td>Find a Setting or Command.</td>
 </tr>
@@ -543,7 +548,7 @@ opens before sign-in or transfer. Tab through the shared format choices
 and choose Send and Convert, or cancel.</p>
 <p>To change an ordinary page picture with AI, select the page, press
 Shift+F10 and choose <strong>Revise this copy with AI</strong>, or find
-it in the File menu or the command palette. It opens the Picture Maker
+it in the Read menu or the command palette. It opens the Picture Maker
 with the page as Version 1; see the Picture Maker section below. Nothing
 is sent before you choose Yes.</p>
 <h2 id="edit-recognized-text">Edit recognized text</h2>
@@ -854,7 +859,7 @@ phones.</td>
 </tbody>
 </table>
 <h2 id="compare-ocr-models">Compare OCR models</h2>
-<p>Alt+S opens the Scan menu; choose <strong>Compare reading models on
+<p>Alt+R opens the Read menu; choose <strong>Compare reading models on
 this page</strong>. In the list, Space toggles a model and Enter starts.
 Escape stops a comparison in progress. In the results dialog:</p>
 <ul>
@@ -877,16 +882,41 @@ image and text version as one ZIP.</p>
 </thead>
 <tbody>
 <tr>
-<td>Space</td>
-<td>Take the picture now.</td>
+<td>Alt+C</td>
+<td>Move to the camera list.</td>
 </tr>
 <tr>
-<td>F</td>
-<td>Switch between a page and Face in View.</td>
+<td>Alt+W</td>
+<td>Move to What to capture; the arrows choose A page or Face in
+View.</td>
+</tr>
+<tr>
+<td>Alt+T</td>
+<td>Check or clear Take the picture by itself when the view is
+good.</td>
 </tr>
 <tr>
 <td>Alt+O</td>
 <td>Move to Position sound: Off, Rising beeps or Guiding tone.</td>
+</tr>
+<tr>
+<td>Alt+G</td>
+<td>Move to Guidance, the words Scan last said about the view.</td>
+</tr>
+<tr>
+<td>Alt+A</td>
+<td>Capture (Space): take the picture now.</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Take the picture now. On the check box or a button, Space presses
+that instead.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Switch between a page and Face in View. On the camera list and
+Position sound, F chooses an item instead; the window opens on the
+camera list, so Tab off it first.</td>
 </tr>
 <tr>
 <td>Escape</td>
@@ -969,13 +999,13 @@ during the open session. Save and reopen the session to continue with
 the same page order, acquired and replacement images, and edited text.
 Reopening starts a new undo history.</p>
 <h2 id="exports-card-sides-and-masks">Exports, card sides and masks</h2>
-<p>Export searchable PDF, Save all text, the sensitive pair commands,
+<p>Save as searchable PDF, Save all text, the sensitive pair commands,
 the border diagram, the crop and mask suggestions and <strong>Check
 redacted copy with AI</strong> have no keys of their own. Reach them
-from the File and Scan menus or from the command palette
-(Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to
-toggle a page, Enter to accept and Escape to cancel. The user guide
-gives the steps for each.</p>
+from the File menu and <strong>Page &gt; Card sides</strong>, or from
+the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow
+keys, Space to toggle a page, Enter to accept and Escape to cancel. The
+user guide gives the steps for each.</p>
 <h2 id="windows-notification-area">Windows notification area</h2>
 <p>Use <strong>View &gt; Minimize to tray</strong> for one session. With
 <strong>Windows+B</strong>, find QUILL Scan among the notification
@@ -995,7 +1025,7 @@ previous control.</li>
 Copy status</strong> to copy it.</li>
 </ul>
 <h2 id="online-ocr-review">Online OCR review</h2>
-<p>Open the Scan menu or command palette and choose <strong>Try online
+<p>Open the Read menu or command palette and choose <strong>Try online
 OCR</strong>. Use arrows and Enter to choose the current working page or
 a PDF page. In the review, Tab through the existing text, the
 confirmation checkbox, <strong>Send this page</strong> and

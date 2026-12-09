@@ -43,7 +43,9 @@ Here are the moments we think you'll love. Each one has its own part under
 
 ## Try this first
 
-1. Open Quill Converter. Focus is already on the list of files to convert.
+1. Open Quill Converter. With nothing queued, focus is on a Getting started
+   line that says how to add files; once files are queued, it opens on the
+   list of files to convert.
 2. Press **Alt+A** and choose a recording, or copy one in File Explorer and
    press **Ctrl+V** here.
 3. Press **Alt+T** and arrow through **Convert to**. Each format tells you what
@@ -109,12 +111,10 @@ up to 720p**, **Smallest file, up to 480p**, and **Change the container only**,
 which copies the picture and sound untouched in seconds.
 
 H.264 and H.265 run on the computer's graphics chip when it has a video
-encoder -- NVIDIA, Intel or AMD, which most Windows computers have -- typically
-several times faster than the processor alone: on our test laptop a 1080p film
-to H.265 went from half the speed of playback to five times it, with a file
-the same size. It is tried once with a moment of test picture and used only if
-it works, and any file it fails on is converted again on the processor.
-Nothing to set.
+encoder -- NVIDIA, Intel or AMD, which most Windows computers have -- usually
+faster than the processor alone. It is tried once with a moment of test
+picture and used only if it works, and any file it fails on is converted again
+on the processor. Nothing to set.
 
 A film's described-audio track and its second language come through in MP4,
 MKV, MOV and WebM, and MKV keeps the subtitles. We would rather a converter
@@ -154,6 +154,14 @@ check it. A suggestion is one request you approve, after seeing the exact
 picture, the named service and model, and that it is billed to your own API
 key. **Revise this copy with AI** asks for a change to a non-sensitive still
 and shows the result as a separate candidate to compare, keep or discard.
+
+**Copy picture with description** (Alt+C in the safe copy review) copies the
+safe copy so its short alternative text arrives as alt text when you paste
+it into Word, an Outlook email or a web editor. A list chooses the format:
+the picture with its description, the picture or the description alone, the
+picture as a file, or all of them at once. Nothing is sent or saved. An AI
+suggestion arrives as plain words: any Markdown and invisible characters are
+removed before you see it.
 
 ### Effects named for the problem they solve
 
@@ -256,16 +264,17 @@ file and has a Copy All button for an email.
 
 Convert becomes Stop while it runs, and Stop is immediate: the file being
 converted stops as well, its unfinished output is removed, and the report
-lists it as skipped. Progress is counted inside each file from FFmpeg's own
-progress output, so one long audiobook moves from 0 to 100 percent rather than
-sitting silent until it ends. It is spoken at 25, 50 and 75 percent; the status
-bar and tray tooltip update about once a second with the percentage and about
-how long is left ("Converting Book.m4b: 42 percent, about 3 minutes left");
-and a progress bar under the buttons fills as it goes. The bar stays out of
-the Tab order, since the status bar already says the same in words. Cover art is carried into MP3, M4A, M4B, FLAC, Ogg
-and Opus copies where FFmpeg would have dropped it. And your format, presets,
-effects and output folder are remembered for next time, along with the queue
-itself.
+lists what was not converted as "Not converted (stopped)". Progress is counted
+inside each file from FFmpeg's own progress output, so one long audiobook
+moves from 0 to 100 percent rather than sitting silent until it ends. It is
+spoken at 25, 50 and 75 percent; the status bar and tray tooltip update about
+once a second with the percentage and about how long is left ("Converting
+Book.m4b: 42 percent, about 3 minutes left"); and a progress bar under the
+buttons fills as it goes. The bar stays out of the Tab order, since the status
+bar already says the same in words. Cover art is carried into MP3, MP2, M4A,
+M4B, M4R, FLAC, Ogg, Opus, Speex, WAV and AIFF copies where FFmpeg would have
+dropped it. And your format, presets, effects and output folder are remembered
+for next time, along with the queue itself.
 
 The end of a run says where the files went ("Converted all 12 files into the
 folder Converted in Music."), and Stop says what is left. **Help >
@@ -354,7 +363,10 @@ knows the queue's file details and the last report. **Will This Play on My
 Device?** (Ctrl+Shift+D) says whether the queued files will play on the
 device you name, and what to convert them to if not. **Make This Right for My
 Player...** (Ctrl+F3) starts one conversion from a sentence, after telling you
-what it will do; it needs an AI that runs tasks. The AI gets file details,
+what it will do; it needs an AI that runs tasks. **Check AI Description...**
+(Alt+Shift+F3) sends one small sample picture that comes with Quill
+Converter, nothing of yours, after asking, and tells you whether the AI in
+use can describe pictures. About your files, the AI gets their details,
 never folders or the sound, and Safe Mode turns the menu off.
 
 If a key you save cannot be kept, because the file that holds your keys is
@@ -407,14 +419,11 @@ Two downloads. Choose one.
 
 ## Fixes found before release
 
-- **Mono stays audible at its expected level.** Converting mono audio to Mono,
-  Left or Right no longer loses 6 dB or makes the chosen side silent.
+- **Mono stays audible at its expected level.** Converting mono audio with
+  Channels set to Mono no longer loses 6 dB.
 - **Long fade-outs use far less memory.** When the output length is known, the
   converter applies a direct fade instead of holding the decoded recording
   in memory.
-- **Convert File stays responsive.** All Pandoc formats are probed in the
-  background, cached, and never leave the checkbox or focus in a broken
-  state when the probe fails. Validation failures are spoken and brailled.
 - **Damaged remembered settings no longer stop startup.** Infinite or
   overflowing values are replaced with safe defaults, field by field.
 - **DAISY tracks and Auphonic presets keep their meaning.** Numbered DAISY
@@ -452,8 +461,8 @@ comes out without a new
 version number, it is a newer build, and **Help > Check for Updates...**
 (Ctrl+Alt+U) offers it to you. Check for Updates only looks when you ask, and
 it offers the same kind of download you have, the installer or the portable
-zip. The installer is signed by Community Access, so Windows knows who it is
-from.
+zip. Release installers are signed by Community Access, so Windows knows who
+they are from.
 
 ### Sharp at any display scaling
 

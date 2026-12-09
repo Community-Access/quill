@@ -10,7 +10,8 @@ file or in a `.cue` beside it), a Chapter Workbench, Join into One File, and
 Split by Chapters, and a look at one converted video frame before you
 convert. Converting runs on your own computer through the bundled FFmpeg;
 nothing is uploaded unless you ask for one of the optional online features
-(Auphonic, Scribe for Documents, the AI menu, WordPress or a download link).
+(Auphonic, a work in progress in this version; Scribe for Documents; the AI
+menu; WordPress; or a download link).
 
 Version 1.0.0. See `docs/userguide.md`, `docs/keyboard-reference.md`,
 `docs/release-notes-1.0.md` and `docs/CHANGELOG.md`.

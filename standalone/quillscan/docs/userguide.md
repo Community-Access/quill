@@ -15,7 +15,7 @@ This guide covers QUILL Scan 1.0 for Windows x64. Run the installer and open **Q
 3. Open QUILL Scan. Scan looks for scanners as it opens and says how many it found. When there is exactly one, it is selected for you, saved as your default scanner, and Scan says its name, so F5 is ready. A default you already saved is never replaced this way. With more than one, Tab to **Flatbed scanner** (Alt+C) and use the arrow keys to choose a device. F4 looks again after connecting or waking a scanner, and says the count again.
 4. If no scanner is found, Scan says so, moves **Get pages from** to the camera and keeps watching for one (see the next section). **Scan > Scanners > Windows Printers and scanners** shows whether Windows can see it.
 
-QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows. A network scanner needs an OS-recognized scanning driver. An IP address, a printer-only queue or a TWAIN-only device is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Scanners > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again.
+QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows. A network scanner needs an OS-recognized scanning driver. An IP address, a printer-only queue or a TWAIN-only device is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Scanners > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again. **Scan > Scanners > Clear default scanner** forgets the saved default, and Scan says "Default scanner cleared."
 
 Flatbed scans are grayscale at 300 DPI.
 
@@ -36,7 +36,7 @@ At the top of the main window is **Get pages from**, four choices that are alway
 ## Scan a page, read it and keep a copy
 
 1. Put one sheet on the glass in the orientation marked on the scanner.
-2. Press **F5**. Acquisition captures the image. Recognition then runs with the OCR model you chose; Windows OCR is the default. F9 reports the current stage.
+2. Press **F5**. Acquisition captures the image. Recognition then runs with the reading model you chose; the first time Scan opens, it picks the best one already on this computer (see Choose a local OCR model). F9 reports the current stage.
 3. When the page is ready, press **Ctrl+E**. The recognized text is in a standard multiline editor in the main window. Read using arrow keys or your screen reader's text-reading commands. Use Shift+arrows to select, Ctrl+C to copy and normal typing to correct a word. Check names, numbers and punctuation against the source where accuracy matters.
 4. Press **Ctrl+S** to save the selected page's current text as a UTF-8 text file. Choose a folder and filename. Use **File > Export > Save original page image** to keep a PNG of the original. Saving text and saving the image are separate operations.
 5. Put the next sheet on the glass and press **F5** again. You can continue reading the first page. Completion appends a new page without switching away from your reading position. Tab to **Scanned pages**, select a page with the arrows, then press Ctrl+E. Edits and the selection are kept separately for each page while the window is open.
@@ -70,14 +70,14 @@ Scan also notices what kind of page it read:
 - **Two-column pages are read in order.** When a model reports where each line sits (RapidOCR and Windows OCR do), and the page has two clear columns, Scan puts the left column before the right, with a title across both kept at the top. Tesseract keeps columns apart by itself.
 - **Handwriting is mentioned.** When most lines are unsure and come back as fragments, Scan says the page may be handwriting, which the built-in readers do poorly, and suggests **AI > Ask About This Page**, which asks before sending anything.
 
-Two more switches in the same submenu are about hearing a scan. **Read each page aloud when it is read** (off by default) speaks the whole page after the sentence about it, so a stack of pages never goes quiet; starting the next scan cuts it short. **Play sound cues** (on by default) adds a short sound when a scan starts, when a page is read, a different one when it has lines to check, and one when reading fails. The sentences are spoken either way, because no sound can carry a count.
+**Scan > Scanning options** also has two switches about hearing a scan. **Read each page aloud when it is read** (off by default) speaks the whole page after the sentence about it, so a stack of pages never goes quiet; starting the next scan cuts it short. **Play sound cues** (on by default) adds a short sound when a scan starts, when a page is read, a different one when it has lines to check, and one when reading fails. The sentences are spoken either way, because no sound can carry a count.
 
-Two more switches, both off by default, are for long batches:
+Two more switches in Scanning options, both off by default, are for long batches:
 
 - **Read waiting pages in the background.** While Scan has nothing else to do, pages that have never been read are read quietly, one at a time, and one sentence says how many when they are done. Escape stops it, as it stops any reading. A page that failed waits for you rather than being tried again and again. This only reads: describing a page sends its picture to an AI, and Scan never does that without asking.
 - **Say a page's summary and description when I pause on it.** As you arrow through the page list your screen reader reads each row; rest on one for a moment and Scan adds what the row does not say: the summary made when the page was read, and its description if it has one. Nothing is made again; both were kept with the page when they were first made.
 
-Each of these can be turned off in **Scan > Scanning options**: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
+What Scan notices about a page can be turned off in **Scan > Scanning options** too: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
 
 ## Suggested names, and Open in QUILL
 
@@ -87,7 +87,7 @@ When you save text, a searchable PDF or a session, the Save dialog suggests a na
 
 ## Describe a page, not only read it
 
-Reading gives you a page's words. **Page > Describe > Describe this page** (Ctrl+D) says what the picture shows: a photo, a chart, a form's layout, a logo, a signature. It opens the same window as Alternative text, with **Context** already filled in from the description type and the start of the page's read text; change it if you like. Choose **Suggest** to ask your chosen AI. As always, Scan shows you the exact picture and asks before anything is sent, and sensitive card sides are never sent. When you close the window, Scan keeps the description with the page and reads it out: "Page 2 described. A description can be wrong; the read text is more reliable." followed by the description.
+Reading gives you a page's words. **Page > Describe > Describe this page** (Ctrl+D) says what the picture shows: a photo, a chart, a form's layout, a logo, a signature. It opens the same window as Alternative text, with **Nearby context or intended use** already filled in from the description type and the start of the page's read text; change it if you like. Choose **Suggest** to ask your chosen AI. The AI's answer arrives as plain words: Scan takes out Markdown markup, such as the stars around a bold word, and invisible characters, so your screen reader reads only the words. As always, Scan shows you the exact picture and asks before anything is sent, and sensitive card sides are never sent. When you close the window, Scan keeps the description with the page and reads it out: "Page 2 described. A description can be wrong; the read text is more reliable." followed by the description.
 
 - **Description type** chooses how pages are described: **Accessible** (the default, written for people who are blind or have low vision), **Detailed**, **Brief**, or **Diagram** (for charts, diagrams, maps and forms).
 - **Description wording** shows the words each type sends, so you can change them; **Reset This Type** puts Scan's own back.
@@ -96,8 +96,26 @@ Reading gives you a page's words. **Page > Describe > Describe this page** (Ctrl
 
 ### Share a picture with its description
 
-- **Copy picture with description** (Ctrl+Shift+D, Page > Describe) copies the page so its description arrives as alt text when you paste it into Word, an email or a web editor, followed by the read text. Choose how to copy it: **Picture with its description as alt text** (for Word, Outlook and web editors, the first choice), **Picture only, as a bitmap**, **Picture only, as PNG**, **Description only, as text**, **Picture as a file** (for File Explorer or an email attachment), or **All of these at once**, where each program takes what it understands. The list opens on the choice you made last. You hear once what was copied, such as "Copied the picture with its description as alt text." All of these at once is what this command did before: Word or an email gets the picture with its alt text, a text box gets the words, and File Explorer gets a picture file that carries the description inside it. A picture marked Decorative copies with empty alt text, so screen readers skip it, and has no description to copy as text. A picture with no description yet copies with empty alt text too, and you hear that it has no description. Nothing is sent; the picture itself is never changed.
-- **Save described picture** saves a PNG or JPEG with the description and read text inside the file: File Explorer shows them as Title and Comments, and photo apps find the description in the standard IPTC accessibility fields. The alt text is the description, or the whole sentences of it that fit in 250 characters; the full description and the read text go in the extended description. The words are written by the same code QUILL Studio uses, and nothing is ever cut: if they are too long for a JPEG, Scan says so and you can save a PNG instead. The suggested name says what and when, such as "Page 3, Consumers Energy bill 2026-12-07 14.05.png".
+**Page > Describe > Copy picture with description** (Ctrl+Shift+D) copies the page so that its description arrives as alt text when you paste it, with the read text after it.
+
+1. Press **Ctrl+Shift+D**. A list asks how to copy the picture. It opens on the choice you made last, until you close Scan.
+2. Choose one and press Enter:
+   - **Picture with its description as alt text**, the first choice. Pasted into Word or Outlook, the picture arrives with the description as its Alt Text and the read text after it.
+   - **Picture only, as a bitmap**, for Paint and older programs.
+   - **Picture only, as PNG**, which keeps transparency.
+   - **Description only, as text**: the description, then the page's read text.
+   - **Picture as a file**, for File Explorer or an email attachment: a PNG with the description and read text inside it.
+   - **All of these at once**: each program takes what it understands.
+3. You hear once what was copied, such as "Copied the picture with its description as alt text."
+
+Word and Outlook are the programs this was tried with. Other programs, such as a web editor, may keep the alt text or drop it.
+
+- **A page with no description yet** copies with empty alt text, and you hear that it has no description yet. **Description only, as text** then copies the read text alone; with no read text either, Scan says there is no description to copy yet.
+- **A page marked Decorative** copies with empty alt text, so screen readers skip it, and you hear that it is marked decorative. **Description only, as text** copies the read text alone, or says there is no description to copy. **Picture as a file**, alone or in All of these at once, carries no words inside it.
+
+Nothing is sent, and the page's own picture is never changed.
+
+**Page > Describe > Save described picture** saves a new PNG or JPEG with the description and read text inside the file. The alt text is the description, or the whole sentences of it that fit in 250 characters; a page with no description yet uses its read text instead. The full description and the read text go in the extended description. Photo apps find the words in the standard IPTC accessibility fields, in either kind of file. In a JPEG, File Explorer also shows the page's name as Title and the words as Comments; a PNG carries the words in XMP and text chunks, which photo apps read. A page marked Decorative is saved with no words inside at all: no alt text, no description and no read text. The words are written by the same code QUILL Studio uses, and nothing is ever cut: if they are too long for a JPEG, Scan says so and you can save a PNG instead. The suggested name says what and when, such as "Page 3, Consumers Energy bill 2026-12-07 14.05.png".
 
 **Your own pictures are never changed.** Pictures you scan, add, drop or paste are read and left as they are; Scan only ever writes new files, and refuses to save over a page's own picture.
 
@@ -140,7 +158,7 @@ After submission, **Conversions on This Computer** shows progress, results and a
 
 ## Find commands and help
 
-Use Alt to reach the menu bar. **File** saves text or an image and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **View** focuses the editor, reports status and repeats the last message. **Scan** refreshes devices, starts acquisition or requests cancellation. **AI** holds Ask and the other AI commands. **Help** offers contextual help, the user guide, keyboard reference, command search and About.
+Use Alt to reach the menu bar. **File** saves text, a searchable PDF, an image or the session, and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **View** focuses the editor, reports status and repeats the last message. **Scan** gets pages in: it scans, opens the camera or your phone, refreshes scanners and stops a scan. **Page** acts on the page in front of you, with Describe, Rotate, Arrange and Card sides submenus. **Read** reads a page again, moves to lines to check and headings, compares reading models and holds the reading models and settings. **Batch** adds pictures or PDFs, reads many pages at once and saves the batch report. **AI** holds Ask and the other AI commands. **Help** offers contextual help, the user guide, the keyboard reference, **What's new** (the changes in this release), Check this PC, the face model, command search and About.
 
 Press **Ctrl+Alt+Shift+S** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. A command that cannot run right now says so in the list. **F1** opens help for the focused control, and **Ctrl+F1** opens this guide. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
 
@@ -243,14 +261,14 @@ The archive is created on this computer and replaces an existing file only after
 
 ## Use Tesseract for local CPU recognition
 
-Windows OCR is the default. To use Tesseract on Windows x64, choose **Read > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
+To use Tesseract on Windows x64, choose **Read > Get Tesseract** or use an existing installation. QUILL Scan uses the CPU and the local page image. Saving Tesseract settings checks the engine and selected languages locally. If either is missing, choose Yes in the Get Tesseract prompt to download setup, or No to keep working. Cancelling the settings dialog skips the check. Recognition stays local.
 
 1. Open **Read > Reading models and settings**.
 2. Choose **Tesseract**.
 3. Tab to **Tesseract executable** and enter the full path to tesseract.exe, or leave it blank for QUILL to find an installed copy.
 4. Enter the language code, such as **eng** for English.
-5. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Language data folder**.
-6. Press OK to remember your settings.
+5. If the language files are outside the standard installation, enter the folder holding **eng.traineddata** in **Tesseract data folder (optional)**.
+6. Choose **Use Selected Model** to remember your settings.
 7. Press F5 to scan and recognize the next page. Escape stops active Tesseract recognition. Press F9 to hear the status or Ctrl+E to focus recognized text.
 
 If recognition fails, your page image and text edits remain available. Check the executable, language code and data folder before the next scan. To switch back, choose **Windows OCR** in the same dialog. Each settings control has contextual F1 help.
@@ -271,7 +289,7 @@ After setup, choose **Get Tesseract** again to check the engine and language. Fo
 
 Focus the page list and press **F1** for its controls, or select a page and choose **Page > Check this page** for working dimensions, rotation relative to the original, and the last OCR result. Sparse text or uniform brightness can warrant review even when a page is valid. These checks cannot establish that all content was captured.
 
-Use the Scan menu or command palette to rotate left, right, or 180 degrees. Undo steps back through the last 64 changes. Reset restores the original orientation. Choose **Read this page again** to retry on the working image. Switch pages or continue editing while it runs. Escape discards the pending result. **Use the second reading** lets you read the result and choose Yes to replace the current editor text. No keeps your edits. Save the session to keep the orientation, undo history, original text, editor text and retry result.
+Use **Page > Rotate** or the command palette to rotate left, right, or 180 degrees. Undo steps back through the last 64 changes. Reset restores the original orientation. Choose **Read this page again** to retry on the working image. Switch pages or continue editing while it runs. Escape discards the pending result. **Use the second reading** lets you read the result and choose Yes to replace the current editor text. No keeps your edits. Save the session to keep the orientation, undo history, original text, editor text and retry result.
 
 **File > Export > Save original page image** exports the acquired PNG. **Save working image copy** exports the orientation you chose. To inspect it in another local application, open the saved copy there.
 
@@ -296,13 +314,13 @@ Select a page and press **Ctrl+E** to move to its recognized text. The **Edit** 
 - **Delete** (Del) removes the selection, or the next character when nothing is selected.
 - **Select All** (Ctrl+A) selects the whole page text.
 
-These commands act on the text field that has the focus. In the page list, the scanner list and the status items they do nothing, so pressing Del in the page list never removes a page or its text. A command that cannot run is unavailable in the menu: Undo before any change, Cut and Copy with nothing selected, and every change while Scan is opening or saving a session. **Page > Copy page text** still copies the whole page without selecting it. Edits belong to the selected page and are kept when you switch pages. Undo history starts again when you move to another page.
+These commands act on the text field that has the focus. In the page list, Delete removes the selected page, after asking (see Put pages in order), and Paste adds a copied picture as a page; in the scanner list and the status items they do nothing. A command that cannot run is unavailable in the menu: Undo before any change, Cut and Copy with nothing selected, and every change while Scan is opening or saving a session. **Page > Copy page text** still copies the whole page without selecting it. Edits belong to the selected page and are kept when you switch pages. Undo history starts again when you move to another page.
 
 ## Use context menus
 
 Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10** or the **Menu key**, or right-click the control. Page and scanner commands use the current selection. Opening the menu leaves your page, text selection and scanner default in place. Press Escape to dismiss it.
 
-- On the scanner, choose **Scan > Scanners > Scanner details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. Stop scan becomes available during acquisition or recognition.
+- On the scanner, choose **Scan > Scanners > Scanner details** for its device and source identifiers and availability at the last refresh. Refresh after reconnecting a device. Select a listed flatbed to scan, set a default or start image-only acquisition. **Stop** becomes available during acquisition or recognition.
 - On a page, check its image, rotate the working copy, undo or reset orientation, retry OCR, focus recognized text or export. Review a retry before replacing editor text. Select a page first; while an operation is in progress, a page command says that Scan is still working.
 - **Read a page again with another model, from the context menu.** On a page, or in its recognized text, open the context menu and choose **Read this page again with**. Its submenu lists only the reading models that are ready on this computer, in plain words, and the one you use now ends in "in use". Choose one, and Scan reads the page once with it: "Reading page 2 with Tesseract. Escape cancels." Nothing is scanned again, and your chosen model for every other page stays as it is. As with **Read this page again**, the new reading waits for you: **Read > Use the second reading** shows it and asks before replacing your text. The context menu also has **Rescan this page**, for when the paper itself needs scanning again.
 - In recognized text, Copy uses the selected range. **Copy page text** copies the complete editor contents. Editing commands follow the native control’s selection, clipboard and undo state.
@@ -339,7 +357,7 @@ Why a picture is there decides what good alternative text is, far more than how 
 - **Nothing is sent to AI** for a decorative picture. There is nothing to draft, and Suggest alt text and Try again are unavailable while Decorative is chosen.
 - **Your words are kept.** Whatever you had written is set aside, not deleted: the boxes become read only, so you can still Tab to them and read them, and Length still steps through each one. Choose another purpose and you can edit them again.
 - **The tag is `alt=""` and never a figure**, even when a long description was written: a caption would be read aloud, which is exactly what decorative means not to be.
-- **Copy alternative text** copies nothing and says why; **Save with description** saves nothing and says why, because a described copy is there to carry words to a phone's screen reader, and a decorative picture has none.
+- **Nothing is written into a copy.** For a page marked Decorative, **Save described picture** and **Picture as a file** (Ctrl+Shift+D) put no words in the file. In the Picture Maker's **Picture tag and alt text** window, **Copy alternative text** copies nothing and says why, and **Save with description** saves nothing and says why, because a described copy is there to carry words to a phone's screen reader, and a decorative picture has none.
 - **Describe this page** keeps no description for a page marked Decorative.
 - The purpose is **kept with the page** and saved in the session, so a decorative page stays decorative next time.
 
@@ -365,7 +383,7 @@ This local workflow requires no account. Embedded IPTC accessibility text is ima
 
 The **AI** menu (Alt+I) sits before Help and has the same shape as in the other QuillVille apps: **Ask**, Scan's own four AI commands (Ask About This Page, Compare OCR Results with AI, Picture Maker and Check AI Description), **Which AI Am I Using** and **Choose Your AI**, then the **Accounts and Usage** submenu. Nothing in it runs by itself: scanning, OCR, saving and opening never contact an AI service. QUILL Scan keeps its AI choice in its own settings and signs in as QUILL Scan. In Safe Mode every command in the menu says "AI is off in Safe Mode." and sends nothing.
 
-The commands that send something to an AI are unavailable (dimmed) while no AI can receive it: in Safe Mode, when AI is turned off, and when the plan or key you chose has been signed out or removed. That covers **Ask**, **Ask About This Page**, **Compare OCR Results with AI**, **Picture Maker**, **Revise this copy with AI** and **Try online OCR**. **Which AI Am I Using**, **Choose Your AI** and **Accounts and Usage** are always available, because they are how you get an AI; Which AI Am I Using says "No AI is in use. Choose one." when that is the case.
+The AI menu's rows that send something are unavailable (dimmed) while no AI can receive it: in Safe Mode, when AI is turned off, and when the plan or key you chose has been signed out or removed. That covers **Ask**, **Ask About This Page**, **Compare OCR Results with AI**, **Picture Maker** and **Check AI Description**. **Revise this copy with AI** and **Try online OCR**, in the Read menu, stay available and say why they cannot run. **Which AI Am I Using**, **Choose Your AI** and **Accounts and Usage** are always available, because they are how you get an AI; Which AI Am I Using says "No AI is in use. Choose one." when that is the case.
 
 - **Ask** (Ctrl+6) opens a conversation about the selected page. Each question carries the page number, the OCR model and the page's text as the editor has it, shortened when it is long. It never carries the page picture or a file path, and for a sensitive card side it carries no text at all.
 - **Which AI Am I Using** (Ctrl+8) says which connection is in use. **Choose Your AI** (Ctrl+4) changes it.
@@ -373,7 +391,7 @@ The commands that send something to an AI are unavailable (dimmed) while no AI c
 
 **Choose Your AI** in QUILL Scan lists **your own key** and **Auto**, nothing else. Everything AI does in Scan reads or makes a picture, and each request goes straight to the company with your own key; QUILL's free AI, a ChatGPT plan, GitHub Copilot and Codex cannot carry those requests, so Scan does not offer them. **Use My Own AI Key** lists the three companies whose keys read pictures here: **OpenAI**, **Google Gemini** and **Anthropic Claude**. With **Auto** chosen, Scan uses the key you saved; Auto never means no AI. A Scan set to the free AI or ChatGPT before this reads as Auto.
 
-**When a key cannot be saved, Scan says so.** Choosing OK in Use My Own AI Key says "Your key was not saved" and why, rather than seeming to work and then finding no key. If the file that holds your keys is in use by another program, nothing is changed: close the other program and try again. If the file is damaged, Scan keeps it as `keys.enc.damaged-` followed by the date and time and says so; choose OK again to start a fresh file. The other keys you had are never silently overwritten. If an environment variable already sets that company's key, Scan names the variable: it takes precedence over a saved key.
+**When a key cannot be saved, Scan says so.** Choosing OK in Use My Own AI Key says "Your key was not saved" and why, rather than seeming to work and then finding no key. The installed copy keeps your keys in Windows Credential Manager. The portable copy keeps them in a file in its `data` folder: if that file is in use by another program, nothing is changed, so close the other program and try again. If the file is damaged, Scan keeps it as `keys.enc.damaged-` followed by the date and time and says so; choose OK again to start a fresh file. The other keys you had are never silently overwritten. If an environment variable already sets that company's key, Scan names the variable: it takes precedence over a saved key.
 
 **A very large picture is refused in words.** A picture of more than 89 million pixels is not sent; Scan says it is too large and asks for a smaller copy. Large JPEGs are shrunk as they are opened, so they no longer need their full size in memory first.
 
@@ -400,7 +418,7 @@ After Yes, the answer is spoken and opens in a window you can read and copy from
 
 ### Check AI Description
 
-**Check AI Description...** (Alt+Shift+F3) tells you whether the AI you chose can describe pictures at all, so when descriptions come back empty or wrong you know whether the picture, the account or the model is at fault. It sends one small sample picture that comes with QUILL -- a red circle, a blue square and a green triangle on white, nothing of yours -- to the AI in use, and checks that the answer names each shape and each colour. Words that mean the same count: a crimson disc is a red circle. Before anything is sent it asks with Scan's Send and Don't send question. You hear the result once: passed, partly passed (and what it missed), failed, or why it could not finish. The last result is kept for bug reports: the diagnostic bundle (Save Diagnostics in QUILL and QUILL Studio) includes which AI and model answered, what it named and the answer itself. When the AI in use cannot see, the menu row says "(needs a connection that sees)" and pressing it offers to switch instead of sending. Check AI Description follows Kelly Ford's MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.
+**AI > Check AI Description** (Alt+Shift+F3) tells you whether the AI you chose can describe pictures at all, so when descriptions come back empty or wrong you know whether the picture, the account or the model is at fault. It sends one small sample picture that comes with QUILL -- a red circle, a blue square and a green triangle on white, nothing of yours -- to the AI in use, and checks that the answer names each shape and each colour. Words that mean the same count: a crimson disc is a red circle. Before anything is sent it may ask two questions: the first time pictures go to that AI connection, whether pictures you ask about may go there, and then Scan's Send and Don't send question for this check. You hear the result once: passed, partly passed (and what it missed), failed, or why it could not finish. Scan keeps the last result on this computer: which AI and model answered, what it named and the answer itself. When the AI in use cannot see, the menu row says "(needs a connection that sees)" and pressing it offers to switch instead of sending. Check AI Description follows Kelly Ford's MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.
 
 ## Picture Maker: make, change and check pictures
 
@@ -420,7 +438,7 @@ Making a picture needs your own **OpenAI** or **Google Gemini** key, chosen in *
 ### Start from a picture you already have
 
 - **Open a picture** (Alt+T) in the Picture Maker adds any picture file on your computer as a new version.
-- **Revise this copy with AI**, on the page's context menu (Shift+F10) or in the File menu, opens the Picture Maker with the selected page as Version 1. It is offered for ordinary pages only, never for a sensitive card side.
+- **Revise this copy with AI**, on the page's context menu (Shift+F10) or in the Read menu, opens the Picture Maker with the selected page as Version 1. It is offered for ordinary pages only, never for a sensitive card side.
 
 Either way, the picture is described straight away: you hear what is in it.
 
@@ -437,7 +455,7 @@ Changing a picture needs your own **OpenAI** key: OpenAI is the one company with
 
 Every new version is checked by itself. The check is sent to your picture AI, the one **Ask About This Page** uses, which you approve once per window. The AI first describes what the picture shows, then gives a verdict: **Yes**, **Partly** or **No**, does it now do what you asked? You hear "Version 2 checked: Partly. Both have curly mustaches.", and the answer is added to the version's description, which you can read in **Description of the chosen version**.
 
-**Check with AI** (Alt+C) checks the chosen version again. A check is one AI's opinion, and AIs make mistakes about small details: in our own test, two of three companies' default models saw a mustache that had already gone. When it matters, check again after choosing another AI in **Choose Your AI**, or use **View in browser** so someone who can see the picture can look.
+**Check with AI** (Alt+C) checks the chosen version again. A check is one AI's opinion, and AIs make mistakes about small details, such as seeing something that is no longer in the picture. When it matters, check again after choosing another AI in **Choose Your AI**, or use **View in browser** so someone who can see the picture can look.
 
 ### Keep the version you want
 
@@ -534,7 +552,7 @@ The camera's pictures are looked at and dropped; only the pictures you take are 
 
 ## Take a selfie with Face in View
 
-**Scan > Take a selfie with Face in View** opens the same Camera window ready for a selfie, or press **F** in the Camera window to switch between a page and Face in View. It helps you frame yourself without sight, for a selfie or before a video call.
+**Scan > Take a selfie with Face in View** opens the same Camera window ready for a selfie, or press **F** in the Camera window to switch between a page and Face in View. The window opens on the camera list, where F chooses a camera instead, so Tab off the list first; F does the same on **Position sound**. It helps you frame yourself without sight, for a selfie or before a video call.
 
 Scan says where your face is, only when that changes: "No face in view." "Face near the left of the picture. Move the camera to your right." "Face is small; move closer." "Too close; move back." "Face is cut off at the top." "Two faces in view." "Too dark." "Face centered." When your face has been centred and still for about a second, Scan takes the picture (or press Space), plays the shutter sound, says "Selfie taken" and saves it in your **Pictures** folder, in **Selfies**, named with the date and time. It is also added as a page, not read, so **Describe this page** (Ctrl+D) can tell you what is in the picture and **Copy picture with description** (Ctrl+Shift+D) can share it.
 
@@ -667,9 +685,9 @@ Press **Delete** in the page list, or choose **Page > Arrange > Remove this page
 
 ## Export a searchable PDF
 
-Open the File menu with Alt+F and choose **Export searchable PDF**. Confirm fresh local recognition, enter a new PDF filename and press Enter. Escape stops an export in progress. Arrange pages and correct their working rotations before exporting. For example, rotate a sideways second sheet and move it after the first sheet before opening File.
+Open the File menu with Alt+F and choose **Save as searchable PDF**. Confirm fresh local recognition, enter a new PDF filename and press Enter. Escape stops an export in progress. Arrange pages and correct their working rotations before exporting. For example, rotate a sideways second sheet and move it after the first sheet before opening File.
 
-This command requires an installed local Tesseract engine and language data, even when Windows OCR is your default. Use Read > Reading models and settings or Get Tesseract to configure it. The PDF combines the working pictures with selectable, searchable text recognized from those exact pictures. Your corrections stay in the editor. Use Save text when you need the corrected wording.
+This command requires an installed local Tesseract engine and language data, whichever model you read with. Use Read > Reading models and settings or Get Tesseract to configure it. The PDF combines the working pictures with selectable, searchable text recognized from those exact pictures. Your corrections stay in the editor. Use Save text when you need the corrected wording.
 
 OCR may omit words. After export, search for a distinctive word on each page and check the page order. If a page has no recognized text, export stops and reports its number. Check that page’s orientation, language and contrast before retrying. Choose a fresh filename if the destination already exists. Image-only documents lack the search layer. Searchable PDFs from Scan have no accessibility tags or verified semantic reading order.
 
@@ -687,7 +705,7 @@ Choose **Page > Arrange > Undo last arrangement** to recover the previous workin
 
 ## Pair two sensitive sides locally
 
-Scan the front (Shift+F5 scans it without reading when reading is on) or import it. In Scanned pages, select that sheet with the arrows. Choose **Page > Card sides > Start a card pair with this page as the front**. Flip the card, capture or import the back, return to the front, and choose **Choose back for current front**. Select the correct page and press Enter. Escape leaves it unassigned. Scan announces the assigned side. Labels and the pair's identity survive Save session and Open session.
+Scan the front (Shift+F5 scans it without reading when reading is on) or import it. In Scanned pages, select that sheet with the arrows. Choose **Page > Card sides > Start a card pair with this page as the front**. Flip the card, capture or import the back, return to the front, and choose **Page > Card sides > Choose the back for this front**. Select the correct page and press Enter. Escape leaves it unassigned. Scan announces the assigned side. Labels and the pair's identity survive Save session and Open session.
 
 Select either side to **Page > Card sides > Swap front and back**, **Page > Arrange > Replace working image from file**, or **Page > Arrange > Rescan this page**. For an upside-down side choose 180-degree rotation. For an off-center sheet use **Page > Arrange > Crop by percentages**. Enter left, top, right and bottom amounts, followed optionally by padding. For example, **10 5 0 5 3** retains three percentage points of extra border on each cropped edge. If a corner is clipped, keep the entire image and recapture it. Undo the last assembly change to restore a cropped or replaced image.
 

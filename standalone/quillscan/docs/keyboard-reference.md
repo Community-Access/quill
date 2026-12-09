@@ -2,7 +2,7 @@
 
 ## Move around the workspace
 
-Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Delete in the page list removes the selected page (see Remove a page in the user guide). Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
+Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Delete in the page list removes the selected page (see Put pages in order in the user guide). Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
 
 ## Every key at a glance
 
@@ -53,6 +53,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Alt+F2 | Use My Own AI Key. |
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
+| Alt+Shift+F3 | Check AI Description: describe the sample picture that comes with Scan and check the answer, sent only after you confirm. |
 | Ctrl+Alt+Shift+S | Find a Setting or Command. |
 | Shift+F10 or the Menu key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
@@ -79,7 +80,7 @@ Use **File > Export > Save original page image** for the acquired PNG or **Save 
 
 Use **File > Export** or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
 
-To change an ordinary page picture with AI, select the page, press Shift+F10 and choose **Revise this copy with AI**, or find it in the File menu or the command palette. It opens the Picture Maker with the page as Version 1; see the Picture Maker section below. Nothing is sent before you choose Yes.
+To change an ordinary page picture with AI, select the page, press Shift+F10 and choose **Revise this copy with AI**, or find it in the Read menu or the command palette. It opens the Picture Maker with the page as Version 1; see the Picture Maker section below. Nothing is sent before you choose Yes.
 
 ## Edit recognized text
 
@@ -194,7 +195,7 @@ In Picture tag and alt text:
 
 ## Compare OCR models
 
-Alt+S opens the Scan menu; choose **Compare reading models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog:
+Alt+R opens the Read menu; choose **Compare reading models on this page**. In the list, Space toggles a model and Enter starts. Escape stops a comparison in progress. In the results dialog:
 
 - Alt+O: the results list.
 - Alt+T: details and text.
@@ -209,9 +210,14 @@ Alt+F then **Save all pages and text** exports every image and text version as o
 
 | Key | Action |
 | --- | --- |
-| Space | Take the picture now. |
-| F | Switch between a page and Face in View. |
+| Alt+C | Move to the camera list. |
+| Alt+W | Move to What to capture; the arrows choose A page or Face in View. |
+| Alt+T | Check or clear Take the picture by itself when the view is good. |
 | Alt+O | Move to Position sound: Off, Rising beeps or Guiding tone. |
+| Alt+G | Move to Guidance, the words Scan last said about the view. |
+| Alt+A | Capture (Space): take the picture now. |
+| Space | Take the picture now. On the check box or a button, Space presses that instead. |
+| F | Switch between a page and Face in View. On the camera list and Position sound, F chooses an item instead; the window opens on the camera list, so Tab off it first. |
 | Escape | Close the camera and go back to Scan. |
 
 ## Receive from phone window
@@ -244,7 +250,7 @@ Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of 
 
 ## Exports, card sides and masks
 
-Export searchable PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File and Scan menus or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
+Save as searchable PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File menu and **Page > Card sides**, or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
 
 ## Windows notification area
 
@@ -258,7 +264,7 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 
 ## Online OCR review
 
-Open the Scan menu or command palette and choose **Try online OCR**. Use arrows and Enter to choose the current working page or a PDF page. In the review, Tab through the existing text, the confirmation checkbox, **Send this page** and **Cancel**; Send is unavailable until the checkbox is checked, and Escape leaves without sending. In the comparison, Tab to the online transcription to select and copy text, then choose **Keep current text** or **Replace editor text**. Focus returns to the control you started from.
+Open the Read menu or command palette and choose **Try online OCR**. Use arrows and Enter to choose the current working page or a PDF page. In the review, Tab through the existing text, the confirmation checkbox, **Send this page** and **Cancel**; Send is unavailable until the checkbox is checked, and Escape leaves without sending. In the comparison, Tab to the online transcription to select and copy text, then choose **Keep current text** or **Replace editor text**. Focus returns to the control you started from.
 
 ## Alternative text review
 

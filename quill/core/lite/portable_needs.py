@@ -113,6 +113,8 @@ MENU_NEEDS: dict[str, Need] = {
     ),
     "&Tools|&AI": _AI,
     "&Tools|&AI|Accounts and &Usage": _AI,
+    # Describe the Screen and its siblings (#2282): the same AI routes.
+    "&Tools|&AI|Des&cribe": _AI,
     "&Tools|&Change Case": _NOTHING,
     "&Tools|&Dictation": Need(
         ("live-dictation", "audio-files"),

@@ -38,6 +38,8 @@ published, and everything in it is part of 1.0.0.
   negative times. A frame can be saved as a safe copy with black rectangles
   and reviewed alternative text, which now starts with **Purpose of the
   picture** (Informative, Decorative, Functional, Image of text or Complex).
+  **Copy picture with description** copies the safe copy so its alternative
+  text arrives as alt text in Word, Outlook or a web editor.
 - **Effects.** Named effect recipes on the main window, a Custom Effects dialog
   (Ctrl+E) with every switch, loudness targets, gain, speed, fades and keep
   from / keep until. Effects apply to the sound of video conversions too.
@@ -70,8 +72,12 @@ published, and everything in it is part of 1.0.0.
   chapters and show notes.
 - **AI, if you want it.** An AI menu (Alt+I): Ask (Ctrl+Shift+8), Will This
   Play on My Device? (Ctrl+Shift+D), and Make This Right for My Player
-  (Ctrl+F3), which starts one conversion job after asking first. The AI gets
-  file details, never folders or the sound, and Safe Mode turns the menu off.
+  (Ctrl+F3), which starts one conversion job after asking first. **Check AI
+  Description** (Alt+Shift+F3) sends one sample picture that comes with Quill
+  Converter, after asking, and says whether the AI can describe pictures.
+  AI picture text arrives as plain words, with Markdown and invisible
+  characters removed. About your files, the AI gets their details, never
+  folders or the sound, and Safe Mode turns the menu off.
   A key that cannot be saved says "Your key was not saved" and why, and never
   costs your other saved keys.
 - **Upload to WordPress** (Ctrl+Alt+W) puts finished files into your site's
@@ -97,10 +103,10 @@ published, and everything in it is part of 1.0.0.
   `scripts/build_app_icons.py`, which replaced Converter's own
   `assets/make_quill_converter_icon.py`: two arrows passing in opposite
   directions, on a violet tile.
-- **Fixes found before release**, among them: mono and one-ear channel choices
-  stay audible, long fade-outs no longer hold the whole file in memory,
-  damaged settings fall back safely, AIFF output works, 32-bit WAV is real
-  float, Overwrite never replaces the file being converted, and closing the
-  window really exits.
+- **Fixes found before release**, among them: mono stays at its expected
+  level, long fade-outs no longer hold the whole file in memory, damaged
+  settings fall back safely, AIFF output works, 32-bit WAV is real float,
+  Overwrite never replaces the file being converted, and closing the window
+  really exits.
 
 See `docs/CHANGELOG.md` for the full itemized list.

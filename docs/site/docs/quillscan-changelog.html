@@ -293,14 +293,21 @@ report.</li>
 (Accessible, Detailed, Brief, Diagram) with wording you can change;
 describing again keeps the earlier one to compare.</li>
 <li><strong>Copy picture with description (Ctrl+Shift+D)</strong>, and
-the same button in the Alternative text window, asks once how to copy:
-the picture with its description as alt text for Word, Outlook and web
-editors, a bitmap, PNG, the description as text, the picture as a file,
-or all of them at once for Word, text boxes and File Explorer. You hear
-once which was copied, and a decorative picture copies with empty alt
-text. Then and <strong>Save described picture</strong>, with Title,
-Comments and IPTC alt-text fields inside the file. Your own pictures are
-never changed.</li>
+the same button in the Alternative text window, asks how to copy: the
+picture with its description as alt text (tried in Word and Outlook), a
+bitmap, PNG, the description as text, the picture as a file, or all of
+them at once. The list opens on your last choice until Scan closes, and
+you hear once which was copied. A decorative picture copies with empty
+alt text, and as a file with no words inside.</li>
+<li><strong>Save described picture</strong> writes the description and
+read text inside a new PNG or JPEG: the IPTC alt-text fields in either,
+and File Explorer’s Title and Comments in a JPEG. With no description,
+the read text is the alt text; a decorative page gets no words at all.
+Your own pictures are never changed.</li>
+<li><strong>AI picture answers arrive as plain words.</strong> Markdown
+markup, such as the stars around a bold word, and invisible characters
+are taken out of a picture description before it is shown, spoken,
+copied or saved.</li>
 <li><strong>Batch report</strong> of every page, as an accessible web
 page or a CSV.</li>
 <li><strong>Pages from anywhere.</strong> Paste a picture or screenshot
@@ -533,47 +540,46 @@ changes only when you choose.</li>
 </ul>
 <h3 id="save-export-and-share">Save, export and share</h3>
 <ul>
-<li><p><strong>Pictures and their alternative text travel
-together</strong> (2026-12-09). Save described picture and Safe copy to
-share write through the same code as QUILL Studio’s Save Described
-Copies: IPTC Alt Text and Extended Description (Accessibility), the
-description photo apps show, and a note of which app saved it. Long
-words are never cut; a JPEG too small for them says so. A picture you
-add that already carries alternative text offers it as the page’s
-alternative text to review, and never replaces text the page already
-has.</p></li>
-<li><p>Atomic save and open for <code>.qscan</code> sessions, with
-original and corrected text, images, page order and selection.</p></li>
-<li><p>Page PNG and UTF-8 text exports, original and working image
-exports, <strong>Export corrected document text</strong>, <strong>Export
-searchable PDF</strong> and <strong>Save all pages and text</strong>
-(one ZIP with a manifest).</p></li>
-<li><p><strong>Safe copy to share</strong> for PNG and JPEG: flatten
-solid redactions, review the rendered picture and embed approved
-accessibility text in a new file.</p></li>
-<li><p><strong>Alternative text for page image</strong> at Concise,
-Short, Medium and Long lengths, kept per page, saved in the session and
-flagged for review when the picture changes.</p></li>
-<li><p><strong>A purpose for every picture:</strong> Informative,
+<li><strong>Pictures and their alternative text travel together</strong>
+(2026-12-09). Save described picture and Safe copy to share write
+through the same code as QUILL Studio’s Save Described Copies: IPTC Alt
+Text and Extended Description (Accessibility), the description photo
+apps show, and a note of which app saved it. Long words are never cut; a
+JPEG too small for them says so. A picture you add that already carries
+alternative text offers it as the page’s alternative text to review, and
+never replaces text the page already has.</li>
+<li>Atomic save and open for <code>.qscan</code> sessions, with original
+and corrected text, images, page order and selection.</li>
+<li>Page PNG and UTF-8 text exports, original and working image exports,
+<strong>Save all text</strong>, <strong>Save as searchable PDF</strong>
+and <strong>Save all pages and text</strong> (one ZIP with a
+manifest).</li>
+<li><strong>Safe copy to share</strong> for PNG and JPEG: flatten solid
+redactions, review the rendered picture and embed approved accessibility
+text in a new file.</li>
+<li><strong>Alternative text for page image</strong> at Concise, Short,
+Medium and Long lengths, kept per page, saved in the session and flagged
+for review when the picture changes.</li>
+<li><strong>A purpose for every picture:</strong> Informative,
 Decorative, Functional, Image of text or Complex, in the W3C images
 tutorial’s order. Each one steers what the AI writes: a link is
 described by where it goes, a picture of words by its exact words (and
 only the words it can read), a chart by its point with the data in the
 long description. The purpose is kept with the page and saved in the
-session; sessions saved earlier open as Informative.</p></li>
-<li><p><strong>Decorative pictures:</strong> their alternative text is
+session; sessions saved earlier open as Informative.</li>
+<li><strong>Decorative pictures:</strong> their alternative text is
 empty on purpose, so screen readers skip them. Nothing is sent to AI,
 your written words are set aside rather than deleted, the tag is
 <code>alt=""</code> and never a figure, Copy alternative text and Save
 with description say why they have nothing to give, and Describe this
-page keeps no description for a decorative page.</p></li>
-<li><p><strong>Recovery of an interrupted session:</strong> one private,
+page keeps no description for a decorative page.</li>
+<li><strong>Recovery of an interrupted session:</strong> one private,
 atomically replaced copy while work is unsaved, offered back at the next
-launch, with File &gt; Recovery checkpoints to turn it off for sensitive
-work.</p></li>
-<li><p>Optional <strong>notification area</strong> preferences, a tray
+launch, with File &gt; Export &gt; Recovery checkpoints to turn it off
+for sensitive work.</li>
+<li>Optional <strong>notification area</strong> preferences, a tray
 command menu and focus restoration. Both options are off by
-default.</p></li>
+default.</li>
 </ul>
 <h3 id="two-sided-cards">Two-sided cards</h3>
 <ul>
@@ -610,19 +616,20 @@ picture.</li>
 <li><strong>AI &gt; Compare OCR Results with AI</strong>, also a button
 in the comparison dialog: only the comparison text is sent, never the
 page image, and your text is not changed.</li>
-<li><strong>Choose Your AI lists only what Scan can use:</strong>
-QUILL’s free AI, your ChatGPT plan, your own key and Auto. GitHub
-Copilot and Codex are for writing and code, so they have no row here,
-are never picked by Auto and have no line in AI Usage.</li>
+<li><strong>Choose Your AI lists only what Scan can use:</strong> your
+own key and Auto. Every AI command in Scan reads or makes a picture with
+your own key, so QUILL’s free AI, a ChatGPT plan, GitHub Copilot and
+Codex have no row here, are never picked by Auto and have no line in AI
+Usage.</li>
 <li><strong>AI commands are unavailable while no AI can receive
 anything:</strong> in Safe Mode, with AI turned off, or when the plan or
 key you chose was signed out or removed. The AI menu’s Ask, Ask About
-This Page, Compare OCR Results with AI and Picture Maker dim together
-and come back when you sign in or choose another AI; Revise this copy
-with AI and Try online OCR, in the Read menu, stay available and say why
-they cannot run. Which AI Am I Using, Choose Your AI and Accounts and
-Usage never dim, and Which AI Am I Using says “No AI is in use. Choose
-one.”</li>
+This Page, Compare OCR Results with AI, Picture Maker and Check AI
+Description dim together and come back when you sign in or choose
+another AI; Revise this copy with AI and Try online OCR, in the Read
+menu, stay available and say why they cannot run. Which AI Am I Using,
+Choose Your AI and Accounts and Usage never dim, and Which AI Am I Using
+says “No AI is in use. Choose one.”</li>
 <li><strong>Try online OCR</strong> for one reviewed, non-sensitive page
 or PDF page, shown beside your text and applied only if you choose.</li>
 <li><strong>Suggest alt text</strong> drafts all four lengths in one
