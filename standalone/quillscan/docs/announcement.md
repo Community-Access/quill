@@ -1,4 +1,4 @@
-# The Twelve Days of QUILLScanmas: Santa’s letters
+# The Twelve Days of QUILLMas: Santa’s letters
 
 *An announcement of QUILL Scan 1.0 from QUILLbert, QUILLBee and the North Pole crew.*
 
@@ -10,7 +10,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 > “Put one here, Santa. Press F5. Now press Ctrl+E. The paper stays paper. The words become yours.”
 
-## The twelve days of QUILLScanmas
+## The twelve days of QUILLMas
 
 **On the first day**, Scan opened, found the workshop scanner and, since it was the only one, made it Santa's default without being asked. Santa laid down one letter and pressed F5 to scan and read it. A letter that was really a bill came with a short summary first: who it was from, the date and the amount due, and Save suggested a name from it. Ctrl+E took him straight to the words. For a drawing with no words at all, Shift+F5 kept the picture alone. Every page kept its original picture and its first reading, safely apart from anything Santa changed.
 
@@ -56,7 +56,7 @@ Then she finished the card. **Picture tag and alt text** drafted Short, Medium a
 
 Rudolph has been given a different job for next year.
 
-From the whole QUILL workshop: happy QUILLScanmas, readable letters and safe travels to Santa, QUILLbert, QUILLBee and the whole North Pole crew.
+From the whole QUILL workshop: happy QUILLMas, readable letters and safe travels to Santa, QUILLbert, QUILLBee and the whole North Pole crew.
 
 ## Get QUILL Scan
 
