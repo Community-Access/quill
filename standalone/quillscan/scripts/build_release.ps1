@@ -74,7 +74,15 @@ try {
     # ZIP gets one; the installer, compiled from the same folder next, must not.
     New-Item -ItemType Directory -Force "$app\dist\QuillScan\data" | Out-Null
     Set-Content -Encoding utf8 "$app\dist\QuillScan\data\README.txt" "QUILL Scan keeps its settings, logs, recovery copy, downloaded models and temporary files in this folder, so this portable copy never writes to the computer's AppData folder. Keep this folder with QuillScan.exe. Delete it to start afresh."
-    Compress-Archive -Path "$app\dist\QuillScan" -DestinationPath "$app\dist\QuillScan-Portable-$version-$arch.zip" -Force
+    # Not Compress-Archive: under Windows PowerShell 5.1 it writes every entry
+    # name with backslashes (QuillScan\data\README.txt), which the ZIP standard
+    # forbids and 7-Zip and other unzippers turn into flat files (2026-12-08).
+    # Windows' own tar writes forward slashes under either PowerShell. Named by
+    # its full path: Git's GNU tar is often first on PATH and cannot write a ZIP.
+    $zip = "$app\dist\QuillScan-Portable-$version-$arch.zip"
+    if (Test-Path $zip) { Remove-Item -Force $zip }
+    & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C "$app\dist" QuillScan
+    if ($LASTEXITCODE) { throw "Could not make the portable ZIP." }
     Remove-Item -Recurse -Force "$app\dist\QuillScan\data"
     $target = "x64os"
     $innoSign = @()
