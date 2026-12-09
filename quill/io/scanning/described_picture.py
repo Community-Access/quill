@@ -26,7 +26,6 @@ wx-free; Pillow only.
 
 from __future__ import annotations
 
-import html
 import io
 from datetime import datetime
 from pathlib import Path
@@ -105,29 +104,9 @@ def save_described(
         temp.write_bytes(data)
 
 
-def clipboard_html(picture: Path, description: str, text: str) -> str:
-    """HTML for the clipboard: the picture with its alt text, then the words.
-
-    Word and mail apps paste the picture with its description as alt text; the
-    read text follows as paragraphs.
-    """
-    alt = html.escape(description, quote=True)
-    paragraphs = "".join(
-        f"<p>{html.escape(part)}</p>" for part in text.split("\n\n") if part.strip()
-    )
-    return f'<img src="{picture.resolve().as_uri()}" alt="{alt}">{paragraphs}'
-
-
-def clipboard_text(description: str, text: str) -> str:
-    parts = [f"Picture: {description}" if description else "", text.strip()]
-    return "\n\n".join(part for part in parts if part)
-
-
 __all__ = [
     "DescribedCopyError",
     "OriginalProtectedError",
-    "clipboard_html",
-    "clipboard_text",
     "described_name",
     "save_described",
 ]

@@ -9,7 +9,7 @@ it at any time and F switches between a page and Face in View.
 A page goes into the document like a scanned page: straightened from its four
 corners when they are certain, left whole and said so when they are not, and
 then read. A selfie is saved in Pictures, Selfies and added as a page that is
-not read, so Describe (Ctrl+D) and Copy picture and description (Ctrl+Shift+D)
+not read, so Describe (Ctrl+D) and Copy picture with description (Ctrl+Shift+D)
 work on it at once.
 
 Frames are analysed and dropped. Face in View finds where a face is, never whose.

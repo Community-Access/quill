@@ -668,3 +668,88 @@ def test_save_described_copies_asks_before_replacing_words_quill_did_not_write(
     )
     assert not (copies / "b.jpg").exists()
     assert "left out, keeping the description already in its file" in studio.said[-1]
+
+
+def _copied(monkeypatch) -> list:
+    from quill.ui import picture_copy
+
+    made: list = []
+    monkeypatch.setattr(
+        picture_copy,
+        "copy_picture_with_description",
+        lambda *args, **kwargs: made.append((args, kwargs)) or True,
+    )
+    return made
+
+
+def test_copy_picture_with_description_is_on_the_ai_menu_with_its_key(studio) -> None:
+    studio._ai_connection_refresh()
+    assert "Cop&y Picture with Description...\tCtrl+Shift+F6" in _ai_menu(studio)
+
+
+def test_copy_picture_with_description_copies_a_folder_picture_with_its_latest_words(
+    studio, monkeypatch, tmp_path
+) -> None:
+    folder = tmp_path / "pics"
+    original = _jpeg(folder / "a.jpg")
+    before = original.read_bytes()
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder))
+    studio.cmd_studio_describe_folder()
+    copied = _copied(monkeypatch)
+    studio.cmd_studio_copy_described_picture()
+    (args, kwargs) = copied[0]
+    assert args[2][:3] == b"\xff\xd8\xff" and args[3] == "Description 1."
+    assert kwargs["file"] == original and kwargs["name"] == "a"
+    assert original.read_bytes() == before  # read for the copy, never changed
+    assert len(studio.asked) == 1  # nothing more was sent
+
+
+def test_copy_picture_with_description_asks_which_picture_when_there_are_several(
+    studio, monkeypatch, tmp_path
+) -> None:
+    folder = tmp_path / "pics"
+    _jpeg(folder / "a.jpg")
+    _jpeg(folder / "b.jpg", colour=(200, 10, 10))
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder))
+    studio.cmd_studio_describe_folder()
+    copied = _copied(monkeypatch)
+    offered: list = []
+
+    class Chooser:
+        def __init__(self, _parent, message, title, choices) -> None:
+            offered.append((message, title, list(choices)))
+
+        def GetSelection(self) -> int:  # noqa: N802 - wx's name
+            return 1
+
+        def Destroy(self) -> None:  # noqa: N802 - wx's name
+            pass
+
+    monkeypatch.setattr(wx, "SingleChoiceDialog", Chooser)
+    studio.cmd_studio_copy_described_picture()
+    assert offered == [
+        ("Which picture?", "Copy Picture with Description", ["a.jpg, in pics", "b.jpg, in pics"])
+    ]
+    assert copied[0][1]["file"].name == "b.jpg"
+
+
+def test_copy_picture_with_description_with_nothing_described_says_how(studio) -> None:
+    studio.cmd_studio_copy_described_picture()
+    assert studio.said[-1] == (
+        "No described picture yet. Describe a picture or a folder first (Ctrl+F5 or Ctrl+Shift+F5)."
+    )
+
+
+def test_copy_picture_with_description_copies_the_picture_described_last(
+    studio, monkeypatch
+) -> None:
+    studio._studio_last_picture = (b"\x89PNG data", None, "shot.png")
+    studio._studio_last_answers = [
+        ("Describe a Picture, ChatGPT", "A red mug."),
+        ("Again", "A red mug on a desk. Nothing was sent: this was asked already."),
+    ]
+    copied = _copied(monkeypatch)
+    studio.cmd_studio_copy_described_picture()
+    (args, kwargs) = copied[0]
+    assert args[2] == b"\x89PNG data" and args[3] == "A red mug on a desk."
+    assert kwargs["file"] is None and kwargs["name"] == "shot"

@@ -187,6 +187,11 @@ for _app in ("studio", "scan", "converter"):
     AGENT_TASK_KEYMAPS.setdefault(_app, {})["ai.check_description"] = "Alt+Shift+F3"
 del _app
 
+#: Copy Picture with Description (#2280) sits beside Save Described Copies, on
+#: Ctrl+Shift+F6, free on Studio's bar. Studio-only, so no other app's chord
+#: moves; QUILL Scan's Copy picture with description keeps its Ctrl+Shift+D.
+AGENT_TASK_KEYMAPS["studio"]["studio.copy_described_picture"] = "Ctrl+Shift+F6"
+
 
 #: What ``tools.hosted_ai_task`` is called in each app's menu, for the generated
 #: keyboard reference (the editors call it Do a Document Task).

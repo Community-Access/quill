@@ -293,7 +293,7 @@ class ScanMenus:
                             row("describe", "&Describe this page...\tCtrl+D"),
                             row(
                                 "copy_described",
-                                "&Copy picture and description\tCtrl+Shift+D",
+                                "&Copy picture with description...\tCtrl+Shift+D",
                             ),
                             row("save_described", "&Save described picture..."),
                             None,

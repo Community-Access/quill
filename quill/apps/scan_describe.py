@@ -27,8 +27,6 @@ from quill.io.scanning.batch_report import report_csv, report_html
 from quill.io.scanning.described_picture import (
     DescribedCopyError,
     OriginalProtectedError,
-    clipboard_html,
-    clipboard_text,
     described_name,
     save_described,
 )
@@ -153,7 +151,11 @@ class ScanDescribe:
             ("describe", "&Describe this page...\tCtrl+D", self.describe_page),
             ("description_type", "Description t&ype...", self.choose_description_type),
             ("description_wording", "Description &wording...", self.edit_description_wording),
-            ("copy_described", "&Copy picture and description\tCtrl+Shift+D", self.copy_described),
+            (
+                "copy_described",
+                "&Copy picture with description...\tCtrl+Shift+D",
+                self.copy_described,
+            ),
             ("save_described", "&Save described picture...", self.save_described_picture),
             ("batch_report", "&Batch report...", self.save_batch_report),
         ]
@@ -282,15 +284,29 @@ class ScanDescribe:
         return f"Page {number}, {words}" if words else f"Page {number}"
 
     def copy_described(self):
+        """Ctrl+Shift+D: Copy Picture with Description, in the format the reader picks.
+
+        The copy is the page's described PNG (its description and read text are
+        inside the file too), so the HTML's alt text, the bitmap, the PNG, the
+        words and the file all say the same thing (#2280).
+        """
+        from quill.io.picture_clipboard import safe_file_name
+        from quill.ui.picture_copy import choose_format, copy_picture_with_description
+
         page = self.current
         if page is None:
             self.say("There is no page yet. Press F5 to scan one.")
             return
         number = self.pages.index(page) + 1
-        staged = Path(self.storage.name) / f"described-{uuid4().hex}.png"
+        chosen = choose_format(self)
+        if chosen is None:
+            return
+        staged_folder = Path(self.storage.name) / f"described-{uuid4().hex}"
         title = self.page_title(page, number)
+        staged = staged_folder / f"{safe_file_name(title)}.png"
 
         def task():
+            staged_folder.mkdir(parents=True, exist_ok=True)
             save_described(
                 page.working_source,
                 page.turns,
@@ -299,41 +315,25 @@ class ScanDescribe:
                 description=page.description,
                 text=page.corrected,
             )
-            return staged
+            return staged.read_bytes()
 
         def done(result):
             if result.exception():
                 self.say("Could not prepare the picture to copy.")
                 return
-            if self.put_on_clipboard(staged, page.description, page.corrected):
-                extra = (
-                    ""
-                    if page.description
-                    else " Describe it first (Ctrl+D) to include a description."
-                )
-                self.say(f"Page {number} picture and text copied.{extra}")
-            else:
-                self.say("Clipboard unavailable.")
+            copy_picture_with_description(
+                self,
+                self.say,
+                result.result(),
+                page.description,
+                purpose=page.alt_purpose,
+                name=title,
+                file=staged,
+                paragraphs=page.corrected.split("\n\n"),
+                key=chosen,
+            )
 
         self.worker(task, done)
-
-    def put_on_clipboard(self, picture, description, text):
-        data = wx.DataObjectComposite()
-        data.Add(wx.HTMLDataObject(clipboard_html(picture, description, text)), True)
-        image = wx.Bitmap(str(picture), wx.BITMAP_TYPE_PNG)
-        if image.IsOk():
-            data.Add(wx.BitmapDataObject(image))
-        files = wx.FileDataObject()
-        files.AddFile(str(picture))
-        data.Add(files)
-        data.Add(wx.TextDataObject(clipboard_text(description, text)))
-        clipboard = wx.TheClipboard
-        if not clipboard.Open():
-            return False
-        try:
-            return bool(clipboard.SetData(data))
-        finally:
-            clipboard.Close()
 
     def protected_pictures(self):
         found = []

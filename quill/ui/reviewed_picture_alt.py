@@ -180,6 +180,15 @@ class PictureAltDialog(wx.Dialog):
         save.SetHelpText("Save only the selected reviewed text to a new local text file.")
         save.Bind(wx.EVT_BUTTON, self._save)
         layout.Add(save, 0, wx.ALL, 4)
+        copy = wx.Button(self, label="Copy picture &with description...")
+        copy.SetHelpText(
+            "Copy this picture so the reviewed text arrives as its alt text in Word, Outlook "
+            "or a web editor. Choose the format: HTML with alt text, a bitmap, PNG, the text "
+            "alone, a file, or all of them. A decorative picture copies with empty alt text. "
+            "Nothing is sent."
+        )
+        copy.Bind(wx.EVT_BUTTON, self._copy)
+        layout.Add(copy, 0, wx.ALL, 4)
         close = wx.Button(self, wx.ID_CANCEL, "Close")
         close.SetHelpText("Close review. Local text stays with this picture for the session.")
         bind_close_button(self, close, modeless=False)
@@ -271,6 +280,20 @@ class PictureAltDialog(wx.Dialog):
             self.host._announce(f"Could not save reviewed text: {error}")
         finally:
             dialog.Destroy()
+
+    def _copy(self, _event):
+        """Copy Picture with Description: the shown words as alt text, in one chosen format."""
+        from quill.ui.picture_copy import copy_picture_with_description
+
+        copy_picture_with_description(
+            self,
+            self.host._announce,
+            self.picture.encoded,
+            self.text.GetValue(),
+            purpose=self.purpose.GetStringSelection(),
+            name=self.picture_label,
+            show=self.host._show_modal_dialog,
+        )
 
     def _suggest(self, _event):
         if self.decorative() or not self.suggest_allowed:  # never sent

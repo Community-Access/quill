@@ -101,6 +101,28 @@ def review_frame_copy(parent, host, label, pixels, drafts):
 
         revise.Bind(wx.EVT_BUTTON, revise_selected)
         layout.Add(revise)
+        copy = wx.Button(dialog, label="&Copy picture with description...")
+        copy.SetHelpText(
+            "Copy this safe copy, black rectangles and all, so its short alternative text "
+            "arrives as alt text in Word, Outlook or a web editor. Choose the format first. "
+            "A decorative picture copies with empty alt text. Nothing is sent or saved."
+        )
+
+        def copy_selected(_event):
+            from quill.ui.picture_copy import copy_picture_with_description
+
+            copy_picture_with_description(
+                dialog,
+                host._announce,
+                picture.encoded,
+                fields[0].GetValue(),
+                purpose=reviewed.get(PURPOSE_KEY, ""),
+                name=label + " safe copy",
+                show=show_modal_dialog,
+            )
+
+        copy.Bind(wx.EVT_BUTTON, copy_selected)
+        layout.Add(copy)
         embed = wx.CheckBox(dialog, label="&Embed this reviewed text in this PNG copy")
         embed.SetHelpText("Off by default. Approve only the text reviewed for this exact picture.")
         layout.Add(embed)

@@ -14,8 +14,6 @@ from quill.io.scanning.described_picture import (
     XP_COMMENT,
     XP_TITLE,
     OriginalProtectedError,
-    clipboard_html,
-    clipboard_text,
     described_name,
     save_described,
 )
@@ -75,15 +73,11 @@ def test_your_own_pictures_are_never_changed(tmp_path):
     assert digest(mine) == before
 
 
-def test_names_and_clipboard_pieces(tmp_path):
+def test_described_names():
     moment = datetime(2026, 12, 7, 14, 5)
     name = described_name(3, "Consumers Energy letter", moment, ".png")
     assert name == "Page 3, Consumers Energy letter 2026-12-07 14.05.png"
     assert described_name(1, "", moment, ".jpg") == "Page 1 2026-12-07 14.05.jpg"
-    html = clipboard_html(Path(tmp_path / "p.png"), 'A "logo"', TEXT)
-    assert 'alt="A &quot;logo&quot;"' in html and "<p>Amount due $84.12</p>" in html
-    assert clipboard_text(DESCRIPTION, TEXT).startswith("Picture: A utility bill")
-    assert clipboard_text("", "words") == "words"
 
 
 def test_the_batch_report_is_a_captioned_table_and_a_csv():

@@ -62,3 +62,63 @@ def test_a_new_description_is_said_with_its_caution_and_the_old_one_kept(tmp_pat
     assert window.keep_description(page, 2, DRAFTS)
     assert page.description == DRAFTS["Short"]
     assert page.notes == (f"Earlier description: {DRAFTS['Medium']}",)
+
+
+def _copy_window(tmp_path, monkeypatch, chosen):
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from quill.ui import picture_copy
+
+    image = tmp_path / "page.png"
+    Image.new("RGB", (60, 40), "white").save(image)
+    page = ScanPage(image)
+    page.recognize("Dear reader\n\nAmount due")
+    page.description = "A letter with a logo."
+    window = Window(tmp_path)
+    window.current, window.pages = page, [page]
+    window.storage = SimpleNamespace(name=str(tmp_path / "storage"))
+
+    def worker(task, done):
+        result = Future()
+        result.set_result(task())
+        done(result)
+
+    window.worker = worker
+    copied = []
+    monkeypatch.setattr(picture_copy, "choose_format", lambda _parent, *_a: chosen)
+    monkeypatch.setattr(
+        picture_copy,
+        "copy_picture_with_description",
+        lambda *args, **kwargs: copied.append((args, kwargs)) or True,
+    )
+    return window, page, copied
+
+
+def test_copy_picture_with_description_asks_first_then_copies_the_described_png(
+    tmp_path, monkeypatch
+):
+    window, page, copied = _copy_window(tmp_path, monkeypatch, "html")
+    window.copy_described()
+    (args, kwargs) = copied[0]
+    assert args[2].startswith(b"\x89PNG") and args[3] == "A letter with a logo."
+    assert kwargs["key"] == "html" and kwargs["file"].is_file()
+    assert kwargs["file"].name.startswith("Page 1")  # a staged copy, never the page image
+    assert kwargs["file"].parent.parent == tmp_path / "storage"
+    assert kwargs["paragraphs"] == ["Dear reader", "Amount due"]
+    assert kwargs["purpose"] == page.alt_purpose
+
+
+def test_copy_picture_with_description_cancelled_prepares_nothing(tmp_path, monkeypatch):
+    window, _page, copied = _copy_window(tmp_path, monkeypatch, None)
+    window.copy_described()
+    assert copied == [] and not (tmp_path / "storage").exists()
+
+
+def test_copy_picture_with_description_needs_a_page(tmp_path):
+    window = Window(tmp_path)
+    window.current = None
+    window.copy_described()
+    assert window.said == ["There is no page yet. Press F5 to scan one."]

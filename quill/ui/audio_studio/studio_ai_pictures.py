@@ -50,6 +50,8 @@ __all__ = ["StudioPicturesMixin"]
 _FOLDER_TITLE = "Describe a Folder"
 _AGAIN_TITLE = "Describe Again"
 _COPIES_TITLE = "Save Described Copies"
+#: Added to an answer Describe Again did not send; never part of the description.
+_ASKED_ALREADY = " Nothing was sent: this was asked already."
 
 
 class StudioPicturesMixin:
@@ -437,7 +439,7 @@ class StudioPicturesMixin:
     def _studio_show_side_by_side(self, label: str, answer: str, *, sent: bool) -> None:
         answers: list[tuple[str, str]] = list(getattr(self, "_studio_last_answers", None) or [])
         if not sent:
-            answer = f"{answer} Nothing was sent: this was asked already."
+            answer = f"{answer}{_ASKED_ALREADY}"
         answers.append((label, answer))
         self._studio_last_answers = answers
         blocks = [f"Description {n}: {lab}\n{text}" for n, (lab, text) in enumerate(answers, 1)]
