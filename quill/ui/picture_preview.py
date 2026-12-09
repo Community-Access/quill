@@ -16,6 +16,7 @@ keystroke.
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +64,22 @@ class PicturePreview(wx.Panel):
             return
         for _ in range(turns % 4):
             image = image.Rotate90(True)
+        self.image, self.key = image, key
+        self.Refresh()
+
+    def show_bytes(self, data: bytes | None) -> None:
+        """Show a picture held in memory (PNG, JPEG...), such as Converter's frames."""
+        if not data:
+            self.clear()
+            return
+        key = ("bytes", len(data), float(hash(data)))
+        if key == self.key:
+            return
+        with wx.LogNull():
+            image = wx.Image(io.BytesIO(data))
+        if not image.IsOk():
+            self.clear()
+            return
         self.image, self.key = image, key
         self.Refresh()
 

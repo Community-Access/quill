@@ -272,6 +272,7 @@ def test_picture_review_opens_on_converted_and_switches_source(converter, monkey
     from quill.apps.converter_picture import show_comparison
     from quill.core.audio.picture_preview import PictureComparison
     from quill.ui.accessible_group import GroupedRadioBox
+    from quill.ui.picture_preview import PicturePreview
 
     def png(color):
         out = io.BytesIO()
@@ -285,8 +286,9 @@ def test_picture_review_opens_on_converted_and_switches_source(converter, monkey
         def inspect():
             try:
                 group = next(c for c in dialog.GetChildren() if isinstance(c, GroupedRadioBox))
-                bitmap = next(c for c in dialog.GetChildren() if isinstance(c, wx.StaticBitmap))
+                bitmap = next(c for c in dialog.GetChildren() if isinstance(c, PicturePreview))
                 observed.append((group.GetStringSelection(), bitmap.GetName()))
+                converted_key = bitmap.key
                 observed.append(
                     wx.Window.FindFocus() in group.GetChildren()
                     or group.IsDescendant(wx.Window.FindFocus())
@@ -294,6 +296,7 @@ def test_picture_review_opens_on_converted_and_switches_source(converter, monkey
                 group.SetSelection(0)
                 group.ProcessWindowEvent(wx.CommandEvent(wx.EVT_RADIOBOX.typeId, group.GetId()))
                 observed.append((group.GetStringSelection(), bitmap.GetName()))
+                observed.append(bitmap.image is not None and bitmap.key != converted_key)
             finally:
                 dialog.EndModal(wx.ID_OK)
 
@@ -304,7 +307,12 @@ def test_picture_review_opens_on_converted_and_switches_source(converter, monkey
     show_comparison(
         converter, Path("moving.mkv"), PictureComparison(png("red"), png("blue"), "Measured")
     )
-    assert observed == [("Converted", "Converted picture"), True, ("Source", "Source picture")]
+    assert observed == [
+        ("Converted", "Converted picture"),
+        True,
+        ("Source", "Source picture"),
+        True,
+    ]
 
 
 def test_main_window_access_keys_are_unique_and_leave_the_menu_bar_alone(converter) -> None:
@@ -994,7 +1002,7 @@ def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
         assert dialog.text.GetValue() == "My approved words" and not dialog.proposals
         dialog._suggest(None)
         assert dialog.proposal.GetValue() == "Suggestion for Short"
-        assert reviewed == {"Short": "My approved words"}
+        assert reviewed == {"Short": "My approved words", "Purpose": "Informative"}
         dialog.purpose.SetStringSelection("Decorative")
         dialog._suggest(None)
         assert calls == [picture.encoded, picture.encoded]

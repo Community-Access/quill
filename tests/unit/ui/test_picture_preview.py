@@ -130,3 +130,22 @@ def test_grey_and_four_channel_frames_are_shown_too(preview):
     bgra[:, :, 0] = 255  # blue
     preview.show_frame(bgra)
     assert (preview.image.GetBlue(3, 3), preview.image.GetRed(3, 3)) == (255, 0)
+
+
+def test_a_picture_in_memory_is_shown_and_junk_shows_nothing(preview):
+    """Converter's frames are PNG bytes, never a file (2026-12-09)."""
+    import io
+
+    from PIL import Image
+
+    data = io.BytesIO()
+    Image.new("RGB", (60, 30), "red").save(data, format="PNG")
+    preview.show_bytes(data.getvalue())
+    assert preview.image is not None and preview.image.GetWidth() == 60
+    key = preview.key
+    preview.show_bytes(data.getvalue())  # the same picture is not decoded again
+    assert preview.key == key
+    preview.show_bytes(b"not a picture")
+    assert preview.image is None
+    preview.show_bytes(None)
+    assert preview.image is None
