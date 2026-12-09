@@ -50,6 +50,11 @@ class ScanAltHost(HostedAiServiceMixin):
     def _show_message_box(self, message, title, style):
         return show_message_box(message, title, style, self.frame)
 
+    def _confirm_ai_send(self, message, title):
+        from quill.apps.scan_send_ask import confirm_ai_send
+
+        return confirm_ai_send(self.frame, message, title)
+
     def _ai_switched_on(self):
         # Checked again just before anything is sent: sensitive sides never leave.
         return not self._safe_mode and not self.sensitive

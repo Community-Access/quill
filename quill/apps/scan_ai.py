@@ -28,14 +28,12 @@ Revise this copy with AI, alternative text and Try online OCR stay where they
 are, on the page: each has its own review window and is not an AI-menu row.
 """
 
-import wx
-
 from quill.apps.scan_ask_page import ScanAskPage, sensitive_page
 from quill.apps.scan_picture_maker import ScanPictureMaker
+from quill.apps.scan_send_ask import confirm_ai_send
 from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS, scan_comparison_prompt
 from quill.io.scanning.comparison import comparison_report
 from quill.io.scanning.models import engine_label
-from quill.ui.dialog_contract import show_message_box
 from quill.ui.hosted_ai_app_adapter import AppAiHost, AppAiMixin
 
 __all__ = ["AGENT_NAME", "AI_ROWS", "COMPARE_TITLE", "ScanAiFeaturesMixin", "ScanAiMixin"]
@@ -65,7 +63,6 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("", "", ""),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "&Choose Your AI...", "cmd_ai_choose"),
-    ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_own_key", "Use My &Own AI Key...", "cmd_ai_own_key"),
     ("tools.hosted_ai_usage", "AI U&sage...", "cmd_ai_usage"),
     ("tools.hosted_ai_privacy", "&Privacy Agreement...", "cmd_ai_privacy"),
@@ -138,17 +135,15 @@ class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
             else f"{size:,} characters"
         )
         recipient = self.scan_ai_recipient()
-        answer = show_message_box(
+        if not confirm_ai_send(
+            self,
             f"Send the OCR comparison text for page {number} to {recipient}?\n\n"
             f"What is sent: the text each of the {len(results)} compared OCR models "
             "recognized on this page, with each model's name, time, confidence and line "
             f"differences ({sent}), and a request to explain the differences.\n\n"
             "The page image is not sent. The answer does not change your page or its text.",
             COMPARE_TITLE,
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-            self,
-        )
-        if answer != wx.YES:
+        ):
             self.say("Nothing was sent.")
             return
         self._app_ai_request(

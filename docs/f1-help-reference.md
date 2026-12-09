@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
+Control coverage: 332 audited sites (11 help-elsewhere, 321 helped).
 
 ### Every window, and what it is for
 
@@ -5479,7 +5479,6 @@ Control coverage: 298 audited sites (298 helped).
 - `cancel`: Closes this window. Nothing is sent.
 #### OwnKeyDialog (`quill/ui/hosted_ai_own_key.py`)
 
-- `self.provider`: Which provider answers: OpenAI, Google Gemini, Anthropic Claude, OpenRouter, Ollama Cloud, a custom service, or Ollama on this computer, which needs no key. Everything below follows the choice -- where the text goes, which key, which models and whose prices. AI help uses the key saved for the provider chosen here, never another one.
 - `self.about`: Where your text goes with your own key, and where to make one. Read with the arrow keys.
 - `self.key`: Paste the API key for the provider chosen above. It is stored securely and never shown again; leave this empty to keep the key already saved.
 - `self.host`: Where a custom service or Ollama on this computer is listening, for example http://localhost:11434 for Ollama. The other providers have a fixed address, so this box is off for them.

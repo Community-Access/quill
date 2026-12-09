@@ -6,6 +6,7 @@ This is the first release, and it is a big one. Here is the tour. The user guide
 
 ## Read your first page in three keys
 
+- **Get pages from**, at the top of the window: the flatbed scanner, the camera, your phone over Wi-Fi, or pictures and PDFs on your computer. **F5** gets the next page from the one chosen. With no scanner found, F5 uses the camera, and QUILL Scan listens for Windows to report a scanner connected or switched on, then switches back and says so; nothing checks over and over.
 - **F5** scans and recognizes a page. No scanner chosen yet? F5 finds one first. Scanned from the feeder last time? F5 runs it again. Book mode on? F5 scans the next book page. **Shift+F5** scans one page the other way: the picture alone, unless you have turned reading off in **Scan > Read pages after scanning**.
 - **Ctrl+E** takes you to the text, in an ordinary editor where your usual reading and editing keys just work.
 - **Ctrl+S** saves the page's text. Every page keeps its original picture and original reading safely apart from your corrections, so you can never lose either.
@@ -57,7 +58,7 @@ New in 1.0: **Check redacted copy with AI** asks whether the picture came out we
 
 ## Help from outside, only when you ask
 
-Nothing in this group runs by itself. Each command shows what would be sent and who receives it, Cancel or No is always the default, and Safe Mode turns them all off.
+Nothing in this group runs by itself. Each command shows what would be sent and who receives it, Cancel or Don't send is always the default, and Safe Mode turns them all off. Once you are sure, check **Don't ask again before sending to AI**; **Scan > Scanning options > Ask before sending to AI** starts asking again.
 
 - **Scribe for Documents** converts a page or saved file to other formats with your Scribe account.
 - The **AI** menu matches the rest of QuillVille: **Ask** (Ctrl+6) about the page's text, **Ask About This Page** (Ctrl+F5) about its picture, **Compare OCR Results with AI**, **Which AI Am I Using** (Ctrl+8), **Choose Your AI** (Ctrl+4) and **Accounts and Usage**.
@@ -85,7 +86,7 @@ Each send is approved first, a check is one AI's opinion (check again with anoth
 - Flatbed scans are 300 DPI grayscale, the sweet spot for reading text.
 - Searchable PDF export uses Tesseract, so install it from **Read > Get Tesseract** first.
 - With a duplex feeder, pages arrive in the order your scanner's driver sends them.
-- The AI commands use your own API key, chosen in QUILL's **Choose Your AI**.
+- The AI commands use your own API key from OpenAI, Google Gemini or Anthropic Claude, chosen in QUILL Scan's own **Choose Your AI**, which offers My own key and Auto and nothing else. Auto uses the key you saved. Making a picture needs OpenAI or Gemini, and changing one needs OpenAI.
 
 ## Thank you
 

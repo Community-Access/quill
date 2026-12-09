@@ -6,6 +6,8 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 
 ### Scan and read
 
+- **Get pages from: scanner, camera, phone or files.** A group at the top of the window that never changes shape; F5 gets the next page from the one chosen. With no scanner, the flatbed choice says "none found, Scan is watching" and F5 uses the camera; Scan does not check over and over: Windows tells it the moment a scanner is connected, switched on or removed, and only then does it look, once; a change while you are elsewhere is looked at when you come back. When a scanner appears it switches back and says so; when one goes, F5 moves to the camera. **Scan > Scanners > Windows Printers and scanners** shows whether Windows can see it.
+- **AI in Scan is your own key, or Auto.** Choose Your AI offers only those two, and Use My Own AI Key only OpenAI, Google Gemini and Anthropic Claude, the keys that read pictures. Auto finds the saved key for every AI command (it once said no picture AI was set up). Every question before sending has **Send**, **Don't send** and **Don't ask again before sending to AI**, with **Ask before sending to AI** in Scanning options to start asking again.
 - **Nine menus instead of one long Scan menu.** File, Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into the computer (with a Scanners submenu); Page acts on the page in front of you (Rotate, Arrange and Card sides submenus); Read turns the picture into text and holds the reading models and settings; Batch works on many pages at once. Saving lives in File, with the rarer exports in File > Export. Every row has its own underlined letter.
 - **Receive over Wi-Fi** (Scan > From your phone, with Phone folder beside it): open an address on your phone, or point the phone's camera at the QR code beside it, then take a photo or choose files, and Send. No app or account; listens only while the window is open, guarded by a code that changes each time.
 - **Read waiting pages in the background** and **say a page's summary and description when you pause on it**, two switches in Scan > Scanning options, both off by default.
@@ -18,7 +20,7 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 - **Phone photos become pages**, including the JPEGs recent phones save with a second picture inside. Receive from phone checks each picture before it answers, so the phone says what was sent and what was not, and why.
 - **Delete in the page list removes a page.** When the page came from a picture file (a selfie, a phone photo), Scan asks whether to send that file to the Recycle Bin too. Two switches in Scan > Scanning options let you stop being asked and choose what happens to the file. Undo last arrangement brings the page back.
 - **Page information (Alt+Enter)** and **View > Page labels**, which choose what each page row says and in what order.
-- **F6 and Shift+F6 move between areas**: scanners, pages, text and status items.
+- **F6 and Shift+F6 move between areas**: Get pages from, scanners, pages, text and status items.
 - **A short summary first.** Letters, bills and receipts are summarized locally (who from, date, amount due, due date) before the rest of the sentence; Save dialogs suggest a name from it, in the folder last used for that kind of document.
 - **Two-column pages in reading order**, and a hint when a page may be handwriting.
 - **Open in QUILL (Ctrl+Shift+Q).** Every page's text, in QUILL, or QUILL Lite when that is what is installed, or your text editor when neither is.

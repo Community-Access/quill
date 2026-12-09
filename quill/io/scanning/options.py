@@ -47,6 +47,11 @@ class ScanOptions:
     #: When Scan does not ask, also send a removed page's picture file (a
     #: selfie, a phone photo) to the Recycle Bin. Off keeps the file.
     remove_picture_files: bool = False
+    #: Ask before sending anything to an AI (scan_send_ask). Off sends as soon
+    #: as a command is chosen; sensitive card sides are still refused.
+    ask_before_ai: bool = True
+    #: Where F5 gets the next page (scan_source): flatbed, camera, phone or files.
+    source: str = "flatbed"
 
     @classmethod
     def load(cls, path: Path) -> Self:
@@ -59,7 +64,7 @@ class ScanOptions:
         kept = {
             field.name: raw[field.name]
             for field in fields(cls)
-            if isinstance(raw.get(field.name), bool)
+            if type(raw.get(field.name)) is type(field.default)  # bool stays bool, str str
         }
         return cls(**kept)
 

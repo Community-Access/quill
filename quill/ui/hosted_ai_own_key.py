@@ -152,22 +152,40 @@ class OwnKeyDialog(wx.Dialog):
     """Choose the provider, store the key and the model, or switch own-key AI off."""
 
     def __init__(
-        self, parent: Any, settings: Any, announce: Callable[[str], None] | None = None
+        self,
+        parent: Any,
+        settings: Any,
+        announce: Callable[[str], None] | None = None,
+        providers: tuple[str, ...] | None = None,
     ) -> None:
         super().__init__(parent, title="Use My Own AI Key")
         self._announce = announce or (lambda _message: None)
+        # The companies this app offers; QUILL Scan lists only those whose keys
+        # read pictures there (app_connections.APP_OWN_KEY_PROVIDERS).
+        self._providers = tuple(p for p in providers or () if p in OWN_KEY_PROVIDERS) or (
+            OWN_KEY_PROVIDERS
+        )
         self._provider = normalize_provider(getattr(settings, "ai_own_key_provider", ""))
+        if self._provider not in self._providers:
+            self._provider = self._providers[0]
         self._chosen = str(getattr(settings, "ai_own_key_model", "") or "").strip()
         self._listed = False
         root = wx.BoxSizer(wx.VERTICAL)
 
         provider_label = wx.StaticText(self, label="&Provider:")
-        self.provider = wx.Choice(self, choices=list(_PROVIDER_LABELS))
-        self.provider.SetSelection(OWN_KEY_PROVIDERS.index(self._provider))
+        self.provider = wx.Choice(self, choices=[provider_name(p) for p in self._providers])
+        self.provider.SetSelection(self._providers.index(self._provider))
         self.provider.SetHelpText(
-            "Which provider answers: OpenAI, Google Gemini, Anthropic Claude, "
-            "OpenRouter, Ollama Cloud, a custom service, or Ollama on this computer, "
-            "which needs no key. Everything below follows the choice -- where the text "
+            (
+                "Which provider answers: OpenAI, Google Gemini, Anthropic Claude, "
+                "OpenRouter, Ollama Cloud, a custom service, or Ollama on this computer, "
+                "which needs no key. "
+                if self._providers == OWN_KEY_PROVIDERS
+                else "Which provider answers: "
+                + ", ".join(provider_name(p) for p in self._providers)
+                + ", the companies whose keys read pictures here. "
+            )
+            + "Everything below follows the choice -- where the text "
             "goes, which key, which models and whose prices. AI help uses the key "
             "saved for the provider chosen here, never another one."
         )
@@ -267,8 +285,8 @@ class OwnKeyDialog(wx.Dialog):
 
     def _selected_provider(self) -> str:
         index = self.provider.GetSelection()
-        if 0 <= index < len(OWN_KEY_PROVIDERS):
-            return OWN_KEY_PROVIDERS[index]
+        if 0 <= index < len(self._providers):
+            return self._providers[index]
         return self._provider
 
     def _follow_provider_fields(self) -> None:
@@ -324,11 +342,7 @@ class OwnKeyDialog(wx.Dialog):
         if is_local(self._provider):
             return f"AI help uses {name}. {LOCAL_ABOUT}"
         other = next(
-            (
-                p
-                for p in OWN_KEY_PROVIDERS
-                if p != self._provider and needs_key(p) and has_own_key(p)
-            ),
+            (p for p in self._providers if p != self._provider and needs_key(p) and has_own_key(p)),
             "",
         )
         other_note = (

@@ -106,7 +106,14 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
 
     service.ask, service.converse = ask, converse
     service._chatgpt = Account()
-    made._ai_host().settings.ai_connection = "chatgpt"
+    # Scan offers only an own key or Auto (2026-12-08): a saved Gemini key,
+    # chosen. No real key is read; has_own_key answers for the stored one.
+    from quill.core.ai import own_key
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: provider == "gemini")
+    settings = made._ai_host().settings
+    settings.ai_connection = "own_key"
+    settings.ai_own_key_provider = "gemini"
     made.shown = []
     monkeypatch.setattr(made, "_show_ai_window", lambda frame: made.shown.append(frame))
     made.boxes, made.answer = [], wx.NO
@@ -115,7 +122,13 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
         made.boxes.append((title, message))
         return made.answer
 
-    monkeypatch.setattr(scan_ai, "show_message_box", box)
+    # Every send question goes through scan_send_ask (Send / Don't send); answer
+    # it as the tests' message box would.
+    monkeypatch.setattr(
+        scan_ai,
+        "confirm_ai_send",
+        lambda frame, message, title: box(message, title, 0, frame) in (wx.YES, wx.ID_YES),
+    )
     try:
         yield made
     finally:
@@ -172,7 +185,6 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
     inner = [i.GetItemLabel() for i in accounts.GetMenuItems()]
     assert inner == [
         "Use My &Own AI Key...\tAlt+F2",
-        "Use My C&hatGPT Subscription...\tAlt+F5",
         "AI U&sage...\tCtrl+Alt+Shift+F2",
         "&Privacy Agreement...\tCtrl+Alt+Shift+K",
     ]
@@ -221,11 +233,16 @@ def test_view_follows_edit_as_in_every_other_editor(window):
 
 
 def test_choose_your_ai_never_offers_copilot_or_codex_in_scan(window):
+    """Nor the free AI or a ChatGPT plan: every AI feature in Scan reads or makes a
+    picture with the person's own key (2026-12-08)."""
     rows = [row.connection for row in window._ai_service().connection_rows()]
-    assert rows == ["free", "chatgpt", "own_key", "auto"]
+    assert rows == ["own_key", "auto"]
+    accounts = next(i for i in ai_menu(window).GetMenuItems() if i.IsSubMenu()).GetSubMenu()
+    assert not any("ChatGPT" in item.GetItemLabel() for item in accounts.GetMenuItems())
+    assert window._ai_host().ai_own_key_providers == ("openai", "gemini", "claude")
 
 
-def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path):
+def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, monkeypatch):
     with_page(window, tmp_path, comparison=compared("one", "two"))
     items = window._app_ai_items
     menu = ai_menu(window)
@@ -239,10 +256,9 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path):
     every = {"ask_page": True, "compare_ai": True, "revise": True, "online_ocr": True, "pdf": True}
     assert window.ai_action_states(every) == every
 
-    signed_in = window._ai_service()._chatgpt
-    window._ai_service()._chatgpt = SimpleNamespace(
-        signed_in=False, model="", slug="", web_search=False, ended_by_openai=False
-    )  # signed out of the plan in use
+    from quill.core.ai import own_key
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: False)  # key removed
     window._app_ai_relabel()
     assert not window._app_ai_can_act()
     # The rows that send something dim; the rows that get you an AI never do.
@@ -259,14 +275,18 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path):
         "pdf": True,
     }
 
-    window._ai_service()._chatgpt = signed_in
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: provider == "gemini")
     window._app_ai_relabel()
     assert enabled("cmd_ai_chat_key") and window.ai_action_states(every) == every
 
 
-def test_the_free_ai_keeps_ask_available_before_its_first_connection(window):
-    window._ai_host().settings.ai_connection = "free"
+@pytest.mark.parametrize("before", ["free", "chatgpt", ""])
+def test_a_choice_scan_no_longer_offers_reads_as_auto_and_finds_the_key(window, before):
+    """A Scan set to the free AI or ChatGPT before they were removed, or a new
+    one whose first choice would be the free AI, finds the saved key."""
+    window._ai_host().settings.ai_connection = before
     window._app_ai_relabel()
+    assert window._ai_service().connection == "auto"
     assert window._app_ai_can_act()
 
 
@@ -352,7 +372,7 @@ def test_the_choice_is_kept_in_scans_own_file(window):
 
     window._ai_host().save_settings()
     saved = json.loads((app_data_dir() / "scan-ai.json").read_text(encoding="utf-8"))
-    assert saved["ai_connection"] == "chatgpt"
+    assert saved["ai_connection"] == "own_key"
 
 
 def test_the_adapter_has_no_command_of_its_own():
@@ -390,7 +410,7 @@ def test_ask_sends_the_page_text_and_never_a_path(window, tmp_path):
     window.cmd_ai_chat_key()
     frame = window._ai_windows["ask"]
     assert isinstance(frame, AppAskFrame)
-    assert frame._about.GetValue().startswith("Asking My ChatGPT plan about this page")
+    assert frame._about.GetValue().startswith("Asking My own key about this page")
     frame._message.SetValue("When is it due?")
     frame._send()
     facts = window.sent[0][2][0]
@@ -427,7 +447,7 @@ def test_compare_asks_first_and_no_sends_nothing(window, tmp_path):
     window.cmd_scan_compare_ai()
     [(title, message)] = window.boxes
     assert title == "Compare OCR Results with AI"
-    assert "page 1 to OpenAI, using your ChatGPT subscription?" in message
+    assert "page 1 to Google Gemini, using your own Google Gemini key?" in message
     assert "the text each of the 2 compared OCR models" in message
     assert "The page image is not sent." in message
     assert window.said == ["Nothing was sent."] and window.sent == []
@@ -585,6 +605,12 @@ def run_question(monkeypatch, asker, act, *, service=SERVICE, consent=None):
         return consent
 
     monkeypatch.setattr(scan_alt_text.ScanAltHost, "_show_message_box", message_box)
+    # Scan's send question (Send / Don't send, scan_send_ask), answered the same way.
+    monkeypatch.setattr(
+        scan_alt_text.ScanAltHost,
+        "_confirm_ai_send",
+        lambda self, message, title: message_box(self, message, title, 0) in (wx.YES, wx.ID_YES),
+    )
 
     def modal(dialog, _label):
         seen["picture"] = dialog.picture

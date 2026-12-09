@@ -9,7 +9,9 @@ One key, whatever is in front of you:
 - **the feeder last chosen** (Scan > Scan from feeder): F5 runs the same feeder
   again, every sheet, without asking which one -- until a flatbed is chosen in
   Flatbed scanner, which makes F5 the flatbed again;
-- otherwise the chosen flatbed.
+- otherwise the chosen flatbed;
+- and before all of these, **Get pages from** (scan_source): with Camera, Phone
+  over Wi-Fi or Pictures or PDFs chosen there, F5 opens that instead.
 
 The scanner driver does not say whether paper is waiting in a feeder, so Scan
 follows the way you last scanned rather than guessing.
@@ -25,6 +27,9 @@ class ScanGo:
     def go(self, recognize):
         """F5 (and Shift+F5, the other way): scan by the route in front of you."""
         if self.busy:
+            return
+        source = getattr(self, "source", None)  # Get pages from: camera, phone, files
+        if source is not None and source.go(recognize):
             return
         if self.options.book_mode:
             if self.scanners.GetSelection() == wx.NOT_FOUND:

@@ -37,6 +37,7 @@ from quill.apps.scan_reading import ScanReading
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
+from quill.apps.scan_source import SourceGroup
 from quill.apps.scan_system import ScanSystem
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_copy, atomic_output
@@ -128,6 +129,7 @@ class ScanWindow(
         app_context_help.install(self)
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
+        self.source = SourceGroup(self, panel, layout)  # Get pages from, and the watch
         # B, not F: Alt+F is the File menu's, and a control claiming the same
         # letter takes the key from the menu bar without a word.
         layout.Add(wx.StaticText(panel, label="Flatbed s&canner"), 0, wx.ALL, 5)
@@ -314,14 +316,15 @@ class ScanWindow(
         if not self.closed:
             callback(result)
 
-    def refresh(self, then=None):
+    def refresh(self, then=None, quiet=False):
         """Look for flatbeds; *then* runs once one is chosen (F5 with no scanner yet)."""
         if self.busy:
             return
         index = self.scanners.GetSelection()
         previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
         self.busy = True
-        self.say("Finding flatbed scanners.")
+        if not quiet:  # the watch: a found scanner says so; a search says nothing
+            self.say("Finding flatbed scanners.")
 
         def found(result):
             self.busy = False
@@ -376,7 +379,7 @@ class ScanWindow(
             if getattr(self, "first_model_note", ""):  # said once, with the first count
                 message = f"{message} {self.first_model_note}"
                 self.first_model_note = ""
-            self.say(message)
+            self.say(self.source.found(self.devices, failed, message))
             if then is not None and failed is None and index != wx.NOT_FOUND:
                 then()
 

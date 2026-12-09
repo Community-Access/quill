@@ -22,6 +22,7 @@ from pathlib import Path
 
 import wx
 
+from quill.apps.scan_send_ask import confirm_ai_send
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
@@ -132,10 +133,7 @@ class ScanPictureMaker:
         if pm.asks_for_screenshot(" ".join(turns)):
             failed(pm.SCREENSHOT_NOTE)
             return
-        answer = show_message_box(
-            pm.consent_message(connection), "Make the picture", wx.YES_NO | wx.NO_DEFAULT, self
-        )
-        if answer not in (wx.YES, wx.ID_YES):
+        if not confirm_ai_send(self, pm.consent_message(connection), "Make the picture"):
             failed("Nothing was sent.")
             return
         self.say("Making the picture. This can take a minute.")
@@ -173,13 +171,9 @@ class ScanPictureMaker:
             failed(NO_EDIT)
             return
         path = Path(getattr(source, "path", source))
-        answer = show_message_box(
-            pm.revise_consent_message(connection, path.name, words),
-            "Change the picture",
-            wx.YES_NO | wx.NO_DEFAULT,
-            self,
-        )
-        if answer not in (wx.YES, wx.ID_YES):
+        if not confirm_ai_send(
+            self, pm.revise_consent_message(connection, path.name, words), "Change the picture"
+        ):
             failed("Nothing was sent.")
             return
         self.say("Changing the picture. This can take a minute.")
@@ -217,16 +211,14 @@ class ScanPictureMaker:
             failed(NO_CHECK)
             return
         if not approved:
-            answer = show_message_box(
+            if not confirm_ai_send(
+                self,
                 f"Check each picture in this window with {provider_name(route.provider)}?\n"
                 f"Model: {route.model}\nEndpoint: {route.host}\n\nEach check sends that one "
                 "picture and asks whether it does what was asked, and what it shows. You are "
                 "asked once for this window. A billing-enabled API key is required.",
                 "Check pictures with AI",
-                wx.YES_NO | wx.NO_DEFAULT,
-                self,
-            )
-            if answer not in (wx.YES, wx.ID_YES):
+            ):
                 failed("Not checked; nothing was sent.")
                 return
             approved.append(route)

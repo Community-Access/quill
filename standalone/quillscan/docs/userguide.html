@@ -288,8 +288,10 @@ default you already saved is never replaced this way. With more than
 one, Tab to <strong>Flatbed scanner</strong> (Alt+C) and use the arrow
 keys to choose a device. F4 looks again after connecting or waking a
 scanner, and says the count again.</li>
-<li>If the list is empty, press F9 to read the status. You can still
-open the Help menu, search commands and read this guide.</li>
+<li>If no scanner is found, Scan says so, moves <strong>Get pages
+from</strong> to the camera and keeps watching for one (see the next
+section). <strong>Scan &gt; Scanners &gt; Windows Printers and
+scanners</strong> shows whether Windows can see it.</li>
 </ol>
 <p>QUILL Scan uses the scanner and flatbed sources PageScan receives
 from Windows. A network scanner needs an OS-recognized scanning driver.
@@ -305,6 +307,47 @@ refresh or choose another flatbed. Selecting another for one scan does
 not replace the saved default. To change the default, invoke Set as
 default scanner again.</p>
 <p>Flatbed scans are grayscale at 300 DPI.</p>
+<h2 id="get-pages-from-scanner-camera-phone-or-files">Get pages from:
+scanner, camera, phone or files</h2>
+<p>At the top of the main window is <strong>Get pages from</strong>,
+four choices that are always there: <strong>Flatbed scanner</strong>,
+<strong>Camera</strong>, <strong>Phone over Wi-Fi</strong> and
+<strong>Pictures or PDFs on this computer</strong>. <strong>F5 gets the
+next page from the one chosen</strong>: it scans on the flatbed, or
+opens the camera, Receive over Wi-Fi, or the file chooser. Tab or F6
+arrives on the chosen one, and the arrow keys choose another. Scan
+remembers your choice. The <strong>Flatbed scanner</strong> list, for
+choosing which scanner, comes next only while Flatbed scanner is chosen;
+with the camera, the phone or files chosen it is not there, so Tab skips
+straight to the pages.</p>
+<p><strong>When no scanner is found</strong>, the flatbed choice stays
+in the group and says so: “Flatbed scanner: none found, Scan is
+watching”. If it was your choice, Scan moves to <strong>Camera</strong>
+for now and tells you once. You can still choose the flatbed; F5 then
+looks for a scanner again.</p>
+<p><strong>Scan keeps watching for one, without checking over and
+over.</strong> Windows tells Scan the moment a scanner is connected,
+switched on or removed, and only then does Scan look, once, a couple of
+seconds later, when Windows has finished setting it up. Nothing runs on
+a timer, so the watch costs nothing at all while nothing changes, and
+Scan says nothing. If it happens while you are in another window or
+program, Scan looks when you come back. Coming back to Scan with no
+scanner found also looks once, for the rare network scanner Windows does
+not report, and F4 looks at any time.</p>
+<p><strong>When a scanner is removed or switched off</strong> and
+Windows reports it, Scan says no scanner is found and, if the flatbed
+was your choice, moves F5 to the camera for now.</p>
+<p><strong>When a scanner appears</strong>, the flatbed choice takes its
+name (“Flatbed scanner: Canon LiDE 300”). If Scan had moved you to the
+camera, it moves you back and says “Scanner found, and F5 scans with it
+again.” If you chose another source yourself, Scan leaves it alone and
+only says the scanner is ready.</p>
+<p><strong>If the scanner never appears:</strong> check that it is
+switched on and its cable is connected, or that it has joined the same
+Wi-Fi network as this computer. <strong>Scan &gt; Scanners &gt; Windows
+Printers and scanners</strong> opens the Windows page that shows whether
+Windows itself can see it; if it is not listed there, Scan cannot see it
+either. F4 looks again at once.</p>
 <h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
 keep a copy</h2>
 <ol type="1">
@@ -335,6 +378,8 @@ while the window is open.</li>
 <p>F5 scans by whatever route is in front of you, so you rarely need
 another key:</p>
 <ul>
+<li><strong>Camera, Phone over Wi-Fi or Pictures or PDFs chosen in Get
+pages from:</strong> F5 opens that, ahead of everything below.</li>
 <li><strong>No scanner chosen yet:</strong> Scan looks for one and scans
 as soon as it is found. A lone scanner is chosen for you; with several,
 Scan asks you to choose one in <strong>Flatbed scanner</strong> (Alt+C)
@@ -1121,13 +1166,34 @@ side it carries no text at all.</li>
 <li><strong>Which AI Am I Using</strong> (Ctrl+8) says which connection
 is in use. <strong>Choose Your AI</strong> (Ctrl+4) changes it.</li>
 <li><strong>Accounts and Usage</strong> holds <strong>Use My Own AI
-Key</strong> (Alt+F2), <strong>Use My ChatGPT Subscription</strong>
-(Alt+F5), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
+Key</strong> (Alt+F2), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
 <strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
 </ul>
-<p><strong>Choose Your AI</strong> in QUILL Scan lists QUILL’s free AI,
-your ChatGPT plan, your own key and Auto. GitHub Copilot and Codex are
-for writing and code, so QUILL Scan does not offer them.</p>
+<p><strong>Choose Your AI</strong> in QUILL Scan lists <strong>your own
+key</strong> and <strong>Auto</strong>, nothing else. Everything AI does
+in Scan reads or makes a picture, and each request goes straight to the
+company with your own key; QUILL’s free AI, a ChatGPT plan, GitHub
+Copilot and Codex cannot carry those requests, so Scan does not offer
+them. <strong>Use My Own AI Key</strong> lists the three companies whose
+keys read pictures here: <strong>OpenAI</strong>, <strong>Google
+Gemini</strong> and <strong>Anthropic Claude</strong>. With
+<strong>Auto</strong> chosen, Scan uses the key you saved; Auto never
+means no AI. A Scan set to the free AI or ChatGPT before this reads as
+Auto.</p>
+<p>What each key can do: all three ask, describe, write alternative
+text, compare OCR results and check pictures. <strong>Make the
+picture</strong> needs OpenAI or Google Gemini, and <strong>Change the
+picture</strong> needs OpenAI; with Claude, those two say so and send
+nothing.</p>
+<p><strong>Ask before sending.</strong> Before anything goes to an AI,
+Scan says what will be sent and to whom, with <strong>Send</strong> and
+<strong>Don’t send</strong> (Enter and Escape both mean Don’t send).
+Check <strong>Don’t ask again before sending to AI</strong> and choose
+Send, and Scan stops asking. To be asked again, turn on <strong>Scan
+&gt; Scanning options &gt; Ask before sending to AI</strong>. Two
+questions are always asked: online reading’s review, where you confirm a
+page is not sensitive, and Scribe, which is not an AI. A sensitive card
+side is never sent, asked or not.</p>
 <h3 id="ask-about-this-page">Ask About This Page</h3>
 <p><strong>AI &gt; Ask About This Page</strong> (Ctrl+F5) asks one typed
 question about the picture of the selected page, for example what a
@@ -1360,12 +1426,12 @@ which QUILL Studio’s Save Described Copies also follows.</p>
 <tr>
 <td>Make the picture</td>
 <td>Your own OpenAI or Google Gemini key</td>
-<td>Every time</td>
+<td>Every time, until you check Don’t ask again</td>
 </tr>
 <tr>
 <td>Revise this copy</td>
 <td>Your own OpenAI key</td>
-<td>Every time, with the change</td>
+<td>Every time, with the change, until you check Don’t ask again</td>
 </tr>
 <tr>
 <td>Check, describe, alternative text</td>

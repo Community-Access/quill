@@ -9,6 +9,7 @@ scanner list instead of the File menu, and Alt sometimes reached no menu at all.
 import inspect
 import re
 from concurrent.futures import Future
+from types import SimpleNamespace
 
 import pytest
 
@@ -39,6 +40,9 @@ def searching(wx_session_app, monkeypatch, tmp_path):
             self.devices, self.preferred, self.busy = [], None, False
             self.settings_path = tmp_path / "scan-default.json"
             self.said = []
+            # Get pages from has its own tests (test_scan_source); here it passes
+            # the search's own sentence through unchanged.
+            self.source = SimpleNamespace(found=lambda devices, failed, message: message)
 
         def say(self, message):
             self.said.append(message)

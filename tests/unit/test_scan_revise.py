@@ -211,6 +211,10 @@ def test_shared_review_through_the_scan_host_declines_or_discards_without_sendin
     said = []
     host = scan_revise.ScanRevisionHost(SimpleNamespace(say=said.append))
     host._show_message_box = Mock(return_value=wx.NO if answer == "decline" else wx.YES)
+    # Scan asks through its own send question; answer it through the same Mock.
+    host._confirm_ai_send = lambda message, title: (
+        host._show_message_box(message, title, 0) == wx.YES
+    )
     submitted = []
     host._manager = Mock(
         submit=lambda name, worker, **kwargs: submitted.append(worker) or Mock(operation_id="1"),

@@ -71,6 +71,13 @@ class AppAiHost:
         return excluded_connections(self._app)
 
     @property
+    def ai_own_key_providers(self) -> tuple[str, ...] | None:
+        """The own-key companies this app offers (Scan: the three that read pictures)."""
+        from quill.core.ai.app_connections import own_key_providers
+
+        return own_key_providers(self._app)
+
+    @property
     def data_dir(self):  # noqa: ANN201 - Path
         from quill.core.paths import app_data_dir
 

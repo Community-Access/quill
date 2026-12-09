@@ -114,21 +114,33 @@ class ConnectionRouteMixin:
 
     @property
     def connection(self) -> str:
-        """The stored choice (``free``, ``chatgpt``, ``copilot``, ``codex``, ``own_key``)."""
-        return migrate_choice(
+        """The stored choice (``free``, ``chatgpt``, ``copilot``, ``codex``, ``own_key``).
+
+        A choice this app never offers reads as Auto: QUILL Scan offers neither
+        the free AI nor a ChatGPT plan, so a new Scan -- whose first choice would
+        otherwise be the free AI -- and one chosen before they were removed both
+        find the key that reads pictures instead of no AI at all (2026-12-08).
+        """
+        choice = migrate_choice(
             self._settings(),
             chatgpt_signed_in=self._chatgpt_signed_in,
             own_key_ready=lambda: bool(self.own_key_ready),
             save=self._save_settings,
             ask_first=(OWN_KEY,),  # the family-wide key; a plan sign-in is this app's own
         )
+        if choice in frozenset(getattr(self._app, "ai_excluded_connections", None) or ()):
+            return AUTO
+        return choice
 
     def _first_choice_pending(self) -> bool:
         """Whether this app has never stored a choice, and would inherit one."""
         settings = self._settings()
         if settings is None or not hasattr(settings, "ai_connection"):
             return False
-        return not str(getattr(settings, "ai_connection", "") or "") and self.connection != FREE
+        return not str(getattr(settings, "ai_connection", "") or "") and self.connection not in (
+            FREE,
+            AUTO,  # an excluded first choice: Auto asks nothing until it sends
+        )
 
     def _first_choice_allowed(self, on_error: Callable[[str], None]) -> bool:
         """A new app's first request asks before using the AI it would inherit.

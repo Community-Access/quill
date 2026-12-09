@@ -121,6 +121,7 @@
   "quill/apps/scan_phone_wifi.py::ReceiveDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_picture_maker.py::ScanPictureMaker._choose_media_file::wx.FileDialog": "native",
   "quill/apps/scan_regions.py::edit_region::wx.Dialog": "hardened_custom",
+  "quill/apps/scan_send_ask.py::confirm_ai_send::wx.RichMessageDialog": "native",
   "quill/apps/scan_text_export.py::DocumentTextExport.export_document_text::wx.FileDialog": "native",
   "quill/apps/scan_text_export.py::DocumentTextExport.export_document_text::wx.MultiChoiceDialog": "native",
   "quill/apps/scan_tray.py::ScanTray.configure::wx.MultiChoiceDialog": "native",

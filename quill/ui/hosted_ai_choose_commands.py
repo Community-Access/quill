@@ -246,7 +246,11 @@ class ChooseAiMixin:
         from quill.ui.hosted_ai_own_key import OwnKeyDialog
 
         settings = self._ai_host().settings
-        dialog = OwnKeyDialog(self._ai_parent(), settings, self._announce)
+        providers = getattr(self._ai_host(), "ai_own_key_providers", None)
+        if providers:  # only an app that narrows the list passes one (QUILL Scan)
+            dialog = OwnKeyDialog(self._ai_parent(), settings, self._announce, providers)
+        else:
+            dialog = OwnKeyDialog(self._ai_parent(), settings, self._announce)
         try:
             if show_modal_dialog(dialog, "Use My Own AI Key") != wx.ID_OK:
                 return ""

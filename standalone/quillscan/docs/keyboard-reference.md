@@ -17,7 +17,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Shift+F5 | Scan one page the other way: without reading it when **Read pages after scanning** is on, or reading it when that is off. |
 | Ctrl+F5 | Ask About This Page. |
 | Ctrl+Alt+Shift+J | Picture Maker: make, change and check pictures. |
-| F6 | Next area: scanners, pages, text, status items. |
+| F6 | Next area: Get pages from, scanners, pages, text, status items. |
 | Shift+F6 | Previous area. |
 | Alt+Enter | Page information. |
 | Ctrl+D | Describe this page. |
@@ -51,7 +51,6 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+8 | Which AI Am I Using. |
 | Ctrl+4 | Choose Your AI. |
 | Alt+F2 | Use My Own AI Key. |
-| Alt+F5 | Use My ChatGPT Subscription. |
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 | Ctrl+Alt+Shift+S | Find a Setting or Command. |
@@ -60,7 +59,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 
 The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer; Page acts on the page in front of you, with Rotate, Arrange and Card sides as submenus; Read turns the picture into text; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
 
-In the main window, Alt+C moves to the **Flatbed scanner** list, Alt+G to the **Pages** list and Alt+T to the **Recognized text**.
+In the main window, F6 first reaches **Get pages from** (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures or PDFs; F5 gets the next page from the one chosen). Alt+C moves to the **Flatbed scanner** list (there only while Flatbed scanner is chosen), Alt+G to the **Pages** list and Alt+T to the **Recognized text**.
 
 ## Scan, save and query
 
@@ -143,7 +142,6 @@ Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and send
 | Ctrl+8 | Which AI Am I Using. |
 | Ctrl+4 | Choose Your AI. |
 | Alt+F2 | Use My Own AI Key. |
-| Alt+F5 | Use My ChatGPT Subscription. |
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 

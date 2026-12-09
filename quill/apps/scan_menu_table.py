@@ -79,6 +79,10 @@ TOGGLE_SPEECH = {
         "Book mode on. F5 scans the next book page.",
         "Book mode off. F5 scans a page.",
     ),
+    "ask_before_ai": (
+        "Scan will ask before sending anything to AI.",
+        "Scan will not ask before sending to AI. Sensitive card sides are still never sent.",
+    ),
     "ask_before_removing": (
         "Scan will ask before removing a page, and whether to delete its picture file.",
         "Delete removes a page at once. Undo last arrangement brings it back.",
@@ -252,6 +256,11 @@ class ScanMenus:
                                 "Also &delete a removed page's picture file, when not asked",
                                 "remove_picture_files",
                             ),
+                            Toggle(
+                                "ai_ask_toggle",
+                                "Ask before sending to A&I",
+                                "ask_before_ai",
+                            ),
                         ],
                     ),
                     Sub(
@@ -261,6 +270,11 @@ class ScanMenus:
                             ("default", "Set as &default scanner", self.set_default),
                             ("clear_default", "&Clear default scanner", self.context.clear_default),
                             ("details", "Scanner deta&ils...", self.context.details),
+                            (
+                                "printers",
+                                "&Windows Printers and scanners...",
+                                lambda: self.source.open_printers(),
+                            ),
                             row("preset_save", "Save this scanner as a &preset..."),
                         ],
                     ),

@@ -261,7 +261,7 @@ def test_scan_refuses_a_change_without_openai_and_a_declined_make(tmp_path, monk
     failed: list[str] = []
     host._change(picture(tmp_path), "darker", None, None, failed.append)
     assert failed == [spm.NO_EDIT]
-    monkeypatch.setattr(spm, "show_message_box", lambda *a, **k: wx.ID_NO)
+    monkeypatch.setattr(spm, "confirm_ai_send", lambda *a, **k: False)  # Don't send
     monkeypatch.setattr(pm, "consent_message", lambda connection: "Send?")
     host._make(["A card"], "1024x1024", lambda *a: pytest.fail("made"), failed.append)
     assert failed[-1] == "Nothing was sent."

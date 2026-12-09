@@ -429,14 +429,20 @@ class ScanArrivals:
     # -- F6 -------------------------------------------------------------------------
 
     def move_area(self, step):
-        """F6 and Shift+F6: scanners, pages, text, status, and round again."""
+        """F6 and Shift+F6: Get pages from, scanners, pages, text, status, and round again."""
         cells = self.context.cells
+        source = getattr(self, "source", None)
         areas = [self.scanners, self.page_list, self.editor, "status"]
+        if source is not None:
+            areas.insert(0, source.area())
+        last = len(areas) - 1
         if cells.has_focus():
-            here = 3
+            here = last
         else:
             focus = wx.Window.FindFocus()
-            here = next((i for i, area in enumerate(areas[:3]) if area is focus), -1)
+            if source is not None and source.holds(focus):
+                focus = areas[0]
+            here = next((i for i, area in enumerate(areas[:last]) if area is focus), -1)
         for offset in range(1, len(areas) + 1):
             target = areas[(here + step * offset) % len(areas)]
             if target == "status":

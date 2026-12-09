@@ -85,6 +85,11 @@ class ScanRevisionHost:
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
 
+    def _confirm_ai_send(self, message, caption):
+        from quill.apps.scan_send_ask import confirm_ai_send
+
+        return confirm_ai_send(self._frame, message, caption)
+
     def shutdown(self):
         if self._manager is not None:
             self._manager.shutdown(wait=False, cancel_pending=True)

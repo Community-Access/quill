@@ -103,15 +103,22 @@ def review_revision(parent, host, label, picture):
                 say("The edit connection changed. Close and review again.")
                 return
             approval = RevisionApproval(route, picture.version, instructions)
-            answer = host._show_message_box(
+            question = (
                 f"Send only the reviewed PNG of {label} to {route.provider}?\n"
                 f"SHA-256: {picture.version}\nModel: {route.model}\nEndpoint: {route.endpoint}\n"
                 f"Requested change: {instructions}\n\nA billing-enabled API key is required. "
                 "Charges are separate from a chat subscription. The generated candidate may "
-                "change more than requested. Use local solid redaction for privacy.",
-                "Approve one picture revision",
-                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                "change more than requested. Use local solid redaction for privacy."
             )
+            ask_own = getattr(host, "_confirm_ai_send", None)  # Scan: with "don't ask again"
+            if callable(ask_own):
+                answer = wx.YES if ask_own(question, "Approve one picture revision") else wx.NO
+            else:
+                answer = host._show_message_box(
+                    question,
+                    "Approve one picture revision",
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
             if answer not in (wx.YES, wx.ID_YES):
                 say("Revision declined. Nothing was sent.")
                 return

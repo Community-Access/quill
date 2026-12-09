@@ -194,6 +194,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     # Scan
     "refresh": (),
     "details": (),
+    "printers": (),  # Windows Printers and scanners: always opens
     "clear_default": ("default_set",),
     "default": ("scanner",),
     # F5 and Shift+F5 look for a scanner themselves when none is chosen (scan_go).
@@ -210,6 +211,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "pause_toggle": (),
     "summary_toggle": (),
     "remove_ask_toggle": (),
+    "ai_ask_toggle": (),
     "remove_file_toggle": (),
     "ocr": (),
     "compare": ("page",),

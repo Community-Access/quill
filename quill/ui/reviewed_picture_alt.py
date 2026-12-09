@@ -56,14 +56,20 @@ def approve_picture_request(
         _explain(host, no_route, "Suggestions need your own AI key")
         return None
     provider, endpoint, model = route.provider, route.host, route.model
-    confirmed = host._show_message_box(
+    question = (
         f"Send the reviewed PNG pixels of {label} to {provider_name(provider)}?\n"
         f"Image SHA-256: {picture.version}\nModel: {model}\nEndpoint: {endpoint}\n\n"
         "This requires a billing-enabled API key. Usage may incur charges separately "
-        "from a chat subscription.\n\nInstructions and context included:\n" + prompt,
-        "Approve one image request",
-        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        "from a chat subscription.\n\nInstructions and context included:\n" + prompt
     )
+    # A host that asks its own way (QUILL Scan: with a "don't ask again" box).
+    ask_own = getattr(host, "_confirm_ai_send", None)
+    if callable(ask_own):
+        confirmed = wx.YES if ask_own(question, "Approve one image request") else wx.NO
+    else:
+        confirmed = host._show_message_box(
+            question, "Approve one image request", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
+        )
     if (
         confirmed not in (wx.YES, wx.ID_YES)
         or host._safe_mode
