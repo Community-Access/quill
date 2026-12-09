@@ -290,7 +290,10 @@ class AiRequestMixin:
         work = build_work(connection)
 
         def done(_name: str, text: Any) -> None:
-            _call_after(on_done, as_text(str(text)))
+            from quill.core.ai.description_text import clean_description
+
+            # Plain words before anything shows, speaks or saves it (#2276).
+            _call_after(on_done, clean_description(as_text(str(text))))
 
         def failed(_name: str, error: BaseException) -> None:
             if isinstance(error, ValueError):

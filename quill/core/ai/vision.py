@@ -19,6 +19,7 @@ import json
 import time
 from pathlib import Path
 
+from quill.core.ai.description_text import clean_description
 from quill.core.assistant_ai import (
     _DEFAULT_MAX_TOKENS,
     AssistantConnectionSettings,
@@ -177,7 +178,8 @@ def describe_image(
     from quill.core.ai import chosen_route
 
     if provider == chosen_route.ROUTE_PROVIDER:  # the AI chosen in Choose Your AI
-        return chosen_route.send_picture(Path(image_path), prompt)
+        routed, routed_error = chosen_route.send_picture(Path(image_path), prompt)
+        return (clean_description(routed) if routed else routed), routed_error
     host = (settings.host or "").strip().rstrip("/") or default_host_for_provider(provider)
     policy_error = _validate_endpoint_security(provider, host)
     if policy_error:
@@ -236,7 +238,7 @@ def describe_image(
     for attempt in range(1, attempts + 1):
         text, error = _post_chat(endpoint, headers, body, provider, timeout_seconds=timeout_seconds)
         if error is None:
-            return text, None
+            return clean_description(text), None  # plain words (#2276)
         last_error = error
         wait = _chat_retry_wait(error, attempt, attempts)
         if wait is None:

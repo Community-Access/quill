@@ -156,7 +156,12 @@ def parse_drafts(answer: str) -> dict[str, str]:
             raise ValueError
     except ValueError as error:
         raise ValueError("Incomplete picture drafts. Reviewed text is retained.") from error
-    return {key: value[key].strip() for key in LENGTHS}
+    from quill.core.ai.description_text import clean_description
+
+    cleaned = {key: clean_description(value[key]) for key in LENGTHS}  # #2276
+    if any(not words for words in cleaned.values()):
+        raise ValueError("Incomplete picture drafts. Reviewed text is retained.")
+    return cleaned
 
 
 def _request_reviewed_text(pixels: bytes, approval: AltRequest, failure_message: str) -> str:
