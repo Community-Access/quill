@@ -63,7 +63,17 @@ def test_a_folder_without_speech_or_scanning_fails_the_check(tmp_path):
 
 
 def test_the_portable_zip_holds_one_quillscan_folder():
-    line = next(line for line in BUILD.splitlines() if "Compress-Archive" in line)
+    line = next(line for line in BUILD.splitlines() if "tar.exe" in line)
     # The folder, not its contents: a "\*" here spills the files loose on extraction.
-    assert '-Path "$app\\dist\\QuillScan"' in line
+    assert line.rstrip().endswith('-C "$app\\dist" QuillScan')
     assert "QuillScan\\*" not in line
+
+
+def test_the_portable_zip_uses_forward_slashes_under_either_powershell():
+    """Compress-Archive under Windows PowerShell 5.1 wrote every entry with
+    backslashes, which 7-Zip unpacks as flat files (2026-12-08). Windows' own
+    tar, by full path (Git's GNU tar is often first on PATH and cannot write a
+    ZIP), writes forward slashes."""
+    code = [line for line in BUILD.splitlines() if not line.lstrip().startswith("#")]
+    assert not any("Compress-Archive" in line for line in code)
+    assert any('"$env:SystemRoot\\System32\\tar.exe" -a -c -f' in line for line in code)

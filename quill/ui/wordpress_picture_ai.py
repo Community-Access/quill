@@ -37,14 +37,24 @@ def switched_on(ai: Any, announce: Callable[[str], None]) -> bool:
 
 
 def own_key_provider(ai: Any) -> str:
-    """The provider of the own key in use, or "" when no own key is the connection in use."""
+    """The own key's provider when pictures may use it, or "".
+
+    They may when My own key is the connection chosen, or when Auto is and the
+    key is saved: Auto takes the first ready connection that can do the job, and
+    only an own key makes or reads pictures. Asked as "is the own key the
+    connection in use?", Auto never was one, so with a Gemini key saved and Auto
+    chosen, every picture command in Scan, Studio and QUILLPress said no key
+    was set up (2026-12-08). Any other explicit choice is left as chosen.
+    """
     service_of = getattr(ai, "_ai_service", None)
     if not callable(service_of):
         return ""
     service = service_of()
-    if not getattr(service, "own_key_active", False):
-        return ""
-    return str(getattr(service, "own_key_provider", "") or "")
+    if str(getattr(service, "connection", "") or "") == "auto":
+        usable = bool(getattr(service, "own_key_ready", False))
+    else:
+        usable = bool(getattr(service, "own_key_active", False))
+    return str(getattr(service, "own_key_provider", "") or "") if usable else ""
 
 
 def ask_text(

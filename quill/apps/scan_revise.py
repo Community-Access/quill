@@ -44,11 +44,13 @@ def own_key_route(frame):
     (scan-ai.json), the ones Choose Your AI in Scan saves -- never the QUILL
     editor's. Gemini chosen and signed in to in Scan once read as the editor's
     OpenAI default with no key, and Make the picture said no key was saved
-    (2026-12-08). Ready, not "in use": a picture needs the key whichever
-    connection Ask uses, Auto included.
+    (2026-12-08). Usable when My own key is chosen, or Auto is and the key is
+    saved: the one rule Studio and QUILLPress use (wordpress_picture_ai).
     """
-    service = frame._ai_service()
-    return bool(service.own_key_ready), str(service.own_key_provider or "")
+    from quill.ui.wordpress_picture_ai import own_key_provider
+
+    provider = own_key_provider(frame)  # the one rule Studio and QUILLPress use too
+    return bool(provider), provider
 
 
 class ScanRevisionHost:

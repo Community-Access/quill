@@ -346,7 +346,7 @@ def test_scan_reads_its_own_ai_choice_not_the_editors(monkeypatch):
         raise AssertionError("the editor's settings were read")
 
     monkeypatch.setattr("quill.core.settings.load_settings", never)
-    scan_service = SimpleNamespace(own_key_ready=True, own_key_provider="gemini", route="auto")
+    scan_service = SimpleNamespace(own_key_ready=True, own_key_provider="gemini", connection="auto")
     frame = SimpleNamespace(_ai_service=lambda: scan_service)
     assert scan_revise.own_key_route(frame) == (True, "gemini")
 
@@ -364,11 +364,39 @@ def test_scan_without_a_picture_key_still_says_why(monkeypatch):
     from quill.core.ai import picture_maker as core
 
     frame = SimpleNamespace(
-        _ai_service=lambda: SimpleNamespace(own_key_ready=False, own_key_provider="claude")
+        _ai_service=lambda: SimpleNamespace(
+            connection="auto", own_key_ready=False, own_key_provider="claude"
+        )
     )
     ready, provider = scan_revise.own_key_route(frame)
-    assert (ready, provider) == (False, "claude")
+    assert (ready, provider) == (False, "")
     assert (
         core.picture_connection(own_key_provider=provider if ready else "", follows_choice=True)
         == core.NEEDS_OWN_PICTURE_KEY
     )
+
+
+@pytest.mark.parametrize(
+    ("connection", "ready", "active", "expected"),
+    [
+        ("auto", True, False, "gemini"),  # Auto with a saved key: the key makes pictures
+        ("auto", False, False, ""),  # Auto with no key: nothing to make pictures with
+        ("own_key", True, True, "gemini"),  # My own key, chosen and saved
+        ("free", True, False, ""),  # another connection chosen on purpose: left as chosen
+        ("chatgpt", True, False, ""),
+    ],
+)
+def test_one_rule_for_when_pictures_may_use_the_own_key(connection, ready, active, expected):
+    """Scan, Studio and QUILLPress all ask this one function (wordpress_picture_ai)."""
+    from quill.apps import scan_revise
+    from quill.ui.wordpress_picture_ai import own_key_provider
+
+    service = SimpleNamespace(
+        connection=connection,
+        own_key_ready=ready,
+        own_key_active=active,
+        own_key_provider="gemini",
+    )
+    host = SimpleNamespace(_ai_service=lambda: service)
+    assert own_key_provider(host) == expected
+    assert scan_revise.own_key_route(host) == (bool(expected), expected)
