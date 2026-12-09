@@ -211,7 +211,13 @@ Complete-QuillDocsFolders -Python $Python -Root (Join-Path (Split-Path -Parent $
 # compiled, if any ffmpeg.exe in the portable or the runtime payload lacks it.
 & $Python (Join-Path $QuillRepo "scripts\check_ffmpeg_notices.py") $appDir $sharedRuntimeDist
 if ($LASTEXITCODE -ne 0) { throw "A bundle ships ffmpeg.exe without its licence notices." }
-Compress-Archive -Path $appDir -DestinationPath $zipPath
+# Not Compress-Archive: under Windows PowerShell 5.1 it writes every entry name
+# with backslashes, which the ZIP standard forbids and 7-Zip and other unzippers
+# turn into flat files (QUILL Scan, 2026-12-08). Windows' own tar writes forward
+# slashes under either PowerShell; by full path, because Git's GNU tar is often
+# first on PATH and cannot write a ZIP. The folder itself goes in, as before.
+& "$env:SystemRoot\System32\tar.exe" -a -c -f $zipPath -C (Split-Path -Parent $appDir) (Split-Path -Leaf $appDir)
+if ($LASTEXITCODE -ne 0) { throw "Could not make the portable ZIP." }
 
 # -- installer (Inno Setup 7; signs Setup.exe + uninstaller when signing is on)
 $innoSign = @()

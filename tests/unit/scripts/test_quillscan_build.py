@@ -77,3 +77,15 @@ def test_the_portable_zip_uses_forward_slashes_under_either_powershell():
     code = [line for line in BUILD.splitlines() if not line.lstrip().startswith("#")]
     assert not any("Compress-Archive" in line for line in code)
     assert any('"$env:SystemRoot\\System32\\tar.exe" -a -c -f' in line for line in code)
+
+
+def test_no_portable_build_in_the_family_zips_with_compress_archive():
+    """Every app's portable ZIP is made by Windows' tar (2026-12-08): eleven more
+    build scripts carried Scan's bug, whose ZIPs unzip flat under 7-Zip."""
+    root = Path(__file__).resolve().parents[3] / "standalone"
+    offenders = []
+    for script in sorted(root.glob("*/scripts/*.ps1")):
+        for number, line in enumerate(script.read_text(encoding="utf-8-sig").splitlines(), 1):
+            if "Compress-Archive" in line and not line.lstrip().startswith("#"):
+                offenders.append(f"{script.parent.parent.name}:{number}")
+    assert offenders == []

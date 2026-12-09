@@ -175,7 +175,7 @@ def test_every_app_build_that_ships_ffmpeg_runs_the_check() -> None:
         assert "check_ffmpeg_notices.py" in text, (
             f"{path} ships ffmpeg without checking its licence"
         )
-        assert text.index("check_ffmpeg_notices.py") < text.index("Compress-Archive"), path
+        assert text.index("check_ffmpeg_notices.py") < text.index('tar.exe" -a -c'), path
 
 
 def test_casts_onedir_stages_the_package_notices_not_a_guess() -> None:
