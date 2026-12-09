@@ -122,6 +122,47 @@ def _release_os_lock(handle: IO[str]) -> None:
         pass
 
 
+def probe_primary_instance(slot: str = "", *, lock_dir: Path | None = None) -> bool | None:
+    """Whether a live process holds *slot*'s single-instance lock, without claiming it.
+
+    For a caller that only needs to *know* -- QuillVille's "Running" column --
+    and must never take the lock, because an app starting at that instant
+    would then believe another copy of itself was open and quit.
+
+    ``True``: held by a live process. ``False``: nobody holds it (no lock file,
+    or one left by a process that has gone, whose lock went with it). ``None``:
+    this could not be told, and the caller says so rather than guessing.
+
+    On Windows the lock is a mandatory byte-range lock on byte 0
+    (:func:`_acquire_os_lock`), so simply *reading* that byte through a second
+    handle fails while it is held -- the probe takes nothing. On POSIX the lock
+    is advisory and cannot be observed without taking it, so the answer is
+    ``None``.
+
+    *lock_dir* overrides the folder the lock files live in (tests).
+    """
+    name = f"instance-{slot}.lock" if slot else "instance.lock"
+    path = (lock_dir if lock_dir is not None else app_data_dir() / "ipc") / name
+    if os.name != "nt":
+        return False if not path.exists() else None
+    try:
+        fd = os.open(str(path), os.O_RDONLY | getattr(os, "O_BINARY", 0))
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return None
+    try:
+        first = os.read(fd, 1)
+    except PermissionError:
+        return True  # ERROR_LOCK_VIOLATION: another process holds byte 0
+    except OSError as error:
+        return True if getattr(error, "winerror", 0) == 33 else None
+    finally:
+        os.close(fd)
+    # An empty file cannot show a lock on byte 0 (it lies past the end).
+    return False if first else None
+
+
 def _lock_payload() -> str:
     return json.dumps({"pid": os.getpid()})
 

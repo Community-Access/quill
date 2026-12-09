@@ -1,0 +1,303 @@
+"""What QuillVille knows, and keeping it current: the catalogue, the computer, the releases.
+
+``quillville-hub.md`` sections 4.3, 5, 8 and 11.
+
+* **At once, then in the background.** The window opens on the catalogue it
+  last verified (or the built-in one) and what this computer has, read
+  before the first paint; the network is asked afterwards, on the task
+  manager, and the answer lands on the UI thread through ``wx.CallAfter``.
+* **Two calls, and only when allowed.** A check fetches the signed catalogue
+  and the one shared releases listing -- on an explicit Refresh, or in the
+  background only while Check for Updates Automatically is on. Safe Mode
+  makes neither: QuillVille shows what it already knows and says so.
+* **Nothing is a guess.** A catalogue that is refused, or a network that does
+  not answer, leaves the list as it was and the status bar says it could not
+  check; the releases are "not checked" rather than "up to date".
+* **Quiet.** A background check says one thing only -- that updates are ready,
+  once per version -- and Install Updates Automatically installs them for apps
+  that are not running, then says what it did in one sentence.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import wx
+
+from quill.core.quillville.catalog import MergeResult
+from quill.core.quillville.fetch import CatalogueCheck
+from quill.core.quillville.local import LocalInstall
+
+__all__ = ["CHECK_TIMER_MS", "LOCAL_REFRESH_SECONDS", "QuillVilleRefreshMixin", "RefreshOutcome"]
+
+#: How often the background timer asks whether a check is due (milliseconds).
+CHECK_TIMER_MS = 10 * 60 * 1000
+#: The least time between two reads of the computer when the window is activated.
+LOCAL_REFRESH_SECONDS = 3.0
+
+
+@dataclass(frozen=True, slots=True)
+class RefreshOutcome:
+    """What one refresh found, handed from the worker to the UI thread."""
+
+    merge: MergeResult
+    locals_by_key: dict[str, LocalInstall]
+    check: CatalogueCheck | None = None
+    payload: list[object] | None = None
+    #: Why the releases could not be read; "" when they were (or were not asked).
+    releases_problem: str = ""
+    networked: bool = False
+    quiet: bool = False
+
+
+class QuillVilleRefreshMixin:
+    """Loading and refreshing. Mixed into ``QuillVilleFrame``."""
+
+    # -- loading -------------------------------------------------------------- #
+
+    def _load_initial(self) -> None:
+        """The cached (or built-in) catalogue and this computer, before the first paint."""
+        merge = self._services.load_catalogue()  # type: ignore[attr-defined]
+        locals_by_key = self._read_computer(merge)
+        self._apply_outcome(RefreshOutcome(merge, locals_by_key, quiet=True))
+
+    def _read_computer(self, merge: MergeResult) -> dict[str, LocalInstall]:
+        from quill.core.quillville.local import resolve_all
+
+        env = self._services.local_env()  # type: ignore[attr-defined]
+        self._local_env = env
+        return resolve_all(merge.catalogue.apps, env)
+
+    # -- refreshing ------------------------------------------------------------ #
+
+    def cmd_refresh(self) -> None:
+        """View > Refresh: the app list and the releases, now, with one sentence at the end."""
+        if self._safe_mode:  # type: ignore[attr-defined]
+            self._refresh_local()
+            self._announce(  # type: ignore[attr-defined]
+                "Safe Mode: QuillVille does not go online. It shows the apps it already knows."
+            )
+            return
+        self._start_refresh(quiet=False)
+
+    def _start_refresh(self, *, quiet: bool) -> bool:
+        """Check the network in the background; False when one is already running."""
+        if self._refreshing or self._safe_mode:  # type: ignore[attr-defined]
+            return False
+        self._refreshing = True
+        if not quiet:
+            self._set_status("Checking the app list and the releases...")  # type: ignore[attr-defined]
+        services = self._services  # type: ignore[attr-defined]
+
+        def work(**_kw: Any) -> RefreshOutcome:
+            check = services.check_catalogue()
+            merge = services.load_catalogue(check.remote)
+            payload: list[object] | None
+            problem = ""
+            try:
+                payload = list(services.releases())
+            except Exception as exc:  # noqa: BLE001 - offline is an answer, not a crash
+                payload, problem = None, str(exc) or exc.__class__.__name__
+            return RefreshOutcome(
+                merge,
+                self._read_computer(merge),
+                check=check,
+                payload=payload,
+                releases_problem=problem,
+                networked=True,
+                quiet=quiet,
+            )
+
+        def done(_name: str, outcome: RefreshOutcome) -> None:
+            self._refreshing = False
+            self._apply_outcome(outcome)
+
+        def failed(_name: str, error: BaseException) -> None:
+            self._refreshing = False
+            self._check_problem = "Could not check"
+            self._refresh_status_cells()  # type: ignore[attr-defined]
+            if not quiet:
+                self._announce(f"Could not check the app list: {error}")  # type: ignore[attr-defined]
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            "quillville-refresh", work, on_success=done, on_failure=failed
+        )
+        return True
+
+    def _refresh_local(self, *, select_key: str = "") -> None:
+        """Read the computer again in the background (after an action, or on activation)."""
+        import time
+
+        self._last_local_read = time.monotonic()
+        merge = self._merge
+
+        def work(**_kw: Any) -> dict[str, LocalInstall]:
+            return self._read_computer(merge)
+
+        def done(_name: str, locals_by_key: dict[str, LocalInstall]) -> None:
+            self._locals = locals_by_key
+            self._rebuild(select_key=select_key)
+
+        self._task_manager.submit("quillville-local", work, on_success=done)  # type: ignore[attr-defined]
+
+    def _on_activate(self, event: Any) -> None:
+        """Coming back to the window: what is running may have changed."""
+        import time
+
+        if event.GetActive() and not self._busy_keys():
+            if time.monotonic() - getattr(self, "_last_local_read", 0.0) > LOCAL_REFRESH_SECONDS:
+                self._refresh_local()
+        event.Skip()
+
+    # -- applying ---------------------------------------------------------------- #
+
+    def _apply_outcome(self, outcome: RefreshOutcome) -> None:
+        from quill.core.quillville.settings import new_app_keys
+
+        before = self._update_markers()
+        self._merge = outcome.merge
+        self._catalogue = outcome.merge.catalogue
+        self._locals = outcome.locals_by_key
+        self._new_keys = new_app_keys(self._settings, outcome.merge.remote_only)  # type: ignore[attr-defined]
+        sentence = ""
+        if outcome.networked:
+            check = outcome.check
+            if outcome.payload is not None:
+                self._payload = outcome.payload
+                self._releases_checked = True
+            if check is not None and check.status != "ok":
+                self._check_problem = check.message
+                sentence = check.message
+            elif outcome.payload is None:
+                self._check_problem = "Could not check for updates"
+                sentence = "The app list was checked, but the releases could not be read."
+            else:
+                self._check_problem = ""
+                self._settings.last_checked = self._services.now().isoformat(  # type: ignore[attr-defined]
+                    timespec="seconds"
+                )
+                self._save_settings()  # type: ignore[attr-defined]
+        self._rebuild()
+        self._populate_news()  # type: ignore[attr-defined]
+        if not outcome.networked:
+            return
+        fresh = self._update_markers() - before - self._announced_updates
+        self._announced_updates |= fresh
+        if not outcome.quiet:
+            self._announce(self._refresh_sentence(sentence))  # type: ignore[attr-defined]
+        elif fresh and not self._auto_install_due():
+            self._announce(self._updates_sentence())  # type: ignore[attr-defined]
+        if outcome.quiet and self._auto_install_due():
+            self._install_updates_automatically()  # type: ignore[attr-defined]
+
+    def _rebuild(self, *, select_key: str = "") -> None:
+        """Rows from what is known now, then the list, the pages and the status bar."""
+        from quill.apps.quillville_model import build_rows
+        from quill.core.quillville.builtin import current_quillville_version
+        from quill.core.quillville.fetch import index_releases
+
+        env = getattr(self, "_local_env", None)
+        portable = bool(env.portable) if env is not None else False
+        releases = (
+            index_releases(self._catalogue.apps, self._payload, portable=portable)
+            if self._payload is not None
+            else {}
+        )
+        # Each app takes its own edition's download where it has one (actions.choose_release).
+        if self._payload is not None and env is not None:
+            from quill.core.quillville.actions import release_edition_portable
+            from quill.core.quillville.fetch import app_releases
+
+            for app in self._catalogue.apps:
+                local = self._locals.get(app.key)
+                if local is None:
+                    continue
+                own = release_edition_portable(local, env)
+                if own != portable:
+                    releases[app.key] = app_releases(
+                        app, self._catalogue.apps, self._payload, portable=own
+                    )
+        services = self._services  # type: ignore[attr-defined]
+        self._rows = build_rows(
+            self._catalogue,
+            self._locals,
+            releases,
+            quillville_version=current_quillville_version(),
+            releases_checked=self._releases_checked,
+            working=self._working,
+            new_keys=self._new_keys,
+            dev_build=services.dev_build(),
+            source_mode=env is not None and not env.frozen,
+            prereleases_for=services.prereleases_for,
+        )
+        self._populate_list(select_key=select_key)  # type: ignore[attr-defined]
+        self._populate_releases()  # type: ignore[attr-defined]
+        self._update_tray_name()
+
+    # -- sentences ---------------------------------------------------------------- #
+
+    def _update_markers(self) -> set[tuple[str, str]]:
+        return {
+            (row.key, row.status.available_version)
+            for row in getattr(self, "_rows", [])
+            if row.status.can_update
+        }
+
+    def _updates_sentence(self) -> str:
+        names = [row.app.name for row in self._rows if row.status.can_update]
+        if not names:
+            return "Every installed app is up to date."
+        if len(names) == 1:
+            return f"An update is ready for {names[0]}."
+        joined = ", ".join(names[:-1]) + f" and {names[-1]}"
+        return f"{len(names)} updates are ready: {joined}."
+
+    def _refresh_sentence(self, problem: str) -> str:
+        if problem:
+            return problem
+        return f"The app list is up to date. {self._updates_sentence()}"
+
+    # -- the background check ------------------------------------------------------- #
+
+    def _start_check_timer(self) -> None:
+        if self._safe_mode:  # type: ignore[attr-defined]
+            return
+        timer = wx.Timer(self.frame)  # type: ignore[attr-defined]
+        self.frame.Bind(wx.EVT_TIMER, lambda _e: self._background_check(), timer)  # type: ignore[attr-defined]
+        timer.Start(CHECK_TIMER_MS)
+        self._check_timer = timer
+
+    def _check_due(self) -> bool:
+        settings = self._settings  # type: ignore[attr-defined]
+        if self._safe_mode or not settings.check_automatically:  # type: ignore[attr-defined]
+            return False
+        return bool(
+            self._app_update_check_due(  # type: ignore[attr-defined]
+                settings.last_checked, interval_hours=settings.check_interval_hours
+            )
+        )
+
+    def _background_check(self) -> bool:
+        """The timer, and the start: a quiet check when one is due."""
+        if not self._check_due():
+            return False
+        return self._start_refresh(quiet=True)
+
+    def _auto_install_due(self) -> bool:
+        settings = self._settings  # type: ignore[attr-defined]
+        return bool(settings.install_automatically and not self._safe_mode)  # type: ignore[attr-defined]
+
+    # -- the tray --------------------------------------------------------------------- #
+
+    def _update_tray_name(self) -> None:
+        icon = getattr(self, "_tray_icon", None)
+        if icon is None:
+            return
+        art = self._app_icon or wx.ArtProvider.GetIcon(  # type: ignore[attr-defined]
+            wx.ART_INFORMATION, wx.ART_OTHER, (16, 16)
+        )
+        try:
+            icon.SetIcon(art, f"QuillVille - {self.updates_cell()}")  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 - a tooltip is never worth a failure
+            pass

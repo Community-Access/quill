@@ -182,6 +182,17 @@
         "Dictation into other programs. Carries dictation's engine and models beside its launcher, as QUILL Lite does; no media."
       ]
     },
+    "quillville": {
+      "name": "QuillVille",
+      "entry": "quill/apps/quillville.py",
+      "standalone": "standalone/quillville",
+      "components": [],
+      "optional_components": [],
+      "layers": [],
+      "notes": [
+        "The family's front door: lists, installs, opens and updates every other app. Downloads and runs their installers; no media, no documents, no engines."
+      ]
+    },
     "quilllite": {
       "name": "QuillLite",
       "entry": "quill/apps/lite.py",

@@ -268,4 +268,4 @@ Open the Read menu or command palette and choose **Try online OCR**. Use arrows 
 
 ## Alternative text review
 
-**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, AI draft for review, Reviewed text, Save reviewed text as, Copy picture with description (Alt+W) and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.
+**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, Alternative text (Alt+T), Save alternative text as, Copy picture with description (Alt+W) and Close. A suggestion arrives in the Alternative text box itself. Escape closes and keeps the text with the page.

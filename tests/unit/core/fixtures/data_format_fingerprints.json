@@ -1496,6 +1496,25 @@
       "classification": "additive, compatible",
       "note": ""
     },
+    "quillville.settings": {
+      "current": 1,
+      "shape": {
+        "dataclass:quill.core.quillville.settings:QuillVilleSettings": {
+          "quill.core.quillville.settings:QuillVilleSettings": {
+            "check_automatically": "bool",
+            "check_interval_hours": "int",
+            "install_automatically": "bool",
+            "seen_app_keys": "list[str]",
+            "last_checked": "str",
+            "read_only": "bool"
+          }
+        },
+        "function:quill.core.quillville.settings:save_settings": "sha256:d529f0728af1d684",
+        "constant:quill.core.quillville.settings:SCHEMA_VERSION": "1"
+      },
+      "classification": "baseline",
+      "note": ""
+    },
     "radio.favorites": {
       "current": 1,
       "shape": {

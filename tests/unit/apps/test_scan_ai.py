@@ -843,3 +843,89 @@ def test_check_ai_description_with_no_ai_chosen_opens_choose_your_ai(window, mon
     window.cmd_ai_check_description()
     assert opened == ["Choose Your AI"] and window.said[-1] == NO_AI_IN_USE
     assert window.described == [] and window.boxes == []
+
+
+def track_focus(monkeypatch, dialog, start=None):
+    """Stand in for the keyboard focus: SetFocus moves it, FindFocus reports it."""
+    focus = {"now": start, "moves": []}
+
+    def mover(control, name):
+        def set_focus():
+            focus["now"] = control
+            focus["moves"].append(name)
+
+        return set_focus
+
+    for name in ("question", "answer", "ask"):
+        control = getattr(dialog, name)
+        control.SetFocus = mover(control, name)
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: focus["now"]))
+    return focus
+
+
+def test_focus_waits_on_the_question_and_moves_to_the_answer_when_it_arrives(
+    asker, egress, monkeypatch
+):
+    """The answer is read because focus really moves to it.
+
+    Focus used to go to the empty answer box before sending; when the answer
+    came, ChangeValue and SetFocus on a box that already had focus made no
+    focus change, so nothing was read. Nothing is announced when the move works.
+    """
+    seen = {}
+
+    def act(dialog):
+        focus = track_focus(monkeypatch, dialog, start=dialog.ask)
+        dialog.question.SetValue("What is stamped?")
+        dialog.send()
+        seen["moves"], seen["now"] = focus["moves"], focus["now"]
+        seen["dialog"] = dialog
+
+    run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert seen["moves"] == ["question", "answer"]
+    assert seen["now"] is seen["dialog"].answer
+    assert "Answer ready." not in asker.said
+
+
+@pytest.mark.parametrize("already_there", [True, False])
+def test_an_answer_that_cannot_take_focus_says_it_is_ready(
+    asker, egress, monkeypatch, already_there
+):
+    """Tabbed to the answer box while waiting, or the dialog not in front: focus
+    cannot change, so Scan says the answer is there."""
+
+    def act(dialog):
+        focus = track_focus(monkeypatch, dialog)
+        if not already_there:  # the dialog is behind another window: focus stays put
+            dialog.answer.SetFocus = lambda: focus["moves"].append("answer")
+        dialog.question.SetValue("What is stamped?")
+        if already_there:
+            # Ask is pressed, then Tab reaches the answer before it arrives.
+            real = dialog.question.SetFocus
+
+            def then_tab():
+                real()
+                focus["now"] = dialog.answer
+
+            dialog.question.SetFocus = then_tab
+        dialog.send()
+
+    run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert asker.said[-1] == "Answer ready."
+
+
+def test_copy_answer_keeps_the_answer_in_one_press(asker, egress, monkeypatch):
+    copied = []
+    monkeypatch.setattr(scan_ask_page, "copy_text", lambda text: copied.append(text) or True)
+
+    def act(dialog):
+        dialog.copy_answer()  # before any answer
+        dialog.question.SetValue("What is stamped?")
+        dialog.send()
+        dialog.copy_answer()
+        assert "Ctrl+A" not in dialog.answer.GetHelpText()
+
+    run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert copied == ["The stamp says PAID."]
+    assert "There is no answer yet. Type a question and choose Ask." in asker.said
+    assert asker.said[-1] == "Answer copied."

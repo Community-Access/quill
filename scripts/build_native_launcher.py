@@ -177,6 +177,15 @@ PRODUCTS: dict[str, Product] = {
         icon_dir="inkwell",
         icon_name="quill-inkwell",
     ),
+    "quillville": Product(
+        key="quillville",
+        name="QuillVille",
+        display="QuillVille",
+        module="quill.apps.quillville",
+        version_from="quillville",
+        icon_dir="quillville",
+        icon_name="quillville",
+    ),
     "transcribe": Product(
         key="transcribe",
         name="QuillTranscribe",

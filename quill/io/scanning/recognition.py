@@ -195,10 +195,12 @@ def _page_arguments(image: Path, prefs: Preferences) -> list[str]:
     exe = installed_engine(prefs.executable)
     if not exe or not exe.is_absolute() or not exe.is_file():
         raise RecognitionError(
-            "Tesseract was not found. Choose Scan > Get Tesseract, or install it and try again."
+            "Tesseract was not found. Choose Read, Get Tesseract, or install it and try again."
         )
     if not re.fullmatch(r"[a-zA-Z0-9_]+(?:\+[a-zA-Z0-9_]+)*", prefs.language):
-        raise RecognitionError("Enter an installed language code such as eng in OCR settings.")
+        raise RecognitionError(
+            "Enter an installed language code such as eng in Read, Reading models and settings."
+        )
     args = [str(exe), str(image), "stdout", "-l", prefs.language]
     if prefs.tessdata:
         folder = Path(prefs.tessdata)
@@ -220,7 +222,7 @@ def _run_page(args: list[str], cancel: Event, timeout: float, limit: int) -> byt
     except OSError as exc:
         raise RecognitionError(
             "Tesseract was found but could not start. "
-            "Check its installation or choose Get Tesseract."
+            "Check its installation or choose Read, Get Tesseract."
         ) from exc
     stdout, stderr = bytearray(), bytearray()
     overflow = Event()
@@ -262,6 +264,7 @@ def _run_page(args: list[str], cancel: Event, timeout: float, limit: int) -> byt
         raise RecognitionError("Tesseract timed out.")
     if process.returncode:
         raise RecognitionError(
-            "Tesseract could not read the page. Check language data and OCR settings."
+            "Tesseract could not read the page. Check language data in Read, Reading "
+            "models and settings."
         )
     return bytes(stdout)

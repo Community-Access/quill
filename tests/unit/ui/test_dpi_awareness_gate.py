@@ -170,6 +170,7 @@ def test_every_app_in_the_roster_declares_dpi_awareness() -> None:
         "quill.apps.converter",
         "quill.apps.player",
         "quill.apps.transcribe",
+        "quill.apps.quillville",
         "quill.apps.beacon",
     ):
         assert expected in roster, f"{expected} fell out of the app roster"

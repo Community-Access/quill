@@ -1,8 +1,9 @@
 """Compare local OCR models on one page, and export every page with all its text.
 
-Comparing never changes the page: each ready model reads the same working
-image, the results are kept with the page, and the text is replaced only when
-the person chooses Use This Result. Everything here runs on this computer.
+Comparing never changes the page by itself: each ready model reads the same
+working image, the results are kept with the page, and the text changes only
+when the person takes a line with Use This Line or chooses Use This Result.
+Everything here runs on this computer.
 """
 
 from dataclasses import replace
@@ -112,7 +113,9 @@ class OcrComparisonDialog(wx.Dialog):
                 "line, then the model's. Press Enter, or choose Use This Line, to take "
                 "the model's line into your page; the rest of your text is unchanged."
             )
-            self.lines.Bind(wx.EVT_KEY_DOWN, self.line_key)
+            # Enter is caught at the dialog, before the list: a screen reader
+            # can swallow a list box's own key-down (EVT_CHAR_HOOK fires first).
+            self.Bind(wx.EVT_CHAR_HOOK, self.line_key)
             root.Add(self.lines, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         copy = wx.Button(self, label="&Copy Result")
@@ -120,7 +123,8 @@ class OcrComparisonDialog(wx.Dialog):
         self.use = wx.Button(self, label="&Use This Result")
         self.use.SetHelpText(
             "Replace this page's OCR and text with the selected result. If you have "
-            "corrected the page, QUILL Scan asks before replacing your corrections."
+            "corrected the page, or taken lines with Use This Line, QUILL Scan asks "
+            "before replacing them."
         )
         row = [copy, self.use]
         if self.lines is not None:
@@ -142,7 +146,10 @@ class OcrComparisonDialog(wx.Dialog):
             row.append(explain)
         # Created last, so Tab reaches it last, as the row reads.
         close = wx.Button(self, wx.ID_CANCEL, "Close")
-        close.SetHelpText("Close without changing the page. The comparison stays with the page.")
+        close.SetHelpText(
+            "Close. Lines you took with Use This Line stay in your page; nothing else "
+            "changes. The comparison stays with the page."
+        )
         for button in (*row, close):
             buttons.Add(button, 0, wx.RIGHT, 8)
         root.Add(buttons, 0, wx.ALL, 8)
@@ -184,7 +191,8 @@ class OcrComparisonDialog(wx.Dialog):
         self.take.Enable(bool(self.pairs))
 
     def line_key(self, event):
-        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+        in_lines = self.lines is not None and wx.Window.FindFocus() is self.lines
+        if in_lines and event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             self.use_line()
         else:
             event.Skip()
@@ -305,30 +313,44 @@ class OcrComparison:
             lined = dialog.page_text
         finally:
             dialog.Destroy()
-        if not accepted and lined is not None and lined != page.corrected:
+        # Lines taken with Use This Line are choices the person made one by one,
+        # so they go into the page first, however the dialog closed. Use This
+        # Result then meets them as corrections and asks before replacing them,
+        # rather than dropping them without a word, which is what it did.
+        took_lines = lined is not None and lined != page.corrected
+        if took_lines:
             page.corrected, page.edited = lined, True
             self.unsaved = True
             if self.current is page:
                 self.editor.ChangeValue(page.corrected)
                 self.editor.SetSelection(0, 0)
-            self.say("The lines you chose are in your page.")
+            if not accepted:
+                self.say("The lines you chose are in your page.")
         if wants_ai:
             explain(page)
             return
         if not accepted or attempt is None or attempt.error:
-            self.say("Nothing replaced. The comparison stays with this page.")
+            if not took_lines:
+                self.say("Nothing replaced. The comparison stays with this page.")
             return
+        question = (
+            "You took lines into this page with Use This Line. Use This Result replaces "
+            "the whole page, those lines too. Replace it with the selected OCR result?"
+            if took_lines
+            else "This page has your corrections. Replace them with the selected OCR result?"
+        )
         if (
             page.edited
             and show_message_box(
-                "This page has your corrections. Replace them with the selected OCR result?",
-                "Use OCR result",
-                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-                self,
+                question, "Use OCR result", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self
             )
             != wx.YES
         ):
-            self.say("Your corrected text was kept.")
+            self.say(
+                "Your text was kept, with the lines you chose."
+                if took_lines
+                else "Your corrected text was kept."
+            )
             return
         page.use_attempt(attempt)
         self.unsaved = True

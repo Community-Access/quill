@@ -34,13 +34,14 @@ from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_phone_wifi import ScanPhoneWifi
 from quill.apps.scan_proofread import ScanProofread
 from quill.apps.scan_reading import ScanReading
+from quill.apps.scan_reading_view import ScanReadingView
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_source import SourceGroup
 from quill.apps.scan_system import ScanSystem
 from quill.apps.scan_tray import ScanTray
-from quill.core.atomic_io import atomic_copy, atomic_output
+from quill.core.atomic_io import atomic_output
 from quill.core.sound_events import SoundEvent
 from quill.io.scanning import discover_flatbeds, scan_paths, start_flatbed
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
@@ -53,7 +54,6 @@ from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
 from quill.ui.companion_cues import init_app_sound, post_cue
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
-from quill.ui.picture_preview import PicturePreview
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
@@ -73,8 +73,16 @@ def scanners_found_message(names):
 FAMILY_AI_KEYS = frozenset(COMMAND_KEYS.values())
 
 
+#: F1 in the page list (Shift+F10 and F6 are added after it, as for every area).
+PAGE_LIST_HELP = (
+    "The pages of this document. Up and Down Arrow choose a page, and Tab moves to "
+    "its text. Delete removes the selected page, and Ctrl+Z brings it back."
+)
+
+
 class ScanWindow(
     ScanReading,
+    ScanReadingView,
     ScanCamera,
     ScanPhoneWifi,
     ScanBackground,
@@ -141,32 +149,13 @@ class ScanWindow(
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="Pa&ges"), 0, wx.ALL, 5)
         self.page_list = wx.ListBox(panel, name="Scanned pages")
-        self.page_list.SetHelpText(
-            "Sensitive sides stay local. Current-page Scribe is unavailable. "
-            "Use Scan to check its image, rotate, undo or retry OCR. Tab to edit. "
-            "Open Batch Inbox page review for OCR states. Ctrl+F searches all page editors."
-            " File > Export searchable PDF uses fresh local OCR."
-            " Safe copy to share reviews redactions."
-            " Delete removes the selected page; Scan asks first, and whether to send"
-            " a picture file it came from to the Recycle Bin."
-        )
+        self.page_list.SetHelpText(PAGE_LIST_HELP)
         self.page_list.Bind(
             wx.EVT_LISTBOX, lambda e: self.select_page(self.page_list.GetSelection())
         )
         layout.Add(self.page_list, 0, wx.EXPAND | wx.ALL, 5)
-        layout.Add(wx.StaticText(panel, label="Recognized &text"), 0, wx.ALL, 5)
-        self.editor = wx.TextCtrl(panel, style=wx.TE_MULTILINE, name="Recognized text")
-        self.editor.SetEditable(False)
-        self.editor.SetHelpText(
-            "Read or edit with standard text keys. Control+S saves the current text. "
-            "Online OCR proposals require review before replacing edits."
-        )
-        self.preview = PicturePreview(panel, "Page picture", (320, 240))
-        self.preview.SetHelpText("The current page as scanned, for anyone who can see the screen.")
-        side = wx.BoxSizer(wx.HORIZONTAL)
-        side.Add(self.editor, 4, wx.EXPAND | wx.RIGHT, 5)
-        side.Add(self.preview, 1, wx.EXPAND)
-        layout.Add(side, 1, wx.EXPAND | wx.ALL, 5)
+        # The page heading, its text and its picture (scan_reading_view).
+        self.build_reading_view(panel, layout)
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
             control.SetHelpText(
@@ -217,6 +206,7 @@ class ScanWindow(
     def update(self):
         page = self.current
         self.preview.show_file(page and page.image, page.turns if page else 0)
+        self.update_heading()
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),
@@ -228,9 +218,9 @@ class ScanWindow(
             **self.ai_states(),
             **self.alt_text_states(),
             **self.revise_states(),
-            "text": bool(self.editor.GetLastPosition()),
+            "text": bool(self.current and self.current.corrected),
             "image": self.current is not None,
-            "copy_text": bool(self.editor.GetLastPosition()),
+            "copy_text": bool(self.current and self.current.corrected),
             "clear_default": bool(self.preferred) and not self.busy,
             "refresh": not self.busy,
             "open": not self.busy,
@@ -410,7 +400,7 @@ class ScanWindow(
             try:
                 prefs.save(self.ocr_path)
             except OSError:
-                self.say("Could not save OCR settings. Check folder permissions.")
+                self.say("Could not save the reading settings. Check folder permissions.")
                 return
             self.ocr = prefs
             self.say(f"Recognition engine set to {engine_label(prefs.engine)}.")
@@ -466,31 +456,6 @@ class ScanWindow(
             self.recognize_page(record, book=book)
 
         self.worker(spool, saved)
-
-    def save(self, image):
-        kind = "PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt"
-        with wx.FileDialog(
-            self,
-            "Save page image" if image else "Save recognized text",
-            wildcard=kind,
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-            **self.save_dialog_defaults(".png" if image else ".txt"),
-        ) as dialog:
-            if show_modal_dialog(dialog, "Save page") != wx.ID_OK:
-                return
-            target = Path(dialog.GetPath())
-            self.remember_folder(target)
-        try:
-            if image:
-                atomic_copy(self.current.image, target)
-            else:
-                with atomic_output(target) as temp:
-                    temp.write_text(self.editor.GetValue(), encoding="utf-8")
-        except OSError:
-            self.say("Save failed. Check the destination and available space.")
-            return
-        self.say("Page image saved." if image else "Recognized text saved.")
-        return target
 
     def session(self, saving):
         if self.busy or (not saving and not self.confirm_discard()):

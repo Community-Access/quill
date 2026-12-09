@@ -80,7 +80,7 @@ def test_a_scanned_page_asks_only_about_the_page(tmp_path, answers, recycled):
     ((message, _style),) = answers
     assert message == "Remove page 1 from this document?" and "Recycle Bin" not in message
     assert len(window.pages) == 1 and recycled == []
-    assert window.said[-1] == "Page removed. Undo is available."
+    assert window.said[-1] == "Page removed. Press Ctrl+Z to bring it back."
 
 
 def test_a_page_from_a_picture_file_offers_the_recycle_bin(tmp_path, selfie, answers, recycled):
@@ -207,3 +207,95 @@ def test_the_picture_file_is_kept_with_a_saved_session(tmp_path):
     (tmp_path / "out").mkdir()
     loaded, _current = session.read_session(saved, tmp_path / "out")
     assert loaded[0].source_file == page.source_file
+
+
+def test_ctrl_z_in_the_page_list_brings_a_removed_page_back(monkeypatch):
+    """After Del, Scan says Ctrl+Z brings the page back, and now it does.
+
+    Ctrl+Z is Edit > Undo's accelerator, so it arrives there whatever has focus.
+    It used to look only for a text box, find none in the page list, and do
+    nothing; the real undo (Page > Arrange > Undo last arrangement) had no key.
+    """
+    from quill.apps import scan_edit
+    from quill.apps.scan_edit import EditCommands
+
+    class Box:
+        editable = True
+
+        def IsEditable(self):  # noqa: N802 - wx's name
+            return self.editable
+
+    page_list, editor, other = object(), Box(), object()
+    undone, typed, said = [], [], []
+
+    class Holder(EditCommands):
+        busy = False
+
+        def __init__(self):
+            self.page_list, self.editor = page_list, editor
+            self.move_history = ("restore page 1",)
+
+        def undo_page_move(self):
+            undone.append(self.move_history[-1])
+            self.move_history = self.move_history[:-1]
+
+        def edit_text(self, key):
+            if focus["can_undo"]:
+                typed.append(key)
+                return True
+            return False
+
+        def say(self, message):
+            said.append(message)
+
+    holder = Holder()
+    focus = {"now": page_list, "text": None, "can_undo": False}
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: focus["now"]))
+    monkeypatch.setattr(scan_edit, "focused_text", lambda: focus["text"])
+    monkeypatch.setattr(
+        scan_edit, "text_states", lambda control: dict.fromkeys(scan_edit.EDIT_KEYS, False)
+    )
+    rows = {key: handler for key, _label, handler in filter(None, holder.edit_commands())}
+    assert holder.edit_states()["edit_undo"], "the row is live in the page list"
+    rows["edit_undo"]()
+    assert undone == ["restore page 1"] and typed == []
+    rows["edit_undo"]()  # nothing left: said, not silent
+    assert said == ["There is nothing to undo."]
+
+    # In the page's text box, typing is undone; with no typing, never a page --
+    # choosing a page clears the box's undo, so falling through took out a page
+    # inserted long before, unasked (code review, 2026-12-09).
+    holder.move_history = ("restore page 2",)
+    focus.update(now=editor, text=editor, can_undo=True)
+    rows["edit_undo"]()
+    assert typed == ["edit_undo"] and undone == ["restore page 1"]
+    focus["can_undo"] = False
+    rows["edit_undo"]()
+    assert undone == ["restore page 1"] and holder.move_history == ("restore page 2",)
+    assert said[-1] == "There is nothing to undo."
+    # The read-only box with no page to type in is not a text box to protect.
+    editor.editable = False
+    rows["edit_undo"]()
+    assert undone == ["restore page 1", "restore page 2"]
+
+    # Another text box never undoes a page.
+    holder.move_history = ("restore page 3",)
+    focus.update(now=other, text=other)
+    rows["edit_undo"]()
+    assert undone[-1] == "restore page 2" and holder.move_history == ("restore page 3",)
+
+
+def test_the_page_list_help_is_true_and_short():
+    """F1 in the page list said "Current-page Scribe is unavailable." for every
+    page (only card sides are kept from Scribe), in a run of fragments."""
+    import inspect
+    import re
+
+    from quill.apps import scan
+
+    help_text = scan.PAGE_LIST_HELP
+    assert "Scribe" not in help_text and "Batch Inbox" not in help_text
+    assert "Arrow" in help_text and "Tab" in help_text
+    assert "Delete removes" in help_text and "Ctrl+Z brings it back" in help_text
+    assert len(re.findall(r"[.!?](?:\s|$)", help_text)) <= 3
+    assert "SetHelpText(PAGE_LIST_HELP)" in inspect.getsource(scan.ScanWindow.__init__)

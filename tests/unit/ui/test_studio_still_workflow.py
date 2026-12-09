@@ -218,12 +218,14 @@ def test_alt_suggestions_keep_human_text_and_generate_four_lengths(tmp_path):
     path = tmp_path / "diagram.png"
     Image.new("RGB", (7, 3), "green").save(path)
     evidence = verify_still_picture(path, "Version 2")
-    fields = {name: Mock() for name in ("length", "purpose", "context", "suggest", "proposal")}
+    fields = {name: Mock() for name in ("length", "purpose", "context", "suggest", "text")}
+    fields["text"].GetValue.return_value = "Human text"
     fields["purpose"].GetStringSelection.return_value = "Complex"
     fields["length"].GetStringSelection.return_value = "Short"
     fields["context"].GetValue.return_value = "Assembly instructions"
     host = Mock()
     host._approve_capture_ai.return_value = "approved route"
+    host._show_message_box.return_value = wx.ID_NO  # keep the person's own words
     dialog = SimpleNamespace(
         **fields,
         host=host,
@@ -243,8 +245,10 @@ def test_alt_suggestions_keep_human_text_and_generate_four_lengths(tmp_path):
     host._studio_send_inspection.side_effect = send
     PictureAltDialog._suggest(dialog, None)
     host._studio_send_inspection.assert_called_once()
-    assert dialog.proposals == samples and dialog.drafts == {"Short": "Human text"}
-    dialog.proposal.ChangeValue.assert_called_with("Draft for Short")
+    assert dialog.proposals == samples
+    # One box: empty lengths take the suggestion; the person's Short words stay.
+    assert dialog.drafts == {**samples, "Short": "Human text"}
+    dialog.text.ChangeValue.assert_called_with("Human text")
     dialog.purpose.GetStringSelection.return_value = "Decorative"
     PictureAltDialog._suggest(dialog, None)
     host._studio_send_inspection.assert_called_once()

@@ -46,7 +46,10 @@ def _message(text: str) -> Callable[[Any], str]:
     return lambda _window: text
 
 
-NO_PAGE = "There is no page yet. Press F5 to scan one, or add images to the Batch Inbox."
+NO_PAGE = (
+    "There is no page yet. Press F5 to scan one, or choose Batch, Add pictures or PDFs "
+    "from this computer."
+)
 
 #: name -> (is met, the sentence when it is not)
 CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
@@ -66,7 +69,7 @@ CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
         _message("No default scanner is set, so there is nothing to clear."),
     ),
     "text": (
-        lambda w: bool(w.editor.GetLastPosition()),
+        lambda w: bool(getattr(w.current, "corrected", "")),
         _message("This page has no text yet. Read it again, or type in the text box."),
     ),
     "rotated": (

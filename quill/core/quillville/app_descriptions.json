@@ -1,0 +1,277 @@
+{
+  "_about": "Authored text QuillVille shows for each app. Identity (names, assets, launchers) comes from quill/core/release_catalog.py and the launcher tables; this file holds only what a person reads. Every key in release_catalog.PRODUCTS must have an entry (tests/unit/core/quillville/test_quillville_builtin.py).",
+  "apps": {
+    "quill": {
+      "summary": "Write, edit, convert and publish documents in an editor built for screen readers.",
+      "description": "QUILL for All is the family's full writing environment. It opens and saves plain text, Markdown, Word, rich text, HTML, EPUB and braille files, and converts between them. It can compare two documents, check spelling and accessibility, read aloud, show your work on a braille display, publish to WordPress, and ask an AI for help when you choose one. Everything works from the keyboard and says what it did.",
+      "tasks": [
+        "write a document",
+        "edit a Word document",
+        "convert a document",
+        "write in Markdown",
+        "read and write braille",
+        "compare two documents",
+        "check spelling",
+        "check a document for accessibility",
+        "read a document aloud",
+        "publish to WordPress",
+        "write code",
+        "edit an EPUB book"
+      ],
+      "category": "Write",
+      "order": 10,
+      "user_guide_url": "https://community-access.github.io/quill/docs/userguide.html",
+      "uninstall_display_name": "QUILL for All",
+      "supports_start_with_windows": true
+    },
+    "quilllite": {
+      "summary": "A plain editor, like Notepad or WordPad, with QUILL's accessibility and nothing else.",
+      "description": "QUILL Lite is QUILL with everything removed except the editor: numbered documents in one window, in plain text, Markdown, HTML or rich text. It is for people who want a simple, quick editor that speaks clearly and stays out of the way. It installs beside QUILL and never touches QUILL's settings.",
+      "tasks": [
+        "write a note",
+        "edit a text file",
+        "write a letter",
+        "edit a rich text file",
+        "a simple editor like Notepad",
+        "write in Markdown"
+      ],
+      "category": "Write",
+      "order": 20,
+      "user_guide_url": "https://community-access.github.io/quill/docs/quilllite-userguide.html",
+      "uninstall_display_name": "QUILL Lite",
+      "supports_start_with_windows": false
+    },
+    "quillville": {
+      "summary": "Find, install, open and update every QUILL app from one window.",
+      "description": "QuillVille knows every app in the QUILL family. It shows which ones are on this computer, which are running and which have an update, and it can install, open, update, repair or remove each one. You can find an app by saying what you want to do, read what is new, and back up the settings of the whole family at once.",
+      "tasks": [
+        "install a QUILL app",
+        "update my apps",
+        "find the right app",
+        "back up my settings",
+        "see what is new"
+      ],
+      "category": "Family",
+      "order": 5,
+      "user_guide_url": "",
+      "uninstall_display_name": "QuillVille",
+      "supports_start_with_windows": false
+    },
+    "quillpress": {
+      "summary": "Write and publish posts and pages on your WordPress site.",
+      "description": "QuillPress is the WordPress publishing part of QUILL as its own app. Write a post or a page with QUILL's accessible editor, add pictures and their descriptions, and publish, schedule or update it on your WordPress site without using the WordPress web editor.",
+      "tasks": [
+        "publish a blog post",
+        "write for WordPress",
+        "update a page on my website",
+        "schedule a post"
+      ],
+      "category": "Write",
+      "order": 70,
+      "user_guide_url": "https://community-access.github.io/quill/docs/quillpress-userguide.html",
+      "uninstall_display_name": "QuillPress",
+      "supports_start_with_windows": false
+    },
+    "quillgithub": {
+      "summary": "Work with GitHub issues, pull requests and repositories from the keyboard.",
+      "description": "Quill GitHub is QUILL's GitHub Workbench as its own app. Read and answer issues and pull requests, review changes, browse a repository's files, branches, releases and workflow runs, and make the changes you have permission for, all in lists that a screen reader reads well.",
+      "tasks": [
+        "read GitHub issues",
+        "review a pull request",
+        "browse a GitHub repository",
+        "comment on an issue",
+        "check a workflow run"
+      ],
+      "category": "Work",
+      "order": 80,
+      "user_guide_url": "https://community-access.github.io/quill/docs/quillgithub-userguide.html",
+      "uninstall_display_name": "Quill GitHub",
+      "supports_start_with_windows": false
+    },
+    "radio": {
+      "summary": "Listen to radio stations, podcasts and NOAA Weather Radio, and record what you hear.",
+      "description": "Quill Radio opens on your favorite stations: arrow to one and press Enter. Browse thousands of stations by country, language and genre, NOAA Weather Radio, radio reading services, podcasts and audiobooks, with no account. You can rewind live radio, record what is playing, record several stations at once, and schedule recordings for later. It lives in the system tray and answers the keyboard's media keys.",
+      "tasks": [
+        "listen to the radio",
+        "find a radio station",
+        "record a radio station",
+        "schedule a recording",
+        "listen to NOAA weather radio",
+        "listen to a radio reading service",
+        "rewind live radio",
+        "listen to a podcast"
+      ],
+      "category": "Listen",
+      "order": 30,
+      "user_guide_url": "https://community-access.github.io/quill/docs/radio-userguide.html",
+      "uninstall_display_name": "Quill Radio",
+      "supports_start_with_windows": true
+    },
+    "cast": {
+      "summary": "Follow podcasts, download episodes and keep your place in each one.",
+      "description": "QUILL Cast is a podcast app made for people who use a screen reader. Follow podcasts by name or feed address, or bring them over from another app's OPML file; private feeds with a password work too. New episodes, Continue Listening, playlists, the play queue and downloads are all in one window, and Cast shares its library with QUILL and Quill Radio.",
+      "tasks": [
+        "listen to podcasts",
+        "subscribe to a podcast",
+        "download podcast episodes",
+        "import an OPML file",
+        "make a podcast playlist",
+        "continue an episode where I left off"
+      ],
+      "category": "Listen",
+      "order": 40,
+      "user_guide_url": "https://community-access.github.io/quill/docs/cast-userguide.html",
+      "uninstall_display_name": "QUILL Cast",
+      "supports_start_with_windows": false
+    },
+    "transcribe": {
+      "summary": "Dictate into any program: say it, and it is typed where you are working.",
+      "description": "QUILL Transcribe types what you say into the program you are using: an email, a form in your browser, a note, a document. It lives in the system tray, uses speech models that run on your own computer, writes only into the field you started in, and pauses rather than typing somewhere else when the focus moves.",
+      "tasks": [
+        "dictate an email",
+        "type by speaking",
+        "speech to text",
+        "dictate into any program",
+        "voice typing"
+      ],
+      "category": "Everyday",
+      "order": 50,
+      "user_guide_url": "https://community-access.github.io/quill/docs/transcribe-userguide.html",
+      "uninstall_display_name": "QUILL Transcribe",
+      "supports_start_with_windows": true
+    },
+    "converter": {
+      "summary": "Convert audio and video files, join or split them, and keep their chapters.",
+      "description": "Quill Converter turns sound into sound, video into sound and video into video: 25 sound formats and 9 video formats out, 82 file types in. It has presets, effects you can preview before you convert, chapters carried through every conversion, Join into One File and Split by Chapters. Converting runs on your own computer; nothing is uploaded unless you ask for an online feature.",
+      "tasks": [
+        "convert an audio file",
+        "convert a video to MP3",
+        "extract the sound from a video",
+        "join audio files into one",
+        "split an audiobook by chapters",
+        "change an audio format",
+        "download audio from a link"
+      ],
+      "category": "Create",
+      "order": 60,
+      "user_guide_url": "https://community-access.github.io/quill/docs/converter-userguide.html",
+      "uninstall_display_name": "Quill Converter",
+      "supports_start_with_windows": false
+    },
+    "studio": {
+      "summary": "Record and edit audio, narrate with text to speech, and make audiobooks.",
+      "description": "QUILL Studio is audio production from the keyboard. Record and edit spoken-word audio such as podcasts, audiobooks and narration; add and move between chapter markers; narrate text with built-in voices; check loudness before you publish an audiobook; and export to MP3, M4B and other formats. It can also make captions from audio or video on your own computer.",
+      "tasks": [
+        "record a podcast",
+        "record and edit audio",
+        "edit a recording",
+        "make an audiobook",
+        "narrate text with a voice",
+        "add chapters to audio",
+        "make captions for a video",
+        "check audiobook loudness"
+      ],
+      "category": "Create",
+      "order": 55,
+      "user_guide_url": "https://community-access.github.io/quill/docs/studio-userguide.html",
+      "uninstall_display_name": "QUILL Studio",
+      "supports_start_with_windows": false
+    },
+    "quillscan": {
+      "summary": "Scan paper and turn it into a page image and text you can read and edit.",
+      "description": "QUILL Scan turns paper on a scanner into a page image and editable text. Scanning and recognition run on your computer, and every online command asks first. Use it to read your mail, keep a copy of a document, or describe a picture on the page.",
+      "tasks": [
+        "read a scanned letter",
+        "scan a document",
+        "read my mail",
+        "turn paper into text",
+        "recognize text in a picture"
+      ],
+      "category": "Everyday",
+      "order": 65,
+      "user_guide_url": "https://community-access.github.io/quill/docs/quillscan-userguide.html",
+      "uninstall_display_name": "QUILL Scan",
+      "supports_start_with_windows": false
+    },
+    "player": {
+      "summary": "Play audiobooks and audio files with chapters, bookmarks and resume.",
+      "description": "Quill Media Player plays audiobooks and audio files with chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
+      "tasks": [
+        "listen to an audiobook",
+        "play an audio file",
+        "jump to a chapter",
+        "bookmark a place in a book",
+        "go to a time in a recording"
+      ],
+      "category": "Listen",
+      "order": 45,
+      "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
+      "uninstall_display_name": "Quill Media Player",
+      "supports_start_with_windows": false
+    },
+    "inkwell": {
+      "summary": "Type a short abbreviation in any program and get the whole phrase.",
+      "description": "Quill Inkwell expands abbreviations in every Windows program. Type addr and a space in a browser, a mail program or a form, and the address you saved appears. Inkwell shares one library with QUILL's own abbreviations, so anything you add in either works in both. It lives in the system tray.",
+      "tasks": [
+        "expand abbreviations",
+        "type my address quickly",
+        "insert my signature",
+        "save typing with text shortcuts",
+        "text expander"
+      ],
+      "category": "Everyday",
+      "order": 52,
+      "user_guide_url": "https://community-access.github.io/quill/docs/inkwell-userguide.html",
+      "uninstall_display_name": "Quill Inkwell",
+      "supports_start_with_windows": false
+    },
+    "weather": {
+      "summary": "Check the weather and forecasts, and hear severe weather alerts as they are issued.",
+      "description": "Quill Weather gives current conditions and forecasts worldwide, an hour-by-hour forecast for the United States, air quality, sunrise, sunset and the moon, all as text you can arrow through. Weather Guardian watches your places for official watches and warnings and speaks each new one the moment it is issued, even from the system tray.",
+      "tasks": [
+        "check the weather",
+        "see the forecast",
+        "get weather alerts",
+        "hear severe weather warnings",
+        "find my NOAA weather radio station",
+        "check air quality"
+      ],
+      "category": "Everyday",
+      "order": 35,
+      "user_guide_url": "https://community-access.github.io/quill/docs/weather-userguide.html",
+      "uninstall_display_name": "Quill Weather",
+      "supports_start_with_windows": true
+    },
+    "social": {
+      "summary": "Read and post on Mastodon and Bluesky in a window built for screen readers.",
+      "description": "QUILL Social is social reading and publishing for Mastodon and Bluesky. Move through timelines and threads post by post, compose and split long posts into threads, schedule posts, and filter what you do not want to see, all from the keyboard.",
+      "tasks": [
+        "read Mastodon",
+        "post on Bluesky",
+        "read social media",
+        "schedule a post",
+        "write a thread"
+      ],
+      "category": "Work",
+      "order": 90,
+      "user_guide_url": "",
+      "uninstall_display_name": "QUILL Social",
+      "supports_start_with_windows": false
+    },
+    "beacon": {
+      "summary": "Save exact places in pages, documents, podcasts and files, and get back to them.",
+      "description": "Quill Beacon is a bookmark and location manager that saves not just things but places within them: a heading on a web page, a passage in a document, a chapter in a podcast, a moment on the radio, a file or a folder. It keeps them on your own computer and gets you back to them in seconds.",
+      "tasks": [
+        "bookmark a place",
+        "save a web page heading",
+        "find my way back to a document",
+        "organize bookmarks"
+      ],
+      "category": "Work",
+      "order": 95,
+      "user_guide_url": "",
+      "uninstall_display_name": "Quill Beacon",
+      "supports_start_with_windows": false
+    }
+  }
+}

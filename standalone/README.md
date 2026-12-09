@@ -21,6 +21,7 @@ standalone/
   quilllite/        QUILL Lite            -> quill.apps.lite
   quillpress/       QuillPress            -> quill.apps.quillpress
   quillgithub/      Quill GitHub          -> quill.apps.quillgithub
+  quillville/       QuillVille            -> quill.apps.quillville (the family's front door)
   runtime/          QuillVille Runtime   -> shared CPython used by every app
 ```
 

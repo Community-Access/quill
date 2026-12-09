@@ -72,7 +72,7 @@ TOGGLE_SPEECH = {
         "Scan will not comment on placement.",
     ),
     "skip_blank": (
-        "Blank pages will be skipped. Undo last arrangement brings one back.",
+        "Blank pages will be skipped. Ctrl+Z brings one back.",
         "Blank pages will be kept and flagged.",
     ),
     "book_mode": (
@@ -85,7 +85,7 @@ TOGGLE_SPEECH = {
     ),
     "ask_before_removing": (
         "Scan will ask before removing a page, and whether to delete its picture file.",
-        "Delete removes a page at once. Undo last arrangement brings it back.",
+        "Delete removes a page at once. Ctrl+Z brings it back.",
     ),
     "remove_picture_files": (
         "When Scan does not ask, a removed page's picture file goes to the Recycle Bin too.",
@@ -145,7 +145,7 @@ class ScanMenus:
                     ("session", "Save &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     row("recover", "&Recover interrupted session..."),
                     None,
-                    ("text", "Save &text...\tCtrl+S", lambda: self.save(False)),
+                    ("text", "Save page &text...\tCtrl+S", lambda: self.save(False)),
                     ("pdf", "Save as searchable &PDF...", self.export_pdf),
                     ("document_text", "Save &all text...", self.export_document_text),
                     row("open_quill", open_label(self.editor_found())),

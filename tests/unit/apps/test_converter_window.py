@@ -950,6 +950,7 @@ def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
     import wx
 
     from quill.core.ai import own_key
+    from quill.core.ai import reviewed_picture_alt as ui_core
     from quill.core.ai.reviewed_picture_alt import LENGTHS
     from quill.ui import reviewed_picture_alt as ui
 
@@ -966,10 +967,11 @@ def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
     monkeypatch.setattr(converter, "_ai_switched_on", lambda: True)
     monkeypatch.setattr(converter, "_ai_service", lambda: service)
     monkeypatch.setattr(own_key, "has_own_key", lambda _: True)
-    responses = [wx.ID_NO, wx.ID_YES, wx.ID_YES]
+    responses = [wx.ID_NO, wx.ID_YES, wx.ID_YES, wx.ID_YES]
 
     def consent(message, *args):
-        assert "reviewed-version" in message and "billing-enabled" in message
+        if message != ui_core.REPLACE_QUESTION:  # the last Yes replaces the shown words
+            assert "reviewed-version" in message and "billing-enabled" in message
         return responses.pop(0)
 
     monkeypatch.setattr(converter, "_show_message_box", consent)
@@ -1000,9 +1002,9 @@ def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
         assert not calls
         dialog._suggest(None)
         assert dialog.text.GetValue() == "My approved words" and not dialog.proposals
-        dialog._suggest(None)
-        assert dialog.proposal.GetValue() == "Suggestion for Short"
-        assert reviewed == {"Short": "My approved words", "Purpose": "Informative"}
+        dialog._suggest(None)  # the third Yes is to replacing the words shown
+        assert dialog.text.GetValue() == "Suggestion for Short"
+        assert reviewed["Short"] == "Suggestion for Short"
         dialog.purpose.SetStringSelection("Decorative")
         dialog._suggest(None)
         assert calls == [picture.encoded, picture.encoded]

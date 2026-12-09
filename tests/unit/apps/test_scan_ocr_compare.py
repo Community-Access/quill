@@ -284,3 +284,81 @@ def test_scan_window_wires_the_commands():
         "**self.compare_states()",
     ):
         assert wiring in source
+
+
+def take_lines_then(window, monkeypatch, outcome):
+    """Run a comparison where Use This Line changed the page, then *outcome* closes."""
+    import wx
+
+    frame, state = window
+    earlier = module.show_modal_dialog
+
+    def modal(dialog, label):
+        if isinstance(dialog, Review):
+            dialog.page_text = "my correction, with a line taken"
+            if outcome == wx.ID_OK:
+                dialog.chosen = dialog.results[state.choose]
+            return outcome
+        return earlier(dialog, label)
+
+    monkeypatch.setattr(module, "show_modal_dialog", modal)
+    frame.compare_ocr_models()
+    return frame, state
+
+
+def test_close_keeps_the_lines_taken_and_says_so(window, monkeypatch):
+    import wx
+
+    frame, state = take_lines_then(window, monkeypatch, wx.ID_CANCEL)
+    page = frame.current
+    assert page.corrected == "my correction, with a line taken" and page.edited
+    assert frame.editor.value == page.corrected
+    assert frame.said[-1] == "The lines you chose are in your page."
+    assert state.boxes == []
+
+
+def test_use_this_result_after_taking_lines_asks_rather_than_dropping_them(window, monkeypatch):
+    """Use This Result used to replace the page without a word about the lines
+    taken with Use This Line. They go in first, and the question names them."""
+    import wx
+
+    frame, state = window
+    page = frame.current
+    page.edited = False  # no corrections of its own: only the lines taken
+    state.choose, state.box = 2, wx.NO
+    take_lines_then(window, monkeypatch, wx.ID_OK)
+    [(question, _style)] = state.boxes
+    assert "Use This Line" in question and "those lines too" in question
+    assert page.corrected == "my correction, with a line taken"
+    assert frame.said[-1] == "Your text was kept, with the lines you chose."
+    state.box = wx.YES
+    take_lines_then(window, monkeypatch, wx.ID_OK)
+    assert page.corrected == "Total"
+    assert frame.said[-1] == "Page 1 now uses the text from RapidOCR v6 Small."
+
+
+def test_close_help_tells_the_truth_and_enter_in_the_lines_takes_one(wx_session_app, monkeypatch):
+    """The real dialog: Close's help says taken lines stay; Enter in the lines list
+    is caught at the dialog (EVT_CHAR_HOOK), where a screen reader cannot eat it."""
+    import wx
+
+    from quill.ui.app_context_help import ensure_help_provider
+
+    ensure_help_provider()  # SetHelpText keeps nothing without one
+    result = OcrResult("Total due", RAPIDOCR_V6_ID, lines=[OcrLine("Total due", 80.0)])
+    item = ScanRecognition.from_result(RAPIDOCR_V6_ID, result, elapsed_ms=5)
+    parent = wx.Frame(None)
+    said = []
+    parent.say = said.append
+    dialog = module.OcrComparisonDialog(parent, [item], 1, page_text="Totl due")
+    try:
+        close = dialog.FindWindowById(wx.ID_CANCEL)
+        assert "Lines you took with Use This Line stay in your page" in close.GetHelpText()
+        monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: dialog.lines))
+        event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        event.SetKeyCode(wx.WXK_RETURN)
+        dialog.line_key(event)
+        assert dialog.page_text == "Total due" and said[-1].startswith("Line 1 now uses")
+    finally:
+        dialog.Destroy()
+        parent.Destroy()

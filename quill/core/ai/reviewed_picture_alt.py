@@ -240,3 +240,51 @@ def suggest_drafts(pixels: bytes, approval: AltRequest) -> dict[str, str]:
             "The provider did not return complete drafts. Reviewed text is retained.",
         )
     )
+
+
+#: Said once when a suggestion lands in the box (one box, 2026-12-09).
+SUGGESTION_IN_BOX = (
+    "The suggested alternative text is in the box. Read it and change anything that is wrong."
+)
+#: Said once when the person kept their own words for the length shown.
+SUGGESTION_KEPT_YOURS = (
+    "Your words are kept. Suggestions went into the lengths that had none; "
+    "change Description length to read them."
+)
+#: Said once when the person kept their own words and every length already had some.
+SUGGESTION_ALL_KEPT = "Your words are kept. Every length already had words, so none were changed."
+#: The question asked before a suggestion replaces the person's own words.
+REPLACE_QUESTION = (
+    "Replace the words in the box with the suggestion? Your words for the other "
+    "lengths are kept either way."
+)
+
+
+def needs_replace_question(current: str, suggestion: str) -> bool:
+    """Whether to ask before *suggestion* takes the box: only over the person's own words."""
+    return bool(current.strip()) and current.strip() != suggestion.strip()
+
+
+def merge_suggestions(
+    drafts: dict[str, str], suggestions: dict[str, str], shown: str, *, replace_shown: bool
+) -> str:
+    """Put *suggestions* into *drafts*, never over a person's words unasked.
+
+    There used to be two boxes, a read-only "AI draft for review" and the
+    person's "Reviewed text", and the draft had to be copied from one to the
+    other by hand -- and without an AI key the first was always empty (QUILL
+    Scan final testing, 2026-12-09). Now there is one box. A suggestion fills
+    every length that has no words yet; the length *shown* takes it too when
+    *replace_shown* (asked first, when it held words of the person's own).
+    Returns the sentence to say once.
+    """
+    filled = 0
+    for length, words in suggestions.items():
+        if not drafts.get(length, "").strip():
+            drafts[length] = words
+            filled += 1
+    if replace_shown and shown in suggestions:
+        drafts[shown] = suggestions[shown]
+    if drafts.get(shown) == suggestions.get(shown):
+        return SUGGESTION_IN_BOX
+    return SUGGESTION_KEPT_YOURS if filled else SUGGESTION_ALL_KEPT

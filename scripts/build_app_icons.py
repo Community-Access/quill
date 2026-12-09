@@ -248,6 +248,26 @@ def _transcribe(background):
     return image
 
 
+def _quillville(background):
+    """Three houses, the middle one taller and amber: a town, which is what
+    QuillVille is -- the place every other app lives. Pitched roofs are the one
+    silhouette in the family with a skyline; at 16x16 it blurs to a zigzag over
+    a block, which nothing else here does. The door is cut in the tile colour so
+    the amber house reads as a building rather than as a flag."""
+    image, drawer = _tile(background)
+    for left in (168, 624):
+        drawer.polygon([(left - 28, 580), (left + 116, 436), (left + 260, 580)], fill=WHITE)
+        drawer.rectangle([left, 560, left + 232, 820], fill=WHITE)
+    # A margin in the tile colour, so the middle house stands in front of its
+    # neighbours instead of melting into them.
+    drawer.polygon([(332, 476), (512, 224), (692, 476)], fill=background)
+    drawer.rectangle([376, 440, 648, 840], fill=background)
+    drawer.polygon([(364, 460), (512, 264), (660, 460)], fill=AMBER)
+    drawer.rectangle([406, 436, 618, 820], fill=AMBER)
+    drawer.rounded_rectangle([478, 672, 546, 836], radius=34, fill=background)
+    return image
+
+
 def _quillpress(background):
     """A page and a publication mark: WordPress publishing as a page."""
     image, drawer = _tile(background)
@@ -311,6 +331,7 @@ _GLYPHS = {
     "social": _social,
     "quilllite": _quilllite,
     "transcribe": _transcribe,
+    "quillville": _quillville,
     "runtime": _runtime,
 }
 
@@ -395,6 +416,12 @@ APPS: tuple[App, ...] = (
         "standalone/transcribe/assets/quill-transcribe.ico",
         (150, 52, 150, 255),
         "a text caret with words arriving at it",
+    ),
+    App(
+        "quillville",
+        "standalone/quillville/assets/quillville.ico",
+        (14, 138, 98, 255),
+        "three houses, the middle one taller: the town every app lives in",
     ),
     App(
         "runtime",

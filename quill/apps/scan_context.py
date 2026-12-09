@@ -82,9 +82,46 @@ class ScanStatusBar(WorkbenchStatusBar):
             super()._on_key(event, cell)
 
 
+#: What the Scanner and Acquisition cells say for each Get pages from choice
+#: other than the flatbed, whose cells name the scanner and how it scans.
+SOURCE_CELLS = {
+    "camera": ("Camera", "Camera picture"),
+    "phone": ("Phone over Wi-Fi", "Pictures sent from your phone"),
+    "files": ("Pictures or PDFs on this computer", "Pictures or PDFs you choose"),
+}
+#: How the flatbed scans (``quill.io.scanning.start_flatbed``).
+FLATBED_SCAN = "Flatbed, 300 DPI grayscale"
+
+
+def source_cells(choice, scanner):
+    """(Scanner cell, Acquisition cell) for the chosen source and selected scanner."""
+    if choice in SOURCE_CELLS:
+        return SOURCE_CELLS[choice]
+    return (scanner or "No scanner selected", FLATBED_SCAN)
+
+
+def page_cell(pages, current):
+    """The Page cell: "Page 2 of 5", or "No pages"."""
+    if not pages:
+        return "No pages"
+    number = next((i for i, page in enumerate(pages, 1) if page is current), 0)
+    return f"Page {number} of {len(pages)}" if number else f"{len(pages)} pages, none selected"
+
+
+def percent_box(rect):
+    """A (left, top, width, height) box in percent, as a sentence, never a tuple."""
+    left, top, width, height = rect
+    return f"left {left}, top {top}, width {width} and height {height} percent"
+
+
 class ScanContext:
     def copy_page_text(self):
-        self.copy(self.frame.editor.GetValue())
+        # The page's own text, never the text box's words while there is no page.
+        page = self.frame.current
+        if page is None:
+            self.frame.say("There is no page yet. Press F5 to scan one.")
+            return
+        self.copy(page.corrected)
 
     def __init__(self, frame, panel, layout):
         self.frame = frame
@@ -123,12 +160,13 @@ class ScanContext:
     def refresh(self):
         f = self.frame
         language = "English" if f.ocr.language == "eng" else f.ocr.language
+        source = getattr(f, "source", None)
+        choice = getattr(source, "choice", "flatbed")
         self.values = [
-            f.scanners.GetStringSelection() or "No scanner selected",
-            "Flatbed, 300 DPI grayscale",
+            *source_cells(choice, f.scanners.GetStringSelection()),
             ocr_status(f.ocr.engine, language),
             f.state,
-            f"Page {f.page_list.GetSelection() + 1} of {len(f.pages)}",
+            page_cell(f.pages, f.current),
             "Unsaved work" if f.unsaved else "Ready",
         ]
         f.status = native_status_text(self.values)

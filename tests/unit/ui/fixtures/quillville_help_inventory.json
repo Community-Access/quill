@@ -1,0 +1,15 @@
+{
+  "quill/apps/quillville_tools.py::TextReportDialog.__init__::wx.Button": "helped",
+  "quill/apps/quillville_tools.py::TextReportDialog.__init__::wx.Button#2": "helped",
+  "quill/apps/quillville_tools.py::TextReportDialog.__init__::wx.TextCtrl": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.Button": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.Button#2": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.ListCtrl": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.TextCtrl": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.TextCtrl#2": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_news_page::wx.Button": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_news_page::wx.ListCtrl": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_news_page::wx.TextCtrl": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_releases_page::wx.ListCtrl": "helped",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_releases_page::wx.TextCtrl": "helped"
+}

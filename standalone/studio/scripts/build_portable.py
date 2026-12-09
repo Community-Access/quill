@@ -280,6 +280,20 @@ PRODUCTS: dict[str, Product] = {
         stage_mpv=False,
         offline_portable_launcher=True,
     ),
+    "quillville": Product(
+        key="quillville",
+        module="quill.apps.quillville",
+        exe="QuillVille",
+        display="QuillVille",
+        zip_name="Quill-QuillVille-Portable-{ver}.zip",
+        # The family's front door: a list of apps, a downloader and an
+        # installer runner. No media, no engines, no documents; PyNaCl (in
+        # "ui") verifies the signed catalogue.
+        dep_groups=("ui",),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=False,
+    ),
     "inkwell": Product(
         key="inkwell",
         module="quill.apps.inkwell",

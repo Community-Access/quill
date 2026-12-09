@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from quill.core.app_keymap_overrides import calculate_app_keymap_overrides
 from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
+from quill.core.app_keymaps_quillville import QUILLVILLE_KEYMAPS
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 from quill.core.app_keymaps_weather import WEATHER_KEYMAPS
 from quill.core.keymap import DEFAULT_KEYMAP
@@ -99,6 +100,7 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
         "tools.hosted_ai_privacy": "Alt+Shift+F2",
     },
+    "quillville": QUILLVILLE_KEYMAPS,  # the rows and their reasons: app_keymaps_quillville.py
     "radio": RADIO_KEYMAPS,
     # QUILL Cast had no app keymap at all until undo needed one: every other
     # Cast accelerator is either a shared default or baked into a menu label.

@@ -76,6 +76,7 @@ SHOW_HIDE_DEFAULTS: dict[str, str] = {
     "player": "",
     "inkwell": "",
     "transcribe": "",
+    "quillville": "",
 }
 
 #: The keys the four apps registered until 2026-10-05. A saved key equal to one
@@ -222,6 +223,7 @@ def _app_for(relative: str) -> str:
         (("apps", "player"), "player"),
         (("apps", "inkwell"), "inkwell"),
         (("apps", "transcribe"), "transcribe"),
+        (("apps", "quillville"), "quillville"),
     )
     for (folder, stem), app in prefixes:
         if head[0] == folder and (name.startswith(stem) or (len(head) > 2 and head[1] == stem)):

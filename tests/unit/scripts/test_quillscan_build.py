@@ -31,6 +31,22 @@ def test_every_collected_name_is_one_python_can_import():
     assert not {"prismatoid", "pneuma-pagescan", "pneuma_pagescan"} & set(collected)
 
 
+def test_every_required_quill_file_is_one_the_build_adds_and_exists():
+    # Release candidate 2 had no Check AI Description sample picture: the
+    # verifier did not ask for it, so nothing noticed --add-data never named it
+    # (final testing, 2026-12-09). A required file under quill/ must be inside
+    # a folder the build adds, and must exist in the tree to be added.
+    added = [
+        target.replace("\\", "/")
+        for target in re.findall(r'--add-data "\$root\\[^;]+;([^"]+)"', BUILD)
+    ]
+    required = [path for path in _verifier().REQUIRED if path.startswith("quill/")]
+    assert "quill/data/ai_check/shapes.png" in required
+    for path in required:
+        assert any(path.startswith(folder + "/") for folder in added), path
+        assert (ROOT / path).is_file(), path
+
+
 def test_the_build_checks_the_frozen_folder_before_it_packs_it():
     check = BUILD.index("verify_frozen_payload.py")
     assert BUILD.index("-m PyInstaller") < check < BUILD.index("Compress-Archive")
@@ -48,6 +64,7 @@ def test_a_folder_without_speech_or_scanning_fails_the_check(tmp_path):
         "quill/assets/sound_packs/ink/scan_camera_shutter.wav",
         "quill/assets/sound_packs/ink/scan_camera_locked.wav",
         "_sounddevice_data/portaudio-binaries/libportaudio64bit.dll",
+        "quill/data/ai_check/shapes.png",
     )
     for relative in present:
         (internal / relative).parent.mkdir(parents=True, exist_ok=True)

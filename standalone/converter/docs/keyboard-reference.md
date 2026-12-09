@@ -272,9 +272,8 @@ line (Tab to OK, or Escape to cancel), then opens **Review safe picture copy**:
 | Nearby context or intended use | Alt+C |
 | Description length | Alt+L |
 | Suggest alt text... | Alt+S |
-| AI draft for review | Alt+D |
-| Reviewed text | Alt+R; Ctrl+A, then Ctrl+C, copies it |
-| Save reviewed text as... | Alt+A |
+| Alternative text | Alt+T |
+| Save alternative text as... | Alt+A |
 | Copy picture with description... | Alt+W |
 | Close | Escape |
 

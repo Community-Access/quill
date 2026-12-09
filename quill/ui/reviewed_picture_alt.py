@@ -158,31 +158,23 @@ class PictureAltDialog(wx.Dialog):
         self.suggest = wx.Button(self, label="&Suggest alt text...")
         self.suggest.Bind(wx.EVT_BUTTON, self._suggest)
         layout.Add(self.suggest, 0, wx.ALL, 4)
-        layout.Add(wx.StaticText(self, label="AI &draft for review"), 0, wx.ALL, 4)
-        self.proposal = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, 640, 120)
-        )
-        set_accessible_name(self.proposal, "AI draft for review")
-        self.proposal.SetHelpText(
-            "Read the selected AI draft. Copy reviewed words into the reviewed text field."
-        )
-        layout.Add(self.proposal, 1, wx.EXPAND | wx.ALL, 4)  # grows with the window
-        layout.Add(
-            wx.StaticText(self, label="&Reviewed text (Ctrl+A, Ctrl+C to copy)"), 0, wx.ALL, 4
-        )
-        self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 640, 120))
-        set_accessible_name(self.text, "Reviewed text")
-        layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 4)
+        # One box (QUILL Scan final testing, 2026-12-09): a suggestion lands here
+        # to be read and changed, instead of in a second, read-only "AI draft"
+        # box that was empty without a key and had to be copied across by hand.
+        layout.Add(wx.StaticText(self, label="Alternative &text"), 0, wx.ALL, 4)
+        self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 640, 160))
+        set_accessible_name(self.text, "Alternative text")
+        layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 4)  # grows with the window
         self.text.ChangeValue(drafts.get("Short", ""))
         self.length.Bind(wx.EVT_CHOICE, self._change_length)
         self.text.Bind(wx.EVT_TEXT, self._remember)
-        save = wx.Button(self, label="Save reviewed text &as...")
-        save.SetHelpText("Save only the selected reviewed text to a new local text file.")
+        save = wx.Button(self, label="Save alternative text &as...")
+        save.SetHelpText("Save the alternative text for the chosen length to a new text file.")
         save.Bind(wx.EVT_BUTTON, self._save)
         layout.Add(save, 0, wx.ALL, 4)
         copy = wx.Button(self, label="Copy picture &with description...")
         copy.SetHelpText(
-            "Copy this picture so the reviewed text arrives as its alt text in Word, Outlook "
+            "Copy this picture so its alternative text arrives as its alt text in Word, Outlook "
             "or a web editor. Choose the format: HTML with alt text, a bitmap, PNG, the text "
             "alone, a file, or all of them. A decorative picture copies with empty alt text. "
             "Nothing is sent."
@@ -197,12 +189,14 @@ class PictureAltDialog(wx.Dialog):
         self.SetSizerAndFit(layout)  # with the note in, so showing it squeezes nothing
         self._apply_purpose()
         self.text.SetHelpText(
-            "Edit locally. Text stays with these exact picture bytes during this session. "
-            "Copy and paste reviewed words explicitly. Decorative images can use empty text."
+            "The picture's alternative text, for the length chosen above. Write it, or press "
+            "Suggest alt text and read and change what arrives here. It stays with this "
+            "picture. A decorative picture keeps empty alternative text."
         )
         self.suggest.SetHelpText(
-            "Review one image request for four drafts. A billing-enabled API key is required. "
-            "Charges are separate from a chat subscription."
+            "Asks once to send this picture, then puts a suggestion for each length in the "
+            "Alternative text box, asking first before replacing words of your own. A "
+            "billing-enabled API key is required; charges are separate from a chat subscription."
         )
         self.purpose.SetFocus()  # the top of the job, and of the Tab order
 
@@ -247,7 +241,6 @@ class PictureAltDialog(wx.Dialog):
         self._settled = purpose
         if self.proposals and self._proposed_for != purpose:
             self.proposals = {}
-            self.proposal.Clear()
         if self.decorative():
             self.host._announce(DECORATIVE_NOTE)
         elif purpose == "Complex":
@@ -256,11 +249,9 @@ class PictureAltDialog(wx.Dialog):
 
     def _change_length(self, _event):
         self.text.ChangeValue(self.drafts.get(self.length.GetStringSelection(), ""))
-        self.proposal.ChangeValue(self.proposals.get(self.length.GetStringSelection(), ""))
 
     def _clear_proposals(self, event):
         self.proposals.clear()
-        self.proposal.Clear()
         event.Skip()
 
     def _remember(self, _event):
@@ -268,14 +259,17 @@ class PictureAltDialog(wx.Dialog):
 
     def _save(self, _event):
         dialog = wx.FileDialog(
-            self, "Save reviewed text as a new file", wildcard="Text files|*.txt", style=wx.FD_SAVE
+            self,
+            "Save alternative text as a new file",
+            wildcard="Text files|*.txt",
+            style=wx.FD_SAVE,
         )
         try:
-            if self.host._show_modal_dialog(dialog, "Save reviewed text") != wx.ID_OK:
+            if self.host._show_modal_dialog(dialog, "Save alternative text") != wx.ID_OK:
                 return
             with Path(dialog.GetPath()).open("x", encoding="utf-8") as output:
                 output.write(self.text.GetValue())
-            self.host._announce("Reviewed text saved.")
+            self.host._announce("Alternative text saved.")
         except OSError as error:
             self.host._announce(f"Could not save reviewed text: {error}")
         finally:
@@ -304,7 +298,7 @@ class PictureAltDialog(wx.Dialog):
         if approval is None:
             return
         self._proposed_for = self.purpose.GetStringSelection()
-        self.proposal.SetFocus()  # Suggest is about to be disabled: never leave focus on it
+        self.text.SetFocus()  # Suggest is about to be disabled: never leave focus on it
         for control in (self.purpose, self.context, self.suggest):
             control.Disable()
 
@@ -320,8 +314,7 @@ class PictureAltDialog(wx.Dialog):
                     self.suggest.SetFocus()  # where to try again
                 return
             self.proposals = proposals
-            self.proposal.ChangeValue(proposals[self.length.GetStringSelection()])
-            self.proposal.SetFocus()
+            self._take_suggestions(proposals)
 
         def work(**_kwargs):
             if self.closed.is_set():
@@ -334,6 +327,29 @@ class PictureAltDialog(wx.Dialog):
             on_success=lambda _op, proposals: deliver(proposals, ""),
             on_failure=lambda _op, error: deliver(None, str(error)),
         )
+
+    def _take_suggestions(self, proposals):
+        """Suggestions into the one box: asked first only over the person's own words."""
+        from quill.core.ai.reviewed_picture_alt import (
+            REPLACE_QUESTION,
+            merge_suggestions,
+            needs_replace_question,
+        )
+
+        shown = self.length.GetStringSelection()
+        replace = True
+        if needs_replace_question(self.text.GetValue(), proposals.get(shown, "")):
+            answer = self.host._show_message_box(
+                REPLACE_QUESTION,
+                "Use the suggestion?",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            )
+            replace = answer in (wx.YES, wx.ID_YES)
+        said = merge_suggestions(self.drafts, proposals, shown, replace_shown=replace)
+        self.text.ChangeValue(self.drafts.get(shown, ""))
+        self.text.SetInsertionPoint(0)
+        self.text.SetFocus()
+        self.host._announce(said)
 
     def stop(self):
         self.closed.set()

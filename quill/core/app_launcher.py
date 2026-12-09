@@ -40,6 +40,8 @@ _APPS: dict[str, tuple[str, tuple[str, ...]]] = {
     "player": ("quill.apps.player", ("QuillMediaPlayer.exe", "Quill Media Player.exe")),
     "inkwell": ("quill.apps.inkwell", ("QuillInkwell.exe", "Quill Inkwell.exe")),
     "transcribe": ("quill.apps.transcribe", ("QuillTranscribe.exe", "QUILL Transcribe.exe")),
+    # The family's own app, which installs and opens all of the above.
+    "quillville": ("quill.apps.quillville", ("QuillVille.exe",)),
 }
 
 #: app key -> the folder name each app's portable bundle unpacks to. Portable
@@ -57,6 +59,7 @@ _PORTABLE_DIRNAMES: dict[str, str] = {
     "player": "QuillMediaPlayer",
     "inkwell": "QuillInkwell",
     "transcribe": "QuillTranscribe",
+    "quillville": "QuillVille",
 }
 
 _PORTABLE_DIR_ALIASES: dict[str, tuple[str, ...]] = {"studio": ("QuillStudio",)}

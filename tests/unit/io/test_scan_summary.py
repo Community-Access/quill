@@ -77,14 +77,12 @@ def test_two_columns_are_read_left_column_first_under_a_title():
     for row in range(3):
         lines.append(line(f"left {row}", 100, 100 + row * 30))
         lines.append(line(f"right {row}", 540, 100 + row * 30, 900))
+    # Each column's rows run to its edge, so each reads as one paragraph
+    # (layout_text.reflow): Down Arrow says a column's sentence, not a fragment.
     assert reading_order(lines) == "\n".join([
         "Town News",
-        "left 0",
-        "left 1",
-        "left 2",
-        "right 0",
-        "right 1",
-        "right 2",
+        "left 0 left 1 left 2",
+        "right 0 right 1 right 2",
     ])
 
 

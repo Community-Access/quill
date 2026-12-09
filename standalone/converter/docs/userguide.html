@@ -769,12 +769,11 @@ sentence about where the picture will go helps any suggestion fit.</li>
 Short (one sentence, the default), Medium (two or three sentences) or
 Long / extended description. Each length keeps its own words.</li>
 <li><strong>Suggest alt text…</strong> (Alt+S), described below.</li>
-<li><strong>AI draft for review</strong> (Alt+D), read only: a
-suggestion, when you asked for one.</li>
-<li><strong>Reviewed text</strong> (Alt+R): your own words for the
-chosen length. Ctrl+A, then Ctrl+C, copies them.</li>
-<li><strong>Save reviewed text as…</strong> (Alt+A) saves the words for
-the chosen length in a new text file.</li>
+<li><strong>Alternative text</strong> (Alt+T): the words for the chosen
+length. Write them, or let a suggestion arrive here to read and change.
+There is one box, so nothing has to be copied across.</li>
+<li><strong>Save alternative text as…</strong> (Alt+A) saves the words
+for the chosen length in a new text file.</li>
 <li><strong>Copy picture with description…</strong> (Alt+W) copies the
 picture with the words for the chosen length as its alt text, in the
 format you choose, as described above.</li>
@@ -796,19 +795,20 @@ not describe pictures. The purpose steers what the AI writes.
 <strong>Suggest alt text</strong> first shows the selected picture’s
 fingerprint, the service, the endpoint, the model, the instructions and
 the separate API billing, and asks once. Approving sends the reviewed
-PNG pixels and those instructions once, for all four lengths. The drafts
-appear in <strong>AI draft for review</strong> as plain words: any
-Markdown, such as stars for bold or hashes for headings, and any
-invisible characters are removed first. Copy the words you want into
-<strong>Reviewed text</strong> yourself. If you change the purpose,
-drafts written for the old one are cleared.</p>
+PNG pixels and those instructions once, for all four lengths. The
+suggestion arrives in the <strong>Alternative text</strong> box as plain
+words: any Markdown, such as stars for bold or hashes for headings, and
+any invisible characters are removed first. Lengths with no words get
+theirs too; if the box held words of your own, you are asked first
+whether to replace them. If you change the purpose, drafts written for
+the old one are cleared.</p>
 <p>If the question names an unexpected service or model, choose
 <strong>No</strong>. You can still type or copy text. If a request fails
-or returns incomplete drafts, your reviewed words stay in their fields.
-Choosing <strong>Suggest alt text</strong> again starts a new approval
-and may cost again. Safe Mode keeps suggestions off. To keep words
-beyond this review, save a text file or embed the reviewed description
-before closing.</p>
+or returns incomplete drafts, your words stay as they were. Choosing
+<strong>Suggest alt text</strong> again starts a new approval and may
+cost again. Safe Mode keeps suggestions off. To keep words beyond this
+review, save a text file or embed the reviewed description before
+closing.</p>
 <p>If a destination already exists, choose another file name. To check
 another set of rectangles, go back and review the new version before
 attaching its text. Press <strong>F1</strong> for help with the focused

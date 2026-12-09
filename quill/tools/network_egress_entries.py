@@ -16,6 +16,7 @@ from quill.tools.network_egress_entries_agents import AGENT_EGRESS, AGENT_HTTP_E
 from quill.tools.network_egress_entries_cast import CAST_EXTRAS_EGRESS
 from quill.tools.network_egress_entries_command_key import COMMAND_KEY_EGRESS
 from quill.tools.network_egress_entries_github import GITHUB_WORKBENCH_EGRESS
+from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
 from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRESS
 from quill.tools.network_egress_entries_radio_listening import RADIO_LISTENING_EGRESS
@@ -36,6 +37,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
     **WEATHER_SOURCES_EGRESS,  # http_get and what it reaches
     **AGENT_HTTP_EGRESS,  # Ollama practice mode, loopback only
     **COMMAND_KEY_EGRESS,  # the Command Key's Jev call, beside this module
+    **QUILLVILLE_EGRESS,  # the app list; it reuses the two sites below
     "core/audio/url_import.py::_default_download": (
         "The Universal Audio Converter's optional URL import (#1255 §4.6): "
         "downloads the best-audio stream of a user-pasted http(s) link via yt-dlp "
@@ -316,7 +318,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "behind 'Check for updates on startup'), and each QuillVille app's check "
         "for THIS app's own asset (Quill-Radio-*, ...) from its Help menu or its "
         "throttled once-a-day launch check, gated by that app's own Preferences "
-        "toggle and silent unless a genuine update is found. Lists releases only; "
+        "toggle and silent unless a genuine update is found; and QuillVille's one "
+        "listing per check, shared by every app it lists (Refresh, or its background "
+        "check while Check for Updates Automatically is on). Lists releases only; "
         "nothing about the user is sent. Verified TLS; redirected only by the "
         "QUILL_UPDATE_API_URL rehearsal override."
     ),

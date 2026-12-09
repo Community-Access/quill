@@ -33,9 +33,14 @@ def synthetic_page(tmp_path, **extra):
 class Host(scan_revise.ScanReviseMixin):
     def __init__(self, page):
         self.current = page
+        self.pages = [page] if page is not None else []
         self.busy = False
+        # Scan's own temporary storage (a TemporaryDirectory on the real window).
+        folder = page.image.parent / "scan-storage" if page is not None else None
+        self.storage = SimpleNamespace(name=str(folder))
         self.say = Mock()
-        self.finish = Mock()
+        # Scan's finish() frees the window before it speaks.
+        self.finish = Mock(side_effect=lambda _message: setattr(self, "busy", False))
         self.page_list = Mock(GetSelection=Mock(return_value=1))
         self.callbacks = []
         self.opened = []
@@ -108,13 +113,16 @@ def test_safe_mode_ai_off_or_missing_key_is_unavailable_with_a_reason(
 def test_ordinary_page_opens_the_picture_maker_with_the_sanitized_working_png(
     tmp_path, ready, no_network, monkeypatch
 ):
-    """Revise this copy: the page, as a clean copy, is version 1 of the Picture Maker."""
-    monkeypatch.setattr(scan_revise, "pictures_folder", lambda: tmp_path / "made")
+    """Revise this copy: the page, as a clean copy, is version 1 of the Picture Maker.
+
+    Staged in Scan's own temporary storage, never the person's Pictures folder:
+    opening Revise and closing it at once used to leave a "Page 2.png" there.
+    """
     page = synthetic_page(tmp_path)
     host = Host(page)
     host.revise_page()
     [start] = host.opened
-    assert start.parent == tmp_path / "made" and start.name == "Page 2.png"
+    assert start.parent.parent == tmp_path / "scan-storage" and start.name == "Page 2.png"
     with Image.open(start) as sent:
         assert sent.mode == "RGB" and sent.size == (4, 6)
     with Image.open(page.image) as original:
@@ -255,8 +263,8 @@ def test_a_picture_folder_that_cannot_be_written_says_why_and_opens_nothing(
 ):
     blocked = tmp_path / "blocked"
     blocked.write_text("a file where the folder would go")
-    monkeypatch.setattr(scan_revise, "pictures_folder", lambda: blocked)
     host = Host(synthetic_page(tmp_path))
+    host.storage = SimpleNamespace(name=str(blocked))
     host.revise_page()
     assert host.opened == []
     assert "Could not prepare the page picture" in host.say.call_args[0][0]
@@ -278,7 +286,6 @@ def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
 
 
 def test_a_replaced_working_image_is_the_picture_that_is_reviewed(tmp_path, ready, monkeypatch):
-    monkeypatch.setattr(scan_revise, "pictures_folder", lambda: tmp_path / "made")
     replacement = tmp_path / "fictional-replacement.png"
     Image.new("RGB", (9, 3), "navy").save(replacement)
     host = Host(synthetic_page(tmp_path, working_source=replacement))
@@ -286,3 +293,34 @@ def test_a_replaced_working_image_is_the_picture_that_is_reviewed(tmp_path, read
     [start] = host.opened
     with Image.open(start) as sent:
         assert sent.size == (3, 9)
+
+
+def test_adding_a_version_as_a_page_is_not_called_unchanged(tmp_path, ready, monkeypatch):
+    """Add as a page says its own sentence; "Page 2 unchanged." is only for a visit
+    that added nothing (it used to follow every visit, even one that added a page)."""
+    page = synthetic_page(tmp_path)
+    host = Host(page)
+
+    def open_and_add(start=None):
+        host.opened.append(start)
+        host.pages.append(SimpleNamespace(image=start))  # Add as a page, finished
+
+    host.open_picture_maker = open_and_add
+    host.revise_page()
+    said = [call.args[0] for call in host.say.call_args_list]
+    assert host.opened and "Page 2 unchanged." not in said
+
+    host = Host(page)
+
+    def open_and_start_adding(start=None):
+        host.opened.append(start)
+        host.busy = True  # Add as a page still reading the picture in
+
+    host.open_picture_maker = open_and_start_adding
+    host.revise_page()
+    assert "Page 2 unchanged." not in [call.args[0] for call in host.say.call_args_list]
+
+
+def test_the_reasons_name_scan_menus_that_exist():
+    assert "Choose Your AI (Ctrl+4)" in scan_revise.NO_ROUTE
+    assert "QUILL settings" not in scan_revise.AI_OFF

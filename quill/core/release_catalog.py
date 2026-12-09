@@ -106,6 +106,29 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "lite_data",
         release_menu_file="quill/apps/lite_updates.py",
     ),
+    # QuillVille, the family's own app: it installs, opens and updates every
+    # other row here (quillville-hub.md). Not released until the owner says so.
+    # Its tag follows the family convention, ``quill-quillville-v``: the PRD's
+    # ``quillville-v`` is not a tag ``quill.core.release_tags`` can parse, so no
+    # copy of QuillVille could ever see its own updates under it.
+    ReleaseProduct(
+        "quillville",
+        "QuillVille",
+        "quill-quillville-v",
+        "Quill-QuillVille",
+        "quill/apps/quillville.py",
+        "_VERSION",
+        "quill.apps.quillville",
+        "quill/apps/quillville.py",
+        "_BUILD",
+        "standalone/quillville/docs/CHANGELOG.md",
+        "standalone/quillville/scripts/build_release.ps1",
+        "platform",
+        True,
+        "standalone/quillville",
+        False,
+        release_menu_file="quill/apps/quillville_menus.py",
+    ),
     ReleaseProduct(
         "quillpress",
         "QuillPress",

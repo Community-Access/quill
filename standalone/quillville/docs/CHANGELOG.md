@@ -1,0 +1,41 @@
+# QuillVille Changelog
+
+All notable changes to QuillVille are recorded here, newest first. The release
+notes (`release-notes-1.0.md`) tell the same story as a narrative; this file is
+the itemized list.
+
+## 1.0.0 - unreleased
+
+Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
+it.
+
+### The app list
+
+- One list of every QUILL app, read from a signed catalogue the family
+  publishes, with the one it last verified and the one built into it as
+  fallbacks, so it works offline and a new app needs no new QuillVille.
+- Each app's status (Not installed, Installed, Update available, Running,
+  Working, Needs a newer QuillVille) and its installed and available
+  versions, read from this computer and the published releases.
+- A search box that finds the app for a task you describe, offline and
+  without AI.
+
+### Actions
+
+- Open, Install, Update, Update All, Repair and Uninstall, with progress in
+  the row and the status bar and one sentence when each finishes.
+- What's New for the selected app, and its user guide in the browser.
+- Start QuillVille with Windows, in the notification area, where it checks
+  for updates in the background (every twelve hours, while Check for Updates
+  Automatically is on) and can install them for apps that are not running.
+
+### Family tools
+
+- Back Up Family Settings and Restore Family Settings.
+- Check the Family, a copyable report for support.
+- Open the Data Folder.
+
+### Installing
+
+- An installer for the current user, on the shared QuillVille Runtime, and a
+  portable zip that installs the portable copy of each app beside itself.

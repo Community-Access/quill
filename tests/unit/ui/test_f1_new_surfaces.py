@@ -55,6 +55,7 @@ def _resolvers() -> dict[str, Any]:
     from quill.core import converter_surface_help, inkwell_surface_help
     from quill.core.audio_studio import surface_help as studio
     from quill.core.podcasts import surface_help as cast
+    from quill.core.quillville import surface_help as quillville
     from quill.core.radio import surface_help as radio
     from quill.core.transcribe import surface_help as transcribe
     from quill.core.weather import surface_help as weather
@@ -75,6 +76,7 @@ def _resolvers() -> dict[str, Any]:
         "weather": combined(weather.purpose_for_title),
         "beacon": combined(beacon.purpose_for_title),
         "social": combined(lambda _title: ""),
+        "quillville": combined(quillville.purpose_for_title),
     }
 
 

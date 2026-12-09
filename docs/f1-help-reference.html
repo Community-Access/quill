@@ -3031,7 +3031,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 332 audited sites (11 help-elsewhere, 321
+<p>Control coverage: 331 audited sites (11 help-elsewhere, 320
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -4426,17 +4426,18 @@ Decorative pictures can have empty text.</li>
 suggestions to the intended use.</li>
 <li><code>self.length</code>: Choose one of four lengths. Short is the
 default.</li>
-<li><code>self.proposal</code>: Read the selected AI draft. Copy
-reviewed words into the reviewed text field.</li>
-<li><code>save</code>: Save only the selected reviewed text to a new
-local text file.</li>
+<li><code>save</code>: Save the alternative text for the chosen length
+to a new text file.</li>
 <li><code>close</code>: Close review. Local text stays with this picture
 for the session.</li>
-<li><code>self.text</code>: Edit locally. Text stays with these exact
-picture bytes during this session. Copy and paste reviewed words
-explicitly. Decorative images can use empty text.</li>
-<li><code>self.suggest</code>: Preview one request for all four lengths.
-A billing-enabled API key is required.</li>
+<li><code>self.text</code>: The picture’s alternative text, for the
+length chosen above. Write it, or press Suggest alt text and read and
+change what arrives here. A decorative picture keeps empty alternative
+text.</li>
+<li><code>self.suggest</code>: Asks once to send this picture, then puts
+a suggestion for each length in the Alternative text box, asking first
+before replacing words of your own. A billing-enabled API key is
+required.</li>
 </ul>
 <h4 id="golivedialog-quilluistudio_go_livepy">GoLiveDialog
 (<code>quill/ui/studio_go_live.py</code>)</h4>
@@ -4974,9 +4975,112 @@ the test finishes.</li>
 <li><code>close</code>: Closes the window. Dictation in the practice
 field stops; nothing is kept.</li>
 </ul>
+<h2 id="quillville">QuillVille</h2>
+<p>Control coverage: 13 audited sites (13 helped).</p>
+<h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
+for</h3>
+<p><strong>Back Up Family Settings.</strong> Choose where to save one
+zip file with the settings of every QUILL app. Caches, logs and
+recordings are left out, and so are passwords and keys.</p>
+<p><strong>Check the Family.</strong> A report on every QUILL app
+installed here: whether its program is where it should be, its version,
+and whether it is registered with the shared runtime. Copy puts the
+whole report on the clipboard, ready to send to support.</p>
+<p><strong>Find a Setting or Command.</strong> Every menu command in
+QuillVille, searchable by name. Type part of a name; Down moves into the
+matches; Enter does the highlighted one.</p>
+<p><strong>Go back to Stable?.</strong> How to come back to Stable from
+a newer version. When Stable can read everything you have saved, you can
+go back now. When it can’t, you can wait for Stable to catch up, or go
+back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Going straight back isn’t safe yet.</strong> How to come back
+to Stable from a newer version. When Stable can read everything you have
+saved, you can go back now. When it can’t, you can wait for Stable to
+catch up, or go back to the copy saved when you joined. Close changes
+nothing.</p>
+<p><strong>Move QuillVille to Beta?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>Move QuillVille to Dev?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>QuillVille.</strong> QuillVille knows every QUILL app:
+whether it is on this computer, whether it is running, and whether a
+newer version is out. On the Apps page, type what you want to do to find
+an app, then open, install or update it with the button or the Apps
+menu. The What’s New page lists the family’s recent releases, and the
+News page its announcements.</p>
+<p><strong>Release Channel: QuillVille.</strong> Choose which versions
+this app offers you: Stable, the one we recommend; Beta, new features a
+few weeks early; or Dev, work in progress for testers. Arrowing through
+the choices only explains them – nothing changes until you choose
+Switch.</p>
+<p><strong>Restore Family Settings.</strong> Choose a family settings
+backup to read back. QuillVille then says which apps it will change and
+asks you to close them first; nothing is written until you agree.</p>
+<p><strong>Update History: QuillVille.</strong> A plain record of what
+the updater did for this app: checks, downloads, channel changes and the
+copies of your settings it saved. Read-only; nothing here changes
+anything.</p>
+<p><strong>Update downloaded.</strong> A new QuillVille is on disk and
+ready. Install and restart applies it and relaunches – your settings are
+kept – or Open folder shows the installer.</p>
+<p><strong>Windows titled “Help:…”.</strong> This is the help window
+itself: the purpose of the window you were in, then the control you were
+on. Escape returns you to it.</p>
+<p><strong>Windows titled “What’s New in …”.</strong> The release notes
+of this app for every version newer than the one on this computer,
+newest first, to read with the arrow keys. Copy puts them on the
+clipboard.</p>
+<h3 id="every-authored-control-help-sentence-6">Every authored control
+help sentence</h3>
+<h4 id="textreportdialog-quillappsquillville_toolspy">TextReportDialog
+(<code>quill/apps/quillville_tools.py</code>)</h4>
+<ul>
+<li><code>self.box</code>: The whole report, to read with the arrow
+keys. Copy puts all of it on the clipboard.</li>
+<li><code>copy_button</code>: Copy the whole report to the
+clipboard.</li>
+<li><code>close_button</code>: Close this window. Escape does the
+same.</li>
+</ul>
+<h4
+id="quillvilleviewmixin-quillappsquillville_viewpy">QuillVilleViewMixin
+(<code>quill/apps/quillville_view.py</code>)</h4>
+<ul>
+<li><code>self._search</code>: Type what you want to do, such as record
+a podcast or read a scanned letter, or part of an app’s name. The list
+keeps the apps that do it, best match first and selected, and QuillVille
+says why once you stop typing. Enter moves to the list; Escape clears
+the box.</li>
+<li><code>self._list</code>: Every QUILL app, with its status, the
+version on this computer and the newest version published. Enter opens
+the selected app, Delete uninstalls it after asking, and the
+Applications key lists everything you can do with it.</li>
+<li><code>self._details</code>: The selected app’s status in one
+sentence, what it is for, and, after a search, why it was chosen. Read
+it with the arrow keys.</li>
+<li><code>self._primary</code>: Does what the selected app needs most,
+and is named for it: Open starts it, Install gets it, Update installs
+the newer version, and Update QuillVille is for an app this QuillVille
+is too old to install.</li>
+<li><code>self._guide_button</code>: Opens the selected app’s user guide
+in your browser.</li>
+<li><code>self._releases_list</code>: Recent releases across the whole
+family, newest first: which app, which version, and when. The notes for
+the selected release are below.</li>
+<li><code>self._release_notes</code>: What changed in the selected
+release, as its authors wrote it. Read it with the arrow keys.</li>
+<li><code>self._news_list</code>: The QUILL family’s announcements,
+newest first, such as a new app or a change that affects every app.</li>
+<li><code>self._news_summary</code>: The selected announcement, to read
+with the arrow keys.</li>
+<li><code>self._news_button</code>: Opens the whole announcement on the
+QUILL website, in your browser.</li>
+</ul>
 <h2 id="quill-weather">Quill Weather</h2>
 <p>Control coverage: 115 audited sites (115 helped).</p>
-<h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
@@ -5112,7 +5216,7 @@ Quill Weather is in the tray, and at startup for an alert issued while
 it was closed. Read the text field with the arrow keys; Previous and
 Next move between alerts when there are several, newest first. Close or
 Escape closes it, and the watch keeps running.</p>
-<h3 id="every-authored-control-help-sentence-6">Every authored control
+<h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4
 id="addlocationdialog-quilluiweatheradd_location_dialogpy">AddLocationDialog
@@ -5507,8 +5611,8 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 79 audited sites (79 helped).</p>
-<h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
+<p>Control coverage: 78 audited sites (78 helped).</p>
+<h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
@@ -5716,7 +5820,7 @@ the selected pixels and approve optional descriptions.</p>
 <p><strong>Windows titled “Revise this copy with AI…”.</strong> Review
 one non-sensitive frame edit, compare the candidate, or save a new
 PNG.</p>
-<h3 id="every-authored-control-help-sentence-7">Every authored control
+<h3 id="every-authored-control-help-sentence-8">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
 (<code>quill/apps/converter.py</code>)</h4>
@@ -5881,22 +5985,23 @@ suggestions to the intended use.</li>
 <li><code>self.length</code>: Concise is a phrase; Short, one sentence;
 Medium, two or three sentences; Long, a full description for a complex
 picture. Each length keeps its own words. Short is the default.</li>
-<li><code>self.proposal</code>: Read the selected AI draft. Copy
-reviewed words into the reviewed text field.</li>
-<li><code>save</code>: Save only the selected reviewed text to a new
-local text file.</li>
-<li><code>copy</code>: Copy this picture so the reviewed text arrives as
-its alt text in Word, Outlook or a web editor. Choose the format: HTML
-with alt text, a bitmap, PNG, the text alone, a file, or all of them. A
-decorative picture copies with empty alt text. Nothing is sent.</li>
+<li><code>save</code>: Save the alternative text for the chosen length
+to a new text file.</li>
+<li><code>copy</code>: Copy this picture so its alternative text arrives
+as its alt text in Word, Outlook or a web editor. Choose the format:
+HTML with alt text, a bitmap, PNG, the text alone, a file, or all of
+them. A decorative picture copies with empty alt text. Nothing is
+sent.</li>
 <li><code>close</code>: Close review. Local text stays with this picture
 for the session.</li>
-<li><code>self.text</code>: Edit locally. Text stays with these exact
-picture bytes during this session. Copy and paste reviewed words
-explicitly. Decorative images can use empty text.</li>
-<li><code>self.suggest</code>: Review one image request for four drafts.
-A billing-enabled API key is required. Charges are separate from a chat
-subscription.</li>
+<li><code>self.text</code>: The picture’s alternative text, for the
+length chosen above. Write it, or press Suggest alt text and read and
+change what arrives here. It stays with this picture. A decorative
+picture keeps empty alternative text.</li>
+<li><code>self.suggest</code>: Asks once to send this picture, then puts
+a suggestion for each length in the Alternative text box, asking first
+before replacing words of your own. A billing-enabled API key is
+required; charges are separate from a chat subscription.</li>
 </ul>
 <h4 id="module-level-quilluireviewed_picture_revisionpy">(module level)
 (<code>quill/ui/reviewed_picture_revision.py</code>)</h4>
@@ -6086,7 +6191,7 @@ touched.</li>
 </ul>
 <h2 id="quill-beacon">Quill Beacon</h2>
 <p>Control coverage: 128 audited sites (128 helped).</p>
-<h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-9">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
@@ -6277,7 +6382,7 @@ what you typed, for braille or typing echo.</p>
 one bookmark at a time. The list shows every step with its completion
 mark, Mark Complete toggles the current one, and Open Current opens its
 bookmark. Your place and progress are saved as you go.</p>
-<h3 id="every-authored-control-help-sentence-8">Every authored control
+<h3 id="every-authored-control-help-sentence-9">Every authored control
 help sentence</h3>
 <h4 id="beaconframe-quillappsbeaconapppy">BeaconFrame
 (<code>quill/apps/beacon/app.py</code>)</h4>
@@ -6670,7 +6775,7 @@ Remote or Use Merged.</li>
 </ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
 <p>Control coverage: 413 audited sites (413 helped).</p>
-<h3 id="every-window-and-what-it-is-for-9">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
 for</h3>
 <p><strong>Add Entry.</strong> A new Dependabot entry: ecosystem,
 folders, schedule and limits.</p>
@@ -8668,7 +8773,7 @@ repository’s activity. It loads only when this is checked.</p>
 <p><strong>Privacy: Show First time here? help.</strong> The first few
 times you visit a place, its details start with a short paragraph on
 what it is for.</p>
-<h3 id="every-authored-control-help-sentence-9">Every authored control
+<h3 id="every-authored-control-help-sentence-10">Every authored control
 help sentence</h3>
 <h4 id="githubapiconsole-quilluigithub_api_consolepy">GitHubApiConsole
 (<code>quill/ui/github_api_console.py</code>)</h4>
@@ -9932,7 +10037,7 @@ across its cells.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
 <p>Control coverage: 299 audited sites (299 helped).</p>
-<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
 rewrite, proofread or explain the passage shown here, or to answer a
@@ -10394,7 +10499,7 @@ on. Escape returns you to it.</p>
 <p><strong>Windows titled “Key for …”.</strong> Press the key
 combination you want, and it appears in the box. Pressing another
 replaces it. Escape leaves the command on the key it has now.</p>
-<h3 id="every-authored-control-help-sentence-10">Every authored control
+<h3 id="every-authored-control-help-sentence-11">Every authored control
 help sentence</h3>
 <h4 id="module-level-quillappslite_dialogspy">(module level)
 (<code>quill/apps/lite_dialogs.py</code>)</h4>

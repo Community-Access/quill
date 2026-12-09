@@ -104,6 +104,9 @@ FORMATS: tuple[DataFormat, ...] = (
     # but never written back (core/transcribe/settings.py read_only), so an
     # older build reads it without losing anything.
     DataFormat("transcribe.settings", "transcribe", ("transcribe.json",), "quill_data", 1, 1),
+    # QuillVille's own preferences (core/quillville/settings.py, schema_version 1);
+    # a newer file is read and never written back, as Transcribe's is.
+    DataFormat("quillville.settings", "quillville", ("quillville.json",), "quill_data", 1, 1),
     DataFormat("converter.settings", "converter", ("converter.json",), "quill_data", 1, 1),
     DataFormat(
         "converter.queue",

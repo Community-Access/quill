@@ -9,7 +9,7 @@ def test_release_catalog_agrees_with_every_release_consumer() -> None:
 
 
 def test_every_product_has_one_maintained_release_identity() -> None:
-    assert len(PRODUCTS) == 15
+    assert len(PRODUCTS) == 16
     assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
     assert BY_KEY["quillscan"].wave == "held"
     assert not BY_KEY["quillscan"].shared_runtime
@@ -22,7 +22,16 @@ def test_every_product_has_one_maintained_release_identity() -> None:
 
 
 def test_preview_platform_wave_precedes_companions_social_and_beacon() -> None:
-    first = {"quill", "quilllite", "radio", "cast", "transcribe", "converter", "weather"}
+    first = {
+        "quill",
+        "quilllite",
+        "quillville",
+        "radio",
+        "cast",
+        "transcribe",
+        "converter",
+        "weather",
+    }
     companion = {"studio", "inkwell"}
     assert {key for key, product in BY_KEY.items() if product.wave == "platform"} == first
     assert {key for key, product in BY_KEY.items() if product.wave == "companion"} == companion

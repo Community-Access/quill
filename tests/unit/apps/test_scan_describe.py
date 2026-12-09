@@ -122,3 +122,41 @@ def test_copy_picture_with_description_needs_a_page(tmp_path):
     window.current = None
     window.copy_described()
     assert window.said == ["There is no page yet. Press F5 to scan one."]
+
+
+def test_description_wording_opens_on_the_type_in_use_and_keeps_the_type_shown(
+    tmp_path, wx_session_app, monkeypatch
+):
+    """It opened on Accessible whatever the type, and OK kept the old type, so a
+    person who chose Brief and rewrote its wording went on describing as Accessible."""
+    import wx
+
+    window = Window(tmp_path)
+    window.save_describe_settings("Diagram", window.describe_settings()[1])
+    parent = wx.Frame(None)
+    opened = {}
+
+    def modal(dialog, _label):
+        opened["type"] = dialog.kind.GetStringSelection()
+        opened["wording"] = dialog.text.GetValue()
+        dialog.kind.SetStringSelection("Brief")
+        dialog.switch()
+        dialog.text.SetValue("Say it in one line.")
+        dialog.keep()
+        return wx.ID_OK
+
+    real = scan_describe.DescriptionWordingDialog
+    monkeypatch.setattr(scan_describe, "show_modal_dialog", modal)
+    monkeypatch.setattr(
+        scan_describe,
+        "DescriptionWordingDialog",
+        lambda _parent, wording, kind: real(parent, wording, kind),
+    )
+    try:
+        window.edit_description_wording()
+    finally:
+        parent.Destroy()
+    assert opened == {"type": "Diagram", "wording": scan_describe.TYPES["Diagram"][1]}
+    kind, wording = window.describe_settings()
+    assert kind == "Brief" and wording["Brief"] == "Say it in one line."
+    assert window.said[-1] == "Description wording saved. Pages will be described as Brief."

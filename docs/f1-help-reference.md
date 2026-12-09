@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 332 audited sites (11 help-elsewhere, 321 helped).
+Control coverage: 331 audited sites (11 help-elsewhere, 320 helped).
 
 ### Every window, and what it is for
 
@@ -1782,11 +1782,10 @@ Control coverage: 332 audited sites (11 help-elsewhere, 321 helped).
 - `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
 - `self.context`: Optional nearby words help tailor suggestions to the intended use.
 - `self.length`: Choose one of four lengths. Short is the default.
-- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
-- `save`: Save only the selected reviewed text to a new local text file.
+- `save`: Save the alternative text for the chosen length to a new text file.
 - `close`: Close review. Local text stays with this picture for the session.
-- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
-- `self.suggest`: Preview one request for all four lengths. A billing-enabled API key is required.
+- `self.text`: The picture's alternative text, for the length chosen above. Write it, or press Suggest alt text and read and change what arrives here. A decorative picture keeps empty alternative text.
+- `self.suggest`: Asks once to send this picture, then puts a suggestion for each length in the Alternative text box, asking first before replacing words of your own. A billing-enabled API key is required.
 #### GoLiveDialog (`quill/ui/studio_go_live.py`)
 
 - `self.kind`: Which kind of server your stream host runs. Your host's settings page says.
@@ -2045,6 +2044,60 @@ Control coverage: 44 audited sites (44 helped).
 - `self.result`: The last recognition test: how many words were right, and any that were heard differently. It is said once when the test finishes.
 - `close`: Closes the window. Dictation in the practice field stops; nothing is kept.
 
+## QuillVille
+
+Control coverage: 13 audited sites (13 helped).
+
+### Every window, and what it is for
+
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app. Caches, logs and recordings are left out, and so are passwords and keys.
+
+**Check the Family.** A report on every QUILL app installed here: whether its program is where it should be, its version, and whether it is registered with the shared runtime. Copy puts the whole report on the clipboard, ready to send to support.
+
+**Find a Setting or Command.** Every menu command in QuillVille, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one.
+
+**Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Move QuillVille to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
+
+**Move QuillVille to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
+
+**QuillVille.** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the family's recent releases, and the News page its announcements.
+
+**Release Channel: QuillVille.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
+
+**Restore Family Settings.** Choose a family settings backup to read back. QuillVille then says which apps it will change and asks you to close them first; nothing is written until you agree.
+
+**Update History: QuillVille.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
+
+**Update downloaded.** A new QuillVille is on disk and ready. Install and restart applies it and relaunches -- your settings are kept -- or Open folder shows the installer.
+
+**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+
+**Windows titled "What's New in ...".** The release notes of this app for every version newer than the one on this computer, newest first, to read with the arrow keys. Copy puts them on the clipboard.
+
+### Every authored control help sentence
+
+#### TextReportDialog (`quill/apps/quillville_tools.py`)
+
+- `self.box`: The whole report, to read with the arrow keys. Copy puts all of it on the clipboard.
+- `copy_button`: Copy the whole report to the clipboard.
+- `close_button`: Close this window. Escape does the same.
+#### QuillVilleViewMixin (`quill/apps/quillville_view.py`)
+
+- `self._search`: Type what you want to do, such as record a podcast or read a scanned letter, or part of an app's name. The list keeps the apps that do it, best match first and selected, and QuillVille says why once you stop typing. Enter moves to the list; Escape clears the box.
+- `self._list`: Every QUILL app, with its status, the version on this computer and the newest version published. Enter opens the selected app, Delete uninstalls it after asking, and the Applications key lists everything you can do with it.
+- `self._details`: The selected app's status in one sentence, what it is for, and, after a search, why it was chosen. Read it with the arrow keys.
+- `self._primary`: Does what the selected app needs most, and is named for it: Open starts it, Install gets it, Update installs the newer version, and Update QuillVille is for an app this QuillVille is too old to install.
+- `self._guide_button`: Opens the selected app's user guide in your browser.
+- `self._releases_list`: Recent releases across the whole family, newest first: which app, which version, and when. The notes for the selected release are below.
+- `self._release_notes`: What changed in the selected release, as its authors wrote it. Read it with the arrow keys.
+- `self._news_list`: The QUILL family's announcements, newest first, such as a new app or a change that affects every app.
+- `self._news_summary`: The selected announcement, to read with the arrow keys.
+- `self._news_button`: Opens the whole announcement on the QUILL website, in your browser.
+
 ## Quill Weather
 
 Control coverage: 115 audited sites (115 helped).
@@ -2246,7 +2299,7 @@ Control coverage: 115 audited sites (115 helped).
 
 ## Quill Converter
 
-Control coverage: 79 audited sites (79 helped).
+Control coverage: 78 audited sites (78 helped).
 
 ### Every window, and what it is for
 
@@ -2395,12 +2448,11 @@ Control coverage: 79 audited sites (79 helped).
 - `self.purpose`: Why the picture is there. Informative: it shows something. Decorative: it adds nothing, so its alternative text is empty and it is never sent to AI; your words are kept in case you change your mind. Functional: a link or button, described by what it does. Image of text: its words, exactly. Complex: a chart, diagram or map, with a long description.
 - `self.context`: Optional nearby words help tailor suggestions to the intended use.
 - `self.length`: Concise is a phrase; Short, one sentence; Medium, two or three sentences; Long, a full description for a complex picture. Each length keeps its own words. Short is the default.
-- `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
-- `save`: Save only the selected reviewed text to a new local text file.
-- `copy`: Copy this picture so the reviewed text arrives as its alt text in Word, Outlook or a web editor. Choose the format: HTML with alt text, a bitmap, PNG, the text alone, a file, or all of them. A decorative picture copies with empty alt text. Nothing is sent.
+- `save`: Save the alternative text for the chosen length to a new text file.
+- `copy`: Copy this picture so its alternative text arrives as its alt text in Word, Outlook or a web editor. Choose the format: HTML with alt text, a bitmap, PNG, the text alone, a file, or all of them. A decorative picture copies with empty alt text. Nothing is sent.
 - `close`: Close review. Local text stays with this picture for the session.
-- `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
-- `self.suggest`: Review one image request for four drafts. A billing-enabled API key is required. Charges are separate from a chat subscription.
+- `self.text`: The picture's alternative text, for the length chosen above. Write it, or press Suggest alt text and read and change what arrives here. It stays with this picture. A decorative picture keeps empty alternative text.
+- `self.suggest`: Asks once to send this picture, then puts a suggestion for each length in the Alternative text box, asking first before replacing words of your own. A billing-enabled API key is required; charges are separate from a chat subscription.
 #### (module level) (`quill/ui/reviewed_picture_revision.py`)
 
 - `eligible`: Private paperwork and sensitive images are ineligible.

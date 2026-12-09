@@ -7,22 +7,29 @@ The original page, its OCR, editor text and descriptions are never changed.
 """
 
 import os
+from pathlib import Path
 from types import SimpleNamespace
+from uuid import uuid4
 
 import wx
 
-from quill.apps.scan_picture_maker import pictures_folder
 from quill.core.ai.model_manager import load_ai_enabled
 from quill.core.ai.reviewed_picture_revision import revision_route
-from quill.core.demo_recording import unique_path
 from quill.io.picture_clean_copy import prepare_share_picture
 from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
 SENSITIVE = "Revision unavailable. Sensitive card sides stay local."
 NO_ROUTE = (
-    "Revision unavailable. Choose OpenAI as your own-key provider in QUILL and save "
-    "a billing-enabled API key. Charges are separate from a chat subscription."
+    "Revision unavailable. It needs your own OpenAI key: open AI, Choose Your AI "
+    "(Ctrl+4), choose My own key with OpenAI, and save a billing-enabled API key. "
+    "Charges are separate from a chat subscription."
+)
+#: The family's one AI switch is QUILL's (``load_ai_enabled``); Scan has no menu
+#: row that turns it on, so the sentence names where it is, not a Scan command.
+AI_OFF = (
+    "Revision unavailable. AI is turned off in QUILL, and Scan follows that switch. "
+    "Nothing is sent."
 )
 
 
@@ -113,7 +120,7 @@ class ScanReviseMixin:
         if os.environ.get("QUILL_SAFE_MODE") == "1":
             return "Revision unavailable in Safe Mode. Nothing is sent."
         if not load_ai_enabled():
-            return "Revision unavailable. AI features are turned off in QUILL settings."
+            return AI_OFF
         active, provider = own_key_route(self)
         route = revision_route(provider if active else "", safe_mode=False, ai_enabled=True)
         return "" if route is not None else NO_ROUTE
@@ -142,16 +149,23 @@ class ScanReviseMixin:
             self.finish(f"Page {number} picture ready.")
             # The page, as a clean copy, is version 1 of the Picture Maker: it is
             # checked ("what is in this picture?"), changed and checked again as
-            # often as wanted, and the version kept is added as a new page.
-            folder = pictures_folder()
+            # often as wanted, and the version kept is added as a new page. The
+            # copy is staged in Scan's own temporary storage, gone when Scan
+            # closes: opening and cancelling leaves no file in the person's
+            # Pictures folder (versions made from it are still saved there).
+            folder = Path(self.storage.name) / f"revise-{uuid4().hex}"
             try:
                 folder.mkdir(parents=True, exist_ok=True)
-                start = unique_path(folder / f"Page {number}.png")
+                start = folder / f"Page {number}.png"
                 start.write_bytes(result.result().encoded)
             except OSError as error:
                 self.say(f"Could not prepare the page picture: {error}")
                 return
+            pages = len(self.pages)
             self.open_picture_maker(start=start)
-            self.say(f"Page {number} unchanged.")
+            # Add as a page has its own sentence (and is still adding while
+            # Scan is busy); only a visit that added nothing says so.
+            if len(self.pages) == pages and not self.busy:
+                self.say(f"Page {number} unchanged.")
 
         self.worker(lambda: prepare_page_picture(source, turns), prepared)

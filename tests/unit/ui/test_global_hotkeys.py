@@ -300,6 +300,7 @@ def test_the_show_hide_keys_come_from_the_one_table() -> None:
         "player",
         "inkwell",
         "transcribe",
+        "quillville",
     }
     owners = _family_show_hide_keys()
     assert owners[chord_identity("Ctrl+Alt+Shift+R")] == "radio"

@@ -112,7 +112,7 @@ def _candidate(app: str, version: str, *, when: datetime = PUBLISHED):
 def test_catalogue_coverage_comes_from_channels_not_a_handwritten_matrix() -> None:
     expected = tuple(product.key for product in PRODUCTS if product.channels_enabled)
     assert batch.catalogue_apps() == expected == tuple(rf.APPS)
-    assert len(expected) == 11
+    assert len(expected) == 12
 
 
 def test_one_exact_release_is_resolved_for_every_catalogue_app() -> None:

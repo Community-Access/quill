@@ -1,0 +1,829 @@
+"""QuillVille's window, built for real over a fake computer and a fake network.
+
+The frame is the real :class:`~quill.apps.quillville.QuillVilleFrame` with its
+real mixins; what it reaches outside its own process -- the catalogue, the
+releases listing, the registry, the running apps, installers and the browser --
+comes from :class:`~quill.apps.quillville_model.QuillVilleServices`, which the
+tests fill with stand-ins. Nothing is downloaded, installed, launched or
+spoken: the task manager runs each job inline and hands its result back through
+``wx.CallAfter`` (recorded by the house ``patch_call_after``), the questions
+answer No unless a test says otherwise, and what would be spoken is recorded.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.wx_session import patch_call_after, shared_wx_app
+
+wx = pytest.importorskip("wx")
+
+from quill.apps import quillville as quillville_app  # noqa: E402
+from quill.apps.quillville_model import QuillVilleServices  # noqa: E402
+from quill.core.quillville.actions import ActionEnvironment  # noqa: E402
+from quill.core.quillville.catalog import Catalogue, MergeResult, parse_catalogue  # noqa: E402
+from quill.core.quillville.fetch import CatalogueCheck  # noqa: E402
+from quill.core.quillville.local import LocalEnvironment, UninstallEntry  # noqa: E402
+
+_DIGEST = "a" * 64
+_NOW = datetime(2026, 12, 9, 15, 0, tzinfo=UTC)
+
+
+# -- the world ---------------------------------------------------------------------- #
+
+
+def _app(key: str, name: str, prefix: str, **extra: Any) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "key": key,
+        "name": name,
+        "summary": f"The {key} app.",
+        "tasks": [f"use {key}"],
+        "category": "Listen",
+        "released": True,
+        "asset_prefix": prefix,
+        "tag_key": key,
+        "launcher_exe": f"{prefix.replace('-', '')}.exe",
+        "portable_dir": prefix.replace("-", ""),
+        "uninstall_display_name": name,
+        "ipc_slot": key,
+        "user_guide_url": f"https://community-access.github.io/quill/docs/{key}-userguide.html",
+        "module": f"quill.apps.{key}",
+    }
+    row.update(extra)
+    return row
+
+
+_ROWS = [
+    _app("radio", "Quill Radio", "Quill-Radio", order=10),
+    _app("cast", "QUILL Cast", "QUILL-Cast", order=20),
+    _app(
+        "studio",
+        "QUILL Studio",
+        "QUILL-Studio",
+        order=30,
+        summary="Record and edit audio.",
+        tasks=["record a podcast", "edit audio"],
+    ),
+    _app("weather", "Quill Weather", "Quill-Weather", order=40),
+    _app("lantern", "Quill Lantern", "Quill-Lantern", order=50),
+    _app("future", "Quill Future", "Quill-Future", order=60, min_quillville="9.0.0"),
+]
+
+
+def _asset(name: str) -> dict[str, Any]:
+    url = f"https://github.com/Community-Access/quill/releases/download/x/{name}"
+    return {"name": name, "browser_download_url": url, "digest": f"sha256:{_DIGEST}"}
+
+
+def _release(tag: str, asset: str, day: str) -> dict[str, Any]:
+    return {
+        "tag_name": tag,
+        "published_at": f"2026-12-{day}T00:00:00Z",
+        "body": f"Notes for {tag}",
+        "prerelease": False,
+        "assets": [_asset(asset)],
+    }
+
+
+_PAYLOAD: list[object] = [
+    _release("quill-radio-v3.1.0", "Quill-Radio-Setup-Shared-3.1.0.exe", "05"),
+    _release("quill-radio-v3.0.4", "Quill-Radio-Setup-Shared-3.0.4.exe", "01"),
+    _release("quill-cast-v1.1.0", "QUILL-Cast-Setup-Shared-1.1.0.exe", "06"),
+    _release("quill-studio-v2.0.0", "QUILL-Studio-Setup-Shared-2.0.0.exe", "03"),
+    _release("quill-weather-v3.0.1", "Quill-Weather-Setup-Shared-3.0.1.exe", "02"),
+    _release("quill-future-v1.0.0", "Quill-Future-Setup-Shared-1.0.0.exe", "04"),
+]
+
+
+class World:
+    """A computer and a network, made of lists."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.catalogue: Catalogue = parse_catalogue({"schema": 1, "apps": _ROWS, "news": []})
+        self.remote_only: frozenset[str] = frozenset({"lantern"})
+        self.entries: list[UninstallEntry] = []
+        self.files: set[Path] = set()
+        self.dirs: set[Path] = set()
+        self.running: dict[str, bool] = {}
+        self.payload: list[object] | None = list(_PAYLOAD)
+        self.check_status = "ok"
+        self.checks = 0
+        self.release_reads = 0
+        self.spawned: list[list[str]] = []
+        self.downloads: list[str] = []
+        self.installed: list[Path] = []
+        self.opened: list[str] = []
+        self.installer_code: int | None = 0
+        for key, name, version in (
+            ("radio", "Quill Radio", "3.0.4"),
+            ("cast", "QUILL Cast", "1.0.0"),
+            ("weather", "Quill Weather", "3.0.1"),
+        ):
+            self.install(key, name, version)
+        self.running["cast"] = True
+
+    def install(self, key: str, name: str, version: str) -> None:
+        folder = self.root / "Programs" / name
+        row = next(row for row in _ROWS if row["key"] == key)
+        launcher = folder / row["launcher_exe"]
+        self.files.add(launcher)
+        self.dirs.add(folder)
+        self.entries.append(
+            UninstallEntry(
+                display_name=f"{name} {version}",
+                install_location=str(folder),
+                display_version=version,
+                uninstall_string=f'"{folder / "unins000.exe"}"',
+                hive="HKCU",
+                view="64",
+            )
+        )
+
+    def local_env(self) -> LocalEnvironment:
+        return LocalEnvironment(
+            uninstall_entries=lambda: list(self.entries),
+            quillville_dir=self.root / "Programs" / "QuillVille",
+            frozen=True,
+            probe_slot=lambda slot: self.running.get(slot, False),
+            is_file=lambda path: path in self.files,
+            is_dir=lambda path: path in self.dirs,
+        )
+
+    def check(self) -> CatalogueCheck:
+        self.checks += 1
+        if self.check_status == "offline":
+            return CatalogueCheck(
+                "offline",
+                message="Could not reach the app list. Showing the apps QuillVille already knows.",
+            )
+        if self.check_status == "invalid":
+            return CatalogueCheck("invalid", message="The app list could not be checked.")
+        return CatalogueCheck("ok")
+
+    def load(self, _remote: Any) -> MergeResult:
+        return MergeResult(self.catalogue, self.remote_only)
+
+    def releases(self) -> list[object]:
+        self.release_reads += 1
+        if self.payload is None:
+            raise OSError("no network")
+        return list(self.payload)
+
+    def action_env(self) -> ActionEnvironment:
+        def download(url: str, dest: Path, _progress: Any, sha: str) -> None:
+            assert sha == _DIGEST
+            self.downloads.append(url.rsplit("/", 1)[-1])
+
+        def run(path: Path) -> int | None:
+            self.installed.append(path)
+            return self.installer_code
+
+        def spawn(argv: Sequence[str], _cwd: Path | None) -> None:
+            self.spawned.append(list(argv))
+
+        return ActionEnvironment(
+            download=download,
+            run_installer=run,
+            spawn=spawn,
+            unlink=lambda _p: None,
+            download_dir=self.root / "downloads",
+        )
+
+    def services(self, data_dir: Path) -> QuillVilleServices:
+        return QuillVilleServices(
+            data_dir=data_dir,
+            local_env=self.local_env,
+            action_env=self.action_env(),
+            check=self.check,
+            load=self.load,
+            releases=self.releases,
+            prereleases_for=lambda _key: False,
+            open_url=lambda url: self.opened.append(url) is None,
+            dev_build=lambda: True,
+            now=lambda: _NOW,
+        )
+
+
+class InlineTasks:
+    """The task manager, run inline, its results handed back through ``wx.CallAfter``."""
+
+    def __init__(self) -> None:
+        self.names: list[str] = []
+
+    def submit(
+        self,
+        name: str,
+        func: Callable[..., Any],
+        *,
+        on_success: Callable[[str, Any], None] | None = None,
+        on_failure: Callable[[str, BaseException], None] | None = None,
+        **_kw: Any,
+    ) -> None:
+        from quill.stability.wx_dispatch import call_ui_safely
+
+        self.names.append(name)
+        try:
+            result = func(cancellation_token=None, operation_id=name, progress_callback=None)
+        except Exception as exc:  # noqa: BLE001 - delivered, as the real one does
+            if on_failure is not None:
+                call_ui_safely(on_failure, name, exc)
+            return
+        if on_success is not None:
+            call_ui_safely(on_success, name, result)
+
+    def shutdown(self, *_a: Any, **_k: Any) -> None:
+        pass
+
+
+class _Later:
+    def __init__(self, ms: int, fn: Callable[..., Any], *args: Any) -> None:
+        self.ms, self.fn, self.args, self.stopped = ms, fn, args, False
+
+    def Stop(self) -> None:  # noqa: N802 - wx's name
+        self.stopped = True
+
+    def fire(self) -> None:
+        self.fn(*self.args)
+
+
+class Harness:
+    def __init__(self) -> None:
+        self.said: list[str] = []
+        self.asked: list[tuple[str, str]] = []
+        self.answers: list[int] = []
+        self.later: list[_Later] = []
+        self.modals: list[str] = []
+
+
+@pytest.fixture
+def world(tmp_path: Path) -> World:
+    return World(tmp_path)
+
+
+@pytest.fixture
+def harness(monkeypatch: pytest.MonkeyPatch) -> Harness:
+    import quill.ui.app_shell as app_shell
+    from quill.platform.windows import launch_heal
+
+    record = Harness()
+    monkeypatch.delenv("QUILL_DEV_BUILD", raising=False)
+    monkeypatch.setattr(app_shell, "TaskManager", InlineTasks)
+    monkeypatch.setattr(app_shell.AppShellFrame, "_ensure_tray_icon", lambda *_a, **_k: None)
+    monkeypatch.setattr(wx.Frame, "RegisterHotKey", lambda *_a: True, raising=False)
+    monkeypatch.setattr(wx.Frame, "UnregisterHotKey", lambda *_a: True, raising=False)
+    monkeypatch.setattr(launch_heal, "heal_in_background", lambda *_a, **_k: None)
+
+    def later(ms: int, fn: Callable[..., Any], *args: Any) -> _Later:
+        item = _Later(ms, fn, *args)
+        record.later.append(item)
+        return item
+
+    monkeypatch.setattr(wx, "CallLater", later)
+    frame_cls = quillville_app.QuillVilleFrame
+    monkeypatch.setattr(frame_cls, "_announce", lambda self, m, **_k: record.said.append(m))
+
+    def ask(_self: Any, message: str, caption: str, style: Any = None, parent: Any = None) -> int:
+        record.asked.append((caption, message))
+        return record.answers.pop(0) if record.answers else wx.NO
+
+    monkeypatch.setattr(frame_cls, "_show_message_box", ask)
+
+    def modal(_self: Any, dialog: Any, label: str, **_k: Any) -> int:
+        record.modals.append(label)
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(frame_cls, "_show_modal_dialog", modal)
+    return record
+
+
+@pytest.fixture
+def make_frame(quill_data_dir: Path, harness: Harness, monkeypatch: pytest.MonkeyPatch):
+    shared_wx_app()
+    built: list[Any] = []
+
+    def build(world: World, *, safe_mode: bool = False, inline: bool = True) -> Any:
+        if inline:
+            patch_call_after(monkeypatch)
+        frame = quillville_app.QuillVilleFrame(
+            safe_mode=safe_mode, services=world.services(quill_data_dir)
+        )
+        built.append(frame)
+        return frame
+
+    yield build
+    from quill.ui.dialog_contract import set_transition_announcement_policy
+
+    for frame in built:
+        frame._shut_down()
+        frame.frame.Destroy()
+    set_transition_announcement_policy(None)
+
+
+def _cells(frame: Any) -> list[tuple[str, ...]]:
+    lst = frame._list
+    return [
+        tuple(lst.GetItemText(row, column) for column in range(4))
+        for row in range(lst.GetItemCount())
+    ]
+
+
+def _select(frame: Any, key: str) -> Any:
+    assert frame.select_app(key), f"{key} is not in the list"
+    row = frame.selected_row()
+    assert row.key == key
+    return row
+
+
+# -- the list -------------------------------------------------------------------------- #
+
+
+def test_every_app_is_a_row_with_its_state_and_versions(make_frame, world) -> None:
+    frame = make_frame(world)
+    assert world.checks == 1 and world.release_reads == 1  # the start's background check
+    assert _cells(frame) == [
+        ("Quill Radio", "Update available", "3.0.4", "3.1.0"),
+        ("QUILL Cast", "Running, update available", "1.0.0", "1.1.0"),
+        ("QUILL Studio", "Not installed", "No", "2.0.0"),
+        ("Quill Weather", "Installed", "3.0.1", "3.0.1"),
+        ("Quill Lantern", "New, not installed", "No", "None published"),
+        ("Quill Future", "Needs a newer QuillVille", "No", "1.0.0"),
+    ]
+
+
+def test_quillville_does_not_list_itself(make_frame, world) -> None:
+    world.catalogue = parse_catalogue({
+        "schema": 1,
+        "apps": [*_ROWS, _app("quillville", "QuillVille", "Quill-QuillVille", order=1)],
+    })
+    frame = make_frame(world)
+    assert "QuillVille" not in [cells[0] for cells in _cells(frame)]
+
+
+def test_the_primary_button_is_named_for_what_the_app_needs(make_frame, world) -> None:
+    frame = make_frame(world)
+    expected = {
+        "radio": "&Update",
+        "cast": "O&pen",
+        "studio": "&Install",
+        "weather": "O&pen",
+        "future": "Update &QuillVille",
+    }
+    for key, label in expected.items():
+        _select(frame, key)
+        assert frame._primary.GetLabel() == label, key
+        assert frame._primary.IsEnabled()
+    _select(frame, "lantern")  # nothing published, not installed: nothing to press
+    assert not frame._primary.IsEnabled()
+
+
+def test_the_description_says_the_status_and_the_summary(make_frame, world) -> None:
+    frame = make_frame(world)
+    _select(frame, "radio")
+    text = frame._details.GetValue()
+    assert "Update available: 3.0.4 to 3.1.0." in text
+    assert "The radio app." in text
+
+
+# -- the search ------------------------------------------------------------------------- #
+
+
+def test_the_search_finds_selects_and_says_why_once(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    harness.said.clear()
+    frame._search.SetValue("record a podcast")
+    frame._on_search_text(None)
+    assert _cells(frame)[0][0] == "QUILL Studio"
+    assert frame.selected_row().key == "studio"
+    assert "Best match for what you typed: QUILL Studio: record a podcast." in (
+        frame._details.GetValue()
+    )
+    assert harness.said == []  # nothing is said while typing
+    timers = [item for item in harness.later if not item.stopped]
+    assert timers, "the pause timer was not started"
+    timers[-1].fire()
+    assert harness.said == ["Best match: QUILL Studio: record a podcast."]
+    timers[-1].fire()  # the same query is never said twice
+    assert harness.said == ["Best match: QUILL Studio: record a podcast."]
+
+
+def test_the_search_also_filters_by_name(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    frame._search.SetValue("weath")
+    frame._on_search_text(None)
+    assert [cells[0] for cells in _cells(frame)] == ["Quill Weather"]
+    assert frame.selected_row().key == "weather"
+    frame._search.SetValue("")
+    frame._on_search_text(None)
+    assert len(_cells(frame)) == 6
+
+
+def test_the_view_filters(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    frame.set_filter("updates")
+    assert [cells[0] for cells in _cells(frame)] == ["Quill Radio", "QUILL Cast"]
+    assert harness.said[-1] == "Apps with an update: 2."
+    frame.set_filter("not_installed")
+    assert [cells[0] for cells in _cells(frame)] == [
+        "QUILL Studio",
+        "Quill Lantern",
+        "Quill Future",
+    ]
+    frame.set_filter("installed")
+    assert len(_cells(frame)) == 3
+
+
+# -- the actions -------------------------------------------------------------------------- #
+
+
+def test_enter_on_the_list_opens_the_app_with_its_launcher(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _select(frame, "weather")
+    event = wx.ListEvent(wx.wxEVT_LIST_ITEM_ACTIVATED, frame._list.GetId())
+    event.SetEventObject(frame._list)
+    frame._list.GetEventHandler().ProcessEvent(event)
+    folder = world.root / "Programs" / "Quill Weather"
+    assert world.spawned == [[str(folder / "QuillWeather.exe")]]
+    assert harness.said[-1] == "Opening Quill Weather."
+
+
+def test_open_of_an_app_that_is_not_installed_says_so(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _select(frame, "studio")
+    frame.cmd_open_app()
+    assert world.spawned == []
+    assert harness.said[-1] == "QUILL Studio is not installed. Install it first."
+
+
+def test_install_downloads_checks_and_runs_the_installer(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _select(frame, "studio")
+    frame.cmd_primary()
+    assert world.downloads == ["QUILL-Studio-Setup-Shared-2.0.0.exe"]
+    assert [path.name for path in world.installed] == ["QUILL-Studio-Setup-Shared-2.0.0.exe"]
+    assert harness.said[-1] == "QUILL Studio 2.0.0 is installed."
+    assert frame._working == {}
+
+
+def test_updating_an_open_app_asks_first_and_no_does_nothing(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _select(frame, "cast")
+    frame.cmd_update_app()
+    assert harness.asked == [("Update QUILL Cast", "QUILL Cast is open. Close it and update?")]
+    assert world.downloads == []
+    assert harness.said[-1] == "QUILL Cast was not updated."
+    assert frame._working == {}
+
+
+def test_yes_updates_the_open_app_with_its_close_confirmed(
+    make_frame, world, harness, monkeypatch
+) -> None:
+    from quill.apps import quillville_actions
+    from quill.core.quillville import actions
+
+    seen: list[bool] = []
+    real = actions.update_app
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        seen.append(bool(kwargs.get("confirmed_close")))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(actions, "update_app", spy)
+    assert quillville_actions  # the module imports update_app from actions at call time
+    frame = make_frame(world)
+    harness.answers = [wx.YES]
+    _select(frame, "cast")
+    frame.cmd_update_app()
+    assert seen == [False, True]
+    assert world.downloads == ["QUILL-Cast-Setup-Shared-1.1.0.exe"]
+    assert harness.said[-1] == "QUILL Cast 1.1.0 is updated."
+
+
+def test_uninstall_asks_by_name_and_cancel_does_nothing(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _select(frame, "radio")
+    frame.cmd_uninstall_app()
+    assert harness.asked == [
+        ("Uninstall Quill Radio", "Uninstall Quill Radio? Your settings and documents are kept.")
+    ]
+    assert world.spawned == []
+    assert frame._working == {}
+
+
+def test_uninstall_yes_runs_only_the_registered_uninstaller(make_frame, world, harness) -> None:
+    folder = world.root / "Programs" / "Quill Radio"
+    folder.mkdir(parents=True)
+    (folder / "unins000.exe").write_bytes(b"")
+    frame = make_frame(world)
+    harness.answers = [wx.YES]
+    _select(frame, "radio")
+    frame.cmd_uninstall_app()
+    assert world.spawned == [[str((folder / "unins000.exe").resolve())]]
+    assert harness.said[-1] == "The Quill Radio uninstaller is running. Follow its prompts."
+
+
+def test_update_all_skips_the_open_app_and_says_one_summary(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    harness.said.clear()
+    frame.cmd_update_all()
+    assert world.downloads == ["Quill-Radio-Setup-Shared-3.1.0.exe"]
+    assert harness.said == ["Updated 1 app. QUILL Cast is open and is not updated yet."]
+
+
+def test_a_failed_installer_is_said_and_the_row_is_not_left_working(
+    make_frame, world, harness
+) -> None:
+    world.installer_code = 1
+    frame = make_frame(world)
+    _select(frame, "radio")
+    frame.cmd_update_app()
+    assert harness.said[-1] == "The Quill Radio installer stopped before it finished (code 1)."
+    assert frame._working == {}
+    assert frame.selected_row().status.state.label == "Update available"
+
+
+# -- the status bar, offline, safe mode ------------------------------------------------------ #
+
+
+def _status(frame: Any) -> list[str]:
+    bar = frame.frame.GetStatusBar()
+    return [bar.GetStatusText(index) for index in range(1, 4)]
+
+
+def test_the_status_bar_counts_and_says_when_it_checked(make_frame, world) -> None:
+    frame = make_frame(world)
+    installed, updates, checked = _status(frame)
+    assert installed == "3 apps installed"
+    assert updates == "2 updates ready"
+    assert checked.startswith("Checked ")
+    assert frame._settings.last_checked == _NOW.isoformat(timespec="seconds")
+
+
+def test_offline_says_it_could_not_check_and_guesses_nothing(make_frame, world) -> None:
+    world.check_status = "offline"
+    world.payload = None
+    frame = make_frame(world)
+    installed, updates, checked = _status(frame)
+    assert installed == "3 apps installed"
+    assert updates == "Updates: could not check"
+    assert checked == "Could not reach the app list. Showing the apps QuillVille already knows."
+    assert _cells(frame)[0] == ("Quill Radio", "Installed", "3.0.4", "Not checked")
+    assert "Could not check for updates." in (_select(frame, "radio").status.status)
+    assert frame._settings.last_checked == ""
+
+
+def test_a_refused_catalogue_says_the_list_could_not_be_checked(make_frame, world) -> None:
+    world.check_status = "invalid"
+    frame = make_frame(world)
+    assert _status(frame)[2] == "The app list could not be checked."
+
+
+def test_refresh_says_one_sentence(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    harness.said.clear()
+    frame.cmd_refresh()
+    assert harness.said == [
+        "The app list is up to date. 2 updates are ready: Quill Radio and QUILL Cast."
+    ]
+
+
+def test_safe_mode_goes_online_for_nothing(make_frame, world, harness) -> None:
+    frame = make_frame(world, safe_mode=True)
+    assert world.checks == 0 and world.release_reads == 0
+    frame.cmd_refresh()
+    assert world.checks == 0
+    assert harness.said[-1].startswith("Safe Mode: QuillVille does not go online")
+    _select(frame, "studio")
+    frame.cmd_install_app()
+    assert world.downloads == []
+    assert harness.said[-1] == "Safe Mode: QuillVille does not download apps."
+
+
+def test_the_check_waits_for_its_interval_and_its_setting(make_frame, world) -> None:
+    frame = make_frame(world)
+    assert world.checks == 1
+    assert frame._background_check() is False  # just checked: not due
+    frame._settings.last_checked = "2026-01-01T00:00:00+00:00"
+    frame._settings.check_automatically = False
+    assert frame._background_check() is False
+    frame._settings.check_automatically = True
+    assert frame._background_check() is True
+    assert world.checks == 2
+
+
+# -- background results and the New marker ----------------------------------------------------- #
+
+
+def test_a_background_result_lands_through_call_after(
+    make_frame, world, harness, monkeypatch
+) -> None:
+    held: list[tuple[Any, tuple[Any, ...]]] = []
+    capture = patch_call_after(monkeypatch, lambda fn, *a, **_k: held.append((fn, a)))
+    frame = make_frame(world, inline=False)
+    assert world.checks == 0  # the start's check is itself a CallAfter
+    startup = list(held)
+    held.clear()
+    for fn, args in startup:
+        fn(*args)
+    assert world.checks == 1
+    assert _status(frame)[1] == "Updates: could not check"  # not until the UI thread runs it
+    assert len(held) == 1 and len(capture) >= 2
+    fn, args = held.pop()
+    fn(*args)
+    assert _status(frame)[1] == "2 updates ready"
+
+
+def test_new_is_shown_until_the_app_has_been_seen(make_frame, world, quill_data_dir) -> None:
+    from quill.core.quillville.settings import load_settings
+
+    frame = make_frame(world)
+    _select(frame, "lantern")
+    assert frame.selected_row().status_cell == "New, not installed"
+    frame._on_app_selected(_Skippable())  # the person arrowed to it
+    assert "lantern" in load_settings(quill_data_dir).seen_app_keys
+    frame._rebuild()
+    assert _cells(frame)[4][1] == "Not installed"
+
+
+class _Skippable:
+    def Skip(self, *_a: Any) -> None:  # noqa: N802 - wx's name
+        pass
+
+
+def test_a_new_update_is_announced_once_from_the_background(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    assert harness.said.count("2 updates are ready: Quill Radio and QUILL Cast.") == 1
+    frame._settings.last_checked = "2026-01-01T00:00:00+00:00"
+    frame._background_check()
+    assert harness.said.count("2 updates are ready: Quill Radio and QUILL Cast.") == 1
+
+
+def test_install_automatically_updates_only_apps_that_are_closed(
+    make_frame, world, harness, quill_data_dir
+) -> None:
+    from quill.core.quillville.settings import QuillVilleSettings, save_settings
+
+    save_settings(quill_data_dir, QuillVilleSettings(install_automatically=True))
+    make_frame(world)
+    assert world.downloads == ["Quill-Radio-Setup-Shared-3.1.0.exe"]
+    assert harness.said[-1] == "Updated 1 app."
+
+
+# -- What's New, News, tools ------------------------------------------------------------------ #
+
+
+def test_the_whats_new_page_lists_the_family_newest_first(make_frame, world) -> None:
+    frame = make_frame(world)
+    lst = frame._releases_list
+    first = [lst.GetItemText(row, 0) for row in range(3)]
+    assert first == ["QUILL Cast", "Quill Radio", "Quill Future"]
+    assert frame._release_notes.GetValue().startswith("QUILL Cast 1.1.0, published 2026-12-06.")
+
+
+def test_whats_new_for_this_app_shows_only_newer_releases(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    shown: list[tuple[str, str]] = []
+    frame.show_text_report = lambda title, _intro, text, **_k: shown.append((title, text))
+    _select(frame, "radio")
+    frame.cmd_app_whats_new()
+    assert shown[0][0] == "What's New in Quill Radio"
+    assert "3.1.0" in shown[0][1] and "3.0.4" not in shown[0][1]
+
+
+def test_the_user_guide_opens_in_the_browser(make_frame, world) -> None:
+    frame = make_frame(world)
+    _select(frame, "radio")
+    frame.cmd_app_user_guide()
+    assert world.opened == ["https://community-access.github.io/quill/docs/radio-userguide.html"]
+
+
+def test_check_the_family_is_a_report_through_the_modal_path(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    assert "Quill Radio" in frame.family_report()
+    frame.cmd_check_family()
+    assert harness.modals == ["Check the Family"]
+
+
+def test_restore_cancel_writes_nothing(make_frame, world, harness, tmp_path) -> None:
+    from quill.core.quillville.backup import BackupSource, backup_family_settings
+
+    folder = tmp_path / "radio-data"
+    folder.mkdir()
+    settings = folder / "radio_favorites.json"
+    settings.write_text('{"kept": 1}', encoding="utf-8")
+    sources = [BackupSource("radio", "Quill Radio", folder, ("radio_favorites.json",))]
+    archive = tmp_path / "family.zip"
+    assert backup_family_settings(archive, stamped="2026-12-09", sources=sources).ok
+    settings.write_text('{"kept": 2}', encoding="utf-8")
+    frame = make_frame(world)
+    frame._services.backup_sources = sources
+    frame._choose_file = lambda *_a, **_k: archive
+    frame.cmd_restore()
+    assert harness.asked and harness.asked[-1][0] == "Restore Family Settings"
+    assert "Quill Radio" in harness.asked[-1][1]
+    assert settings.read_text(encoding="utf-8") == '{"kept": 2}'
+
+
+# -- the menus ------------------------------------------------------------------------------- #
+
+
+def _walk(menu: Any, path: str, out: list[tuple[str, str, bool]]) -> None:
+    for item in menu.GetMenuItems():
+        if item.IsSeparator():
+            continue
+        if item.GetSubMenu() is not None:
+            _walk(item.GetSubMenu(), path, out)
+            continue
+        out.append((path, item.GetItemLabel(), item.IsEnabled()))
+
+
+def test_every_menu_row_has_a_key_and_its_own_letter(make_frame, world) -> None:
+    import re
+
+    frame = make_frame(world)
+    bar = frame.frame.GetMenuBar()
+    titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
+    assert titles == ["&File", "&View", "&Apps", "&Tools", "&Options", "&Help"]
+    rows: list[tuple[str, str, bool]] = []
+    for index in range(bar.GetMenuCount()):
+        _walk(bar.GetMenu(index), titles[index], rows)
+    keyless = [
+        label
+        for _p, label, enabled in rows
+        if enabled and "\t" not in label and not re.search(r"\(Alt\+[^()]*\)\s*$", label)
+    ]
+    assert keyless == []
+    for title in titles:
+        letters = [
+            re.search(r"(?<!&)&([^&\s])", label.split("\t")[0])
+            for path, label, _e in rows
+            if path == title
+        ]
+        assert all(letters), title
+        found = [match.group(1).lower() for match in letters if match]
+        assert len(found) == len(set(found)), f"{title} shares a letter: {found}"
+    plain = {label.split("\t")[0].replace("&", "") for _p, label, _e in rows}
+    for wanted in (
+        "Open",
+        "Install",
+        "Update",
+        "Update All",
+        "Repair",
+        "Uninstall...",
+        "What's New for This App...",
+        "User Guide for This App",
+        "Refresh",
+        "Find the Right App",
+        "Back Up Family Settings...",
+        "Restore Family Settings...",
+        "Check the Family...",
+        "Open the Data Folder",
+        "Check for Updates Automatically",
+        "Install Updates Automatically",
+        "Start QuillVille with Windows",
+        "QuillVille User Guide",
+        "Check for Updates...",
+        "Get Help from Support...",
+        "About QuillVille",
+    ):
+        assert wanted in plain, wanted
+    keys = {
+        label.split("\t")[0].replace("&", ""): label.split("\t")[1]
+        for _p, label, _e in rows
+        if "\t" in label
+    }
+    assert keys["Refresh"] == "F5"
+    assert keys["Open"] == "Ctrl+O"
+    assert keys["Find the Right App"] == "Ctrl+F"
+    assert keys["Update All"] == "Ctrl+Shift+U"
+
+
+def test_the_context_menu_enables_what_the_app_can_take(make_frame, world) -> None:
+    from quill.apps.quillville_menus import build_context_menu
+
+    frame = make_frame(world)
+    row = _select(frame, "studio")
+    menu = build_context_menu(frame, row)
+    try:
+        enabled = {
+            item.GetItemLabel().split("\t")[0].replace("&", ""): item.IsEnabled()
+            for item in menu.GetMenuItems()
+            if not item.IsSeparator()
+        }
+    finally:
+        menu.Destroy()
+    assert enabled["Install"] and not enabled["Open"] and not enabled["Uninstall..."]
+    assert enabled["Update All"]
+
+
+def test_the_startup_entry_starts_in_the_tray() -> None:
+    from quill.platform.windows import quillville_startup
+
+    command = quillville_startup.launch_command()
+    assert command.endswith("--tray")
+    assert "quillville" in command.lower()

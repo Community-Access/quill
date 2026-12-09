@@ -113,6 +113,13 @@ APPS: tuple[AppConfig, ...] = (
         "transcribe_help_inventory.json",
     ),
     AppConfig(
+        "QuillVille",
+        "quill.core.quillville.surface_help",
+        (),
+        ("quill/apps/quillville*.py",),
+        "quillville_help_inventory.json",
+    ),
+    AppConfig(
         "Quill Weather",
         "quill.core.weather.surface_help",
         ("quill/ui/weather",),

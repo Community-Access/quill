@@ -7,7 +7,8 @@ description. Nothing is sent until the dialog's own question is answered.
 
 The four types are QuickDescribe's: Accessible (the default), Detailed, Brief
 and Diagram. Each is a length of the dialog's four plus wording that steers it;
-Description wording lets you change that wording. The words, the chosen type
+Description wording lets you change that wording, and the type it is left on
+is the type used. The words, the chosen type
 and the wording live in ``describe.json`` beside Scan's other settings.
 
 A description can be wrong. Scan says so when it reads one out, and the read
@@ -92,15 +93,24 @@ def pick_description(drafts, kind):
 
 
 class DescriptionWordingDialog(wx.Dialog):
-    """Change the wording each description type sends; Reset puts one back."""
+    """Change the wording each description type sends; Reset puts one back.
 
-    def __init__(self, parent, wording):
+    It opens on the type pages are described as now, and the type shown when
+    OK is pressed becomes that type: choosing Brief here, changing its wording
+    and pressing OK used to keep Accessible, so Ctrl+D went on describing with
+    wording nobody had just written.
+    """
+
+    def __init__(self, parent, wording, kind=DEFAULT_TYPE):
         super().__init__(parent, title="Description wording")
         self.wording = dict(wording)
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Type:"), 0, wx.LEFT | wx.TOP, 8)
         self.kind = wx.Choice(self, choices=list(TYPES))
-        self.kind.SetHelpText("The description type whose wording you are changing.")
+        self.kind.SetHelpText(
+            "The description type whose wording you are changing. The type shown when "
+            "you press OK is the one pages are described as."
+        )
         root.Add(self.kind, 0, wx.EXPAND | wx.ALL, 8)
         root.Add(wx.StaticText(self, label="&Wording:"), 0, wx.LEFT, 8)
         self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 460, 120))
@@ -113,9 +123,9 @@ class DescriptionWordingDialog(wx.Dialog):
         reset = wx.Button(self, label="&Reset This Type")
         reset.SetHelpText("Put back Scan's own wording for this type.")
         ok = wx.Button(self, wx.ID_OK, "OK")
-        ok.SetHelpText("Keep the wording for every type.")
+        ok.SetHelpText("Keep the wording for every type, and describe pages as the type shown.")
         cancel = wx.Button(self, wx.ID_CANCEL, "Cancel")
-        cancel.SetHelpText("Keep the wording as it was.")
+        cancel.SetHelpText("Keep the wording and the type as they were.")
         for button in (reset, ok, cancel):
             row.Add(button, 0, wx.RIGHT, 6)
         root.Add(row, 0, wx.ALL, 8)
@@ -125,9 +135,9 @@ class DescriptionWordingDialog(wx.Dialog):
         apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         bind_close_button(self, cancel, modeless=False)
         self.SetSizerAndFit(root)
-        self.shown = DEFAULT_TYPE
-        self.kind.SetStringSelection(DEFAULT_TYPE)
-        self.text.SetValue(self.wording[DEFAULT_TYPE])
+        self.shown = kind if kind in TYPES else DEFAULT_TYPE
+        self.kind.SetStringSelection(self.shown)
+        self.text.SetValue(self.wording[self.shown])
         self.kind.SetFocus()
 
     def keep(self):
@@ -209,15 +219,16 @@ class ScanDescribe:
 
     def edit_description_wording(self):
         kind, wording = self.describe_settings()
-        dialog = DescriptionWordingDialog(self, wording)
+        dialog = DescriptionWordingDialog(self, wording, kind)
         try:
             if show_modal_dialog(dialog, "Description wording") != wx.ID_OK:
                 return
-            wording = dialog.wording
+            wording, chosen = dialog.wording, dialog.shown
         finally:
             dialog.Destroy()
-        if self.save_describe_settings(kind, wording):
-            self.say("Description wording saved.")
+        if self.save_describe_settings(chosen, wording):
+            changed = "" if chosen == kind else f" Pages will be described as {chosen}."
+            self.say(f"Description wording saved.{changed}")
 
     # -- describing ---------------------------------------------------------------
 

@@ -40,7 +40,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 
 #: The apps whose real menu bars this gate walks. Each has a fixture below
 #: named ``<app>_menu_bar``.
-_APPS = ("radio", "beacon", "social")
+_APPS = ("radio", "beacon", "social", "quillville")
 
 
 @pytest.fixture
@@ -172,6 +172,21 @@ def social_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
         for name in [n for n in sys.modules if n.split(".")[0] == "quill_social"]:
             del sys.modules[name]
         sys.modules.update(saved)
+
+
+@pytest.fixture
+def quillville_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch, request):
+    """QuillVille's real menu bar, built as a new install gets it.
+
+    Every one of its labels comes from ``_menu_label``, so the source-level
+    gate (test_app_menu_accelerators.py) cannot read them; this walk can.
+    ``real_app_shell`` closes the doors to the machine: nothing deferred runs,
+    so the frame never goes online.
+    """
+    from tests.unit.docs._app_menu_bar import real_app_shell
+
+    with real_app_shell(monkeypatch, request, "quill.apps.quillville", "QuillVilleFrame") as shell:
+        yield shell.frame.GetMenuBar()
 
 
 @pytest.fixture(params=_APPS)
@@ -318,7 +333,7 @@ _OUT_OF_LETTERS = {"radio": _STATION_MENU_OUT_OF_LETTERS}
 #: the one-key-at-a-time path (Alt, the menu's letter, the item's letter) stops
 #: one key short. Quill Radio's Station menu is longer than the alphabet and is
 #: not held to this.
-_UNIQUE_LETTER_APPS = ("beacon", "social")
+_UNIQUE_LETTER_APPS = ("beacon", "social", "quillville")
 
 
 @pytest.mark.parametrize("app", _UNIQUE_LETTER_APPS)
@@ -354,6 +369,7 @@ _GUIDES = {
         _ROOT / "standalone" / "social" / "docs" / "USER_GUIDE.md",
         _ROOT / "standalone" / "social" / "docs" / "KEYMAP_SPEC.md",
     ),
+    "quillville": (_ROOT / "standalone" / "quillville" / "docs" / "userguide.md",),
 }
 _DOC_ALT_PATH = re.compile(r"\bAlt\+([A-Z]),? then ([A-Z0-9])\b")
 

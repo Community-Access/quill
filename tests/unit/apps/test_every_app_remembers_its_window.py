@@ -35,6 +35,7 @@ _MAIN_WINDOW: dict[str, str] = {
     "player": "quill/apps/player.py",
     "inkwell": "quill/apps/inkwell.py",
     "transcribe": "quill/apps/transcribe.py",
+    "quillville": "quill/apps/quillville.py",
 }
 
 

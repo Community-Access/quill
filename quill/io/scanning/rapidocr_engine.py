@@ -16,6 +16,7 @@ from threading import Event, Lock
 from typing import Any
 
 from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrLine, OcrResult
+from quill.io.scanning.layout_text import in_reading_order, merge_rows, reflow
 from quill.io.scanning.models import PPOCRV5_ONNX_ID, RAPIDOCR_V6_ID
 
 _LOAD_LOCK = Lock()
@@ -154,7 +155,9 @@ def result_from_rapidocr(output: Any, *, model_id: str, engine_name: str) -> Ocr
                 bounds = None
         score = float(confidence[index]) if index < len(confidence) else -1.0
         lines.append(OcrLine(text, score * 100.0, bounds))
-    text = "\n".join(line.text for line in lines)
+    # Boxes back into the page's rows, and rows into paragraphs (layout_text).
+    lines = in_reading_order(merge_rows(lines, OcrLine))
+    text = reflow(lines)
     return OcrResult(
         text=(text + "\n") if text else "",
         engine=engine_name,

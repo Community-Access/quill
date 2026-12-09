@@ -88,7 +88,9 @@ def test_rapidocr_output_keeps_confidence_and_bounding_boxes() -> None:
         ),
     )
     result = result_from_rapidocr(output, model_id=RAPIDOCR_V6_ID, engine_name="RapidOCR test")
-    assert result.text == "A clear line\nA shaky line\n"
+    # Two rows that both run to the edge read as one paragraph (layout_text).
+    assert result.text == "A clear line A shaky line\n"
+    assert [line.text for line in result.lines] == ["A clear line", "A shaky line"]
     assert result.lines[0].bounds == (4, 5, 40, 20)
     assert result.lines[1].confidence == 44.0
     assert result.lines[1].is_low_confidence

@@ -29,6 +29,9 @@ REQUIRED = {
     "quill/assets/sound_packs/ink/scan_camera_shutter.wav": "the camera shutter sound",
     "quill/assets/sound_packs/ink/scan_camera_locked.wav": "the camera's lined-up chime",
     "_sounddevice_data/portaudio-binaries/libportaudio64bit.dll": "the camera's guiding tone",
+    # Check AI Description describes this picture; without it the command said
+    # "its sample picture is missing from this copy" (final testing, 2026-12-09).
+    "quill/data/ai_check/shapes.png": "Check AI Description's sample picture",
 }
 
 

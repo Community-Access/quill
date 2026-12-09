@@ -60,6 +60,9 @@ APP_MENU_FILES = (
     "transcribe_menus.py",
     # Its AI menu, appended to that bar (codex.md Phase 3, 2026-11-01).
     "transcribe_ai.py",
+    # QuillVille's bar (2026-12-09). Every label comes from _menu_label, so the
+    # real bar is walked in test_menu_accelerators.py instead.
+    "quillville_menus.py",
     "weather.py",
     # Quill Weather's Places menu, built by its home screen (2026-12-01). Its
     # labels come from a table and its place rows are f-strings, so the walk in

@@ -50,6 +50,7 @@ SHARED_RUNTIME_INSTALLERS = {
     "standalone/converter/installer/quill-converter.iss",
     "standalone/inkwell/installer/quill-inkwell.iss",
     "standalone/transcribe/installer/quill-transcribe.iss",
+    "standalone/quillville/installer/quill-quillville.iss",
     "standalone/quillgithub/installer/quill-github.iss",
     "standalone/quilllite/installer/quilllite.iss",
     "standalone/quillpress/installer/quill-press.iss",

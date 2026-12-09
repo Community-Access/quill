@@ -119,7 +119,10 @@ class BookCommands:
             self.say(f"{name} scanner unavailable. Refresh or explicitly save a new preset.")
             return
         if name != "Archive" and ocr != asdict(self.ocr):
-            self.say(f"OCR settings differ from {name}. Restore them or save the preset again.")
+            self.say(
+                f"Reading models and settings differ from {name}. "
+                "Restore them or save the preset again."
+            )
             return
         self.scanners.SetSelection(index)
         self.scan(name != "Archive", book=name == "Book")

@@ -3,9 +3,10 @@
 A menu accelerator belongs to the whole window. Once Ctrl+C or Del is written
 on a menu row, the key goes to that row and never reaches the focused control.
 So every command here acts on the text control that has the focus, which in
-this window is the recognized-text editor, and does nothing when the focus is
-in the page list, the scanner choice or a status cell: those keys did nothing
-there before this menu existed, and they still do nothing.
+this window is the recognized-text editor. Three keys also answer outside a
+text box: Ctrl+V pastes a picture as a page, Del removes the page selected in
+the page list, and Ctrl+Z undoes the last page arrangement (a removal, a move,
+an insertion, a crop), which is what Scan says it will do after each one.
 
 The rows show their real state while a menu is open and are enabled while it
 is closed. A row disabled from a state worked out before the last selection
@@ -110,7 +111,7 @@ ACTIONS = {
 class EditCommands:
     def edit_commands(self):
         return [
-            ("edit_undo", "&Undo\tCtrl+Z", lambda: self.edit_text("edit_undo")),
+            ("edit_undo", "&Undo\tCtrl+Z", self.undo),
             ("edit_redo", "&Redo\tCtrl+Y", lambda: self.edit_text("edit_redo")),
             None,
             ("edit_cut", "Cu&t\tCtrl+X", lambda: self.edit_text("edit_cut")),
@@ -130,6 +131,8 @@ class EditCommands:
         states = text_states(control)
         if control is None and self.page_list_has_focus():
             states["edit_delete"] = getattr(self, "current", None) is not None
+        if not states["edit_undo"] and self.page_undo_reachable(control):
+            states["edit_undo"] = True
         if control is None and not states["edit_paste"]:
             has_picture = getattr(self, "clipboard_has_picture", None)
             states["edit_paste"] = bool(callable(has_picture) and has_picture())
@@ -159,6 +162,39 @@ class EditCommands:
             remove_page = getattr(self, "remove_page", None)
             if callable(remove_page):
                 remove_page()
+
+    def undo(self):
+        """Ctrl+Z: undo typing in the text box; otherwise the last page arrangement.
+
+        After Del removes a page Scan says Ctrl+Z brings it back, and the focus
+        is in the page list, where there is no text to undo. Page > Arrange >
+        Undo last arrangement has no key of its own (Ctrl+Z is this row's), so
+        Ctrl+Z reaches it here: from the page list, or from nowhere in
+        particular -- never from a text box someone can type in. Choosing a page
+        clears the box's own undo, so "nothing to undo there" is the normal state
+        after arrowing to a page, and falling through to the arrangement history
+        took out a page inserted long before, unasked and unannounced (code
+        review, 2026-12-09).
+        """
+        control = focused_text()
+        if self.edit_text("edit_undo"):
+            return
+        if self.page_undo_reachable(control):
+            self.undo_page_move()
+            return
+        say = getattr(self, "say", None)
+        if callable(say):
+            say("There is nothing to undo.")
+
+    def page_undo_reachable(self, control):
+        """Whether Ctrl+Z, with *control* focused, would undo a page arrangement."""
+        if not getattr(self, "move_history", ()) or getattr(self, "busy", False):
+            return False
+        if not callable(getattr(self, "undo_page_move", None)):
+            return False
+        if control is None:
+            return True
+        return control is getattr(self, "editor", None) and not control.IsEditable()
 
     def page_list_has_focus(self):
         page_list = getattr(self, "page_list", None)

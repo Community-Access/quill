@@ -1,7 +1,9 @@
 """After a scan: a suggested name and folder, and Open in QUILL (qs.md Part 5, items 9, 10).
 
 The name comes from the first page's summary ("2026-12-07 Consumers Energy
-bill"); the folder is the one last used for that kind of document, kept in
+bill"), or, for File > Save page text and the page's image, from that page's
+own summary and number ("2026-12-07 Consumers Energy bill page 7"); the
+folder is the one last used for that kind of document, kept in
 ``folders.json`` beside Scan's other settings. Both are only suggestions: the
 Save dialog still opens and anything can be changed there.
 
@@ -18,8 +20,11 @@ import os
 from datetime import date
 from pathlib import Path
 
-from quill.core.atomic_io import atomic_output
+import wx
+
+from quill.core.atomic_io import atomic_copy, atomic_output
 from quill.io.scanning.summary import Summary, suggested_name, summarize
+from quill.ui.dialog_contract import show_modal_dialog
 
 _log = logging.getLogger(__name__)
 
@@ -95,6 +100,54 @@ class ScanAfterwards:
             "defaultFile": self.suggested_file(extension),
             "defaultDir": self.suggested_folder(),
         }
+
+    def page_file(self, page, number, extension):
+        """The suggested name for one page's text or image, from that page itself."""
+        summary = summarize(page.corrected) if page.corrected.strip() else Summary()
+        name = suggested_name(summary, date.today(), fallback=f"Scanned page {number}")
+        if summary and len(self.pages) > 1:
+            name += f" page {number}"
+        return name + extension
+
+    # -- one page: File > Save page text, File > Export > Save original page image
+
+    def save(self, image):
+        """Save the selected page's text (Ctrl+S) or its original image.
+
+        Only the selected page: the name suggested, the dialog's title and the
+        sentence afterwards all say which page, so nobody takes Ctrl+S for the
+        whole document (File > Save all text is that).
+        """
+        page = self.current
+        if page is None:
+            return None
+        number = self.pages.index(page) + 1
+        what = "image" if image else "text"
+        title = f"Save page {number} {what}"
+        extension = ".png" if image else ".txt"
+        with wx.FileDialog(
+            self,
+            title,
+            wildcard="PNG image (*.png)|*.png" if image else "Plain text (*.txt)|*.txt",
+            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+            defaultFile=self.page_file(page, number, extension),
+            defaultDir=self.suggested_folder(),
+        ) as dialog:
+            if show_modal_dialog(dialog, title) != wx.ID_OK:
+                return None
+            target = Path(dialog.GetPath())
+            self.remember_folder(target)
+        try:
+            if image:
+                atomic_copy(page.image, target)
+            else:
+                with atomic_output(target) as temp:
+                    temp.write_text(page.corrected, encoding="utf-8")
+        except OSError:
+            self.say("Save failed. Check the destination and available space.")
+            return None
+        self.say(f"Page {number} {what} saved.")
+        return target
 
     # -- Open in QUILL --------------------------------------------------------
 

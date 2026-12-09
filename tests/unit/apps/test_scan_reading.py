@@ -89,8 +89,30 @@ def test_read_this_page_again_uses_only_the_chosen_model(tmp_path, ready):
     window = Window(tmp_path, table)
     window.recognize_page(window.current, retry=True)
     assert window.asked == [RAPIDOCR_V6_ID]
-    assert window.current.candidate == "Dcar"
-    assert window.said[-1] == "Page 1 read again. Choose Read, Use the second reading."
+    # Not edited: nothing of the person's to lose, so the new reading is applied.
+    assert window.current.candidate is None
+    assert window.current.corrected == window.editor.value == "Dcar"
+    assert window.said[-1] == "Page 1 read again. The new reading is now its text."
+
+
+def test_read_again_after_a_failed_first_reading_applies_it(tmp_path, ready):
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("Dear", 92)})
+    window.current.problem = "Reading failed."
+    window.recognize_page(window.current, retry=True)
+    assert window.current.corrected == "Dear" and window.current.problem == ""
+    assert window.current.candidate is None
+
+
+def test_read_again_keeps_edited_text_and_offers_the_new_reading(tmp_path, ready):
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("Dcar", 40)})
+    page = window.current
+    page.recognize("Dear")
+    page.corrected, page.edited = "Dear Sam", True
+    window.recognize_page(page, retry=True)
+    assert page.corrected == "Dear Sam" and page.candidate == "Dcar"
+    assert window.said[-1] == (
+        "Page 1 read again. Your edits are kept; to compare, choose Read, Use the second reading."
+    )
 
 
 def test_with_the_toggle_off_one_model_reads(tmp_path, ready):

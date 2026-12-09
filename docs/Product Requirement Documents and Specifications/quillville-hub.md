@@ -1,0 +1,229 @@
+---
+title: "QuillVille: the front door to every QUILL app"
+subtitle: "Product requirements and design, version 1.0"
+date: 2026-12-09
+---
+
+# QuillVille: the front door to every QUILL app
+
+## 1. What it is
+
+QuillVille is the family's own app: one window that knows every QUILL app,
+whether it is on this computer, whether it is running, whether a newer version
+is out, and what changed. From it a person can find an app by saying what they
+want to do, install it, open it, update it, repair it or remove it, read what
+is new, and back up the settings of the whole family at once.
+
+It takes the family's name because it *is* the family: every app is a place
+in town, and this is the town. Nothing else in the family is called QuillVille
+on its own -- the QuillVille Runtime is an engine, not an app, and the old
+QuillVille menu in each app was removed on 2026-12-01 (section 9). It is not
+called a Hub because the family already has two: the AI Hub and the Quillin Hub.
+
+## 2. The promise
+
+1. **A new app appears without a new QuillVille.** The list of apps is data,
+   published and signed, not code. When the family gains an app, its row is
+   added to the published catalogue and every copy of QuillVille shows it the
+   next time it checks -- with its name, what it does, and a working Install.
+2. **Nothing it shows is a guess.** "Installed", "Running" and "Update
+   available" are read from the computer and from the release, never assumed.
+   When QuillVille cannot tell, it says it cannot tell.
+3. **It is safe to trust.** A catalogue that is not signed by the family's key
+   is ignored. QuillVille runs only release assets from the family's own
+   repository, checked against their published digest, and only launchers it
+   found inside the folder the app's own installer registered.
+4. **It works offline.** The catalogue it last verified, and failing that the
+   one built into it, is always there. Offline, it still opens every installed
+   app and says plainly that it could not check for updates.
+5. **It is quiet.** It speaks outcomes the screen reader cannot know -- an
+   install finished, two updates are ready -- and nothing the screen reader
+   already says (GATE-13).
+
+## 3. Identity
+
+| Item | Value |
+|---|---|
+| Display name | QuillVille |
+| App key / tag key | `quillville` |
+| Module | `quill.apps.quillville` (mixins `quill/apps/quillville_*.py`) |
+| Core package | `quill/core/quillville/` (no `wx`, strict-typed) |
+| Launcher | `QuillVille.exe`, AppUserModelID `CommunityAccess.QuillVille` |
+| Release assets | `Quill-QuillVille-Setup-<ver>.exe`, `Quill-QuillVille-Portable-<ver>.zip` |
+| Tag | `quill-quillville-v<ver>` (the family rule in `quill/core/release_tags.py`) |
+| Single-instance slot | `quillville` |
+| Packaging shell | `standalone/quillville/` (no feature code) |
+| First version | 1.0.0 |
+
+## 4. The catalogue
+
+### 4.1 Where it lives
+
+`https://community-access.github.io/quill/updates/quillville-catalog-v1.json`,
+built by `scripts/build_quillville_catalog.py` from the release catalogue
+(`quill/core/release_catalog.py`) and the authored app descriptions in
+`quill/core/quillville/app_descriptions.json`, and published with the site.
+It carries an Ed25519 signature made with the same key as the update feed
+(`quill/core/feed-pub.key`).
+
+### 4.2 Shape
+
+```json
+{
+  "schema": 1,
+  "generated_at": "2026-12-09T00:00:00Z",
+  "min_quillville": "1.0.0",
+  "apps": [
+    {
+      "key": "radio",
+      "name": "Quill Radio",
+      "summary": "Listen to radio stations, podcasts and NOAA weather radio.",
+      "description": "Longer paragraph ...",
+      "tasks": ["listen to the radio", "record a station", "..."],
+      "category": "Listen",
+      "order": 20,
+      "released": true,
+      "asset_prefix": "Quill-Radio",
+      "tag_key": "radio",
+      "launcher_exe": "QuillRadio.exe",
+      "launcher_aliases": ["Quill Radio.exe"],
+      "portable_dir": "QuillRadio",
+      "uninstall_display_name": "Quill Radio",
+      "ipc_slot": "radio",
+      "user_guide_url": "https://community-access.github.io/quill/docs/radio-userguide.html",
+      "min_quillville": "1.0.0"
+    }
+  ],
+  "news": [
+    {"id": "2026-12-08-quillmas", "date": "2026-12-08", "title": "...",
+     "summary": "...", "url": "https://..."}
+  ],
+  "signature_ed25519": "<base64 over the canonical JSON without this field>"
+}
+```
+
+### 4.3 How a copy of QuillVille decides what to show
+
+1. Fetch the published catalogue (an explicit Refresh, or the background check).
+2. Verify its signature. A missing or bad signature, a `schema` it does not
+   know, or malformed JSON: reject it, keep what it had, and say "The app list
+   could not be checked" in the status bar.
+3. Merge: the verified remote catalogue wins field by field over the built-in
+   one (generated from the same sources at build time, so a fresh install
+   works with no network). An app only the remote knows is shown, marked
+   **New** until it has been seen once.
+4. An app whose `min_quillville` is newer than this QuillVille is listed, but
+   its actions say "Update QuillVille to install this app" -- never a broken
+   button.
+5. Unreleased apps (`released: false`) are shown only in a development build.
+6. Cache the verified catalogue in the data folder.
+
+### 4.4 What a catalogue can never do
+
+Field values are validated before use. `launcher_exe` and its aliases must be a
+bare file name ending `.exe` with no separator; `asset_prefix` is letters,
+digits and hyphens; every URL is `https://`. A catalogue cannot name a program
+to run, only a file name QuillVille then looks for inside the app's own
+registered install folder or portable folder.
+
+## 5. What is on this computer
+
+For each app QuillVille resolves, in order:
+
+* **Installed copy.** The Windows Uninstall key whose `DisplayName` matches
+  `uninstall_display_name` (HKCU then HKLM, 64- and 32-bit views): its
+  `InstallLocation`, `DisplayVersion` and `UninstallString`. Then the shared
+  runtime's registrations (`runtime_refs`), then a portable sibling folder next
+  to QuillVille's own.
+* **Launcher.** `launcher_exe` (or an alias) inside that folder, and it must
+  exist. From source, `python -m <module>`.
+* **Running.** Whether the app's single-instance slot is held by a live
+  process -- probed without claiming it.
+* **Available version.** The newest release in the one shared repository with
+  an asset for this app and this edition (installer or portable), from a
+  single releases listing shared by every row.
+
+Each row resolves to one state: *Not installed*, *Installed*, *Update
+available*, *Running*, *Working* (an install or update in progress), or
+*Needs a newer QuillVille*.
+
+## 6. Actions
+
+| Action | What happens |
+|---|---|
+| Open | Starts the app's launcher; a running app comes to the front (its own single-instance handling). |
+| Install | Resolves the asset (installer for an installed QuillVille, portable zip for a portable one), downloads it with progress over the verified path the self-updater uses, checks its digest, then runs the installer or extracts the zip beside QuillVille. |
+| Update | The same, for a newer version. If the app is running, QuillVille asks first: "Quill Radio is open. Close it and update?" |
+| Update All | Every row with an update, one after another, with one summary at the end: "Updated 3 apps. Quill Cast could not be updated: ...". |
+| Repair | Reinstalls the version that is installed. |
+| Uninstall | Confirms, then runs the registered uninstaller -- only an `unins*.exe` inside the registered install folder. A portable app is removed by deleting its folder after a second confirmation that names it. |
+| What's New | The selected app's release notes for every version newer than the one installed. |
+| User Guide | Opens the app's guide in the browser. |
+| Start with Windows | QuillVille itself only (Options > Start QuillVille with Windows). Each app's own startup helper registers the process that calls it, so QuillVille cannot register another app's launcher; each app keeps its own setting. |
+
+Every long action runs on the task manager, reports progress in the status bar
+and the row, and ends with one spoken sentence.
+
+## 7. Find the right app
+
+A search field at the top of the window: "What do you want to do?". Typing
+"record a podcast" or "read a scanned letter" ranks apps by their `tasks`
+phrases and summaries (offline, no AI, no network) and selects the best match,
+whose row says why: "Quill Studio: record and edit audio". It also filters the
+list by name, so it doubles as an ordinary search.
+
+## 8. The window
+
+* **Menu bar:** File, View, Apps, Tools, Options, Help. Every command has a
+  key (rule 8), from `APP_KEYMAPS["quillville"]`.
+* **Main area:** a notebook with three pages.
+  * **Apps** -- the search field, the app list (columns: Name, Status,
+    Installed, Available) and, below it, the selected app's description, with
+    buttons for the primary action (Open, Install or Update, whichever the
+    state calls for) and User Guide. Enter opens, Delete uninstalls (after
+    confirmation), Applications key / Shift+F10 gives every action.
+  * **What's New** -- recent releases across the family, newest first.
+  * **News** -- the family's announcements from the catalogue.
+* **Status bar:** how many apps are installed; how many updates are ready; when
+  the list was last checked.
+* **Tray:** QuillVille can run in the notification area to check for updates
+  in the background (default every 12 hours, only when Options > Check for
+  Updates Automatically is on, which it is by default). When updates are
+  found the tray says so once; with Options > Install Updates Automatically
+  (off by default) it installs them for apps that are not running.
+* **F1:** every window answers with its authored purpose and the focused
+  control's help (GATE-QUILLVILLE-HELP).
+
+## 9. The rest of the family
+
+* There is no "Open QuillVille" row in the other apps. The family's QuillVille
+  menu was removed on 2026-12-01 (#3956) and
+  `tests/unit/apps/test_no_quillville_launcher.py` keeps it removed; this spec
+  does not bring it back.
+* QuillVille manages its own updates like every app (Help > Check for
+  Updates), and does not list itself among the apps.
+* Release Channel is in the Help menu, through the family's shared helper.
+
+## 10. Family tools
+
+* **Back Up Family Settings** writes one zip of the settings of every app in
+  the data folder (not caches, logs or recordings); **Restore Family Settings**
+  reads it back after confirming which apps it will touch and with every app
+  closed. Secrets protected by Windows (DPAPI) are left out and the backup says
+  so, because they cannot be read on another computer.
+* **Check the Family** reports, per installed app, whether its launcher is
+  present, its version, and whether it is registered with the shared runtime --
+  as a readable report that can be copied for support.
+* **Open the Data Folder.**
+
+## 11. Network
+
+Three outbound calls, each an entry in the network egress audit: the catalogue
+fetch (GitHub Pages), the releases listing (GitHub API, shared with the
+updater) and the asset download (the updater's existing path). The background
+check makes the first two only when the setting is on. QuillVille listens on
+nothing.
+
+## 12. Out of scope for 1.0
+
+Installing apps on macOS; third-party apps in the catalogue; delta updates.

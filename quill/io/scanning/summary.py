@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from quill.io.scanning.attempts import ScanRecognition, ScanRecognitionLine
+from quill.io.scanning.layout_text import reflow
 
 _MONTH = (
     r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
@@ -179,25 +180,26 @@ def reading_order(lines: Sequence[ScanRecognitionLine]) -> str | None:
     sides = [side(line) for line in boxed]
     if sides.count("left") < 3 or sides.count("right") < 3:
         return None
-    blocks: list[list[str]] = []
+    blocks: list[str] = []
     left: list[ScanRecognitionLine] = []
     right: list[ScanRecognitionLine] = []
 
     def flush() -> None:
-        ordered = sorted(left, key=_top) + sorted(right, key=_top)
-        if ordered:
-            blocks.append([line.text for line in ordered])
+        # Each column reads as its own paragraphs (layout_text.reflow).
+        for column in (sorted(left, key=_top), sorted(right, key=_top)):
+            if column:
+                blocks.append(reflow(column))
         left.clear()
         right.clear()
 
     for line, where in sorted(zip(boxed, sides, strict=True), key=lambda pair: _top(pair[0])):
         if where == "both":
             flush()
-            blocks.append([line.text])
+            blocks.append(line.text)
         else:
             (left if where == "left" else right).append(line)
     flush()
-    return "\n".join(text for block in blocks for text in block)
+    return "\n".join(block for block in blocks if block)
 
 
 def _empty_band(lines: Sequence[ScanRecognitionLine], page_left: int, width: int) -> float | None:

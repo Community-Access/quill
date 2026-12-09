@@ -114,9 +114,36 @@ class ScanReading:
                 return
             kept = done.outcome.kept
             if retry:
+                # The same column order as a first reading, whichever way it is used.
+                ordered = reading_order(kept.lines)
+                if ordered is not None and ordered != kept.text:
+                    kept = replace(kept, text=ordered)
+            if retry and record.edited and record.corrected.strip():
+                # Your own edits are never replaced unasked: the new reading
+                # waits beside them, to compare and take or leave.
                 record.attempted = True
                 record.candidate = kept.text
-                self.finish(f"Page {number} read again. Choose Read, Use the second reading.")
+                self.finish(
+                    f"Page {number} read again. Your edits are kept; to compare, "
+                    "choose Read, Use the second reading."
+                )
+                return
+            if retry:
+                # Nothing of the person's to lose: the new reading is the page's text.
+                record.edited = False
+                record.candidate = None
+                record.recognize(kept.text)
+                record.reading = kept
+                # The old reading's notes and summary described the old text.
+                record.notes = ()
+                record.summary = ""
+                if self.current is record:
+                    self.editor.ChangeValue(record.corrected)
+                self.finish(
+                    f"Page {number} read again. The new reading is now its text."
+                    if kept.text
+                    else f"Page {number} read again. No text recognized."
+                )
                 return
             heard, notes = [], []
             if done.upright is not None:

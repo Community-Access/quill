@@ -1,4 +1,4 @@
-"""Scan Batch Inbox commands. Only one page is sent to the worker at a time."""
+"""Scan's Batch menu: add pictures, read waiting pages, review them. One page at a time."""
 
 from collections import deque
 from pathlib import Path
@@ -56,10 +56,10 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         return [
             *self.assembly_commands(),
             ("online_ocr", "Try online OCR...", self.try_online_ocr),
-            ("import_images", "Add pictures or PDFs...", self.import_images),
-            ("ocr_chosen", "Recognize selected inbox pages...", lambda: self.batch_ocr(True)),
-            ("ocr_all", "Recognize all waiting or failed pages", lambda: self.batch_ocr(False)),
-            ("inbox_review", "Batch Inbox page review...", self.inbox_review),
+            ("import_images", "Add pictures or PDFs from this computer...", self.import_images),
+            ("ocr_chosen", "Read selected pages...", lambda: self.batch_ocr(True)),
+            ("ocr_all", "Read all waiting pages", lambda: self.batch_ocr(False)),
+            ("inbox_review", "Review batch pages...", self.inbox_review),
         ]
 
     def inbox_states(self):
@@ -81,13 +81,13 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             return
         with wx.SingleChoiceDialog(
             self,
-            "Select a page to read or correct. "
-            "Use Check this page for image evidence. OCR cannot establish orientation or clipping.",
-            "Batch Inbox review",
+            "Select a page to read or correct. Page, Check this page looks at its picture; "
+            "reading alone cannot tell whether a page is turned or cut off.",
+            "Review batch pages",
             rows,
         ) as dialog:
             dialog.SetSelection(max(0, self.page_list.GetSelection()))
-            if show_modal_dialog(dialog, "Batch Inbox review") == wx.ID_OK:
+            if show_modal_dialog(dialog, "Review batch pages") == wx.ID_OK:
                 self.select_page(dialog.GetSelection())
                 self.editor.SetFocus()
 
@@ -211,10 +211,10 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             with wx.MultiChoiceDialog(
                 self,
                 "Select waiting or failed pages. Completed pages are skipped.",
-                "Recognize selected inbox pages",
+                "Read selected pages",
                 self.inbox_rows(),
             ) as dialog:
-                if show_modal_dialog(dialog, "Recognize selected inbox pages") != wx.ID_OK:
+                if show_modal_dialog(dialog, "Read selected pages") != wx.ID_OK:
                     return
                 selected = [self.pages[i] for i in dialog.GetSelections()]
         # In the background only pages never tried: a failed page waits for
@@ -244,7 +244,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     return
                 self.finish(
                     f"Batch ended. {done} recognized, {failed} failed, {len(queue)} waiting. "
-                    "Open Batch Inbox page review for details."
+                    "Choose Batch, Review batch pages for details."
                 )
                 return
             page = queue[0]

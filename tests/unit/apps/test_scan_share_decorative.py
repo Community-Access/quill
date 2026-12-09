@@ -83,7 +83,7 @@ def test_decorative_page_safe_copy_embeds_nothing(scan, tmp_path, monkeypatch):
     scan.share_page()
 
     assert scan.said[-1] == "Safe copy saved."
-    assert seen["boxes"] == ["", ""] and seen["editable"] == [False, False]
+    assert seen["boxes"] == []  # a decorative page shows no words to embed
     assert seen["embed"] is False and seen["note"]
     page = scan.current
     assert (page.alt_short, page.alt_extended, page.alt_version) == (

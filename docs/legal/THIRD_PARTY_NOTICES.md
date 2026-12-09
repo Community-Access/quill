@@ -19,6 +19,7 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 - Quill Inkwell
 - Quill Converter
 - QUILL Transcribe
+- QuillVille
 - QuillBeacon
 - QUILL Social
 - Quill Media Player

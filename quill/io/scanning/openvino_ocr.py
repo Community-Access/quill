@@ -16,6 +16,7 @@ from threading import Event
 from typing import Any
 
 from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrLine, OcrResult
+from quill.io.scanning.layout_text import in_reading_order, merge_rows, reflow
 from quill.io.scanning.models import OPENVINO_ID
 
 __all__ = [
@@ -209,7 +210,9 @@ def recognize_ppocrv5_openvino(
         raise OcrFailedError(f"OpenVINO could not read the page on {_device()}: {exc}") from exc
     if cancel.is_set():
         raise OcrCancelledError("OCR recognition stopped.")
-    joined = "\n".join(line.text for line in lines)
+    # Boxes back into the page's rows, and rows into paragraphs (layout_text).
+    lines = in_reading_order(merge_rows(lines, OcrLine))
+    joined = reflow(lines)
     return OcrResult(
         text=(joined + "\n") if joined else "",
         engine=f"PP-OCRv5 OpenVINO ({device})",

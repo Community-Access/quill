@@ -100,9 +100,17 @@ def copy_picture_with_description(
     chosen = key or choose_format(parent, show)
     if chosen is None:
         return False
+    read_text = "\n\n".join(p.strip() for p in paragraphs if p.strip())
     try:
         if chosen in (FILE, EVERYTHING) and file is None:
-            file = stage_picture(picture, name, staging_folder())
+            # The words go inside the file, as every other way of copying it does.
+            file = stage_picture(
+                picture,
+                name,
+                staging_folder(),
+                words=description.strip() or read_text,
+                purpose=purpose,
+            )
         payload = build_payload(
             chosen, picture, description, purpose=purpose, file=file, paragraphs=paragraphs
         )
@@ -115,5 +123,5 @@ def copy_picture_with_description(
     if not _write(payload, parent):
         announce("The clipboard is busy or unavailable. Try again in a moment.")
         return False
-    announce(copied_sentence(chosen, description, purpose))
+    announce(copied_sentence(chosen, description, purpose, read_text=read_text))
     return True

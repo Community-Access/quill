@@ -8,8 +8,8 @@ request through the shared reviewed-picture route. Scan adds no transport.
 
 A sensitive card side is refused before a picture is prepared, and again by the
 host just before anything could be sent. Safe Mode and AI turned off send
-nothing. The answer is read in the dialog; the page, its OCR and its text are
-never changed.
+nothing. The answer is read in the dialog, and Copy Answer puts it on the clipboard;
+the page, its OCR and its text are never changed.
 """
 
 import os
@@ -19,6 +19,7 @@ import threading
 import wx
 
 from quill.apps.scan_alt_text import ScanAltHost
+from quill.apps.scan_context import copy_text
 from quill.apps.scan_revise import page_is_sensitive
 from quill.core.ai.app_requests import SCAN_QUESTION_CHARS, scan_page_question
 from quill.core.ai.reviewed_page_inspection import eligible_picture_route
@@ -93,12 +94,21 @@ class PageQuestionDialog(wx.Dialog):
         )
         set_accessible_name(self.answer, "Answer")
         self.answer.SetHelpText(
-            "The provider's answer about this page. Ctrl+A then Ctrl+C copies it. "
-            "It is not saved with the page."
+            "The provider's answer about this page. Copy Answer puts it on the "
+            "clipboard. It is not saved with the page."
         )
         layout.Add(self.answer, 1, wx.EXPAND | wx.ALL, 4)
+        # The answer lives only in this dialog: a page has no notes of its own to
+        # keep it in, so the way to keep it is one press, not Ctrl+A and Ctrl+C.
+        self.copy = wx.Button(self, label="&Copy Answer")
+        self.copy.SetHelpText("Put the answer on the clipboard, to paste wherever you like.")
+        self.copy.Bind(wx.EVT_BUTTON, self.copy_answer)
+        layout.Add(self.copy, 0, wx.ALL, 4)
         close = wx.Button(self, wx.ID_CANCEL, "Close")
-        close.SetHelpText("Close. The answer is discarded and the page stays as it was.")
+        close.SetHelpText(
+            "Close. The page stays as it was. The answer is not kept, so copy it first "
+            "if you want it."
+        )
         bind_close_button(self, close, modeless=False)
         layout.Add(close, 0, wx.ALL, 4)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
@@ -123,10 +133,14 @@ class PageQuestionDialog(wx.Dialog):
         )
         if approval is None:
             return
-        # Move focus before Ask is disabled, or Windows picks where it goes.
-        self.answer.SetFocus()
-        for control in (self.question, self.ask):
-            control.Disable()
+        # Focus waits on the question, not on the empty answer: when the answer
+        # arrives, moving focus to it is a real focus change, and that is what
+        # makes the screen reader read it. The question is made read-only rather
+        # than disabled, and focus is put there before Ask is disabled, or
+        # Windows picks where it goes.
+        self.question.SetFocus()
+        self.question.SetEditable(False)
+        self.ask.Disable()
         self.pending = True
         self.host._announce(f"Asking about page {self.number}.")
 
@@ -134,14 +148,14 @@ class PageQuestionDialog(wx.Dialog):
             if self.closed.is_set() or not self:
                 return
             self.pending = False
-            for control in (self.question, self.ask):
-                control.Enable()
+            self.question.SetEditable(True)
+            self.ask.Enable()
             if message:
                 self.question.SetFocus()
                 self.host._announce(message)
                 return
             self.answer.ChangeValue(text)
-            self.answer.SetFocus()
+            self.show_answer()
 
         def work(**_kwargs):
             if self.closed.is_set():
@@ -154,6 +168,28 @@ class PageQuestionDialog(wx.Dialog):
             on_success=lambda _op, text: deliver(text, ""),
             on_failure=lambda _op, error: deliver("", str(error)),
         )
+
+    def show_answer(self):
+        """Move focus to the answer so it is read; say so when focus cannot move.
+
+        Focus already in the answer box (Tab while waiting), or this dialog no
+        longer in front, means no focus change and so nothing read: only then
+        does Scan speak, and only to say the answer is there.
+        """
+        already = wx.Window.FindFocus() is self.answer
+        self.answer.SetFocus()
+        self.answer.SetInsertionPoint(0)
+        if already or wx.Window.FindFocus() is not self.answer:
+            self.host._announce("Answer ready.")
+
+    def copy_answer(self, _event=None):
+        text = self.answer.GetValue().strip()
+        if not text:
+            self.host._announce("There is no answer yet. Type a question and choose Ask.")
+        elif copy_text(text):
+            self.host._announce("Answer copied.")
+        else:
+            self.host._announce("Clipboard unavailable.")
 
     def stop(self):
         self.closed.set()

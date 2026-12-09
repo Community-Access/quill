@@ -122,6 +122,24 @@ def test_a_picture_not_yet_described_still_has_an_alt_and_says_it_has_no_words()
     )
 
 
+def test_a_page_not_yet_described_takes_its_read_text_as_alt_and_says_so() -> None:
+    # QUILL Scan final testing, 2026-12-09: Word's View Alt Text was empty for a
+    # scanned page, though the sheet (and the reader) expect its read text.
+    payload = pc.build_payload(pc.HTML, _png(), "", paragraphs=["Dear Jane,\nThank you.", "Bob"])
+    # The opening only: the whole text follows the picture as paragraphs.
+    assert ' alt="Dear Jane, Thank you."' in _img_tag(payload.html or b"")
+    assert pc.copied_sentence(pc.HTML, "", read_text="Dear Jane") == (
+        "Copied the picture with the start of its read text as alt text, and the "
+        "text after it: it has no description yet."
+    )
+    described = pc.build_payload(pc.HTML, _png(), "A letter", paragraphs=["Dear Jane"])
+    assert ' alt="A letter"' in _img_tag(described.html or b"")
+    decorative = pc.build_payload(
+        pc.HTML, _png(), "", purpose="Decorative", paragraphs=["Dear Jane"]
+    )
+    assert ' alt=""' in _img_tag(decorative.html or b"")
+
+
 def test_the_picture_travels_inside_the_html_as_a_png_data_uri() -> None:
     payload = pc.build_payload(pc.HTML, _jpeg(), "A blue bar")
     tag = _img_tag(payload.html or b"")
@@ -227,3 +245,26 @@ def test_each_format_says_what_was_copied_once() -> None:
     assert pc.copied_sentence(pc.TEXT, "A cat") == "Copied the description."
     assert pc.format_by_key("nonsense") is pc.FORMATS[0]
     assert len({f.label for f in pc.FORMATS}) == len(pc.FORMATS)
+
+
+def test_a_staged_copy_carries_its_words_unless_decorative(tmp_path: Path) -> None:
+    """Every way of copying a picture as a file puts the words in it (2026-12-09)."""
+    described = pc.stage_picture(
+        _png(), "Page 1", tmp_path, words="Riverbend Water Company bill"
+    ).read_bytes()
+    assert b"Riverbend Water Company bill" in described and b"Page 1" in described
+    bare = pc.stage_picture(_png(), "Page 1", tmp_path).read_bytes()
+    assert b"Riverbend" not in bare
+    decorative = pc.stage_picture(
+        _png(), "Page 1", tmp_path, words="A border", purpose="Decorative"
+    ).read_bytes()
+    assert b"A border" not in decorative
+
+
+def test_read_text_alt_is_only_the_opening_when_the_text_follows() -> None:
+    """The whole page in alt and again after the picture read it twice (2026-12-09)."""
+    long = "Riverbend Water Company. " + "Amount due is fifty-eight dollars. " * 10
+    alt = pc.read_text_alt(long + "\n\nSecond paragraph.")
+    assert alt.startswith("Riverbend Water Company.") and len(alt) <= pc.READ_TEXT_ALT_LIMIT
+    assert "Second paragraph" not in alt
+    assert pc.read_text_alt("Words", "Decorative") == ""

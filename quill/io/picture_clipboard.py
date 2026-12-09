@@ -154,6 +154,22 @@ def alt_text(description: str, purpose: object = "") -> str:
     return " ".join(_visible(description or "").split())
 
 
+#: How much read text stands in as alt text: a phrase that names the page.
+READ_TEXT_ALT_LIMIT = 125
+
+
+def read_text_alt(read_text: str, purpose: object = "") -> str:
+    """The alt for a picture with no description: the opening of its read text.
+
+    Whole sentences up to :data:`READ_TEXT_ALT_LIMIT` characters, never cut
+    mid-word, because the full text follows the picture anyway.
+    """
+    from quill.io.picture_xmp import shorten_at_sentences
+
+    first = alt_text(read_text.strip().split("\n\n", 1)[0], purpose)
+    return shorten_at_sentences(first, READ_TEXT_ALT_LIMIT) if first else ""
+
+
 def _description_text(description: str, purpose: object) -> str:
     """The description as plain text: paragraphs kept, invisible characters gone."""
     if is_decorative(purpose):
@@ -398,7 +414,11 @@ def build_payload(
     if key == BITMAP:
         return ClipboardPayload(dib=dib_bytes(png))
     width, height = picture_size(png)
-    alt = alt_text(description, purpose)
+    # Not described yet: the words read from it are the best alt it has, which
+    # is what a page of text is (Scan's read text, final testing 2026-12-09).
+    # Only their opening, though: the whole text follows the picture as
+    # paragraphs, and an alt holding all of it read the page twice over.
+    alt = alt_text(description, purpose) or read_text_alt(text_after, purpose)
     fragment = picture_fragment(
         data_uri(png, "image/png"),
         alt,
@@ -430,12 +450,27 @@ def safe_file_name(name: str) -> str:
     return " ".join(cleaned.split())[:80] or "picture"
 
 
-def stage_picture(data: bytes, name: str, folder: Path, *, now: float | None = None) -> Path:
+def stage_picture(
+    data: bytes,
+    name: str,
+    folder: Path,
+    *,
+    now: float | None = None,
+    words: str = "",
+    purpose: object = "",
+) -> Path:
     """Write *data* as ``<name>.png`` in a new folder under *folder*, for the File format.
 
     The clipboard holds only a file's path, so the file must outlive the copy;
     each copy gets a folder of its own (two pictures may share a name), and
     copies older than a day are tidied away here. Never the original picture.
+
+    *words* go inside the file -- title *name*, description *words* -- as
+    Save Described Picture writes them, so File Explorer's Title and Comments
+    say what the picture shows wherever it is pasted. Every way of copying a
+    picture as a file used to differ here: QUILL Scan's main window put the
+    words in, its Alternative text window did not (final testing, 2026-12-09).
+    A decorative picture gets none.
     """
     import shutil
     import time
@@ -452,19 +487,36 @@ def stage_picture(data: bytes, name: str, folder: Path, *, now: float | None = N
     home = folder / uuid.uuid4().hex[:12]
     home.mkdir()
     target = home / f"{safe_file_name(name)}.png"
-    target.write_bytes(png_bytes(data))
+    encoded = png_bytes(data)
+    if words.strip() and not is_decorative(purpose):
+        from quill.io.picture_metadata import with_words
+        from quill.io.picture_xmp import DescribedCopyError, picture_words
+
+        try:
+            encoded = with_words(encoded, picture_words(words.strip(), title=name))
+        except DescribedCopyError:
+            pass  # the picture still copies; its alt text travels in the HTML
+    target.write_bytes(encoded)
     return target
 
 
-def copied_sentence(key: str, description: str, purpose: object = "") -> str:
+def copied_sentence(
+    key: str, description: str, purpose: object = "", *, read_text: str = ""
+) -> str:
     """What is said once, after the copy: which format went on the clipboard.
 
     A picture with no *description* yet is said to have no alt text, so nobody
-    believes it arrived described."""
+    believes it arrived described -- unless it has *read_text*, which then is
+    its alt text, and the sentence says so."""
     spoken = format_by_key(key).spoken
     if key in (HTML, EVERYTHING):
         if is_decorative(purpose):
             return "Copied the picture, marked decorative, with empty alt text."
         if not alt_text(description):
+            if alt_text(read_text):
+                return (
+                    "Copied the picture with the start of its read text as alt text, and the "
+                    "text after it: it has no description yet."
+                )
             return "Copied the picture with no alt text: it has no description yet."
     return f"Copied {spoken}."

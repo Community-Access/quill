@@ -1,0 +1,254 @@
+"""QuillVille's menu bar, the app list's context menu and the tray menu.
+
+File, View, Apps, Tools, Options and Help (``quillville-hub.md`` section 8).
+Every row of the bar shows its key, rendered from ``APP_KEYMAPS["quillville"]``
+through ``_menu_label`` so a key the listener rebinds is the key the menu says
+(the family's menu rule; rule 8, every command has a key). No access letter is
+used twice within one menu.
+
+The context menu (the Applications key or Shift+F10 on the app list) has every
+action for the selected app, enabled when that app can take it, so arrowing
+through it says what is possible. The tray menu, which has no keys, gives each
+row its own letter; its commands are bound on the menu itself, because a tray
+popup routes commands through the menu it was handed (#1465).
+
+The rows are tables of ``("&Label", "command.id", handler)`` so the keyboard
+reference harvests each command's title from here (GATE-KEYREF).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+import wx
+
+__all__ = [
+    "APP_ROWS",
+    "FILTER_ROWS",
+    "build_context_menu",
+    "build_menu_bar",
+    "build_tray_menu",
+]
+
+#: The Apps menu, and the context menu: (label, command id, host method, the
+#: AppStatus flag that enables it in the context menu, "" for always).
+APP_ROWS: tuple[tuple[str, str, str, str], ...] = (
+    ("&Open", "quillville.app_launch", "cmd_open_app", "can_open"),
+    ("&Install", "quillville.app_install", "cmd_install_app", "can_install"),
+    ("&Update", "quillville.app_update", "cmd_update_app", "can_update"),
+    ("Update &All", "quillville.update_all", "cmd_update_all", ""),
+    ("&Repair", "quillville.app_repair", "cmd_repair_app", "can_repair"),
+    ("Uni&nstall...", "quillville.app_uninstall", "cmd_uninstall_app", "can_uninstall"),
+    ("&What's New for This App...", "quillville.app_whats_new", "cmd_app_whats_new", ""),
+    ("User &Guide for This App", "quillville.app_user_guide", "cmd_app_user_guide", ""),
+)
+
+#: View > the four lists: (label, command id, filter).
+FILTER_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("&All Apps", "quillville.view_all", "all"),
+    ("&Installed", "quillville.view_installed", "installed"),
+    ("&Updates Available", "quillville.view_updates", "updates"),
+    ("&Not Installed", "quillville.view_not_installed", "not_installed"),
+)
+
+_PAGE_ROWS: tuple[tuple[str, str, int], ...] = (
+    ("Apps &Page", "quillville.page_apps", 0),
+    ("&What's New Page", "quillville.page_whats_new", 1),
+    ("N&ews Page", "quillville.page_news", 2),
+)
+
+#: The rows written out one by one below, named here so the keyboard reference
+#: can harvest their titles (``("&Label", "command.id")``).
+_ROW_LABELS: tuple[tuple[str, str], ...] = (
+    ("Minimize to &Tray", "quillville.to_tray"),
+    ("E&xit", "quillville.exit"),
+    ("&Refresh", "quillville.refresh"),
+    ("Check for Updates &Automatically", "quillville.check_automatically"),
+    ("&Install Updates Automatically", "quillville.install_automatically"),
+    ("Start QuillVille with &Windows", "quillville.start_with_windows"),
+    ("QuillVille User &Guide", "quillville.user_guide"),
+    ("&What's New in QuillVille", "quillville.changelog"),
+    ("Check for &Updates...", "quillville.check_updates"),
+    ("&About QuillVille", "quillville.about"),
+)
+_LABEL: dict[str, str] = {command_id: label for label, command_id in _ROW_LABELS}
+
+_TOOLS_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("&Find the Right App", "quillville.find_app", "cmd_find_app"),
+    ("&Back Up Family Settings...", "quillville.backup", "cmd_backup"),
+    ("&Restore Family Settings...", "quillville.restore", "cmd_restore"),
+    ("&Check the Family...", "quillville.check_family", "cmd_check_family"),
+    ("Open the &Data Folder", "quillville.data_folder", "cmd_open_data_folder"),
+)
+
+
+def _add(host: Any, menu: Any, label: str, command_id: str, handler: Callable[[], None]) -> Any:
+    item_id = wx.NewIdRef()
+    menu.Append(item_id, host._menu_label(label, command_id))
+    host.frame.Bind(wx.EVT_MENU, lambda _e: handler(), id=item_id)
+    host._keep_menu_ids(item_id)
+    return item_id
+
+
+def _check(
+    host: Any,
+    menu: Any,
+    label: str,
+    command_id: str,
+    checked: bool,
+    handler: Callable[[bool], None],
+) -> Any:
+    item_id = wx.NewIdRef()
+    menu.AppendCheckItem(item_id, host._menu_label(label, command_id))
+    menu.Check(item_id, checked)
+    host.frame.Bind(wx.EVT_MENU, lambda e: handler(e.IsChecked()), id=item_id)
+    host._keep_menu_ids(item_id)
+    return item_id
+
+
+def _row(host: Any, menu: Any, command_id: str, handler: Callable[[], None]) -> Any:
+    return _add(host, menu, _LABEL[command_id], command_id, handler)
+
+
+def build_menu_bar(host: Any, *, title: str, version: str) -> None:
+    """File, View, Apps, Tools, Options, Help."""
+    menu_bar = wx.MenuBar()
+
+    file_menu = wx.Menu()
+    tray_id = _row(host, file_menu, "quillville.to_tray", host.cmd_to_tray)
+    file_menu.Enable(int(tray_id), bool(getattr(host, "_tray_available", False)))
+    file_menu.AppendSeparator()
+    _row(host, file_menu, "quillville.exit", host._exit_application)
+    menu_bar.Append(file_menu, "&File")
+
+    view = wx.Menu()
+    host._filter_item_ids = {}
+    for label, command_id, which in FILTER_ROWS:
+        item_id = wx.NewIdRef()
+        view.AppendRadioItem(item_id, host._menu_label(label, command_id))
+        host.frame.Bind(wx.EVT_MENU, lambda _e, w=which: host.set_filter(w), id=item_id)
+        host._keep_menu_ids(item_id)
+        host._filter_item_ids[which] = item_id
+    view.Check(int(host._filter_item_ids[host._filter]), True)
+    view.AppendSeparator()
+    _row(host, view, "quillville.refresh", host.cmd_refresh)
+    view.AppendSeparator()
+    for label, command_id, page in _PAGE_ROWS:
+        _add(host, view, label, command_id, lambda p=page: host.show_page(p))
+    menu_bar.Append(view, "&View")
+
+    apps = wx.Menu()
+    for label, command_id, method, _flag in APP_ROWS:
+        if command_id == "quillville.app_whats_new":
+            apps.AppendSeparator()
+        _add(host, apps, label, command_id, getattr(host, method))
+    menu_bar.Append(apps, "&Apps")
+
+    tools = wx.Menu()
+    for label, command_id, method in _TOOLS_ROWS:
+        if command_id == "quillville.backup":
+            tools.AppendSeparator()
+        _add(host, tools, label, command_id, getattr(host, method))
+    menu_bar.Append(tools, "&Tools")
+
+    options = wx.Menu()
+    for command_id, checked, handler in (
+        (
+            "quillville.check_automatically",
+            host._settings.check_automatically,
+            host.set_check_automatically,
+        ),
+        (
+            "quillville.install_automatically",
+            host._settings.install_automatically,
+            host.set_install_automatically,
+        ),
+    ):
+        _check(host, options, _LABEL[command_id], command_id, checked, handler)
+    options.AppendSeparator()
+    host._startup_item_id = _check(
+        host,
+        options,
+        _LABEL["quillville.start_with_windows"],
+        "quillville.start_with_windows",
+        host.launch_at_startup_enabled(),
+        host.set_launch_at_startup,
+    )
+    options.Enable(int(host._startup_item_id), host.launch_at_startup_available())
+    menu_bar.Append(options, "&Options")
+
+    help_menu = wx.Menu()
+    _row(host, help_menu, "quillville.user_guide", host.open_user_guide)
+    from quill.ui.whats_new import open_whats_new
+
+    _row(
+        host,
+        help_menu,
+        "quillville.changelog",
+        lambda: open_whats_new("quillville", title, host._announce),
+    )
+    updates_id = _row(host, help_menu, "quillville.check_updates", host.check_for_updates)
+    from quill.ui.updates.shell import append_release_channel_item
+
+    host._keep_menu_ids(append_release_channel_item(host, help_menu, "quillville", updates_id))
+    from quill.ui.menu_palette import append_palette_row
+    from quill.ui.support_menu import append_get_help_item
+
+    append_palette_row(host, help_menu)
+    # Where a result said while you were elsewhere is found again (FUX-04).
+    item_id = wx.NewIdRef()
+    help_menu.Append(item_id, host._menu_label("Activit&y...", "app.activity"))
+    host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_activity(), id=item_id)
+    host._keep_menu_ids(item_id)
+    item_id = wx.NewIdRef()
+    help_menu.Append(item_id, host._menu_label("Re&peat Last Result", "app.repeat_last_result"))
+    host.frame.Bind(wx.EVT_MENU, lambda _e: host.repeat_last_result(), id=item_id)
+    host._keep_menu_ids(item_id)
+    append_get_help_item(host, help_menu, wx, source_app=title, app_version=version)
+    _row(host, help_menu, "quillville.about", host._show_about)
+    menu_bar.Append(help_menu, "&Help")
+
+    host.frame.SetMenuBar(menu_bar)
+
+
+def build_context_menu(host: Any, row: Any) -> Any:
+    """Every action for *row*'s app, each enabled when the app can take it."""
+    menu = wx.Menu()
+    for label, command_id, method, flag in APP_ROWS:
+        if command_id == "quillville.app_whats_new":
+            menu.AppendSeparator()
+        item_id = wx.NewIdRef()
+        menu.Append(item_id, host._menu_label(label, command_id))
+        enabled = True
+        if flag and row is not None:
+            enabled = bool(getattr(row.status, flag, False))
+        elif command_id == "quillville.update_all":
+            enabled = host.updates_ready() > 0
+        elif row is None:
+            enabled = False
+        menu.Enable(item_id, enabled)
+        handler = getattr(host, method)
+        menu.Bind(wx.EVT_MENU, lambda _e, h=handler: wx.CallAfter(h), id=item_id)
+        host._keep_menu_ids(item_id)
+    return menu
+
+
+def build_tray_menu(host: Any, menu: Any) -> None:
+    """The tray's own rows, between the shell's Show and Exit."""
+
+    def add(label: str, handler: Callable[[], None], *, enabled: bool = True) -> None:
+        item_id = wx.NewIdRef()
+        menu.Append(item_id, label)
+        menu.Enable(item_id, enabled)
+        menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(handler), id=item_id)
+        host._keep_menu_ids(item_id)
+
+    ready = host.updates_ready()
+    readout = wx.NewIdRef()
+    menu.Append(readout, host.updates_cell())
+    menu.Enable(readout, False)
+    host._keep_menu_ids(readout)
+    menu.AppendSeparator()
+    add("&Refresh the App List", host.cmd_refresh)
+    add("Update &All", host.cmd_update_all, enabled=ready > 0)

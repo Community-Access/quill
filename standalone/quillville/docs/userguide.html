@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QuillVille User Guide</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quillville-user-guide">QuillVille User Guide</h1>
+<p>QuillVille is the front door to every QUILL app. It is one window
+that lists the whole family – QUILL, QUILL Lite, Quill Radio, QUILL
+Cast, Quill Weather, QUILL Transcribe and the rest – and tells you, for
+each one, whether it is on this computer, whether it is running, and
+whether a newer version is out. From the same window you can find an app
+by saying what you want to do, install it, open it, update it, repair it
+or remove it, and read what changed.</p>
+<p>Version 1.0.0 (build 1), not yet released. Help &gt; About QuillVille
+shows the exact build you have.</p>
+<h2 id="what-it-promises">What it promises</h2>
+<ul>
+<li><strong>A new app appears without a new QuillVille.</strong> The
+list of apps is published by the family and checked by QuillVille. When
+the family gains an app, it shows up in your list the next time
+QuillVille checks, with its name, what it does, and a working
+Install.</li>
+<li><strong>Nothing it shows is a guess.</strong> “Installed”, “Running”
+and “Update available” are read from this computer and from the
+published release. When QuillVille cannot tell, it says so.</li>
+<li><strong>It only runs what the family published.</strong> QuillVille
+ignores an app list that is not signed by the family. It downloads only
+release files from the family’s own repository, checks each one before
+running it, and opens only programs it found inside the folder the app’s
+own installer chose.</li>
+<li><strong>It works offline.</strong> Without a connection it still
+lists every app, still opens the ones you have, and says plainly that it
+could not check for updates.</li>
+<li><strong>It is quiet.</strong> It tells you what your screen reader
+cannot know – an install finished, two updates are ready – and nothing
+your screen reader already says.</li>
+</ul>
+<h2 id="the-window">The window</h2>
+<p>The window has a menu bar (File, View, Apps, Tools, Options and
+Help), three pages, and a status bar. Control+Tab moves between the
+pages, and so do View &gt; Apps Page (<strong>Alt+1</strong>), View &gt;
+What’s New Page (<strong>Alt+2</strong>) and View &gt; News Page
+(<strong>Alt+3</strong>).</p>
+<p>QuillVille lists every app in the family except itself: it keeps
+itself up to date from Help &gt; Check for Updates, as every QUILL app
+does.</p>
+<h3 id="the-apps-page">The Apps page</h3>
+<p>The Apps page is where QuillVille opens, with the app list focused.
+From top to bottom:</p>
+<ol type="1">
+<li><strong>What do you want to do?</strong> A search box. Type a few
+words, such as “record a podcast” or “read a scanned letter”, and the
+list is narrowed to the apps that do it, best match first. The best
+match is selected, the description says why it was chosen, and once you
+stop typing QuillVille says it too, for example “Best match: QUILL
+Studio: record a podcast”. Typing part of an app’s name works too. Enter
+moves to the list; Escape clears the box. Tools &gt; Find the Right App
+(<strong>Ctrl+F</strong>) comes back here from anywhere.</li>
+<li><strong>The app list.</strong> One row per app, with four columns:
+Name, Status, Installed (the version on this computer, or No) and
+Available (the newest published version, None published, or Not checked
+when QuillVille could not read the releases). Enter opens the selected
+app, Delete uninstalls it after asking, and the Applications key (or
+Shift+F10) lists everything you can do with it.</li>
+<li><strong>The description</strong> of the selected app: its status in
+one sentence, what it is for, and, after a search, why it was chosen.
+Read it with the arrow keys.</li>
+<li><strong>Two buttons.</strong> The first does whatever the selected
+app needs most and is named for it: Open, Install, Update, or Update
+QuillVille when this QuillVille is too old to install the app. The
+second, User Guide, opens the app’s user guide in your browser.</li>
+</ol>
+<p>The View menu chooses which apps the list shows: All Apps
+(<strong>Ctrl+Shift+1</strong>), Installed
+(<strong>Ctrl+Shift+2</strong>), Updates Available
+(<strong>Ctrl+Shift+3</strong>) or Not Installed
+(<strong>Ctrl+Shift+4</strong>).</p>
+<h3 id="the-whats-new-page">The What’s New page</h3>
+<p>Recent releases across the whole family, newest first: which app,
+which version, and when. The notes of the selected release are below the
+list.</p>
+<h3 id="the-news-page">The News page</h3>
+<p>Announcements from the QUILL family, such as a new app or a change
+that affects every app. The summary of the selected one is below the
+list, and Open in Browser shows the whole announcement on the QUILL
+website.</p>
+<h3 id="the-status-bar">The status bar</h3>
+<p>How many apps are installed, how many updates are ready, and when the
+list was last checked – or, when it could not be, that it could not be
+checked.</p>
+<h2 id="what-each-status-means">What each status means</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not installed</td>
+<td>The app is not on this computer. Install gets it.</td>
+</tr>
+<tr>
+<td>Installed</td>
+<td>The app is here. Open starts it. The description says whether it is
+up to date.</td>
+</tr>
+<tr>
+<td>Update available</td>
+<td>A newer version is published. Update installs it.</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>The app is open right now. Open brings it to the front. “Running,
+update available” means a newer version is out too.</td>
+</tr>
+<tr>
+<td>Working</td>
+<td>An install, update, repair or removal is in progress.</td>
+</tr>
+<tr>
+<td>Needs a newer QuillVille</td>
+<td>The app needs a newer QuillVille than this one. Update QuillVille
+first, from Help &gt; Check for Updates.</td>
+</tr>
+</tbody>
+</table>
+<p>An app that is new to the family says <strong>New</strong> in its
+status until you have selected it once.</p>
+<h2 id="doing-things-with-an-app">Doing things with an app</h2>
+<p>Select the app in the list, then choose from the Apps menu or the
+context menu. Every command on the Apps menu has a key, and the Alt path
+works too: Alt+A, then I installs the selected app, and Alt+A, then O
+opens it.</p>
+<ul>
+<li><strong>Open</strong> (<strong>Ctrl+O</strong>, or Enter in the
+list) starts the app. If it is already running, it comes to the front
+instead of opening a second copy.</li>
+<li><strong>Install</strong> (<strong>Ctrl+I</strong>) downloads the app
+and installs it. An installed QuillVille gets the installer; a portable
+QuillVille gets the portable copy and unpacks it in a folder beside its
+own, so the whole family can live together on one stick. Progress is
+shown in the status bar, the row says Working, and you hear one sentence
+when it is done.</li>
+<li><strong>Update</strong> (<strong>Ctrl+U</strong>) does the same for
+a newer version. If the app is open, QuillVille asks first, for example
+“Quill Radio is open. Close it and update?”; No leaves it as it is.</li>
+<li><strong>Update All</strong> (<strong>Ctrl+Shift+U</strong>) updates
+every app that has an update, one after another, and ends with one
+summary, such as “Updated 3 apps.” An app that is open is left for
+later, and the summary says so.</li>
+<li><strong>Repair</strong> (<strong>Ctrl+R</strong>) reinstalls the
+version you already have. Use it when an app will not start or something
+in it seems damaged.</li>
+<li><strong>Uninstall</strong> (<strong>Ctrl+Shift+Delete</strong>, or
+Delete in the list) asks first, naming the app, then runs the app’s own
+uninstaller. For a portable app it deletes the app’s folder, after a
+second question that names the folder.</li>
+<li><strong>What’s New for This App</strong>
+(<strong>Ctrl+Shift+N</strong>) shows the selected app’s release notes
+for every version newer than the one you have, in a window with
+Copy.</li>
+<li><strong>User Guide for This App</strong>
+(<strong>Ctrl+Shift+G</strong>) opens the app’s guide in your
+browser.</li>
+</ul>
+<p>Every question QuillVille asks answers No if you just press Enter.
+Your settings, documents and recordings are never touched by Install,
+Update, Repair or Uninstall. Versions are offered on the release channel
+you chose for each app, so an app on Beta is offered its Beta
+releases.</p>
+<h2 id="keeping-up-to-date">Keeping up to date</h2>
+<p>QuillVille can check for updates in the background, every twelve
+hours. Two settings on the Options menu decide what it does:</p>
+<ul>
+<li><strong>Check for Updates Automatically</strong>
+(<strong>Ctrl+Shift+A</strong>, on to begin with). QuillVille checks
+when it starts and then every twelve hours, and when updates are found
+it says so once.</li>
+<li><strong>Install Updates Automatically</strong>
+(<strong>Ctrl+Shift+I</strong>, off to begin with). When it is on,
+QuillVille also installs the updates it finds, for apps that are not
+running.</li>
+</ul>
+<p>While Check for Updates Automatically is on, closing the window keeps
+QuillVille running in the notification area, so the checks go on; click
+its icon to bring the window back, and use File &gt; Exit
+(<strong>Ctrl+Q</strong>) to close it for good. File &gt; Minimize to
+Tray (<strong>Ctrl+W</strong>) hides the window there too.</p>
+<p><strong>Start QuillVille with Windows</strong>
+(<strong>Ctrl+Shift+W</strong>), also on the Options menu, starts it in
+the notification area each time you sign in. A portable QuillVille does
+not offer it, because it must not leave anything behind on a computer it
+visits.</p>
+<p>To check now, use View &gt; Refresh (<strong>F5</strong>). QuillVille
+updates itself the same way every QUILL app does: Help &gt; Check for
+Updates (<strong>Ctrl+Alt+U</strong>).</p>
+<h2 id="family-tools">Family tools</h2>
+<p>The Tools menu has tools for the whole family.</p>
+<ul>
+<li><strong>Back Up Family Settings</strong>
+(<strong>Ctrl+Shift+B</strong>) writes one zip file holding the settings
+of every app in the family’s data folder. Caches, logs and recordings
+are left out. Passwords and keys protected by Windows are left out too,
+because they cannot be read on another computer, and the backup says
+so.</li>
+<li><strong>Restore Family Settings</strong>
+(<strong>Ctrl+Shift+R</strong>) reads such a zip back. It tells you
+which apps it will change, asks you to close any of them that are open,
+and writes nothing until you say Yes.</li>
+<li><strong>Check the Family</strong> (<strong>Ctrl+Shift+H</strong>)
+reports, for each installed app, whether its program is where it should
+be, its version, and whether it is registered with the shared QuillVille
+Runtime. The report can be copied, which is the quickest way to give
+support what they need.</li>
+<li><strong>Open the Data Folder</strong>
+(<strong>Ctrl+Shift+O</strong>) opens the family’s data folder in File
+Explorer.</li>
+</ul>
+<h2 id="keys">Keys</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ctrl+O</strong></td>
+<td>Open</td>
+</tr>
+<tr>
+<td><strong>Ctrl+I</strong></td>
+<td>Install</td>
+</tr>
+<tr>
+<td><strong>Ctrl+U</strong></td>
+<td>Update</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+U</strong></td>
+<td>Update All</td>
+</tr>
+<tr>
+<td><strong>Ctrl+R</strong></td>
+<td>Repair</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+Delete</strong></td>
+<td>Uninstall…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+N</strong></td>
+<td>What’s New for This App…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+G</strong></td>
+<td>User Guide for This App</td>
+</tr>
+<tr>
+<td><strong>F5</strong></td>
+<td>Refresh</td>
+</tr>
+<tr>
+<td><strong>Ctrl+F</strong></td>
+<td>Find the Right App</td>
+</tr>
+<tr>
+<td><strong>Alt+1</strong></td>
+<td>Apps Page</td>
+</tr>
+<tr>
+<td><strong>Alt+2</strong></td>
+<td>What’s New Page</td>
+</tr>
+<tr>
+<td><strong>Alt+3</strong></td>
+<td>News Page</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+B</strong></td>
+<td>Back Up Family Settings…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+R</strong></td>
+<td>Restore Family Settings…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+H</strong></td>
+<td>Check the Family…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+O</strong></td>
+<td>Open the Data Folder</td>
+</tr>
+<tr>
+<td><strong>Ctrl+F1</strong></td>
+<td>QuillVille User Guide</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+F1</strong></td>
+<td>What’s New in QuillVille</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Alt+U</strong></td>
+<td>Check for Updates…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Alt+F2</strong></td>
+<td>Get Help from Support…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Alt+I</strong></td>
+<td>About QuillVille</td>
+</tr>
+</tbody>
+</table>
+<p>Every key can be changed: the menus always show the key that is bound
+now.</p>
+<h2 id="safe-mode">Safe Mode</h2>
+<p>Started in Safe Mode, QuillVille goes online for nothing: it shows
+the apps it already knows, opens and uninstalls them, and says that it
+does not check for updates or download apps.</p>
+<h2 id="privacy-and-the-network">Privacy and the network</h2>
+<p>QuillVille makes three kinds of connection, and only these:</p>
+<ol type="1">
+<li>It fetches the family’s signed list of apps from the family’s
+website.</li>
+<li>It asks the family’s GitHub repository which versions are
+published.</li>
+<li>It downloads an app’s installer or portable copy when you ask it to
+install, update or repair one, or when automatic installing is on.</li>
+</ol>
+<p>The background check makes the first two only while Check for Updates
+Automatically is on. QuillVille sends nothing about you, keeps no
+account, and listens for nothing.</p>
+<h2 id="getting-help">Getting help</h2>
+<p>Press F1 anywhere in QuillVille to hear what the window is for and
+what the focused control does. Help &gt; Get Help from Support writes to
+the QUILL support team; Help &gt; About QuillVille shows the version,
+the support address, and the licences.</p>
+</main>
+</body>
+</html>

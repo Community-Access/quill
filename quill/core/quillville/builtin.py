@@ -1,0 +1,253 @@
+"""The catalogue built into QuillVille, generated from the family's own tables.
+
+A fresh install must work with no network (``quillville-hub.md`` section 4.3),
+and the published catalogue is built from the same sources
+(``scripts/build_quillville_catalog.py``), so the two agree by construction:
+
+* **identity** -- name, asset prefix, tag, released -- from
+  :data:`quill.core.release_catalog.PRODUCTS`;
+* **launchers and modules** from :data:`quill.core.runtime_apps.RUNTIME_APPS`
+  and :mod:`quill.core.app_launcher`'s tables;
+* **what a person reads** -- summary, description, task phrases, category,
+  order, the user guide, the Uninstall display name -- from the authored
+  ``app_descriptions.json`` beside this module;
+* **news** from the authored ``news.json`` beside it.
+
+Every product in ``PRODUCTS`` must have a description; a product without one
+is a build error here, not a blank row in the window. QuillVille's own row is
+built from its identity even before ``PRODUCTS`` names it.
+
+wx-free and strict-typed.
+"""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from quill.core.quillville.catalog import (
+    SCHEMA_VERSION,
+    Catalogue,
+    CatalogueError,
+    NewsItem,
+    parse_catalogue,
+)
+
+__all__ = [
+    "DESCRIPTIONS_PATH",
+    "FALLBACK_QUILLVILLE_VERSION",
+    "NEWS_PATH",
+    "builtin_catalogue",
+    "builtin_catalogue_json",
+    "current_quillville_version",
+    "load_descriptions",
+    "load_news",
+]
+
+_HERE = Path(__file__).resolve().parent
+DESCRIPTIONS_PATH = _HERE / "app_descriptions.json"
+NEWS_PATH = _HERE / "news.json"
+
+#: QuillVille's own version when its module cannot be read (a partial checkout).
+FALLBACK_QUILLVILLE_VERSION = "1.0.0"
+
+#: Launchers for products the runtime and launcher tables do not list.
+_EXTRA_LAUNCHERS: dict[str, tuple[str, ...]] = {
+    "quill": ("QUILL.exe", "Quill.exe", "quill.exe"),
+    "quillscan": ("QuillScan.exe",),
+    "quillville": ("QuillVille.exe",),
+}
+
+#: Portable folders for products ``app_launcher`` does not list (each is the
+#: ``$appDir`` its ``build_release.ps1`` zips).
+_EXTRA_PORTABLE_DIRS: dict[str, str] = {
+    "quilllite": "QuillLite",
+    "quillpress": "QuillPress",
+    "quillgithub": "QuillGitHub",
+    "quillscan": "QuillScan",
+    "beacon": "QuillBeacon",
+    "social": "QuillSocial",
+    "quillville": "QuillVille",
+}
+
+#: Modules for products neither launcher table lists.
+_EXTRA_MODULES: dict[str, str] = {
+    "quill": "quill",
+    "quillscan": "quill.apps.scan",
+    "quillville": "quill.apps.quillville",
+}
+
+#: Apps whose single-instance guard is :mod:`quill.core.ipc` under a slot named
+#: after the app (``_IPC_SLOT`` in each ``quill/apps/<app>.py``). QUILL's own
+#: guard is ipc's unnamed slot: :mod:`.local` knows that.
+_IPC_SLOT_APPS = frozenset({
+    "radio",
+    "weather",
+    "converter",
+    "inkwell",
+    "player",
+    "transcribe",
+    "quillgithub",
+    "quillpress",
+    "quillville",
+})
+
+#: QuillVille's identity, for a tree whose release catalogue predates it.
+_QUILLVILLE_IDENTITY: dict[str, Any] = {
+    "key": "quillville",
+    "name": "QuillVille",
+    "asset_prefix": "Quill-QuillVille",
+    "tag_key": "quillville",
+    "released": False,
+}
+
+
+@lru_cache(maxsize=1)
+def load_descriptions() -> dict[str, dict[str, Any]]:
+    """The authored per-app text, keyed by app key."""
+    raw = json.loads(DESCRIPTIONS_PATH.read_text(encoding="utf-8"))
+    apps = raw.get("apps") if isinstance(raw, dict) else None
+    if not isinstance(apps, dict):
+        raise CatalogueError("app_descriptions.json has no apps object.")
+    return {str(key): dict(value) for key, value in apps.items() if isinstance(value, dict)}
+
+
+@lru_cache(maxsize=1)
+def load_news() -> tuple[NewsItem, ...]:
+    """The authored family news, newest first."""
+    raw = json.loads(NEWS_PATH.read_text(encoding="utf-8"))
+    items = raw.get("news") if isinstance(raw, dict) else None
+    if not isinstance(items, list):
+        return ()
+    wrapper = {"schema": SCHEMA_VERSION, "apps": [], "news": items}
+    news = parse_catalogue(wrapper).news
+    return tuple(sorted(news, key=lambda item: item.date, reverse=True))
+
+
+def current_quillville_version() -> str:
+    """This QuillVille's version (``quill/apps/quillville.py``'s ``_VERSION``)."""
+    try:
+        from quill.core.release_catalog import BY_KEY, version_parts
+
+        if "quillville" in BY_KEY:
+            return version_parts("quillville")[0]
+    except Exception:  # noqa: BLE001 - a missing module must not stop the catalogue
+        pass
+    try:
+        text = (_HERE.parents[1] / "apps" / "quillville.py").read_text(encoding="utf-8")
+    except OSError:
+        return FALLBACK_QUILLVILLE_VERSION
+    import re
+
+    match = re.search(r"^_VERSION\s*=\s*['\"]([^'\"]+)['\"]", text, re.M)
+    return match.group(1) if match else FALLBACK_QUILLVILLE_VERSION
+
+
+def _launchers(key: str) -> tuple[str, ...]:
+    from quill.core import app_launcher
+    from quill.core.runtime_apps import RUNTIME_APPS
+
+    names: list[str] = []
+    runtime = next((app for app in RUNTIME_APPS if app.ref_id == key), None)
+    if runtime is not None:
+        names.append(runtime.launcher_exe)
+    table = app_launcher._APPS.get(key)  # noqa: SLF001 - the launcher's own exe list
+    if table is not None:
+        names.extend(table[1])
+    names.extend(_EXTRA_LAUNCHERS.get(key, ()))
+    unique: list[str] = []
+    for name in names:
+        if name.lower() not in {item.lower() for item in unique}:
+            unique.append(name)
+    return tuple(unique)
+
+
+def _module(key: str, fallback: str) -> str:
+    from quill.core import app_launcher
+    from quill.core.runtime_apps import RUNTIME_APPS
+
+    runtime = next((app for app in RUNTIME_APPS if app.ref_id == key), None)
+    if runtime is not None:
+        return runtime.module
+    table = app_launcher._APPS.get(key)  # noqa: SLF001 - the launcher's own module
+    if table is not None:
+        return table[0]
+    return _EXTRA_MODULES.get(key, fallback)
+
+
+def _portable_dir(key: str, name: str) -> str:
+    from quill.core.app_launcher import portable_sibling_dirname
+
+    return portable_sibling_dirname(key) or _EXTRA_PORTABLE_DIRS.get(key) or name.replace(" ", "")
+
+
+def _row(identity: dict[str, Any], authored: dict[str, Any]) -> dict[str, Any]:
+    key = str(identity["key"])
+    launchers = _launchers(key)
+    if not launchers:
+        raise CatalogueError(f"{key} has no launcher in any table.")
+    return {
+        **identity,
+        "summary": authored.get("summary", ""),
+        "description": authored.get("description", ""),
+        "tasks": list(authored.get("tasks", [])),
+        "category": authored.get("category", ""),
+        "order": authored.get("order", 1000),
+        "launcher_exe": launchers[0],
+        "launcher_aliases": list(launchers[1:]),
+        "portable_dir": _portable_dir(key, str(identity["name"])),
+        "uninstall_display_name": authored.get("uninstall_display_name", identity["name"]),
+        "ipc_slot": key if key in _IPC_SLOT_APPS else "",
+        "user_guide_url": authored.get("user_guide_url", ""),
+        "min_quillville": FALLBACK_QUILLVILLE_VERSION,
+        "module": _module(key, str(identity.get("module", ""))),
+        "supports_start_with_windows": bool(authored.get("supports_start_with_windows", False)),
+    }
+
+
+def builtin_catalogue_json(*, generated_at: str = "") -> dict[str, Any]:
+    """The built-in catalogue in its published JSON shape (unsigned)."""
+    from quill.core.release_catalog import PRODUCTS
+
+    descriptions = load_descriptions()
+    rows: list[dict[str, Any]] = []
+    for product in PRODUCTS:
+        authored = descriptions.get(product.key)
+        if authored is None:
+            raise CatalogueError(f"{product.key} has no entry in app_descriptions.json.")
+        identity = {
+            "key": product.key,
+            "name": product.name,
+            "asset_prefix": product.lookup_asset_prefix,
+            "tag_key": product.tag_key,
+            "released": product.released,
+            "module": product.version_module,
+        }
+        rows.append(_row(identity, authored))
+    if not any(row["key"] == "quillville" for row in rows):
+        rows.append(_row(dict(_QUILLVILLE_IDENTITY), descriptions["quillville"]))
+    rows.sort(key=lambda row: (int(row["order"]), str(row["name"]).lower()))
+    return {
+        "schema": SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "min_quillville": FALLBACK_QUILLVILLE_VERSION,
+        "apps": rows,
+        "news": [
+            {
+                "id": item.id,
+                "date": item.date,
+                "title": item.title,
+                "summary": item.summary,
+                "url": item.url,
+            }
+            for item in load_news()
+        ],
+    }
+
+
+@lru_cache(maxsize=1)
+def builtin_catalogue() -> Catalogue:
+    """The built-in catalogue, validated exactly as a remote one would be."""
+    return parse_catalogue(builtin_catalogue_json())

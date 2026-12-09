@@ -747,6 +747,43 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 
+## QuillVille (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Alt+1 | Apps Page | `quillville.page_apps` |
+| Alt+2 | What's New Page | `quillville.page_whats_new` |
+| Alt+3 | News Page | `quillville.page_news` |
+| Ctrl+Alt+I | About QuillVille | `quillville.about` |
+| Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |
+| Ctrl+F | Find the Right App | `quillville.find_app` |
+| Ctrl+F1 | QuillVille User Guide | `quillville.user_guide` |
+| Ctrl+I | Install | `quillville.app_install` |
+| Ctrl+O | Open | `quillville.app_launch` |
+| Ctrl+Q | Exit | `quillville.exit` |
+| Ctrl+R | Repair | `quillville.app_repair` |
+| Ctrl+Shift+1 | All Apps | `quillville.view_all` |
+| Ctrl+Shift+2 | Installed | `quillville.view_installed` |
+| Ctrl+Shift+3 | Updates Available | `quillville.view_updates` |
+| Ctrl+Shift+4 | Not Installed | `quillville.view_not_installed` |
+| Ctrl+Shift+A | Check for Updates Automatically | `quillville.check_automatically` |
+| Ctrl+Shift+B | Back Up Family Settings... | `quillville.backup` |
+| Ctrl+Shift+Delete | Uninstall... | `quillville.app_uninstall` |
+| Ctrl+Shift+F1 | What's New in QuillVille | `quillville.changelog` |
+| Ctrl+Shift+G | User Guide for This App | `quillville.app_user_guide` |
+| Ctrl+Shift+H | Check the Family... | `quillville.check_family` |
+| Ctrl+Shift+I | Install Updates Automatically | `quillville.install_automatically` |
+| Ctrl+Shift+N | What's New for This App... | `quillville.app_whats_new` |
+| Ctrl+Shift+O | Open the Data Folder | `quillville.data_folder` |
+| Ctrl+Shift+R | Restore Family Settings... | `quillville.restore` |
+| Ctrl+Shift+U | Update All | `quillville.update_all` |
+| Ctrl+Shift+W | Start QuillVille with Windows | `quillville.start_with_windows` |
+| Ctrl+U | Update | `quillville.app_update` |
+| Ctrl+W | Minimize to Tray | `quillville.to_tray` |
+| F5 | Refresh | `quillville.refresh` |
+
 ## Quill Radio (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.

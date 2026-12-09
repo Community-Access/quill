@@ -73,4 +73,12 @@ FAMILY_ENTRIES: dict[str, str] = {
     # FUX-05 crash recovery: the sidecar naming which file a snapshot copies.
     # Best-effort; losing it costs the offer a document name, never the snapshot.
     "core/autosave.py::_note_source": "cache",
+    # QuillVille (quillville-hub.md): its own preferences, schema-stamped and
+    # read-only when written by a newer build; the last verified app list,
+    # re-verified on every load and replaced by the next good fetch; and Restore
+    # Family Settings, which writes each app's own settings back from a backup
+    # the person chose, file by file from a declared inventory.
+    "core/quillville/settings.py::save_settings": "versioned",
+    "core/quillville/signature.py::save_cached_catalogue": "cache",
+    "core/quillville/backup.py::restore_family_settings": "export",
 }

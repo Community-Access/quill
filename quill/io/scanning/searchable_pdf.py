@@ -1,5 +1,6 @@
 """Validate fresh local OCR per page before publishing a new PDF."""
 
+import os
 from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -13,11 +14,17 @@ from quill.io.scanning.working_page import working_image
 
 
 def export_pdf(
-    pages: tuple[tuple[Path, int], ...], target: Path, prefs: Preferences, stop: Event
+    pages: tuple[tuple[Path, int], ...],
+    target: Path,
+    prefs: Preferences,
+    stop: Event,
+    *,
+    overwrite: bool = False,
 ) -> None:
+    """Publish a searchable PDF at *target*; *overwrite* replaces an agreed existing file."""
     if not pages or target.suffix.lower() != ".pdf":
-        raise ValueError("Choose pages and a new .pdf filename.")
-    if target.exists():
+        raise ValueError("Choose pages and a file name ending in .pdf.")
+    if target.exists() and not overwrite:
         raise FileExistsError("Choose a new filename. The destination already exists.")
     texts = []
     total = 0
@@ -46,7 +53,10 @@ def export_pdf(
                 if [p.extract_text().strip() for p in check.pages] != texts:
                     raise ValueError("Exported page text or order failed verification.")
             if stop.is_set():
-                raise ValueError("PDF export canceled.")
-            publish_new_file(staged, target)
+                raise ValueError("Saving was cancelled.")
+            if overwrite:
+                os.replace(staged, target)
+            else:
+                publish_new_file(staged, target)
         finally:
             staged.unlink(missing_ok=True)

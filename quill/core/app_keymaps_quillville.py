@@ -1,0 +1,59 @@
+"""QuillVille's menu accelerators (``APP_KEYMAPS["quillville"]``).
+
+Kept apart from ``quill/core/app_keymaps.py`` under GATE-11, as Radio's and
+Weather's rows are: ``app_keymaps`` still owns the table; this module only holds
+QuillVille's rows and the reasons for them (``quillville-hub.md`` section 8:
+every command has a key, rule 8).
+
+QuillVille has no editor, so Microsoft's keys for the same verbs win where
+there is one (rule 1): Ctrl+O Open, Ctrl+F the search, F5 Refresh, Ctrl+W to the
+tray, Ctrl+Q Exit. The family's own keys for the family's own rows (rule 2):
+Ctrl+F1 the User Guide, Ctrl+Shift+F1 What's New, Ctrl+Alt+U Check for Updates,
+Ctrl+Alt+I About -- as in QUILL Transcribe. The rest are Ctrl or Ctrl+Shift
+letters and digits, deliberately not Ctrl+Alt: the window has a search box, and
+on an AltGr keyboard Ctrl+Alt+letter is a character somebody types there.
+
+Enter and Delete in the app list are the list's own keys (Open, and Uninstall
+after a question), never menu accelerators: an accelerator would take Enter and
+Delete away from the search box as well.
+"""
+
+from __future__ import annotations
+
+QUILLVILLE_KEYMAPS: dict[str, str] = {
+    "quillville.to_tray": "Ctrl+W",
+    "quillville.exit": "Ctrl+Q",
+    "quillville.view_all": "Ctrl+Shift+1",
+    "quillville.view_installed": "Ctrl+Shift+2",
+    "quillville.view_updates": "Ctrl+Shift+3",
+    "quillville.view_not_installed": "Ctrl+Shift+4",
+    "quillville.refresh": "F5",
+    # Alt, not Ctrl: Ctrl+3, Ctrl+4 and Ctrl+8 are the family's AI chords in
+    # every app with an AI menu, and an app may give them no other meaning
+    # (test_main_frame_hosted_ai.py). Alt+digit is no menu's access key.
+    "quillville.page_apps": "Alt+1",
+    "quillville.page_whats_new": "Alt+2",
+    "quillville.page_news": "Alt+3",
+    "quillville.app_launch": "Ctrl+O",
+    "quillville.app_install": "Ctrl+I",
+    "quillville.app_update": "Ctrl+U",
+    "quillville.update_all": "Ctrl+Shift+U",
+    "quillville.app_repair": "Ctrl+R",
+    # Destructive, and confirmed: a three-key chord, never bare Delete (rule 4).
+    "quillville.app_uninstall": "Ctrl+Shift+Delete",
+    "quillville.app_whats_new": "Ctrl+Shift+N",
+    "quillville.app_user_guide": "Ctrl+Shift+G",
+    "quillville.find_app": "Ctrl+F",
+    # Once-a-year commands get a key, not a short one (rule 9).
+    "quillville.backup": "Ctrl+Shift+B",
+    "quillville.restore": "Ctrl+Shift+R",
+    "quillville.check_family": "Ctrl+Shift+H",
+    "quillville.data_folder": "Ctrl+Shift+O",
+    "quillville.check_automatically": "Ctrl+Shift+A",
+    "quillville.install_automatically": "Ctrl+Shift+I",
+    "quillville.start_with_windows": "Ctrl+Shift+W",
+    "quillville.user_guide": "Ctrl+F1",
+    "quillville.changelog": "Ctrl+Shift+F1",
+    "quillville.check_updates": "Ctrl+Alt+U",
+    "quillville.about": "Ctrl+Alt+I",
+}

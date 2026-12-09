@@ -212,44 +212,43 @@ def test_declined_consent_sends_nothing(scan, egress, monkeypatch):
     assert "billing-enabled" in boxes[0]
 
 
-def test_one_approved_request_carries_exact_pixels_and_never_replaces_text(
+def test_one_approved_request_carries_exact_pixels_and_never_replaces_text_unasked(
     scan, egress, monkeypatch
 ):
+    """One box (2026-12-09): the suggestion fills the empty lengths; the person's
+    own words stay unless they say Yes to replacing them."""
     import wx
 
-    proposals = {}
+    asked = []
 
     def act(dialog):
+        dialog.host._show_message_box = lambda message, *_: asked.append(message) or wx.ID_NO
         dialog._suggest(None)
-        proposals.update(dialog.proposals)
         assert dialog.text.GetValue() == "Existing words"
-        assert dialog.proposal.GetValue() == SUGGESTED["Short"]
+        assert not hasattr(dialog, "proposal")  # no second, read-only box
 
     run_dialog(monkeypatch, scan, act, service=SERVICE, consent=wx.ID_YES)
     picture, _ = page_picture(scan.current.image, 0)
-    assert proposals == SUGGESTED and len(egress) == 1
+    assert asked == [core_alt.REPLACE_QUESTION] and len(egress) == 1
     content = egress[0][1]["messages"][0]["content"]
     assert base64.b64decode(content[1]["image_url"]["url"].split(",")[1]) == picture.encoded
     assert content[0]["text"] == core_alt.alt_prompt("Informative", "")
     assert page_drafts(scan.current) == {
-        **dict.fromkeys(FIELDS, ""),
+        **SUGGESTED,
         "Short": "Existing words",
         "Purpose": "Informative",
     }
-    assert "Alternative text unchanged." in scan.said
+    assert core_alt.SUGGESTION_KEPT_YOURS in scan.said
 
 
-def test_explicit_replacement_is_kept_with_the_page(scan, egress, monkeypatch):
+def test_a_suggestion_replaces_the_shown_words_when_the_person_says_yes(scan, egress, monkeypatch):
     import wx
 
-    def act(dialog):
-        dialog._suggest(None)
-        dialog.text.SetValue(dialog.proposal.GetValue())
-
-    run_dialog(monkeypatch, scan, act, service=SERVICE, consent=wx.ID_YES)
+    run_dialog(monkeypatch, scan, lambda d: d._suggest(None), service=SERVICE, consent=wx.ID_YES)
     picture, _ = page_picture(scan.current.image, 0)
     assert scan.current.alt_short == SUGGESTED["Short"]
     assert scan.current.alt_version == picture.version and scan.unsaved
+    assert core_alt.SUGGESTION_IN_BOX in scan.said
 
 
 def test_sensitive_card_side_is_never_sent(scan, egress, monkeypatch):

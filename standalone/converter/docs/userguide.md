@@ -487,13 +487,12 @@ which is also its Tab order.
    the default), Medium (two or three sentences) or Long / extended
    description. Each length keeps its own words.
 4. **Suggest alt text...** (Alt+S), described below.
-5. **AI draft for review** (Alt+D), read only: a suggestion, when you asked
-   for one.
-6. **Reviewed text** (Alt+R): your own words for the chosen length. Ctrl+A,
-   then Ctrl+C, copies them.
-7. **Save reviewed text as...** (Alt+A) saves the words for the chosen length
-   in a new text file.
-8. **Copy picture with description...** (Alt+W) copies the picture with the
+5. **Alternative text** (Alt+T): the words for the chosen length. Write
+   them, or let a suggestion arrive here to read and change. There is one
+   box, so nothing has to be copied across.
+6. **Save alternative text as...** (Alt+A) saves the words for the chosen
+   length in a new text file.
+7. **Copy picture with description...** (Alt+W) copies the picture with the
    words for the chosen length as its alt text, in the format you choose, as
    described above.
 
@@ -512,15 +511,16 @@ QUILL's free AI does not describe pictures. The purpose steers what the AI
 writes. **Suggest alt text** first shows the selected picture's fingerprint,
 the service, the endpoint, the model, the instructions and the separate API
 billing, and asks once. Approving sends the reviewed PNG pixels and those
-instructions once, for all four lengths. The drafts appear in **AI draft for
-review** as plain words: any Markdown, such as stars for bold or hashes for
-headings, and any invisible characters are removed first. Copy the words you
-want into **Reviewed text** yourself. If you change the purpose, drafts
+instructions once, for all four lengths. The suggestion arrives in the
+**Alternative text** box as plain words: any Markdown, such as stars for bold
+or hashes for headings, and any invisible characters are removed first. Lengths
+with no words get theirs too; if the box held words of your own, you are asked
+first whether to replace them. If you change the purpose, drafts
 written for the old one are cleared.
 
 If the question names an unexpected service or model, choose **No**. You can
 still type or copy text. If a request fails or returns incomplete drafts, your
-reviewed words stay in their fields. Choosing **Suggest alt text** again
+words stay as they were. Choosing **Suggest alt text** again
 starts a new approval and may cost again. Safe Mode keeps suggestions off. To
 keep words beyond this review, save a text file or embed the reviewed
 description before closing.

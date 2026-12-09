@@ -111,6 +111,11 @@ APPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     ),
     "studio": ("quill.apps.studio", "StudioAppFrame", ()),
     "transcribe": ("quill.apps.transcribe", "QuillTranscribeFrame", ()),
+    "quillville": (
+        "quill.apps.quillville",
+        "QuillVilleFrame",
+        ("&Install", "&Update", "Update &QuillVille"),  # its primary button's other names
+    ),
     "inkwell": ("quill.apps.inkwell", "QuillInkwellFrame", ()),
     "converter": ("quill.apps.converter", "QuillConverterFrame", ()),
     "weather": ("quill.apps.weather", "WeatherAppFrame", ()),
