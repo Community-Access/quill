@@ -256,6 +256,7 @@ line (Tab to OK, or Escape to cancel), then opens **Review safe picture copy**:
 | Extended description | Tab |
 | Review or suggest alt text... | Alt+S |
 | Revise this copy with AI... | Alt+V |
+| Copy picture with description... | Alt+C |
 | Embed this reviewed text in this PNG copy | Alt+E |
 | Choose new file... (OK) | Tab to it, then Space |
 | Cancel | Escape |
@@ -271,6 +272,7 @@ line (Tab to OK, or Escape to cancel), then opens **Review safe picture copy**:
 | AI draft for review | Alt+D |
 | Reviewed text | Alt+R; Ctrl+A, then Ctrl+C, copies it |
 | Save reviewed text as... | Alt+A |
+| Copy picture with description... | Alt+W |
 | Close | Escape |
 
 ### Revise this copy with AI

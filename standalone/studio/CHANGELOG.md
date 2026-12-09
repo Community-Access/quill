@@ -14,6 +14,10 @@ This version is built but not yet published: Audio Studio is not offered in the 
 
 Testing build: **2.0.0 (build 2)**. Builds since the first have not been published.
 
+### Copy Picture with Description (2026-12-09)
+
+- **Copy Picture with Description** (Ctrl+Shift+F6, on the AI menu) copies a described picture so its description arrives as alt text in Word, Outlook or a web editor. Choose the format once: the picture with its description as alt text, a bitmap, PNG, the description as text, the picture as a file, or all of them at once. You hear once which was copied. Nothing is sent, and your picture is never changed. The idea is from Kelly Ford's QuickDescribe.
+
 ### Fixes from the November review (2026-11-09)
 
 - **Closing Studio while you are on air asks first** (2026-11-09). A live broadcast now counts as work in progress, so Alt+F4 says the show is still running and asks before it takes you off air. If you do quit, the Live broadcast window goes with it and the microphone is handed back; before, Studio could stay running with no window, and other apps found the microphone still taken.

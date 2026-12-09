@@ -21,7 +21,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Shift+F6 | Previous area. |
 | Alt+Enter | Page information. |
 | Ctrl+D | Describe this page. |
-| Ctrl+Shift+D | Copy the picture and its description. |
+| Ctrl+Shift+D | Copy picture with description: choose the format, such as the picture with its description as alt text for Word. |
 | Ctrl+Shift+C | Capture from camera. |
 | Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
@@ -262,4 +262,4 @@ Open the Scan menu or command palette and choose **Try online OCR**. Use arrows 
 
 ## Alternative text review
 
-**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, AI draft for review, Reviewed text, Save reviewed text as and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.
+**Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, AI draft for review, Reviewed text, Save reviewed text as, Copy picture with description (Alt+W) and Close. Ctrl+A then Ctrl+C copies the reviewed text. Escape closes and keeps the text with the page.

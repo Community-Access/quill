@@ -435,6 +435,18 @@ file...** asks for a new file name, and an existing file is never written
 over. The copy starts from fresh pixels with none of the original's metadata,
 and the video and the finished conversion are not changed.
 
+**Copy picture with description...** (Alt+C) copies this safe copy, black
+rectangles and all, so its **Short alternative text** arrives as alt text
+when you paste it into Word, an Outlook email or a web editor. A list asks how
+to copy it: **Picture with its description as alt text** (the first choice),
+**Picture only, as a bitmap**, **Picture only, as PNG**, **Description only,
+as text**, **Picture as a file** (for File Explorer or an email attachment),
+or **All of these at once**, where each program takes what it understands.
+The list opens on the choice you made last, and you hear once what was
+copied. A decorative picture copies with empty alt text, so screen readers
+skip it. Nothing is sent or saved. The idea is from Kelly Ford's
+QuickDescribe.
+
 #### Write a description for the selected version
 
 In **Review safe picture copy**, choose **Review or suggest alt text...**
@@ -474,6 +486,9 @@ which is also its Tab order.
    then Ctrl+C, copies them.
 7. **Save reviewed text as...** (Alt+A) saves the words for the chosen length
    in a new text file.
+8. **Copy picture with description...** (Alt+W) copies the picture with the
+   words for the chosen length as its alt text, in the format you choose, as
+   described above.
 
 Close the window with **Escape**. The Short and Long words come back into the
 two boxes of **Review safe picture copy**, ready for optional embedding. For a

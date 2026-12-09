@@ -2246,7 +2246,7 @@ Control coverage: 115 audited sites (115 helped).
 
 ## Quill Converter
 
-Control coverage: 77 audited sites (77 helped).
+Control coverage: 79 audited sites (79 helped).
 
 ### Every window, and what it is for
 
@@ -2387,6 +2387,7 @@ Control coverage: 77 audited sites (77 helped).
 
 - `alternatives`: Edit four lengths locally, copy or save reviewed text, or approve one paid suggestion.
 - `revise`: Approve a source-guided edit of this non-sensitive still as a new candidate.
+- `copy`: Copy this safe copy, black rectangles and all, so its short alternative text arrives as alt text in Word, Outlook or a web editor. Choose the format first. A decorative picture copies with empty alt text. Nothing is sent or saved.
 - `embed`: Off by default. Approve only the text reviewed for this exact picture.
 - `field`: Edit locally. Select and copy reviewed text with Ctrl+A and Ctrl+C.
 #### PictureAltDialog (`quill/ui/reviewed_picture_alt.py`)
@@ -2396,6 +2397,7 @@ Control coverage: 77 audited sites (77 helped).
 - `self.length`: Concise is a phrase; Short, one sentence; Medium, two or three sentences; Long, a full description for a complex picture. Each length keeps its own words. Short is the default.
 - `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.
 - `save`: Save only the selected reviewed text to a new local text file.
+- `copy`: Copy this picture so the reviewed text arrives as its alt text in Word, Outlook or a web editor. Choose the format: HTML with alt text, a bitmap, PNG, the text alone, a file, or all of them. A decorative picture copies with empty alt text. Nothing is sent.
 - `close`: Close review. Local text stays with this picture for the session.
 - `self.text`: Edit locally. Text stays with these exact picture bytes during this session. Copy and paste reviewed words explicitly. Decorative images can use empty text.
 - `self.suggest`: Review one image request for four drafts. A billing-enabled API key is required. Charges are separate from a chat subscription.

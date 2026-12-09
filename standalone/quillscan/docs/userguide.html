@@ -528,11 +528,25 @@ them.</li>
 <h3 id="share-a-picture-with-its-description">Share a picture with its
 description</h3>
 <ul>
-<li><strong>Copy picture and description</strong> (Ctrl+Shift+D) copies
-the page in one go. Paste into Word or an email and you get the picture
-with its description as alt text, followed by the read text; paste into
-a text box and you get the words; paste into File Explorer and you get a
-picture file.</li>
+<li><strong>Copy picture with description</strong> (Ctrl+Shift+D, Page
+&gt; Describe) copies the page so its description arrives as alt text
+when you paste it into Word, an email or a web editor, followed by the
+read text. Choose how to copy it: <strong>Picture with its description
+as alt text</strong> (for Word, Outlook and web editors, the first
+choice), <strong>Picture only, as a bitmap</strong>, <strong>Picture
+only, as PNG</strong>, <strong>Description only, as text</strong>,
+<strong>Picture as a file</strong> (for File Explorer or an email
+attachment), or <strong>All of these at once</strong>, where each
+program takes what it understands. The list opens on the choice you made
+last. You hear once what was copied, such as “Copied the picture with
+its description as alt text.” All of these at once is what this command
+did before: Word or an email gets the picture with its alt text, a text
+box gets the words, and File Explorer gets a picture file that carries
+the description inside it. A picture marked Decorative copies with empty
+alt text, so screen readers skip it, and has no description to copy as
+text. A picture with no description yet copies with empty alt text too,
+and you hear that it has no description. Nothing is sent; the picture
+itself is never changed.</li>
 <li><strong>Save described picture</strong> saves a PNG or JPEG with the
 description and read text inside the file: File Explorer shows them as
 Title and Comments, and photo apps find the description in the standard
@@ -1087,7 +1101,9 @@ next.</li>
 <li>Type or edit in <strong>Reviewed text</strong>. Press Ctrl+A then
 Ctrl+C to copy it for another application, or choose <strong>Save
 reviewed text as</strong>, just after it, to write it to a new text
-file.</li>
+file. <strong>Copy picture with description</strong> (Alt+W), after
+that, copies the picture with these reviewed words as its alt text, in
+the format you choose, the same way as Ctrl+Shift+D.</li>
 <li>Press <strong>Escape</strong> or choose <strong>Close</strong>. Scan
 says “Page N alternative text kept with the page” when something
 changed, or “Alternative text unchanged”. The four lengths stay with the
@@ -1096,8 +1112,9 @@ Ctrl+Shift+S.</li>
 </ol>
 <p>The window is laid out in that order, top to bottom, and Tab follows
 it: Purpose, Nearby context, Description length, Suggest alt text, AI
-draft for review, Reviewed text, Save reviewed text as, Close. The
-window can be resized, and the text boxes grow with it.</p>
+draft for review, Reviewed text, Save reviewed text as, Copy picture
+with description, Close. The window can be resized, and the text boxes
+grow with it.</p>
 <p><strong>Suggest alt text</strong> is optional. It asks an online
 service for drafts of all four lengths in one request and needs a
 billing-enabled API key for an image-capable provider chosen in QUILL’s
@@ -1720,7 +1737,7 @@ the picture (or press Space), plays the shutter sound, says “Selfie
 taken” and saves it in your <strong>Pictures</strong> folder, in
 <strong>Selfies</strong>, named with the date and time. It is also added
 as a page, not read, so <strong>Describe this page</strong> (Ctrl+D) can
-tell you what is in the picture and <strong>Copy picture and
+tell you what is in the picture and <strong>Copy picture with
 description</strong> (Ctrl+Shift+D) can share it.</p>
 <p>The first time, Face in View needs a small face-finding model: 227 KB
 from OpenCV, MIT licence. Choosing Face in View says so; press Space to

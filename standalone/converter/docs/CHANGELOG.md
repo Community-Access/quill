@@ -121,6 +121,13 @@ shows its key. The Quill Converter Keyboard Reference
   rectangles over anything private, fresh pixels and none of the original's
   metadata. Your own short text and extended description can be embedded in
   it, off by default.
+- **Copy picture with description...** (Alt+C in the safe copy review, Alt+W
+  in the Alternative text window) copies the safe copy so its alternative
+  text arrives as alt text in Word, Outlook or a web editor. One list chooses
+  the format: the picture with its description as alt text, a bitmap, PNG,
+  the description as text, the picture as a file, or all of them at once.
+  You hear once which was copied; a decorative picture copies with empty alt
+  text. Nothing is sent (2026-12-09).
 - **Review or suggest alt text...**, from the safe copy, starts with
   **Purpose of the picture** (Alt+P): Informative, Decorative, Functional,
   Image of text or Complex, in the W3C images tutorial's order. Decorative

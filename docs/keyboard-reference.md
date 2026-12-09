@@ -725,6 +725,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F9 | Start Watching for Changes | `studio.ai_watch_start` |
 | Ctrl+Shift+3 | Narrate a Recording... | `studio.ai_narrative` |
 | Ctrl+Shift+F5 | Describe a Folder... | `studio.describe_folder` |
+| Ctrl+Shift+F6 | Copy Picture with Description... | `studio.copy_described_picture` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `studio.ai_watch_stop` |
 
 ## QUILL Transcribe (app keys)

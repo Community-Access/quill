@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   toward the run's limit, listed with the AI's reason, and can be asked again
   in the Technical and then the Artistic style. These follow Kelly Ford's
   Image Description Toolkit and MyPhotoLibraryDescribed.
+- **Copy Picture with Description** (2026-12-09). AI > Copy Picture with Description (Ctrl+Shift+F6) copies a described picture, the one described last or one from the folder described last, so its description arrives as alt text in Word, Outlook or a web editor. One list chooses the format: the picture with its description as alt text, a bitmap, PNG, the description as text, the picture as a file, or all of them at once. You hear once which was copied. Nothing is sent, and the picture is never changed. The same command is in every Alternative text window. The idea is from Kelly Ford's QuickDescribe.
 - **Stream a call: Zoom and ClubDeck without cables, and every sound heard once**
   (2026-11-28). In Broadcast live, **Stream a call...** names each program as a
   call, your soundboard (such as TG Drop Deck) or left out, takes each program's
