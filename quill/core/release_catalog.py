@@ -123,7 +123,7 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "_BUILD",
         "standalone/quillville/docs/CHANGELOG.md",
         "standalone/quillville/scripts/build_release.ps1",
-        "platform",
+        "held",  # until it ships: no update feed is published or expected yet
         True,
         "standalone/quillville",
         False,

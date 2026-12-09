@@ -63,7 +63,9 @@ def test_every_app_that_ships_docs_is_on_the_site() -> None:
     # radio-mac and social are not shipped products with their own site presence;
     # beacon ships a PRD only. Named rather than inferred, so adding an app to the
     # family fails this test until somebody decides whether it belongs on the site.
-    exempt = {"radio-mac", "social", "beacon"}
+    # quillville is held (release_catalog wave "held"): no public page for an
+    # app nobody can download yet. Take it out of this set when it ships.
+    exempt = {"radio-mac", "social", "beacon", "quillville"}
     absent = sorted(shipping - set(sync.SYNC_MAP) - exempt)
     assert absent == [], "apps that ship a user guide and have no site page: " + ", ".join(absent)
 
