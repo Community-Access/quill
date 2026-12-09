@@ -41,6 +41,7 @@ def stage(output: Path) -> None:
             "sounddevice",
             "numpy",
             "cffi",
+            "zxing-cpp",  # barcodes and QR codes on a page (2026-12-09)
         } and not (key.startswith("winrt-")):
             continue
         links = []

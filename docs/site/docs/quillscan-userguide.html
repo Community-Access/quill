@@ -449,6 +449,14 @@ reports where each line sits (RapidOCR and Windows OCR do), and the page
 has two clear columns, Scan puts the left column before the right, with
 a title across both kept at the top. Tesseract keeps columns apart by
 itself.</li>
+<li><strong>Barcodes and QR codes are read.</strong> No reading model
+reads a barcode, so Scan looks for them separately, on this computer,
+and says how many it found and what each holds in the same sentence: “1
+QR code: a web address. Alt+Enter shows it.” <strong>Page &gt; Page
+information</strong> (Alt+Enter) lists each one as a note with its full
+contents, such as the address, and you can copy it from there. Scan
+never opens an address a code holds, and nothing is sent anywhere. See
+<a href="#barcodes-and-qr-codes">Barcodes and QR codes</a>.</li>
 <li><strong>Handwriting is mentioned.</strong> When most lines are
 unsure and come back as fragments, Scan says the page may be
 handwriting, which the built-in readers do poorly, and suggests
@@ -564,8 +572,10 @@ description as alt text.”</li>
 <p>Word and Outlook are the programs this was tried with. Other
 programs, such as a web editor, may keep the alt text or drop it.</p>
 <ul>
-<li><strong>A page with no description yet</strong> copies with empty
-alt text, and you hear that it has no description yet.
+<li><strong>A page with no description yet</strong> copies with the
+opening of its read text as alt text (its first sentences, up to about a
+line), and the whole text after the picture; you hear that it has no
+description yet. With no read text either, the alt text is empty.
 <strong>Description only, as text</strong> then copies the read text
 alone; with no read text either, Scan says there is no description to
 copy yet.</li>
@@ -600,6 +610,90 @@ writes new files, and refuses to save over a page’s own picture.</p>
 table: its status, the model that read it, confidence, lines to check,
 summary, description and first line. Save it as a web page, which reads
 as a table in any browser, or as a CSV spreadsheet.</p>
+<h2 id="barcodes-and-qr-codes">Barcodes and QR codes</h2>
+<p>Every page Scan reads is also checked for barcodes and QR codes, with
+nothing to turn on. They are decoded by zxing-cpp on your computer, so
+this works offline and nothing about the page leaves it.</p>
+<p><strong>What you hear.</strong> After “Page 1 ready to read”, Scan
+adds one sentence: how many codes, what kind, and what each holds, in a
+few words:</p>
+<ul>
+<li>“1 QR code: a web address. Alt+Enter shows it.”</li>
+<li>“2 codes: PDF417 code, data that is not words; Data Matrix code, a
+USPS tracking number. Alt+Enter shows them.”</li>
+</ul>
+<p>The contents themselves are not read aloud, because a long address or
+number spoken in the middle of a page is noise. They are in <strong>Page
+&gt; Page information</strong> (Alt+Enter), one note per code, where you
+can read them a character at a time and copy them:</p>
+<ul>
+<li><code>QR code: https://example.org/pay</code></li>
+<li><code>Data Matrix code: USPS tracking number 9200000000000000000000, to ZIP code 12345</code></li>
+</ul>
+<p><strong>What each kind usually is:</strong></p>
+<table>
+<thead>
+<tr>
+<th>What Scan says</th>
+<th>Where you find it</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QR code</td>
+<td>Bills, letters, posters, packaging, menus</td>
+<td>Usually a web address; sometimes Wi-Fi details, contact details, an
+event, a phone number, an email address or text</td>
+</tr>
+<tr>
+<td>Barcode</td>
+<td>Shipping labels, receipts, library books</td>
+<td>A number, such as a tracking or order number</td>
+</tr>
+<tr>
+<td>Product barcode</td>
+<td>Groceries and anything sold in a shop</td>
+<td>The product’s number (UPC or EAN), not its name</td>
+</tr>
+<tr>
+<td>Data Matrix code</td>
+<td>Shipping labels, medicines, parts</td>
+<td>Often the same tracking number as the label’s barcode</td>
+</tr>
+<tr>
+<td>PDF417 code</td>
+<td>Shipping labels, boarding passes, the back of a driver’s
+licence</td>
+<td>Usually data that is not words</td>
+</tr>
+</tbody>
+</table>
+<p><strong>USPS labels</strong> are recognized: Scan gives the tracking
+number and the ZIP code it is going to, rather than the raw code. A
+label usually prints the same tracking number twice, as a Data Matrix
+code and as a barcode; Scan reports it once.</p>
+<p><strong>Data that is not words</strong> is not read out. Some codes,
+such as most PDF417 codes on shipping labels, hold computer data rather
+than text; Scan says so instead of reading out meaningless
+characters.</p>
+<p><strong>What Scan never does with a code:</strong></p>
+<ul>
+<li>It never opens a web address, joins a Wi-Fi network or calls a
+number from a code. Copy the address from Page information and paste it
+into your browser if you want to visit it, and only if you trust where
+the paper came from: a QR code can point anywhere.</li>
+<li>It never looks a product number up online, so a product barcode
+gives you the number, not the product’s name.</li>
+<li>It never decodes a <strong>sensitive card</strong> side (Page &gt;
+Cards), such as the back of a driver’s licence, whose barcode holds the
+same private details as the card.</li>
+</ul>
+<p><strong>Tips.</strong> A code reads best when it is flat, in focus
+and at least the size of a postage stamp in the picture; the flatbed at
+300 DPI reads even small ones. A code torn, creased across or cut off at
+the page edge may not be found. Reading the page again (Read &gt; Read
+this page again) looks for codes again.</p>
 <h2 id="page-information-and-page-labels">Page information and page
 labels</h2>
 <p><strong>Page &gt; Page information</strong> (Alt+Enter) shows
@@ -624,8 +718,8 @@ Every command stays in its menu and answers its key, and when it cannot
 run yet it says why and what to do instead, in one sentence. For
 example:</p>
 <ul>
-<li>“There is no page yet. Press F5 to scan one, or add images to the
-Batch Inbox.”</li>
+<li>“There is no page yet. Press F5 to scan one, or choose Batch, Add
+pictures or PDFs from this computer.”</li>
 <li>“Choose a scanner in the scanner list first.” or, when none was
 found, “No scanner was found. Check that it is on and connected, then
 press F4.”</li>
@@ -810,9 +904,10 @@ About open the browser on your request. Use local, access-controlled
 destinations for sensitive documents. Temporary-file cleanup does not
 guarantee secure erasure.</p>
 <p>Pneuma Solutions created PageScan, the MIT-licensed acquisition
-library. Help &gt; About credits PageScan and links to its project,
-license and third-party notices. The installed copy includes the notices
-for every bundled component.</p>
+library. Barcodes and QR codes are read by zxing-cpp (Apache 2.0), on
+this computer. Help &gt; About credits PageScan and links to its
+project, license and third-party notices. The installed copy includes
+the notices for every bundled component.</p>
 <h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
 <p>The first time QUILL Scan opens, it chooses the best reading model
 already on this computer and says so with the scanner count, for example
@@ -896,8 +991,8 @@ between them. Select the page and choose <strong>Read &gt; Compare
 reading models on this page</strong>. A list offers every model that is
 ready on this computer, all selected; press Space to clear the ones you
 do not want, then Enter. At least two must stay selected. If only one
-model is ready, Scan says so and names OCR settings as the place to set
-up another.</p>
+model is ready, Scan says so and names <strong>Read &gt; Reading models
+and settings</strong> as the place to set up another.</p>
 <p>Each model reads the page’s working image, with its rotation, on this
 computer. Nothing is uploaded and your text is not changed while they
 run. Scan speaks each model’s name as it starts, and Escape stops the
@@ -1023,11 +1118,13 @@ captured.</p>
 rotate left, right, or 180 degrees. Undo steps back through the last 64
 changes. Reset restores the original orientation. Choose <strong>Read
 this page again</strong> to retry on the working image. Switch pages or
-continue editing while it runs. Escape discards the pending result.
-<strong>Use the second reading</strong> lets you read the result and
-choose Yes to replace the current editor text. No keeps your edits. Save
-the session to keep the orientation, undo history, original text, editor
-text and retry result.</p>
+continue editing while it runs. Escape discards the pending result. If
+you have not edited the page, the new reading simply becomes its text,
+and Scan says so. If you have, your edits stay and the new reading
+waits: <strong>Use the second reading</strong> lets you read it and
+choose Yes to replace your text, or No, and Scan says “Kept your text.”
+Save the session to keep the orientation, undo history, original text,
+editor text and retry result.</p>
 <p><strong>File &gt; Export &gt; Save original page image</strong>
 exports the acquired PNG. <strong>Save working image copy</strong>
 exports the orientation you chose. To inspect it in another local
@@ -1096,8 +1193,9 @@ listed flatbed to scan, set a default or start image-only acquisition.
 <strong>Stop</strong> becomes available during acquisition or
 recognition.</li>
 <li>On a page, check its image, rotate the working copy, undo or reset
-orientation, retry OCR, focus recognized text or export. Review a retry
-before replacing editor text. Select a page first; while an operation is
+orientation, retry OCR, focus recognized text, export, or convert the
+page image with Scribe for Documents. A retry replaces the text only of
+a page you have not edited. Select a page first; while an operation is
 in progress, a page command says that Scan is still working.</li>
 <li><strong>Read a page again with another model, from the context
 menu.</strong> On a page, or in its recognized text, open the context
@@ -1107,10 +1205,11 @@ words, and the one you use now ends in “in use”. Choose one, and Scan
 reads the page once with it: “Reading page 2 with Tesseract. Escape
 cancels.” Nothing is scanned again, and your chosen model for every
 other page stays as it is. As with <strong>Read this page
-again</strong>, the new reading waits for you: <strong>Read &gt; Use the
-second reading</strong> shows it and asks before replacing your text.
-The context menu also has <strong>Rescan this page</strong>, for when
-the paper itself needs scanning again.</li>
+again</strong>, the new reading becomes the text of a page you have not
+edited; on an edited page it waits, and <strong>Read &gt; Use the second
+reading</strong> shows it and asks before replacing your text. The
+context menu also has <strong>Rescan this page</strong>, for when the
+paper itself needs scanning again.</li>
 <li>In recognized text, Copy uses the selected range. <strong>Copy page
 text</strong> copies the complete editor contents. Editing commands
 follow the native control’s selection, clipboard and undo state.</li>
@@ -1140,15 +1239,15 @@ writes for that place.</li>
 <li>Choose a <strong>Description length</strong>: Concise, Short, Medium
 or Long / extended description. Each length keeps its own text, and
 switching between them loses nothing.</li>
-<li>To ask AI for drafts, choose <strong>Suggest alt text</strong> (see
-below); they appear in <strong>AI draft for review</strong>, which comes
-next.</li>
-<li>Type or edit in <strong>Reviewed text</strong>. Press Ctrl+A then
-Ctrl+C to copy it for another application, or choose <strong>Save
-reviewed text as</strong>, just after it, to write it to a new text
-file. <strong>Copy picture with description</strong> (Alt+W), after
-that, copies the picture with these reviewed words as its alt text, in
-the format you choose, the same way as Ctrl+Shift+D.</li>
+<li>Write in the <strong>Alternative text</strong> box (Alt+T), or
+choose <strong>Suggest alt text</strong> (see below) and the suggestion
+arrives in that same box, ready to read and change. There is one box:
+nothing to copy from one place to another.</li>
+<li><strong>Save alternative text as</strong>, just after the box,
+writes it to a new text file. <strong>Copy picture with
+description</strong> (Alt+W), after that, copies the picture with these
+words as its alt text, in the format you choose, the same way as
+Ctrl+Shift+D.</li>
 <li>Press <strong>Escape</strong> or choose <strong>Close</strong>. Scan
 says “Page N alternative text kept with the page” when something
 changed, or “Alternative text unchanged”. The four lengths stay with the
@@ -1156,10 +1255,10 @@ page and are stored in the session when you save it with
 Ctrl+Shift+S.</li>
 </ol>
 <p>The window is laid out in that order, top to bottom, and Tab follows
-it: Purpose, Nearby context, Description length, Suggest alt text, AI
-draft for review, Reviewed text, Save reviewed text as, Copy picture
-with description, Close. The window can be resized, and the text boxes
-grow with it.</p>
+it: Purpose, Nearby context, Description length, Suggest alt text,
+Alternative text, Save alternative text as, Copy picture with
+description, Close. The window can be resized, and the text boxes grow
+with it.</p>
 <p><strong>Suggest alt text</strong> is optional. It asks an online
 service for drafts of all four lengths in one request and needs a
 billing-enabled API key for an image-capable provider chosen in QUILL’s
@@ -1168,15 +1267,17 @@ subscription. Before anything is sent, a question names the service and
 the exact picture. Choose <strong>Don’t send</strong>, or press Escape,
 and nothing leaves the computer. Check <strong>Don’t ask again before
 sending to AI</strong> to stop being asked; <strong>Scanning options
-&gt; Ask before sending to AI</strong> turns the question back on.
-Drafts appear in <strong>AI draft for review</strong> and never replace
-your reviewed text: copy the words you want across yourself. Without
-such a key, Suggest alt text says so in a dialog, and <strong>Describe
-this page</strong> (Ctrl+D) shows that dialog instead of opening the
-window; QUILL’s free AI does not describe pictures. Suggestions are
-unavailable in Safe Mode and when AI is turned off, and the button is
-disabled for the sides of a two-sided sensitive card, whose text stays
-on this computer.</p>
+&gt; Ask before sending to AI</strong> turns the question back on. The
+suggestion goes straight into the <strong>Alternative text</strong> box
+and focus moves there. Lengths that had no words get theirs too. If the
+box already held words of your own, Scan asks first whether to replace
+them; choose <strong>No</strong> and your words stay, while the other
+empty lengths still get the suggestion. Without such a key, Suggest alt
+text says so in a dialog, and <strong>Describe this page</strong>
+(Ctrl+D) shows that dialog instead of opening the window; QUILL’s free
+AI does not describe pictures. Suggestions are unavailable in Safe Mode
+and when AI is turned off, and the button is disabled for the sides of a
+two-sided sensitive card, whose text stays on this computer.</p>
 <h3 id="choose-the-purpose-first">Choose the purpose first</h3>
 <p>Why a picture is there decides what good alternative text is, far
 more than how long it is. The same holly sprig is “Holly” beside a
@@ -1283,27 +1384,30 @@ share</strong> or find the same command in the palette. Choose a new PNG
 or JPEG filename. To cover private details, enter one rectangle per line
 as four percentages of the rotated page: left, top, width, height. For
 example, <code>0,0,100,10</code> covers the top tenth. Leave the field
-blank to keep all visible pixels. Check the displayed preview,
-dimensions and rectangle list. Scan paints the regions black and removes
-source metadata and previews. You decide which visible details to
-cover.</p>
-<p>In <strong>Review safe copy</strong>, Tab through the short
-accessibility text and extended description. Edit or select and copy the
-text for another application. To include it in the exported image, check
-the approval box before pressing OK. The approved short text goes in the
-IPTC Alt Text (Accessibility) field, the extended description in
-Extended Description (Accessibility), and both in the description photo
-apps show, with a note that you approved it in QUILL Scan and when;
-nothing else about the page goes in. The box starts unchecked on every
-export. For a page whose purpose is Decorative, the two boxes are empty
-and read only, the approval box is unavailable and a sentence says why:
-nothing is embedded, and the words you kept for the page are left
+blank to keep all visible pixels. If a line is not four numbers from 0
+to 100, Scan says so in a sentence and asks again, keeping what you
+typed. Check the displayed preview, dimensions and rectangle list. Scan
+paints the regions black and removes source metadata and previews. You
+decide which visible details to cover.</p>
+<p>In <strong>Review safe copy</strong>, Tab through the page’s
+alternative text and long description, shown read only: they are the
+words you wrote or kept in <strong>Page &gt; Alternative text for page
+image</strong>, which is where you change them. To include them in the
+exported image, check the approval box before pressing OK. A page with
+no words yet says so, and has nothing to approve. The approved short
+text goes in the IPTC Alt Text (Accessibility) field, the extended
+description in Extended Description (Accessibility), and both in the
+description photo apps show, with a note that you approved it in QUILL
+Scan and when; nothing else about the page goes in. The box starts
+unchecked on every export. For a page whose purpose is Decorative, no
+words are shown, the approval box is unavailable and a sentence says
+why: nothing is embedded, and the words you kept for the page are left
 exactly as they were. Scan compares the copy with the version previously
-approved for this page and flags changed pictures for review. Save your
-Scan session to retain the text. Cancel discards the export. Use a new
-filename if the destination already exists. Windows publishes the
-verified copy by renaming a temporary file in the same folder. If the
-drive or share denies the rename, choose another writable folder.</p>
+approved for this page and flags changed pictures for review. Cancel
+discards the export. A safe copy never replaces a file: if the name you
+chose exists, Scan asks for a new one. Windows publishes the verified
+copy by renaming a temporary file in the same folder. If the drive or
+share denies the rename, choose another writable folder.</p>
 <p>This local workflow requires no account. Embedded IPTC accessibility
 text is image metadata. When publishing, check the destination’s Alt
 Text field and edit it for the context. Keep details hidden by
@@ -2141,12 +2245,13 @@ page</strong> and Delete removes the page at once; then <strong>Also
 delete a removed page’s picture file, when not asked</strong> decides
 whether its picture goes to the Recycle Bin too (off by default, so the
 file is kept). A file is never erased outright, only sent to the Recycle
-Bin, where you can restore it. <strong>Page &gt; Arrange &gt; Undo last
-arrangement</strong> reverses a move, insertion, removal or
-working-image replacement. Up to 64 assembly changes can be undone
-during the open session. Save and reopen the session to continue with
-the same page order, acquired and replacement images, and edited text.
-Reopening starts a new undo history.</p>
+Bin, where you can restore it. <strong>Ctrl+Z</strong> in the page list,
+or <strong>Page &gt; Arrange &gt; Undo last arrangement</strong>,
+reverses a move, insertion, removal or working-image replacement; Scan
+tells you so when it removes a page. Up to 64 assembly changes can be
+undone during the open session. Save and reopen the session to continue
+with the same page order, acquired and replacement images, and edited
+text. Reopening starts a new undo history.</p>
 <h2 id="export-a-searchable-pdf">Export a searchable PDF</h2>
 <p>Open the File menu with Alt+F and choose <strong>Save as searchable
 PDF</strong>. Confirm fresh local recognition, enter a new PDF filename
@@ -2155,11 +2260,14 @@ correct their working rotations before exporting. For example, rotate a
 sideways second sheet and move it after the first sheet before opening
 File.</p>
 <p>This command requires an installed local Tesseract engine and
-language data, whichever model you read with. Use Read &gt; Reading
-models and settings or Get Tesseract to configure it. The PDF combines
-the working pictures with selectable, searchable text recognized from
-those exact pictures. Your corrections stay in the editor. Use Save text
-when you need the corrected wording.</p>
+language data, whichever model you read with. Without it, Scan says so
+before asking anything: use <strong>Read &gt; Get Tesseract</strong>,
+then try again. The PDF combines the working pictures with selectable,
+searchable text recognized from those exact pictures, so your
+corrections are not in it; the question before saving says so. Use
+<strong>Save all text</strong>, or <strong>Save page text</strong>
+(Ctrl+S) for one page, when you need the corrected wording. Choosing a
+file that already exists asks before replacing it.</p>
 <p>OCR may omit words. After export, search for a distinctive word on
 each page and check the page order. If a page has no recognized text,
 export stops and reports its number. Check that page’s orientation,

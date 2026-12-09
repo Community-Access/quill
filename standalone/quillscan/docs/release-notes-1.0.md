@@ -50,6 +50,10 @@ Not sure which is best for a tricky page? **Read > Compare reading models on thi
 - If the power goes out mid-stack, the next launch offers to bring your unsaved pages back. For documents you would rather not keep a recovery copy of, switch recovery copies off.
 - Tuck Scan into the Windows notification area when you want it out of the way, give it a **Scan key for any program**, and let it start quietly when you sign in. Results that finish while you are elsewhere wait and are said when you come back. **Help > Check this PC** reports what Scan found on your computer in one place.
 
+## Barcodes and QR codes, read for you
+
+A QR code on a bill, the tracking barcode on a parcel: the reading models skip them, because a barcode is not letters. QUILL Scan reads them as well, on your own computer, every time a page is read. You hear how many there are and what each holds, "1 QR code: a web address", and **Page information** (Alt+Enter) gives you the contents to read and copy. A USPS shipping label gives its tracking number and the ZIP code it is going to. Scan never opens an address or sends anything, and it never decodes the barcode on a sensitive card such as a driver's licence.
+
 ## Cards, front and back
 
 Scan a driver's licence, a membership card or an insurance card on both sides and pair them as one sensitive card. Rotate and crop each side, check its framing with a local border diagram, cover private details with suggested masks and export the pair as a PDF, all on your computer.

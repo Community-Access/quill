@@ -65,6 +65,7 @@ def test_a_folder_without_speech_or_scanning_fails_the_check(tmp_path):
         "quill/assets/sound_packs/ink/scan_camera_locked.wav",
         "_sounddevice_data/portaudio-binaries/libportaudio64bit.dll",
         "quill/data/ai_check/shapes.png",
+        "zxingcpp/zxingcpp.pyd",
     )
     for relative in present:
         (internal / relative).parent.mkdir(parents=True, exist_ok=True)

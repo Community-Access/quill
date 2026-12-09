@@ -241,3 +241,20 @@ def test_a_bill_is_summarized_before_anything_else(tmp_path, ready):
         "Page 1 ready to read. Bill from Consumers Energy, December 1, 2026. Amount due $84.12."
     )
     assert window.current.summary.startswith("Bill from")
+
+
+def test_a_page_with_codes_says_so_once_and_keeps_them_as_notes(tmp_path, ready, monkeypatch):
+    """Barcodes and QR codes, which no reading model reads (2026-12-09)."""
+    from quill.io.scanning.barcodes import Code
+
+    qr = Code("QR code", "https://example.org/pay")
+    monkeypatch.setattr(scan_reading, "read_codes", lambda picture: (qr,))
+    table = {RAPIDOCR_V6_ID: ocr("Dear", 92)}
+    window = Window(tmp_path, table, ScanOptions(second_model=False, auto_turn=False))
+    window.recognize_page(window.current)
+    assert "1 QR code: a web address. Alt+Enter shows it." in window.said[-1]
+    assert "QR code: https://example.org/pay" in window.current.notes
+    # A sensitive card side is never decoded.
+    window.current.pair_id = "card-1"
+    monkeypatch.setattr(scan_reading, "read_codes", lambda picture: pytest.fail("decoded"))
+    window.recognize_page(window.current, retry=True)

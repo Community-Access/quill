@@ -13,6 +13,9 @@ from typing import NamedTuple
 from quill.core.sound_events import SoundEvent
 from quill.io.ocr import OcrUnavailableError
 from quill.io.scanning import page_quality
+from quill.io.scanning.barcodes import note as code_note
+from quill.io.scanning.barcodes import read_codes
+from quill.io.scanning.barcodes import spoken as spoken_codes
 from quill.io.scanning.models import RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID, engine_label
 from quill.io.scanning.page_quality import same_sheet
 from quill.io.scanning.recognition import Preferences, RecognitionError, available_engines
@@ -38,6 +41,7 @@ class Pass(NamedTuple):
     outcome: object
     looked: object
     upright: object
+    codes: tuple = ()  # barcodes and QR codes found on the page
 
 
 #: First launch: the best model ready on this computer, in this order.
@@ -84,7 +88,10 @@ class ScanReading:
                 upright = find_upright(
                     lambda at: read(model, at), model, outcome.kept, cancelled=stop.is_set
                 )
-            return Pass(outcome, looked, upright)
+            # Barcodes and QR codes, which no reading model reads. Never on a
+            # sensitive card side: what its codes hold stays unread, like it.
+            codes = () if getattr(record, "pair_id", "") else read_codes(record.working_source)
+            return Pass(outcome, looked, upright, codes)
 
         def recognized(result):
             if self.ocr_cancel is not stop:
@@ -135,7 +142,7 @@ class ScanReading:
                 record.recognize(kept.text)
                 record.reading = kept
                 # The old reading's notes and summary described the old text.
-                record.notes = ()
+                record.notes = tuple(code_note(code) for code in done.codes)
                 record.summary = ""
                 if self.current is record:
                     self.editor.ChangeValue(record.corrected)
@@ -173,6 +180,9 @@ class ScanReading:
             if may_be_handwriting(kept):
                 heard.append(HANDWRITING_SENTENCE)
                 notes.append(HANDWRITING_SENTENCE)
+            if done.codes:
+                heard.append(spoken_codes(done.codes))
+                notes.extend(code_note(code) for code in done.codes)
             summary = summarize(kept.text) if options.summary_first else None
             record.summary = summary.sentence() if summary else ""
             if record.summary:

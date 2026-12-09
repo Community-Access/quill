@@ -68,6 +68,7 @@ Scan also notices what kind of page it read:
 
 - **Letters, bills and receipts get a short summary first.** Using plain patterns on this computer, with no AI, Scan looks for who it is from, the date, an amount due and a due date, and says them before anything else: "Page 1 ready to read. Bill from Consumers Energy, December 1, 2026. Amount due $84.12 by December 20, 2026." When it is unsure, it says nothing rather than guess. **Say a short summary first for letters and bills** turns this off.
 - **Two-column pages are read in order.** When a model reports where each line sits (RapidOCR and Windows OCR do), and the page has two clear columns, Scan puts the left column before the right, with a title across both kept at the top. Tesseract keeps columns apart by itself.
+- **Barcodes and QR codes are read.** No reading model reads a barcode, so Scan looks for them separately, on this computer, and says how many it found and what each holds in the same sentence: "1 QR code: a web address. Alt+Enter shows it." **Page > Page information** (Alt+Enter) lists each one as a note with its full contents, such as the address, and you can copy it from there. Scan never opens an address a code holds, and nothing is sent anywhere. See [Barcodes and QR codes](#barcodes-and-qr-codes).
 - **Handwriting is mentioned.** When most lines are unsure and come back as fragments, Scan says the page may be handwriting, which the built-in readers do poorly, and suggests **AI > Ask About This Page**, which asks before sending anything.
 
 **Scan > Scanning options** also has two switches about hearing a scan. **Read each page aloud when it is read** (off by default) speaks the whole page after the sentence about it, so a stack of pages never goes quiet; starting the next scan cuts it short. **Play sound cues** (on by default) adds a short sound when a scan starts, when a page is read, a different one when it has lines to check, and one when reading fails. The sentences are spoken either way, because no sound can carry a count.
@@ -122,6 +123,42 @@ Nothing is sent, and the page's own picture is never changed.
 ### A report of the whole batch
 
 **Batch > Batch report** saves every page in one table: its status, the model that read it, confidence, lines to check, summary, description and first line. Save it as a web page, which reads as a table in any browser, or as a CSV spreadsheet.
+
+## Barcodes and QR codes
+
+Every page Scan reads is also checked for barcodes and QR codes, with nothing to turn on. They are decoded by zxing-cpp on your computer, so this works offline and nothing about the page leaves it.
+
+**What you hear.** After "Page 1 ready to read", Scan adds one sentence: how many codes, what kind, and what each holds, in a few words:
+
+- "1 QR code: a web address. Alt+Enter shows it."
+- "2 codes: PDF417 code, data that is not words; Data Matrix code, a USPS tracking number. Alt+Enter shows them."
+
+The contents themselves are not read aloud, because a long address or number spoken in the middle of a page is noise. They are in **Page > Page information** (Alt+Enter), one note per code, where you can read them a character at a time and copy them:
+
+- `QR code: https://example.org/pay`
+- `Data Matrix code: USPS tracking number 9200000000000000000000, to ZIP code 12345`
+
+**What each kind usually is:**
+
+| What Scan says | Where you find it | What it holds |
+|---|---|---|
+| QR code | Bills, letters, posters, packaging, menus | Usually a web address; sometimes Wi-Fi details, contact details, an event, a phone number, an email address or text |
+| Barcode | Shipping labels, receipts, library books | A number, such as a tracking or order number |
+| Product barcode | Groceries and anything sold in a shop | The product's number (UPC or EAN), not its name |
+| Data Matrix code | Shipping labels, medicines, parts | Often the same tracking number as the label's barcode |
+| PDF417 code | Shipping labels, boarding passes, the back of a driver's licence | Usually data that is not words |
+
+**USPS labels** are recognized: Scan gives the tracking number and the ZIP code it is going to, rather than the raw code. A label usually prints the same tracking number twice, as a Data Matrix code and as a barcode; Scan reports it once.
+
+**Data that is not words** is not read out. Some codes, such as most PDF417 codes on shipping labels, hold computer data rather than text; Scan says so instead of reading out meaningless characters.
+
+**What Scan never does with a code:**
+
+- It never opens a web address, joins a Wi-Fi network or calls a number from a code. Copy the address from Page information and paste it into your browser if you want to visit it, and only if you trust where the paper came from: a QR code can point anywhere.
+- It never looks a product number up online, so a product barcode gives you the number, not the product's name.
+- It never decodes a **sensitive card** side (Page > Cards), such as the back of a driver's licence, whose barcode holds the same private details as the card.
+
+**Tips.** A code reads best when it is flat, in focus and at least the size of a postage stamp in the picture; the flatbed at 300 DPI reads even small ones. A code torn, creased across or cut off at the page edge may not be found. Reading the page again (Read > Read this page again) looks for codes again.
 
 ## Page information and page labels
 
@@ -207,7 +244,7 @@ Start with **Help > Check this PC**. It lists, in one readable window, every rea
 
 Recognition runs on your computer with the OCR model you chose. A network scanner communicates on your local network. Project links in About open the browser on your request. Use local, access-controlled destinations for sensitive documents. Temporary-file cleanup does not guarantee secure erasure.
 
-Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Help > About credits PageScan and links to its project, license and third-party notices. The installed copy includes the notices for every bundled component.
+Pneuma Solutions created PageScan, the MIT-licensed acquisition library. Barcodes and QR codes are read by zxing-cpp (Apache 2.0), on this computer. Help > About credits PageScan and links to its project, license and third-party notices. The installed copy includes the notices for every bundled component.
 
 ## Choose a local OCR model
 

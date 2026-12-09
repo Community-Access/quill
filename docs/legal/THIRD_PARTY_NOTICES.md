@@ -29,7 +29,7 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 
 - MIT License: 76 components
 - BSD 3-Clause License: 25 components
-- Apache License, version 2.0: 20 components
+- Apache License, version 2.0: 21 components
 - GNU General Public License, version 2: 10 components
 - GNU General Public License, version 3: 7 components
 - GNU Lesser General Public License, version 2.1: 6 components
@@ -1377,6 +1377,17 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
 
+### zxing-cpp
+
+- **What it is:** Reads barcodes and QR codes on a page in QUILL Scan, such as a shipping label's tracking barcode or the QR code on a bill. Runs on this computer; nothing is sent.
+- **Included in:** QuillVille Runtime.
+- **Version:** 3.2.1
+- **Licence:** Apache-2.0
+- **Copyright:** Copyright 2016 Nu-book Inc.; Copyright 2016 ZXing authors; Copyright 2020 Axel Waggershauser
+- **Upstream:** https://github.com/zxing-cpp/zxing-cpp
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
 ### Shapely
 
 - **What it is:** Geometry for text detection. Part of QUILL Scan's local OCR stack, carried in the shared runtime.
@@ -2572,7 +2583,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 ### Apache License, version 2.0
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO.
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 

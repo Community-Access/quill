@@ -22,6 +22,7 @@ REQUIRED = {
     "prism/_native/_prism_cffi.pyd": "screen-reader speech and braille (Prism's bridge)",
     "_cffi_backend*.pyd": "screen-reader speech and braille (the bridge's own loader)",
     "pagescan/_native.pyd": "finding scanners and scanning (PageScan)",
+    "zxingcpp/zxingcpp*.pyd": "reading barcodes and QR codes on a page (zxing-cpp)",
     "wx/_core*.pyd": "the window itself (wxPython)",
     # Scan starts the sound manager, but without the pack every cue -- the
     # camera shutter, scan done, errors -- played into nothing (2026-12-08).

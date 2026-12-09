@@ -3204,6 +3204,24 @@
       "pypi": "segno"
     },
     {
+      "id": "zxing-cpp",
+      "name": "zxing-cpp",
+      "group": "runtime",
+      "version": "3.2.1",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0",
+      "copyright": "Copyright 2016 Nu-book Inc.; Copyright 2016 ZXing authors; Copyright 2020 Axel Waggershauser",
+      "homepage": "https://github.com/zxing-cpp/zxing-cpp",
+      "what": "Reads barcodes and QR codes on a page in QUILL Scan, such as a shipping label's tracking barcode or the QR code on a bill. Runs on this computer; nothing is sent.",
+      "products": [
+        "runtime"
+      ],
+      "delivery": "bundled",
+      "pypi": "zxing-cpp"
+    },
+    {
       "id": "shapely",
       "name": "Shapely",
       "group": "runtime",

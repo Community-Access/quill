@@ -16,7 +16,7 @@ Summary by licence
 
   MIT License: 67 components
   BSD 3-Clause License: 25 components
-  Apache License, version 2.0: 16 components
+  Apache License, version 2.0: 17 components
   GNU General Public License, version 2: 6 components
   Python Software Foundation License, version 2: 6 components
   GNU Lesser General Public License, version 2.1: 5 components
@@ -1309,6 +1309,17 @@ Upstream: https://github.com/heuer/segno
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
 
+zxing-cpp
+---------
+
+What it is: Reads barcodes and QR codes on a page in QUILL Scan, such as a shipping label's tracking barcode or the QR code on a bill. Runs on this computer; nothing is sent.
+Version: 3.2.1
+Licence: Apache-2.0
+Copyright: Copyright 2016 Nu-book Inc.; Copyright 2016 ZXing authors; Copyright 2020 Axel Waggershauser
+Upstream: https://github.com/zxing-cpp/zxing-cpp
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
 Shapely
 -------
 
@@ -2316,7 +2327,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 Apache License, version 2.0
 ---------------------------
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO.
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 

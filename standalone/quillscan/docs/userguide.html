@@ -449,6 +449,14 @@ reports where each line sits (RapidOCR and Windows OCR do), and the page
 has two clear columns, Scan puts the left column before the right, with
 a title across both kept at the top. Tesseract keeps columns apart by
 itself.</li>
+<li><strong>Barcodes and QR codes are read.</strong> No reading model
+reads a barcode, so Scan looks for them separately, on this computer,
+and says how many it found and what each holds in the same sentence: “1
+QR code: a web address. Alt+Enter shows it.” <strong>Page &gt; Page
+information</strong> (Alt+Enter) lists each one as a note with its full
+contents, such as the address, and you can copy it from there. Scan
+never opens an address a code holds, and nothing is sent anywhere. See
+<a href="#barcodes-and-qr-codes">Barcodes and QR codes</a>.</li>
 <li><strong>Handwriting is mentioned.</strong> When most lines are
 unsure and come back as fragments, Scan says the page may be
 handwriting, which the built-in readers do poorly, and suggests
@@ -602,6 +610,90 @@ writes new files, and refuses to save over a page’s own picture.</p>
 table: its status, the model that read it, confidence, lines to check,
 summary, description and first line. Save it as a web page, which reads
 as a table in any browser, or as a CSV spreadsheet.</p>
+<h2 id="barcodes-and-qr-codes">Barcodes and QR codes</h2>
+<p>Every page Scan reads is also checked for barcodes and QR codes, with
+nothing to turn on. They are decoded by zxing-cpp on your computer, so
+this works offline and nothing about the page leaves it.</p>
+<p><strong>What you hear.</strong> After “Page 1 ready to read”, Scan
+adds one sentence: how many codes, what kind, and what each holds, in a
+few words:</p>
+<ul>
+<li>“1 QR code: a web address. Alt+Enter shows it.”</li>
+<li>“2 codes: PDF417 code, data that is not words; Data Matrix code, a
+USPS tracking number. Alt+Enter shows them.”</li>
+</ul>
+<p>The contents themselves are not read aloud, because a long address or
+number spoken in the middle of a page is noise. They are in <strong>Page
+&gt; Page information</strong> (Alt+Enter), one note per code, where you
+can read them a character at a time and copy them:</p>
+<ul>
+<li><code>QR code: https://example.org/pay</code></li>
+<li><code>Data Matrix code: USPS tracking number 9200000000000000000000, to ZIP code 12345</code></li>
+</ul>
+<p><strong>What each kind usually is:</strong></p>
+<table>
+<thead>
+<tr>
+<th>What Scan says</th>
+<th>Where you find it</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QR code</td>
+<td>Bills, letters, posters, packaging, menus</td>
+<td>Usually a web address; sometimes Wi-Fi details, contact details, an
+event, a phone number, an email address or text</td>
+</tr>
+<tr>
+<td>Barcode</td>
+<td>Shipping labels, receipts, library books</td>
+<td>A number, such as a tracking or order number</td>
+</tr>
+<tr>
+<td>Product barcode</td>
+<td>Groceries and anything sold in a shop</td>
+<td>The product’s number (UPC or EAN), not its name</td>
+</tr>
+<tr>
+<td>Data Matrix code</td>
+<td>Shipping labels, medicines, parts</td>
+<td>Often the same tracking number as the label’s barcode</td>
+</tr>
+<tr>
+<td>PDF417 code</td>
+<td>Shipping labels, boarding passes, the back of a driver’s
+licence</td>
+<td>Usually data that is not words</td>
+</tr>
+</tbody>
+</table>
+<p><strong>USPS labels</strong> are recognized: Scan gives the tracking
+number and the ZIP code it is going to, rather than the raw code. A
+label usually prints the same tracking number twice, as a Data Matrix
+code and as a barcode; Scan reports it once.</p>
+<p><strong>Data that is not words</strong> is not read out. Some codes,
+such as most PDF417 codes on shipping labels, hold computer data rather
+than text; Scan says so instead of reading out meaningless
+characters.</p>
+<p><strong>What Scan never does with a code:</strong></p>
+<ul>
+<li>It never opens a web address, joins a Wi-Fi network or calls a
+number from a code. Copy the address from Page information and paste it
+into your browser if you want to visit it, and only if you trust where
+the paper came from: a QR code can point anywhere.</li>
+<li>It never looks a product number up online, so a product barcode
+gives you the number, not the product’s name.</li>
+<li>It never decodes a <strong>sensitive card</strong> side (Page &gt;
+Cards), such as the back of a driver’s licence, whose barcode holds the
+same private details as the card.</li>
+</ul>
+<p><strong>Tips.</strong> A code reads best when it is flat, in focus
+and at least the size of a postage stamp in the picture; the flatbed at
+300 DPI reads even small ones. A code torn, creased across or cut off at
+the page edge may not be found. Reading the page again (Read &gt; Read
+this page again) looks for codes again.</p>
 <h2 id="page-information-and-page-labels">Page information and page
 labels</h2>
 <p><strong>Page &gt; Page information</strong> (Alt+Enter) shows
@@ -812,9 +904,10 @@ About open the browser on your request. Use local, access-controlled
 destinations for sensitive documents. Temporary-file cleanup does not
 guarantee secure erasure.</p>
 <p>Pneuma Solutions created PageScan, the MIT-licensed acquisition
-library. Help &gt; About credits PageScan and links to its project,
-license and third-party notices. The installed copy includes the notices
-for every bundled component.</p>
+library. Barcodes and QR codes are read by zxing-cpp (Apache 2.0), on
+this computer. Help &gt; About credits PageScan and links to its
+project, license and third-party notices. The installed copy includes
+the notices for every bundled component.</p>
 <h2 id="choose-a-local-ocr-model">Choose a local OCR model</h2>
 <p>The first time QUILL Scan opens, it chooses the best reading model
 already on this computer and says so with the scanner count, for example
