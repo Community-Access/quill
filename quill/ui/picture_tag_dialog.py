@@ -26,7 +26,7 @@ from quill.core.ai.reviewed_picture_alt import (
     PURPOSES,
     is_decorative,
 )
-from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
 
 #: ``ask(question, answered, failed)``: one question about the picture to its AI.
@@ -107,6 +107,7 @@ class PictureTagDialog(wx.Dialog):
         # text is far more than its length does (W3C images tutorial order).
         layout.Add(wx.StaticText(self, label="&Purpose of the picture"), 0, wx.ALL, 8)
         self.purpose = wx.Choice(self, choices=list(PURPOSES))
+        set_accessible_name(self.purpose, "Purpose of the picture")
         self.purpose.SetStringSelection(self.purpose_name)
         self.purpose.SetHelpText(
             "Informative: it shows something. Decorative: it adds nothing, so its "
@@ -124,6 +125,7 @@ class PictureTagDialog(wx.Dialog):
             wx.StaticText(self, label="Where it is &used (optional)"), 0, wx.LEFT | wx.RIGHT, 8
         )
         self.context = wx.TextCtrl(self, size=dip_size(self, 520, -1))
+        set_accessible_name(self.context, "Where it is used (optional)")
         self.context.SetHelpText(
             "A few words about the page or post the picture goes in. They go to your "
             "picture AI with the picture when you press Try again."
