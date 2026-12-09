@@ -11,12 +11,15 @@ refresh path is unit-testable with no real network and no wall clock.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable
 
 from quill.core.spotify import auth, token_store
 from quill.core.spotify.token_store import TokenBundle
+
+_logger = logging.getLogger(__name__)
 
 #: Refresh a little before the true expiry so a token handed to the SDK does
 #: not expire mid-request.
@@ -57,7 +60,11 @@ class SpotifySession:
             except auth.SpotifyAuthError:
                 return ""
             refreshed = TokenBundle.from_token_response(response, now=now)
-            token_store.save_tokens(refreshed)
+            try:
+                token_store.save_tokens(refreshed)
+            except OSError as exc:
+                # The new token plays now; only keeping it failed (#2353).
+                _logger.warning("Spotify session refreshed but could not be kept: %s", exc)
             return refreshed.access_token
 
     def provider(self) -> Callable[[], str]:

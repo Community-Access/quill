@@ -482,7 +482,7 @@ class OwnKeyDialog(wx.Dialog):
         stored at all -- a key kept in plain text would be a worse outcome than
         asking again.
         """
-        from quill.core.assistant_ai import save_provider_api_key
+        from quill.core.ai.provider_key_save import provider_api_key_save_problem
 
         provider = self._provider
         name = provider_name(provider)
@@ -494,8 +494,11 @@ class OwnKeyDialog(wx.Dialog):
                 save_host(provider, self.host.GetValue())
             except OSError:
                 return f"The server address could not be saved, so {name} keeps the old one."
-        if typed and not save_provider_api_key(provider, typed):
-            return "The key could not be stored securely on this computer, so it was not saved."
+        if typed:
+            problem = provider_api_key_save_problem(provider, typed)
+            if problem:
+                # Never "saved" when it was not (#2427): say why, in one sentence.
+                return f"Your key was not saved: {problem.rstrip('.')}."
         if not needs_key(provider):
             mark_set_up(provider)  # chosen again after a sign-out
         if not has_own_key(provider):

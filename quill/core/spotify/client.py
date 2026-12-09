@@ -21,6 +21,7 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 import urllib.error
@@ -41,6 +42,8 @@ from quill.core.spotify.models import (
     SpotifyTrack,
 )
 from quill.core.spotify.token_store import TokenBundle
+
+_logger = logging.getLogger(__name__)
 
 _API_ROOT = "https://api.spotify.com/v1"
 _TIMEOUT_SECONDS = 30.0
@@ -234,7 +237,11 @@ class SpotifyClient:
             )
             self._tokens = TokenBundle.from_token_response(response, now=self._time())
             if self._on_tokens_refreshed is not None:
-                self._on_tokens_refreshed(self._tokens)
+                try:
+                    self._on_tokens_refreshed(self._tokens)
+                except OSError as exc:
+                    # The new token works now; only keeping it failed (#2353).
+                    _logger.warning("Spotify session refreshed but could not be kept: %s", exc)
 
     def _token_is_fresh(self) -> bool:
         return bool(

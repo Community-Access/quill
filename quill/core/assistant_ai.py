@@ -870,16 +870,12 @@ def load_keyed_provider_api_key(provider: str) -> str:
 
 def save_provider_api_key(provider: str, api_key: str) -> bool:
     """Store (or clear, when empty) the key for *provider*. Returns True on save."""
-    secret = api_key.strip()
-    target = provider_credential_target(provider)
-    if not secret:
-        _cs_delete(target)
+    if not api_key.strip():
+        _cs_delete(provider_credential_target(provider))
         return False
-    try:
-        _cs_save(target, secret)
-    except Exception:  # noqa: BLE001 - credential store unavailable
-        return False
-    return True
+    from quill.core.ai.provider_key_save import provider_api_key_save_problem
+
+    return not provider_api_key_save_problem(provider, api_key)
 
 
 def clear_provider_api_key(provider: str) -> None:

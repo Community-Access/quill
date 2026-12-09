@@ -11,6 +11,8 @@ from quill.platform.credential_validation import validate_credential_identifier
 _IS_WINDOWS = sys.platform == "win32"
 _CRED_TYPE_GENERIC = 1
 _CRED_PERSIST_LOCAL_MACHINE = 2
+#: CRED_MAX_CREDENTIAL_BLOB_SIZE: the most one generic credential can hold.
+_CRED_MAX_CREDENTIAL_BLOB_SIZE = 5 * 512
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +144,12 @@ def save_generic_credential(
     _require_windows()
     validate_credential_identifier(target_name, field="target_name")
     encoded = secret.encode("utf-8")
+    if len(encoded) > _CRED_MAX_CREDENTIAL_BLOB_SIZE:
+        # CredWriteW would refuse it anyway; say why, so the caller can (#2353).
+        raise OSError(
+            f"secret is {len(encoded)} bytes; Credential Manager stores at most "
+            f"{_CRED_MAX_CREDENTIAL_BLOB_SIZE}"
+        )
     blob = ctypes.create_string_buffer(encoded)
     credential = _CREDENTIALW()
     credential.Flags = 0

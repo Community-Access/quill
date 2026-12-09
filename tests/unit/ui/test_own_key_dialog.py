@@ -213,3 +213,24 @@ def test_switching_to_a_keyed_hub_provider_turns_the_key_back_on(
         assert listed == []
     finally:
         dialog.Destroy()
+
+
+def test_a_key_the_store_refuses_is_reported_not_saved(wx_app, dialog_module, monkeypatch):
+    """OK with a key the store could not keep says why, never "uses your own key" (#2427)."""
+    import quill.core.assistant_ai as aai
+    from quill.platform.windows.credential_store import CredentialStoreError
+
+    def refuse(_name, _secret):
+        raise CredentialStoreError("the key file could not be read right now (locked)")
+
+    monkeypatch.setattr(aai, "_cs_save", refuse)
+    monkeypatch.setattr(dialog_module, "has_own_key", lambda *_a: False)
+    settings = _Settings()
+    dialog = dialog_module.OwnKeyDialog(None, settings)
+    try:
+        dialog.key.SetValue("sk-typed")
+        outcome = dialog.apply(settings)
+    finally:
+        dialog.Destroy()
+    assert outcome == ("Your key was not saved: the key file could not be read right now (locked).")
+    assert "sk-typed" not in outcome

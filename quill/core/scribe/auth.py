@@ -332,7 +332,13 @@ class ScribeSession:
                 scope=fresh.scope or current.scope,
                 token_type=fresh.token_type,
             )
-            self._store(merged)
+            try:
+                self._store(merged)
+            except OSError as exc:
+                # The fresh token works now; only keeping it failed (#2353).
+                logger.warning("Scribe token refreshed but could not be kept: %s", exc)
+                _remember(merged)
+                return merged.access_token
             logger.info("Scribe token refreshed")
             return merged.access_token
 

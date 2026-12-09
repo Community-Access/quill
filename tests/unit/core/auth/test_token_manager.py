@@ -215,3 +215,16 @@ def test_unsubscribe_stops_events() -> None:
     _store(secrets, TokenBundle(access_token="a", refresh_token="r", expires_at=9_999.0))
     manager.sign_out("bard")
     assert events == []
+
+
+def test_refresh_still_returns_the_token_when_keeping_it_fails() -> None:
+    """A store that refuses the refreshed bundle must not break this session (#2353)."""
+    manager, secrets = _make(lambda url, f: {"access_token": "new", "expires_in": 3600})
+    _store(secrets, TokenBundle(access_token="old", refresh_token="r", expires_at=0.0))
+
+    def refuse(cred_name: str, value: str) -> None:
+        raise OSError("store refused")
+
+    secrets._backend.save = refuse  # type: ignore[method-assign]  # noqa: SLF001
+
+    assert manager.get_access_token("bard") == "new"
