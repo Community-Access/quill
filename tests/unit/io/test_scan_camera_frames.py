@@ -107,3 +107,53 @@ def test_closeness_rises_as_the_view_improves():
     far = cf.closeness(cf.look_at_page(frame((0, 0, 300, 300))))
     near = cf.closeness(cf.look_at_page(frame((170, 90, 300, 300))))
     assert cf.closeness(cf.PageView()) == 0.0 and far < near == 1.0
+
+
+def ragged_room():
+    """A lit wall seen past the person: a bright patch touching three edges, with
+    dark shapes (a doorway, furniture, a head) bitten out of it -- no page at all."""
+    image = frame()
+    image[:, :] = 70
+    image[0:400, 0:640] = 200  # the lit wall, from the top, left and right edges
+    cv2.circle(image, (320, 330), 150, (70, 70, 70), cv2.FILLED)  # a head and shoulders
+    image[60:400, 60:160] = 70  # a doorway
+    image[150:400, 500:600] = 70  # a bookcase
+    return image
+
+
+def test_a_ragged_bright_patch_is_not_taken_for_a_page():
+    # Nothing held up once said "Page found, top, bottom and right edges cut off"
+    # and pulled the guiding tone hard right (2026-12-08).
+    view = cf.look_at_page(ragged_room())
+    assert not view.found
+    assert cf.page_guidance(view) == "No page found."
+    assert cf.nothing_in_view(view)
+
+
+def test_a_page_cut_off_by_the_edges_is_still_a_page():
+    for page in ((0, 0, 640, 400), (0, 100, 300, 380), (200, 0, 440, 300)):
+        view = cf.look_at_page(frame(page))
+        assert view.found and view.cut, page
+        assert not cf.nothing_in_view(view)
+
+
+def test_help_comes_after_a_while_of_nothing_then_now_and_then():
+    helper = cf.EmptyHelp(wait=4.0, again=15.0)
+    said = [t for t in range(0, 40) if helper.next(True, float(t), cf.PAGE_HELP)]
+    assert said == [4, 19, 34]
+
+
+def test_anything_found_starts_the_help_over():
+    helper = cf.EmptyHelp(wait=4.0, again=15.0)
+    assert helper.next(True, 0.0, "help") == ""
+    assert helper.next(True, 4.0, "help") == "help"
+    assert helper.next(False, 5.0, "help") == ""  # a page arrived
+    assert helper.next(True, 6.0, "help") == ""
+    assert helper.next(True, 10.0, "help") == "help"
+
+
+def test_too_dark_is_not_nothing_in_view():
+    assert not cf.nothing_in_view(cf.look_at_page(frame(background=10)))
+    assert not cf.nothing_in_view(cf.FaceView(dark=True))
+    assert cf.nothing_in_view(cf.FaceView())
+    assert not cf.nothing_in_view(cf.FaceView(count=1))

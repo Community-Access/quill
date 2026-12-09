@@ -32,6 +32,13 @@ ANALYSE = 640
 PAGE_SHARE = 0.12
 #: Pixels from the frame's edge within which an outline counts as touching it.
 EDGE = 3
+#: A page, even one cut off by the picture's edges, is a solid straight-edged
+#: shape: its outline fills most of its convex hull (1.0 on every page drawn
+#: or held so far). A lit wall, a window or a room seen past the person is a
+#: ragged patch (0.56 to 0.64 on a laptop webcam with nothing held up,
+#: 2026-12-08), which once became "Page found, top, bottom and right edges cut
+#: off" and pulled the guiding tone hard right.
+SOLID = 0.8
 #: Below this variance of the Laplacian a frame is too blurred to read.
 SHARP = 60.0
 #: Mean grey below this is too dark.
@@ -115,6 +122,9 @@ def look_at_page(frame: np.ndarray) -> PageView:
     outline = max(contours, key=cv2.contourArea)
     if cv2.contourArea(outline) < PAGE_SHARE * width * height:
         return PageView(dark=dark, sharp=sharp)
+    hull = cv2.contourArea(cv2.convexHull(outline))
+    if hull and cv2.contourArea(outline) / hull < SOLID:
+        return PageView(dark=dark, sharp=sharp)  # a ragged bright patch, not a page
     x, y, w, h = cv2.boundingRect(outline)
     cut = tuple(
         edge
@@ -309,6 +319,44 @@ def closeness(view: PageView | FaceView) -> float:
 
 
 # -- speaking and steadiness --------------------------------------------------------
+
+#: Said when nothing has been found for a while: how to start, not only what is wrong.
+PAGE_HELP = (
+    "Nothing that looks like a page yet. Hold the page flat in front of the camera, "
+    "about a forearm's length away, in good light. A dark surface behind it helps."
+)
+FACE_HELP = (
+    "No face yet. Hold the camera level with your face, about an arm's length away, and face it."
+)
+
+
+def nothing_in_view(view: PageView | FaceView) -> bool:
+    """True when there is light enough to see, and still nothing to guide towards."""
+    if view.dark:
+        return False  # "Too dark." is the more useful thing to hear
+    return view.count == 0 if isinstance(view, FaceView) else not view.found
+
+
+class EmptyHelp:
+    """How to start, said once nothing has been found for *wait* seconds, then
+    every *again* seconds while that lasts; anything found starts it over."""
+
+    def __init__(self, wait: float = 4.0, again: float = 15.0) -> None:
+        self.wait, self.again = wait, again
+        self.since: float | None = None
+        self.said: float | None = None
+
+    def next(self, empty: bool, now: float, help_text: str) -> str:
+        if not empty:
+            self.since = self.said = None
+            return ""
+        if self.since is None:
+            self.since = now
+        due = now - self.since >= self.wait if self.said is None else now - self.said >= self.again
+        if not due:
+            return ""
+        self.said = now
+        return help_text
 
 
 class Speaker:

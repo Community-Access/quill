@@ -593,3 +593,18 @@ def test_check_this_pc_says_how_each_camera_last_opened():
         "Integrated Webcam (last opened through DirectShow, 1920 by 1080)"
     )
     assert notes.opened_sentence("Document Camera", None) == ("Document Camera (not opened yet)")
+
+
+def test_nothing_in_view_for_a_while_says_how_to_start(window):
+    stop = window.stop
+    for now in (0.0, 1.0, 2.0, 3.0, 4.5, 6.0):
+        window.seen(cf.PageView(), "No page found.", now, stop)
+    assert window.scan.said == ["No page found.", cf.PAGE_HELP]
+    assert window.guidance.GetValue() == "No page found."  # the box keeps the short form
+
+
+def test_a_selfie_gets_its_own_help(window):
+    window.face = True
+    for now in (0.0, 4.5):
+        window.seen(cf.FaceView(), "No face in view.", now, window.stop)
+    assert window.scan.said == ["No face in view.", cf.FACE_HELP]

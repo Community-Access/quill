@@ -245,6 +245,7 @@ class CameraDialog(wx.Dialog):
         # real-camera test, 2026-12-08), and a page would be added again and again.
         self.waiting = False
         self.bad_since = None  # when the view last stopped being good
+        self.empty_help = cf.EmptyHelp()
         self.sound_mode = ""
         self.set_sound_mode(SOUNDS[self.sound.GetSelection()][0], quiet=True)
         self.face = face
@@ -318,7 +319,7 @@ class CameraDialog(wx.Dialog):
     def mode_changed(self):
         self.face = self.mode.GetSelection() == 1
         _log.info("Camera: capturing %s", "selfies (Face in View)" if self.face else "pages")
-        self.speaker = cf.Speaker()
+        self.speaker, self.empty_help = cf.Speaker(), cf.EmptyHelp()
         self.steady.reset()
         self.needs_model = self.face and not face_model.installed()
         if self.needs_model:
@@ -480,7 +481,10 @@ class CameraDialog(wx.Dialog):
         if self.guidance.GetValue() != sentence:
             self.guidance.SetValue(sentence)
             _log.info("Camera guidance: %s [%s]", sentence, view_summary(view))
-        spoken = self.speaker.next(sentence, now)
+        hint = self.empty_help.next(  # timed from the first empty frame, every frame
+            cf.nothing_in_view(view), now, cf.FACE_HELP if self.face else cf.PAGE_HELP
+        )
+        spoken = self.speaker.next(sentence, now) or hint
         if spoken:
             self.player.duck(DUCK_SECONDS)
             self.scan.say(spoken)
