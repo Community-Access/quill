@@ -828,3 +828,18 @@ def test_check_ai_description_is_refused_in_safe_mode(window):
     window.cmd_ai_check_description()
     assert window.said == ["AI is off in Safe Mode."]
     assert window.described == [] and window.boxes == []
+
+
+def test_check_ai_description_with_no_ai_chosen_opens_choose_your_ai(window, monkeypatch):
+    """A copy with no AI chosen: the check opens Choose Your AI and says why in
+    one sentence; it asks nothing and sends nothing."""
+    from quill.core.ai.connection_choice import NO_AI_IN_USE
+
+    check_ready(window)
+    service = window._ai_service()
+    monkeypatch.setattr(type(service), "connection_in_use", property(lambda _self: ""))
+    opened = []
+    monkeypatch.setattr(window, "_ai_open_choose", lambda: opened.append("Choose Your AI"))
+    window.cmd_ai_check_description()
+    assert opened == ["Choose Your AI"] and window.said[-1] == NO_AI_IN_USE
+    assert window.described == [] and window.boxes == []
