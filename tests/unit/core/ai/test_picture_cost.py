@@ -49,7 +49,7 @@ def test_a_custom_service_has_no_price_known() -> None:
 @pytest.mark.parametrize(
     ("provider", "model", "company"),
     [
-        ("openai", "gpt-6-luna", "OpenAI"),
+        ("openai", "gpt-4.1-nano", "OpenAI"),
         ("gemini", "gemini-9-ultra", "Google"),
         ("claude", "claude-imaginary-1", "Anthropic"),
         ("openrouter", "meta/llama-vision", "OpenRouter"),
@@ -76,7 +76,7 @@ def test_a_tiny_run_is_less_than_a_cent() -> None:
 
 
 def test_gemini_says_the_free_tier_may_not_charge() -> None:
-    line = cost_line("own_key", "gemini", "gemini-2.5-flash", 100)
+    line = cost_line("own_key", "gemini", "gemini-3-flash-preview", 100)
     assert line.startswith("Estimated cost: about $")
     assert line.endswith("A key on Google's free tier may not be charged at all.")
 
@@ -98,11 +98,11 @@ def test_the_arithmetic_is_pictures_times_one_pictures_tokens() -> None:
     ("model", "provider", "expected"),
     [
         ("gpt-4o-2024-08-06", "openai", "gpt-4o"),
-        ("models/gemini-2.5-flash", "gemini", "gemini-2.5-flash"),
+        ("models/gemini-3-flash-preview", "gemini", "gemini-3-flash-preview"),
         ("claude-sonnet-5-20260101", "claude", "claude-sonnet-5"),
         ("anthropic/claude-sonnet-4.6", "openrouter", "claude-sonnet-4-6"),
         ("openai/gpt-4.1-mini", "openrouter", "gpt-4.1-mini"),
-        ("google/gemini-2.5-pro", "openrouter", "gemini-2.5-pro"),
+        ("google/gemini-3.1-pro-preview", "openrouter", "gemini-3.1-pro-preview"),
     ],
 )
 def test_snapshots_aliases_and_openrouter_ids_price_as_the_model(
@@ -148,7 +148,7 @@ def test_the_line_goes_just_before_the_question() -> None:
 
 def test_no_invisible_characters_in_any_line() -> None:
     for line in (
-        cost_line("own_key", "gemini", "gemini-2.5-pro", 12),
+        cost_line("own_key", "gemini", "gemini-3.1-pro-preview", 12),
         cost_line("own_key", "ollama", "x", 1),
     ):
         assert re.fullmatch(r"[ -~]+", line), line

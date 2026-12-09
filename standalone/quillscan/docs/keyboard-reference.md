@@ -139,6 +139,7 @@ Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and send
 | Ctrl+F5 | Ask About This Page: one question about the page picture, sent only after you confirm. |
 | Alt+I, then R | Compare OCR Results with AI: sends only the comparison text, after you confirm. |
 | Ctrl+Alt+Shift+J | Picture Maker: make a picture from words, change it and have each version checked. |
+| Alt+Shift+F3 | Check AI Description: describe the shipped sample picture and check the answer, sent only after you confirm. |
 | Ctrl+8 | Which AI Am I Using. |
 | Ctrl+4 | Choose Your AI. |
 | Alt+F2 | Use My Own AI Key. |

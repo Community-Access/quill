@@ -98,6 +98,7 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 
 ### Optional online commands
 
+- **AI > Check AI Description** (Alt+Shift+F3): describes one small sample picture that comes with Scan, nothing of yours, after you confirm, and checks the answer names its three shapes and colours. The result is said once and kept for the diagnostic bundle, so you can tell whether your key and model can describe pictures before blaming a page.
 - **Scribe for Documents** conversion of a selected page image or saved file, with transfer confirmation, shared account handling and a Safe Mode guard.
 - The family **AI** menu before Help: Ask (Ctrl+6) about the selected page's text, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4) and Accounts and Usage. Ask never sends the page picture or a file path, and sends no text from a sensitive card side.
 - **AI > Ask About This Page** (Ctrl+F5): one typed question about the page picture, sent once to your own billing-enabled key after a confirmation naming the provider, model, endpoint and picture.

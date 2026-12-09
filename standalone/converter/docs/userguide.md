@@ -1471,6 +1471,10 @@ when it is no, what to choose in Convert to so it will play. It is read out
 and also shown in a window you can arrow through and copy. With an empty queue
 it tells you so and asks nothing.
 
+### Check AI Description
+
+**Check AI Description...** (Alt+Shift+F3) tells you whether the AI you chose can describe pictures at all, so when descriptions come back empty or wrong you know whether the picture, the account or the model is at fault. It sends one small sample picture that comes with QUILL -- a red circle, a blue square and a green triangle on white, nothing of yours -- to the AI in use, and checks that the answer names each shape and each colour. Words that mean the same count: a crimson disc is a red circle. Before anything is sent it asks, No being the default; the first time pictures go to an AI it also asks where pictures go. You hear the result once: passed, partly passed (and what it missed), failed, or why it could not finish. The last result is kept for bug reports: the diagnostic bundle (Save Diagnostics in QUILL and QUILL Studio) includes which AI and model answered, what it named and the answer itself. When the AI in use cannot see, the menu row says "(needs a connection that sees)" and pressing it offers to switch instead of sending. Check AI Description follows Kelly Ford's MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.
+
 ### Make This Right for My Player
 
 **AI > Make This Right for My Player...** (Ctrl+F3) hands the whole job to the

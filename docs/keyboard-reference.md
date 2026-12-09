@@ -690,8 +690,10 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+F5 | Use My ChatGPT Subscription... | `studio.chatgpt_account` |
 | Alt+Shift+A | Where is sound | `studio.where_is_sound` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Alt+Shift+F5 | Stop Describing the Folder | `studio.describe_folder_stop` |
 | Ctrl+3 | Recording Pre-flight Check... | `tools.hosted_ai_task` |
+| Ctrl+Alt+C | Describe from Camera... | `studio.describe_camera` |
 | Ctrl+Alt+F5 | Describe Again... | `studio.describe_again` |
 | Ctrl+Alt+F6 | Save Described Copies... | `studio.save_described_copies` |
 | Ctrl+Alt+Shift+B | Record marker | `studio.record_marker` |
@@ -972,6 +974,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+F3 | Make This Right for My Player... | `tools.hosted_ai_task` |
@@ -1025,6 +1028,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+C | Describe camera | `beacon.describe_camera` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+F5 | Describe picture | `beacon.describe_picture` |
@@ -1037,6 +1041,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |

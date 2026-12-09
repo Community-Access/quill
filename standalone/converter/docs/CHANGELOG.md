@@ -431,6 +431,11 @@ shows its key. The Quill Converter Keyboard Reference
   computer can write, and starts one Convert, Join into One File or Split by
   Chapters job, after asking first. It needs an AI that runs tasks; with
   another AI the item says "(needs an AI that runs tasks)" and sends nothing.
+- **Check AI Description...** (Alt+Shift+F3) sends one small sample picture that
+  comes with Quill Converter, nothing of yours, to the AI in use after asking, and
+  checks the description names its three shapes and colours. The result is said
+  once and kept for the diagnostic bundle. The same command is in QUILL Studio and
+  QUILL Scan.
 - **Your own key is not only OpenAI.** Choose Your AI's own-key row names
   every service it can use: OpenAI, Google Gemini, Anthropic Claude,
   OpenRouter, Ollama Cloud, a service of your own, or Ollama on this computer,

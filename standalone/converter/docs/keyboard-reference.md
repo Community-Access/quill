@@ -95,6 +95,7 @@ reached by its underlined letter or by **Find a Setting or Command**
 | Ask... | Ctrl+Shift+8 |
 | Will This Play on My Device?... | Ctrl+Shift+D |
 | Make This Right for My Player... | Ctrl+F3 |
+| Check AI Description... | Alt+Shift+F3 |
 | Which AI Am I Using | Ctrl+F8 |
 | Choose Your AI... | Ctrl+Shift+F8 |
 | Accounts and Usage, Use My Own AI Key... | Alt+F2 |

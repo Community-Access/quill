@@ -537,6 +537,22 @@ press it.
   The description is read to you and shown in a window you can copy from, and
   then you are asked whether to add it to the beacon's note. No is the default
   there too. If you say Yes and change your mind, Ctrl+Z takes it back out.
+- **Assist > Describe from Camera...** (Ctrl+Alt+C) reads what you hold up
+  to the camera: a letter, a parcel label, a tin or a packet. Every time, before
+  the camera turns on, QuillBeacon says which camera it will use and which
+  company the picture goes to, and asks first, with No as the default. If your
+  computer has more than one camera, you choose one the first time, and that
+  one is used until you close QuillBeacon. When the camera comes on you hear
+  "Camera on. Hold the page or package steady in front of the camera. Taking
+  the picture in 3 seconds." Then you hear "Picture taken. The camera is off."
+  with the camera shutter sound, if your sound scheme has one. The AI reads any
+  words first, says what the thing is, and tells you if the picture was blurred,
+  dark or cut off. The description is read to you and shown in a window with
+  Copy and **Save the Picture...**. The picture is kept nowhere on your computer
+  unless you press Save the Picture and choose where. A camera that does not
+  start within 15 seconds, or starts but sends no picture within a few seconds
+  more, is turned off again and you are told what happened; nothing is sent. In
+  Safe Mode the camera never turns on.
 - **Assist > Organize What I Saved...** (Ctrl+3) hands tidying up to the AI.
   Say what you want, such as "tag everything about knitting as crafts and put
   it in a Crafts collection". It searches your library the way the search box

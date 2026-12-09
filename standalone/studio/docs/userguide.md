@@ -388,6 +388,7 @@ The rest of the AI menu:
 - **Which AI Am I Using** (Ctrl+8) says the AI in use and its model in one line. Press it twice quickly to open Choose Your AI.
 - **Recording Pre-flight Check...** (Ctrl+3) and **Narrate a Recording...** (Ctrl+Shift+3) are tasks an AI works through in steps. See Recording pre-flight check and Narrate a recording, below.
 - **Describe a Picture...** (Ctrl+F5) asks you for a picture, or a video and then the moment in it, like 2:10. Studio takes that one picture on this computer, fits it to the AI in use and reads the description aloud; the description of a video frame starts with its time. The photo's date, camera and lens go with it, read from the picture on this computer, the same as Describe a Folder sends, so the description can say when it was taken; you hear which of them went. Its GPS location never goes with Describe a Picture. To send that, use Describe a Folder or Describe Again and check the location box. Asking about the same picture again in the same session sends nothing. When the AI in use cannot see, the menu row says "(needs a connection that sees)", and pressing it sends nothing and offers to switch to one that can.
+- **Describe from Camera...** (Ctrl+Alt+C) reads what you hold up to the camera: a letter, a parcel label, a tin or a packet. Every time, before the camera turns on, Studio says which camera it will use and which company the picture goes to, and asks first, with No as the default; the first picture on a connection also asks where pictures go, as Describe a Picture does. If your computer has more than one camera, you choose one the first time, and that one is used until you close Studio. When the camera comes on you hear "Camera on. Hold the page or package steady in front of the camera. Taking the picture in 3 seconds." Then you hear "Picture taken. The camera is off." with the camera shutter sound, if your sound scheme has one. The AI reads any words first, says what the thing is, and tells you if the picture was blurred, dark or cut off. The description is read to you and shown in a window with Copy and **Save the Picture...**. The picture is kept nowhere on your computer unless you press Save the Picture and choose where; until you close Studio, Describe Again can ask about it in another style. A camera that does not start within 15 seconds, or starts but sends no picture within a few seconds more, is turned off again and you are told what happened; nothing is sent. In Safe Mode the camera never turns on.
 - **Describe a Folder...** (Ctrl+Shift+F5), **Stop Describing the Folder** (Alt+Shift+F5), **Describe Again...** (Ctrl+Alt+F5) and **Save Described Copies...** (Ctrl+Alt+F6) work on a whole folder of pictures. See Describing a folder of pictures, below.
 - **Start Watching for Changes** (Ctrl+F9) and **Stop Watching for Changes** (Ctrl+Shift+F9) tell you when something on screen changes. See Watching for changes, below.
 - **Use My ChatGPT Subscription...** (Alt+F5) opens Choose Your AI on the ChatGPT row, ready to sign in. It used to be on the Capture menu.
@@ -411,6 +412,8 @@ The window asks for:
 
 Press **Continue** and Studio counts the pictures. Nothing has been sent yet. Then one question names the count and who receives them, for example: "50 pictures will go to OpenAI on your ChatGPT plan, with each picture's date, camera and lens, one at a time. 12 are described already and not sent again. This run stops after 50; 150 are left for the next run. Send them?" No is the default. The first time pictures go to a connection, Studio also asks where pictures go, as Describe a Picture does.
 
+**What it may cost, on your own key.** When the pictures go to your own key, the question also says what the run is likely to cost, because nothing on screen shows the bill going up. Ollama on this computer says "no charge"; Ollama Cloud says "your plan"; a service of your own, or a model Studio's price list does not know, says "no price known" rather than guessing; and a model it knows gets an estimate, for example "Estimated cost: about $0.42 for 50 pictures on your OpenAI account with gpt-4.1-mini, from QUILL's price list of 2026-12-09. It is an estimate, not a bill." The estimate counts each picture, the prompt and a paragraph back at the company's list price on that date; the company's own usage page has the real figure. Nothing about cost is said on QUILL's free AI, a ChatGPT plan or Copilot, which do not charge you by the picture, and the line never stops a run.
+
 While it works, you hear how far it has got now and then, like "20 of 200 described", never once per picture. When it is done you hear the count, any pictures it couldn't read by name, and how many are left, and the descriptions open in QUILL. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
 
 **Picking up where it stopped.** Studio keeps each description in a small file of its own, under Studio's own data folder, never in your picture folder. Run Describe a Folder on the same folder again and only the pictures without a description, or pictures that changed since, are sent. A run cut short by Stop, a lost connection or a plan limit carries on where it ended, and nothing is paid for twice.
@@ -420,6 +423,10 @@ While it works, you hear how far it has got now and then, like "20 of 200 descri
 **Save Described Copies** (Ctrl+Alt+F6) puts each description into a copy of its picture, so the words travel with the photo into Windows Explorer's details, photo libraries and anything that reads picture metadata. Choose the folder you described, then a different folder for the copies. Your pictures are never changed: the copies can't go in the same folder, and an existing file is never replaced. JPEG and PNG pictures get the description; other kinds are left out and named. When a picture has more than one description, the copy gets the newest. If the picture already carries details from a photo library, like a rating, keywords or people's names, the copy keeps every one of them; only a description already there is replaced by the new one. Nothing is sent.
 
 Describe a Folder follows the approach of Kelly Ford's Image Description Toolkit, and the twelve prompt styles are his. Thank you, Kelly.
+
+### Checking that your AI can describe pictures
+
+**Check AI Description...** (Alt+Shift+F3) tells you whether the AI you chose can describe pictures at all, so when descriptions come back empty or wrong you know whether the picture, the account or the model is at fault. It sends one small sample picture that comes with QUILL -- a red circle, a blue square and a green triangle on white, nothing of yours -- to the AI in use, and checks that the answer names each shape and each colour. Words that mean the same count: a crimson disc is a red circle. Before anything is sent it asks, No being the default; the first time pictures go to an AI it also asks where pictures go. You hear the result once: passed, partly passed (and what it missed), failed, or why it could not finish. The last result is kept for bug reports: the diagnostic bundle (Help > Save Diagnostics in QUILL and Studio) includes which AI and model answered, what it named and the answer itself. When the AI in use cannot see, the menu row says "(needs a connection that sees)" and pressing it offers to switch instead of sending. Check AI Description follows Kelly Ford's MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.
 
 ### Recording pre-flight check
 
@@ -634,10 +641,12 @@ channel at a time.
 | Recording Pre-flight Check | Ctrl+3 |
 | Narrate a Recording | Ctrl+Shift+3 |
 | Describe a Picture | Ctrl+F5 |
+| Describe from Camera | Ctrl+Alt+C |
 | Describe a Folder | Ctrl+Shift+F5 |
 | Stop Describing the Folder | Alt+Shift+F5 |
 | Describe Again | Ctrl+Alt+F5 |
 | Save Described Copies | Ctrl+Alt+F6 |
+| Check AI Description | Alt+Shift+F3 |
 | Start Watching for Changes | Ctrl+F9 |
 | Stop Watching for Changes | Ctrl+Shift+F9 |
 | Use My ChatGPT Subscription | Alt+F5 |

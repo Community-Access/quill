@@ -1293,6 +1293,8 @@ Control coverage: 332 audited sites (11 help-elsewhere, 321 helped).
 
 **Describe a Picture.** Choose a picture, or a video and then the moment in it. Studio takes that one picture on this computer, fits it to the AI in use and reads the description aloud. Asking about the same picture again sends nothing.
 
+**Describe from Camera.** The AI's description of the one picture the camera took of what you held up. It is labelled with the AI that wrote it. Save the Picture saves the picture in a folder you choose; until you do, it is kept nowhere on this computer. Copy puts the description on the clipboard.
+
 **Discard an unfinished recording.** Confirm deleting an unfinished recording's pieces. They do not go to the Recycle Bin and cannot be recovered.
 
 **Discard this recording.** Confirm deleting the recording in progress. It cannot be recovered.
@@ -2497,6 +2499,8 @@ Control coverage: 128 audited sites (128 helped).
 **Convert with Scribe for Documents.** Send a document to Scribe for Documents, Pneuma Solutions' service, and choose what you want back: Word, accessible HTML, tagged PDF, EPUB, Kindle, DAISY with audio, MP3 audio or braille. The first box says exactly what will be sent and where; nothing is sent until you press Send and Convert. Settings for language, voice, braille and pictures follow the formats, and Pages says how many of your Scribe pages it uses.
 
 **Describe a Saved Picture.** The AI's description of the selected beacon's picture. The words in the picture were read on this computer first and sent with it. Copy puts the description on the clipboard, and you are asked once whether to add it to the beacon's note.
+
+**Describe from Camera.** The AI's description of the one picture the camera took of what you held up. It is labelled with the AI that wrote it. Save the Picture saves the picture in a folder you choose; until you do, it is kept nowhere on this computer. Copy puts the description on the clipboard.
 
 **Documents in My Scribe Account.** Every document in your Scribe account, and the Trash. Download Formats (Enter) downloads a format or makes a new one, which uses no pages for a document already there. Rename, Move to Trash, Recover, Delete Forever, Ask for Human Review and Copy Details are buttons, and the Applications key lists them.
 
@@ -5505,6 +5509,7 @@ Control coverage: 298 audited sites (298 helped).
 - `replace`: Puts this in place of the text you had selected. Control Z takes it back.
 - `review`: Compares this with the text you had selected, change by change and word by word, so you can keep some changes and leave the rest. Nothing changes until you apply.
 - `insert`: Puts this into your document underneath the current paragraph. Control Z takes it back.
+- `save`: Saves the picture this describes, in a folder you choose. Until you do, it is kept nowhere on this computer.
 - `again`: Sends the same text again. This uses one more of your free requests.
 - `follow`: Carries on from this answer in a conversation: ask for it shorter, ask about one part of it, or ask something new. Each message uses one request.
 #### SavedConversationsDialog (`quill/ui/hosted_ai_saved_chats.py`)

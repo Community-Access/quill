@@ -59,8 +59,8 @@ PRICES_AS_OF = "2026-12-09"
 
 #: Where each company publishes the prices in :data:`PRICES`.
 PRICE_SOURCES: dict[str, str] = {
-    "openai": "https://openai.com/api/pricing",
-    "gemini": "https://ai.google.dev/gemini-api/docs/pricing",
+    "openai": "https://developers.openai.com/api/docs/pricing",
+    "gemini": "https://aistudio.google.com/docs/pricing",
     "claude": "https://www.anthropic.com/pricing#api",
 }
 
@@ -82,23 +82,46 @@ class Price:
 #: List prices per million tokens, standard tier, short prompts. Keys are the
 #: model ids each company's API uses.
 PRICES: dict[str, dict[str, Price]] = {
+    # Checked against developers.openai.com/api/docs/pricing on 2026-12-09
+    # (standard tier, short context). gpt-4.1-nano is no longer listed there,
+    # so it says "no price known" rather than a remembered figure.
     "openai": {
+        "gpt-6.2-astra": Price(8.0, 40.0),
+        "gpt-6.2-sol": Price(2.0, 10.0),
+        "gpt-6.1-sol": Price(2.0, 10.0),
+        "gpt-6.1-terra": Price(1.0, 5.0),
+        "gpt-6-astra": Price(10.0, 50.0),
+        "gpt-6-sol": Price(2.0, 10.0),
+        "gpt-6-luna": Price(0.10, 0.50),
+        "gpt-5.6-sol": Price(5.0, 30.0),
+        "gpt-5.6-terra": Price(2.0, 12.0),
+        "gpt-5.6-luna": Price(0.20, 1.20),
+        "gpt-5.5": Price(5.0, 30.0),
+        "gpt-5.4": Price(2.50, 15.0),
+        "gpt-5.4-mini": Price(0.75, 4.50),
+        "gpt-5.4-nano": Price(0.20, 1.25),
+        "gpt-5.2": Price(1.75, 14.0),
+        "gpt-5.1": Price(1.25, 10.0),
         "gpt-5": Price(1.25, 10.0),
         "gpt-5-mini": Price(0.25, 2.0),
         "gpt-5-nano": Price(0.05, 0.40),
         "gpt-4.1": Price(2.0, 8.0),
         "gpt-4.1-mini": Price(0.40, 1.60),
-        "gpt-4.1-nano": Price(0.10, 0.40),
         "gpt-4o": Price(2.50, 10.0),
         "gpt-4o-mini": Price(0.15, 0.60),
     },
+    # Checked against aistudio.google.com/docs/pricing on 2026-12-09 (paid
+    # tier, text and image input, prompts up to 200k). Gemini 2.5 Pro, 2.5 Flash
+    # and the 2.0 models are no longer listed, and 3.6 and 3.8 Flash change price
+    # on 2027-01-01, so those say "no price known" rather than a stale figure.
     "gemini": {
-        "gemini-2.5-pro": Price(1.25, 10.0),
-        "gemini-2.5-flash": Price(0.30, 2.50),
+        "gemini-3.1-pro-preview": Price(2.0, 12.0),
+        "gemini-3-flash-preview": Price(0.50, 3.0),
+        "gemini-3.5-flash-lite": Price(0.30, 2.50),
+        "gemini-3.1-flash-lite": Price(0.25, 1.50),
         "gemini-2.5-flash-lite": Price(0.10, 0.40),
-        "gemini-2.0-flash": Price(0.10, 0.40),
-        "gemini-2.0-flash-lite": Price(0.075, 0.30),
     },
+    # Checked against the Claude API reference's model table on 2026-12-09.
     "claude": {
         "claude-opus-5-5": Price(4.0, 20.0),
         "claude-opus-5": Price(5.0, 25.0),
