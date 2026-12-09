@@ -256,8 +256,12 @@ reference lists every key; both open from the Help menu.</p>
 <h2 id="read-your-first-page-in-three-keys">Read your first page in
 three keys</h2>
 <ul>
-<li><strong>F5</strong> scans and recognizes a page.
-<strong>Shift+F5</strong> captures the picture alone.</li>
+<li><strong>F5</strong> scans and recognizes a page. No scanner chosen
+yet? F5 finds one first. Scanned from the feeder last time? F5 runs it
+again. Book mode on? F5 scans the next book page.
+<strong>Shift+F5</strong> scans one page the other way: the picture
+alone, unless you have turned reading off in <strong>Scan &gt; Read
+pages after scanning</strong>.</li>
 <li><strong>Ctrl+E</strong> takes you to the text, in an ordinary editor
 where your usual reading and editing keys just work.</li>
 <li><strong>Ctrl+S</strong> saves the page’s text. Every page keeps its
@@ -265,7 +269,13 @@ original picture and original reading safely apart from your
 corrections, so you can never lose either.</li>
 </ul>
 <p>Choose a USB or network flatbed that Windows knows about, make it
-your default, and Scan remembers it next time.</p>
+your default, and Scan remembers it next time. With only one scanner,
+Scan picks it for you. The first time you open Scan, it also picks the
+best reading model already on your computer and says which.</p>
+<p>Nine menus keep it tidy: <strong>File, Edit, View, Scan, Page, Read,
+Batch, AI and Help</strong>. Nothing greys out: a command that cannot
+run yet says why and what to do, such as “There is no page yet. Press F5
+to scan one.”</p>
 <h2 id="correct-and-find-like-you-would-anywhere-else">Correct and find
 like you would anywhere else</h2>
 <ul>
@@ -275,20 +285,45 @@ Delete and Select All on the keys your fingers already know.</li>
 <strong>F3</strong> and <strong>Shift+F3</strong> walk through the
 matches and say where each one is, for example “Page 3, match 2 of
 7.”</li>
+<li><strong>F7</strong> and <strong>Shift+F7</strong> go straight to the
+lines the model was unsure of, <strong>Ctrl+F7</strong> spells a word
+letter by letter so you can tell “rn” from “m”, and <strong>F11</strong>
+moves by heading.</li>
 <li><strong>F9</strong> reports the status, <strong>Shift+F12</strong>
-repeats the last message, <strong>F6</strong> reaches the status items
-and <strong>F1</strong> explains whatever has the focus. Every command
-answers, even when it cannot run, so you are never left wondering.</li>
+repeats the last message, <strong>F6</strong> moves between the
+scanners, pages, text and status items, and <strong>F1</strong> explains
+whatever has the focus.</li>
+<li>Letters, bills and receipts start with a short summary (who from,
+the date, the amount due), and Save suggests a name from it.
+<strong>Ctrl+Shift+Q</strong> opens every page’s text in QUILL.</li>
 </ul>
 <h2 id="take-on-the-whole-stack">Take on the whole stack</h2>
 <ul>
-<li><strong>Books:</strong> press <strong>F8</strong> for each page.
-Scan tells you when the page is stored and it is safe to turn.</li>
+<li><strong>Books:</strong> press <strong>F8</strong> for each page, or
+turn on <strong>Book mode</strong> and use F5. Scan tells you when the
+page is stored and it is safe to turn.</li>
 <li><strong>Feeders:</strong> capture a stack from a document feeder,
 one side or both.</li>
-<li><strong>Pictures you already have:</strong> drop PNG and JPEG files
-into the <strong>Batch Inbox</strong> and let Scan read them while you
-carry on reading.</li>
+<li><strong>Pictures you already have:</strong> paste a picture or
+screenshot, drop files on the window, or add HEIC, BMP, TIFF, WebP and
+PDFs from the <strong>Batch</strong> menu, and let Scan read them while
+you carry on reading.</li>
+<li><strong>A camera:</strong> <strong>Capture from camera</strong>
+(Ctrl+Shift+C) talks you into position and takes the picture by itself
+when the whole page is in view and still. <strong>Face in View</strong>
+does the same for a selfie. With headphones, the <strong>guiding
+tone</strong> lets you line up by ear: one smooth tone comes from the
+side the page or your face is on, rises and falls with up and down, and
+grows louder as you come closer, until a chime says hold still.</li>
+<li><strong>Your phone:</strong> point <strong>Scan &gt; From your phone
+&gt; Phone folder</strong> at your synced camera roll, or use
+<strong>Scan &gt; From your phone &gt; Receive over Wi-Fi</strong> to
+send photos from the phone’s browser; point the phone’s camera at the QR
+code and there is nothing to type. No app and no account.</li>
+<li><strong>Scan notices things:</strong> it turns sideways and
+upside-down pages, skips blank ones (with undo), says when a page
+repeats the one before it, and says when the paper is cut off or tilted,
+and which way to move it.</li>
 <li><strong>Tidy up:</strong> move, insert, replace, rescan and remove
 pages, with undo for every step.</li>
 <li><strong>Upside down? Off-center?</strong> Check a page, rotate the
@@ -297,15 +332,18 @@ put.</li>
 </ul>
 <h2 id="pick-the-reader-that-suits-the-page">Pick the reader that suits
 the page</h2>
-<p>Open <strong>Scan &gt; OCR settings</strong> and choose who reads
-your pages: Windows OCR, the built-in RapidOCR PP-OCRv6 Small, Tesseract
-5 with its huge range of languages, or an optional extra model. Optional
-models download only after a question that tells you exactly where they
-come from, how big they are and where they go, and every file is checked
-before it is used. They all read on your computer.</p>
-<p>Not sure which is best for a tricky page? <strong>Compare OCR models
-on this page</strong> lets two or more read it side by side, shows you
-where they disagree, and lets you keep the reading you like.</p>
+<p>Open <strong>Read &gt; Reading models and settings</strong> and
+choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6
+Small, Tesseract 5 with its huge range of languages, or an optional
+extra model. Optional models download only after a question that tells
+you exactly where they come from, how big they are and where they go,
+and every file is checked before it is used. They all read on your
+computer. When a page reads poorly, Scan quietly tries a second model
+and keeps the better reading.</p>
+<p>Not sure which is best for a tricky page? <strong>Read &gt; Compare
+reading models on this page</strong> lets two or more read it side by
+side, shows you where they disagree, and lets you take the reading you
+like, or one line at a time.</p>
 <h2 id="keep-it-share-it-never-lose-it">Keep it, share it, never lose
 it</h2>
 <ul>
@@ -319,11 +357,21 @@ solid black, strips hidden file details and can carry alternative text
 you have approved.</li>
 <li><strong>Alternative text for page image</strong> lets you describe a
 picture at four lengths, kept with the page.</li>
+<li><strong>Describe this page</strong> (Ctrl+D) says what a picture
+shows, in four styles. <strong>Copy picture and description</strong>
+(Ctrl+Shift+D) puts both on the clipboard at once, and <strong>Save
+described picture</strong> writes the description into the file. A
+<strong>Batch report</strong> lists every page as a web page or a
+CSV.</li>
 <li>If the power goes out mid-stack, the next launch offers to bring
 your unsaved pages back. For documents you would rather not keep a
 recovery copy of, switch recovery copies off.</li>
 <li>Tuck Scan into the Windows notification area when you want it out of
-the way.</li>
+the way, give it a <strong>Scan key for any program</strong>, and let it
+start quietly when you sign in. Results that finish while you are
+elsewhere wait and are said when you come back. <strong>Help &gt; Check
+this PC</strong> reports what Scan found on your computer in one
+place.</li>
 </ul>
 <h2 id="cards-front-and-back">Cards, front and back</h2>
 <p>Scan a driver’s licence, a membership card or an insurance card on
@@ -351,10 +399,41 @@ This Page</strong> (Ctrl+F5) about its picture, <strong>Compare OCR
 Results with AI</strong>, <strong>Which AI Am I Using</strong> (Ctrl+8),
 <strong>Choose Your AI</strong> (Ctrl+4) and <strong>Accounts and
 Usage</strong>.</li>
-<li><strong>Try online OCR</strong>, <strong>Suggest alt text</strong>
-and <strong>Revise this copy with AI</strong> each send one reviewed
-page picture to your own billing-enabled API key.</li>
+<li><strong>Try online OCR</strong> and <strong>Suggest alt
+text</strong> each send one reviewed page picture to your own
+billing-enabled API key.</li>
 </ul>
+<h2 id="make-a-picture-change-it-check-it-share-it">Make a picture,
+change it, check it, share it</h2>
+<p><strong>AI &gt; Picture Maker</strong> (Ctrl+Alt+Shift+J) makes a
+picture from your words, with your own OpenAI or Google Gemini key. Not
+quite right? Type a change and choose <strong>Revise this copy</strong>,
+as often as you like. Every version is checked by your picture AI, which
+describes what it sees and then says <strong>Yes</strong>,
+<strong>Partly</strong> or <strong>No</strong>: did it do what you
+asked? Start from words, from any picture on your computer, or from a
+page with <strong>Revise this copy with AI</strong>.</p>
+<p>When you have the one you want:</p>
+<ul>
+<li><strong>Add as a page</strong>, or <strong>Save As</strong>.</li>
+<li><strong>Picture tag and alt text:</strong> Short, Medium or Long
+alternative text from your picture AI, <strong>Try again</strong> until
+you like it, a width that shrinks to fit phones, and <strong>Copy
+tag</strong> for your web page.</li>
+<li><strong>Descriptions that travel:</strong> <strong>Save As</strong>
+writes what the AI saw into the file, and <strong>Save with
+description</strong> writes the alternative text you chose. iPhone
+Photos shows it and VoiceOver reads it wherever the picture goes, and
+Windows shows it under Details.</li>
+<li><strong>View in browser</strong> shows the picture and its words to
+anyone who can see the screen.</li>
+<li><strong>Make a video with this picture:</strong> add an MP3 greeting
+or a podcast episode and get a video ready for YouTube.</li>
+</ul>
+<p>Each send is approved first, a check is one AI’s opinion (check again
+with another AI when it matters), and the picture you started with is
+never changed. The same window is in QUILL Studio, QUILLPress and
+QUILL.</p>
 <h2 id="good-to-know">Good to know</h2>
 <ul>
 <li>QUILL Scan 1.0 is for Windows x64. <a
@@ -363,7 +442,7 @@ the way in a later version</a>.</li>
 <li>Flatbed scans are 300 DPI grayscale, the sweet spot for reading
 text.</li>
 <li>Searchable PDF export uses Tesseract, so install it from
-<strong>Scan &gt; Get Tesseract</strong> first.</li>
+<strong>Read &gt; Get Tesseract</strong> first.</li>
 <li>With a duplex feeder, pages arrive in the order your scanner’s
 driver sends them.</li>
 <li>The AI commands use your own API key, chosen in QUILL’s
@@ -371,9 +450,9 @@ driver sends them.</li>
 </ul>
 <h2 id="thank-you">Thank you</h2>
 <p>Scanning is powered by PageScan, the MIT-licensed acquisition library
-from Pneuma Solutions. <strong>Help &gt; About</strong> links to its
-project, licence and third-party notices, and the installed copy carries
-the notices for every bundled component.</p>
+from Pneuma Solutions. <strong>Help &gt; About QUILL Scan</strong> links
+to its project, licence and third-party notices, and the installed copy
+carries the notices for every bundled component.</p>
 <p>Happy scanning.</p>
 </main>
 </body>
