@@ -57,7 +57,7 @@ from quill.io.office_text import (
     OfficeReadError,
     read_office_text_preferring_own,
 )
-from quill.io.pdf_raster import PdfRasterError, pdf_page_count, render_pdf_pages
+from quill.io.pdf_raster import PdfRasterError, PdfRenderCancelled, drawn_pages, pdf_page_count
 from quill.io.tesseract_ocr import (
     DEFAULT_LANGUAGE,
     INSTALL_OCR_MENU_PATH,
@@ -217,14 +217,6 @@ def text_layer_looks_empty(text: str, page_count: int) -> bool:
 
 def _default_pdf_page_count(path: Path) -> int:
     return pdf_page_count(path)
-
-
-def _default_pdf_page_images(path: Path, work_dir: Path) -> list[Path]:
-    """Rasterize each PDF page to a PNG for OCR (about 150 dpi)."""
-    try:
-        return render_pdf_pages(path, work_dir)
-    except PdfRasterError as exc:
-        raise DocConvertError(str(exc)) from exc
 
 
 def convert_born_digital(
@@ -420,32 +412,40 @@ def _ocr_pdf_pages(
     on_progress: ProgressCallback | None,
     cancel_requested: CancelFn | None,
 ) -> ConversionOutcome:
-    """Draw each page and read it with *recognize*: one loop for both engines.
+    """Draw each page and read it with *recognize*: one loop, both engines, cancel between pages.
 
-    Cancel is checked between pages. Page boundaries are kept twice: as
-    ``<!-- Page N -->`` markers in ``text`` (screen-reader-searchable,
-    Markdown-clean) and as ``pages``, for a caller that wants form feeds.
+    Page boundaries are kept as ``<!-- Page N -->`` markers in ``text`` (screen-reader-
+    searchable, Markdown-clean) and as ``pages``, for a caller that wants form feeds.
     """
-    render = deps.pdf_page_images or _default_pdf_page_images
     results: list[OcrResult] = []
     parts: list[str] = []
     with tempfile.TemporaryDirectory(prefix="quill-ocr-") as raw_dir:
         work_dir = Path(raw_dir)
         if on_progress is not None:
             on_progress(0.05, "Preparing PDF pages for on-device OCR...")
-        images = render(path, work_dir)
-        total = len(images)
-        for number, image in enumerate(images, start=1):
-            if cancel_requested is not None and cancel_requested():
-                raise DocConvertCancelled("Conversion cancelled. No result was imported.")
-            if on_progress is not None:
-                on_progress(
-                    0.05 + 0.9 * (number - 1) / max(total, 1),
-                    f"Recognizing page {number} of {total}...",
-                )
-            result = recognize(image)
-            results.append(result)
-            parts.append(f"<!-- Page {number} -->\n\n{result.text.rstrip()}\n")
+        if deps.pdf_page_images is None:  # lazily: one PNG at a time, cancel between (#3638)
+            images, total = drawn_pages(path, work_dir, cancel_requested=cancel_requested)
+        else:
+            listed = deps.pdf_page_images(path, work_dir)
+            images, total = iter(listed), len(listed)
+        try:
+            for number, image in enumerate(images, start=1):
+                if cancel_requested is not None and cancel_requested():
+                    raise DocConvertCancelled("Conversion cancelled. No result was imported.")
+                if on_progress is not None:
+                    on_progress(
+                        0.05 + 0.9 * (number - 1) / max(total, 1),
+                        f"Recognizing page {number} of {total}...",
+                    )
+                result = recognize(image)
+                results.append(result)
+                parts.append(f"<!-- Page {number} -->\n\n{result.text.rstrip()}\n")
+                if deps.pdf_page_images is None:
+                    image.unlink(missing_ok=True)  # one page on disk at a time (#2854)
+        except PdfRenderCancelled as exc:
+            raise DocConvertCancelled("Conversion cancelled. No result was imported.") from exc
+        except PdfRasterError as exc:
+            raise DocConvertError(str(exc)) from exc
     text = "\n".join(parts).rstrip() + "\n" if parts else ""
     mean = _mean_confidence(results)
     return ConversionOutcome(

@@ -189,7 +189,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
 
             self.worker(ingest, received)
 
-        self.worker(lambda: expand(paths, Path(self.storage.name)), expanded)
+        self.worker(lambda: expand(paths, Path(self.storage.name), stop.is_set), expanded)
         return True
 
     def batch_ocr(self, choose, quiet=False):

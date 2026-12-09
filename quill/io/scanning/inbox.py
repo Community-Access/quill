@@ -1,6 +1,7 @@
 """Local still-image ingestion and evidence for the batch review list."""
 
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from PIL import Image, ImageOps
 
 from quill.core.atomic_io import atomic_output
 from quill.io.scanning.document import ScanPage
-from quill.io.scanning.session import MAX_IMAGE
+from quill.io.scanning.session import MAX_IMAGE, MAX_PAGES
 
 #: Picture formats a page can come from: a scan, a camera, a phone or a screenshot.
 PICTURE_FORMATS = ("PNG", "JPEG", "HEIF", "BMP", "TIFF", "WEBP")
@@ -45,22 +46,35 @@ class Incoming:
     text: str = ""
 
 
-def expand(sources: list[Path], work_dir: Path) -> list[Incoming]:
+def expand(
+    sources: list[Path], work_dir: Path, cancel_requested: Callable[[], bool] | None = None
+) -> list[Incoming]:
     """Pictures as they are; each PDF page drawn as a picture, with its own text.
 
-    Raises ValueError for a PDF that cannot be drawn, naming it.
+    Raises ValueError for a PDF that cannot be drawn, naming it -- including one
+    with more pages than a Scan document holds, refused before any is drawn.
+    When *cancel_requested* answers True the pages drawn so far are returned and
+    nothing more is drawn (#3638).
     """
-    from quill.io.pdf_raster import PdfRasterError, render_pdf_pages
+    from quill.io.pdf_raster import PdfRasterError, PdfRenderCancelled, iter_pdf_pages
 
     pages: list[Incoming] = []
     for source in sources:
+        if cancel_requested is not None and cancel_requested():
+            break
         if source.suffix.lower() != PDF_SUFFIX:
             pages.append(Incoming(source, source.name))
             continue
         folder = work_dir / f"pdf-{len(pages)}-{source.stem[:20]}"
         folder.mkdir(parents=True, exist_ok=True)
+        drawn: list[Path] = []
         try:
-            drawn = render_pdf_pages(source, folder)
+            for picture in iter_pdf_pages(
+                source, folder, max_pages=MAX_PAGES, cancel_requested=cancel_requested
+            ):
+                drawn.append(picture)
+        except PdfRenderCancelled:
+            pass  # keep what was drawn; the caller's stop says the rest
         except (PdfRasterError, OSError, ValueError) as problem:
             raise ValueError(f"{source.name} could not be opened as a PDF: {problem}") from problem
         texts = _pdf_texts(source, len(drawn))
