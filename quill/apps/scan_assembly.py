@@ -6,6 +6,7 @@ from uuid import uuid4
 import wx
 
 from quill.apps.scan_pair import PairCommands
+from quill.io.scanning.alt_text import offer_file_alt_text
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import import_image
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
@@ -216,20 +217,29 @@ class AssemblyCommands(PairCommands):
 
         def read():
             used = sum(p.stat().st_size for p in Path(self.storage.name).rglob("*.png"))
-            return import_image(source, record.image, MAX_SESSION - used)
+            evidence = import_image(source, record.image, MAX_SESSION - used)
+            # A replacement keeps the page's own text; only an inserted page is offered
+            # the alternative text its picture file carries.
+            return evidence, (not replace) and offer_file_alt_text(record, source)
 
         def saved(result):
             if result.exception():
                 self.finish(f"Image unchanged. {result.exception()}")
                 return
-            record.import_evidence = result.result()
+            record.import_evidence, offered = result.result()
             if replace:
                 self.complete_rescan(anchor, record, "")
             else:
                 self.pages.insert(self.pages.index(anchor) if anchor else 0, record)
                 self.remember(lambda: self.remove_record(record))
                 self.redraw_pages(record)
-                self.finish("Page inserted. Undo is available.")
+                own = (
+                    " Its picture brought its own alternative text; review it with "
+                    "Alternative text."
+                    if offered
+                    else ""
+                )
+                self.finish(f"Page inserted. Undo is available.{own}")
 
         self.worker(read, saved)
 

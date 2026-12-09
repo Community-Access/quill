@@ -25,6 +25,7 @@ import wx
 from quill.core.atomic_io import atomic_output
 from quill.io.scanning.batch_report import report_csv, report_html
 from quill.io.scanning.described_picture import (
+    DescribedCopyError,
     OriginalProtectedError,
     clipboard_html,
     clipboard_text,
@@ -377,7 +378,7 @@ class ScanDescribe:
 
         def done(result):
             error = result.exception()
-            if isinstance(error, OriginalProtectedError):
+            if isinstance(error, (OriginalProtectedError, DescribedCopyError)):
                 self.say(error.args[0])  # the sentence, without its error code
             elif error is not None:
                 self.say("Could not save the described picture. Check the folder and space.")

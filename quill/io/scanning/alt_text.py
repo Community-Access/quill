@@ -53,6 +53,32 @@ def needs_review(page: ScanPage, version: str) -> bool:
     return written and page.alt_version != version
 
 
+#: The note a page keeps when its alternative text came from the picture file.
+FROM_FILE_NOTE = "Alternative text taken from the picture file. Review it with Alternative text."
+
+
+def offer_file_alt_text(page: ScanPage, picture: Path) -> bool:
+    """Offer the alternative text *picture* already carries as *page*'s draft.
+
+    Text the page already has is never replaced: a page with any alternative
+    text is left as it is. The offered draft is not bound to the page's pixels,
+    so the safe-copy review asks for it to be reviewed before it is embedded.
+    Returns whether a draft was offered. Reads only the file's headers.
+    """
+    from quill.io.picture_description_read import read_description
+
+    if any(getattr(page, field) for field in FIELDS.values()):
+        return False
+    found = read_description(picture)
+    if found is None or not found.alt:
+        return False
+    page.alt_short = found.alt
+    page.alt_extended = found.extended
+    page.alt_version = ""
+    page.notes = (*page.notes, FROM_FILE_NOTE)
+    return True
+
+
 def is_sensitive(page: ScanPage) -> bool:
     """A paired sensitive card side (#4053 guard) is never sent anywhere."""
     return bool(getattr(page, "pair_id", ""))

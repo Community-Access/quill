@@ -5,6 +5,7 @@ import pytest
 from PIL import Image, PngImagePlugin
 
 from quill.io.picture_clean_copy import prepare_share_picture
+from quill.io.picture_description_read import read_description
 
 
 @pytest.mark.parametrize("fmt,ext", [("PNG", "png"), ("JPEG", "jpg")])
@@ -31,11 +32,24 @@ def test_share_round_trip(tmp_path, fmt, ext):
         assert not result.getexif()
     described = tmp_path / f"described.{ext}"
     text = "Québec & tea\n第二行"
-    picture.save(described, (picture.version, "Two halves", text))
+    picture.save(described, (picture.version, "Two halves", text), app="QUILL Scan")
     with Image.open(described) as result:
         packet = result.info.get("xmp") or result.info["XML:com.adobe.xmp"]
         root = ElementTree.fromstring(packet)
-        assert [n.text for n in root.iter() if n.tag.endswith("}li")] == ["Two halves", text]
+        fields = {
+            n.tag.rsplit("}", 1)[-1]: n.findtext(".//{*}li")
+            for n in root.iter()
+            if n.find("{*}Alt") is not None
+        }
+        assert fields == {
+            "description": f"Two halves\n\n{text}",
+            "AltTextAccessibility": "Two halves",
+            "ExtDescrAccessibility": text,
+        }
+        assert not result.getexif()  # a safe copy never gains EXIF
+    found = read_description(described)
+    assert found is not None and found.provenance.app == "QUILL Scan"
+    assert found.provenance.reviewed_at and not found.provenance.origin
     with pytest.raises(FileExistsError):
         picture.save(clean)
     with pytest.raises(ValueError, match="Review"):

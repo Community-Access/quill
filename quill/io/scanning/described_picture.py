@@ -6,8 +6,16 @@ look for them:
 - **File Explorer's Title and Comments**: EXIF XPTitle and XPComment in a JPEG,
   and the same words as PNG text chunks;
 - **IPTC accessibility fields** that photo apps read: XMP
-  ``Iptc4xmpCore:AltTextAccessibility`` and ``ExtDescrAccessibility``, with
-  ``dc:title`` and ``dc:description`` beside them.
+  ``Iptc4xmpCore:AltTextAccessibility`` (the description, shortened at a whole
+  sentence past 250 characters) and ``ExtDescrAccessibility`` (the description
+  and the read text), with ``dc:title``, ``dc:description`` and a note that
+  QUILL Scan saved it beside them.
+
+The words go in through the family's one writer
+(:func:`quill.io.picture_metadata.with_words`), the same one QUILL Studio's
+Save Described Copies and the safe copies use. Nothing is ever cut: words too
+long for a JPEG's description fields are refused with a sentence that says to
+save a PNG instead.
 
 The rule from qs.md Part 6, item 8: **your own pictures are never changed.**
 Only a new file is written, never the page's original or a picture you added,
@@ -19,21 +27,22 @@ wx-free; Pillow only.
 from __future__ import annotations
 
 import html
+import io
 from datetime import datetime
 from pathlib import Path
 
-from PIL import Image, PngImagePlugin
+from PIL import Image
 
 from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
+from quill.io.picture_metadata import with_words
+from quill.io.picture_xmp import DescribedCopyError, Provenance, picture_words
 from quill.io.scanning.working_page import working_image
 
 #: EXIF tags Windows reads for Title, Comments and the classic description.
 XP_TITLE = 0x9C9B
 XP_COMMENT = 0x9C9C
 IMAGE_DESCRIPTION = 0x010E
-#: The longest description kept in the file's fields.
-MAX_FIELD = 8_000
 
 
 class OriginalProtectedError(CodedError):
@@ -46,29 +55,6 @@ def described_name(number: int, summary_words: str, moment: datetime, suffix: st
     """ "Page 3, Consumers Energy letter 2026-12-07 14.05.png"."""
     what = f", {summary_words}" if summary_words else ""
     return f"Page {number}{what} {moment:%Y-%m-%d %H.%M}{suffix}"
-
-
-def _xmp(title: str, description: str, text: str) -> bytes:
-    def alt(tag: str, value: str) -> str:
-        return (
-            f'<{tag}><rdf:Alt><rdf:li xml:lang="x-default">{html.escape(value)}</rdf:li>'
-            f"</rdf:Alt></{tag}>"
-        )
-
-    extended = f"{description}\n\n{text}".strip() if text else description
-    body = (
-        '<x:xmpmeta xmlns:x="adobe:ns:meta/">'
-        '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
-        '<rdf:Description rdf:about="" '
-        'xmlns:dc="http://purl.org/dc/elements/1.1/" '
-        'xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/">'
-        + alt("dc:title", title)
-        + alt("dc:description", description)
-        + alt("Iptc4xmpCore:AltTextAccessibility", description)
-        + alt("Iptc4xmpCore:ExtDescrAccessibility", extended)
-        + "</rdf:Description></rdf:RDF></x:xmpmeta>"
-    )
-    return body.encode("utf-8")
 
 
 def save_described(
@@ -84,33 +70,39 @@ def save_described(
     """Write the working picture to *target* with the description inside it.
 
     PNG or JPEG by *target*'s suffix. Raises OriginalProtectedError when
-    *target* is *source* or any of *protected*.
+    *target* is *source* or any of *protected*, and DescribedCopyError (a
+    sentence) when the words do not fit a JPEG.
     """
     resolved = target.resolve()
     if any(resolved == Path(p).resolve() for p in (source, *protected)):
         raise OriginalProtectedError(
             "That is the original picture, which Scan never changes. Choose a new file name."
         )
-    description = description[:MAX_FIELD]
-    text = text[:MAX_FIELD]
-    comment = f"{description}\n\n{text}".strip()
-    xmp = _xmp(title, description, text)
     jpeg = target.suffix.lower() in (".jpg", ".jpeg")
     with working_image(source, turns) as working, Image.open(working) as picture:
-        with atomic_output(target, require_nonempty=True) as temp:
-            if jpeg:
-                exif = Image.Exif()
-                exif[XP_TITLE] = title.encode("utf-16-le") + b"\0\0"
-                exif[XP_COMMENT] = comment.encode("utf-16-le") + b"\0\0"
-                exif[IMAGE_DESCRIPTION] = description
-                picture.convert("RGB").save(temp, "JPEG", quality=92, exif=exif, xmp=xmp)
-            else:
-                info = PngImagePlugin.PngInfo()
-                info.add_itxt("Title", title)
-                info.add_itxt("Description", description)
-                info.add_itxt("Comment", comment)
-                info.add_itxt("XML:com.adobe.xmp", xmp.decode("utf-8"))
-                picture.save(temp, "PNG", pnginfo=info)
+        encoded = io.BytesIO()
+        if jpeg:
+            picture.convert("RGB").save(encoded, "JPEG", quality=92)
+        else:
+            picture.save(encoded, "PNG")
+    data = encoded.getvalue()
+    if description.strip() or text.strip():
+        extended = f"{description.strip()}\n\n{text.strip()}".strip() if text.strip() else ""
+        words = picture_words(
+            description or text,
+            extended=extended,
+            title=title,
+            provenance=Provenance(app="QUILL Scan"),
+        )
+        try:
+            data = with_words(data, words)
+        except DescribedCopyError as error:
+            raise DescribedCopyError(
+                "The description and read text are too long for a JPEG picture. Save it as a "
+                "PNG picture, which has room for them; nothing was cut."
+            ) from error
+    with atomic_output(target, require_nonempty=True) as temp:
+        temp.write_bytes(data)
 
 
 def clipboard_html(picture: Path, description: str, text: str) -> str:
@@ -132,6 +124,7 @@ def clipboard_text(description: str, text: str) -> str:
 
 
 __all__ = [
+    "DescribedCopyError",
     "OriginalProtectedError",
     "clipboard_html",
     "clipboard_text",

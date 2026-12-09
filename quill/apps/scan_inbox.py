@@ -10,6 +10,7 @@ import wx
 from quill.apps.scan_assembly import AssemblyCommands
 from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.ocr import ocr_image
+from quill.io.scanning.alt_text import offer_file_alt_text
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import (
     PDF_SUFFIX,
@@ -126,6 +127,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         self.busy = True
         self.say("Adding pages locally. Escape stops after the current one.")
         added = 0
+        carried = 0  # pages whose picture brought its own alternative text
         queue = deque()
 
         def expanded(result):
@@ -146,7 +148,14 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 self.ocr_cancel = None
                 left = f"; {len(queue)} remaining" if queue else ""
                 pages = f"{added} page{'s' if added != 1 else ''}"
-                self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.")
+                own = ""
+                if carried:
+                    which = "1 picture brought" if carried == 1 else f"{carried} pictures brought"
+                    own = (
+                        f" {which} its own alternative text from the file; review it with "
+                        "Alternative text."
+                    )
+                self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.{own}")
                 if then is not None:
                     then()
                 if added and read and not stop.is_set() and self.options.read_after_scan:
@@ -159,17 +168,19 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
 
             def ingest():
                 available = MAX_SESSION - sum(path.stat().st_size for path in existing)
-                return import_image(incoming.picture, record.image, available)
+                evidence = import_image(incoming.picture, record.image, available)
+                return evidence, offer_file_alt_text(record, incoming.picture)
 
             def received(result):
-                nonlocal added
+                nonlocal added, carried
                 if result.exception():
                     self.ocr_cancel = None
                     self.finish(
                         f"Stopped at {incoming.name}: {result.exception()}. {added} pages retained."
                     )
                     return
-                record.import_evidence = result.result()
+                record.import_evidence, offered = result.result()
+                carried += int(offered)
                 if incoming.picture in originals and not _scan_made(incoming.picture):
                     record.source_file = str(incoming.picture)
                 if incoming.text:

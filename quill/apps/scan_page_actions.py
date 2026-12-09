@@ -249,6 +249,6 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
                 self.unsaved = True
                 self.finish("Safe copy saved.")
 
-            self.worker(lambda: picture.save(target, approval), saved)
+            self.worker(lambda: picture.save(target, approval, app="QUILL Scan"), saved)
 
         self.worker(prepare, reviewed)

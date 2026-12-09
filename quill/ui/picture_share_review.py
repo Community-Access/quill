@@ -150,7 +150,7 @@ def review_frame_copy(parent, host, label, pixels, drafts):
         if show_modal_dialog(picker, "Save safe picture copy") != wx.ID_OK:
             return False
         try:
-            picture.save(Path(picker.GetPath()), approval)
+            picture.save(Path(picker.GetPath()), approval, app="Quill Converter")
         except (OSError, ValueError) as error:
             show_message_box(str(error), "Could not save safe copy", wx.OK | wx.ICON_ERROR, parent)
             return False

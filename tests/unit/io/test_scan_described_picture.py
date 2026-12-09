@@ -54,7 +54,9 @@ def test_a_png_carries_the_same_words(tmp_path):
     with Image.open(target) as saved:
         assert saved.size == (80, 120)  # the working copy, turned
         assert saved.text["Title"] == "Page 2"
-        assert saved.text["Description"] == DESCRIPTION
+        # The PNG text holds the whole description: the description, then the read text.
+        assert saved.text["Description"].startswith(DESCRIPTION)
+        assert "Amount due $84.12" in saved.text["Description"]
         assert "AltTextAccessibility" in saved.text["XML:com.adobe.xmp"]
 
 

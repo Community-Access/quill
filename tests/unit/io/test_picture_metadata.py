@@ -67,11 +67,12 @@ def test_a_copy_never_replaces_the_picture_or_an_existing_file(tmp_path: Path) -
 
 
 def test_other_kinds_of_picture_are_left_out_by_name(tmp_path: Path) -> None:
-    source = tmp_path / "a.webp"
-    source.write_bytes(b"RIFF")
+    source = tmp_path / "a.gif"
+    source.write_bytes(b"GIF89a")
     with pytest.raises(pm.DescribedCopyError) as raised:
-        pm.write_described_copy(source, tmp_path / "out" / "a.webp", _TEXT)
+        pm.write_described_copy(source, tmp_path / "out" / "a.gif", _TEXT)
     assert raised.value.code == "QUILL-IO-PICTURE-METADATA-FAILED"
+    assert "GIF pictures have no place to keep a description" in str(raised.value)
 
 
 def test_write_described_copies_uses_the_latest_description_and_says_what_it_did(
@@ -83,11 +84,11 @@ def test_write_described_copies_uses_the_latest_description_and_says_what_it_did
 
     folder = tmp_path / "pics"
     jpeg = _picture(folder / "sub" / "one.jpg", "JPEG")
-    webp = folder / "two.webp"
-    webp.write_bytes(b"RIFF")
+    gif = folder / "two.gif"
+    gif.write_bytes(b"GIF89a")
     gone = _picture(folder / "three.jpg", "JPEG")
     results = []
-    for picture in (jpeg, webp, gone):
+    for picture in (jpeg, gif, gone):
         result = new_result(folder, picture)
         for text in ("First.", "Second."):
             result = with_description(result, Description(text=text, connection="chatgpt"))
@@ -100,9 +101,9 @@ def test_write_described_copies_uses_the_latest_description_and_says_what_it_did
     with Image.open(outcome.written[0]) as opened:
         assert opened.getexif()[0x010E] == "Second."
     assert outcome.sentence("copies") == (
-        "Saved 1 described copy in copies. 1 picture (two.webp) left out: QUILL writes "
-        "descriptions into JPEG and PNG pictures only. 1 picture (three.jpg) is no longer where "
-        "it was described."
+        "Saved 1 described copy in copies. 1 picture (two.gif) left out: QUILL writes "
+        "descriptions into JPEG, PNG, TIFF and WebP pictures only. 1 picture (three.jpg) is no "
+        "longer where it was described."
     )
 
 
@@ -177,13 +178,10 @@ def test_a_png_copy_merges_into_the_xmp_the_picture_already_had(tmp_path: Path) 
 
 
 def test_merge_keeps_every_byte_it_does_not_replace() -> None:
+    from quill.io.picture_xmp import _block, picture_words
+
     merged = pm.merged_xmp_packet(_THEIR_XMP.encode(), "New words").decode()
-    assert merged.replace(
-        '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">'
-        '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">New words</rdf:li></rdf:Alt>'
-        "</dc:description></rdf:Description>",
-        "",
-    ) == _THEIR_XMP.replace(
+    assert merged.replace(_block(picture_words("New words")), "") == _THEIR_XMP.replace(
         '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">IMG_0042</rdf:li></rdf:Alt>'
         "</dc:description>",
         "",
