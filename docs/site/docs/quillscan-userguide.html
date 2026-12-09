@@ -1267,6 +1267,20 @@ Gemini</strong> and <strong>Anthropic Claude</strong>. With
 <strong>Auto</strong> chosen, Scan uses the key you saved; Auto never
 means no AI. A Scan set to the free AI or ChatGPT before this reads as
 Auto.</p>
+<p><strong>When a key cannot be saved, Scan says so.</strong> Choosing
+OK in Use My Own AI Key says “Your key was not saved” and why, rather
+than seeming to work and then finding no key. If the file that holds
+your keys is in use by another program, nothing is changed: close the
+other program and try again. If the file is damaged, Scan keeps it as
+<code>keys.enc.damaged-</code> followed by the date and time and says
+so; choose OK again to start a fresh file. The other keys you had are
+never silently overwritten. If an environment variable already sets that
+company’s key, Scan names the variable: it takes precedence over a saved
+key.</p>
+<p><strong>A very large picture is refused in words.</strong> A picture
+of more than 89 million pixels is not sent; Scan says it is too large
+and asks for a smaller copy. Large JPEGs are shrunk as they are opened,
+so they no longer need their full size in memory first.</p>
 <p>What each key can do: all three ask, describe, write alternative
 text, compare OCR results and check pictures. <strong>Make the
 picture</strong> needs OpenAI or Google Gemini, and <strong>Change the
@@ -1554,7 +1568,12 @@ too: see Capture a page with a camera), and reads it straight away when
 PDFs from this computer</strong> accepts PNG, JPEG, HEIC (iPhone
 photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a
 page; a page that already has text of its own keeps that text instead of
-being read again, and its notes say so.</li>
+being read again, and its notes say so. Pages are drawn one at a time,
+so Escape stops a long PDF and keeps the pages already drawn. A PDF
+longer than 500 pages is refused before anything is drawn (split it, or
+add it in parts), and a very large page, such as a poster or an
+engineering drawing, is drawn smaller so it fits Scan’s 40-million-pixel
+limit.</li>
 <li><strong>By dropping.</strong> Drag pictures or PDFs from File
 Explorer onto the Scan window.</li>
 <li><strong>By pasting.</strong> Copy a picture, a screenshot

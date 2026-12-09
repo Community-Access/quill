@@ -664,6 +664,22 @@ for YouTube, made on your computer. Needs FFmpeg.</li>
 QUILL used. <strong>OpenAI pictures use
 <code>gpt-image-2</code></strong> after OpenAI retired
 <code>gpt-image-1</code>.</li>
+<li><strong>A key that cannot be saved says so.</strong> Use My Own AI
+Key reported success when the key file could not be written; worse, a
+key file that was locked or damaged was read as empty, and the next save
+wrote a file holding only the new key over every other key (#2427,
+#2353). Now a locked file is left alone and the save refused in words, a
+damaged one is kept beside the new file as
+<code>keys.enc.damaged-&lt;time&gt;</code>, and an environment variable
+that overrides the key is named.</li>
+<li><strong>Large PDFs:</strong> pages are drawn one at a time (not
+every page before the first is read), Escape stops between pages and
+keeps those drawn, a PDF over 500 pages is refused up front, and a huge
+page is drawn smaller to stay under 40 million pixels (#3638,
+#2854).</li>
+<li><strong>A very large picture</strong> sent to AI is refused with a
+sentence instead of an error report, and large JPEGs are shrunk as they
+open (#2813).</li>
 </ul>
 <h3 id="packaging">Packaging</h3>
 <ul>
