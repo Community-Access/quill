@@ -239,6 +239,21 @@ UNBOUND_WITH_REASON: dict[str, str] = {
     "tools.hosted_ai_alt_text": "Reached another way: Do a Document Task (Ctrl+3) takes "
     "the same request, and this row only types it in for you. No chord is free in both "
     "editors, and rule 9 asks an occasional repair pass for a way in, not a chord.",
+    "tools.describe_window": "Reached another way: its system-wide key in QUILL, "
+    "Ctrl+Alt+Shift+F11 by default, which works inside QUILL as well as everywhere else, "
+    "and AI > Describe in both editors. No in-app chord is free in both editors (measured "
+    "2026-12-09: every Ctrl+Alt+Shift letter and digit is taken).",
+    **{
+        command: "Reached another way: AI > Describe in both editors, and in QUILL a "
+        "system-wide key the person chooses in Tools > Global Hotkeys, off until chosen like "
+        "every family key since 2026-10-05. No in-app chord is free in both editors "
+        "(measured 2026-12-09)."
+        for command in (
+            "tools.describe_screen",
+            "tools.describe_focus",
+            "tools.describe_clipboard_picture",
+        )
+    },
     "edit.follow_link": "Reached another way: Ctrl+Enter, its key until 2026-11-03, "
     "still follows a link when the caret is on one; elsewhere that key is Word's page "
     "break now (rules 1 and 2). The Navigate menu and the context menu reach it too.",

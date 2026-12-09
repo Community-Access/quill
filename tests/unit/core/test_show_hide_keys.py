@@ -217,6 +217,8 @@ def test_the_inventory_holds_the_show_hide_keys_and_transcribes_key_by_default()
         ("radio", "show and hide key", "Ctrl+Alt+Shift+R"),
         ("cast", "show and hide key", "Ctrl+Alt+Shift+F12"),
         ("transcribe", "start and stop key", "Alt+Shift+\\"),
+        # Describe the Active Window (#2282): QUILL's one default Global Hotkeys row.
+        ("quill", "system-wide key for tools.describe_window", "Ctrl+Alt+Shift+F11"),
     }
 
 

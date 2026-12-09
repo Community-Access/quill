@@ -543,8 +543,11 @@ def test_the_chatgpt_rows_join_the_accelerator_map() -> None:
         "project.open_folder",
         "project.task",
         "project.stop_agent",
+        # The four Describe rows (#2282, 2026-12-09).
+        "tools.describe_window",
+        "tools.describe_clipboard_picture",
     }
-    assert len({int(v) for v in mapping.values()}) == 4 + 13 + 3 + 4 + 10
+    assert len({int(v) for v in mapping.values()}) == 4 + 13 + 3 + 4 + 10 + 4
 
 
 # --------------------------------------------------------------------------- #

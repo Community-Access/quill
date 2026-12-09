@@ -46,8 +46,9 @@ class AiResultFrame(wx.Frame):
         on_follow_up: Callable[[], None] | None = None,
         on_review: Callable[[str], None] | None = None,
         on_save: Callable[[], None] | None = None,
+        title: str = "",
     ) -> None:
-        super().__init__(parent, title=ACTION_TITLES.get(action, "AI Result"))
+        super().__init__(parent, title=title or ACTION_TITLES.get(action, "AI Result"))
         self._text = text
         self._announce = announce
 
@@ -96,8 +97,9 @@ class AiResultFrame(wx.Frame):
             extra.append(insert)
 
         if on_save is not None:
-            # Describe from Camera (quill.ui.camera_describe): the picture is in
-            # memory only, and this is the one way it reaches the disk.
+            # Describe from Camera (quill.ui.camera_describe) and Describe the
+            # Screen (#2282): the picture is kept only if the person asks, and
+            # this is the one way it reaches the disk.
             save = wx.Button(panel, label="&Save the Picture...")
             save.SetHelpText(
                 "Saves the picture this describes, in a folder you choose. Until you do, "

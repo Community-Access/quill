@@ -44,6 +44,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 __all__ = [
+    "DEFAULT_GLOBAL_HOTKEYS",
+    "GLOBAL_HOTKEY_OFF",
     "RETIRED_SHOW_HIDE_DEFAULTS",
     "SHOW_HIDE_DEFAULTS",
     "SNAPSHOT_PATH",
@@ -59,6 +61,7 @@ __all__ = [
     "show_hide_owners",
     "snapshot_chords",
     "suggest_show_hide_key",
+    "system_key_warning",
 ]
 
 #: Each app's default system-wide show/hide key. ``""`` is "none until the
@@ -83,6 +86,25 @@ RETIRED_SHOW_HIDE_DEFAULTS: dict[str, str] = {
     "player": "Ctrl+Alt+Shift+P",
     "inkwell": "Ctrl+Alt+Shift+I",
 }
+
+#: QUILL's default Global Hotkeys rows, beyond its show/hide key: ``{command id:
+#: key}``. One row, deliberately (#2282, 2026-12-09). Describe the Active Window
+#: answers "what does this inaccessible window show?" from anywhere, and that is
+#: only worth having if it works out of the box. The issue asked for a
+#: Ctrl+Alt+Shift letter; every one of the twenty-six is already a key in the
+#: family (an editor command in both editors, or a Studio, Radio or Weather menu
+#: key), and a system-wide key on any of them would silently take that key away
+#: while QUILL runs. F11 is the one Ctrl+Alt+Shift key nobody uses. The other
+#: three Describe commands are on the Global Hotkeys list with no key, the rule
+#: the four quieter apps' keys have followed since 2026-10-05.
+DEFAULT_GLOBAL_HOTKEYS: dict[str, str] = {
+    "tools.describe_window": "Ctrl+Alt+Shift+F11",
+}
+
+#: What Global Hotkeys stores for a default row the listener cleared, so a
+#: cleared default stays cleared rather than coming back at the next start. Not
+#: a key: nothing parses it, so nothing registers.
+GLOBAL_HOTKEY_OFF = "None"
 
 #: Where the scan's result is committed, so a frozen build can read it.
 SNAPSHOT_PATH = Path(__file__).resolve().parent / "data" / "family_menu_chords.json"
@@ -151,7 +173,8 @@ def default_system_wide_keys() -> list[SystemKey]:
     keys.append(SystemKey("transcribe", "start and stop key", DEFAULT_DICTATION_HOTKEY))
     keys += [
         SystemKey("quill", f"system-wide key for {command}", chord)
-        for command, chord in Settings().global_hotkeys.items()
+        for command, chord in {**DEFAULT_GLOBAL_HOTKEYS, **Settings().global_hotkeys}.items()
+        if chord.strip() != GLOBAL_HOTKEY_OFF
     ]
     return [key for key in keys if key.chord.strip()]
 
@@ -413,6 +436,33 @@ _SUGGESTIONS = (
     # in 2026-11. Ctrl+Alt+F4 is the one plain chord still free family-wide.
     "Ctrl+Alt+F4",
 )
+
+
+_ALTGR_KEYS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+
+
+def system_key_warning(chord: str) -> str:
+    """A caution about *chord* as a system-wide key, in one sentence, or "".
+
+    Not a refusal. On a keyboard with an AltGr key (most of Europe), AltGr is
+    Ctrl+Alt, and Ctrl+Alt with a letter or digit -- with or without Shift --
+    is how characters such as the euro sign, @ or { are typed on many layouts.
+    A system-wide key there takes that character away from every program. On a
+    US keyboard it is harmless, so the person is told and the key is kept.
+    (A chord with neither Ctrl nor Alt -- Shift and a letter -- is refused
+    before this is asked: it would take the letter itself.)
+    """
+    from quill.core.lite.keymap import normalise_chord
+
+    parts = normalise_chord(chord.strip()).split("+")
+    modifiers = {part.lower() for part in parts[:-1]}
+    if {"ctrl", "alt"} <= modifiers and parts[-1].upper() in _ALTGR_KEYS:
+        return (
+            f"On a keyboard with an AltGr key, {chord.strip()} may be how a character "
+            "is typed, and a system-wide key would stop that character working "
+            "everywhere. Choose another key if that happens."
+        )
+    return ""
 
 
 def suggest_show_hide_key(

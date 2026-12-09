@@ -73,6 +73,7 @@ MENU_AREA: dict[str, str] = {
     # being off -- and for this one that would mean a network call they declined.
     "&Tools|&AI": "hosted_ai",
     "&Tools|&AI|Accounts and &Usage": "hosted_ai",
+    "&Tools|&AI|Des&cribe": "hosted_ai",
     # The AI dictionary rides with the AI area: every row is a request on the
     # listener's own key or plan, and a row that still fired with AI switched
     # off would be the feature not being off.

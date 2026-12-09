@@ -282,6 +282,11 @@ COMMAND_NEEDS: dict[str, str] = {
     "cmd_studio_describe_again": PICTURES,
     # Check AI Description (#2284): sends the shipped sample picture.
     "cmd_ai_check_description": PICTURES,
+    # Describe the Screen and its three siblings (#2282): each sends one picture.
+    "cmd_describe_screen": PICTURES,
+    "cmd_describe_window": PICTURES,
+    "cmd_describe_focus": PICTURES,
+    "cmd_describe_clipboard_picture": PICTURES,
 }
 
 

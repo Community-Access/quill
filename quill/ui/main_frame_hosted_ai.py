@@ -37,6 +37,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.ui.hosted_ai_commands import HostedAiMixin
+from quill.ui.main_frame_describe import DescribeRowsMixin
 from quill.ui.main_frame_project_rows import ProjectRowsMixin
 
 __all__ = ["HostedAiCommandsMixin", "QuillAiHost"]
@@ -149,7 +150,7 @@ class QuillAiHost:
             pass
 
 
-class HostedAiCommandsMixin(ProjectRowsMixin, HostedAiMixin):
+class HostedAiCommandsMixin(DescribeRowsMixin, ProjectRowsMixin, HostedAiMixin):
     """The shared hosted-AI commands, wired to QUILL's frame, editor and settings.
 
     Three overrides and no commands. That is the whole point: QUILL and QUILL Lite

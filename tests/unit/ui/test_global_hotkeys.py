@@ -128,6 +128,9 @@ def test_every_allowlisted_command_is_low_risk_by_construction() -> None:
         "tools.sticky",
         "tools.post_to_mastodon",
         "view.toggle_window_to_tray",  # shows/hides the window; touches no document
+        # Describe the Screen and its siblings (#2282): they read the screen and
+        # edit nothing, and send nothing before the picture consent says yes.
+        "tools.describe_",
     )
     for command_id, _label, _needs in GLOBAL_HOTKEY_SAFE_COMMANDS:
         assert command_id.startswith(allowed_prefixes), command_id

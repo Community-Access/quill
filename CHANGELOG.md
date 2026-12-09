@@ -2,6 +2,23 @@
 
 ## 1.0.0
 
+### One key to describe the window in front of you (2026-12-09)
+
+Press **Ctrl+Alt+Shift+F11** in any program and QUILL has your AI describe the
+window in front of you: a one-sentence summary spoken at once, and the whole
+description in a window to read. **AI > Describe** also describes the whole
+screen, the item that has focus, or the picture on the clipboard, and each of
+those can be given its own system-wide key in **Tools > Global Hotkeys**. Text
+on the picture is read on this computer first, so a screen full of text is
+shown as that text and the AI is asked only about the rest, instead of
+inventing words. It uses your own AI with the usual picture question (No by
+default), and the captured picture is deleted once the answer is back unless
+you press **Save Picture**. **Say Clipboard** now says when the clipboard holds
+a picture and points you to Describe the Clipboard Picture. Global Hotkeys
+refuses a key without Ctrl or Alt and warns about AltGr keyboards. QUILL Lite
+has the same four commands in Tools > AI > Describe. Safe Mode turns them off.
+The idea comes from Kelly Ford's QuickDescribe.
+
 ### Convert to Rich Text no longer deletes the document (2026-12-07)
 
 Pressing Ctrl+B in a plain text document and choosing **Convert to Rich Text

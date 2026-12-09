@@ -36,6 +36,7 @@ from quill.core.ai.ai_menu_layout import ACCOUNTS_TITLE
 
 _AI = "&Tools|&AI"
 _ACCOUNTS = f"{_AI}|{ACCOUNTS_TITLE}"
+_DESCRIBE = f"{_AI}|Des&cribe"
 _SEP = (_AI, "", "", "", "sep")
 
 #: Project tasks (code.md 6.4): the Developer profile's Coding area, every row
@@ -88,6 +89,13 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "Ask AI a &Question...", "Ctrl+6", "cmd_ai_chat_key", ""),
     (_AI, "As&k About This Document...", "Ctrl+Alt+Z", "cmd_ai_ask_document", ""),
     (_AI, "Ask About an &Image...", "Ctrl+F5", "cmd_ai_image", ""),
+    # Describe the Screen and its three siblings (#2282): no key in either editor,
+    # QUILL's system-wide key aside (core/describe_screen.py says what was measured).
+    (_AI, "Des&cribe", "", "", "sub"),
+    (_DESCRIBE, "Describe the &Screen", "", "cmd_describe_screen", ""),
+    (_DESCRIBE, "Describe the Active &Window", "", "cmd_describe_window", ""),
+    (_DESCRIBE, "Describe the &Focused Item", "", "cmd_describe_focus", ""),
+    (_DESCRIBE, "Describe the &Clipboard Picture", "", "cmd_describe_clipboard_picture", ""),
     (_AI, "AI &Assistant...", "Ctrl+Alt+G", "cmd_ai_assistant", ""),
     (_AI, "Prompt &Library...", "Ctrl+7", "cmd_ai_prompt_library", ""),
     _SEP,

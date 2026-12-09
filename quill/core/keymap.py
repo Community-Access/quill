@@ -5,6 +5,7 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 
+from quill.core.describe_screen import default_bindings as describe_key_bindings
 from quill.core.github.workbench_menu import line_key_bindings as github_line_bindings
 from quill.core.keymap_darwin import (
     apply_darwin_pack_overrides,
@@ -1344,6 +1345,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # same in QUILL Lite, from wordpress/menu.py LAYER_KEYS and forms/menu.py's F.
     **wordpress_key_bindings(),
     **scribe_key_bindings(),  # Scribe for Documents: no chords (scribe/keys.py, rule 9)
+    **describe_key_bindings(),  # Describe the Screen: no in-app chord (describe_screen.py)
 }
 
 

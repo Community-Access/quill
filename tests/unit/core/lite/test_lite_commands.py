@@ -159,6 +159,18 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_ai_alt_text": "As in QUILL (rule 2), where Propose Alt Text has no key either: "
     "Do a Document Task (Ctrl+3) takes the same request, and this row only types it in. "
     "Rule 9: an occasional repair pass gets a way in, not a chord -- Alt+T, A, T.",
+    **{
+        handler: "As in QUILL (rule 2), where the four Describe commands have no in-app key "
+        "either: every Ctrl+Alt+Shift letter and digit is taken in one editor or the other "
+        "(measured 2026-12-09), and QUILL's own key for them is a system-wide one QUILL Lite "
+        f"cannot share without one of the two losing it. Alt+T, A, C, then {letter}."
+        for handler, letter in (
+            ("cmd_describe_screen", "S"),
+            ("cmd_describe_window", "W"),
+            ("cmd_describe_focus", "F"),
+            ("cmd_describe_clipboard_picture", "C"),
+        )
+    },
     "cmd_release_channel": "Deliberately vacated 2026-10-03 in all four channel apps: "
     "Alt+Shift+F4 closed a dialog or a separate window wherever Windows read it as "
     "Alt+F4, and rule 4 fixes destructive habits first. Rule 9: once a year needs a "

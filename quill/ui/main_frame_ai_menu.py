@@ -73,6 +73,7 @@ class AiMenuMixin:
             ai_menu,
             ("tools.hosted_ai_chat_key", "tools.hosted_ai_prompt_library", "tools.hosted_ai_image"),
         )
+        self._append_describe_rows(ai_menu)  # quill/ui/main_frame_describe.py (#2282)
         # -- What the AI does to the document --------------------------------------
         ai_menu.AppendSeparator()
         self._append_hosted_rows(

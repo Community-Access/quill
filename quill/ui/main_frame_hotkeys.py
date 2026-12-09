@@ -22,7 +22,8 @@ equivalent here (same limitation the sticky-note hotkey always had).
 
 from __future__ import annotations
 
-from quill.core.family_chords import SHOW_HIDE_DEFAULTS
+from quill.core.describe_screen import MODE_COMMANDS, MODE_TITLES, MODES
+from quill.core.family_chords import DEFAULT_GLOBAL_HOTKEYS, GLOBAL_HOTKEY_OFF, SHOW_HIDE_DEFAULTS
 
 #: (command_id, human label, needs_window). needs_window commands restore
 #: the QUILL window before running (they open a dialog); transport commands
@@ -42,7 +43,18 @@ GLOBAL_HOTKEY_SAFE_COMMANDS: tuple[tuple[str, str, bool], ...] = (
     ("podcasts.stop", "Podcasts: Stop", False),
     ("podcasts.now_playing", "Podcasts: Now Playing window", True),
     ("podcasts.time_remaining", "Podcasts: Time Remaining", False),
+    # Describe the Screen and its siblings (#2282). Low-risk by construction:
+    # they read the screen and edit nothing, and nothing is sent before the
+    # picture consent and the connection's capability gate say yes. Not
+    # needs_window: the capture has to happen while the other program is still
+    # in front, so QUILL is brought up only once the answer is there to read.
+    *((MODE_COMMANDS[mode][0], MODE_TITLES[mode], False) for mode in MODES),
 )
+
+#: The Describe commands: offered and registered only where they are registered
+#: commands, which is QUILL and not Quill Radio or QUILL Cast, whose Global
+#: Hotkeys share this list and have no such commands to run.
+_DESCRIBE_IDS = frozenset(MODE_COMMANDS[mode][0] for mode in MODES)
 
 #: QUILL's out-of-the-box system-wide show/hide key. Windows gives a registered
 #: hotkey to its owner before any window sees the keystroke, so no default
@@ -74,6 +86,8 @@ class GlobalHotkeysMixin:
         gate = getattr(self, "_feature_enabled", None)
         if command is None and getattr(self, "_global_hotkeys_registered_only", False):
             return False  # QUILL Cast offers only what it has (qc.md 18.11)
+        if command is None and command_id in _DESCRIBE_IDS:
+            return False  # only an app that has the command may take a key for it
         if command is None or gate is None:
             return True
         return bool(gate(command.feature_id))
@@ -90,11 +104,16 @@ class GlobalHotkeysMixin:
         """command_id -> binding, allowlist-filtered. The legacy sticky-note
         keymap binding keeps working unless the new table overrides it."""
         configured = dict(getattr(self.settings, "global_hotkeys", {}) or {})
+        # QUILL's default rows (Describe the Active Window, #2282), unless the
+        # listener chose another key or cleared it (GLOBAL_HOTKEY_OFF).
+        for command_id, chord in DEFAULT_GLOBAL_HOTKEYS.items():
+            configured.setdefault(command_id, chord)
         bindings = {
             command_id: str(binding).strip()
             for command_id, binding in configured.items()
             if command_id in _SAFE_IDS
             and str(binding).strip()
+            and str(binding).strip() != GLOBAL_HOTKEY_OFF
             and self._global_hotkey_command_available(command_id)
         }
         if "tools.sticky_note_capture" not in bindings:
@@ -223,12 +242,16 @@ class GlobalHotkeysMixin:
         from quill.core.settings import save_settings
         from quill.ui.global_hotkeys_dialog import GlobalHotkeysDialog
 
+        commands = self._global_hotkey_safe_commands()
+        offered = {entry[0] for entry in commands}
         dialog = GlobalHotkeysDialog(
             self.frame,
-            commands=self._global_hotkey_safe_commands(),
+            commands=commands,
             current=dict(getattr(self.settings, "global_hotkeys", {}) or {}),
             show_modal_fn=self._show_modal_dialog,
             announce_cb=self._announce,
+            # Only the defaults of rows this app offers (QUILL's, not Radio's).
+            defaults={cid: key for cid, key in DEFAULT_GLOBAL_HOTKEYS.items() if cid in offered},
         )
         updated = dialog.show()
         if updated is None:
@@ -249,6 +272,11 @@ class GlobalHotkeysMixin:
             self._announce("Quill shown")
 
     def _register_global_hotkey_commands(self) -> None:
+        register_describe = getattr(self, "_register_describe_commands", None)
+        if callable(register_describe):
+            # Before _reload_global_hotkeys runs, so the default key finds its
+            # command (quill/ui/main_frame_describe.py).
+            register_describe()
         self.commands.try_register(
             "view.toggle_window_to_tray",
             "Show/Hide Quill to the Tray",
