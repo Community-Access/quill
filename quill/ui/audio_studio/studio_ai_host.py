@@ -37,6 +37,7 @@ from quill.ui.audio_studio.studio_ai_camera import StudioCameraMixin
 from quill.ui.audio_studio.studio_ai_features import StudioAiFeaturesMixin
 from quill.ui.audio_studio.studio_ai_pictures import StudioPicturesMixin
 from quill.ui.audio_studio.studio_ai_watch import StudioWatchMixin
+from quill.ui.hosted_ai_check_description import CheckDescriptionMixin
 from quill.ui.hosted_ai_commands import HostedAiMixin
 
 __all__ = ["AGENT_NAME", "AI_ROWS", "StudioAiHost", "StudioAiMixin"]
@@ -47,7 +48,7 @@ AGENT_NAME = "QUILL Studio"
 _SAFE_MODE = "AI is off in Safe Mode."
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique within the menu (A W C R N D M F L E V H T G O S P, and U for Set Up AI).
+#: unique within the menu (A W C R N D M F L E V K H T G O S P, and U for Set Up AI).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
@@ -72,6 +73,8 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
         "Sa&ve Described Copies...",
         "cmd_studio_save_described_copies",
     ),
+    # Check AI Description (#2284), shared with Scan and Converter: K.
+    ("ai.check_description", "Chec&k AI Description...", "cmd_ai_check_description"),
     # Tell me when this changes (decision 25): studio_ai_watch, H and T.
     ("studio.ai_watch_start", "Start Watching for C&hanges", "cmd_studio_watch_start"),
     ("studio.ai_watch_stop", "S&top Watching for Changes", "cmd_studio_watch_stop"),
@@ -155,7 +158,12 @@ class StudioAiHost:
 
 
 class StudioAiMixin(
-    StudioAiFeaturesMixin, StudioCameraMixin, StudioPicturesMixin, StudioWatchMixin, HostedAiMixin
+    StudioAiFeaturesMixin,
+    StudioCameraMixin,
+    StudioPicturesMixin,
+    StudioWatchMixin,
+    CheckDescriptionMixin,
+    HostedAiMixin,
 ):
     """The shared hosted-AI commands on Studio's frame: hooks, no commands."""
 

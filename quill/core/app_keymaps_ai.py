@@ -176,6 +176,16 @@ AGENT_TASK_KEYMAPS["studio"].update({
     # camera beside Check Camera Framing's Ctrl+Alt+Shift+C.
     "studio.describe_camera": "Ctrl+Alt+C",
 })
+#: Check AI Description (#2284), one command shared by the three apps that
+#: describe pictures, on one key in all three (rule 2): Alt+Shift+F3. It was
+#: free in QUILL Studio, QUILL Scan and Quill Converter and in every small app's
+#: shared rows; Ctrl+Alt+F4 stays the show/hide picker's spare, and the free
+#: Ctrl+Alt+Shift F-keys stay clear of Studio's system-wide capture keys. A
+#: once-in-a-while check, so it earns *a* key rather than a short one (rule 9).
+#: The editors have no such command; their Alt+Shift+F3 is Undo and Say.
+for _app in ("studio", "scan", "converter"):
+    AGENT_TASK_KEYMAPS.setdefault(_app, {})["ai.check_description"] = "Alt+Shift+F3"
+del _app
 
 
 #: What ``tools.hosted_ai_task`` is called in each app's menu, for the generated

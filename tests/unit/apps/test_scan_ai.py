@@ -175,6 +175,7 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
         "Ask About This &Page...\tCtrl+F5",
         "Compare OCR &Results with AI...",
         "Picture &Maker...\tCtrl+Alt+Shift+J",
+        "Chec&k AI Description...\tAlt+Shift+F3",
         "---",
         "&Which AI Am I Using\tCtrl+8",
         "&Choose Your AI...\tCtrl+4",
@@ -775,3 +776,55 @@ def test_a_late_answer_after_close_touches_nothing(asker, egress, monkeypatch):
     assert [m for m in asker.said if m.startswith("Closed before the answer arrived.")] == [
         "Closed before the answer arrived. The request was already sent; its answer is discarded."
     ]
+
+
+# -- Check AI Description (#2284) ------------------------------------------------ #
+
+CHECKED = "A red circle, a blue square and a green triangle on white."
+
+
+def check_ready(window, answer=CHECKED):
+    """The first-picture consent given already, and the service's describe a recorder."""
+    window._ai_host().settings.ai_picture_consent = ["own_key:gemini"]
+    window.described = []
+
+    def describe(path, question, *, on_done, on_error, requires):
+        window.described.append((Path(path), question, requires))
+        on_done(answer)
+
+    window._ai_service().describe_image = describe
+
+
+def test_check_ai_description_asks_first_and_no_sends_nothing(window):
+    check_ready(window)
+    window.cmd_ai_check_description()
+    assert window.described == []
+    title, message = window.boxes[0]
+    assert title == "Check AI Description"
+    assert "sample picture that comes with QUILL" in message and "Google" in message
+    assert window.said[-1] == "Nothing was sent."
+
+
+def test_check_ai_description_sends_only_the_sample_and_says_the_result_once(
+    window, quill_data_dir
+):
+    from quill.core.ai.description_check import CHECK_QUESTION, SAMPLE_PATH
+
+    check_ready(window)
+    window.answer = wx.YES
+    window.cmd_ai_check_description()
+    assert window.described == [(SAMPLE_PATH, CHECK_QUESTION, ("text", "pictures"))]
+    results = [s for s in window.said if s.startswith("Check AI Description")]
+    assert len(results) == 1 and results[0].startswith("Check AI Description passed.")
+    saved = json.loads(
+        (quill_data_dir / "diagnostics" / "ai-description-check.json").read_text("utf-8")
+    )
+    assert saved["verdict"] == "passed" and saved["answer"] == CHECKED
+
+
+def test_check_ai_description_is_refused_in_safe_mode(window):
+    check_ready(window)
+    window._safe_mode = True
+    window.cmd_ai_check_description()
+    assert window.said == ["AI is off in Safe Mode."]
+    assert window.described == [] and window.boxes == []

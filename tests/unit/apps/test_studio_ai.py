@@ -125,6 +125,7 @@ def test_the_ai_menu_has_the_family_rows_on_the_editors_keys(studio) -> None:
         "Stop Describing the Fo&lder\tAlt+Shift+F5",
         "Describ&e Again...\tCtrl+Alt+F5",
         "Sa&ve Described Copies...\tCtrl+Alt+F6",
+        "Chec&k AI Description...\tAlt+Shift+F3",
         "Start Watching for C&hanges\tCtrl+F9",
         "S&top Watching for Changes\tCtrl+Shift+F9",
         "&Which AI Am I Using\tCtrl+8",

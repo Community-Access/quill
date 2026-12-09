@@ -280,6 +280,8 @@ COMMAND_NEEDS: dict[str, str] = {
     # send nothing and are never gated.
     "cmd_studio_describe_folder": PICTURES,
     "cmd_studio_describe_again": PICTURES,
+    # Check AI Description (#2284): sends the shipped sample picture.
+    "cmd_ai_check_description": PICTURES,
 }
 
 

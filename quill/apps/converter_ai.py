@@ -16,6 +16,9 @@ What Quill Converter *does* with AI is :class:`ConverterAiFeaturesMixin`:
 * **Make This Right for My Player...** (Ctrl+F3): the agent task
   (:mod:`quill.apps.converter_ai_task`), which reads the queue as text and
   starts one Convert, Join or Split job after asking.
+* **Check AI Description** (Alt+Shift+F3): the family's shared self-test
+  (:mod:`quill.ui.hosted_ai_check_description`), the one row that sends a
+  picture -- the shipped sample, never anything of the person's.
 
 **The model never hears the audio.** Only probe text goes: codecs, lengths,
 sample rates, tags, file names. Folders never go (``scrub`` strips any path that
@@ -38,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.ui.hosted_ai_app_adapter import AppAiMixin
+from quill.ui.hosted_ai_check_description import CheckDescriptionMixin
 
 __all__ = [
     "AGENT_NAME",
@@ -60,7 +64,7 @@ WHICH_DEVICE = (
 _PROBE_LIMIT = 20
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique within the menu (A W C D M H O S P).
+#: unique within the menu (A W C D M K H O S P).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
@@ -68,6 +72,7 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("", "", ""),
     ("converter.ai_will_play", "Will This Play on My &Device?...", "cmd_converter_will_play"),
     ("tools.hosted_ai_task", "&Make This Right for My Player...", "cmd_ai_task"),
+    ("ai.check_description", "Chec&k AI Description...", "cmd_ai_check_description"),
     ("", "", ""),
     ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_own_key", "Use My &Own AI Key...", "cmd_ai_own_key"),
@@ -277,7 +282,7 @@ class ConverterAiFeaturesMixin:
         return replace(context, facts=(*context.facts, Fact("Not read yet", names)))
 
 
-class ConverterAiMixin(ConverterAiFeaturesMixin, AppAiMixin):
+class ConverterAiMixin(ConverterAiFeaturesMixin, CheckDescriptionMixin, AppAiMixin):
     """The shared hosted-AI commands on Quill Converter's frame: hooks, no commands."""
 
     _AI_APP = "converter"

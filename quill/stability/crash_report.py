@@ -171,6 +171,15 @@ def build_diagnostic_bundle(
             redaction_stats[label] = file_stats
             redacted_texts[label] = redacted
 
+        # #2284: the last Check AI Description -- which AI and model answered,
+        # what it named, and the answer -- redacted like every other file.
+        check_text = _ai_description_check_text()
+        if check_text:
+            label = "ai-description-check.txt"
+            redacted, file_stats = redact_text_for_bundle_with_stats(check_text)
+            redaction_stats[label] = file_stats
+            redacted_texts[label] = redacted
+
         if redaction_stats:
             payload["redaction"] = {
                 label: stats.as_dict() for label, stats in redaction_stats.items()
@@ -198,6 +207,17 @@ def build_diagnostic_bundle(
                 len(redaction_stats),
             )
     return bundle_path
+
+
+def _ai_description_check_text() -> str:
+    """The last Check AI Description as text, or "" (never raises)."""
+    try:
+        from quill.core.ai.description_check import bundle_text
+
+        return bundle_text()
+    except Exception:  # noqa: BLE001 - a bundle never fails on an optional section
+        logger.debug("Check AI Description result unavailable", exc_info=True)
+        return ""
 
 
 def _maybe_write_redacted(

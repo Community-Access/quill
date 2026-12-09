@@ -16,6 +16,9 @@ hooks and Scan's own two features.
 * **Compare OCR Results with AI** sends only the text of the page's OCR
   comparison, after a question that says what is sent and who receives it. The
   page image is never part of it.
+* **Check AI Description** (Alt+Shift+F3) is the family's shared self-test
+  (:mod:`quill.ui.hosted_ai_check_description`): the shipped sample picture,
+  never a page, after Scan's own Send / Don't send question.
 
 **Keys.** Scan has no Window menu, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4
 hold, as in QuillBeacon (``APP_KEYMAPS["scan"]``).
@@ -35,6 +38,7 @@ from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS, scan_comparison_pr
 from quill.io.scanning.comparison import comparison_report
 from quill.io.scanning.models import engine_label
 from quill.ui.hosted_ai_app_adapter import AppAiHost, AppAiMixin
+from quill.ui.hosted_ai_check_description import CheckDescriptionMixin
 
 __all__ = ["AGENT_NAME", "AI_ROWS", "COMPARE_TITLE", "ScanAiFeaturesMixin", "ScanAiMixin"]
 
@@ -53,13 +57,14 @@ PURPOSE = (
 )
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique at each level (A P R M W C, then U for the submenu; inside it H O S P).
+#: unique at each level (A P R M K W C, then U for the submenu; inside it H O S P).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("", "", ""),
     ("scan.ask_about_this_page", "Ask About This &Page...", "cmd_scan_ask_page"),
     ("scan.compare_ocr_results_with_ai", "Compare OCR &Results with AI...", "cmd_scan_compare_ai"),
     ("scan.picture_maker", "Picture &Maker...", "cmd_scan_picture_maker"),
+    ("ai.check_description", "Chec&k AI Description...", "cmd_ai_check_description"),
     ("", "", ""),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "&Choose Your AI...", "cmd_ai_choose"),
@@ -155,7 +160,7 @@ class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
         )
 
 
-class ScanAiMixin(ScanAiFeaturesMixin, AppAiMixin):
+class ScanAiMixin(ScanAiFeaturesMixin, CheckDescriptionMixin, AppAiMixin):
     """The shared hosted-AI commands on the Scan window: hooks, no commands."""
 
     _AI_APP = "scan"
@@ -174,6 +179,10 @@ class ScanAiMixin(ScanAiFeaturesMixin, AppAiMixin):
         if host is None:
             host = self._scan_ai_host = AppAiHost(self, app="scan", agent_name=AGENT_NAME)
         return host
+
+    def _check_description_confirm(self, question, title):
+        """Check AI Description asks with Scan's own Send / Don't send question."""
+        return confirm_ai_send(self, question, title)
 
     def _app_ai_refresh_enabled(self):
         """The shared rows, then Scan's own: its page commands follow the same rule."""

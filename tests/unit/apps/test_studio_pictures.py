@@ -454,3 +454,45 @@ def test_a_broken_cost_line_never_blocks_the_run(studio, monkeypatch, tmp_path) 
     started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-4o")
     assert studio.boxes[-1].endswith("one at a time. Send them?")
     assert len(started) == 1
+
+
+# -- Check AI Description (#2284) ------------------------------------------------- #
+
+
+def test_check_ai_description_describes_the_sample_and_says_it_passed(
+    studio, monkeypatch, quill_data_dir
+) -> None:
+    from quill.core.ai.description_check import CHECK_QUESTION, load_result
+
+    service = studio._ai_service()
+    record = service.describe_image  # the fixture's recorder, which answers "Description 1."
+
+    def describe(path, question, *, on_done, on_error, requires):
+        record(path, question, on_done=lambda _t: None, on_error=on_error, requires=requires)
+        on_done("Red circle, blue square, green triangle.")
+
+    service.describe_image = describe
+    studio.cmd_ai_check_description()
+    assert studio.boxes[0].startswith("Pictures you ask about in QUILL Studio go to OpenAI")
+    assert studio.boxes[1].startswith("Check AI Description sends one small sample picture")
+    assert studio.asked == [("shapes.png", CHECK_QUESTION, ("text", "pictures"))]
+    results = [s for s in studio.said if s.startswith("Check AI Description")]
+    assert len(results) == 1 and results[0].startswith("Check AI Description passed.")
+    assert load_result()["connection"] == "My ChatGPT plan"
+
+
+def test_check_ai_description_no_sends_nothing(studio) -> None:
+    studio._ai_host().settings.ai_picture_consent = ["chatgpt"]
+    studio.box_answer = wx.NO
+    studio.cmd_ai_check_description()
+    assert studio.asked == []
+    assert studio.said[-1] == "Nothing was sent."
+
+
+def test_check_ai_description_says_when_its_sample_is_missing(
+    studio, monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr("quill.core.ai.description_check.SAMPLE_PATH", tmp_path / "missing.png")
+    studio.cmd_ai_check_description()
+    assert studio.asked == [] and studio.boxes == []
+    assert studio.said[-1].endswith("Reinstall to put it back. Nothing was sent.")
