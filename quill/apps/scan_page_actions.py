@@ -8,6 +8,7 @@ import wx
 from quill.apps.scan_alt_text import ScanAltText
 from quill.apps.scan_revise import ScanReviseMixin
 from quill.apps.scan_text_export import DocumentTextExport
+from quill.core.ai.reviewed_picture_alt import DECORATIVE_COPY_NOTE, is_decorative
 from quill.core.atomic_io import atomic_copy
 from quill.io.scanning.working_page import page_facts, working_image
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
@@ -201,17 +202,26 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
                     "description. Check approval to include the text in this image file."
                 )
                 controls = []
+                # A decorative page has nothing to embed; its kept words never
+                # reach these boxes, so they cannot be written into the copy.
+                decorative = is_decorative(page.alt_purpose)
                 for label, value in (
                     ("Short accessibility text", page.alt_short),
                     ("Extended description", page.alt_extended),
                 ):
                     layout.Add(wx.StaticText(dialog, label=label))
-                    control = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE, name=label)
+                    control = wx.TextCtrl(
+                        dialog, value="" if decorative else value, style=wx.TE_MULTILINE, name=label
+                    )
+                    control.SetEditable(not decorative)
                     controls.append(control)
                     layout.Add(control, flag=wx.EXPAND)
+                if decorative:
+                    layout.Add(wx.StaticText(dialog, label=DECORATIVE_COPY_NOTE))
                 embed = wx.CheckBox(
                     dialog, label="I approve embedding this text in this picture copy"
                 )
+                embed.Enable(not decorative)
                 layout.Add(embed)
                 layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL))
                 apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
@@ -221,14 +231,21 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
                     self.finish("Share copy cancelled.")
                     return
                 short, extended = [control.GetValue() for control in controls]
-                approval = (picture.version, short, extended) if embed.IsChecked() else None
+                if decorative:
+                    short, extended = page.alt_short, page.alt_extended  # kept as they were
+                approval = (
+                    (picture.version, short, extended)
+                    if embed.IsChecked() and not decorative
+                    else None
+                )
 
             def saved(outcome):
                 if outcome.exception():
                     self.finish(f"Share copy failed: {outcome.exception()}")
                     return
-                page.alt_short, page.alt_extended = short, extended
-                page.alt_version = picture.version if approval else ""
+                if not decorative:  # a decorative page's kept words are left as they were
+                    page.alt_short, page.alt_extended = short, extended
+                    page.alt_version = picture.version if approval else ""
                 self.unsaved = True
                 self.finish("Safe copy saved.")
 

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import wx
 
+from quill.core.ai.reviewed_picture_alt import DECORATIVE_COPY_NOTE, PURPOSE_KEY, is_decorative
 from quill.io.picture_clean_copy import prepare_share_picture
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
@@ -73,16 +74,16 @@ def review_frame_copy(parent, host, label, pixels, drafts):
         def review_text(event):
             from quill.ui.reviewed_picture_alt import PictureAltDialog
 
-            reviewed["Short"], reviewed["Long / extended description"] = (
-                f.GetValue() for f in fields
-            )
+            if not is_decorative(reviewed.get(PURPOSE_KEY)):  # empty boxes keep nothing
+                reviewed["Short"], reviewed["Long / extended description"] = (
+                    f.GetValue() for f in fields
+                )
             with PictureAltDialog(dialog, host, label, picture, reviewed) as alt:
                 try:
                     show_modal_dialog(alt, "Review alternative text")
                 finally:
                     alt.stop()
-            fields[0].ChangeValue(reviewed.get("Short", ""))
-            fields[1].ChangeValue(reviewed.get("Long / extended description", ""))
+            show_reviewed()
             embed.SetValue(False)
 
         alternatives.Bind(wx.EVT_BUTTON, review_text)
@@ -103,6 +104,25 @@ def review_frame_copy(parent, host, label, pixels, drafts):
         embed = wx.CheckBox(dialog, label="&Embed this reviewed text in this PNG copy")
         embed.SetHelpText("Off by default. Approve only the text reviewed for this exact picture.")
         layout.Add(embed)
+        note = wx.StaticText(dialog, label="")
+        layout.Add(note)
+
+        def show_reviewed():
+            # A decorative picture has nothing to embed: its alternative text is
+            # empty on purpose. The words kept for it stay in *reviewed*, never
+            # in these boxes, so Embed cannot write them into the copy.
+            decorative = is_decorative(reviewed.get(PURPOSE_KEY))
+            for field, key in zip(fields, ("Short", "Long / extended description"), strict=True):
+                field.ChangeValue("" if decorative else reviewed.get(key, ""))
+                field.SetEditable(not decorative)
+            if decorative:
+                embed.SetValue(False)
+            embed.Enable(not decorative)
+            note.SetLabel(DECORATIVE_COPY_NOTE if decorative else "")
+            note.Wrap(dialog.FromDIP(440))
+            dialog.Layout()
+
+        show_reviewed()
         layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL))
         apply_modal_ids(
             dialog,
@@ -115,8 +135,11 @@ def review_frame_copy(parent, host, label, pixels, drafts):
         if show_modal_dialog(dialog, "Review safe picture copy") != wx.ID_OK:
             return False
         short, extended = (field.GetValue() for field in fields)
-        reviewed["Short"], reviewed["Long / extended description"] = short, extended
-        approval = (picture.version, short, extended) if embed.IsChecked() else None
+        if is_decorative(reviewed.get(PURPOSE_KEY)):
+            approval = None  # nothing is embedded, and the kept words stay as they were
+        else:
+            reviewed["Short"], reviewed["Long / extended description"] = short, extended
+            approval = (picture.version, short, extended) if embed.IsChecked() else None
     with wx.FileDialog(
         parent,
         "Save safe picture copy to a new file",

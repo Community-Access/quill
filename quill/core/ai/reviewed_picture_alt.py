@@ -60,6 +60,12 @@ DECORATIVE_NOTE = (
     "Decorative: the alternative text is empty on purpose, so screen readers skip "
     "the picture. Your words are kept, read only, until you choose another purpose."
 )
+#: Said in a safe-copy review, where a decorative picture's boxes stand empty.
+DECORATIVE_COPY_NOTE = (
+    "This picture is marked Decorative, so its alternative text is empty and "
+    "nothing is embedded in the copy. Your words stay with it; choose another "
+    "purpose in the alternative text review to use them."
+)
 #: How long the purpose must rest before its consequences run. A closed
 #: wx.Choice fires on every arrow press, so arrowing from Informative to
 #: Functional passes Decorative and Complex on the way (review, 2026-12-09).

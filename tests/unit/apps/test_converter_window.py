@@ -1044,3 +1044,66 @@ def test_safe_copy_revision_action_preserves_selected_png(converter, monkeypatch
         converter.frame, converter, "Converted frame", pixels.getvalue(), {}
     )
     assert reviewed == [("Converted frame", pixels.getvalue())]
+
+
+def test_decorative_safe_copy_embeds_nothing_and_keeps_the_words(converter, tmp_path, monkeypatch):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.ui import picture_share_review
+    from quill.ui import reviewed_picture_alt as alt_ui
+
+    out = io.BytesIO()
+    Image.new("RGB", (20, 20), "red").save(out, format="PNG")
+    target = tmp_path / "decorative.png"
+    drafts = {}
+
+    class ChooseDecorative:
+        def __init__(self, _parent, _host, _label, _picture, reviewed):
+            reviewed["Purpose"] = "Decorative"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def stop(self):
+            pass
+
+    monkeypatch.setattr(alt_ui, "PictureAltDialog", ChooseDecorative)
+    seen = {}
+
+    def review(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            dialog.SetValue("")
+        elif isinstance(dialog, wx.FileDialog):
+            dialog.SetPath(str(target))
+        elif not isinstance(dialog, ChooseDecorative):
+            children = dialog.GetChildren()
+            fields = [c for c in children if isinstance(c, wx.TextCtrl)]
+            fields[0].SetValue("A red square")
+            button = next(
+                c for c in children if isinstance(c, wx.Button) and "alt text" in c.GetLabel()
+            )
+            button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+            embed = next(c for c in children if isinstance(c, wx.CheckBox))
+            seen.update(
+                boxes=[f.GetValue() for f in fields],
+                editable=fields[0].IsEditable(),
+                embed=embed.IsEnabled(),
+            )
+            embed.SetValue(True)  # even forced on, nothing may be embedded
+        return wx.ID_OK
+
+    monkeypatch.setattr(picture_share_review, "show_modal_dialog", review)
+    assert picture_share_review.review_frame_copy(
+        converter.frame, converter, "Frame", out.getvalue(), drafts
+    )
+    assert seen == {"boxes": ["", ""], "editable": False, "embed": False}
+    (reviewed,) = drafts.values()
+    assert reviewed["Short"] == "A red square"  # kept, never erased by the empty boxes
+    with Image.open(target) as result:
+        assert b"A red square" not in result.info.get("xmp", b"")
