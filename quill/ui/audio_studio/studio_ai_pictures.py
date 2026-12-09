@@ -18,11 +18,19 @@ descriptions open in QUILL as one document. **Stop Describing the Folder**
 **Describe Again** (Ctrl+Alt+F5) adds another description -- another style,
 or another AI chosen first in Choose Your AI -- to the last picture you
 described, or to a folder or one picture of it, and keeps the earlier ones
-beside it to compare.
+beside it to compare. When a picture's description was edited by you (in the
+descriptions document, saved), it asks before the new one takes its place;
+the answer No keeps your edit as the description saved into copies.
 
-**Save Described Copies** (Ctrl+Alt+F6) writes each picture's latest
-description into a copy of it in a folder you choose; the originals are never
-touched (:mod:`quill.io.picture_metadata`). Nothing is sent.
+A picture the AI declines is its own state, counted apart from the described
+and the unreadable; with "Try a declined picture again" checked, it is asked
+again in the Technical style, then the Artistic one (#2277).
+
+**Save Described Copies** (Ctrl+Alt+F6) writes each picture's chosen
+description, with who wrote it and when you edited it, into a copy of it in a
+folder you choose; the originals are never touched
+(:mod:`quill.io.picture_metadata`). A picture whose file already carries a
+description QUILL did not write is asked about first. Nothing is sent.
 
 Mixed into ``StudioAiMixin`` beside :mod:`studio_ai_features`, so the adapter
 keeps having no command of its own.
@@ -34,6 +42,8 @@ import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
+
+from quill.core.ai.picture_cost import question_with_cost
 
 __all__ = ["StudioPicturesMixin"]
 
@@ -116,7 +126,15 @@ class StudioPicturesMixin:
         again: bool = False,
     ) -> None:
         """Count the pictures off the UI thread, ask once, then run."""
-        from quill.core.ai.picture_batch import default_results_root, plan_batch, results_folder
+        from quill.core.ai.picture_batch import (
+            default_results_root,
+            has_edit,
+            load_result,
+            plan_batch,
+            result_path,
+            results_folder,
+        )
+        from quill.core.ai.picture_batch_document import adopt_document_edits
 
         settings = self._studio_run_settings(route, choices)
         results = results_folder(default_results_root(), folder)
@@ -133,10 +151,18 @@ class StudioPicturesMixin:
             plan_kwargs = {**plan_kwargs, "needs": needs}
 
         def work(**_kwargs: Any) -> Any:
-            return plan_batch(folder, results, ceiling=choices.ceiling, **plan_kwargs)
+            adopt_document_edits(results, folder)  # edits saved in QUILL count first
+            plan = plan_batch(folder, results, ceiling=choices.ceiling, **plan_kwargs)
+            edited = [
+                p.name
+                for p in plan.to_send
+                if has_edit(load_result(result_path(results, folder, p)))
+            ]
+            return plan, edited
 
-        def planned(_task: Any, plan: Any) -> None:
-            self._studio_confirm_run(plan, route, settings, again=again)
+        def planned(_task: Any, found: Any) -> None:
+            plan, edited = found
+            self._studio_confirm_run(plan, route, settings, again=again, edited=edited)
 
         def failed(_task: Any, error: BaseException) -> None:
             self._announce(str(error.args[0]) if error.args else str(error))  # type: ignore[attr-defined]
@@ -150,9 +176,14 @@ class StudioPicturesMixin:
             ui_lifetime=self._demo_lifetime(),  # type: ignore[attr-defined]
         )
 
-    def _studio_confirm_run(self, plan: Any, route: Any, settings: Any, *, again: bool) -> None:
+    def _studio_confirm_run(
+        self, plan: Any, route: Any, settings: Any, *, again: bool, edited: Any = ()
+    ) -> None:
+        from dataclasses import replace
+
         from quill.core.ai.photo_details import details_phrase
         from quill.core.ai.picture_batch import confirmation_sentence
+        from quill.core.ai.picture_declines import retry_words
 
         self._studio_last_folder = plan.folder
         if not plan.pictures:
@@ -169,24 +200,28 @@ class StudioPicturesMixin:
             plan,
             route.host,
             with_what=details_phrase(details=settings.details, location=settings.location),
+            retry=retry_words(settings.style) if settings.retry_declined else "",
         )
-        question = self._studio_with_cost(question, settings, len(plan.to_send))
+        question = question_with_cost(question, settings, len(plan.to_send))  # #2283
         title = _AGAIN_TITLE if again else _FOLDER_TITLE
         answer = self._show_message_box(question, title, _question_style())  # type: ignore[attr-defined]
         if answer not in _yes():
             return
+        if edited:
+            settings = replace(settings, replace_edits=self._studio_replace_edits(edited, title))
         self._studio_start_run(plan, settings)
 
-    @staticmethod
-    def _studio_with_cost(question: str, settings: Any, pictures: int) -> str:
-        """The question with its cost line, on My own key only (#2283); never blocks."""
-        try:
-            from quill.core.ai.picture_cost import cost_line, with_cost_line
-
-            line = cost_line(settings.connection, settings.provider, settings.model, pictures)
-            return with_cost_line(question, line)
-        except Exception:  # noqa: BLE001 - a cost line is never worth stopping a run
-            return question
+    def _studio_replace_edits(self, edited: Any, title: str) -> bool:
+        """Ask once whether new words replace ones you edited (#2281); No keeps the edits."""
+        names = ", ".join(edited[:3]) + (" and others" if len(edited) > 3 else "")
+        count = len(edited)
+        which = "this picture has" if count == 1 else f"these {count} pictures have"
+        question = (
+            f"Of the pictures being described again, {which} a description you edited: "
+            f"{names}. The new description is kept beside your edit either way. Should the "
+            "new one take its place in described copies? No keeps your edit."
+        )
+        return self._show_message_box(question, title, _question_style()) in _yes()  # type: ignore[attr-defined]
 
     def _studio_start_run(self, plan: Any, settings: Any) -> None:
         from quill.ui.audio_studio.studio_picture_run import PictureRun
@@ -212,6 +247,7 @@ class StudioPicturesMixin:
             prompt=choices.prompt,
             details=choices.details,
             location=choices.location,
+            retry_declined=bool(getattr(choices, "retry_declined", False)),
         )
 
     def _studio_route_provider(self, route: Any) -> str:
@@ -377,10 +413,14 @@ class StudioPicturesMixin:
             return
 
         def done(text: str) -> None:
+            from quill.core.ai.picture_declines import is_declined
+
             shutil.rmtree(scratch, ignore_errors=True)
             answer = (
                 f"{prepared.inspected} {described_by_sentence(settings.connection)} {text.strip()}"
             )
+            if is_declined(text):  # said as a decline, never shown as a description
+                answer = f"The AI declined to describe this picture in this style: {text.strip()}"
             cache.put(
                 image.digest, prompt, answer, connection=settings.connection, prepared=prepared
             )
@@ -445,25 +485,70 @@ class StudioPicturesMixin:
         self._studio_last_folder = folder
         self._announce("Saving described copies.")  # type: ignore[attr-defined]
 
+        def look(**_kwargs: Any) -> Any:
+            from quill.core.ai.picture_batch import chosen_description, load_results
+            from quill.core.ai.picture_batch_document import adopt_document_edits
+            from quill.io.picture_description_read import read_description
+
+            adopt_document_edits(results, folder)  # your saved edits go in the copies
+            found = load_results(results)
+            theirs = []
+            for result in found:
+                if chosen_description(result) is None:
+                    continue
+                words = read_description(Path(result.path))
+                if words is not None and not words.by_quill:
+                    theirs.append(result.path)
+            return found, theirs
+
+        def looked(_task: Any, answer: Any) -> None:
+            found, theirs = answer
+            keep: list[str] = []
+            if theirs:
+                keep = [] if self._studio_replace_their_words(theirs) else theirs
+            self._studio_write_copies(found, destination, keep)
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            "Look for descriptions already in the pictures",
+            look,
+            on_success=looked,
+            on_failure=self._studio_said_error,
+            ui_lifetime=self._demo_lifetime(),  # type: ignore[attr-defined]
+        )
+
+    def _studio_replace_their_words(self, theirs: list[str]) -> bool:
+        """Ask before Studio's words replace a description QUILL did not write."""
+        names = [Path(p).name for p in theirs]
+        shown = ", ".join(names[:3]) + (" and others" if len(names) > 3 else "")
+        which = "picture already carries" if len(names) == 1 else "pictures already carry"
+        question = (
+            f"{len(names)} {which} a description in the file that QUILL did not write: "
+            f"{shown}. Replace it in the copies with Studio's description? No leaves "
+            f"{'that picture' if len(names) == 1 else 'those pictures'} out. The pictures "
+            "themselves are never changed."
+        )
+        answer = self._show_message_box(question, _COPIES_TITLE, _question_style())  # type: ignore[attr-defined]
+        return answer in _yes()
+
+    def _studio_write_copies(self, found: Any, destination: Path, keep: list[str]) -> None:
         def work(**_kwargs: Any) -> Any:
-            from quill.core.ai.picture_batch import load_results
             from quill.io.picture_metadata import write_described_copies
 
-            return write_described_copies(load_results(results), destination)
+            return write_described_copies(found, destination, keep_own=keep)
 
         def done(_task: Any, outcome: Any) -> None:
             self._announce(outcome.sentence(destination.name))  # type: ignore[attr-defined]
-
-        def failed(_task: Any, error: BaseException) -> None:
-            self._announce(str(error.args[0]) if error.args else str(error))  # type: ignore[attr-defined]
 
         self._task_manager.submit(  # type: ignore[attr-defined]
             "Save described copies",
             work,
             on_success=done,
-            on_failure=failed,
+            on_failure=self._studio_said_error,
             ui_lifetime=self._demo_lifetime(),  # type: ignore[attr-defined]
         )
+
+    def _studio_said_error(self, _task: Any, error: BaseException) -> None:
+        self._announce(str(error.args[0]) if error.args else str(error))  # type: ignore[attr-defined]
 
     # -- shared ------------------------------------------------------------------------ #
 

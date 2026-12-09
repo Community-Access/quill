@@ -250,3 +250,21 @@ def with_cost_line(question: str, line: str) -> str:
     if sep and tail.endswith("?"):
         return f"{head}. {line} {tail}"
     return f"{line} {question}" if question.endswith("?") else f"{question} {line}"
+
+
+def question_with_cost(question: str, settings: object, pictures: int) -> str:
+    """*question* with the cost line for *settings* (#2283); never raises.
+
+    *settings* carries ``connection``, ``provider`` and ``model``. A cost line
+    is never worth stopping a run, so any failure returns *question* unchanged.
+    """
+    try:
+        line = cost_line(
+            getattr(settings, "connection", ""),
+            getattr(settings, "provider", ""),
+            getattr(settings, "model", ""),
+            pictures,
+        )
+        return with_cost_line(question, line)
+    except Exception:  # noqa: BLE001 - see the docstring
+        return question

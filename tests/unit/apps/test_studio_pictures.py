@@ -224,7 +224,7 @@ def test_the_ceiling_stops_a_run_and_says_what_is_left(studio, monkeypatch, tmp_
     _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder, ceiling=2))
     studio.cmd_studio_describe_folder()
     assert len(studio.asked) == 2
-    assert "This run stops after 2; 2 are left for the next run." in studio.boxes[-1]
+    assert "This run stops after 2 described; 2 are left for the next run." in studio.boxes[-1]
     assert any("2 still to describe" in s for s in studio.said)
 
 
@@ -441,8 +441,8 @@ def test_on_the_persons_own_key_the_question_says_what_it_may_cost(
 
 
 def test_an_unknown_model_says_no_price_known_and_still_runs(studio, monkeypatch, tmp_path) -> None:
-    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-6-luna")
-    assert "Cost: no price known for gpt-6-luna." in studio.boxes[-1]
+    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-4.1-nano")
+    assert "Cost: no price known for gpt-4.1-nano." in studio.boxes[-1]
     assert len(started) == 1
 
 
@@ -496,3 +496,175 @@ def test_check_ai_description_says_when_its_sample_is_missing(
     studio.cmd_ai_check_description()
     assert studio.asked == [] and studio.boxes == []
     assert studio.said[-1].endswith("Reinstall to put it back. Nothing was sent.")
+
+
+# -- declined pictures (#2277) ------------------------------------------------------ #
+
+_REFUSAL = "I'm sorry, but I can't help with that."
+
+
+def _answers(studio, replies):
+    """The stand-in AI answers from *replies* in order, then describes as usual."""
+    queue = list(replies)
+
+    def describe(path, question, *, on_done, on_error, requires):
+        studio.asked.append((Path(path).name, question, requires))
+        reply = queue.pop(0) if queue else f"Description {len(studio.asked)}."
+        if reply.startswith("ERROR:"):
+            on_error(reply[6:])
+        else:
+            on_done(reply)
+
+    studio._ai_service().describe_image = describe
+
+
+def test_a_declined_picture_is_its_own_state_and_never_counts_toward_the_ceiling(
+    studio, monkeypatch, tmp_path, quill_data_dir: Path
+) -> None:
+    folder = tmp_path / "pics"
+    for n in range(3):
+        _jpeg(folder / f"p{n}.jpg")
+    _answers(studio, [_REFUSAL])
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder, ceiling=2))
+    studio.cmd_studio_describe_folder()
+    assert len(studio.asked) == 3  # the declined one let the next picture in
+    end = next(s for s in studio.said if s.startswith("Described"))
+    assert end.startswith("Described 2 pictures. The AI declined 1 picture. p0.jpg: ")
+    assert "still to describe" not in end
+    kept = {r["picture"]["relative"]: r for r in _results(quill_data_dir)}
+    assert kept["p0.jpg"]["descriptions"][0]["declined"] is True
+    text = Path(studio.opened[-1]).read_text(encoding="utf-8")
+    assert "The AI declined: I'm sorry, but I can't help with that." in text
+
+
+def test_a_retry_in_the_technical_style_describes_a_declined_picture(
+    studio, monkeypatch, tmp_path, quill_data_dir: Path
+) -> None:
+    from quill.core.ai.vision_prompts import PROMPT_TECHNICAL
+
+    folder = tmp_path / "pics"
+    _jpeg(folder / "a.jpg")
+    _answers(studio, [_REFUSAL, "A camera on a tripod."])
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder, retry_declined=True))
+    studio.cmd_studio_describe_folder()
+    assert "asked again in the Technical style, then the Artistic style" in studio.boxes[-1]
+    assert studio.asked[1][1].endswith(PROMPT_TECHNICAL)
+    assert any(
+        s.startswith(
+            "Described 1 picture. 1 picture was described after a retry: a.jpg in the "
+            "Technical style."
+        )
+        for s in studio.said
+    )
+    (kept,) = _results(quill_data_dir)
+    declined, described = kept["descriptions"]
+    assert declined["declined"] and declined["style"] == "accessibility"
+    assert described["style"] == "technical" and described["retried_after"] == "Accessibility"
+
+
+def test_a_picture_still_declined_after_every_retry_is_counted_declined(
+    studio, monkeypatch, tmp_path
+) -> None:
+    from quill.core.ai.vision_prompts import PROMPT_ARTISTIC
+
+    folder = tmp_path / "pics"
+    _jpeg(folder / "a.jpg")
+    _answers(studio, [_REFUSAL, _REFUSAL, "ERROR:Blocked by the content policy."])
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder, retry_declined=True))
+    studio.cmd_studio_describe_folder()
+    assert len(studio.asked) == 3 and studio.asked[2][1].endswith(PROMPT_ARTISTIC)
+    end = next(s for s in studio.said if s.startswith("Described"))
+    assert end.startswith("Described 0 pictures. The AI declined 1 picture. a.jpg: Blocked")
+
+
+def test_a_custom_prompt_is_never_retried(studio, monkeypatch, tmp_path) -> None:
+    folder = tmp_path / "pics"
+    _jpeg(folder / "a.jpg")
+    _answers(studio, [_REFUSAL])
+    choices = _choices(
+        folder, style="mine", style_title="Mine", prompt="Name the birds.", retry_declined=True
+    )
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", choices)
+    studio.cmd_studio_describe_folder()
+    assert len(studio.asked) == 1
+    assert "asked again" not in studio.boxes[-1]
+
+
+# -- edited by you (#2281) ---------------------------------------------------------- #
+
+
+def _edit_document(studio, old: str, new: str) -> None:
+    document = Path(studio.opened[-1])
+    document.write_text(document.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def test_describe_again_asks_before_a_new_description_replaces_your_edit(
+    studio, monkeypatch, tmp_path, quill_data_dir: Path
+) -> None:
+    from quill.core.ai.vision_prompts import PROMPT_CONCISE
+    from quill.io.picture_description_read import read_description
+
+    folder = tmp_path / "pics"
+    _jpeg(folder / "a.jpg")
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder))
+    studio.cmd_studio_describe_folder()
+    _edit_document(studio, "Description 1.", "Grandma's blue door.")
+    _fake_dialog(
+        monkeypatch,
+        "DescribeAgainDialog",
+        _choices(style="concise", style_title="Concise", prompt=PROMPT_CONCISE, target=0),
+    )
+    replies = iter([wx.YES, wx.NO])  # send them; no, keep my edit
+
+    def box(message, *_args, **_kwargs):
+        studio.boxes.append(str(message))
+        return next(replies)
+
+    studio._show_message_box = box
+    studio.cmd_studio_describe_again()
+    assert "a description you edited: a.jpg" in studio.boxes[-1]
+    assert "No keeps your edit." in studio.boxes[-1]
+    (kept,) = _results(quill_data_dir)
+    edited, newer = kept["descriptions"]
+    assert edited["edited_text"] == "Grandma's blue door." and edited["edited_at"]
+    assert newer["held"] is True
+    copies = tmp_path / "copies"
+    answers = iter([str(folder), str(copies)])
+    monkeypatch.setattr(
+        type(studio), "_studio_choose_folder", lambda self, *_a, **_k: next(answers)
+    )
+    studio.cmd_studio_save_described_copies()
+    found = read_description(copies / "a.jpg")
+    assert found.alt == "Grandma's blue door." and found.provenance.origin == "edited"
+    assert studio.said[-1] == "Saved 1 described copy in copies. 1 holds a description you edited."
+
+
+def test_save_described_copies_asks_before_replacing_words_quill_did_not_write(
+    studio, monkeypatch, tmp_path
+) -> None:
+    from PIL import Image
+
+    folder = tmp_path / "pics"
+    picture = _jpeg(tmp_path / "plain.jpg")
+    folder.mkdir()
+    with Image.open(picture) as opened:
+        exif = opened.getexif()
+        exif[0x9C9C] = "Taken by my sister".encode("utf-16-le") + b"\x00\x00"
+        opened.save(folder / "b.jpg", exif=exif.tobytes())
+    _fake_dialog(monkeypatch, "DescribeFolderDialog", _choices(folder))
+    studio.cmd_studio_describe_folder()
+    text = Path(studio.opened[-1]).read_text(encoding="utf-8")
+    assert "- Already in the picture file: Taken by my sister" in text
+    copies = tmp_path / "copies"
+    answers = iter([str(folder), str(copies)])
+    monkeypatch.setattr(
+        type(studio), "_studio_choose_folder", lambda self, *_a, **_k: next(answers)
+    )
+    studio.box_answer = wx.NO
+    studio.cmd_studio_save_described_copies()
+    assert (
+        "1 picture already carries a description in the file that QUILL did not write"
+        in (studio.boxes[-1])
+    )
+    assert not (copies / "b.jpg").exists()
+    assert "left out, keeping the description already in its file" in studio.said[-1]

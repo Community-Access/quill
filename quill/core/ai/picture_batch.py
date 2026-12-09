@@ -25,10 +25,17 @@ This module is the wx-free half, and keeps no state beyond the run:
   count and who receives the pictures (10B.4).
 * **Progress, now and then** (:class:`ProgressCounter`): "40 of 212 described",
   never once per picture.
-* **The document** (:func:`markdown_document`): every description as Markdown,
-  a heading per picture so heading navigation moves between them, several
-  descriptions of one picture side by side under it, labelled. Studio opens
-  it in QUILL.
+* **The document** (:mod:`quill.core.ai.picture_batch_document`): every
+  description as Markdown, a heading per picture, several descriptions of one
+  picture side by side under it, labelled. Studio opens it in QUILL, and an
+  edit you save there is read back as **Edited by you** (#2281).
+* **Provenance and edits** (#2281): each :class:`Description` records the
+  connection, model, prompt style and time that wrote it, and when you edited
+  it. :func:`chosen_description` is the one saved into copies: your edit,
+  unless you said a newer description should take its place.
+* **Declined pictures** (#2277): an answer the AI declined to give is kept as a
+  declined description (:mod:`quill.core.ai.picture_declines`), never counted
+  as described, never written into a copy.
 
 Each picture goes through :mod:`quill.core.ai.picture_prep` and the capability
 gate before it is sent; that is the caller's job, on the same path Describe a
@@ -38,11 +45,9 @@ Picture uses. strict-typed and network-free.
 from __future__ import annotations
 
 import hashlib
-import math
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -59,13 +64,16 @@ __all__ = [
     "Description",
     "PictureResult",
     "ProgressCounter",
+    "chosen_description",
     "confirmation_sentence",
+    "connection_label",
     "default_ceiling",
     "default_results_root",
     "describe_label",
     "document_path",
     "find_pictures",
     "finished_sentence",
+    "has_edit",
     "load_result",
     "load_results",
     "markdown_document",
@@ -103,9 +111,6 @@ MAX_CEILING = 1000
 #: else the person does on it, so it starts small.
 _CEILINGS: dict[str, int] = {CHATGPT: 25, CODEX: 25, COPILOT: 25, OWN_KEY: 200}
 _LOCAL_CEILING = 1000
-
-#: The credit the document and the user guide carry, word for word.
-CREDIT = "Describe a Folder follows the approach of Kelly Ford's Image Description Toolkit."
 
 
 class BatchError(CodedError):
@@ -213,10 +218,29 @@ class Description:
     at: str = ""
     details_sent: bool = False
     location_sent: bool = False
+    #: Your words in place of the AI's, and when you saved them (#2281).
+    edited_text: str = ""
+    edited_at: str = ""
+    #: The AI declined to describe the picture; *text* is what it said (#2277).
+    declined: bool = False
+    #: Arrived after you edited an earlier description, and you chose to keep
+    #: your edit: kept beside it to compare, never saved into a copy.
+    held: bool = False
+    #: The prompt styles declined before this one wrote the description.
+    retried_after: str = ""
 
     @property
     def connection_name(self) -> str:
         return CONNECTION_NAMES.get(self.connection, self.connection)
+
+    @property
+    def edited(self) -> bool:
+        return bool(self.edited_at)
+
+    @property
+    def words(self) -> str:
+        """The words to use: yours when you edited them, else the AI's."""
+        return self.edited_text if self.edited else self.text
 
     def same_source(self, style: str, connection: str, model: str, provider: str = "") -> bool:
         """Whether this description came from *style* on *connection* and *model*."""
@@ -240,6 +264,8 @@ class PictureResult:
     camera: str = ""
     lens: str = ""
     descriptions: tuple[Description, ...] = field(default_factory=tuple)
+    #: What the picture file already said about itself, when QUILL did not write it.
+    in_file: str = ""
 
     @property
     def name(self) -> str:
@@ -275,6 +301,27 @@ def with_description(result: PictureResult, description: Description) -> Picture
     return replace(result, descriptions=(*result.descriptions, description))
 
 
+def chosen_description(result: PictureResult) -> Description | None:
+    """The description saved into *result*'s copy: the latest one neither declined
+    nor held beside an edit, so an edit stays until you choose a newer one."""
+    usable = [d for d in result.descriptions if not d.declined and not d.held]
+    return usable[-1] if usable else None
+
+
+def has_edit(result: PictureResult | None) -> bool:
+    return result is not None and any(d.edited for d in result.descriptions)
+
+
+def connection_label(description: Description) -> str:
+    """ "My own key (Anthropic)", "ChatGPT plan": who answered, for people."""
+    name = description.connection_name
+    if description.connection == OWN_KEY and description.provider:
+        from quill.core.ai.own_key_providers import PROVIDER_NAMES
+
+        name = f"{name} ({PROVIDER_NAMES.get(description.provider, description.provider)})"
+    return name
+
+
 def _as_dict(result: PictureResult) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
@@ -298,9 +345,15 @@ def _as_dict(result: PictureResult) -> dict[str, Any]:
                 "at": d.at,
                 "details_sent": d.details_sent,
                 "location_sent": d.location_sent,
+                "edited_text": d.edited_text,
+                "edited_at": d.edited_at,
+                "declined": d.declined,
+                "held": d.held,
+                "retried_after": d.retried_after,
             }
             for d in result.descriptions
         ],
+        "in_file": result.in_file,
     }
 
 
@@ -328,6 +381,11 @@ def _description(raw: Any) -> Description | None:
         at=str(raw.get("at", "")),
         details_sent=bool(raw.get("details_sent", False)),
         location_sent=bool(raw.get("location_sent", False)),
+        edited_text=str(raw.get("edited_text", "")),
+        edited_at=str(raw.get("edited_at", "")),
+        declined=bool(raw.get("declined", False)),
+        held=bool(raw.get("held", False)),
+        retried_after=str(raw.get("retried_after", "")),
     )
 
 
@@ -355,6 +413,7 @@ def load_result(path: Path) -> PictureResult | None:
             camera=str(details.get("camera", "")),
             lens=str(details.get("lens", "")),
             descriptions=tuple(d for d in (_description(r) for r in found) if d is not None),
+            in_file=str(raw.get("in_file", "")),
         )
     except (TypeError, ValueError):
         return None
@@ -444,146 +503,42 @@ def _count(number: int, noun: str = "picture") -> str:
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def confirmation_sentence(plan: BatchPlan, receiver: str, *, with_what: str = "") -> str:
+def confirmation_sentence(
+    plan: BatchPlan, receiver: str, *, with_what: str = "", retry: str = ""
+) -> str:
     """The one question asked before anything is sent (10B.4).
 
     "50 pictures will go to OpenAI on your ChatGPT plan, with each picture's
     date, camera and lens. 40 are described already and are not sent again.
     This run stops after 50; 122 are left for the next run. Send them?"
+
+    *retry* names the styles a declined picture is asked again in ("the
+    Technical style, then the Artistic style"); each retry is one more request.
     """
     sending = len(plan.to_send)
     parts = [f"{_count(sending)} will go to {receiver}{with_what}, one at a time."]
     if plan.done:
         verb = "is" if plan.done == 1 else "are"
         parts.append(f"{plan.done} {verb} described already and not sent again.")
+    if retry:
+        parts.append(f"A picture the AI declines is asked again in {retry}.")
     if plan.left_after:
         parts.append(
-            f"This run stops after {plan.ceiling}; {plan.left_after} "
-            f"{'is' if plan.left_after == 1 else 'are'} left for the next run."
+            f"This run stops after {plan.ceiling} described; {plan.left_after} "
+            f"{'is' if plan.left_after == 1 else 'are'} left for the next run. A picture "
+            "the AI declines does not count, and the next one takes its place."
         )
     parts.append("Send them?")
     return " ".join(parts)
 
 
-# -- progress --------------------------------------------------------------------- #
+# -- the document lives in picture_batch_document; these names stay importable here #
 
-
-class ProgressCounter:
-    """Says how far a run has got now and then, as counts: never once per picture.
-
-    A sentence comes every tenth of the run, and at least every five pictures
-    apart, so a 12-picture run speaks twice and a 212-picture run ten times.
-    """
-
-    def __init__(self, total: int) -> None:
-        self.total = max(0, total)
-        self.described = 0
-        self.skipped = 0
-        self._step = max(5, math.ceil(self.total / 10)) if self.total else 1
-
-    @property
-    def finished(self) -> int:
-        return self.described + self.skipped
-
-    def step(self, *, skipped: bool = False) -> str:
-        """Count one picture; the sentence to say now, or ""."""
-        if skipped:
-            self.skipped += 1
-        else:
-            self.described += 1
-        if self.finished >= self.total or self.finished % self._step:
-            return ""
-        return f"{self.finished} of {self.total} described."
-
-
-def finished_sentence(
-    described: int, skipped: Sequence[str], *, left: int = 0, stopped: bool = False
-) -> str:
-    """What is said when a run ends: counts, what was skipped, and what is left."""
-    head = "Stopped. " if stopped else ""
-    parts = [f"{head}Described {_count(described)}."]
-    if skipped:
-        shown = ", ".join(skipped[:3]) + (" and others" if len(skipped) > 3 else "")
-        parts.append(f"{_count(len(skipped))} could not be read: {shown}.")
-    if left:
-        parts.append(f"{left} still to describe; run Describe a Folder on it again to carry on.")
-    return " ".join(parts)
-
-
-# -- the document ------------------------------------------------------------------- #
-
-
-def describe_label(description: Description) -> str:
-    """ "Accessibility style, My own key (Anthropic), claude-sonnet-5"."""
-    name = description.connection_name
-    if description.connection == OWN_KEY and description.provider:
-        from quill.core.ai.own_key_providers import PROVIDER_NAMES
-
-        name = f"{name} ({PROVIDER_NAMES.get(description.provider, description.provider)})"
-    parts = [f"{description.style_title or description.style or 'Describe'} style", name]
-    if description.model:
-        parts.append(description.model)
-    return ", ".join(parts)
-
-
-_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+", re.MULTILINE)
-
-
-def _body(text: str) -> str:
-    """The model's words, with any heading it wrote made a plain line, so a
-    picture's own heading stays the only heading navigation lands on."""
-    return _HEADING.sub("", text.strip()) if text.strip() else "No description came back."
-
-
-def _picture_section(result: PictureResult) -> list[str]:
-    lines = [f"## {result.name}", ""]
-    facts = []
-    if result.relative != result.name:
-        facts.append(f"Folder: {Path(result.relative).parent.as_posix()}")
-    if result.taken:
-        facts.append(f"Taken: {result.taken}")
-    if result.camera:
-        facts.append(f"Camera: {result.camera}")
-    if facts:
-        lines += [*(f"- {fact}" for fact in facts), ""]
-    if len(result.descriptions) == 1:
-        only = result.descriptions[0]
-        lines += [_body(only.text), "", f"Described with {describe_label(only)}.", ""]
-        return lines
-    for number, description in enumerate(result.descriptions, start=1):
-        lines += [f"### Description {number}: {describe_label(description)}", ""]
-        lines += [_body(description.text), ""]
-    return lines
-
-
-def markdown_document(
-    folder_name: str, results: Iterable[PictureResult], *, when: datetime | None = None
-) -> str:
-    """Every description as one Markdown document, a heading per picture."""
-    kept = [r for r in results if r.descriptions]
-    stamp = (when or datetime.now()).strftime("%Y-%m-%d %H:%M")
-    lines = [
-        f"# Pictures in {folder_name}",
-        "",
-        f"{_count(len(kept))} described by AI, as of {stamp}. AI descriptions can be wrong; "
-        "check anything that matters.",
-        "",
-        CREDIT,
-        "",
-    ]
-    for result in kept:
-        lines += _picture_section(result)
-    return "\n".join(lines).rstrip() + "\n"
-
-
-def write_document(results: Path, folder: Path) -> Path:
-    """Write the Markdown document for a results folder; returns its path."""
-    from quill.core.storage import write_text_atomic
-
-    target = document_path(results, folder)
-    text = markdown_document(folder.name, load_results(results))
-    try:
-        write_text_atomic(target, text, encoding="utf-8")
-    except OSError as error:
-        raise BatchError(f"The descriptions document could not be written: {error}") from error
-    return target
+from quill.core.ai.picture_batch_document import (  # noqa: E402 - after the types it uses
+    CREDIT,
+    ProgressCounter,
+    describe_label,
+    finished_sentence,
+    markdown_document,
+    write_document,
+)
