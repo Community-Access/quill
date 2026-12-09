@@ -67,6 +67,8 @@ Nothing in this group runs by itself. Each command shows what would be sent and 
 
 **AI > Picture Maker** (Ctrl+Alt+Shift+J) makes a picture from your words, with your own OpenAI or Google Gemini key. Not quite right? Type a change and choose **Revise this copy**, as often as you like. Every version is checked by your picture AI, which describes what it sees and then says **Yes**, **Partly** or **No**: did it do what you asked? Start from words, from any picture on your computer, or from a page with **Revise this copy with AI**.
 
+**Pictures for anyone looking with you.** A sighted friend or colleague sees the page you scanned beside its text, the camera's live view while you line up a page, and the picture the Picture Maker made. Your screen reader skips them all, because the words beside each already say what it shows.
+
 When you have the one you want:
 
 - **Add as a page**, or **Save As**.

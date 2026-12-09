@@ -6,6 +6,8 @@ Somewhere near you is a pile of paper: a letter from the bank, a recipe in a gra
 
 This guide covers QUILL Scan 1.0 for Windows x64. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there. The portable copy keeps everything it writes in the `data` folder beside `QuillScan.exe`: settings, logs, the recovery copy, downloaded reading models, the face model, saved keys and temporary files. It never writes to the computer's AppData folder and never adds itself to Windows sign-in, so it can run from a USB stick and leave the computer as it found it. Keep `data` with `QuillScan.exe`; delete it to start afresh. Pictures and text you save go wherever you choose, and selfies go to your Pictures folder. Each section stands on its own, so jump to the task in front of you. The keyboard reference on the Help menu lists every key in one place.
 
+**Pictures for anyone who can see the screen.** Beside the recognized text, the main window shows the current page as it was scanned, turned the way you turned it. The camera window shows what the camera sees as it sees it, and the Picture Maker shows the chosen version. The pictures are for a sighted friend, family member or colleague looking with you: they are never a stop for Tab or F6, and your screen reader says nothing about them, because the words beside each one (the text, the guidance, the description) already say what it shows.
+
 ## Connect a scanner
 
 1. Turn on the scanner. Connect its USB cable, or connect your computer and the scanner to the same local network.
@@ -382,6 +384,8 @@ Every new version is checked by itself. The check is sent to your picture AI, th
 **Check with AI** (Alt+C) checks the chosen version again. A check is one AI's opinion, and AIs make mistakes about small details: in our own test, two of three companies' default models saw a mustache that had already gone. When it matters, check again after choosing another AI in **Choose Your AI**, or use **View in browser** so someone who can see the picture can look.
 
 ### Keep the version you want
+
+The chosen version is shown under its description, for anyone who can see the screen; arrow through the versions list and it follows.
 
 - **Add as a page** (Alt+G) adds it at the end of the page list, where it is read like any other page.
 - **Save As** (Alt+A) saves a copy wherever you like, as JPEG (best for phones) or PNG. When the version has been checked, the copy carries what the AI saw **inside the file**: the first sentence as its alternative text and the whole description beside it, in the same fields Save with description uses (below). The verdict stays out, because it is about your request, not the picture. A version not checked yet is saved plain, and Scan says so.

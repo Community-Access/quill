@@ -67,6 +67,14 @@ def downscale(frame: np.ndarray) -> np.ndarray:
     )
 
 
+def preview_of(frame: np.ndarray | None, width: int = 480) -> np.ndarray | None:
+    """A small copy of *frame* to show on screen, cheap enough for every frame."""
+    if frame is None or frame.shape[1] <= width:
+        return frame
+    height = max(1, round(frame.shape[0] * width / frame.shape[1]))
+    return cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA)
+
+
 def _grey(frame: np.ndarray) -> np.ndarray:
     return frame if frame.ndim == 2 else cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 

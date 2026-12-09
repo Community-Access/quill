@@ -1759,6 +1759,7 @@ Control coverage: 327 audited sites (11 help-elsewhere, 316 helped).
 - `self.make`: Send the description to your AI provider after you approve it, then have the picture described to you.
 - `self.list`: Every picture made so far, newest last. Choose one to hear its description.
 - `self.description`: What the vision model sees in the picture, from a separate look, not the generator's own claim.
+- `self.preview`: The chosen version, for anyone who can see the screen. Its description is above.
 - `self.inspect`: Open this version in Screenshot Inspector. Local OCR and editing work offline.
 - `self.compare`: Measure pixel differences between the first and selected versions locally.
 - `self.revise`: Preview sending the selected version and edit instructions to your supported image-edit provider. A billing-enabled API key is required.

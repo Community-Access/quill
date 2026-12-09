@@ -26,6 +26,7 @@ from quill.core.ai.picture_maker import BACKGROUNDS, PictureSuggestion
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.picture_maker_keep import CHECK_MARK, PictureKeepMixin
+from quill.ui.picture_preview import PicturePreview
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
@@ -129,6 +130,11 @@ class PictureMakerDialog(PictureKeepMixin, wx.Dialog):
             "generator's own claim."
         )
         layout.Add(self.description, 0, wx.EXPAND | wx.ALL, 10)
+        self.preview = PicturePreview(self, "Chosen version", (560, 300))
+        self.preview.SetHelpText(
+            "The chosen version, for anyone who can see the screen. Its description is above."
+        )
+        layout.Add(self.preview, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.inspect = wx.Button(self, label="&Inspect selected version...")
         self.inspect.SetHelpText(
@@ -305,6 +311,7 @@ class PictureMakerDialog(PictureKeepMixin, wx.Dialog):
 
     def _sync(self) -> None:
         has = bool(self.versions)
+        self.preview.show_file(self.chosen())
         self.revise.Enable(has and not self._busy)
         self.checker.Enable(has and not self._busy)
         self.opener.Enable(not self._busy)

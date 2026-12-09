@@ -52,6 +52,7 @@ from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
 from quill.ui.companion_cues import init_app_sound, post_cue
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.picture_preview import PicturePreview
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
@@ -158,7 +159,12 @@ class ScanWindow(
             "Read or edit with standard text keys. Control+S saves the current text. "
             "Online OCR proposals require review before replacing edits."
         )
-        layout.Add(self.editor, 1, wx.EXPAND | wx.ALL, 5)
+        self.preview = PicturePreview(panel, "Page picture", (320, 240))
+        self.preview.SetHelpText("The current page as scanned, for anyone who can see the screen.")
+        side = wx.BoxSizer(wx.HORIZONTAL)
+        side.Add(self.editor, 4, wx.EXPAND | wx.RIGHT, 5)
+        side.Add(self.preview, 1, wx.EXPAND)
+        layout.Add(side, 1, wx.EXPAND | wx.ALL, 5)
         for control in (self.scanners, self.page_list, self.editor):
             set_spoken_name(control, control.GetName())
             control.SetHelpText(
@@ -207,6 +213,8 @@ class ScanWindow(
         self.say(f"Default scanner set to {name}.")
 
     def update(self):
+        page = self.current
+        self.preview.show_file(page and page.image, page.turns if page else 0)
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),

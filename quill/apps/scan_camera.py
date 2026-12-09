@@ -43,6 +43,7 @@ from quill.io.scanning import face_model, guide_tone
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.picture_preview import PicturePreview
 
 _log = logging.getLogger(__name__)
 
@@ -208,6 +209,9 @@ class CameraDialog(wx.Dialog):
             "What the camera sees now, the same words Scan says. Review it here at any time."
         )
         root.Add(self.guidance, 1, wx.EXPAND | wx.ALL, 8)
+        self.preview = PicturePreview(self, "Camera view", (380, 214))
+        self.preview.SetHelpText("What the camera sees, for anyone who can see the screen.")
+        root.Add(self.preview, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.capture_button = wx.Button(self, label="C&apture (Space)")
         self.capture_button.SetHelpText("Take the picture now, whatever the guidance says.")
@@ -220,11 +224,8 @@ class CameraDialog(wx.Dialog):
         apply_modal_ids(self, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL)
         bind_close_button(self, close, modeless=False)
 
-        self.lock = Lock()
-        self.latest = None
-        self.view = None
-        self.speaker = cf.Speaker()
-        self.steady = cf.Steady()
+        self.lock, self.latest, self.view = Lock(), None, None
+        self.speaker, self.steady = cf.Speaker(), cf.Steady()
         self.stop = Event()
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.fetching = None
@@ -465,6 +466,7 @@ class CameraDialog(wx.Dialog):
     def seen(self, view, sentence, now, stop):
         if stop.is_set() or not self:
             return
+        self.preview.show_frame(cf.preview_of(self.latest))
         if view.good:
             self.bad_since = None
         elif self.bad_since is None:
