@@ -73,12 +73,22 @@ def description_context(wording, text):
 
 
 def pick_description(drafts, kind):
-    """The draft for *kind*'s length, else the first draft written."""
+    """The draft for *kind*'s length, else the first draft written.
+
+    Only the four lengths count (never the purpose kept beside them), and a page
+    marked Decorative has no description to keep.
+    """
+    from quill.core.ai.reviewed_picture_alt import LENGTHS, PURPOSE_KEY, is_decorative
+
+    if is_decorative(drafts.get(PURPOSE_KEY)):
+        return ""
     length = TYPES.get(kind, TYPES[DEFAULT_TYPE])[0]
     chosen = str(drafts.get(length, "")).strip()
     if chosen:
         return chosen
-    return next((str(v).strip() for v in drafts.values() if str(v).strip()), "")
+    return next(
+        (str(drafts.get(k, "")).strip() for k in LENGTHS if str(drafts.get(k, "")).strip()), ""
+    )
 
 
 class DescriptionWordingDialog(wx.Dialog):

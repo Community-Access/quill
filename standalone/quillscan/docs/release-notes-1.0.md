@@ -73,7 +73,8 @@ Nothing in this group runs by itself. Each command shows what would be sent and 
 When you have the one you want:
 
 - **Add as a page**, or **Save As**.
-- **Picture tag and alt text:** Short, Medium or Long alternative text from your picture AI, **Try again** until you like it, a width that shrinks to fit phones, and **Copy tag** for your web page.
+- **Picture tag and alt text:** say why the picture is there first (Informative, Decorative, Functional, Image of text or Complex), and where it is used if you like. Then Short, Medium or Long alternative text from your picture AI, written for that purpose, **Try again** until you like it, a width that shrinks to fit phones, and **Copy tag** for your web page.
+- **Decorative means decorative.** A border or a flourish gets `alt=""`, so screen readers skip it, rather than no alt at all, which reads out the file name. Nothing is sent to AI for it, and the words you had written wait in case you change your mind.
 - **Descriptions that travel:** **Save As** writes what the AI saw into the file, and **Save with description** writes the alternative text you chose. iPhone Photos shows it and VoiceOver reads it wherever the picture goes, and Windows shows it under Details.
 - **View in browser** shows the picture and its words to anyone who can see the screen.
 - **Make a video with this picture:** add an MP3 greeting or a podcast episode and get a video ready for YouTube.

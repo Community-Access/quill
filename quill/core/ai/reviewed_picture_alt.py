@@ -28,6 +28,50 @@ LENGTHS = {
 }
 
 
+#: Why the picture is there, in the W3C images tutorial's order, and what each
+#: purpose asks of the drafts. The purpose decides what good alternative text
+#: is far more than the length does: a logo that is a link is described by
+#: where it goes, a scanned sign by its words, a chart by its point.
+PURPOSES = {
+    "Informative": (
+        "The picture gives information: say what it shows that matters where it is "
+        "used. Never begin with 'image of' or 'picture of'."
+    ),
+    "Decorative": "",  # never sent: its alternative text is empty, on purpose
+    "Functional": (
+        "The picture is a link or a button: say what it does or where it goes, not "
+        "what it looks like."
+    ),
+    "Image of text": (
+        "The picture is mostly words: give the words exactly as written, in reading "
+        "order, and only the words you can read. Never fill in a word you cannot read."
+    ),
+    "Complex": (
+        "The picture is a chart, diagram, map or form: the shorter drafts name it and "
+        "give its main point; the long draft gives the data or detail in plain sentences."
+    ),
+}
+DECORATIVE = "Decorative"
+#: The key a drafts dictionary keeps its purpose under, beside the four lengths,
+#: so every host (a Scan page, a shared frame) carries it without a new argument.
+PURPOSE_KEY = "Purpose"
+#: What a person hears and reads about a decorative picture, everywhere.
+DECORATIVE_NOTE = (
+    "Decorative: its alternative text is empty on purpose, so screen readers skip "
+    "the picture. Choose another purpose to describe it."
+)
+
+
+def is_decorative(purpose: object) -> bool:
+    return str(purpose or "").strip().casefold() == DECORATIVE.casefold()
+
+
+def known_purpose(purpose: object) -> str:
+    """*purpose* as one of PURPOSES (any case), or Informative for anything else."""
+    wanted = str(purpose or "").strip().casefold()
+    return next((name for name in PURPOSES if name.casefold() == wanted), "Informative")
+
+
 @dataclass(frozen=True)
 class AltRequest:
     provider: str
@@ -38,6 +82,14 @@ class AltRequest:
 
 
 def alt_prompt(purpose: str, context: str) -> str:
+    """The one question for four drafts, steered by why the picture is there.
+
+    A decorative picture is never asked about: ValueError, so no caller can
+    send one by mistake.
+    """
+    if is_decorative(purpose):
+        raise ValueError("A decorative picture is never sent; its alternative text is empty.")
+    purpose = known_purpose(purpose)
     formats = "\n".join(f"{label}: {instruction}" for label, instruction in LENGTHS.items())
     # The context is a sentence of its own, not a fifth "Label: text" line: laid
     # out like the keys, a model echoed it back as one, and wrote the Long draft
@@ -46,6 +98,7 @@ def alt_prompt(purpose: str, context: str) -> str:
         f"Draft four alternatives for {purpose} use. Return only a JSON object with "
         "exactly these four keys and no others; every value is plain text, never an "
         f"object or a list:\n{formats}\n"
+        f"{PURPOSES[purpose]}\n"
         f"What the person says about where the picture is used: {context or 'nothing'}. "
         "Do not guess identities, illegible text or quantities."
     )

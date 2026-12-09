@@ -117,7 +117,7 @@ class ScanAltText:
         with PictureAltDialog(self, ScanAltHost(self, sensitive), label, picture, drafts) as dialog:
             try:
                 if sensitive:
-                    dialog.suggest.Disable()
+                    dialog.allow_suggest(False)  # never sent, whatever the purpose
                 if describe:
                     # Describe this page: the type's wording and the read text
                     # steer the suggestion; the person can still change it.

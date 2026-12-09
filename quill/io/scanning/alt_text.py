@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from quill.core.ai.reviewed_picture_alt import PURPOSE_KEY, known_purpose
 from quill.io.picture_clean_copy import SharePicture, prepare_share_picture
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.working_page import working_image
@@ -22,12 +23,22 @@ MAX_SIDE = 2048
 
 
 def page_drafts(page: ScanPage) -> dict[str, str]:
-    return {length: getattr(page, field) for length, field in FIELDS.items()}
+    """The page's four lengths, and its purpose under PURPOSE_KEY."""
+    drafts = {length: getattr(page, field) for length, field in FIELDS.items()}
+    drafts[PURPOSE_KEY] = known_purpose(page.alt_purpose)
+    return drafts
+
+
+def _stored_purpose(purpose: object) -> str:
+    """Informative is stored as "", so opening and closing changes nothing."""
+    name = known_purpose(purpose)
+    return "" if name == "Informative" else name
 
 
 def keep_drafts(page: ScanPage, drafts: dict[str, str], version: str) -> bool:
     """Store reviewed text on the page. Return False, changing nothing, when unchanged."""
     values = {field: str(drafts.get(length, "")) for length, field in FIELDS.items()}
+    values["alt_purpose"] = _stored_purpose(drafts.get(PURPOSE_KEY))
     if all(getattr(page, field) == value for field, value in values.items()):
         return False
     for field, value in values.items():
@@ -38,7 +49,8 @@ def keep_drafts(page: ScanPage, drafts: dict[str, str], version: str) -> bool:
 
 def needs_review(page: ScanPage, version: str) -> bool:
     """Existing text written for other pixels is kept but marked for review."""
-    return any(page_drafts(page).values()) and page.alt_version != version
+    written = any(getattr(page, field) for field in FIELDS.values())
+    return written and page.alt_version != version
 
 
 def is_sensitive(page: ScanPage) -> bool:

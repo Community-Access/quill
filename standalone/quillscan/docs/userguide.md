@@ -312,7 +312,7 @@ Focus the flatbed scanner, scanned pages, or recognized text. Press **Shift+F10*
 
 Select a page and choose **Page > Alternative text for page image**, press **Shift+F10** on the page list and choose it there, or find it in the command palette. Scan prepares the visible working page, with its current rotation, as a metadata-free picture and opens the review dialog. No account is needed to write, edit or copy text.
 
-1. Choose a **Purpose**: Informative, Functional, Decorative, Image of text or Complex. A decorative picture can keep empty text. Add nearby words in **Nearby context or intended use** if they help.
+1. Choose a **Purpose**: Informative, Decorative, Functional, Image of text or Complex (see **Choose the purpose first**, below). Decorative sets everything else aside and needs nothing more. Otherwise add nearby words in **Nearby context or intended use** if they help: the AI writes for that place.
 2. Choose a **Description length**: Concise, Short, Medium or Long / extended description. Each length keeps its own text, and switching between them loses nothing.
 3. To ask AI for drafts, choose **Suggest alt text** (see below); they appear in **AI draft for review**, which comes next.
 4. Type or edit in **Reviewed text**. Press Ctrl+A then Ctrl+C to copy it for another application, or choose **Save reviewed text as**, just after it, to write it to a new text file.
@@ -320,7 +320,32 @@ Select a page and choose **Page > Alternative text for page image**, press **Shi
 
 The window is laid out in that order, top to bottom, and Tab follows it: Purpose, Nearby context, Description length, Suggest alt text, AI draft for review, Reviewed text, Save reviewed text as, Close. The window can be resized, and the text boxes grow with it.
 
-**Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request and needs a billing-enabled API key for an image-capable provider chosen in QUILL's **Choose Your AI**; charges are separate from a chat subscription. Before anything is sent, a confirmation names the service and the exact picture. Choose No and nothing leaves the computer. Drafts appear in **AI draft for review** and never replace your reviewed text: copy the words you want across yourself. Without such a key, Suggest alt text says so in a dialog, and **Describe this page** (Ctrl+D) shows that dialog instead of opening the window; QUILL's free AI does not describe pictures. Suggestions are unavailable in Safe Mode and when AI is turned off, and the button is disabled for the sides of a two-sided sensitive card, whose text stays on this computer.
+**Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request and needs a billing-enabled API key for an image-capable provider chosen in QUILL's **Choose Your AI**; charges are separate from a chat subscription. Before anything is sent, a question names the service and the exact picture. Choose **Don't send**, or press Escape, and nothing leaves the computer. Check **Don't ask again before sending to AI** to stop being asked; **Scanning options > Ask before sending to AI** turns the question back on. Drafts appear in **AI draft for review** and never replace your reviewed text: copy the words you want across yourself. Without such a key, Suggest alt text says so in a dialog, and **Describe this page** (Ctrl+D) shows that dialog instead of opening the window; QUILL's free AI does not describe pictures. Suggestions are unavailable in Safe Mode and when AI is turned off, and the button is disabled for the sides of a two-sided sensitive card, whose text stays on this computer.
+
+### Choose the purpose first
+
+Why a picture is there decides what good alternative text is, far more than how long it is. The same holly sprig is "Holly" beside a recipe, "Home" when it is the link to a site's front page, and nothing at all when it only decorates a card. Scan, the Picture Maker, QUILL Studio, QUILLPress and QUILL share these five purposes, in the order the W3C images tutorial teaches them:
+
+| Purpose | Use it when | What the alternative text says |
+|---|---|---|
+| **Informative** | The picture shows something the reader needs: a photo, a page, a product. | What it shows that matters here. Never "image of" or "picture of": the screen reader already says it is a picture. |
+| **Decorative** | It adds nothing a reader would miss: a border, a flourish, a photo beside words that already say the same thing. | Nothing, on purpose. The tag says `alt=""`, so screen readers skip the picture. |
+| **Functional** | The picture is a link or a button: a logo that goes home, a printer icon that prints. | What it does or where it goes, not what it looks like: "Print this page", not "Printer icon". |
+| **Image of text** | It is mostly words: a sign, a scanned heading, a quote on a card. | The words, exactly as written. The AI is told to give only the words it can read and never to fill in one it cannot. |
+| **Complex** | A chart, a diagram, a map, a form. | A short name and its main point, with the data or detail in the long description. Choosing Complex picks the long length for you. |
+
+**Decorative is a real answer, not a blank one.** A picture with *no* alternative text is read out by its file name ("IMG underscore 4471 dot jpg"); a decorative picture's text is empty on purpose, and that is what tells a screen reader to skip it. So:
+
+- **Nothing is sent to AI** for a decorative picture. There is nothing to draft, and Suggest alt text and Try again are unavailable while Decorative is chosen.
+- **Your words are kept.** Whatever you had written is set aside, not deleted. Choose another purpose and it is all still there.
+- **The tag is `alt=""` and never a figure**, even when a long description was written: a caption would be read aloud, which is exactly what decorative means not to be.
+- **Copy alternative text** copies nothing and says why; **Save with description** saves nothing and says why, because a described copy is there to carry words to a phone's screen reader, and a decorative picture has none.
+- **Describe this page** keeps no description for a page marked Decorative.
+- The purpose is **kept with the page** and saved in the session, so a decorative page stays decorative next time.
+
+Not sure? Ask whether a listener would miss anything if the picture were not there. If not, it is decorative. If they would miss what it *does*, it is functional.
+
+### When the page changes
 
 The text belongs to the picture it was written for. If the page's working image has changed since, for example after a rotation, Scan keeps the text and tells you at the top of the dialog that it was written for a different version and needs review. Nothing is published, embedded or overwritten automatically. To embed approved text in an exported picture, use **Safe copy to share**.
 
@@ -415,15 +440,17 @@ The chosen version is shown under its description, for anyone who can see the sc
 
 ### Picture tag and alternative text
 
-**Picture tag and alt text** opens a window for the chosen version. Your picture AI drafts alternative text at three lengths as soon as it opens.
+**Picture tag and alt text** opens a window for the chosen version. Your picture AI drafts alternative text at three lengths as soon as it opens, as Informative.
 
-1. **Length of the alternative text** (Alt+L): **Short** (one sentence), **Medium** (with context) or **Long**. Each draft is in **Alternative text** (Alt+A), where you can change it.
-2. Do not like the drafts? **Try again** (Alt+T) asks for three new ones, as often as you like.
-3. **Width** (Alt+W): actual size, or 1200, 800, 600 or 400 pixels wide. The height keeps its proportion. **Shrink to fit small screens** (Alt+S, on by default) keeps the picture from running off a phone screen.
-4. **Picture tag** (Alt+G) shows the HTML, read-only, updated as you change the choices. Read it line by line. With **Long**, the tag is a figure: a short alt on the picture and the long description as a caption under it, which is how the web expects long descriptions.
-5. **Copy tag** (Alt+C) puts the tag on the clipboard; **Copy alternative text** (Alt+X) copies only the words.
-6. **Save with description** (Alt+D) saves a copy of the picture with its alternative text written inside it: the IPTC accessibility alt text, and the description iPhone Photos shows and VoiceOver reads, Windows shows as Comments and photo libraries keep. Send the copy to an iPhone and the words go with it. JPEG is what every phone reads; PNG is offered too.
-7. **View in browser** (Alt+B) opens the picture, the words and the tag in your web browser.
+1. **Purpose of the picture** (Alt+P): Informative, Decorative, Functional, Image of text or Complex, as described in **Choose the purpose first**. Decorative makes the tag `alt=""` at once and sets the words aside; Complex picks Long; Functional and Image of text pick Short. When the drafts were written for another purpose, Scan tells you to press Try again.
+2. **Where it is used** (Alt+U, optional): a few words about the page or post, such as "the December newsletter, beside the opening hours". They go to your picture AI with the picture the next time you press Try again.
+3. **Length of the alternative text** (Alt+L): **Short** (one sentence), **Medium** (with context) or **Long**. Each draft is in **Alternative text** (Alt+A), where you can change it.
+4. Do not like the drafts? **Try again** (Alt+T) asks for three new ones, as often as you like.
+5. **Width** (Alt+W): actual size, or 1200, 800, 600 or 400 pixels wide. The height keeps its proportion. **Shrink to fit small screens** (Alt+S, on by default) keeps the picture from running off a phone screen.
+6. **Picture tag** (Alt+G) shows the HTML, read-only, updated as you change the choices. Read it line by line. With **Long**, the tag is a figure: a short alt on the picture and the long description as a caption under it, which is how the web expects long descriptions. With **Decorative**, it is always a plain `<img>` with `alt=""`.
+7. **Copy tag** (Alt+C) puts the tag on the clipboard; **Copy alternative text** (Alt+X) copies only the words.
+8. **Save with description** (Alt+D) saves a copy of the picture with its alternative text written inside it: the IPTC accessibility alt text, and the description iPhone Photos shows and VoiceOver reads, Windows shows as Comments and photo libraries keep. Send the copy to an iPhone and the words go with it. JPEG is what every phone reads; PNG is offered too.
+9. **View in browser** (Alt+B) opens the picture, the words and the tag in your web browser. For a decorative picture the page says the alternative text is empty on purpose.
 
 The file name in the tag is the picture's own name: put the picture beside the web page, or change the name to where you put it.
 

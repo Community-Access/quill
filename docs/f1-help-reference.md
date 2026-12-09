@@ -2388,7 +2388,7 @@ Control coverage: 77 audited sites (77 helped).
 - `field`: Edit locally. Select and copy reviewed text with Ctrl+A and Ctrl+C.
 #### PictureAltDialog (`quill/ui/reviewed_picture_alt.py`)
 
-- `self.purpose`: Choose how the picture will be used. Decorative pictures can have empty text.
+- `self.purpose`: Why the picture is there. Informative: it shows something. Decorative: it adds nothing, so its alternative text is empty and it is never sent to AI; your words are kept in case you change your mind. Functional: a link or button, described by what it does. Image of text: its words, exactly. Complex: a chart, diagram or map, with a long description.
 - `self.context`: Optional nearby words help tailor suggestions to the intended use.
 - `self.length`: Choose one of four lengths. Short is the default.
 - `self.proposal`: Read the selected AI draft. Copy reviewed words into the reviewed text field.

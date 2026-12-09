@@ -1067,10 +1067,11 @@ visible working page, with its current rotation, as a metadata-free
 picture and opens the review dialog. No account is needed to write, edit
 or copy text.</p>
 <ol type="1">
-<li>Choose a <strong>Purpose</strong>: Informative, Functional,
-Decorative, Image of text or Complex. A decorative picture can keep
-empty text. Add nearby words in <strong>Nearby context or intended
-use</strong> if they help.</li>
+<li>Choose a <strong>Purpose</strong>: Informative, Decorative,
+Functional, Image of text or Complex (see <strong>Choose the purpose
+first</strong>, below). Decorative sets everything else aside and needs
+nothing more. Otherwise add nearby words in <strong>Nearby context or
+intended use</strong> if they help: the AI writes for that place.</li>
 <li>Choose a <strong>Description length</strong>: Concise, Short, Medium
 or Long / extended description. Each length keeps its own text, and
 switching between them loses nothing.</li>
@@ -1095,16 +1096,98 @@ window can be resized, and the text boxes grow with it.</p>
 service for drafts of all four lengths in one request and needs a
 billing-enabled API key for an image-capable provider chosen in QUILL’s
 <strong>Choose Your AI</strong>; charges are separate from a chat
-subscription. Before anything is sent, a confirmation names the service
-and the exact picture. Choose No and nothing leaves the computer. Drafts
-appear in <strong>AI draft for review</strong> and never replace your
-reviewed text: copy the words you want across yourself. Without such a
-key, Suggest alt text says so in a dialog, and <strong>Describe this
-page</strong> (Ctrl+D) shows that dialog instead of opening the window;
-QUILL’s free AI does not describe pictures. Suggestions are unavailable
-in Safe Mode and when AI is turned off, and the button is disabled for
-the sides of a two-sided sensitive card, whose text stays on this
-computer.</p>
+subscription. Before anything is sent, a question names the service and
+the exact picture. Choose <strong>Don’t send</strong>, or press Escape,
+and nothing leaves the computer. Check <strong>Don’t ask again before
+sending to AI</strong> to stop being asked; <strong>Scanning options
+&gt; Ask before sending to AI</strong> turns the question back on.
+Drafts appear in <strong>AI draft for review</strong> and never replace
+your reviewed text: copy the words you want across yourself. Without
+such a key, Suggest alt text says so in a dialog, and <strong>Describe
+this page</strong> (Ctrl+D) shows that dialog instead of opening the
+window; QUILL’s free AI does not describe pictures. Suggestions are
+unavailable in Safe Mode and when AI is turned off, and the button is
+disabled for the sides of a two-sided sensitive card, whose text stays
+on this computer.</p>
+<h3 id="choose-the-purpose-first">Choose the purpose first</h3>
+<p>Why a picture is there decides what good alternative text is, far
+more than how long it is. The same holly sprig is “Holly” beside a
+recipe, “Home” when it is the link to a site’s front page, and nothing
+at all when it only decorates a card. Scan, the Picture Maker, QUILL
+Studio, QUILLPress and QUILL share these five purposes, in the order the
+W3C images tutorial teaches them:</p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Use it when</th>
+<th>What the alternative text says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Informative</strong></td>
+<td>The picture shows something the reader needs: a photo, a page, a
+product.</td>
+<td>What it shows that matters here. Never “image of” or “picture of”:
+the screen reader already says it is a picture.</td>
+</tr>
+<tr>
+<td><strong>Decorative</strong></td>
+<td>It adds nothing a reader would miss: a border, a flourish, a photo
+beside words that already say the same thing.</td>
+<td>Nothing, on purpose. The tag says <code>alt=""</code>, so screen
+readers skip the picture.</td>
+</tr>
+<tr>
+<td><strong>Functional</strong></td>
+<td>The picture is a link or a button: a logo that goes home, a printer
+icon that prints.</td>
+<td>What it does or where it goes, not what it looks like: “Print this
+page”, not “Printer icon”.</td>
+</tr>
+<tr>
+<td><strong>Image of text</strong></td>
+<td>It is mostly words: a sign, a scanned heading, a quote on a
+card.</td>
+<td>The words, exactly as written. The AI is told to give only the words
+it can read and never to fill in one it cannot.</td>
+</tr>
+<tr>
+<td><strong>Complex</strong></td>
+<td>A chart, a diagram, a map, a form.</td>
+<td>A short name and its main point, with the data or detail in the long
+description. Choosing Complex picks the long length for you.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decorative is a real answer, not a blank one.</strong> A
+picture with <em>no</em> alternative text is read out by its file name
+(“IMG underscore 4471 dot jpg”); a decorative picture’s text is empty on
+purpose, and that is what tells a screen reader to skip it. So:</p>
+<ul>
+<li><strong>Nothing is sent to AI</strong> for a decorative picture.
+There is nothing to draft, and Suggest alt text and Try again are
+unavailable while Decorative is chosen.</li>
+<li><strong>Your words are kept.</strong> Whatever you had written is
+set aside, not deleted. Choose another purpose and it is all still
+there.</li>
+<li><strong>The tag is <code>alt=""</code> and never a figure</strong>,
+even when a long description was written: a caption would be read aloud,
+which is exactly what decorative means not to be.</li>
+<li><strong>Copy alternative text</strong> copies nothing and says why;
+<strong>Save with description</strong> saves nothing and says why,
+because a described copy is there to carry words to a phone’s screen
+reader, and a decorative picture has none.</li>
+<li><strong>Describe this page</strong> keeps no description for a page
+marked Decorative.</li>
+<li>The purpose is <strong>kept with the page</strong> and saved in the
+session, so a decorative page stays decorative next time.</li>
+</ul>
+<p>Not sure? Ask whether a listener would miss anything if the picture
+were not there. If not, it is decorative. If they would miss what it
+<em>does</em>, it is functional.</p>
+<h3 id="when-the-page-changes">When the page changes</h3>
 <p>The text belongs to the picture it was written for. If the page’s
 working image has changed since, for example after a rotation, Scan
 keeps the text and tells you at the top of the dialog that it was
@@ -1343,8 +1426,18 @@ Pictures.</li>
 text</h3>
 <p><strong>Picture tag and alt text</strong> opens a window for the
 chosen version. Your picture AI drafts alternative text at three lengths
-as soon as it opens.</p>
+as soon as it opens, as Informative.</p>
 <ol type="1">
+<li><strong>Purpose of the picture</strong> (Alt+P): Informative,
+Decorative, Functional, Image of text or Complex, as described in
+<strong>Choose the purpose first</strong>. Decorative makes the tag
+<code>alt=""</code> at once and sets the words aside; Complex picks
+Long; Functional and Image of text pick Short. When the drafts were
+written for another purpose, Scan tells you to press Try again.</li>
+<li><strong>Where it is used</strong> (Alt+U, optional): a few words
+about the page or post, such as “the December newsletter, beside the
+opening hours”. They go to your picture AI with the picture the next
+time you press Try again.</li>
 <li><strong>Length of the alternative text</strong> (Alt+L):
 <strong>Short</strong> (one sentence), <strong>Medium</strong> (with
 context) or <strong>Long</strong>. Each draft is in <strong>Alternative
@@ -1359,7 +1452,8 @@ running off a phone screen.</li>
 updated as you change the choices. Read it line by line. With
 <strong>Long</strong>, the tag is a figure: a short alt on the picture
 and the long description as a caption under it, which is how the web
-expects long descriptions.</li>
+expects long descriptions. With <strong>Decorative</strong>, it is
+always a plain <code>&lt;img&gt;</code> with <code>alt=""</code>.</li>
 <li><strong>Copy tag</strong> (Alt+C) puts the tag on the clipboard;
 <strong>Copy alternative text</strong> (Alt+X) copies only the
 words.</li>
@@ -1370,7 +1464,8 @@ VoiceOver reads, Windows shows as Comments and photo libraries keep.
 Send the copy to an iPhone and the words go with it. JPEG is what every
 phone reads; PNG is offered too.</li>
 <li><strong>View in browser</strong> (Alt+B) opens the picture, the
-words and the tag in your web browser.</li>
+words and the tag in your web browser. For a decorative picture the page
+says the alternative text is empty on purpose.</li>
 </ol>
 <p>The file name in the tag is the picture’s own name: put the picture
 beside the web page, or change the name to where you put it.</p>

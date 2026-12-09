@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 
-from quill.core.ai.reviewed_picture_alt import alt_prompt, parse_drafts
+from quill.core.ai.reviewed_picture_alt import alt_prompt, known_purpose, parse_drafts
 
 #: The three lengths a person chooses between, and the draft each one uses.
 LENGTHS: tuple[tuple[str, str], ...] = (
@@ -26,9 +26,12 @@ WIDTHS = (1200, 800, 600, 400)
 SHRINK_STYLE = "max-width: 100%; height: auto;"
 
 
-def drafts_question(context: str = "") -> str:
-    """The question that asks the picture AI for every length at once."""
-    return alt_prompt("Informative", context)
+def drafts_question(context: str = "", purpose: str = "Informative") -> str:
+    """The question that asks the picture AI for every length at once.
+
+    Never asked for a decorative picture: there is nothing to draft.
+    """
+    return alt_prompt(known_purpose(purpose), context)
 
 
 def read_drafts(answer: str) -> dict[str, str]:
@@ -48,6 +51,9 @@ class TagChoice:
     long_description: str = ""
     width: int = 0  # 0: the picture's own size
     shrink: bool = True
+    #: Decorative: ``alt=""`` on purpose (never a missing alt, which a screen
+    #: reader fills in with the file name) and no caption, whatever text is kept.
+    decorative: bool = False
 
 
 def display_size(size: tuple[int, int], width: int) -> tuple[int, int]:
@@ -62,27 +68,39 @@ def picture_tag(source: str, size: tuple[int, int], choice: TagChoice) -> str:
     """The HTML for the picture: ``<img>``, or ``<figure>`` with a long description.
 
     The long description keeps its paragraphs (one ``<p>`` each) and is left out
-    when it only repeats the alt, so nothing is read twice.
+    when it only repeats the alt, so nothing is read twice. A decorative picture
+    is ``alt=""`` and never a figure: a caption would be read aloud, which is
+    exactly what decorative means not to be.
     """
     width, height = display_size(size, choice.width)
     style = f' style="{SHRINK_STYLE}"' if choice.shrink else ""
-    alt = " ".join(choice.alt.split())
+    alt = "" if choice.decorative else " ".join(choice.alt.split())
     image = (
         f'<img src="{escape(source)}" alt="{escape(alt)}" '
         f'width="{width}" height="{height}"{style} loading="lazy">'
     )
     paragraphs = [" ".join(part.split()) for part in choice.long_description.splitlines()]
     paragraphs = [part for part in paragraphs if part]
-    if not paragraphs or " ".join(paragraphs) == alt:
+    if choice.decorative or not paragraphs or " ".join(paragraphs) == alt:
         return image
     caption = "".join(f"<p>{escape(part)}</p>" for part in paragraphs)
     return f"<figure>\n  {image}\n  <figcaption>{caption}</figcaption>\n</figure>"
 
 
-def viewing_page(picture: Path, alt: str, description: str, tag: str) -> str:
+def viewing_page(
+    picture: Path, alt: str, description: str, tag: str, *, decorative: bool = False
+) -> str:
     """A simple page that shows the picture, its words and its tag; local only."""
     title = f"{picture.name}: picture and alternative text"
-    shown_alt = alt or f"{picture.name} (no alternative text written yet)"
+    if decorative:
+        shown_alt = ""
+        alt_words = (
+            "None, on purpose: this picture is decorative, so its tag says "
+            "alt=&quot;&quot; and screen readers skip it."
+        )
+    else:
+        shown_alt = alt or f"{picture.name} (no alternative text written yet)"
+        alt_words = escape(alt) or "None written yet."
     words = escape(description).replace(chr(10), "<br>") or "None yet."
     return (
         "<!DOCTYPE html>\n"
@@ -98,7 +116,7 @@ def viewing_page(picture: Path, alt: str, description: str, tag: str) -> str:
         f"<h1>{escape(picture.name)}</h1>\n"
         f'<p><img src="{escape(picture.resolve().as_uri())}" alt="{escape(shown_alt)}"></p>\n'
         "<h2>Alternative text</h2>\n"
-        f"<p>{escape(alt) or 'None written yet.'}</p>\n"
+        f"<p>{alt_words}</p>\n"
         "<h2>Description and AI check</h2>\n"
         f"<p>{words}</p>\n"
         "<h2>Picture tag</h2>\n"

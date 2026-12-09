@@ -1,10 +1,14 @@
 """Picture tag: the web tag for a picture, with alternative text a person chooses.
 
 Opened from the shared Picture Maker (Scan, Studio, QUILLPress and QUILL). The
-picture AI drafts Short, Medium and Long alternative text; **Try again** asks
-for fresh drafts as often as wanted; every draft is editable. The tag is shown
-read-only, updated as the choices change, and copied with one button. **View in
-browser** writes a simple local page a sighted helper can look at.
+person says why the picture is there (**Purpose**: Informative, Decorative,
+Functional, Image of text or Complex) and, if they like, where it is used; the
+picture AI drafts Short, Medium and Long alternative text for that purpose;
+**Try again** asks for fresh drafts as often as wanted; every draft is editable.
+A **decorative** picture is never sent: its tag is ``alt=""`` with no caption,
+and Copy and Save with description say why they have nothing to give. The tag
+is shown read-only, updated as the choices change, and copied with one button.
+**View in browser** writes a simple local page a sighted helper can look at.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ from typing import Any
 import wx
 
 from quill.core.ai import picture_tag as pt
+from quill.core.ai.reviewed_picture_alt import DECORATIVE_NOTE, PURPOSES, is_decorative
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
 
@@ -30,11 +35,13 @@ def picture_size(path: Path) -> tuple[int, int]:
         return image.size
 
 
-def write_viewing_page(picture: Path, alt: str, description: str, tag: str) -> Path:
+def write_viewing_page(
+    picture: Path, alt: str, description: str, tag: str, *, decorative: bool = False
+) -> Path:
     """The local page beside the picture, or in the temporary folder if that is read-only."""
     import tempfile
 
-    page = pt.viewing_page(picture, alt, description, tag)
+    page = pt.viewing_page(picture, alt, description, tag, decorative=decorative)
     for folder in (picture.parent, Path(tempfile.gettempdir()) / "QUILL picture pages"):
         try:
             folder.mkdir(parents=True, exist_ok=True)
@@ -46,10 +53,12 @@ def write_viewing_page(picture: Path, alt: str, description: str, tag: str) -> P
     raise OSError("No folder could hold the page.")
 
 
-def view_in_browser(picture: Path, alt: str, description: str, tag: str) -> str:
+def view_in_browser(
+    picture: Path, alt: str, description: str, tag: str, *, decorative: bool = False
+) -> str:
     """Open the local page; returns the sentence to say. Nothing is sent anywhere."""
     try:
-        page = write_viewing_page(picture, alt, description, tag)
+        page = write_viewing_page(picture, alt, description, tag, decorative=decorative)
     except OSError as error:
         return f"The page could not be written: {error}"
     if wx.LaunchDefaultBrowser(page.resolve().as_uri()):
@@ -68,6 +77,7 @@ class PictureTagDialog(wx.Dialog):
         ask: Ask | None,
         announce: Callable[[str], None],
         description: str = "",
+        purpose: str = "Informative",
     ) -> None:
         super().__init__(
             parent,
@@ -82,7 +92,35 @@ class PictureTagDialog(wx.Dialog):
         self.drafts: dict[str, str] = {label: "" for label, _key in pt.LENGTHS}
         self._shown = "Short"
         self._waiting = False
+        self.purpose_name = purpose if purpose in PURPOSES else "Informative"
+        self._drafted_for = ""  # the purpose the drafts on screen were written for
         layout = wx.BoxSizer(wx.VERTICAL)
+
+        # Why the picture is there comes first: it decides what good alternative
+        # text is far more than its length does (W3C images tutorial order).
+        layout.Add(wx.StaticText(self, label="&Purpose of the picture"), 0, wx.ALL, 8)
+        self.purpose = wx.Choice(self, choices=list(PURPOSES))
+        self.purpose.SetStringSelection(self.purpose_name)
+        self.purpose.SetHelpText(
+            "Informative: it shows something. Decorative: it adds nothing, so its "
+            'alternative text is empty (alt="") and it is never sent to AI. Functional: '
+            "it is a link or button. Image of text: its words. Complex: a chart, diagram "
+            "or map, with a long description."
+        )
+        self.purpose.Bind(wx.EVT_CHOICE, self._on_purpose)
+        layout.Add(self.purpose, 0, wx.LEFT | wx.RIGHT, 8)
+        self.note = wx.StaticText(self, label=DECORATIVE_NOTE)
+        layout.Add(self.note, 0, wx.ALL, 8)
+
+        layout.Add(
+            wx.StaticText(self, label="Where it is &used (optional)"), 0, wx.LEFT | wx.RIGHT, 8
+        )
+        self.context = wx.TextCtrl(self, size=dip_size(self, 520, -1))
+        self.context.SetHelpText(
+            "A few words about the page or post the picture goes in. They go to your "
+            "picture AI with the picture when you press Try again."
+        )
+        layout.Add(self.context, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         layout.Add(wx.StaticText(self, label="&Length of the alternative text"), 0, wx.ALL, 8)
         self.length = wx.Choice(self, choices=[label for label, _key in pt.LENGTHS])
@@ -149,7 +187,7 @@ class PictureTagDialog(wx.Dialog):
         copy_tag.Bind(wx.EVT_BUTTON, lambda _e: self.copy(self.tag.GetValue(), "Tag"))
         copy_alt = wx.Button(self, label="Copy alternative te&xt")
         copy_alt.SetHelpText("Put only the alternative text on the clipboard.")
-        copy_alt.Bind(wx.EVT_BUTTON, lambda _e: self.copy(self.alt.GetValue(), "Alternative text"))
+        copy_alt.Bind(wx.EVT_BUTTON, lambda _e: self.copy_alt())
         browser = wx.Button(self, label="View in &browser")
         browser.SetHelpText(
             "Open a simple page on this computer showing the picture, its alternative text "
@@ -172,26 +210,32 @@ class PictureTagDialog(wx.Dialog):
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
         bind_close_button(self, close, modeless=False)
         self.SetSizerAndFit(layout)
+        self._apply_purpose()
         self.refresh_tag()
-        self.alt.SetFocus()
-        if ask is not None:
+        (self.alt if self.alt.IsEnabled() else self.purpose).SetFocus()
+        if ask is not None and not is_decorative(self.purpose_name):
             wx.CallAfter(self.request_drafts)
 
     # -- drafts ---------------------------------------------------------- #
 
     def request_drafts(self) -> None:
-        if self._ask is None or self._waiting:
+        if self._ask is None or self._waiting or is_decorative(self.purpose_name):
             return
         self._waiting = True
         self.again.Enable(False)
+        self._drafted_for = self.purpose_name
         self._announce("Asking your picture AI for alternative text.")
-        self._ask(pt.drafts_question(), self._answered, self._failed)
+        self._ask(
+            pt.drafts_question(self.context.GetValue().strip(), self.purpose_name),
+            self._answered,
+            self._failed,
+        )
 
     def _answered(self, answer: str) -> None:
         if not self:
             return
         self._waiting = False
-        self.again.Enable(True)
+        self.again.Enable(not is_decorative(self.purpose_name))
         try:
             drafts = pt.read_drafts(answer)
         except (ValueError, KeyError) as error:
@@ -205,10 +249,38 @@ class PictureTagDialog(wx.Dialog):
         if not self:
             return
         self._waiting = False
-        self.again.Enable(True)
+        self.again.Enable(not is_decorative(self.purpose_name))
         self._announce(f"No alternative text: {why}")
 
     # -- choices --------------------------------------------------------- #
+
+    def decorative(self) -> bool:
+        return is_decorative(self.purpose_name)
+
+    def _apply_purpose(self) -> None:
+        """Decorative sets the words aside (kept, not used); any other purpose uses them."""
+        decorative = self.decorative()
+        for control in (self.context, self.length, self.alt):
+            control.Enable(not decorative)
+        self.again.Enable(not decorative and not self._waiting)
+        self.note.Show(decorative)
+        self.Layout()
+
+    def _on_purpose(self, _event: wx.Event) -> None:
+        self.purpose_name = self.purpose.GetStringSelection() or "Informative"
+        self._apply_purpose()
+        # The length that suits the purpose: a chart wants its long description.
+        if self.purpose_name == "Complex":
+            self.length.SetStringSelection("Long")
+            self._show("Long")
+        elif self.purpose_name in ("Functional", "Image of text"):
+            self.length.SetStringSelection("Short")
+            self._show("Short")
+        self.refresh_tag()
+        if self.decorative():
+            self._announce('Tag now has alt="" so screen readers skip the picture.')
+        elif self._ask is not None and self._drafted_for and self._drafted_for != self.purpose_name:
+            self._announce(f"Press Try again for drafts written for {self.purpose_name}.")
 
     def _show(self, label: str) -> None:
         self._shown = label
@@ -224,6 +296,8 @@ class PictureTagDialog(wx.Dialog):
 
     def choice(self) -> pt.TagChoice:
         width = self.widths[max(0, self.width.GetSelection())]
+        if self.decorative():
+            return pt.TagChoice("", "", width, self.shrink.GetValue(), decorative=True)
         if self._shown == "Long":
             # The web's way: a short alt, and the long description as a caption.
             short = self.drafts.get("Short", "") or self.alt.GetValue()
@@ -245,10 +319,26 @@ class PictureTagDialog(wx.Dialog):
         else:
             self._announce("The clipboard is busy. Try again.")
 
+    def copy_alt(self) -> None:
+        if self.decorative():
+            self._announce("Decorative: the alternative text is empty on purpose. Nothing copied.")
+            return
+        self.copy(self.alt.GetValue(), "Alternative text")
+
     def save_described(self) -> None:
         from quill.io.picture_metadata import DescribedCopyError, write_accessible_copy
         from quill.ui.dialog_contract import show_modal_dialog
 
+        if self.decorative():
+            # A described copy carries words for photo apps to speak; a decorative
+            # picture has none by definition, so nothing is saved rather than a copy
+            # whose description fields say the wrong thing.
+            self._announce(
+                "A decorative picture has no description to save inside it. "
+                "Choose another purpose to describe it. Nothing was saved."
+            )
+            self.purpose.SetFocus()
+            return
         choice = self.choice()
         if not choice.alt.strip():
             self._announce("Write the alternative text first; nothing was saved.")
@@ -276,6 +366,10 @@ class PictureTagDialog(wx.Dialog):
     def open_page(self) -> None:
         self._announce(
             view_in_browser(
-                self.picture, self.choice().alt, self.description_text, self.tag.GetValue()
+                self.picture,
+                self.choice().alt,
+                self.description_text,
+                self.tag.GetValue(),
+                decorative=self.decorative(),
             )
         )

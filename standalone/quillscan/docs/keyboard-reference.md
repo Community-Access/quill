@@ -177,6 +177,8 @@ In Picture tag and alt text:
 
 | Key | Action |
 | --- | --- |
+| Alt+P | Purpose: Informative, Decorative, Functional, Image of text or Complex. Decorative makes the tag alt="" and sends nothing. |
+| Alt+U | Where it is used (optional), sent with the next Try again. |
 | Alt+L | Length: Short, Medium or Long. |
 | Alt+A | Alternative text, which you can change. |
 | Alt+T | Try again: three new drafts. |

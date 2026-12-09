@@ -5,7 +5,17 @@ from pathlib import Path
 
 import wx
 
-from quill.core.ai.reviewed_picture_alt import LENGTHS, AltRequest, alt_prompt, suggest_drafts
+from quill.core.ai.reviewed_picture_alt import (
+    DECORATIVE_NOTE,
+    LENGTHS,
+    PURPOSE_KEY,
+    PURPOSES,
+    AltRequest,
+    alt_prompt,
+    is_decorative,
+    known_purpose,
+    suggest_drafts,
+)
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
 
@@ -93,21 +103,27 @@ class PictureAltDialog(wx.Dialog):
         self.drafts = drafts
         self.proposals = {}
         self.closed = threading.Event()
+        self.suggest_allowed = True  # a host may forbid sending (Scan: a sensitive card)
         layout = wx.BoxSizer(wx.VERTICAL)
 
         def add(control):
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
 
         layout.Add(wx.StaticText(self, label="&Purpose"), 0, wx.ALL, 4)
-        self.purpose = wx.Choice(
-            self, choices=["Informative", "Functional", "Decorative", "Image of text", "Complex"]
-        )
+        self.purpose = wx.Choice(self, choices=list(PURPOSES))
         set_accessible_name(self.purpose, "Purpose")
         self.purpose.SetHelpText(
-            "Choose how the picture will be used. Decorative pictures can have empty text."
+            "Why the picture is there. Informative: it shows something. Decorative: it adds "
+            "nothing, so its alternative text is empty and it is never sent to AI; your "
+            "words are kept in case you change your mind. Functional: a link or button, "
+            "described by what it does. Image of text: its words, exactly. Complex: a chart, "
+            "diagram or map, with a long description."
         )
         add(self.purpose)
-        self.purpose.SetSelection(0)
+        # The purpose chosen last time for this picture, kept beside its words.
+        self.purpose.SetStringSelection(known_purpose(drafts.get(PURPOSE_KEY)))
+        self.note = wx.StaticText(self, label=DECORATIVE_NOTE)
+        add(self.note)
         layout.Add(
             wx.StaticText(self, label="Nearby &context or intended use (optional)"), 0, wx.ALL, 4
         )
@@ -128,7 +144,7 @@ class PictureAltDialog(wx.Dialog):
         # what you want described, then ask, then read the draft, then keep your
         # reviewed words, then save. Suggest used to come after both text boxes,
         # so the AI draft was reached before there could be one.
-        self.purpose.Bind(wx.EVT_CHOICE, self._clear_proposals)
+        self.purpose.Bind(wx.EVT_CHOICE, self._on_purpose)
         self.context.Bind(wx.EVT_TEXT, self._clear_proposals)
         self.suggest = wx.Button(self, label="&Suggest alt text...")
         self.suggest.Bind(wx.EVT_BUTTON, self._suggest)
@@ -160,6 +176,7 @@ class PictureAltDialog(wx.Dialog):
         bind_close_button(self, close, modeless=False)
         layout.Add(close, 0, wx.ALL, 4)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
+        self._apply_purpose()
         self.SetSizerAndFit(layout)
         self.text.SetHelpText(
             "Edit locally. Text stays with these exact picture bytes during this session. "
@@ -170,6 +187,33 @@ class PictureAltDialog(wx.Dialog):
             "Charges are separate from a chat subscription."
         )
         self.purpose.SetFocus()  # the top of the job, and of the Tab order
+
+    def decorative(self):
+        return is_decorative(self.purpose.GetStringSelection())
+
+    def allow_suggest(self, allowed):
+        """Forbid (or allow) sending this picture at all; the purpose never re-enables it."""
+        self.suggest_allowed = bool(allowed)
+        self._apply_purpose()
+
+    def _apply_purpose(self):
+        """Decorative sets the words aside, kept but unused; any other purpose uses them."""
+        decorative = self.decorative()
+        self.drafts[PURPOSE_KEY] = self.purpose.GetStringSelection()
+        for control in (self.context, self.length, self.proposal, self.text):
+            control.Enable(not decorative)
+        self.suggest.Enable(self.suggest_allowed and not decorative)
+        self.note.Show(decorative)
+        self.Layout()
+
+    def _on_purpose(self, event):
+        self._clear_proposals(event)
+        self._apply_purpose()
+        if self.decorative():
+            self.host._announce("Alternative text will be empty, so screen readers skip it.")
+        elif self.purpose.GetStringSelection() == "Complex":
+            self.length.SetStringSelection("Long / extended description")
+            self._change_length(None)
 
     def _change_length(self, _event):
         self.text.ChangeValue(self.drafts.get(self.length.GetStringSelection(), ""))
@@ -199,9 +243,7 @@ class PictureAltDialog(wx.Dialog):
             dialog.Destroy()
 
     def _suggest(self, _event):
-        if self.purpose.GetStringSelection() == "Decorative":
-            self.proposal.ChangeValue("Decorative use: leave the alternative text empty.")
-            self.proposal.SetFocus()
+        if self.decorative() or not self.suggest_allowed:  # never sent
             return
         prompt = alt_prompt(self.purpose.GetStringSelection(), self.context.GetValue())
         picture = self.picture
@@ -214,8 +256,8 @@ class PictureAltDialog(wx.Dialog):
         def deliver(proposals, message):
             if self.closed.is_set() or not self:
                 return
-            for control in (self.purpose, self.context, self.suggest):
-                control.Enable()
+            self.purpose.Enable()
+            self._apply_purpose()
             if message:
                 self.host._announce(message)
                 return

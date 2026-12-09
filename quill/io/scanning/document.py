@@ -26,6 +26,9 @@ class ScanPage:
     alt_version: str = ""
     alt_concise: str = ""
     alt_medium: str = ""
+    #: Why the picture is there ("" for Informative); "Decorative" means its
+    #: alternative text is empty on purpose, whatever words are kept.
+    alt_purpose: str = ""
     import_evidence: str = ""
 
     page_id: str = field(default_factory=lambda: uuid4().hex)

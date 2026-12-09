@@ -43,6 +43,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "problem": p.problem,
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
             "alternatives": [p.alt_concise, p.alt_medium],
+            "alt_purpose": p.alt_purpose,
             "import_evidence": p.import_evidence,
             "reading": [p.reading.to_json()] if p.reading is not None else [],
             "summary": p.summary,
@@ -210,6 +211,10 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 for values, size in ((accessibility, 3), (alternatives, 2))
             ):
                 raise ValueError("Invalid accessibility text")
+            # Absent in sessions saved before 2026-12-09: Informative, as it was.
+            purpose = row.get("alt_purpose", "")
+            if not isinstance(purpose, str) or len(purpose) > 40:
+                raise ValueError("Invalid accessibility text")
             pages.append(
                 ScanPage(
                     target,
@@ -227,6 +232,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     alt_version=accessibility[2],
                     alt_concise=alternatives[0],
                     alt_medium=alternatives[1],
+                    alt_purpose=purpose,
                     import_evidence=row.get("import_evidence", ""),
                     page_id=page_id,
                     replacement=replacement,

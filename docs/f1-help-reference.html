@@ -5857,8 +5857,12 @@ Ctrl+A and Ctrl+C.</li>
 <h4 id="picturealtdialog-quilluireviewed_picture_altpy">PictureAltDialog
 (<code>quill/ui/reviewed_picture_alt.py</code>)</h4>
 <ul>
-<li><code>self.purpose</code>: Choose how the picture will be used.
-Decorative pictures can have empty text.</li>
+<li><code>self.purpose</code>: Why the picture is there. Informative: it
+shows something. Decorative: it adds nothing, so its alternative text is
+empty and it is never sent to AI; your words are kept in case you change
+your mind. Functional: a link or button, described by what it does.
+Image of text: its words, exactly. Complex: a chart, diagram or map,
+with a long description.</li>
 <li><code>self.context</code>: Optional nearby words help tailor
 suggestions to the intended use.</li>
 <li><code>self.length</code>: Choose one of four lengths. Short is the

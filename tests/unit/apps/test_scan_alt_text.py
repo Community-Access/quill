@@ -70,7 +70,10 @@ def test_every_length_persists_per_page_in_a_session(tmp_path):
     restore = tmp_path / "restore"
     restore.mkdir()
     pages, _ = read_session(target, restore)
-    assert page_drafts(pages[0]) == dict(zip(FIELDS, "ABCD", strict=True))
+    assert page_drafts(pages[0]) == {
+        **dict(zip(FIELDS, "ABCD", strict=True)),
+        "Purpose": "Informative",
+    }
     assert pages[0].alt_version == "v1"
     assert page_drafts(pages[1])["Medium"] == "Only medium" and pages[1].alt_version == "v2"
 
@@ -157,6 +160,12 @@ def run_dialog(monkeypatch, scan, act, *, service=None, consent=None):
         return consent
 
     monkeypatch.setattr(scan_alt_text.ScanAltHost, "_show_message_box", message_box)
+
+    def ask_before_sending(self, message, title):  # Scan's Send / Don't send question
+        boxes.append(message)
+        return consent in (wx.ID_YES, wx.YES, wx.ID_OK, wx.OK)
+
+    monkeypatch.setattr(scan_alt_text.ScanAltHost, "_confirm_ai_send", ask_before_sending)
     seen = {}
 
     def modal(dialog, _label):
@@ -222,7 +231,11 @@ def test_one_approved_request_carries_exact_pixels_and_never_replaces_text(
     content = egress[0][1]["messages"][0]["content"]
     assert base64.b64decode(content[1]["image_url"]["url"].split(",")[1]) == picture.encoded
     assert content[0]["text"] == core_alt.alt_prompt("Informative", "")
-    assert page_drafts(scan.current) == {**dict.fromkeys(FIELDS, ""), "Short": "Existing words"}
+    assert page_drafts(scan.current) == {
+        **dict.fromkeys(FIELDS, ""),
+        "Short": "Existing words",
+        "Purpose": "Informative",
+    }
     assert "Alternative text unchanged." in scan.said
 
 
@@ -319,3 +332,61 @@ def test_describe_in_safe_mode_says_it_is_off(scan, egress, monkeypatch):
     boxes, opened = describer(scan, monkeypatch, SERVICE)
     scan.describe_page()
     assert boxes == ["Describing is off"] and opened == []
+
+
+def test_decorative_is_kept_with_the_page_and_its_words_stay(scan, egress, monkeypatch):
+    import wx
+
+    def decorative(dialog):
+        dialog.purpose.SetStringSelection("Decorative")
+        dialog._on_purpose(wx.CommandEvent())
+        assert not dialog.suggest.IsEnabled() and not dialog.text.IsEnabled()
+        dialog._suggest(None)  # never sent
+
+    run_dialog(monkeypatch, scan, decorative, service=SERVICE)
+    assert not egress
+    assert scan.current.alt_purpose == "Decorative"
+    assert scan.current.alt_short == "Existing words"  # set aside, not thrown away
+    assert any("kept with the page" in said for said in scan.said)
+
+
+def test_opening_and_closing_changes_nothing(scan, monkeypatch):
+    run_dialog(monkeypatch, scan, lambda _dialog: None)
+    assert scan.current.alt_purpose == "" and not scan.unsaved
+    assert scan.said[-1] == "Alternative text unchanged."
+
+
+def test_a_sensitive_card_stays_unsendable_whatever_the_purpose(scan, monkeypatch):
+    import wx
+
+    scan.current.pair_id = "card-1"
+
+    def flip(dialog):
+        for purpose in ("Decorative", "Complex"):
+            dialog.purpose.SetStringSelection(purpose)
+            dialog._on_purpose(wx.CommandEvent())
+        assert not dialog.suggest.IsEnabled()
+
+    _boxes, seen = run_dialog(monkeypatch, scan, flip, service=SERVICE)
+    assert seen["suggest_enabled"] is False
+
+
+def test_the_purpose_survives_a_session_and_old_sessions_read_as_informative(tmp_path):
+    page = synthetic_page(tmp_path)
+    keep_drafts(page, {"Short": "", "Purpose": "Decorative"}, "v1")
+    target = tmp_path / "document.qscan"
+    write_session(target, [page], 0)
+    restore = tmp_path / "restore"
+    restore.mkdir()
+    pages, _ = read_session(target, restore)
+    assert pages[0].alt_purpose == "Decorative"
+    assert page_drafts(pages[0])["Purpose"] == "Decorative"
+    assert page_drafts(ScanPage(page.image))["Purpose"] == "Informative"
+
+
+def test_a_decorative_page_is_never_described():
+    from quill.apps.scan_describe import pick_description
+
+    drafts = {"Short": "Words", "Purpose": "Decorative"}
+    assert pick_description(drafts, "Photo") == ""
+    assert pick_description({"Purpose": "Informative"}, "Photo") == ""
