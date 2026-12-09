@@ -64,20 +64,27 @@ class ScanPictureMaker:
 
         return not should_enable_safe_mode(sys.argv[1:], os.environ) and load_ai_enabled()
 
-    def picture_connection(self):
-        """The company that makes pictures, or None after saying why none can."""
+    def picture_connection(self, *, quiet=False):
+        """The company that makes pictures, or None after saying why none can.
+
+        *quiet* says nothing: opening the window needs no picture-making key,
+        because a picture brought in is described, tagged, saved and made into
+        a video without one. Make and Revise ask again, and say why.
+        """
         from quill.apps.scan_revise import own_key_route
         from quill.core.ai.picture_maker import picture_connection
 
         if not self._picture_ai_on():
-            self.say(OFF)
+            if not quiet:
+                self.say(OFF)
             return None
         active, provider = own_key_route()
         connection = picture_connection(
             own_key_provider=provider if active else "", follows_choice=True
         )
         if isinstance(connection, str):
-            self.say(connection)
+            if not quiet:
+                self.say(connection)
             return None
         return connection
 
@@ -88,11 +95,7 @@ class ScanPictureMaker:
         if not self._picture_ai_on():
             self.say(OFF)
             return
-        connection = None
-        if start is None:
-            connection = self.picture_connection()
-            if connection is None:
-                return
+        connection = self.picture_connection(quiet=True)
         approved_checker = []
         page = PageExtras(
             transparent=bool(connection and connection.can_make_transparent),

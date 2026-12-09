@@ -300,3 +300,36 @@ def test_a_first_sentence_is_not_cut_short_by_a_title():
     )
     assert pm.first_sentence("Dr. Who waves! Then more.") == "Dr. Who waves!"
     assert pm.first_sentence("No full stop") == "No full stop"
+
+
+def test_scan_opens_the_window_without_a_picture_making_key(tmp_path, monkeypatch):
+    """Bringing a picture in needs no OpenAI or Gemini key; only Make and Revise do."""
+    import quill.apps.scan_picture_maker as spm
+    from quill.core.ai import picture_maker as core
+
+    host = ScanHost(tmp_path).host
+    host.page_list = SimpleNamespace(SetFocus=lambda: None)
+    opened = []
+    monkeypatch.setattr(spm.ScanPictureMaker, "_picture_ai_on", lambda self: True)
+    monkeypatch.setattr("quill.apps.scan_revise.own_key_route", lambda: (True, "claude"))
+    monkeypatch.setattr(core, "picture_connection", lambda **k: core.NEEDS_OWN_PICTURE_KEY)
+    monkeypatch.setattr(
+        "quill.ui.studio_picture_maker.open_picture_maker", lambda *a, **k: opened.append(k)
+    )
+    host.open_picture_maker()
+    assert len(opened) == 1 and host.said == []  # opened, and nothing said yet
+    failed: list[str] = []
+    host._make(["A card"], "square", lambda *a: pytest.fail("made"), failed.append)
+    assert host.said == [core.NEEDS_OWN_PICTURE_KEY] and failed == ["Nothing was sent."]
+
+
+def test_safe_mode_or_ai_off_still_opens_nothing(tmp_path, monkeypatch):
+    import quill.apps.scan_picture_maker as spm
+
+    host = ScanHost(tmp_path).host
+    monkeypatch.setattr(spm.ScanPictureMaker, "_picture_ai_on", lambda self: False)
+    monkeypatch.setattr(
+        "quill.ui.studio_picture_maker.open_picture_maker", lambda *a, **k: pytest.fail("opened")
+    )
+    host.open_picture_maker()
+    assert host.said == [spm.OFF]

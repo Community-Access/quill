@@ -357,7 +357,7 @@ Nothing is sent until you approve it. Safe Mode and AI turned off refuse every p
 3. Choose **Make the picture** (Alt+M). A question names the company, the model and the address it is sent to, and says that a billing-enabled API key is needed. No is the default answer.
 4. After Yes, the picture arrives as **Version 1** in the **Versions** list (Alt+V), and is checked at once (see "Check with AI" below).
 
-Making a picture needs your own **OpenAI** or **Google Gemini** key, chosen in **AI > Choose Your AI** (Ctrl+4).
+Making a picture needs your own **OpenAI** or **Google Gemini** key, chosen in **AI > Choose Your AI** (Ctrl+4). The window opens without one: you can still open a picture of your own, check it, get its tag and alternative text, save it with its description and make a video, with whichever AI you use.
 
 ### Start from a picture you already have
 
