@@ -134,7 +134,18 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     convert_menu.AppendSeparator()
     # The one online command (docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md):
     # nothing is sent before its confirmation, and Safe Mode declines both.
-    add(convert_menu, "Process with &Auphonic...\tCtrl+Shift+A", host.process_with_auphonic)
+    from quill.apps.converter_auphonic import WORK_IN_PROGRESS
+
+    # Marked a work in progress until its live run passes (#2248). Two literal
+    # rows, so the family chord snapshot can read the label.
+    if WORK_IN_PROGRESS:
+        add(
+            convert_menu,
+            "Process with &Auphonic (Work in Progress)...\tCtrl+Shift+A",
+            host.process_with_auphonic,
+        )
+    else:
+        add(convert_menu, "Process with &Auphonic...\tCtrl+Shift+A", host.process_with_auphonic)
     add(convert_menu, "Auphonic Wor&k Waiting...\tCtrl+Alt+A", host.show_auphonic_work)
     # Post-MVP (PRD section 14): both read locally on opening; their buttons ask.
     add(convert_menu, "Auphonic Production &History...\tCtrl+Alt+H", host.show_auphonic_history)

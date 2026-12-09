@@ -215,6 +215,27 @@ def test_cancelling_the_confirmation_sends_nothing(env, monkeypatch) -> None:
     assert env["host"].said[-1] == "Nothing was sent to Auphonic."
 
 
+def test_the_question_says_auphonic_is_a_work_in_progress_first(env, monkeypatch) -> None:
+    from quill.apps import converter_auphonic
+
+    assert converter_auphonic.WORK_IN_PROGRESS  # until the live run passes (#2248)
+    shown = _answer(monkeypatch, (AuphonicChoices(), "new-token", True, ""), confirmed=False)
+    env["host"].process_with_auphonic()
+    assert shown[0].startswith(converter_auphonic.WORK_IN_PROGRESS_NOTE + "\n\n")
+    assert "These files will be uploaded to Auphonic" in shown[0]
+
+
+def test_the_menu_row_says_work_in_progress(env, monkeypatch) -> None:
+    from quill.apps import converter_auphonic, converter_menu
+
+    source = Path(converter_menu.__file__).read_text(encoding="utf-8")
+    assert "Process with &Auphonic (Work in Progress)...\\tCtrl+Shift+A" in source
+    monkeypatch.setattr(converter_auphonic, "WORK_IN_PROGRESS", False)
+    shown = _answer(monkeypatch, (AuphonicChoices(), "new-token", True, ""), confirmed=False)
+    env["host"].process_with_auphonic()
+    assert shown[0].startswith("These files will be uploaded to Auphonic")
+
+
 def test_confirming_sends_one_after_another_and_reports(env, monkeypatch) -> None:
     host = env["host"]
     choices = AuphonicChoices(processing=QUICK_CLEANUP, preset_uuid="P", preset_label="Speech")

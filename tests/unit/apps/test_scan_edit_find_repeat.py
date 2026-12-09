@@ -246,6 +246,11 @@ def window(frame, wx_session_app):
             self.tray = SimpleNamespace(view_commands=lambda: [])
             self.build_menu_bar()
 
+        def clipboard_has_picture(self):
+            # Never the real clipboard: a file copied in File Explorer (or left
+            # there by another test) would keep Paste available outside a text box.
+            return False
+
     made = Bare()
     yield made
     made.Destroy()

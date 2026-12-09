@@ -44,6 +44,17 @@ from quill.core.publish.auphonic_plan import (
 from quill.core.publish.auphonic_run import said
 
 _TITLE = "Process with Auphonic"
+
+#: Auphonic in Quill Converter is a work in progress for 1.0.0: it has not had
+#: its full live run against a real Auphonic account (release step 2, #2248).
+#: While this is True the menu row says so, and so does the question before
+#: anything is uploaded. Set it to False once that run has passed.
+WORK_IN_PROGRESS = True
+WORK_IN_PROGRESS_NOTE = (
+    "Processing with Auphonic is a work in progress in this version of Quill "
+    "Converter: it has not yet had its full test with a real Auphonic account. "
+    "Check the results before you rely on them."
+)
 _log = logging.getLogger(__name__)
 #: How each outcome is said when a batch reports file by file.
 _STATE_WORDS = {"waiting": "still at Auphonic"}
@@ -115,6 +126,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
         dest = self._destination()
         text = confirmation_text(choices, eligible, skipped, dest, account=account)
+        if WORK_IN_PROGRESS:
+            text = f"{WORK_IN_PROGRESS_NOTE}\n\n{text}"
         if not confirm(self, text):
             self._announce("Nothing was sent to Auphonic.")
             return

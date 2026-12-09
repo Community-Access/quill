@@ -316,9 +316,13 @@ Convert. The jobs are in **Conversions on This Computer** (Alt+Shift+F7),
 not the audio queue, and Scribe's MP3 or a DAISY book's audio can join the
 queue as a second step you choose.
 
-### Auphonic, only when you ask
+### Auphonic, only when you ask (a work in progress)
 
-If you have an Auphonic account, **Convert > Process with Auphonic...**
+Auphonic is a work in progress in this version: it has not yet had its full
+test with a real Auphonic account, so the menu and the confirmation both say
+so. Check the results before you rely on them.
+
+If you have an Auphonic account, **Convert > Process with Auphonic (Work in Progress)...**
 (Ctrl+Shift+A) sends the queue's sound files to it for post-production, as
 separate productions or as one multitrack production, and saves the results
 under your output folder. One confirmation lists every file that will and will

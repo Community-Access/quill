@@ -586,6 +586,7 @@
   ["Quill Converter", "apps/converter_menu.py Preferences...", "Ctrl+,"],
   ["Quill Converter", "apps/converter_menu.py Preview Original", "Ctrl+Shift+P"],
   ["Quill Converter", "apps/converter_menu.py Preview with Your Settings", "Ctrl+P"],
+  ["Quill Converter", "apps/converter_menu.py Process with Auphonic (Work in Progress)...", "Ctrl+Shift+A"],
   ["Quill Converter", "apps/converter_menu.py Process with Auphonic...", "Ctrl+Shift+A"],
   ["Quill Converter", "apps/converter_menu.py Product Requirements", "Alt+Shift+F1"],
   ["Quill Converter", "apps/converter_menu.py Release Notes", "Shift+F1"],

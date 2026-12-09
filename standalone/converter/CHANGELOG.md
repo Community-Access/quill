@@ -63,7 +63,7 @@ published, and everything in it is part of 1.0.0.
   fetching only what is new the next time.
 - **Documents with Scribe for Documents** (Alt+Shift+F6), with the jobs in
   Conversions on This Computer (Alt+Shift+F7).
-- **Auphonic**, optional and only when you ask: Process with Auphonic
+- **Auphonic**, a work in progress in this version, optional and only when you ask: Process with Auphonic
   (Ctrl+Shift+A), Auphonic Work Waiting (Ctrl+Alt+A), Production History
   (Ctrl+Alt+H) and Auphonic Account (Ctrl+Alt+Shift+A), with tags, cover art,
   chapter marks, custom processing, a second format, captions, transcripts,

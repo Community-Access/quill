@@ -1089,6 +1089,12 @@ it and save the results back here, so you never need Auphonic's website. It
 is entirely optional, and no recording leaves your computer until you have
 read a confirmation and chosen to send.
 
+**Auphonic is a work in progress in this version.** It has not yet had its
+full test with a real Auphonic account, so the menu row reads **Process with
+Auphonic (Work in Progress)...** and the confirmation says so first, before
+anything is sent. Check the results before you rely on them. Everything else in
+Quill Converter works without it.
+
 ### Before you start
 
 You need your own Auphonic account and its **API token**, which is on the
@@ -1102,7 +1108,7 @@ QUILL uses -- enter it in either place and both find it.
 
 ### Process with Auphonic
 
-Queue the sound files, then choose **Convert > Process with Auphonic...**
+Queue the sound files, then choose **Convert > Process with Auphonic (Work in Progress)...**
 (Ctrl+Shift+A). Quill Converter first checks the queue on this computer: a
 video file, a sound file holding a video picture, a folder, an empty file, or
 any format other than MP3, WAV, FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left
@@ -1152,7 +1158,7 @@ stays open.
 ### The confirmation
 
 The **Send to Auphonic?** window shows, in one read-only text you can arrow
-through: that the files go to Auphonic using your account and credits; every
+through: first, that Auphonic is a work in progress in this version; then that the files go to Auphonic using your account and credits; every
 file that will be sent and every one that will not, with the reason; whether
 these are separate productions or one multitrack production, with its title
 and track order; the preset; the processing, the noise choice and the format,

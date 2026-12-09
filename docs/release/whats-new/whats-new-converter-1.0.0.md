@@ -36,7 +36,7 @@ Quill Converter changes a sound or video file's format on your own computer, wit
 
 - **Reasons, not error codes.** The Conversion Report (Ctrl+R) says why a file failed in words you can act on.
 - **File Properties (Alt+Enter)** says what is inside a file, and the drive it is on.
-- **Process with Auphonic (Ctrl+Shift+A)** if you have an account. Nothing is sent until you confirm.
+- **Process with Auphonic (Ctrl+Shift+A)** if you have an account, a work in progress in this version: it has not yet had its full test with a real Auphonic account. Nothing is sent until you confirm.
 - **Compare Converted Picture (Ctrl+Alt+P)** encodes two seconds of a video and shows the source and converted frames side by side, in the same picture panel as QUILL Scan. A safe copy of a frame can be redacted, given reviewed alternative text, and saved as a PNG. Its text review starts with the picture's purpose: Informative, Decorative, Functional, Image of text or Complex. A Decorative picture gets empty alternative text on purpose, and nothing about it is sent to AI or embedded.
 - **A key that cannot be saved says so.** Saving an AI key says "Your key was not saved" and why, and never costs the other keys you saved.
 - Its windows stay sharp at 150 and 200 percent display scaling.

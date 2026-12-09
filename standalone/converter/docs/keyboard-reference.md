@@ -81,7 +81,7 @@ reached by its underlined letter or by **Find a Setting or Command**
 | Custom Effects... | Ctrl+E |
 | Join into One File... | Ctrl+J |
 | Split by Chapters | Ctrl+Shift+S |
-| Process with Auphonic... | Ctrl+Shift+A |
+| Process with Auphonic (Work in Progress)... | Ctrl+Shift+A |
 | Auphonic Work Waiting... | Ctrl+Alt+A |
 | Auphonic Production History... | Ctrl+Alt+H |
 | Auphonic Account... | Ctrl+Alt+Shift+A |

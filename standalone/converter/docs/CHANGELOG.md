@@ -49,7 +49,7 @@ everything it had is part of 1.0.0, along with everything below.
   Chapters, cutting wherever the Chapter marks choice says.
 - **Check a video's picture first.** Compare one converted frame with its
   source, and save a safe, described copy of it.
-- **Optional online help, each only when you ask:** Auphonic post-production,
+- **Optional online help, each only when you ask:** Auphonic post-production (a work in progress),
   Scribe for Documents, an AI of your choosing, and uploads to your own
   WordPress site.
 - **Right-click to convert** from File Explorer, many files at once.
@@ -375,6 +375,10 @@ shows its key. The Quill Converter Keyboard Reference
 
 ### Auphonic, when you want it online
 
+- **A work in progress in this version.** Auphonic has not yet had its full
+  test with a real Auphonic account, so the menu row reads Process with
+  Auphonic (Work in Progress) and the confirmation says so before anything is
+  sent.
 - **Process with Auphonic** (Convert menu, Ctrl+Shift+A). If you have an
   Auphonic account, it sends the queue's sound files for post-production and
   saves the results back under your output folder, without Auphonic's
