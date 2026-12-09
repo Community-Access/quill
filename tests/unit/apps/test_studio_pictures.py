@@ -397,3 +397,60 @@ def test_save_described_copies_on_a_folder_never_described(studio, monkeypatch, 
     )
     studio.cmd_studio_save_described_copies()
     assert studio.said[-1].startswith(f"No descriptions were found for {tmp_path.name}.")
+
+
+def _own_key_settings(provider: str, model: str):
+    from quill.core.ai.vision_prompts import PROMPT_ACCESSIBILITY
+    from quill.ui.audio_studio.studio_picture_run import RunSettings
+
+    return RunSettings(
+        connection="own_key",
+        model=model,
+        provider=provider,
+        style="accessibility",
+        style_title="Accessibility",
+        prompt=PROMPT_ACCESSIBILITY,
+        details=False,
+        location=False,
+    )
+
+
+def _confirm_on_own_key(studio, monkeypatch, tmp_path, provider: str, model: str) -> list:
+    from quill.core.ai.picture_batch import plan_batch
+
+    folder = tmp_path / "pics"
+    for n in range(2):
+        _jpeg(folder / f"p{n}.jpg")
+    plan = plan_batch(folder, tmp_path / "results", ceiling=25)
+    started: list = []
+    monkeypatch.setattr(type(studio), "_studio_start_run", lambda self, p, s: started.append(p))
+    route = SimpleNamespace(host="OpenAI with your own key")
+    studio._studio_confirm_run(plan, route, _own_key_settings(provider, model), again=False)
+    return started
+
+
+def test_on_the_persons_own_key_the_question_says_what_it_may_cost(
+    studio, monkeypatch, tmp_path
+) -> None:
+    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-4.1-mini")
+    question = studio.boxes[-1]
+    assert question.startswith("2 pictures will go to OpenAI with your own key, one at a time.")
+    assert "Estimated cost: " in question and "on your OpenAI account with gpt-4.1-mini" in question
+    assert question.endswith("It is an estimate, not a bill. Send them?")
+    assert len(started) == 1
+
+
+def test_an_unknown_model_says_no_price_known_and_still_runs(studio, monkeypatch, tmp_path) -> None:
+    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-6-luna")
+    assert "Cost: no price known for gpt-6-luna." in studio.boxes[-1]
+    assert len(started) == 1
+
+
+def test_a_broken_cost_line_never_blocks_the_run(studio, monkeypatch, tmp_path) -> None:
+    def boom(*_a, **_k):
+        raise RuntimeError("no table")
+
+    monkeypatch.setattr("quill.core.ai.picture_cost.cost_line", boom)
+    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-4o")
+    assert studio.boxes[-1].endswith("one at a time. Send them?")
+    assert len(started) == 1

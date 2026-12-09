@@ -8,8 +8,9 @@ capability gate, the 10B.4 consent and the task manager.
 one at a time, in the prompt style you choose, with the photo's date, camera
 and lens read on this computer and sent as context if you leave that checked
 (its GPS location only if you check that too). Before anything is sent, one
-question names the picture count and who receives them, and a ceiling per run
-keeps it modest. Results are kept one file per picture under Studio's data, so
+question names the picture count and who receives them -- on your own key, with
+what it is likely to cost (:mod:`quill.core.ai.picture_cost`) -- and a ceiling
+per run keeps it modest. Results are kept one file per picture under Studio's data, so
 running the same folder again carries on where it stopped, and the
 descriptions open in QUILL as one document. **Stop Describing the Folder**
 (Alt+Shift+F5) stops after the picture in hand.
@@ -169,11 +170,23 @@ class StudioPicturesMixin:
             route.host,
             with_what=details_phrase(details=settings.details, location=settings.location),
         )
+        question = self._studio_with_cost(question, settings, len(plan.to_send))
         title = _AGAIN_TITLE if again else _FOLDER_TITLE
         answer = self._show_message_box(question, title, _question_style())  # type: ignore[attr-defined]
         if answer not in _yes():
             return
         self._studio_start_run(plan, settings)
+
+    @staticmethod
+    def _studio_with_cost(question: str, settings: Any, pictures: int) -> str:
+        """The question with its cost line, on My own key only (#2283); never blocks."""
+        try:
+            from quill.core.ai.picture_cost import cost_line, with_cost_line
+
+            line = cost_line(settings.connection, settings.provider, settings.model, pictures)
+            return with_cost_line(question, line)
+        except Exception:  # noqa: BLE001 - a cost line is never worth stopping a run
+            return question
 
     def _studio_start_run(self, plan: Any, settings: Any) -> None:
         from quill.ui.audio_studio.studio_picture_run import PictureRun
