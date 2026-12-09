@@ -186,8 +186,9 @@ is coming.
 When there is nothing to read, it says so plainly:
 
 - Nothing copied: "The clipboard is empty".
-- A picture, or anything else that is not text: "The clipboard holds something
-  that is not text, such as a picture".
+- A picture: "The clipboard holds a picture, not text. To hear what it shows,
+  choose Describe the Clipboard Picture in the AI menu". That command is in
+  **Tools > AI > Describe**.
 - Files you copied in File Explorer: how many, and their names, such as "2
   files on the clipboard: report.docx, notes.txt". After ten names you hear
   how many more there are. Press twice to hear each file's full path, and

@@ -7,6 +7,19 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Describe the screen, a window, the focused item or the clipboard picture (2026-12-09)
+
+**Tools > AI > Describe** has your AI describe the whole screen, the window in
+front, the item that has focus, or the picture on the clipboard: a one-sentence
+summary spoken at once and the whole description in a window to read. Text on
+the picture is read on this computer first, so a screen full of text is shown as
+that text and the AI is asked only about the rest. It uses your own AI with the
+usual picture question (No by default), and the captured picture is deleted once
+the answer is back unless you press **Save the Picture**. **Say Clipboard** now says
+when the clipboard holds a picture and points you here. QUILL has the same four
+commands, and there they can also be keys that work from any program. The idea
+comes from Kelly Ford's QuickDescribe.
+
 ### "No" to Save changes means no, even with Alt+F4 (2026-12-07)
 
 Closing QUILL Lite with Alt+F4 and answering **No** to "Save changes?" kept a

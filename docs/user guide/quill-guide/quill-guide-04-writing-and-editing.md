@@ -307,8 +307,9 @@ straight away, so you never wait to find out whether a second press is coming.
 It tells you plainly when there is nothing to read:
 
 - With nothing on the clipboard, you hear "The clipboard is empty".
-- With a picture, or anything else that is not text, you hear "The clipboard
-  holds something that is not text, such as a picture".
+- With a picture, you hear "The clipboard holds a picture, not text. To hear
+  what it shows, choose Describe the Clipboard Picture in the AI menu". That
+  command is in **AI > Describe** (see the AI chapter).
 - With files you copied in File Explorer, you hear how many and their names:
   "2 files on the clipboard: report.docx, notes.txt". After ten names it says
   how many more there are. Press twice to hear each file's full path, folder

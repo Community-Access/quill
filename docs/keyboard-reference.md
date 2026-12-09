@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 616.
+Editor commands with default bindings: 620.
 
 ## The QUILL editor
 
@@ -319,6 +319,10 @@ Editor commands with default bindings: 616.
 | (unbound by default) | AI Thesaurus... | `tools.ai_thesaurus` |
 | (unbound by default) | Translate Selection... | `tools.ai_translate_selection` |
 | (unbound by default) | Open CSV in Table Studio (Experimental) | `tools.csv_studio` |
+| (unbound by default) | Describe the Clipboard Picture | `tools.describe_clipboard_picture` |
+| (unbound by default) | Describe the Focused Item | `tools.describe_focus` |
+| (unbound by default) | Describe the Screen | `tools.describe_screen` |
+| (unbound by default) | Describe the Active Window | `tools.describe_window` |
 | (unbound by default) | Propose Alt Text... | `tools.hosted_ai_alt_text` |
 | (unbound by default) | Language Servers... | `tools.language_servers` |
 | (unbound by default) | Table Studio (Experimental) | `tools.table_studio` |

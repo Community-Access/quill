@@ -1056,9 +1056,10 @@ Ollama on this computer. On any other AI the menu says **Ask About an Image
 (needs a connection that sees)...**, and pressing it sends nothing and offers
 to switch to one that can, with **Yes** as the default.
 
-This and nothing else in QUILL Lite looks at a picture, and only at a file you
-choose. QUILL Lite has no AI that looks at your screen, and none that makes
-pictures or charts: every answer is text.
+This and the four Describe commands are the only things in QUILL Lite that look
+at a picture, and each one looks only when you ask. QUILL Lite has no AI that
+watches your screen, and none that makes pictures or charts: every answer is
+text.
 
 1. Press **Ctrl+F5**. The Ask About an Image window opens, with focus in
    **Image file**.
@@ -1081,6 +1082,38 @@ pictures or charts: every answer is text.
 
 Only the picture and your question are sent. Nothing from your document goes
 with them.
+
+### Describe the Screen, a Window, the Focused Item or the Clipboard Picture
+
+**Tools > AI > Describe** asks your AI what is on the screen, the same four
+commands as QUILL:
+
+- **Describe the Screen**: everything on every display.
+- **Describe the Active Window**: the window in front.
+- **Describe the Focused Item**: the control that has focus, found through UI
+  Automation, with its name and type sent along to help. A password field is
+  never captured.
+- **Describe the Clipboard Picture**: a picture you copied, or a copied picture
+  file. **Say Clipboard** tells you when the clipboard holds a picture and
+  points you here.
+
+You hear a one-sentence summary, and the whole description opens in a window to
+read, with **Copy**, **Insert Below** and **Save the Picture...**. Text on the
+picture is read on this computer first; when the picture is mostly text, that
+text comes first and the AI is told not to repeat or guess at it, only to
+describe what the text does not say. The AI's part is labelled as written by AI.
+The same picture question as Ask About an Image is asked the first time, with
+**No** the default, and nothing is sent on an AI that cannot see.
+
+None of the four has a key in QUILL Lite: every likely key is already taken. In
+QUILL each one can be a key that works from any program (Tools > Global Hotkeys),
+and Describe the Active Window has one out of the box. QUILL Lite has no
+system-wide keys, because two apps claiming one key means one of them silently
+loses it.
+
+The captured picture is never kept: it is deleted when the answer comes back,
+and **Save the Picture...** is the only way to keep it. Safe Mode turns all four
+off.
 
 ### Tidy Dictated Text
 

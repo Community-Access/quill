@@ -1551,10 +1551,62 @@ picture-reading model in Ollama on this computer. On any other AI the menu says
 nothing and offers to switch to one that can. Only the picture and your
 question are sent.
 
-Pictures and the editor: this, and **Suggest alt text with AI** in **Insert >
-Image...**, are the only AI features in QUILL that look at a picture, and both
-work only on pictures you choose. QUILL has no AI that looks at your screen or
-makes pictures or charts; every answer is text.
+Pictures and the editor: this, **Suggest alt text with AI** in **Insert >
+Image...**, and the four Describe commands below are the only AI features in
+QUILL that look at a picture, and each one looks only when you ask. QUILL has no
+AI that watches your screen or makes pictures or charts; every answer is text.
+
+### Describe the Screen, a Window, the Focused Item or the Clipboard Picture
+
+"What does this window show?" is one keystroke from anywhere in Windows. Press
+`Ctrl+Alt+Shift+F11` in any program, and QUILL captures the window in front of
+you and has your AI describe it: you hear a one-sentence summary, and the whole
+description opens in a window to read. The key works inside QUILL too. It needs
+QUILL to be running, in the tray or open, and an AI that can see pictures, the
+same ones Ask About an Image needs.
+
+**AI > Describe** has all four:
+
+- **Describe the Screen**: everything on every display.
+- **Describe the Active Window** (`Ctrl+Alt+Shift+F11`, a system-wide key).
+- **Describe the Focused Item**: just the control that has focus, found
+  through UI Automation, with its name and type sent along to help the AI. A
+  password field is never captured.
+- **Describe the Clipboard Picture**: a picture you copied, or a copied
+  picture file. **Say Clipboard** tells you when the clipboard holds a picture
+  and points you here.
+
+Only Describe the Active Window has a key out of the box. Every
+`Ctrl+Alt+Shift` letter is already a key somewhere in QUILL, QUILL Lite or
+another QuillVille app, and a system-wide key would take it away from them
+while QUILL runs. To give the others a key, or to change or clear this one,
+open **Tools > Global Hotkeys...**, choose the row and press **Assign...**. A key
+must include `Ctrl` or `Alt`: `Shift` and a letter would stop that capital
+letter typing anywhere, so it is refused. A `Ctrl+Alt` key with a letter or
+digit is kept, but you are warned that on a keyboard with an AltGr key it may be
+how a character is typed.
+
+What happens, in order:
+
+1. The picture is captured at once, before anything else can come to the front.
+2. Text on it is read on this computer with Windows' own text recognition. When
+   the picture is mostly text, such as a dialog full of paragraphs or a web
+   page, the window shows that text first and the AI is told not to repeat or
+   guess at it; it describes only the layout, controls, pictures and anything
+   highlighted or in an error state. A describer asked to read a screen of text
+   tends to invent text, and this stops it.
+3. The first picture on each AI connection asks the same question every
+   picture feature in QUILL asks, with **No** the default. On an AI that cannot
+   see pictures, nothing is sent and you are offered one that can.
+4. You hear the summary ("Mostly text, 212 words." first, when it is), and the
+   result opens with focus on it. The AI's part is labelled as written by AI.
+   **Copy** puts all of it on the clipboard and **Insert Below** into your
+   document.
+
+The captured picture is never kept. It exists only while the request runs and
+is deleted when the answer comes back, or when you say No. **Save the Picture...**
+in the result window is the only way to keep it. A copied picture file is yours
+and is never touched. Safe Mode turns all four off.
 
 ### Tidy Dictated Text (Ctrl+F3)
 

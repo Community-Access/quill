@@ -2025,11 +2025,71 @@ picture-reading model in Ollama on this computer. On any other AI the
 menu says <strong>Ask About an Image (needs a connection that
 sees)…</strong>, and pressing it sends nothing and offers to switch to
 one that can. Only the picture and your question are sent.</p>
-<p>Pictures and the editor: this, and <strong>Suggest alt text with
-AI</strong> in <strong>Insert &gt; Image…</strong>, are the only AI
-features in QUILL that look at a picture, and both work only on pictures
-you choose. QUILL has no AI that looks at your screen or makes pictures
-or charts; every answer is text.</p>
+<p>Pictures and the editor: this, <strong>Suggest alt text with
+AI</strong> in <strong>Insert &gt; Image…</strong>, and the four
+Describe commands below are the only AI features in QUILL that look at a
+picture, and each one looks only when you ask. QUILL has no AI that
+watches your screen or makes pictures or charts; every answer is
+text.</p>
+<h3
+id="describe-the-screen-a-window-the-focused-item-or-the-clipboard-picture">Describe
+the Screen, a Window, the Focused Item or the Clipboard Picture</h3>
+<p>“What does this window show?” is one keystroke from anywhere in
+Windows. Press <code>Ctrl+Alt+Shift+F11</code> in any program, and QUILL
+captures the window in front of you and has your AI describe it: you
+hear a one-sentence summary, and the whole description opens in a window
+to read. The key works inside QUILL too. It needs QUILL to be running,
+in the tray or open, and an AI that can see pictures, the same ones Ask
+About an Image needs.</p>
+<p><strong>AI &gt; Describe</strong> has all four:</p>
+<ul>
+<li><strong>Describe the Screen</strong>: everything on every
+display.</li>
+<li><strong>Describe the Active Window</strong>
+(<code>Ctrl+Alt+Shift+F11</code>, a system-wide key).</li>
+<li><strong>Describe the Focused Item</strong>: just the control that
+has focus, found through UI Automation, with its name and type sent
+along to help the AI. A password field is never captured.</li>
+<li><strong>Describe the Clipboard Picture</strong>: a picture you
+copied, or a copied picture file. <strong>Say Clipboard</strong> tells
+you when the clipboard holds a picture and points you here.</li>
+</ul>
+<p>Only Describe the Active Window has a key out of the box. Every
+<code>Ctrl+Alt+Shift</code> letter is already a key somewhere in QUILL,
+QUILL Lite or another QuillVille app, and a system-wide key would take
+it away from them while QUILL runs. To give the others a key, or to
+change or clear this one, open <strong>Tools &gt; Global
+Hotkeys…</strong>, choose the row and press <strong>Assign…</strong>. A
+key must include <code>Ctrl</code> or <code>Alt</code>:
+<code>Shift</code> and a letter would stop that capital letter typing
+anywhere, so it is refused. A <code>Ctrl+Alt</code> key with a letter or
+digit is kept, but you are warned that on a keyboard with an AltGr key
+it may be how a character is typed.</p>
+<p>What happens, in order:</p>
+<ol type="1">
+<li>The picture is captured at once, before anything else can come to
+the front.</li>
+<li>Text on it is read on this computer with Windows’ own text
+recognition. When the picture is mostly text, such as a dialog full of
+paragraphs or a web page, the window shows that text first and the AI is
+told not to repeat or guess at it; it describes only the layout,
+controls, pictures and anything highlighted or in an error state. A
+describer asked to read a screen of text tends to invent text, and this
+stops it.</li>
+<li>The first picture on each AI connection asks the same question every
+picture feature in QUILL asks, with <strong>No</strong> the default. On
+an AI that cannot see pictures, nothing is sent and you are offered one
+that can.</li>
+<li>You hear the summary (“Mostly text, 212 words.” first, when it is),
+and the result opens with focus on it. The AI’s part is labelled as
+written by AI. <strong>Copy</strong> puts all of it on the clipboard and
+<strong>Insert Below</strong> into your document.</li>
+</ol>
+<p>The captured picture is never kept. It exists only while the request
+runs and is deleted when the answer comes back, or when you say No.
+<strong>Save the Picture…</strong> in the result window is the only way
+to keep it. A copied picture file is yours and is never touched. Safe
+Mode turns all four off.</p>
 <h3 id="tidy-dictated-text-ctrlf3">Tidy Dictated Text (Ctrl+F3)</h3>
 <p>This is the AI for dictation. The selection, or else the paragraph at
 the cursor, goes to the model with an instruction to correct what speech
