@@ -179,7 +179,7 @@ def append_palette_row(host: Any, menu: Any) -> Any:
     import wx
 
     item_id = wx.NewIdRef()
-    menu.Prepend(item_id, f"Find a &Setting or Command...\t{PALETTE_KEY}")
+    menu.Prepend(item_id, f"Find a Setting or Co&mmand...\t{PALETTE_KEY}")
     host.frame.Bind(wx.EVT_MENU, lambda _e: open_menu_palette(host), id=item_id)
     keep = getattr(host, "_keep_menu_ids", None)
     if callable(keep):

@@ -1107,3 +1107,24 @@ def test_decorative_safe_copy_embeds_nothing_and_keeps_the_words(converter, tmp_
     assert reviewed["Short"] == "A red square"  # kept, never erased by the empty boxes
     with Image.open(target) as result:
         assert b"A red square" not in result.info.get("xmp", b"")
+
+
+def test_no_two_rows_in_one_menu_share_an_access_letter(converter) -> None:
+    """Alt, then the menu's letter, then the row's letter chooses the row --
+    unless two rows share the letter, when the press only moves between them.
+    Help once had Find a &Setting or Command and Get Help from &Support."""
+    import collections
+
+    bar = converter.frame.GetMenuBar()
+    shared = []
+    for index in range(bar.GetMenuCount()):
+        rows = collections.defaultdict(list)
+        for item in bar.GetMenu(index).GetMenuItems():
+            label = item.GetItemLabel().split("\t")[0]
+            if item.IsSeparator() or "&" not in label.replace("&&", ""):
+                continue
+            letter = label.replace("&&", "")[label.replace("&&", "").index("&") + 1].lower()
+            rows[letter].append(label.replace("&", ""))
+        title = bar.GetMenuLabelText(index)
+        shared += [f"{title}: {k!r} on {v}" for k, v in rows.items() if len(v) > 1]
+    assert shared == [], "; ".join(shared)
