@@ -77,8 +77,9 @@ def _read_text(path: Any) -> str:
 
 def capture_and_read(mode: DescribeMode) -> tuple[Any, str, bytes]:
     """``(captured, text read here, png bytes)``. Runs on a worker; raises a sentence."""
-    from quill.platform.windows.describe_capture import capture, discard
+    from quill.platform.windows.describe_capture import capture, discard, sweep_stale
 
+    sweep_stale()  # any capture a request never got to delete (a route refused silently)
     captured = capture(mode)
     try:
         picture = captured.path.read_bytes()
@@ -150,6 +151,9 @@ class DescribeScreenMixin:
             self._describe_forget()
             self._announce("Nothing was sent.")
             return
+        # From here the request owns the file and deletes it when it ends; a new
+        # press must not pull it from under a request still reading it.
+        self.__dict__.pop("_describe_pending", None)
         self._announce(_WORKING[mode])
         question = describe_prompt(
             mode,

@@ -44,7 +44,7 @@ from quill.platform.windows.screen_capture import (
     capture_clipboard_image,
 )
 
-__all__ = ["Captured", "FocusedItem", "capture", "discard", "focused_item"]
+__all__ = ["Captured", "FocusedItem", "capture", "discard", "focused_item", "sweep_stale"]
 
 #: Smaller than this either way and there is nothing for a describer to see.
 _MIN_SIDE = 4
@@ -246,6 +246,37 @@ def _capture_clipboard() -> Captured:
     # The person copied a picture *file*: theirs, so it is never deleted.
     shutil.rmtree(folder, ignore_errors=True)
     return Captured("clipboard", path, path.name, temporary=False)
+
+
+#: A capture older than this is one no request is still reading.
+_STALE_SECONDS = 600
+
+
+def sweep_stale(*, root: Path | None = None, now: float | None = None) -> int:
+    """Delete capture folders left behind longer than ten minutes; how many. Never raises.
+
+    A request deletes its own capture however it ends -- except when the AI
+    service declines it before it starts without calling back, which leaves
+    nothing to say "done". This sweep, run before each new capture, is the
+    backstop, so no captured screen outlives the next press by long.
+    """
+    import time
+
+    base = root or Path(tempfile.gettempdir())
+    moment = time.time() if now is None else now
+    removed = 0
+    try:
+        folders = list(base.glob("quill-describe-*"))
+    except OSError:
+        return 0
+    for folder in folders:
+        try:
+            if folder.is_dir() and moment - folder.stat().st_mtime > _STALE_SECONDS:
+                shutil.rmtree(folder, ignore_errors=True)
+                removed += 1
+        except OSError:
+            continue
+    return removed
 
 
 def discard(captured: Captured | None) -> None:

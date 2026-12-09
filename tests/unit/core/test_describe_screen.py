@@ -196,3 +196,22 @@ def test_a_control_half_off_screen_is_cut_to_the_desktop() -> None:
     from quill.platform.windows.describe_capture import _clamped
 
     assert _clamped((-50, 10, 200, 3000), (0, 0, 1920, 1080)) == (0, 10, 200, 1080)
+
+
+def test_a_capture_no_request_deleted_is_swept_before_the_next(tmp_path: Path) -> None:
+    import os
+
+    from quill.platform.windows.describe_capture import sweep_stale
+
+    old = tmp_path / "quill-describe-old"
+    fresh = tmp_path / "quill-describe-new"
+    other = tmp_path / "somebody-else"
+    for folder in (old, fresh, other):
+        folder.mkdir()
+    os.utime(old, (1_000, 1_000))
+    os.utime(other, (1_000, 1_000))
+
+    assert sweep_stale(root=tmp_path, now=fresh.stat().st_mtime + 5) == 1
+    assert not old.exists()
+    assert fresh.exists()
+    assert other.exists()
