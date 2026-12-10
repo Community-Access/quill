@@ -257,6 +257,9 @@ ocr = [
     # The QR code in Scan's Receive from phone window, so a phone camera can open
     # the address instead of typing it. Pure Python, BSD-3-Clause, no service.
     "segno==1.6.6",
+    # Barcodes and QR codes on a scanned page (quill/io/scanning/barcodes.py).
+    # Apache-2.0, offline; the import is guarded, so a page reads without it.
+    "zxing-cpp==3.2.1",
     # The camera's guiding tone, streamed as it is made (quill/apps/scan_camera_tone.py):
     # Windows' clip player cannot glide one sound into the next. MIT, with PortAudio.
     "sounddevice==0.5.6",
@@ -756,6 +759,8 @@ exclude = ["quill/ui/"]
 [[tool.mypy.overrides]]
 module = [
     "defusedxml.*",
+    # Barcode reading: in the ocr extra, not dev, so CI's type-check lacks it.
+    "zxingcpp",
     "dns",
     "dns.*",
     "feedparser",
