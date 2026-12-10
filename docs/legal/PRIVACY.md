@@ -1,6 +1,6 @@
 # Privacy Statement
 
-This statement covers QUILL and every app in the QuillVille family: QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QUILL Capture, QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL, it means all of them unless it names one.
+This statement covers QUILL and every app in the QuillVille family: QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QUILL Scan, QUILL Capture, QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL, it means all of them unless it names one.
 
 ## Core privacy commitments
 
@@ -30,8 +30,8 @@ its own schedule.
 
 Quill Weather, Quill Inkwell, Quill Converter, Quill Media Player, QUILL
 Transcribe and QUILL Capture do not check for app updates automatically at launch. They check
-only when you choose **Help > Check for Updates**. QuillBeacon has no in-app
-update check.
+only when you choose **Help > Check for Updates**. QuillBeacon and QUILL Scan have
+no in-app update check.
 
 Everything else -- every directory search, every AI request, every file
 transfer, every podcast feed -- happens because you asked for it, or because
@@ -164,6 +164,47 @@ Quill Radio uses YouTube API Services. By using its YouTube features you agree t
 **Connect YouTube Account** (the official Google sign-in, when it is available). You sign in on Google's own page in your browser. QUILL asks Google for permission to read the channels and playlists you follow, and only if you then use a feature that needs it, to post comments, replies and live chat messages you write, to subscribe or unsubscribe, to rate videos, and to add videos to your playlists. QUILL does these things only when you press the button for them. The permission Google gives QUILL is kept in Windows' secure credential store, never in QUILL's own files and never on any server. QUILL has no servers that receive your data, and what it reads from YouTube stays on your computer. Disconnect YouTube Account forgets the sign-in on your computer and also removes QUILL's access at Google. You can also remove QUILL's access at any time from your Google account at <https://myaccount.google.com/permissions>.
 
 QUILL's use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+
+## QUILL Scan
+
+QUILL Scan reads pages on your computer. Scanning, the camera, page checks,
+barcodes and QR codes, and every included reading model work offline: none of
+them sends a page, a picture or its text anywhere. Scan has no update check.
+It reaches the internet only for the things below, and each one asks first or
+starts only when you choose it.
+
+- **Optional downloads, after a question.** Extra reading models (from the
+  address shown before you agree), the Tesseract installer (from UB Mannheim)
+  and the small face-finding model for Face in View (from `huggingface.co`) are
+  fetched only after you agree. The question names the source and the size.
+  Nothing about you or your pages is sent to fetch them.
+- **AI, only when you ask.** The AI menu is off until you choose an AI. Before
+  anything goes, Scan says what will be sent and to whom: the page's text for
+  Ask, the compared readings for Compare OCR Results with AI, or a picture of
+  the page for Ask About This Page, Suggest alt text, Picture Maker and Revise
+  this copy. Check AI Description sends one small sample picture of Scan's own.
+  The picture is a new file with no hidden details, never the original. For a
+  sensitive card side, such as the back of a driver's licence, no text and no
+  picture is sent. You can tell Scan to stop asking first. In Safe Mode, or
+  with AI turned off, nothing is sent.
+- **Scribe conversion and Perspective Connect** are online services you sign
+  in to yourself. Scribe conversion sends the file you chose to Pneuma
+  Solutions, after a question naming both. Perspective Connect, a beta feature
+  that is off unless you show beta features, only asks for your jobs until you
+  claim one; claiming downloads that job's own files, and sending the
+  result or failing the job sends what you chose to the person who sent it.
+  Your other pages and files are never sent.
+- **Receive from phone over Wi-Fi** is the one feature that listens for a
+  connection. It listens only while its window is open, only on your own
+  network (nothing on the internet can reach it), and only with a new six-digit
+  code. It stops after twenty wrong codes or ten idle minutes, and is off in
+  Safe Mode. It only receives the files you choose on the phone; it sends
+  nothing out. The page uses plain `http`, so avoid using it on public Wi-Fi.
+
+On your computer, Scan keeps a private recovery copy of unsaved work in
+`%LOCALAPPDATA%\QuillVille\Scan\recovery` (the portable copy keeps it in its
+own `data` folder) and removes it when you save, discard or close normally.
+Pictures it makes go to `Pictures\QUILL Scan Pictures`.
 
 ## QUILL Capture
 

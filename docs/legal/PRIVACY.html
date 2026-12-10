@@ -245,9 +245,9 @@
 <h1 id="privacy-statement">Privacy Statement</h1>
 <p>This statement covers QUILL and every app in the QuillVille family:
 QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill
-Inkwell, Quill Converter, QUILL Transcribe, QUILL Capture, QuillBeacon,
-Quill Media Player and QUILL Social. Where it says QUILL, it means all
-of them unless it names one.</p>
+Inkwell, Quill Converter, QUILL Transcribe, QUILL Scan, QUILL Capture,
+QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL,
+it means all of them unless it names one.</p>
 <h2 id="core-privacy-commitments">Core privacy commitments</h2>
 <ol type="1">
 <li>QUILL is local-first by design. Your documents stay on your
@@ -368,8 +368,8 @@ sends nothing about you unless you turned on the browser sign-in</td>
 <p>Quill Weather, Quill Inkwell, Quill Converter, Quill Media Player,
 QUILL Transcribe and QUILL Capture do not check for app updates
 automatically at launch. They check only when you choose <strong>Help
-&gt; Check for Updates</strong>. QuillBeacon has no in-app update
-check.</p>
+&gt; Check for Updates</strong>. QuillBeacon and QUILL Scan have no
+in-app update check.</p>
 <p>Everything else – every directory search, every AI request, every
 file transfer, every podcast feed – happens because you asked for it, or
 because you set a schedule yourself. Those schedules are all off until
@@ -553,6 +553,50 @@ href="https://myaccount.google.com/permissions">https://myaccount.google.com/per
 href="https://developers.google.com/terms/api-services-user-data-policy">Google
 API Services User Data Policy</a>, including the Limited Use
 requirements.</p>
+<h2 id="quill-scan">QUILL Scan</h2>
+<p>QUILL Scan reads pages on your computer. Scanning, the camera, page
+checks, barcodes and QR codes, and every included reading model work
+offline: none of them sends a page, a picture or its text anywhere. Scan
+has no update check. It reaches the internet only for the things below,
+and each one asks first or starts only when you choose it.</p>
+<ul>
+<li><strong>Optional downloads, after a question.</strong> Extra reading
+models (from the address shown before you agree), the Tesseract
+installer (from UB Mannheim) and the small face-finding model for Face
+in View (from <code>huggingface.co</code>) are fetched only after you
+agree. The question names the source and the size. Nothing about you or
+your pages is sent to fetch them.</li>
+<li><strong>AI, only when you ask.</strong> The AI menu is off until you
+choose an AI. Before anything goes, Scan says what will be sent and to
+whom: the page’s text for Ask, the compared readings for Compare OCR
+Results with AI, or a picture of the page for Ask About This Page,
+Suggest alt text, Picture Maker and Revise this copy. Check AI
+Description sends one small sample picture of Scan’s own. The picture is
+a new file with no hidden details, never the original. For a sensitive
+card side, such as the back of a driver’s licence, no text and no
+picture is sent. You can tell Scan to stop asking first. In Safe Mode,
+or with AI turned off, nothing is sent.</li>
+<li><strong>Scribe conversion and Perspective Connect</strong> are
+online services you sign in to yourself. Scribe conversion sends the
+file you chose to Pneuma Solutions, after a question naming both.
+Perspective Connect, a beta feature that is off unless you show beta
+features, only asks for your jobs until you claim one; claiming
+downloads that job’s own files, and sending the result or failing the
+job sends what you chose to the person who sent it. Your other pages and
+files are never sent.</li>
+<li><strong>Receive from phone over Wi-Fi</strong> is the one feature
+that listens for a connection. It listens only while its window is open,
+only on your own network (nothing on the internet can reach it), and
+only with a new six-digit code. It stops after twenty wrong codes or ten
+idle minutes, and is off in Safe Mode. It only receives the files you
+choose on the phone; it sends nothing out. The page uses plain
+<code>http</code>, so avoid using it on public Wi-Fi.</li>
+</ul>
+<p>On your computer, Scan keeps a private recovery copy of unsaved work
+in <code>%LOCALAPPDATA%\QuillVille\Scan\recovery</code> (the portable
+copy keeps it in its own <code>data</code> folder) and removes it when
+you save, discard or close normally. Pictures it makes go to
+<code>Pictures\QUILL Scan Pictures</code>.</p>
 <h2 id="quill-capture">QUILL Capture</h2>
 <p>QUILL Capture records your screen, a camera, your microphone and app
 sound, but only after you press Start, and only the sources you chose
