@@ -82,6 +82,8 @@ _ALIASES = {
     "pil": "pillow",
     # QUILL Scan's OCR stack: OpenCV imports as cv2; Shapely's DLLs sit beside it.
     "cv2": "opencv-python-headless",
+    # zxing-cpp, Scan's barcode reader, imports as zxingcpp.
+    "zxingcpp": "zxing-cpp",
     "shapely.libs": "shapely",
     # The Microsoft Copilot SDK imports as ``copilot`` (its package data folder).
     "copilot": "microsoft-copilot-sdk",

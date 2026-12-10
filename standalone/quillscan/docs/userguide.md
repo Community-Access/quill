@@ -318,6 +318,7 @@ Start with **Help > Check this PC**. It lists, in one readable window, every rea
 
 - **USB scanner missing.** Check the cable and power, then confirm the scanner works in Windows Scan. The manufacturer's WIA driver may be needed. Refresh the scanner list after driver setup.
 - **Network scanner missing.** Confirm the computer can reach the scanner on the LAN and that Windows lists its scanning function. Guest-network isolation, a firewall or a sleeping multifunction device can prevent discovery. Ask your administrator about local policy. QUILL Scan does not change system settings.
+- **A Freedom Scientific PEARL is not in the camera list.** Install Freedom Scientific's free Document Camera Driver (FSCamDSBridge), 64-bit, with the camera unplugged; see "A Freedom Scientific PEARL camera" under "Capture a page with a camera".
 - **Busy scanner.** Close other acquisition apps using the device and wait for the current job to settle. Visually or physically check the scanner if safe, then retry.
 - **Could not look for scanners.** The search itself failed, and the reason is written to `quill.log` in the `QUILL Scan\logs` folder under your Windows roaming application data folder (`%APPDATA%`). Check that the Windows Image Acquisition service is running (Services, Windows Image Acquisition). If Scan still finds nothing, install QUILL Scan again to restore any missing component.
 - **OCR unavailable.** Check Windows language and OCR components. The original page image can still be saved. On a computer without Windows OCR, image capture and text recognition have separate outcomes.
@@ -667,6 +668,17 @@ When the page has been fully in view and still for about a second, Scan takes th
 The guiding tone needs a sound device; if it cannot start, Scan says so and uses the rising beeps. Like the shutter and every Scan sound, the position sound follows **Scan > Scanning options > Play sound cues**.
 
 Each page is straightened from its four corners and cropped, then read like a scanned page. If Scan is not certain of a corner it leaves the page whole and says so. Keep the window open to capture page after page; **Escape** closes it.
+
+### A Freedom Scientific PEARL camera
+
+A PEARL is not a camera other programs can see on their own: out of the box it works with OpenBook and Freedom Scientific's own software, and QUILL Scan's camera list does not show it. Freedom Scientific makes a free driver for this, the **Document Camera Driver (FSCamDSBridge)**, which runs in the background and makes its document cameras and video magnifiers available to other Windows programs. It is in the Hardware Drivers downloads on Freedom Scientific's support site: <https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge>.
+
+1. Choose the **64-bit** download. QUILL Scan is a 64-bit program, so the 32-bit driver does not reach it.
+2. Unplug the camera, then run the installer.
+3. When the installer finishes, plug the PEARL back in.
+4. In QUILL Scan, open **Scan > Capture from camera** (Ctrl+Shift+C) and choose the PEARL in the camera list.
+
+If the PEARL is listed but no picture comes, close OpenBook and any other program that may be using the camera, then open the Camera window again. **Help > Check this PC** lists every camera Scan can see and how each last opened; **Copy All** puts that on the clipboard for an email to support.
 
 If Windows is not letting desktop apps use the camera, Scan says so and where to turn it on: Windows Settings, Privacy and security, Camera. If the camera is in use by another program, close that program or choose another camera.
 

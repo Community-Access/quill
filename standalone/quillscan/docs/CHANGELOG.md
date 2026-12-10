@@ -2,9 +2,10 @@
 
 ## 1.0.1
 
-A fix for your own AI key.
+A fix for your own AI key, and a note for PEARL owners.
 
 - **A Google Gemini key works again for new accounts.** Google stopped offering Gemini 2.5 Flash, the model Scan asked for by default, to new keys, so a good key was answered with "404 ... no longer available" and every AI command failed (issue #4156). The default is now Gemini 3.5 Flash, and when a provider retires a model, Scan asks your account which models it offers and uses the closest one, the same kind as before. That choice is remembered for every QuillVille app on this computer, so it happens once.
+- **Freedom Scientific PEARL cameras.** The user guide now says how to use one with Scan: a PEARL needs Freedom Scientific's free Document Camera Driver (FSCamDSBridge), 64-bit, before any program other than Freedom Scientific's own can see it ("A Freedom Scientific PEARL camera", under "Capture a page with a camera").
 
 ## 1.0.0
 

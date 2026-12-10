@@ -1042,6 +1042,10 @@ reach the scanner on the LAN and that Windows lists its scanning
 function. Guest-network isolation, a firewall or a sleeping
 multifunction device can prevent discovery. Ask your administrator about
 local policy. QUILL Scan does not change system settings.</li>
+<li><strong>A Freedom Scientific PEARL is not in the camera
+list.</strong> Install Freedom Scientific’s free Document Camera Driver
+(FSCamDSBridge), 64-bit, with the camera unplugged; see “A Freedom
+Scientific PEARL camera” under “Capture a page with a camera”.</li>
 <li><strong>Busy scanner.</strong> Close other acquisition apps using
 the device and wait for the current job to settle. Visually or
 physically check the scanner if safe, then retry.</li>
@@ -2056,6 +2060,30 @@ sound cues</strong>.</p>
 read like a scanned page. If Scan is not certain of a corner it leaves
 the page whole and says so. Keep the window open to capture page after
 page; <strong>Escape</strong> closes it.</p>
+<h3 id="a-freedom-scientific-pearl-camera">A Freedom Scientific PEARL
+camera</h3>
+<p>A PEARL is not a camera other programs can see on their own: out of
+the box it works with OpenBook and Freedom Scientific’s own software,
+and QUILL Scan’s camera list does not show it. Freedom Scientific makes
+a free driver for this, the <strong>Document Camera Driver
+(FSCamDSBridge)</strong>, which runs in the background and makes its
+document cameras and video magnifiers available to other Windows
+programs. It is in the Hardware Drivers downloads on Freedom
+Scientific’s support site: <a
+href="https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge">https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge</a>.</p>
+<ol type="1">
+<li>Choose the <strong>64-bit</strong> download. QUILL Scan is a 64-bit
+program, so the 32-bit driver does not reach it.</li>
+<li>Unplug the camera, then run the installer.</li>
+<li>When the installer finishes, plug the PEARL back in.</li>
+<li>In QUILL Scan, open <strong>Scan &gt; Capture from camera</strong>
+(Ctrl+Shift+C) and choose the PEARL in the camera list.</li>
+</ol>
+<p>If the PEARL is listed but no picture comes, close OpenBook and any
+other program that may be using the camera, then open the Camera window
+again. <strong>Help &gt; Check this PC</strong> lists every camera Scan
+can see and how each last opened; <strong>Copy All</strong> puts that on
+the clipboard for an email to support.</p>
 <p>If Windows is not letting desktop apps use the camera, Scan says so
 and where to turn it on: Windows Settings, Privacy and security, Camera.
 If the camera is in use by another program, close that program or choose
