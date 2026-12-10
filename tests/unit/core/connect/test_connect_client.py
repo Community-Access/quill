@@ -404,3 +404,15 @@ def test_no_token_signed_link_or_content_reaches_the_log(
     ):
         assert secret not in text
     assert "-> 200" in text
+
+
+def test_names_and_titles_are_said_with_single_spaces() -> None:
+    from quill.core.connect.model import Job
+
+    job = Job.from_mapping({
+        "id": "j",
+        "title": " Chapter	 3 ",
+        "requester": {"name": "Taylor's  Claude Duette"},
+    })
+    assert job.title == "Chapter 3"
+    assert job.requester_name == "Taylor's Claude Duette"

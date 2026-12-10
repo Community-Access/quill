@@ -25,6 +25,11 @@ def _text(data: Mapping[str, Any], key: str) -> str:
     return str(value)
 
 
+def _name(data: Mapping[str, Any], key: str) -> str:
+    """A name or title as it is said: one line, single spaces ("Taylor's  Claude")."""
+    return " ".join(_text(data, key).split())
+
+
 def _int(data: Mapping[str, Any], key: str) -> int:
     value = data.get(key)
     if isinstance(value, bool):
@@ -199,7 +204,7 @@ class Job:
         claimed = _obj(data, "claimedBy")
         return cls(
             id=ident,
-            title=_text(data, "title").strip() or "Untitled job",
+            title=_name(data, "title") or "Untitled job",
             state=state if state in JOB_STATES else "unknown",
             organization_id=_text(data, "organizationId"),
             instructions=_text(data, "instructions"),
@@ -207,7 +212,7 @@ class Job:
             app_client_id=_text(app, "clientId"),
             app_name=_text(app, "name"),
             app_user_name=_text(_obj(data, "appUser"), "name"),
-            requester_name=_text(requester, "name"),
+            requester_name=_name(requester, "name"),
             requester_is_agent=requester.get("isAgent") is True,
             conversation_id=_text(data, "conversationId"),
             claimed_by_device_id=_text(claimed, "deviceId"),
