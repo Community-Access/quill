@@ -3,3 +3,4 @@ Promotions log: every listing change made by scripts/promote_release.py, newest 
 2026-12-02 12:07 UTC  weather 3.0.0+2 promoted to stable (shortened soak: Owner-approved immediate promotion after passing screen-reader testing with JAWS and NVDA.)
 2026-12-02 21:09 UTC  weather 3.0.0+3 promoted to stable (shortened soak: Owner tested the signed portable and approved immediate release; build 3 fixes the F6/Tab focus issue.)
 2026-12-07 23:42 UTC  weather 3.0.1+2 promoted to stable (shortened soak: Owner tested the signed 3.0.1 build 2 with JAWS and NVDA and approved immediate release; it restores braille reports with JAWS and alerts on battery.)
+2026-12-10 20:57 UTC  weather 3.0.2+1 promoted to stable (shortened soak: Fixes #4156: a Google Gemini key refused for new accounts. Owner-approved immediate release.)
