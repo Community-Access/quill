@@ -7,7 +7,8 @@
     "@wp-playground/cli": "3.1.64"
   },
   "overrides": {
-    "isomorphic-git": "1.38.6",
-    "qs": "6.16.1"
+    "isomorphic-git": "1.38.8",
+    "qs": "6.16.1",
+    "ws": "8.23.0"
   }
 }
