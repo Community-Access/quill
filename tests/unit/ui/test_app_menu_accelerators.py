@@ -71,6 +71,8 @@ APP_MENU_FILES = (
     # Its View menu (Compact Report, 3.0.1 build 2), labelled through _menu_label.
     "weather_view.py",
     "converter.py",
+    # Capture uses a dynamic table; test_capture_menus walks its real bar.
+    "capture.py",
     "beacon/app.py",
     # Its Assist menu: the three local helpers, then the AI rows (codex.md
     # Phase 3, 2026-11-01).

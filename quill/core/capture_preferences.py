@@ -1,4 +1,5 @@
 """Opt-in, Capture-only system-wide bindings (no keyboard or UI hooks)."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -33,7 +34,8 @@ def configured_capture_bindings(settings: Any) -> dict[str, str]:
         command: value.strip()
         for command in CAPTURE_HOTKEY_NAMES
         if isinstance(value := bindings.get(command), str)
-        and value.strip() and value.strip().casefold() != "none"
+        and value.strip()
+        and value.strip().casefold() != "none"
     }
 
 
@@ -49,15 +51,24 @@ def capture_hotkey_parts(chord: str) -> tuple[int, int] | None:
     if not flags & 0x3:
         return None
     key = parts[-1]
+    vk: int | None
     if len(key) == 1 and key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
         vk = ord(key)
     elif key.startswith("F") and key[1:] in {str(i) for i in range(1, 25)}:
         vk = 0x70 + int(key[1:]) - 1
     else:
         vk = {
-            "ENTER": 0x0D, "TAB": 0x09, "SPACE": 0x20, "ESC": 0x1B, "ESCAPE": 0x1B,
-            "DELETE": 0x2E, "BACKSPACE": 0x08, "HOME": 0x24, "END": 0x23,
-            "LEFT": 0x25, "RIGHT": 0x27,
+            "ENTER": 0x0D,
+            "TAB": 0x09,
+            "SPACE": 0x20,
+            "ESC": 0x1B,
+            "ESCAPE": 0x1B,
+            "DELETE": 0x2E,
+            "BACKSPACE": 0x08,
+            "HOME": 0x24,
+            "END": 0x23,
+            "LEFT": 0x25,
+            "RIGHT": 0x27,
         }.get(key)
         if vk is None:
             return None

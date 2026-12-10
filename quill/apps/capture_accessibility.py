@@ -7,15 +7,19 @@ import sys
 import wx
 
 from quill.core.capture_preferences import (
-    CAPTURE_HOTKEY_COMMANDS, CAPTURE_HOTKEY_NAMES, STOP_COMMAND, capture_hotkey_parts, configured_capture_bindings,
+    CAPTURE_HOTKEY_COMMANDS,
+    CAPTURE_HOTKEY_NAMES,
+    STOP_COMMAND,
+    capture_hotkey_parts,
+    configured_capture_bindings,
 )
 from quill.core.paths import app_data_dir
 from quill.core.reported_save import saved
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import read_json
-from quill.ui.companion_cues import init_app_sound, post_cue
 from quill.platform.windows import capture_hotkeys
 from quill.ui import modal_stack
+from quill.ui.companion_cues import init_app_sound, post_cue
 
 
 class CaptureAccessibility:
@@ -25,7 +29,9 @@ class CaptureAccessibility:
         self._capture_cues = self._read_capture_cues()
         # Native RegisterHotKey IDs must be positive and <= 0xBFFF; wx auto
         # IDs may be negative. These IDs are private to Capture’s HWND.
-        self._capture_hotkey_ids = {key: 0x4300 + index for index, key in enumerate(CAPTURE_HOTKEY_NAMES)}
+        self._capture_hotkey_ids = {
+            key: 0x4300 + index for index, key in enumerate(CAPTURE_HOTKEY_NAMES)
+        }
         self._capture_hotkey_map = {}
         self._capture_hotkeys_editing = False
         self.frame.Bind(wx.EVT_HOTKEY, self._on_global_hotkey)
@@ -68,7 +74,9 @@ class CaptureAccessibility:
             desired.pop(STOP_COMMAND, None)
         failures = self._register_capture_bindings(desired)
         if failures:
-            self._say_registration_failures(failures, "Use the Recording menu or tray for any unavailable command.")
+            self._say_registration_failures(
+                failures, "Use the Recording menu or tray for any unavailable command."
+            )
 
     def _activate_capture_stop(self):
         chord = configured_capture_bindings(self.settings).get(STOP_COMMAND)
@@ -76,7 +84,9 @@ class CaptureAccessibility:
             return
         failures = self._register_capture_bindings({STOP_COMMAND: chord})
         if failures:
-            self._say_registration_failures(failures, "Use the Stop and Save button or the tray menu.")
+            self._say_registration_failures(
+                failures, "Use the Stop and Save button or the tray menu."
+            )
 
     def _release_capture_stop(self):
         event_id = self._capture_hotkey_ids[STOP_COMMAND]
@@ -107,7 +117,9 @@ class CaptureAccessibility:
         self._capture_hotkey_map.clear()
 
     def _say_registration_failures(self, failures, outcome):
-        names = "; ".join(f"{CAPTURE_HOTKEY_NAMES[key]}: {chord}" for key, chord in failures.items())
+        names = "; ".join(
+            f"{CAPTURE_HOTKEY_NAMES[key]}: {chord}" for key, chord in failures.items()
+        )
         self._announce(f"Windows could not register these global shortcuts: {names}. {outcome}")
 
     def _on_global_hotkey(self, event):
@@ -122,7 +134,9 @@ class CaptureAccessibility:
             # command; the menu and palette use exactly the same commands.
             self.commands.run(command)
         except Exception:
-            self._announce(f"{CAPTURE_HOTKEY_NAMES[command]} could not run. Check Capture's recording status.")
+            self._announce(
+                f"{CAPTURE_HOTKEY_NAMES[command]} could not run. Check Capture's recording status."
+            )
 
     def _global_start(self, *, rehearsal=False):
         if modal_stack.stack_of(self).top() is not None:
@@ -132,7 +146,9 @@ class CaptureAccessibility:
             self._announce("Capture cannot start another recording right now.")
             return
         if self._checked_request is None or self._checked_request != self._request():
-            self._announce("Nothing started. Open QUILL Capture and Check the current sources first.")
+            self._announce(
+                "Nothing started. Open QUILL Capture and Check the current sources first."
+            )
             return
         self._start(rehearsal=rehearsal)
 
@@ -144,16 +160,23 @@ class CaptureAccessibility:
             else:
                 self._announce(f"Capture: {state}. No active take.")
         elif state == "Paused":
-            self._announce("Recording paused. No picture or audio is being added. Resume or Stop and Save.")
+            self._announce(
+                "Recording paused. No picture or audio is being added. Resume or Stop and Save."
+            )
         elif state != "Active":
-            self._announce(f"Capture: {state}. Wait for confirmation before showing private content.")
+            self._announce(
+                f"Capture: {state}. Wait for confirmation before showing private content."
+            )
         else:
             audio = self._session.audio_status()
-            self._announce(f"Recording. {self._source_status()}. {self._privacy_status()}. {audio}".strip())
+            self._announce(
+                f"Recording. {self._source_status()}. {self._privacy_status()}. {audio}".strip()
+            )
 
     def _configure_capture_hotkeys(self):
         from quill.core.family_chords import show_hide_key_problem, snapshot_chords
-        from quill.core.settings import load_settings, save_settings
+        from quill.core.live_settings import change_and_save, live_copies
+        from quill.core.settings import load_settings
         from quill.ui.global_hotkeys_dialog import GlobalHotkeysDialog
 
         if self._session is not None or self._busy:
@@ -169,16 +192,25 @@ class CaptureAccessibility:
         kept_registration = False
         try:
             dialog = GlobalHotkeysDialog(
-                self.frame, commands=CAPTURE_HOTKEY_COMMANDS,
-                current=configured_capture_bindings(load_settings()),
-                show_modal_fn=self._show_modal_dialog, announce_cb=self._announce,
+                self.frame,
+                commands=CAPTURE_HOTKEY_COMMANDS,
+                current=configured_capture_bindings(self.settings),
+                show_modal_fn=self._show_modal_dialog,
+                announce_cb=self._announce,
             )
             chosen = dialog.show()
             if chosen is None:
                 return
-            fresh = load_settings()
+            # Another family app may have assigned a key while the picker
+            # was open. Merge just the bindings; never reload or replace all
+            # of Capture's live settings.
+            disk = load_settings()
             unrelated = {
-                key: value for key, value in (getattr(fresh, "global_hotkeys", None) or {}).items()
+                key: value
+                for key, value in {
+                    **(getattr(self.settings, "global_hotkeys", None) or {}),
+                    **(getattr(disk, "global_hotkeys", None) or {}),
+                }.items()
                 if key not in CAPTURE_HOTKEY_NAMES
             }
             menus = snapshot_chords()
@@ -187,12 +219,18 @@ class CaptureAccessibility:
                 if key not in CAPTURE_HOTKEY_NAMES:
                     continue
                 problem = show_hide_key_problem(
-                    chord, app_id="capture", menus=menus, own=checked, taken=unrelated,
+                    chord,
+                    app_id="capture",
+                    menus=menus,
+                    own=checked,
+                    taken=unrelated,
                 )
                 if not problem and capture_hotkey_parts(chord) is None:
                     problem = "Use Ctrl or Alt with a letter, number or function key."
                 if problem:
-                    self._announce(f"{CAPTURE_HOTKEY_NAMES[key]}: {problem} Saved shortcuts were not changed.")
+                    self._announce(
+                        f"{CAPTURE_HOTKEY_NAMES[key]}: {problem} Saved shortcuts were not changed."
+                    )
                     return
                 checked[CAPTURE_HOTKEY_NAMES[key]] = chord
             chosen = {key: chord for key, chord in chosen.items() if key in CAPTURE_HOTKEY_NAMES}
@@ -201,16 +239,29 @@ class CaptureAccessibility:
                 if failures:
                     self._say_registration_failures(failures, "Saved shortcuts were not changed.")
                     return
-            fresh.global_hotkeys = {**unrelated, **chosen}
-            if not saved(lambda: save_settings(fresh)):
+
+            def apply(settings):
+                settings.global_hotkeys = {**unrelated, **chosen}
+
+            copies = [(copy, copy.global_hotkeys) for copy in live_copies()]
+            if not saved(lambda: change_and_save(apply)):
+                # The helper otherwise keeps failed changes in memory. Do
+                # not let a rejected assignment become active after reload.
+                for copy, previous in copies:
+                    copy.global_hotkeys = previous
                 return
-            self.settings = fresh
+            apply(self.settings)
             self._release_capture_stop()
             kept_registration = True
             if self._safe_mode:
-                self._announce("Global shortcuts saved. They are disabled while Capture is in Safe Mode.")
+                self._announce(
+                    "Global shortcuts saved. They are disabled while Capture is in Safe Mode."
+                )
             else:
-                self._announce(f"{len(chosen)} global shortcuts assigned. Start and Rehearsal require checked sources.")
+                self._announce(
+                    f"{len(chosen)} global shortcuts assigned. Start and Rehearsal "
+                    "require checked sources."
+                )
         finally:
             self._capture_hotkeys_editing = False
             if not kept_registration:

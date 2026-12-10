@@ -65,7 +65,13 @@ def test_every_app_that_ships_docs_is_on_the_site() -> None:
     # family fails this test until somebody decides whether it belongs on the site.
     # quillville is held (release_catalog wave "held"): no public page for an
     # app nobody can download yet. Take it out of this set when it ships.
+    # Capture has repo-local guide editions but no installer or public feed yet.
+    from quill.core.release_catalog import BY_KEY
+
+    capture = BY_KEY["capture"]
     exempt = {"radio-mac", "social", "beacon", "quillville"}
+    if capture.wave == "held" and not capture.released and not capture.in_quillville:
+        exempt.add("capture")
     absent = sorted(shipping - set(sync.SYNC_MAP) - exempt)
     assert absent == [], "apps that ship a user guide and have no site page: " + ", ".join(absent)
 

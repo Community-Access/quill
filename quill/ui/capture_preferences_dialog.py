@@ -1,4 +1,5 @@
 """Native, searchable Capture settings, following QUILL Lite's category layout."""
+
 from __future__ import annotations
 
 import sys
@@ -8,6 +9,7 @@ import wx
 from quill.core.reported_save import saved
 from quill.core.storage import write_json_atomic
 from quill.ui.app_context_help import ensure_help_provider
+from quill.ui.dpi import dip
 from quill.ui.preferences_search import install_preferences_search
 from quill.ui.spoken_name import set_spoken_name
 
@@ -21,11 +23,15 @@ class CapturePreferencesDialog:
         self.owner = owner
         self._origin = wx.Window.FindFocus()
         self.dialog = wx.Dialog(
-            owner.frame, title="QUILL Capture Preferences", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+            owner.frame,
+            title="QUILL Capture Preferences",
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.dialog.SetHelpText(
-            "Find a setting with Control F, or Tab to Preferences categories and use the Up and Down arrows. "
-            "Settings on each page follow the categories in Tab order. Save applies changes; Cancel leaves unsaved changes alone."
+            "Find a setting with Control F, or Tab to Preferences categories and "
+            "use the Up and Down arrows. "
+            "Settings on each page follow the categories in Tab order. Save "
+            "applies changes; Cancel leaves unsaved changes alone."
         )
         self.after_close = None
         self._initial_cues = dict(owner._capture_cues)
@@ -33,6 +39,7 @@ class CapturePreferencesDialog:
         self._pages: dict[str, int] = {}
         self._checks = {}
         self.book = wx.Listbook(self.dialog, style=wx.BK_LEFT)
+        self.book.SetName("Preferences categories")
         set_spoken_name(self.book, "Preferences categories")
         category_help = (
             "Arrow up or down to choose a settings category. Tab to its first setting, "
@@ -41,43 +48,62 @@ class CapturePreferencesDialog:
         self.book.SetHelpText(category_help)
         list_view = getattr(self.book, "GetListView", lambda: None)()
         if list_view is not None:
+            list_view.SetName("Preferences categories")
             set_spoken_name(list_view, "Preferences categories")
             list_view.SetHelpText(category_help)
 
         sounds = self._page("sounds", "Recording sounds")
         self._checkbox(
-            sounds, "start", "&Play a sound when recording starts", self._initial_cues["start"],
-            "Start tone or chime confirms capture actually began. It does not replace the spoken status.",
+            sounds,
+            "start",
+            "&Play a sound when recording starts",
+            self._initial_cues["start"],
+            "Start tone or chime confirms capture actually began. It does not "
+            "replace the spoken status.",
         )
         self._checkbox(
-            sounds, "stop", "Play a sound when capture s&tops", self._initial_cues["stop"],
+            sounds,
+            "stop",
+            "Play a sound when capture s&tops",
+            self._initial_cues["stop"],
             "Stop tone or chime means capture ended. Wait for the separate save result. "
             "A microphone can pick up physical speakers.",
         )
         tray = self._page("tray", "System tray")
         self._checkbox(
-            tray, "minimize", "&Minimize to the system tray", self._initial_tray,
-            "Use the Windows notification area instead of the taskbar. Minimizing does not stop recording.",
+            tray,
+            "minimize",
+            "&Minimize to the system tray",
+            self._initial_tray,
+            "Use the Windows notification area instead of the taskbar. Minimizing "
+            "does not stop recording.",
         )
         shortcuts = self._page("shortcuts", "Global shortcuts")
         self._tool(
-            shortcuts, "Configure global recording &shortcuts…", owner._configure_capture_hotkeys,
-            "Assign optional Windows-wide hotkeys for recording, privacy, microphone, pause and status.",
+            shortcuts,
+            "Configure global recording &shortcuts…",
+            owner._configure_capture_hotkeys,
+            "Assign optional Windows-wide hotkeys for recording, privacy, "
+            "microphone, pause and status.",
             enabled=sys.platform == "win32" and owner._session is None and not owner._busy,
             unavailable=(
-                "Global shortcuts need Windows." if sys.platform != "win32"
+                "Global shortcuts need Windows."
+                if sys.platform != "win32"
                 else "Stop and save before changing global shortcuts."
             ),
         )
         devices = self._page("devices", "Devices")
         device_tool = getattr(owner, "_configure_capture_devices", None)
         self._tool(
-            devices, "Manage hidden &devices…", device_tool,
+            devices,
+            "Manage hidden &devices…",
+            device_tool,
             "Show, hide or restore camera, microphone, and audio devices in Capture only. "
             "This does not disable devices in Windows.",
             enabled=callable(device_tool) and owner._session is None and not owner._busy,
             unavailable=(
-                "Device management is not available in this build." if not callable(device_tool)
+                "Device management is not available in this build."
+                if not callable(device_tool)
                 else "Stop and save before changing which devices Capture shows."
             ),
         )
@@ -90,7 +116,9 @@ class CapturePreferencesDialog:
         save.SetHelpText("Save any changes and close Preferences.")
         save.Bind(wx.EVT_BUTTON, self._save)
         cancel = wx.Button(self.dialog, wx.ID_CANCEL)
-        cancel.SetHelpText("Close Preferences without saving unsaved recording sound or tray changes.")
+        cancel.SetHelpText(
+            "Close Preferences without saving unsaved recording sound or tray changes."
+        )
         buttons.AddButton(save)
         buttons.AddButton(cancel)
         buttons.Realize()
@@ -125,9 +153,11 @@ class CapturePreferencesDialog:
         self._checks[key] = control
 
     def _tool(self, panel, label, callback, description, *, enabled, unavailable):
-        copy = description + (" Saves changes here and opens its own dialog." if enabled else " " + unavailable)
+        copy = description + (
+            " Saves changes here and opens its own dialog." if enabled else " " + unavailable
+        )
         intro = wx.StaticText(panel, label=copy)
-        intro.Wrap(365)
+        intro.Wrap(dip(panel, 365))
         panel.GetSizer().Add(intro, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         button = wx.Button(panel, label=label)
         set_spoken_name(button, label.replace("&", ""))
@@ -147,7 +177,9 @@ class CapturePreferencesDialog:
         applied = []
         if cues != self._initial_cues:
             if not saved(lambda: write_json_atomic(owner._capture_cue_file, cues)):
-                owner._announce("Recording sounds could not be saved. No changes from this save were applied.")
+                owner._announce(
+                    "Recording sounds could not be saved. No changes from this save were applied."
+                )
                 return False
             owner._capture_cues = cues
             self._initial_cues = cues
@@ -156,7 +188,11 @@ class CapturePreferencesDialog:
             if not owner._capture_tray.set_minimize_preference(minimize):
                 owner._announce(
                     "System tray preference could not be saved. "
-                    + ("Recording sounds were saved." if applied else "No changes from this save were applied.")
+                    + (
+                        "Recording sounds were saved."
+                        if applied
+                        else "No changes from this save were applied."
+                    )
                 )
                 return False
             self._initial_tray = minimize

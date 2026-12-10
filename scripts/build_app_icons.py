@@ -463,6 +463,31 @@ def write_ico(app: App, root: Path) -> Path:
     return target
 
 
+def ico_pixels_match(app: App, target: Path) -> bool:
+    """Compare all decoded icon frames, not platform-dependent PNG compression."""
+    import io
+
+    largest = render(app).resize(
+        (CANVAS // SUPERSAMPLE * 2, CANVAS // SUPERSAMPLE * 2), Image.LANCZOS
+    )
+    dimensions = {(size, size) for size in ICON_SIZES}
+    buffer = io.BytesIO()
+    largest.save(buffer, format="ICO", sizes=sorted(dimensions))
+    try:
+        with Image.open(buffer) as expected, Image.open(target) as actual:
+            return (
+                actual.format == "ICO"
+                and actual.ico.sizes() == dimensions
+                and all(
+                    actual.ico.getimage(size).convert("RGBA").tobytes()
+                    == expected.ico.getimage(size).convert("RGBA").tobytes()
+                    for size in dimensions
+                )
+            )
+    except (OSError, ValueError):
+        return False
+
+
 def write_previews(app: App, out_dir: Path) -> None:
     """256px and a magnified 16px, for eyeballing legibility before shipping."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -481,20 +506,13 @@ def main() -> int:
 
     root = Path(__file__).resolve().parent.parent
     if args.check:
-        import io
-
         stale: list[str] = []
         for app in APPS:
             target = root / app.ico_path
             if not target.is_file():
                 stale.append(f"{app.ico_path} (missing)")
                 continue
-            buffer = io.BytesIO()
-            tile = render(app).resize(
-                (CANVAS // SUPERSAMPLE * 2, CANVAS // SUPERSAMPLE * 2), Image.LANCZOS
-            )
-            tile.save(buffer, format="ICO", sizes=[(size, size) for size in ICON_SIZES])
-            if buffer.getvalue() != target.read_bytes():
+            if not ico_pixels_match(app, target):
                 stale.append(app.ico_path)
         if stale:
             print("Icons are stale; run python scripts/build_app_icons.py:", file=sys.stderr)

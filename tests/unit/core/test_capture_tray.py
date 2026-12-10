@@ -1,4 +1,5 @@
 """Headless test of Capture's notification-area policy and fallback."""
+
 import importlib.util
 import sys
 from pathlib import Path
@@ -9,14 +10,15 @@ import pytest
 
 
 @pytest.fixture
-def tray_module(monkeypatch):
+def tray_module(monkeypatch, wx_call_after):
     wx = ModuleType("wx")
     wx.adv = ModuleType("wx.adv")
     wx.adv.TaskBarIcon = type("TaskBarIcon", (), {})
-    wx.CallAfter = lambda call: call()
+    wx.__dict__.update(CallAfter=Mock())  # fake module surface; the fixture owns dispatch
     dialogs = ModuleType("quill.ui.dialog_contract")
     dialogs.show_modal_dialog = Mock()
     monkeypatch.setitem(sys.modules, "wx", wx)
+    wx_call_after()
     monkeypatch.setitem(sys.modules, "wx.adv", wx.adv)
     monkeypatch.setitem(sys.modules, "quill.ui.dialog_contract", dialogs)
     path = Path(__file__).resolve().parents[3] / "quill/apps/capture_tray.py"
@@ -36,9 +38,14 @@ def tray(tray_module):
         _muted=False,
         _hidden=False,
         _announce=Mock(),
-        **{f"_{key}": Mock() for key in ("global_start", "stop", "check", "hide", "mute", "play", "toggle_pause")},
-        **{f"{key}_btn": SimpleNamespace(IsEnabled=Mock(return_value=True))
-           for key in ("record", "stop", "check", "hide", "mute", "play", "pause")},
+        **{
+            f"_{key}": Mock()
+            for key in ("global_start", "stop", "check", "hide", "mute", "play", "toggle_pause")
+        },
+        **{
+            f"{key}_btn": SimpleNamespace(IsEnabled=Mock(return_value=True))
+            for key in ("record", "stop", "check", "hide", "mute", "play", "pause")
+        },
     )
     tray._closed, tray.minimize, tray.icon = False, False, None
     tray.restore = Mock()

@@ -235,6 +235,18 @@
         "GitHub provider, account, review and Workbench modules."
       ]
     },
+    "capture": {
+      "name": "QUILL Capture",
+      "entry": "quill/apps/capture.py",
+      "standalone": "standalone/capture",
+      "components": ["ffmpeg"],
+      "optional_components": [],
+      "layers": [],
+      "notes": [
+        "Source preview with its own x64 package. Its build stages FFmpeg",
+        "and ffprobe; it does not install the QuillVille shared runtime."
+      ]
+    },
     "quillscan": {
       "name": "QUILL Scan",
       "entry": "quill/apps/scan.py",

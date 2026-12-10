@@ -1,8 +1,8 @@
-from dataclasses import replace
 import shutil
 import subprocess
-from threading import Event
 import time
+from dataclasses import replace
+from threading import Event
 
 import pytest
 
@@ -12,7 +12,6 @@ from quill.core.studio_capture import CaptureTarget
 from quill.platform.windows.isolated_capture import IsolatedFrame
 from quill.platform.windows.isolated_capture_encoder import IsolatedWindowEncoder
 from quill.platform.windows.isolated_capture_pair import IsolatedPairFeed
-
 
 LEFT = WindowIdentity(1, 11, 11, "editor.exe")
 RIGHT = WindowIdentity(2, 22, 22, "browser.exe")
@@ -30,8 +29,9 @@ def color_frame(color, size=(32, 32), stamp=1):
 
 def pair_request(tmp_path):
     target = CaptureTarget("window", PAIR.left_label, (20, 10, 65, 99), LEFT.hwnd, LEFT.pid)
-    return QuickCaptureRequest("video", tmp_path, target, window=LEFT,
-                               pair=PAIR, pair_requested=True)
+    return QuickCaptureRequest(
+        "video", tmp_path, target, window=LEFT, pair=PAIR, pair_requested=True
+    )
 
 
 class Sources:
@@ -63,10 +63,14 @@ class Sources:
 
     def pair(self, *, require_both=True, retired=None):
         return IsolatedPairFeed(
-            PAIR, require_both=require_both, identify=self.ids.get,
-            visible=lambda hwnd: hwnd not in self.hidden, make_feed=self.open,
+            PAIR,
+            require_both=require_both,
+            identify=self.ids.get,
+            visible=lambda hwnd: hwnd not in self.hidden,
+            make_feed=self.open,
             on_status=lambda message, _: self.status.append(message),
-            canvas=(WIDTH, HEIGHT), retired=retired,
+            canvas=(WIDTH, HEIGHT),
+            retired=retired,
         )
 
 
@@ -74,7 +78,7 @@ def pixels(frame):
     assert (frame.width, frame.height) == (WIDTH, HEIGHT)
     middle = (HEIGHT // 2) * WIDTH
     indexes = (middle + WIDTH // 4, middle + 3 * WIDTH // 4)
-    return tuple(frame.pixels[4 * i:4 * (i + 1)] for i in indexes)
+    return tuple(frame.pixels[4 * i : 4 * (i + 1)] for i in indexes)
 
 
 def test_checked_plan_has_a_fixed_canvas_and_cannot_fall_back(tmp_path):
@@ -157,19 +161,30 @@ def test_hide_both_slots_through_shared_recorder_and_verify_saved_pixels(tmp_pat
         pytest.skip("requires ffmpeg and ffprobe")
     source = Sources()
     request = pair_request(tmp_path)
-    plan = replace(build_plan(request, recorder_pid=333), bounds=(0, 0, WIDTH, HEIGHT), fps=15,
-                   keep_awake=False)
+    plan = replace(
+        build_plan(request, recorder_pid=333),
+        bounds=(0, 0, WIDTH, HEIGHT),
+        fps=15,
+        keep_awake=False,
+    )
     retired = set()
 
     def encoder(folder):
         return IsolatedWindowEncoder(
-            ffmpeg, plan, folder / "video.mkv", identity=LEFT,
-            encoder="libx264", feed=source.pair(require_both=not source.opened, retired=retired),
+            ffmpeg,
+            plan,
+            folder / "video.mkv",
+            identity=LEFT,
+            encoder="libx264",
+            feed=source.pair(require_both=not source.opened, retired=retired),
         )
 
     monkeypatch.setattr(DemoRecorder, "_displays_unchanged", lambda *_a, **_kw: True)
     recorder = DemoRecorder(
-        plan, ffmpeg=ffmpeg, caps=Capabilities(encoders=frozenset({"libx264", "aac"})), on_event=lambda *_: None,
+        plan,
+        ffmpeg=ffmpeg,
+        caps=Capabilities(encoders=frozenset({"libx264", "aac"})),
+        on_event=lambda *_: None,
         isolated_screen=encoder,
     )
     recorder.open_sources()
@@ -190,19 +205,37 @@ def test_hide_both_slots_through_shared_recorder_and_verify_saved_pixels(tmp_pat
     finally:
         result = recorder.finish(require_screen_closed=True)
     assert recorder.output.exists(), result
-    decoded = subprocess.run([
-        ffmpeg, "-v", "error", "-i", str(recorder.output), "-f", "rawvideo",
-        "-pix_fmt", "rgb24", "pipe:1",
-    ], capture_output=True, check=True).stdout
+    decoded = subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-i",
+            str(recorder.output),
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "pipe:1",
+        ],
+        capture_output=True,
+        check=True,
+    ).stdout
 
     def channel(rgb):
-        return "black" if max(rgb) < 22 else ("red" if rgb[0] > 220 else ("green" if rgb[1] > 220 else "other"))
+        return (
+            "black"
+            if max(rgb) < 22
+            else ("red" if rgb[0] > 220 else ("green" if rgb[1] > 220 else "other"))
+        )
 
     offset = (HEIGHT // 2) * WIDTH
     states = []
     for step in range(0, len(decoded), WIDTH * HEIGHT * 3):
-        state = tuple(channel(decoded[step + 3 * i:step + 3 * i + 3])
-                      for i in (offset + WIDTH // 4, offset + 3 * WIDTH // 4))
+        state = tuple(
+            channel(decoded[step + 3 * i : step + 3 * i + 3])
+            for i in (offset + WIDTH // 4, offset + 3 * WIDTH // 4)
+        )
         if not states or state != states[-1]:
             states.append(state)
     assert states == [("red", "green"), ("black", "black"), ("black", "green")]

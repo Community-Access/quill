@@ -38,13 +38,14 @@ try {
         "--collect-all", "prism", "--copy-metadata", "prismatoid", "--hidden-import", "_cffi_backend",
         "--add-binary", "$app\build\env\Lib\site-packages\prism\_native\_prism_cffi.pyd;prism\_native",
         "--collect-all", "accessible_output2", "--collect-all", "sounddevice",
-        "--collect-all", "_sounddevice_data", "--collect-all", "windows_capture",
+        "--collect-all", "_sounddevice_data", "--collect-all", "windows_capture", "--copy-metadata", "windows-capture",
         "--add-data", "$root\quill\assets\sound_packs\ink;quill\assets\sound_packs\ink",
         "--exclude-module", "quill._feedback_token", "$app\launcher.py"
     )
     & $builder -m PyInstaller @freeze
     if ($LASTEXITCODE -or -not (Test-Path "$staged\QuillCapture.exe")) { throw "Freezing QUILL Capture failed." }
-    Copy-Item "$root\LICENSE" "$staged\QUILL-LICENSE.txt"
+    Copy-Item "$app\LICENSE.txt" "$staged\LICENSE.txt"
+    Copy-Item "$app\THIRD-PARTY-NOTICES.txt" "$staged\THIRD-PARTY-NOTICES.txt"
     Copy-Item "$app\README.md" "$staged\README.txt"
     Copy-Item "$app\CHANGELOG.md" "$staged\CHANGELOG.txt"
     Copy-Item "$app\docs" "$staged\docs" -Recurse -Force
@@ -52,7 +53,8 @@ try {
     if ($LASTEXITCODE) { throw "One or more packaged guides lack HTML or EPUB." }
 
     # Use the same pinned redistributable FFmpeg and verified source offer as Scan.
-    & $Python "$root\scripts\fetch_build_deps.py" --only ffmpeg
+    # The native certificate-store dependency lives in the clean build venv.
+    & $builder "$root\scripts\fetch_build_deps.py" --only ffmpeg
     if ($LASTEXITCODE) { throw "Could not stage FFmpeg and FFprobe." }
     $tools = "$staged\tools\ffmpeg"
     New-Item -ItemType Directory -Path $tools -Force | Out-Null

@@ -195,6 +195,7 @@ _REGISTER_HOTKEY_SITES: dict[str, str] = {
     # The hardware media keys (no modifier: not a shortcut anywhere), and the
     # show/hide key from SHOW_HIDE_DEFAULTS or the listener's choice.
     "ui/app_shell.py": "media keys; show/hide key",
+    "platform/windows/capture_hotkeys.py": "Capture recording controls, all unassigned by default",
     # QUILL's Global Hotkeys table: Settings().global_hotkeys plus the default
     # show/hide fallback, both in default_system_wide_keys().
     "ui/main_frame_hotkeys.py": "Settings.global_hotkeys",

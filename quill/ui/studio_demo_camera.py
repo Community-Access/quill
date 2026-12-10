@@ -44,7 +44,8 @@ class CameraCheckDialog(wx.Dialog):
         intro = wx.StaticText(
             self,
             label=(
-                f"Camera: {device_label or device}. Sit as you will when recording. {app_name} says when your "
+                f"Camera: {device_label or device}. Sit as you will when recording. "
+                f"{app_name} says when your "
                 "face comes into view and which way to move. Nothing is recorded."
             ),
         )
@@ -57,7 +58,7 @@ class CameraCheckDialog(wx.Dialog):
         set_accessible_name(self.advice, "Framing")
         self.advice.SetHelpText(
             "The latest framing advice: no face, face in view and centred, or which way to "
-            f"move. {app_name} also says it aloud when it changes."
+            "move. The framing check also says it aloud when it changes."
         )
         self.advice.ChangeValue("Starting the camera.")
         layout.Add(self.advice, 0, wx.EXPAND | wx.ALL, 10)

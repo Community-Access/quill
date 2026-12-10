@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
 DeviceKind = Literal["microphone", "camera"]
+DeviceKey = tuple[str, str]
 
 
 @dataclass(frozen=True)
@@ -15,30 +17,33 @@ class CaptureDevice:
     label: str
 
     @property
-    def key(self) -> tuple[str, str]:
+    def key(self) -> DeviceKey:
         return self.kind, self.identity
 
 
-def load_hidden_devices(value: object) -> dict[tuple[str, str], CaptureDevice]:
+def load_hidden_devices(value: object) -> dict[DeviceKey, CaptureDevice]:
     if not isinstance(value, list):
         return {}
     return {
         (kind, identity): CaptureDevice(kind, identity, label)
-        for row in value if isinstance(row, dict)
+        for row in value
+        if isinstance(row, dict)
         if (kind := row.get("kind")) in ("microphone", "camera")
         if isinstance(identity := row.get("identity"), str) and identity
         if isinstance(label := row.get("label"), str) and label
     }
 
 
-def dump_hidden_devices(hidden):
+def dump_hidden_devices(hidden: Mapping[DeviceKey, CaptureDevice]) -> list[dict[str, str]]:
     return [
         {"kind": item.kind, "identity": item.identity, "label": item.label}
         for _, item in sorted(hidden.items())
     ]
 
 
-def visible_devices(devices, hidden, kind):
+def visible_devices(
+    devices: Iterable[CaptureDevice], hidden: Mapping[DeviceKey, CaptureDevice], kind: DeviceKind
+) -> list[CaptureDevice]:
     """Retain first occurrence of an endpoint; never deduplicate a friendly name."""
     unique = {item.key: item for item in reversed(tuple(devices)) if item.kind == kind}
     return sorted(
@@ -63,6 +68,6 @@ def camera_monikers(text: str) -> list[CaptureDevice]:
     return devices
 
 
-def restore_selection(devices, selected):
+def restore_selection(devices: Iterable[CaptureDevice], selected: DeviceKey | None) -> int:
     """Zero is Off. No previous device means no implicit replacement."""
     return next((i for i, device in enumerate(devices, 1) if device.key == selected), 0)

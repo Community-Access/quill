@@ -1,4 +1,5 @@
 """Names and local source/bundle locations for the Capture Help commands."""
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -16,7 +16,9 @@ from quill.platform.windows.isolated_capture_encoder import (
 
 def test_command_never_uses_window_title_or_desktop_inputs(tmp_path):
     plan = DemoPlan("window", "Private title", (0, 0, 32, 24), str(tmp_path))
-    args = isolated_capture_command("ffmpeg", plan, tmp_path / "take.mkv", width=32, height=24, encoder="libx264")
+    args = isolated_capture_command(
+        "ffmpeg", plan, tmp_path / "take.mkv", width=32, height=24, encoder="libx264"
+    )
     assert args[args.index("-i") + 1] == "pipe:0"
     assert all(name not in args for name in ("Private title", "desktop", "gdigrab", "ddagrab"))
 
@@ -44,14 +46,30 @@ def test_synthetic_isolated_frame_reaches_a_playable_file(tmp_path):
             self.closed.set()
 
     identity = WindowIdentity(1, 2, 3, "synthetic.exe")
-    recorder = IsolatedWindowEncoder(ffmpeg, plan, output, identity=identity, encoder="libx264", feed=SyntheticFeed())
+    recorder = IsolatedWindowEncoder(
+        ffmpeg, plan, output, identity=identity, encoder="libx264", feed=SyntheticFeed()
+    )
     recorder.launch()
     time.sleep(0.4)
     assert recorder.stop() == 0, recorder.tail
-    result = subprocess.run([
-        ffmpeg, "-v", "error", "-i", str(output), "-frames:v", "1", "-f", "rawvideo",
-        "-pix_fmt", "rgb24", "pipe:1",
-    ], capture_output=True, check=True)
+    result = subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-i",
+            str(output),
+            "-frames:v",
+            "1",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "pipe:1",
+        ],
+        capture_output=True,
+        check=True,
+    )
     assert len(result.stdout) == 32 * 24 * 3
     assert result.stdout[0] > 220 and result.stdout[1] < 20 and result.stdout[2] < 20
 
@@ -88,10 +106,14 @@ def test_group_pipeline_encodes_two_approved_windows_and_black_outside(tmp_path)
             self.closed.set()
 
     feed = IsolatedGroupFeed(
-        WindowGroup((red, green)), identify=identities.get,
-        foreground=lambda: focus[0], make_feed=SyntheticFeed,
+        WindowGroup((red, green)),
+        identify=identities.get,
+        foreground=lambda: focus[0],
+        make_feed=SyntheticFeed,
     )
-    recorder = IsolatedWindowEncoder(ffmpeg, plan, output, identity=red, encoder="libx264", feed=feed)
+    recorder = IsolatedWindowEncoder(
+        ffmpeg, plan, output, identity=red, encoder="libx264", feed=feed
+    )
     recorder.launch()
     time.sleep(0.28)
     focus[0] = unrelated.hwnd
@@ -99,12 +121,26 @@ def test_group_pipeline_encodes_two_approved_windows_and_black_outside(tmp_path)
     focus[0] = green.hwnd
     time.sleep(0.28)
     assert recorder.stop() == 0, recorder.tail
-    result = subprocess.run([
-        ffmpeg, "-v", "error", "-i", str(output), "-f", "rawvideo",
-        "-pix_fmt", "rgb24", "pipe:1",
-    ], capture_output=True, check=True)
+    result = subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-i",
+            str(output),
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "pipe:1",
+        ],
+        capture_output=True,
+        check=True,
+    )
     frame_bytes = 32 * 24 * 3
-    first_pixels = [tuple(result.stdout[i:i + 3]) for i in range(0, len(result.stdout), frame_bytes)]
+    first_pixels = [
+        tuple(result.stdout[i : i + 3]) for i in range(0, len(result.stdout), frame_bytes)
+    ]
     assert any(r > 220 and g < 20 and b < 20 for r, g, b in first_pixels)
     assert any(max(rgb) < 20 for rgb in first_pixels)
     assert any(r < 20 and g > 220 and b < 20 for r, g, b in first_pixels)

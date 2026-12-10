@@ -81,10 +81,14 @@ def test_feed_rejects_reused_handle_before_it_opens_the_provider():
 def test_callback_copies_frames_and_discards_them_when_identity_changes():
     checked = [window()]
     provider = MockProvider()
-    feed = IsolatedWindowFeed(checked[0], identify=lambda hwnd: checked[0], provider=lambda **_: provider)
+    feed = IsolatedWindowFeed(
+        checked[0], identify=lambda hwnd: checked[0], provider=lambda **_: provider
+    )
     feed.start()
     frame = SimpleNamespace(
-        width=1, height=1, timespan=7,
+        width=1,
+        height=1,
+        timespan=7,
         frame_buffer=SimpleNamespace(shape=(1, 1, 4), tobytes=lambda **_: b"bgra"),
     )
     arrived = provider.handlers["on_frame_arrived"]

@@ -34,7 +34,8 @@ def capture_offer(offer: FeedOffer, *, portable: bool) -> bool:
         not _TAG.fullmatch(offer.tag)
         or not _SHA256.fullmatch(offer.download_digest)
         or offer.size <= 0
-        or offer.tag.removeprefix(TAG_PREFIX).replace("-", "") != offer.version.lstrip("v").replace("-", "")
+        or offer.tag.removeprefix(TAG_PREFIX).replace("-", "")
+        != offer.version.lstrip("v").replace("-", "")
     ):
         return False
     try:
@@ -63,13 +64,19 @@ def load_capture_releases(
     if result.status == "offline":
         raise FeedCheckFailed("You're offline. QUILL Capture could not check for current updates.")
     if result.status != "ok" or result.feed is None:
-        raise FeedCheckFailed(result.reason or "The signed Capture release list could not be verified.")
+        raise FeedCheckFailed(
+            result.reason or "The signed Capture release list could not be verified."
+        )
     if result.feed.app != APP_KEY:
         raise FeedCheckFailed("The signed feed belongs to a different app. Nothing was offered.")
     if not result.feed.releases:
         raise FeedCheckFailed("No signed QUILL Capture release has been published.")
     offers = offers_from_feed(result.feed, portable=portable)
-    safe = [offer for offer in offers if capture_offer(offer, portable=portable) and "stable" in offer.channels]
+    safe = [
+        offer
+        for offer in offers
+        if capture_offer(offer, portable=portable) and "stable" in offer.channels
+    ]
     if not safe:
         raise FeedCheckFailed("The signed list has no compatible stable QUILL Capture package.")
     return safe

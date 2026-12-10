@@ -1,4 +1,5 @@
 """Compose two fixed, independently verified Windows Graphics Capture feeds."""
+
 from __future__ import annotations
 
 import time
@@ -6,7 +7,11 @@ from collections.abc import Callable
 from threading import Event
 
 from quill.core.capture_window_group import PAIR_CANVAS, WindowIdentity, WindowPair
-from quill.platform.windows.isolated_capture import IsolatedFrame, IsolatedWindowFeed, identify_window
+from quill.platform.windows.isolated_capture import (
+    IsolatedFrame,
+    IsolatedWindowFeed,
+    identify_window,
+)
 
 
 def visible_window(hwnd: int) -> bool:
@@ -19,7 +24,10 @@ class IsolatedPairFeed:
     """Letterbox each approved feed in its own slot; never sample desktop pixels."""
 
     def __init__(
-        self, pair: WindowPair, *, require_both: bool = True,
+        self,
+        pair: WindowPair,
+        *,
+        require_both: bool = True,
         identify: Callable[[int], WindowIdentity | None] = identify_window,
         visible: Callable[[int], bool] = visible_window,
         make_feed: Callable[[WindowIdentity], IsolatedWindowFeed] | None = None,
@@ -31,7 +39,9 @@ class IsolatedPairFeed:
         self.require_both = require_both
         self.identify = identify
         self.visible = visible
-        self.make_feed = make_feed or (lambda identity: IsolatedWindowFeed(identity, identify=identify))
+        self.make_feed = make_feed or (
+            lambda identity: IsolatedWindowFeed(identity, identify=identify)
+        )
         self.on_status = on_status
         self.retired = retired if retired is not None else set()
         self.canvas = canvas
@@ -53,10 +63,14 @@ class IsolatedPairFeed:
                 if identity in self.retired or self.identify(identity.hwnd) != identity:
                     self.retired.add(identity)
                     if self.require_both:
-                        raise RuntimeError(f"The {('left', 'right')[index]} window changed. Choose it again.")
+                        raise RuntimeError(
+                            f"The {('left', 'right')[index]} window changed. Choose it again."
+                        )
                     continue
                 if self.require_both and not self.visible(identity.hwnd):
-                    raise RuntimeError(f"Restore the {('left', 'right')[index]} window before recording.")
+                    raise RuntimeError(
+                        f"Restore the {('left', 'right')[index]} window before recording."
+                    )
                 feed = self._feeds[index] = self.make_feed(identity)
                 try:
                     feed.start()
@@ -113,15 +127,19 @@ class IsolatedPairFeed:
         if not self._ready and self.require_both and not all(active):
             return None
         if self._active is not None and self.on_status is not None:
-            for index, (old, current) in enumerate(zip(self._active, active)):
+            for index, (old, current) in enumerate(zip(self._active, active, strict=True)):
                 if old != current:
                     position = ("Left", "Right")[index]
                     self.on_status(
-                        f"{position} window resumed." if current else f"{position} window unavailable; its slot is black.",
+                        f"{position} window resumed."
+                        if current
+                        else f"{position} window unavailable; its slot is black.",
                         False,
                     )
         self._ready, self._active = True, active
-        if self._composite is not None and all(a is b for a, b in zip(frames, self._last_frames)):
+        if self._composite is not None and all(
+            a is b for a, b in zip(frames, self._last_frames, strict=True)
+        ):
             return self._composite
         width, height = self.canvas
         half = width // 2
@@ -129,12 +147,19 @@ class IsolatedPairFeed:
         for slot, frame in enumerate(frames):
             if frame is None:
                 continue
-            source = Image.frombytes("RGBA", (frame.width, frame.height), frame.pixels, "raw", "BGRA")
+            source = Image.frombytes(
+                "RGBA", (frame.width, frame.height), frame.pixels, "raw", "BGRA"
+            )
             source.thumbnail((half, height), Image.Resampling.BILINEAR)
-            image.paste(source, (slot * half + (half - source.width) // 2, (height - source.height) // 2))
+            image.paste(
+                source, (slot * half + (half - source.width) // 2, (height - source.height) // 2)
+            )
         self._last_frames = frames
         self._composite = IsolatedFrame(
-            image.tobytes("raw", "BGRA"), width, height, int(time.monotonic() * 10_000_000),
+            image.tobytes("raw", "BGRA"),
+            width,
+            height,
+            int(time.monotonic() * 10_000_000),
         )
         return self._composite
 

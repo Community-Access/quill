@@ -1,0 +1,161 @@
+"""Interactive recording status and focus control for QUILL Capture."""
+
+from __future__ import annotations
+
+import os
+import sys
+
+import wx
+
+
+class CaptureStatus:
+    def _init_capture_status(self, parent, layout):
+        from quill.ui.workbench_status_bar import StatusCell, WorkbenchStatusBar
+
+        self._capture_status = WorkbenchStatusBar(
+            self.frame,
+            parent,
+            (
+                StatusCell(
+                    "recording",
+                    "Recording",
+                    self._recording_status,
+                    "Whether Capture is ready, working or recording. Enter opens "
+                    "the recording controls.",
+                    self._focus_recording_control,
+                    lambda: tuple(
+                        (label, action)
+                        for control, label, action in (
+                            (self.record_btn, "Record", self._start),
+                            (
+                                self.pause_btn,
+                                self.pause_btn.GetLabel().replace("&", ""),
+                                self._toggle_pause,
+                            ),
+                            (self.stop_btn, "Stop and save", self._stop),
+                            (self.check_btn, "Check sources", self._check),
+                        )
+                        if control.IsEnabled()
+                    ),
+                ),
+                StatusCell(
+                    "source",
+                    "Sources",
+                    self._source_status,
+                    "The selected screen and camera. Enter goes to your source "
+                    "choices or their read-only details.",
+                    self._focus_sources,
+                    lambda: tuple(
+                        (label, action)
+                        for control, label, action in (
+                            (self.refresh_btn, "Refresh capture sources", self._refresh_sources),
+                            (self.camera_btn, "Check camera framing", self._camera_check),
+                        )
+                        if control.IsEnabled()
+                    ),
+                ),
+                StatusCell(
+                    "privacy",
+                    "Privacy",
+                    self._privacy_status,
+                    "The current screen, camera and microphone choices. Enter "
+                    "lists available privacy actions.",
+                    menu=lambda: tuple(
+                        (control.GetLabel().replace("&", ""), action)
+                        for control, action in (
+                            (self.hide_btn, self._hide),
+                            (self.mute_btn, self._mute),
+                        )
+                        if control.IsEnabled()
+                    ),
+                ),
+                StatusCell(
+                    "saved",
+                    "Saved",
+                    self._output_status,
+                    "The most recent saved recording or the configured save "
+                    "folder. Enter opens that folder.",
+                    self._open_output_folder,
+                    lambda: (
+                        (("Open recording folder", self._open_output_folder),)
+                        + (("Play last file", self._play),)
+                        if self.play_btn.IsEnabled()
+                        else (("Open save folder", self._open_output_folder),)
+                    ),
+                ),
+            ),
+            copy_text=self._copy_to_clipboard,
+            show_help=lambda cell: self._show_message_box(
+                cell.help, f"Status bar help: {cell.name}"
+            ),
+            label_limit=23,
+        )
+        layout.Add(self._capture_status.panel, 0, wx.EXPAND | wx.ALL, 5)
+        self.frame.Bind(wx.EVT_CHAR_HOOK, self._status_key)
+
+    def _focus_status_bar(self):
+        if self._capture_status.has_focus():
+            self._capture_status.leave()
+        else:
+            self._capture_status.enter(wx.Window.FindFocus() or self.mode)
+
+    def _status_key(self, event):
+        if event.GetKeyCode() == wx.WXK_F6 and not (event.ControlDown() or event.AltDown()):
+            self._focus_status_bar()
+            return
+        event.Skip()
+
+    def _recording_status(self):
+        if self._busy:
+            return "Working"
+        if self._session is None:
+            return "Ready"
+        return "Paused" if self._session.paused else "Active"
+
+    def _source_status(self):
+        request = self._request()
+        if request.mode == "audio":
+            return "Audio only"
+        screen = request.target.label if request.target else "No screen"
+        if request.group is not None:
+            screen = f"App group, {len(request.group.windows)} reviewed windows"
+        if request.pair_requested:
+            screen = "Two windows selected" if request.pair else "Two windows; selection incomplete"
+        return f"{screen}; camera {request.camera_device}" if request.camera_device else screen
+
+    def _privacy_status(self):
+        if self._session is not None and self._session.paused:
+            return "Paused: no picture or sound is being added"
+        request = self._request()
+        microphone = "on" if request.microphone and request.mode != "video" else "off"
+        if self._muted and self._session is not None:
+            microphone = "muted"
+        screen = (
+            "hidden"
+            if self._hidden and self._session is not None
+            else ("selected" if request.target and request.mode != "audio" else "off")
+        )
+        camera = "on" if request.camera_device and request.mode != "audio" else "off"
+        return f"Screen {screen}; camera {camera}; microphone {microphone}"
+
+    def _output_status(self):
+        return self._path.name if self._path else str(self._folder)
+
+    def _open_output_folder(self):
+        folder = self._path.parent if self._path else self._folder
+        try:
+            if not folder.is_dir():
+                self._announce(f"The save folder does not exist yet: {folder}")
+                return
+            if sys.platform == "win32":
+                os.startfile(folder)
+        except OSError as error:
+            self._announce(f"Could not open the recording folder. {error}")
+
+    def _focus_recording_control(self):
+        control = self.stop_btn if self.stop_btn.IsEnabled() else self.record_btn
+        (control if control.IsEnabled() else self.details).SetFocus()
+
+    def _focus_sources(self):
+        control = self.target if self.target.IsEnabled() else self.mode
+        (control if control.IsEnabled() else self.details).SetFocus()

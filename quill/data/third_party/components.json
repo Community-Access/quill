@@ -64,6 +64,10 @@
     "runtime": {
       "name": "QuillVille Runtime",
       "standalone": "standalone/runtime"
+    },
+    "capture": {
+      "name": "QUILL Capture",
+      "standalone": "standalone/capture"
     }
   },
   "groups": [
@@ -2214,7 +2218,8 @@
         "cast",
         "studio",
         "converter",
-        "runtime"
+        "runtime",
+        "capture"
       ],
       "delivery": "bundled",
       "obligations": "Ship the GPL-3.0 text and the corresponding source or a written offer. Source: https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz, and the README-SOURCE.txt beside the program. Because it runs as a separate program, our own code is not affected."
@@ -3144,7 +3149,8 @@
       "homepage": "https://github.com/opencv/opencv-python",
       "what": "Image processing. Part of QUILL Scan's local OCR stack, carried in the shared runtime.",
       "products": [
-        "runtime"
+        "runtime",
+        "capture"
       ],
       "delivery": "bundled",
       "pypi": "opencv-python-headless"
@@ -3239,6 +3245,25 @@
       ],
       "delivery": "bundled",
       "pypi": "shapely"
+    },
+    {
+      "id": "windows-capture",
+      "name": "Windows Capture",
+      "group": "audio-video",
+      "version": "2.0.1",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) 2023 NiiightmareXD.",
+      "homepage": "https://pypi.org/project/windows-capture/2.0.1/",
+      "what": "Provides the native Windows Graphics Capture backend for Capture's opt-in isolated-window experiments.",
+      "products": [
+        "capture"
+      ],
+      "delivery": "bundled",
+      "obligations": "Keep the copyright and permission notice. The wheel's upstream LICENCE and metadata ship with the module.",
+      "pypi": "windows-capture"
     }
   ]
 }

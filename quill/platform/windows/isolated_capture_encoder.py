@@ -1,4 +1,5 @@
 """Encode a verified HWND feed; fallback to any broader source is forbidden."""
+
 from __future__ import annotations
 
 import subprocess
@@ -18,12 +19,31 @@ def isolated_capture_command(
 ) -> list[str]:
     """No HWND or desktop is passed to FFmpeg: it encodes only our raw pipe."""
     return [
-        ffmpeg, "-hide_banner", "-y", "-nostdin", "-loglevel", "info", "-stats_period", "0.5",
-        "-f", "rawvideo", "-pixel_format", "bgra", "-video_size", f"{width}x{height}",
-        "-framerate", str(plan.fps), "-i", "pipe:0",
-        "-vf", _video_filters(plan, hw_download=False),
+        ffmpeg,
+        "-hide_banner",
+        "-y",
+        "-nostdin",
+        "-loglevel",
+        "info",
+        "-stats_period",
+        "0.5",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "bgra",
+        "-video_size",
+        f"{width}x{height}",
+        "-framerate",
+        str(plan.fps),
+        "-i",
+        "pipe:0",
+        "-vf",
+        _video_filters(plan, hw_download=False),
         *_encode_args(plan, encoder, preset="ultrafast"),
-        "-an", "-f", "matroska", str(output),
+        "-an",
+        "-f",
+        "matroska",
+        str(output),
     ]
 
 
@@ -63,15 +83,23 @@ class IsolatedWindowEncoder(FFmpegProcess):
         try:
             while (first := self.feed.latest()) is None:
                 if time.monotonic() >= deadline or self.feed.closed.wait(0.025):
-                    raise DemoRecordingError("The selected window did not supply an isolated frame.")
+                    raise DemoRecordingError(
+                        "The selected window did not supply an isolated frame."
+                    )
             self.command = isolated_capture_command(
-                self.ffmpeg, self.plan, self.output, width=first.width, height=first.height,
+                self.ffmpeg,
+                self.plan,
+                self.output,
+                width=first.width,
+                height=first.height,
                 encoder=self.encoder,
             )
             super().launch()
             self.writer = threading.Thread(
-                target=self._write_frames, args=(first.width, first.height),
-                daemon=True, name="quill-isolated-frame-encoder",
+                target=self._write_frames,
+                args=(first.width, first.height),
+                daemon=True,
+                name="quill-isolated-frame-encoder",
             )
             self.writer.start()
         except Exception:
@@ -90,10 +118,14 @@ class IsolatedWindowEncoder(FFmpegProcess):
             while not self.stop_feed.is_set():
                 frame = self.feed.latest()
                 if frame is None:
-                    self.tail.append("The selected window closed or stopped supplying isolated video.")
+                    self.tail.append(
+                        "The selected window closed or stopped supplying isolated video."
+                    )
                     break
                 if (frame.width, frame.height) != (width, height):
-                    self.tail.append("The selected window resized; recording ended without changing sources.")
+                    self.tail.append(
+                        "The selected window resized; recording ended without changing sources."
+                    )
                     break
                 child.stdin.write(frame.pixels)
                 child.stdin.flush()

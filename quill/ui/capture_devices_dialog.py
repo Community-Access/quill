@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import wx
 
+from quill.ui.dpi import dip, dip_size
 from quill.ui.spoken_name import set_spoken_name
 
 
 class CaptureDevicesDialog(wx.Dialog):
     def __init__(self, parent, devices, hidden, *, announce):
-        super().__init__(parent, title="Capture Device Visibility", size=(520, 420))
+        super().__init__(parent, title="Capture Device Visibility", size=dip_size(parent, 520, 420))
         self.hidden = dict(hidden)
         self._announce = announce
         self._devices = {device.key: device for device in devices}
@@ -20,11 +21,14 @@ class CaptureDevicesDialog(wx.Dialog):
         note = wx.StaticText(
             self, label="Hide devices in QUILL Capture only. This does not change Windows settings."
         )
-        note.Wrap(460)
+        note.Wrap(dip(self, 460))
         layout.Add(note, 0, wx.EXPAND | wx.ALL, 10)
         self._list = wx.ListBox(self)
+        self._list.SetName("Audio and video devices")
         set_spoken_name(self._list, "Audio and video devices")
-        self._list.SetHelpText("Arrow through the devices. Space or the context menu changes visibility.")
+        self._list.SetHelpText(
+            "Arrow through the devices. Space or the context menu changes visibility."
+        )
         layout.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         self._toggle_button = wx.Button(self, label="Hide in Capture")
         layout.Add(self._toggle_button, 0, wx.ALL, 10)

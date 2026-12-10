@@ -1,5 +1,5 @@
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 import pytest
 
@@ -105,7 +105,9 @@ def test_verify_installed_staging_rejects_portable_marker(tmp_path):
         verify_payload.verify(tmp_path)
 
 
-@pytest.mark.parametrize("fault", [None, "../private", "QuillCapture\\wrong", "QuillCapture/data/preset.json"])
+@pytest.mark.parametrize(
+    "fault", [None, "../private", "QuillCapture\\wrong", "QuillCapture/data/preset.json"]
+)
 def test_verify_zip_layout_and_no_user_profile(tmp_path, fault):
     path = tmp_path / "portable.zip"
     with ZipFile(path, "w") as archive:
@@ -114,7 +116,11 @@ def test_verify_zip_layout_and_no_user_profile(tmp_path, fault):
         archive.writestr("QuillCapture/data/README.txt", "hi")
         archive.writestr("QuillCapture/capture-portable.flag", "QUILL Capture Portable")
         if fault:
-            archive.writestr(fault, "invalid")
+            # Bypass ZipInfo.__init__ path normalization on Windows so the
+            # ZIP actually contains the malformed name we are trying to reject.
+            entry = ZipInfo("malformed")
+            entry.filename = fault
+            archive.writestr(entry, "invalid")
     if fault:
         with pytest.raises(ValueError):
             verify_payload.verify(path)

@@ -30,8 +30,11 @@ def test_group_follows_reviewed_app_and_never_opens_another_application():
             self.closed.set()
 
     group = IsolatedGroupFeed(
-        WindowGroup((code1, code2), include_new=True), identify=known.get,
-        foreground=lambda: foreground[0], make_feed=FakeFeed, on_switch=switched.append,
+        WindowGroup((code1, code2), include_new=True),
+        identify=known.get,
+        foreground=lambda: foreground[0],
+        make_feed=FakeFeed,
+        on_switch=switched.append,
     )
     group.start()
     assert group.latest().pixels[2] == 10

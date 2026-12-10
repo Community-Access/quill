@@ -244,7 +244,9 @@ def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> Prefli
             from quill.platform.windows.capture_devices import discover_capture_devices
 
             devices, _success = discover_capture_devices()
-            present = any(item.kind == "camera" and item.identity == plan.camera.selector for item in devices)
+            present = any(
+                item.kind == "camera" and item.identity == plan.camera.selector for item in devices
+            )
         else:
             present = plan.camera.device in list_cameras(context.ffmpeg)
         if not present:

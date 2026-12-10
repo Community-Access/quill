@@ -1,4 +1,5 @@
 """Resolve QUILL Capture's explicitly marked installed and portable editions."""
+
 from __future__ import annotations
 
 import os

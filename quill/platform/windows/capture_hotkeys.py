@@ -1,4 +1,5 @@
 """Windows registers only the configured Capture chords, never a keyboard hook."""
+
 from __future__ import annotations
 
 import ctypes

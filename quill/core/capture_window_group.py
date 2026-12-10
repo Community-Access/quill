@@ -1,8 +1,8 @@
 """A fixed privacy boundary for isolated window recording."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
-
 
 PAIR_CANVAS = (1280, 720)
 

@@ -1,4 +1,5 @@
 """Start QUILL Capture, isolating packaged storage before importing wx."""
+
 from __future__ import annotations
 
 import sys

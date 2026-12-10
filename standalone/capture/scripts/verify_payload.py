@@ -1,4 +1,5 @@
 """Reject incomplete Capture build folders or malformed portable bundles."""
+
 from __future__ import annotations
 
 import struct
@@ -7,19 +8,27 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 REQUIRED = {
-    "QuillCapture.exe", "QUILL-LICENSE.txt", "README.txt",
-    "tools/ffmpeg/ffmpeg.exe", "tools/ffmpeg/ffprobe.exe",
-    "tools/ffmpeg/LICENSE.GPLv3.txt", "tools/ffmpeg/README-SOURCE.txt",
-    *(f"docs/{stem}.{ext}" for stem in ("userguide", "keyboard-reference", "release-notes")
-      for ext in ("md", "html", "epub")),
+    "QuillCapture.exe",
+    "LICENSE.txt",
+    "THIRD-PARTY-NOTICES.txt",
+    "README.txt",
+    "tools/ffmpeg/ffmpeg.exe",
+    "tools/ffmpeg/ffprobe.exe",
+    "tools/ffmpeg/LICENSE.GPLv3.txt",
+    "tools/ffmpeg/README-SOURCE.txt",
+    *(
+        f"docs/{stem}.{ext}"
+        for stem in ("userguide", "keyboard-reference", "release-notes")
+        for ext in ("md", "html", "epub")
+    ),
 }
 
 
 def verify_exe(exe: bytes, name: str) -> None:
     if len(exe) < 64 or exe[:2] != b"MZ":
         raise ValueError(f"{name} is not a Windows executable")
-    header, = struct.unpack_from("<I", exe, 60)
-    if header + 6 > len(exe) or exe[header:header + 6] != b"PE\0\0\x64\x86":
+    (header,) = struct.unpack_from("<I", exe, 60)
+    if header + 6 > len(exe) or exe[header : header + 6] != b"PE\0\0\x64\x86":
         raise ValueError(f"{name} is not a Windows AMD64 executable")
 
 
@@ -37,8 +46,10 @@ def _check_names(names: set[str], *, portable: bool) -> None:
     for pattern in ("_prism_cffi.pyd", "windows_capture.pyd", "portaudio.dll"):
         # Wheel suffixes vary (e.g. _prism_cffi.cp313-win_amd64.pyd).
         stem, ext = pattern.rsplit(".", 1)
-        if not any(stem.casefold() in PurePosixPath(n).name.casefold()
-                   and n.casefold().endswith("." + ext) for n in names):
+        if not any(
+            stem.casefold() in PurePosixPath(n).name.casefold() and n.casefold().endswith("." + ext)
+            for n in names
+        ):
             raise ValueError(f"Missing native wheel payload: {pattern}")
 
 
@@ -53,7 +64,9 @@ def verify(path: Path) -> None:
     with ZipFile(path) as bundle:
         names = set()
         for member in bundle.infolist():
-            name = member.filename
+            # Windows ZipInfo.filename normalizes backslashes; validate before
+            # accepting that rewritten path or passing it to an extractor.
+            name = member.orig_filename
             bits = PurePosixPath(name).parts
             if "\\" in name or ".." in bits or ":" in name or not bits or bits[0] != "QuillCapture":
                 raise ValueError(f"Nonstandard or unsafe ZIP path: {name!r}")

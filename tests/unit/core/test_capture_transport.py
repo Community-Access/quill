@@ -1,4 +1,5 @@
 """Use the actual recording state machine with simulated capture devices."""
+
 import threading
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -33,7 +34,9 @@ def test_pause_closes_picture_and_resume_does_not_lose_the_privacy_state():
     recorder.picture_hidden = True
     capture.pause()
     assert capture.paused
-    recorder._close_segment.assert_called_once_with(require_screen_closed=True, require_camera_closed=True)
+    recorder._close_segment.assert_called_once_with(
+        require_screen_closed=True, require_camera_closed=True
+    )
     capture.resume()
     assert not capture.paused and capture.picture_hidden
     recorder._start_segment.assert_called_once_with(strict=True)

@@ -59,8 +59,8 @@ class CaptureTray:
     def view_commands(self):
         """Capture's View menu and command-palette rows."""
         return (
-            ("minimize_tray", "Minimize to system tray", self.hide, None),
-            ("tray_settings", "System tray preferences…", self.configure, None),
+            ("minimize_tray", "&Minimize to system tray", self.hide, None),
+            ("tray_settings", "System &tray preferences…", self.configure, None),
         )
 
     def _focus_changed(self, event):
@@ -123,7 +123,8 @@ class CaptureTray:
 
         def row(label, action, control=None, *, restore=False):
             return (
-                label, partial(self._invoke, action, control, restore=restore),
+                label,
+                partial(self._invoke, action, control, restore=restore),
                 control is None or control.IsEnabled(),
             )
 
@@ -133,10 +134,17 @@ class CaptureTray:
             None,
             row("&Check sources", owner._check, owner.check_btn, restore=True),
             row("&Record checked setup", owner._global_start, owner.record_btn),
-            row("&Resume" if owner._session is not None and owner._session.paused else "P&ause",
-                owner._toggle_pause, owner.pause_btn),
+            row(
+                "&Resume" if owner._session is not None and owner._session.paused else "P&ause",
+                owner._toggle_pause,
+                owner.pause_btn,
+            ),
             row("&Show screen" if owner._hidden else "&Hide screen", owner._hide, owner.hide_btn),
-            row("Un&mute microphone" if owner._muted else "&Mute microphone", owner._mute, owner.mute_btn),
+            row(
+                "Un&mute microphone" if owner._muted else "&Mute microphone",
+                owner._mute,
+                owner.mute_btn,
+            ),
             row("Sto&p and save", owner._stop, owner.stop_btn),
             row("P&lay last file", owner._play, owner.play_btn),
             None,
@@ -147,8 +155,13 @@ class CaptureTray:
     def _tip(self):
         owner = self.owner
         state = (
-            "Busy" if owner._busy else "Ready" if owner._session is None
-            else "Paused" if owner._session.paused else "Recording"
+            "Busy"
+            if owner._busy
+            else "Ready"
+            if owner._session is None
+            else "Paused"
+            if owner._session.paused
+            else "Recording"
         )
         return f"QUILL Capture — {state}"
 
@@ -157,9 +170,8 @@ class CaptureTray:
             return False
         if self.icon is None:
             self.icon = _CaptureIcon(self)
-        self._bitmap = (
-            getattr(self.owner, "_app_icon", None)
-            or wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
+        self._bitmap = getattr(self.owner, "_app_icon", None) or wx.ArtProvider.GetIcon(
+            wx.ART_INFORMATION, wx.ART_OTHER, (16, 16)
         )
         self._tooltip = self._tip()
         return bool(self.icon.SetIcon(self._bitmap, self._tooltip) and self.icon.IsIconInstalled())
@@ -187,7 +199,9 @@ class CaptureTray:
                 return
             control = self._last_focus
             if not control or not control.IsEnabled() or not control.IsShownOnScreen():
-                control = self.owner.stop_btn if self.owner.stop_btn.IsEnabled() else self.owner.mode
+                control = (
+                    self.owner.stop_btn if self.owner.stop_btn.IsEnabled() else self.owner.mode
+                )
             control.SetFocus()
 
         restore_window(self.frame, focus)

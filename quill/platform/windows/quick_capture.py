@@ -1,16 +1,23 @@
 """Reuse the shared Windows recording engine without importing Studio."""
-from __future__ import annotations
 
-from collections.abc import Callable
+from __future__ import annotations
 
 import os
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from quill.core.demo_recording import MICROPHONE_KEY, DemoRecordingError, SoundSource, can_start, preflight, summary
+from quill.core.demo_recording import (
+    MICROPHONE_KEY,
+    DemoRecordingError,
+    SoundSource,
+    can_start,
+    preflight,
+    summary,
+)
 from quill.core.dictation_owner import MicrophoneLock
 from quill.core.quick_capture import QuickCaptureRequest, build_plan
 from quill.core.speech.ffmpeg import find_ffmpeg
@@ -28,7 +35,9 @@ class QuickCaptureSession:
         self.request = request
         self.plan = build_plan(request, recorder_pid=os.getpid())
         if self.plan.isolated_pair and os.environ.get("QUILL_CAPTURE_TEST_WINDOW") != "1":
-            raise DemoRecordingError("Two-window recording is only available in the Windows test preview.")
+            raise DemoRecordingError(
+                "Two-window recording is only available in the Windows test preview."
+            )
         self._pair_started = False
         self._retired_windows = set()
         self.ffmpeg = find_ffmpeg()
@@ -70,8 +79,12 @@ class QuickCaptureSession:
             feed = IsolatedGroupFeed(self.request.group, on_switch=on_switch)
 
         return IsolatedWindowEncoder(
-            self.ffmpeg, self.plan, folder / "video.mkv", feed=feed,
-            identity=self.request.window, encoder=self.caps.h264_encoder,
+            self.ffmpeg,
+            self.plan,
+            folder / "video.mkv",
+            feed=feed,
+            identity=self.request.window,
+            encoder=self.caps.h264_encoder,
             log_path=folder / "ffmpeg-screen.log",
         )
 
@@ -100,12 +113,23 @@ class QuickCaptureSession:
                         ("left", self.request.pair.left, self.request.pair.left_label),
                         ("right", self.request.pair.right, self.request.pair.right_label),
                     ):
-                        if (identify_window(identity.hwnd) != identity
-                                or window_target(identity.hwnd).label != title):
-                            raise DemoRecordingError(f"The {side} window changed. Refresh sources and select it again.")
-        holder = MicrophoneLock("capture", key=MICROPHONE_KEY).busy() if self.plan.source("microphone") else ""
+                        if (
+                            identify_window(identity.hwnd) != identity
+                            or window_target(identity.hwnd).label != title
+                        ):
+                            raise DemoRecordingError(
+                                f"The {side} window changed. Refresh sources and select it again."
+                            )
+        holder = (
+            MicrophoneLock("capture", key=MICROPHONE_KEY).busy()
+            if self.plan.source("microphone")
+            else ""
+        )
         context = CheckContext(
-            self.ffmpeg, self.caps, 0, microphone_holder=holder,
+            self.ffmpeg,
+            self.caps,
+            0,
+            microphone_holder=holder,
             isolated_trial=self._test_isolated_encoder if self.plan.isolated_window else None,
         )
         with TemporaryDirectory(prefix="quill-capture-check-") as folder:
@@ -127,7 +151,11 @@ class QuickCaptureSession:
                 raise DemoRecordingError("The microphone is busy.")
         recorder = None
         try:
-            recorder = DemoRecorder(self.plan, ffmpeg=self.ffmpeg, caps=self.caps, on_event=event,
+            recorder = DemoRecorder(
+                self.plan,
+                ffmpeg=self.ffmpeg,
+                caps=self.caps,
+                on_event=event,
                 isolated_screen=self._isolated_encoder if self.plan.isolated_window else None,
             )
             recorder.auto_stop = auto_stop
@@ -206,15 +234,42 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
         except psutil.Error:
             continue
         if name in READER_PROCESSES:
-            label = {"jfw.exe": "JAWS", "nvda.exe": "NVDA", "narrator.exe": "Narrator"}.get(name, name)
-            readers.append(SoundSource("screen_reader", label, f"reader-{pid}", True, process_id=pid, process_name=name, process_created=created, follow_restarts=False))
+            label = {"jfw.exe": "JAWS", "nvda.exe": "NVDA", "narrator.exe": "Narrator"}.get(
+                name, name
+            )
+            readers.append(
+                SoundSource(
+                    "screen_reader",
+                    label,
+                    f"reader-{pid}",
+                    True,
+                    process_id=pid,
+                    process_name=name,
+                    process_created=created,
+                    follow_restarts=False,
+                )
+            )
         else:
             # Refuse an app tree that already contains a screen reader. A
             # sibling reader stays out because we start no system-mix source.
             try:
-                if any(child.name().casefold() in READER_PROCESSES for child in process.children(recursive=True)):
+                if any(
+                    child.name().casefold() in READER_PROCESSES
+                    for child in process.children(recursive=True)
+                ):
                     continue
             except psutil.Error:
                 continue
-            apps.append(SoundSource("application", f"{row.name} (process {pid})", f"app-{pid}", True, process_id=pid, process_name=name, process_created=created, follow_restarts=False))
+            apps.append(
+                SoundSource(
+                    "application",
+                    f"{row.name} (process {pid})",
+                    f"app-{pid}",
+                    True,
+                    process_id=pid,
+                    process_name=name,
+                    process_created=created,
+                    follow_restarts=False,
+                )
+            )
     return apps, readers

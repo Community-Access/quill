@@ -1,11 +1,16 @@
 """Follow a reviewed app's foreground window without ever reading its desktop."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
 from threading import Event
 
 from quill.core.capture_window_group import WindowGroup, WindowIdentity
-from quill.platform.windows.isolated_capture import IsolatedFrame, IsolatedWindowFeed, identify_window
+from quill.platform.windows.isolated_capture import (
+    IsolatedFrame,
+    IsolatedWindowFeed,
+    identify_window,
+)
 
 
 def foreground_window() -> int:
@@ -25,7 +30,10 @@ def fit_frame(frame: IsolatedFrame, width: int, height: int) -> IsolatedFrame:
     background = Image.new("RGBA", (width, height), (0, 0, 0, 255))
     background.paste(image, ((width - image.width) // 2, (height - image.height) // 2))
     return IsolatedFrame(
-        background.tobytes("raw", "BGRA"), width, height, frame.timestamp,
+        background.tobytes("raw", "BGRA"),
+        width,
+        height,
+        frame.timestamp,
     )
 
 
@@ -44,7 +52,9 @@ class IsolatedGroupFeed:
         self.group = group
         self.identify = identify
         self.foreground = foreground
-        self.make_feed = make_feed or (lambda identity: IsolatedWindowFeed(identity, identify=identify))
+        self.make_feed = make_feed or (
+            lambda identity: IsolatedWindowFeed(identity, identify=identify)
+        )
         self.on_switch = on_switch
         self.closed = Event()
         self._current: WindowIdentity | None = None
@@ -57,7 +67,9 @@ class IsolatedGroupFeed:
     def start(self) -> None:
         if self.closed.is_set() or self._feed is not None:
             raise RuntimeError("This app-group feed cannot be reused.")
-        candidates = [identity for identity in self.group.windows if self.identify(identity.hwnd) == identity]
+        candidates = [
+            identity for identity in self.group.windows if self.identify(identity.hwnd) == identity
+        ]
         if not candidates:
             raise RuntimeError("None of the reviewed app windows is still available.")
         foreground = self.foreground()
@@ -92,7 +104,9 @@ class IsolatedGroupFeed:
             return None
         if self._canvas is None and frame is not None:
             self._canvas = frame.width, frame.height
-            self._slate = IsolatedFrame(bytes((0, 0, 0, 255)) * (frame.width * frame.height), *self._canvas, 0)
+            self._slate = IsolatedFrame(
+                bytes((0, 0, 0, 255)) * (frame.width * frame.height), *self._canvas, 0
+            )
         if foreground is None or not self.group.allows(foreground) or foreground != self._current:
             return self._slate
         if frame is not None:

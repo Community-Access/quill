@@ -1,8 +1,9 @@
 """Capture preference save behavior without a GUI; native smoke below."""
-from importlib.util import module_from_spec, spec_from_file_location
+
 import os
-from pathlib import Path
 import sys
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock
 
@@ -23,7 +24,9 @@ def subject(monkeypatch, tmp_path):
         module = ModuleType(name)
         setattr(module, symbol, Mock())
         monkeypatch.setitem(sys.modules, name, module)
-    spec = spec_from_file_location("capture_preferences_dialog_under_test", _ROOT / "quill/ui/capture_preferences_dialog.py")
+    spec = spec_from_file_location(
+        "capture_preferences_dialog_under_test", _ROOT / "quill/ui/capture_preferences_dialog.py"
+    )
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
     dialog = module.CapturePreferencesDialog.__new__(module.CapturePreferencesDialog)
@@ -91,19 +94,23 @@ def test_device_tool_runs_after_preference_modal_is_destroyed(subject):
     assert called == ["destroy", "open tools"]
 
 
-@pytest.mark.skipif(sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="needs native wx display")
-def test_native_search_reveals_other_category_without_mutating_control(tmp_path):
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="needs native wx display"
+)
+def test_native_search_reveals_other_category_without_mutating_control(tmp_path, wx_session_app):
     wx = pytest.importorskip("wx")
     from quill.ui.capture_preferences_dialog import CapturePreferencesDialog
 
-    app = wx.GetApp() or wx.App(False)
+    app = wx_session_app
     frame = wx.Frame(None)
     frame.Show()
     owner = SimpleNamespace(
         frame=frame,
         _capture_cue_file=tmp_path / "capture-cues.json",
         _capture_cues={"start": True, "stop": True},
-        _capture_tray=SimpleNamespace(minimize=False, set_minimize_preference=Mock(return_value=True)),
+        _capture_tray=SimpleNamespace(
+            minimize=False, set_minimize_preference=Mock(return_value=True)
+        ),
         _configure_capture_hotkeys=Mock(),
         _configure_capture_devices=Mock(),
         _announce=Mock(),
@@ -118,7 +125,7 @@ def test_native_search_reveals_other_category_without_mutating_control(tmp_path)
         search = dialog._quill_preferences_search
         search.search.SetValue("taskbar")
         app.Yield()
-        assert len(search.matches) == 1, [(t.label,t.description) for t in search._all_targets()]
+        assert len(search.matches) == 1, [(t.label, t.description) for t in search._all_targets()]
         assert preference.book.GetSelection() == preference._pages["sounds"]
         search._on_choose(None)
         app.Yield()

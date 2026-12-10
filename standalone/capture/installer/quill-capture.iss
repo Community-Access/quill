@@ -27,7 +27,9 @@ SignedUninstaller=yes
 #endif
 
 [Files]
-Source: "..\dist\QuillCapture\*"; DestDir: "{app}"; Excludes: "capture-portable.flag,data\*"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "..\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\QuillCapture\*"; DestDir: "{app}"; Excludes: "\capture-portable.flag,\data\*,\LICENSE.txt,\THIRD-PARTY-NOTICES.txt"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\QUILL Capture"; Filename: "{app}\QuillCapture.exe"; WorkingDir: "{app}"

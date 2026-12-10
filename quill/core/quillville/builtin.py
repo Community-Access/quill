@@ -214,6 +214,8 @@ def builtin_catalogue_json(*, generated_at: str = "") -> dict[str, Any]:
     descriptions = load_descriptions()
     rows: list[dict[str, Any]] = []
     for product in PRODUCTS:
+        if not product.in_quillville:
+            continue
         authored = descriptions.get(product.key)
         if authored is None:
             raise CatalogueError(f"{product.key} has no entry in app_descriptions.json.")
