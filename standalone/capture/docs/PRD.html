@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Capture: product requirements</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-capture-product-requirements">QUILL Capture: product
+requirements</h1>
+<p>Status: implementation brief. Initial target: Windows x64. This is a
+proposal and acceptance contract, not a release claim.</p>
+<h2 id="product-decision">Product decision</h2>
+<p>Build a small, independently installable QUILL app for local
+recordings. Capture shares Studio’s recording engine, not its interface
+or installation. A BITS trainer can open Capture, record a two-minute
+tutorial, and find the saved file without learning a mixer. Studio still
+owns production, editing and broadcasting. If installed, Studio can open
+a completed file at the user’s request. No network access, account,
+upload, AI, live screen sharing, AudioPub, effects rack or bundled
+Studio in the first release.</p>
+<h2 id="main-workflow">Main workflow</h2>
+<ol type="1">
+<li>Choose Audio only, Video only or Both. Only offer source controls
+relevant to the mode. Video can include a single window, one display or
+eligible windows of one app. Audio can include the selected mic and
+explicitly selected app audio. Whole-system sound is a separate, opt-in
+source, never an automatic fallback.</li>
+<li>Choose sources in native, labeled controls. List windows using app
+and window titles, a stable accessible label and a count. Provide
+Refresh, keyboard selection, and an understandable empty state.</li>
+<li>Review a persistent summary: “VS Code, three windows. Microphone on.
+Other app audio off. Screen reader excluded” only when exclusion is
+verified. If the selected audio path cannot prove exclusion, block it in
+privacy-first mode and offer a narrower source; do not silently include
+it.</li>
+<li>Rehearse: a short local sample using the same source routing as the
+real take, accessible playback and explicit discard/keep, no automatic
+retention. Revalidate before recording if anything changes.</li>
+<li>Start, pause/resume where supported, use Hide Picture, and stop.
+Hide Picture substitutes a neutral slate and keeps mic state unchanged
+and announced. Offer a clearly distinct all-input pause. Never show
+cached private frames when toggling hide; drain queued frames and fail
+closed on source loss.</li>
+<li>Finalize and show the exact saved path and any failed or lost
+source. Offer Play, Open File Location, Record Again and Edit in Studio
+when available. Do not overwrite an existing file. Don’t delete an
+unfinished recording automatically after a recoverable error.</li>
+</ol>
+<h2 id="video-scope-and-group-behavior">Video scope and group
+behavior</h2>
+<ul>
+<li>One window: capture the selected native window surface, not pixels
+from its desktop rectangle. Overlapping Outlook must never appear in a
+VS Code recording. No silent fallback to display capture.</li>
+<li>Entire display: choose a named monitor from an accessible list.
+Multi-monitor capture is not assumed. Warn that anything visible on the
+selected display can appear.</li>
+<li>All windows from one app: choose an app and list exactly which
+windows qualify. Show count and include/exclude controls, and bind to
+verified process/app identity and window ownership (not title substring
+alone). Foreground eligible window is recorded; moving to another app
+shows a neutral slate until the user returns. Select initial windows
+before starting. “Include new windows from this app” is off by default.
+When on, admit only newly verified eligible windows and announce each
+addition without stealing focus. Test secondary processes, modal dialogs
+and renamed/reused windows. Explicitly document excluded protected
+windows, shell/OS dialogs and anything that cannot be reliably
+attributed.</li>
+<li>Two windows side by side: select exact, different windows from the
+same or different apps. Provide clearly named Left window and Right
+window controls, announce the ordered source review, and keep their
+half-screen slots fixed regardless of focus. A missing slot goes black
+without replacing the picture or changing the other slot. Hide screen
+closes both sources and replaces both with black; audio and an
+explicitly enabled presenter inset are independent. Require both native
+feeds on first start, never persist consent in a preset, and keep the
+feature in the Windows experiment until manual capture and accessibility
+checks pass.</li>
+<li>Locked screen, protected content, minimized/closed app, loss of
+display or invalid handle: announce affected source once, keep the file,
+never widen scope. End if no authorized source remains, or continue only
+the authorized remaining sources with an explicit status and a neutral
+slate for video.</li>
+<li>App audio is a separate choice: enabling VS Code audio is not
+permission to record all playback or a screen reader. Mic capture can
+pick up open speakers acoustically; explain this and suggest headphones
+during rehearsal.</li>
+</ul>
+<h2 id="accessibility-release-requirements">Accessibility release
+requirements</h2>
+<p>Use QUILL native controls and command registry. Main dialog has
+predictable Tab order and clear named controls, with accelerators and no
+focus traps. Make record/stop, privacy and status available without
+using a mouse, a global shortcut, or a tray icon. Optional global
+shortcuts are configurable; collisions and failures are explained.
+Contextual F1 has source-specific help. Persistent rich status bar
+reports source, elapsed time, recording/privacy state, and actionable
+errors. Routine elapsed time updates do not speak automatically.
+Announce recording started, recording stopped, source changes, picture
+hidden/restored and save failures once; equivalent text remains readable
+in braille. Restore focus to the source picker after cancel and to Play
+after successful save; errors focus the affected control or recovery
+action. Test high contrast, scaling, sound off and keyboard-only use.
+Independently verify JAWS, NVDA and Narrator: operating the app and
+selectively capturing/excluding speech are separate tests.</p>
+<h2 id="engineering">Engineering</h2>
+<ul>
+<li>Reuse QUILL’s wx-free recording services and its native AppShell
+where practical. On inspected main, the Studio recording host is
+quill/apps/studio_demo.py, with shared recording modules under
+quill/core/demo_recording*. quill/apps/studio_capture.py is for still
+capture/inspection, not the video recorder. Keep library direction app →
+shared core, never Capture → Studio. Route source options through a
+shared typed configuration, capability checker, recorder lifecycle and
+UI-independent events.</li>
+<li>Do not reuse Studio’s current screen crop as isolated-window video.
+The Windows capture backend must isolate an HWND surface; app mode
+manages authorized window sessions above it. Confirm actual Windows
+behavior before making the privacy claim. See <a
+href="https://learn.microsoft.com/en-us/windows/win32/api/windows.graphics.capture.interop/nf-windows-graphics-capture-interop-igraphicscaptureiteminterop-createforwindow">Microsoft
+CreateForWindow</a>. On unsupported hardware or drivers, disable the
+mode with a reason; display and audio-only remain independent.</li>
+<li>Reuse supported local encoders and WASAPI/process audio paths. Probe
+capabilities and available codecs and devices at startup and immediately
+before record. Start returns a result only when the writer is running.
+Treat Stop as idempotent. Reset controls predictably on exceptions.
+Bound buffers and finalization time; use recoverable temporary writes
+and a unique destination, never pretend a partial file is complete.
+Prefer MP4 for supported video and a stock supported audio format.
+Record only technical diagnostics (no window titles, file contents,
+audio, or transcript by default). Presets store settings, not prior
+handles or consent; preview then explicitly start.</li>
+<li>App module and standalone wrapper follow repo conventions. Package
+only required runtime/codec dependencies, no Studio import, no
+network-only dependency or prompts to install Studio. Record payload
+size, cold startup and idle CPU on the reference PC; compare against
+Studio without promising an unmeasured target. Accessibility and privacy
+must not be cut to reduce installer size.</li>
+</ul>
+<h2 id="delivery-and-release-gates">Delivery and release gates</h2>
+<ol type="1">
+<li>First engineering slice: standalone launcher, shared recorder
+configuration, audio/display paths, checked save, keyboard/status/F1,
+and tests that prevent unintended source fallback. Unimplemented
+capabilities are visibly unavailable.</li>
+<li>Isolated window and app-group video: validate HWND privacy, grouping
+and new window behavior. Test mixed display DPI, window occlusion,
+manual target swaps, process restart and duplicate titles.</li>
+<li>Complete rehearsal, hide/pause, presets, clean install and Studio
+handoff. No dependency on Studio to save or play a recording. Publish an
+accessible user guide and keyboard reference describing real behavior,
+errors and privacy limitations; no unsupported feature claims.</li>
+<li>Automated tests: config and permission matrix, double start/stop, no
+overwrite, simulated unplug/disk-full, cancelled save, unrelated window
+rejection, source loss, and no implicit widening. Compare known-color
+window against overlapping content and known audio markers against
+excluded mic/system/AT sources. Verify usable output and track sync
+through the real launch path.</li>
+<li>Manual tests on an installed Windows x64 build without Studio, then
+with Studio. Run JAWS, NVDA and Narrator separately with keyboard.
+Record speech, focus and status observations, sample outputs, device/OS
+build and results. Do not equate automated tests or UI inspection with a
+screen-reader pass. Keep app-window privacy and accessible
+stop/finalization as launch blockers.</li>
+</ol>
+<h2 id="quill-family-release-integration">QUILL family release
+integration</h2>
+<p>Capture’s canonical product folder is
+<code>standalone/capture</code>. The native implementation lives under
+<code>quill/apps/capture.py</code>; reuse shared recorder services.
+Package the user guide, keyboard reference, release notes and changelog
+with the app and make the guide and notes reachable from Help and the
+command palette. Keep announcement copy in the same product folder as a
+draft until release approval.</p>
+<p>Use the shared signed update infrastructure, restricted to Capture’s
+own identity, channel, platform and package type. A source preview
+should explain that it is not an installed release. The update check may
+contact the configured release service only when explicitly chosen or
+when a later supported release provides the user a clear opt-in. Never
+accept another product’s package, fall back to unsigned metadata, treat
+feed failure as “up to date,” or claim artifacts are published when they
+are absent. Before signing off, verify keyboard access and useful
+messages for available, current, no Capture release, offline and
+untrusted manifest cases; verify download/install flow only against real
+Capture release artifacts.</p>
+<h2 id="camera-recording">Camera recording</h2>
+<p>Offer <strong>Camera</strong> as an independent video source, with
+sound chosen separately. The camera starts off and a user chooses a
+named device. Use Studio’s shared device discovery, capture, preflight
+and finalization, without loading Studio’s setup dialog. The same
+reviewed camera must be used for the rehearsal and the real take. Warn
+if Windows camera access is blocked, a device is busy or a selected
+camera disconnects; never substitute a different camera or change the
+approved video scope. A stopped camera must not leave an audio-only file
+described as a successful camera recording.</p>
+<p>Provide an optional presenter inset when recording the screen or a
+selected window. The demo stays the main picture; make the smaller
+camera inset explicit and keep it off by default. <strong>Hide
+screen</strong> affects the screen picture, not the camera or audio;
+announce the state of each. During a camera-only recording, do not show
+a control that sounds like it will hide the camera but does nothing.
+Record the difference between a synthetic encoder check and a physical
+Windows camera pass. Before release, test the internal and an external
+camera where available, unavailable permissions, unplugging during
+capture, rehearsal and save, and the keyboard and screen-reader
+paths.</p>
+<h3 id="face-in-view">Face in View</h3>
+<p>Add <strong>Check camera framing</strong> before camera-only or inset
+recording. Use QUILL’s existing local framing detector and shared spoken
+guidance. Say whether a face is centered, stable, out of view, or cannot
+be determined; offer left/right or up/down instructions only when
+confidence and orientation warrant them. Make the result readable in the
+status area and repeatable on request. Checking framing does not start a
+recording, store a camera image, or send anything online. If framing
+support is unavailable, do not block ordinary camera use or pretend a
+face was detected. Verify with a person in front of a real camera,
+including changes in lighting and mirrored hardware, and test multiple
+faces only if the shared detector exposes that distinction.</p>
+<h2 id="system-tray">System tray</h2>
+<p>Minimize to the Windows notification area only when the user turns it
+on. Minimize never starts, pauses, saves, or stops a take. Keep the tray
+status accurate: Ready, Recording, Picture hidden, Saving, or Error as
+applicable. Use the shared QUILL tray behavior and offer a native menu
+with Open, recording status, Check or Rehearse when idle, Hide/Show and
+microphone controls when applicable, and Stop and Save while recording.
+If the tray is unavailable, leave the regular window available. Open or
+activation restores the window and useful focus without controlling the
+recording. Exit must never discard an active take or interrupt
+finalization. Verify tray access with keyboard and JAWS, NVDA and
+Narrator, along with foreground restore, privacy announcements and
+fallback when the icon cannot be created.</p>
+<h2 id="interactive-status">Interactive status</h2>
+<p>Reuse the family’s interactive native status bar. <strong>F6</strong>
+and <strong>Shift+F6</strong> enter it; Left and Right move across named
+fields; <strong>Enter</strong> invokes a safe default action;
+<strong>Shift+F10</strong> or the Menu key opens that field’s menu;
+<strong>Escape</strong> returns to the prior valid control. Normal Tab
+navigation should not force users through the bar. Show recording state,
+source summary, privacy state and last useful result. Make each item
+actionable with context appropriate options (for example, read/check
+sources, read privacy state or toggle a valid control, and open the last
+saved result when available). Destructive or capture-widening commands
+require the main workflow and its checks. Do not speak constantly while
+elapsed time updates. Test the native Windows status mirror with JAWS as
+well as the visual row and its keyboard focus.</p>
+<h2 id="global-recording-shortcuts-and-recording-sounds">Global
+recording shortcuts and recording sounds</h2>
+<p>Provide configurable Windows-wide shortcuts for <strong>Start checked
+setup</strong>, <strong>Rehearse checked setup</strong>, <strong>Pause
+or Resume</strong>, <strong>Hide Picture</strong>, <strong>Show
+Picture</strong>, <strong>Mute or Unmute Microphone</strong>,
+<strong>Stop and Save</strong>, and <strong>Recording Status</strong>.
+Do not claim a key by default. System registration must not repeat a
+command while the key is held. When Windows refuses a changed
+assignment, keep the previous settings and offer the same functions via
+the menu/palette or tray. Global Stop and Save keeps the previous
+setting and is active only during a take.</p>
+<p>Start and Rehearse must use a successful Check of the exact current
+source selection and must check device identity again. They must not
+switch sources or move the user to the recorder window, even if Capture
+is minimized to its tray. Dynamic changes require fresh review. Pause
+must stop advancing all file tracks; Resume must revalidate the selected
+display or window and must not reveal hidden screen video. Offer Stop
+and Save from paused and active states, without confusing capture stop
+with successful export.</p>
+<p>Provide distinct optional start and stop sounds using the family cue
+system. Start means sources actually began capturing; Stop means they
+stopped, not that export succeeded. Do not play a success cue for failed
+starts/saves. Pair cues with readable/speakable status and honor app
+sound preferences and mute. Do not intentionally include the app’s own
+digital cues in a selected app audio feed. Warn that speakers can be
+picked up by a microphone; test actual recordings with headphones and on
+the expected device. Document any capture limitations rather than
+claiming all sounds are guaranteed absent.</p>
+<h2 id="proposed-audio-sources-panel">Proposed Audio Sources panel</h2>
+<p>See <a href="audio-sources-design.html">Audio Sources and presets</a>
+for the keyboard walkthrough, the distinction between live sound and
+inclusion, recording-only levels, source identity and preset behavior,
+and Windows acceptance checks. These are design requirements, not
+features of this source preview.</p>
+</main>
+</body>
+</html>

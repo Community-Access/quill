@@ -317,7 +317,17 @@ def _quillscan(background):
     return image
 
 
+def _capture(background):
+    """A recording dot between two viewfinder brackets."""
+    image, drawer = _tile(background)
+    for x, end in ((224, 383), (800, 641)):
+        drawer.line([(end, 276), (x, 276), (x, 748), (end, 748)], fill=WHITE, width=70)
+    drawer.ellipse((385, 385, 639, 639), fill=AMBER)
+    return image
+
+
 _GLYPHS = {
+    "capture": _capture,
     "quillscan": _quillscan,
     "radio": _radio,
     "quillpress": _quillpress,
@@ -339,6 +349,12 @@ _GLYPHS = {
 #: Backgrounds are spread across hue *and* lightness -- see the module
 #: docstring on why hue alone is not enough.
 APPS: tuple[App, ...] = (
+    App(
+        "capture",
+        "standalone/capture/assets/quill-capture.ico",
+        (59, 107, 31, 255),
+        "a recording dot between viewfinder brackets",
+    ),
     App(
         "quillscan",
         "standalone/quillscan/assets/quill-scan.ico",

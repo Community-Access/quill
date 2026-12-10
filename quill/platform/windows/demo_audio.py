@@ -363,7 +363,7 @@ class LoopbackSource(_Source):
         """The executable this source follows across restarts (MX-114)."""
         if self.source.kind == "system":
             return self.source.exclude_name if self.source.exclude_process_id else ""
-        return self.source.process_name
+        return self.source.process_name if self.source.follow_restarts else ""
 
     def _retarget(self, pid: int) -> None:
         if self.source.kind == "system":
@@ -379,6 +379,18 @@ class LoopbackSource(_Source):
         if self.source.kind == "device":
             if not self.source.device:
                 return "no sound card was chosen"
+        elif self.source.process_created is not None:
+            import psutil
+
+            try:
+                process = psutil.Process(pid)
+                if (
+                    process.create_time() != self.source.process_created
+                    or process.name().casefold() != self.source.process_name.casefold()
+                ):
+                    return "The selected audio process changed. Choose it again."
+            except psutil.Error:
+                return "The selected audio process is no longer available."
         elif not pid:
             return f"{self.source.process_name or 'the program'} is not running"
         elif pid != self.studio_pid and not alive(pid):

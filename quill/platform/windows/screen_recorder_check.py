@@ -11,6 +11,7 @@ from __future__ import annotations
 import ctypes
 import subprocess
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -156,6 +157,7 @@ class CheckContext:
     studio_window_handles: list[int] = field(default_factory=list)
     microphone_holder: str = ""
     camera_guidance: str = ""
+    isolated_trial: Callable[[Path], str] | None = None
 
 
 def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> PreflightFacts:
@@ -207,9 +209,16 @@ def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> Prefli
     uniform = False
     backend = ""
     if plan.screen and context.ffmpeg and not target_problem:
-        plan, backend = choose_backend(plan, context.caps)
-        if backend:
-            trial_error, uniform = trial_grab(context.ffmpeg, plan, backend, scratch)
+        if plan.isolated_window:
+            if context.isolated_trial is None:
+                trial_error = "Private window capture is unavailable. No desktop grab was tried."
+            else:
+                backend = "isolated-window"
+                trial_error = context.isolated_trial(scratch)
+        else:
+            plan, backend = choose_backend(plan, context.caps)
+            if backend:
+                trial_error, uniform = trial_grab(context.ffmpeg, plan, backend, scratch)
     source_errors: dict[str, str] = {}
     silence: list[str] = []
     quiet: list[str] = []
@@ -231,7 +240,14 @@ def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> Prefli
                 one_ear[source.source_id] = result.one_ear
     camera_error = ""
     if plan.camera.enabled and context.ffmpeg:
-        if plan.camera.device not in list_cameras(context.ffmpeg):
+        if plan.camera.selector:
+            from quill.platform.windows.capture_devices import discover_capture_devices
+
+            devices, _success = discover_capture_devices()
+            present = any(item.kind == "camera" and item.identity == plan.camera.selector for item in devices)
+        else:
+            present = plan.camera.device in list_cameras(context.ffmpeg)
+        if not present:
             camera_error = f"{plan.camera.device} is not connected"
     folder = Path(plan.folder)
     problem = folder_problem(folder)
@@ -239,7 +255,7 @@ def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> Prefli
     from quill.platform.windows.readiness import dropped_share, power, restart_pending
 
     share = None
-    if plan.screen and context.ffmpeg and backend and not trial_error:
+    if plan.screen and context.ffmpeg and backend and not trial_error and not plan.isolated_window:
         share = dropped_share(context.ffmpeg, plan, backend, context.caps.h264_encoder)
     battery = power()
     try:

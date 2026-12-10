@@ -92,8 +92,15 @@ class DemoRecorder:
         on_event: EventCallback,
         on_framing: Callable[[str], None] | None = None,
         when: datetime | None = None,
+        isolated_screen: Callable[[Path], FFmpegProcess] | None = None,
     ) -> None:
-        self.plan, self.backend = choose_backend(plan, caps) if plan.screen else (plan, "")
+        if plan.isolated_window:
+            if not plan.screen or isolated_screen is None:
+                raise DemoRecordingError("Private window capture is unavailable. No desktop source was opened.")
+            self.plan, self.backend = plan, "isolated-window"
+        else:
+            self.plan, self.backend = choose_backend(plan, caps) if plan.screen else (plan, "")
+        self._isolated_screen = isolated_screen
         if plan.screen and not self.backend:
             raise DemoRecordingError("No screen grabber is available in this FFmpeg.")
         self.ffmpeg = ffmpeg
@@ -126,6 +133,7 @@ class DemoRecorder:
         ]
         self.state = "idle"
         self.mic_muted = False
+        self.picture_hidden = False
         self._screen: FFmpegProcess | None = None
         self._camera: FFmpegProcess | None = None
         self._faces: FaceWatcher | None = None
@@ -216,11 +224,34 @@ class DemoRecorder:
         self._monitor = threading.Thread(target=self._watch, daemon=True, name="demo-monitor")
         self._monitor.start()
 
-    def _start_segment(self) -> None:
+    def _start_segment(self, *, strict: bool = False) -> None:
         index = len(self.session.segments) + 1
         folder = self.work / f"seg-{index:03d}"
         folder.mkdir()
         segment = SegmentRecord(index, str(folder))
+        if not strict:
+            self._open_segment(folder)
+            self._segment = segment
+            self.session.segments.append(segment)
+            return
+
+        # A failed restart can already have opened sound files or a picture
+        # process. Keep the segment reachable so cleanup can stop each source.
+        self._segment = segment
+        self.session.segments.append(segment)
+        try:
+            self._open_segment(folder)
+        except Exception:
+            try:
+                self._close_segment(require_screen_closed=True, require_camera_closed=True)
+            except Exception:
+                # The caller must not claim "paused" if a source has not stopped.
+                self.state = self.session.state = "recording"
+                raise
+            self.state = self.session.state = "paused"
+            raise
+
+    def _open_segment(self, folder: Path) -> None:
         # The segment's own clock: a sound-only recording aligns its sources to this.
         self._segment_wall = time.time()
         self._failed_now = set()
@@ -228,17 +259,22 @@ class DemoRecorder:
             source.begin_segment(folder / f"{source.source.source_id}.wav")
         encoder = self.caps.h264_encoder
         if self.plan.screen:
-            self._screen = FFmpegProcess(
-                screen_capture_command(
-                    self.ffmpeg,
-                    self.plan,
-                    folder / "video.mkv",
-                    backend=self.backend,
-                    encoder=encoder,
-                ),
-                log_path=folder / "ffmpeg-screen.log",
-            )
+            if self.plan.isolated_window and not self.picture_hidden:
+                assert self._isolated_screen is not None
+                self._screen = self._isolated_screen(folder)
+            else:
+                self._screen = FFmpegProcess(
+                    screen_capture_command(
+                        self.ffmpeg,
+                        self.plan,
+                        folder / "video.mkv",
+                        backend="privacy" if self.picture_hidden else self.backend,
+                        encoder=encoder,
+                    ),
+                    log_path=folder / "ffmpeg-screen.log",
+                )
             self._screen.launch()
+
         if self.plan.camera.enabled:
             alerts = self.plan.camera.face_alerts
             width, height = FACE_FRAME_SIZE
@@ -253,7 +289,7 @@ class DemoRecorder:
             self._camera = FFmpegProcess(
                 camera_capture_command(
                     self.ffmpeg,
-                    self.plan.camera.device,
+                    self.plan.camera.selector or self.plan.camera.device,
                     folder / "camera.mkv",
                     fps=self.plan.fps,
                     encoder=encoder,
@@ -269,8 +305,6 @@ class DemoRecorder:
                 # REC-024: no camera is no reason not to record the rest.
                 self._camera = None
                 self._stream_failed("Camera", f"The camera could not start: {error}.")
-        self._segment = segment
-        self.session.segments.append(segment)
 
     def _framing(self, result: Framing) -> None:
         sentence = self._face_announcer.feed(result)
@@ -281,7 +315,9 @@ class DemoRecorder:
         if self.on_framing is not None:
             self.on_framing(sentence)
 
-    def _close_segment(self) -> None:
+    def _close_segment(
+        self, *, require_screen_closed: bool = False, require_camera_closed: bool = False,
+    ) -> None:
         segment = self._segment
         if segment is None:
             return
@@ -296,9 +332,23 @@ class DemoRecorder:
         for name, process in (("Screen", screen), ("Camera", camera)):
             if process is None:
                 continue
+            strict = require_screen_closed if name == "Screen" else require_camera_closed
             try:
                 process.stop()
+                if strict and process.running:
+                    raise DemoRecordingError(f"The previous {name.lower()} source has not stopped.")
             except Exception as error:  # noqa: BLE001 - the other streams still close
+                if strict:
+                    # Keep the process handle if we cannot confirm exit. The
+                    # user must not mistake this for a private screen.
+                    try:
+                        process.kill()
+                    except OSError:
+                        logger.exception("Could not kill the %s capture process", name.lower())
+                    if process.running:
+                        raise DemoRecordingError(
+                            f"{name} capture has not stopped. Do not show private content. Stop and save."
+                        ) from error
                 logger.exception("Stopping the %s capture failed", name)
                 self._note_failure(name, f"{name} capture did not close cleanly: {error}.")
         if camera is not None:
@@ -334,27 +384,38 @@ class DemoRecorder:
         self._screen = self._camera = None
         self._save()
 
-    def pause(self) -> None:
+    def pause(self, *, require_picture_closed: bool = False) -> None:
         with self._lock:
             if self.state != "recording":
                 raise DemoRecordingError("Nothing is recording to pause.")
-            self._close_segment()
+            self._close_segment(
+                require_screen_closed=require_picture_closed, require_camera_closed=require_picture_closed,
+            )
             self.state = "paused"
             self.session.state = "paused"
             self._save()
 
-    def resume(self) -> None:
+    def resume(self, *, require_reviewed_target: bool = False) -> None:
         with self._lock:
             if self.state != "paused":
                 raise DemoRecordingError("The recording is not paused.")
-            self._check_target_still_there()
-            self._start_segment()
+            # An app group may remain usable after the original anchor closes.
+            # Its feed validates every approved window separately on open.
+            if not (require_reviewed_target and self.plan.isolated_group):
+                self._check_target_still_there()
+            if (
+                require_reviewed_target and self.plan.screen and not self.picture_hidden
+                and not self._displays_unchanged(strict=True)
+            ):
+                raise DemoRecordingError("The reviewed display layout changed. Stop and save instead.")
+            self._start_segment(strict=require_reviewed_target)
             self.state = "recording"
             self.session.state = "recording"
             self._save()
 
     def _check_target_still_there(self) -> None:
-        if self.plan.screen and self.plan.target_kind == "window":
+        # The pair's independently verified feeds will blank missing slots.
+        if self.plan.screen and self.plan.target_kind == "window" and not self.plan.isolated_pair:
             if not ctypes.windll.user32.IsWindow(ctypes.c_void_p(self.plan.window_handle)):
                 raise DemoRecordingError("The recorded window has closed. Stop and save instead.")
 
@@ -374,6 +435,30 @@ class DemoRecorder:
             ]
             self._save()
         return seconds
+
+    def set_picture_hidden(self, hidden: bool, *, strict_restart: bool = False) -> None:
+        """Close the screen grab before starting a segment of black frames."""
+        with self._lock:
+            if self.state != "recording" or not self.plan.screen:
+                raise DemoRecordingError("No active screen recording to change.")
+            if hidden == self.picture_hidden:
+                return
+            if not hidden and not self._displays_unchanged(strict=True):
+                raise DemoRecordingError("The display layout changed. Stop and save; the screen stays hidden.")
+            self._close_segment(require_screen_closed=True)
+            self.picture_hidden = hidden
+            try:
+                self._start_segment(strict=strict_restart)
+            except Exception:
+                if not strict_restart:
+                    self.state = "paused"
+                elif self.state == "paused" or self._segment is None:
+                    # Failed restore must not undo privacy on a later Resume.
+                    # A failure before opening the segment also adds no media.
+                    self.picture_hidden = True
+                    self.state = self.session.state = "paused"
+                raise
+            self.mark("Screen hidden" if hidden else "Screen recording resumed")
 
     def set_microphone_muted(self, muted: bool) -> bool:
         mic = next((s for s in self.sources if s.source.kind == "microphone"), None)
@@ -450,7 +535,7 @@ class DemoRecorder:
             self._stream_failed(
                 name, f"{name} capture stopped: {detail}. The rest is still recording."
             )
-        if not self.plan.screen:
+        if not self.plan.screen or self.plan.isolated_group or self.plan.isolated_pair:
             pass
         elif self.plan.target_kind == "window":
             user32 = ctypes.windll.user32
@@ -461,6 +546,9 @@ class DemoRecorder:
                 )
                 return
             if user32.IsIconic(handle):
+                if self.plan.isolated_window:
+                    self._request_stop("The selected window was minimized. Saving the part already captured.")
+                    return
                 self._warn_once(
                     "minimized",
                     "The recorded window is minimized; its area shows whatever is behind it.",
@@ -489,16 +577,19 @@ class DemoRecorder:
                     "drops", "Capture is falling behind: over 5 percent of frames dropped."
                 )
 
-    def _displays_unchanged(self) -> bool:
+    def _displays_unchanged(self, *, strict: bool = False) -> bool:
         from quill.platform.windows.studio_capture import display_targets, physical_pixels
 
         try:
             with physical_pixels():
                 current = {d.device: d.bounds for d in display_targets()}
         except Exception:  # noqa: BLE001
-            return True
+            return not strict
         if self.plan.target_kind == "display":
             return current.get(self.plan.display_device) == self.plan.display_bounds
+        if self.plan.target_kind == "desktop" and self.plan.display_device:
+            topology = repr(sorted(current.items()))
+            return topology == self.plan.display_device
         return True
 
     def _request_stop(self, reason: str) -> None:
@@ -513,12 +604,12 @@ class DemoRecorder:
 
     # -- stop, save, discard ----------------------------------------------------------
 
-    def stop_capture(self) -> None:
+    def stop_capture(self, *, require_screen_closed: bool = False) -> None:
         """End capture (closing the open segment) and release every device."""
         self._stop_monitor.set()
         with self._lock:
             if self.state == "recording":
-                self._close_segment()
+                self._close_segment(require_screen_closed=require_screen_closed)
             self.state = "finalizing"
             self.session.state = "finalizing"
             self._save()
@@ -531,8 +622,14 @@ class DemoRecorder:
             self._faces.stop()
             self._faces = None
 
-    def finish(self, cancellation: Any = None) -> Verification:
-        self.stop_capture()
+    def finish(
+        self, cancellation: Any = None, *,
+        require_screen_closed: bool = False,
+        on_stopped: Callable[[], None] | None = None,
+    ) -> Verification:
+        self.stop_capture(require_screen_closed=require_screen_closed)
+        if on_stopped is not None:
+            on_stopped()
         return finalize(
             self.work,
             ffmpeg=self.ffmpeg,

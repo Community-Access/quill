@@ -106,6 +106,10 @@ class SoundSource:
     #: Microphone only: ``"mix"`` (both inputs mixed, the default), ``"1"`` or
     #: ``"2"`` -- which input of a two-input interface is recorded (MX-185).
     channel_mode: str = "mix"
+    #: Capture can pin approval to one instance rather than follow executable names.
+    follow_restarts: bool = True
+    process_created: float | None = None
+    strict_endpoint: bool = False
 
     def spoken(self) -> str:
         level = "" if abs(self.level_db) < 0.05 else f", level {self.level_db:+.0f} dB"
@@ -122,6 +126,7 @@ class CameraSetup:
     face_alerts: bool = True
     #: The camera delivers a mirror image, so left and right advice flips.
     mirrored: bool = False
+    selector: str = ""
 
 
 @dataclass(frozen=True)
@@ -168,6 +173,9 @@ class DemoPlan:
     #: Kelly Ford's Quick Describe keeps a window out only for the moment of a
     #: capture; a recording lasts longer, so here it is the presenter's choice.
     show_status_window: bool = False
+    isolated_window: bool = False
+    isolated_group: bool = False
+    isolated_pair: bool = False
 
     @property
     def has_picture(self) -> bool:

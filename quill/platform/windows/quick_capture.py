@@ -1,0 +1,220 @@
+"""Reuse the shared Windows recording engine without importing Studio."""
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import os
+import sys
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from quill.core.demo_recording import MICROPHONE_KEY, DemoRecordingError, SoundSource, can_start, preflight, summary
+from quill.core.dictation_owner import MicrophoneLock
+from quill.core.quick_capture import QuickCaptureRequest, build_plan
+from quill.core.speech.ffmpeg import find_ffmpeg
+from quill.platform.windows.demo_media import probe_capabilities
+from quill.platform.windows.screen_recorder import DemoRecorder
+from quill.platform.windows.screen_recorder_check import CheckContext, gather_facts
+
+
+class QuickCaptureSession:
+    """Small runtime boundary shared by UI start, check, rehearsal and stop."""
+
+    def __init__(self, request: QuickCaptureRequest):
+        if sys.platform != "win32":
+            raise DemoRecordingError("Capture needs Windows. No recording has started.")
+        self.request = request
+        self.plan = build_plan(request, recorder_pid=os.getpid())
+        if self.plan.isolated_pair and os.environ.get("QUILL_CAPTURE_TEST_WINDOW") != "1":
+            raise DemoRecordingError("Two-window recording is only available in the Windows test preview.")
+        self._pair_started = False
+        self._retired_windows = set()
+        self.ffmpeg = find_ffmpeg()
+        if not self.ffmpeg:
+            raise DemoRecordingError("This setup needs the QUILL FFmpeg component.")
+        self.caps = probe_capabilities(self.ffmpeg)
+        self._event = None
+        self._lock = None
+        self._recorder: DemoRecorder | None = None
+
+    def _isolated_encoder(self, folder: Path, *, trial: bool = False):
+        from quill.platform.windows.isolated_capture_encoder import IsolatedWindowEncoder
+
+        if self.request.window is None:
+            raise DemoRecordingError("Choose an exact window first.")
+        feed = None
+        if self.plan.isolated_pair and self.request.pair is not None:
+            from quill.platform.windows.isolated_capture_pair import IsolatedPairFeed
+
+            feed = IsolatedPairFeed(
+                self.request.pair,
+                require_both=trial or not self._pair_started,
+                retired=None if trial else self._retired_windows,
+                on_status=None if trial else self._event,
+            )
+        elif self.plan.isolated_group and self.request.group is not None:
+            from quill.platform.windows.isolated_capture_group import IsolatedGroupFeed
+
+            def on_switch(identity):
+                if self._event:
+                    try:
+                        from quill.platform.windows.studio_capture import window_target
+
+                        title = window_target(identity.hwnd).label
+                    except Exception:
+                        title = "an approved application window"
+                    self._event(f"Now recording {title}.", False)
+
+            feed = IsolatedGroupFeed(self.request.group, on_switch=on_switch)
+
+        return IsolatedWindowEncoder(
+            self.ffmpeg, self.plan, folder / "video.mkv", feed=feed,
+            identity=self.request.window, encoder=self.caps.h264_encoder,
+            log_path=folder / "ffmpeg-screen.log",
+        )
+
+    def _test_isolated_encoder(self, folder: Path) -> str:
+        encoder = self._isolated_encoder(folder, trial=True)
+        try:
+            encoder.launch()
+            time.sleep(0.25)
+            if encoder.stop() != 0 or not encoder.output.is_file():
+                return "The isolated window trial did not produce a video."
+        except Exception as error:
+            return f"Private window recording could not start: {error}"
+        return ""
+
+    def check(self) -> tuple[str, bool]:
+        if self.plan.screen:
+            from quill.platform.windows.studio_capture import physical_pixels, resolve_target
+
+            with physical_pixels():
+                resolve_target(self.request.target)
+                if self.plan.isolated_pair and self.request.pair is not None:
+                    from quill.platform.windows.isolated_capture import identify_window
+                    from quill.platform.windows.studio_capture import window_target
+
+                    for side, identity, title in (
+                        ("left", self.request.pair.left, self.request.pair.left_label),
+                        ("right", self.request.pair.right, self.request.pair.right_label),
+                    ):
+                        if (identify_window(identity.hwnd) != identity
+                                or window_target(identity.hwnd).label != title):
+                            raise DemoRecordingError(f"The {side} window changed. Refresh sources and select it again.")
+        holder = MicrophoneLock("capture", key=MICROPHONE_KEY).busy() if self.plan.source("microphone") else ""
+        context = CheckContext(
+            self.ffmpeg, self.caps, 0, microphone_holder=holder,
+            isolated_trial=self._test_isolated_encoder if self.plan.isolated_window else None,
+        )
+        with TemporaryDirectory(prefix="quill-capture-check-") as folder:
+            facts = gather_facts(self.plan, context, Path(folder))
+        findings = preflight(self.plan, facts)
+        return summary(self.plan, findings), can_start(findings)
+
+    def start(self, event: Any, auto_stop: Any) -> None:
+        # Recheck immediately before recording, so a stale list or disconnected
+        # display does not become permission to record a different source.
+        message, okay = self.check()
+        self._event = event
+        if not okay:
+            raise DemoRecordingError(message)
+        if self.plan.source("microphone"):
+            self._lock = MicrophoneLock("capture", key=MICROPHONE_KEY)
+            if not self._lock.claim():
+                self._lock = None
+                raise DemoRecordingError("The microphone is busy.")
+        recorder = None
+        try:
+            recorder = DemoRecorder(self.plan, ffmpeg=self.ffmpeg, caps=self.caps, on_event=event,
+                isolated_screen=self._isolated_encoder if self.plan.isolated_window else None,
+            )
+            recorder.auto_stop = auto_stop
+            recorder.open_sources()
+            recorder.start()
+            self._pair_started = self.plan.isolated_pair
+        except BaseException:
+            try:
+                if recorder is not None:
+                    recorder.stop_capture()  # preserve recovery data if start partially succeeded
+            finally:
+                self._release()
+            raise
+        self._recorder = recorder
+
+    def _release(self) -> None:
+        if self._lock:
+            self._lock.release()
+            self._lock = None
+
+    @property
+    def picture_hidden(self) -> bool:
+        return self._recorder is not None and self._recorder.picture_hidden
+
+    @property
+    def paused(self) -> bool:
+        return self._recorder is not None and self._recorder.state == "paused"
+
+    def audio_status(self) -> str:
+        return self._recorder.sound_line() if self._recorder is not None else ""
+
+    def pause(self) -> None:
+        if self._recorder is None:
+            raise DemoRecordingError("No recording has started.")
+        self._recorder.pause(require_picture_closed=True)
+
+    def resume(self) -> None:
+        if self._recorder is None:
+            raise DemoRecordingError("No recording has started.")
+        self._recorder.resume(require_reviewed_target=True)
+
+    def finish(self, on_stopped: Callable[[], None] | None = None):
+        if self._recorder is None:
+            raise DemoRecordingError("No recording has started.")
+        try:
+            return self._recorder.finish(require_screen_closed=True, on_stopped=on_stopped)
+        finally:
+            self._release()
+
+    def set_picture_hidden(self, hidden: bool) -> None:
+        if self._recorder is None:
+            raise DemoRecordingError("No recording has started.")
+        self._recorder.set_picture_hidden(hidden, strict_restart=True)
+
+    def mute_microphone(self, mute: bool) -> bool:
+        return self._recorder is not None and self._recorder.set_microphone_muted(mute)
+
+
+def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
+    """List verified WASAPI app sessions and separately opt-in screen readers."""
+    import psutil
+
+    from quill.platform.windows.audio_sessions import list_sessions
+    from quill.platform.windows.process_loopback import READER_PROCESSES
+
+    readers: list[SoundSource] = []
+    apps: list[SoundSource] = []
+    for row in list_sessions():
+        pid = row.process_id
+        if pid <= 0 or pid == os.getpid() or row.system_sounds:
+            continue
+        try:
+            process = psutil.Process(pid)
+            name = process.name().casefold()
+            created = process.create_time()
+        except psutil.Error:
+            continue
+        if name in READER_PROCESSES:
+            label = {"jfw.exe": "JAWS", "nvda.exe": "NVDA", "narrator.exe": "Narrator"}.get(name, name)
+            readers.append(SoundSource("screen_reader", label, f"reader-{pid}", True, process_id=pid, process_name=name, process_created=created, follow_restarts=False))
+        else:
+            # Refuse an app tree that already contains a screen reader. A
+            # sibling reader stays out because we start no system-mix source.
+            try:
+                if any(child.name().casefold() in READER_PROCESSES for child in process.children(recursive=True)):
+                    continue
+            except psutil.Error:
+                continue
+            apps.append(SoundSource("application", f"{row.name} (process {pid})", f"app-{pid}", True, process_id=pid, process_name=name, process_created=created, follow_restarts=False))
+    return apps, readers

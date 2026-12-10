@@ -1,0 +1,68 @@
+"""Capture-only device visibility. Names and list positions are not identity."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+DeviceKind = Literal["microphone", "camera"]
+
+
+@dataclass(frozen=True)
+class CaptureDevice:
+    kind: DeviceKind
+    identity: str
+    label: str
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return self.kind, self.identity
+
+
+def load_hidden_devices(value: object) -> dict[tuple[str, str], CaptureDevice]:
+    if not isinstance(value, list):
+        return {}
+    return {
+        (kind, identity): CaptureDevice(kind, identity, label)
+        for row in value if isinstance(row, dict)
+        if (kind := row.get("kind")) in ("microphone", "camera")
+        if isinstance(identity := row.get("identity"), str) and identity
+        if isinstance(label := row.get("label"), str) and label
+    }
+
+
+def dump_hidden_devices(hidden):
+    return [
+        {"kind": item.kind, "identity": item.identity, "label": item.label}
+        for _, item in sorted(hidden.items())
+    ]
+
+
+def visible_devices(devices, hidden, kind):
+    """Retain first occurrence of an endpoint; never deduplicate a friendly name."""
+    unique = {item.key: item for item in reversed(tuple(devices)) if item.kind == kind}
+    return sorted(
+        (item for key, item in unique.items() if key not in hidden),
+        key=lambda item: (item.label.casefold(), item.identity),
+    )
+
+
+def camera_monikers(text: str) -> list[CaptureDevice]:
+    """Use FFmpeg's exact DirectShow alternative names as selectors and IDs."""
+    import re
+
+    lines = text.splitlines()
+    devices = []
+    for index, line in enumerate(lines[:-1]):
+        name = re.search(r'"([^"]+)"\s+\(video\)\s*$', line)
+        if not name:
+            continue
+        alternative = re.search(r'Alternative name "([^"]+)"\s*$', lines[index + 1])
+        if alternative:
+            devices.append(CaptureDevice("camera", alternative[1], name[1]))
+    return devices
+
+
+def restore_selection(devices, selected):
+    """Zero is Off. No previous device means no implicit replacement."""
+    return next((i for i, device in enumerate(devices, 1) if device.key == selected), 0)

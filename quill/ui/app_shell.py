@@ -846,6 +846,7 @@ class AppShellFrame(
         silent_no_update: bool = False,
         app_key: str = "",
         match_edition: bool = True,
+        release_loader: Callable[[bool], object] | None = None,
     ) -> None:
         """The same in-app experience QUILL gives: check this app's own GitHub
         releases, download the installer in-app with spoken progress
@@ -888,6 +889,10 @@ class AppShellFrame(
 
         def _fetch(**_kw: object) -> object:
             # Absorb the task manager's injected kwargs (cancellation_token, ...).
+            if release_loader is not None:
+                # A strict new product can supply a signed-only list while
+                # retaining the existing verified download and install UI.
+                return release_loader(prefer_portable)
             if app_prefix:
 
                 def _legacy() -> object:

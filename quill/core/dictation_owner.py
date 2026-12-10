@@ -73,7 +73,7 @@ __all__ = [
 APPS: frozenset[str] = frozenset({"transcribe", "inkwell"})
 #: The programs that may hold the microphone: the two that type into other
 #: programs, and the two editors' Ctrl+F11 dictation.
-MICROPHONE_APPS: frozenset[str] = frozenset({"transcribe", "inkwell", "quill", "lite", "studio"})
+MICROPHONE_APPS: frozenset[str] = frozenset({"transcribe", "inkwell", "quill", "lite", "studio", "capture"})
 #: Each one's name, as a refusal says it.
 APP_NAMES: dict[str, str] = {
     "transcribe": "QUILL Transcribe",
@@ -81,6 +81,7 @@ APP_NAMES: dict[str, str] = {
     "quill": "QUILL",
     "lite": "QUILL Lite",
     "studio": "QUILL Studio",
+    "capture": "QUILL Capture",
 }
 
 #: The programs that may *send* a request: the two owners, and Quill Cast and

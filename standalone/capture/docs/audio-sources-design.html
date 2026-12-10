@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Capture: Audio Sources and presets</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-capture-audio-sources-and-presets">QUILL Capture: Audio
+Sources and presets</h1>
+<p>Design proposal. This panel is not in the current source preview.
+This document describes the intended experience and what must work
+before we advertise it.</p>
+<h2 id="what-it-should-feel-like">What it should feel like</h2>
+<p>Open <strong>Audio Sources</strong>, choose <strong>Selected
+apps</strong>, and check <strong>Include when it plays</strong> for
+foobar2000. Set its recording level to 30 percent and keep the
+microphone on. Save the setup as “Tutorial with music.” Start when
+you’re ready, even if foobar is quiet. When you press Play in foobar,
+the music joins the recording. If Winamp or a browser plays an alert, it
+stays out unless you explicitly included it.</p>
+<p>The simple choices are <strong>No app audio</strong> (default),
+<strong>Selected apps</strong>, and <strong>All system audio</strong>.
+The microphone is separate. All system audio means sound from the
+selected Windows output, potentially including screen-reader speech and
+notifications. Explain that before recording; do not switch to this mode
+to recover from a failed app selection. Do not bring Studio’s effects,
+buses or routing into Capture.</p>
+<h2 id="find-and-choose-sources">Find and choose sources</h2>
+<p>Use a native, labelled list with <strong>All apps</strong>,
+<strong>Playing now</strong>, and <strong>Included</strong> filters. Do
+not move rows when playback changes. Keep focus on the same app when the
+list refreshes. If the focused app goes quiet in Playing now, keep its
+row until focus moves, say “quiet” on request, then remove it from that
+filter. Keep checked, quiet and unavailable apps in Included.</p>
+<p>Each row exposes name, playback state, inclusion, mute and recording
+level in speech and braille; color or moving meters never carry
+information alone. For example:</p>
+<ul>
+<li>“foobar2000, quiet, included when it plays, recording level 30
+percent.”</li>
+<li>“Winamp, playing, not included.”</li>
+<li>“Windows Media Player, included, not running.”</li>
+<li>“Browser, sound detected, isolation unavailable, not recorded.”</li>
+</ul>
+<p><strong>Space</strong> toggles Include when it plays on the focused
+row. A visible <strong>Include when it plays</strong> checkbox provides
+the same action. <strong>Shift+F10</strong> and the Menu key open the
+row menu: Include or Exclude, Mute or Unmute in Recording, Set Recording
+Level, and Explain Status. Put the same actions in visible controls.
+Escape returns to the originating row without changing anything. Use a
+labelled slider or numeric entry for recording level with usable arrow
+steps and exact value readback. Gain affects only the recording, not
+speaker volume or the Windows volume mixer.</p>
+<h2 id="adjust-one-source-then-replay-the-whole-mix">Adjust one source,
+then replay the whole mix</h2>
+<p>Use the native list rather than a combo box for selecting multiple
+sources. Keep a persistent detail panel for the focused row. Its
+controls, in keyboard order, are <strong>Include when it plays</strong>,
+<strong>Recording level</strong>, <strong>Stereo position</strong>,
+<strong>Test this source</strong>, <strong>Back to sources</strong>,
+<strong>Play from beginning</strong>, and <strong>Stop
+rehearsal</strong>. Disabled controls have a readable reason.
+<strong>Back to sources</strong> returns to the same row, and
+<strong>Play from beginning</strong> does not steal focus. Expose both
+from the command palette and show their configured shortcuts.</p>
+<p>Up and Down in the source list move among sources. On
+<strong>Recording level</strong>, arrows change one percentage point;
+Page Up and Page Down change ten; Home and End reach the range
+boundaries. On <strong>Stereo position</strong>, Left and Right move by
+one point toward either side, and Page Up and Page Down make coarse
+changes. A named <strong>Center</strong> button resets the current
+source. Give each slider a persistent text readout and a labelled
+exact-value edit option. Announce “foobar2000 recording level, 30
+percent” or “foobar2000 stereo position, 20 percent right”; announce
+“center” at zero. The platform’s normal slider announcements are
+primary; suppress redundant app announcements. This is gain relative to
+the input, not a claim about how loud the source is.</p>
+<p>For example, focus foobar2000, Tab to Stereo position and move it
+from 20 to 25 percent right. No other source changes. Choose
+<strong>Play from beginning</strong> to compare the full mix from the
+same point. Bundled sample stems restart together; arbitrary live
+applications cannot be rewound by Capture. For a repeatable comparison
+with real app audio, <strong>Capture a rehearsal</strong> snapshots a
+short set of approved dry sources in local temporary storage; replay
+that same excerpt through the current gain and pan, and offer
+<strong>Compare with previous settings</strong> or <strong>Undo last
+adjustment</strong>. Delete the temporary material on exit or Discard;
+never silently save it. Keep focus and values stable while replaying,
+and test the exact spoken workflow with keyboard, JAWS, NVDA and
+Narrator.</p>
+<h2 id="keep-playback-and-recording-separate">Keep playback and
+recording separate</h2>
+<p>Discovery can tell you which apps are producing sound; that is not
+permission to record them. Use independent states:
+<strong>playing</strong>, <strong>quiet</strong>, <strong>not
+running</strong>, or <strong>unknown</strong> for playback; and
+<strong>not included</strong>, <strong>waiting for sound</strong>,
+<strong>contributing</strong>, <strong>muted</strong>, or
+<strong>unavailable</strong> for the recording. Base “contributing” on
+the actual unmuted signal entering the recording, not an app name on a
+list. Allow activity updates to settle briefly and do not announce every
+transient change. An on-demand <strong>What’s Being Recorded?</strong>
+command reports the mic, contributing apps, and included apps that are
+quiet or unavailable.</p>
+<p><strong>Mute All App Audio</strong> is a configurable global shortcut
+and a visible action. Stop routing selected or system app audio into the
+recording, retain the configured picks and levels, and leave the
+microphone alone. Example: “App audio muted. Microphone still
+recording.” The inverse action restores only approved sources. Do not
+announce mute until it takes effect. Hide Picture does not mute audio;
+make this clear in both status and contextual F1 help.</p>
+<h2 id="hear-the-mix-before-you-record">Hear the mix before you
+record</h2>
+<p><strong>Test this source</strong> plays a short, distinctive sample
+through the selected row’s recording level and stereo position, even
+when the app is closed or quiet. Say “test sound, not app audio” so this
+isn’t mistaken for evidence that the real feed is connected. Keep the
+sample in the rehearsal monitor only, not the saved take or the selected
+app’s feed. Offer a short stop command and one volume cap for
+rehearsal.</p>
+<p><strong>Rehearse the mix</strong> offers a live headphone monitor and
+a five-second playback. Mix all approved live sources with the mic if
+selected; optionally substitute a distinct, clearly announced cue for
+each quiet source on the rehearsal bus. Leave cue substitution off by
+default. Live changes to recording gain, mute and stereo position apply
+immediately to the rehearsal. Five-second playback uses the same
+selected routes, gains and pan as the real take and is discarded unless
+explicitly saved. Stop monitoring before the main take, disable
+self-monitoring from any feed that could loop the monitor back into the
+mix, and warn before monitoring over speakers.</p>
+<p>Use original, non-lyrical rehearsal material bundled offline. For
+positioning, play a soft two-note chime on demand. For balance, use a
+seamless 20–30 second instrumental stem (e.g., bass and brushed
+percussion) and a short dry spoken sample with natural pauses. Label
+them Music sample and Speech sample. Let the user choose <strong>Loop
+samples until stopped</strong> or <strong>Play once</strong>; do not
+force overlapping speech clips by default. <strong>Rehearse the
+mix</strong> can loop while the user adjusts levels and pan. Provide
+visible Stop Rehearsal, a keyboard route available from any control in
+the rehearsal, and Escape to stop when no child control has its own
+Escape behavior. End on Record, exit, lost audio device, or a bounded
+inactivity timeout. Announce the start and stop, not each loop. Compose
+the music on a whole musical phrase and render tail-to-head continuity.
+Where needed, blend across the seam with a short crossfade. Schedule
+loops on the same audio clock without reopening the player between
+repeats. Fade playback in and out and smooth live gain and pan changes,
+so moving a slider does not click. Listen on headphones through at least
+ten transitions and check for gaps, clicks and level jumps; test seams
+in both stereo and mono. Verify that a loop stays out of the recording,
+including when All system audio is selected; if digital isolation cannot
+be verified, do not permit simultaneous monitoring and system recording.
+Warn that an open microphone can still pick up speakers.</p>
+<p>Keep stereo position under <strong>Advanced</strong>. Default to
+Center. Use named Left, Center, Right positions and an exact value for
+fine adjustments, with keyboard arrow steps and a Center reset. Announce
+values such as “foobar2000, 20 percent right.” A tutorial preset can
+place foobar2000 slightly right, a browser slightly left, and the mic in
+the center. Do not imply that selecting browser audio isolates a YouTube
+tab. Keep mono input intelligible and avoid clipping when several feeds
+play at once. Offer a mono playback check. Real audio or samples in
+rehearsal must never broaden the approved recording sources.</p>
+<h2 id="save-and-load-a-preset">Save and load a preset</h2>
+<p>Save the mode, mic choice, individual app identities, inclusion,
+recording levels, stereo pan and per-source mute preferences. Do not
+save transient playback state, process IDs, or a temporary Mute All
+state. Save locally. Load a preset into a reviewable setup; do not start
+a take, unmute a running recording or widen an existing recording. A
+saved <strong>All system audio</strong> setup still needs the same
+privacy disclosure.</p>
+<p>Match saved entries to a verified executable or package identity; do
+not trust a display label, recycled process ID, vague publisher match,
+or an unrelated app with the same name. An installed app can be chosen
+before it has an audio session. If an approved app starts later and can
+be identified and isolated, it can contribute. If it quits, wait
+quietly. If it relaunches, recheck identity before attaching. When the
+identity changes, Windows cannot identify it confidently, or a source
+cannot be isolated, leave it out and give a keyboard route to review it.
+For a multi-process app, explain when isolation includes the whole app
+rather than one tab or window.</p>
+<h2 id="implement-and-verify">Implement and verify</h2>
+<p>Reuse Studio’s audio discovery, app isolation and recording pipeline
+where behavior is proven; keep the Capture UI independent. <a
+href="https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nn-audiopolicy-iaudiosessionnotification">Windows
+audio-session notifications</a> help discover sessions. <a
+href="https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/">Microsoft’s
+process loopback sample</a> documents recording one process tree,
+separately from system loopback, on compatible Windows builds. Do not
+infer per-app isolation from a session listing. Avoid duplicate feeds
+when two selections resolve to the same process tree. Track independent
+source gain, synchronized mixing and clipping internally; don’t make the
+user manage tracks unless they open Studio.</p>
+<p>Before enabling the feature for release:</p>
+<ol type="1">
+<li>Record a mic marker and two synthetic app clips with distinguishable
+tones. Start one selected source late and pause it again. Prove the
+recording includes it only when active and omits a third, unselected app
+even if that app is louder.</li>
+<li>Save and reload the preset with all players closed. Reopen each
+player. Test process restart, same-name replacement, device switching,
+and unsupported isolation. No system-audio fallback.</li>
+<li>Exercise per-app mute, level, Mute All, and its restore while a take
+is running. Compare output level and markers, not just the UI. Verify
+the mic continues during Mute All.</li>
+<li>Repeat on Windows with JAWS, NVDA and Narrator separately. Test
+keyboard-only row selection, filters, menu cancellation, stable focus,
+level and status readback, and braille when available.</li>
+<li>Verify actual playback with headphones, including intentional
+screen-reader inclusion and exclusion. Compare live and five-second
+rehearsal gain and stereo placement, exercise quiet-source cues, and
+prove no test tone or monitor feedback reaches the final take. Keep the
+docs specific to what was observed. Update the user guide, keyboard
+reference, release notes and announcement only when the feature is
+present and verified to the level claimed.</li>
+</ol>
+</main>
+</body>
+</html>

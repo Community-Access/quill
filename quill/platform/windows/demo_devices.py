@@ -212,7 +212,7 @@ def resolve_microphone(name: str, microphones: list[Microphone] | None = None) -
     return _matches(name, microphones)
 
 
-def resolve_saved_microphone(name: str, endpoint_id: str = "") -> tuple[Microphone | None, str]:
+def resolve_saved_microphone(name: str, endpoint_id: str = "", *, strict: bool = False) -> tuple[Microphone | None, str]:
     """The saved microphone, by endpoint ID first and name second, and what to say.
 
     The sentence is empty when the device was found as itself. It is said
@@ -224,6 +224,8 @@ def resolve_saved_microphone(name: str, endpoint_id: str = "") -> tuple[Micropho
         by_id = [mic for mic in microphones if mic.endpoint_id == endpoint_id]
         if by_id:
             return by_id[0], ""
+        if strict:
+            return None, ""
         mic = resolve_microphone(name, microphones)
         if mic is not None:
             return mic, (
