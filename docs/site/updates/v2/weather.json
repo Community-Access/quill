@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 9,
-  "generated_at": "2026-12-10T20:54:29Z",
-  "expires_at": "2027-03-10T20:54:29Z",
+  "sequence": 10,
+  "generated_at": "2026-12-10T20:57:30Z",
+  "expires_at": "2027-03-10T20:57:30Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.0.1+2"
+      "current": "3.0.2+1"
     },
     "beta": {
       "current": "3.0.2+1"
@@ -19,6 +19,7 @@
       "version": "3.0.2+1",
       "tag": "quill-weather-v3.0.2-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-10T20:54:29Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-10T20:57:30Z",
+          "by": "promote_release.py",
+          "reason": "Fixes #4156: a Google Gemini key refused for new accounts. Owner-approved immediate release."
         }
       ],
       "published_at": "2026-12-10T20:54:29Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.2-build.1",
-      "notes_summary": "Quill Weather 3.0.2 is a free update for everyone on 3.0.0 or 3.0.1. Nothing you saved changes.\n\n- **A Google Gemini key works again for new accounts.** Google stopped offering Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a good key was answered with \"404 ... no longer available\" (issue #4156). The default is now Gemini 3.5 Flash, and when a provider retires a model, Weather asks your account which models it offers and uses the closest one, the same kind as before. That choice is remembered for every QuillVille app on this computer, so it happens once.\n- **OpenRouter says what to change.** An OpenRouter account set to send requests only through provider keys added to OpenRouter itself (\"BYOK\") now hears one sentence saying where to turn that off, instead of OpenRouter's message cut off mid-sentence, and setup no longer calls such a key ready.\n- **Choose Your AI lists only what Weather can use.** GitHub Copilot and Codex are for writing and code, so they are no longer listed. Ask is unavailable while no AI can receive anything: in Safe Mode, with AI turned off, or when the plan or key you chose was signed out or removed.\n\n**Updating:** Help > Check for Updates (Ctrl+Alt+U). To update by hand, use File > Exit first, then run `Quill-Weather-Setup-Shared-3.0.2.exe` over an installed copy, or extract `Quill-Weather-Portable-3.0.2.zip` into a new folder and copy your old `data` folder into it.\n\n",
+      "notes_summary": "What's new since 3.0.1\n----------------------\n\nYour own AI key keeps working when a model is retired\n-----------------------------------------------------\n\n- A Google Gemini key works again for new accounts. Google stopped offering\n  Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a\n  good key was answered with \"404 ... no longer available\" (issue #4156). The\n  default is now Gemini 3.5 Flash, and when a provider retires a model, Weather\n  asks your account which models it offers and uses the closest one, the same\n  kind as before. That choice is remembered for every QuillVille app on this\n  computer, so it happens once.\n- OpenRouter says what to change. An OpenRouter account set to send requests\n  only through provider keys added to OpenRouter itself (\"BYOK\") now hears one\n  sentence saying where to turn that off, instead of OpenRouter's message cut\n  off mid-sentence, and setup no longer calls such a key ready.\n\nChoose Your AI lists only what Weather can use\n----------------------------------------------\n\n- Choose Your AI no longer lists GitHub Copilot or Codex. They are for\n  writing and code, and Weather reads forecasts, so the two rows were heard on\n  every visit and could never be used here. The list is now QUILL's free AI,\n  your ChatGPT plan, your own key and Auto; Auto never picks the two, and AI\n  Usage has no line for them.\n- Ask is unavailable while no AI can receive anything: in Safe Mode, with AI\n  turned off, or when the plan or key you chose was signed out or removed.\n  Which AI Am I Using, Choose Your AI and Accounts and Usage stay available.",
       "assets": [
         {
           "kind": "portable",
