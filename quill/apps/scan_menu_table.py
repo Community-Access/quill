@@ -87,6 +87,14 @@ TOGGLE_SPEECH = {
         "Scan will ask before removing a page, and whether to delete its picture file.",
         "Delete removes a page at once. Ctrl+Z brings it back.",
     ),
+    "ask_about_subfolders": (
+        "Scan will ask whether to add the folders inside a folder you add.",
+        "Scan will not ask about the folders inside a folder you add.",
+    ),
+    "include_subfolders": (
+        "When Scan does not ask, the folders inside a folder you add are added too.",
+        "When Scan does not ask, only the pictures directly in a folder are added.",
+    ),
     "remove_picture_files": (
         "When Scan does not ask, a removed page's picture file goes to the Recycle Bin too.",
         "A removed page's picture file is kept.",
@@ -255,6 +263,16 @@ class ScanMenus:
                                 "remove_file_toggle",
                                 "Also &delete a removed page's picture file, when not asked",
                                 "remove_picture_files",
+                            ),
+                            Toggle(
+                                "subfolder_ask_toggle",
+                                "Ask about subfolders when adding a fo&lder",
+                                "ask_about_subfolders",
+                            ),
+                            Toggle(
+                                "subfolder_include_toggle",
+                                "Add a folder's subfolders too, &when not asked",
+                                "include_subfolders",
                             ),
                             Toggle(
                                 "ai_ask_toggle",

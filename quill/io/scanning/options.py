@@ -47,6 +47,11 @@ class ScanOptions:
     #: When Scan does not ask, also send a removed page's picture file (a
     #: selfie, a phone photo) to the Recycle Bin. Off keeps the file.
     remove_picture_files: bool = False
+    #: Adding a folder (pasted or dropped) whose folders inside hold pictures
+    #: asks whether to add those too, with Do not ask again (2026-12-09).
+    ask_about_subfolders: bool = True
+    #: When Scan does not ask, also add the pictures in a folder's subfolders.
+    include_subfolders: bool = False
     #: Ask before sending anything to an AI (scan_send_ask). Off sends as soon
     #: as a command is chosen; sensitive card sides are still refused.
     ask_before_ai: bool = True

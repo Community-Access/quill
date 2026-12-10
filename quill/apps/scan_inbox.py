@@ -8,16 +8,17 @@ from uuid import uuid4
 import wx
 
 from quill.apps.scan_assembly import AssemblyCommands
+from quill.apps.scan_folders import KEPT, Cancelled, FolderChoice
 from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.ocr import ocr_image
 from quill.io.scanning.alt_text import offer_file_alt_text
 from quill.io.scanning.barcodes import note as code_note
 from quill.io.scanning.barcodes import read_codes
 from quill.io.scanning.document import ScanPage
+from quill.io.scanning.folders import expand_folders
 from quill.io.scanning.inbox import (
     PDF_SUFFIX,
     PICTURE_SUFFIXES,
-    accepted,
     expand,
     import_image,
     needs_ocr,
@@ -30,6 +31,15 @@ from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_modal_dialog
 
 OPEN_WILDCARD = "Pictures and PDFs|" + ";".join(f"*{s}" for s in (*PICTURE_SUFFIXES, PDF_SUFFIX))
+
+
+def skipped_sentence(count):
+    """The files left out of a paste or drop because they are not pictures or PDFs."""
+    if not count:
+        return ""
+    if count == 1:
+        return " 1 file was not a picture or PDF and was skipped."
+    return f" {count} files were not pictures or PDFs and were skipped."
 
 
 def _scan_made(path):
@@ -117,14 +127,31 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         given, is each page's text, written by Scan rather than read: a selfie's
         "Selfie, 8 December 2026 at 1:30 PM..." line, so its page is not blank.
         """
-        paths = [Path(p) for p in paths if accepted(Path(p))]
-        originals = set(paths)
+        paths = [Path(p) for p in paths]
         if self.busy:
             self.say("Scan is busy. Add the pictures again when it has finished.")
             return False
-        if not paths:
-            self.say("Those are not pictures or PDFs Scan can read.")
+        # A pasted or dropped folder adds what is in it (scan_folders); files
+        # that are not pictures or PDFs are counted and said, never silent.
+        choice = FolderChoice(self)
+        try:
+            gathered = expand_folders(paths, choice)
+        except Cancelled:
+            self.say("Nothing added.")
             return False
+        paths, opened = gathered.files, gathered.folders
+        originals = set(paths)
+        if not paths:
+            if opened:
+                where = f"The folder {opened[0]}" if len(opened) == 1 else "Those folders"
+                verb = "has" if len(opened) == 1 else "have"
+                self.say(f"{where} {verb} no pictures or PDFs Scan can read.")
+            else:
+                self.say("Those are not pictures or PDFs Scan can read.")
+            return False
+        after = skipped_sentence(gathered.skipped) + (f" {KEPT}" if choice.kept else "")
+        if opened:  # the folder says more than "from the clipboard" or "dropped"
+            origin = f"from the folder {opened[0]}" if len(opened) == 1 else "from the folders"
         stop = self.ocr_cancel = Event()
         self.busy = True
         self.say("Adding pages locally. Escape stops after the current one.")
@@ -157,7 +184,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                         f" {which} its own alternative text from the file; review it with "
                         "Alternative text."
                     )
-                self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.{own}")
+                self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.{own}{after}")
                 if then is not None:
                     then()
                 if added and read and not stop.is_set() and self.options.read_after_scan:

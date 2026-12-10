@@ -214,6 +214,8 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "pause_toggle": (),
     "summary_toggle": (),
     "remove_ask_toggle": (),
+    "subfolder_ask_toggle": (),
+    "subfolder_include_toggle": (),
     "ai_ask_toggle": (),
     "remove_file_toggle": (),
     "ocr": (),
