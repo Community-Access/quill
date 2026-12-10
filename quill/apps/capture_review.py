@@ -22,6 +22,7 @@ recording is never changed, and nothing from this window is saved.
 
 from __future__ import annotations
 
+import logging
 import shutil
 import threading
 import uuid
@@ -49,6 +50,8 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+
+_log = logging.getLogger(__name__)
 
 TITLE = "Check Last Recording"
 NO_FILE = "There is no saved recording or rehearsal to check yet. Record or rehearse first."
@@ -104,8 +107,10 @@ def read_moments(video: Path, duration: float, folder: Path, stop: threading.Eve
 
                 text = str(ocr_image(picture).text or "").strip()
             except Exception:  # noqa: BLE001 - OCR is a help, never a requirement
+                _log.warning("Capture review: Windows OCR is unavailable", exc_info=True)
                 ocr_failed = True
-        moments.append(Moment(seconds, picture, text=text, blank=blank))
+        unread = ocr_failed and not blank
+        moments.append(Moment(seconds, picture, text=text, blank=blank, unread=unread))
     return moments
 
 
@@ -279,8 +284,13 @@ class RecordingReviewDialog(wx.Dialog):
             )
             return
         count = len(good)
+        unread = (
+            " Windows text recognition is not available, so no words were read."
+            if any(m.unread for m in moments)
+            else ""
+        )
         self.host._announce(
-            f"{count} moment{'s' if count != 1 else ''} read. The result is updated."
+            f"{count} moment{'s' if count != 1 else ''} read.{unread} The result is updated."
         )
 
     def show_report(self):

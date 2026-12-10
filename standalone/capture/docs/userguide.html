@@ -245,67 +245,130 @@
 <h1 id="quill-capture-user-guide">QUILL Capture user guide</h1>
 <p><strong>Development preview.</strong> QUILL Capture records audio,
 video, or both to your computer. You do not need to open Studio, create
-an account, or upload anything. This preview runs from the QUILL source
-checkout; there is no Capture installer or public release yet.</p>
+an account, or upload anything. There is no public release yet: test
+builds are unsigned and are given to testers directly.</p>
 <h2 id="make-your-first-recording">Make your first recording</h2>
+<p>Capture opens on <strong>Recording mode</strong>, set to
+<strong>Video and audio</strong>. Tab moves through the choices below
+it; each button has its own Alt key.</p>
 <ol type="1">
-<li>Open QUILL Capture and choose <strong>Audio only</strong>,
-<strong>Video only</strong>, or <strong>Video and audio</strong>.</li>
-<li>Pick the sources you want. Choose one display unless you
-deliberately want the whole desktop. To record voice, turn on the
-microphone. To include a program’s sound or screen-reader speech, pick
-its audio source separately. If a running app is missing, have it play a
-sound, then refresh the list.</li>
-<li>Use <strong>Check</strong> and read <strong>Recording
+<li>In <strong>Recording mode</strong>, use the arrow keys to choose
+<strong>Audio only</strong>, <strong>Video only</strong>, or
+<strong>Video and audio</strong>.</li>
+<li>In <strong>Screen source</strong>, choose one display unless you
+deliberately want the whole desktop.</li>
+<li>To record your voice, check <strong>Include microphone</strong>,
+then choose your microphone in <strong>Microphone device</strong>. Both
+are needed: Capture never falls back to the Windows default
+microphone.</li>
+<li>To include a program’s sound or screen-reader speech, choose it in
+<strong>Application audio</strong> or <strong>Screen-reader
+audio</strong>. If a running app is missing, have it play a sound, then
+choose <strong>Refresh sources</strong> (Alt+E).</li>
+<li>Choose <strong>Check</strong> (Alt+C) and read <strong>Recording
 details</strong>. Confirm what is included. A display recording can
 include notifications and any window shown on that display. The
 microphone can pick up sounds from your speakers; wear headphones for
 private screen-reader speech.</li>
-<li>Use <strong>Five-second rehearsal</strong> and <strong>Play last
-file</strong> if you want to hear or see what will be recorded. Discard
-the last rehearsal if you don’t want to keep it.</li>
-<li>Select <strong>Record</strong>. At the end, choose <strong>Stop and
-save</strong>. Wait for the saved-file message, then use <strong>Play
-last file</strong>. Your recordings and rehearsals are stored in
-separate local folders; choose a different recording folder before
-starting if you prefer.</li>
+<li>Choose <strong>Five-second rehearsal</strong> (Alt+O), then
+<strong>Play last file</strong> (Alt+P), if you want to hear or see what
+will be recorded. <strong>Discard last rehearsal</strong> (Alt+L)
+removes it.</li>
+<li>Choose <strong>Record</strong> (Alt+D). At the end, choose
+<strong>Stop and save</strong> (Alt+T). Wait for the saved-file message,
+then use <strong>Play last file</strong>. To check the file without
+watching it, see <a href="#check-what-was-recorded">Check what was
+recorded</a>.</li>
 </ol>
+<p>While recording, <strong>Mute microphone</strong> (Alt+M),
+<strong>Pause</strong> (Alt+U) and <strong>Hide screen</strong> (Alt+N)
+are on the main window too.</p>
+<h3 id="where-your-files-go">Where your files go</h3>
+<p>Recordings go to a <code>capture-recordings</code> folder and
+rehearsals to a separate <code>capture-rehearsals</code> folder, inside
+Capture’s data folder. That is <code>%APPDATA%\QUILL Capture</code> for
+the installed edition and the <code>data</code> folder beside
+<code>QuillCapture.exe</code> for the portable one. <strong>Change save
+folder</strong> (Alt+G) chooses another folder for recordings.
+<strong>File &gt; Open save folder</strong> opens the folder in File
+Explorer, and so does Enter on the <strong>Saved</strong> field of the
+status bar.</p>
+<p>Beside each recording, Capture also saves its check, as
+<code>&lt;file name&gt;.verification.json</code> and <code>.md</code>.
+Keep them with the recording: Check last recording reads them.</p>
 <h2 id="check-what-was-recorded">Check what was recorded</h2>
 <p>After you save a recording or a rehearsal, choose <strong>Recording
 &gt; Check last recording</strong> or press
-<strong>Ctrl+Shift+F5</strong>. Capture looks at the saved file on this
-computer. Nothing is sent.</p>
+<strong>Ctrl+Shift+F5</strong>. It checks the most recent file Capture
+saved. Capture looks at the file on this computer. Nothing is sent, and
+the recording is never changed. It is not available while you are
+recording.</p>
+<p>The <strong>Check Last Recording</strong> window opens with focus in
+<strong>Result</strong>. While Capture reads the picture you hear
+“Reading moments of the picture”, and then how many moments were read.
+In Tab order, the window holds:</p>
 <ul>
-<li><strong>Result</strong> says whether the file has the picture and
-sound you chose, how long it is, and whether any sound was silent.</li>
-<li><strong>Moments</strong> lists a few evenly spaced moments of the
-picture. Each one says whether the picture was blank or how many words
-Capture could read. Blank is expected while Hide screen was on.</li>
-<li><strong>Words to look for</strong> checks the picture for you. Type
-words you expect on screen, such as a window name or a button, separated
-by commas. Then choose <strong>Look</strong>. Capture says when each
-word was found, or that it was not found. A word that is never found is
-a sign the picture is not what you meant.</li>
+<li><strong>Result</strong> (Alt+R), read-only. Whether the file has the
+picture and sound you chose, how long it is, whether any sound was
+silent, then a line for each check that passed or has a problem, then a
+summary of the picture and of your words. Read it with the arrow
+keys.</li>
+<li><strong>Words to look for, separated by commas</strong> (Alt+F).
+Type words you expect on screen, such as a window name or a button
+label, for example <code>Save As, Settings</code>. Press Enter, or
+choose <strong>Look</strong> (Alt+L). Capture says each word it did not
+find. Result then says when each word was found, such as
+<code>Found "Settings" at 0:12.</code>, or
+<code>Not found: "Save As".</code> A word that is never found is a sign
+the picture is not what you meant.</li>
+<li><strong>Moments</strong> (Alt+M). Eight evenly spaced moments of the
+picture, such as “0:12, 34 words read” or “0:20, blank picture”. Blank
+is expected while Hide screen was on, and a blank picture you did not
+hide is worth a look.</li>
+<li><strong>Question about the selected moment</strong> (Alt+Q) and
+<strong>Ask About This Moment</strong> (Alt+A). See below.</li>
+<li><strong>Answer</strong> (Alt+N), read-only. The AI’s answer, where
+focus moves when it arrives.</li>
+<li><strong>Copy Report</strong> (Alt+C) copies the whole Result to the
+clipboard, for a bug report or your own notes.</li>
+<li><strong>Close</strong>, or Escape.</li>
 </ul>
-<p>Capture reads the words with Windows OCR, the same local reader QUILL
-Scan uses. The moments are deleted when you close the window. Your
-recording is never changed.</p>
+<p>Capture reads the words with Windows’ own text recognition, the same
+local reader QUILL Scan can use. If that is not available on this
+computer, Result says so and each word reads <code>Not checked</code>
+rather than <code>Not found</code>, because Capture could not look. An
+<strong>Audio only</strong> recording has no picture, so it has no
+moments; Result still reports the sound.</p>
+<p>The moments are kept in a private folder while the window is open and
+deleted when you close it.</p>
 <h3 id="ask-ai-about-a-moment">Ask AI about a moment</h3>
-<p>You can also ask an AI about one moment. Choose the moment, type a
-question in <strong>Question about the selected moment</strong>, and
-choose <strong>Ask About This Moment</strong>. You can also press
-<strong>Ctrl+F5</strong> or choose <strong>AI &gt; Ask About a
-Moment</strong>.</p>
+<p>You can ask an AI what one moment shows. Choose the moment in
+<strong>Moments</strong>, type your question in <strong>Question about
+the selected moment</strong>, and choose <strong>Ask About This
+Moment</strong>. <strong>Ctrl+F5</strong> (or <strong>AI &gt; Ask About
+a Moment</strong>) opens the same window with focus already in
+<strong>Question</strong>, so you can type straight away.</p>
 <p>Before anything is sent, Capture shows you exactly what will go: the
 company, the model, the picture’s fingerprint and your question. Nothing
-is sent unless you choose Yes. This needs your own AI key with a model
-that can see pictures. Use <strong>AI &gt; Choose Your AI</strong> to
-set one up. The answer can be wrong, so treat the moment itself as the
+is sent unless you choose Yes, and only that one moment goes, as a new
+picture with no hidden details. The picture holds whatever was on your
+screen at that moment, so ask only about a moment you are happy to
+share. The answer appears in <strong>Answer</strong> and focus moves
+there. If you close the window before it arrives, the answer is
+discarded.</p>
+<p>This needs an AI that can see pictures, which means your own AI key:
+use <strong>AI &gt; Use My Own AI Key</strong> (Alt+F2) to add one, then
+<strong>AI &gt; Choose Your AI</strong> (Ctrl+4) to choose it.
+<strong>AI &gt; Which AI Am I Using</strong> (Ctrl+8) tells you what is
+chosen now. The answer can be wrong, so treat the moment itself as the
 better witness.</p>
-<p><strong>AI &gt; Ask</strong> (Ctrl+6) answers questions about the
-last check. It is told the check’s results and which of your words were
-found. It is never told the recording, a picture, a file path, a window
-title or the words on your screen.</p>
+<p><strong>AI &gt; Ask</strong> (Ctrl+6) answers questions about your
+last check, such as “Is this recording ready to share?”. It knows the
+check once you have closed the Check Last Recording window. It is told
+the check’s results and which of your words were found. It is never told
+the recording, a picture, a folder path, a window title or the words
+read from your screen; the recording’s file name can appear in a
+result.</p>
 <p>In Safe Mode, or with AI turned off, nothing is sent.</p>
 <h2 id="record-yourself-with-the-demo">Record yourself with the
 demo</h2>
@@ -327,9 +390,13 @@ microphone</strong> separately. When you’re ready, use <strong>Show
 screen</strong>. If Capture cannot confirm the picture is hidden, stop
 and save before revealing private information.</p>
 <h2 id="reuse-a-setup">Reuse a setup</h2>
-<p>Use the saved setup to recall your choices. Review the current inputs
-and recording folder before you start. A preset is not permission to use
-a newly connected device, to record a different display, or to start
+<p>Choose <strong>Save choices as preset</strong> (Alt+S, or
+<strong>File &gt; Save choices as preset</strong>) to keep the recording
+mode, whether to include the microphone, and the save folder. Capture
+loads them the next time it opens. It does not save which display,
+window, camera or microphone you chose, so choose those again and run
+<strong>Check</strong> before you start. A preset is not permission to
+use a newly connected device, to record a different display, or to start
 automatically.</p>
 <h2
 id="single-window-app-window-and-two-window-recording">Single-window,
@@ -402,12 +469,80 @@ on or off. Read <strong>Recording details</strong> for the actual
 result; hearing a cue is not a substitute for confirming that your file
 saved. If your microphone is on, headphones help keep alerts and other
 speaker sounds out of the recording.</p>
+<h2 id="the-menus">The menus</h2>
+<p>Press Alt to reach the menu bar. Several commands match a button on
+the main window, sometimes under a slightly different name; both are
+given here.</p>
+<ul>
+<li><strong>File:</strong> <strong>Choose save folder</strong> (the
+<strong>Change save folder</strong> button), <strong>Save choices as
+preset</strong>, <strong>Play last file</strong>, <strong>Open save
+folder</strong>, <strong>Preferences</strong> (Ctrl+,) and
+<strong>Exit</strong>.</li>
+<li><strong>View:</strong> <strong>Interactive status bar</strong> (the
+same as F6), <strong>Recording details</strong>, which moves focus to
+the read-only details of the current setup or recording, and the system
+tray commands.</li>
+<li><strong>Recording:</strong> everything about a take, in the order
+you use it:
+<ul>
+<li><strong>Refresh capture sources</strong> and <strong>Focus capture
+sources</strong>, which moves focus back to the first source
+choice.</li>
+<li><strong>Check sources</strong> (the <strong>Check</strong> button),
+<strong>Check Camera Framing</strong>, <strong>Five-second
+rehearsal</strong> and <strong>Discard last rehearsal</strong>.</li>
+<li><strong>Record</strong>, plus <strong>Start recording a checked
+setup</strong> and <strong>Rehearse a checked setup</strong>, which
+start the setup you last checked without bringing Capture forward.</li>
+<li><strong>Pause or resume</strong> and <strong>Announce recording
+status</strong>, which tells you what Capture is doing without moving
+focus.</li>
+<li><strong>Toggle screen privacy</strong> (the <strong>Hide
+screen</strong> button), with separate <strong>Hide screen
+picture</strong> and <strong>Show screen picture</strong> commands, and
+<strong>Toggle microphone mute</strong>.</li>
+<li><strong>Stop and save</strong>, then <strong>Check last
+recording</strong> (Ctrl+Shift+F5).</li>
+<li><strong>Global Recording Shortcuts</strong> and <strong>Recording
+Sounds</strong>.</li>
+</ul></li>
+<li><strong>AI</strong> (Alt+I): <strong>Ask</strong> (Ctrl+6),
+<strong>Ask About a Moment</strong> (Ctrl+F5), <strong>Which AI Am I
+Using</strong> (Ctrl+8) and <strong>Choose Your AI</strong> (Ctrl+4),
+then the <strong>Accounts and Usage</strong> submenu: <strong>Use My
+ChatGPT Subscription</strong> (Alt+F5), <strong>Use My Own AI
+Key</strong> (Alt+F2), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
+<strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
+<li><strong>Help:</strong> <strong>Command Palette</strong>
+(Ctrl+Shift+P), this <strong>User Guide</strong> (Ctrl+F1), the
+<strong>Keyboard Reference</strong>, the <strong>Release Notes</strong>,
+<strong>Check for Updates</strong> and <strong>Repeat last
+announcement</strong>.</li>
+</ul>
 <h2 id="keyboard-and-help">Keyboard and help</h2>
-<p>Press <strong>F1</strong> on a control for help. The command palette
-provides named actions you can find without hunting through menus. Read
-the keyboard reference for the available actions and access paths.
-Actual JAWS, NVDA and Narrator behavior still needs manual
-verification.</p>
+<p>Press <strong>F1</strong> on any control to hear what it does. The
+command palette (Ctrl+Shift+P) finds any command by name without hunting
+through menus. <strong>Help &gt; Repeat last announcement</strong> says
+Capture’s last message again. The <a
+href="keyboard-reference.html">keyboard reference</a> lists every
+key.</p>
+<h2 id="report-a-problem">Report a problem</h2>
+<p>When something does not work, tell us:</p>
+<ol type="1">
+<li>What you did, step by step, and what you expected to happen.</li>
+<li>What happened instead, including anything Capture said. <strong>Help
+&gt; Repeat last announcement</strong> repeats its last message.</li>
+<li>Your screen reader and its version, your Windows version, and
+whether you use the installed or the portable edition.</li>
+<li>If it is about a recording, the <strong>Copy Report</strong> text
+from <strong>Check last recording</strong>. It describes the file
+without including the recording itself.</li>
+</ol>
+<p>Send it to <a
+href="mailto:support@community-access.org">support@community-access.org</a>,
+or open an issue on the QUILL project on GitHub. Do not attach a
+recording that shows anything private.</p>
 <h2 id="when-something-goes-wrong">When something goes wrong</h2>
 <ul>
 <li><strong>The check cannot approve a source:</strong> choose that
@@ -422,6 +557,24 @@ stopped.</li>
 <li><strong>Your save needs attention:</strong> read the status and keep
 any recovery file named there. Select a folder you can write to before
 trying again.</li>
+<li><strong>Check last recording says “Not checked” for every word, or
+that text recognition is not available:</strong> Windows’ own text
+recognition, or the language it reads, is missing. In Windows Settings,
+open <strong>Time and language &gt; Language and region</strong>, choose
+your language and add its optional features. Capture still checks the
+picture and sound without it.</li>
+<li><strong>Ask About This Moment says “Choose a picture-capable model
+under My own key”:</strong> add your own key with <strong>AI &gt; Use My
+Own AI Key</strong> (Alt+F2), with billing turned on at the provider,
+and choose a model that accepts pictures. The free AI answers
+<strong>Ask</strong> about a check but does not look at pictures.
+Nothing was sent.</li>
+<li><strong>Capture says “This recording has no picture, so there is no
+moment to ask about”:</strong> the last file is <strong>Audio
+only</strong>. Check last recording still reports its sound.</li>
+<li><strong>Capture says “Questions about a moment are unavailable in
+Safe Mode or when AI is off”:</strong> start Capture normally, or turn
+AI on with <strong>AI &gt; Choose Your AI</strong>.</li>
 <li><strong>You are looking for an update:</strong> check Help or search
 the palette for <strong>Check for updates</strong>. Only the Capture
 release channel applies to Capture. A source checkout does not update

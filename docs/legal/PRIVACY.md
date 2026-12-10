@@ -220,10 +220,11 @@ Updates**.
   saves its check, as `<file>.verification.json` and `.md`: the file's length,
   its streams and whether picture and sound were found, never the picture or
   sound itself. Delete the recording and its check together to remove both.
-- **What it remembers.** Your saved setup (mode, chosen sources, levels and
-  hidden devices), sound cues and tray choice are kept in small files in the
-  app-data folder. Whether the microphone is on is never saved, so a new
-  session never starts with it open.
+- **What it remembers.** Small files in the app-data folder keep the devices
+  you hid, your sound cues and tray choice, and, if you choose *Save choices as
+  preset*, the recording mode, whether to include the microphone and the save
+  folder. Which display, window, camera or microphone you chose is never saved,
+  so nothing is recorded until you choose sources again and press Start.
 - **Check last recording.** To check a recording, Capture copies a few moments
   of its picture into a private `capture-review` folder in the app-data folder
   and reads any words in them with Windows' own text recognition, on your

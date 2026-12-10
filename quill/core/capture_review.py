@@ -67,6 +67,16 @@ class Moment:
     blank: bool = False
     #: Why the frame could not be taken or read, or "".
     problem: str = ""
+    #: The picture was taken but no text reader could look at it, so "no words"
+    #: means nothing either way. Never the same as a picture with no words.
+    unread: bool = False
+
+
+#: Said once when Windows' text recognition could not run at all.
+NO_READER = (
+    "Words: Windows text recognition is not available on this computer, so no "
+    "words were read. A word not found here may still be on screen."
+)
 
 
 def verification_path(video: Path) -> Path:
@@ -164,6 +174,8 @@ def moment_label(moment: Moment) -> str:
         return f"{at}, {moment.problem}"
     if moment.blank:
         return f"{at}, blank picture"
+    if moment.unread:
+        return f"{at}, picture, words not read"
     words = len(moment.text.split())
     if not words:
         return f"{at}, picture, no words read"
@@ -203,7 +215,13 @@ def report_lines(
         lines.append(
             f"Picture: {len(moments)} moments checked; {blank} blank, words read in {read}."
         )
+    unread = any(m.unread for m in moments)
+    if unread:
+        lines.append(NO_READER)
     for term, times in found.items():
         at = [spoken_time(t) for t in times]
-        lines.append(f'Found "{term}" at {", ".join(at)}.' if at else f'Not found: "{term}".')
+        if at:
+            lines.append(f'Found "{term}" at {", ".join(at)}.')
+        else:
+            lines.append(f'Not checked: "{term}".' if unread else f'Not found: "{term}".')
     return lines

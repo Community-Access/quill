@@ -1,6 +1,6 @@
 # Verify QUILL Capture on Windows
 
-This is a test checklist, not a record of completed testing. Use a spare or disposable Windows x64 profile and synthetic material. For each run record the app commit/build, Windows build, active screen reader and version, selected sources, output file and pass/fail. Run once without Studio installed, then repeat the optional handoff with Studio installed.
+This is a test checklist, not a record of completed testing. Use a spare or disposable Windows x64 profile and synthetic material. For each run record the app commit/build, Windows build, active screen reader and version, selected sources, output file and pass/fail. Capture has no Studio handoff: it saves a file, and Studio, if installed, opens it like any other file.
 
 ## Make the test sources easy to identify
 
@@ -15,9 +15,10 @@ Open two VS Code windows named “Capture Alpha” and “Capture Beta”, each 
 5. Choose a single window when available. Put the unrelated Notepad window on top, minimize the target, and close it. Verify no frame shows Notepad or the rest of the desktop. Confirm the app announces loss and preserves existing content.
 6. Choose an app group when available. Move between Alpha, Beta, Notepad, and a newly opened VS Code window. With new windows off only Alpha/Beta are eligible. With it on, verify the new verified VS Code window can join, while Notepad never appears on playback. Test a VS Code modal dialog and a second VS Code process. Confirm the app clearly states exclusions or restrictions.
 7. Exercise Hide Picture when available. While hidden, change the selected window to a synthetic private phrase. Validate recorded playback frame by frame around the transition; no private pixels may appear while hidden, and audio should match the announced microphone state. Restore and confirm the next approved picture is present.
-8. Load a saved preset when available. Close or change one target before starting. Verify the old handle is not reused, consent is not cached, and Start is blocked or fresh selection is requested.
-9. Cancel at each prompt; focus returns to its origin. Create a second take with the same title; the first output must remain untouched. Try an unwritable folder and an unavailable microphone; verify focused errors and recovery. Stop twice; confirm there is one finalized file. If you simulate a crash, use only synthetic recordings and verify recovery is offered without overwriting.
-10. Turn sounds off and repeat the Start, Stop, and privacy-state checks. All information needed to proceed must still be readable. Compare keyboard and pointer paths. If Studio is absent, Capture still saves and locates its media; if present, the handoff opens only the selected completed recording.
+8. Choose Save choices as preset (Alt+S), close Capture and open it again. Verify only the mode, the include-microphone choice and the save folder come back, that no display, window, camera or microphone device is pre-selected, and that Record still needs a fresh Check.
+9. Cancel at each prompt; focus returns to its origin. Record two takes in a row; the first file must remain untouched and the second must get its own name. Try an unwritable folder and an unavailable microphone; verify focused errors and recovery. Stop twice; confirm there is one finalized file. If you simulate a crash, use only synthetic recordings and verify recovery is offered without overwriting.
+10. Turn sounds off and repeat the Start, Stop, and privacy-state checks. All information needed to proceed must still be readable. Compare keyboard and pointer paths. Use the main-window Pause button (Alt+U) as well as the menu: confirm the take resumes as one file and that nothing said or shown while paused is in it.
+11. Choose Help > Check for Updates. In a test build, Capture must say no signed release has been published and download nothing.
 
 ## Two windows side by side
 
@@ -43,7 +44,7 @@ Open two VS Code windows named “Capture Alpha” and “Capture Beta”, each 
 
 ## Menus, command palette and rich status
 
-1. Without a pointer, open File, Recording, View and Help. Enumerate the available commands and compare with the command palette. For any action on the main screen, document the native keyboard route and the disabled/unavailable state when appropriate. Confirm no action silently changes its recording scope.
+1. Without a pointer, open File, View, Recording, AI and Help. Enumerate the available commands and compare with the command palette. For any action on the main screen, document the native keyboard route and the disabled/unavailable state when appropriate. Confirm no action silently changes its recording scope.
 2. Press F6 and Shift+F6 from a main-window control. Arrow across each status field; read the same field with a screen reader and braille display where available. Press the Menu key or Shift+F10 on each field and use an appropriate action by keyboard. Escape must restore focus without starting or stopping a take.
 3. While recording, change picture privacy and mute the mic. Verify the status contents and context-menu labels follow actual state, with no automatic elapsed-time chatter. Recheck focus after a save error and after opening or canceling a document or update dialog.
 4. Check that Ctrl+F1 opens the user guide, the palette shortcut still works, and F1 describes the focused control rather than unexpectedly opening a browser or starting capture. Repeat under JAWS, NVDA and Narrator.
@@ -56,6 +57,24 @@ Open two VS Code windows named “Capture Alpha” and “Capture Beta”, each 
 4. Rehearse from another app and stop that rehearsal early; immediately start another take. The rehearsal’s five-second timer must not stop the new take.
 5. Record a synthetic demo, move focus to VS Code, and stop from there without using the mouse. Press Stop twice and verify there is one file. Test from the tray and confirm the shortcut never starts a recording.
 6. Listen for distinct start and end cues, then repeat with each muted. A rejected start must not sound like a successful one. Simulate a save problem and verify spoken and persistent status never say it saved. Check recorded audio with headphones; document what the selected audio route actually includes.
+
+## Check last recording and AI
+
+Use synthetic material only. Before starting, open a window with three distinct words in large type, such as "Alpha Lantern Seven".
+
+1. On a fresh start, press Ctrl+Shift+F5 before recording anything: Capture says there is nothing to check yet. Start a take and press it again: Capture says to finish and save first. Neither opens a window.
+2. Rehearse (Alt+O) with the word window on screen, then press Ctrl+Shift+F5. Focus starts in Result; "Reading moments of the picture" is spoken, then how many were read, without moving focus. Read Result with the arrow keys while it updates: the reading position must not jump back to the start.
+3. In Words to look for, type `Lantern, Nowhere` and press Enter. Capture says "Not found: Nowhere". Result gives a time for Lantern. Tab through the window and confirm the order and access keys: Result, Words to look for, Look, Moments, Question, Ask About This Moment, Answer, Copy Report, Close.
+4. Record a take that uses Hide screen for part of it. The moments while hidden read "blank picture", and Result's check lines match the recording.
+5. Record Audio only and check it: Result reports the sound, Moments is empty, and Ask About This Moment says there is no picture to ask about.
+6. On a computer without Windows text recognition for the display language, or with it removed, check a take: Result says text recognition is not available and each word reads "Not checked", never "Not found".
+7. Choose Copy Report (Alt+C) and paste into Notepad: the whole Result is there. Note the folder named in the log or under Capture's data folder `capture-review`; close the window and confirm that folder is gone.
+8. With no AI chosen, press Ctrl+F5: the window opens with focus in Question. Choose Ask About This Moment: Capture explains what is needed and sends nothing. Repeat in Safe Mode (`--safe-mode`): it refuses.
+9. With your own key and a model that accepts pictures, select a moment, ask "What words are on screen?", and read the approval: company, model, picture fingerprint and question. Choose No: nothing is sent, and the AI Usage count does not change. Ask again and choose Yes: focus moves to Answer when it arrives.
+10. Ask again and close the window before the answer arrives: Capture says the answer is discarded, and nothing appears later.
+11. With the network turned off, ask about a moment: a clear failure is spoken and focus returns to Question.
+12. Close the window and press Ctrl+6. Ask "Did the check pass?": the answer reflects that check. If you can inspect the request (for example with a local proxy on a test machine), confirm it holds the results and your words, never a picture, a folder path, a window title or the text read from the screen.
+13. Repeat steps 2, 3 and 9 with JAWS, NVDA and Narrator, and with a braille display where available.
 
 ## Result labels
 

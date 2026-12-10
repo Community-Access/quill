@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Verify QUILL Capture on Windows</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -36,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -54,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +91,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +119,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -172,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -241,9 +247,9 @@ Windows</h1>
 <p>This is a test checklist, not a record of completed testing. Use a
 spare or disposable Windows x64 profile and synthetic material. For each
 run record the app commit/build, Windows build, active screen reader and
-version, selected sources, output file and pass/fail. Run once without
-Studio installed, then repeat the optional handoff with Studio
-installed.</p>
+version, selected sources, output file and pass/fail. Capture has no
+Studio handoff: it saves a file, and Studio, if installed, opens it like
+any other file.</p>
 <h2 id="make-the-test-sources-easy-to-identify">Make the test sources
 easy to identify</h2>
 <p>Open two VS Code windows named “Capture Alpha” and “Capture Beta”,
@@ -288,20 +294,23 @@ selected window to a synthetic private phrase. Validate recorded
 playback frame by frame around the transition; no private pixels may
 appear while hidden, and audio should match the announced microphone
 state. Restore and confirm the next approved picture is present.</li>
-<li>Load a saved preset when available. Close or change one target
-before starting. Verify the old handle is not reused, consent is not
-cached, and Start is blocked or fresh selection is requested.</li>
-<li>Cancel at each prompt; focus returns to its origin. Create a second
-take with the same title; the first output must remain untouched. Try an
-unwritable folder and an unavailable microphone; verify focused errors
-and recovery. Stop twice; confirm there is one finalized file. If you
-simulate a crash, use only synthetic recordings and verify recovery is
-offered without overwriting.</li>
+<li>Choose Save choices as preset (Alt+S), close Capture and open it
+again. Verify only the mode, the include-microphone choice and the save
+folder come back, that no display, window, camera or microphone device
+is pre-selected, and that Record still needs a fresh Check.</li>
+<li>Cancel at each prompt; focus returns to its origin. Record two takes
+in a row; the first file must remain untouched and the second must get
+its own name. Try an unwritable folder and an unavailable microphone;
+verify focused errors and recovery. Stop twice; confirm there is one
+finalized file. If you simulate a crash, use only synthetic recordings
+and verify recovery is offered without overwriting.</li>
 <li>Turn sounds off and repeat the Start, Stop, and privacy-state
 checks. All information needed to proceed must still be readable.
-Compare keyboard and pointer paths. If Studio is absent, Capture still
-saves and locates its media; if present, the handoff opens only the
-selected completed recording.</li>
+Compare keyboard and pointer paths. Use the main-window Pause button
+(Alt+U) as well as the menu: confirm the take resumes as one file and
+that nothing said or shown while paused is in it.</li>
+<li>Choose Help &gt; Check for Updates. In a test build, Capture must
+say no signed release has been published and download nothing.</li>
 </ol>
 <h2 id="two-windows-side-by-side">Two windows side by side</h2>
 <ol type="1">
@@ -375,11 +384,11 @@ Windows exposes those gestures.</li>
 <h2 id="menus-command-palette-and-rich-status">Menus, command palette
 and rich status</h2>
 <ol type="1">
-<li>Without a pointer, open File, Recording, View and Help. Enumerate
-the available commands and compare with the command palette. For any
-action on the main screen, document the native keyboard route and the
-disabled/unavailable state when appropriate. Confirm no action silently
-changes its recording scope.</li>
+<li>Without a pointer, open File, View, Recording, AI and Help.
+Enumerate the available commands and compare with the command palette.
+For any action on the main screen, document the native keyboard route
+and the disabled/unavailable state when appropriate. Confirm no action
+silently changes its recording scope.</li>
 <li>Press F6 and Shift+F6 from a main-window control. Arrow across each
 status field; read the same field with a screen reader and braille
 display where available. Press the Menu key or Shift+F10 on each field
@@ -425,6 +434,59 @@ A rejected start must not sound like a successful one. Simulate a save
 problem and verify spoken and persistent status never say it saved.
 Check recorded audio with headphones; document what the selected audio
 route actually includes.</li>
+</ol>
+<h2 id="check-last-recording-and-ai">Check last recording and AI</h2>
+<p>Use synthetic material only. Before starting, open a window with
+three distinct words in large type, such as “Alpha Lantern Seven”.</p>
+<ol type="1">
+<li>On a fresh start, press Ctrl+Shift+F5 before recording anything:
+Capture says there is nothing to check yet. Start a take and press it
+again: Capture says to finish and save first. Neither opens a
+window.</li>
+<li>Rehearse (Alt+O) with the word window on screen, then press
+Ctrl+Shift+F5. Focus starts in Result; “Reading moments of the picture”
+is spoken, then how many were read, without moving focus. Read Result
+with the arrow keys while it updates: the reading position must not jump
+back to the start.</li>
+<li>In Words to look for, type <code>Lantern, Nowhere</code> and press
+Enter. Capture says “Not found: Nowhere”. Result gives a time for
+Lantern. Tab through the window and confirm the order and access keys:
+Result, Words to look for, Look, Moments, Question, Ask About This
+Moment, Answer, Copy Report, Close.</li>
+<li>Record a take that uses Hide screen for part of it. The moments
+while hidden read “blank picture”, and Result’s check lines match the
+recording.</li>
+<li>Record Audio only and check it: Result reports the sound, Moments is
+empty, and Ask About This Moment says there is no picture to ask
+about.</li>
+<li>On a computer without Windows text recognition for the display
+language, or with it removed, check a take: Result says text recognition
+is not available and each word reads “Not checked”, never “Not
+found”.</li>
+<li>Choose Copy Report (Alt+C) and paste into Notepad: the whole Result
+is there. Note the folder named in the log or under Capture’s data
+folder <code>capture-review</code>; close the window and confirm that
+folder is gone.</li>
+<li>With no AI chosen, press Ctrl+F5: the window opens with focus in
+Question. Choose Ask About This Moment: Capture explains what is needed
+and sends nothing. Repeat in Safe Mode (<code>--safe-mode</code>): it
+refuses.</li>
+<li>With your own key and a model that accepts pictures, select a
+moment, ask “What words are on screen?”, and read the approval: company,
+model, picture fingerprint and question. Choose No: nothing is sent, and
+the AI Usage count does not change. Ask again and choose Yes: focus
+moves to Answer when it arrives.</li>
+<li>Ask again and close the window before the answer arrives: Capture
+says the answer is discarded, and nothing appears later.</li>
+<li>With the network turned off, ask about a moment: a clear failure is
+spoken and focus returns to Question.</li>
+<li>Close the window and press Ctrl+6. Ask “Did the check pass?”: the
+answer reflects that check. If you can inspect the request (for example
+with a local proxy on a test machine), confirm it holds the results and
+your words, never a picture, a folder path, a window title or the text
+read from the screen.</li>
+<li>Repeat steps 2, 3 and 9 with JAWS, NVDA and Narrator, and with a
+braille display where available.</li>
 </ol>
 <h2 id="result-labels">Result labels</h2>
 <p>Use “Passed”, “Failed”, “Unavailable” or “Not tested”. An unavailable

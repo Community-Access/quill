@@ -24,7 +24,7 @@ try {
     & $Python -m venv --clear "$app\build\env"
     if ($LASTEXITCODE) { throw "Could not create clean build environment." }
     $builder = "$app\build\env\Scripts\python.exe"
-    $packages = & $builder -c "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; e=p['optional-dependencies']; print(*(x for x in p['dependencies'] if x.split('>=')[0] in {'requests','platform_utils','regex','defusedxml'}), *e['packaging'], *(p for g in ['ui','ocr'] for p in e[g] if p.split('=')[0] in {'wxPython','sounddevice','opencv-python-headless'}), sep='\n')"
+    $packages = & $builder -c "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; e=p['optional-dependencies']; print(*(x for x in p['dependencies'] if x.split('>=')[0] in {'requests','platform_utils','regex','defusedxml'}), *e['packaging'], *(p for g in ['ui','ocr'] for p in e[g] if p.split('=')[0] in {'wxPython','sounddevice','opencv-python-headless'}), *(p for p in e['ocr'] if p.startswith('winrt-')), sep='\n')"
     if ($LASTEXITCODE) { throw "Could not read repository dependency pins." }
     & $builder -m pip install --only-binary=:all: @packages "numpy" "comtypes==1.4.17" "pywin32>=312" "psutil>=5.9,<9" "prismatoid==0.18.2" "accessible_output2>=0.17" "pynacl" "truststore==0.10.4" "Pillow==13.0.0" "windows-capture==2.0.1"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
@@ -39,6 +39,9 @@ try {
         "--add-binary", "$app\build\env\Lib\site-packages\prism\_native\_prism_cffi.pyd;prism\_native",
         "--collect-all", "accessible_output2", "--collect-all", "sounddevice",
         "--collect-all", "_sounddevice_data", "--collect-all", "windows_capture", "--copy-metadata", "windows-capture",
+        # Check Last Recording reads words with Windows OCR: the "ocr" group's winrt-*
+        # packages, collected as QUILL Scan's build does. Without them no word is read.
+        "--collect-submodules", "winrt",
         "--add-data", "$root\quill\assets\sound_packs\ink;quill\assets\sound_packs\ink",
         "--exclude-module", "quill._feedback_token", "$app\launcher.py"
     )

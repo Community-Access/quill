@@ -26,7 +26,8 @@ This is a development preview. Use the menu or command palette to discover any a
 - **Recording Sounds:** turn start and end-of-recording cues on or off.
 - **Check last recording (Ctrl+Shift+F5):** read the saved file's check, see a few moments of the picture, and look for words you expect on screen. Nothing is sent.
 - **Ask About a Moment (Ctrl+F5):** ask an AI one question about one chosen moment, after you approve exactly what is sent.
-- **AI menu (Alt+I):** Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8) and Choose Your AI (Ctrl+4).
+- **AI menu (Alt+I):** Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8) and Choose Your AI (Ctrl+4). Its Accounts and Usage submenu holds Use My ChatGPT Subscription (Alt+F5), Use My Own AI Key (Alt+F2, needed for Ask About a Moment), AI Usage (Ctrl+Alt+Shift+F2) and Privacy Agreement (Ctrl+Alt+Shift+K).
+- **In the Check Last Recording window:** Result (Alt+R), Words to look for (Alt+F; Enter looks), Look (Alt+L), Moments (Alt+M), Question about the selected moment (Alt+Q), Ask About This Moment (Alt+A), Answer (Alt+N), Copy Report (Alt+C), and Escape to close.
 - **Change save folder** is Alt+G and **Five-second rehearsal** is Alt+O, so that Alt+I opens the AI menu as in the other QuillVille apps.
 - **Check for updates:** check the Capture channel without silently installing anything.
 

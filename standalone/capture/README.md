@@ -18,7 +18,7 @@ Python with wxPython, create a local development environment from the repo
 root:
 
 ```bat
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[ui,dev]"
 ```
 
@@ -35,8 +35,9 @@ takes precedence.
 
 1. Choose Audio only, Video only, or Video and audio.
 2. For video, choose a display or the full desktop. Either can include private
-   windows and notifications if they appear onscreen. A private window or app
-   group is not captured by this build. It never substitutes desktop capture.
+   windows and notifications if they appear onscreen. Single-window and
+   app-group recording are developer experiments, hidden unless turned on as
+   described below. Capture never substitutes desktop capture for them.
 3. For audio, select a microphone, one listed application's audio, or a
    listed screen-reader audio session. Microphone, app audio, and reader audio
    are optional and off on first launch. The microphone can still pick up
@@ -62,7 +63,8 @@ automatically. Press F1 while on a control for its help.
 The isolated-window and app-group modes are developer-only experiments.
 Global shortcuts are configurable. Native Windows package startup, shortcut delivery
 while another app has focus, and hands-on screen-reader testing are still open.
-No live streaming, cloud upload or AI.
+No live streaming or cloud upload. AI is used only when you ask, from the AI
+menu, after you approve what is sent; see the user guide.
 
 ## Help and documentation
 
@@ -111,12 +113,16 @@ Narrator. Those are release gates.
 
 ## Build the Windows installer and portable ZIP
 
-On Windows x64, install native x64 Python 3.13 and Inno Setup 6. From the
-repository root in PowerShell:
+On Windows x64, install native x64 Python 3.13 and Inno Setup 7 (Inno Setup 6
+is not supported). From the repository root in PowerShell:
 
 ```powershell
-./standalone/capture/scripts/build_release.ps1 -Iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+./standalone/capture/scripts/build_release.ps1 -Iscc '<path to Inno Setup 7>\ISCC.exe'
 ```
+
+Capture has no published release yet, so a tester build that should not look
+up published versions (for example, offline) adds `-SkipPublishedCheck`. Add
+`-Sign` only for a signed build, with a current `az login`.
 
 The script creates a fresh build environment, stages QUILL's pinned FFmpeg and
 its notices, and writes both packages to `standalone/capture/dist`:

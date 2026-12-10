@@ -139,3 +139,14 @@ def test_capture_offers_no_coding_connections_and_its_keys_are_set():
     assert keys["capture.ask_about_a_moment"] == "Ctrl+F5"
     assert keys["capture.check_last_recording"] == "Ctrl+Shift+F5"
     assert keys["tools.hosted_ai_chat_key"] == "Ctrl+6"
+
+
+def test_a_missing_text_reader_says_not_checked_never_not_found():
+    moments = [
+        Moment(1.0, Path("a"), unread=True),
+        Moment(3.0, Path("b"), blank=True),
+    ]
+    assert moment_label(moments[0]) == "0:01, picture, words not read"
+    lines = report_lines({"state": "Verified"}, moments, {"Save": []})
+    assert any("text recognition is not available" in line for line in lines)
+    assert 'Not checked: "Save".' in lines and 'Not found: "Save".' not in lines
