@@ -11,6 +11,8 @@ from quill.apps.scan_assembly import AssemblyCommands
 from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.ocr import ocr_image
 from quill.io.scanning.alt_text import offer_file_alt_text
+from quill.io.scanning.barcodes import note as code_note
+from quill.io.scanning.barcodes import read_codes
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import (
     PDF_SUFFIX,
@@ -232,7 +234,14 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             self.update()
         else:
             self.say(f"Recognizing {len(queue)} pages locally. Escape stops the queue.")
-        done = failed = 0
+        done = failed = coded = 0
+
+        def codes_said():
+            # Barcodes and QR codes, as a page read with F5 reports them.
+            if not coded:
+                return ""
+            pages = f"{coded} page{'s' if coded != 1 else ''} {'have' if coded != 1 else 'has'}"
+            return f" {pages} barcodes or QR codes; Page information shows them."
 
         def advance():
             if not queue or stop.is_set():
@@ -240,25 +249,36 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 if quiet:
                     read = f"{done} waiting page{'s' if done != 1 else ''}"
                     gone = f", {failed} could not be read" if failed else ""
-                    self.finish(f"Read {read} in the background{gone}.")
+                    self.finish(f"Read {read} in the background{gone}.{codes_said()}")
                     return
                 self.finish(
                     f"Batch ended. {done} recognized, {failed} failed, {len(queue)} waiting. "
-                    "Choose Batch, Review batch pages for details."
+                    "Choose Batch, Review batch pages for details." + codes_said()
                 )
                 return
             page = queue[0]
             turns = page.turns
 
+            def read_with_codes():
+                reading = self.read_working_page(page, turns, self.ocr, stop)
+                # Never on a sensitive card side, whose codes stay unread like it.
+                codes = () if getattr(page, "pair_id", "") else read_codes(page.working_source)
+                return reading, codes
+
             def received(result):
-                nonlocal done, failed
+                nonlocal done, failed, coded
                 if not stop.is_set():
                     queue.popleft()
                     if result.exception():
                         page.problem = str(result.exception()) or "Recognition failed."
                         failed += 1
                     else:
-                        text = result.result().text
+                        reading, codes = result.result()
+                        text = reading.text
+                        if codes:
+                            coded += 1
+                            kept = tuple(n for n in page.notes if n not in map(code_note, codes))
+                            page.notes = (*kept, *(code_note(code) for code in codes))
                         if page.attempted or page.original:
                             page.candidate = text
                         else:
@@ -273,6 +293,6 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     self.unsaved = True
                 advance()
 
-            self.worker(lambda: self.read_working_page(page, turns, self.ocr, stop), received)
+            self.worker(read_with_codes, received)
 
         advance()

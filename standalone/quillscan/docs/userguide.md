@@ -148,6 +148,8 @@ The contents themselves are not read aloud, because a long address or number spo
 | Data Matrix code | Shipping labels, medicines, parts | Often the same tracking number as the label's barcode |
 | PDF417 code | Shipping labels, boarding passes, the back of a driver's licence | Usually data that is not words |
 
+**Pages read together** (Batch > Read all waiting pages, pictures you add or drop on the window, pages from your phone, and reading in the background) are checked the same way. The sentence at the end says how many had codes, such as "2 pages have barcodes or QR codes; Page information shows them.", and each page's notes hold its own.
+
 **USPS labels** are recognized: Scan gives the tracking number and the ZIP code it is going to, rather than the raw code. A label usually prints the same tracking number twice, as a Data Matrix code and as a barcode; Scan reports it once.
 
 **Data that is not words** is not read out. Some codes, such as most PDF417 codes on shipping labels, hold computer data rather than text; Scan says so instead of reading out meaningless characters.
