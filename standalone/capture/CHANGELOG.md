@@ -1,0 +1,16 @@
+# QUILL Capture changelog
+
+## Unreleased
+
+- Added optional global recording shortcuts with exact-source checks, real Pause and Resume, and separate Hide and Show Picture controls.
+- Added a standalone source launcher backed by Studio's shared recording engine.
+- Added audio, video and combined capture, source checks, a five-second rehearsal with local playback and discard, and a reusable local preset.
+- Added a separate Hide screen action and microphone control, plus command palette and contextual help.
+- Added full-frame camera recording, optional presenter inset, and local spoken camera framing.
+- Added developer-only isolated window experiments, including two explicitly chosen windows side by side. No desktop fallback is used for these choices.
+- Added opt-in system tray controls, interactive F6 status fields and context menus, and a Capture-only signed update check. The source preview does not offer installation.
+- Added configurable recording start and stop cues.
+- Added user guide, keyboard reference, release notes, announcement draft and Windows verification checklist. A public installer and Windows screen-reader verification are not included.
+
+- Added a source-test batch launcher and Windows x64 installer and portable ZIP build definitions. Portable startup does not fall back to AppData.
+- Added searchable native Preferences and Capture-only microphone and camera visibility.

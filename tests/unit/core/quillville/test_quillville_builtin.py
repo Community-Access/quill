@@ -19,23 +19,25 @@ from quill.core.quillville.builtin import (
 from quill.core.quillville.catalog import app_by_key, parse_catalogue
 from quill.core.release_catalog import PRODUCTS
 
+VISIBLE_PRODUCTS = tuple(product for product in PRODUCTS if product.in_quillville)
+
 ROOT = Path(__file__).resolve().parents[4]
 PUBLISHED = ROOT / "docs" / "site" / "updates" / "quillville-catalog-v1.json"
 
 
 def test_every_product_has_authored_text() -> None:
     descriptions = load_descriptions()
-    missing = [product.key for product in PRODUCTS if product.key not in descriptions]
+    missing = [product.key for product in VISIBLE_PRODUCTS if product.key not in descriptions]
     assert not missing, f"Add these to {DESCRIPTIONS_PATH.name}: {missing}"
     assert "quillville" in descriptions
 
 
 def test_no_description_names_an_app_that_does_not_exist() -> None:
-    known = {product.key for product in PRODUCTS} | {"quillville"}
+    known = {product.key for product in VISIBLE_PRODUCTS} | {"quillville"}
     assert set(load_descriptions()) <= known
 
 
-@pytest.mark.parametrize("key", sorted({p.key for p in PRODUCTS} | {"quillville"}))
+@pytest.mark.parametrize("key", sorted({p.key for p in VISIBLE_PRODUCTS} | {"quillville"}))
 def test_each_row_is_complete_and_plain(key: str) -> None:
     app = app_by_key(builtin_catalogue(), key)
     assert app is not None
@@ -49,13 +51,18 @@ def test_each_row_is_complete_and_plain(key: str) -> None:
 
 def test_every_product_is_in_the_builtin_catalogue_with_its_identity() -> None:
     catalogue = builtin_catalogue()
-    for product in PRODUCTS:
+    for product in VISIBLE_PRODUCTS:
         app = app_by_key(catalogue, product.key)
         assert app is not None, product.key
         assert app.name == product.name
         assert app.asset_prefix == product.lookup_asset_prefix
         assert app.tag_key == product.tag_key
         assert app.released is product.released
+
+
+def test_capture_preview_does_not_appear_in_quillville() -> None:
+    assert app_by_key(builtin_catalogue(), "capture") is None
+    assert all(row["key"] != "capture" for row in builtin_catalogue_json()["apps"])
 
 
 def test_quillvilles_own_row() -> None:

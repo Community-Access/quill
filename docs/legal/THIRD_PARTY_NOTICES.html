@@ -271,10 +271,11 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <li>QUILL Social</li>
 <li>Quill Media Player</li>
 <li>QuillVille Runtime</li>
+<li>QUILL Capture</li>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 76 components</li>
+<li>MIT License: 77 components</li>
 <li>BSD 3-Clause License: 25 components</li>
 <li>Apache License, version 2.0: 21 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
@@ -2402,7 +2403,8 @@ GPL-2.0-compatible terms.</li>
 <ul>
 <li><strong>What it is:</strong> Image processing. Part of QUILL Scan’s
 local OCR stack, carried in the shared runtime.</li>
-<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime, QUILL
+Capture.</li>
 <li><strong>Version:</strong> 5.1.0.95</li>
 <li><strong>Licence:</strong> Apache-2.0; the wheel’s bundled libraries
 carry their own permissive licences, listed in the package</li>
@@ -2538,7 +2540,8 @@ and video. Run as a separate, unmodified program. LICENSE.GPLv3.txt and
 README-SOURCE.txt (the source offer) ship beside every ffmpeg.exe;
 scripts/check_ffmpeg_notices.py fails a build otherwise.</li>
 <li><strong>Included in:</strong> QUILL for All, Quill Radio, QUILL
-Cast, QUILL Studio, Quill Converter, QuillVille Runtime.</li>
+Cast, QUILL Studio, Quill Converter, QuillVille Runtime, QUILL
+Capture.</li>
 <li><strong>Version:</strong> 8.1.2 (gyan.dev essentials build, SHA-256
 pinned)</li>
 <li><strong>Licence:</strong> GPL-3.0-or-later (this build is configured
@@ -2624,6 +2627,22 @@ href="https://github.com/tonygeb23/tg-drop-deck">https://github.com/tonygeb23/tg
 installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="windows-capture">Windows Capture</h3>
+<ul>
+<li><strong>What it is:</strong> Provides the native Windows Graphics
+Capture backend for Capture’s opt-in isolated-window experiments.</li>
+<li><strong>Included in:</strong> QUILL Capture.</li>
+<li><strong>Version:</strong> 2.0.1</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2023 NiiightmareXD.</li>
+<li><strong>Upstream:</strong> <a
+href="https://pypi.org/project/windows-capture/2.0.1/">https://pypi.org/project/windows-capture/2.0.1/</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright and
+permission notice. The wheel’s upstream LICENCE and metadata ship with
+the module.</li>
 </ul>
 <h2 id="speech-and-dictation">Speech and dictation</h2>
 <p>Speech engines, voices and recognition models.</p>
@@ -6642,7 +6661,8 @@ signal sounds (the VS Code Signals sound pack), Weather alert sound
 (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest,
 ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS,
 JSON and Markdown language servers (vscode-langservers-extracted),
-Pyright, Prettier, GitHub REST API description, pyclipper.</p>
+Pyright, Prettier, GitHub REST API description, pyclipper, Windows
+Capture.</p>
 <p>What it asks of us: Keep the copyright notice and the permission
 notice with every copy.</p>
 <pre class="text"><code>MIT License

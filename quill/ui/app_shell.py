@@ -846,6 +846,7 @@ class AppShellFrame(
         silent_no_update: bool = False,
         app_key: str = "",
         match_edition: bool = True,
+        release_loader: Callable[[bool], object] | None = None,
     ) -> None:
         """The same in-app experience QUILL gives: check this app's own GitHub
         releases, download the installer in-app with spoken progress
@@ -876,10 +877,6 @@ class AppShellFrame(
         if not silent_no_update:
             self._announce("Checking for updates")
         prefer_portable = self._running_portable_build()
-        # When an app_key is given the apps share one repo (Community-Access/quill)
-        # and each resolves ITS OWN release asset (Quill-Radio-*, Quill-Weather-*,
-        # ...) so every QuillVille app updates independently. Without it, fall back
-        # to the legacy per-repo, platform-suffix pick.
         app_prefix = ""
         if app_key:
             from quill.core.companion_install import ASSET_PREFIX
@@ -888,6 +885,8 @@ class AppShellFrame(
 
         def _fetch(**_kw: object) -> object:
             # Absorb the task manager's injected kwargs (cancellation_token, ...).
+            if release_loader is not None:
+                return release_loader(prefer_portable)
             if app_prefix:
 
                 def _legacy() -> object:

@@ -9,7 +9,11 @@ def test_release_catalog_agrees_with_every_release_consumer() -> None:
 
 
 def test_every_product_has_one_maintained_release_identity() -> None:
-    assert len(PRODUCTS) == 16
+    assert len(PRODUCTS) == 17
+    capture = BY_KEY["capture"]
+    assert not capture.buildable and capture.wave == "held"
+    assert all(product.in_quillville for product in PRODUCTS if product.released)
+    assert not (capture.shared_runtime or capture.released or capture.in_quillville)
     assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
     assert BY_KEY["quillscan"].wave == "held"
     assert not BY_KEY["quillscan"].shared_runtime

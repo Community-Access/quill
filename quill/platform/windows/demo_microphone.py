@@ -183,7 +183,12 @@ class MicrophoneSource(_Source):
     def _open_now(self) -> str:
         try:
             sd = _sd()
-            mic, note = resolve_saved_microphone(self.source.device, self.source.endpoint_id)
+            if self.source.strict_endpoint:
+                mic, note = resolve_saved_microphone(
+                    self.source.device, self.source.endpoint_id, strict=True
+                )
+            else:
+                mic, note = resolve_saved_microphone(self.source.device, self.source.endpoint_id)
         except Exception as error:  # noqa: BLE001 - no audio stack is a spoken failure
             return str(error) or type(error).__name__
         if mic is None:
@@ -194,7 +199,8 @@ class MicrophoneSource(_Source):
             self.source = replace(self.source, endpoint_id=mic.endpoint_id)
         tried: list[str] = []
         error_text = ""
-        for number, candidate in enumerate(same_device(mic)):
+        candidates = [mic] if self.source.strict_endpoint else same_device(mic)
+        for number, candidate in enumerate(candidates):
             for rate in _rates(candidate):
                 inputs = max(1, min(2, candidate.channels))
                 stream = None

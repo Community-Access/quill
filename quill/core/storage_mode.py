@@ -67,6 +67,9 @@ def _has_portable_evidence(anchor: Path) -> bool:
     """
     if not anchor.is_dir():
         return False
+    # Capture uses a persistent marker so clearing its data does not switch editions.
+    if (anchor / "QuillCapture.exe").is_file() and (anchor / "capture-portable.flag").is_file():
+        return (anchor / "data").is_dir()
     has_exe = any((anchor / name).is_file() for name in PORTABLE_LAUNCHER_EXES)
     has_data = (anchor / "data").is_dir()
     if has_exe and has_data:

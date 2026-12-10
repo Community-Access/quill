@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Capture user guide</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-capture-user-guide">QUILL Capture user guide</h1>
+<p><strong>Development preview.</strong> QUILL Capture records audio,
+video, or both to your computer. You do not need to open Studio, create
+an account, or upload anything. This preview runs from the QUILL source
+checkout; there is no Capture installer or public release yet.</p>
+<h2 id="make-your-first-recording">Make your first recording</h2>
+<ol type="1">
+<li>Open QUILL Capture and choose <strong>Audio only</strong>,
+<strong>Video only</strong>, or <strong>Video and audio</strong>.</li>
+<li>Pick the sources you want. Choose one display unless you
+deliberately want the whole desktop. To record voice, turn on the
+microphone. To include a program’s sound or screen-reader speech, pick
+its audio source separately. If a running app is missing, have it play a
+sound, then refresh the list.</li>
+<li>Use <strong>Check</strong> and read <strong>Recording
+details</strong>. Confirm what is included. A display recording can
+include notifications and any window shown on that display. The
+microphone can pick up sounds from your speakers; wear headphones for
+private screen-reader speech.</li>
+<li>Use <strong>Five-second rehearsal</strong> and <strong>Play last
+file</strong> if you want to hear or see what will be recorded. Discard
+the last rehearsal if you don’t want to keep it.</li>
+<li>Select <strong>Record</strong>. At the end, choose <strong>Stop and
+save</strong>. Wait for the saved-file message, then use <strong>Play
+last file</strong>. Your recordings and rehearsals are stored in
+separate local folders; choose a different recording folder before
+starting if you prefer.</li>
+</ol>
+<h2 id="record-yourself-with-the-demo">Record yourself with the
+demo</h2>
+<p>For a camera-only video, select <strong>No screen (audio or camera
+only)</strong>, then choose your camera. For a demo with a presenter
+inset, keep the screen source selected and also choose a camera. The
+camera is off until you opt in. Sound is selected separately.</p>
+<p>Use <strong>Check Camera Framing</strong> before the take. The local
+Face in View check can help you center yourself without relying on the
+picture. If framing guidance is unavailable, you can still use the
+camera. Rehearse if you want to check the saved picture and sound
+together.</p>
+<h2 id="keep-a-moment-private">Keep a moment private</h2>
+<p>Use <strong>Hide screen</strong> and wait for confirmation before
+showing something private. Hide replaces the picture with black. It does
+not hide an enabled camera inset or mute the microphone or other audio
+you chose. Listen for the microphone state, or use <strong>Mute
+microphone</strong> separately. When you’re ready, use <strong>Show
+screen</strong>. If Capture cannot confirm the picture is hidden, stop
+and save before revealing private information.</p>
+<h2 id="reuse-a-setup">Reuse a setup</h2>
+<p>Use the saved setup to recall your choices. Review the current inputs
+and recording folder before you start. A preset is not permission to use
+a newly connected device, to record a different display, or to start
+automatically.</p>
+<h2
+id="single-window-app-window-and-two-window-recording">Single-window,
+app-window, and two-window recording</h2>
+<p>These modes are developer experiments and are off by default. They do
+not fall back to the desktop. In app mode, the recording follows an
+approved window from the selected app and shows black when an unrelated
+app takes focus. Adding windows opened mid-recording is optional and
+limited to already approved app processes. Don’t use these modes for
+private material until real Windows visibility, window ownership and
+transitions have been tested.</p>
+<p>To show two windows at once, choose <strong>Experimental: Two windows
+side by side</strong>. Tab to <strong>Left window</strong> and
+<strong>Right window</strong> and use the arrow keys to choose a
+different window in each. They can come from different apps.
+<strong>Check</strong> names both and makes sure each can provide a
+picture before you record. You choose audio separately.</p>
+<p>Both windows stay in their own slot even when a different program has
+focus. When one window closes or is minimized, its slot goes black; the
+other does not move. <strong>Hide screen</strong> blacks out both slots,
+but not explicitly enabled camera or audio. Use a rehearsal and play
+back the file. This layout is still experimental and is not verified on
+Windows.</p>
+<h2 id="use-the-status-bar-and-system-tray">Use the status bar and
+system tray</h2>
+<p>Press <strong>F6</strong> or <strong>Shift+F6</strong> to enter the
+status bar. Use Left and Right to move among <strong>Recording</strong>,
+<strong>Sources</strong>, <strong>Privacy</strong>, and
+<strong>Saved</strong>. Open a field’s context menu with
+<strong>Shift+F10</strong> or the Menu key. The menu offers actions for
+that field, such as reviewing sources or finding the last recording.
+Press <strong>Escape</strong> to return to your previous control.</p>
+<p>Use <strong>View &gt; Minimize to system tray</strong> if you need
+Capture out of the way. In <strong>System tray preferences</strong>, you
+can also choose whether ordinary Minimize goes to the tray. Minimizing
+does not stop recording. The tray menu can bring Capture back, report
+status, or <strong>Stop and save</strong> an active recording. Never
+close Capture to discard a take by accident.</p>
+<h2 id="stop-a-recording-without-returning-to-capture">Stop a recording
+without returning to Capture</h2>
+<h3 id="record-with-another-app-in-front">Record with another app in
+front</h3>
+<p>Open <strong>Recording &gt; Global Recording Shortcuts</strong>.
+Arrow to a command, choose <strong>Assign</strong>, press the
+combination, then choose <strong>Save</strong>. Nothing is assigned by
+default. You can assign Start, Rehearsal, Pause or Resume, separate Hide
+and Show Picture commands, Microphone Mute or Unmute, Stop and Save, and
+Recording Status. Use <strong>Clear</strong> to give a shortcut back to
+Windows. If Windows cannot register a combination, Capture names the
+command and keeps your previous settings. Use the Recording menu or tray
+instead.</p>
+<p>Before you use the Start or Rehearsal shortcut, choose sources and
+run <strong>Check</strong> in Capture. A successful check is good for
+that setup during this run of the app. Changing or refreshing the
+sources clears it. Start checks again without bringing Capture forward;
+it never switches to the active window or desktop as a fallback. Use
+<strong>Recording Status</strong> to find out what Capture is doing
+without moving focus. The Stop shortcut is reserved only once a take is
+starting or recording.</p>
+<p>Use <strong>Pause</strong> to stop adding both picture and audio to
+the file, then <strong>Resume</strong> to continue the same recording.
+Your recording devices may stay reserved while paused. Wait for
+confirmation before showing private material. <strong>Hide
+screen</strong> is different: it covers the selected screen picture but
+leaves any selected camera and audio running. Press <strong>Stop and
+Save</strong> from either state. Wait for the final save result before
+assuming there is a playable file.</p>
+<p>Use <strong>Recording &gt; Recording Sounds</strong> to turn the cues
+on or off. Read <strong>Recording details</strong> for the actual
+result; hearing a cue is not a substitute for confirming that your file
+saved. If your microphone is on, headphones help keep alerts and other
+speaker sounds out of the recording.</p>
+<h2 id="keyboard-and-help">Keyboard and help</h2>
+<p>Press <strong>F1</strong> on a control for help. The command palette
+provides named actions you can find without hunting through menus. Read
+the keyboard reference for the available actions and access paths.
+Actual JAWS, NVDA and Narrator behavior still needs manual
+verification.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<ul>
+<li><strong>The check cannot approve a source:</strong> choose that
+source again. Capture never widens the recording by switching to the
+desktop or all system sound.</li>
+<li><strong>Your recording is quiet:</strong> try rehearsal with
+headphones. Check hardware mute, the selected source, and whether the
+app is playing audio.</li>
+<li><strong>Switching the picture failed:</strong> stop and save what
+you have. Do not assume your screen is hidden or that the microphone
+stopped.</li>
+<li><strong>Your save needs attention:</strong> read the status and keep
+any recovery file named there. Select a folder you can write to before
+trying again.</li>
+<li><strong>You are looking for an update:</strong> check Help or search
+the palette for <strong>Check for updates</strong>. Only the Capture
+release channel applies to Capture. A source checkout does not update
+itself.</li>
+</ul>
+<h2 id="installed-and-portable-editions">Installed and portable
+editions</h2>
+<p>The installer adds <strong>QUILL Capture</strong> to Start for the
+current Windows user. The installed edition keeps its profile in
+<code>%APPDATA%\QUILL Capture</code>.</p>
+<p>For portable use, extract the whole ZIP to a writable folder or USB
+drive. Open the extracted <code>QuillCapture</code> folder and run
+<code>QuillCapture.exe</code>. Keep <code>capture-portable.flag</code>
+beside it. Capture keeps its settings, private temporary files and
+default recordings under the neighboring <code>data</code> folder. If
+the folder cannot be written, Capture says so rather than using the
+computer’s AppData. Choose another folder explicitly if you want to keep
+a recording elsewhere. Close Capture before moving the portable
+folder.</p>
+<h2 id="find-a-preference">Find a preference</h2>
+<p>Open <strong>File &gt; Preferences</strong> or press
+<strong>Ctrl+,</strong>. Focus starts in <strong>Find a
+setting</strong>. Type, for example, <code>stop tone</code>,
+<code>taskbar</code>, or <code>hotkeys</code>. Press Down to enter the
+matching settings and Enter to move to the control without changing
+anything. <strong>Ctrl+F</strong> returns to search; Escape clears an
+active query while focus is in search or its results. To browse without
+searching, Tab to <strong>Preferences categories</strong>, move with Up
+and Down, then Tab into the selected page. F1 explains the focused
+control. Save applies the changed recording sounds and tray setting;
+Cancel leaves unsaved changes alone.</p>
+<p>The <strong>Global shortcuts</strong> and <strong>Devices</strong>
+categories open their own focused tools when available. The Open action
+saves any pending changes in Preferences before leaving this window. The
+new tool has its own Save or Cancel. If you are recording, Stop and Save
+before changing shortcuts or device visibility.</p>
+<h2 id="show-only-the-devices-you-use">Show only the devices you
+use</h2>
+<p>Newly discovered cameras and microphones with a verifiable Windows
+identity appear in Capture’s source choices. Include Microphone now also
+needs a named microphone. A new or returning device does not
+automatically replace the one you chose. If a selected device is
+unavailable, choose another one and check the setup before starting.</p>
+<p>From Preferences, choose Devices and then Manage device visibility.
+You can also open that command from the Camera or Microphone device
+context menu. In the list, arrow to a device. Press Space, use the
+visible Hide in Capture or Show in Capture button, or open its context
+menu with Shift+F10. Choose OK to keep your changes; Cancel leaves them
+untouched. You can show an ignored device even while it is
+disconnected.</p>
+<p>These choices apply only to Capture. They do not disable anything in
+Windows or another QUILL app. A hidden device stays hidden when Windows
+presents it with the same identity. Capture refreshes its list while
+idle; changes do not switch sources in an active take. The list shows
+devices Capture can identify safely. A device missing from the list has
+not been disabled in Windows.</p>
+</main>
+</body>
+</html>

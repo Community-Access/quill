@@ -41,6 +41,8 @@ class ReleaseProduct:
     data_location: Literal["quill_data", "lite_data", "beacon_data", "social_data"] = "quill_data"
     asset_match_prefix: str = ""
     release_menu_file: str = ""
+    # Source-only apps may have a build without appearing in QuillVille.
+    in_quillville: bool = True
 
     @property
     def buildable(self) -> bool:
@@ -261,6 +263,22 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "quill_data",
         "Quill-Audio",
         "quill/apps/studio.py",
+    ),
+    ReleaseProduct(
+        "capture",
+        "QUILL Capture",
+        "quill-capture-v",
+        "QuillCapture",
+        "quill/apps/capture.py",
+        "_VERSION",
+        "quill.apps.capture",
+        "quill/apps/capture.py",
+        "_BUILD",
+        "standalone/capture/CHANGELOG.md",
+        # Like Scan, Capture builds from its own script, outside family publishing.
+        wave="held",
+        shared_runtime=False,
+        in_quillville=False,
     ),
     ReleaseProduct(
         "quillscan",

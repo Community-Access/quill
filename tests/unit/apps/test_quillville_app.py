@@ -604,16 +604,27 @@ def test_safe_mode_goes_online_for_nothing(make_frame, world, harness) -> None:
     assert harness.said[-1] == "Safe Mode: QuillVille does not download apps."
 
 
-def test_the_check_waits_for_its_interval_and_its_setting(make_frame, world) -> None:
-    frame = make_frame(world)
-    assert world.checks == 1
-    assert frame._background_check() is False  # just checked: not due
-    frame._settings.last_checked = "2026-01-01T00:00:00+00:00"
-    frame._settings.check_automatically = False
-    assert frame._background_check() is False
-    frame._settings.check_automatically = True
-    assert frame._background_check() is True
-    assert world.checks == 2
+def test_the_check_waits_for_its_interval_and_its_setting(make_frame, world, monkeypatch) -> None:
+    import datetime as datetime_module
+
+    class SchedulerClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return _NOW.astimezone(tz)
+
+    # Refresh writes the service clock; the shared interval gate reads the
+    # wall clock. Align them for this test so its fixed timestamp never ages.
+    with monkeypatch.context() as clock_patch:
+        clock_patch.setattr(datetime_module, "datetime", SchedulerClock)
+        frame = make_frame(world)
+        assert world.checks == 1
+        assert frame._background_check() is False  # just checked: not due
+        frame._settings.last_checked = "2026-01-01T00:00:00+00:00"
+        frame._settings.check_automatically = False
+        assert frame._background_check() is False
+        frame._settings.check_automatically = True
+        assert frame._background_check() is True
+        assert world.checks == 2
 
 
 # -- background results and the New marker ----------------------------------------------------- #

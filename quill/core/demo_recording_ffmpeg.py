@@ -139,6 +139,12 @@ def _screen_input(plan: DemoPlan, backend: str, *, rgb: bool = False) -> tuple[l
             ]
         command += ["-f", "lavfi", "-i", "ddagrab=" + ":".join(options)]
         filters = _video_filters(plan, hw_download=True, rgb=rgb)
+    elif backend == "privacy":
+        # This source generates black frames; it never opens the display or a
+        # window. Dimensions are the already-reviewed recording canvas.
+        width, height = output_size(plan)
+        command += ["-re", "-f", "lavfi", "-i", f"color=c=black:s={width}x{height}:r={plan.fps}"]
+        filters = _video_filters(plan, hw_download=False, rgb=rgb)
     elif backend == "gdigrab":
         command += [
             "-f",

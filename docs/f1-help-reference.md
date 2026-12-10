@@ -1663,7 +1663,7 @@ Control coverage: 331 audited sites (11 help-elsewhere, 320 helped).
 - `self.extra_options`: Optional repeated shots, scrolling and saved setups. One shot is the default.
 #### CameraCheckDialog (`quill/ui/studio_demo_camera.py`)
 
-- `self.advice`: The latest framing advice: no face, face in view and centred, or which way to move. Studio also says it aloud when it changes.
+- `self.advice`: The latest framing advice: no face, face in view and centred, or which way to move. The framing check also says it aloud when it changes.
 - `self.mirror`: Turn on if the advice sends you the wrong way; some cameras flip left and right.
 - `close`: Close the camera check; the camera is released.
 #### RecordDemoDialog (`quill/ui/studio_demo_dialog.py`)

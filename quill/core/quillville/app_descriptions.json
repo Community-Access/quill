@@ -1,5 +1,5 @@
 {
-  "_about": "Authored text QuillVille shows for each app. Identity (names, assets, launchers) comes from quill/core/release_catalog.py and the launcher tables; this file holds only what a person reads. Every key in release_catalog.PRODUCTS must have an entry (tests/unit/core/quillville/test_quillville_builtin.py).",
+  "_about": "Authored text QuillVille shows for each app. Identity (names, assets, launchers) comes from quill/core/release_catalog.py and the launcher tables; this file holds only what a person reads. Every product visible in QuillVille must have an entry (tests/unit/core/quillville/test_quillville_builtin.py).",
   "apps": {
     "quill": {
       "summary": "Write, edit, convert and publish documents in an editor built for screen readers.",

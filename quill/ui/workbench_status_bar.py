@@ -56,6 +56,7 @@ class WorkbenchStatusBar:
         *,
         copy_text: Callable[[str], None],
         show_help: Callable[[StatusCell], None],
+        label_limit: int = 0,
     ) -> None:
         import wx
 
@@ -64,6 +65,7 @@ class WorkbenchStatusBar:
         self._cells = tuple(cells)
         self._copy_text = copy_text
         self._show_help = show_help
+        self._label_limit = label_limit
         self._inside = False
         self._return_focus: Any = None
         bar = self
@@ -91,7 +93,7 @@ class WorkbenchStatusBar:
             self._sizer.Add(button, 0, wx.ALL, 2)
             self._buttons[cell.key] = button
         self.panel.SetSizer(self._sizer)
-        self._native = frame.CreateStatusBar(1)
+        self._native = frame.GetStatusBar() or frame.CreateStatusBar(1)
         self.refresh()
 
     # -- state ------------------------------------------------------------------
@@ -113,7 +115,10 @@ class WorkbenchStatusBar:
             button.Show(show)
             if show:
                 words = f"{cell.name}, {value}"
-                button.SetLabel(f"{cell.name}: {value}")
+                label = f"{cell.name}: {value}"
+                if 3 < self._label_limit < len(label):
+                    label = label[: self._label_limit - 1].rstrip() + "…"
+                button.SetLabel(label.replace("&", "&&"))
                 button.SetName(words)
                 spoken.append(words)
         self._native.SetStatusText(". ".join(spoken))
@@ -178,6 +183,10 @@ class WorkbenchStatusBar:
             self._move(cell, None, end=True)
         elif code == wx.WXK_ESCAPE:
             self.leave()
+        elif code in (getattr(wx, "WXK_WINDOWS_MENU", -1), getattr(wx, "WXK_MENU", -1)) or (
+            code == wx.WXK_F10 and event.ShiftDown()
+        ):
+            self.show_menu(cell)
         elif code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
             self._activate(cell)
         elif code == wx.WXK_TAB:

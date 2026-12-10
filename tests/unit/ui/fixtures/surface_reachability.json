@@ -66,6 +66,8 @@
   "quill.ui.calculator_dialog": "reachable",
   "quill.ui.camera_describe": "reachable",
   "quill.ui.cancel_prompts": "reachable",
+  "quill.ui.capture_devices_dialog": "reachable",
+  "quill.ui.capture_preferences_dialog": "reachable",
   "quill.ui.clip_library_dialog": "reachable",
   "quill.ui.command_key_hosts": "reachable",
   "quill.ui.command_key_ui": "reachable",

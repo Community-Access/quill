@@ -10,7 +10,7 @@ where a tray-resident app lives its whole life.
 Two guarantees, then:
 
 * **No two apps share an icon.** A hash comparison, so it cannot be argued with.
-* **The committed ``.ico`` is what the generator produces.** An icon edited by
+* **Every size of the committed ``.ico`` decodes to the generated pixels.** An icon edited by
   hand would be silently reverted by the next person who runs the script, and a
   generator nobody trusts is worse than no generator.
 
@@ -107,7 +107,7 @@ def test_committed_icons_match_the_generator() -> None:
     """``build_app_icons.py --check`` as a test, so a hand-edited icon fails
     here rather than surprising the next person who runs the script."""
     stale = [
-        app.ico_path for app in icons.APPS if (_ROOT / app.ico_path).read_bytes() != _ico_bytes(app)
+        app.ico_path for app in icons.APPS if not icons.ico_pixels_match(app, _ROOT / app.ico_path)
     ]
     assert not stale, f"run python scripts/build_app_icons.py -- stale: {stale}"
 
