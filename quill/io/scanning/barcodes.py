@@ -79,7 +79,7 @@ NOT_WORDS = "data that is not words"
 
 def is_words(text: str) -> bool:
     """Whether *text* reads as words or numbers, not binary data shown as characters."""
-    if not text or "�" in text:
+    if not text or "\N{REPLACEMENT CHARACTER}" in text:
         return False
     plain = sum(1 for ch in text if ch.isprintable() and ord(ch) < 0x2500)
     return plain / len(text) >= 0.9

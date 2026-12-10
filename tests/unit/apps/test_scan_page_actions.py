@@ -160,6 +160,7 @@ def test_searchable_pdf_says_corrections_are_left_out_and_may_replace(
 ):
     import wx
 
+    pytest.importorskip("pypdf")  # in the pdf-ocr extra, not dev: CI may not have it
     from quill.io.scanning import recognition, searchable_pdf
 
     monkeypatch.setattr(recognition, "engine_available", lambda *_: True)

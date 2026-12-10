@@ -110,7 +110,6 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
 
         from quill.io.scanning.models import TESSERACT_ID
         from quill.io.scanning.recognition import engine_available
-        from quill.io.scanning.searchable_pdf import export_pdf
 
         if self.busy or not self.pages:
             return
@@ -153,6 +152,9 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
             self.finish(
                 f"PDF not saved. {save_problem(error)}" if error else "Searchable PDF saved."
             )
+
+        # Imported here, not at the top: the Tesseract check above needs no PDF library.
+        from quill.io.scanning.searchable_pdf import export_pdf
 
         self.worker(lambda: export_pdf(pages, target, prefs, stop, overwrite=True), complete)
 

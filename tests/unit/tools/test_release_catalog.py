@@ -25,7 +25,6 @@ def test_preview_platform_wave_precedes_companions_social_and_beacon() -> None:
     first = {
         "quill",
         "quilllite",
-        "quillville",
         "radio",
         "cast",
         "transcribe",
@@ -37,3 +36,4 @@ def test_preview_platform_wave_precedes_companions_social_and_beacon() -> None:
     assert {key for key, product in BY_KEY.items() if product.wave == "companion"} == companion
     assert BY_KEY["social"].wave == BY_KEY["beacon"].wave == "later"
     assert BY_KEY["player"].wave == "held"
+    assert BY_KEY["quillville"].wave == "held"  # until it ships (2026-12-09)
