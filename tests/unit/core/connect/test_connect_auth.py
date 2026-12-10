@@ -58,9 +58,13 @@ def _sign_in(session: ConnectSession, **waiter_kwargs: object):
     return result, opened, waiters
 
 
+#: The client ID Connect issued when QUILL Scan registered (2026-12-09).
+ISSUED = "00df9823-1caf-4acf-8f81-eef931a0d2b5"
+
+
 def test_quill_scan_is_the_shipped_client_and_redirect() -> None:
-    assert connect.CLIENT_ID == "QUILL Scan"
-    assert QUILL_SCAN.client_id == "QUILL Scan"
+    assert connect.CLIENT_ID == ISSUED
+    assert QUILL_SCAN.client_id == ISSUED
     assert QUILL_SCAN.display_name == "QUILL Scan"
     assert QUILL_SCAN.redirect_uri == "http://127.0.0.1:49218/callback"
 
@@ -75,7 +79,7 @@ def test_the_authorize_url_carries_resource_scope_pkce_and_state() -> None:
     )
     query = {k: v[0] for k, v in parse_qs(parts.query).items()}
     assert query["response_type"] == "code"
-    assert query["client_id"] == "QUILL Scan"
+    assert query["client_id"] == ISSUED
     assert query["redirect_uri"] == "http://127.0.0.1:49218/callback"
     assert query["resource"] == RESOURCE
     assert query["scope"] == "read write"
@@ -96,7 +100,7 @@ def test_the_code_exchange_includes_resource_and_stores_both_tokens() -> None:
     assert url == TOKEN_URL
     assert fields["grant_type"] == "authorization_code"
     assert fields["code"] == "the-code"
-    assert fields["client_id"] == "QUILL Scan"
+    assert fields["client_id"] == ISSUED
     assert fields["redirect_uri"] == "http://127.0.0.1:49218/callback"
     assert fields["resource"] == RESOURCE
     assert bundle is not None and bundle.access_token == "a1"
@@ -145,7 +149,7 @@ def test_a_dev_build_may_override_the_client_id(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(paths, "_DEV_BUILD", True)
     assert QUILL_SCAN.effective_client_id() == "test-client"
     monkeypatch.setattr(paths, "_DEV_BUILD", False)
-    assert QUILL_SCAN.effective_client_id() == "QUILL Scan"
+    assert QUILL_SCAN.effective_client_id() == ISSUED
 
 
 def test_another_family_app_brings_its_own_client_id() -> None:
@@ -172,7 +176,7 @@ def test_a_token_is_refreshed_five_minutes_before_it_expires() -> None:
     assert fields == {
         "grant_type": "refresh_token",
         "refresh_token": "r1",
-        "client_id": "QUILL Scan",
+        "client_id": ISSUED,
         "resource": RESOURCE,
     }
     stored = session.bundle()
@@ -229,7 +233,7 @@ def test_sign_out_revokes_then_forgets() -> None:
     assert poster.calls == [
         (
             "https://perspectiveconnect.com/api/oauth/revoke",
-            {"token": "r1", "client_id": "QUILL Scan"},
+            {"token": "r1", "client_id": ISSUED},
         )
     ]
     assert not session.is_signed_in()

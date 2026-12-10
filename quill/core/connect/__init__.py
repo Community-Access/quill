@@ -48,9 +48,12 @@ REDIRECT_PORTS = (49218, 49219, 49220, 49221, 49222)
 REDIRECT_PORT = REDIRECT_PORTS[0]
 CALLBACK_PATH = "/callback"
 
-#: QUILL Scan's Perspective Connect client ID (decided 2026-12-09). Jobs sent
-#: to "QUILL Scan" reach this app; it is an identifier, not a credential.
-CLIENT_ID = "QUILL Scan"
+#: QUILL Scan's Perspective Connect client ID, issued by Connect when the app
+#: was registered on 2026-12-09 (client_name "QUILL Scan", the five redirects
+#: above, no client secret). Connect only accepts IDs it issued, so this is the
+#: one every copy ships; register again only for a new app. It identifies the
+#: app and is not a credential.
+CLIENT_ID = "00df9823-1caf-4acf-8f81-eef931a0d2b5"
 
 
 @dataclass(frozen=True, slots=True)

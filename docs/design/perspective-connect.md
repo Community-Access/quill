@@ -26,11 +26,17 @@ hard-codes one. Each app passes a `ConnectApp`:
 - `client_id`: what jobs are addressed to.
 - `display_name`: how the app names itself (registration's `client_name`, the
   browser page after sign-in, the device name, the User-Agent).
-- `redirect_port` and `callback_path`: the registered loopback redirect,
-  `http://127.0.0.1:49218/callback` by default.
+- `redirect_ports` and `callback_path`: the registered loopback redirects,
+  `http://127.0.0.1:49218/callback` to `49222`. Connect matches a redirect
+  exactly, port included, so all five are registered and the listener tries
+  them in order when one is busy.
 
 QUILL Scan's value is the named constant `QUILL_SCAN`, whose client ID is
-`CLIENT_ID = "QUILL Scan"` (decided 2026-12-09). Another family app that wants
+`CLIENT_ID = "00df9823-1caf-4acf-8f81-eef931a0d2b5"`. Connect only accepts
+client IDs it issues, so QUILL Scan was registered once on 2026-12-09
+(`POST /api/oauth/register`: `client_name` "QUILL Scan", the five redirects,
+`token_endpoint_auth_method` "none"), and every copy ships that ID. People see
+the app as "QUILL Scan" in Connect. Another family app that wants
 jobs of its own later brings its own `ConnectApp`; nothing in the package
 changes.
 
@@ -146,12 +152,8 @@ this build yet." before anything opens.
 
 - **The live event stream** (`/events/stream`); the first version checks when
   the jobs window opens and on Refresh.
-- **Client registration.** No client has been registered with Perspective
-  Connect yet. `QUILL Scan` is the agreed client ID; whether the service will
-  accept that value as a `client_id` (dynamic registration normally issues its
-  own) must be confirmed before release.
-- **Live testing** against perspectiveconnect.com. Every test so far uses fakes,
-  and no request has been sent to the service. Only live use can settle the
+- **Live testing** against perspectiveconnect.com. The unit tests use fakes; live
+  sign-in began on 2026-12-09. Only live use can settle the
   sign-in page and redirect, the real job and plan answers, whether `/claim`
   returns download links, and how the sent text looks to the sender.
 

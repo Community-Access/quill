@@ -269,14 +269,22 @@ package never hard-codes one. Each app passes a
 <li><code>display_name</code>: how the app names itself (registration’s
 <code>client_name</code>, the browser page after sign-in, the device
 name, the User-Agent).</li>
-<li><code>redirect_port</code> and <code>callback_path</code>: the
-registered loopback redirect,
-<code>http://127.0.0.1:49218/callback</code> by default.</li>
+<li><code>redirect_ports</code> and <code>callback_path</code>: the
+registered loopback redirects,
+<code>http://127.0.0.1:49218/callback</code> to <code>49222</code>.
+Connect matches a redirect exactly, port included, so all five are
+registered and the listener tries them in order when one is busy.</li>
 </ul>
 <p>QUILL Scan’s value is the named constant <code>QUILL_SCAN</code>,
-whose client ID is <code>CLIENT_ID = "QUILL Scan"</code> (decided
-2026-12-09). Another family app that wants jobs of its own later brings
-its own <code>ConnectApp</code>; nothing in the package changes.</p>
+whose client ID is
+<code>CLIENT_ID = "00df9823-1caf-4acf-8f81-eef931a0d2b5"</code>. Connect
+only accepts client IDs it issues, so QUILL Scan was registered once on
+2026-12-09 (<code>POST /api/oauth/register</code>:
+<code>client_name</code> “QUILL Scan”, the five redirects,
+<code>token_endpoint_auth_method</code> “none”), and every copy ships
+that ID. People see the app as “QUILL Scan” in Connect. Another family
+app that wants jobs of its own later brings its own
+<code>ConnectApp</code>; nothing in the package changes.</p>
 <p>A development build (<code>QUILL_DEV_BUILD=1</code>) may set
 <code>QUILL_CONNECT_CLIENT_ID</code> to try another registration and
 <code>QUILL_CONNECT_BASE_URL</code> to use a test server. Release builds
@@ -426,16 +434,11 @@ refresh.</li>
 <li><strong>The live event stream</strong>
 (<code>/events/stream</code>); the first version checks when the jobs
 window opens and on Refresh.</li>
-<li><strong>Client registration.</strong> No client has been registered
-with Perspective Connect yet. <code>QUILL Scan</code> is the agreed
-client ID; whether the service will accept that value as a
-<code>client_id</code> (dynamic registration normally issues its own)
-must be confirmed before release.</li>
-<li><strong>Live testing</strong> against perspectiveconnect.com. Every
-test so far uses fakes, and no request has been sent to the service.
-Only live use can settle the sign-in page and redirect, the real job and
-plan answers, whether <code>/claim</code> returns download links, and
-how the sent text looks to the sender.</li>
+<li><strong>Live testing</strong> against perspectiveconnect.com. The
+unit tests use fakes; live sign-in began on 2026-12-09. Only live use
+can settle the sign-in page and redirect, the real job and plan answers,
+whether <code>/claim</code> returns download links, and how the sent
+text looks to the sender.</li>
 </ul>
 <h2 id="open-questions-about-the-api">Open questions about the API</h2>
 <ul>
