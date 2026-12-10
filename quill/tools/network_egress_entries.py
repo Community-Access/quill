@@ -15,6 +15,7 @@ from __future__ import annotations
 from quill.tools.network_egress_entries_agents import AGENT_EGRESS, AGENT_HTTP_EGRESS
 from quill.tools.network_egress_entries_cast import CAST_EXTRAS_EGRESS
 from quill.tools.network_egress_entries_command_key import COMMAND_KEY_EGRESS
+from quill.tools.network_egress_entries_connect import CONNECT_EGRESS
 from quill.tools.network_egress_entries_github import GITHUB_WORKBENCH_EGRESS
 from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
@@ -27,6 +28,7 @@ from quill.tools.network_egress_entries_wordpress import WORDPRESS_EGRESS
 
 _REVIEWED_EGRESS: dict[str, str] = {
     **SCRIBE_EGRESS,  # Scribe for Documents (network_egress_entries_scribe.py)
+    **CONNECT_EGRESS,  # Perspective Connect jobs (network_egress_entries_connect.py)
     **RADIO_EGRESS,
     **RADIO_LISTENING_EGRESS,  # scrobbling and AudD, beside it
     **RADIO_FINDING_EGRESS,  # Find Streams from a Website, beside it

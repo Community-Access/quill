@@ -66,6 +66,10 @@ FAMILY_ENTRIES: dict[str, str] = {
     "core/scribe/library.py::record": "content",
     "core/scribe/queue.py::_write": "content",
     "core/scribe/queue.py::try_acquire": "marker",
+    # Perspective Connect's device ID (perspective-connect-device.json), one per
+    # app in its own data folder: a random UUID made once; a damaged file is
+    # replaced by a new one, which only means the next claim names a new device.
+    "core/connect/device.py::device_id": "marker",
     # The Scribe live regression run's own record (run.json), written into the
     # run's dated folder outside the repository: a QA output the tool makes for
     # the person who ran it, never read by an app (2026-11-23).

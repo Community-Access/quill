@@ -25,6 +25,7 @@ _LISTENERS: dict[str, str] = {
     "core/ai/chatgpt_loopback.py": "loopback: OAuth redirect, host is a loopback constant",
     "core/audio_enhance.py": "loopback: ffmpeg relay to the player, 127.0.0.1 literal",
     "core/auth/flows.py": "loopback: OAuth redirect listener",
+    "core/connect/auth.py": "loopback: Perspective Connect sign-in redirect, 127.0.0.1 literal",
     "core/radio/youtube_oauth.py": "loopback: OAuth redirect listener",
     "core/scribe/auth.py": "loopback: sign-in redirect, 127.0.0.1 literal",
     "core/spotify/auth_callback.py": "loopback: OAuth redirect listener",
