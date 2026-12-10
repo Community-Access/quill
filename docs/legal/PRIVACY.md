@@ -1,6 +1,6 @@
 # Privacy Statement
 
-This statement covers QUILL and every app in the QuillVille family: QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL, it means all of them unless it names one.
+This statement covers QUILL and every app in the QuillVille family: QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QUILL Capture, QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL, it means all of them unless it names one.
 
 ## Core privacy commitments
 
@@ -28,8 +28,8 @@ its own schedule.
 | QUILL Social's timelines and feeds | Each account's own server (Mastodon, Bluesky) at launch, and each RSS feed you follow, by default every 15 minutes; posts you scheduled are published at their time | On for the accounts and feeds you added | Remove the account or feed. QUILL Social has no Safe Mode, and its RSS requests name the app and its version in the User-Agent |
 | Quill Radio's new-video check | `youtube.com` -- for each channel you asked to be told about, reads its five newest uploads on the podcast refresh schedule; sends nothing about you unless you turned on the browser sign-in | Off (per channel) | *Notify Me About New Videos* on the channel |
 
-Quill Weather, Quill Inkwell, Quill Converter, Quill Media Player and QUILL
-Transcribe do not check for app updates automatically at launch. They check
+Quill Weather, Quill Inkwell, Quill Converter, Quill Media Player, QUILL
+Transcribe and QUILL Capture do not check for app updates automatically at launch. They check
 only when you choose **Help > Check for Updates**. QuillBeacon has no in-app
 update check.
 
@@ -52,7 +52,7 @@ on, rather than a promise to be careful.
 
 ### QUILL's free AI service
 
-The free AI help in QUILL and QUILL Lite is off until you turn it on and agree to
+The free AI help in QUILL, QUILL Lite and the other apps with an AI menu is off until you turn it on and agree to
 what it sends. When you use it, the passage you ask about (or a few excerpts
 QUILL picks on your computer, or only your question) goes over an encrypted
 connection to QUILL's own service at `ai.community-access.org`, and from there
@@ -164,6 +164,40 @@ Quill Radio uses YouTube API Services. By using its YouTube features you agree t
 **Connect YouTube Account** (the official Google sign-in, when it is available). You sign in on Google's own page in your browser. QUILL asks Google for permission to read the channels and playlists you follow, and only if you then use a feature that needs it, to post comments, replies and live chat messages you write, to subscribe or unsubscribe, to rate videos, and to add videos to your playlists. QUILL does these things only when you press the button for them. The permission Google gives QUILL is kept in Windows' secure credential store, never in QUILL's own files and never on any server. QUILL has no servers that receive your data, and what it reads from YouTube stays on your computer. Disconnect YouTube Account forgets the sign-in on your computer and also removes QUILL's access at Google. You can also remove QUILL's access at any time from your Google account at <https://myaccount.google.com/permissions>.
 
 QUILL's use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+
+## QUILL Capture
+
+QUILL Capture records your screen, a camera, your microphone and app sound, but
+only after you press Start, and only the sources you chose and reviewed. It
+makes no network request of its own: it never uploads, streams or shares a
+recording, and it looks for updates only when you choose **Help > Check for
+Updates**.
+
+- **Where recordings go.** Each recording and rehearsal is saved on your
+  computer, in the folder you chose (by default `capture-recordings` and
+  `capture-rehearsals` in the app-data folder). Beside each recording Capture
+  saves its check, as `<file>.verification.json` and `.md`: the file's length,
+  its streams and whether picture and sound were found, never the picture or
+  sound itself. Delete the recording and its check together to remove both.
+- **What it remembers.** Your saved setup (mode, chosen sources, levels and
+  hidden devices), sound cues and tray choice are kept in small files in the
+  app-data folder. Whether the microphone is on is never saved, so a new
+  session never starts with it open.
+- **Check last recording.** To check a recording, Capture copies a few moments
+  of its picture into a private `capture-review` folder in the app-data folder
+  and reads any words in them with Windows' own text recognition, on your
+  computer. Nothing is sent, the recording is not changed, and the folder is
+  deleted when you close the window.
+- **AI, only when you ask.** The AI menu is off until you choose an AI. **Ask**
+  is told only the check's results, the words you asked it to look for and
+  whether they were found; never the recording, a picture, a folder path, a
+  window title or the words read from the screen (the recording's file name
+  can appear in a result). **Ask About a Moment** sends one moment of the
+  picture, as a new picture file with no hidden details, and your question, to
+  the AI you chose, and only after Capture has shown you the company, the
+  model and the picture's fingerprint and you have chosen Yes. The picture
+  holds whatever was on your screen at that moment, so ask only about a moment
+  you are happy to share. In Safe Mode, or with AI turned off, nothing is sent.
 
 ## Support messages
 
