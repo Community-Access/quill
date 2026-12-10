@@ -132,6 +132,11 @@ The first release of QUILL Scan, for Windows x64: paper in, words out, on your o
 - **Large PDFs:** pages are drawn one at a time (not every page before the first is read), Escape stops between pages and keeps those drawn, a PDF over 500 pages is refused up front, and a huge page is drawn smaller to stay under 40 million pixels (#3638, #2854).
 - **A very large picture** sent to AI is refused with a sentence instead of an error report, and large JPEGs are shrunk as they open (#2813).
 
+### Beta features
+
+- **Show beta features** (Scan > Scanning options, off by default) adds commands that work but may still change. Scan says when they are on or off and remembers the choice.
+- **Perspective Connect jobs (beta)** (Scan menu): sign in to Perspective Connect in your browser, see the jobs people and their AI agents sent to QUILL Scan, claim one, and its pictures and PDFs are added and read as pages. **Send text to Perspective Connect (beta)** sends the corrected text of that job's pages back as one text file and completes the job; **Fail job** tells the sender in one line why it cannot be done. Nothing is sent until you choose Send text, only the job's own pages are included, your sign-in is kept in Windows protected storage, and Safe Mode turns it off.
+
 ### Packaging
 
 - A Windows x64 installer, `QuillScan-Setup-1.0.0-x64os.exe`, and a portable ZIP, with PageScan credits and licence notices for every bundled component.

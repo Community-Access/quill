@@ -55,6 +55,9 @@ class ScanOptions:
     #: Ask before sending anything to an AI (scan_send_ask). Off sends as soon
     #: as a command is chosen; sensitive card sides are still refused.
     ask_before_ai: bool = True
+    #: Show features still in beta (Perspective Connect jobs), which may change.
+    #: Off by default; Scan > Scanning options > Show beta features.
+    beta_features: bool = False
     #: Where F5 gets the next page (scan_source): flatbed, camera, phone or files.
     source: str = "flatbed"
 

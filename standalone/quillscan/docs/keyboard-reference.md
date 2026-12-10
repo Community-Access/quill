@@ -231,6 +231,23 @@ Scan > From your phone > Receive over Wi-Fi. Focus starts on the address, which 
 | F1 | Help for the focused control. |
 | Escape | Close the window and stop listening for the phone. |
 
+## Perspective Connect jobs window (beta)
+
+Scan > Perspective Connect jobs (beta), Alt+S then N, present when Scan > Scanning options > Show beta features (Alt+S, O, E) is checked. Scan > Send text to Perspective Connect (beta) is Alt+S then D.
+
+| Key | Action |
+| --- | --- |
+| Alt+S | Sign in, in your web browser. Once signed in the button is Sign out, Alt+O. |
+| Alt+W | Move to the workspace choice, when there is more than one. |
+| Alt+J | Move to the jobs list. |
+| Alt+I | Move to the selected job's instructions. |
+| Alt+R | Refresh: check for waiting jobs again. |
+| Alt+L | Claim and read the selected job. |
+| Alt+X | Send text of the selected claimed job. |
+| Alt+F | Fail job, with a one-line reason. |
+| F1 | Help for the focused control. |
+| Escape | Close the window; while signing in, cancel the sign-in instead. |
+
 ## Batch Inbox
 
 Open the Batch menu or command palette for **Add pictures or PDFs from this computer**, **Read selected pages**, **Read all waiting pages**, and **Review batch pages**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.

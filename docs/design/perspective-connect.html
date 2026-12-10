@@ -244,8 +244,9 @@
 <main id="main-content" tabindex="-1">
 <h1 id="perspective-connect-jobs-in-the-quill-family">Perspective
 Connect jobs in the QUILL family</h1>
-<p>Status: step 1 of 2 (the shared core,
-<code>quill/core/connect/</code>). Written 2026-12-09.</p>
+<p>Status: steps 1 and 2 built (the shared core,
+<code>quill/core/connect/</code>, and QUILL Scan’s beta wiring). Written
+2026-12-09.</p>
 <h2 id="what-it-is">What it is</h2>
 <p>Perspective Connect is a service where a person, or an AI agent
 working for them, sends a <em>job</em> to an app the person signed in
@@ -365,22 +366,76 @@ queries, bodies or file contents (tests assert this with
 sentence to speak. The server’s own error text is kept in
 <code>detail</code> for support and is not spoken.</li>
 </ul>
+<h2 id="quill-scans-wiring-step-2-beta">QUILL Scan’s wiring (step 2,
+beta)</h2>
+<ul>
+<li><strong>Behind a beta switch.</strong>
+<code>ScanOptions.beta_features</code> (off by default), the last row of
+Scan &gt; Scanning options, “Show b&amp;eta features”. Its rows are
+<code>Beta(row)</code> entries in <code>scan_menu_table</code>: built
+once like every row, then removed from and re-inserted into the Scan
+menu by <code>show_beta_rows</code>, so each keeps its item, ID and
+binding. Spoken: “Beta features are on. Perspective Connect jobs is in
+the Scan menu.” / “Beta features are off.”</li>
+<li><strong>Two Scan menu rows</strong>, after From your phone:
+“Perspective Co&amp;nnect jobs (beta)…” and “Sen&amp;d text to
+Perspective Connect (beta)…”. No shortcut keys (Scan’s rows need only an
+access key; nothing was added to the keymap). Both refuse in Safe Mode
+(“Perspective Connect is off in Safe Mode.”) and with beta features
+off.</li>
+<li><strong>The jobs window</strong>
+(<code>quill/apps/scan_connect_dialog.py</code>): status line, Sign in /
+Sign out, Workspace (shown only for more than one, remembered), Jobs
+(title, sender, file count, when sent; this install’s unfinished claimed
+jobs first), the selected job’s instructions (read-only), Refresh, Claim
+and read, Send text, Fail job, Close. Every request runs on the Scan
+window’s worker and returns through <code>wx.CallAfter</code>; one
+sentence per outcome. Escape during sign-in cancels the sign-in (the
+<code>cancelled</code> callable), and closing the window cancels it
+too.</li>
+<li><strong>Claim and read</strong> claims with the device ID (kept in
+Scan’s own settings folder) and “QUILL Scan on <computer>”, downloads
+each input into Scan’s temporary storage
+(<code>&lt;storage&gt;/connect/&lt;job&gt;/NN-&lt;safe name&gt;</code>),
+closes the window and adds them through
+<code>add_pictures(paths, "from Perspective Connect")</code>. Each added
+page gets <code>ScanPage.connect_job</code>, saved in sessions. A 409
+says “That job was claimed on another device.” and refreshes. A failed
+download keeps the claim (claiming again from the same device is
+safe).</li>
+<li><strong>Send text</strong>
+(<code>scan_connect.ScanConnect.send_connect_text</code>): the job’s
+pages in document order, joined by
+<code>text_export.numbered_text</code> (“Page N”, a blank line, the
+text; pages separated by a blank line – Save all text’s form feed does
+not read on a web page), uploaded as <code>&lt;title&gt;.txt</code>
+<code>text/plain</code> with an accessible description, then
+<code>complete</code> with a short note. Unread pages or pages with
+lines to check ask once (No is the default).</li>
+<li><strong>Fail job</strong> asks for one line
+(<code>wx.TextEntryDialog</code>), claims first if the job is still
+waiting (only the claiming device may fail it), then fails.</li>
+<li><strong>State</strong> in <code>connect.json</code> beside Scan’s
+settings: the chosen workspace and each claimed job’s workspace, title
+and sender, so a job can be finished after Scan restarts. Jobs found
+finished, failed, canceled or claimed by another device are forgotten on
+refresh.</li>
+</ul>
 <h2 id="not-built-yet">Not built yet</h2>
 <ul>
-<li><strong>QUILL Scan’s wiring</strong> (step 2): the sign-in command,
-choosing a workspace, checking for jobs, claiming, running the pages
-through Scan, uploading and completing, and every sentence the person
-hears. Safe Mode must turn it off.</li>
 <li><strong>The live event stream</strong>
-(<code>/events/stream</code>); the first version polls.</li>
+(<code>/events/stream</code>); the first version checks when the jobs
+window opens and on Refresh.</li>
 <li><strong>Client registration.</strong> No client has been registered
 with Perspective Connect yet. <code>QUILL Scan</code> is the agreed
 client ID; whether the service will accept that value as a
 <code>client_id</code> (dynamic registration normally issues its own)
 must be confirmed before release.</li>
 <li><strong>Live testing</strong> against perspectiveconnect.com. Every
-test so far uses fakes, and no request has been sent to the
-service.</li>
+test so far uses fakes, and no request has been sent to the service.
+Only live use can settle the sign-in page and redirect, the real job and
+plan answers, whether <code>/claim</code> returns download links, and
+how the sent text looks to the sender.</li>
 </ul>
 <h2 id="open-questions-about-the-api">Open questions about the API</h2>
 <ul>

@@ -1,6 +1,7 @@
 # Perspective Connect jobs in the QUILL family
 
-Status: step 1 of 2 (the shared core, `quill/core/connect/`). Written 2026-12-09.
+Status: steps 1 and 2 built (the shared core, `quill/core/connect/`, and QUILL Scan's
+beta wiring). Written 2026-12-09.
 
 ## What it is
 
@@ -100,18 +101,59 @@ this build yet." before anything opens.
   `QUILL-CONNECT-API-PLAN`, but `message` is a plain sentence to speak. The
   server's own error text is kept in `detail` for support and is not spoken.
 
+## QUILL Scan's wiring (step 2, beta)
+
+- **Behind a beta switch.** `ScanOptions.beta_features` (off by default), the
+  last row of Scan > Scanning options, "Show b&eta features". Its rows are
+  `Beta(row)` entries in `scan_menu_table`: built once like every row, then
+  removed from and re-inserted into the Scan menu by `show_beta_rows`, so each
+  keeps its item, ID and binding. Spoken: "Beta features are on. Perspective
+  Connect jobs is in the Scan menu." / "Beta features are off."
+- **Two Scan menu rows**, after From your phone: "Perspective Co&nnect jobs
+  (beta)..." and "Sen&d text to Perspective Connect (beta)...". No shortcut keys
+  (Scan's rows need only an access key; nothing was added to the keymap). Both
+  refuse in Safe Mode ("Perspective Connect is off in Safe Mode.") and with
+  beta features off.
+- **The jobs window** (`quill/apps/scan_connect_dialog.py`): status line, Sign
+  in / Sign out, Workspace (shown only for more than one, remembered), Jobs
+  (title, sender, file count, when sent; this install's unfinished claimed jobs
+  first), the selected job's instructions (read-only), Refresh, Claim and read,
+  Send text, Fail job, Close. Every request runs on the Scan window's worker and
+  returns through `wx.CallAfter`; one sentence per outcome. Escape during
+  sign-in cancels the sign-in (the `cancelled` callable), and closing the window
+  cancels it too.
+- **Claim and read** claims with the device ID (kept in Scan's own settings
+  folder) and "QUILL Scan on <computer>", downloads each input into Scan's
+  temporary storage (`<storage>/connect/<job>/NN-<safe name>`), closes the
+  window and adds them through `add_pictures(paths, "from Perspective Connect")`.
+  Each added page gets `ScanPage.connect_job`, saved in sessions. A 409 says
+  "That job was claimed on another device." and refreshes. A failed download
+  keeps the claim (claiming again from the same device is safe).
+- **Send text** (`scan_connect.ScanConnect.send_connect_text`): the job's pages
+  in document order, joined by `text_export.numbered_text` ("Page N", a blank
+  line, the text; pages separated by a blank line -- Save all text's form feed
+  does not read on a web page), uploaded as `<title>.txt` `text/plain` with an
+  accessible description, then `complete` with a short note. Unread pages or
+  pages with lines to check ask once (No is the default).
+- **Fail job** asks for one line (`wx.TextEntryDialog`), claims first if the job
+  is still waiting (only the claiming device may fail it), then fails.
+- **State** in `connect.json` beside Scan's settings: the chosen workspace and
+  each claimed job's workspace, title and sender, so a job can be finished after
+  Scan restarts. Jobs found finished, failed, canceled or claimed by another
+  device are forgotten on refresh.
+
 ## Not built yet
 
-- **QUILL Scan's wiring** (step 2): the sign-in command, choosing a workspace,
-  checking for jobs, claiming, running the pages through Scan, uploading and
-  completing, and every sentence the person hears. Safe Mode must turn it off.
-- **The live event stream** (`/events/stream`); the first version polls.
+- **The live event stream** (`/events/stream`); the first version checks when
+  the jobs window opens and on Refresh.
 - **Client registration.** No client has been registered with Perspective
   Connect yet. `QUILL Scan` is the agreed client ID; whether the service will
   accept that value as a `client_id` (dynamic registration normally issues its
   own) must be confirmed before release.
 - **Live testing** against perspectiveconnect.com. Every test so far uses fakes,
-  and no request has been sent to the service.
+  and no request has been sent to the service. Only live use can settle the
+  sign-in page and redirect, the real job and plan answers, whether `/claim`
+  returns download links, and how the sent text looks to the sender.
 
 ## Open questions about the API
 

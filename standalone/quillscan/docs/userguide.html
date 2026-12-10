@@ -771,6 +771,158 @@ your local scan and edits remain available. In Safe Mode
 (<code>--safe-mode</code>), online conversion is unavailable. No online
 request starts from scanning, OCR, opening a local session or
 application startup.</p>
+<h2 id="beta-features">Beta features</h2>
+<p>A beta feature works, but is new: its wording, its keys or what it
+does may change in a later version, and it has been tried by fewer
+people than the rest of Scan. Beta features are off until you turn them
+on, and turning them off again removes them from the menus without
+changing anything else.</p>
+<p>To turn them on or off, choose <strong>Scan &gt; Scanning options
+&gt; Show beta features</strong> (Alt+S, then O, then E). Scan says
+“Beta features are on. Perspective Connect jobs is in the Scan menu.” or
+“Beta features are off.”, and remembers the choice the next time it
+opens. Each beta command says “(beta)” in its name.</p>
+<p>Feedback on a beta feature is especially welcome: what worked, what
+was confusing, and what you expected to hear. Use the usual QUILL
+feedback channel and say which beta feature you mean.</p>
+<h2 id="perspective-connect-jobs-beta">Perspective Connect jobs
+(beta)</h2>
+<p>Perspective Connect is an online service where a person, or an AI
+agent working for them, sends a <em>job</em> to an app you have signed
+in to. For QUILL Scan a job is one or more pictures or PDFs with a title
+and, often, a few words of instructions: “Chapter 3, please read these
+pages”. Scan takes the job, reads the pages on your computer like any
+other pictures, and, when you choose, sends the text back to whoever
+sent the job.</p>
+<p>This is a beta feature: turn on <strong>Show beta features</strong>
+first (see above). In Safe Mode (<code>--safe-mode</code>) it is off,
+and both commands say “Perspective Connect is off in Safe Mode.”</p>
+<h3 id="what-is-sent-what-is-kept">What is sent, what is kept</h3>
+<ul>
+<li><strong>Nothing is sent until you choose.</strong> Opening the jobs
+window, signing in and refreshing only <em>ask</em> Perspective Connect
+for your jobs. Your scans, your other pages and your files are never
+sent.</li>
+<li><strong>Only the job’s own files come in.</strong> Claim and read
+downloads the files that came with the job into Scan’s own temporary
+working folder, never beside your files, and adds them as pages.</li>
+<li><strong>Only the text you send goes out.</strong> Send text uploads
+one text file: the corrected text of that job’s pages, in order, each
+page under a “Page 1”, “Page 2” line. Pages from your own scans are
+never included, and neither are the pictures.</li>
+<li><strong>Your sign-in</strong> is kept in Windows protected storage
+(Credential Manager), never in a settings file. Sign out forgets
+it.</li>
+<li><strong>What the sender sees about your computer</strong> is a
+device name such as “QUILL Scan on HOME-PC” and a random device number
+Scan makes once, so the same job is not taken twice. Neither contains
+your name or anything else about you.</li>
+<li>Scan remembers the workspace you chose and the titles of the jobs
+you have claimed and not finished, in <code>connect.json</code> beside
+its other settings, so you can finish a job after closing Scan. A saved
+session also remembers which pages belong to a job.</li>
+</ul>
+<h3 id="sign-in">Sign in</h3>
+<ol type="1">
+<li>Choose <strong>Scan &gt; Perspective Connect jobs (beta)</strong>
+(Alt+S, then N). The <strong>Perspective Connect jobs</strong> window
+opens. If you are not signed in, Scan says “You are not signed in to
+Perspective Connect. Choose Sign in to begin.” and focus is on
+<strong>Sign in</strong>.</li>
+<li>Press <strong>Sign in</strong> (Alt+S). Your web browser opens at
+Perspective Connect. Scan says “Sign in to Perspective Connect in your
+web browser, then come back here. Press Escape to cancel.”</li>
+<li>Sign in in the browser and allow QUILL Scan. The browser page then
+says you can close the tab.</li>
+<li>Return to Scan. It says, for example, “Signed in to Perspective
+Connect. 2 jobs are waiting.”, and focus moves to the jobs list.</li>
+</ol>
+<p>Press Escape while Scan is waiting for the browser to cancel the
+sign-in; Scan says “Sign-in cancelled.” and the window stays open. If
+nothing happens for five minutes the sign-in stops by itself: “Sign-in
+took too long and was stopped. Choose Sign in to try again.” Once signed
+in, the same button is <strong>Sign out</strong> (Alt+O), which says
+“Signed out of Perspective Connect.”</p>
+<h3 id="the-jobs-window">The jobs window</h3>
+<p>In Tab order:</p>
+<ul>
+<li><strong>Sign in</strong> or <strong>Sign out</strong> (Alt+S or
+Alt+O).</li>
+<li><strong>Workspace</strong> (Alt+W), only when your account has more
+than one workspace. Choose one with the arrow keys; Scan lists that
+workspace’s jobs and remembers the choice.</li>
+<li><strong>Jobs</strong> (Alt+J): one row per job, for example “Chapter
+3, from Taylor, 3 files, sent 9 December at 2:15 PM”. Jobs you have
+claimed and not finished come first and start with “Claimed by you”. The
+rest are waiting, oldest first.</li>
+<li><strong>Instructions</strong> (Alt+I): what the sender asked for
+with the selected job, read-only. It is shown to you; Scan never acts on
+it by itself.</li>
+<li><strong>Refresh</strong> (Alt+R) checks again. Scan says how many
+jobs are waiting: “No jobs are waiting.”, “1 job is waiting.” or “2 jobs
+are waiting.”, and how many claimed jobs you still have to finish.</li>
+<li><strong>Claim and read</strong> (Alt+L).</li>
+<li><strong>Send text</strong> (Alt+X).</li>
+<li><strong>Fail job</strong> (Alt+F).</li>
+<li><strong>Close</strong>, or Escape. Jobs you have claimed stay
+yours.</li>
+</ul>
+<p>F1 on any of these says what it does.</p>
+<h3 id="claim-a-job-and-read-it">Claim a job and read it</h3>
+<ol type="1">
+<li>Select the job in the list and press <strong>Claim and read</strong>
+(Alt+L). Scan says “Claiming Chapter 3 and getting its files.”</li>
+<li>When the files have arrived, the window closes and the pages are
+added and read in the main window, as any pictures are: “Added 3 pages
+from Perspective Connect.”, then the reading sentences you know. Files
+that are not pictures or PDFs are counted and skipped.</li>
+<li>Check and correct the pages as usual (F7 moves to the next line
+worth checking).</li>
+</ol>
+<p>The first device to claim a job gets it. If another computer took it
+first, Scan says “That job was claimed on another device.” and refreshes
+the list. If a file could not be downloaded, Scan says so and keeps the
+job yours: choose the job, now marked “Claimed by you”, and
+<strong>Claim and read</strong> again.</p>
+<h3 id="send-the-text-back">Send the text back</h3>
+<p>When the pages are read and corrected, choose <strong>Scan &gt; Send
+text to Perspective Connect (beta)</strong> (Alt+S, then D), or select
+the claimed job in the jobs window and press <strong>Send text</strong>
+(Alt+X).</p>
+<ul>
+<li>When pages from more than one job are in Scan, choose which job to
+send.</li>
+<li>If some of the job’s pages are not read yet, or still have lines to
+check, Scan asks once, for example “1 page of this job is not read yet.
+Send the text anyway?” <strong>No</strong> is the default and sends
+nothing: “Nothing sent. The job is still yours.”</li>
+<li>Scan says “Sending the text to Perspective Connect.”, uploads one
+text file named after the job (“Chapter 3.txt”), marks the job complete,
+and says “Sent the text of 3 pages to Taylor. The job is complete.”</li>
+</ul>
+<h3 id="when-a-job-cannot-be-done">When a job cannot be done</h3>
+<p>Select the job and press <strong>Fail job</strong> (Alt+F). Type one
+line saying why, for example “The pictures are blank”, and press Enter.
+The sender reads that line. Scan says, for example, “Told Taylor that
+Chapter 3 cannot be done.” Cancel sends nothing: “Nothing sent. The job
+is unchanged.”</p>
+<h3 id="when-something-goes-wrong">When something goes wrong</h3>
+<p>Every problem is one plain sentence, and nothing is lost: your pages
+stay in Scan and a claimed job stays yours.</p>
+<ul>
+<li>“Couldn’t reach Perspective Connect. Check your connection and try
+again.” Check the internet connection and press Refresh.</li>
+<li>“Your workspace needs a Perspective Connect plan before it can
+receive jobs. Someone who manages the workspace can subscribe on the
+Perspective Connect website.”</li>
+<li>“Your Perspective Connect sign-in has ended. Sign in again to
+continue.” Press Sign in.</li>
+<li>“Perspective Connect is busy. Wait a minute and try again.”</li>
+<li>“Perspective Connect is not set up in this build yet.” This copy of
+Scan cannot use the service; a later version will.</li>
+<li>“Perspective Connect is still working. Wait a moment.” A button was
+pressed while the last request was still running.</li>
+</ul>
 <h2 id="find-commands-and-help">Find commands and help</h2>
 <p>Use Alt to reach the menu bar. <strong>File</strong> saves text, a
 searchable PDF, an image or the session, and exits.

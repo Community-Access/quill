@@ -52,6 +52,9 @@ class ScanPage:
     # phone photo, a picture chosen or dropped), or "" for a scan, a PDF page or
     # a camera page. Removing the page can also send this file to the Recycle Bin.
     source_file: str = ""
+    # The Perspective Connect job this page came from ("" for every other page):
+    # which pages' text is sent back when the job is finished (scan_connect).
+    connect_job: str = ""
     # The picture's fingerprint when it was scanned (page_quality), for noticing
     # the same sheet twice in a row. Not saved: it only compares neighbours.
     fingerprint: int = 0

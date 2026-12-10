@@ -3,7 +3,8 @@
 Nine menus (qs.md Part 3): File, Edit, View, Scan, Page, Read, Batch, the
 family's AI menu and Help. A row is ``(key, label, handler)``; ``None`` is a
 separator; ``Sub(label, rows)`` is a submenu; ``Toggle(key, label, option)`` is a
-checkable row bound to one ``ScanOptions`` switch. The key names the row in
+checkable row bound to one ``ScanOptions`` switch. ``Beta(row)`` is a row that is in
+its menu only while Show beta features is checked (``show_beta_rows``). The key names the row in
 ``ScanWindow.commands`` (key -> ``wx.MenuItem``), which is how ``update()`` finds
 rows and how the context menus, the tray and the smoke scripts reach them.
 
@@ -35,6 +36,12 @@ class Toggle(NamedTuple):
     key: str
     label: str
     option: str  # a ScanOptions field
+
+
+class Beta(NamedTuple):
+    """A row present only while Show beta features is checked (``row`` or ABSENT)."""
+
+    row: tuple
 
 
 #: A row placed by key that no feature offered.
@@ -99,6 +106,10 @@ TOGGLE_SPEECH = {
         "When Scan does not ask, a removed page's picture file goes to the Recycle Bin too.",
         "A removed page's picture file is kept.",
     ),
+    "beta_features": (
+        "Beta features are on. Perspective Connect jobs is in the Scan menu.",
+        "Beta features are off.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -134,6 +145,7 @@ class ScanMenus:
             *self.system_commands(),
             *self.camera_commands(),
             *self.phone_wifi_commands(),
+            *self.connect_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -216,6 +228,8 @@ class ScanMenus:
                             row("phone_folder", "&Phone folder..."),
                         ],
                     ),
+                    Beta(row("connect_jobs", "Perspective Co&nnect jobs (beta)...")),
+                    Beta(row("connect_send", "Sen&d text to Perspective Connect (beta)...")),
                     row("preset_run", "Scan with saved &preset..."),
                     ("cancel", "S&top\tEsc", self.cancel),
                     None,
@@ -279,6 +293,8 @@ class ScanMenus:
                                 "Ask before sending to A&I",
                                 "ask_before_ai",
                             ),
+                            None,
+                            Toggle("beta_toggle", "Show b&eta features", "beta_features"),
                         ],
                     ),
                     Sub(
@@ -422,6 +438,8 @@ class ScanMenus:
         bar = wx.MenuBar()
         self.commands = {}
         self.toggles = {}
+        self.beta_rows = []  # (menu, item, position), every one attached until show_beta_rows
+        self.beta_shown = True
         for title, entries in self.menu_table():
             menu = wx.Menu()
             self.fill_menu(menu, entries)
@@ -432,10 +450,16 @@ class ScanMenus:
         self.SetMenuBar(bar)
         self.watch_edit_menu()
         self.show_toggles()
+        self.show_beta_rows()
 
     def fill_menu(self, menu, entries):
         for entry in entries:
-            if entry is ABSENT:
+            if entry is ABSENT or (isinstance(entry, Beta) and entry.row is ABSENT):
+                continue
+            if isinstance(entry, Beta):
+                self.fill_menu(menu, [entry.row])
+                position = menu.GetMenuItemCount() - 1
+                self.beta_rows.append((menu, menu.FindItemByPosition(position), position))
                 continue
             if entry is None:
                 menu.AppendSeparator()
@@ -461,6 +485,23 @@ class ScanMenus:
         if "raw" in self.commands:
             self.commands["raw"].SetItemLabel(RAW_LABELS[0 if self.options.read_after_scan else 1])
 
+    def show_beta_rows(self):
+        """Take the beta rows out of their menus, or put them back where they were.
+
+        Removed rather than rebuilt: each row keeps its item, its ID and its
+        binding, so ``commands`` stays true and nothing else has to know.
+        """
+        wanted = bool(self.options.beta_features)
+        if wanted == self.beta_shown:
+            return
+        if wanted:
+            for menu, item, position in self.beta_rows:
+                menu.Insert(position, item)
+        else:
+            for menu, item, _position in reversed(self.beta_rows):
+                menu.Remove(item)
+        self.beta_shown = wanted
+
     def flip_option(self, option):
         """Turn one option over, keep it, and say what it now means."""
         value = not getattr(self.options, option)
@@ -471,6 +512,7 @@ class ScanMenus:
         except OSError:
             self.say("Could not save that setting. It applies until Scan closes.")
         self.show_toggles()
+        self.show_beta_rows()
         on, off = TOGGLE_SPEECH.get(option, ("On.", "Off."))
         self.say(on if value else off)
 

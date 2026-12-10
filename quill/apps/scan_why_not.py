@@ -217,6 +217,10 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "subfolder_ask_toggle": (),
     "subfolder_include_toggle": (),
     "ai_ask_toggle": (),
+    "beta_toggle": (),
+    # Perspective Connect (beta): each says itself why it cannot run (scan_connect).
+    "connect_jobs": (),
+    "connect_send": (),
     "remove_file_toggle": (),
     "ocr": (),
     "compare": ("page",),

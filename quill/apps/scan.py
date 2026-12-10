@@ -19,6 +19,7 @@ from quill.apps.scan_arrivals import ScanArrivals
 from quill.apps.scan_background import ScanBackground
 from quill.apps.scan_book import BookCommands
 from quill.apps.scan_camera import ScanCamera
+from quill.apps.scan_connect import ScanConnect
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_describe import ScanDescribe
 from quill.apps.scan_edit import EditCommands
@@ -97,6 +98,7 @@ class ScanWindow(
     ScanInbox,
     ScanPageActions,
     ScanScribeMixin,
+    ScanConnect,
     SessionRecovery,
     OcrComparison,
     GetTesseractMixin,

@@ -498,6 +498,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # stamp yet -- backlogged like the other app prefs rather than mislabelled.
     "apps/studio.py::_save_app_prefs": "needs-versioning",
     "apps/studio_stream_call.py::_save_call_prefs": "marker",  # "version": 1 stamped
+    "apps/scan_connect.py::save": "marker",  # Connect workspace + claimed jobs; "version": 1
     # Weather settings: real user config (units, forecast/outlook counts, which
     # current-conditions details and alert severities show). It has no schema
     # stamp yet, so it is honestly backlogged to adopt the versioned contract

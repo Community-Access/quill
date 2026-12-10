@@ -27,3 +27,15 @@ def write_document_text(target: Path, texts: tuple[str, ...], *, overwrite: bool
             publish_new_file(staged, target)
     finally:
         staged.unlink(missing_ok=True)
+
+
+def numbered_text(texts: tuple[str, ...], *, first: int = 1) -> str:
+    """*texts* as one plain document: a "Page N" line before each page's text.
+
+    For text read somewhere other than a text editor (a web page, an email),
+    where Save all text's form feed between pages shows as nothing at all:
+    each page starts with its own "Page N" line and pages are separated by a
+    blank line, so a reader can find a page by its number.
+    """
+    parts = [f"Page {number}\n\n{text.strip()}" for number, text in enumerate(texts, start=first)]
+    return "\n\n".join(parts) + "\n" if parts else ""

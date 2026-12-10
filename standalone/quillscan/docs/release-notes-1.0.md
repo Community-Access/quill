@@ -87,6 +87,10 @@ When you have the one you want:
 
 Each send is approved first, a check is one AI's opinion (check again with another AI when it matters), and the picture you started with is never changed. The same window is in QUILL Studio, QUILLPress and QUILL.
 
+## Try it early: Perspective Connect jobs (beta)
+
+Check **Scan > Scanning options > Show beta features** and **Scan > Perspective Connect jobs (beta)** appears. Sign in to Perspective Connect in your browser, and the pictures and PDFs people or their AI agents send to QUILL Scan arrive as jobs. Claim one and its pages are added and read on your computer; when they are right, **Send text to Perspective Connect (beta)** sends their text back and completes the job. Nothing is sent until you choose to send it, and only that job's pages are included. Beta means it works but may change: tell us how it goes.
+
 ## Good to know
 
 - QUILL Scan 1.0 is for Windows x64. [ARM64 is on the way in a later version](https://github.com/Community-Access/quill/issues/3996).

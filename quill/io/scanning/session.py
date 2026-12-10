@@ -50,6 +50,7 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "description": p.description,
             "notes": list(p.notes),
             "source_file": p.source_file,
+            "connect_job": p.connect_job,
         }
         for p in pages
     ]
@@ -189,9 +190,12 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
             summary, description = row.get("summary", ""), row.get("description", "")
             notes = row.get("notes", [])
             source_file = row.get("source_file", "")
+            connect_job = row.get("connect_job", "")  # absent before 2026-12-09
             if (
                 not isinstance(source_file, str)
                 or len(source_file) > 1024
+                or not isinstance(connect_job, str)
+                or len(connect_job) > 200
                 or len(reading) > 1
                 or not isinstance(summary, str)
                 or not isinstance(description, str)
@@ -244,6 +248,7 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     description=description,
                     notes=tuple(notes),
                     source_file=source_file,
+                    connect_job=connect_job,
                 )
             )
         return pages, current
