@@ -174,6 +174,7 @@ def stream_answer(
     means :data:`GEMINI_HOST`, read at call time.
     """
     from quill.core.ai.endpoints import stream_chat_endpoint
+    from quill.core.ai.model_fallback import remembered, replacement_after
     from quill.core.assistant_ai import build_chat_body, build_chat_headers
 
     if not (key or "").strip():
@@ -183,12 +184,13 @@ def stream_answer(
     host = host or GEMINI_HOST
     _secure(host)
     _stop_if_cancelled(cancel)
-    endpoint = stream_chat_endpoint(GEMINI, host, model)
+    model = remembered(GEMINI, model)  # a retired model's successor (#4156)
     headers = build_chat_headers(GEMINI, host, key)
-    payload = build_chat_body(GEMINI, model, user, max_tokens=None, system_prompt=system)
-    body = json.dumps(payload).encode("utf-8")
     attempt = 0
     while True:
+        endpoint = stream_chat_endpoint(GEMINI, host, model)
+        payload = build_chat_body(GEMINI, model, user, max_tokens=None, system_prompt=system)
+        body = json.dumps(payload).encode("utf-8")
         attempt += 1
         try:
             text = _open_stream(
@@ -202,6 +204,10 @@ def stream_answer(
             wait = wait_before_retry(error.code, error.headers, attempt)
             if wait is not None:
                 _pause(cancel, wait)
+                continue
+            swap = replacement_after(GEMINI, host, key, model, error.code, "")
+            if swap:  # Google retired the model: ask its closest successor once
+                model, attempt = swap, 0
                 continue
             raise failure from None
         except (URLError, TimeoutError, OSError):

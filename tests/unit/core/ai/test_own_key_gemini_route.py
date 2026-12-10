@@ -182,7 +182,7 @@ def test_choosing_gemini_sends_only_to_gemini_with_only_the_gemini_key(providers
 
     assert len(rec.requests) == 1
     sent = rec.requests[0]
-    assert sent["path"] == "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse"
+    assert sent["path"] == "/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse"
     assert sent["goog"] == GEMINI_KEY
     assert sent["bearer"] == ""  # the OpenAI key never travels with it
     assert OPENAI_KEY not in json.dumps(sent)
@@ -338,7 +338,7 @@ def test_a_reply_that_quotes_the_key_is_scrubbed(providers, monkeypatch):
 @pytest.mark.parametrize(
     ("status", "words"),
     [
-        (404, "does not offer the model gemini-2.5-flash"),
+        (404, "does not offer the model gemini-3.5-flash"),
         (429, "rate limit or quota"),
         (503, "busy or not answering"),
     ],
@@ -361,7 +361,12 @@ def test_each_failure_is_one_plain_sentence(providers, monkeypatch, status, word
         assert len(rec.requests) == 3
         assert waits == [1.0, 2.0]
     else:
-        assert len(rec.requests) == 1 and waits == []
+        # A 404 is not retried. It asks the account's model list once for a
+        # successor (#4156, model_fallback); this account lists none, so the
+        # sentence is said and the answer is asked for only once.
+        asked = [r for r in rec.requests if ":streamGenerateContent" in r["path"]]
+        assert len(asked) == 1 and waits == []
+        assert all(r["body"] is None for r in rec.requests if r not in asked)
 
 
 def test_an_unreachable_gemini_is_a_sentence_not_a_traceback(monkeypatch):

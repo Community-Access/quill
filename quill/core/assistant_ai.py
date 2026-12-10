@@ -6,11 +6,12 @@ import re
 import ssl
 import time
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 
+from quill.core.ai import model_fallback
 from quill.core.ai.endpoints import (
     chat_endpoint as chat_endpoint,
 )
@@ -1263,6 +1264,7 @@ def generate_assistant_response(
     if policy_error:
         return None, policy_error
     model = (settings.model or "").strip() or default_model_for_provider(provider)
+    model = model_fallback.remembered(provider, model)  # a retired model's successor (#4156)
     endpoint = chat_endpoint(provider, host, model)
     cache_active = bool(system_prompt)
     headers = build_chat_headers(provider, host, api_key, cache_system_prompt=cache_active)
@@ -1291,7 +1293,21 @@ def generate_assistant_response(
 
     if last_error is None:
         return None, "Could not reach AI endpoint."
-    return None, last_error.message
+    swap = model_fallback.replacement_after(
+        provider, host, api_key, model, last_error.status_code, last_error.message
+    )
+    if swap:  # the model was retired: ask its closest successor once (#4156)
+        return generate_assistant_response(
+            replace(settings, model=swap),
+            api_key,
+            prompt,
+            max_tokens=max_tokens,
+            timeout_seconds=timeout_seconds,
+            max_attempts=max_attempts,
+            system_prompt=system_prompt,
+            on_headers=on_headers,
+        )
+    return None, model_fallback.explain(provider, last_error.message)
 
 
 def test_chat(
@@ -1536,6 +1552,7 @@ def generate_assistant_response_stream(
     if policy_error:
         return None, policy_error
     model = (settings.model or "").strip() or default_model_for_provider(provider)
+    model = model_fallback.remembered(provider, model)
     endpoint = stream_chat_endpoint(provider, host, model)
     headers = build_chat_headers(provider, host, api_key)
     body = json.dumps(
@@ -1558,4 +1575,4 @@ def generate_assistant_response_stream(
 
     if last_error is None:
         return None, "Could not reach AI endpoint."
-    return None, last_error.message
+    return None, model_fallback.explain(provider, last_error.message)

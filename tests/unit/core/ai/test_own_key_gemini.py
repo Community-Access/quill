@@ -235,4 +235,4 @@ def test_a_gemini_key_describes_an_image_through_the_vision_client(monkeypatch, 
     assert said == "A red door."
     from quill.core.ai.text_only import with_family_instruction
 
-    assert seen == [("gemini", "gemini-2.5-flash", with_family_instruction("What colour?"))]
+    assert seen == [("gemini", "gemini-3.5-flash", with_family_instruction("What colour?"))]
