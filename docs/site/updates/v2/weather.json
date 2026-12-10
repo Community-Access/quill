@@ -2,19 +2,72 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 8,
-  "generated_at": "2026-12-07T23:42:44Z",
-  "expires_at": "2027-03-07T23:42:44Z",
+  "sequence": 9,
+  "generated_at": "2026-12-10T20:54:29Z",
+  "expires_at": "2027-03-10T20:54:29Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "3.0.1+2"
     },
     "beta": {
-      "current": "3.0.1+2"
+      "current": "3.0.2+1"
     }
   },
   "releases": [
+    {
+      "version": "3.0.2+1",
+      "tag": "quill-weather-v3.0.2-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-10T20:54:29Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-10T20:54:29Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.2-build.1",
+      "notes_summary": "Quill Weather 3.0.2 is a free update for everyone on 3.0.0 or 3.0.1. Nothing you saved changes.\n\n- **A Google Gemini key works again for new accounts.** Google stopped offering Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a good key was answered with \"404 ... no longer available\" (issue #4156). The default is now Gemini 3.5 Flash, and when a provider retires a model, Weather asks your account which models it offers and uses the closest one, the same kind as before. That choice is remembered for every QuillVille app on this computer, so it happens once.\n- **OpenRouter says what to change.** An OpenRouter account set to send requests only through provider keys added to OpenRouter itself (\"BYOK\") now hears one sentence saying where to turn that off, instead of OpenRouter's message cut off mid-sentence, and setup no longer calls such a key ready.\n- **Choose Your AI lists only what Weather can use.** GitHub Copilot and Codex are for writing and code, so they are no longer listed. Ask is unavailable while no AI can receive anything: in Safe Mode, with AI turned off, or when the plan or key you chose was signed out or removed.\n\n**Updating:** Help > Check for Updates (Ctrl+Alt+U). To update by hand, use File > Exit first, then run `Quill-Weather-Setup-Shared-3.0.2.exe` over an installed copy, or extract `Quill-Weather-Portable-3.0.2.zip` into a new folder and copy your old `data` folder into it.\n\n",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.2.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.2-build.1/Quill-Weather-Portable-3.0.2.zip",
+          "size": 118646131,
+          "sha256": "71b9a09a0e484c7db5beca47886c7c32cf4cc250279641b8d2956bf707748a26"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.2.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.2-build.1/Quill-Weather-Setup-Shared-3.0.2.exe",
+          "size": 350501112,
+          "sha256": "8d81c201bbc5cc44b0b8700c95f83f759da2667451fc02ca54ba68baace41d35"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.0.1+2",
       "tag": "quill-weather-v3.0.1-build.2",
