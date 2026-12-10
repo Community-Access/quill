@@ -278,6 +278,19 @@ contents as notes. A USPS label yields its tracking number and
 destination ZIP code once; binary content is reported, not read out;
 nothing a code holds is opened, looked up or sent, and sensitive card
 sides are never decoded.</p>
+<p>Perspective Connect jobs are a beta feature, off until <strong>Scan
+&gt; Scanning options &gt; Show beta features</strong> is checked (added
+for 1.0.0 on 2026-12-09, and blocked in Safe Mode). A person or an AI
+agent sends pictures or PDFs to QUILL Scan through Perspective Connect;
+Scan signs in through the browser (OAuth with PKCE, the issued client
+ID, a loopback return on ports 49218 to 49222), lists waiting jobs, and
+on <strong>Claim and read</strong> downloads only that job’s files and
+reads them on this computer like any other pages. <strong>Send
+text</strong> uploads one text file of that job’s corrected pages and
+completes the job; <strong>Fail job</strong> returns a reason. Nothing
+else leaves the computer, the sign-in is kept in Windows Credential
+Manager, and the shared code (<code>quill/core/connect</code>) is ready
+for other family apps to receive jobs of their own.</p>
 <p>The two-sided card workflow pairs a front and back locally, with
 crop, border diagram and mask review. <a
 href="https://github.com/Community-Access/quill/issues/4044">Issue

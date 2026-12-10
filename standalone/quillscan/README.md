@@ -2,7 +2,10 @@
 
 QUILL Scan 1.0 turns paper on a scanner into a page image and editable text,
 for Windows x64. Scanning and recognition run on your computer, and every
-online command asks first. The user guide, keyboard reference, release notes
+online command asks first. Perspective Connect jobs, a beta
+feature behind **Scan > Scanning options > Show beta features**, receive pages
+sent through Perspective Connect and send their text back; the shared client
+is `quill/core/connect`. The user guide, keyboard reference, release notes
 and changelog are in `docs/`.
 
 ## Run from source
