@@ -220,6 +220,8 @@ This is a beta feature: turn on **Show beta features** first (see above). In Saf
 
 ### Sign in
 
+You need a Perspective Connect account first. To create one, or to check that yours works, sign in on the website at [perspectiveconnect.com/login](https://perspectiveconnect.com/login). Scan does not need you to stay signed in there: it opens Perspective Connect's own sign-in page in your browser when you choose Sign in.
+
 1. Choose **Scan > Perspective Connect jobs (beta)** (Alt+S, then N). The **Perspective Connect jobs** window opens. If you are not signed in, Scan says "You are not signed in to Perspective Connect. Choose Sign in to begin." and focus is on **Sign in**.
 2. Press **Sign in** (Alt+S). Your web browser opens at Perspective Connect. Scan says "Sign in to Perspective Connect in your web browser, then come back here. Press Escape to cancel."
 3. Sign in in the browser and allow QUILL Scan. The browser page then says you can close the tab.
