@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import wx
 
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spoken_name import set_spoken_name
 
@@ -35,6 +36,7 @@ class CaptureDevicesDialog(wx.Dialog):
         self._status = wx.StaticText(self, label="")
         layout.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         layout.Add(self.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.SetSizer(layout)
         self._list.Bind(wx.EVT_LISTBOX, lambda _: self._update_button())
         self._list.Bind(wx.EVT_CHAR_HOOK, self._key)

@@ -60,6 +60,7 @@ from quill.platform.windows.demo_media import (
 from quill.platform.windows.screen_recorder_check import choose_backend
 from quill.platform.windows.screen_recorder_finish import finalize
 from quill.platform.windows.screen_recorder_transport import RecorderTransport
+from quill.platform.windows.screen_recorder_transport import _spoken_source as _spoken_source
 
 logger = logging.getLogger(__name__)
 

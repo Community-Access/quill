@@ -9,6 +9,7 @@ import wx
 from quill.core.reported_save import saved
 from quill.core.storage import write_json_atomic
 from quill.ui.app_context_help import ensure_help_provider
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip
 from quill.ui.preferences_search import install_preferences_search
 from quill.ui.spoken_name import set_spoken_name
@@ -123,6 +124,9 @@ class CapturePreferencesDialog:
         buttons.AddButton(cancel)
         buttons.Realize()
         outer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+        apply_modal_ids(
+            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="&Save", cancel_id=wx.ID_CANCEL
+        )
         self.dialog.SetSizerAndFit(outer)
         install_preferences_search(self.dialog, announce=owner._announce)
         self.dialog.SetMinSize(self.dialog.GetSize())
