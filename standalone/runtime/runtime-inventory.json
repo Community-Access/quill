@@ -114,7 +114,8 @@
     "yt-dlp-ejs",
     "yt_dlp",
     "yt_dlp_ejs",
-    "zstandard"
+    "zstandard",
+    "zxingcpp"
   ],
   "tools": [
     "codex",
