@@ -10,6 +10,7 @@ import wx
 from wx.lib.scrolledpanel import ScrolledPanel
 
 from quill.apps.capture_accessibility import CaptureAccessibility
+from quill.apps.capture_ai import CaptureAiMixin
 from quill.apps.capture_sources import CaptureSources
 from quill.apps.capture_status import CaptureStatus
 from quill.apps.capture_transport import CaptureTransport
@@ -33,10 +34,16 @@ _MODES = CAPTURE_MODES
 
 
 class CaptureFrame(
-    AppShellFrame, CaptureAccessibility, CaptureSources, CaptureStatus, CaptureTransport
+    AppShellFrame,
+    CaptureAccessibility,
+    CaptureSources,
+    CaptureStatus,
+    CaptureTransport,
+    CaptureAiMixin,
 ):
     def __init__(self, *, safe_mode=False):
         self._init_app_shell(_TITLE, size=dip_size(None, 620, 500), safe_mode=safe_mode)
+        self._init_capture_ai()
         self._session = None
         self._busy = False
         self._path: Path | None = None
@@ -165,7 +172,7 @@ class CaptureFrame(
             "Refresh displays; you will need to confirm your selection again.",
         )
         self.folder_btn = button(
-            "Change save f&older",
+            "Chan&ge save folder",
             self._choose_folder,
             "Choose a local folder. Nothing is uploaded.",
         )
@@ -185,7 +192,7 @@ class CaptureFrame(
             "&Check", self._check, "Test the chosen sources and review what will be recorded."
         )
         self.trial_btn = button(
-            "F&ive-second rehearsal",
+            "Five-sec&ond rehearsal",
             lambda: self._start(rehearsal=True),
             "Record locally for five seconds, then use Play last file to review.",
         )
@@ -339,6 +346,7 @@ class CaptureFrame(
                     ),
                     ("mute", "Toggle &microphone mute", self._mute, self.mute_btn),
                     ("stop", "Sto&p and save", self._stop_from_anywhere, self.stop_btn),
+                    ("check_last_recording", self._check_last_label(), self._review_last, None),
                     (
                         "global_hotkeys",
                         "&Global Recording Shortcuts…",
@@ -392,6 +400,7 @@ class CaptureFrame(
                 if control is not None:
                     self._command_items.append((item, control))
             menu_bar.Append(menu, caption)
+        self._insert_capture_ai_menu(menu_bar)
         self.frame.SetMenuBar(menu_bar)
 
     @staticmethod

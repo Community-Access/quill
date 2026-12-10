@@ -58,6 +58,7 @@ _APP_DISPLAY = {
     "inkwell": "Quill Inkwell",
     "beacon": "QuillBeacon",
     "scan": "QUILL Scan",
+    "capture": "QUILL Capture",
     "github_workbench": "GitHub Workbench",
     "wordpress_workbench": "WordPress Workbench",
 }

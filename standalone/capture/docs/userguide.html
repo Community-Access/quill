@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Capture user guide</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -36,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -54,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +91,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +119,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -172,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -264,6 +270,43 @@ last file</strong>. Your recordings and rehearsals are stored in
 separate local folders; choose a different recording folder before
 starting if you prefer.</li>
 </ol>
+<h2 id="check-what-was-recorded">Check what was recorded</h2>
+<p>After you save a recording or a rehearsal, choose <strong>Recording
+&gt; Check last recording</strong> or press
+<strong>Ctrl+Shift+F5</strong>. Capture looks at the saved file on this
+computer. Nothing is sent.</p>
+<ul>
+<li><strong>Result</strong> says whether the file has the picture and
+sound you chose, how long it is, and whether any sound was silent.</li>
+<li><strong>Moments</strong> lists a few evenly spaced moments of the
+picture. Each one says whether the picture was blank or how many words
+Capture could read. Blank is expected while Hide screen was on.</li>
+<li><strong>Words to look for</strong> checks the picture for you. Type
+words you expect on screen, such as a window name or a button, separated
+by commas. Then choose <strong>Look</strong>. Capture says when each
+word was found, or that it was not found. A word that is never found is
+a sign the picture is not what you meant.</li>
+</ul>
+<p>Capture reads the words with Windows OCR, the same local reader QUILL
+Scan uses. The moments are deleted when you close the window. Your
+recording is never changed.</p>
+<h3 id="ask-ai-about-a-moment">Ask AI about a moment</h3>
+<p>You can also ask an AI about one moment. Choose the moment, type a
+question in <strong>Question about the selected moment</strong>, and
+choose <strong>Ask About This Moment</strong>. You can also press
+<strong>Ctrl+F5</strong> or choose <strong>AI &gt; Ask About a
+Moment</strong>.</p>
+<p>Before anything is sent, Capture shows you exactly what will go: the
+company, the model, the picture’s fingerprint and your question. Nothing
+is sent unless you choose Yes. This needs your own AI key with a model
+that can see pictures. Use <strong>AI &gt; Choose Your AI</strong> to
+set one up. The answer can be wrong, so treat the moment itself as the
+better witness.</p>
+<p><strong>AI &gt; Ask</strong> (Ctrl+6) answers questions about the
+last check. It is told the check’s results and which of your words were
+found. It is never told the recording, a picture, a file path, a window
+title or the words on your screen.</p>
+<p>In Safe Mode, or with AI turned off, nothing is sent.</p>
 <h2 id="record-yourself-with-the-demo">Record yourself with the
 demo</h2>
 <p>For a camera-only video, select <strong>No screen (audio or camera

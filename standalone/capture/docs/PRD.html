@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Capture: product requirements</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -36,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -54,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +91,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +119,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -172,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -246,9 +252,10 @@ recordings. Capture shares Studio’s recording engine, not its interface
 or installation. A BITS trainer can open Capture, record a two-minute
 tutorial, and find the saved file without learning a mixer. Studio still
 owns production, editing and broadcasting. If installed, Studio can open
-a completed file at the user’s request. No network access, account,
-upload, AI, live screen sharing, AudioPub, effects rack or bundled
-Studio in the first release.</p>
+a completed file at the user’s request. No network access, account or
+upload for recording itself, and no AI unless the person asks for it in
+Check last recording (see below); no live screen sharing, AudioPub,
+effects rack or bundled Studio in the first release.</p>
 <h2 id="main-workflow">Main workflow</h2>
 <ol type="1">
 <li>Choose Audio only, Video only or Both. Only offer source controls
@@ -509,6 +516,33 @@ for the keyboard walkthrough, the distinction between live sound and
 inclusion, recording-only levels, source identity and preset behavior,
 and Windows acceptance checks. These are design requirements, not
 features of this source preview.</p>
+<h2 id="check-what-was-recorded">Check what was recorded</h2>
+<p>Owner decision, 2026-12-10: Capture may use QUILL Scan’s local
+reading and the family’s AI to confirm that a take or rehearsal holds
+what was meant, under Scan’s rules.</p>
+<ul>
+<li><strong>Local first.</strong> Recording &gt; Check last recording
+(Ctrl+Shift+F5) reads the check saved beside the file
+(<code>.verification.json</code>, the shared REC-014 verifier), takes a
+few evenly spaced frames with FFmpeg into a private folder deleted on
+close, marks flat frames blank, and reads the rest with Windows OCR.
+Words the person expects on screen are reported found, with times, or
+not found. Nothing is sent and the recording is never changed.</li>
+<li><strong>AI only on request, through the family’s AI menu.</strong>
+Ask (Ctrl+6) is told the check’s results and which looked-for words were
+found; never the recording, a frame, a path, a window title or the text
+read from the screen. Ask About a Moment (Ctrl+F5) sends one chosen
+frame as a new metadata-free PNG with one typed question, after the
+shared approval that names the own-key provider, model, endpoint and the
+picture’s SHA-256, exactly as Scan’s Ask About This Page. Safe Mode and
+AI turned off send nothing. GitHub Copilot and Codex are not
+offered.</li>
+<li><strong>Acceptance.</strong> Tests cover a picture-less file, blank
+and read moments, words found and missing, decline and approve, deletion
+of the frames on close, refusal while recording, and Ask’s facts
+carrying no path. Manual checks with JAWS, NVDA and Narrator, and a real
+own-key request, are still to be done.</li>
+</ul>
 </main>
 </body>
 </html>

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added Check last recording (Ctrl+Shift+F5): the saved file's check, a few moments of the picture marked blank or read with local Windows OCR, and words to look for. Nothing is sent.
+- Added the family AI menu: Ask about the last check (text only, never the recording, a path, a window title or screen text) and Ask About a Moment (Ctrl+F5), one approved frame on the reviewed-picture route QUILL Scan uses. Copilot and Codex are not offered.
+- Moved Change save folder to Alt+G and Five-second rehearsal to Alt+O, so Alt+I opens the AI menu as in the other QuillVille apps.
 - Added optional global recording shortcuts with exact-source checks, real Pause and Resume, and separate Hide and Show Picture controls.
 - Added a standalone source launcher backed by Studio's shared recording engine.
 - Added audio, video and combined capture, source checks, a five-second rehearsal with local playback and discard, and a reusable local preset.

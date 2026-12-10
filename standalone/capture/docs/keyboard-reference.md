@@ -24,6 +24,10 @@ This is a development preview. Use the menu or command palette to discover any a
 - **Start or Rehearse checked setup:** first run Check in Capture. Changed or disconnected sources are never replaced with different sources to make a shortcut work.
 - **Pause or Resume:** pause both picture and sound, then resume the same take. Hide Picture only hides the screen. Use Recording Status to get spoken confirmation without moving focus.
 - **Recording Sounds:** turn start and end-of-recording cues on or off.
+- **Check last recording (Ctrl+Shift+F5):** read the saved file's check, see a few moments of the picture, and look for words you expect on screen. Nothing is sent.
+- **Ask About a Moment (Ctrl+F5):** ask an AI one question about one chosen moment, after you approve exactly what is sent.
+- **AI menu (Alt+I):** Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8) and Choose Your AI (Ctrl+4).
+- **Change save folder** is Alt+G and **Five-second rehearsal** is Alt+O, so that Alt+I opens the AI menu as in the other QuillVille apps.
 - **Check for updates:** check the Capture channel without silently installing anything.
 
 The **Recording details** area keeps important messages available for review. Global shortcut registration and practical operation with JAWS, NVDA and Narrator are not signed off for this preview.

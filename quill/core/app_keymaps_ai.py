@@ -131,6 +131,22 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Picture Maker: Studio's Make a picture with AI chord (rule 2), free here.
         "scan.picture_maker": "Ctrl+Alt+Shift+J",
     },
+    # QUILL Capture's AI rows. Like Scan, Capture has no Window menu and no
+    # Ctrl+digit key, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4 hold.
+    "capture": {
+        "tools.hosted_ai_chat_key": "Ctrl+6",
+        "tools.hosted_ai_which": "Ctrl+8",
+        "tools.hosted_ai_choose": "Ctrl+4",
+        "tools.hosted_ai_chatgpt": "Alt+F5",
+        "tools.hosted_ai_own_key": "Alt+F2",
+        "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
+        "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
+        # Ask About a Moment: a question about a picture, so the family's
+        # Describe key (rule 2), as Scan's Ask About This Page.
+        "capture.ask_about_a_moment": "Ctrl+F5",
+        # Check Last Recording, beside it: what the saved file holds, read here.
+        "capture.check_last_recording": "Ctrl+Shift+F5",
+    },
 }
 
 #: The agent tasks (codex.md Phase 4c), merged into each app's row by

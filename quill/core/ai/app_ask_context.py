@@ -51,6 +51,7 @@ __all__ = [
     "Fact",
     "asking_line",
     "beacon_context",
+    "capture_context",
     "cast_context",
     "change_note",
     "changed_facts",
@@ -557,4 +558,42 @@ def scan_context(
             "held back: a sensitive card side stays on this computer" if sensitive else kept,
         ),
         Fact("Recognized text", "" if sensitive else _cap(text)),
+    )
+
+
+def capture_context(
+    *,
+    mode: str = "",
+    state: str = "",
+    checks: Sequence[Mapping[str, object]] = (),
+    moments: int = 0,
+    blank_moments: int = 0,
+    found: Mapping[str, Sequence[str]] | None = None,
+) -> AppFacts:
+    """The last recording's check, as QUILL Capture's Check Last Recording made it.
+
+    The mode chosen, the saved check's result and its checks, how many moments
+    were read and how many were blank, and which looked-for words were found
+    and when. Never the recording, a frame, a file path, a window title or the
+    text read from the screen: each check's detail is scrubbed of paths.
+    """
+    if not state and not moments:
+        return _facts("capture", Fact("Recording", "no recording has been checked yet"))
+    lines = []
+    for check in checks:
+        mark = "passed" if check.get("passed") else "problem"
+        lines.append(scrub(f"{check.get('name', '')} ({mark}): {check.get('detail', '')}"))
+    looked = []
+    for term, times in (found or {}).items():
+        looked.append(f"{term}: found at {', '.join(times)}" if times else f"{term}: not found")
+    return _facts(
+        "capture",
+        Fact("Recording mode", mode),
+        Fact("Check result", state),
+        Fact("Checks", _cap("\n".join(lines), 3000)),
+        Fact(
+            "Picture moments",
+            f"{moments} read on this computer, {blank_moments} blank" if moments else "",
+        ),
+        Fact("Words looked for", _cap("\n".join(looked), 1500)),
     )

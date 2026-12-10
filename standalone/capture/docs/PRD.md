@@ -2,7 +2,7 @@
 Status: implementation brief. Initial target: Windows x64. This is a proposal and acceptance contract, not a release claim.
 
 ## Product decision
-Build a small, independently installable QUILL app for local recordings. Capture shares Studio’s recording engine, not its interface or installation. A BITS trainer can open Capture, record a two-minute tutorial, and find the saved file without learning a mixer. Studio still owns production, editing and broadcasting. If installed, Studio can open a completed file at the user's request. No network access, account, upload, AI, live screen sharing, AudioPub, effects rack or bundled Studio in the first release.
+Build a small, independently installable QUILL app for local recordings. Capture shares Studio’s recording engine, not its interface or installation. A BITS trainer can open Capture, record a two-minute tutorial, and find the saved file without learning a mixer. Studio still owns production, editing and broadcasting. If installed, Studio can open a completed file at the user's request. No network access, account or upload for recording itself, and no AI unless the person asks for it in Check last recording (see below); no live screen sharing, AudioPub, effects rack or bundled Studio in the first release.
 
 ## Main workflow
 1. Choose Audio only, Video only or Both. Only offer source controls relevant to the mode. Video can include a single window, one display or eligible windows of one app. Audio can include the selected mic and explicitly selected app audio. Whole-system sound is a separate, opt-in source, never an automatic fallback.
@@ -64,3 +64,10 @@ Provide distinct optional start and stop sounds using the family cue system. Sta
 
 ## Proposed Audio Sources panel
 See [Audio Sources and presets](audio-sources-design.html) for the keyboard walkthrough, the distinction between live sound and inclusion, recording-only levels, source identity and preset behavior, and Windows acceptance checks. These are design requirements, not features of this source preview.
+
+## Check what was recorded
+Owner decision, 2026-12-10: Capture may use QUILL Scan's local reading and the family's AI to confirm that a take or rehearsal holds what was meant, under Scan's rules.
+
+- **Local first.** Recording > Check last recording (Ctrl+Shift+F5) reads the check saved beside the file (`.verification.json`, the shared REC-014 verifier), takes a few evenly spaced frames with FFmpeg into a private folder deleted on close, marks flat frames blank, and reads the rest with Windows OCR. Words the person expects on screen are reported found, with times, or not found. Nothing is sent and the recording is never changed.
+- **AI only on request, through the family's AI menu.** Ask (Ctrl+6) is told the check's results and which looked-for words were found; never the recording, a frame, a path, a window title or the text read from the screen. Ask About a Moment (Ctrl+F5) sends one chosen frame as a new metadata-free PNG with one typed question, after the shared approval that names the own-key provider, model, endpoint and the picture's SHA-256, exactly as Scan's Ask About This Page. Safe Mode and AI turned off send nothing. GitHub Copilot and Codex are not offered.
+- **Acceptance.** Tests cover a picture-less file, blank and read moments, words found and missing, decline and approve, deletion of the frames on close, refusal while recording, and Ask's facts carrying no path. Manual checks with JAWS, NVDA and Narrator, and a real own-key request, are still to be done.

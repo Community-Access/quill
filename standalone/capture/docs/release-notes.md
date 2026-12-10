@@ -14,6 +14,8 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - Assign optional global recording shortcuts: start or rehearse a checked setup, pause or resume, hide or show the screen, mute or unmute the microphone, ask for status, and stop and save. Nothing is assigned by default.
 - Use Pause to leave both picture and sound out of the saved recording until you resume. Hide Picture still leaves the enabled camera and sound running. Configure the separate start and stop sounds. Native Windows hotkey delivery, focus retention, capture continuity, and cue routing still need hands-on verification.
 
+- Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question. Safe Mode and AI turned off send nothing.
+
 ## Experimental
 
 One-window, all-windows-of-an-app, and two-window side-by-side capture are developer-only. The side-by-side test encoded both mock sources together, hid both screen slots, and blanked a lost slot without substituting another window. A synthetic FFmpeg test confirmed the expected approved-window, black slate, and second approved-window output. This does not prove Windows Graphics Capture or screen-reader privacy. There is no desktop fallback.

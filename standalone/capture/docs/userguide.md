@@ -10,6 +10,26 @@
 4. Use **Five-second rehearsal** and **Play last file** if you want to hear or see what will be recorded. Discard the last rehearsal if you don't want to keep it.
 5. Select **Record**. At the end, choose **Stop and save**. Wait for the saved-file message, then use **Play last file**. Your recordings and rehearsals are stored in separate local folders; choose a different recording folder before starting if you prefer.
 
+## Check what was recorded
+
+After you save a recording or a rehearsal, choose **Recording > Check last recording** or press **Ctrl+Shift+F5**. Capture looks at the saved file on this computer. Nothing is sent.
+
+- **Result** says whether the file has the picture and sound you chose, how long it is, and whether any sound was silent.
+- **Moments** lists a few evenly spaced moments of the picture. Each one says whether the picture was blank or how many words Capture could read. Blank is expected while Hide screen was on.
+- **Words to look for** checks the picture for you. Type words you expect on screen, such as a window name or a button, separated by commas. Then choose **Look**. Capture says when each word was found, or that it was not found. A word that is never found is a sign the picture is not what you meant.
+
+Capture reads the words with Windows OCR, the same local reader QUILL Scan uses. The moments are deleted when you close the window. Your recording is never changed.
+
+### Ask AI about a moment
+
+You can also ask an AI about one moment. Choose the moment, type a question in **Question about the selected moment**, and choose **Ask About This Moment**. You can also press **Ctrl+F5** or choose **AI > Ask About a Moment**.
+
+Before anything is sent, Capture shows you exactly what will go: the company, the model, the picture's fingerprint and your question. Nothing is sent unless you choose Yes. This needs your own AI key with a model that can see pictures. Use **AI > Choose Your AI** to set one up. The answer can be wrong, so treat the moment itself as the better witness.
+
+**AI > Ask** (Ctrl+6) answers questions about the last check. It is told the check's results and which of your words were found. It is never told the recording, a picture, a file path, a window title or the words on your screen.
+
+In Safe Mode, or with AI turned off, nothing is sent.
+
 ## Record yourself with the demo
 
 For a camera-only video, select **No screen (audio or camera only)**, then choose your camera. For a demo with a presenter inset, keep the screen source selected and also choose a camera. The camera is off until you opt in. Sound is selected separately.

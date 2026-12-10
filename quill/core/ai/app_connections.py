@@ -32,6 +32,9 @@ __all__ = [
 APP_EXCLUDED_CONNECTIONS: dict[str, frozenset[str]] = {
     "scan": frozenset({FREE, CHATGPT, COPILOT, CODEX}),
     "weather": frozenset({COPILOT, CODEX}),
+    # QUILL Capture asks about a recording's check and its frames, never about
+    # code: the coding connections are two rows nobody there can use.
+    "capture": frozenset({COPILOT, CODEX}),
 }
 
 
