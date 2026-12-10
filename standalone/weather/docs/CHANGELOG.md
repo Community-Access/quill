@@ -4,7 +4,21 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.2] - 2026-12-10
+
+### Your own AI key keeps working when a model is retired
+
+- **A Google Gemini key works again for new accounts.** Google stopped offering
+  Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a
+  good key was answered with "404 ... no longer available" (issue #4156). The
+  default is now Gemini 3.5 Flash, and when a provider retires a model, Weather
+  asks your account which models it offers and uses the closest one, the same
+  kind as before. That choice is remembered for every QuillVille app on this
+  computer, so it happens once.
+- **OpenRouter says what to change.** An OpenRouter account set to send requests
+  only through provider keys added to OpenRouter itself ("BYOK") now hears one
+  sentence saying where to turn that off, instead of OpenRouter's message cut
+  off mid-sentence, and setup no longer calls such a key ready.
 
 ### Choose Your AI lists only what Weather can use
 

@@ -3,13 +3,25 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This guide is for Quill Weather 3.0.1, the first
+hidden in the system tray. This guide is for Quill Weather 3.0.2, the second
 update after 3.0.0, the first public release.
 
 The first half of this guide covers the app itself: its window, the tray, how
 monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
+
+## What's new in 3.0.2
+
+Quill Weather 3.0.2 is a free update. Nothing you saved changes.
+
+- **Your own AI key keeps working when a model is retired.** A Google Gemini
+  key works again for new accounts: when a provider retires the model Weather
+  asks for, Weather uses the closest model your account offers instead.
+- **OpenRouter says what to change** when an account only allows its own
+  provider keys ("BYOK").
+- **Choose Your AI lists only what Weather can use**: GitHub Copilot and Codex
+  are no longer listed.
 
 ## What's new in 3.0.1
 

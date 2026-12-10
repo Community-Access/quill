@@ -1,8 +1,31 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.1 (build 2), published 7 December 2026. It is the current Stable build. Help > About shows the exact build you have.*
+*Version 3.0.2 (build 1), published 10 December 2026. Help > About shows the exact build you have.*
+
+## What's new in 3.0.2
+
+**A Google Gemini key works again for new accounts.** Google stopped offering
+Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a
+good key was refused. The default is now Gemini 3.5 Flash, and when a provider
+retires a model, Weather asks your account which models it offers and uses the
+closest one, once, for every QuillVille app on this computer.
+
+**OpenRouter says what to change.** An OpenRouter account set to use only its
+own provider keys ("BYOK") now hears one sentence saying where to turn that
+off, instead of OpenRouter's message cut off mid-sentence.
+
+**Choose Your AI lists only what Weather can use.** GitHub Copilot and Codex are
+for writing and code, so they are no longer listed. Ask is unavailable while no
+AI can receive anything: in Safe Mode, with AI turned off, or when the plan or
+key you chose was signed out or removed.
+
+Updating works as for 3.0.1 below: **Help > Check for Updates** (Ctrl+Alt+U),
+or by hand with `Quill-Weather-Setup-Shared-3.0.2.exe` or
+`Quill-Weather-Portable-3.0.2.zip`.
 
 ## What's new in 3.0.1
+
+*Version 3.0.1, published 7 December 2026 as build 2. 3.0.2 replaces it.*
 
 ### Braille, sources and a compact report
 

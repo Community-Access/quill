@@ -1,5 +1,7 @@
 # QUILL Scan 1.0 release notes
 
+**1.0.1, 10 December 2026:** a Google Gemini key works again for new accounts. Google stopped offering the model Scan asked for by default, so every AI command failed with a good key; now Scan uses the closest model your account offers whenever a provider retires one. Everything below is unchanged from 1.0.0.
+
 Paper, meet words. QUILL Scan 1.0 turns the page on your scanner into text you can read, correct and keep, with a screen reader, a braille display or your own eyes. Lay a page on the glass, press **F5**, press **Ctrl+E**, and you are reading. Scanning, recognition, editing and saving all happen on your own Windows x64 computer, and nothing goes online unless you ask it to and say yes.
 
 This is the first release, and it is a big one. Here is the tour. The user guide walks through every task step by step, and the keyboard reference lists every key; both open from the Help menu.

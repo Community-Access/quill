@@ -1,5 +1,11 @@
 # QUILL Scan changelog
 
+## 1.0.1
+
+A fix for your own AI key.
+
+- **A Google Gemini key works again for new accounts.** Google stopped offering Gemini 2.5 Flash, the model Scan asked for by default, to new keys, so a good key was answered with "404 ... no longer available" and every AI command failed (issue #4156). The default is now Gemini 3.5 Flash, and when a provider retires a model, Scan asks your account which models it offers and uses the closest one, the same kind as before. That choice is remembered for every QuillVille app on this computer, so it happens once.
+
 ## 1.0.0
 
 The first release of QUILL Scan, for Windows x64: paper in, words out, on your own computer.
