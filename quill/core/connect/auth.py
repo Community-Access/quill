@@ -168,25 +168,36 @@ class LoopbackListener:
             def log_message(self, *_args: object) -> None:  # the query holds the code
                 pass
 
-        bind_port = app.redirect_port if port is None else port
-        server = http.server.HTTPServer(("127.0.0.1", bind_port), _Handler, bind_and_activate=False)
-        # A fixed port: never share it. SO_REUSEADDR on Windows would let a
-        # second listener bind the same port and steal the redirect.
-        server.allow_reuse_address = False
-        exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
-        try:
-            if exclusive is not None:
-                server.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
-            server.server_bind()
-            server.server_activate()
-            self._server = server
-        except OSError as error:
-            server.server_close()
+        # The registered ports in order (a test may pass its own, 0 for any).
+        ports = app.redirect_ports if port is None else (port,)
+        bound: http.server.HTTPServer | None = None
+        last: OSError | None = None
+        for candidate in ports:
+            server = http.server.HTTPServer(
+                ("127.0.0.1", candidate), _Handler, bind_and_activate=False
+            )
+            # A registered port: never share it. SO_REUSEADDR on Windows would
+            # let a second listener bind the same port and steal the redirect.
+            server.allow_reuse_address = False
+            exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+            try:
+                if exclusive is not None:
+                    server.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
+                server.server_bind()
+                server.server_activate()
+            except OSError as error:
+                server.server_close()
+                last = error
+                continue
+            bound = server
+            break
+        if bound is None:
             raise ConnectSignInLocalError(
                 f"Another program on this computer is using what {app.display_name} needs "
                 f"to finish signing in. Close any other window that is signing in to "
                 f"Perspective Connect and try again."
-            ) from error
+            ) from last
+        self._server = bound
         actual = self._server.server_address[1]
         self.redirect_uri = f"http://127.0.0.1:{actual}{callback}"
 

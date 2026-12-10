@@ -149,7 +149,9 @@ def test_a_dev_build_may_override_the_client_id(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_another_family_app_brings_its_own_client_id() -> None:
-    other = ConnectApp(client_id="QUILL Studio", display_name="QUILL Studio", redirect_port=49300)
+    other = ConnectApp(
+        client_id="QUILL Studio", display_name="QUILL Studio", redirect_ports=(49300,)
+    )
     url = authorization_url(
         "https://perspectiveconnect.com", other.client_id, other.redirect_uri, "c", "s"
     )
@@ -292,9 +294,32 @@ def test_a_busy_port_is_a_plain_local_error() -> None:
     first = LoopbackListener(QUILL_SCAN, "s", port=0)
     try:
         port = int(first.redirect_uri.split(":")[2].split("/")[0])
-        app = ConnectApp(client_id="x", display_name="QUILL Scan", redirect_port=port)
+        app = ConnectApp(client_id="x", display_name="QUILL Scan", redirect_ports=(port,))
         with pytest.raises(ConnectSignInLocalError) as raised:
             LoopbackListener(app, "s")
         assert "QUILL Scan" in raised.value.message
     finally:
         first.close()
+
+
+def test_a_busy_port_moves_on_to_the_next_registered_one() -> None:
+    first = LoopbackListener(QUILL_SCAN, "s", port=0)
+    spare = LoopbackListener(QUILL_SCAN, "s", port=0)
+    busy = int(first.redirect_uri.split(":")[2].split("/")[0])
+    free = int(spare.redirect_uri.split(":")[2].split("/")[0])
+    spare.close()
+    try:
+        app = ConnectApp(client_id="x", display_name="QUILL Scan", redirect_ports=(busy, free))
+        second = LoopbackListener(app, "s")
+        try:
+            assert second.redirect_uri == f"http://127.0.0.1:{free}/callback"
+        finally:
+            second.close()
+    finally:
+        first.close()
+
+
+def test_every_port_scan_listens_on_is_one_to_register() -> None:
+    uris = QUILL_SCAN.redirect_uris()
+    assert uris[0] == QUILL_SCAN.redirect_uri == "http://127.0.0.1:49218/callback"
+    assert len(uris) == len(set(uris)) == 5

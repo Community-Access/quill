@@ -41,8 +41,11 @@ REVOKE_PATH = "/api/oauth/revoke"
 #: Both scopes are required: only an app with write access can receive jobs.
 SCOPE = "read write"
 
-#: The loopback redirect registered for the family's apps (the guide's example).
-REDIRECT_PORT = 49218
+#: The loopback redirects registered for QUILL Scan (2026-12-09): Connect
+#: matches a redirect exactly, port included, so every port Scan may listen on
+#: is registered, and the listener tries them in this order when one is busy.
+REDIRECT_PORTS = (49218, 49219, 49220, 49221, 49222)
+REDIRECT_PORT = REDIRECT_PORTS[0]
 CALLBACK_PATH = "/callback"
 
 #: QUILL Scan's Perspective Connect client ID (decided 2026-12-09). Jobs sent
@@ -56,18 +59,27 @@ class ConnectApp:
 
     *client_id* is what jobs are addressed to; *display_name* is how the app
     names itself (registration's ``client_name``, the browser page, the
-    device name); *redirect_port* and *callback_path* make the loopback
-    redirect URI that was registered for it.
+    device name); *redirect_ports* and *callback_path* make the loopback
+    redirect URIs that were registered for it (:meth:`redirect_uris`).
     """
 
     client_id: str
     display_name: str
-    redirect_port: int = REDIRECT_PORT
+    redirect_ports: tuple[int, ...] = REDIRECT_PORTS
     callback_path: str = CALLBACK_PATH
+
+    @property
+    def redirect_port(self) -> int:
+        """The first registered port, the one tried first."""
+        return self.redirect_ports[0]
 
     @property
     def redirect_uri(self) -> str:
         return f"http://127.0.0.1:{self.redirect_port}{self.callback_path}"
+
+    def redirect_uris(self) -> tuple[str, ...]:
+        """Every redirect URI to register for this app, in the order they are tried."""
+        return tuple(f"http://127.0.0.1:{port}{self.callback_path}" for port in self.redirect_ports)
 
     def effective_client_id(self) -> str:
         """The client ID to use: a dev build's override, else :attr:`client_id`."""
