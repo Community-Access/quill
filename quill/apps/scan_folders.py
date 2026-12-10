@@ -3,7 +3,7 @@
 Pasting or dropping a folder adds the pictures and PDFs in it as one batch
 (:mod:`quill.io.scanning.folders`). When folders inside it hold pictures too,
 Scan asks once -- Yes adds them, No only the folder itself, Cancel nothing --
-with a Do not ask again box that keeps the answer in Scanning options, where
+with a Do not ask again check box that keeps the answer in Scanning options, where
 both halves can be changed back.
 """
 
@@ -38,7 +38,7 @@ def ask_subfolders(window, name: str, show=show_modal_dialog) -> tuple[bool, boo
 
     ``wx.RichMessageDialog`` is the system message box with a check box, so
     there is no new window to learn. No is the default, and the box starts
-    unticked: the cautious answer is one key away, never the permanent one.
+    unchecked: the cautious answer is one key away, never the permanent one.
     """
     box = wx.RichMessageDialog(
         window, question(name), TITLE, wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION
