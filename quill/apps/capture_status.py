@@ -142,11 +142,13 @@ class CaptureStatus:
         event.Skip()
 
     def _recording_status(self):
-        if self._busy:
-            return "Working"
-        if self._session is None:
-            return "Ready"
-        return "Paused" if self._session.paused else "Active"
+        return self._state_word()
+
+    def _state_word(self):
+        """One word for where a take stands; the tray and the status bar share it."""
+        from quill.core.capture_state import state_word
+
+        return state_word(self)
 
     def _source_status(self):
         request = self._request()

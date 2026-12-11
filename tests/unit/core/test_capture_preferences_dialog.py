@@ -35,16 +35,30 @@ def subject(monkeypatch, tmp_path):
         _capture_cues={"start": True, "stop": True},
         _capture_recording_file=tmp_path / "capture-recording.json",
         _capture_sound_format="m4a",
+        _capture_window_recording=False,
         _capture_tray=SimpleNamespace(set_minimize_preference=Mock(return_value=True)),
         _announce=Mock(),
         _show_modal_dialog=Mock(return_value=wx.ID_CANCEL),
+        _refresh_sources=Mock(),
+        _session=None,
+        _busy=False,
     )
+    dialog.owner._capture_recording_settings = lambda: {
+        "sound_format": dialog.owner._capture_sound_format,
+        "window_recording": dialog.owner._capture_window_recording,
+    }
     dialog._initial_cues = dict(dialog.owner._capture_cues)
     dialog._initial_tray = False
     dialog._checks = {
         key: Mock(GetValue=Mock(return_value=value))
-        for key, value in {"start": True, "stop": False, "minimize": True}.items()
+        for key, value in {
+            "start": True,
+            "stop": False,
+            "minimize": True,
+            "window_recording": False,
+        }.items()
     }
+    dialog._initial_windows = False
     dialog._format_keys = ["m4a", "mp3", "wav", "flac", "opus"]
     dialog._initial_format = "m4a"
     dialog.sound_format = Mock(GetSelection=Mock(return_value=0))
@@ -109,7 +123,10 @@ def test_the_sound_only_format_is_saved_and_used_for_the_next_recording(subject)
     dialog._checks["minimize"].GetValue.return_value = False
     dialog.sound_format.GetSelection.return_value = dialog._format_keys.index("flac")
     assert dialog._apply()
-    assert json.loads(owner._capture_recording_file.read_text()) == {"sound_format": "flac"}
+    assert json.loads(owner._capture_recording_file.read_text()) == {
+        "sound_format": "flac",
+        "window_recording": False,
+    }
     assert owner._capture_sound_format == "flac"
     owner._announce.assert_called_once_with("Capture preferences saved.")
 
@@ -139,6 +156,7 @@ def test_native_search_reveals_other_category_without_mutating_control(tmp_path,
         _capture_cues={"start": True, "stop": True},
         _capture_recording_file=tmp_path / "capture-recording.json",
         _capture_sound_format="m4a",
+        _capture_window_recording=False,
         _capture_tray=SimpleNamespace(
             minimize=False, set_minimize_preference=Mock(return_value=True)
         ),
@@ -173,3 +191,24 @@ def test_native_search_reveals_other_category_without_mutating_control(tmp_path,
         dialog.Destroy()
         frame.Destroy()
         app.Yield()
+
+
+def test_window_recording_is_a_setting_that_keeps_the_format_and_refreshes(subject):
+    """missing.md: Preferences > Experimental, never an environment variable."""
+    import json
+
+    _, dialog = subject
+    owner = dialog.owner
+    owner._capture_sound_format = "flac"
+    dialog._initial_format = "flac"
+    dialog.sound_format.GetSelection.return_value = dialog._format_keys.index("flac")
+    dialog._checks["stop"].GetValue.return_value = True
+    dialog._checks["minimize"].GetValue.return_value = False
+    dialog._checks["window_recording"].GetValue.return_value = True
+    assert dialog._apply()
+    assert json.loads(owner._capture_recording_file.read_text()) == {
+        "sound_format": "flac",  # one save never drops the other setting
+        "window_recording": True,
+    }
+    assert owner._capture_window_recording is True
+    owner._refresh_sources.assert_called_once_with()  # the window choices appear now

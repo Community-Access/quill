@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Window recording (one window, an app's windows, two windows side by side) is now an experimental setting, Preferences > Experimental, off to begin with, instead of the `QUILL_CAPTURE_TEST_WINDOW` environment variable.
+- The tray tooltip, Recording status and the status bar say **Saving**, **Starting** and **Error** (until your next action), not just Busy; the tray menu has **Rehearse checked setup**.
 - The last camera framing result stays in the status bar's Sources cell while that camera is chosen, and the cell's menu can say it again.
 - After a recording is saved, focus moves to **Play last file**; when nothing could be saved, to Recording details, which says why.
 - Added a **Time** cell to the status bar while recording: elapsed time, pauses left out, never announced, and held still while it has focus so the screen reader is not interrupted each second.

@@ -41,6 +41,8 @@ class QuickCaptureRequest:
     microphone_processing: MicProcessing | None = None
     #: The file format of a sound-only recording (drop.md G9); a picture is MP4.
     sound_format: SoundFormat = "m4a"
+    #: Preferences > Experimental: one window, an app's windows, two windows.
+    window_recording: bool = False
 
 
 def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:

@@ -100,8 +100,7 @@ def test_two_window_session_refuses_to_open_without_experiment_enabled(tmp_path,
     from quill.platform.windows import quick_capture
 
     monkeypatch.setattr(quick_capture.sys, "platform", "win32")
-    monkeypatch.delenv("QUILL_CAPTURE_TEST_WINDOW", raising=False)
-    with pytest.raises(DemoRecordingError, match="Windows test preview"):
+    with pytest.raises(DemoRecordingError, match="Preferences, Experimental"):
         quick_capture.QuickCaptureSession(pair_request(tmp_path))
 
 
@@ -240,3 +239,16 @@ def test_hide_both_slots_through_shared_recorder_and_verify_saved_pixels(tmp_pat
             states.append(state)
     assert states == [("red", "green"), ("black", "black"), ("black", "green")]
     assert source.opened == [LEFT, RIGHT, RIGHT, RIGHT]
+
+
+def test_with_the_setting_on_a_two_window_session_passes_the_gate(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from quill.core.demo_recording import DemoRecordingError
+    from quill.platform.windows import quick_capture
+
+    monkeypatch.setattr(quick_capture.sys, "platform", "win32")
+    monkeypatch.setattr(quick_capture, "find_ffmpeg", lambda: "")
+    request = replace(pair_request(tmp_path), window_recording=True)
+    with pytest.raises(DemoRecordingError, match="FFmpeg"):  # past the experiment gate
+        quick_capture.QuickCaptureSession(request)

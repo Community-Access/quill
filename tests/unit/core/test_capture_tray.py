@@ -53,9 +53,14 @@ def tray(tray_module):
         },
         **{
             f"{key}_btn": SimpleNamespace(IsEnabled=Mock(return_value=True))
-            for key in ("record", "stop", "check", "hide", "mute", "play", "pause")
+            for key in ("record", "stop", "check", "hide", "mute", "play", "pause", "trial")
         },
     )
+    from quill.core.capture_state import state_word
+
+    # The real one-word state the tray and the status bar share (no wx import:
+    # this module runs against a stand-in wx).
+    tray.owner._state_word = lambda: state_word(tray.owner)
     tray._closed, tray.minimize, tray.icon = False, False, None
     tray.restore = Mock()
     return tray
@@ -132,3 +137,22 @@ def test_mark_this_moment_is_not_offered_during_a_rehearsal(tray):
     tray.owner._active_rehearsal = object()
     rows = {row[0]: row[1:] for row in tray.rows() if row}
     assert not rows["Mar&k this moment"][1]
+
+
+def test_the_tray_says_saving_and_error(tray):
+    tray.owner._busy, tray.owner._busy_task = True, "Save recording"
+    assert tray._tip() == "QUILL Capture — Saving"
+    assert tray._status() == "Saving the recording."
+    tray.owner._busy, tray.owner._last_failure = False, "Save recording failed. Disk full."
+    assert tray._tip() == "QUILL Capture — Error"
+    assert tray._status().endswith("did not work: Save recording failed. Disk full.")
+    tray.owner._last_failure = ""
+    assert tray._tip() == "QUILL Capture — Ready"
+
+
+def test_rehearse_is_in_the_tray_menu_and_rehearses(tray):
+    rows = {row[0]: row[1:] for row in tray.rows() if row}
+    rehearse, enabled = rows["R&ehearse checked setup"]
+    assert enabled
+    rehearse()
+    tray.owner._global_start.assert_called_once_with(rehearsal=True)

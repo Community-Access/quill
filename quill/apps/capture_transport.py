@@ -16,6 +16,9 @@ from quill.core.quick_capture import CAPTURE_MODES, build_plan
 class CaptureTransport:
     def _submit(self, name, worker, callback):
         self._busy = True
+        # Named for the tray and status bar ("Saving"); a new action clears
+        # the last failure they show as Error.
+        self._busy_task, self._last_failure = name, ""
         self._enable_controls()
 
         def ready(_task, result):
@@ -28,8 +31,9 @@ class CaptureTransport:
 
         def failed(_task, error):
             self._busy = False
+            self._last_failure = f"{name} failed. {error}"
             self._enable_controls()
-            self._set_message(f"{name} failed. {error}")
+            self._set_message(self._last_failure)
             if not self._session:
                 self._pending_stop = ""
                 if self._record_starting:

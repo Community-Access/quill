@@ -475,18 +475,17 @@ that distinction.</p>
 <p>Minimize to the Windows notification area only when the user turns it
 on. Minimize never starts, pauses, saves, or stops a take. Keep the tray
 status accurate: Ready, Recording, Picture hidden, Saving, or Error as
-applicable. (The preview’s tooltip says Ready, Busy, Recording or
-Paused; its Recording status command adds the screen and microphone
-state. Separate Saving and Error states are not built.) Use the shared
-QUILL tray behavior and offer a native menu with Open, recording status,
-Check or Rehearse when idle (the preview offers Check sources and Record
-checked setup; a tray Rehearse is not built), Play last file, Hide/Show
-and microphone controls when applicable, and Stop and Save while
-recording. If the tray is unavailable, leave the regular window
-available. Open or activation restores the window and useful focus
-without controlling the recording. Exit must never discard an active
-take or interrupt finalization. Verify tray access with keyboard and
-JAWS, NVDA and Narrator, along with foreground restore, privacy
+applicable. (Built 2026-12-11: the tooltip, Recording status and the
+status bar’s Recording cell share Ready, Starting, Recording, Paused,
+Saving and Error.) Use the shared QUILL tray behavior and offer a native
+menu with Open, recording status, Check or Rehearse when idle (Check
+sources, Record checked setup and Rehearse checked setup), Play last
+file, Hide/Show and microphone controls when applicable, and Stop and
+Save while recording. If the tray is unavailable, leave the regular
+window available. Open or activation restores the window and useful
+focus without controlling the recording. Exit must never discard an
+active take or interrupt finalization. Verify tray access with keyboard
+and JAWS, NVDA and Narrator, along with foreground restore, privacy
 announcements and fallback when the icon cannot be created.</p>
 <h2 id="interactive-status">Interactive status</h2>
 <p>Reuse the family’s interactive native status bar. <strong>F6</strong>
@@ -538,10 +537,12 @@ claiming all sounds are guaranteed absent.</p>
 <h2 id="preferences-and-device-visibility">Preferences and device
 visibility</h2>
 <p>Provide native, searchable Preferences (File &gt; Preferences,
-Ctrl+,) with four categories: Recording sounds, System tray, Global
-shortcuts and Devices. Focus starts in the search field; Save applies
-changes and Cancel leaves them alone. A category that opens its own tool
-saves pending changes first.</p>
+Ctrl+,) with six categories: Recording sounds, System tray, File format,
+Experimental (window recording, off to begin with; built 2026-12-11 to
+replace an environment variable), Global shortcuts and Devices. Focus
+starts in the search field; Save applies changes and Cancel leaves them
+alone. A category that opens its own tool saves pending changes
+first.</p>
 <p>Let the person hide a camera or microphone in Capture only, from
 Preferences &gt; Devices or the Camera and Microphone device context
 menus, without changing Windows or another QUILL app. A hidden device

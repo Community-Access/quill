@@ -99,6 +99,19 @@ class CapturePreferencesDialog:
         )
         self.sound_format.SetSelection(self._format_keys.index(self._initial_format))
         recording.GetSizer().Add(self.sound_format, 0, wx.EXPAND | wx.ALL, 8)
+        experimental = self._page("experimental", "Experimental")
+        self._initial_windows = bool(getattr(owner, "_capture_window_recording", False))
+        self._checkbox(
+            experimental,
+            "window_recording",
+            "&Offer recording one window or an app's windows",
+            self._initial_windows,
+            "Experimental, off to begin with. Adds one window, all the windows of an "
+            "app, and two windows side by side to the screen choices. It records only "
+            "those windows and never falls back to recording the whole screen; if a "
+            "window cannot be isolated, Check stops. Not yet checked on many machines "
+            "or with every screen reader, so rehearse first and listen to the result.",
+        )
         shortcuts = self._page("shortcuts", "Global shortcuts")
         self._tool(
             shortcuts,
@@ -225,14 +238,16 @@ class CapturePreferencesDialog:
             self._initial_tray = minimize
             applied.append("System tray preference")
         sound_format = self._format_keys[max(0, self.sound_format.GetSelection())]
-        if sound_format != self._initial_format:
-            if not saved(
-                lambda: write_json_atomic(
-                    owner._capture_recording_file, {"sound_format": sound_format}
-                )
-            ):
+        windows = self._checks["window_recording"].GetValue()
+        if sound_format != self._initial_format or windows != self._initial_windows:
+            settings = {
+                **owner._capture_recording_settings(),
+                "sound_format": sound_format,
+                "window_recording": windows,
+            }
+            if not saved(lambda: write_json_atomic(owner._capture_recording_file, settings)):
                 owner._announce(
-                    "The sound-only file format could not be saved. "
+                    "The file format and experimental settings could not be saved. "
                     + (
                         "Your other changes were saved."
                         if applied
@@ -240,9 +255,17 @@ class CapturePreferencesDialog:
                     )
                 )
                 return False
+            if sound_format != self._initial_format:
+                applied.append("Sound-only file format")
+            if windows != self._initial_windows:
+                applied.append("Window recording")
+                owner._capture_window_recording = windows
+                self._initial_windows = windows
+                # The screen choices gain or lose the window rows now.
+                if owner._session is None and not owner._busy:
+                    owner._refresh_sources()
             owner._capture_sound_format = sound_format
             self._initial_format = sound_format
-            applied.append("Sound-only file format")
         if applied:
             owner._announce("Capture preferences saved.")
         return True

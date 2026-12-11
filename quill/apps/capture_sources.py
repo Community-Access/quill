@@ -132,7 +132,8 @@ class CaptureSources:
                 self._targets = [
                     target for target in targets if target.kind in ("desktop", "display")
                 ]
-                if os.environ.get("QUILL_CAPTURE_TEST_WINDOW") == "1":
+                # Preferences > Experimental (missing.md); never an environment variable.
+                if getattr(self, "_capture_window_recording", False):
                     from quill.platform.windows.isolated_capture import identify_window
 
                     groups = {}
@@ -416,6 +417,7 @@ class CaptureSources:
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
+            window_recording=bool(getattr(self, "_capture_window_recording", False)),
         )
 
     def _show_selection(self):

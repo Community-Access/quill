@@ -198,7 +198,7 @@ Choose **Save choices as preset** (Alt+S, or **File > Save choices as preset**) 
 
 ## Single-window, app-window, and two-window recording
 
-Recording one window, all the windows of one app, or two windows side by side is built, but it is not yet offered in Capture: it has not been checked on real Windows machines and with screen readers, and it exists to keep everything else on your screen private, so it stays hidden until that check is done. One display and the full desktop are ordinary choices today. These modes never fall back to the desktop.
+Recording one window, all the windows of one app, or two windows side by side is experimental: it has not yet been checked on many Windows machines or with every screen reader, and it exists to keep everything else on your screen private. To try it, open **File > Preferences** (Ctrl+,), go to **Experimental**, check **Offer recording one window or an app's windows** (Alt+O), and Save. The screen choices then include each window, marked "Experimental:", and **All windows from** an app; turn it off the same way. Rehearse first and listen to the result. One display and the full desktop are ordinary choices either way. These modes never fall back to the desktop.
 
 What these modes promise, by how they are built:
 
@@ -236,7 +236,7 @@ Open a field's context menu with **Shift+F10** or the Menu key. It lists only th
 
 Every menu ends with **Copy**, which copies what the field says, and **Help for This Cell**. Press **Escape** to return to your previous control.
 
-Use **View > Minimize to system tray** if you need Capture out of the way. In **System tray preferences**, you can also choose whether ordinary Minimize goes to the tray. Minimizing does not stop recording. The tray menu holds **Open QUILL Capture**, **Recording status**, **Check sources**, **Record checked setup**, **Pause** or **Resume**, **Hide screen** or **Show screen**, **Mute microphone** or **Unmute microphone**, **Mark this moment** (while recording, not in a rehearsal), **Stop and save**, **Play last file**, **Tray preferences** and **Exit QUILL Capture**. Commands that do not apply right now are unavailable. Exit is refused while you are recording or saving.
+Use **View > Minimize to system tray** if you need Capture out of the way. In **System tray preferences**, you can also choose whether ordinary Minimize goes to the tray. Minimizing does not stop recording. The tray menu holds **Open QUILL Capture**, **Recording status**, **Check sources**, **Record checked setup**, **Rehearse checked setup**, **Pause** or **Resume**, **Hide screen** or **Show screen**, **Mute microphone** or **Unmute microphone**, **Mark this moment** (while recording, not in a rehearsal), **Stop and save**, **Play last file**, **Tray preferences** and **Exit QUILL Capture**. Commands that do not apply right now are unavailable. Exit is refused while you are recording or saving. The tray icon's tooltip, its **Recording status**, and the status bar's **Recording** cell say **Ready**, **Starting**, **Recording** (Active in the status bar), **Paused**, **Saving** or **Error**; Error stays until your next action, and Recording status says what did not work.
 
 ## Stop a recording without returning to Capture
 

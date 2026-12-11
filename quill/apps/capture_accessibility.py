@@ -49,6 +49,7 @@ class CaptureAccessibility:
         self._capture_cues = self._read_capture_cues()
         self._capture_recording_file = app_data_dir() / "capture-recording.json"
         self._capture_sound_format = self._read_capture_sound_format()
+        self._capture_window_recording = self._read_capture_window_recording()
         # Native RegisterHotKey IDs must be positive and <= 0xBFFF; wx auto
         # IDs may be negative. These IDs are private to Capture’s HWND.
         self._capture_hotkey_ids = {
@@ -73,6 +74,18 @@ class CaptureAccessibility:
         data = read_json(self._capture_recording_file, {})
         value = data.get("sound_format") if isinstance(data, dict) else None
         return value if value in SOUND_FORMATS else "m4a"
+
+    def _read_capture_window_recording(self):
+        """Window recording, an experiment you turn on in Preferences (off to begin with)."""
+        data = read_json(self._capture_recording_file, {})
+        return bool(data.get("window_recording")) if isinstance(data, dict) else False
+
+    def _capture_recording_settings(self):
+        """Everything kept in capture-recording.json, so one save never drops another."""
+        return {
+            "sound_format": self._capture_sound_format,
+            "window_recording": self._capture_window_recording,
+        }
 
     def _capture_cue(self, kind):
         if self._safe_mode or not self._capture_cues.get(kind):

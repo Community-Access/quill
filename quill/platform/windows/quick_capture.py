@@ -34,9 +34,10 @@ class QuickCaptureSession:
             raise DemoRecordingError("Capture needs Windows. No recording has started.")
         self.request = request
         self.plan = build_plan(request, recorder_pid=os.getpid())
-        if self.plan.isolated_pair and os.environ.get("QUILL_CAPTURE_TEST_WINDOW") != "1":
+        if self.plan.isolated_pair and not request.window_recording:
             raise DemoRecordingError(
-                "Two-window recording is only available in the Windows test preview."
+                "Recording two windows is experimental. Turn on Offer recording one window "
+                "or an app's windows in Preferences, Experimental."
             )
         self._pair_started = False
         self._retired_windows = set()

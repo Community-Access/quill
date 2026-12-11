@@ -50,9 +50,9 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question. Safe Mode and AI turned off send nothing.
 - The family AI menu: Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4), and an Accounts and Usage submenu. Copy Report in Check last recording copies the result for a bug report.
 
-## Not yet offered: recording one window
+## Experimental: recording one window
 
-Recording one window, all the windows of an app, or two windows side by side is built and tested with synthetic pictures, but it is not offered yet, because its whole purpose is keeping the rest of your screen private and that has not yet been checked on real Windows machines and with screen readers. It never falls back to recording the screen. The user guide lists what it promises and what Windows itself limits, such as menus being separate windows.
+Recording one window, all the windows of an app, or two windows side by side is built and tested with synthetic pictures. Its whole purpose is keeping the rest of your screen private, and that has not yet been checked on many real Windows machines and with every screen reader, so it is off to begin with: turn it on in **Preferences > Experimental**, **Offer recording one window or an app's windows**. It never falls back to recording the screen. The user guide lists what it promises and what Windows itself limits, such as menus being separate windows.
 
 ## Before a public release
 

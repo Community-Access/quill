@@ -757,11 +757,16 @@ automatically.</p>
 id="single-window-app-window-and-two-window-recording">Single-window,
 app-window, and two-window recording</h2>
 <p>Recording one window, all the windows of one app, or two windows side
-by side is built, but it is not yet offered in Capture: it has not been
-checked on real Windows machines and with screen readers, and it exists
-to keep everything else on your screen private, so it stays hidden until
-that check is done. One display and the full desktop are ordinary
-choices today. These modes never fall back to the desktop.</p>
+by side is experimental: it has not yet been checked on many Windows
+machines or with every screen reader, and it exists to keep everything
+else on your screen private. To try it, open <strong>File &gt;
+Preferences</strong> (Ctrl+,), go to <strong>Experimental</strong>,
+check <strong>Offer recording one window or an app’s windows</strong>
+(Alt+O), and Save. The screen choices then include each window, marked
+“Experimental:”, and <strong>All windows from</strong> an app; turn it
+off the same way. Rehearse first and listen to the result. One display
+and the full desktop are ordinary choices either way. These modes never
+fall back to the desktop.</p>
 <p>What these modes promise, by how they are built:</p>
 <ul>
 <li><strong>No screen crop, ever.</strong> If a window cannot give its
@@ -853,14 +858,20 @@ can also choose whether ordinary Minimize goes to the tray. Minimizing
 does not stop recording. The tray menu holds <strong>Open QUILL
 Capture</strong>, <strong>Recording status</strong>, <strong>Check
 sources</strong>, <strong>Record checked setup</strong>,
-<strong>Pause</strong> or <strong>Resume</strong>, <strong>Hide
-screen</strong> or <strong>Show screen</strong>, <strong>Mute
-microphone</strong> or <strong>Unmute microphone</strong>, <strong>Mark
-this moment</strong> (while recording, not in a rehearsal), <strong>Stop
-and save</strong>, <strong>Play last file</strong>, <strong>Tray
-preferences</strong> and <strong>Exit QUILL Capture</strong>. Commands
-that do not apply right now are unavailable. Exit is refused while you
-are recording or saving.</p>
+<strong>Rehearse checked setup</strong>, <strong>Pause</strong> or
+<strong>Resume</strong>, <strong>Hide screen</strong> or <strong>Show
+screen</strong>, <strong>Mute microphone</strong> or <strong>Unmute
+microphone</strong>, <strong>Mark this moment</strong> (while recording,
+not in a rehearsal), <strong>Stop and save</strong>, <strong>Play last
+file</strong>, <strong>Tray preferences</strong> and <strong>Exit QUILL
+Capture</strong>. Commands that do not apply right now are unavailable.
+Exit is refused while you are recording or saving. The tray icon’s
+tooltip, its <strong>Recording status</strong>, and the status bar’s
+<strong>Recording</strong> cell say <strong>Ready</strong>,
+<strong>Starting</strong>, <strong>Recording</strong> (Active in the
+status bar), <strong>Paused</strong>, <strong>Saving</strong> or
+<strong>Error</strong>; Error stays until your next action, and
+Recording status says what did not work.</p>
 <h2 id="stop-a-recording-without-returning-to-capture">Stop a recording
 without returning to Capture</h2>
 <p>You can control a take while another app is in front: with global

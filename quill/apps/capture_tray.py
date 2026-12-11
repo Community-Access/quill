@@ -85,8 +85,15 @@ class CaptureTray:
 
     def _status(self):
         owner = self.owner
+        state = owner._state_word()
+        if state == "Saving":
+            return "Saving the recording."
+        if state == "Starting":
+            return "Starting the recording."
         if owner._busy:
             return "Busy. A recording operation is in progress."
+        if state == "Error":
+            return f"Ready to record. The last action did not work: {owner._last_failure}"
         if owner._session is None:
             return "Ready to record."
         if owner._session.paused:
@@ -136,6 +143,11 @@ class CaptureTray:
             row("&Check sources", owner._check, owner.check_btn, restore=True),
             row("&Record checked setup", owner._global_start, owner.record_btn),
             row(
+                "R&ehearse checked setup",
+                partial(owner._global_start, rehearsal=True),
+                owner.trial_btn,
+            ),
+            row(
                 "&Resume" if owner._session is not None and owner._session.paused else "P&ause",
                 owner._toggle_pause,
                 owner.pause_btn,
@@ -163,15 +175,8 @@ class CaptureTray:
 
     def _tip(self):
         owner = self.owner
-        state = (
-            "Busy"
-            if owner._busy
-            else "Ready"
-            if owner._session is None
-            else "Paused"
-            if owner._session.paused
-            else "Recording"
-        )
+        state = owner._state_word()
+        state = {"Active": "Recording", "Working": "Busy"}.get(state, state)
         return f"QUILL Capture — {state}"
 
     def _install(self):

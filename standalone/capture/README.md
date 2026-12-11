@@ -85,14 +85,16 @@ saved file holds, on this computer.
 - [Windows verification](docs/windows-verification.md)
 
 
-## Developer-only isolated-window experiment
+## Isolated-window recording (experimental setting)
 
-The normal source launcher keeps window recording hidden until native
-verification. On a disposable Windows x64 developer machine with a reviewed
-`windows-capture` 2.0.1 installation, set `QUILL_CAPTURE_TEST_WINDOW=1`
-before launching to expose the experimental single-window, app-group, and two-window choices. It remains off by default in packaged builds. Keep the screen recording test limited to synthetic
-or disposable windows. If the optional provider is missing or the selected
-window can't supply isolated frames, the check stops. No desktop crop is tried.
+Window recording is off by default. Turn it on in Preferences > Experimental,
+**Offer recording one window or an app's windows** (stored as
+`window_recording` in `capture-recording.json`; there is no environment
+variable). It exposes the single-window, app-group and two-window choices and
+needs a reviewed `windows-capture` 2.0.1 installation. Keep screen recording
+tests to synthetic or disposable windows. If the optional provider is missing
+or the selected window can't supply isolated frames, the check stops. No
+desktop crop is tried.
 
 The automated tests validate approved identities and the frame-to-file path
 using synthetic input, not the Windows provider or assistive technology.
