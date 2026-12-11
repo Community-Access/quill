@@ -56,7 +56,7 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
 
     def _broadcast_default_microphone(self) -> tuple[str, str]:
         """The microphone chosen in Capture's window, so the show starts with it (B3)."""
-        mic = self._selected_device(self.mic_device, self._microphones)  # type: ignore[attr-defined]
+        mic = self._chosen_microphone()  # type: ignore[attr-defined]
         return (mic.label, mic.identity) if mic is not None else ("", "")
 
     def _broadcast_mic_options(self) -> dict[str, Any]:

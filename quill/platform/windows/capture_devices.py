@@ -38,3 +38,13 @@ def discover_capture_devices() -> tuple[list[CaptureDevice], set[DeviceKind]]:
         except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
             pass
     return devices, success
+
+
+def default_microphone_id() -> str:
+    """The endpoint ID of the Windows default microphone, or ``""``."""
+    try:
+        from quill.platform.windows.audio_routing import CAPTURE, list_devices
+
+        return next((d.device_id for d in list_devices(CAPTURE) if d.is_default), "")
+    except (OSError, ImportError, RuntimeError, ValueError):
+        return ""

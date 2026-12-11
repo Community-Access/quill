@@ -9,7 +9,14 @@ from pathlib import Path
 
 import wx
 
-from quill.core.capture_devices import dump_hidden_devices, restore_selection, visible_devices
+from quill.core.capture_devices import (
+    WINDOWS_DEFAULT,
+    dump_hidden_devices,
+    resolve_windows_default,
+    restore_selection,
+    visible_devices,
+    windows_default_row,
+)
 from quill.core.capture_window_group import WindowGroup, WindowPair
 from quill.core.demo_recording import MIC_CHANNEL_LABELS
 from quill.core.mic_processing import MicProcessing
@@ -80,7 +87,7 @@ class CaptureSources:
     def _configure_mic_sound(self):
         from quill.ui.mic_sound_dialog import MicSoundDialog
 
-        microphone = self._selected_device(self.mic_device, self._microphones)
+        microphone = self._chosen_microphone()
         dialog = MicSoundDialog(
             self.frame,
             self._mic_processing,
@@ -216,9 +223,12 @@ class CaptureSources:
         self._device_refresh_running = True
 
         def work(**_kwargs):
-            from quill.platform.windows.capture_devices import discover_capture_devices
+            from quill.platform.windows.capture_devices import (
+                default_microphone_id,
+                discover_capture_devices,
+            )
 
-            return discover_capture_devices()
+            return (*discover_capture_devices(), default_microphone_id())
 
         def ready(_task, result):
             self._device_refresh_running = False
@@ -229,7 +239,7 @@ class CaptureSources:
                 or self._session is not None
             ):
                 return
-            devices, successful = result
+            devices, successful, self._default_mic_id = result
             self._device_inventory = [
                 item for item in self._device_inventory if item.kind not in successful
             ] + devices
@@ -251,6 +261,11 @@ class CaptureSources:
             ("microphone", self.mic_device, "_microphones", "Choose a microphone", old_mic),
         ):
             devices = visible_devices(self._device_inventory, self._hidden_devices, kind)
+            if kind == "microphone" and devices:
+                # First after the placeholder: the person's own choice of
+                # "whatever Windows has", never a fallback (missing.md).
+                default_id = getattr(self, "_default_mic_id", "")
+                devices = [windows_default_row(self._device_inventory, default_id), *devices]
             if devices == getattr(self, attribute):
                 continue
             selected = restore_selection(devices, old.key if old else None)
@@ -272,6 +287,22 @@ class CaptureSources:
                 "A selected device is no longer available in Capture. No replacement was selected."
             )
         self._enable_controls()
+
+    def _chosen_microphone(self):
+        """The microphone to record: the Windows default resolved to its device now.
+
+        Asked again on each request (Check and Start build one), so the pinned
+        device is the default at that moment; the take then keeps it.
+        """
+        chosen = self._selected_device(self.mic_device, self._microphones)
+        if chosen is None or chosen.identity != WINDOWS_DEFAULT:
+            return chosen
+        default_id = getattr(self, "_default_mic_id", "")
+        if sys.platform == "win32":
+            from quill.platform.windows.capture_devices import default_microphone_id
+
+            default_id = default_microphone_id() or default_id
+        return resolve_windows_default(self._device_inventory, default_id)
 
     def _device_context(self, event):
         if self._busy or self._session is not None:
@@ -361,7 +392,7 @@ class CaptureSources:
         app = self.app_audio.GetSelection() - 1
         reader = self.reader_audio.GetSelection() - 1
         camera = self._selected_device(self.camera, self._cameras)
-        microphone = self._selected_device(self.mic_device, self._microphones)
+        microphone = self._chosen_microphone()
         return QuickCaptureRequest(
             CAPTURE_MODES[self.mode.GetSelection()],
             self._folder,
@@ -422,6 +453,18 @@ class CaptureSources:
             if request.microphone and request.mode != "video"
             else "off"
         )
+        chosen = self._selected_device(self.mic_device, self._microphones)
+        if (
+            request.microphone
+            and request.mode != "video"
+            and chosen is not None
+            and chosen.identity == WINDOWS_DEFAULT
+        ):
+            microphone = (
+                f"Windows default, now {request.microphone_device}"
+                if request.microphone_device
+                else "Windows default, but no microphone is connected"
+            )
         if request.microphone and request.mode != "video" and request.microphone_channels != "mix":
             microphone += ", " + dict(MIC_CHANNELS)[request.microphone_channels].lower()
         app = (

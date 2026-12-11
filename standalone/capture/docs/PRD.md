@@ -65,7 +65,7 @@ Provide distinct optional start and stop sounds using the family cue system. Sta
 ## Preferences and device visibility
 Provide native, searchable Preferences (File > Preferences, Ctrl+,) with four categories: Recording sounds, System tray, Global shortcuts and Devices. Focus starts in the search field; Save applies changes and Cancel leaves them alone. A category that opens its own tool saves pending changes first.
 
-Let the person hide a camera or microphone in Capture only, from Preferences > Devices or the Camera and Microphone device context menus, without changing Windows or another QUILL app. A hidden device stays hidden while Windows reports the same identity, and can be shown again while disconnected. Capture refreshes devices while idle, labels identical names distinctly, and never replaces a chosen device with a new or returning one, nor switches sources during a take. Include microphone requires a named device; never fall back to the Windows default.
+Let the person hide a camera or microphone in Capture only, from Preferences > Devices or the Camera and Microphone device context menus, without changing Windows or another QUILL app. A hidden device stays hidden while Windows reports the same identity, and can be shown again while disconnected. Capture refreshes devices while idle, labels identical names distinctly, and never replaces a chosen device with a new or returning one, nor switches sources during a take. Include microphone requires a device the person chose: a named device, or **Windows default microphone** (added 2026-12-11), which names the device it stands for, is resolved when Check runs, and is pinned for the take. Never fall back to the Windows default on the person's behalf.
 
 ## Audio Sources panel (proposed)
 

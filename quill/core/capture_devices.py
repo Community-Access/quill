@@ -71,3 +71,29 @@ def camera_monikers(text: str) -> list[CaptureDevice]:
 def restore_selection(devices: Iterable[CaptureDevice], selected: DeviceKey | None) -> int:
     """Zero is Off. No previous device means no implicit replacement."""
     return next((i for i, device in enumerate(devices, 1) if device.key == selected), 0)
+
+
+#: The identity of the "Windows default microphone" row (missing.md, 2026-12-11).
+#: Never a real endpoint ID, which always starts "{0.0.1".
+WINDOWS_DEFAULT = "windows-default"
+
+
+def windows_default_row(inventory: Iterable[CaptureDevice], default_id: str) -> CaptureDevice:
+    """The row that stands for whichever microphone Windows has as its default.
+
+    Choosing it is a choice the person makes, unlike a silent fallback: Check
+    says which device it is now, and the request pins that device, so a
+    recording never switches if Windows changes its default during the take.
+    """
+    current = resolve_windows_default(inventory, default_id)
+    now = f"now: {current.label}" if current is not None else "none connected now"
+    return CaptureDevice("microphone", WINDOWS_DEFAULT, f"Windows default microphone ({now})")
+
+
+def resolve_windows_default(
+    inventory: Iterable[CaptureDevice], default_id: str
+) -> CaptureDevice | None:
+    """The real microphone the Windows default is right now, or ``None``."""
+    if not default_id:
+        return None
+    return next((d for d in inventory if d.kind == "microphone" and d.identity == default_id), None)

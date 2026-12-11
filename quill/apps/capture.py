@@ -144,7 +144,8 @@ class CaptureFrame(
         self.mic_device = label(
             "Microphone device",
             wx.Choice(panel, choices=["Choose a microphone"]),
-            "Choose a named microphone. Capture does not switch to the Windows default.",
+            "Choose a microphone, or Windows default microphone for whichever one Windows "
+            "has as its default when you press Check. Capture never switches on its own.",
         )
         self.mic_device.SetSelection(0)
         self.mic_device.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
