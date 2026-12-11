@@ -7,10 +7,28 @@ This is a development preview. Use the menu or command palette to discover any a
 - **Tab and Shift+Tab:** move between controls. Use the arrow keys to change a selected mode or source when its choice control has focus.
 - **Enter or Space:** activate the focused button, as appropriate for the control.
 - **Alt:** enter the menu bar. Use arrows to move among visible menus.
-- **F6 or Shift+F6:** enter the status bar. Left and Right move between Recording, Sources, Privacy and Saved. **Enter** runs the field’s default action; **Shift+F10** or the **Menu** key opens its actions. **Escape** returns to the previous control.
+- **F6 or Shift+F6:** enter the status bar. Left and Right move between Recording, Sources, Privacy and Saved. **Enter** runs the field’s default action; **Shift+F10** or the **Menu** key opens its actions. **Escape** returns to the previous control. Each field's menu ends with **Copy** and **Help for This Cell**.
 - **F1:** read contextual help for the focused control.
 - **Ctrl+F1:** open the user guide.
 - **Ctrl+Shift+P:** open the command palette.
+
+## Main window buttons
+
+Each button has its own Alt key. A button that does not apply right now is unavailable.
+
+- **Refresh sources:** Alt+E.
+- **Change save folder:** Alt+G.
+- **Save choices as preset:** Alt+S.
+- **Check Camera Framing:** Alt+A.
+- **Check:** Alt+C.
+- **Five-second rehearsal:** Alt+O.
+- **Record:** Alt+D.
+- **Mute microphone / Unmute microphone:** Alt+M.
+- **Pause / Resume:** Alt+U.
+- **Hide screen / Show screen:** Alt+N.
+- **Stop and save:** Alt+T.
+- **Discard last rehearsal:** Alt+L.
+- **Play last file:** Alt+P.
 
 ## Actions to look for
 
@@ -30,6 +48,10 @@ This is a development preview. Use the menu or command palette to discover any a
 - **In the Check Last Recording window:** Result (Alt+R), Words to look for (Alt+F; Enter looks), Look (Alt+L), Moments (Alt+M), Question about the selected moment (Alt+Q), Ask About This Moment (Alt+A), Answer (Alt+N), Copy Report (Alt+C), and Escape to close.
 - **Change save folder** is Alt+G and **Five-second rehearsal** is Alt+O, so that Alt+I opens the AI menu as in the other QuillVille apps.
 - **Check for updates:** check the Capture channel without silently installing anything.
+- **Menu commands without a key:** File has **Open save folder** and **Exit**. View has **Recording details**, **Minimize to system tray** and **System tray preferences**. Recording has **Focus capture sources**, **Announce recording status**, and separate **Hide screen picture** and **Show screen picture**. Help has **Repeat last announcement**. All of them are also in the command palette.
+- **In Global Recording Shortcuts:** **Assign** (Alt+A), **Clear** (Alt+L), **Save** (Alt+S).
+- **In Check Camera Framing:** **The camera gives a mirror image** (Alt+M), and Escape to close.
+- **In Capture Device Visibility** (Preferences > Devices > **Manage hidden devices**): arrow to a device, then **Space**, **Shift+F10** or the **Menu** key hides or shows it in Capture.
 
 The **Recording details** area keeps important messages available for review. Global shortcut registration and practical operation with JAWS, NVDA and Narrator are not signed off for this preview.
 

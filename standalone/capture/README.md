@@ -72,6 +72,8 @@ Open **Help > User Guide**, **Keyboard Reference**, or **Release Notes**.
 They are also in **Command Palette** (Ctrl+Shift+P). Ctrl+F1 opens the
 user guide; F1 opens help for the focused control. **Help > Check for
 Updates** explains why the source preview is not updated as an installed app.
+**Recording > Check last recording** (Ctrl+Shift+F5) confirms what the last
+saved file holds, on this computer.
 
 - [User guide](docs/userguide.md)
 - [Keyboard reference](docs/keyboard-reference.md)

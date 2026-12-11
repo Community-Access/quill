@@ -273,7 +273,8 @@ private screen-reader speech.</li>
 <li>Choose <strong>Five-second rehearsal</strong> (Alt+O), then
 <strong>Play last file</strong> (Alt+P), if you want to hear or see what
 will be recorded. <strong>Discard last rehearsal</strong> (Alt+L)
-removes it.</li>
+removes it. You keep one rehearsal at a time, so discard it before you
+rehearse again. A rehearsal cannot be paused.</li>
 <li>Choose <strong>Record</strong> (Alt+D). At the end, choose
 <strong>Stop and save</strong> (Alt+T). Wait for the saved-file message,
 then use <strong>Play last file</strong>. To check the file without
@@ -330,7 +331,8 @@ hide is worth a look.</li>
 <li><strong>Answer</strong> (Alt+N), read-only. The AI’s answer, where
 focus moves when it arrives.</li>
 <li><strong>Copy Report</strong> (Alt+C) copies the whole Result to the
-clipboard, for a bug report or your own notes.</li>
+clipboard, for a bug report or your own notes. If there is an AI answer,
+it is added after the Result and marked as coming from AI.</li>
 <li><strong>Close</strong>, or Escape.</li>
 </ul>
 <p>Capture reads the words with Windows’ own text recognition, the same
@@ -349,13 +351,13 @@ Moment</strong>. <strong>Ctrl+F5</strong> (or <strong>AI &gt; Ask About
 a Moment</strong>) opens the same window with focus already in
 <strong>Question</strong>, so you can type straight away.</p>
 <p>Before anything is sent, Capture shows you exactly what will go: the
-company, the model, the picture’s fingerprint and your question. Nothing
-is sent unless you choose Yes, and only that one moment goes, as a new
-picture with no hidden details. The picture holds whatever was on your
-screen at that moment, so ask only about a moment you are happy to
-share. The answer appears in <strong>Answer</strong> and focus moves
-there. If you close the window before it arrives, the answer is
-discarded.</p>
+company, the model, the address it is sent to, the picture’s fingerprint
+and your question. Nothing is sent unless you choose Yes, and only that
+one moment goes, as a new picture with no hidden details. The picture
+holds whatever was on your screen at that moment, so ask only about a
+moment you are happy to share. The answer appears in
+<strong>Answer</strong> and focus moves there. If you close the window
+before it arrives, the answer is discarded.</p>
 <p>This needs an AI that can see pictures, which means your own AI key:
 use <strong>AI &gt; Use My Own AI Key</strong> (Alt+F2) to add one, then
 <strong>AI &gt; Choose Your AI</strong> (Ctrl+4) to choose it.
@@ -376,11 +378,14 @@ demo</h2>
 only)</strong>, then choose your camera. For a demo with a presenter
 inset, keep the screen source selected and also choose a camera. The
 camera is off until you opt in. Sound is selected separately.</p>
-<p>Use <strong>Check Camera Framing</strong> before the take. The local
-Face in View check can help you center yourself without relying on the
-picture. If framing guidance is unavailable, you can still use the
-camera. Rehearse if you want to check the saved picture and sound
-together.</p>
+<p>Use <strong>Check Camera Framing</strong> (Alt+A) before the take.
+The local Face in View check can help you center yourself without
+relying on the picture. If your camera flips the picture, check
+<strong>The camera gives a mirror image</strong> (Alt+M) in that window
+so left and right directions come out right; changing it means you run
+<strong>Check</strong> again. If framing guidance is unavailable, you
+can still use the camera. Rehearse if you want to check the saved
+picture and sound together.</p>
 <h2 id="keep-a-moment-private">Keep a moment private</h2>
 <p>Use <strong>Hide screen</strong> and wait for confirmation before
 showing something private. Hide replaces the picture with black. It does
@@ -425,18 +430,43 @@ system tray</h2>
 <p>Press <strong>F6</strong> or <strong>Shift+F6</strong> to enter the
 status bar. Use Left and Right to move among <strong>Recording</strong>,
 <strong>Sources</strong>, <strong>Privacy</strong>, and
-<strong>Saved</strong>. Open a field’s context menu with
-<strong>Shift+F10</strong> or the Menu key. The menu offers actions for
-that field, such as reviewing sources or finding the last recording.
-Press <strong>Escape</strong> to return to your previous control.</p>
+<strong>Saved</strong>. Press <strong>Enter</strong> on a field for its
+main action: <strong>Recording</strong> moves to the Record or Stop and
+save button, <strong>Sources</strong> moves to your source choices,
+<strong>Privacy</strong> lists its actions, and <strong>Saved</strong>
+opens the save folder.</p>
+<p>Open a field’s context menu with <strong>Shift+F10</strong> or the
+Menu key. It lists only the actions available now:</p>
+<ul>
+<li><strong>Recording:</strong> Record, Pause or Resume, Stop and save,
+Check sources.</li>
+<li><strong>Sources:</strong> Refresh capture sources, Check camera
+framing.</li>
+<li><strong>Privacy:</strong> Hide or Show screen, Mute or Unmute
+microphone.</li>
+<li><strong>Saved:</strong> Open the folder, and Play last file once
+there is one.</li>
+</ul>
+<p>Every menu ends with <strong>Copy</strong>, which copies what the
+field says, and <strong>Help for This Cell</strong>. Press
+<strong>Escape</strong> to return to your previous control.</p>
 <p>Use <strong>View &gt; Minimize to system tray</strong> if you need
 Capture out of the way. In <strong>System tray preferences</strong>, you
 can also choose whether ordinary Minimize goes to the tray. Minimizing
-does not stop recording. The tray menu can bring Capture back, report
-status, or <strong>Stop and save</strong> an active recording. Never
-close Capture to discard a take by accident.</p>
+does not stop recording. The tray menu holds <strong>Open QUILL
+Capture</strong>, <strong>Recording status</strong>, <strong>Check
+sources</strong>, <strong>Record checked setup</strong>,
+<strong>Pause</strong> or <strong>Resume</strong>, <strong>Hide
+screen</strong> or <strong>Show screen</strong>, <strong>Mute
+microphone</strong> or <strong>Unmute microphone</strong>, <strong>Stop
+and save</strong>, <strong>Play last file</strong>, <strong>Tray
+preferences</strong> and <strong>Exit QUILL Capture</strong>. Commands
+that do not apply right now are unavailable. Exit is refused while you
+are recording or saving.</p>
 <h2 id="stop-a-recording-without-returning-to-capture">Stop a recording
 without returning to Capture</h2>
+<p>You can control a take while another app is in front: with global
+shortcuts, or from the tray menu.</p>
 <h3 id="record-with-another-app-in-front">Record with another app in
 front</h3>
 <p>Open <strong>Recording &gt; Global Recording Shortcuts</strong>.
@@ -527,6 +557,8 @@ through menus. <strong>Help &gt; Repeat last announcement</strong> says
 Capture’s last message again. The <a
 href="keyboard-reference.html">keyboard reference</a> lists every
 key.</p>
+<p>In Safe Mode (<code>--safe-mode</code>), global shortcuts, recording
+sounds and AI are off. Recording, checking and the menus still work.</p>
 <h2 id="report-a-problem">Report a problem</h2>
 <p>When something does not work, tell us:</p>
 <ol type="1">
@@ -554,6 +586,12 @@ app is playing audio.</li>
 <li><strong>Switching the picture failed:</strong> stop and save what
 you have. Do not assume your screen is hidden or that the microphone
 stopped.</li>
+<li><strong>Capture will not close:</strong> it stays open while it is
+recording or saving, so a take is never lost by accident. Choose
+<strong>Stop and save</strong>, wait for the saved-file message, then
+close.</li>
+<li><strong>A second rehearsal will not start:</strong> choose
+<strong>Discard last rehearsal</strong> (Alt+L) first.</li>
 <li><strong>Your save needs attention:</strong> read the status and keep
 any recovery file named there. Select a folder you can write to before
 trying again.</li>
@@ -607,10 +645,11 @@ and Down, then Tab into the selected page. F1 explains the focused
 control. Save applies the changed recording sounds and tray setting;
 Cancel leaves unsaved changes alone.</p>
 <p>The <strong>Global shortcuts</strong> and <strong>Devices</strong>
-categories open their own focused tools when available. The Open action
-saves any pending changes in Preferences before leaving this window. The
-new tool has its own Save or Cancel. If you are recording, Stop and Save
-before changing shortcuts or device visibility.</p>
+categories each have one button, <strong>Configure global recording
+shortcuts</strong> and <strong>Manage hidden devices</strong>. Each
+saves any pending changes in Preferences, closes Preferences, and opens
+its own window with its own Save or Cancel. If you are recording, Stop
+and Save before changing shortcuts or device visibility.</p>
 <h2 id="show-only-the-devices-you-use">Show only the devices you
 use</h2>
 <p>Newly discovered cameras and microphones with a verifiable Windows
@@ -618,13 +657,15 @@ identity appear in Capture’s source choices. Include Microphone now also
 needs a named microphone. A new or returning device does not
 automatically replace the one you chose. If a selected device is
 unavailable, choose another one and check the setup before starting.</p>
-<p>From Preferences, choose Devices and then Manage device visibility.
-You can also open that command from the Camera or Microphone device
-context menu. In the list, arrow to a device. Press Space, use the
-visible Hide in Capture or Show in Capture button, or open its context
-menu with Shift+F10. Choose OK to keep your changes; Cancel leaves them
-untouched. You can show an ignored device even while it is
-disconnected.</p>
+<p>From Preferences, choose <strong>Devices</strong> and then
+<strong>Manage hidden devices</strong>. You can also choose
+<strong>Manage device visibility</strong> from the context menu of
+<strong>Camera</strong> or <strong>Microphone device</strong>. Either
+way, the <strong>Capture Device Visibility</strong> window opens. In the
+list, arrow to a device. Press Space, use the visible Hide in Capture or
+Show in Capture button, or open its context menu with Shift+F10. Choose
+OK to keep your changes; Cancel leaves them untouched. You can show an
+ignored device even while it is disconnected.</p>
 <p>These choices apply only to Capture. They do not disable anything in
 Windows or another QUILL app. A hidden device stays hidden when Windows
 presents it with the same identity. Capture refreshes its list while

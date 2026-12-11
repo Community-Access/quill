@@ -9,6 +9,9 @@
 - Added a standalone source launcher backed by Studio's shared recording engine.
 - Added audio, video and combined capture, source checks, a five-second rehearsal with local playback and discard, and a reusable local preset.
 - Added a separate Hide screen action and microphone control, plus command palette and contextual help.
+- Added named application audio and screen-reader audio choices. Include microphone needs a named microphone and never falls back to the Windows default.
+- Added Announce recording status, Focus capture sources, Open save folder, Repeat last announcement, and Copy Report in Check last recording.
+- Added the camera mirror-image setting to Check Camera Framing.
 - Added full-frame camera recording, optional presenter inset, and local spoken camera framing.
 - Added developer-only isolated window experiments, including two explicitly chosen windows side by side. No desktop fallback is used for these choices.
 - Added opt-in system tray controls, interactive F6 status fields and context menus, and a Capture-only signed update check. The source preview does not offer installation.

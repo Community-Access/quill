@@ -251,18 +251,21 @@ proposal and acceptance contract, not a release claim.</p>
 recordings. Capture shares Studio’s recording engine, not its interface
 or installation. A BITS trainer can open Capture, record a two-minute
 tutorial, and find the saved file without learning a mixer. Studio still
-owns production, editing and broadcasting. If installed, Studio can open
-a completed file at the user’s request. No network access, account or
-upload for recording itself, and no AI unless the person asks for it in
-Check last recording (see below); no live screen sharing, AudioPub,
-effects rack or bundled Studio in the first release.</p>
+owns production, editing and broadcasting. Planned: if installed, Studio
+can open a completed file at the user’s request (not built in this
+preview; Studio opens a Capture file like any other file). No network
+access, account or upload for recording itself, and no AI unless the
+person asks for it in Check last recording (see below); no live screen
+sharing, AudioPub, effects rack or bundled Studio in the first
+release.</p>
 <h2 id="main-workflow">Main workflow</h2>
 <ol type="1">
 <li>Choose Audio only, Video only or Both. Only offer source controls
 relevant to the mode. Video can include a single window, one display or
 eligible windows of one app. Audio can include the selected mic and
 explicitly selected app audio. Whole-system sound is a separate, opt-in
-source, never an automatic fallback.</li>
+source, never an automatic fallback. (Whole-system sound is not built in
+this preview; see Audio Sources panel.)</li>
 <li>Choose sources in native, labeled controls. List windows using app
 and window titles, a stable accessible label and a count. Provide
 Refresh, keyboard selection, and an understandable empty state.</li>
@@ -281,8 +284,10 @@ cached private frames when toggling hide; drain queued frames and fail
 closed on source loss.</li>
 <li>Finalize and show the exact saved path and any failed or lost
 source. Offer Play, Open File Location, Record Again and Edit in Studio
-when available. Do not overwrite an existing file. Don’t delete an
-unfinished recording automatically after a recoverable error.</li>
+when available. (The preview offers Play last file and Open save folder;
+Record Again and Edit in Studio are not built.) Do not overwrite an
+existing file. Don’t delete an unfinished recording automatically after
+a recoverable error.</li>
 </ol>
 <h2 id="video-scope-and-group-behavior">Video scope and group
 behavior</h2>
@@ -294,12 +299,14 @@ VS Code recording. No silent fallback to display capture.</li>
 Multi-monitor capture is not assumed. Warn that anything visible on the
 selected display can appear.</li>
 <li>All windows from one app: choose an app and list exactly which
-windows qualify. Show count and include/exclude controls, and bind to
-verified process/app identity and window ownership (not title substring
-alone). Foreground eligible window is recorded; moving to another app
-shows a neutral slate until the user returns. Select initial windows
-before starting. “Include new windows from this app” is off by default.
-When on, admit only newly verified eligible windows and announce each
+windows qualify. Show count and include/exclude controls (the preview
+shows the count and lists the reviewed windows in Recording details;
+per-window include/exclude controls are not built), and bind to verified
+process/app identity and window ownership (not title substring alone).
+Foreground eligible window is recorded; moving to another app shows a
+neutral slate until the user returns. Select initial windows before
+starting. “Include new windows from this app” is off by default. When
+on, admit only newly verified eligible windows and announce each
 addition without stealing focus. Test secondary processes, modal dialogs
 and renamed/reused windows. Explicitly document excluded protected
 windows, shell/OS dialogs and anything that cannot be reliably
@@ -333,11 +340,13 @@ using a mouse, a global shortcut, or a tray icon. Optional global
 shortcuts are configurable; collisions and failures are explained.
 Contextual F1 has source-specific help. Persistent rich status bar
 reports source, elapsed time, recording/privacy state, and actionable
-errors. Routine elapsed time updates do not speak automatically.
-Announce recording started, recording stopped, source changes, picture
-hidden/restored and save failures once; equivalent text remains readable
-in braille. Restore focus to the source picker after cancel and to Play
-after successful save; errors focus the affected control or recovery
+errors (elapsed time is not built in this preview). Routine elapsed time
+updates do not speak automatically. Announce recording started,
+recording stopped, source changes, picture hidden/restored and save
+failures once; equivalent text remains readable in braille. Restore
+focus to the source picker after cancel and to Play after successful
+save (the preview moves focus to Recording details, which holds the
+saved-file result); errors focus the affected control or recovery
 action. Test high contrast, scaling, sound off and keyboard-only use.
 Independently verify JAWS, NVDA and Narrator: operating the app and
 selectively capturing/excluding speech are separate tests.</p>
@@ -385,9 +394,10 @@ capabilities are visibly unavailable.</li>
 and new window behavior. Test mixed display DPI, window occlusion,
 manual target swaps, process restart and duplicate titles.</li>
 <li>Complete rehearsal, hide/pause, presets, clean install and Studio
-handoff. No dependency on Studio to save or play a recording. Publish an
-accessible user guide and keyboard reference describing real behavior,
-errors and privacy limitations; no unsupported feature claims.</li>
+handoff (the handoff is not built in this preview). No dependency on
+Studio to save or play a recording. Publish an accessible user guide and
+keyboard reference describing real behavior, errors and privacy
+limitations; no unsupported feature claims.</li>
 <li>Automated tests: config and permission matrix, double start/stop, no
 overwrite, simulated unplug/disk-full, cancelled save, unrelated window
 rejection, source loss, and no implicit widening. Compare known-color
@@ -395,11 +405,12 @@ window against overlapping content and known audio markers against
 excluded mic/system/AT sources. Verify usable output and track sync
 through the real launch path.</li>
 <li>Manual tests on an installed Windows x64 build without Studio, then
-with Studio. Run JAWS, NVDA and Narrator separately with keyboard.
-Record speech, focus and status observations, sample outputs, device/OS
-build and results. Do not equate automated tests or UI inspection with a
-screen-reader pass. Keep app-window privacy and accessible
-stop/finalization as launch blockers.</li>
+with Studio (to confirm Capture is unaffected; there is no handoff to
+test in this preview). Run JAWS, NVDA and Narrator separately with
+keyboard. Record speech, focus and status observations, sample outputs,
+device/OS build and results. Do not equate automated tests or UI
+inspection with a screen-reader pass. Keep app-window privacy and
+accessible stop/finalization as launch blockers.</li>
 </ol>
 <h2 id="quill-family-release-integration">QUILL family release
 integration</h2>
@@ -448,25 +459,32 @@ recording. Use QUILL’s existing local framing detector and shared spoken
 guidance. Say whether a face is centered, stable, out of view, or cannot
 be determined; offer left/right or up/down instructions only when
 confidence and orientation warrant them. Make the result readable in the
-status area and repeatable on request. Checking framing does not start a
-recording, store a camera image, or send anything online. If framing
-support is unavailable, do not block ordinary camera use or pretend a
-face was detected. Verify with a person in front of a real camera,
-including changes in lighting and mirrored hardware, and test multiple
-faces only if the shared detector exposes that distinction.</p>
+status area and repeatable on request (in this preview the result is
+spoken and shown in the framing window, not in the status bar). Offer a
+mirror-image setting for cameras that flip left and right; changing it
+requires a fresh Check. Checking framing does not start a recording,
+store a camera image, or send anything online. If framing support is
+unavailable, do not block ordinary camera use or pretend a face was
+detected. Verify with a person in front of a real camera, including
+changes in lighting and mirrored hardware, and test multiple faces only
+if the shared detector exposes that distinction.</p>
 <h2 id="system-tray">System tray</h2>
 <p>Minimize to the Windows notification area only when the user turns it
 on. Minimize never starts, pauses, saves, or stops a take. Keep the tray
 status accurate: Ready, Recording, Picture hidden, Saving, or Error as
-applicable. Use the shared QUILL tray behavior and offer a native menu
-with Open, recording status, Check or Rehearse when idle, Hide/Show and
-microphone controls when applicable, and Stop and Save while recording.
-If the tray is unavailable, leave the regular window available. Open or
-activation restores the window and useful focus without controlling the
-recording. Exit must never discard an active take or interrupt
-finalization. Verify tray access with keyboard and JAWS, NVDA and
-Narrator, along with foreground restore, privacy announcements and
-fallback when the icon cannot be created.</p>
+applicable. (The preview’s tooltip says Ready, Busy, Recording or
+Paused; its Recording status command adds the screen and microphone
+state. Separate Saving and Error states are not built.) Use the shared
+QUILL tray behavior and offer a native menu with Open, recording status,
+Check or Rehearse when idle (the preview offers Check sources and Record
+checked setup; a tray Rehearse is not built), Play last file, Hide/Show
+and microphone controls when applicable, and Stop and Save while
+recording. If the tray is unavailable, leave the regular window
+available. Open or activation restores the window and useful focus
+without controlling the recording. Exit must never discard an active
+take or interrupt finalization. Verify tray access with keyboard and
+JAWS, NVDA and Narrator, along with foreground restore, privacy
+announcements and fallback when the icon cannot be created.</p>
 <h2 id="interactive-status">Interactive status</h2>
 <p>Reuse the family’s interactive native status bar. <strong>F6</strong>
 and <strong>Shift+F6</strong> enter it; Left and Right move across named
@@ -479,8 +497,12 @@ actionable with context appropriate options (for example, read/check
 sources, read privacy state or toggle a valid control, and open the last
 saved result when available). Destructive or capture-widening commands
 require the main workflow and its checks. Do not speak constantly while
-elapsed time updates. Test the native Windows status mirror with JAWS as
-well as the visual row and its keyboard focus.</p>
+elapsed time updates. Each field’s menu ends with Copy and Help for This
+Cell. Outside the bar, keep results within reach: File &gt; Open save
+folder, View &gt; Recording details, and Help &gt; Repeat last
+announcement, which says the last message again. Test the native Windows
+status mirror with JAWS as well as the visual row and its keyboard
+focus.</p>
 <h2 id="global-recording-shortcuts-and-recording-sounds">Global
 recording shortcuts and recording sounds</h2>
 <p>Provide configurable Windows-wide shortcuts for <strong>Start checked
@@ -510,6 +532,22 @@ digital cues in a selected app audio feed. Warn that speakers can be
 picked up by a microphone; test actual recordings with headphones and on
 the expected device. Document any capture limitations rather than
 claiming all sounds are guaranteed absent.</p>
+<h2 id="preferences-and-device-visibility">Preferences and device
+visibility</h2>
+<p>Provide native, searchable Preferences (File &gt; Preferences,
+Ctrl+,) with four categories: Recording sounds, System tray, Global
+shortcuts and Devices. Focus starts in the search field; Save applies
+changes and Cancel leaves them alone. A category that opens its own tool
+saves pending changes first.</p>
+<p>Let the person hide a camera or microphone in Capture only, from
+Preferences &gt; Devices or the Camera and Microphone device context
+menus, without changing Windows or another QUILL app. A hidden device
+stays hidden while Windows reports the same identity, and can be shown
+again while disconnected. Capture refreshes devices while idle, labels
+identical names distinctly, and never replaces a chosen device with a
+new or returning one, nor switches sources during a take. Include
+microphone requires a named device; never fall back to the Windows
+default.</p>
 <h2 id="audio-sources-panel-proposed">Audio Sources panel
 (proposed)</h2>
 <p>Design proposal, merged here from its own design note on 2026-12-10.
