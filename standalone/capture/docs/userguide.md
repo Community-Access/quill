@@ -186,7 +186,7 @@ The names of these options change from version to version; the meeting program's
 
 For a camera-only video, select **No screen (audio or camera only)**, then choose your camera. For a demo with a presenter inset, keep the screen source selected and also choose a camera. The camera is off until you opt in. Sound is selected separately.
 
-Use **Check Camera Framing** (Alt+A) before the take. The local Face in View check can help you center yourself without relying on the picture. If your camera flips the picture, check **The camera gives a mirror image** (Alt+M) in that window so left and right directions come out right; changing it means you run **Check** again. If framing guidance is unavailable, you can still use the camera. Rehearse if you want to check the saved picture and sound together.
+Use **Check Camera Framing** (Alt+A) before the take. The local Face in View check can help you center yourself without relying on the picture. If your camera flips the picture, check **The camera gives a mirror image** (Alt+M) in that window so left and right directions come out right; changing it means you run **Check** again. When you close that window, its last result stays in the status bar's **Sources** cell, for example "framing: Your face is centred", for as long as that camera is chosen; **Say the framing result again** in the Sources cell's menu repeats it. If framing guidance is unavailable, you can still use the camera. Rehearse if you want to check the saved picture and sound together.
 
 ## Keep a moment private
 
@@ -230,7 +230,7 @@ Press **F6** or **Shift+F6** to enter the status bar. Use Left and Right to move
 Open a field's context menu with **Shift+F10** or the Menu key. It lists only the actions available now:
 
 - **Recording:** Record, Pause or Resume, Stop and save, Check sources.
-- **Sources:** Refresh capture sources, Check camera framing.
+- **Sources:** Refresh capture sources, Check camera framing, and Say the framing result again once you have checked.
 - **Privacy:** Hide or Show screen, Mute or Unmute microphone.
 - **Saved:** Open the folder, and Play last file once there is one.
 

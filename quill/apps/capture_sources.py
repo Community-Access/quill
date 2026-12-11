@@ -365,6 +365,9 @@ class CaptureSources:
         )
         try:
             self._show_modal_dialog(dialog, "Check camera framing")
+            # Kept for the status bar's Sources cell, for this camera only (PRD).
+            result = dialog.advice.GetValue().strip()
+            self._framing_result = (camera, result) if result else None
             if self._camera_mirrored != dialog.mirrored:
                 self._checked_request = None
                 self._camera_mirrored = dialog.mirrored

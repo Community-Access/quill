@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The last camera framing result stays in the status bar's Sources cell while that camera is chosen, and the cell's menu can say it again.
 - After a recording is saved, focus moves to **Play last file**; when nothing could be saved, to Recording details, which says why.
 - Added a **Time** cell to the status bar while recording: elapsed time, pauses left out, never announced, and held still while it has focus so the screen reader is not interrupted each second.
 - Added **Windows default microphone** as a choice in Microphone device, naming the device it stands for now; Check resolves it and the take keeps that device even if Windows changes its default. A microphone chosen by name is still never replaced by the default.

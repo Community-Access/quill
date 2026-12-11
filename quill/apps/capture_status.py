@@ -53,13 +53,24 @@ class CaptureStatus:
                     "The selected screen and camera. Enter goes to your source "
                     "choices or their read-only details.",
                     self._focus_sources,
-                    lambda: tuple(
-                        (label, action)
-                        for control, label, action in (
-                            (self.refresh_btn, "Refresh capture sources", self._refresh_sources),
-                            (self.camera_btn, "Check camera framing", self._camera_check),
+                    lambda: (
+                        tuple(
+                            (label, action)
+                            for control, label, action in (
+                                (
+                                    self.refresh_btn,
+                                    "Refresh capture sources",
+                                    self._refresh_sources,
+                                ),
+                                (self.camera_btn, "Check camera framing", self._camera_check),
+                            )
+                            if control.IsEnabled()
                         )
-                        if control.IsEnabled()
+                        + (
+                            (("Say the framing result again", self._say_framing),)
+                            if self._framing_text()
+                            else ()
+                        )
                     ),
                 ),
                 StatusCell(
@@ -146,7 +157,23 @@ class CaptureStatus:
             screen = f"App group, {len(request.group.windows)} reviewed windows"
         if request.pair_requested:
             screen = "Two windows selected" if request.pair else "Two windows; selection incomplete"
-        return f"{screen}; camera {request.camera_device}" if request.camera_device else screen
+        if not request.camera_device:
+            return screen
+        framing = self._framing_text()
+        camera = f"{screen}; camera {request.camera_device}"
+        return f"{camera}; framing: {framing}" if framing else camera
+
+    def _framing_text(self):
+        """The last framing result, while the same camera is chosen."""
+        kept = getattr(self, "_framing_result", None)
+        if not kept or kept[0] != self._request().camera_device:
+            return ""
+        return kept[1].rstrip(".")
+
+    def _say_framing(self):
+        text = self._framing_text()
+        if text:
+            self._announce(f"Last framing check: {text}.")
 
     def _privacy_status(self):
         if self._session is not None and self._session.paused:
