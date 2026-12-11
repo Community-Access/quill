@@ -32,5 +32,6 @@ What stands in for a hands-on pass:
 - GATE-14 (access keys), the Weather F1 help audit, the dialog inventory and
   the accessible-name inventory pass.
 
-Still owed: one pass with JAWS, NVDA and Narrator through Suggest My Location
-(question, result, add) on the signed build.
+Hands-on check, 2026-12-10: the owner ran Suggest My Location on the signed
+3.0.3 portable build (the question, the suggestion and adding it) and
+reported that it worked. Which screen readers were used was not recorded.
