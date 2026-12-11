@@ -12,6 +12,7 @@ from wx.lib.scrolledpanel import ScrolledPanel
 from quill.apps.capture_accessibility import CaptureAccessibility, CaptureSettledSpeech
 from quill.apps.capture_ai import CaptureAiMixin
 from quill.apps.capture_broadcast import CaptureBroadcastMixin
+from quill.apps.capture_group_windows import CaptureGroupWindows
 from quill.apps.capture_sources import CaptureSources
 from quill.apps.capture_status import CaptureStatus
 from quill.apps.capture_transport import CaptureTransport
@@ -37,6 +38,7 @@ class CaptureFrame(
     AppShellFrame,
     CaptureAccessibility,
     CaptureSources,
+    CaptureGroupWindows,
     CaptureStatus,
     CaptureTransport,
     CaptureAiMixin,
@@ -137,6 +139,9 @@ class CaptureFrame(
             "A new process must be reviewed separately."
         )
         self.new_windows.Bind(wx.EVT_CHECKBOX, lambda _evt: self._show_selection())
+        self.group_btn = button(
+            "Choose &windows…", self._choose_group_windows, "Leave out some of this app's windows."
+        )
         self.mic = place(wx.CheckBox(panel, label="Include microphone"))
         self.mic.SetHelpText(
             "Off by default. Select to include sound picked up by your microphone."
@@ -468,7 +473,7 @@ class CaptureFrame(
         return self._pair_index is not None and self.target.GetSelection() == self._pair_index
 
     def _choose_target(self, _event=None):
-        self.new_windows.SetValue(False)
+        self._reset_group()
         if not self._pair_mode():
             for _caption, choice in self.pair_fields:
                 choice.SetSelection(0)
@@ -505,9 +510,7 @@ class CaptureFrame(
             self._source_panel.FitInside()
         for _caption, choice in self.pair_fields:
             choice.Enable(idle and show_pair)
-        self.new_windows.Enable(
-            idle and mode != "audio" and self.target.GetSelection() - 1 in self._window_groups
-        )
+        self._enable_group(idle and mode != "audio")
         self.camera.Enable(idle and mode != "audio")
         self.camera_btn.Enable(idle and mode != "audio" and self.camera.GetSelection() > 0)
         self.mic.Enable(idle and mode != "video")

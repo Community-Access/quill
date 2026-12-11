@@ -300,17 +300,18 @@ VS Code recording. No silent fallback to display capture.</li>
 Multi-monitor capture is not assumed. Warn that anything visible on the
 selected display can appear.</li>
 <li>All windows from one app: choose an app and list exactly which
-windows qualify. Show count and include/exclude controls (the preview
-shows the count and lists the reviewed windows in Recording details;
-per-window include/exclude controls are not built), and bind to verified
-process/app identity and window ownership (not title substring alone).
-Foreground eligible window is recorded; moving to another app shows a
-neutral slate until the user returns. Select initial windows before
-starting. “Include new windows from this app” is off by default. When
-on, admit only newly verified eligible windows and announce each
-addition without stealing focus. Test secondary processes, modal dialogs
-and renamed/reused windows. Explicitly document excluded protected
-windows, shell/OS dialogs and anything that cannot be reliably
+windows qualify. Show count and include/exclude controls (built
+2026-12-11: Recording details lists the recorded windows and how many
+are left out; <strong>Choose windows…</strong> moves each window between
+Recorded windows and Left out, and at least one stays recorded), and
+bind to verified process/app identity and window ownership (not title
+substring alone). Foreground eligible window is recorded; moving to
+another app shows a neutral slate until the user returns. Select initial
+windows before starting. “Include new windows from this app” is off by
+default. When on, admit only newly verified eligible windows and
+announce each addition without stealing focus. Test secondary processes,
+modal dialogs and renamed/reused windows. Explicitly document excluded
+protected windows, shell/OS dialogs and anything that cannot be reliably
 attributed.</li>
 <li>Two windows side by side: select exact, different windows from the
 same or different apps. Provide clearly named Left window and Right

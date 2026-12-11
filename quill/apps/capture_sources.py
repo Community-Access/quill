@@ -191,7 +191,7 @@ class CaptureSources:
             choice.SetSelection(0)
         self.target.Set(target_labels)
         self.target.SetSelection(0)
-        self.new_windows.SetValue(False)
+        self._reset_group()
         self._enable_controls()
         self.app_audio.Set(["No app audio", *(source.label for source in self._apps)])
         self.app_audio.SetSelection(0)
@@ -390,6 +390,8 @@ class CaptureSources:
                 right_target, right_identity = self._pair_options[right]
                 pair = WindowPair(left_identity, right_identity, target.label, right_target.label)
         group_spec = self._window_groups.get(index)
+        if group_spec:
+            group_spec = self._kept_group(group_spec)  # Choose windows… may leave some out
         group = WindowGroup(group_spec[0], self.new_windows.GetValue()) if group_spec else None
         if group_spec and target:
             target = replace(target, label=group_spec[1][0])
@@ -448,9 +450,12 @@ class CaptureSources:
         )
         group_spec = self._window_groups.get(self.target.GetSelection() - 1)
         if request.mode != "audio" and group_spec:
+            kept = self._kept_group(group_spec)[1]
+            left = len(group_spec[1]) - len(kept)
             video += (
                 ". Reviewed windows: "
-                + ", ".join(group_spec[1])
+                + ", ".join(kept)
+                + (f" ({left} left out)" if left else "")
                 + ". Outside the selected app, the video is black"
             )
         microphone = (

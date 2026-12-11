@@ -288,6 +288,7 @@
   "quill/ui/cancel_prompts.py::ask_yes_no_cancel::wx.MessageDialog": "native",
   "quill/ui/cancellable_progress.py::run_cancellable::wx.ProgressDialog": "native",
   "quill/ui/capture_devices_dialog.py::CaptureDevicesDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/capture_group_windows_dialog.py::GroupWindowsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/capture_preferences_dialog.py::CapturePreferencesDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/clip_library_dialog.py::ClipLibraryDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/clip_library_dialog.py::ClipLibraryDialog._on_combine::wx.SingleChoiceDialog": "native",
