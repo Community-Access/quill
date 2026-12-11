@@ -39,6 +39,10 @@ class StatusCell:
     help: str
     activate: Callable[[], None] | None = None
     menu: Callable[[], Sequence[tuple[str, Callable[[], None]]]] = field(default=lambda: ())
+    #: A value that changes by itself (a clock): while its cell has focus the
+    #: label is left alone, or the reader would say every tick. Arriving on it
+    #: reads the current value.
+    ticking: bool = False
 
     def spoken(self) -> str:
         value = self.text()
@@ -109,6 +113,7 @@ class WorkbenchStatusBar:
         """Repaint every cell from live state. Never announced (GATE-13)."""
         spoken: list[str] = []
         before = [cell.key for cell in self.visible_cells()]
+        focused = self._wx.Window.FindFocus()
         for cell in self._cells:
             button = self._buttons[cell.key]
             try:
@@ -117,6 +122,9 @@ class WorkbenchStatusBar:
                 value = ""
             show = bool(value)
             button.Show(show)
+            if show and cell.ticking and button is focused:
+                spoken.append(f"{cell.name}, {value}")
+                continue
             if show:
                 words = f"{cell.name}, {value}"
                 label = f"{cell.name}: {value}"

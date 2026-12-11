@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a **Time** cell to the status bar while recording: elapsed time, pauses left out, never announced, and held still while it has focus so the screen reader is not interrupted each second.
 - Added **Windows default microphone** as a choice in Microphone device, naming the device it stands for now; Check resolves it and the take keeps that device even if Windows changes its default. A microphone chosen by name is still never replaced by the default.
 - Application audio lists programs by their own names ("Visual Studio Code", "Microsoft Teams (web content)") rather than "Code.exe (process 57824)"; process numbers appear only for two copies of one program. Fixed: JAWS's speech process (fsSynth32.exe) was offered as an ordinary program, which would record JAWS's speech without the screen-reader warning; and another running Capture was offered.
 - Fixed: the arrow keys in the interactive status bar (F6) now stay in the bar: Right on the last cell, or Left on the first, used to move focus out of the bar into the window. The numeric keypad's arrows, Home and End work there too.

@@ -187,6 +187,10 @@ class QuickCaptureSession:
     def audio_status(self) -> str:
         return self._recorder.sound_line() if self._recorder is not None else ""
 
+    def elapsed(self) -> float:
+        """Seconds recorded so far, pauses left out."""
+        return self._recorder.elapsed() if self._recorder is not None else 0.0
+
     def pause(self) -> None:
         if self._recorder is None:
             raise DemoRecordingError("No recording has started.")

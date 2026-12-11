@@ -156,6 +156,7 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
         self._stream_shutdown()
         self._unregister_global_hotkeys()
         self._devices_closed = True
-        if getattr(self, "_devices_timer", None):
-            self._devices_timer.Stop()
+        for timer in ("_devices_timer", "_clock"):
+            if getattr(self, timer, None):
+                getattr(self, timer).Stop()
         self._capture_tray.dispose()

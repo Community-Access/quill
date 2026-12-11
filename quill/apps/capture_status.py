@@ -39,6 +39,14 @@ class CaptureStatus:
                     ),
                 ),
                 StatusCell(
+                    "time",
+                    "Time",
+                    self._elapsed_status,
+                    "How long the recording has run, pauses left out. It is shown, "
+                    "never spoken by itself; come here to hear it.",
+                    ticking=True,
+                ),
+                StatusCell(
                     "source",
                     "Sources",
                     self._source_status,
@@ -92,6 +100,23 @@ class CaptureStatus:
         )
         layout.Add(self._capture_status.panel, 0, wx.EXPAND | wx.ALL, 5)
         self.frame.Bind(wx.EVT_CHAR_HOOK, self._status_key)
+        # The clock: once a second, only while a take runs (never announced).
+        self._clock = wx.Timer(self.frame)
+        self.frame.Bind(wx.EVT_TIMER, self._tick, self._clock)
+        self._clock.Start(1000)
+
+    def _tick(self, _event=None):
+        if self._session is not None:
+            self._capture_status.refresh()
+
+    def _elapsed_status(self):
+        session = self._session
+        if session is None or not hasattr(session, "elapsed"):
+            return ""
+        seconds = int(session.elapsed())
+        hours, rest = divmod(seconds, 3600)
+        minutes, seconds = divmod(rest, 60)
+        return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes}:{seconds:02d}"
 
     def _focus_status_bar(self):
         if self._capture_status.has_focus():

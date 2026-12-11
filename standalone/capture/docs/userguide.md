@@ -225,7 +225,7 @@ Both windows stay in their own slot even when a different program has focus. Whe
 
 ## Use the status bar and system tray
 
-Press **F6** or **Shift+F6** to enter the status bar. Use Left and Right to move among **Recording**, **Sources**, **Privacy**, and **Saved**. Press **Enter** on a field for its main action: **Recording** moves to the Record or Stop and save button, **Sources** moves to your source choices, **Privacy** lists its actions, and **Saved** opens the save folder.
+Press **F6** or **Shift+F6** to enter the status bar. Use Left and Right to move among **Recording**, **Time**, **Sources**, **Privacy**, and **Saved**. **Time** is there only while you record: how long the recording has run, pauses left out, such as "3:12". It is never read out by itself; move to it when you want to know. While you are on it, it does not change under you, so your screen reader is not interrupted every second; move off and back for the current time. Press **Enter** on a field for its main action: **Recording** moves to the Record or Stop and save button, **Sources** moves to your source choices, **Privacy** lists its actions, and **Saved** opens the save folder.
 
 Open a field's context menu with **Shift+F10** or the Menu key. It lists only the actions available now:
 

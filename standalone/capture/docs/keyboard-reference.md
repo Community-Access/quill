@@ -7,7 +7,7 @@ This is a development preview. Use the menu or command palette to discover any a
 - **Tab and Shift+Tab:** move between controls. Use the arrow keys to change a selected mode or source when its choice control has focus.
 - **Enter or Space:** activate the focused button, as appropriate for the control.
 - **Alt:** enter the menu bar. Use arrows to move among visible menus.
-- **F6 or Shift+F6:** enter the status bar. Left and Right move between Recording, Sources, Privacy and Saved. **Enter** runs the field’s default action; **Shift+F10** or the **Menu** key opens its actions. **Escape** returns to the previous control. Each field's menu ends with **Copy** and **Help for This Cell**.
+- **F6 or Shift+F6:** enter the status bar. Left and Right move between Recording, Time (while recording), Sources, Privacy and Saved. **Enter** runs the field’s default action; **Shift+F10** or the **Menu** key opens its actions. **Escape** returns to the previous control. Each field's menu ends with **Copy** and **Help for This Cell**.
 - **F1:** read contextual help for the focused control.
 - **Ctrl+F1:** open the user guide.
 - **Ctrl+Shift+P:** open the command palette.
