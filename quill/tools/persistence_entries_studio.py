@@ -38,7 +38,9 @@ STUDIO_ENTRIES: dict[str, str] = {
     # password, which is in Windows Credential Manager): real config with no
     # version stamp yet.
     "apps/studio_demo.py::record_demonstration": "needs-versioning",
-    "apps/studio_streaming.py::_start_stream": "needs-versioning",
+    # Broadcast live's show settings (studio-streams.json and, since 2026-12-10,
+    # Capture's capture-streams.json): one shared writer for both apps.
+    "ui/broadcast_live.py::_start_stream": "needs-versioning",
     # Studio's own Choose Your AI choice and picture consent (codex.md Phase 3):
     # names and ids only, never a key or a token; no version stamp yet.
     "core/audio_studio/ai_settings.py::save_ai_settings": "needs-versioning",
