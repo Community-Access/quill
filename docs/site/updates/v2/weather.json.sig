@@ -1,3 +1,3 @@
 untrusted comment: quillville release feed signature
 key id: quill-feed-2026
-sig: YVLNtMdhfmlqCS32BlKT4sruCANy+NoD9A2rUh0yHb9WdNpnfoxprXw9/TOMyvndWyC+wrBLP5Cs+hSZml1VBg==
+sig: jBxBmXAPeQISOR+jtl3y8cDegJf4TNPprMXUgMChOEC7UFYd8GYO6SVN7RiIrlIFQ3yLiR1wlRzCD/73LrGTAg==
