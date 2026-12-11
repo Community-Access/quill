@@ -1103,8 +1103,11 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+Shift+E | Broadcast stop | `capture.broadcast_stop` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
+| Ctrl+Alt+Shift+G | Broadcast | `capture.broadcast` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Ctrl+Alt+Shift+Z | Broadcast mute | `capture.broadcast_mute` |
 | Ctrl+F5 | Ask about a moment | `capture.ask_about_a_moment` |
 | Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
 

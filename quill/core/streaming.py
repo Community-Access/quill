@@ -75,6 +75,39 @@ class StreamSource:
     is_screen_reader: bool = False
 
 
+#: Opus encodes only at these rates; anything else is sent at 48 kHz (a 44.1 kHz
+#: Opus stream fails with "no packets", found against the test server 2026-12-10).
+OPUS_RATES = (8000, 12000, 16000, 24000, 48000)
+#: A destination's sound: "same" follows the main server; otherwise a preset key.
+SAME_QUALITY = "same"
+
+
+@dataclass(frozen=True)
+class StreamDestination:
+    """One more server the same show goes to, at the same time (Capture 0.2, Studio).
+
+    The show's name, description, genre, website and public listing are the
+    show's, so they are shared; the server, its login and (optionally) its
+    sound are this destination's own. Its password lives in Credential
+    Manager under its own :func:`credential_name`, never here.
+    """
+
+    label: str = ""
+    on: bool = True
+    kind: ServerKind = "icecast"
+    host: str = ""
+    port: int = 8000
+    mount: str = "/live"
+    stream_id: int = 1
+    user: str = "source"
+    secure: bool = False
+    quality: str = SAME_QUALITY
+    format: StreamFormat = "mp3"
+    bitrate: int = 128
+    channels: int = 2
+    sample_rate: int = 44100
+
+
 @dataclass(frozen=True)
 class StreamSettings:
     name: str = "My show"
@@ -98,17 +131,32 @@ class StreamSettings:
     loudness: str = "off"
     archive: bool = False
     archive_folder: str = ""
-    archive_format: Literal["same", "flac", "wav"] = "same"
+    archive_format: Literal["same", "flac", "wav", "mp3"] = "same"
     reconnect_tries: int = 10
     sources: tuple[StreamSource, ...] = field(default_factory=tuple)
+    #: The main server's name when there is more than one, as in "Main server".
+    label: str = ""
+    #: More servers the same show goes to at once (streaming_targets.targets).
+    destinations: tuple[StreamDestination, ...] = field(default_factory=tuple)
+    #: Start a new saved-copy file every this many minutes; 0 keeps one file.
+    archive_split_minutes: int = 0
+    #: A text file whose first line is the now-playing title, sent when it changes.
+    title_file: str = ""
+    #: Keep a list of every title sent, with its time in the show, beside the copy.
+    title_log: bool = True
 
     @property
     def effective(self) -> StreamSettings:
-        """Settings with a non-custom preset applied."""
-        if self.quality == "custom" or self.quality not in QUALITY_PRESETS:
-            return self
-        _label, fmt, rate, channels, sample_rate = QUALITY_PRESETS[self.quality]
-        return replace(self, format=fmt, bitrate=rate, channels=channels, sample_rate=sample_rate)
+        """Settings with a non-custom preset applied, and Opus at a rate it takes."""
+        chosen = self
+        if self.quality != "custom" and self.quality in QUALITY_PRESETS:
+            _label, fmt, rate, channels, sample_rate = QUALITY_PRESETS[self.quality]
+            chosen = replace(
+                self, format=fmt, bitrate=rate, channels=channels, sample_rate=sample_rate
+            )
+        if chosen.format == "opus" and chosen.sample_rate not in OPUS_RATES:
+            chosen = replace(chosen, sample_rate=48000)
+        return chosen
 
     def enabled(self) -> tuple[StreamSource, ...]:
         return tuple(source for source in self.sources if source.on)
@@ -358,6 +406,13 @@ def settings_from_dict(data: dict[str, Any]) -> StreamSettings:
     known["sources"] = tuple(
         StreamSource(**{k: v for k, v in row.items() if k in StreamSource.__annotations__})
         for row in data.get("sources", [])
+        if isinstance(row, dict)
+    )
+    known["destinations"] = tuple(
+        StreamDestination(**{
+            k: v for k, v in row.items() if k in StreamDestination.__annotations__
+        })
+        for row in data.get("destinations", [])
         if isinstance(row, dict)
     )
     return StreamSettings(**known)

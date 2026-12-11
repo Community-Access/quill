@@ -578,6 +578,44 @@ attaching/removing unrelated devices does not interrupt the take or
 broaden the sources. Review device loss with JAWS, NVDA and
 Narrator.</li>
 </ol>
+<h2 id="broadcast-live">Broadcast live</h2>
+<p>Use a test server you control (an Icecast server with two mounts, and
+a SHOUTcast v1 server if you can) and synthetic sound.</p>
+<ol type="1">
+<li>With only the keyboard, open <strong>Broadcast &gt; Go live</strong>
+(Ctrl+Alt+Shift+G). Tab through the window top to bottom; every control
+has a name, F1 help, and no access key is used twice. Escape closes
+without going live.</li>
+<li>In <strong>Other servers</strong>, press Insert, fill in a second
+mount with a name said aloud, and choose Add. The row reads its name,
+where, state and quality. Space turns it off and on; Enter edits; Delete
+removes. Give it Speech quality.</li>
+<li>Press <strong>Check</strong> with no microphone in the stream: a
+Stop is said and focus moves to Check result. Put the microphone in,
+check again; make two rows the same mount and confirm the Stop names
+both.</li>
+<li><strong>Test the connection</strong>: each server is named with its
+own result, and a wrong password names the server it belongs to.</li>
+<li>Turn on the saved copy as FLAC, a new file every 15 minutes, the
+title list, and a now-playing file. Go live. Confirm “On air” is said
+per server only once sound arrives, and the live window opens without
+taking focus.</li>
+<li>Change the now-playing file; listeners’ players show the new title,
+the status bar updates, and nothing is spoken. Type a title in the live
+window and press Enter.</li>
+<li>Stop one server at the server end. Only that server is said to drop,
+with “The other servers continue”, and it reconnects by itself when the
+server returns.</li>
+<li>Mute everything public (Ctrl+Alt+Shift+Z) and check that listeners
+hear silence and the connection stays. Try <strong>Record</strong> while
+live: it is unavailable. Try to close Capture: it asks first, and No
+keeps the show going.</li>
+<li>Stop (Ctrl+Alt+Shift+E). Hear “Broadcast ended” and how many parts
+were saved; Activity (Shift+F9) holds the copy with Open Folder; the
+title list sits beside it with show times.</li>
+<li>Repeat steps 1 to 5 with JAWS, NVDA and Narrator, and with braille,
+and with sounds off.</li>
+</ol>
 </main>
 </body>
 </html>

@@ -11,12 +11,11 @@ from wx.lib.scrolledpanel import ScrolledPanel
 
 from quill.apps.capture_accessibility import CaptureAccessibility
 from quill.apps.capture_ai import CaptureAiMixin
+from quill.apps.capture_broadcast import CaptureBroadcastMixin
 from quill.apps.capture_sources import CaptureSources
 from quill.apps.capture_status import CaptureStatus
 from quill.apps.capture_transport import CaptureTransport
-from quill.core.capture_devices import (
-    load_hidden_devices,
-)
+from quill.core.capture_devices import load_hidden_devices
 from quill.core.capture_documents import DOCUMENTS, TITLES, document_candidates
 from quill.core.capture_preferences import CAPTURE_HOTKEY_NAMES
 from quill.core.paths import app_data_dir
@@ -40,6 +39,7 @@ class CaptureFrame(
     CaptureStatus,
     CaptureTransport,
     CaptureAiMixin,
+    CaptureBroadcastMixin,
 ):
     def __init__(self, *, safe_mode=False):
         self._init_app_shell(_TITLE, size=dip_size(None, 620, 500), safe_mode=safe_mode)
@@ -105,7 +105,7 @@ class CaptureFrame(
             "Screen source",
             wx.Choice(panel),
             "Choose a display, the full desktop, or no screen for camera-only video. "
-            "Private-window choices are developer-only experiments.",
+            "Anything shown on the chosen display can be recorded.",
         )
         self.pair_fields = []
         for side in ("Left", "Right"):
@@ -400,6 +400,7 @@ class CaptureFrame(
                 if control is not None:
                     self._command_items.append((item, control))
             menu_bar.Append(menu, caption)
+        self._insert_capture_broadcast_menu(menu_bar)
         self._insert_capture_ai_menu(menu_bar)
         self.frame.SetMenuBar(menu_bar)
 
@@ -477,7 +478,7 @@ class CaptureFrame(
         self._show_selection()
 
     def _enable_controls(self):
-        idle = self._session is None and not self._busy
+        idle = self._session is None and not self._busy and not self._broadcasting()
         for item in (
             self.mode,
             self.refresh_btn,
@@ -554,6 +555,8 @@ class CaptureFrame(
             dialog.Destroy()
 
     def _close(self, event):
+        if not self._broadcast_close_ok(event):
+            return
         if self._session is not None or self._busy:
             if event.CanVeto():
                 event.Veto()

@@ -63,8 +63,9 @@ automatically. Press F1 while on a control for its help.
 The isolated-window and app-group modes are developer-only experiments.
 Global shortcuts are configurable. Native Windows package startup, shortcut delivery
 while another app has focus, and hands-on screen-reader testing are still open.
-No live streaming or cloud upload. AI is used only when you ask, from the AI
-menu, after you approve what is sent; see the user guide.
+No cloud upload. Live broadcasting goes only to the Icecast or SHOUTcast
+servers you enter, only when you choose Go live. AI is used only when you ask,
+from the AI menu, after you approve what is sent; see the user guide.
 
 ## Help and documentation
 

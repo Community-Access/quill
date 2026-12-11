@@ -55,6 +55,23 @@ Each button has its own Alt key. A button that does not apply right now is unava
 
 The **Recording details** area keeps important messages available for review. Global shortcut registration and practical operation with JAWS, NVDA and Narrator are not signed off for this preview.
 
+## Broadcast live
+
+- **Ctrl+Alt+Shift+G:** Go live: open the Broadcast live window. While live, it brings back the live window.
+- **Ctrl+Alt+Shift+Z:** Mute everything public. Listeners hear silence; press again for sound.
+- **Ctrl+Alt+Shift+E:** Stop the live broadcast.
+- **Alt+B:** the Broadcast menu, which also holds **Show the live window**.
+- These are QUILL Studio's keys for the same commands. They work while Capture has focus.
+
+In the **Broadcast live** window:
+
+- **Tab** moves from the main server to the show, the sound quality, Other servers, what goes into the stream, the saved copy, the now-playing file, then **Check** (Alt+K), **Test the connection** (Alt+O) and **Check result**. **Enter** goes live once a check finds no Stop; **Escape** closes without going live.
+- In **Other servers, sent the same show at the same time:** **Insert** adds a server, **Enter** edits the selected one, **Delete** removes it, **Space** turns it on or off. The Add, Edit and Remove buttons do the same and have no Alt keys.
+- In **What goes into the stream:** **Space** puts the selected sound in or leaves it out.
+- In **Add a server** or **Edit a server:** Name said aloud (Alt+N), Server type (Alt+Y), Server address (Alt+A), Port (Alt+P), Mount (Alt+M), Stream number (Alt+T), User name (Alt+U), Password (Alt+W), Use a secure connection (Alt+S), Sound quality (Alt+Q), Format (Alt+F), Bit rate (Alt+B), Channels (Alt+C), Sample rate (Alt+R), Send the show to this server (Alt+O). **Enter** keeps the server; **Escape** cancels.
+
+In the **Live broadcast** window: **Now playing** (Alt+N; Enter sends the title), **Update the title** (Alt+U), **Mute everything public** (Alt+M), **Stop broadcasting** (Alt+S), **Close** or Escape hides the window and the broadcast continues.
+
 ## Preferences
 
 - **Ctrl+,**: Open Capture Preferences, with focus in **Find a setting**.

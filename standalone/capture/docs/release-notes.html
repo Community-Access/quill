@@ -245,8 +245,41 @@
 <h1 id="quill-capture-development-preview-release-notes">QUILL Capture
 development preview release notes</h1>
 <p>QUILL Capture is a small local recorder for short tutorials, demos
-and voice recordings. Record audio, video or both without opening QUILL
-Studio. Both applications reuse the same recording engine.</p>
+and voice recordings, and now a live broadcaster too. Record audio,
+video or both without opening QUILL Studio, or go live to Icecast and
+SHOUTcast servers. Both applications reuse the same recording engine and
+the same broadcasting.</p>
+<h2 id="new-broadcast-live-to-one-server-or-several">New: broadcast
+live, to one server or several</h2>
+<ul>
+<li><strong>Broadcast &gt; Go live</strong> (Ctrl+Alt+Shift+G) sends
+your microphone, programs, system sound or screen reader, each at its
+own level, to your Icecast or SHOUTcast server. It is QUILL Studio’s
+broadcasting, shared, so the window, the check and every spoken sentence
+are the same in both apps, and a server’s password set up in one works
+in the other.</li>
+<li><strong>Several servers at once.</strong> Add servers or mounts
+under <strong>Other servers</strong>, each with its own name, password,
+secure connection and, if you like, its own sound quality, such as a
+small stream for phones beside the main one. Each server has its own
+connection: one that drops or refuses its password costs only its own
+listeners, and is named when Capture speaks about it.</li>
+<li><strong>A saved copy while live</strong>, as FLAC, WAV or MP3, in
+one file or a new file every 15 to 120 minutes, written separately so a
+slow connection never touches it.</li>
+<li><strong>Titles for listeners</strong>, typed in the live window or
+taken from a now-playing file that your music player or automation
+writes, sent to every server, and listed with their times beside the
+saved copy.</li>
+<li><strong>Secure connections (TLS)</strong>, a check that blocks going
+live with a Stop and names each Warn, a private test of every server,
+on-air only once sound reaches a server, reconnection with backoff, Mute
+everything public (Ctrl+Alt+Shift+Z) and Stop (Ctrl+Alt+Shift+E).</li>
+<li><strong>Recording and broadcasting are one at a time</strong>, and
+closing Capture while live asks first.</li>
+<li>Tested live against Icecast 2.4.4 (plain and secure) and SHOUTcast
+v1 at once, with titles reaching all three.</li>
+</ul>
 <h2 id="in-the-preview">In the preview</h2>
 <ul>
 <li><p>Choose a display or desktop for video and pick microphone,
@@ -288,14 +321,15 @@ Am I Using (Ctrl+8), Choose Your AI (Ctrl+4), and an Accounts and Usage
 submenu. Copy Report in Check last recording copies the result for a bug
 report.</p></li>
 </ul>
-<h2 id="experimental">Experimental</h2>
-<p>One-window, all-windows-of-an-app, and two-window side-by-side
-capture are developer-only. The side-by-side test encoded both mock
-sources together, hid both screen slots, and blanked a lost slot without
-substituting another window. A synthetic FFmpeg test confirmed the
-expected approved-window, black slate, and second approved-window
-output. This does not prove Windows Graphics Capture or screen-reader
-privacy. There is no desktop fallback.</p>
+<h2 id="not-yet-offered-recording-one-window">Not yet offered: recording
+one window</h2>
+<p>Recording one window, all the windows of an app, or two windows side
+by side is built and tested with synthetic pictures, but it is not
+offered yet, because its whole purpose is keeping the rest of your
+screen private and that has not yet been checked on real Windows
+machines and with screen readers. It never falls back to recording the
+screen. The user guide lists what it promises and what Windows itself
+limits, such as menus being separate windows.</p>
 <h2 id="before-a-public-release">Before a public release</h2>
 <p>Installed Windows x64 recording, JAWS, NVDA and Narrator behavior,
 per-app audio boundaries, live Hide transitions, runtime setup,

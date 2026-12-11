@@ -146,6 +146,12 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "capture.ask_about_a_moment": "Ctrl+F5",
         # Check Last Recording, beside it: what the saved file holds, read here.
         "capture.check_last_recording": "Ctrl+Shift+F5",
+        # Broadcast (2026-12-10), on Studio's shared commands, so Studio's keys
+        # (rule 2): G to go live, Z to mute everything public, E to end. All
+        # three were free here; Capture's global hotkeys have no defaults.
+        "capture.broadcast": "Ctrl+Alt+Shift+G",
+        "capture.broadcast_mute": "Ctrl+Alt+Shift+Z",
+        "capture.broadcast_stop": "Ctrl+Alt+Shift+E",
     },
 }
 

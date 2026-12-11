@@ -3524,6 +3524,52 @@ in next time.</li>
 <li><strong>Use a secure connection</strong> only if your server offers
 it.</li>
 </ul>
+<h3 id="send-the-show-to-several-servers-at-once">Send the show to
+several servers at once</h3>
+<p>One show can go to more than one server or mount at the same time:
+your own Icecast server and a station’s, a backup server, or a smaller
+stream for listeners on phones. The server above is the main one.
+<strong>Other servers, sent the same show at the same time</strong>
+lists the rest, with columns <strong>Server</strong>,
+<strong>Where</strong>, <strong>State</strong> and
+<strong>Quality</strong>.</p>
+<ul>
+<li><strong>Add a server…</strong>, or Insert in the list, opens
+<strong>Add a server</strong>. It starts from the main server’s address
+on the next mount, so a second mount on the same server is quick. Fill
+in <strong>Name said aloud</strong> (such as Backup or Phone stream),
+<strong>Server type</strong>, <strong>Server address</strong>,
+<strong>Port</strong>, <strong>Mount</strong> or <strong>Stream
+number</strong>, <strong>User name</strong> and this server’s own
+<strong>Password</strong>, and <strong>Use a secure connection</strong>
+if this server offers it.</li>
+<li><strong>Sound quality</strong> in that window is <strong>Same as the
+show</strong> unless you choose otherwise. Choose a preset, or Custom
+for every setting, to give this server its own stream, such as Speech
+for phones beside Music for the main stream.</li>
+<li><strong>Send the show to this server (on)</strong> keeps a server in
+the list without sending to it, for the shows that do not need it. Space
+in the list turns the selected server on or off.</li>
+<li><strong>Edit the server…</strong>, or Enter, changes the selected
+server; <strong>Remove the server</strong>, or Delete, takes it off the
+list.</li>
+</ul>
+<p>Each server’s password is kept in Windows Credential Manager under
+its own address and mount, never in a settings file. QUILL Capture uses
+the same passwords, so a server you set up in Studio is ready there
+too.</p>
+<p>Each server gets its own connection. A server that drops, refuses the
+password or is too slow costs only its own listeners: the others, and
+the saved copy, carry on. Every sentence about one server starts with
+its name, such as “Backup: On air.” With one server, nothing changes:
+Studio says exactly what it always has.</p>
+<p><strong>Check</strong> stops you going live when a server has no
+password, or when two rows are the same server and mount (the server
+would refuse the second, in the middle of the show). It warns when all
+the servers together need more upload than your connection measured, or
+about 1,000 kilobits a second or more. <strong>Test the
+connection</strong> tests every server that is on and says each result
+by name.</p>
 <h3 id="about-the-show">About the show</h3>
 <p><strong>Show title</strong>, <strong>Description</strong>,
 <strong>Genre</strong> and <strong>Website</strong> are what listeners’
@@ -3677,11 +3723,44 @@ listeners hear it once in the stream.</li>
 </ol>
 <h3 id="a-saved-copy">A saved copy</h3>
 <p><strong>Save a copy of the show on this computer</strong> keeps a
-FLAC copy in <strong>Folder for the saved copy</strong>, even through a
+copy in <strong>Folder for the saved copy</strong>, even through a
 dropped connection or a slow one. The copy has its own writer, so a slow
 upload can hold up only the stream, never the copy. It is off by
 default: you decide each time, and the check reminds you when no copy is
 being saved.</p>
+<ul>
+<li><strong>Saved copy format</strong>: FLAC keeps the full sound at
+about half the size of WAV and is the usual choice. <strong>WAV</strong>
+is the full sound in the largest files, for editors that want it.
+<strong>MP3, 320 kilobits a second</strong> is the smallest and plays
+everywhere.</li>
+<li><strong>Start a new file</strong>: <strong>Never: one file for the
+whole show</strong>, or every 15, 30, 60 or 120 minutes. Each part is a
+complete file, numbered in order (<code>part 000</code>,
+<code>part 001</code> and so on), and nothing is lost between parts.
+When the show ends you hear “The copy was saved in 3 parts”, and
+Activity keeps the first part with <strong>Open Folder</strong>.</li>
+<li><strong>List every title, with its time in the show, beside the
+saved copy</strong> writes a text file next to the copy, named like it
+and ending in <code>titles.txt</code>. Each line is a time in the show
+and the title sent then, such as <code>00:14:32  Artist - Song</code>,
+for show notes and music reporting. It is on by default and needs the
+saved copy.</li>
+</ul>
+<h3 id="titles-from-a-now-playing-file">Titles from a now-playing
+file</h3>
+<p><strong>Now-playing text file, optional</strong> takes titles from a
+file another program keeps up to date, such as the now-playing file a
+music player, DJ program or automation system writes. <strong>Choose the
+file…</strong> finds it. Studio reads it every 2 seconds and, whenever
+its first line changes, sends that line as the title to every server
+that takes titles. A title typed in the live window is sent the same
+way. The status bar shows each new title without reading it aloud. A
+title that cannot be sent is said once.</p>
+<p>Icecast takes a new title for MP3 and AAC streams only, so a server
+sending Ogg Vorbis, Opus or FLAC keeps the show’s name; the check warns
+about it, and Studio says so instead of claiming it worked. SHOUTcast
+takes titles for its MP3 and AAC streams.</p>
 <h3 id="check-test-and-go-live">Check, test and go live</h3>
 <p>Press <strong>Check</strong>: you hear where the stream goes, what is
 in it, and every problem. A <strong>Stop</strong> blocks going live, for
@@ -3705,6 +3784,11 @@ sound, not when the connection opens, because a connection that carries
 nothing is not a broadcast. Until then the status says Connecting. If
 the server stops taking sound later, Studio says so once and the status
 says Off air.</p>
+<p>With several servers, the status starts “On air on 2 of 3 servers”,
+then gives each server’s own state and reconnects by name, and the title
+now playing. Each server says “On air” by name when it really is, and a
+server that stops for good says so with “The other servers
+continue.”</p>
 <ul>
 <li><strong>Now playing</strong> and <strong>Update the title</strong>
 change the title listeners see, such as the name of the current
@@ -3777,6 +3861,16 @@ The check warns when a quality needs more than about 70 percent of your
 measured upload speed.</li>
 <li><strong>The password is not remembered.</strong> Windows Credential
 Manager may be unavailable; enter it each time.</li>
+<li><strong>“Backup is the same server and mount as…”</strong> Two rows
+point at one mount. Give one a different mount, or turn one off.</li>
+<li><strong>One server keeps saying it dropped.</strong> Only that
+server’s listeners are affected. Check its address and password with
+<strong>Test the connection</strong>, give it a lower <strong>Sound
+quality</strong> of its own, or turn it off for this show.</li>
+<li><strong>The title does not change for listeners.</strong> That
+server streams Ogg, which takes no new titles on Icecast; choose MP3 or
+AAC for it. If titles come from a file, check that the program writes
+the title on the file’s first line.</li>
 </ul>
 <h2 id="inspect-and-describe-a-still-picture-development-build">Inspect
 and describe a still picture (development build)</h2>

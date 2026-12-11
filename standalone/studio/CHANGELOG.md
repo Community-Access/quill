@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Broadcast live to several servers at once** (2026-12-10). Other servers in the Broadcast live window sends the same show to more servers or mounts, each with its own name said aloud, password, secure connection and optional sound quality, and its own connection, so one failing costs only its listeners. The saved copy can be FLAC, WAV or MP3 and can start a new file every 15 to 120 minutes; titles can come from a now-playing file and are listed with their times beside the copy. Opus is now always sent at 48 kHz. A now-playing file whose title a server refuses is said once rather than every two seconds. Broadcasting is now shared with QUILL Capture.
+
 - **Describe from Camera** (Ctrl+Alt+C, in the AI menu, 2026-12-09). Hold a letter, a label or a packet up to the camera and hear what it says. You are asked every time before the camera turns on, with No as the default; you hear when the camera is on and when the picture is taken; a camera that does not start or sends no picture in time is turned off and nothing is sent; and the picture is kept nowhere unless you choose Save the Picture. Off in Safe Mode. QuillBeacon has the same command on the same key.
 
 QUILL Studio 2.0.0 is the next Studio release after Audio Studio 1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 for the QUILL Studio rename. Shared-runtime compatibility does not require matching the other apps' version numbers.

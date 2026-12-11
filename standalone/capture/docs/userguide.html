@@ -244,9 +244,11 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-capture-user-guide">QUILL Capture user guide</h1>
 <p><strong>Development preview.</strong> QUILL Capture records audio,
-video, or both to your computer. You do not need to open Studio, create
-an account, or upload anything. There is no public release yet: test
-builds are unsigned and are given to testers directly.</p>
+video, or both to your computer, and can broadcast your sound live to
+Icecast and SHOUTcast servers. You do not need to open Studio, create an
+account, or upload anything. Nothing leaves your computer unless you go
+live or ask an AI. There is no public release yet: test builds are
+unsigned and are given to testers directly.</p>
 <h2 id="make-your-first-recording">Make your first recording</h2>
 <p>Capture opens on <strong>Recording mode</strong>, set to
 <strong>Video and audio</strong>. Tab moves through the choices below
@@ -372,6 +374,181 @@ the recording, a picture, a folder path, a window title or the words
 read from your screen; the recording’s file name can appear in a
 result.</p>
 <p>In Safe Mode, or with AI turned off, nothing is sent.</p>
+<h2 id="broadcast-live-to-icecast-or-shoutcast">Broadcast live to
+Icecast or SHOUTcast</h2>
+<p><strong>Broadcast &gt; Go live…</strong> (Ctrl+Alt+Shift+G) sends
+your sound live to your own Icecast or SHOUTcast server, the kind
+internet radio stations use, or to several servers at once. You choose
+exactly what listeners hear. Capture can keep a copy of the show on this
+computer while it is live, and send the title of what is playing.</p>
+<p>Broadcasting is QUILL Studio’s own broadcasting, shared: the same
+window, the same check and the same words. If you know it from Studio,
+you know it here. Capture remembers its own show settings, apart from
+Studio’s, but a server’s password is shared, so a server set up in one
+app is ready in the other.</p>
+<p><strong>Recording and broadcasting are one at a time.</strong> Both
+use your microphone and the same sounds. Capture will not go live while
+it is recording (“Capture is recording. Stop and save first”), and while
+you are live the Record, Check and Rehearsal controls rest until the
+broadcast ends. To keep the show, use the broadcast’s own saved copy,
+below.</p>
+<p>You need a server: one you run, or one from a streaming host. Your
+host gives you the address, port, mount or stream number, and the source
+password.</p>
+<h3 id="set-up-the-show">Set up the show</h3>
+<p><strong>Go live</strong> opens the <strong>Broadcast live</strong>
+window. Tab moves through it from top to bottom:</p>
+<ol type="1">
+<li><strong>The main server:</strong> <strong>Server type</strong>
+(Icecast or SHOUTcast), <strong>Server address</strong> (such as
+stream.example.org, without http), <strong>Port</strong> (often 8000; a
+secure server often has its own, such as 8443), <strong>Mount
+(Icecast)</strong> such as /live or <strong>Stream number
+(SHOUTcast)</strong>, usually 1, <strong>User name (Icecast)</strong>,
+usually source, and <strong>Password</strong>. Check <strong>Use a
+secure connection</strong> only if the server offers it on that
+port.</li>
+<li><strong>About the show:</strong> <strong>Show title</strong>,
+<strong>Description</strong>, <strong>Genre</strong> and
+<strong>Website</strong> are what listeners’ players and directories
+show. <strong>List this stream in public directories</strong> asks the
+server to list it; leave it off for a private stream.</li>
+<li><strong>Sound quality:</strong> <strong>Speech</strong> (MP3, 64
+kilobits a second, mono), <strong>Talk and music</strong> (128, stereo),
+<strong>Music</strong> (192, stereo), or <strong>Custom</strong>, which
+unlocks <strong>Format</strong> (MP3, AAC, Ogg Vorbis, Ogg Opus or FLAC;
+SHOUTcast takes MP3 and AAC), <strong>Bit rate</strong>,
+<strong>Channels</strong> and <strong>Sample rate</strong>. Opus is
+always sent at 48,000 hertz, the rate it needs.
+<strong>Loudness</strong> can keep the stream even, with a limiter
+against distortion.</li>
+<li><strong>Other servers, sent the same show at the same time:</strong>
+see the next section. Leave it empty to send to the main server
+only.</li>
+<li><strong>What goes into the stream:</strong> your microphone, system
+sound without the screen reader, the screen reader’s speech, and every
+program playing sound. Space puts the selected sound in or leaves it
+out, and <strong>Level in the stream, decibels</strong> sets its level.
+Everything starts left out. The screen reader asks first: listeners
+would hear everything it says. Capture’s own sounds never reach
+listeners.</li>
+<li><strong>The saved copy:</strong> <strong>Save a copy of the show on
+this computer</strong>, its folder (your save folder unless you change
+it), <strong>Saved copy format</strong> (FLAC, WAV or MP3 at 320
+kilobits a second), <strong>Start a new file</strong> (never, or every
+15, 30, 60 or 120 minutes, for long shows), and <strong>List every
+title, with its time in the show, beside the saved copy</strong>.</li>
+<li><strong>Now-playing text file, optional:</strong> a file another
+program keeps up to date. See <a
+href="#titles-what-listeners-see-playing">Titles</a>.</li>
+<li><strong>Check</strong> (Alt+K), <strong>Test the connection</strong>
+(Alt+O) and <strong>Check result</strong>.</li>
+</ol>
+<p>Press <strong>Check</strong>. Focus moves to <strong>Check
+result</strong>, which says where the show goes, what is in it, and
+every problem. A <strong>Stop</strong> blocks going live, such as no
+password, nothing in the stream, or the same server and mount twice. A
+<strong>Warn</strong> does not, such as the microphone being left out,
+the screen reader being in, or more upload than your connection can
+carry. <strong>Test the connection</strong> sends two seconds of silence
+to each server privately, to check its address and password; nobody
+hears it. When nothing says Stop, press Enter or <strong>Go
+live</strong>. Any change after a check asks for a new one.</p>
+<h3 id="several-servers-at-once">Several servers at once</h3>
+<p>Send one show to your own server and a station’s, keep a backup
+server going, or give listeners on phones a smaller stream beside the
+main one.</p>
+<p>In <strong>Other servers, sent the same show at the same
+time</strong>:</p>
+<ul>
+<li><strong>Insert</strong>, or <strong>Add a server…</strong>, opens
+<strong>Add a server</strong>. It starts from the main server’s address
+on the next mount. Give it a <strong>Name said aloud</strong> (such as
+Backup), its address, port, mount or stream number, user name and
+<strong>its own password</strong>, and <strong>Use a secure
+connection</strong> if it offers one.</li>
+<li>Its <strong>Sound quality</strong> is <strong>Same as the
+show</strong> unless you choose a preset or Custom for it.</li>
+<li><strong>Send the show to this server (on)</strong>, or
+<strong>Space</strong> in the list, turns a server on or off without
+forgetting it.</li>
+<li><strong>Enter</strong>, or <strong>Edit the server…</strong>,
+changes it. <strong>Delete</strong>, or <strong>Remove the
+server</strong>, takes it off the list.</li>
+</ul>
+<p>Every server has its own connection. One that drops, refuses its
+password or is too slow costs only its own listeners; the others and the
+saved copy carry on, and you hear, for example, “Backup: The server
+refused the user name or password. The stream has stopped. The other
+servers continue.” With one server you hear no names at all.</p>
+<p>Passwords are kept in Windows Credential Manager, one per server and
+mount, never in Capture’s settings or logs.</p>
+<h3 id="while-you-are-live">While you are live</h3>
+<p>The <strong>Live broadcast</strong> window opens without taking
+focus. <strong>Broadcast &gt; Show the live window</strong> brings it
+back if you close it; closing it does not stop the show. It holds:</p>
+<ul>
+<li><strong>Status:</strong> “On air”, “Connecting”, “Reconnecting” or
+“Off air”, how long you have been live, the sources, reconnects, any
+sound lost to a slow connection, the title now playing, and whether a
+copy is being saved. With several servers it starts “On air on 2 of 3
+servers” and then gives each server’s state by name.</li>
+<li><strong>Now playing</strong> and <strong>Update the title:</strong>
+the title listeners see.</li>
+<li><strong>Mute everything public</strong> (Ctrl+Alt+Shift+Z from
+Capture): listeners hear silence at once, the connections and the saved
+copy keep going. Press it again for sound.</li>
+<li><strong>Stop broadcasting</strong> (Ctrl+Alt+Shift+E from
+Capture).</li>
+</ul>
+<p>Capture says “On air” only once a server has taken 2 seconds of your
+sound, because a connection that carries nothing is not a broadcast. If
+a connection drops, Capture says so once and tries again after 2
+seconds, then waits twice as long each time, up to 30 seconds, for up to
+10 tries; “The stream is back on air” is said when sound is reaching it
+again. A refused password stops that server at once. If the connection
+is too slow, Capture says once when listeners are 5 seconds behind, and
+again if the stream starts losing sound.</p>
+<p>While live, the computer is kept awake and Windows Do Not Disturb is
+on; both are put back afterwards.</p>
+<p>When you stop, you hear “Broadcast ended”, and “A copy was saved”, or
+“The copy was saved in 3 parts”. The copy’s place is in the status bar
+and in <strong>Activity</strong> (Shift+F9), with Open Folder, rather
+than read aloud. <strong>Closing Capture while live asks first</strong>
+(“End the broadcast and close?”); No keeps Capture open and live.</p>
+<h3 id="titles-what-listeners-see-playing">Titles: what listeners see
+playing</h3>
+<p>Type a title in <strong>Now playing</strong> in the live window and
+press Enter, or let a program do it: in <strong>Now-playing text
+file</strong>, choose the file your music player or automation writes.
+Capture reads it every 2 seconds and, whenever its first line changes,
+sends that line to every server. Each title is listed with its time in
+the show in a text file beside the saved copy, such as
+<code>00:14:32  Artist - Song</code>.</p>
+<p>Icecast takes new titles for MP3 and AAC streams only. A server
+sending Ogg Vorbis, Opus or FLAC keeps the show’s name, and Capture says
+so rather than claiming it worked.</p>
+<h3 id="a-worked-example">A worked example</h3>
+<p>A weekly show to your own Icecast server, with a smaller backup
+stream:</p>
+<ol type="1">
+<li><strong>Go live</strong> (Ctrl+Alt+Shift+G). Main server: Icecast,
+your address, port 8443, mount /show, user source, your password,
+<strong>Use a secure connection</strong> on. Sound quality: Talk and
+music.</li>
+<li>Insert in <strong>Other servers</strong>: Name said aloud “Phones”,
+the same address and port, mount /show-small, its password, Sound
+quality Speech. Choose <strong>Add</strong>.</li>
+<li>In <strong>What goes into the stream</strong>, put your microphone
+in, and your media player at minus 8 for music beds. Leave the screen
+reader out.</li>
+<li>Turn on <strong>Save a copy of the show on this computer</strong>,
+format FLAC, a new file every 60 minutes.</li>
+<li><strong>Check</strong>, read the result, <strong>Test the
+connection</strong>, then <strong>Go live</strong>.</li>
+<li>Mute everything public (Ctrl+Alt+Shift+Z) for a cough; Stop
+broadcasting (Ctrl+Alt+Shift+E) at the end.</li>
+</ol>
 <h2 id="record-yourself-with-the-demo">Record yourself with the
 demo</h2>
 <p>For a camera-only video, select <strong>No screen (audio or camera
@@ -406,13 +583,54 @@ automatically.</p>
 <h2
 id="single-window-app-window-and-two-window-recording">Single-window,
 app-window, and two-window recording</h2>
-<p>These modes are developer experiments and are off by default. They do
-not fall back to the desktop. In app mode, the recording follows an
-approved window from the selected app and shows black when an unrelated
-app takes focus. Adding windows opened mid-recording is optional and
-limited to already approved app processes. Don’t use these modes for
-private material until real Windows visibility, window ownership and
-transitions have been tested.</p>
+<p>Recording one window, all the windows of one app, or two windows side
+by side is built, but it is not yet offered in Capture: it has not been
+checked on real Windows machines and with screen readers, and it exists
+to keep everything else on your screen private, so it stays hidden until
+that check is done. One display and the full desktop are ordinary
+choices today. These modes never fall back to the desktop.</p>
+<p>What these modes promise, by how they are built:</p>
+<ul>
+<li><strong>No screen crop, ever.</strong> If a window cannot give its
+own picture, the check or the recording stops. Capture never records
+“the part of the screen where the window was”, so a window on top of it
+cannot leak in.</li>
+<li><strong>The exact window.</strong> A window is known by its handle,
+its program, and when that program started, never by its title. If the
+program restarts, recording of that window stops.</li>
+<li><strong>A covered window stays private.</strong> Capture reads the
+window’s own picture, so a notification or another window on top of it
+is not in the recording.</li>
+<li><strong>Lost means black.</strong> A minimized or closed window’s
+place goes black. Nothing else takes its place.</li>
+<li><strong>Nothing is remembered.</strong> A preset never keeps which
+windows you chose; every take needs a fresh choice and Check.</li>
+</ul>
+<p>What Windows itself limits:</p>
+<ul>
+<li>Menus, drop-down lists and tooltips are separate windows, so a
+one-window recording does not show them. This is the limit a tutorial
+meets most often.</li>
+<li>A dialog is a different window too: not recorded in one-window mode,
+and recorded in app mode only when Windows reports it as the same
+program.</li>
+<li>Protected content, such as some video services and password
+managers, records as black.</li>
+<li>A window from a program running as administrator cannot be
+recorded.</li>
+<li>A minimized window gives no picture, so it records as black.</li>
+<li>Windows 10 draws a yellow border around a window being recorded and
+does not let it be turned off; Windows 11 does, and Capture asks it
+to.</li>
+<li>A screen reader’s or magnifier’s own windows, such as a speech
+viewer, are not in the recording.</li>
+<li>Resizing the window during a take ends that part of the recording.
+In app mode, the recording follows an approved window from the selected
+app and shows black when an unrelated app takes focus. Adding windows
+opened mid-recording is optional and limited to already approved app
+processes. Don’t use these modes for private material until real Windows
+visibility, window ownership and transitions have been tested.</li>
+</ul>
 <p>To show two windows at once, choose <strong>Experimental: Two windows
 side by side</strong>. Tab to <strong>Left window</strong> and
 <strong>Right window</strong> and use the arrow keys to choose a
@@ -537,6 +755,11 @@ recording</strong> (Ctrl+Shift+F5).</li>
 <li><strong>Global Recording Shortcuts</strong> and <strong>Recording
 Sounds</strong>.</li>
 </ul></li>
+<li><strong>Broadcast</strong> (Alt+B): <strong>Go live</strong>
+(Ctrl+Alt+Shift+G), <strong>Show the live window</strong>, <strong>Mute
+everything public</strong> (Ctrl+Alt+Shift+Z) and <strong>Stop the live
+broadcast</strong> (Ctrl+Alt+Shift+E). See <a
+href="#broadcast-live-to-icecast-or-shoutcast">Broadcast live</a>.</li>
 <li><strong>AI</strong> (Alt+I): <strong>Ask</strong> (Ctrl+6),
 <strong>Ask About a Moment</strong> (Ctrl+F5), <strong>Which AI Am I
 Using</strong> (Ctrl+8) and <strong>Choose Your AI</strong> (Ctrl+4),
@@ -558,7 +781,8 @@ Capture’s last message again. The <a
 href="keyboard-reference.html">keyboard reference</a> lists every
 key.</p>
 <p>In Safe Mode (<code>--safe-mode</code>), global shortcuts, recording
-sounds and AI are off. Recording, checking and the menus still work.</p>
+sounds and AI are off. Recording, checking, broadcasting and the menus
+still work.</p>
 <h2 id="report-a-problem">Report a problem</h2>
 <p>When something does not work, tell us:</p>
 <ol type="1">
@@ -613,6 +837,21 @@ only</strong>. Check last recording still reports its sound.</li>
 <li><strong>Capture says “Questions about a moment are unavailable in
 Safe Mode or when AI is off”:</strong> start Capture normally, or turn
 AI on with <strong>AI &gt; Choose Your AI</strong>.</li>
+<li><strong>Go live says Capture is recording:</strong> stop and save
+the recording first. Turn on the broadcast’s saved copy if you want to
+keep the show.</li>
+<li><strong>Test the connection fails:</strong> check the address (no
+http), port, mount or stream number, and password with your host. A
+secure connection needs the server’s secure port.</li>
+<li><strong>Listeners hear silence:</strong> check that something is in
+the stream and that Mute everything public is off.</li>
+<li><strong>One of several servers keeps dropping:</strong> only its
+listeners are affected. Test it, give it a lower quality of its own, or
+turn it off for this show.</li>
+<li><strong>“… is the same server and mount as …”:</strong> two servers
+point at one mount. Change one, or turn one off.</li>
+<li><strong>Titles do not change:</strong> that server streams Ogg;
+Icecast takes titles for MP3 and AAC only.</li>
 <li><strong>You are looking for an update:</strong> check Help or search
 the palette for <strong>Check for updates</strong>. Only the Capture
 release channel applies to Capture. A source checkout does not update

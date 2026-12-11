@@ -1,6 +1,16 @@
 # QUILL Capture development preview release notes
 
-QUILL Capture is a small local recorder for short tutorials, demos and voice recordings. Record audio, video or both without opening QUILL Studio. Both applications reuse the same recording engine.
+QUILL Capture is a small local recorder for short tutorials, demos and voice recordings, and now a live broadcaster too. Record audio, video or both without opening QUILL Studio, or go live to Icecast and SHOUTcast servers. Both applications reuse the same recording engine and the same broadcasting.
+
+## New: broadcast live, to one server or several
+
+- **Broadcast > Go live** (Ctrl+Alt+Shift+G) sends your microphone, programs, system sound or screen reader, each at its own level, to your Icecast or SHOUTcast server. It is QUILL Studio's broadcasting, shared, so the window, the check and every spoken sentence are the same in both apps, and a server's password set up in one works in the other.
+- **Several servers at once.** Add servers or mounts under **Other servers**, each with its own name, password, secure connection and, if you like, its own sound quality, such as a small stream for phones beside the main one. Each server has its own connection: one that drops or refuses its password costs only its own listeners, and is named when Capture speaks about it.
+- **A saved copy while live**, as FLAC, WAV or MP3, in one file or a new file every 15 to 120 minutes, written separately so a slow connection never touches it.
+- **Titles for listeners**, typed in the live window or taken from a now-playing file that your music player or automation writes, sent to every server, and listed with their times beside the saved copy.
+- **Secure connections (TLS)**, a check that blocks going live with a Stop and names each Warn, a private test of every server, on-air only once sound reaches a server, reconnection with backoff, Mute everything public (Ctrl+Alt+Shift+Z) and Stop (Ctrl+Alt+Shift+E).
+- **Recording and broadcasting are one at a time**, and closing Capture while live asks first.
+- Tested live against Icecast 2.4.4 (plain and secure) and SHOUTcast v1 at once, with titles reaching all three.
 
 ## In the preview
 
@@ -18,9 +28,9 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question. Safe Mode and AI turned off send nothing.
 - The family AI menu: Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4), and an Accounts and Usage submenu. Copy Report in Check last recording copies the result for a bug report.
 
-## Experimental
+## Not yet offered: recording one window
 
-One-window, all-windows-of-an-app, and two-window side-by-side capture are developer-only. The side-by-side test encoded both mock sources together, hid both screen slots, and blanked a lost slot without substituting another window. A synthetic FFmpeg test confirmed the expected approved-window, black slate, and second approved-window output. This does not prove Windows Graphics Capture or screen-reader privacy. There is no desktop fallback.
+Recording one window, all the windows of an app, or two windows side by side is built and tested with synthetic pictures, but it is not offered yet, because its whole purpose is keeping the rest of your screen private and that has not yet been checked on real Windows machines and with screen readers. It never falls back to recording the screen. The user guide lists what it promises and what Windows itself limits, such as menus being separate windows.
 
 ## Before a public release
 

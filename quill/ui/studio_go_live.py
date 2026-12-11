@@ -1,15 +1,17 @@
 """Broadcast live: the setup window for Icecast and SHOUTcast (roadmap section 6).
 
 Top to bottom: the server, the show, the sound quality (plain presets, with
-Custom for every technical choice), what goes into the stream (a list with a
-state column; the screen reader asks first), a saved copy, then Check. The
-check's result takes focus and is read once; Go live stays disabled while
-any Stop remains, and any change asks for a new check.
+Custom for every technical choice), other servers the show goes to at the same
+time (2026-12-10), what goes into the stream (a list with a state column; the
+screen reader asks first), a saved copy (format, parts), titles from a
+now-playing file, then Check. The check's result takes focus and is read once;
+Go live stays disabled while any Stop remains, and any change asks for a new
+check. Shared by QUILL Studio and QUILL Capture (``quill.ui.broadcast_live``).
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 
 import wx
@@ -20,13 +22,16 @@ from quill.core.streaming import (
     LOUDNESS,
     QUALITY_PRESETS,
     SAMPLE_RATES,
+    StreamDestination,
     StreamingError,
     StreamSettings,
     StreamSource,
     validate,
 )
+from quill.core.streaming_targets import ARCHIVE_FORMATS, SPLIT_CHOICES
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.go_live_extras import GoLiveExtrasMixin
 from quill.ui.spin_value import spin_value
 from quill.ui.sync_guard import SyncGuard
 
@@ -36,7 +41,7 @@ from quill.ui.sync_guard import SyncGuard
 _IN, _OUT = "In the stream", "Left out"
 
 
-class GoLiveDialog(wx.Dialog):
+class GoLiveDialog(GoLiveExtrasMixin, wx.Dialog):
     def __init__(
         self,
         parent: wx.Window,
@@ -48,6 +53,8 @@ class GoLiveDialog(wx.Dialog):
         confirm: Callable[[str, str], bool],
         stream_call: Callable[[tuple[StreamSource, ...]], tuple[StreamSource, ...] | None]
         | None = None,
+        extra_passwords: Mapping[str, str] | None = None,
+        show_modal: Callable[[wx.Dialog, str], int] | None = None,
     ) -> None:
         super().__init__(
             parent, title="Broadcast live", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -60,6 +67,10 @@ class GoLiveDialog(wx.Dialog):
         self._call_cb = stream_call
         self._showing = SyncGuard()
         self.sources = list(settings.sources)
+        self.destinations: list[StreamDestination] = list(settings.destinations)
+        #: Every other server's password, by its Credential Manager name.
+        self.extra_passwords: dict[str, str] = dict(extra_passwords or {})
+        self._show_modal = show_modal
         self.checked: tuple[StreamSettings, str] | None = None
         panel = ScrolledPanel(self)
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -183,6 +194,8 @@ class GoLiveDialog(wx.Dialog):
         )
         outer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
 
+        self._build_servers(panel, outer)
+
         outer.Add(wx.StaticText(panel, label="What goes into the &stream"), 0, wx.LEFT, 10)
         self.list = wx.ListCtrl(
             panel, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, size=dip_size(panel, -1, 130)
@@ -232,6 +245,7 @@ class GoLiveDialog(wx.Dialog):
         set_accessible_name(self.folder, "Folder for the saved copy")
         self.folder.SetHelpText("Where the saved copy goes.")
         outer.Add(self.folder, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        self._build_copy_and_titles(panel, outer, settings)
         actions = wx.BoxSizer(wx.HORIZONTAL)
         check = wx.Button(panel, label="Chec&k")
         check.SetHelpText("Check everything before going live. The result is read once.")
@@ -273,6 +287,7 @@ class GoLiveDialog(wx.Dialog):
                 control.Bind(event, self._stale)
         self.quality.Bind(wx.EVT_CHOICE, self._quality_changed)
         self._fill()
+        self._fill_servers()
         self._quality_changed(None)
         self.host.SetFocus()
 
@@ -383,7 +398,12 @@ class GoLiveDialog(wx.Dialog):
             loudness=list(LOUDNESS)[max(0, self.loudness.GetSelection())],
             archive=self.archive.GetValue(),
             archive_folder=self.folder.GetValue().strip(),
+            archive_format=list(ARCHIVE_FORMATS)[max(0, self.archive_format.GetSelection())],  # type: ignore[arg-type]
+            archive_split_minutes=SPLIT_CHOICES[max(0, self.split.GetSelection())],
+            title_file=self.title_file.GetValue().strip(),
+            title_log=self.title_log.GetValue(),
             sources=tuple(self.sources),
+            destinations=tuple(self.destinations),
         )
         return settings
 

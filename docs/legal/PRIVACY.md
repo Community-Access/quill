@@ -222,9 +222,9 @@ Pictures it makes go to `Pictures\QUILL Scan Pictures`.
 
 QUILL Capture records your screen, a camera, your microphone and app sound, but
 only after you press Start, and only the sources you chose and reviewed. It
-makes no network request of its own: it never uploads, streams or shares a
-recording, and it looks for updates only when you choose **Help > Check for
-Updates**.
+never uploads or shares a recording, and it looks for updates only when you
+choose **Help > Check for Updates**. The only other network use is a live
+broadcast, which you start yourself.
 
 - **Where recordings go.** Each recording and rehearsal is saved on your
   computer, in the folder you chose (by default `capture-recordings` and
@@ -242,6 +242,15 @@ Updates**.
   and reads any words in them with Windows' own text recognition, on your
   computer. Nothing is sent, the recording is not changed, and the folder is
   deleted when you close the window.
+- **Broadcasting live, only when you choose Go live.** Capture then sends the
+  sound you put in the stream, and the show's title, description, genre,
+  website and now-playing titles, to the Icecast or SHOUTcast servers you
+  entered, and to no one else. QUILL Studio's Broadcast live works the same
+  way and keeps its settings in `studio-streams.json`. Each server's password is kept in Windows
+  Credential Manager, never in a settings file or log; server addresses and
+  show details are kept in `capture-streams.json` in the app-data folder. The
+  optional saved copy and its title list stay on your computer. Safe Mode does
+  not turn broadcasting off, because nothing is sent unless you go live.
 - **AI, only when you ask.** The AI menu is off until you choose an AI. **Ask**
   is told only the check's results, the words you asked it to look for and
   whether they were found; never the recording, a picture, a folder path, a

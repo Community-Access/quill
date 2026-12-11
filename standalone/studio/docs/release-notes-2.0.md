@@ -93,6 +93,10 @@ Professional audio interfaces with an ASIO driver can be used as microphones wit
 - **Check and test first.** Check says where the stream goes, what is in it, and every problem, including an upload speed too slow for the quality. Test the connection checks the address and password with two seconds of silence, privately.
 - **Keeps going.** A dropped connection is announced once and retried automatically. An optional FLAC copy of the show is saved on your computer throughout; you decide each time.
 - **Your password stays private.** It is kept in Windows Credential Manager, never in settings or logs.
+- **Several servers at once.** **Other servers** sends the same show to more servers or mounts, each with its own name said aloud, password, secure connection and, if you like, its own sound quality, such as a small stream for phones beside the main one. Each has its own connection, so a server that drops or refuses its password costs only its own listeners, and it is named whenever Studio speaks about it.
+- **A richer saved copy.** FLAC, WAV or MP3, in one file or a new file every 15 to 120 minutes, and a list of every title with its time in the show beside it.
+- **Titles from a now-playing file** that your music player or automation writes, sent to every server; a title a server refuses is said once.
+- **Shared with QUILL Capture**, which now has the same Broadcast live, on the same keys, with the same passwords.
 
 ## Lessons from Quick Describe, with thanks to Kelly Ford
 

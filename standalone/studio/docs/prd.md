@@ -942,6 +942,14 @@ supersede the detailed REC requirements or close the planning PRD's gaps.
   mute. Passwords stay in Windows Credential Manager, not saved stream
   settings. This does not imply YouTube/Teams/Zoom ingest, audience chat or
   full independent private/program/stem routing is accepted.
+  Extended 2026-12-10: several servers or mounts at once, each with its own
+  connection, password (keyed by server and mount), TLS and optional quality,
+  where one failing costs only its own listeners; a saved copy as FLAC, WAV
+  or MP3, optionally split every 15 to 120 minutes; titles from a now-playing
+  file and a timed title list beside the copy. The implementation is shared
+  with QUILL Capture through `quill/ui/broadcast_live.py`; each app supplies
+  hooks only. Verified live against Icecast 2.4.4 (plain and TLS) and
+  SHOUTcast v1 at once.
 - AS-130. Picture Maker reuses `quill/core/ai/picture_maker.py` and the same
   dialog as QUILL and QUILL Lite's WordPress Media and Files entry points.
   Picture generation remains an explicit, approved own-key action; it does

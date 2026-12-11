@@ -64,18 +64,25 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "sent. Pauses between videos on long runs. Refused in Safe Mode "
         "(_refuse_in_safe_mode)."
     ),
-    "platform/windows/live_stream.py::_shoutcast_login": (
-        "QUILL Studio's Go live to a SHOUTcast server (Studio roadmap S2). One TCP "
-        "connection to the server address and port the person typed, sending the "
-        "stream password they stored and the show's name, then the encoded stream "
-        "mix they chose. Started only by Go live after its spoken check, or by Test "
-        "the connection; never scheduled or silent. Reconnects only while that show "
-        "is live. FFmpeg makes the equivalent Icecast connection itself."
+    "platform/windows/live_stream_connection.py::shoutcast_login": (
+        "Go live to a SHOUTcast server, in QUILL Studio and QUILL Capture (Studio "
+        "roadmap S2; Capture's Broadcast menu since 2026-12-10). One TCP connection "
+        "per SHOUTcast server the person typed into the Go Live window (its address "
+        "and port plus one), sending that server's stream password and the show's "
+        "name, then the encoded stream mix they chose. Started only by Go live after "
+        "its spoken check, or by Test the connection; never scheduled or silent. "
+        "Reconnects only while that show is live. FFmpeg makes the equivalent "
+        "Icecast connection itself. Broadcasting is not gated by Safe Mode, which "
+        "covers AI, watch folders and Quillins: a live show is the person's own "
+        "explicit action to their own server."
     ),
-    "platform/windows/live_stream.py::update_title": (
-        "QUILL Studio's now-playing title for a live show (Studio roadmap S3). One "
-        "GET to the person's own Icecast or SHOUTcast server's admin address with "
-        "the title they typed, while that show is live. Never sent anywhere else."
+    "platform/windows/live_stream_connection.py::update_title": (
+        "The now-playing title for a live show, in QUILL Studio and QUILL Capture "
+        "(Studio roadmap S3). One GET per server of that show, to the person's own "
+        "Icecast or SHOUTcast server's admin address, with the title they typed in "
+        "the live window or the first line of the now-playing text file they chose, "
+        "while that show is live. Ogg streams on Icecast are skipped and said, not "
+        "sent. Never sent anywhere else."
     ),
     "core/ai/image_generation.py::_send_image": (
         "Picture Maker sends one HTTPS POST after the person approves the named provider, "

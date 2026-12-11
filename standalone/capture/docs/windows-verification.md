@@ -113,3 +113,18 @@ Use “Passed”, “Failed”, “Unavailable” or “Not tested”. An unavai
 1. With two microphones and two cameras where possible, open Preferences, Devices, Manage hidden devices. Repeat once from the Camera context menu's Manage device visibility. Read each row by keyboard and use Space or Shift+F10 to hide one. Cancel and verify that nothing changed. Repeat with OK and verify only that device disappears from Capture.
 2. Unplug and reconnect the hidden device. It should stay hidden when Windows reports the same endpoint identity. A different newly attached device should appear without taking focus or automatically becoming a source. Show the old device again in Preferences, including while it is disconnected.
 3. Select a visible mic and pull its cable before starting. Check and Record must refuse to use the Windows default or another device with the same label. Test two identical camera labels similarly; each must read with its own "(device N)" suffix. While recording, verify attaching/removing unrelated devices does not interrupt the take or broaden the sources. Review device loss with JAWS, NVDA and Narrator.
+
+## Broadcast live
+
+Use a test server you control (an Icecast server with two mounts, and a SHOUTcast v1 server if you can) and synthetic sound.
+
+1. With only the keyboard, open **Broadcast > Go live** (Ctrl+Alt+Shift+G). Tab through the window top to bottom; every control has a name, F1 help, and no access key is used twice. Escape closes without going live.
+2. In **Other servers**, press Insert, fill in a second mount with a name said aloud, and choose Add. The row reads its name, where, state and quality. Space turns it off and on; Enter edits; Delete removes. Give it Speech quality.
+3. Press **Check** with no microphone in the stream: a Stop is said and focus moves to Check result. Put the microphone in, check again; make two rows the same mount and confirm the Stop names both.
+4. **Test the connection**: each server is named with its own result, and a wrong password names the server it belongs to.
+5. Turn on the saved copy as FLAC, a new file every 15 minutes, the title list, and a now-playing file. Go live. Confirm "On air" is said per server only once sound arrives, and the live window opens without taking focus.
+6. Change the now-playing file; listeners' players show the new title, the status bar updates, and nothing is spoken. Type a title in the live window and press Enter.
+7. Stop one server at the server end. Only that server is said to drop, with "The other servers continue", and it reconnects by itself when the server returns.
+8. Mute everything public (Ctrl+Alt+Shift+Z) and check that listeners hear silence and the connection stays. Try **Record** while live: it is unavailable. Try to close Capture: it asks first, and No keeps the show going.
+9. Stop (Ctrl+Alt+Shift+E). Hear "Broadcast ended" and how many parts were saved; Activity (Shift+F9) holds the copy with Open Folder; the title list sits beside it with show times.
+10. Repeat steps 1 to 5 with JAWS, NVDA and Narrator, and with braille, and with sounds off.

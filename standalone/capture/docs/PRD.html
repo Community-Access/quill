@@ -251,13 +251,14 @@ proposal and acceptance contract, not a release claim.</p>
 recordings. Capture shares Studio’s recording engine, not its interface
 or installation. A BITS trainer can open Capture, record a two-minute
 tutorial, and find the saved file without learning a mixer. Studio still
-owns production, editing and broadcasting. Planned: if installed, Studio
-can open a completed file at the user’s request (not built in this
-preview; Studio opens a Capture file like any other file). No network
-access, account or upload for recording itself, and no AI unless the
-person asks for it in Check last recording (see below); no live screen
-sharing, AudioPub, effects rack or bundled Studio in the first
-release.</p>
+owns production and editing. Live broadcasting is shared: Capture has
+Studio’s own broadcasting, through one shared implementation (see
+Broadcast live, below). Planned: if installed, Studio can open a
+completed file at the user’s request (not built in this preview; Studio
+opens a Capture file like any other file). No network access, account or
+upload for recording itself, and no AI unless the person asks for it in
+Check last recording (see below); no live screen sharing, AudioPub,
+effects rack or bundled Studio in the first release.</p>
 <h2 id="main-workflow">Main workflow</h2>
 <ol type="1">
 <li>Choose Audio only, Video only or Both. Only offer source controls
@@ -782,6 +783,47 @@ and read moments, words found and missing, decline and approve, deletion
 of the frames on close, refusal while recording, and Ask’s facts
 carrying no path. Manual checks with JAWS, NVDA and Narrator, and a real
 own-key request, are still to be done.</li>
+</ul>
+<h2 id="broadcast-live-built-2026-12-10">Broadcast live (built
+2026-12-10)</h2>
+<p>Capture goes live to Icecast and SHOUTcast with QUILL Studio’s
+broadcasting, not a copy of it. <code>quill/ui/broadcast_live.py</code>
+(<code>BroadcastLiveMixin</code>) holds every command, the check, the
+start, the live window and every spoken sentence; each app supplies only
+hooks (its microphone readers, FFmpeg, default folder, status line, what
+blocks going live, its settings file). Capture’s hooks are in
+<code>quill/apps/capture_broadcast.py</code>; Studio’s in
+<code>quill/apps/studio_streaming.py</code>. Anything improved for one
+app is improved for both.</p>
+<ul>
+<li><strong>Requirements met.</strong> Several servers or mounts at
+once, each with its own connection, password (Windows Credential
+Manager, keyed by server and mount, so shared between the apps), secure
+connection and optional quality. One failing server costs only its own
+listeners and is named whenever it is spoken about; with one server
+nothing is named, so Studio’s wording is unchanged. A saved copy as
+FLAC, WAV or MP3, optionally split every 15 to 120 minutes with FFmpeg’s
+segment muxer, written by its own writer so a slow upload never touches
+it. Titles typed or read from a now-playing file every 2 seconds, sent
+to every server, listed with their show times beside the copy, and a
+refused title said once.</li>
+<li><strong>Capture’s own rules.</strong> Recording and broadcasting are
+one at a time (both own the microphone, and the broadcast saves its own
+copy). Its settings are <code>capture-streams.json</code>, apart from
+Studio’s. Closing while live asks first. The Broadcast menu sits before
+AI and Help, with Studio’s keys (family rule 2): Ctrl+Alt+Shift+G, Z and
+E.</li>
+<li><strong>The check.</strong> Stops: no password for a server, nothing
+in the stream, the same server and mount twice. Warns: the microphone
+left out, the screen reader in, Ogg on Icecast (no titles), combined
+upload over the measured speed or about 1,000 kilobits a second.</li>
+<li><strong>Verified.</strong> Unit tests for the targets, the engine
+across servers, the Go Live servers list and Capture’s menu and rules,
+plus a live show from QUILL’s real engine to Icecast 2.4.4 secure on
+8443, plain on 8000 at its own quality, and SHOUTcast v1, at once, with
+titles reaching all three, a secure listener, a FLAC copy and its title
+list. Screen-reader passes with JAWS, NVDA and Narrator remain, in
+windows-verification.md.</li>
 </ul>
 </main>
 </body>
