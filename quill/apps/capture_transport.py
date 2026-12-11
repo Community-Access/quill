@@ -263,7 +263,11 @@ class CaptureTransport:
                 self._active_rehearsal = None
             self._path = Path(result.path) if result.path and Path(result.path).is_file() else None
             self._set_message(result.sentence)
-            self._focus_if_active(self.details)
+            # A saved file: focus Play, the next thing most people do (PRD).
+            # No file: the details, which say what went wrong.
+            self._enable_controls()
+            saved = self._path is not None and self.play_btn.IsEnabled()
+            self._focus_if_active(self.play_btn if saved else self.details)
 
         self._submit("Save recording", work, ready)
 
