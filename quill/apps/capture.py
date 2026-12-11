@@ -555,19 +555,7 @@ class CaptureFrame(
             dialog.Destroy()
 
     def _close(self, event):
-        if not self._broadcast_close_ok(event):
-            return
-        if self._session is not None or self._busy:
-            if event.CanVeto():
-                event.Veto()
-                self._set_message("Finish saving before closing QUILL Capture.")
-                return
-        self._unregister_global_hotkeys()
-        self._devices_closed = True
-        if getattr(self, "_devices_timer", None):
-            self._devices_timer.Stop()
-        self._capture_tray.dispose()
-        event.Skip()
+        self._capture_close(event)
 
 
 def main() -> int:

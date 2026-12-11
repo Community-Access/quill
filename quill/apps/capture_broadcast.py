@@ -101,20 +101,47 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
             keep(*refs)
         menu_bar.Insert(menu_bar.GetMenuCount() - 1, menu, "&Broadcast")
 
-    def _broadcast_close_ok(self, event: Any) -> bool:
-        """Closing while live: ask, then end the show properly. ``False`` keeps Capture open."""
+    def _broadcast_close_confirm(self) -> str | None:
+        """Closing while live: "exit" ends the show and closes, ``None`` keeps Capture open.
+
+        Run deferred by the shared close flow (``AppShellFrame.handle_app_close``),
+        never from inside EVT_CLOSE: on wxMSW a modal shown there can return
+        without ever appearing while a screen reader's keyboard hook is active,
+        so Alt+F4 would silently do nothing (Quill Radio's old bug).
+        """
         if not self._broadcasting():
-            return True
+            return "exit"  # the show ended while the question waited
         import wx
 
-        if event.CanVeto():
-            answer = self._show_message_box(  # type: ignore[attr-defined]
-                "QUILL Capture is broadcasting live. End the broadcast and close?",
-                "Broadcasting live",
-                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
-            )
-            if answer not in (wx.YES, wx.ID_YES):
+        answer = self._show_message_box(  # type: ignore[attr-defined]
+            "QUILL Capture is broadcasting live. End the broadcast and close?",
+            "Broadcasting live",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+        )
+        return "exit" if answer in (wx.YES, wx.ID_YES) else None
+
+    def _capture_close(self, event: Any) -> None:
+        """EVT_CLOSE: wait for a save; while live, the shared deferred question."""
+        if self._session is not None or self._busy:
+            if event.CanVeto():
                 event.Veto()
-                return False
+                self._set_message("Finish saving before closing QUILL Capture.")
+                return
+        # The shared close flow: while live it vetoes and asks deferred, never
+        # from inside EVT_CLOSE (see _broadcast_close_confirm).
+        self.handle_app_close(
+            event,
+            close_action="ask",
+            protected=self._broadcasting(),
+            confirm=self._broadcast_close_confirm,
+            shutdown=self._capture_shutdown,
+        )
+
+    def _capture_shutdown(self) -> None:
+        """Teardown just before the window closes."""
         self._stream_shutdown()
-        return True
+        self._unregister_global_hotkeys()
+        self._devices_closed = True
+        if getattr(self, "_devices_timer", None):
+            self._devices_timer.Stop()
+        self._capture_tray.dispose()

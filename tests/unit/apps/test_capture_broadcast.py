@@ -83,7 +83,7 @@ def test_nothing_live_is_said_plainly(capture):
 
 class _Close:
     def __init__(self, can_veto=True):
-        self.can_veto, self.vetoed = can_veto, False
+        self.can_veto, self.vetoed, self.skipped = can_veto, False, False
 
     def CanVeto(self):
         return self.can_veto
@@ -91,24 +91,56 @@ class _Close:
     def Veto(self):
         self.vetoed = True
 
+    def Skip(self):
+        self.skipped = True
 
-def test_closing_while_live_asks_and_no_keeps_capture_open(capture, monkeypatch):
+
+def test_closing_while_live_asks_later_never_inside_the_close(capture, monkeypatch):
+    """The confirm is deferred: a modal inside EVT_CLOSE can vanish on wxMSW."""
+    stopped, deferred = [], []
+    capture._live = SimpleNamespace(stop=lambda: stopped.append(1))
+    monkeypatch.setattr(capture._wx, "CallAfter", lambda fn, *a: deferred.append((fn, a)))
+    monkeypatch.setattr(
+        capture, "_show_message_box", lambda *_a, **_k: pytest.fail("asked inside EVT_CLOSE")
+    )
+    event = _Close()
+    capture._close(event)
+    assert event.vetoed and not event.skipped and deferred and not stopped
+    # Asked afterwards: No keeps Capture open and live.
+    monkeypatch.setattr(capture, "_show_message_box", lambda *_a, **_k: wx.ID_NO)
+    fn, args = deferred.pop()
+    fn(*args)
+    assert not stopped and capture._live is not None and not capture._closing_in_progress
+
+
+def test_yes_ends_the_broadcast_and_closes(capture, monkeypatch):
+    stopped, closed = [], []
+    capture._live = SimpleNamespace(stop=lambda: stopped.append(1))
+    monkeypatch.setattr(capture, "_show_message_box", lambda *_a, **_k: wx.ID_YES)
+    assert capture._broadcast_close_confirm() == "exit"
+    monkeypatch.setattr(capture.frame, "Close", lambda *_a: closed.append(1))
+    capture._run_close_confirm(capture._broadcast_close_confirm)
+    assert closed and capture._exit_requested
+    event = _Close()
+    capture._close(event)  # the re-entered close: no question, the show ends
+    assert stopped == [1] and capture._live is None and event.skipped
+
+
+def test_a_forced_close_while_live_still_ends_the_show(capture):
     stopped = []
     capture._live = SimpleNamespace(stop=lambda: stopped.append(1))
-    monkeypatch.setattr(capture, "_show_message_box", lambda *_a, **_k: wx.ID_NO)
-    event = _Close()
-    assert not capture._broadcast_close_ok(event)
-    assert event.vetoed and not stopped and capture._live is not None
-    monkeypatch.setattr(capture, "_show_message_box", lambda *_a, **_k: wx.ID_YES)
-    assert capture._broadcast_close_ok(_Close())
-    assert stopped == [1] and capture._live is None
+    event = _Close(can_veto=False)
+    capture._close(event)
+    assert stopped == [1] and event.skipped and not event.vetoed
 
 
 def test_closing_when_not_live_asks_nothing(capture, monkeypatch):
     monkeypatch.setattr(
         capture, "_show_message_box", lambda *_a, **_k: pytest.fail("asked for nothing")
     )
-    assert capture._broadcast_close_ok(_Close())
+    event = _Close()
+    capture._close(event)
+    assert event.skipped and not event.vetoed
 
 
 def test_capture_keeps_its_own_settings_and_saves_to_its_folder(capture, tmp_path):
