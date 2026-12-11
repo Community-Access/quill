@@ -86,7 +86,9 @@ class StreamMixer:
 
         self._np = np
         self.gains = {key: 10 ** (db / 20) for key, db in levels.items()}
-        self.outputs = outputs
+        self.outputs = outputs  # public: what listeners get
+        #: Fed the unmuted mix: the saved copy keeps everything (B1, drop.md).
+        self.private_outputs: list[Callable[[bytes], None]] = []
         self.sources = {key: _Source() for key in levels}
         self.reference = reference if reference in self.sources else ""
         self.public_muted = False
@@ -170,15 +172,21 @@ class StreamMixer:
         return out
 
     def mix_block(self) -> bytes:
+        """The next block as listeners get it: silence while public is muted."""
+        return self._public(self.mix_private())
+
+    def mix_private(self) -> bytes:
+        """The next block as mixed, which mute never touches (the saved copy's)."""
         np = self._np
         count = BLOCK * CHANNELS
         total = np.zeros(count, dtype=np.float32)
         with self._lock:
             for source_id, gain in self.gains.items():
                 total += self._take(self.sources[source_id], count) * gain
-        if self.public_muted:
-            total[:] = 0
         return np.clip(total, -32768, 32767).astype(np.int16).tobytes()
+
+    def _public(self, block: bytes) -> bytes:
+        return bytes(len(block)) if self.public_muted else block
 
     def period(self) -> float:
         """The next block's length in seconds, steered by the reference source."""
@@ -197,19 +205,26 @@ class StreamMixer:
     def _run(self) -> None:
         next_at = self._clock()
         while not self._stop.is_set():
-            block = self.mix_block()
-            for output in list(self.outputs):
-                try:
-                    output(block)  # a writer's put: never blocks
-                except Exception:  # noqa: BLE001 - one broken output never stops the others
-                    logger.debug("Stream output failed", exc_info=True)
-            self.blocks += 1
+            self._tick()
             next_at += self.period()
             delay = next_at - self._clock()
             if delay > 0:
                 self._stop.wait(delay)
             elif delay < -0.5:
                 next_at = self._clock()  # the machine stalled; do not race to catch up
+
+    def _tick(self) -> None:
+        """Mix one block and hand it to every output."""
+        private = self.mix_private()
+        public = self._public(private)
+        # Mute everything public silences listeners, never the saved copy.
+        for outputs, block in ((self.outputs, public), (self.private_outputs, private)):
+            for output in list(outputs):
+                try:
+                    output(block)  # a writer's put: never blocks
+                except Exception:  # noqa: BLE001 - one broken output never stops the others
+                    logger.debug("Stream output failed", exc_info=True)
+        self.blocks += 1
 
     def stop(self) -> None:
         self._stop.set()

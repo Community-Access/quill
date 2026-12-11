@@ -224,7 +224,7 @@ class LiveStream:
             if connection.out is not None:
                 self.mixer.outputs.append(connection.out.put)
         if self._archive_out is not None:
-            self.mixer.outputs.append(self._archive_out.put)
+            self.mixer.private_outputs.append(self._archive_out.put)
         self.started = time.monotonic()
         self.mixer.start()
         if self.settings.title_file:
