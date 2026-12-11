@@ -181,6 +181,16 @@ class WeatherSettingsDialog:
             self._startup.SetSelection(STARTUP_VIEWS.index(settings.app_startup_view))
             self._add_row(group, "When Quill Weather starts, sh&ow:", self._startup)
 
+        self._suggest_ask = self._check(
+            group,
+            "Ask before each Suggest My Location request",
+            settings.suggest_location_ask_first,
+            "Suggest My Location, in Add Weather Location, asks a location service "
+            "where your internet address is, and offers that town as an approximate "
+            "place you can add. With this checked it asks you first every time. "
+            "Clear it, or choose Don't ask me again in that question, to skip it.",
+        )
+
     def _build_report(self, group: Any) -> None:
         wx, settings = self._wx, self._settings
         self._style = wx.Choice(self._body, choices=["Sentences", "Compact, one figure to a line"])
@@ -558,6 +568,7 @@ class WeatherSettingsDialog:
         s.show_detailed_forecast = self._detailed.GetValue()
         s.announce_alert_count_on_open = self._announce_open.GetValue()
         s.refresh_on_open = self._refresh_open.GetValue()
+        s.suggest_location_ask_first = self._suggest_ask.GetValue()
         s.quick_include_feels_like = self._q_feels.GetValue()
         s.quick_include_wind = self._q_wind.GetValue()
         s.quick_include_humidity = self._q_humidity.GetValue()

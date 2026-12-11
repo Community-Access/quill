@@ -165,6 +165,18 @@ Quill Radio uses YouTube API Services. By using its YouTube features you agree t
 
 QUILL's use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
+## Suggest My Location in Quill Weather
+
+Quill Weather 3.0.3 can offer the town your internet connection appears to come
+from, as a place you can add or ignore. It looks this up only when you press
+**Suggest My Location** in Add Weather Location, and the first time it asks
+first. It asks `ipapi.co`, and `ipwho.is` only if the first does not answer.
+Those services see your internet address, as any website does; nothing else is
+sent. Quill Weather reads only the town, region, country and coordinates from
+the answer, never stores or logs your internet address, and keeps nothing at all
+unless you add the place. With a VPN the answer is wherever the VPN is. Safe
+Mode sends nothing.
+
 ## QUILL Scan
 
 QUILL Scan reads pages on your computer. Scanning, the camera, page checks,

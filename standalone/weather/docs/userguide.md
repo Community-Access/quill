@@ -11,6 +11,17 @@ monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
 
+## What's new in 3.0.3
+
+Quill Weather 3.0.3 is a free update. Nothing you saved changes.
+
+- **Suggest My Location.** Not sure what to type to add your town? In **Add
+  Weather Location**, press **Suggest My Location** (Alt+M). Quill Weather offers
+  the town your internet connection appears to come from, marked "approximate",
+  at the top of the results. Add it like any other place, or ignore it. It asks
+  you first, looks nothing up unless you press the button, and keeps nothing.
+  See "Suggest My Location" under "Adding a location".
+
 ## What's new in 3.0.2
 
 Quill Weather 3.0.2 is a free update. Nothing you saved changes.
@@ -57,11 +68,13 @@ portable folder. To start it:
 1. Open Quill Weather. On the very first run there is no saved place yet, so the
    window opens with focus on a read-only line called **Getting started**. It
    reads: "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a place
-   anywhere in the world by ZIP code, city or address, over the internet." The key in that line is
+   anywhere in the world by ZIP code, city or address, over the internet, and its
+   Suggest My Location button offers the town your internet connection is in." The key in that line is
    the key your copy actually uses, so if you have rebound Add Location it says
    your key.
 2. Press **Ctrl+Alt+Shift+L**, or choose **Weather menu > Add Location...**.
-3. Search by ZIP code, city, county, or address, and choose a result. Adding your
+3. Search by ZIP code, city, county, or address, and choose a result, or press
+   **Suggest My Location** (Alt+M) to be offered your town. Adding your
    first place is described step by step under "Adding a location" in the full
    reference below.
 4. The **Getting started** line disappears as soon as you have a place, and from
@@ -922,6 +935,46 @@ safety channels.
    with its own wind unit also sets your wind unit, and says so: "Wind is shown
    in meters per second for this country." (see **Units** under Settings).
 
+#### Suggest My Location
+
+If you would rather not type, press **Suggest My Location** (Alt+M), beside
+Search. Quill Weather offers the town your internet connection appears to come
+from, as a suggestion you can add or ignore.
+
+1. The first time, a question explains what happens: "Suggest your location from
+   your internet address?" Quill Weather asks a location service, ipapi.co (or,
+   if it does not answer, ipwho.is), where your internet address is. Like any
+   website, the service sees your internet address. Nothing else is sent. Choose
+   **Look Up** to go ahead, or **Don't Look Up** (the default, and what Enter and
+   Escape choose) to send nothing. Check **Don't ask me again** before Look Up to
+   skip the question next time. To be asked again, turn on **Ask before each
+   Suggest My Location request** under Settings, General.
+2. It says "Finding your approximate location." About a second later focus moves
+   to the **Results** list, on the suggestion, which your screen reader reads,
+   for example "Tucson, Arizona, United States (approximate)". Then Quill
+   Weather adds "Suggested from your internet address. Add Selected saves it."
+3. Press **Add Selected** (or Enter) to save it, after typing a **Friendly name**
+   such as `Home` if you like. Or search instead: a search replaces the list.
+   Nothing is saved unless you add it.
+
+How close is it? Usually your own town or a nearby one, because it is the town
+your internet provider connects you from, not your street. With a VPN, a work
+network or a mobile hotspot it can be somewhere else entirely, so listen to the
+name before you add it. If a place you have already saved is within about 25 km
+(15 miles), it says so instead of offering a second copy: "Your approximate
+location, Tucson, Arizona, United States, is near Home, which is already one of
+your places."
+
+If it cannot tell, it says why and leaves the window as it was: "Could not reach
+the location service. Check your connection, or search for your town instead.",
+"The location services are busy. Search for your town instead." or "Your
+internet address did not give a location. Search for your town instead." In
+Safe Mode pressing it says Weather is turned off in Safe Mode, and nothing is
+sent. If you name the place yourself, it is saved under that name; otherwise
+under the town's name, without "(approximate)". Quill Weather keeps nothing
+from the lookup -- not your internet address, not the place -- unless you add
+the place.
+
 **If it fails.** If the search service cannot be reached the window says "Could
 not search for 'x'." and keeps what you typed. Try again, or type coordinates,
 which never need the internet. If the data folder cannot be written, it says
@@ -1569,7 +1622,9 @@ move to the next or previous category from anywhere and put focus on its first
 setting. The categories are:
 
 1. **General** -- Temperature unit, Wind unit and, in the Quill Weather app,
-   **When Quill Weather starts, show** (Alt+O).
+   **When Quill Weather starts, show** (Alt+O), and **Ask before each Suggest My
+   Location request** (on by default; no Alt key, as every letter here is taken,
+   so Tab to it). See "Suggest My Location" under "Adding a location".
 2. **Report and Forecast** -- Forecast periods to show, Show detailed forecast
    text, Hourly forecast, Extended daily outlook, Refresh every, Refresh
    automatically when the weather is opened, and Announce a short summary when

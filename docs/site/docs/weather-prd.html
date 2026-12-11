@@ -1210,6 +1210,56 @@ locations?”, with <strong>No</strong> as the default, so Enter and
 Escape both keep it and “Kept the location.” is said – and does not yet
 offer to remove cached history.</p>
 </blockquote>
+<h3 id="75-suggest-my-location-303">7.5 Suggest My Location (3.0.3)</h3>
+<p>Owner decision, 2026-12-10, adapted from the BTSpeak edition’s
+Current Location: offer the town an internet connection appears to come
+from as a <strong>suggestion</strong>, never a decision. BTSpeak looks
+the place up and makes it the default in one keystroke, with no question
+and no review, and caches the internet address and provider; the Windows
+edition does neither.</p>
+<ul>
+<li><strong>Only on a press.</strong> A <strong>Suggest My
+Location</strong> button (Alt+M) in Add Weather Location, beside Search.
+Never automatic, never at launch. The first-run line and the Weather
+Center’s empty state name it.</li>
+<li><strong>Ask first.</strong> Before the first lookup, a native
+question says what is sent and to whom, with <strong>Don’t Look
+Up</strong> the default (Enter and Escape both decline) and a
+<strong>Don’t ask me again</strong> box, the shape of QUILL Scan’s
+ask-before-sending question. The choice is the setting
+<code>suggest_location_ask_first</code> (default on), shown as
+<strong>Ask before each Suggest My Location request</strong> in
+Settings, General.</li>
+<li><strong>What is sent, to whom.</strong> One HTTPS GET to
+<code>https://ipapi.co/json/</code>, then <code>https://ipwho.is/</code>
+only when the first fails, refuses (403 or 429) or reports a rate limit
+under HTTP 200. Both are keyless; the request carries the app’s normal
+User-Agent and nothing else. Both go through Weather’s one reviewed
+HTTPS chokepoint (<code>_http.http_json</code>), so the egress audit’s
+existing row covers them, with the hosts named in its reason. Six-second
+limit per service.</li>
+<li><strong>What is read and kept.</strong> Only latitude, longitude,
+city, region and country. A reply without usable coordinates (missing,
+out of range, not finite, or 0,0) gives no suggestion. The internet
+address and provider in the reply are never read; nothing is cached,
+stored or logged unless the person adds the place.</li>
+<li><strong>How it is offered.</strong> As an ordinary search result at
+the top of Results, selected, labelled “<city>, <region>, <country>
+(approximate)”, with focus moved to it so the screen reader reads it;
+the app then says only “Suggested from your internet address. Add
+Selected saves it.” (GATE-13). Adding it saves a normal place, named by
+the Friendly name or by the town without “(approximate)”. A saved place
+within 25 km is named instead of offered again.</li>
+<li><strong>Failures</strong> are one plain sentence each, and leave the
+window as it was: offline, both services busy, or no usable place. Safe
+Mode refuses before any request; the button stays reachable and says so.
+Neither button is ever left disabled, and the Suggest button is never
+disabled, so focus never jumps.</li>
+<li><strong>Acceptance.</strong> Tests cover both providers’ replies,
+the rate limit under 200, fallback, offline, busy, unusable replies,
+Safe Mode, declining, Don’t ask me again, a nearby saved place, the
+saved name, and that the address is never kept.</li>
+</ul>
 <hr />
 <h2 id="8-weather-feed-model">8. Weather Feed Model</h2>
 <h3 id="81-feed-definition">8.1 Feed definition</h3>

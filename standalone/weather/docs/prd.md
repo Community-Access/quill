@@ -582,6 +582,46 @@ Resolution sequence:
 
 > **Status in 3.0.0.** Local-first with no account; no continuous location history; saved places are plain data in the user's data folder, not in operating-system secure storage. Removing a location (the Weather Center's **Remove Location** button, or Delete in the Location list) asks first -- "Remove <place> from your saved locations?", with **No** as the default, so Enter and Escape both keep it and "Kept the location." is said -- and does not yet offer to remove cached history.
 
+### 7.5 Suggest My Location (3.0.3)
+
+Owner decision, 2026-12-10, adapted from the BTSpeak edition's Current Location:
+offer the town an internet connection appears to come from as a **suggestion**,
+never a decision. BTSpeak looks the place up and makes it the default in one
+keystroke, with no question and no review, and caches the internet address and
+provider; the Windows edition does neither.
+
+- **Only on a press.** A **Suggest My Location** button (Alt+M) in Add Weather
+  Location, beside Search. Never automatic, never at launch. The first-run line
+  and the Weather Center's empty state name it.
+- **Ask first.** Before the first lookup, a native question says what is sent
+  and to whom, with **Don't Look Up** the default (Enter and Escape both decline)
+  and a **Don't ask me again** box, the shape of QUILL Scan's ask-before-sending
+  question. The choice is the setting `suggest_location_ask_first` (default on),
+  shown as **Ask before each Suggest My Location request** in Settings, General.
+- **What is sent, to whom.** One HTTPS GET to `https://ipapi.co/json/`, then
+  `https://ipwho.is/` only when the first fails, refuses (403 or 429) or reports
+  a rate limit under HTTP 200. Both are keyless; the request carries the app's
+  normal User-Agent and nothing else. Both go through Weather's one reviewed
+  HTTPS chokepoint (`_http.http_json`), so the egress audit's existing row covers
+  them, with the hosts named in its reason. Six-second limit per service.
+- **What is read and kept.** Only latitude, longitude, city, region and country.
+  A reply without usable coordinates (missing, out of range, not finite, or 0,0)
+  gives no suggestion. The internet address and provider in the reply are never
+  read; nothing is cached, stored or logged unless the person adds the place.
+- **How it is offered.** As an ordinary search result at the top of Results,
+  selected, labelled "<city>, <region>, <country> (approximate)", with focus moved
+  to it so the screen reader reads it; the app then says only "Suggested from
+  your internet address. Add Selected saves it." (GATE-13). Adding it saves a
+  normal place, named by the Friendly name or by the town without
+  "(approximate)". A saved place within 25 km is named instead of offered again.
+- **Failures** are one plain sentence each, and leave the window as it was:
+  offline, both services busy, or no usable place. Safe Mode refuses before any
+  request; the button stays reachable and says so. Neither button is ever left
+  disabled, and the Suggest button is never disabled, so focus never jumps.
+- **Acceptance.** Tests cover both providers' replies, the rate limit under 200,
+  fallback, offline, busy, unusable replies, Safe Mode, declining, Don't ask me
+  again, a nearby saved place, the saved name, and that the address is never kept.
+
 ---
 
 ## 8. Weather Feed Model

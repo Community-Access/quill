@@ -35,7 +35,8 @@ def test_no_place_yet_names_add_location_its_key_and_the_internet(weather) -> No
     assert line.shown
     assert line.text == (
         "No weather location yet. Add Location (Ctrl+Alt+Shift+L) finds a place anywhere "
-        "in the world by ZIP code, city or address, over the internet."
+        "in the world by ZIP code, city or address, over the internet, and its Suggest "
+        "My Location button offers the town your internet connection is in."
     )
 
 
@@ -62,7 +63,8 @@ def test_weather_center_names_its_own_add_location_key() -> None:
 
     assert NO_LOCATIONS == (
         "No weather location yet. Add Location (Alt+A) finds a place anywhere in the world "
-        "by ZIP code, city or address, over the internet."
+        "by ZIP code, city or address, over the internet, and its Suggest My Location "
+        "button offers the town your internet connection is in."
     )
 
 

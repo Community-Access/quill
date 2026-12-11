@@ -21,7 +21,8 @@ __all__ = ["ADD_LOCATION", "build", "focus_initial", "line_text", "refresh", "sa
 ADD_LOCATION = NextAction(
     "Add Location",
     "weather.add_location",
-    "finds a place anywhere in the world by ZIP code, city or address, over the internet",
+    "finds a place anywhere in the world by ZIP code, city or address, over the internet, "
+    "and its Suggest My Location button offers the town your internet connection is in",
     key="Ctrl+Alt+Shift+L",  # the menu key; the window has no Add Location button now
 )
 

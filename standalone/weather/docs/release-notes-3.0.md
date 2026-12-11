@@ -1,8 +1,31 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.2 (build 1), published 10 December 2026. Help > About shows the exact build you have.*
+*Version 3.0.3 (build 1), published 10 December 2026. Help > About shows the exact build you have.*
+
+## What's new in 3.0.3
+
+**Suggest My Location.** Adding your town no longer means knowing what to type.
+In **Add Weather Location**, press **Suggest My Location** (Alt+M): Quill Weather
+asks a keyless location service, ipapi.co (or ipwho.is if the first does not
+answer), where your internet connection appears to be, and offers that town at
+the top of the results, marked "approximate". Add it like any place, give it a
+friendly name such as Home, or ignore it and search instead.
+
+It is a suggestion, never a decision. Nothing is looked up unless you press the
+button; the first time, a question says what is sent (your internet address,
+which any website sees, and nothing else), with **Don't Look Up** as the
+default. Nothing is kept: not your internet address, and not the place unless
+you add it. The town is usually yours or a nearby one; with a VPN it is wherever
+the VPN is. A place you already saved nearby is named instead of offered again,
+and Safe Mode sends nothing.
+
+Updating works as for 3.0.1 below: **Help > Check for Updates** (Ctrl+Alt+U),
+or by hand with `Quill-Weather-Setup-Shared-3.0.3.exe` or
+`Quill-Weather-Portable-3.0.3.zip`.
 
 ## What's new in 3.0.2
+
+*Version 3.0.2, published 10 December 2026 as build 1. 3.0.3 replaces it.*
 
 **A Google Gemini key works again for new accounts.** Google stopped offering
 Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a
