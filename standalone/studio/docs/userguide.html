@@ -1870,6 +1870,14 @@ will be off in Safe Mode like everywhere else.</p>
 <td>Ctrl+Alt+Shift+Z</td>
 </tr>
 <tr>
+<td>Who is listening (while live)</td>
+<td>Ctrl+Alt+Shift+A</td>
+</tr>
+<tr>
+<td>Hear the broadcast (while live)</td>
+<td>Alt+Shift+H</td>
+</tr>
+<tr>
 <td>Ask (AI)</td>
 <td>Ctrl+6</td>
 </tr>
@@ -2694,7 +2702,7 @@ off, and the status bar shows it at once.</p>
 <tr>
 <td>Add a marker</td>
 <td>Ctrl+Alt+Shift+B</td>
-<td>Saved beside the video as a markers file</td>
+<td>Saved beside the video as a markers file and a CUE sheet</td>
 </tr>
 <tr>
 <td>Mute or unmute the microphone in the recording</td>
@@ -2782,24 +2790,24 @@ recording.</li>
 <li>The disk runs low: a warning at two minutes left, then a stop and
 save before it runs out.</li>
 </ul>
-<p><strong>Known limitations.</strong> Some of this does not yet work
-reliably, and is being fixed. Thanks to Tony Gebhard (TG Studios), who
-wrote TG Drop Deck (MIT licence, <a
+<p><strong>When a program, your screen reader or a sound card goes
+away.</strong> Thanks to Tony Gebhard (TG Studios), who wrote TG Drop
+Deck (MIT licence, <a
 href="https://github.com/tonygeb23/tg-drop-deck">github.com/tonygeb23/tg-drop-deck</a>)
-and published the measurements and fixes that showed us these gaps:</p>
+and published the measurements that showed us how Windows behaves
+here:</p>
 <ul>
-<li>If a program you are recording, or your screen reader, quits, Studio
-may not notice. That sound stays silent for the rest of the recording,
-nothing is said, and it is not picked up again when the program starts
+<li>If a program you are recording quits, Studio says so within a couple
+of seconds, marks the gap, and picks the program up again when it starts
 again.</li>
 <li>If your screen reader is left out of the recording and it restarts,
-its speech can get into the recording.</li>
+its sound is muted at once and that is said, and the recording goes on
+leaving the new copy out. Your reader never gets into the recording in
+the meantime.</li>
 <li>If the sound card you record system sound from disconnects or
-changes its settings, that sound is not reopened when the card comes
-back.</li>
+changes its settings, Studio says which device, keeps silence in its
+place, and reopens it when it comes back.</li>
 </ul>
-<p>Until these are fixed, if a program or your screen reader restarts
-while you record, stop and start a new recording.</p>
 <h3 id="when-you-stop">When you stop</h3>
 <p>Studio joins the pieces, mixes the sounds at your levels, adds the
 camera picture, and then checks the finished file on its own, without
@@ -2836,7 +2844,10 @@ recording (see “Make a YouTube video from a picture and sound”).</li>
 <ul>
 <li>the video (MP4) or sound file;</li>
 <li>a readable report and a JSON report of the checks;</li>
-<li>a markers file, when you added markers;</li>
+<li>a markers file and a CUE sheet with the same name (such as
+<code>Lesson 3.cue</code>), when you added markers. Opening the
+recording in the Chapter Workbench offers the CUE sheet’s marks as
+chapters;</li>
 <li>one WAV file per sound source, when you asked for them;</li>
 <li>captions (SRT and VTT) and a transcript, when you made them.</li>
 </ul>
@@ -3623,6 +3634,8 @@ limiter against distortion:</p>
 <li>Broadcast standard (minus 23 LUFS), the European broadcast
 level.</li>
 </ul>
+<p>The saved copy gets the same loudness as the stream, so it sounds
+like what listeners heard.</p>
 <h3 id="what-goes-into-the-stream">What goes into the stream</h3>
 <p><strong>What goes into the stream</strong> is a list like the
 recording one: your microphone, system sound without the screen reader,
@@ -3631,6 +3644,22 @@ a sound in or leaves it out. <strong>Level in the stream,
 decibels</strong> sets each one’s level, separately from any recording.
 Everything starts left out, and the screen reader asks first. Studio’s
 own sounds can never reach listeners.</p>
+<p><strong>Microphone for the stream</strong> chooses the microphone
+listeners hear. The first time it is the one Windows is using, named in
+the window and in the check. It is remembered by name; if it is not
+connected when you press Check, the check stops and names it, rather
+than using a different microphone.</p>
+<p><strong>Hear the broadcast on</strong> chooses headphones on which to
+hear exactly what listeners hear, a moment behind, while you are live.
+It is <strong>Off</strong> to begin with. Do not choose speakers: the
+microphone would pick them up and listeners would hear an echo.</p>
+<p><strong>Your screen reader stays off the air.</strong> System sound
+leaves out the screen reader running when you go live, and keeps leaving
+it out if it restarts. If a second screen reader is running, or one
+starts during the show, system sound goes silent for listeners at once
+and Studio says why; it comes back when that reader closes. If none was
+running when you went live and one starts, system sound is reopened
+leaving it out.</p>
 <h3
 id="stream-a-call-zoom-clubdeck-and-a-soundboard-without-cables">Stream
 a call: Zoom, ClubDeck and a soundboard, without cables</h3>
@@ -3762,12 +3791,13 @@ sending Ogg Vorbis, Opus or FLAC keeps the show’s name; the check warns
 about it, and Studio says so instead of claiming it worked. SHOUTcast
 takes titles for its MP3 and AAC streams.</p>
 <h3 id="check-test-and-go-live">Check, test and go live</h3>
-<p>Press <strong>Check</strong>: you hear where the stream goes, what is
-in it, and every problem. A <strong>Stop</strong> blocks going live, for
-example no password stored or nothing in the stream. A
-<strong>Warn</strong> does not, for example the microphone not being in
-the stream, the screen reader being in it, or a quality needing more
-upload speed than your connection measured.</p>
+<p>Press <strong>Check</strong>: you hear where the stream goes, whether
+your screen reader is kept out, what is in it and which microphone, and
+every problem. A <strong>Stop</strong> blocks going live, for example no
+password stored or nothing in the stream. A <strong>Warn</strong> does
+not, for example the microphone not being in the stream, the screen
+reader being in it, or a quality needing more upload speed than your
+connection measured.</p>
 <p><strong>Test the connection</strong> sends two seconds of silence
 privately to check the address and password, without going live.</p>
 <p>When nothing says Stop, press Enter or <strong>Go live</strong>.
@@ -3796,7 +3826,16 @@ segment.</li>
 <li><strong>Mute everything public</strong> (Ctrl+Alt+Shift+Z) gives
 listeners silence at once without disconnecting. Press it again to bring
 the sound back. Use it for a cough, a phone call, or anything you do not
-want broadcast.</li>
+want broadcast. The saved copy keeps recording everything, so the moment
+is still in your own copy.</li>
+<li><strong>Hear the broadcast</strong> (Alt+Shift+H) starts or stops
+hearing what listeners hear, on the headphones chosen under <strong>Hear
+the broadcast on</strong>. It is silent while public sound is
+muted.</li>
+<li><strong>Who is listening</strong> (Ctrl+Alt+Shift+A) asks each
+server how many people are listening and says the total, then each
+server by name. It reads the server’s public statistics page and never
+sends your password.</li>
 <li><strong>Stop broadcasting</strong> (Ctrl+Alt+Shift+E) ends the show.
 You hear “Broadcast ended”, and “A copy was saved” when one was; the
 saved copy’s full path is in the status bar rather than read aloud, and

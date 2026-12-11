@@ -11,11 +11,104 @@ import wx
 
 from quill.core.capture_devices import dump_hidden_devices, restore_selection, visible_devices
 from quill.core.capture_window_group import WindowGroup, WindowPair
+from quill.core.demo_recording import MIC_CHANNEL_LABELS
+from quill.core.mic_processing import MicProcessing
 from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest
 from quill.core.storage import read_json, write_json_atomic
 
+#: Microphone channels (MX-185, drop.md G2): (saved value, label), from the engine's
+#: own table, so Capture, Studio and the check's one-ear advice all say the same.
+MIC_CHANNELS = tuple((mode, label) for label, mode in MIC_CHANNEL_LABELS.items())
+
 
 class CaptureSources:
+    # -- the microphone's channels and sound (drop.md G1, G2) ---------------------
+
+    def _build_mic_controls(self, label, button):
+        """Microphone channels and Microphone sound, placed after the device choice."""
+        self._mic_sound_path = Path(self._preset).with_name("capture-microphone.json")
+        self._mic_processing = MicProcessing.from_dict(read_json(self._mic_sound_path, {}))
+        self.mic_channels = label(
+            "Microphone channels",
+            wx.Choice(self._source_panel, choices=[text for _, text in MIC_CHANNELS]),
+            "For a two-input interface: record both inputs mixed, which is safe for "
+            "most microphones, or only the input your microphone is plugged into.",
+        )
+        self.mic_channels.SetSelection(0)
+        self.mic_channels.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
+        self.mic_sound_btn = button(
+            # No access key (GATE-14): every letter in the name is taken, and Alt+I
+            # opens the AI menu in every QuillVille app. Tab reaches it.
+            "Microphone sound…",
+            self._configure_mic_sound,
+            "Gain, rumble filter, gate, compressor and limiter for the microphone, "
+            "used when recording and when broadcasting. Changes are heard at once, "
+            "even while recording.",
+        )
+
+    def _enable_mic_controls(self, idle_with_sound, with_sound):
+        self.mic_channels.Enable(idle_with_sound)
+        self.mic_sound_btn.Enable(with_sound)
+
+    def _mic_channel_mode(self):
+        index = self.mic_channels.GetSelection()
+        return MIC_CHANNELS[index][0] if 0 <= index < len(MIC_CHANNELS) else "mix"
+
+    def _capture_mic_options(self):
+        """The microphone's channels and sound, for a recording and for Broadcast."""
+        return {"channel_mode": self._mic_channel_mode(), "processing": self._mic_processing}
+
+    def _running_microphones(self):
+        """Microphone captures open now, in a recording or on air."""
+        found = []
+        session = getattr(self, "_session", None)
+        recorder = getattr(session, "_recorder", None)
+        live = getattr(self, "_live", None)
+        for group in (getattr(recorder, "sources", None), getattr(live, "_captures", None)):
+            for capture in group or ():
+                source = getattr(capture, "source", None)
+                if getattr(source, "kind", "") == "microphone" and hasattr(
+                    capture, "set_processing"
+                ):
+                    found.append(capture)
+        return found
+
+    def _apply_mic_sound_live(self, processing):
+        for capture in self._running_microphones():
+            capture.set_processing(processing)
+
+    def _configure_mic_sound(self):
+        from quill.ui.mic_sound_dialog import MicSoundDialog
+
+        microphone = self._selected_device(self.mic_device, self._microphones)
+        dialog = MicSoundDialog(
+            self.frame,
+            self._mic_processing,
+            on_change=self._apply_mic_sound_live,
+            device_label=microphone.label if microphone else "",
+            announce=self._announce,
+        )
+        try:
+            if self._show_modal_dialog(dialog, "Microphone sound") != wx.ID_OK:
+                dialog.revert()
+                return
+            chosen = dialog.value
+        finally:
+            dialog.Destroy()
+            self.mic_sound_btn.SetFocus()
+        if chosen == self._mic_processing:
+            return
+        try:
+            write_json_atomic(self._mic_sound_path, chosen.to_dict())
+        except OSError:
+            self._apply_mic_sound_live(self._mic_processing)
+            self._set_message("Could not save the microphone sound. Nothing changed.")
+            return
+        self._mic_processing = chosen
+        self._set_message("Microphone sound saved.", announce=False)
+        if self._session is None and not self._busy:
+            self._show_selection()
+
     def _refresh_sources(self):
         self._targets = []
         self._window_identities = {}
@@ -286,6 +379,9 @@ class CaptureSources:
             microphone_endpoint=microphone.identity if microphone else "",
             camera_selector=camera.identity if camera else "",
             require_named_microphone=True,
+            microphone_channels=self._mic_channel_mode(),
+            microphone_processing=self._mic_processing,
+            sound_format=getattr(self, "_capture_sound_format", "m4a"),
         )
 
     def _show_selection(self):
@@ -326,6 +422,8 @@ class CaptureSources:
             if request.microphone and request.mode != "video"
             else "off"
         )
+        if request.microphone and request.mode != "video" and request.microphone_channels != "mix":
+            microphone += ", " + dict(MIC_CHANNELS)[request.microphone_channels].lower()
         app = (
             request.application_audio.label
             if request.application_audio and request.mode != "video"
@@ -351,6 +449,9 @@ class CaptureSources:
         if mode in CAPTURE_MODES:
             self.mode.SetSelection(CAPTURE_MODES.index(mode))
         self.mic.SetValue(value.get("microphone") is True)
+        channels = [key for key, _ in MIC_CHANNELS]
+        if value.get("microphone_channels") in channels:
+            self.mic_channels.SetSelection(channels.index(value["microphone_channels"]))
         folder = value.get("folder")
         if isinstance(folder, str) and Path(folder).is_absolute():
             self._folder = Path(folder)
@@ -363,6 +464,7 @@ class CaptureSources:
                 {
                     "mode": request.mode,
                     "microphone": request.microphone and request.mode != "video",
+                    "microphone_channels": request.microphone_channels,
                     "folder": str(request.folder),
                 },
             )

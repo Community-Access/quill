@@ -112,7 +112,8 @@ class CaptureAiMixin(CaptureReview, CaptureAiFeaturesMixin, AppAiMixin):
     def _check_last_label(self) -> str:
         """Recording > Check last recording, with whatever key it answers to."""
         return str(
-            self._menu_label("Chec&k last recording…", "capture.check_last_recording")  # type: ignore[attr-defined]
+            # &L, not &K: K is Mark this moment's, in the same Recording menu.
+            self._menu_label("Check &last recording…", "capture.check_last_recording")  # type: ignore[attr-defined]
         )
 
     def _insert_capture_ai_menu(self, menu_bar: Any) -> None:

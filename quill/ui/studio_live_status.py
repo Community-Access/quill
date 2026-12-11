@@ -17,6 +17,9 @@ from quill.ui.dpi import dip_size
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
 
+_HEAR = "&Hear the broadcast"
+_STOP_HEARING = "Stop &hearing the broadcast"
+
 
 class LiveStatusFrame(wx.Frame):
     def __init__(
@@ -26,6 +29,8 @@ class LiveStatusFrame(wx.Frame):
         update_title: Callable[[str], None],
         mute: Callable[[], None],
         stop: Callable[[], None],
+        hear: Callable[[], None] | None = None,
+        listeners: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(None, title="Live broadcast")
         self._status = status
@@ -65,12 +70,31 @@ class LiveStatusFrame(wx.Frame):
         stop_button = wx.Button(panel, label="&Stop broadcasting")
         stop_button.SetHelpText("End the broadcast and finish the saved copy.")
         stop_button.Bind(wx.EVT_BUTTON, lambda _e: stop())
-        row.Add(stop_button, 0, wx.RIGHT, 6)
+        row.Add(stop_button, 0)
+        layout.Add(row, 0, wx.ALL, 10)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        self.hear: wx.Button | None = None
+        if hear is not None:
+            self.hear = wx.Button(panel, label=_HEAR)
+            self.hear.SetHelpText(
+                "Play exactly what listeners hear on the headphones chosen in the Go Live "
+                "window, a moment behind. Press again to stop. Speakers would echo."
+            )
+            # From this button its new label is what the reader says (a focused
+            # control's name change), so the command does not say it again.
+            self.hear.Bind(wx.EVT_BUTTON, lambda _e: hear(from_button=True))
+            row.Add(self.hear, 0, wx.RIGHT, 6)
+        if listeners is not None:
+            ask = wx.Button(panel, label="&Who is listening")
+            ask.SetHelpText("Ask every server how many people are listening, and hear the count.")
+            ask.Bind(wx.EVT_BUTTON, lambda _e: listeners())
+            row.Add(ask, 0)
+        # Close comes last in Tab order, after every command.
         close = wx.Button(panel, wx.ID_CLOSE, label="Close")
         close.SetHelpText("Hide this window; the broadcast continues.")
         bind_close_button(self, close, modeless=True)
-        row.Add(close, 0)
-        layout.Add(row, 0, wx.ALL, 10)
+        row.Add(close, 0, wx.LEFT, 6 if row.GetItemCount() else 0)
+        layout.Add(row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         panel.SetSizer(layout)
         layout.Fit(self)
         self.Bind(wx.EVT_CLOSE, self._on_close)
@@ -90,6 +114,10 @@ class LiveStatusFrame(wx.Frame):
 
     def set_muted(self, muted: bool) -> None:
         self.mute.SetLabel("Un&mute everything public" if muted else "&Mute everything public")
+
+    def set_hearing(self, hearing: bool) -> None:
+        if self.hear is not None:
+            self.hear.SetLabel(_STOP_HEARING if hearing else _HEAR)
 
     def _on_close(self, event: wx.CloseEvent) -> None:
         if event.CanVeto():

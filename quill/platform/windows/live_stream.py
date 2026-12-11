@@ -39,7 +39,12 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.demo_recording import SoundSource
-from quill.core.streaming import StreamingError, StreamSettings, credential_name
+from quill.core.streaming import (
+    StreamingError,
+    StreamSettings,
+    credential_name,
+    loudness_filter,
+)
 from quill.core.streaming_targets import (
     archive_codec,
     describe_target,
@@ -56,6 +61,7 @@ from quill.platform.windows.live_stream_air import (
 )
 from quill.platform.windows.live_stream_connection import StreamConnection, shoutcast_login
 from quill.platform.windows.live_stream_mix import BLOCK, RATE, BlockWriter, StreamMixer
+from quill.platform.windows.live_stream_readers import ReaderGuard
 
 logger = logging.getLogger(__name__)
 
@@ -128,6 +134,10 @@ class LiveStream:
         self._stop = threading.Event()
         self._title = ""
         self._titles: list[str] = []
+        #: Hear the broadcast (drop.md G3): a public output while it plays.
+        self._monitor: Any = None
+        #: Listeners never hear a screen reader through system sound (drop.md B2).
+        self.reader_guard = ReaderGuard(self)
         levels = {source.source_id: source.level_db for source in sources}
         # The microphone clocks the mix when it is in the stream (live_stream_mix).
         reference = next((s.source_id for s in sources if s.kind == "microphone"), "")
@@ -225,10 +235,35 @@ class LiveStream:
                 self.mixer.outputs.append(connection.out.put)
         if self._archive_out is not None:
             self.mixer.private_outputs.append(self._archive_out.put)
+        self.reader_guard.start()
+        if self.settings.monitor_device:
+            problem = self.set_monitor(self.settings.monitor_device)
+            if problem:
+                self.on_event(
+                    f"The broadcast cannot be heard on {self.settings.monitor_device}: {problem}",
+                    True,
+                )
         self.started = time.monotonic()
         self.mixer.start()
         if self.settings.title_file:
             threading.Thread(target=self._watch_titles, daemon=True, name="stream-titles").start()
+
+    def _reopen(self, capture: Any, source: SoundSource) -> Any:
+        """Swap *capture* for one opened as *source*; the new one, or ``None``.
+
+        The old capture keeps running until the new one is open, and the mixer
+        source keeps its id, level and place, so nothing else notices.
+        """
+        from quill.platform.windows.demo_audio import make_source
+
+        fresh = make_source(source, self.on_event, studio_pid=self.studio_pid)
+        if fresh.open():
+            fresh.close()
+            return None
+        fresh.stream = _MixerInput(self.mixer, source.source_id, getattr(fresh, "channels", 2))
+        self._captures = [fresh if c is capture else c for c in self._captures]
+        capture.close()
+        return fresh
 
     def _open_connections(self) -> None:
         """Connect every server; one that cannot is said and left out, unless none can."""
@@ -288,6 +323,8 @@ class LiveStream:
             "2",
             "-i",
             "pipe:0",
+            # The same loudness as the streams, so the copy is what listeners heard.
+            *loudness_filter(self.settings),
             *codec,
         ]
         minutes = self.settings.archive_split_minutes
@@ -362,6 +399,30 @@ class LiveStream:
     def set_public_muted(self, muted: bool) -> None:
         self.mixer.public_muted = muted
 
+    @property
+    def monitoring(self) -> str:
+        """The output the broadcast is heard on, or ``""``."""
+        return self._monitor.device if self._monitor is not None else ""
+
+    def set_monitor(self, device: str) -> str:
+        """Hear the broadcast on *device*, or stop with ``""``; why not, or ``""``."""
+        from quill.platform.windows.live_stream_monitor import BroadcastMonitor
+
+        old, self._monitor = self._monitor, None
+        if old is not None:
+            if old.put in self.mixer.outputs:
+                self.mixer.outputs.remove(old.put)
+            old.close()
+        if not device:
+            return ""
+        monitor = BroadcastMonitor(device)
+        problem = monitor.start()
+        if problem:
+            return problem
+        self._monitor = monitor
+        self.mixer.outputs.append(monitor.put)  # public: muted when listeners are
+        return ""
+
     def saved_files(self) -> list[str]:
         """The saved copy's files, once written (several when split into parts)."""
         if not self.archive_path:
@@ -411,11 +472,17 @@ class LiveStream:
             parts.append(f"now playing {self._title}")
         if self.archive_path:
             parts.append("saving a copy")
+        if self._monitor is not None:
+            parts.append(f"heard on {self._monitor.device}")
+        held = sorted(self.reader_guard.holding)
+        if held:
+            parts.append("system sound silent for listeners while a screen reader runs")
         return "; ".join(parts) + "."
 
     def stop(self) -> None:
         self._stop.set()
         self.mixer.stop()
+        self.set_monitor("")
         for capture in self._captures:
             capture.close()
         for connection in self.connections:

@@ -144,6 +144,12 @@ class StreamSettings:
     title_file: str = ""
     #: Keep a list of every title sent, with its time in the show, beside the copy.
     title_log: bool = True
+    #: The microphone the stream uses, by name and Windows endpoint ID, never
+    #: the Windows default by surprise: a missing one stops the check (drop.md B3).
+    microphone: str = ""
+    microphone_id: str = ""
+    #: Hear what listeners hear on this output device; "" is off (drop.md G3).
+    monitor_device: str = ""
 
     @property
     def effective(self) -> StreamSettings:
@@ -261,7 +267,10 @@ def summary(settings: StreamSettings, findings: Sequence[Finding]) -> str:
         f"Sound: {label} at {effective.bitrate} kilobits a second, "
         f"{'stereo' if effective.channels == 2 else 'mono'}, {effective.sample_rate} hertz.",
         "In the stream: "
-        + (", ".join(f"{s.label} ({s.level_db:+.0f} dB)" for s in settings.enabled()) or "nothing")
+        + (
+            ", ".join(f"{_named(s, settings)} ({s.level_db:+.0f} dB)" for s in settings.enabled())
+            or "nothing"
+        )
         + ".",
         "Saved copy: " + (f"on, in {settings.archive_folder}." if settings.archive else "off."),
     ]
@@ -275,14 +284,27 @@ def summary(settings: StreamSettings, findings: Sequence[Finding]) -> str:
     return "\n".join(lines)
 
 
+def _named(source: StreamSource, settings: StreamSettings) -> str:
+    """A source as the check says it: the microphone by its device's name."""
+    if source.source_id == "microphone" and settings.microphone:
+        return f"{source.label}, {settings.microphone}"
+    return source.label
+
+
+def loudness_filter(settings: StreamSettings) -> list[str]:
+    """``-af`` for the chosen loudness, or nothing. The streams and the saved
+    copy both use it, so the copy sounds like what listeners heard."""
+    target = LOUDNESS.get(settings.loudness, LOUDNESS["off"])[1]
+    if target is None:
+        return []
+    return ["-af", f"loudnorm=I={target}:TP=-1.5:LRA=11,alimiter=limit=0.97"]
+
+
 def encode_args(settings: StreamSettings) -> list[str]:
     """FFmpeg arguments that encode the stream mix in the chosen format."""
     effective = settings.effective
     _label, encoder, container, _ctype = FORMATS[effective.format]
-    args: list[str] = []
-    target = LOUDNESS.get(settings.loudness, LOUDNESS["off"])[1]
-    if target is not None:
-        args += ["-af", f"loudnorm=I={target}:TP=-1.5:LRA=11,alimiter=limit=0.97"]
+    args: list[str] = loudness_filter(settings)
     args += ["-c:a", encoder, "-ar", str(effective.sample_rate), "-ac", str(effective.channels)]
     if effective.format != "flac":
         args += ["-b:a", f"{effective.bitrate}k"]

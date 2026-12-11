@@ -175,6 +175,27 @@ class CaptureTransport:
             self.mute_btn.SetLabel("Un&mute microphone" if self._muted else "&Mute microphone")
             self._set_message("Microphone muted." if self._muted else "Microphone is recording.")
 
+    def _mark_label(self):
+        """Recording > Mark this moment, with whatever key it answers to."""
+        return self._menu_label("Mar&k this moment", "capture.mark")
+
+    def _mark(self):
+        """Mark this moment: a chapter point in the .cue beside the recording."""
+        from quill.core.demo_recording import spoken_duration
+
+        session = self._session
+        if session is None or self._active_rehearsal is not None:
+            self._announce("Nothing marked. Marks are for a full recording that is running.")
+            return
+        try:
+            number, seconds = session.mark()
+        except Exception as error:  # noqa: BLE001 - say why, keep recording
+            self._announce(f"Nothing marked. {error}")
+            return
+        where = ", where recording resumes" if session.paused else ""
+        # Studio's words for the same act (studio_demo.mark_demonstration): one family.
+        self._set_message(f"Marker {number} at {spoken_duration(seconds)}{where}.")
+
     def _hide(self, hide=None):
         session = self._session
         if session is None or self._busy or session.paused or not self.hide_btn.IsEnabled():

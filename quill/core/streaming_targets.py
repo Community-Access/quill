@@ -23,7 +23,7 @@ wx-free and network-free.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -52,6 +52,8 @@ __all__ = [
     "clean_title",
     "describe_target",
     "preflight_targets",
+    "reader_name",
+    "reader_state",
     "summary_targets",
     "read_title_file",
     "target_for",
@@ -270,14 +272,53 @@ def archive_name(settings: StreamSettings, when: datetime, *, app: str = "Show")
     return stem + archive_extension(settings)
 
 
-def summary_targets(settings: StreamSettings, findings: list[Finding]) -> str:
+#: How a screen reader's executable is said.
+READER_NAMES = {"nvda.exe": "NVDA", "jfw.exe": "JAWS", "narrator.exe": "Narrator"}
+
+
+def reader_name(exe: str) -> str:
+    return READER_NAMES.get(exe.lower(), exe.removesuffix(".exe"))
+
+
+def reader_state(settings: StreamSettings, readers: Sequence[str]) -> str:
+    """Whether listeners can hear a screen reader, state first (drop.md G8).
+
+    *readers* are the executables running now, the one system sound leaves
+    out first. Only one can be left out of system sound, so while another
+    runs, system sound stays silent for listeners (the reader guard).
+    """
+    on = settings.enabled()
+    if any(s.is_screen_reader for s in on):
+        return "Screen reader: in the stream; listeners hear everything it says."
+    if not readers:
+        return "Screen reader: none running now; one that starts later is kept out too."
+    if not any(s.source_id == "system" for s in on):
+        return "Screen reader: kept out."
+    first, others = reader_name(readers[0]), [reader_name(r) for r in readers[1:]]
+    if not others:
+        return f"Screen reader: kept out; system sound leaves out {first}."
+    names = " and ".join(others)
+    verb = "runs" if len(others) == 1 else "run"
+    return (
+        f"Screen reader: kept out; system sound leaves out {first}, and stays silent "
+        f"for listeners while {names} also {verb}."
+    )
+
+
+def summary_targets(
+    settings: StreamSettings, findings: list[Finding], *, readers: Sequence[str] | None = None
+) -> str:
     """The check's result: the one-server summary, then every other server and the extras.
 
     With one server and no new choices it is exactly :func:`summary`, so what a
-    listener of the old wording hears is unchanged.
+    listener of the old wording hears is unchanged. With *readers* (the screen
+    readers running now), the screen reader's state follows the first line.
     """
     text = summary(targets(settings)[0], findings)
     lines = text.split(chr(10))
+    if readers is not None:
+        lines.insert(1, reader_state(settings, readers))
+        text = chr(10).join(lines)
     extra = []
     every = targets(settings)
     for index, target in enumerate(every[1:], start=1):

@@ -51,6 +51,7 @@ from quill.core.demo_recording_session import (
 from quill.core.demo_recording_verify import (
     Verification,
 )
+from quill.core.picture_health import HEALTH_FRAME_BYTES, PictureHealth
 from quill.platform.windows.demo_audio import make_source
 from quill.platform.windows.demo_media import (
     FaceWatcher,
@@ -59,6 +60,7 @@ from quill.platform.windows.demo_media import (
 )
 from quill.platform.windows.screen_recorder_check import choose_backend
 from quill.platform.windows.screen_recorder_finish import finalize
+from quill.platform.windows.screen_recorder_health import PictureWatch
 from quill.platform.windows.screen_recorder_transport import RecorderTransport
 from quill.platform.windows.screen_recorder_transport import _spoken_source as _spoken_source
 
@@ -81,7 +83,7 @@ _DROP_WARN = 0.05
 # -- the running session ------------------------------------------------------------
 
 
-class DemoRecorder(RecorderTransport):
+class DemoRecorder(RecorderTransport, PictureWatch):
     """One recording from Start to Stop and save (or Discard)."""
 
     def __init__(
@@ -141,6 +143,8 @@ class DemoRecorder(RecorderTransport):
         self._camera: FFmpegProcess | None = None
         self._faces: FaceWatcher | None = None
         self._face_announcer = FramingAnnouncer(coarse=True)
+        self._health: dict[str, PictureHealth] = {}  # VIDEO-003, PictureWatch
+        self._pointer: tuple[int, int] | None = None
         self._segment: SegmentRecord | None = None
         self._segment_wall = 0.0
         self._closed_seconds = 0.0
@@ -266,6 +270,8 @@ class DemoRecorder(RecorderTransport):
                 assert self._isolated_screen is not None
                 self._screen = self._isolated_screen(folder)
             else:
+                # Hidden is black on purpose, so it is not watched.
+                watch = not self.picture_hidden
                 self._screen = FFmpegProcess(
                     screen_capture_command(
                         self.ffmpeg,
@@ -273,8 +279,11 @@ class DemoRecorder(RecorderTransport):
                         folder / "video.mkv",
                         backend="privacy" if self.picture_hidden else self.backend,
                         encoder=encoder,
+                        health_frames=watch,
                     ),
                     log_path=folder / "ffmpeg-screen.log",
+                    on_frame=self._watch_picture("screen") if watch else None,
+                    frame_bytes=HEALTH_FRAME_BYTES,
                 )
             self._screen.launch()
 
@@ -289,6 +298,14 @@ class DemoRecorder(RecorderTransport):
                 # counted from the frames this launch actually delivers.
                 grace = FirstFrameGrace()
                 self._faces.grace = self._face_announcer.grace = grace
+            health = self._watch_picture("camera")
+            faces = self._faces if alerts else None
+
+            def camera_frame(frame: bytes, faces: Any = faces) -> None:
+                if faces is not None:
+                    faces.feed(frame)
+                health(frame)
+
             self._camera = FFmpegProcess(
                 camera_capture_command(
                     self.ffmpeg,
@@ -297,10 +314,12 @@ class DemoRecorder(RecorderTransport):
                     fps=self.plan.fps,
                     encoder=encoder,
                     face_frames=alerts,
+                    health_frames=True,
                 ),
                 log_path=folder / "ffmpeg-camera.log",
-                on_frame=self._faces.feed if (alerts and self._faces) else None,
-                frame_bytes=width * height,
+                on_frame=camera_frame,
+                # Face alerts' frames are read for health too; else the grey copy.
+                frame_bytes=width * height if alerts else HEALTH_FRAME_BYTES,
             )
             try:
                 self._camera.launch()

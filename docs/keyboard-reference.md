@@ -696,10 +696,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Alt+Shift+F5 | Stop Describing the Folder | `studio.describe_folder_stop` |
+| Alt+Shift+H | Broadcast hear | `studio.broadcast_hear` |
 | Ctrl+3 | Recording Pre-flight Check... | `tools.hosted_ai_task` |
 | Ctrl+Alt+C | Describe from Camera... | `studio.describe_camera` |
 | Ctrl+Alt+F5 | Describe Again... | `studio.describe_again` |
 | Ctrl+Alt+F6 | Save Described Copies... | `studio.save_described_copies` |
+| Ctrl+Alt+Shift+A | Broadcast listeners | `studio.broadcast_listeners` |
 | Ctrl+Alt+Shift+B | Record marker | `studio.record_marker` |
 | Ctrl+Alt+Shift+C | Camera check | `studio.camera_check` |
 | Ctrl+Alt+Shift+Delete | Record discard | `studio.record_discard` |
@@ -1100,9 +1102,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+H | Broadcast hear | `capture.broadcast_hear` |
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+Shift+A | Broadcast listeners | `capture.broadcast_listeners` |
+| Ctrl+Alt+Shift+B | Mark | `capture.mark` |
 | Ctrl+Alt+Shift+E | Broadcast stop | `capture.broadcast_stop` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+G | Broadcast | `capture.broadcast` |

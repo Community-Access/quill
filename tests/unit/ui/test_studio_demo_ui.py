@@ -381,12 +381,14 @@ class FakeRecorder:
         )
         self.state = "recording"
         self.mic_muted = False
-        self.markers = SimpleNamespace(markers=[])
+        self.markers = SimpleNamespace(markers=[], user_marks=[])
         self.marks = []
 
-    def mark(self, label, failure=False):
+    def mark(self, label, failure=False, user=False):
         self.marks.append(label)
         self.markers.markers.append(label)
+        if user:  # the person's own marks are the .cue's tracks (drop.md G5)
+            self.markers.user_marks.append(label)
         return 62.0
 
     def set_microphone_muted(self, muted):

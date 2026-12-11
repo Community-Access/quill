@@ -25,13 +25,16 @@ from typing import Any
 
 import wx
 
+from quill.ui.broadcast_listen import BroadcastListenMixin
+from quill.ui.broadcast_sources import BroadcastSourcesMixin
+
 #: The protected-jobs key a live show holds, so closing the app asks first.
 ON_AIR_JOB = "Broadcasting live"
 
 __all__ = ["ON_AIR_JOB", "BroadcastLiveMixin"]
 
 
-class BroadcastLiveMixin:
+class BroadcastLiveMixin(BroadcastSourcesMixin, BroadcastListenMixin):
     """The Broadcast live commands. The host supplies the ``_broadcast_*`` hooks."""
 
     #: Said in "Studio is already going live." and used for the microphone lock.
@@ -42,24 +45,6 @@ class BroadcastLiveMixin:
     _broadcast_needs_ffmpeg = "Broadcasting needs FFmpeg, which was not found."
 
     # -- hooks (each app overrides what differs) ------------------------------------------
-
-    def _broadcast_readers(self) -> list[tuple[str, int]]:
-        """Running screen readers as ``(exe name, process id)``, most likely first."""
-        from quill.platform.windows.process_loopback import READER_PROCESSES
-
-        found: dict[str, int] = {}
-        try:
-            import psutil
-
-            for process in psutil.process_iter(["pid", "name"]):
-                name = str(process.info.get("name") or "").lower()
-                if name in READER_PROCESSES and name not in found:
-                    found[name] = int(process.info["pid"])
-        except Exception:  # noqa: BLE001 - no reader list is still a usable window
-            pass
-        order = ("jfw.exe", "nvda.exe", "narrator.exe")
-        rank = {name: index for index, name in enumerate(order)}
-        return sorted(found.items(), key=lambda item: rank.get(item[0], len(order)))
 
     def _broadcast_ffmpeg(self) -> str:
         from quill.core.speech.ffmpeg import find_ffmpeg
@@ -129,80 +114,6 @@ class BroadcastLiveMixin:
         return None
 
     _broadcast_has_call = False
-
-    # -- sources the stream can carry ----------------------------------------------------
-
-    def _stream_choices(self, saved) -> tuple[list, dict]:
-        """``(StreamSource rows, source_id -> SoundSource)`` for this moment."""
-        from quill.core.demo_recording import SoundSource
-        from quill.core.streaming import StreamSource
-
-        kept = {s.source_id: s for s in saved}
-        sound: dict = {}
-        rows = []
-
-        def add(source: SoundSource, *, reader: bool = False) -> None:
-            before = kept.get(source.source_id)
-            rows.append(
-                StreamSource(
-                    source.source_id,
-                    source.label,
-                    on=bool(before and before.on and not reader),
-                    level_db=before.level_db if before else 0.0,
-                    is_screen_reader=reader,
-                )
-            )
-            sound[source.source_id] = source
-
-        add(SoundSource("microphone", "Microphone", "microphone", enabled=True))
-        readers = self._broadcast_readers()
-        reader_name, reader_pid = readers[0] if readers else ("", 0)
-        add(
-            SoundSource(
-                "system",
-                "System sound, without the screen reader" if reader_pid else "System sound",
-                "system",
-                enabled=True,
-                exclude_process_id=reader_pid,
-                exclude_name=reader_name,
-            )
-        )
-        if reader_pid:
-            add(
-                SoundSource(
-                    "screen_reader",
-                    "Screen reader speech",
-                    "screen-reader",
-                    enabled=True,
-                    process_id=reader_pid,
-                    process_name=reader_name,
-                ),
-                reader=True,
-            )
-        try:
-            from quill.platform.windows.audio_sessions import list_sessions
-
-            for session in list_sessions():
-                if session.process_id in (0, os.getpid(), reader_pid) or session.system_sounds:
-                    continue
-                if f"app-{session.name.lower()}" in sound:
-                    # One row per program: two processes of one exe (browser or
-                    # chat helpers) shared an id, so one was captured twice and
-                    # the other never.
-                    continue
-                add(
-                    SoundSource(
-                        "application",
-                        f"{session.name.removesuffix('.exe')} sound",
-                        f"app-{session.name.lower()}",
-                        enabled=True,
-                        process_id=session.process_id,
-                        process_name=session.name,
-                    )
-                )
-        except Exception:  # noqa: BLE001 - programs are optional; the basics remain
-            pass
-        return rows, sound
 
     # -- settings and passwords ------------------------------------------------------------
 
@@ -282,7 +193,7 @@ class BroadcastLiveMixin:
 
         from quill.ui.studio_go_live import GoLiveDialog
 
-        saved = self._stream_settings()
+        saved = self._with_microphone(self._stream_settings())
         rows, sound = self._stream_choices(saved.sources)
         settings = replace(saved, sources=tuple(rows))
         if not settings.archive_folder:
@@ -310,6 +221,8 @@ class BroadcastLiveMixin:
             ),
             extra_passwords=self._stream_passwords(settings),
             show_modal=self._show_modal_dialog,  # type: ignore[attr-defined]
+            microphones=self._broadcast_microphones(),
+            outputs=self._broadcast_outputs(),
         )
         holder["dialog"] = dialog
         try:
@@ -326,8 +239,11 @@ class BroadcastLiveMixin:
         from quill.core.streaming_targets import preflight_targets, summary_targets
 
         every = {credential_name(settings): password, **dict(passwords or {})}
+        readers = [name for name, _pid in self._broadcast_readers()]
         findings = preflight_targets(settings, every)
-        done(summary_targets(settings, findings), can_start_stream(findings))
+        findings += self._microphone_findings(settings) + self._reader_findings(settings, readers)
+        text = summary_targets(settings, findings, readers=readers)
+        done(text, can_start_stream(findings))
 
     def _test_stream(self, settings, password, ffmpeg, passwords=None) -> None:
         from quill.core.streaming import credential_name
@@ -397,6 +313,9 @@ class BroadcastLiveMixin:
             for s in settings.enabled()
             if s.source_id in sound
         ]
+        chosen = [
+            self._microphone_source(s, settings) if s.kind == "microphone" else s for s in chosen
+        ]
         lock = None
         if any(source.kind == "microphone" for source in chosen):
             from quill.core.demo_recording import MICROPHONE_KEY
@@ -453,7 +372,12 @@ class BroadcastLiveMixin:
                 update_title=self._update_stream_title,
                 mute=self.mute_broadcast,
                 stop=self.stop_broadcast,
+                hear=self.hear_broadcast,
+                listeners=self.who_is_listening,
             )
+            hearing = getattr(self._live_status, "set_hearing", None)
+            if hearing is not None:
+                hearing(bool(getattr(stream, "monitoring", "")))
             self._live_status.ShowWithoutActivating()
             self._broadcast_changed()
             # "On air." comes from the stream itself, once the server has taken
@@ -475,11 +399,17 @@ class BroadcastLiveMixin:
 
     def _stream_event(self, text: str, failure: bool) -> None:
         from quill.platform.windows.live_stream_air import BACK_ON_AIR, ON_AIR
+        from quill.platform.windows.live_stream_readers import RECOVERED
 
         self._broadcast_status(text)
         # GATE-13: a title read from the now-playing file is the status bar's,
-        # not speech; failures, and the moment the show is really on air, speak.
-        if failure or text.endswith((ON_AIR, BACK_ON_AIR)) or not getattr(self, "_live", None):
+        # not speech; failures, the moment the show is really on air, and the
+        # recovery of a fault that was spoken, speak.
+        if (
+            failure
+            or text.endswith((ON_AIR, BACK_ON_AIR, *RECOVERED))
+            or not getattr(self, "_live", None)
+        ):
             self._announce(text)  # type: ignore[attr-defined]
 
     def _update_stream_title(self, title: str) -> None:

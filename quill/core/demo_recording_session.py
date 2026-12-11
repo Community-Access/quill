@@ -24,6 +24,7 @@ from quill.core.demo_recording import (
     MarkerLog,
     SoundSource,
 )
+from quill.core.mic_processing import MicProcessing
 from quill.core.storage import read_json, write_json_atomic
 
 #: Keys of a source that may be saved. ``enabled`` for the microphone is not
@@ -194,11 +195,16 @@ def plan_to_dict(plan: DemoPlan) -> dict[str, Any]:
     return asdict(plan)
 
 
+def _source_from_dict(row: dict[str, Any]) -> SoundSource:
+    known: dict[str, Any] = {k: v for k, v in row.items() if k in SoundSource.__annotations__}
+    if known.get("processing") is not None:
+        known["processing"] = MicProcessing.from_dict(known["processing"])
+    return SoundSource(**known)
+
+
 def plan_from_dict(data: dict[str, Any]) -> DemoPlan:
     sources = tuple(
-        SoundSource(**{k: v for k, v in row.items() if k in SoundSource.__annotations__})
-        for row in data.get("sources", [])
-        if isinstance(row, dict)
+        _source_from_dict(row) for row in data.get("sources", []) if isinstance(row, dict)
     )
     camera_raw = dict(data.get("camera", {}) or {})
     if camera_raw.get("position") == "camera only":
@@ -239,7 +245,12 @@ def markers_from_session(session: SessionRecord) -> MarkerLog:
     log = MarkerLog()
     for row in session.markers:
         try:
-            log.add(float(row["seconds"]), str(row["label"]), failure=bool(row.get("failure")))
+            log.add(
+                float(row["seconds"]),
+                str(row["label"]),
+                failure=bool(row.get("failure")),
+                user=bool(row.get("user")),
+            )
         except (KeyError, TypeError, ValueError):
             continue
     return log

@@ -25,7 +25,7 @@
       "kind": "speech_only",
       "reason": "VoiceOver shows announcement notifications on its braille display itself; QUILL writing them as well would show each twice."
     },
-    "quill/ui/app_shell.py::AppShellFrame._announce::engine.announce": {
+    "quill/ui/app_shell.py::AppShellFrame._speak_announcement::engine.announce": {
       "kind": "delegates",
       "reason": "Only when no announcement service was built: the engine's own inline braille is still on then (only the service's wiring switches it off), so AnnouncementEngine.announce mirrors the message itself."
     }

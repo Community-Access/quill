@@ -33,6 +33,8 @@ def subject(monkeypatch, tmp_path):
     dialog.owner = SimpleNamespace(
         _capture_cue_file=tmp_path / "capture-cues.json",
         _capture_cues={"start": True, "stop": True},
+        _capture_recording_file=tmp_path / "capture-recording.json",
+        _capture_sound_format="m4a",
         _capture_tray=SimpleNamespace(set_minimize_preference=Mock(return_value=True)),
         _announce=Mock(),
         _show_modal_dialog=Mock(return_value=wx.ID_CANCEL),
@@ -43,6 +45,9 @@ def subject(monkeypatch, tmp_path):
         key: Mock(GetValue=Mock(return_value=value))
         for key, value in {"start": True, "stop": False, "minimize": True}.items()
     }
+    dialog._format_keys = ["m4a", "mp3", "wav", "flac", "opus"]
+    dialog._initial_format = "m4a"
+    dialog.sound_format = Mock(GetSelection=Mock(return_value=0))
     dialog.dialog, dialog._origin, dialog.after_close = Mock(), Mock(), None
     return module, dialog
 
@@ -94,6 +99,30 @@ def test_device_tool_runs_after_preference_modal_is_destroyed(subject):
     assert called == ["destroy", "open tools"]
 
 
+def test_the_sound_only_format_is_saved_and_used_for_the_next_recording(subject):
+    """G9 (drop.md): the choice is written, and the owner reads it from then on."""
+    import json
+
+    _, dialog = subject
+    owner = dialog.owner
+    dialog._checks["stop"].GetValue.return_value = True  # only the format changes
+    dialog._checks["minimize"].GetValue.return_value = False
+    dialog.sound_format.GetSelection.return_value = dialog._format_keys.index("flac")
+    assert dialog._apply()
+    assert json.loads(owner._capture_recording_file.read_text()) == {"sound_format": "flac"}
+    assert owner._capture_sound_format == "flac"
+    owner._announce.assert_called_once_with("Capture preferences saved.")
+
+
+def test_an_unchanged_format_writes_nothing(subject):
+    _, dialog = subject
+    dialog._checks["stop"].GetValue.return_value = True
+    dialog._checks["minimize"].GetValue.return_value = False
+    assert dialog._apply()
+    assert not dialog.owner._capture_recording_file.exists()
+    dialog.owner._announce.assert_not_called()
+
+
 @pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="needs native wx display"
 )
@@ -108,6 +137,8 @@ def test_native_search_reveals_other_category_without_mutating_control(tmp_path,
         frame=frame,
         _capture_cue_file=tmp_path / "capture-cues.json",
         _capture_cues={"start": True, "stop": True},
+        _capture_recording_file=tmp_path / "capture-recording.json",
+        _capture_sound_format="m4a",
         _capture_tray=SimpleNamespace(
             minimize=False, set_minimize_preference=Mock(return_value=True)
         ),

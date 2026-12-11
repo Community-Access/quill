@@ -2,6 +2,25 @@
 
 QUILL Capture is a small local recorder for short tutorials, demos and voice recordings, and now a live broadcaster too. Record audio, video or both without opening QUILL Studio, or go live to Icecast and SHOUTcast servers. Both applications reuse the same recording engine and the same broadcasting.
 
+## New: your microphone, marks, and warnings while you record
+
+- **Microphone channels:** record both inputs of a two-input interface mixed (the default), or only the input your microphone is on.
+- **Microphone sound:** gain, a rumble filter, a gate that turns down between phrases but never off, a compressor, and a limiter so a shout cannot distort. The rumble filter and limiter are on to begin with. Changes are heard at once, even while recording or live, and apply to recordings and broadcasts alike.
+- **A silent microphone is said once** when an open microphone sends nothing for 3 seconds, and once when sound returns.
+- **Mark this moment** (Ctrl+Alt+Shift+B): marks saved in a CUE sheet beside the recording, which QUILL Studio's Chapter Workbench offers as chapters.
+- **A black or frozen picture is said once** while recording, and once when it recovers. A still desktop is never called frozen.
+- **One-ear check:** the saved recording's check says when a source was in one ear only.
+- **Sound-only file format:** M4A, MP3, WAV, FLAC or Opus, in Preferences > File format.
+- Announcements from a menu now wait until the menu has closed, so the screen reader no longer cuts them off.
+
+## New for broadcasting
+
+- **Microphone for the stream:** choose it in the Broadcast live window. It is remembered by name, and the check stops rather than using a different microphone when it is not connected. Your microphone channels and sound settings apply.
+- **Your screen reader stays off the air:** a second screen reader, or one started during the show, silences system sound for listeners at once, with a sentence saying why, until it closes. The check says which reader is kept out.
+- **Hear the broadcast** (Alt+Shift+H) on your headphones, exactly as listeners hear it.
+- **Who is listening** (Ctrl+Alt+Shift+A): listener counts from each server's public statistics page; your password is never sent.
+- **Mute everything public no longer silences the saved copy**, as the help always said. With Loudness on, the saved copy now gets the same loudness as the stream.
+
 ## New: broadcast live, to one server or several
 
 - **Broadcast > Go live** (Ctrl+Alt+Shift+G) sends your microphone, programs, system sound or screen reader, each at its own level, to your Icecast or SHOUTcast server. It is QUILL Studio's broadcasting, shared, so the window, the check and every spoken sentence are the same in both apps, and a server's password set up in one works in the other.

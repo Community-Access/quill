@@ -9,7 +9,7 @@ from pathlib import Path
 import wx
 from wx.lib.scrolledpanel import ScrolledPanel
 
-from quill.apps.capture_accessibility import CaptureAccessibility
+from quill.apps.capture_accessibility import CaptureAccessibility, CaptureSettledSpeech
 from quill.apps.capture_ai import CaptureAiMixin
 from quill.apps.capture_broadcast import CaptureBroadcastMixin
 from quill.apps.capture_sources import CaptureSources
@@ -33,6 +33,7 @@ _MODES = CAPTURE_MODES
 
 
 class CaptureFrame(
+    CaptureSettledSpeech,
     AppShellFrame,
     CaptureAccessibility,
     CaptureSources,
@@ -149,6 +150,7 @@ class CaptureFrame(
         self.mic_device.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
         self.camera.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self.mic_device.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
+        self._build_mic_controls(label, button)
         self.app_audio = label(
             "Application audio",
             wx.Choice(panel),
@@ -345,6 +347,7 @@ class CaptureFrame(
                         self.hide_btn,
                     ),
                     ("mute", "Toggle &microphone mute", self._mute, self.mute_btn),
+                    ("mark", self._mark_label(), self._mark, None),
                     ("stop", "Sto&p and save", self._stop_from_anywhere, self.stop_btn),
                     ("check_last_recording", self._check_last_label(), self._review_last, None),
                     (
@@ -403,6 +406,7 @@ class CaptureFrame(
         self._insert_capture_broadcast_menu(menu_bar)
         self._insert_capture_ai_menu(menu_bar)
         self.frame.SetMenuBar(menu_bar)
+        self._post_menu_speech_for().watch(self.frame)
 
     @staticmethod
     def _document_menu_label(stem, title):
@@ -507,6 +511,7 @@ class CaptureFrame(
         self.camera_btn.Enable(idle and mode != "audio" and self.camera.GetSelection() > 0)
         self.mic.Enable(idle and mode != "video")
         self.mic_device.Enable(idle and mode != "video")
+        self._enable_mic_controls(idle and mode != "video", mode != "video")
         self.app_audio.Enable(idle and mode != "video")
         self.reader_audio.Enable(idle and mode != "video")
         paused = self._session is not None and self._session.paused

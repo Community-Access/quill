@@ -242,10 +242,25 @@ def _levels(stems: dict[str, list[Path]], labels: dict[str, Any]) -> list[Source
         silent = all(level.digital_silence for level in measured)
         levels.append(
             SourceLevel(
-                labels[source_id].label, peak, rms, silent, sum(level.seconds for level in measured)
+                labels[source_id].label,
+                peak,
+                rms,
+                silent,
+                sum(level.seconds for level in measured),
+                one_ear=_one_ear(files),
             )
         )
     return levels
+
+
+def _one_ear(files: list[Path]) -> str:
+    """REC-021 after the fact (drop.md G7): the only side with sound, or ``""``."""
+    from quill.platform.windows.wav_balance import one_ear_of_wavs
+
+    try:
+        return one_ear_of_wavs(files)
+    except (OSError, ValueError, EOFError):  # an unreadable part is reported elsewhere
+        return ""
 
 
 def _write_stems(

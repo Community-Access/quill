@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added Microphone channels (both inputs mixed, Input 1 only, Input 2 only) and Microphone sound (gain, 80 Hz rumble filter, gate, compressor, limiter; rumble filter and limiter on by default), applied live in recordings and broadcasts (`quill/core/mic_processing.py`, `quill/ui/mic_sound_dialog.py`). A microphone that sends nothing for 3 seconds is said once, and its return once. Capture's microphone list asks about each device on its own, so one bad device no longer empties it.
+- Added Mark this moment (Ctrl+Alt+Shift+B, tray, optional global shortcut), saved in a CUE sheet beside the recording; live black and frozen picture warnings; a one-ear check in the saved recording's verification; and a sound-only file format choice (M4A, MP3, WAV, FLAC, Opus).
+- Broadcast: a microphone choice for the stream, remembered by name and never swapped for another; a guard that keeps every screen reader off the air; Hear the broadcast (Alt+Shift+H); Who is listening (Ctrl+Alt+Shift+A); the check says which screen reader is kept out. Shared with QUILL Studio.
+- Fixed: Mute everything public silenced the saved copy too; the saved copy was not loudness-processed when the stream was; closing while live asked from inside the close event, which can fail silently with a screen reader running.
+- Announcements raised from a menu wait until the menu has closed (UX-013); a missing save folder is no longer read out as a full path.
+
 - Added Broadcast live (Broadcast menu; Ctrl+Alt+Shift+G, Z and E, Studio's keys): Icecast and SHOUTcast, plain or secure, to several servers at once, each with its own connection, password and optional quality. A saved copy as FLAC, WAV or MP3, optionally split every 15 to 120 minutes; titles typed or read from a now-playing file, sent to every server and listed with their times beside the copy. Shared with QUILL Studio (`quill/ui/broadcast_live.py`). Recording and broadcasting are one at a time; closing while live asks first.
 - The Screen source help no longer mentions window choices that are not offered.
 

@@ -646,6 +646,8 @@ channel at a time.
 | Studio Mixer | Ctrl+Alt+Shift+M |
 | Broadcast live | Ctrl+Alt+Shift+G |
 | Mute everything public (while live) | Ctrl+Alt+Shift+Z |
+| Who is listening (while live) | Ctrl+Alt+Shift+A |
+| Hear the broadcast (while live) | Alt+Shift+H |
 | Ask (AI) | Ctrl+6 |
 | Which AI Am I Using | Ctrl+8 |
 | Choose Your AI | Ctrl+4 |
@@ -982,7 +984,7 @@ When you start, pause, mark, mute or stop from a menu or the tray icon's menu, S
 |---|---|---|
 | Record a demonstration, or stop and save | Ctrl+Alt+Shift+V | |
 | Pause or resume | Ctrl+Alt+Shift+P | A pause is a gap in the file, not a frozen picture |
-| Add a marker | Ctrl+Alt+Shift+B | Saved beside the video as a markers file |
+| Add a marker | Ctrl+Alt+Shift+B | Saved beside the video as a markers file and a CUE sheet |
 | Mute or unmute the microphone in the recording | Ctrl+Alt+Shift+U | The microphone stays open; the muted stretch is marked |
 | Recording status | Ctrl+Alt+Shift+T | Elapsed time, sounds in and the device behind each, screen reader in or out, dropped frames, space left |
 | Where Is the Sound? | Alt+Shift+A | Where Studio plays, the recording, the microphone and whether it is connected |
@@ -1009,13 +1011,11 @@ If something goes wrong while you record, you hear it once and it is marked at t
 - The screen capture, the camera or one sound source stops: you hear which one, and everything else keeps recording. The result is Needs review and names it. Studio stops and saves only if nothing is left recording.
 - The disk runs low: a warning at two minutes left, then a stop and save before it runs out.
 
-**Known limitations.** Some of this does not yet work reliably, and is being fixed. Thanks to Tony Gebhard (TG Studios), who wrote TG Drop Deck (MIT licence, [github.com/tonygeb23/tg-drop-deck](https://github.com/tonygeb23/tg-drop-deck)) and published the measurements and fixes that showed us these gaps:
+**When a program, your screen reader or a sound card goes away.** Thanks to Tony Gebhard (TG Studios), who wrote TG Drop Deck (MIT licence, [github.com/tonygeb23/tg-drop-deck](https://github.com/tonygeb23/tg-drop-deck)) and published the measurements that showed us how Windows behaves here:
 
-- If a program you are recording, or your screen reader, quits, Studio may not notice. That sound stays silent for the rest of the recording, nothing is said, and it is not picked up again when the program starts again.
-- If your screen reader is left out of the recording and it restarts, its speech can get into the recording.
-- If the sound card you record system sound from disconnects or changes its settings, that sound is not reopened when the card comes back.
-
-Until these are fixed, if a program or your screen reader restarts while you record, stop and start a new recording.
+- If a program you are recording quits, Studio says so within a couple of seconds, marks the gap, and picks the program up again when it starts again.
+- If your screen reader is left out of the recording and it restarts, its sound is muted at once and that is said, and the recording goes on leaving the new copy out. Your reader never gets into the recording in the meantime.
+- If the sound card you record system sound from disconnects or changes its settings, Studio says which device, keeps silence in its place, and reopens it when it comes back.
 
 ### When you stop
 
@@ -1037,7 +1037,7 @@ Beside each recording:
 
 - the video (MP4) or sound file;
 - a readable report and a JSON report of the checks;
-- a markers file, when you added markers;
+- a markers file and a CUE sheet with the same name (such as `Lesson 3.cue`), when you added markers. Opening the recording in the Chapter Workbench offers the CUE sheet's marks as chapters;
 - one WAV file per sound source, when you asked for them;
 - captions (SRT and VTT) and a transcript, when you made them.
 
@@ -1429,9 +1429,17 @@ Each server gets its own connection. A server that drops, refuses the password o
 - Even, for music (minus 14 LUFS), the usual music-service level.
 - Broadcast standard (minus 23 LUFS), the European broadcast level.
 
+The saved copy gets the same loudness as the stream, so it sounds like what listeners heard.
+
 ### What goes into the stream
 
 **What goes into the stream** is a list like the recording one: your microphone, system sound without the screen reader, the screen reader's speech, and every program playing sound. Space puts a sound in or leaves it out. **Level in the stream, decibels** sets each one's level, separately from any recording. Everything starts left out, and the screen reader asks first. Studio's own sounds can never reach listeners.
+
+**Microphone for the stream** chooses the microphone listeners hear. The first time it is the one Windows is using, named in the window and in the check. It is remembered by name; if it is not connected when you press Check, the check stops and names it, rather than using a different microphone.
+
+**Hear the broadcast on** chooses headphones on which to hear exactly what listeners hear, a moment behind, while you are live. It is **Off** to begin with. Do not choose speakers: the microphone would pick them up and listeners would hear an echo.
+
+**Your screen reader stays off the air.** System sound leaves out the screen reader running when you go live, and keeps leaving it out if it restarts. If a second screen reader is running, or one starts during the show, system sound goes silent for listeners at once and Studio says why; it comes back when that reader closes. If none was running when you went live and one starts, system sound is reopened leaving it out.
 
 ### Stream a call: Zoom, ClubDeck and a soundboard, without cables
 
@@ -1487,7 +1495,7 @@ Icecast takes a new title for MP3 and AAC streams only, so a server sending Ogg 
 
 ### Check, test and go live
 
-Press **Check**: you hear where the stream goes, what is in it, and every problem. A **Stop** blocks going live, for example no password stored or nothing in the stream. A **Warn** does not, for example the microphone not being in the stream, the screen reader being in it, or a quality needing more upload speed than your connection measured.
+Press **Check**: you hear where the stream goes, whether your screen reader is kept out, what is in it and which microphone, and every problem. A **Stop** blocks going live, for example no password stored or nothing in the stream. A **Warn** does not, for example the microphone not being in the stream, the screen reader being in it, or a quality needing more upload speed than your connection measured.
 
 **Test the connection** sends two seconds of silence privately to check the address and password, without going live.
 
@@ -1502,7 +1510,9 @@ Studio says "On air" only once the server has taken 2 seconds of your sound, not
 With several servers, the status starts "On air on 2 of 3 servers", then gives each server's own state and reconnects by name, and the title now playing. Each server says "On air" by name when it really is, and a server that stops for good says so with "The other servers continue."
 
 - **Now playing** and **Update the title** change the title listeners see, such as the name of the current segment.
-- **Mute everything public** (Ctrl+Alt+Shift+Z) gives listeners silence at once without disconnecting. Press it again to bring the sound back. Use it for a cough, a phone call, or anything you do not want broadcast.
+- **Mute everything public** (Ctrl+Alt+Shift+Z) gives listeners silence at once without disconnecting. Press it again to bring the sound back. Use it for a cough, a phone call, or anything you do not want broadcast. The saved copy keeps recording everything, so the moment is still in your own copy.
+- **Hear the broadcast** (Alt+Shift+H) starts or stops hearing what listeners hear, on the headphones chosen under **Hear the broadcast on**. It is silent while public sound is muted.
+- **Who is listening** (Ctrl+Alt+Shift+A) asks each server how many people are listening and says the total, then each server by name. It reads the server's public statistics page and never sends your password.
 - **Stop broadcasting** (Ctrl+Alt+Shift+E) ends the show. You hear "Broadcast ended", and "A copy was saved" when one was; the saved copy's full path is in the status bar rather than read aloud, and **Activity** (Shift+F9) keeps its name and folder with **Open Folder**.
 
 Both keys work while Studio has focus. Give them system-wide keys in **Capture > Capture global hotkeys...** so they work from any program; Mute everything public is the one to have under your fingers.

@@ -33,6 +33,7 @@ class _CaptureIcon(wx.adv.TaskBarIcon):
             item.Enable(available)
             # Run after the native menu closes; Exit must not destroy its own menu.
             menu.Bind(wx.EVT_MENU, lambda _event, action=action: wx.CallAfter(action), item)
+        self.tray.owner._post_menu_speech_for().watch(menu)  # UX-013
         return menu
 
 
@@ -144,6 +145,14 @@ class CaptureTray:
                 "Un&mute microphone" if owner._muted else "&Mute microphone",
                 owner._mute,
                 owner.mute_btn,
+            ),
+            (
+                "Mar&k this moment",
+                partial(self._invoke, owner._mark),
+                # Not in a rehearsal, where Mark refuses (it keeps no .cue).
+                owner._session is not None
+                and not owner._busy
+                and getattr(owner, "_active_rehearsal", None) is None,
             ),
             row("Sto&p and save", owner._stop, owner.stop_btn),
             row("P&lay last file", owner._play, owner.play_btn),

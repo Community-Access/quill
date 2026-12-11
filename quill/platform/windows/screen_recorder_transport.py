@@ -57,12 +57,14 @@ class RecorderTransport:
                 return self._closed_seconds + max(0.0, time.time() - self._segment_wall)
             return self._closed_seconds
 
-    def mark(self, label: str, *, failure: bool = False) -> float:
+    def mark(self, label: str, *, failure: bool = False, user: bool = False) -> float:
+        """A marker at the recording's own time (pauses excluded); while paused,
+        that is the point where recording resumes."""
         seconds = self.elapsed()
         with self._lock:
-            self.markers.add(seconds, label, failure=failure)
+            self.markers.add(seconds, label, failure=failure, user=user)
             self.session.markers = [
-                {"seconds": m.seconds, "label": m.label, "failure": m.failure}
+                {"seconds": m.seconds, "label": m.label, "failure": m.failure, "user": m.user}
                 for m in self.markers.markers
             ]
             self._save()

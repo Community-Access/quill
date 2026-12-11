@@ -48,6 +48,8 @@ def test_the_broadcast_menu_sits_before_ai_and_help_with_studios_keys(capture):
         "&Show the live window",
         "&Mute everything public\tCtrl+Alt+Shift+Z",
         "S&top the live broadcast\tCtrl+Alt+Shift+E",
+        "&Who is listening\tCtrl+Alt+Shift+A",
+        "&Hear the broadcast\tAlt+Shift+H",
     ]
     assert capture.commands.get("capture.broadcast") is not None
 
@@ -149,7 +151,7 @@ def test_capture_keeps_its_own_settings_and_saves_to_its_folder(capture, tmp_pat
     assert capture._broadcast_folder() == tmp_path / "Recordings"
 
 
-def test_the_check_names_every_server(capture):
+def test_the_check_names_every_server(capture, monkeypatch):
     from quill.core.streaming import (
         StreamDestination,
         StreamSettings,
@@ -158,9 +160,12 @@ def test_the_check_names_every_server(capture):
     )
     from quill.core.streaming_targets import target_for
 
+    monkeypatch.setattr(capture, "_broadcast_microphones", lambda: [("Headset", "id-1")])
+    monkeypatch.setattr(capture, "_broadcast_readers", lambda: [])
     backup = StreamDestination(label="Backup", host="b.example", mount="/b")
     settings = StreamSettings(
         host="a.example",
+        microphone="Headset",
         destinations=(backup,),
         sources=(StreamSource("microphone", "Microphone", on=True),),
     )
@@ -172,3 +177,156 @@ def test_the_check_names_every_server(capture):
     key = credential_name(target_for(settings, backup))
     capture._check_stream(settings, "pw", lambda text, ok: results.append((text, ok)), {key: "x"})
     assert results[-1][1] is True
+
+
+# -- drop.md B3, G8, G10 and G3, through Capture's hooks (2026-12-11) ---------------------
+
+
+def test_the_stream_starts_with_capture_s_microphone_by_name(capture, monkeypatch):
+    from quill.core.streaming import StreamSettings
+
+    monkeypatch.setattr(
+        capture, "_selected_device", lambda *_a: SimpleNamespace(label="Headset", identity="x")
+    )
+    monkeypatch.setattr(capture, "_broadcast_microphones", lambda: [("Headset", "id-1")])
+    chosen = capture._with_microphone(StreamSettings())
+    assert (chosen.microphone, chosen.microphone_id) == ("Headset", "id-1")
+    kept = capture._with_microphone(StreamSettings(microphone="Studio mic"))
+    assert kept.microphone == "Studio mic"  # remembered, never replaced
+
+
+def test_a_missing_microphone_stops_the_check_by_name(capture, monkeypatch):
+    from quill.core.streaming import StreamSettings, StreamSource
+
+    monkeypatch.setattr(capture, "_broadcast_microphones", lambda: [("Laptop mic", "id-2")])
+    monkeypatch.setattr(capture, "_broadcast_readers", lambda: [("nvda.exe", 10)])
+    settings = StreamSettings(
+        host="a.example",
+        microphone="Headset",
+        sources=(StreamSource("microphone", "Microphone", on=True),),
+    )
+    results = []
+    capture._check_stream(settings, "pw", lambda text, ok: results.append((text, ok)))
+    text, ok = results[0]
+    assert not ok
+    assert "Stop: The microphone Headset is not connected." in text
+    assert "Screen reader: kept out." in text
+
+
+def test_the_stream_microphone_is_the_named_device_with_capture_s_options(capture, monkeypatch):
+    from quill.core.demo_recording import SoundSource
+    from quill.core.streaming import StreamSettings
+
+    monkeypatch.setattr(
+        capture, "_capture_mic_options", lambda: {"channel_mode": "1"}, raising=False
+    )
+    mic = SoundSource("microphone", "Microphone", "microphone", enabled=True)
+    source = capture._microphone_source(
+        mic, StreamSettings(microphone="Headset", microphone_id="id-1")
+    )
+    assert (source.device, source.endpoint_id, source.channel_mode) == ("Headset", "id-1", "1")
+
+
+def test_who_is_listening_asks_every_live_server_and_says_the_total(capture, monkeypatch):
+    from quill.core.streaming import StreamSettings
+    from quill.core.streaming_listeners import ListenerCount
+    from quill.platform.windows import live_listeners
+
+    asked = []
+
+    def fetch(target, name):
+        asked.append(target.host)
+        return ListenerCount(name, 2)
+
+    monkeypatch.setattr(live_listeners, "fetch_listeners", fetch)
+    monkeypatch.setattr(
+        capture._task_manager,
+        "submit",
+        lambda _label, work, on_success, **_k: on_success(None, work()),
+    )
+    capture._live = SimpleNamespace(
+        connections=[
+            SimpleNamespace(settings=StreamSettings(host="a.example"), name="Main", ended=""),
+            SimpleNamespace(settings=StreamSettings(host="b.example"), name="Backup", ended=""),
+            SimpleNamespace(settings=StreamSettings(host="c.example"), name="Gone", ended="x"),
+        ]
+    )
+    capture.who_is_listening()
+    assert asked == ["a.example", "b.example"]
+    assert capture.said[-1] == "4 listeners in all: Main 2; Backup 2."
+
+
+def test_hear_the_broadcast_toggles_the_chosen_output(capture, monkeypatch):
+    from quill.core.streaming import StreamSettings
+
+    ran = []
+    monkeypatch.setattr(  # the device opens on a worker; run it here
+        capture._task_manager,
+        "submit",
+        lambda label, work, on_success, **_k: (ran.append(label), on_success(None, work())),
+    )
+
+    class _Live:
+        settings = StreamSettings(monitor_device="Headphones")
+        monitoring = ""
+
+        def set_monitor(self, device):
+            self.monitoring = device
+            return ""
+
+    capture._live = live = _Live()
+    capture.hear_broadcast()
+    assert live.monitoring == "Headphones"
+    assert capture.said[-1] == "Hearing the broadcast on Headphones."
+    capture.hear_broadcast()
+    assert live.monitoring == "" and capture.said[-1] == "Stopped hearing the broadcast."
+    assert ran == ["Hear the broadcast", "Hear the broadcast"]  # never on the UI thread
+    capture.said.clear()
+    capture.hear_broadcast(from_button=True)  # the button's new label is what is heard
+    assert live.monitoring == "Headphones" and capture.said == []
+
+
+def test_who_is_listening_asks_once_at_a_time_and_says_no_listeners_yet(capture, monkeypatch):
+    from quill.core.streaming import StreamSettings
+    from quill.core.streaming_listeners import ListenerCount
+    from quill.platform.windows import live_listeners
+
+    pending = []
+    monkeypatch.setattr(live_listeners, "fetch_listeners", lambda t, n: ListenerCount(n, 0))
+    monkeypatch.setattr(
+        capture._task_manager,
+        "submit",
+        lambda _label, work, on_success, **_k: pending.append((work, on_success)),
+    )
+    capture._live = SimpleNamespace(
+        connections=[SimpleNamespace(settings=StreamSettings(host="a"), name="Main", ended="")]
+    )
+    capture.who_is_listening()
+    capture.who_is_listening()  # pressed again while the first is still asking
+    assert len(pending) == 1
+    assert capture.frame.GetStatusBar().GetStatusText().startswith("Asking who is listening")
+    work, on_success = pending[0]
+    on_success(None, work())
+    assert capture.said[-1] == "No listeners yet."
+    capture.who_is_listening()
+    assert len(pending) == 2  # free to ask again
+
+
+def test_hear_the_broadcast_without_a_chosen_output_says_where_to_choose(capture):
+    from quill.core.streaming import StreamSettings
+
+    capture._live = SimpleNamespace(
+        settings=StreamSettings(), set_monitor=lambda d: "", monitoring=""
+    )
+    capture.hear_broadcast()
+    assert capture.said[-1].startswith("Choose your headphones under Hear the broadcast on")
+
+
+def test_while_live_a_recovery_is_spoken_and_a_title_is_not(capture):
+    """Review finding 1: a fault that was said must have its end said too."""
+    capture._live = SimpleNamespace()
+    capture.said.clear()
+    capture._stream_event("Microphone has sound again.", False)
+    capture._stream_event("System sound is back for listeners.", False)
+    capture._stream_event("Artist - Song", False)
+    assert capture.said == ["Microphone has sound again.", "System sound is back for listeners."]

@@ -6,6 +6,7 @@ import sys
 
 import wx
 
+from quill.core.demo_recording import SOUND_FORMATS
 from quill.core.reported_save import saved
 from quill.core.storage import write_json_atomic
 from quill.ui.app_context_help import ensure_help_provider
@@ -79,6 +80,25 @@ class CapturePreferencesDialog:
             "Use the Windows notification area instead of the taskbar. Minimizing "
             "does not stop recording.",
         )
+        # Not "Recording": beside "Recording sounds" first letters would collide,
+        # and the format would sound like part of the sounds.
+        recording = self._page("recording", "File format")
+        self._initial_format = owner._capture_sound_format
+        self._format_keys = list(SOUND_FORMATS)
+        format_label = wx.StaticText(recording, label="Sound-only file &format:")
+        recording.GetSizer().Add(format_label, 0, wx.LEFT | wx.RIGHT, 8)
+        self.sound_format = wx.Choice(
+            recording, choices=[name for name, _extension in SOUND_FORMATS.values()]
+        )
+        set_spoken_name(self.sound_format, "Sound-only file format")
+        self.sound_format.SetHelpText(
+            "The file an audio-only recording is saved as. M4A is small and plays "
+            "almost anywhere; WAV and FLAC keep every detail; MP3 plays everywhere; "
+            "Opus is smallest for speech. A recording with a picture is always MP4. "
+            "The next recording uses the new choice, so Check again before a global Start."
+        )
+        self.sound_format.SetSelection(self._format_keys.index(self._initial_format))
+        recording.GetSizer().Add(self.sound_format, 0, wx.EXPAND | wx.ALL, 8)
         shortcuts = self._page("shortcuts", "Global shortcuts")
         self._tool(
             shortcuts,
@@ -113,19 +133,22 @@ class CapturePreferencesDialog:
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(self.book, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.StdDialogButtonSizer()
-        save = wx.Button(self.dialog, wx.ID_OK, label="&Save")
+        # The affirmative button carries no access key (GATE-14): Enter presses it,
+        # and S stays with "Configure global recording shortcuts".
+        save = wx.Button(self.dialog, wx.ID_OK, label="Save")
         save.SetHelpText("Save any changes and close Preferences.")
         save.Bind(wx.EVT_BUTTON, self._save)
         cancel = wx.Button(self.dialog, wx.ID_CANCEL)
         cancel.SetHelpText(
-            "Close Preferences without saving unsaved recording sound or tray changes."
+            "Close Preferences without saving changes to recording sounds, the file "
+            "format or the tray."
         )
         buttons.AddButton(save)
         buttons.AddButton(cancel)
         buttons.Realize()
         outer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="&Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="Save", cancel_id=wx.ID_CANCEL
         )
         self.dialog.SetSizerAndFit(outer)
         install_preferences_search(self.dialog, announce=owner._announce)
@@ -201,6 +224,25 @@ class CapturePreferencesDialog:
                 return False
             self._initial_tray = minimize
             applied.append("System tray preference")
+        sound_format = self._format_keys[max(0, self.sound_format.GetSelection())]
+        if sound_format != self._initial_format:
+            if not saved(
+                lambda: write_json_atomic(
+                    owner._capture_recording_file, {"sound_format": sound_format}
+                )
+            ):
+                owner._announce(
+                    "The sound-only file format could not be saved. "
+                    + (
+                        "Your other changes were saved."
+                        if applied
+                        else "No changes from this save were applied."
+                    )
+                )
+                return False
+            owner._capture_sound_format = sound_format
+            self._initial_format = sound_format
+            applied.append("Sound-only file format")
         if applied:
             owner._announce("Capture preferences saved.")
         return True

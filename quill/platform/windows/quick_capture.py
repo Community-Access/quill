@@ -213,6 +213,13 @@ class QuickCaptureSession:
     def mute_microphone(self, mute: bool) -> bool:
         return self._recorder is not None and self._recorder.set_microphone_muted(mute)
 
+    def mark(self) -> tuple[int, float]:
+        """Mark this moment (drop.md G5): the mark's number and its time in the file."""
+        if self._recorder is None:
+            raise DemoRecordingError("No recording has started.")
+        number = len(self._recorder.markers.user_marks) + 1
+        return number, self._recorder.mark(f"Marker {number}", user=True)
+
 
 def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
     """List verified WASAPI app sessions and separately opt-in screen readers."""

@@ -40,7 +40,16 @@ def tray(tray_module):
         _announce=Mock(),
         **{
             f"_{key}": Mock()
-            for key in ("global_start", "stop", "check", "hide", "mute", "play", "toggle_pause")
+            for key in (
+                "global_start",
+                "stop",
+                "check",
+                "hide",
+                "mute",
+                "play",
+                "toggle_pause",
+                "mark",
+            )
         },
         **{
             f"{key}_btn": SimpleNamespace(IsEnabled=Mock(return_value=True))
@@ -103,3 +112,23 @@ def test_taskbar_minimize_is_opt_in(tray):
     tray._on_iconize(event)
     tray.hide.assert_called_once_with()
     assert event.Skip.call_count == 2
+
+
+def test_mark_this_moment_is_offered_only_while_recording(tray):
+    rows = {row[0]: row[1:] for row in tray.rows() if row}
+    mark, enabled = rows["Mar&k this moment"]
+    assert not enabled
+    tray.owner._session = SimpleNamespace(paused=False)
+    rows = {row[0]: row[1:] for row in tray.rows() if row}
+    mark, enabled = rows["Mar&k this moment"]
+    assert enabled
+    mark()
+    tray.owner._mark.assert_called_once_with()
+
+
+def test_mark_this_moment_is_not_offered_during_a_rehearsal(tray):
+    """Review finding 10: Mark refuses in a rehearsal, so the tray must not offer it."""
+    tray.owner._session = SimpleNamespace(paused=False)
+    tray.owner._active_rehearsal = object()
+    rows = {row[0]: row[1:] for row in tray.rows() if row}
+    assert not rows["Mar&k this moment"][1]

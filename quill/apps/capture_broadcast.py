@@ -19,7 +19,10 @@ same in both apps. Only these hooks are Capture's:
 * **Closing Capture while live** asks first, then ends the broadcast properly.
 
 The menu sits before AI and Help. Its keys are Studio's (family rule 2):
-Ctrl+Alt+Shift+G to go live, Z to mute everything public, E to end.
+Ctrl+Alt+Shift+G to go live, Z to mute everything public, E to end,
+Ctrl+Alt+Shift+A for Who is listening and Alt+Shift+H to Hear the broadcast.
+The stream's microphone starts as the one chosen in Capture's window, with its
+channels and sound (drop.md B3).
 """
 
 from __future__ import annotations
@@ -31,12 +34,14 @@ from quill.ui.broadcast_live import BroadcastLiveMixin
 
 __all__ = ["BROADCAST_ROWS", "CaptureBroadcastMixin"]
 
-#: The Broadcast menu: command id, label, handler name. Letters are unique (G S M T).
+#: The Broadcast menu: command id, label, handler name. Letters are unique (G S M T W H).
 BROADCAST_ROWS: tuple[tuple[str, str, str], ...] = (
     ("capture.broadcast", "&Go live...", "broadcast_live"),
     ("capture.broadcast_window", "&Show the live window", "show_live_window"),
     ("capture.broadcast_mute", "&Mute everything public", "mute_broadcast"),
     ("capture.broadcast_stop", "S&top the live broadcast", "stop_broadcast"),
+    ("capture.broadcast_listeners", "&Who is listening", "who_is_listening"),
+    ("capture.broadcast_hear", "&Hear the broadcast", "hear_broadcast"),
 )
 
 
@@ -48,6 +53,15 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
     _broadcast_needs_ffmpeg = (
         "Broadcasting needs FFmpeg, which was not found. Reinstall QUILL Capture to restore it."
     )
+
+    def _broadcast_default_microphone(self) -> tuple[str, str]:
+        """The microphone chosen in Capture's window, so the show starts with it (B3)."""
+        mic = self._selected_device(self.mic_device, self._microphones)  # type: ignore[attr-defined]
+        return (mic.label, mic.identity) if mic is not None else ("", "")
+
+    def _broadcast_mic_options(self) -> dict[str, Any]:
+        """The microphone's channels and sound, as chosen in Capture's window."""
+        return getattr(self, "_capture_mic_options", lambda: {})()
 
     def _broadcast_folder(self) -> Path:
         return Path(self._folder)  # type: ignore[attr-defined]

@@ -825,6 +825,51 @@ titles reaching all three, a secure listener, a FLAC copy and its title
 list. Screen-reader passes with JAWS, NVDA and Narrator remain, in
 windows-verification.md.</li>
 </ul>
+<h2 id="the-tg-drop-deck-review-built-2026-12-11">The TG Drop Deck
+review (built 2026-12-11)</h2>
+<p>A comparison with TG Drop Deck 4.0.1, leaving out its carts,
+playlists and fades, found four bugs and ten gaps (root
+<code>drop.md</code>, not committed). All are built:</p>
+<ul>
+<li><strong>Fixed.</strong> Mute everything public silenced the saved
+copy (the mixer now has public and private outputs). Broadcast took the
+Windows default microphone (now a <strong>Microphone for the
+stream</strong> choice, kept by name and endpoint ID, never swapped; a
+missing one stops the check). Only the first screen reader at Go Live
+was kept out (a reader guard now holds system sound for listeners while
+any other reader runs, and reopens it excluding a reader that starts
+late). The check advised a Microphone channels control Capture lacked.
+The saved copy now gets the stream’s loudness. Closing while live asks
+after the close event, not inside it.</li>
+<li><strong>Microphone (shared engine).</strong> Microphone channels
+(MX-185 in Capture). <code>quill/core/mic_processing.py</code>: gain, 80
+Hz high-pass, a gate that turns down by a set amount and never off, a
+compressor and a no-delay limiter, applied on the device thread before
+resampling so recording and broadcast both carry it; Studio passes none
+and is unchanged. A microphone sending exact zeros for 3 s is said once,
+and its return once. The device list asks about each device on its own
+(MX-187).</li>
+<li><strong>Recording.</strong> Mark this moment (Ctrl+Alt+Shift+B,
+Studio’s marker key, rule 2) writes user marks to a <code>.cue</code>
+beside the file, which Studio’s EDIT-012 reads as chapters. Live black
+and frozen picture (VIDEO-003) from a 64 by 36 grey copy of every frame;
+a screen counts as frozen only while the pointer moves inside it. A
+one-ear check in the verifier (REC-021). Sound-only format: M4A, MP3,
+WAV, FLAC or Opus.</li>
+<li><strong>Broadcast extras.</strong> Hear the broadcast (Alt+Shift+H):
+the public mix on a chosen output, through its own queue. Who is
+listening (Ctrl+Alt+Shift+A): Icecast <code>status-json.xsl</code> and
+SHOUTcast <code>7.html</code>, no credentials, in the network egress
+audit. The check says which reader is kept out (G8).</li>
+<li><strong>UX-013.</strong> Capture’s announcements wait for a menu to
+close (<code>CaptureSettledSpeech</code>, before AppShellFrame in the
+bases).</li>
+<li><strong>Not planned.</strong> Sending the show to another program
+through a virtual cable: meeting programs share computer sound
+themselves, and the user guide’s “Record a meeting, or share sound into
+one” covers it; Studio’s MX-127 keeps the idea. Video streaming to RTMP
+services is a product decision for Studio first.</li>
+</ul>
 </main>
 </body>
 </html>

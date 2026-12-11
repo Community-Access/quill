@@ -251,6 +251,13 @@ broadcast, which you start yourself.
   show details are kept in `capture-streams.json` in the app-data folder. The
   optional saved copy and its title list stay on your computer. Safe Mode does
   not turn broadcasting off, because nothing is sent unless you go live.
+- **Who is listening, only when you ask, while live.** Capture asks each of your
+  servers for its public listener count (Icecast's `status-json.xsl`, SHOUTcast's
+  `7.html`), pages anyone can open. No password or login is sent, and the counts
+  are spoken, not kept. QUILL Studio's command is the same.
+- **Microphone and recording settings.** `capture-microphone.json` keeps your
+  Microphone sound settings and `capture-recording.json` the sound-only file
+  format. Marks you add are saved beside the recording as a `.cue` file.
 - **AI, only when you ask.** The AI menu is off until you choose an AI. **Ask**
   is told only the check's results, the words you asked it to look for and
   whether they were found; never the recording, a picture, a folder path, a

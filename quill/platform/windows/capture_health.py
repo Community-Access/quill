@@ -57,7 +57,9 @@ __all__ = [
     "ALIVE_POLL_S",
     "EXCLUDED_POLL_S",
     "STALL_S",
+    "SILENT_AFTER_S",
     "GlitchCounter",
+    "SilenceWatch",
     "alive",
     "one_sided",
 ]
@@ -69,6 +71,8 @@ ALIVE_POLL_S = 2.0
 EXCLUDED_POLL_S = 1.0
 #: No callback for this long is a stall, even while the stream says it is active.
 STALL_S = 0.5
+#: Digital silence for this long from an open microphone is said once (drop.md G4).
+SILENT_AFTER_S = 3.0
 #: One channel this far below the other is "only in one ear" (REC-021).
 ONE_EAR_DB = 30.0
 #: Below this RMS the source is too quiet to judge its balance.
@@ -141,6 +145,45 @@ class GlitchCounter:
     def as_dict(self) -> dict[str, int]:
         with self._lock:
             return {f"{kind}_count": value for kind, value in self.counts.items()}
+
+
+class SilenceWatch:
+    """Says once when a source gives nothing but zeros, and once when sound returns.
+
+    Exact digital silence is not a quiet room: it is a hardware mute switch,
+    Windows microphone privacy, or a driver handing over empty buffers, and
+    TG Drop Deck found it is the commonest way a live show goes out without
+    its presenter. A level the check passed before recording cannot see it
+    happen half-way through, so it is watched while the source runs. A
+    standing state is said once, never repeated.
+    """
+
+    def __init__(
+        self, label: str, on_event: Callable[[str, bool], None], *, after: float = SILENT_AFTER_S
+    ) -> None:
+        self.label = label
+        self.on_event = on_event
+        self.after = after
+        self.silent = False
+        self._quiet_since: float | None = None
+
+    def feed(self, all_zero: bool, now: float) -> None:
+        """One block: whether every sample was zero, at monotonic time *now*."""
+        if not all_zero:
+            self._quiet_since = None
+            if self.silent:
+                self.silent = False
+                self.on_event(f"{self.label} has sound again.", False)
+            return
+        if self._quiet_since is None:
+            self._quiet_since = now
+        if not self.silent and now - self._quiet_since >= self.after:
+            self.silent = True
+            self.on_event(
+                f"{self.label} is giving no sound at all. Check its mute switch, "
+                "and that Windows lets apps use the microphone.",
+                True,
+            )
 
 
 def _dbfs(sum_squares: float, samples: int) -> float:

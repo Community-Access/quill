@@ -169,3 +169,38 @@ def test_stop_notification_is_between_capture_close_and_file_finalize(monkeypatc
         on_stopped=lambda: order.append("stop cue"),
     )
     assert order == [("closed", True), "stop cue", "saved"]
+
+
+def test_microphone_channels_and_sound_reach_the_recorded_source():
+    """drop.md G1 and G2: what Capture's microphone row says is what records."""
+    from quill.core.demo_recording_session import plan_from_dict, plan_to_dict
+    from quill.core.mic_processing import MicProcessing
+
+    sound = MicProcessing(gain_db=6.0, compressor=True)
+    plan = build_plan(
+        QuickCaptureRequest(
+            "audio",
+            FOLDER,
+            microphone=True,
+            microphone_device="USB Interface",
+            microphone_endpoint="{endpoint}",
+            require_named_microphone=True,
+            microphone_channels="2",
+            microphone_processing=sound,
+        ),
+        recorder_pid=99,
+    )
+    (mic,) = plan.sources
+    assert mic.channel_mode == "2" and mic.processing == sound
+    # A recovered or resumed plan keeps the microphone's sound.
+    assert plan_from_dict(plan_to_dict(plan)).sources[0].processing == sound
+
+
+def test_an_unknown_channel_choice_records_both_inputs_mixed():
+    plan = build_plan(
+        QuickCaptureRequest(
+            "audio", FOLDER, microphone=True, microphone_device="Mic", microphone_channels="3"
+        ),
+        recorder_pid=99,
+    )
+    assert plan.sources[0].channel_mode == "mix" and plan.sources[0].processing is None

@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Literal
 
 from quill.core.capture_window_group import PAIR_CANVAS, WindowGroup, WindowIdentity, WindowPair
-from quill.core.demo_recording import CameraSetup, DemoPlan, SoundSource
+from quill.core.demo_recording import SOUND_FORMATS, CameraSetup, DemoPlan, SoundFormat, SoundSource
+from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
 
 CaptureMode = Literal["audio", "video", "both"]
@@ -34,6 +35,12 @@ class QuickCaptureRequest:
     microphone_endpoint: str = ""
     camera_selector: str = ""
     require_named_microphone: bool = False
+    #: "mix" (both inputs mixed), "1" or "2" (MX-185, drop.md G2).
+    microphone_channels: str = "mix"
+    #: Gain, high-pass, gate, compressor and limiter (drop.md G1).
+    microphone_processing: MicProcessing | None = None
+    #: The file format of a sound-only recording (drop.md G9); a picture is MP4.
+    sound_format: SoundFormat = "m4a"
 
 
 def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
@@ -96,6 +103,10 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
                 device=request.microphone_device,
                 endpoint_id=request.microphone_endpoint,
                 strict_endpoint=bool(request.microphone_endpoint),
+                channel_mode=request.microphone_channels
+                if request.microphone_channels in ("mix", "1", "2")
+                else "mix",
+                processing=request.microphone_processing,
             )
         )
     if sound:
@@ -146,6 +157,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
         sources=tuple(sources),
         studio_process_id=recorder_pid,
         silent_track=False,
+        sound_format=request.sound_format if request.sound_format in SOUND_FORMATS else "m4a",
         countdown=0,
         do_not_disturb=False,
     )

@@ -73,6 +73,11 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         "studio.broadcast": "Ctrl+Alt+Shift+G",
         "studio.broadcast_mute": "Ctrl+Alt+Shift+Z",
         "studio.broadcast_stop": "Ctrl+Alt+Shift+E",
+        # Who is listening (drop.md G10): A for audience, the last free letter on
+        # this bar. Hear the broadcast (G3): H for hear, as Alt+Shift because
+        # Ctrl+Alt+Shift+H is Capture Hotkeys. Capture shares both (rule 2).
+        "studio.broadcast_listeners": "Ctrl+Alt+Shift+A",
+        "studio.broadcast_hear": "Alt+Shift+H",
         # The family's AI (codex.md Phase 3). No Window menu here, so the
         # editors' Ctrl+8, Ctrl+4 and Ctrl+6 hold, from DEFAULT_KEYMAP
         # (decision 14). Use My ChatGPT Subscription keeps its id, once keyless

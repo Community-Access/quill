@@ -25,6 +25,9 @@ from quill.ui.spin_value import spin_value
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
 
+_NOT_CONNECTED = " (not connected)"
+_NOWHERE = "Off"
+
 
 class GoLiveExtrasMixin:
     """Other servers, saved-copy options and titles, for :class:`GoLiveDialog`."""
@@ -134,6 +137,78 @@ class GoLiveExtrasMixin:
         browse.Bind(wx.EVT_BUTTON, self._choose_title_file)
         file_row.Add(browse, 0)
         outer.Add(file_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+
+    # -- the microphone and where to hear the broadcast (drop.md B3 and G3) ------------
+
+    def _build_devices(
+        self,
+        panel: wx.Window,
+        outer: wx.Sizer,
+        settings: StreamSettings,
+        microphones: list[tuple[str, str]],
+        outputs: list[str],
+    ) -> None:
+        grid = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
+        grid.AddGrowableCol(1)
+        # No access letters: this window has spent nearly every one.
+        self._mic_ids = {name: endpoint for name, endpoint in microphones}
+        names = list(self._mic_ids)
+        self._mic_missing = ""
+        if settings.microphone and settings.microphone not in self._mic_ids:
+            # Shown, never swapped for another: the check stops on it by name.
+            self._mic_missing = settings.microphone
+            names.append(f"{settings.microphone}{_NOT_CONNECTED}")
+        grid.Add(
+            wx.StaticText(panel, label="Microphone for the stream"), 0, wx.ALIGN_CENTER_VERTICAL
+        )
+        self.microphone = wx.Choice(panel, choices=names or ["No microphone found"])
+        set_accessible_name(self.microphone, "Microphone for the stream")
+        self.microphone.SetHelpText(
+            "The microphone listeners hear, kept by its name. If it is not connected when "
+            "you check, the check stops rather than using a different microphone."
+        )
+        chosen = names.index(settings.microphone) if settings.microphone in names else -1
+        if self._mic_missing:
+            chosen = len(names) - 1
+        self.microphone.SetSelection(max(0, chosen))
+        # Kept enabled even with none found: a disabled choice is skipped by Tab,
+        # and the check would then name a control nobody can reach.
+        self._mic_saved_id = settings.microphone_id
+        grid.Add(self.microphone, 1, wx.EXPAND)
+        self._outputs = list(outputs)
+        choices = [_NOWHERE, *outputs]
+        if settings.monitor_device and settings.monitor_device not in outputs:
+            choices.append(f"{settings.monitor_device}{_NOT_CONNECTED}")
+        grid.Add(wx.StaticText(panel, label="Hear the broadcast on"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.monitor = wx.Choice(panel, choices=choices)
+        set_accessible_name(self.monitor, "Hear the broadcast on")
+        self.monitor.SetHelpText(
+            "Plays exactly what listeners hear, a moment behind, while you are live. Choose "
+            "headphones: on speakers the microphone picks it up again and listeners hear an "
+            "echo. Hear the broadcast in the Broadcast menu turns it off and on."
+        )
+        where = settings.monitor_device
+        if where in outputs:
+            self.monitor.SetSelection(choices.index(where))
+        else:  # off, or a remembered device that is not connected (the last row)
+            self.monitor.SetSelection(len(choices) - 1 if where else 0)
+        grid.Add(self.monitor, 1, wx.EXPAND)
+        outer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
+
+    def _device_fields(self) -> dict[str, str]:
+        """The microphone and monitor choices, as :class:`StreamSettings` fields."""
+        fields = {"microphone": "", "microphone_id": "", "monitor_device": ""}
+        label = self.microphone.GetStringSelection()
+        if label.endswith(_NOT_CONNECTED):
+            fields["microphone"] = label.removesuffix(_NOT_CONNECTED)
+            fields["microphone_id"] = self._mic_saved_id
+        elif label in self._mic_ids:
+            fields["microphone"] = label
+            fields["microphone_id"] = self._mic_ids[label]
+        where = self.monitor.GetStringSelection()
+        if where and where != _NOWHERE:
+            fields["monitor_device"] = where.removesuffix(_NOT_CONNECTED)
+        return fields
 
     # -- other servers ---------------------------------------------------------------
 

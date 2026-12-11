@@ -18,6 +18,12 @@ it (MX-181).
   that works says which API it used, and a failure names every attempt.
 - **Timing (REC-022).** Each block is placed by PortAudio's own
   ``inputBufferAdcTime`` against the monotonic clock.
+- **Sound (drop.md G1).** The source's :class:`~quill.core.mic_processing.MicProcessing`
+  (gain, high-pass, gate, compressor, limiter) runs on the device thread at
+  the device's own rate, before resampling, so a recording and a broadcast
+  carry the same voice. ``None`` leaves the sound untouched.
+- **Silence (drop.md G4).** Nothing but zeros for 3 s is said once, and the
+  sound coming back is said once.
 - **Glitches (REC-023).** Input overflows and stalls of more than half a
   second are counted and the first of each is said. A stream that reports
   itself active but has stopped calling back for 3 s is treated as lost.
@@ -34,7 +40,8 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.demo_recording import SoundSource
-from quill.platform.windows.capture_health import STALL_S, one_sided
+from quill.core.mic_processing import MicProcessing, MicProcessor
+from quill.platform.windows.capture_health import STALL_S, SilenceWatch, one_sided
 from quill.platform.windows.capture_timing import OUTPUT_RATE, StreamResampler, adc_monotonic
 from quill.platform.windows.com_apartment import mta
 from quill.platform.windows.demo_audio import RESCAN_S, Event, _Source
@@ -112,6 +119,10 @@ class MicrophoneSource(_Source):
         self._lost = False
         self._squares = [0.0, 0.0]
         self._balance_samples = 0
+        self._processor: MicProcessor | None = None
+        #: Settings handed over by :meth:`set_processing`, applied by the device thread.
+        self._pending: tuple[MicProcessing | None] | None = None
+        self.silence = SilenceWatch(source.label, on_event)
 
     # -- the caller's side ----------------------------------------------------------
 
@@ -145,6 +156,18 @@ class MicrophoneSource(_Source):
         if self.device is not None:
             return str(self.device.name)
         return self.source.device
+
+    def set_processing(self, processing: MicProcessing | None) -> None:
+        """Change the microphone's sound while it runs; takes effect on the next block."""
+        self._pending = (processing,)
+
+    def _build_processor(self, rate: int) -> None:
+        processing = self.source.processing
+        self._processor = (
+            MicProcessor(processing, rate)
+            if processing is not None and processing.does_anything
+            else None
+        )
 
     def input_balance(self) -> str:
         """The input carrying the sound, ``"1"`` or ``"2"``, when the other is silent."""
@@ -225,6 +248,7 @@ class MicrophoneSource(_Source):
                 self._resampler = (
                     StreamResampler(rate, OUTPUT_RATE, channels=1) if rate != OUTPUT_RATE else None
                 )
+                self._build_processor(rate)
                 self._last_callback = time.monotonic()
                 self._stalled = False
                 if note:
@@ -289,12 +313,19 @@ class MicrophoneSource(_Source):
         samples = np.frombuffer(payload[: frames * 2 * inputs], dtype=np.int16).reshape(
             frames, inputs
         )
+        self.silence.feed(not samples.any(), time.monotonic())
         if inputs >= 2:
             squares = samples[:, :2].astype(np.float64) ** 2
             self._squares[0] += float(squares[:, 0].sum())
             self._squares[1] += float(squares[:, 1].sum())
             self._balance_samples += frames
         mono = pick_channels(samples, self.source.channel_mode)
+        pending, self._pending = self._pending, None
+        if pending is not None:
+            self.source = replace(self.source, processing=pending[0])
+            self._build_processor(self.rate)
+        if self._processor is not None:
+            mono = self._processor.process(mono)
         if self._resampler is not None:
             out = self._resampler.process(mono.reshape(-1, 1))
         else:

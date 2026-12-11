@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.demo_recording import DemoPlan, output_size
+from quill.core.picture_health import health_output, health_split
 from quill.core.video_colour import colour_tags, to_yuv420p
 
 CAPTURE_PRESET = "superfast"
@@ -169,10 +170,17 @@ def _screen_input(plan: DemoPlan, backend: str, *, rgb: bool = False) -> tuple[l
 
 
 def screen_capture_command(
-    ffmpeg: str, plan: DemoPlan, output: Path, *, backend: str, encoder: str
+    ffmpeg: str,
+    plan: DemoPlan,
+    output: Path,
+    *,
+    backend: str,
+    encoder: str,
+    health_frames: bool = False,
 ) -> list[str]:
     """One segment of screen video, stopped by sending ``q`` on standard input."""
     inputs, filters = _screen_input(plan, backend)
+    picture = health_split(filters) if health_frames else ["-vf", filters]
     return [
         ffmpeg,
         "-hide_banner",
@@ -182,13 +190,13 @@ def screen_capture_command(
         "-stats_period",
         "0.5",
         *inputs,
-        "-vf",
-        filters,
+        *picture,
         *_encode_args(plan, encoder, preset=CAPTURE_PRESET),
         "-an",
         "-f",
         "matroska",
         str(output),
+        *(health_output() if health_frames else []),
     ]
 
 
@@ -220,6 +228,7 @@ def camera_capture_command(
     fps: int,
     encoder: str,
     face_frames: bool,
+    health_frames: bool = False,
 ) -> list[str]:
     """The camera to its own segment file; optionally small grey frames to stdout.
 
@@ -240,12 +249,12 @@ def camera_capture_command(
         "256M",
         "-i",
         f"video={device}",
-        "-map",
-        "0:v",
-        "-vf",
-        # The camera's own YUV (usually BT.601) is converted to BT.709 too.
-        "pad=ceil(iw/2)*2:ceil(ih/2)*2," + to_yuv420p(),
     ]
+    # The camera's own YUV (usually BT.601) is converted to BT.709 too.
+    chain = "pad=ceil(iw/2)*2:ceil(ih/2)*2," + to_yuv420p()
+    # Face alerts already send frames to standard output; health reads those.
+    split = health_frames and not face_frames
+    command += health_split(chain) if split else ["-map", "0:v", "-vf", chain]
     if encoder == "libx264":
         command += ["-c:v", "libx264", "-preset", CAPTURE_PRESET, "-tune", "zerolatency"]
         command += ["-crf", CRF]
@@ -255,6 +264,8 @@ def camera_capture_command(
     command += ["-an", "-f", "matroska", str(output)]
     if face_frames:
         command += face_frame_output()
+    elif split:
+        command += health_output()
     return command
 
 

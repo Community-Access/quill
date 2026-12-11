@@ -261,8 +261,10 @@ it; each button has its own Alt key.</p>
 deliberately want the whole desktop.</li>
 <li>To record your voice, check <strong>Include microphone</strong>,
 then choose your microphone in <strong>Microphone device</strong>. Both
-are needed: Capture never falls back to the Windows default
-microphone.</li>
+are needed: Capture never falls back to the Windows default microphone.
+<strong>Microphone channels</strong> and <strong>Microphone
+sound</strong> follow it; see <a href="#your-microphone">Your
+microphone</a>.</li>
 <li>To include a program’s sound or screen-reader speech, choose it in
 <strong>Application audio</strong> or <strong>Screen-reader
 audio</strong>. If a running app is missing, have it play a sound, then
@@ -298,7 +300,87 @@ Explorer, and so does Enter on the <strong>Saved</strong> field of the
 status bar.</p>
 <p>Beside each recording, Capture also saves its check, as
 <code>&lt;file name&gt;.verification.json</code> and <code>.md</code>.
-Keep them with the recording: Check last recording reads them.</p>
+Keep them with the recording: Check last recording reads them. If you
+marked moments, a <code>&lt;file name&gt;.cue</code> is saved beside it
+too; see <a href="#mark-a-moment">Mark a moment</a>.</p>
+<p>A recording with a picture is always MP4. For a recording without
+one, choose the file type in <strong>Preferences &gt; File
+format</strong>, <strong>Sound-only file format</strong>: M4A (the
+default), MP3, WAV, FLAC or Opus. The next recording uses the new
+choice; run <strong>Check</strong> again before using the global Start
+shortcut.</p>
+<h2 id="your-microphone">Your microphone</h2>
+<p><strong>Microphone channels</strong> says which input of the
+microphone device is recorded. <strong>Both inputs mixed</strong> suits
+most microphones and is the default. On a two-input interface with your
+microphone plugged into one input, choose <strong>Input 1 only</strong>
+or <strong>Input 2 only</strong>, so it is recorded at full level in
+both ears. <strong>Check</strong> tells you when it hears sound on one
+input only, and which to choose.</p>
+<p><strong>Microphone sound…</strong>, the button after
+<strong>Microphone channels</strong>, opens a window for how your voice
+sounds, in recordings and when you broadcast alike:</p>
+<ul>
+<li><strong>Gain:</strong> turns the microphone up or down, in decibels,
+before anything else.</li>
+<li><strong>Take out rumble below 80 hertz:</strong> removes desk
+thumps, traffic rumble and hum. Your voice is not touched. On to begin
+with.</li>
+<li><strong>Gate: turn the sound down between phrases:</strong> quieter
+than its threshold counts as not speaking, and the sound is turned down
+by the amount you choose, never off, so a breath never cuts off the
+start of a word. Off to begin with.</li>
+<li><strong>Compressor:</strong> evens out loud and quiet speech, with a
+threshold, a ratio (3 to 1 is gentle), attack, release and make-up gain.
+Off to begin with.</li>
+<li><strong>Limiter:</strong> a ceiling the microphone never crosses, so
+a shout or a cough cannot distort, with no delay. On to begin with, at 1
+decibel below full scale.</li>
+</ul>
+<p>Each part’s numbers follow its check box and are always reachable
+with Tab; F1 on one says which part it belongs to, and it does nothing
+while that part is off. <strong>Compressor ratio</strong> is the first
+number of a ratio: 3 means 3 to 1. Shift with Up or Down moves a number
+in bigger steps. Changes are heard at once, even while you record or are
+live, so you can try them. <strong>OK</strong> keeps them;
+<strong>Cancel</strong> or Escape puts back what you had when the window
+opened; <strong>Reset to the defaults</strong> starts again, and says
+so.</p>
+<p><strong>If the microphone goes silent.</strong> When an open
+microphone sends no sound at all for 3 seconds, Capture says so once,
+for example because a mute switch is on or Windows has stopped apps
+using the microphone. When sound returns, it says so once. This works
+while recording and while broadcasting. A quiet room is not silence;
+this is for a microphone that has stopped sending anything.</p>
+<h2 id="mark-a-moment">Mark a moment</h2>
+<p>While recording, <strong>Recording &gt; Mark this moment</strong>
+(Ctrl+Alt+Shift+B) marks a point you want to find again. You hear, for
+example, “Marker 1 at 12 minutes 4 seconds.”, the same words QUILL
+Studio uses. It is also in the system tray menu, and you can give it a
+global shortcut in <strong>Global Recording Shortcuts</strong>. While
+paused, the mark goes where recording resumes. It does nothing in a
+rehearsal, or when nothing is recording.</p>
+<p>When you save, the marks go in a CUE sheet with the same name as the
+recording, such as <code>Lesson 3.cue</code>, timed to the recording
+itself, pauses left out. QUILL Studio’s Chapter Workbench offers them as
+chapters when you open the recording, and players that read CUE sheets
+list them as tracks. Capture’s own notes, such as where the microphone
+was muted, stay in <code>.markers.txt</code>.</p>
+<h2 id="warnings-while-you-record">Warnings while you record</h2>
+<p>Capture tells you about a problem when it starts, once, and again
+once when it is over, without repeating itself in between:</p>
+<ul>
+<li><strong>A black or frozen picture.</strong> If the screen or camera
+picture goes black, or freezes, for about 3 seconds, you hear it, and
+again when the picture is back. A camera is expected to move all the
+time. A still screen is never called frozen: it counts as frozen only
+when the pointer moves on the recorded screen and the picture does not
+follow. A hidden screen is not watched.</li>
+<li><strong>A silent microphone.</strong> See <a
+href="#your-microphone">Your microphone</a>.</li>
+<li><strong>A program or device that stops.</strong> As before: the
+source is named, and the rest keeps recording.</li>
+</ul>
 <h2 id="check-what-was-recorded">Check what was recorded</h2>
 <p>After you save a recording or a rehearsal, choose <strong>Recording
 &gt; Check last recording</strong> or press
@@ -313,9 +395,10 @@ In Tab order, the window holds:</p>
 <ul>
 <li><strong>Result</strong> (Alt+R), read-only. Whether the file has the
 picture and sound you chose, how long it is, whether any sound was
-silent, then a line for each check that passed or has a problem, then a
-summary of the picture and of your words. Read it with the arrow
-keys.</li>
+silent or in one ear only (for example “Zoom is only in the left ear”,
+which marks the recording Needs review), then a line for each check that
+passed or has a problem, then a summary of the picture and of your
+words. Read it with the arrow keys.</li>
 <li><strong>Words to look for, separated by commas</strong> (Alt+F).
 Type words you expect on screen, such as a window name or a button
 label, for example <code>Save As, Settings</code>. Press Enter, or
@@ -431,7 +514,19 @@ program playing sound. Space puts the selected sound in or leaves it
 out, and <strong>Level in the stream, decibels</strong> sets its level.
 Everything starts left out. The screen reader asks first: listeners
 would hear everything it says. Capture’s own sounds never reach
-listeners.</li>
+listeners.
+<ul>
+<li><strong>Microphone for the stream:</strong> which microphone
+listeners hear. The first time, it is the one chosen in Capture’s main
+window. It is remembered by name; if it is not connected when you press
+Check, the check stops and names it, rather than using a different
+microphone. Your <strong>Microphone channels</strong> and
+<strong>Microphone sound</strong> choices apply to it.</li>
+<li><strong>Hear the broadcast on:</strong> headphones on which to hear
+exactly what listeners hear, a moment behind, while you are live.
+<strong>Off</strong> to begin with. Do not choose speakers: your
+microphone would pick them up and listeners would hear an echo.</li>
+</ul></li>
 <li><strong>The saved copy:</strong> <strong>Save a copy of the show on
 this computer</strong>, its folder (your save folder unless you change
 it), <strong>Saved copy format</strong> (FLAC, WAV or MP3 at 320
@@ -445,8 +540,10 @@ href="#titles-what-listeners-see-playing">Titles</a>.</li>
 (Alt+O) and <strong>Check result</strong>.</li>
 </ol>
 <p>Press <strong>Check</strong>. Focus moves to <strong>Check
-result</strong>, which says where the show goes, what is in it, and
-every problem. A <strong>Stop</strong> blocks going live, such as no
+result</strong>, which says where the show goes, then whether your
+screen reader is kept out (for example “Screen reader: kept out; system
+sound leaves out NVDA.”), what is in the stream and which microphone,
+and every problem. A <strong>Stop</strong> blocks going live, such as no
 password, nothing in the stream, or the same server and mount twice. A
 <strong>Warn</strong> does not, such as the microphone being left out,
 the screen reader being in, or more upload than your connection can
@@ -483,6 +580,17 @@ refused the user name or password. The stream has stopped. The other
 servers continue.” With one server you hear no names at all.</p>
 <p>Passwords are kept in Windows Credential Manager, one per server and
 mount, never in Capture’s settings or logs.</p>
+<h3 id="your-screen-reader-stays-off-the-air">Your screen reader stays
+off the air</h3>
+<p>System sound leaves out the screen reader running when you go live,
+and keeps leaving it out if it restarts. If a second screen reader is
+running, or one starts during the show, system sound goes silent for
+listeners at once and Capture says why, for example “System sound is
+silent for listeners: Narrator is running and only NVDA can be left out
+of it. It comes back when Narrator closes.” If no screen reader was
+running when you went live and one starts, system sound is reopened
+leaving it out. The sound of programs you put in by name, and your
+microphone, carry on throughout.</p>
 <h3 id="while-you-are-live">While you are live</h3>
 <p>The <strong>Live broadcast</strong> window opens without taking
 focus. <strong>Broadcast &gt; Show the live window</strong> brings it
@@ -496,8 +604,17 @@ servers” and then gives each server’s state by name.</li>
 <li><strong>Now playing</strong> and <strong>Update the title:</strong>
 the title listeners see.</li>
 <li><strong>Mute everything public</strong> (Ctrl+Alt+Shift+Z from
-Capture): listeners hear silence at once, the connections and the saved
-copy keep going. Press it again for sound.</li>
+Capture): listeners hear silence at once; the connections keep going,
+and the saved copy keeps recording everything, so a private moment is
+still in your own copy. Press it again for sound.</li>
+<li><strong>Hear the broadcast</strong> (Alt+Shift+H): starts or stops
+hearing exactly what listeners hear on the headphones chosen under
+<strong>Hear the broadcast on</strong>. It is silent while public sound
+is muted, as listeners’ is.</li>
+<li><strong>Who is listening</strong> (Ctrl+Alt+Shift+A): asks each
+server how many people are listening and says the total, then each
+server by name when there are several. It reads the server’s public
+statistics page and never sends your password.</li>
 <li><strong>Stop broadcasting</strong> (Ctrl+Alt+Shift+E from
 Capture).</li>
 </ul>
@@ -525,6 +642,8 @@ Capture reads it every 2 seconds and, whenever its first line changes,
 sends that line to every server. Each title is listed with its time in
 the show in a text file beside the saved copy, such as
 <code>00:14:32  Artist - Song</code>.</p>
+<p>When <strong>Loudness</strong> is on, the saved copy gets the same
+loudness as the stream, so it sounds like what listeners heard.</p>
 <p>Icecast takes new titles for MP3 and AAC streams only. A server
 sending Ogg Vorbis, Opus or FLAC keeps the show’s name, and Capture says
 so rather than claiming it worked.</p>
@@ -549,6 +668,40 @@ connection</strong>, then <strong>Go live</strong>.</li>
 <li>Mute everything public (Ctrl+Alt+Shift+Z) for a cough; Stop
 broadcasting (Ctrl+Alt+Shift+E) at the end.</li>
 </ol>
+<h2 id="record-a-meeting-or-share-sound-into-one">Record a meeting, or
+share sound into one</h2>
+<p><strong>To record a Zoom, Teams or other call,</strong> check
+<strong>Include microphone</strong> for your own voice and choose the
+meeting program in <strong>Application audio</strong> for everyone else.
+Capture takes that program’s sound directly; nothing extra needs
+installing. Tell the people in the call that you are recording.</p>
+<p><strong>To share sound into a meeting,</strong> let the meeting
+program send it. Capture does not pose as a microphone, and you do not
+need a virtual audio cable:</p>
+<ul>
+<li><strong>Zoom:</strong> when you share your screen, check
+<strong>Share sound</strong>, or choose <strong>Computer audio</strong>
+under <strong>Advanced</strong> to share sound only.</li>
+<li><strong>Microsoft Teams:</strong> when you share, turn on
+<strong>Include computer sound</strong>.</li>
+<li><strong>Google Meet:</strong> share a browser tab and keep
+<strong>Also share tab audio</strong> checked.</li>
+</ul>
+<p>The names of these options change from version to version; the
+meeting program’s own help has the current ones.</p>
+<p><strong>Keep your screen reader out of what you share.</strong> A
+meeting program that shares computer sound can share your screen
+reader’s speech as well. Most screen readers can speak through a
+different sound device from the one the meeting shares: in NVDA, the
+output device setting in the <strong>Audio</strong> category of
+Settings; for JAWS and others, look up choosing the speech output device
+in the reader’s own help. Wear headphones on that device. Try it in a
+test meeting before you rely on it, because meeting programs differ in
+which devices they share.</p>
+<p><strong>To let people listen who are not in the meeting,</strong>
+broadcast instead: see <a
+href="#broadcast-live-to-icecast-or-shoutcast">Broadcast live to Icecast
+or SHOUTcast</a>.</p>
 <h2 id="record-yourself-with-the-demo">Record yourself with the
 demo</h2>
 <p>For a camera-only video, select <strong>No screen (audio or camera
@@ -676,7 +829,8 @@ Capture</strong>, <strong>Recording status</strong>, <strong>Check
 sources</strong>, <strong>Record checked setup</strong>,
 <strong>Pause</strong> or <strong>Resume</strong>, <strong>Hide
 screen</strong> or <strong>Show screen</strong>, <strong>Mute
-microphone</strong> or <strong>Unmute microphone</strong>, <strong>Stop
+microphone</strong> or <strong>Unmute microphone</strong>, <strong>Mark
+this moment</strong> (while recording, not in a rehearsal), <strong>Stop
 and save</strong>, <strong>Play last file</strong>, <strong>Tray
 preferences</strong> and <strong>Exit QUILL Capture</strong>. Commands
 that do not apply right now are unavailable. Exit is refused while you
@@ -750,6 +904,7 @@ focus.</li>
 screen</strong> button), with separate <strong>Hide screen
 picture</strong> and <strong>Show screen picture</strong> commands, and
 <strong>Toggle microphone mute</strong>.</li>
+<li><strong>Mark this moment</strong> (Ctrl+Alt+Shift+B).</li>
 <li><strong>Stop and save</strong>, then <strong>Check last
 recording</strong> (Ctrl+Shift+F5).</li>
 <li><strong>Global Recording Shortcuts</strong> and <strong>Recording
@@ -757,7 +912,9 @@ Sounds</strong>.</li>
 </ul></li>
 <li><strong>Broadcast</strong> (Alt+B): <strong>Go live</strong>
 (Ctrl+Alt+Shift+G), <strong>Show the live window</strong>, <strong>Mute
-everything public</strong> (Ctrl+Alt+Shift+Z) and <strong>Stop the live
+everything public</strong> (Ctrl+Alt+Shift+Z), <strong>Who is
+listening</strong> (Ctrl+Alt+Shift+A), <strong>Hear the
+broadcast</strong> (Alt+Shift+H) and <strong>Stop the live
 broadcast</strong> (Ctrl+Alt+Shift+E). See <a
 href="#broadcast-live-to-icecast-or-shoutcast">Broadcast live</a>.</li>
 <li><strong>AI</strong> (Alt+I): <strong>Ask</strong> (Ctrl+6),

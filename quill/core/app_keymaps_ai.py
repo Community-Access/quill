@@ -152,6 +152,15 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "capture.broadcast": "Ctrl+Alt+Shift+G",
         "capture.broadcast_mute": "Ctrl+Alt+Shift+Z",
         "capture.broadcast_stop": "Ctrl+Alt+Shift+E",
+        # Who is listening and Hear the broadcast (drop.md G10 and G3): Studio's
+        # keys for the same shared commands (rule 2). A for audience, the one
+        # Ctrl+Alt+Shift letter Studio has left; H for hear, as Alt+Shift so it
+        # stays clear of Studio's Ctrl+Alt+Shift+H (its capture hotkeys).
+        "capture.broadcast_listeners": "Ctrl+Alt+Shift+A",
+        "capture.broadcast_hear": "Alt+Shift+H",
+        # Mark this moment (drop.md G5): Studio's Add a recording marker key
+        # (rule 2, studio.record_marker), free here. Also an opt-in global key.
+        "capture.mark": "Ctrl+Alt+Shift+B",
     },
 }
 

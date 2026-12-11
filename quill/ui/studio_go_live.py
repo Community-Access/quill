@@ -55,6 +55,8 @@ class GoLiveDialog(GoLiveExtrasMixin, wx.Dialog):
         | None = None,
         extra_passwords: Mapping[str, str] | None = None,
         show_modal: Callable[[wx.Dialog, str], int] | None = None,
+        microphones: list[tuple[str, str]] | None = None,
+        outputs: list[str] | None = None,
     ) -> None:
         super().__init__(
             parent, title="Broadcast live", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -234,6 +236,7 @@ class GoLiveDialog(GoLiveExtrasMixin, wx.Dialog):
             )
             call.Bind(wx.EVT_BUTTON, self._on_stream_call)
             outer.Add(call, 0, wx.ALL, 10)
+        self._build_devices(panel, outer, settings, microphones or [], outputs or [])
         self.archive = wx.CheckBox(panel, label="Sav&e a copy of the show on this computer")
         self.archive.SetValue(settings.archive)
         self.archive.SetHelpText(
@@ -404,6 +407,7 @@ class GoLiveDialog(GoLiveExtrasMixin, wx.Dialog):
             title_log=self.title_log.GetValue(),
             sources=tuple(self.sources),
             destinations=tuple(self.destinations),
+            **self._device_fields(),
         )
         return settings
 

@@ -76,6 +76,14 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "covers AI, watch folders and Quillins: a live show is the person's own "
         "explicit action to their own server."
     ),
+    "platform/windows/live_listeners.py::fetch_listeners": (
+        "Who is listening, in QUILL Studio and QUILL Capture (drop.md G10). Only when the "
+        "person presses it while live: one GET per server of that show, to the public "
+        "statistics page the person's own Icecast (status-json.xsl) or SHOUTcast (7.html) "
+        "server publishes for anyone. No password, login or cookie is sent; the agent "
+        "string is a generic browser one, because SHOUTcast answers 7.html only to a "
+        "browser. Never scheduled, never sent anywhere else."
+    ),
     "platform/windows/live_stream_connection.py::update_title": (
         "The now-playing title for a live show, in QUILL Studio and QUILL Capture "
         "(Studio roadmap S3). One GET per server of that show, to the person's own "

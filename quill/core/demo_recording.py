@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Literal
 
 from quill.core.error_codes import CodedError
+from quill.core.mic_processing import MicProcessing
 
 SourceKind = Literal["application", "system", "microphone", "screen_reader", "device"]
 TargetKind = Literal["window", "display", "desktop"]
@@ -110,6 +111,9 @@ class SoundSource:
     follow_restarts: bool = True
     process_created: float | None = None
     strict_endpoint: bool = False
+    #: Microphone only: gain, high-pass, gate, compressor and limiter, run on
+    #: the device thread (drop.md G1). ``None`` leaves the sound untouched.
+    processing: MicProcessing | None = None
 
     def spoken(self) -> str:
         level = "" if abs(self.level_db) < 0.05 else f", level {self.level_db:+.0f} dB"
@@ -266,6 +270,9 @@ class Marker:
     seconds: float
     label: str
     failure: bool = False
+    #: Placed by the person recording (Mark this moment), not by the recorder;
+    #: only these become tracks in the ``.cue`` sheet (drop.md G5).
+    user: bool = False
 
 
 @dataclass
@@ -274,8 +281,10 @@ class MarkerLog:
 
     markers: list[Marker] = field(default_factory=list)
 
-    def add(self, seconds: float, label: str, *, failure: bool = False) -> Marker:
-        marker = Marker(max(0.0, seconds), label.strip() or "Marker", failure)
+    def add(
+        self, seconds: float, label: str, *, failure: bool = False, user: bool = False
+    ) -> Marker:
+        marker = Marker(max(0.0, seconds), label.strip() or "Marker", failure, user)
         self.markers.append(marker)
         self.markers.sort(key=lambda item: item.seconds)
         return marker
@@ -283,6 +292,10 @@ class MarkerLog:
     @property
     def failures(self) -> list[Marker]:
         return [marker for marker in self.markers if marker.failure]
+
+    @property
+    def user_marks(self) -> list[Marker]:
+        return [marker for marker in self.markers if marker.user]
 
     def text(self) -> str:
         lines = []

@@ -92,6 +92,9 @@ class StreamMixer:
         self.sources = {key: _Source() for key in levels}
         self.reference = reference if reference in self.sources else ""
         self.public_muted = False
+        #: Sources kept out of every output, such as system sound while a
+        #: screen reader runs that it cannot leave out (drop.md B2).
+        self.held: set[str] = set()
         self._clock = clock
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -117,7 +120,7 @@ class StreamMixer:
             samples = np.repeat(samples, 2)
         with self._lock:
             source = self.sources.get(source_id)
-            if source is None:
+            if source is None or source_id in self.held:
                 return
             if source.dry_at is not None:
                 if self._clock() - source.dry_at < GAP_WINDOW:
@@ -127,6 +130,23 @@ class StreamMixer:
             source.size += len(samples)
             if source.size > TRIM_ABOVE:
                 self._trim(source, source.size - PRIME)
+
+    def hold(self, source_id: str, held: bool) -> None:
+        """Keep *source_id* out of the mix, or let it back in.
+
+        Holding also throws away what it had queued, so nothing captured
+        before the hold reaches anyone after it.
+        """
+        with self._lock:
+            if not held:
+                self.held.discard(source_id)
+                return
+            self.held.add(source_id)
+            source = self.sources.get(source_id)
+            if source is not None:
+                source.chunks.clear()
+                source.size = 0
+                source.primed = False
 
     def _trim(self, source: _Source, excess: int) -> None:
         """Drop *excess* of the oldest samples (kept whole frames)."""

@@ -128,3 +128,19 @@ Use a test server you control (an Icecast server with two mounts, and a SHOUTcas
 8. Mute everything public (Ctrl+Alt+Shift+Z) and check that listeners hear silence and the connection stays. Try **Record** while live: it is unavailable. Try to close Capture: it asks first, and No keeps the show going.
 9. Stop (Ctrl+Alt+Shift+E). Hear "Broadcast ended" and how many parts were saved; Activity (Shift+F9) holds the copy with Open Folder; the title list sits beside it with show times.
 10. Repeat steps 1 to 5 with JAWS, NVDA and Narrator, and with braille, and with sounds off.
+11. Mute everything public, speak, unmute, stop. The saved copy has your speech from the muted stretch; listeners heard silence.
+12. Choose a **Microphone for the stream**, then unplug it and press Check: the check stops and names it. Plug it back, check again, and go live.
+13. With NVDA running, go live with system sound in. Start Narrator: you hear that system sound is silent for listeners, and a listener hears no Narrator speech and no system sound. Close Narrator: system sound comes back. Repeat starting from no reader at Go Live, then starting NVDA.
+14. Choose headphones under **Hear the broadcast on** and go live: you hear the stream a moment behind. Alt+Shift+H stops and starts it. Mute everything public silences it too.
+15. With two listeners connected, press **Who is listening** (Ctrl+Alt+Shift+A): the total and each server are said. Confirm on the server's log that no source password was sent.
+
+## Microphone, marks and warnings
+
+1. With a two-input interface and the microphone on input 1, choose **Microphone channels**, Input 1 only. Record ten seconds: the voice is in both ears at full level. Check says which input to choose when it is set wrong.
+2. Open **Microphone sound...** while recording. Turn the gain up and down and hear it change at once; turn on the gate and hear the room drop between phrases but not go silent; shout near the microphone with the limiter on and confirm the file does not clip. Cancel puts back the old settings, OK keeps them, Reset restores the defaults. Repeat while live.
+3. Switch the microphone's hardware mute on while recording: about 3 seconds later you hear that it is silent, once; switch it off: you hear that sound is back, once.
+4. Record a screen demo and press **Mark this moment** (Ctrl+Alt+Shift+B) three times, once while paused. Each is said with its number and time, such as "Marker 2 at 1 minute 3 seconds". The saved `.cue` has four tracks; open the recording in QUILL Studio's Chapter Workbench and it offers the marks as chapters.
+5. Cover the camera, or play a black video full screen, for 5 seconds: you hear that the picture is black, once, then that it is back. Leave the desktop still for a minute: nothing is said.
+6. Record a program that plays in one ear only. The verification says it is only in that ear and the result is Needs review.
+7. In Preferences > File format, choose each sound-only format in turn and record audio only: the file has the right extension and plays.
+8. Do steps 2 to 4 with JAWS, NVDA and Narrator: a sentence raised from a menu is heard whole after the menu closes.

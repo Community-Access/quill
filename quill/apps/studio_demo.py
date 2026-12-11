@@ -84,6 +84,9 @@ class StudioDemoMixin(
             ("studio.broadcast", "&Broadcast live...", self.broadcast_live),
             ("studio.broadcast_mute", "Mute everything public", self.mute_broadcast),
             ("studio.broadcast_stop", "Stop the &live broadcast", self.stop_broadcast),
+            # No access letters: this menu has spent them; both have keys.
+            ("studio.broadcast_listeners", "Who is listening", self.who_is_listening),
+            ("studio.broadcast_hear", "Hear the broadcast", self.hear_broadcast),
             ("studio.make_picture", "&New picture with AI...", self.make_picture_with_ai),
             (
                 "studio.ask_ai_video",
@@ -568,8 +571,9 @@ class StudioDemoMixin(
                 label = dialog.GetValue().strip()
             finally:
                 dialog.Destroy()
-        number = len(recorder.markers.markers) + 1
-        seconds = recorder.mark(label or f"Marker {number}")
+        # Counted among the person's own marks, which become the .cue's tracks.
+        number = len(recorder.markers.user_marks) + 1
+        seconds = recorder.mark(label or f"Marker {number}", user=True)
         self._demo_say(f"Marker {number} at {spoken_duration(seconds)}.")
 
     def mute_demonstration(self) -> None:

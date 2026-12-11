@@ -145,12 +145,15 @@ class CaptureStatus:
         folder = self._path.parent if self._path else self._folder
         try:
             if not folder.is_dir():
-                self._announce(f"The save folder does not exist yet: {folder}")
+                # State first and no full path (UX-013): the path is in the status bar.
+                self._announce(f"The save folder {folder.name} does not exist yet.")
+                self._set_status(f"The save folder does not exist yet: {folder}")
                 return
             if sys.platform == "win32":
                 os.startfile(folder)
         except OSError as error:
-            self._announce(f"Could not open the recording folder. {error}")
+            self._announce("Could not open the recording folder.")
+            self._set_status(f"Could not open the recording folder. {error}")
 
     def _focus_recording_control(self):
         control = self.stop_btn if self.stop_btn.IsEnabled() else self.record_btn

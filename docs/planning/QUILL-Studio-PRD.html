@@ -1138,12 +1138,11 @@ capturing, Studio checks at least every 2 s that the excluded process is
 still alive; when it is gone, that sound is muted at once and the
 capture reopens to exclude the new process. The muted gap is spoken and
 marked, and the recording never carries the reader in the meantime.
-Today exclusion is fixed to the reader’s process ID when the setup is
-chosen (<code>quill/ui/studio_demo_dialog.py:531</code>,
-<code>quill/apps/studio_streaming.py:54</code>), so a restarted NVDA or
-JAWS is recorded, or heard by listeners, and nothing says so.
-Acceptance: restarting a fixture “reader” mid-recording leaves its tone
-absent from the whole file. (Source: TG Drop Deck
+<em>Fixed 2026-11-01 (#1725):</em> the excluded reader is held by
+executable name and polled every second; while it is gone the source is
+muted and that is spoken, and a rescan reopens the capture excluding the
+new process. Acceptance: restarting a fixture “reader” mid-recording
+leaves its tone absent from the whole file. (Source: TG Drop Deck
 <code>dropdeck/proccapture.py</code> lines 240-243 and 401-416: Windows
 opens a process-loopback capture for a process that does not exist, and
 one whose process has closed keeps running silently; neither
@@ -1151,48 +1150,44 @@ raises.)</p>
 <p><strong>MX-185</strong> A microphone source has a channel choice:
 input 1, input 2, or both mixed. The default is both mixed for a device
 with two or more inputs. A level meter cannot show that a microphone is
-in one ear, so the spoken check reports it (REC-021). Today
-<code>quill/platform/windows/demo_audio.py:394</code> records
-<code>min(2, device.channels)</code> channels as they arrive, so a
-two-input interface with the microphone on input 1 makes a left-only
-demonstration. Acceptance: a fixture with signal on input 1 only records
-it in both channels at the default. (Source: TG Drop Deck
+in one ear, so the spoken check reports it (REC-021). <em>Fixed
+2026-11-01 (#1725):</em> the engine’s <code>channel_mode</code> defaults
+to both inputs mixed, so a microphone on input 1 is recorded in both
+ears. Acceptance: a fixture with signal on input 1 only records it in
+both channels at the default. (Source: TG Drop Deck
 <code>CHANGELOG.md</code> lines 1196-1233; line 668 notes that Zoom
 folds an input wider than two channels to mono.)</p>
 <p><strong>MX-186</strong> Mixer source queues fill to 100 ms before
 first use and again after running dry, so a source whose packets arrive
 in bursts (loopback polled every 10 ms against 20 ms mix blocks) is not
 zero-filled into tiny gaps, which are heard as a change in pitch. Gaps
-and drops are counted and shown in MX-173 status. Today
-<code>_take</code> in <code>quill/platform/windows/live_stream.py</code>
-zero-fills whatever is short with no priming, and <code>push</code>
-drops the oldest audio silently once a source is 2 s ahead (lines
-91-93). Acceptance: a fixture source delivering 10 ms bursts into the 20
-ms mix produces no zero-filled block after priming. (Source: TG Drop
-Deck <code>dropdeck/mixer.py</code> lines 700-716 and
-<code>dropdeck/streamout.py</code> lines 1633-1646.)</p>
+and drops are counted and shown in MX-173 status. <em>Fixed 2026-10-31
+(#1722):</em> sources prime to 100 ms and re-prime after running dry,
+and gaps and trims are counted in the live status
+(<code>live_stream_mix.py</code>). Acceptance: a fixture source
+delivering 10 ms bursts into the 20 ms mix produces no zero-filled block
+after priming. (Source: TG Drop Deck <code>dropdeck/mixer.py</code>
+lines 700-716 and <code>dropdeck/streamout.py</code> lines
+1633-1646.)</p>
 <p><strong>MX-187</strong> Device listing asks about each device on its
 own and leaves out, and logs, only a device it cannot describe, so one
 undecodable name (a Bluetooth headset named after a phone) never empties
-the whole microphone list. Today
-<code>quill/platform/windows/demo_audio.py:200</code> and
-<code>resolve_microphone</code> call <code>sd.query_devices()</code> for
-every device at once. Acceptance: a stub that raises on one index still
-lists the others. (Source: TG Drop Deck <code>dropdeck/mixer.py</code>
-lines 38-50.)</p>
+the whole microphone list. <em>Fixed 2026-11-01 (#1725)</em> for opening
+and resolving a microphone
+(<code>demo_devices.all_input_devices</code>); QUILL Capture’s picker
+list followed on 2026-12-11. Acceptance: a stub that raises on one index
+still lists the others. (Source: TG Drop Deck
+<code>dropdeck/mixer.py</code> lines 38-50.)</p>
 <p><strong>MX-188</strong> Any thread that opens a PortAudio or WASAPI
 stream first enters the multithreaded COM apartment, and never
-uninitialises an apartment it did not open. Today the spoken check’s
-probe (<code>quill/platform/windows/screen_recorder_check.py:208</code>)
-runs on a background task while the setup dialog is open, and the
-microphone reconnect
-(<code>quill/platform/windows/demo_audio.py:440-441</code>) reopens on
-its watch thread; neither initialises COM. Verify on hardware first.
-Acceptance: the probe and the reconnect both succeed with a modal dialog
-open. (Source: TG Drop Deck <code>CLAUDE.md</code> lines 1042-1066: a
-worker-thread WASAPI open with a wx dialog up failed three times out of
-three with a misleading WDM-KS error, and worked once the worker had a
-multithreaded apartment.)</p>
+uninitialises an apartment it did not open. <em>Fixed in code 2026-11-01
+(#1725):</em> the probe, the microphone thread and the loopback reader
+all enter the multithreaded apartment (<code>com_apartment.mta</code>).
+Still to verify on hardware. Acceptance: the probe and the reconnect
+both succeed with a modal dialog open. (Source: TG Drop Deck
+<code>CLAUDE.md</code> lines 1042-1066: a worker-thread WASAPI open with
+a wx dialog up failed three times out of three with a misleading WDM-KS
+error, and worked once the worker had a multithreaded apartment.)</p>
 <h2 id="6-audio-editing-recording-and-demonstrations">6. Audio editing,
 recording and demonstrations</h2>
 <p><strong>EDIT-001</strong> Timeline with cursor in samples/timecode,
@@ -2066,13 +2061,10 @@ playable file up to the last flushed cluster.</li>
 WAV per segment, every packet stamped with the Windows performance
 counter, as is the first video frame, so the sources are aligned by
 measurement rather than assumed to start together.</li>
-<li><em>Needs a code fix (2026-10-31):</em> the code does not use the
-performance counter. Each packet is placed by the wall clock
-(<code>time.time()</code> in
-<code>quill/platform/windows/process_loopback.py:429-437</code> and
-<code>quill/platform/windows/demo_audio.py:397</code>), and the counter
-that <code>GetBuffer</code> returns is thrown away. REC-022 says how
-this is to be fixed.</li>
+<li><em>Fixed 2026-11-01 (#1725, #1726):</em> packets are placed by the
+capture API’s own position (the <code>GetBuffer</code> QPC position,
+PortAudio’s <code>inputBufferAdcTime</code>) against a monotonic clock,
+as REC-022 requires.</li>
 <li><strong>Pause</strong> closes the current segment of every stream;
 <strong>Resume</strong> starts the next. A pause is never encoded as
 frozen video.</li>
@@ -2373,13 +2365,10 @@ warns once</td>
 </tr>
 </tbody>
 </table>
-<p><em>Needs a code fix (2026-10-31).</em> Two rows of this table
-describe the intended behaviour, not what the code does yet. A recorded
-program or screen reader that quits is never noticed, so it is not
-marked and is not found again (REC-019). System sound from a sound card
-that is lost is never reopened (REC-020). The user guide describes both
-as working (<code>standalone/studio/docs/userguide.md:848-849</code>)
-and carries a known-limitations note until the code is fixed.</p>
+<p><em>Fixed 2026-11-01 (#1725):</em> a recorded program or screen
+reader that quits is noticed, marked and found again (REC-019), and
+system sound from a lost sound card is reopened (REC-020), as the two
+rows above describe.</p>
 <p><strong>REC-016 — Announcements, F1 help and keys.</strong> Studio
 speaks only what the screen reader cannot (GATE-13) and routes
 everything through the announcement service, so it is also brailled
@@ -2431,35 +2420,25 @@ and then at least every 2 s on a monotonic clock. A process that is gone
 ends the source with a spoken failure, which starts the find-again
 rescan in REC-015. Acceptance: kill a fixture process mid-recording, and
 within 3 s there is one failure line, then one “found again” line after
-it restarts. Verify on hardware first. <em>Needs a code fix
-(2026-10-31):</em>
-<code>quill/platform/windows/process_loopback.py:425-447</code> loops
-until <code>stop()</code> is called, and the rescan in
-<code>quill/platform/windows/demo_audio.py:348-369</code> runs only once
-the capture returns. Windows raises nothing when the process quits, so
-the capture never returns: the program records silence with no event and
-is never found again. REC-015, the user guide
-(<code>standalone/studio/docs/userguide.md:848</code>) and the
-<code>demo_audio.py</code> docstring (lines 11-14) all say otherwise.
-(Source: TG Drop Deck <code>dropdeck/proccapture.py</code> lines 240-243
-and 401-416, and <code>CHANGELOG.md</code> line 2128, which notices a
-quit within a couple of seconds by polling <code>alive(pid)</code>.)</p>
+it restarts. Verify on hardware first. <em>Fixed 2026-11-01
+(#1725):</em> every process capture polls that its target is alive, so a
+quit ends the source with a spoken failure and starts the find-again
+rescan. (Source: TG Drop Deck <code>dropdeck/proccapture.py</code> lines
+240-243 and 401-416, and <code>CHANGELOG.md</code> line 2128, which
+notices a quit within a couple of seconds by polling
+<code>alive(pid)</code>.)</p>
 <p><strong>REC-020 — Reopen a lost sound card.</strong> A system-sound
 (endpoint) loopback that ends is reopened by endpoint ID when that
 endpoint returns or changes format, and the failure line names the
 device. An unplugged headset, a Bluetooth reconnect or a sample-rate
 change in Sound settings all end the WASAPI client. Acceptance:
 disabling and re-enabling the endpoint mid-recording gives one failure
-line, one recovery line, and marked silence in between. <em>Needs a code
-fix (2026-10-31):</em>
-<code>quill/platform/windows/demo_audio.py:353-360</code> looks up a
-process name for a device source; that name is empty, so the loop polls
-forever and never reopens, and the failure line says the program “quit
-or its sound ended”. REC-015’s row for an unplugged device and the user
-guide (<code>standalone/studio/docs/userguide.md:849</code>) say it is
-reopened. (Source: TG Drop Deck <code>dropdeck/streamout.py</code> lines
-195-235, and <code>CHANGELOG.md</code> lines 1052-1062, where a device
-change killed the send and lost 57.7 percent of the audio.)</p>
+line, one recovery line, and marked silence in between. <em>Fixed
+2026-11-01 (#1725):</em> a lost endpoint loopback is reopened by
+endpoint ID, and the failure line names the device. (Source: TG Drop
+Deck <code>dropdeck/streamout.py</code> lines 195-235, and
+<code>CHANGELOG.md</code> lines 1052-1062, where a device change killed
+the send and lost 57.7 percent of the audio.)</p>
 <p><strong>REC-021 — Say when a source is in one ear.</strong> The
 spoken check (REC-011) and the after-check (REC-014) report any source
 whose one channel is more than 30 dB below the other (“Microphone is
@@ -2479,16 +2458,11 @@ compared with the session’s monotonic length; a source off by more than
 report. Filling gaps with silence is for real outages only, not for
 drift. This is how REC-008’s alignment target, MX-116’s drift handling
 and spike S5 are to be met. Acceptance: a fixture source at 48,010 Hz
-stays within one video frame over 30 minutes. Today
-<code>WavStream.write</code>
-(<code>quill/platform/windows/demo_audio.py:94-97</code>) inserts
-silence once wall time leads the sample count by 50 ms, so a slow device
-clock gets a 50 ms hole every few minutes and a fast one slides late;
-the mix applies only a start offset
-(<code>quill/core/demo_recording_ffmpeg.py:282-287</code>); and
-<code>time.time()</code> can jump when the system clock syncs. These
-effects come from reading the code, not from measurement. (Source: TG
-Drop Deck <code>dropdeck/streamout.py</code> lines 93-110, and
+stays within one video frame over 30 minutes. <em>Fixed 2026-11-01
+(#1725, #1726):</em> sources are timed by the capture API’s position,
+gaps are filled only for real outages, and drift beyond 20 ms is
+stretched with the correction written to the report. (Source: TG Drop
+Deck <code>dropdeck/streamout.py</code> lines 93-110, and
 <code>CHANGELOG.md</code> lines 763-764 and 889-890: the sound is the
 master clock, because a machine that stalls makes a wall-clock file
 shorter.)</p>
@@ -2496,14 +2470,10 @@ shorter.)</p>
 sound source counts discontinuities, overflows, and any stretch longer
 than 0.5 s with no callback. The first of each kind is spoken during the
 recording, not only at the end, and every count goes in the report.
-Today <code>quill/platform/windows/process_loopback.py:430-432</code>
-checks only the silent flag and ignores the data-discontinuity flag; the
-microphone callback ignores its <code>status</code>
-(<code>quill/platform/windows/demo_audio.py:396</code>); and the
-microphone watchdog (<code>demo_audio.py:429-443</code>) checks only
-<code>stream.active</code>, so a stream that stops calling back while it
-still reports active records silence without a word. Acceptance: an
-injected 1 s callback stall is spoken once. (Source: TG Drop Deck
+<em>Fixed 2026-11-01 (#1725):</em> loopback counts data discontinuities,
+and the microphone counts overflows, stalls over 0.5 s and lost
+callbacks, speaking the first of each. Acceptance: an injected 1 s
+callback stall is spoken once. (Source: TG Drop Deck
 <code>CHANGELOG.md</code> lines 522 and 1008, and
 <code>dropdeck/recorder.py</code> lines 381-392; ours, MX-173, MX-182
 and VERIFY-004.)</p>
@@ -3068,12 +3038,12 @@ primaries, transfer and matrix with limited range
 (<code>-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv</code>,
 with the matrix also given to the scaler). A player that has to guess
 the range guesses wrong, and a blind presenter cannot see the washed-out
-result. REC-014 reads the tags back. Today
-<code>quill/core/demo_recording_ffmpeg.py:375</code> sets none of them.
-Acceptance: a test decodes white, red and blue patches as Y 235, 63 and
-32. (Source: TG Drop Deck <code>CLAUDE.md</code> lines 353-367, which
-measured BT.601 conversion on HD pictures: pure red came out at Y 81
-where BT.709 wants 63.)</p>
+result. REC-014 reads the tags back. <em>Fixed 2026-11-01 (#1726):</em>
+<code>video_colour.py</code> converts and tags every H.264 output, and
+the verifier reads the tags back. Acceptance: a test decodes white, red
+and blue patches as Y 235, 63 and 32. (Source: TG Drop Deck
+<code>CLAUDE.md</code> lines 353-367, which measured BT.601 conversion
+on HD pictures: pure red came out at Y 81 where BT.709 wants 63.)</p>
 <p><strong>LIVE-001</strong> Adopt an accessible <strong>running
 order</strong>, queued tracks, dual deck/crossfade, ducking, emergency
 silence, mic talkover, playlist and live scene changes; guard against
@@ -3312,24 +3282,22 @@ or the mix. Overflow is counted and said once. A half-speed link drops
 nothing for about 30 s while listeners fall 30 s behind, and only then
 loses audio, so the growing delay is said once when it passes a set
 threshold. Acceptance: throttling the stream pipe to half speed for 2
-minutes leaves the saved copy complete and without gaps. <em>Needs a
-code fix (2026-10-31):</em>
-<code>quill/platform/windows/live_stream.py:289-297</code> writes to
-both FFmpeg pipes with blocking writes on the one mixer thread, so a
-slow ingest stalls the saved copy too. The module docstring (lines
-12-13) says the copy “keeps recording through a reconnect”; that holds
-for a dropped connection, not for a slow one. (Source: TG Drop Deck
-<code>dropdeck/streamout.py</code> lines 13-17 and 1690-1700. Proposed
-in the review as BCAST-024, which was taken.)</p>
+minutes leaves the saved copy complete and without gaps. <em>Fixed
+2026-10-31 (#1722):</em> each server and the saved copy have their own
+bounded queue and writer thread
+(<code>live_stream_mix.BlockWriter</code>), so a slow link never stalls
+the copy. (Source: TG Drop Deck <code>dropdeck/streamout.py</code> lines
+13-17 and 1690-1700. Proposed in the review as BCAST-024, which was
+taken.)</p>
 <p><strong>BCAST-027 — “On air” only once audio has left the machine
 (P0).</strong> “On air” and “Back on air” are said only after the server
 has accepted at least 2 s of encoded audio; a connection that has sent
 nothing is not a broadcast. Going on air is one sentence, because a
 second interrupts the first. An authentication refusal at any attempt,
-not only the first, stops the retries and says why. Today
-<code>quill/platform/windows/live_stream.py:326</code> says “The stream
-is back on air” as soon as <code>_connect()</code> returns. Acceptance:
-a fixture server that accepts the connection and then reads nothing
+not only the first, stops the retries and says why. <em>Fixed 2026-10-31
+(#1722):</em> “On air” and “back on air” wait until the server has
+accepted 2 s of sound (<code>live_stream_air.py</code>). Acceptance: a
+fixture server that accepts the connection and then reads nothing
 produces no on-air line; one that refuses the password on the third
 retry stops there with the reason. (Source: TG Drop Deck
 <code>CLAUDE.md</code> lines 738-758 and its 3.8.4 changelog entry;

@@ -20,6 +20,26 @@ from quill.core.storage import read_json
 from quill.platform.windows import capture_hotkeys
 from quill.ui import modal_stack
 from quill.ui.companion_cues import init_app_sound, post_cue
+from quill.ui.post_menu_speech import SettledSpeechMixin
+
+
+class CaptureSettledSpeech(SettledSpeechMixin):
+    """UX-013: a menu command's sentence waits until the menu has closed.
+
+    Listed before AppShellFrame so this ``_announce`` is the one that runs.
+    Anything said with no menu open or just closed (a global hotkey, a
+    background result) is still spoken at once; only the words wait, and the
+    status bar is written at once either way.
+    """
+
+    def _announce(self, message, *, force=False, sound=""):
+        # The status bar now, and only once; only the words and braille wait, so
+        # a status written meanwhile (a full path, say) is never overwritten.
+        self._status_message = message
+        self._set_status(message)
+        self._post_menu_speech_for().say(
+            lambda: self._speak_announcement(message, force=force, sound=sound)
+        )
 
 
 class CaptureAccessibility:
@@ -27,6 +47,8 @@ class CaptureAccessibility:
         self._app_sounds_id, self._app_sounds_name = "capture", "QUILL Capture"
         self._capture_cue_file = app_data_dir() / "capture-cues.json"
         self._capture_cues = self._read_capture_cues()
+        self._capture_recording_file = app_data_dir() / "capture-recording.json"
+        self._capture_sound_format = self._read_capture_sound_format()
         # Native RegisterHotKey IDs must be positive and <= 0xBFFF; wx auto
         # IDs may be negative. These IDs are private to Capture’s HWND.
         self._capture_hotkey_ids = {
@@ -43,6 +65,14 @@ class CaptureAccessibility:
         if not isinstance(data, dict):
             data = {}
         return {"start": data.get("start", True) is True, "stop": data.get("stop", True) is True}
+
+    def _read_capture_sound_format(self):
+        """The sound-only file format (drop.md G9); M4A unless chosen otherwise."""
+        from quill.core.demo_recording import SOUND_FORMATS
+
+        data = read_json(self._capture_recording_file, {})
+        value = data.get("sound_format") if isinstance(data, dict) else None
+        return value if value in SOUND_FORMATS else "m4a"
 
     def _capture_cue(self, kind):
         if self._safe_mode or not self._capture_cues.get(kind):

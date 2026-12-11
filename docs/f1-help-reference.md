@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 331 audited sites (11 help-elsewhere, 320 helped).
+Control coverage: 333 audited sites (11 help-elsewhere, 322 helped).
 
 ### Every window, and what it is for
 
@@ -1838,6 +1838,8 @@ Control coverage: 331 audited sites (11 help-elsewhere, 320 helped).
 - `self.mute`: Listeners hear silence at once; the connection and any saved copy continue. Press again to unmute.
 - `stop_button`: End the broadcast and finish the saved copy.
 - `close`: Hide this window; the broadcast continues.
+- `self.hear`: Play exactly what listeners hear on the headphones chosen in the Go Live window, a moment behind. Press again to stop. Speakers would echo.
+- `ask`: Ask every server how many people are listening, and hear the count.
 
 ## Quill Inkwell
 

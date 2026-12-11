@@ -196,6 +196,9 @@ class AppShellFrame(
         """
         self._status_message = message
         self._set_status(message)
+        self._speak_announcement(message, force=force, sound=sound)
+
+    def _speak_announcement(self, message: str, *, force: bool = False, sound: str = "") -> None:
         service = self._announce_service()
         if service is None:
             self._announcement_engine.announce(message, force_speech=force)

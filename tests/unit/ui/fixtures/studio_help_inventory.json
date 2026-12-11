@@ -274,6 +274,8 @@
   "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.Button#2": "helped",
   "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.Button#3": "helped",
   "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.Button#4": "helped",
+  "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.Button#5": "helped",
+  "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.Button#6": "helped",
   "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.TextCtrl": "helped",
   "quill/ui/studio_live_status.py::LiveStatusFrame.__init__::wx.TextCtrl#2": "helped",
   "quill/ui/studio_mixer.py::StudioMixerDialog.__init__::wx.Button": "helped",

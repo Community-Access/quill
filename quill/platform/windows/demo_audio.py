@@ -499,7 +499,7 @@ def _one_ear_sentence(source: SoundSource, capture: Any, stream: WavStream) -> s
             return ""
         return (
             f"{source.label} has sound on input {side} only. It is recorded in both ears; "
-            f"choose input {side} under Microphone channels to record it at full level."
+            f"choose Input {side} only under Microphone channels to record it at full level."
         )
     side = stream.one_ear()
     return f"{source.label} is only in the {side} ear." if side else ""

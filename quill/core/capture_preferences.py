@@ -12,6 +12,7 @@ SHOW_COMMAND = "capture.show_screen"
 MUTE_COMMAND = "capture.mute"
 STOP_COMMAND = "capture.stop"  # Preserve the previous Stop-only setting.
 STATUS_COMMAND = "capture.recording_report"
+MARK_COMMAND = "capture.mark"  # Mark this moment (drop.md G5).
 CAPTURE_HOTKEY_COMMANDS = (
     (START_COMMAND, "Start recording a checked setup", False),
     (REHEARSE_COMMAND, "Five-second rehearsal of a checked setup", False),
@@ -21,6 +22,7 @@ CAPTURE_HOTKEY_COMMANDS = (
     (MUTE_COMMAND, "Mute or unmute the microphone", False),
     (STOP_COMMAND, "Stop and save", False),
     (STATUS_COMMAND, "Announce recording status", False),
+    (MARK_COMMAND, "Mark this moment", False),
 )
 CAPTURE_HOTKEY_NAMES = {command: name for command, name, _needs_window in CAPTURE_HOTKEY_COMMANDS}
 
