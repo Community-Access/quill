@@ -163,10 +163,11 @@ class CaptureSources:
                         )
             except Exception as error:  # native diagnostics must stay readable
                 problems.append(f"Video sources unavailable. {error}")
-            from quill.platform.windows.quick_capture import selectable_audio
+            from quill.platform.windows.quick_capture import playing_process_ids, selectable_audio
 
             try:
                 self._apps, self._readers = selectable_audio()
+                self._playing = playing_process_ids()
             except Exception as error:
                 problems.append(f"Application sound list unavailable. {error}")
         target_labels = [
@@ -193,8 +194,7 @@ class CaptureSources:
         self.target.SetSelection(0)
         self._reset_group()
         self._enable_controls()
-        self.app_audio.Set(["No app audio", *(source.label for source in self._apps)])
-        self.app_audio.SetSelection(0)
+        self._app_rows_refreshed(self._apps, getattr(self, "_playing", frozenset()))
         self.reader_audio.Set([
             "Do not include screen-reader audio",
             *(source.label for source in self._readers),
@@ -395,7 +395,6 @@ class CaptureSources:
         group = WindowGroup(group_spec[0], self.new_windows.GetValue()) if group_spec else None
         if group_spec and target:
             target = replace(target, label=group_spec[1][0])
-        app = self.app_audio.GetSelection() - 1
         reader = self.reader_audio.GetSelection() - 1
         camera = self._selected_device(self.camera, self._cameras)
         microphone = self._chosen_microphone()
@@ -404,7 +403,7 @@ class CaptureSources:
             self._folder,
             target,
             self.mic.GetValue(),
-            self._apps[app] if app >= 0 else None,
+            self._included_apps(),
             self._readers[reader] if reader >= 0 else None,
             self._window_identities.get(target.window_handle) if target else None,
             group,
@@ -478,7 +477,7 @@ class CaptureSources:
         if request.microphone and request.mode != "video" and request.microphone_channels != "mix":
             microphone += ", " + dict(MIC_CHANNELS)[request.microphone_channels].lower()
         app = (
-            request.application_audio.label
+            ", ".join(source.label for source in request.application_audio)
             if request.application_audio and request.mode != "video"
             else "none"
         )

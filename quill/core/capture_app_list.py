@@ -1,0 +1,92 @@
+"""QUILL Capture's application audio list (Capture PRD, Audio Sources).
+
+Several apps can be recorded at once. The list keeps its rows still: a refresh
+updates what each row says in place, leaves the rows in the order they first
+appeared, and adds new apps at the end, so playback starting or stopping never
+moves the row someone is on. Which rows a filter shows is decided when the
+filter is chosen or the list refreshed, never when Space includes or leaves
+out the focused row -- leaving an app out under **Included** keeps its row
+until the view is next rebuilt.
+
+wx-free: this decides what the list holds; ``quill.apps.capture_app_audio``
+shows it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass, replace
+
+from quill.core.demo_recording import SoundSource
+
+__all__ = [
+    "APP_FILTERS",
+    "AppRow",
+    "included_sources",
+    "merge_rows",
+    "row_cells",
+    "visible_rows",
+]
+
+#: The filter choices, in order: everything, what makes sound now, what is in.
+APP_FILTERS: tuple[str, ...] = ("All apps", "Playing now", "Included")
+
+
+@dataclass(frozen=True)
+class AppRow:
+    """One app in the list: its verified sound source, and its two states."""
+
+    source: SoundSource
+    playing: bool = False
+    included: bool = False
+
+    @property
+    def key(self) -> tuple[int, float | None]:
+        """The exact process instance; a restarted app is a new row."""
+        return (self.source.process_id, self.source.process_created)
+
+
+def merge_rows(
+    rows: Sequence[AppRow], sources: Sequence[SoundSource], playing: Collection[int]
+) -> list[AppRow]:
+    """The list after a refresh: same order, updated states, new apps last.
+
+    An app that has quit leaves the list (its process cannot be recorded); one
+    still running keeps its row, its place and whether it is included.
+    """
+    fresh = {(s.process_id, s.process_created): s for s in sources}
+    merged = [
+        replace(row, source=fresh[row.key], playing=row.source.process_id in playing)
+        for row in rows
+        if row.key in fresh
+    ]
+    known = {row.key for row in merged}
+    merged.extend(
+        AppRow(source, playing=source.process_id in playing)
+        for key, source in fresh.items()
+        if key not in known
+    )
+    return merged
+
+
+def visible_rows(rows: Sequence[AppRow], app_filter: int) -> list[int]:
+    """Indexes into *rows* that *app_filter* (an index into APP_FILTERS) shows."""
+    if app_filter == 1:
+        return [i for i, row in enumerate(rows) if row.playing]
+    if app_filter == 2:
+        return [i for i, row in enumerate(rows) if row.included]
+    return list(range(len(rows)))
+
+
+def row_cells(row: AppRow) -> tuple[str, str, str]:
+    """What a row reads: the app, whether it is recorded, whether it plays now."""
+    return (
+        row.source.label,
+        "Recorded" if row.included else "Not recorded",
+        "Playing" if row.playing else "Quiet",
+    )
+
+
+def included_sources(rows: Sequence[AppRow]) -> tuple[SoundSource, ...]:
+    """The apps to record, in list order."""
+    return tuple(row.source for row in rows if row.included)

@@ -295,6 +295,13 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
     return _number_twins(apps), readers
 
 
+def playing_process_ids() -> frozenset[int]:
+    """Processes making sound right now, for the list's **Playing now**."""
+    from quill.platform.windows.audio_sessions import list_sessions
+
+    return frozenset(row.process_id for row in list_sessions() if row.peak > 0.001)
+
+
 #: Every name a running QUILL Capture has (installed, portable or from source).
 _CAPTURE_PROCESSES = frozenset({"quillcapture.exe"})
 #: Processes that speak for a screen reader without being the reader itself.

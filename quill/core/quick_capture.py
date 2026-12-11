@@ -23,7 +23,8 @@ class QuickCaptureRequest:
     folder: Path
     target: CaptureTarget | None = None
     microphone: bool = False
-    application_audio: SoundSource | None = None
+    #: Every app included in the recording (Capture PRD, Audio Sources).
+    application_audio: tuple[SoundSource, ...] = ()
     reader_audio: SoundSource | None = None
     window: WindowIdentity | None = None
     group: WindowGroup | None = None
@@ -113,7 +114,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
         )
     if sound:
         for picked, kind in (
-            (request.application_audio, "application"),
+            *((app, "application") for app in request.application_audio),
             (request.reader_audio, "screen_reader"),
         ):
             if picked is None:

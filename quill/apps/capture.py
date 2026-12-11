@@ -12,6 +12,7 @@ from wx.lib.scrolledpanel import ScrolledPanel
 from quill.apps.capture_accessibility import CaptureAccessibility, CaptureSettledSpeech
 from quill.apps.capture_after_save import CaptureAfterSave
 from quill.apps.capture_ai import CaptureAiMixin
+from quill.apps.capture_app_audio import CaptureAppAudio
 from quill.apps.capture_broadcast import CaptureBroadcastMixin
 from quill.apps.capture_group_windows import CaptureGroupWindows
 from quill.apps.capture_sources import CaptureSources
@@ -41,6 +42,7 @@ class CaptureFrame(
     CaptureSources,
     CaptureGroupWindows,
     CaptureAfterSave,
+    CaptureAppAudio,
     CaptureStatus,
     CaptureTransport,
     CaptureAiMixin,
@@ -159,19 +161,13 @@ class CaptureFrame(
         self.camera.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self.mic_device.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self._build_mic_controls(label, button)
-        self.app_audio = label(
-            "Application audio",
-            wx.Choice(panel),
-            "Choose one running audio process. If it isn't listed, let it play a "
-            "sound and refresh.",
-        )
+        self._build_app_audio(panel, label)
         self.reader_audio = label(
             "Screen-reader audio",
             wx.Choice(panel),
             "Optional. Use only when your screen-reader speech should be part of "
             "the demonstration.",
         )
-        self.app_audio.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
         self.reader_audio.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
         self.mode.Bind(wx.EVT_CHOICE, lambda _evt: self._set_mode())
         self.target.Bind(wx.EVT_CHOICE, self._choose_target)
@@ -517,7 +513,7 @@ class CaptureFrame(
         self.mic.Enable(idle and mode != "video")
         self.mic_device.Enable(idle and mode != "video")
         self._enable_mic_controls(idle and mode != "video", mode != "video")
-        self.app_audio.Enable(idle and mode != "video")
+        self._enable_app_audio(idle and mode != "video")
         self.reader_audio.Enable(idle and mode != "video")
         paused = self._session is not None and self._session.paused
         self.pause_btn.SetLabel("Res&ume" if paused else "Pa&use")

@@ -12,6 +12,7 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - **One-ear check:** the saved recording's check says when a source was in one ear only.
 - **Elapsed time:** a Time cell in the status bar (F6) while you record, never read out by itself.
 - **Windows default microphone:** a choice in Microphone device that says which microphone it is now. The take keeps the device Check found, even if Windows changes its default.
+- **Several programs at once:** Application audio is a list where Space includes or leaves out each program, with filters for All apps, Playing now and Included.
 - **Programs by name:** Application audio says "Visual Studio Code", not "Code.exe (process 57824)". A screen reader's own speech process is never offered as an ordinary program.
 - **Sound-only file format:** M4A, MP3, WAV, FLAC or Opus, in Preferences > File format.
 - Announcements from a menu now wait until the menu has closed, so the screen reader no longer cuts them off.

@@ -52,7 +52,7 @@ def test_same_process_is_not_used_as_app_and_screen_reader():
     with pytest.raises(ValueError, match="twice"):
         build_plan(
             QuickCaptureRequest(
-                "audio", FOLDER, application_audio=impersonating_app, reader_audio=READER
+                "audio", FOLDER, application_audio=(impersonating_app,), reader_audio=READER
             ),
             recorder_pid=99,
         )
@@ -71,7 +71,9 @@ def test_reader_capture_is_explicit_and_does_not_follow_restarts():
 def test_broad_audio_cannot_enter_process_loopback_request():
     broad = SoundSource("system", "All sound", "system", True)
     with pytest.raises(ValueError, match="individual process"):
-        build_plan(QuickCaptureRequest("audio", FOLDER, application_audio=broad), recorder_pid=99)
+        build_plan(
+            QuickCaptureRequest("audio", FOLDER, application_audio=(broad,)), recorder_pid=99
+        )
 
 
 def test_desktop_keeps_reviewed_display_topology():
