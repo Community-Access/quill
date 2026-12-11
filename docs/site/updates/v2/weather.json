@@ -2,19 +2,73 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 10,
-  "generated_at": "2026-12-10T20:57:30Z",
-  "expires_at": "2027-03-10T20:57:30Z",
+  "sequence": 11,
+  "generated_at": "2026-12-11T02:11:31Z",
+  "expires_at": "2027-03-11T02:11:31Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "3.0.2+1"
     },
     "beta": {
-      "current": "3.0.2+1"
+      "current": "3.0.3+1"
     }
   },
   "releases": [
+    {
+      "version": "3.0.3+1",
+      "tag": "quill-weather-v3.0.3-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-11T02:11:31Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-11T02:11:31Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.3-build.1",
+      "notes_summary": "## What's new since 3.0.2\n\n\n### Suggest My Location\n\n- **Be offered your town instead of typing it.** In Add Weather Location, the new\n  **Suggest My Location** button (Alt+M) asks a keyless location service,\n  ipapi.co (or ipwho.is if the first does not answer), where your internet\n  connection appears to be, and offers that town at the top of the results,\n  marked \"approximate\". Add it like any place, or ignore it: nothing is saved\n  unless you choose Add Selected, and nothing is looked up unless you press the\n  button.\n- **It asks first, and keeps nothing.** The first time, a question says what is\n  sent (your internet address, which any website sees, and nothing else), with\n  Don't Look Up as the default and a \"Don't ask me again\" box; **Ask before each\n  Suggest My Location request** in Settings, General turns the question back on.\n  The internet address is never read or stored, and a place already saved\n  nearby is named rather than offered twice. Safe Mode sends nothing.\n- **The first-run line mentions it**, in the window and in Weather Now.\n\n\n",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.3.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.3-build.1/Quill-Weather-Portable-3.0.3.zip",
+          "size": 118728411,
+          "sha256": "f3dccdd62d50ad56106d5bcc7480523fadf02058614d5763ff1315ee0d77e675"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.3.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.3-build.1/Quill-Weather-Setup-Shared-3.0.3.exe",
+          "size": 350732584,
+          "sha256": "0a196adc7f39996bd6aa600ee7c906c94ebc30e51a00413ef8785b3fb36c7d7c"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.0.2+1",
       "tag": "quill-weather-v3.0.2-build.1",
