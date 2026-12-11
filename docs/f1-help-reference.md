@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 333 audited sites (11 help-elsewhere, 322 helped).
+Control coverage: 334 audited sites (11 help-elsewhere, 323 helped).
 
 ### Every window, and what it is for
 
@@ -1714,6 +1714,9 @@ Control coverage: 333 audited sites (11 help-elsewhere, 322 helped).
 - `ask`: Ask questions about the whole video or a stretch of it. Nothing is sent until you approve it.
 - `captions`: Transcribe the speech on this computer and save captions (SRT and VTT) and a plain transcript beside the file. Nothing is sent anywhere.
 - `video`: Turn this sound into a video YouTube accepts, with a picture you choose.
+#### DemoSourcesMixin (`quill/ui/studio_demo_sources.py`)
+
+- `button`: Gain, rumble filter, gate, compressor and limiter for the microphone, in recordings and broadcasts. Rumble filter and limiter are on to begin with.
 #### RecordingStatusFrame (`quill/ui/studio_demo_status.py`)
 
 - `self.text`: Elapsed time, the sounds being recorded, whether the screen reader is in the recording, dropped frames and disk space left. It updates every second.

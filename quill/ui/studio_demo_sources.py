@@ -13,6 +13,7 @@ import wx
 
 from quill.core.demo_recording import MIC_CHANNEL_LABELS, SoundSource
 from quill.core.demo_recording_session import saved_level
+from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
 from quill.ui.sync_guard import SyncGuard
 
@@ -227,7 +228,31 @@ class DemoSourcesMixin:
             from quill.platform.windows.demo_devices import endpoint_id_for
 
             endpoint = endpoint_id_for(source.device)
-        return replace(source, channel_mode=mode, endpoint_id=endpoint)
+        return replace(
+            source, channel_mode=mode, endpoint_id=endpoint, processing=self._mic_processing
+        )
+
+    def _add_mic_sound(self, panel: wx.Window, outer: wx.Sizer) -> None:
+        """The Microphone sound button, as in QUILL Capture (drop.md G1, family rule 10)."""
+        self._mic_processing = MicProcessing.from_dict(
+            self._saved_source("microphone").get("processing", {})
+        )
+        if self.callbacks.mic_sound is None:
+            return
+        # No access key, as in Capture: this window's letters are spoken for.
+        button = wx.Button(panel, label="Microphone sound…")
+        button.SetHelpText(
+            "Gain, rumble filter, gate, compressor and limiter for the microphone, in "
+            "recordings and broadcasts. Rumble filter and limiter are on to begin with."
+        )
+        button.Bind(wx.EVT_BUTTON, self._edit_mic_sound)
+        outer.Add(button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+
+    def _edit_mic_sound(self, _event: wx.Event | None = None) -> None:
+        chosen = self.callbacks.mic_sound(self, self._mic_processing)
+        if chosen is not None and chosen != self._mic_processing:
+            self._mic_processing = chosen
+            self._stale(None)  # a checked plan no longer matches
 
     def _microphone_changed(self, _event: wx.Event) -> None:
         index = self.microphone.GetSelection()

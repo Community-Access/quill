@@ -274,3 +274,13 @@ def test_recoveries_are_spoken_while_live_like_the_faults_they_end():
         "Microphone reconnected and recording.",
     ):
         assert sentence.endswith(RECOVERED)
+
+
+def test_a_new_reader_is_found_before_its_sound_leaves_the_mixer_queue():
+    """The guard looks at least as often as a system-sound queue is deep, so a hold
+    throws away everything captured since the last look ("at once" in the guides)."""
+    from quill.platform.windows import live_stream_mix
+    from quill.platform.windows.live_stream_readers import READER_POLL_S
+
+    queue_seconds = live_stream_mix.PRIME / (live_stream_mix.RATE * live_stream_mix.CHANNELS)
+    assert READER_POLL_S <= queue_seconds

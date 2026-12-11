@@ -303,6 +303,7 @@ class StudioDemoMixin(
                 in (wx.YES, wx.ID_YES)
             ),
             choose_folder=self._choose_demo_folder,
+            mic_sound=self._edit_studio_mic_sound,
         )
         dialog = RecordDemoDialog(
             self.frame,

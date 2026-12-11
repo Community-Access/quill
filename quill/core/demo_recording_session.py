@@ -48,6 +48,8 @@ def preferences_from_plan(plan: DemoPlan) -> dict[str, Any]:
         row: dict[str, Any] = {key: getattr(source, key) for key in _SAVED_SOURCE_KEYS}
         if source.kind == "application":
             row["enabled"] = source.enabled
+        if source.kind == "microphone" and source.processing is not None:
+            row["processing"] = source.processing.to_dict()  # drop.md G1
         sources.append(row)
     return {
         "folder": plan.folder,

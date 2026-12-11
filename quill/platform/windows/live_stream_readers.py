@@ -30,9 +30,13 @@ logger = logging.getLogger(__name__)
 
 __all__ = ["READER_POLL_S", "ReaderGuard", "running_readers"]
 
-#: How often the running screen readers are listed. A reader takes longer
-#: than this to start speaking after its process starts.
-READER_POLL_S = 0.5
+#: How often the running screen readers are listed (about 1 ms a look). It
+#: matches the 100 ms a system-sound queue holds before the mixer reads it,
+#: and holding throws that queue away: so sound captured between two looks is
+#: still waiting when a new reader is found, and never reaches listeners. At
+#: 0.5 s, up to 400 ms could already have gone out. A reader also takes far
+#: longer than this to speak after its process starts.
+READER_POLL_S = 0.1
 #: The order readers are named and left out in, most likely first.
 _ORDER = ("jfw.exe", "nvda.exe", "narrator.exe")
 

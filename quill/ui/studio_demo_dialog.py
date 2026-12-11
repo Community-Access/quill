@@ -35,6 +35,7 @@ from quill.core.demo_recording import (
     SoundSource,
     validate_plan,
 )
+from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
@@ -69,6 +70,7 @@ class DemoCallbacks:
         display_info: Callable[[tuple[int, int, int, int]], tuple[str, tuple[int, int, int, int]]],
         confirm: Callable[[str, str], bool],
         choose_folder: Callable[[wx.Window, str], str | None],
+        mic_sound: Callable[[wx.Window, MicProcessing], MicProcessing | None] | None = None,
     ) -> None:
         self.confirm = confirm
         self.choose_folder = choose_folder
@@ -84,6 +86,7 @@ class DemoCallbacks:
         self.readers = readers
         self.studio_pid = studio_pid
         self.display_info = display_info
+        self.mic_sound = mic_sound
 
 
 class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.Dialog):
@@ -215,6 +218,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         self.mic_channels.SetSelection(modes.index(saved_mode) if saved_mode in modes else 0)
         self.mic_channels.Bind(wx.EVT_CHOICE, self._stale)
         outer.Add(self.mic_channels, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        self._add_mic_sound(panel, outer)
 
         outer.Add(wx.StaticText(panel, label="&Your screen reader"), 0, wx.LEFT, 10)
         reader_choices = [self._reader_label(name) for name, _pid in callbacks.readers]

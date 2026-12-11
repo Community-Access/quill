@@ -17,6 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.apps.studio_mic_sound import StudioMicSoundMixin
 from quill.ui.broadcast_live import ON_AIR_JOB, BroadcastLiveMixin
 
 _FILE = "studio-streams.json"
@@ -24,7 +25,7 @@ _FILE = "studio-streams.json"
 _ON_AIR = ON_AIR_JOB
 
 
-class StudioStreamingMixin(BroadcastLiveMixin):
+class StudioStreamingMixin(StudioMicSoundMixin, BroadcastLiveMixin):
     _broadcast_app_name = "Studio"
     _broadcast_file = _FILE
     _broadcast_needs_ffmpeg = "Broadcasting needs FFmpeg. Use Voices, Get FFmpeg."

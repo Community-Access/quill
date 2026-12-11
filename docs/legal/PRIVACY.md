@@ -258,6 +258,8 @@ broadcast, which you start yourself.
 - **Microphone and recording settings.** `capture-microphone.json` keeps your
   Microphone sound settings and `capture-recording.json` the sound-only file
   format. Marks you add are saved beside the recording as a `.cue` file.
+  QUILL Studio keeps its Microphone sound settings with its other recording
+  settings, in `studio-demo-recording.json`.
 - **AI, only when you ask.** The AI menu is off until you choose an AI. **Ask**
   is told only the check's results, the words you asked it to look for and
   whether they were found; never the recording, a picture, a folder path, a

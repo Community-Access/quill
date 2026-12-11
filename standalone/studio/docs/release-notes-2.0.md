@@ -99,6 +99,7 @@ Professional audio interfaces with an ASIO driver can be used as microphones wit
 - **Shared with QUILL Capture**, which now has the same Broadcast live, on the same keys, with the same passwords.
 - **The microphone, your screen reader, and what listeners hear** (2026-12-11). Choose the **Microphone for the stream**, remembered by name and never swapped for another. A second screen reader, or one started during the show, silences system sound for listeners until it closes, and the check says which reader is kept out. **Hear the broadcast** (Alt+Shift+H) plays exactly what listeners hear on your headphones; **Who is listening** (Ctrl+Alt+Shift+A) reads each server's public listener count without your password. Mute everything public no longer silences the saved copy, and with Loudness on the copy gets the same loudness as the stream.
 - **Markers as a CUE sheet.** Demonstration markers are also saved as a `.cue` beside the video, which the Chapter Workbench offers as chapters.
+- **Microphone sound** (2026-12-11), the button after Microphone channels in Record a demonstration: gain, a rumble filter, a gate, a compressor and a limiter, the same window as QUILL Capture's, used by recordings and broadcasts. The rumble filter and limiter are on to begin with.
 
 ## Lessons from Quick Describe, with thanks to Kelly Ford
 
