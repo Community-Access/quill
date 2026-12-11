@@ -5079,7 +5079,7 @@ with the arrow keys.</li>
 QUILL website, in your browser.</li>
 </ul>
 <h2 id="quill-weather">Quill Weather</h2>
-<p>Control coverage: 115 audited sites (115 helped).</p>
+<p>Control coverage: 116 audited sites (116 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5232,6 +5232,12 @@ OpenStreetMap search, anywhere in the world, and fill the results list
 with the matching places. Five-digit US ZIPs use a second keyless postal
 service when OpenStreetMap is empty, times out or fails. The search runs
 in the background; the status line below reports progress.</li>
+<li><code>self._suggest_btn</code>: Offer the town your internet
+connection appears to come from, as an approximate place at the top of
+the results. Nothing is saved unless you choose Add Selected. It asks a
+location service, which sees your internet address as any website does;
+nothing else is sent and nothing is kept. With a VPN the town is
+wherever the VPN is.</li>
 <li><code>self._results_list</code>: The places that matched your
 search, each with enough of its state and county to tell same-named
 towns apart. Arrow to the one you mean; Enter or Add Selected saves

@@ -2100,7 +2100,7 @@ Control coverage: 13 audited sites (13 helped).
 
 ## Quill Weather
 
-Control coverage: 115 audited sites (115 helped).
+Control coverage: 116 audited sites (116 helped).
 
 ### Every window, and what it is for
 
@@ -2156,6 +2156,7 @@ Control coverage: 115 audited sites (115 helped).
 
 - `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address, or a forecast zone code (MDZ013). A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches; clearing the field clears the results.
 - `self._search_btn`: Look the typed place up with the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. Five-digit US ZIPs use a second keyless postal service when OpenStreetMap is empty, times out or fails. The search runs in the background; the status line below reports progress.
+- `self._suggest_btn`: Offer the town your internet connection appears to come from, as an approximate place at the top of the results. Nothing is saved unless you choose Add Selected. It asks a location service, which sees your internet address as any website does; nothing else is sent and nothing is kept. With a VPN the town is wherever the VPN is.
 - `self._results_list`: The places that matched your search, each with enough of its state and county to tell same-named towns apart. Arrow to the one you mean; Enter or Add Selected saves it.
 - `self._name`: What Quill Weather should call this place -- Home, Work, Mom's -- in lists, reports, and spoken alerts. Optional: left empty, the place's own name from the search result is used.
 - `self._add_btn`: Save the highlighted place to your locations and close this window. Enabled once the results list has something chosen; the first location you save becomes the primary one.

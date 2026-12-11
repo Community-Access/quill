@@ -1915,13 +1915,14 @@
             "quick_include_wind": "bool",
             "quick_include_humidity": "bool",
             "quick_include_alert_count": "bool",
-            "quick_include_data_age": "bool"
+            "quick_include_data_age": "bool",
+            "suggest_location_ask_first": "bool"
           }
         },
-        "function:quill.core.weather.settings:save_settings": "sha256:93e61e273fe6335b"
+        "function:quill.core.weather.settings:save_settings": "sha256:939a5a15ebc05b38"
       },
       "classification": "additive, compatible",
-      "note": "3.0.1 adds report_style (sentences or compact); older builds read only the keys they know and ignore it, newer builds read a missing key as sentences."
+      "note": ""
     }
   }
 }
