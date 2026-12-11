@@ -10,6 +10,7 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - **Mark this moment** (Ctrl+Alt+Shift+B): marks saved in a CUE sheet beside the recording, which QUILL Studio's Chapter Workbench offers as chapters.
 - **A black or frozen picture is said once** while recording, and once when it recovers. A still desktop is never called frozen.
 - **One-ear check:** the saved recording's check says when a source was in one ear only.
+- **Programs by name:** Application audio says "Visual Studio Code", not "Code.exe (process 57824)". A screen reader's own speech process is never offered as an ordinary program.
 - **Sound-only file format:** M4A, MP3, WAV, FLAC or Opus, in Preferences > File format.
 - Announcements from a menu now wait until the menu has closed, so the screen reader no longer cuts them off.
 

@@ -225,6 +225,7 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
     """List verified WASAPI app sessions and separately opt-in screen readers."""
     import psutil
 
+    from quill.platform.windows.app_names import friendly_app_name
     from quill.platform.windows.audio_sessions import list_sessions
     from quill.platform.windows.process_loopback import READER_PROCESSES
 
@@ -239,6 +240,13 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
             name = process.name().casefold()
             created = process.create_time()
         except psutil.Error:
+            continue
+        if name in _CAPTURE_PROCESSES:
+            continue  # another copy of Capture: its sounds stay out, as ours do
+        if name in _READER_HELPERS or _started_by_reader(process, READER_PROCESSES):
+            # A reader's own voice (JAWS speaks through fsSynth32.exe). Its
+            # reader is offered under screen-reader audio, with the warning;
+            # as an ordinary app it would record speech without one.
             continue
         if name in READER_PROCESSES:
             label = {"jfw.exe": "JAWS", "nvda.exe": "NVDA", "narrator.exe": "Narrator"}.get(
@@ -270,7 +278,7 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
             apps.append(
                 SoundSource(
                     "application",
-                    f"{row.name} (process {pid})",
+                    friendly_app_name(process) or row.name,
                     f"app-{pid}",
                     True,
                     process_id=pid,
@@ -279,4 +287,32 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
                     follow_restarts=False,
                 )
             )
-    return apps, readers
+    return _number_twins(apps), readers
+
+
+#: Every name a running QUILL Capture has (installed, portable or from source).
+_CAPTURE_PROCESSES = frozenset({"quillcapture.exe"})
+#: Processes that speak for a screen reader without being the reader itself.
+_READER_HELPERS = frozenset({"fssynth32.exe", "fssynth64.exe"})
+
+
+def _started_by_reader(process: Any, readers: frozenset[str]) -> bool:
+    """True when a screen reader started ``process``, however deep."""
+    try:
+        return any(parent.name().casefold() in readers for parent in process.parents())
+    except Exception:  # noqa: BLE001 - a parent that cannot be read is no reader
+        return False
+
+
+def _number_twins(apps: list[SoundSource]) -> list[SoundSource]:
+    """Two copies of one program get their process numbers; one copy does not."""
+    from collections import Counter
+    from dataclasses import replace
+
+    counts = Counter(app.label for app in apps)
+    return [
+        replace(app, label=f"{app.label} (process {app.process_id})")
+        if counts[app.label] > 1
+        else app
+        for app in apps
+    ]
