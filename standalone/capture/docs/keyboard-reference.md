@@ -44,6 +44,7 @@ Each button has its own Alt key. A button that does not apply right now is unava
 - **Pause or Resume:** pause both picture and sound, then resume the same take. Hide Picture only hides the screen. Use Recording Status to get spoken confirmation without moving focus.
 - **Recording Sounds:** turn start and end-of-recording cues on or off.
 - **Mark this moment (Ctrl+Alt+Shift+B):** while recording, mark a point to find again. The marks are saved in a CUE sheet beside the recording. Also in the tray menu, and you can give it a global shortcut.
+- **What's Being Recorded? (Alt+Shift+A):** says the microphone and each included app: contributing (its sound is reaching the recording now), quiet, muted, disconnected or not running. Before a take, it says what would be recorded and which apps are playing now. The same key as Where Is the Sound? in the other media apps.
 - **Check last recording (Ctrl+Shift+F5):** read the saved file's check, see a few moments of the picture, and look for words you expect on screen. Nothing is sent.
 - **Ask About a Moment (Ctrl+F5):** ask an AI one question about one chosen moment, after you approve exactly what is sent.
 - **AI menu (Alt+I):** Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8) and Choose Your AI (Ctrl+4). Its Accounts and Usage submenu holds Use My ChatGPT Subscription (Alt+F5), Use My Own AI Key (Alt+F2, needed for Ask About a Moment), AI Usage (Ctrl+Alt+Shift+F2) and Privacy Agreement (Ctrl+Alt+Shift+K).

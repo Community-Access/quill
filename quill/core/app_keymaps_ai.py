@@ -161,6 +161,10 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Mark this moment (drop.md G5): Studio's Add a recording marker key
         # (rule 2, studio.record_marker), free here. Also an opt-in global key.
         "capture.mark": "Ctrl+Alt+Shift+B",
+        # What's Being Recorded? (Capture PRD, Audio Sources) answers the
+        # question Where Is the Sound? answers in every media app (FUX-03), so
+        # it takes that command's Alt+Shift+A (rule 2), free here.
+        "capture.whats_recorded": "Alt+Shift+A",
     },
 }
 

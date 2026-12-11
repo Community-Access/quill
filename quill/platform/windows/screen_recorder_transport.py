@@ -121,6 +121,25 @@ class RecorderTransport:
         parts.append(f"screen reader {reader}")
         return parts
 
+    def source_states(self) -> list[Any]:
+        """Each recorded source and whether its sound reaches the file now."""
+        from quill.core.capture_whats_recorded import SourceState
+
+        states = []
+        for source in self.sources:
+            kind = source.source.kind
+            if kind == "microphone" and self.mic_muted:
+                state = "muted"
+            elif _is_lost(source):
+                state = "lost"
+            else:
+                try:
+                    state = "contributing" if source.contributing() else "quiet"
+                except Exception:  # noqa: BLE001 - a source that cannot say is quiet
+                    state = "quiet"
+            states.append(SourceState(_spoken_source(source), state))
+        return states
+
     def sound_line(self) -> str:
         """Only where the sound comes from, for Where Is the Sound?."""
         return "; ".join(self.sound_parts()) + "."

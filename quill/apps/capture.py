@@ -12,7 +12,7 @@ from wx.lib.scrolledpanel import ScrolledPanel
 from quill.apps.capture_accessibility import CaptureAccessibility, CaptureSettledSpeech
 from quill.apps.capture_after_save import CaptureAfterSave
 from quill.apps.capture_ai import CaptureAiMixin
-from quill.apps.capture_app_audio import CaptureAppAudio
+from quill.apps.capture_app_audio import CaptureAppAudio, CaptureWhatsRecorded
 from quill.apps.capture_broadcast import CaptureBroadcastMixin
 from quill.apps.capture_group_windows import CaptureGroupWindows
 from quill.apps.capture_sources import CaptureSources
@@ -43,6 +43,7 @@ class CaptureFrame(
     CaptureGroupWindows,
     CaptureAfterSave,
     CaptureAppAudio,
+    CaptureWhatsRecorded,
     CaptureStatus,
     CaptureTransport,
     CaptureAiMixin,
@@ -353,6 +354,7 @@ class CaptureFrame(
                     ("mark", self._mark_label(), self._mark, None),
                     ("stop", "Sto&p and save", self._stop_from_anywhere, self.stop_btn),
                     ("check_last_recording", self._check_last_label(), self._review_last, None),
+                    ("whats_recorded", self._whats_recorded_label(), self._whats_recorded, None),
                     (
                         "global_hotkeys",
                         "&Global Recording Shortcuts…",

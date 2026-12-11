@@ -188,6 +188,10 @@ class QuickCaptureSession:
     def audio_status(self) -> str:
         return self._recorder.sound_line() if self._recorder is not None else ""
 
+    def source_states(self) -> list[Any]:
+        """What's Being Recorded?: each source's state, from the real signal."""
+        return self._recorder.source_states() if self._recorder is not None else []
+
     def elapsed(self) -> float:
         """Seconds recorded so far, pauses left out."""
         return self._recorder.elapsed() if self._recorder is not None else 0.0

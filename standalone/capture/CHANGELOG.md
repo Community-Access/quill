@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **What's Being Recorded?** (Recording menu, Alt+Shift+A) says the microphone and each included app: contributing, quiet, muted, disconnected or not running, judged from the sound actually reaching the file. Before a take it says what would be recorded.
 - **Several apps at once.** Application audio is now a list: Space includes or leaves out a program, a Now column says which are playing, and **Show apps** filters to All apps, Playing now or Included. Rows keep their place across refreshes.
 - After a save, **Edit in Studio** opens the recording in QUILL Studio's Chapter Workbench (a Studio already running opens it too), and **Record again** records another take with the same choices.
 - **Choose windows…** beside an app's windows lets you leave some of them out of the recording, in two lists (Recorded windows and Left out); at least one stays recorded.

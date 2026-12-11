@@ -24,7 +24,7 @@ from quill.core.capture_app_list import (
 from quill.core.demo_recording import SoundSource
 from quill.ui.dpi import dip
 
-__all__ = ["CaptureAppAudio"]
+__all__ = ["CaptureAppAudio", "CaptureWhatsRecorded"]
 
 _NOTHING = {
     0: "No app has made sound yet. Let it play, then Refresh sources.",
@@ -115,3 +115,54 @@ class CaptureAppAudio:
     def _enable_app_audio(self, enabled: bool) -> None:
         self.app_filter.Enable(enabled)
         self.app_audio.Enable(enabled)
+
+
+class CaptureWhatsRecorded:
+    """What's Being Recorded? (Alt+Shift+A): the microphone and every included source."""
+
+    def _whats_recorded_label(self) -> str:
+        return str(
+            self._menu_label("What's &Being Recorded?", "capture.whats_recorded")  # type: ignore[attr-defined]
+        )
+
+    def _whats_recorded(self) -> None:
+        from quill.core.capture_whats_recorded import describe
+
+        session = getattr(self, "_session", None)
+        request = session.request if session is not None else self._request()  # type: ignore[attr-defined]
+        reader = request.reader_audio is not None and request.mode != "video"
+        if session is not None:
+            states = session.source_states()
+        else:
+            states = self._planned_states(request)
+        self._announce(describe(states, recording=session is not None, reader_included=reader))  # type: ignore[attr-defined]
+
+    @staticmethod
+    def _planned_states(request: Any) -> list[Any]:
+        """Before a take: the microphone, then each included app as it is now."""
+        from quill.core.capture_whats_recorded import SourceState
+
+        if request.mode == "video":
+            return []
+        states = []
+        if request.microphone:
+            states.append(SourceState(request.microphone_device or "Microphone", "included"))
+        try:
+            import psutil
+
+            from quill.platform.windows.quick_capture import playing_process_ids
+
+            playing = playing_process_ids()
+            running = psutil.pid_exists
+        except Exception:  # noqa: BLE001 - without the session list, say what is chosen
+            playing, running = frozenset(), lambda _pid: True
+        for app in request.application_audio:
+            state = (
+                "playing"
+                if app.process_id in playing
+                else "quiet"
+                if running(app.process_id)
+                else "not running"
+            )
+            states.append(SourceState(app.label, state))
+        return states

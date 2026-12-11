@@ -59,6 +59,12 @@ logger = logging.getLogger(__name__)
 RATE = 48_000
 GAP_FILL_S = 0.05
 FLUSH_S = 0.5
+#: A peak that counts as sound reaching the recording: about -60 dBFS, above
+#: dither and a quiet room, below anything a listener would call quiet.
+HEARD_PEAK = 33
+#: How recent that sound must be to call a source contributing; brief
+#: pauses between words or tracks do not flip it.
+HEARD_WITHIN_S = 2.0
 RESCAN_S = 3.0
 Event = Callable[[str, bool], None]  # (sentence, is_failure)
 
@@ -97,6 +103,9 @@ class WavStream:
         self._channel_squares = [0.0, 0.0]
         self.nonzero = False
         self.closed = False
+        #: When sound last reached the recording (monotonic), for What's Being
+        #: Recorded?: an actual unmuted signal, not a name on a list (Capture PRD).
+        self.last_heard: float | None = None
 
     def _silence(self, frames: int) -> None:
         chunk = 48_000
@@ -130,6 +139,8 @@ class WavStream:
                     self.nonzero = True
                 peak = int(np.max(np.abs(samples.astype(np.int32))))
                 self.peak = max(self.peak, peak)
+                if peak >= HEARD_PEAK and not self.muted:
+                    self.last_heard = time.monotonic()
                 squares = samples.astype(np.float64) ** 2
                 self._sum_squares += float(np.sum(squares))
                 self._samples += int(samples.size)
@@ -288,6 +299,12 @@ class _Source:
     def is_lost(self) -> bool:
         """The device went away; silence fills the recording until it is back."""
         return bool(getattr(self, "_lost", False))
+
+    def contributing(self, within: float = HEARD_WITHIN_S) -> bool:
+        """Sound from this source reached the recording in the last *within* seconds."""
+        stream = self.stream
+        heard = getattr(stream, "last_heard", None) if stream is not None else None
+        return not self._muted and heard is not None and time.monotonic() - heard <= within
 
     def set_muted(self, muted: bool) -> None:
         self._muted = muted
