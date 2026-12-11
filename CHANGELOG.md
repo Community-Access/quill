@@ -2,6 +2,14 @@
 
 ## 1.0.0
 
+### The status bar keeps its arrow keys (2026-12-11)
+
+In the interactive status bar (F6), an arrow on the first or last cell used to
+move focus out of the bar and into the window. Now it stays in the bar, in
+QUILL and in Quill Radio, Quill Cast, Quill Weather, QUILL Studio, QUILL
+Capture, QUILL Scan and the GitHub Workbench. A test checks every status bar
+for it.
+
 ### One key to describe the window in front of you (2026-12-09)
 
 Press **Ctrl+Alt+Shift+F11** in any program and QUILL has your AI describe the

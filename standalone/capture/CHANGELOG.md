@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: the arrow keys in the interactive status bar (F6) now stay in the bar: Right on the last cell, or Left on the first, used to move focus out of the bar into the window. The numeric keypad's arrows, Home and End work there too.
 - Added Microphone channels (both inputs mixed, Input 1 only, Input 2 only) and Microphone sound (gain, 80 Hz rumble filter, gate, compressor, limiter; rumble filter and limiter on by default), applied live in recordings and broadcasts (`quill/core/mic_processing.py`, `quill/ui/mic_sound_dialog.py`). A microphone that sends nothing for 3 seconds is said once, and its return once. Capture's microphone list asks about each device on its own, so one bad device no longer empties it.
 - Added Mark this moment (Ctrl+Alt+Shift+B, tray, optional global shortcut), saved in a CUE sheet beside the recording; live black and frozen picture warnings; a one-ear check in the saved recording's verification; and a sound-only file format choice (M4A, MP3, WAV, FLAC, Opus).
 - Broadcast: a microphone choice for the stream, remembered by name and never swapped for another; a guard that keeps every screen reader off the air; Hear the broadcast (Alt+Shift+H); Who is listening (Ctrl+Alt+Shift+A); the check says which screen reader is kept out. Shared with QUILL Studio.

@@ -84,7 +84,11 @@ class WorkbenchStatusBar:
         self._sizer = wx.BoxSizer(wx.HORIZONTAL)
         self._buttons: dict[str, Any] = {}
         for cell in self._cells:
-            button = _Cell(self.panel, label=cell.name, style=wx.BU_EXACTFIT)
+            # WANTS_CHARS: on wxMSW an arrow in a TAB_TRAVERSAL panel is a
+            # navigation key handled before EVT_KEY_DOWN, so from the last cell
+            # Right walked focus out of the bar into the app (Capture,
+            # 2026-12-11). With it, every arrow reaches _on_key and stays inside.
+            button = _Cell(self.panel, label=cell.name, style=wx.BU_EXACTFIT | wx.WANTS_CHARS)
             button.SetHelpText(cell.help)
             button.Bind(wx.EVT_BUTTON, lambda _e, c=cell: self._activate(c))
             button.Bind(wx.EVT_KEY_DOWN, lambda e, c=cell: self._on_key(e, c))
@@ -173,13 +177,18 @@ class WorkbenchStatusBar:
     def _on_key(self, event: Any, cell: StatusCell) -> None:
         wx = self._wx
         code = event.GetKeyCode()
-        if code in (wx.WXK_LEFT, wx.WXK_UP):
+
+        def keys(*names: str) -> tuple[int, ...]:
+            # The numeric keypad's arrows, Home and End too (Num Lock off).
+            return tuple(getattr(wx, n) for n in names if hasattr(wx, n))
+
+        if code in keys("WXK_LEFT", "WXK_UP", "WXK_NUMPAD_LEFT", "WXK_NUMPAD_UP"):
             self._move(cell, -1)
-        elif code in (wx.WXK_RIGHT, wx.WXK_DOWN):
+        elif code in keys("WXK_RIGHT", "WXK_DOWN", "WXK_NUMPAD_RIGHT", "WXK_NUMPAD_DOWN"):
             self._move(cell, 1)
-        elif code == wx.WXK_HOME:
+        elif code in keys("WXK_HOME", "WXK_NUMPAD_HOME"):
             self._move(cell, None)
-        elif code == wx.WXK_END:
+        elif code in keys("WXK_END", "WXK_NUMPAD_END"):
             self._move(cell, None, end=True)
         elif code == wx.WXK_ESCAPE:
             self.leave()
@@ -190,8 +199,15 @@ class WorkbenchStatusBar:
         elif code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
             self._activate(cell)
         elif code == wx.WXK_TAB:
+            # WANTS_CHARS means Windows no longer moves on Tab for us: close the
+            # visit, then move on from the bar as Tab would.
             self._inside = False
-            event.Skip()
+            flags = getattr(wx, "NavigationKeyEvent", None)
+            if flags is None:
+                event.Skip()
+            else:
+                forward = not event.ShiftDown()
+                self.panel.Navigate(flags.IsForward if forward else flags.IsBackward)
         else:
             event.Skip()
 

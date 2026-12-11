@@ -606,7 +606,7 @@ class StatusBarMixin:
             button = wx.Button(
                 self.statusbar,
                 label=self._statusbar_button_label(item),
-                style=wx.BU_EXACTFIT,
+                style=wx.BU_EXACTFIT | wx.WANTS_CHARS,
             )
             button.SetName(self._STATUS_BAR_LABELS.get(item, item))
             button.SetHelpText(self._statusbar_help_text(item))

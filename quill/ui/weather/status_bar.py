@@ -138,7 +138,7 @@ class WeatherStatusBar:
         self._cells = []
         for spec in self._specs:
             label, name = self._face(spec)
-            button = _CellButton(panel, label=label, style=wx.BU_EXACTFIT)
+            button = _CellButton(panel, label=label, style=wx.BU_EXACTFIT | wx.WANTS_CHARS)
             button.SetName(name)
             mark_as_status_cell(wx, button)
             button.SetHelpText(spec.help_text)

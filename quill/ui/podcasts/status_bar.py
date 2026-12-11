@@ -139,7 +139,9 @@ class CastStatusBar:
         context_event = getattr(wx, "EVT_CONTEXT_MENU", None)
         right_event = getattr(wx, "EVT_RIGHT_UP", None)
         for spec in self._specs:
-            button = _CellButton(panel, label=self._button_label(spec), style=wx.BU_EXACTFIT)
+            button = _CellButton(
+                panel, label=self._button_label(spec), style=wx.BU_EXACTFIT | wx.WANTS_CHARS
+            )
             button.SetName(self._button_name(spec))
             button.SetHelpText(self._cell_help(spec))
             button.Bind(wx.EVT_BUTTON, lambda _e, s=spec: self._activate(s))

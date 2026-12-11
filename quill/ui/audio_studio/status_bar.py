@@ -91,7 +91,9 @@ class StudioStatusBar:
         self._cells = []
         context_event = getattr(wx, "EVT_CONTEXT_MENU", None)
         for spec in self._specs:
-            button = wx.Button(panel, label=self._button_label(spec), style=wx.BU_EXACTFIT)
+            button = wx.Button(
+                panel, label=self._button_label(spec), style=wx.BU_EXACTFIT | wx.WANTS_CHARS
+            )
             button.SetName(self._button_name(spec))
             button.SetHelpText(spec.help)
             button.Bind(wx.EVT_BUTTON, lambda _e, s=spec: self._activate(s))
