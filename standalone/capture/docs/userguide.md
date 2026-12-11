@@ -12,7 +12,7 @@ Capture opens on **Recording mode**, set to **Video and audio**. Tab moves throu
 4. To include a program's sound or screen-reader speech, choose it in **Application audio** or **Screen-reader audio**. Programs are listed by the names they give themselves, such as "Visual Studio Code" or "Microsoft Outlook"; sound from a program's built-in web page is listed under that program, such as "Microsoft Teams (web content)". Two copies of one program are told apart by their process numbers. A screen reader is only ever offered under **Screen-reader audio**, with its warning, never as an ordinary program, and neither is another copy of Capture. If a running app is missing, have it play a sound, then choose **Refresh sources** (Alt+E).
 5. Choose **Check** (Alt+C) and read **Recording details**. Confirm what is included. A display recording can include notifications and any window shown on that display. The microphone can pick up sounds from your speakers; wear headphones for private screen-reader speech.
 6. Choose **Five-second rehearsal** (Alt+O), then **Play last file** (Alt+P), if you want to hear or see what will be recorded. **Discard last rehearsal** (Alt+L) removes it. You keep one rehearsal at a time, so discard it before you rehearse again. A rehearsal cannot be paused.
-7. Choose **Record** (Alt+D). At the end, choose **Stop and save** (Alt+T). Wait for the saved-file message; focus then moves to **Play last file**, so Enter plays it. If nothing could be saved, focus moves to **Recording details** instead, which says why. To check the file without watching it, see [Check what was recorded](#check-what-was-recorded).
+7. Choose **Record** (Alt+D). At the end, choose **Stop and save** (Alt+T). Wait for the saved-file message; focus then moves to **Play last file**, so Enter plays it. Beside it, **Edit in Studio** (Alt+S) opens the recording in QUILL Studio's Chapter Workbench, if Studio is installed, and **Record again** (Alt+G) records another take with the same choices, checking them again first. Both are in the File menu too. A rehearsal can be played but is not sent to Studio. If nothing could be saved, focus moves to **Recording details** instead, which says why. To check the file without watching it, see [Check what was recorded](#check-what-was-recorded).
 
 While recording, **Mute microphone** (Alt+M), **Pause** (Alt+U) and **Hide screen** (Alt+N) are on the main window too.
 
@@ -258,7 +258,7 @@ Use **Recording > Recording Sounds** to turn the cues on or off. Read **Recordin
 
 Press Alt to reach the menu bar. Several commands match a button on the main window, sometimes under a slightly different name; both are given here.
 
-- **File:** **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
+- **File:** **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
 - **View:** **Interactive status bar** (the same as F6), **Recording details**, which moves focus to the read-only details of the current setup or recording, and the system tray commands.
 - **Recording:** everything about a take, in the order you use it:
   - **Refresh capture sources** and **Focus capture sources**, which moves focus back to the first source choice.

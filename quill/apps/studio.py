@@ -25,6 +25,7 @@ import wx
 
 from quill.apps import studio_first_task
 from quill.apps.studio_capture import StudioCaptureMixin
+from quill.apps.studio_handoff import route_launch
 from quill.apps.studio_library_window import ensure_library_window, enter_without_book
 from quill.apps.studio_recent_menu import fill_recent_submenu
 from quill.apps.studio_results import append_result_items, diagnostics_saved  # FUX-04
@@ -2800,6 +2801,10 @@ def main() -> int:
     # with a clear message instead. The checker must outlive MainLoop, so it is
     # held here for the app's lifetime.
     _checker = wx.SingleInstanceChecker(f"quill-audio-studio-{wx.GetUserId()}")
+    handed, passed_on = route_launch(sys.argv[1:], _checker.IsAnotherRunning())
+    if passed_on:  # Capture's Edit in Studio, opened by the Studio already running
+        log_listener.stop()
+        return 0
     if _checker.IsAnotherRunning():
         # Pre-MainLoop single-instance guard: no AppShellFrame exists yet, so the
         # SR-announcement wrapper (self._show_message_box) is unavailable here.
@@ -2812,6 +2817,7 @@ def main() -> int:
     frame._log_listener = log_listener
     frame.frame.Show()
     wx.CallAfter(frame._focus_initial_control)  # a pre-show SetFocus does not stick
+    frame._start_handoff(handed)
     app.MainLoop()
     log_listener.stop()
     return 0

@@ -10,6 +10,7 @@ import wx
 from wx.lib.scrolledpanel import ScrolledPanel
 
 from quill.apps.capture_accessibility import CaptureAccessibility, CaptureSettledSpeech
+from quill.apps.capture_after_save import CaptureAfterSave
 from quill.apps.capture_ai import CaptureAiMixin
 from quill.apps.capture_broadcast import CaptureBroadcastMixin
 from quill.apps.capture_group_windows import CaptureGroupWindows
@@ -39,6 +40,7 @@ class CaptureFrame(
     CaptureAccessibility,
     CaptureSources,
     CaptureGroupWindows,
+    CaptureAfterSave,
     CaptureStatus,
     CaptureTransport,
     CaptureAiMixin,
@@ -230,9 +232,7 @@ class CaptureFrame(
             "Delete only the last rehearsal and its diagnostic files. This cannot "
             "delete a full recording.",
         )
-        self.play_btn = button(
-            "&Play last file", self._play, "Open the most recent saved result in the system player."
-        )
+        self._add_after_save_buttons(button)
         self.details = label(
             "Recording details",
             wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY),
@@ -277,6 +277,7 @@ class CaptureFrame(
                     ("folder", "Choose save &folder", self._choose_folder, self.folder_btn),
                     ("preset", "Save choices as &preset", self._save_preset, self.preset_btn),
                     ("play", "P&lay last file", self._play, self.play_btn),
+                    *self._after_save_rows(),
                     ("output_folder", "&Open save folder", self._open_output_folder, None),
                     (
                         "preferences",
@@ -541,7 +542,7 @@ class CaptureFrame(
             and mode != "audio"
             and self.target.GetSelection() > 0
         )
-        self.play_btn.Enable(idle and self._path is not None)
+        self._enable_after_save(idle)
         self.discard_btn.Enable(idle and self._last_rehearsal is not None)
         for item, control in self._command_items:
             item.Enable(control.IsEnabled())

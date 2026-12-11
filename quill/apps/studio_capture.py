@@ -8,13 +8,16 @@ import wx
 
 from quill.apps.studio_capture_hotkeys import StudioCaptureHotkeysMixin
 from quill.apps.studio_demo import StudioDemoMixin
+from quill.apps.studio_handoff import StudioHandoffMixin
 from quill.core.paths import app_data_dir
 from quill.core.studio_capture import save_capture_report
 from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.audio_studio.studio_ai_host import StudioAiMixin
 
 
-class StudioCaptureMixin(StudioDemoMixin, StudioCaptureHotkeysMixin, StudioAiMixin):
+class StudioCaptureMixin(
+    StudioDemoMixin, StudioCaptureHotkeysMixin, StudioAiMixin, StudioHandoffMixin
+):
     def _capture_command_specs(self):
         return (
             ("studio.capture", "&Capture screen...", self.capture_screen),

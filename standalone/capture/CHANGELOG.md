@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- After a save, **Edit in Studio** opens the recording in QUILL Studio's Chapter Workbench (a Studio already running opens it too), and **Record again** records another take with the same choices.
 - **Choose windows…** beside an app's windows lets you leave some of them out of the recording, in two lists (Recorded windows and Left out); at least one stays recorded.
 - Window recording (one window, an app's windows, two windows side by side) is now an experimental setting, Preferences > Experimental, off to begin with, instead of the `QUILL_CAPTURE_TEST_WINDOW` environment variable.
 - The tray tooltip, Recording status and the status bar say **Saving**, **Starting** and **Error** (until your next action), not just Busy; the tray menu has **Rehearse checked setup**.

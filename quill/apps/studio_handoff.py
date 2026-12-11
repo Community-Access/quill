@@ -1,0 +1,63 @@
+"""Files other family apps send to QUILL Studio (Capture's Edit in Studio).
+
+``quill-studio --open <file>`` opens that recording in the Chapter Workbench.
+When Studio is already running, the new launch posts the file through
+:mod:`quill.core.app_handoff` and exits; this mixin polls for it once a second
+and opens it when no dialog is open, so a file never lands on top of a window
+somebody is using.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import wx
+
+from quill.core import app_handoff
+from quill.ui import modal_stack
+
+__all__ = ["HANDOFF_POLL_MS", "StudioHandoffMixin"]
+
+HANDOFF_POLL_MS = 1000
+
+
+class StudioHandoffMixin:
+    """Open files handed to Studio, at launch and while it runs."""
+
+    _handoff_opening = False
+
+    def _start_handoff(self, first: Path | None = None) -> None:
+        frame: Any = self.frame  # type: ignore[attr-defined]
+        self._handoff_timer = wx.Timer(frame)
+        frame.Bind(wx.EVT_TIMER, self._poll_handoff, self._handoff_timer)
+        self._handoff_timer.Start(HANDOFF_POLL_MS)
+        if first is not None:
+            wx.CallAfter(self._open_handed_file, first)
+
+    def _poll_handoff(self, _event: object = None) -> None:
+        if self._handoff_opening or modal_stack.stack_of(self).top() is not None:
+            return  # it waits on disk until nothing is open
+        for path in app_handoff.take("studio"):
+            self._open_handed_file(path)
+
+    def _open_handed_file(self, path: Path) -> None:
+        frame: Any = self.frame  # type: ignore[attr-defined]
+        if frame.IsIconized():
+            frame.Iconize(False)
+        frame.Raise()
+        self._handoff_opening = True
+        try:
+            self.open_book(Path(path))  # type: ignore[attr-defined]
+        finally:
+            self._handoff_opening = False
+
+
+def route_launch(argv: list[str], another_running: bool) -> tuple[Path | None, bool]:
+    """The file this launch was asked to open, and whether it was handed on.
+
+    With a file and a Studio already running, the file is posted to that copy
+    and this launch should end quietly (True). Otherwise this launch opens it.
+    """
+    handed = app_handoff.open_argument(argv)
+    return handed, bool(another_running and handed and app_handoff.post("studio", handed))
