@@ -42,6 +42,7 @@ from quill.ui.radio import recordings_marks, recordings_split
 from quill.ui.radio.marks_shared import with_ignored_note
 from quill.ui.radio.recordings_queue import RecordingsQueueMixin
 from quill.ui.radio.recordings_row_view import RecordingsRowViewMixin
+from quill.ui.surface_lifetime import stop_timer_on_destroy
 
 _REFRESH_MS = 2000
 
@@ -153,7 +154,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         )
         self._button(buttons, "Re&fresh", self._on_refresh_button, "Reload the recordings list now")
         buttons.AddStretchSpacer()
-        if not self._modeless:
+        if not self._modeless and not self._embedded:
             # Only the modal dialog carries a Close button: a real window
             # closes with Alt+F4/Ctrl+F4, Ctrl+W, or Escape (2026-08-23).
             from quill.ui.dialog_contract import bind_close_button
@@ -182,21 +183,19 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         # -- a played recording runs through the same controller/engine as live
         # radio, so it can be turned down just like a live stream (the modal
         # otherwise hides the Playback menu's volume shortcuts).
-        (self._surface if self._embedded else self.dialog).Bind(
-            wx.EVT_CHAR_HOOK, self._on_char_hook
-        )
+        # An embedded page owns its events. Its top-level frame is shared, can
+        # veto a close, and can outlive the page (#3812).
+        owner = self._surface if self._embedded else self.dialog
+        owner.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
 
-        # Live status: the active row's size and elapsed grow and a Recording
-        # flips to Recorded without a manual refresh. The in-place diff means
-        # this never rebuilds the list out from under a screen reader -- only
-        # the changed cells move -- so the timer always runs (R1).
-        self._timer = wx.Timer(self.dialog)
-        # Bound WITH the timer as source: embedded, ``self.dialog`` is the main
-        # frame, and a sourceless EVT_TIMER handler that never Skips would eat
-        # every other timer the frame owns (the mpv poll included, #3010).
-        self.dialog.Bind(wx.EVT_TIMER, lambda _e: self._refresh(say_gone=True), self._timer)
+        # Keep updating the in-place diff when a Simplebook page is hidden.
+        # Destruction of the owner, even without Close, ends the refresh.
+        self._timer = wx.Timer(owner)
+        owner.Bind(wx.EVT_TIMER, lambda _e: self._refresh(say_gone=True), self._timer)
+        stop_timer_on_destroy(owner, self._timer)
         self._timer.Start(_REFRESH_MS)
-        self.dialog.Bind(wx.EVT_CLOSE, self._on_close)
+        if not self._embedded:
+            owner.Bind(wx.EVT_CLOSE, self._on_close)
 
         self._refresh()
 
