@@ -343,6 +343,14 @@ equivalent secrets.</li>
 <li><code>PRIVACY.md</code></li>
 <li><code>RESPONSIBLE_AI_USE.md</code></li>
 </ul>
+<h2 id="companion-app-package-verification">Companion app package
+verification</h2>
+<p>After you accept the offer to install another QUILL app, the
+downloader checks the SHA-256 checksum published for that exact package.
+A missing, malformed or mismatched checksum stops installation and
+portable extraction. The command reports the failure, leaves previous
+downloads alone and does not try a different package. Check the official
+release page for an updated package before trying again.</p>
 <h2 id="secret-handling-baseline">Secret handling baseline</h2>
 <p>QUILL stores AI API keys in Windows Credential Manager when
 available. If Credential Manager is unavailable, QUILL falls back to
