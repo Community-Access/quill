@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from quill.core.radio.browse_local_media import (
     ITEM,
@@ -107,7 +107,8 @@ def test_the_branch_lists_playlists_then_ways_in(tmp_path: Path) -> None:
     leaves = browse_local_playlist([playlist.id], safe_mode=False, library=library)
     assert leaves[0].station is not None and leaves[0].station.is_recording
     assert leaves[0].note == "Band, 1 minute 30 seconds"
-    assert PLAYLIST_OF[str(song).casefold()] == playlist.id
+    # The playback lookup uses Windows path keys on every platform.
+    assert PLAYLIST_OF[str(PureWindowsPath(song)).casefold()] == playlist.id
     assert station_for(playlist.items[0]).station_uuid == "", "never a Radio Browser click"
 
 

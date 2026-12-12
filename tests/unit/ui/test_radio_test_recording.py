@@ -223,3 +223,177 @@ def test_a_stopped_run_waits_for_ffmpeg_to_let_go() -> None:
     stop.set()
     trc.run_test(["ffmpeg"], stop, popen=lambda *_a, **_k: _Process())
     assert events == ["terminate", "wait"]
+
+
+@pytest.fixture
+def hearing(tmp_path, monkeypatch):
+    import sys
+    from queue import Queue
+    from threading import Event, get_ident
+
+    from quill.stability import task_manager
+
+    callbacks = Queue()
+    ui = get_ident()
+    folder = tmp_path / "test"
+    folder.mkdir()
+    made = folder / "test-recording.mp3"
+    made.write_bytes(b"synthetic")
+    r = SimpleNamespace(
+        made=made,
+        folder=folder,
+        entered=Event(),
+        resume=Event(),
+        decoded=[],
+        probed=[],
+        said=[],
+        played=[],
+        labels=[],
+        timers=[],
+        callbacks=callbacks,
+    )
+    r.deliver = lambda: callbacks.get(timeout=3)()
+    c = object.__new__(trc.TestRecordingControls)
+    r.controls = c
+    c._preview_tasks = None
+    c._hearing = None
+    c._closed = False
+    c._playing = False
+    c._stop = None
+    c._made = made
+    c._folders = [folder]
+    c._announce = r.said.append
+    c._dialog = SimpleNamespace(IsBeingDeleted=lambda: False)
+    c.hear_button = SimpleNamespace(SetLabel=r.labels.append)
+
+    def decode(path):
+        r.decoded.append(get_ident())
+        r.entered.set()
+        if ui != get_ident():
+            assert r.resume.wait(timeout=5)
+        return path.with_suffix(".wav")
+
+    def probe(path):
+        r.probed.append(get_ident())
+        return 4.5
+
+    def timer(ms, callback, *args):
+        r.timers.append((ms, lambda: callback(*args)))
+        return SimpleNamespace(Stop=lambda: None)
+
+    monkeypatch.setattr(task_manager, "call_ui_safely", callbacks.put)
+    monkeypatch.setattr(trc.wx, "CallLater", timer)
+    monkeypatch.setattr(trc, "_playable", decode)
+    monkeypatch.setattr(trc, "_seconds_of", probe)
+    monkeypatch.setitem(
+        sys.modules,
+        "winsound",
+        SimpleNamespace(
+            PlaySound=lambda path, flags: r.played.append((path, get_ident())),
+            SND_FILENAME=1,
+            SND_ASYNC=2,
+        ),
+    )
+    try:
+        yield r
+    finally:
+        r.resume.set()
+        c.close()
+
+
+def test_hear_prepares_off_thread_and_old_timer_cannot_end_replay(hearing):
+    from threading import get_ident
+
+    r = hearing
+    r.controls.hear()
+    assert r.entered.wait(timeout=2)
+    assert r.decoded[0] != get_ident() and not r.played
+    assert r.labels[-1] == "Stop &Hearing"
+    r.resume.set()
+    r.deliver()
+    assert r.probed == r.decoded
+    assert r.played == [(str(r.made.with_suffix(".wav")), get_ident())]
+    assert r.timers[0][0] == 4800
+    r.controls.hear()
+    r.controls.hear()
+    r.deliver()
+    r.timers[0][1]()
+    assert r.controls._playing
+    r.timers[1][1]()
+    assert not r.controls._playing and r.labels[-1] == "&Hear the Test"
+
+
+def test_stop_during_decode_prevents_late_sound(hearing):
+    r = hearing
+    r.controls.hear()
+    assert r.entered.wait(timeout=2)
+    r.controls.hear()
+    r.resume.set()
+    r.deliver()
+    assert not r.played and not r.probed and not r.timers and not r.said
+    assert r.labels[-1] == "&Hear the Test"
+
+
+def test_close_after_decode_before_delivery_prevents_playback(hearing):
+    r = hearing
+    r.resume.set()
+    r.controls.hear()
+    assert not r.played
+    callback = r.callbacks.get(timeout=3)
+    r.controls.close()
+    callback()
+    assert not r.folder.exists()
+    assert not r.played and not r.timers and not r.said
+
+
+def test_synthetic_recording_probes_before_posting_result_and_reuses_duration(
+    hearing, tmp_path, monkeypatch
+):
+    from threading import get_ident
+
+    from quill.core import http_client
+    from quill.core.radio import recording
+    from quill.core.speech import ffmpeg
+
+    r = hearing
+    c = r.controls
+    c._host = _host(tmp_path)
+    c._read_choice = lambda: ("mp3", 128, False)
+    c.test_button = SimpleNamespace(SetLabel=lambda _label: None, HasFocus=lambda: False)
+    c.refresh = lambda: None
+    monkeypatch.setattr(trc.tempfile, "mkdtemp", lambda **_kwargs: str(r.folder))
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(recording, "_resolve_capture_url", lambda url: url)
+    monkeypatch.setattr(http_client, "user_agent", lambda: "QUILL")
+    monkeypatch.setattr(trc.wx, "CallAfter", lambda fn, *args: r.callbacks.put(lambda: fn(*args)))
+
+    def synthetic(args, _stop):
+        Path(args[-1]).write_bytes(b"offline")
+        return 4.5
+
+    monkeypatch.setattr(trc, "run_test", synthetic)
+    c.press()
+    r.deliver()
+    assert len(r.probed) == 1 and r.probed[0] != get_ident()
+    r.resume.set()
+    c.hear()
+    r.deliver()
+    assert len(r.probed) == 1 and r.timers[0][0] == 4800
+
+
+def test_failed_decode_restores_hear_button_and_retries(hearing, monkeypatch):
+    r = hearing
+
+    def failed(_path):
+        raise RuntimeError("synthetic failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(trc, "_playable", failed)
+        r.controls.hear()
+        r.deliver()
+    assert r.labels[-1] == "&Hear the Test"
+    assert not r.played and "could not be played" in r.said[-1]
+    r.resume.set()
+    r.controls.hear()
+    r.deliver()
+    assert r.controls._playing

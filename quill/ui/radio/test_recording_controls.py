@@ -14,7 +14,6 @@ marks the result out of date.
 
 from __future__ import annotations
 
-import logging
 import shutil
 import subprocess
 import tempfile
@@ -35,8 +34,8 @@ from quill.core.radio.test_recording import (
     test_sentence,
 )
 from quill.core.rehearsal import stale_sentence
-
-_log = logging.getLogger(__name__)
+from quill.stability.task_manager import TaskManager
+from quill.ui.surface_lifetime import window_is_going
 
 
 def playing_station(host: Any) -> tuple[str, str] | None:
@@ -146,6 +145,9 @@ class TestRecordingControls:
         self._note = ""  # a reason a press did nothing, kept as text
         self._was_current = True
         self._playing = False
+        self._preview_tasks: TaskManager | None = None
+        self._hearing: threading.Event | None = None
+        self._closed = False
         self.refresh()
 
     # -- the result box -------------------------------------------------------
@@ -236,7 +238,9 @@ class TestRecordingControls:
                     user_agent=http_client.user_agent(),
                 )
                 elapsed = run_test(plan.args, stop)
-                outcome: Any = (plan.out_path, elapsed)
+                size = plan.out_path.stat().st_size if plan.out_path.is_file() else 0
+                duration = _seconds_of(plan.out_path) if size and not stop.is_set() else 0.0
+                outcome: Any = (plan.out_path, size, duration or min(elapsed, float(TEST_SECONDS)))
                 error: BaseException | None = None
             except BaseException as exc:  # noqa: BLE001 - said on the UI thread
                 outcome, error = None, exc
@@ -281,9 +285,8 @@ class TestRecordingControls:
             self.refresh()
             self._announce("The test recording failed. The reason is in Test result.")
             return
-        out_path, elapsed = outcome
-        size = out_path.stat().st_size if out_path.is_file() else 0
-        seconds = _seconds_of(out_path) or min(elapsed, float(TEST_SECONDS))
+        out_path, size, seconds = outcome
+        self._duration = seconds
         self._said = test_sentence(
             station=station, fmt=fmt, bitrate_kbps=kbps, seconds=seconds, size_bytes=size
         )
@@ -294,27 +297,71 @@ class TestRecordingControls:
         self._announce("Test recording done. The size of an hour is in Test result.")
 
     def hear(self) -> None:
-        """Play the test recording, or stop it playing."""
-        import winsound
-
-        if self._playing:
+        """Prepare the preview off-thread. A second press stops preparation or playback."""
+        if self._closed:
+            return
+        if self._hearing is not None or self._playing:
             self._stop_hearing()
             return
-        if self._made is None:
+        made = self._made
+        if made is None:
             self._refuse("Nothing to hear yet. Press Test These Settings first.")
             return
-        try:
-            wav = _playable(self._made)
-            winsound.PlaySound(str(wav), winsound.SND_FILENAME | winsound.SND_ASYNC)
-        except Exception as exc:  # noqa: BLE001 - no FFmpeg, no device, or not Windows
-            _log.info("Could not play the test recording: %s", exc)
-            self._announce(f"The test recording could not be played ({exc}).")
-            return
-        self._playing = True
+        # Serialize retries: two decoders must never write the same temporary WAV.
+        if self._preview_tasks is None:
+            self._preview_tasks = TaskManager(max_workers=1)
+        token = self._hearing = threading.Event()
+        duration = getattr(self, "_duration", 0.0)
+        owned_folder = made.parent in self._folders
         self.hear_button.SetLabel("Stop &Hearing")
-        length = _seconds_of(wav) or float(TEST_SECONDS)
-        self._cancel_end_timer()
-        self._end_timer = wx.CallLater(int(length * 1000) + 300, self._sound_ended, wav)
+
+        def prepare(**_kwargs: Any) -> tuple[Path, float] | None:
+            try:
+                if token.is_set():
+                    return None
+                wav = _playable(made)
+                if token.is_set():
+                    return None
+                return wav, duration or _seconds_of(wav) or float(TEST_SECONDS)
+            finally:
+                # A closing dialog may have tried to delete the temporary
+                # directory while Windows still held the decoded file open.
+                if self._closed and owned_folder:
+                    shutil.rmtree(made.parent, ignore_errors=True)
+
+        def current() -> bool:
+            return (
+                token is self._hearing
+                and not token.is_set()
+                and self._made == made
+                and not self._closed
+                and not window_is_going(self._dialog)
+            )
+
+        def failed(_op: str, _error: BaseException) -> None:
+            if current():
+                self._stop_hearing()
+                self._announce("The test recording could not be played. Try again.")
+
+        def ready(op: str, result: tuple[Path, float] | None) -> None:
+            if result is None or not current():
+                return
+            wav, length = result
+            try:
+                import winsound
+
+                winsound.PlaySound(str(wav), winsound.SND_FILENAME | winsound.SND_ASYNC)
+                self._playing = True
+                self._end_timer = wx.CallLater(int(length * 1000) + 300, self._sound_ended, token)
+            except Exception as exc:  # noqa: BLE001 - missing device, renderer or timer
+                failed(op, exc)
+
+        try:
+            self._preview_tasks.submit(
+                "radio-hear-test", prepare, on_success=ready, on_failure=failed
+            )
+        except RuntimeError as exc:
+            failed("", exc)
 
     def _cancel_end_timer(self) -> None:
         """A stale timer must not reset the label and state of a newer playback."""
@@ -326,7 +373,10 @@ class TestRecordingControls:
             except RuntimeError:
                 pass  # already fired, or the window is gone
 
-    def _sound_ended(self, _wav: Path) -> None:
+    def _sound_ended(self, token: threading.Event) -> None:
+        if token is not self._hearing:
+            return
+        self._hearing = None
         self._end_timer = None
         if self._playing:
             self._playing = False
@@ -336,20 +386,26 @@ class TestRecordingControls:
                 pass  # the window is gone
 
     def _stop_hearing(self) -> None:
-        if not self._playing:
+        token = getattr(self, "_hearing", None)
+        if token is not None:
+            token.set()
+            self._hearing = None
+        if not self._playing and token is None:
             return
-        self._playing = False
         self._cancel_end_timer()
-        try:
-            import winsound
+        if self._playing:
+            self._playing = False
+            try:
+                import winsound
 
-            winsound.PlaySound(None, 0)
-        except Exception:  # noqa: BLE001 - nothing to stop, or not Windows
-            pass
-        try:
-            self.hear_button.SetLabel("&Hear the Test")
-        except RuntimeError:
-            pass  # the window is gone
+                winsound.PlaySound(None, 0)
+            except Exception:  # noqa: BLE001 - nothing to stop, or not Windows
+                pass
+        if not getattr(self, "_closed", False):
+            try:
+                self.hear_button.SetLabel("&Hear the Test")
+            except RuntimeError:
+                pass  # the window is gone
 
     # -- cleanup --------------------------------------------------------------
 
@@ -362,15 +418,11 @@ class TestRecordingControls:
         if self._stop is not None:
             self._stop.set()
             self._stop = None
-        self._cancel_end_timer()
-        if self._playing:
-            try:
-                import winsound
-
-                winsound.PlaySound(None, 0)
-            except Exception:  # noqa: BLE001 - nothing to stop
-                pass
-            self._playing = False
+        self._closed = True
+        self._stop_hearing()
+        if self._preview_tasks is not None:
+            self._preview_tasks.shutdown(wait=False, cancel_pending=True)
+            self._preview_tasks = None
         for folder in self._folders:
             shutil.rmtree(folder, ignore_errors=True)
         self._folders.clear()
@@ -398,9 +450,13 @@ def _playable(made: Path) -> Path:
         raise RuntimeError("FFmpeg is needed to play it")
     out = made.with_name("test-play.wav")
     if not out.is_file():
-        done = run_subprocess_safely(
-            build_decode_to_wav_command(ffmpeg, made, out), timeout_seconds=60.0
-        )
-        if getattr(done, "returncode", 1) != 0:
-            raise RuntimeError("it could not be decoded")
+        try:
+            done = run_subprocess_safely(
+                build_decode_to_wav_command(ffmpeg, made, out), timeout_seconds=60.0
+            )
+            if getattr(done, "returncode", 1) != 0:
+                raise RuntimeError("it could not be decoded")
+        except Exception:
+            out.unlink(missing_ok=True)  # never replay a partially decoded file on retry
+            raise
     return out
