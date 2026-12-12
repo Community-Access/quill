@@ -69,7 +69,7 @@ Let the person hide a camera or microphone in Capture only, from Preferences > D
 
 ## Audio Sources panel (proposed)
 
-Design proposal, merged here from its own design note on 2026-12-10. Building it began 2026-12-11: several apps at once, from a list with the **All apps**, **Playing now** and **Included** filters and Space to include or leave out, with rows that keep their place across refreshes, is built; the rest of this section is not yet. This section describes the intended experience and what must work before we advertise it; these are design requirements, not features.
+Design proposal, merged here from its own design note on 2026-12-10. Building it began 2026-12-11. Built so far: several apps at once, from a list with the **All apps**, **Playing now** and **Included** filters and Space to include or leave out, with rows that keep their place across refreshes; **What's Being Recorded?**; and a recording level in percent for the microphone and each app (0 to 200, arrows by 5, Page Up and Page Down by 10, or typed), applied in the final mix only. The rest of this section is not yet built. This section describes the intended experience and what must work before we advertise it; these are design requirements, not features.
 
 ### What it should feel like
 

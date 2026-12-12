@@ -9,6 +9,8 @@ from pathlib import Path
 
 import wx
 
+from quill.apps.capture_app_audio import level_control
+from quill.core.capture_app_list import db_to_percent, percent_to_db
 from quill.core.capture_devices import (
     WINDOWS_DEFAULT,
     dump_hidden_devices,
@@ -43,6 +45,18 @@ class CaptureSources:
         )
         self.mic_channels.SetSelection(0)
         self.mic_channels.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
+        self.mic_level = label(
+            "Microphone level, percent",
+            level_control(
+                self._source_panel,
+                "Microphone level, percent",
+                lambda _percent: self._show_selection(),
+            ),
+            "How loud your microphone is in the recording, from 0 to 200 percent; 100 "
+            "is as it comes in. Arrows change it by 5, Page Up and Page Down by 10, or "
+            "type a number. Microphone sound's gain works before its filters; this sets "
+            "the balance against the apps in the finished file.",
+        )
         self.mic_sound_btn = button(
             # No access key (GATE-14): every letter in the name is taken, and Alt+I
             # opens the AI menu in every QuillVille app. Tab reaches it.
@@ -55,6 +69,7 @@ class CaptureSources:
 
     def _enable_mic_controls(self, idle_with_sound, with_sound):
         self.mic_channels.Enable(idle_with_sound)
+        self.mic_level.Enable(idle_with_sound)
         self.mic_sound_btn.Enable(with_sound)
 
     def _mic_channel_mode(self):
@@ -417,6 +432,7 @@ class CaptureSources:
             require_named_microphone=True,
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
+            microphone_level_db=percent_to_db(self.mic_level.GetValue()),
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
             window_recording=bool(getattr(self, "_capture_window_recording", False)),
         )
@@ -476,8 +492,12 @@ class CaptureSources:
             )
         if request.microphone and request.mode != "video" and request.microphone_channels != "mix":
             microphone += ", " + dict(MIC_CHANNELS)[request.microphone_channels].lower()
+        if request.microphone and request.mode != "video":
+            microphone += _at_level(request.microphone_level_db)
         app = (
-            ", ".join(source.label for source in request.application_audio)
+            ", ".join(
+                source.label + _at_level(source.level_db) for source in request.application_audio
+            )
             if request.application_audio and request.mode != "video"
             else "none"
         )
@@ -527,3 +547,9 @@ class CaptureSources:
             "Preset saved. Re-select your video and application audio sources when "
             "you next open Capture."
         )
+
+
+def _at_level(level_db):
+    """Words for a level someone set, such as " at 30 percent"; none at 100."""
+    percent = db_to_percent(level_db)
+    return "" if percent == 100 else f" at {percent} percent"

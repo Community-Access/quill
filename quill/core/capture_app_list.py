@@ -14,6 +14,7 @@ shows it.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, replace
 
@@ -21,6 +22,9 @@ from quill.core.demo_recording import SoundSource
 
 __all__ = [
     "APP_FILTERS",
+    "LEVEL_PERCENT",
+    "db_to_percent",
+    "percent_to_db",
     "AppRow",
     "included_sources",
     "merge_rows",
@@ -30,6 +34,22 @@ __all__ = [
 
 #: The filter choices, in order: everything, what makes sound now, what is in.
 APP_FILTERS: tuple[str, ...] = ("All apps", "Playing now", "Included")
+
+#: A recording level in percent: lowest, highest, arrow step, Page Up/Down step.
+#: 100 is as it plays; 0 is the engine's floor (-60 dB, silent to the ear).
+LEVEL_PERCENT = (0, 200, 5, 10)
+
+
+def percent_to_db(percent: float) -> float:
+    """A level in percent as the decibels the mix applies (100 percent is 0 dB)."""
+    if percent <= 0.1:
+        return -60.0
+    return round(max(-60.0, min(12.0, 20 * math.log10(percent / 100))), 1)
+
+
+def db_to_percent(level_db: float) -> int:
+    """The decibels a source is mixed at, as the percent the person chose."""
+    return 0 if level_db <= -60.0 else round(100 * 10 ** (level_db / 20))
 
 
 @dataclass(frozen=True)
@@ -56,7 +76,12 @@ def merge_rows(
     """
     fresh = {(s.process_id, s.process_created): s for s in sources}
     merged = [
-        replace(row, source=fresh[row.key], playing=row.source.process_id in playing)
+        replace(
+            row,
+            # The person's level stays; the session list knows nothing of it.
+            source=replace(fresh[row.key], level_db=row.source.level_db),
+            playing=row.source.process_id in playing,
+        )
         for row in rows
         if row.key in fresh
     ]
@@ -78,11 +103,12 @@ def visible_rows(rows: Sequence[AppRow], app_filter: int) -> list[int]:
     return list(range(len(rows)))
 
 
-def row_cells(row: AppRow) -> tuple[str, str, str]:
-    """What a row reads: the app, whether it is recorded, whether it plays now."""
+def row_cells(row: AppRow) -> tuple[str, str, str, str]:
+    """What a row reads: the app, whether it is recorded, its level, whether it plays now."""
     return (
         row.source.label,
         "Recorded" if row.included else "Not recorded",
+        f"{db_to_percent(row.source.level_db)}%",
         "Playing" if row.playing else "Quiet",
     )
 

@@ -50,6 +50,20 @@ def test_filters_and_cells():
     assert visible_rows(rows, 0) == [0, 1, 2]
     assert visible_rows(rows, 1) == [0]
     assert visible_rows(rows, 2) == [1]
-    assert row_cells(rows[0]) == ("Music", "Not recorded", "Playing")
-    assert row_cells(rows[1]) == ("Browser", "Recorded", "Quiet")
+    assert row_cells(rows[0]) == ("Music", "Not recorded", "100%", "Playing")
+    assert row_cells(rows[1]) == ("Browser", "Recorded", "100%", "Quiet")
     assert included_sources(rows) == (BROWSER,)
+
+
+def test_percent_and_decibels_round_trip():
+    from quill.core.capture_app_list import db_to_percent, percent_to_db
+
+    assert percent_to_db(100) == 0.0 and percent_to_db(0) == -60.0
+    for percent in (1, 5, 30, 75, 100, 150, 200):
+        assert db_to_percent(percent_to_db(percent)) == percent
+
+
+def test_a_refresh_keeps_each_apps_level():
+    rows = merge_rows([], [MUSIC], set())
+    rows[0] = replace(rows[0], source=replace(rows[0].source, level_db=-10.5))
+    assert merge_rows(rows, [MUSIC], set())[0].source.level_db == -10.5

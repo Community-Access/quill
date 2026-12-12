@@ -40,6 +40,8 @@ class QuickCaptureRequest:
     microphone_channels: str = "mix"
     #: Gain, high-pass, gate, compressor and limiter (drop.md G1).
     microphone_processing: MicProcessing | None = None
+    #: How loud the microphone is in the recording, in dB (0 is as it comes in).
+    microphone_level_db: float = 0.0
     #: The file format of a sound-only recording (drop.md G9); a picture is MP4.
     sound_format: SoundFormat = "m4a"
     #: Preferences > Experimental: one window, an app's windows, two windows.
@@ -110,6 +112,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
                 if request.microphone_channels in ("mix", "1", "2")
                 else "mix",
                 processing=request.microphone_processing,
+                level_db=request.microphone_level_db,
             )
         )
     if sound:

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A recording level for each source**, in percent: a Level column and **Selected app's level** for apps, and **Microphone level** for your voice. 0 to 200, arrows by 5, Page Up and Page Down by 10, or type it. It changes the recording only, never what you hear.
 - **What's Being Recorded?** (Recording menu, Alt+Shift+A) says the microphone and each included app: contributing, quiet, muted, disconnected or not running, judged from the sound actually reaching the file. Before a take it says what would be recorded.
 - **Several apps at once.** Application audio is now a list: Space includes or leaves out a program, a Now column says which are playing, and **Show apps** filters to All apps, Playing now or Included. Rows keep their place across refreshes.
 - After a save, **Edit in Studio** opens the recording in QUILL Studio's Chapter Workbench (a Studio already running opens it too), and **Record again** records another take with the same choices.
