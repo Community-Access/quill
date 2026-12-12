@@ -452,7 +452,7 @@ class SoundPlayer:
         self._disabled: frozenset[str] = frozenset()
         self._cooldowns: dict[str, float] = {}
         self._clock = clock
-        #: Routine sounds share a small per-second budget (earcon_burst, #2603).
+        #: Background sounds share a small per-second budget (earcon_burst, #2603).
         self._burst = BurstGate(clock)
 
     # ------------------------------------------------------------------
@@ -560,11 +560,11 @@ class SoundPlayer:
     # Playback
     # ------------------------------------------------------------------
 
-    def play(self, event_id: str, *, user_initiated: bool = False) -> None:
+    def play(self, event_id: str) -> None:
         """Post an earcon for *event_id*.  Returns immediately; never raises.
 
-        Routine sounds beyond the burst bound are dropped; *user_initiated*
-        and important (error/alert) sounds always play (earcon_burst).
+        Only earcon_burst.BACKGROUND_EVENTS are capped in a burst; every other
+        cue is uncapped (the winsound fallback's 2-slot queue may still drop).
         """
         with self._lock:
             if self._muted:
@@ -577,7 +577,7 @@ class SoundPlayer:
             now = self._clock()
             if now - self._cooldowns.get(event_id, float("-inf")) < _COOLDOWN_S:
                 return
-            if not self._burst.admit(event_id, user_initiated=user_initiated):
+            if not self._burst.admit(event_id):
                 return
             self._cooldowns[event_id] = now
 
