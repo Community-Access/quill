@@ -27,6 +27,7 @@ import random
 import re
 import socket
 import ssl
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -47,6 +48,7 @@ _MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 _DEFAULT_LIMIT = 50
 
 _cached_mirrors: list[str] | None = None
+_mirror_lock = threading.Lock()
 
 
 class RadioBrowserError(CodedError):
@@ -106,8 +108,20 @@ def _resolve_mirrors() -> list[str]:
     if not hosts:
         hosts = [_ALL_HOSTS]
     random.shuffle(hosts)
-    _cached_mirrors = hosts
-    return hosts
+    with _mirror_lock:
+        # Another lookup may have already learned which hosts are responsive.
+        if _cached_mirrors is None:
+            _cached_mirrors = hosts
+        return _cached_mirrors
+
+
+def _demote_mirror(host: str) -> None:
+    """Try this host last next time, without disturbing concurrent readers."""
+    global _cached_mirrors
+    with _mirror_lock:
+        hosts = _cached_mirrors
+        if hosts and host in hosts and hosts[-1] != host:
+            _cached_mirrors = [other for other in hosts if other != host] + [host]
 
 
 def _http_json(url_path: str) -> object:
@@ -140,6 +154,7 @@ def _http_json(url_path: str) -> object:
             ValueError,  # UnicodeDecodeError and JSONDecodeError are both ValueErrors
         ) as error:
             last_error = error
+            _demote_mirror(host)
             continue
     raise RadioBrowserError(f"Could not reach the station directory: {last_error}")
 
