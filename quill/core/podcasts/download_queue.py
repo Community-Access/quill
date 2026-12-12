@@ -39,7 +39,7 @@ from datetime import UTC
 from pathlib import Path
 from typing import Literal
 
-from quill.core import http_client
+from quill.core import http_client, net_public
 from quill.core.error_codes import CodedError
 from quill.core.podcasts import feed_auth, transport
 from quill.core.podcasts.download_support import (
@@ -99,7 +99,7 @@ class DownloadDiskError(DownloadError):
 
 
 class DownloadRefusedError(DownloadError):
-    """The server answered, and refused: not found, forbidden, gone.
+    """A prohibited destination or a server refusal, such as not found or gone.
 
     Not retried either; the same request gets the same answer.
     """
@@ -152,7 +152,7 @@ def _fetch_chunked(
     cancel_event: threading.Event,
     on_progress: Callable[[int, int], None],
 ) -> DownloadStatus:
-    """One resumable HTTPS download -- the reviewed egress site.
+    """One resumable public HTTP(S) download -- the reviewed egress site.
 
     Reads in bounded chunks so pause/cancel take effect within one chunk,
     not only between whole-file attempts.
@@ -179,17 +179,15 @@ def _fetch_chunked(
     if resume_from:
         headers["Range"] = f"bytes={resume_from}-"
         headers["If-Range"] = validator
-    request = urllib.request.Request(url, headers=headers)
-    from quill.core.net import verified_ssl_context
-
-    context = verified_ssl_context()
     written = resume_from
     total = 0
     resumed = False
     try:
-        with feed_auth.urlopen_auth_safe(
-            request, timeout=_TIMEOUT_SECONDS, context=context
-        ) as resp:
+        try:
+            request = urllib.request.Request(url, headers=headers)
+        except ValueError as error:
+            raise DownloadRefusedError("The episode address is not valid.") from error
+        with feed_auth.urlopen_auth_safe(request, timeout=_TIMEOUT_SECONDS, enclosure=True) as resp:
             resumed = bool(resume_from) and getattr(resp, "status", 200) == 206
             if resumed and range_start(resp.headers.get("Content-Range")) not in (
                 None,
@@ -236,6 +234,8 @@ def _fetch_chunked(
         return "completed"
     except DownloadError:
         raise
+    except net_public.RefusedAddress as error:
+        raise DownloadRefusedError(str(error)) from error
     except urllib.error.HTTPError as error:
         if error.code == 416 and resume_from:
             # Range Not Satisfiable: the partial is as long as the file, or longer.
