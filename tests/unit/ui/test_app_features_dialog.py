@@ -573,3 +573,80 @@ def test_f1_on_the_choice_answers_what_this_one_is(parent) -> None:
         help_text = dialog.profile_choice.GetHelpText()
         assert "Plain text only." in help_text
         assert "Keeps 2 of 4" in help_text
+
+
+# ---------------------------------------------------------------------------
+# Windows scaling (GATE-DPI, finding #3559): the height cap and the scroll step
+# are device-independent pixels, so at 150 and 200 percent they grow with the
+# fonts instead of leaving a short dialog with a cramped list.
+
+MANY_AREAS = tuple(
+    AppArea(f"area_{n}", f"Feature number {n}", f"What feature {n} does.") for n in range(60)
+)
+
+
+@pytest.fixture(params=[1.0, 1.5, 2.0], ids=["100", "150", "200"])
+def scale(request, monkeypatch):
+    """Simulate Windows display scaling by pinning the DPI helper's factor."""
+    import quill.ui.dpi as dpi
+
+    monkeypatch.setattr(dpi, "scale_factor", lambda _window=None: request.param)
+    return request.param
+
+
+def test_the_scroll_step_scales_with_the_display(parent, scale) -> None:
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        assert dialog.list_panel.GetScrollPixelsPerUnit() == (0, round(12 * scale))
+
+
+def test_the_height_cap_scales_with_the_display(parent, scale, monkeypatch) -> None:
+    import quill.ui.app_features_dialog as module
+
+    # A display tall enough that the work area is not what stops it.
+    monkeypatch.setattr(module, "work_area", lambda _w=None: (0, 0, 8000, 8000))
+    dialog = AppFeaturesDialog(
+        parent,
+        app_title="Demo",
+        areas=MANY_AREAS,
+        settings=AppFeatureSettings("demo"),
+        profiles=PROFILES,
+    )
+    try:
+        cap = round(640 * scale)
+        assert dialog.height_cap() == cap
+        # Sixty areas are taller than any cap, so the dialog opens at it.
+        assert dialog._opening_height() == cap
+    finally:
+        dialog.dialog.Destroy()
+
+
+def test_the_height_cap_never_passes_the_work_area(parent, scale, monkeypatch) -> None:
+    import quill.ui.app_features_dialog as module
+
+    monkeypatch.setattr(module, "work_area", lambda _w=None: (0, 0, 1024, 500))
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        assert dialog.height_cap() == 500
+
+
+def test_the_list_shows_every_row_when_they_fit(parent, scale) -> None:
+    # A ScrolledWindow asks its sizer for almost nothing, so a plain Fit left
+    # the list one row tall: four areas, and only one of them on screen.
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        needed = dialog.list_panel.GetSizer().GetMinSize().height
+        assert dialog.dialog.GetSize().height <= dialog.height_cap()
+        assert dialog.list_panel.GetSize().height >= needed
+
+
+def test_the_impact_box_grows_with_the_display(parent, scale, monkeypatch) -> None:
+    import quill.ui.dpi as dpi
+
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        scaled = dialog.profile_description.GetMinSize()
+    monkeypatch.setattr(dpi, "scale_factor", lambda _window=None: 1.0)
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        base = dialog.profile_description.GetMinSize()
+    if scale == 1.0:
+        assert scaled == base
+    else:
+        assert scaled.width > base.width
+        assert scaled.height > base.height
