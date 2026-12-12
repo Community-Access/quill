@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, read_json_strict, write_json_atomic
 
 _FILENAME = "podcast_episode_notes.json"
 
@@ -175,8 +175,26 @@ def set_episode_level_note(show_id: str, episode_guid: str, text: str) -> bool:
 
 def delete_episode_note(note_id: str) -> list[EpisodeNote]:
     """Load, remove *note_id* if present, save, and return the updated list."""
-    notes = [n for n in load_episode_notes() if n.note_id != note_id]
-    save_episode_notes(notes)
+    path = episode_notes_path()
+    raw = read_json_strict(path, default=[])
+    if not isinstance(raw, list):
+        raise StoreUnreadableError("The notes file has an unexpected format.", damaged=True)
+    # The list can change while the confirmation is open. Keep all other
+    # records intact, including fields this version of Cast does not know.
+    kept = []
+    notes = []
+    for entry in raw:
+        note = EpisodeNote.from_dict(entry) if isinstance(entry, dict) else None
+        if note is not None and note.note_id == note_id:
+            continue
+        kept.append(entry)
+        if note is not None:
+            notes.append(note)
+    removed = len(raw) - len(kept)
+    if removed > 1:
+        raise StoreUnreadableError("More than one note has the same ID.", damaged=True)
+    if removed:
+        write_json_atomic(path, kept)
     return notes
 
 

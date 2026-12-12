@@ -20,6 +20,7 @@ from quill.core.podcasts.episode_notes import (
 from quill.core.podcasts.episode_notes import (
     format_timestamp as _format_timestamp,
 )
+from quill.core.storage import StoreUnreadableError
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 
@@ -89,13 +90,13 @@ class EpisodeNotesDialog:
         copy_btn.Bind(wx.EVT_BUTTON, self._on_copy_click)
         delete_btn.Bind(wx.EVT_BUTTON, self._on_delete_click)
 
-    def _refresh_list(self) -> None:
+    def _refresh_list(self, index: int = 0) -> None:
         self._list.Clear()
         for note in self._notes:
             preview = note.text.splitlines()[0] if note.text else ""
             self._list.Append(f"{_format_timestamp(note.position_ms)} -- {preview}")
         if self._notes:
-            self._list.SetSelection(0)
+            self._list.SetSelection(min(index, len(self._notes) - 1))
 
     def show(self) -> int | None:
         self.dialog.CentreOnParent()
@@ -138,19 +139,44 @@ class EpisodeNotesDialog:
             episode_title=self._episode_title,
             audio_url=self._audio_url,
         )
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
-        self._announce("Note copied")
+        copied = False
+        try:
+            if wx.TheClipboard.Open():
+                try:
+                    copied = wx.TheClipboard.SetData(wx.TextDataObject(text))
+                finally:
+                    wx.TheClipboard.Close()
+        except (OSError, RuntimeError):
+            copied = False
+        self._announce("Note copied" if copied else "Could not copy the note. Try again.")
 
     def _on_delete_click(self, _event: object) -> None:
         index = self._list.GetSelection()
         if not (0 <= index < len(self._notes)) or self._on_delete is None:
             return
+        from quill.ui.dialog_contract import show_message_box
+        from quill.ui.podcasts.episode_notes_commands import spoken_position
+
         note = self._notes[index]
-        updated = self._on_delete(note.note_id)
+        wx = self._wx
+        answer = show_message_box(
+            f"Delete note {index + 1} at {spoken_position(note.position_ms)}? "
+            "This cannot be undone.",
+            "Delete Note",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.dialog,
+            announce=self._announce,
+        )
+        if answer != wx.YES:
+            self._list.SetFocus()
+            return
+        try:
+            updated = self._on_delete(note.note_id)
+        except (OSError, StoreUnreadableError):
+            self._list.SetFocus()
+            self._announce("Could not delete the note. Your notes were left unchanged.")
+            return
         self._notes = notes_for_episode(updated, self._show_id, self._episode_guid)
-        self._refresh_list()
-        self._announce("Note deleted")
+        self._refresh_list(index)
+        self._list.SetFocus()
+        self._announce("Note deleted" if self._notes else "Note deleted. No notes left.")
