@@ -257,7 +257,17 @@ class QuillinsAppMixin:
             set_enabled(item.id, True)
             reload_contributions()
             reread_installed(item.id, chooser.GetSelection())
-            self._announce(f"Enabled {item.id}.")
+            # The outcome of enabling includes a shortcut that lost its chord
+            # (#2738); which one, and to whom, is in the details.
+            lost = len(self._quillin_lost_shortcuts(item.id))
+            if lost:
+                noun = "shortcut is" if lost == 1 else "shortcuts are"
+                self._announce(
+                    f"Enabled {item.id}. {lost} {noun} not active because another "
+                    "command already uses the key; the details say which."
+                )
+            else:
+                self._announce(f"Enabled {item.id}.")
 
         def on_disable(_e: object) -> None:
             from quill.core.quillins.loader import set_enabled
@@ -360,6 +370,43 @@ class QuillinsAppMixin:
             state = "disabled"
         return f"{name} ({state})"
 
+    def _quillin_registry(self) -> Any:
+        """The host's last resolved contributions, or None before a load."""
+
+        return getattr(getattr(self, "_app_host", None), "registry", None)
+
+    def _quillin_lost_shortcuts(self, extension_id: str) -> tuple[Any, ...]:
+        registry = self._quillin_registry()
+        if registry is None:
+            return ()
+        return tuple(registry.hotkey_conflicts_for(extension_id))
+
+    def _quillin_shortcut_lines(self, item: Any) -> list[str]:
+        """One line per contributed shortcut: active, lost (and to whom), or not loaded.
+
+        Display only (#2738): who wins a chord is decided by ``build_registry``
+        when the host loads; this reads that result and never re-decides it.
+        """
+
+        registry = self._quillin_registry()
+        active: set[tuple[str, str]] = set()
+        if registry is not None:
+            active = {(h.command_id, h.binding) for h in registry.hotkeys_for(item.id)}
+        lost = {(c.command_id, c.binding): c for c in self._quillin_lost_shortcuts(item.id)}
+        lines: list[str] = []
+        for hotkey in item.manifest.contributes.hotkeys:
+            key = (hotkey.command, hotkey.binding)
+            if key in lost:
+                lines.append(lost[key].explanation())
+            elif key in active:
+                lines.append(f"{hotkey.binding} for {hotkey.command}: active.")
+            else:
+                lines.append(
+                    f"{hotkey.binding} for {hotkey.command}: not active "
+                    "(this Quillin's contributions are not loaded)."
+                )
+        return lines
+
     def _quillin_detail_text(self, item: Any) -> str:
         if item is None:
             return "No Quillin selected."
@@ -377,6 +424,9 @@ class QuillinsAppMixin:
             lines.append(f"Capabilities: {caps}")
             command_ids = ", ".join(c.id for c in manifest.contributes.commands) or "(none)"
             lines.append(f"Commands: {command_ids}")
+            if manifest.contributes.hotkeys:
+                lines.append("Shortcuts:")
+                lines.extend(f"  - {line}" for line in self._quillin_shortcut_lines(item))
         lines.append(f"Enabled: {'yes' if item.enabled else 'no'}")
         if item.errors:
             lines.append("")

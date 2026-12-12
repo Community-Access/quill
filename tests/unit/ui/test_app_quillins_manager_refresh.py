@@ -241,3 +241,142 @@ def test_declined_confirmation_removes_nothing_and_says_nothing(parent, monkeypa
 
     assert calls == []
     assert window.spoken == []
+
+
+# -- #2738: a shortcut that lost its chord is not shown as active ------------
+
+
+def _hotkey_manifest(extension_id: str, command_id: str, binding: str) -> Any:
+    from quill.core.quillins.model import (
+        Contributions,
+        ExtensionCommand,
+        ExtensionManifest,
+        HotkeyContribution,
+    )
+
+    return ExtensionManifest(
+        id=extension_id,
+        name=extension_id,
+        version="1.0.0",
+        contributes=Contributions(
+            commands=(ExtensionCommand(id=command_id, title=command_id, snippet="x"),),
+            hotkeys=(HotkeyContribution(command=command_id, binding=binding),),
+        ),
+    )
+
+
+class _ResolvingHost(_FakeHost):
+    """A fake host whose load() resolves contributions with the real registry."""
+
+    def __init__(self, manifests: dict[str, Any], host_keymap: dict[str, str]) -> None:
+        super().__init__({key: True for key in manifests})
+        self.manifests = manifests
+        self.host_keymap = host_keymap
+        self.registry: Any = None
+        self.load()
+
+    def installed(self) -> list[_Snapshot]:
+        return [
+            _Snapshot(
+                id=key, directory=Path("x") / key, enabled=value, manifest=self.manifests[key]
+            )
+            for key, value in self.entries.items()
+        ]
+
+    def load(self) -> None:
+        from quill.core.quillins.registry import build_registry
+
+        super().load()
+        enabled = [self.manifests[key] for key, on in self.entries.items() if on]
+        self.registry = build_registry(enabled, host_keymap=self.host_keymap)
+
+
+def _details_for(parent: Any, host: _FakeHost, index: int) -> str:
+    seen: dict[str, str] = {}
+
+    def script(dialog: Any) -> None:
+        w = _widgets(dialog)
+        _select(w["list"], index)
+        seen["details"] = w["details"].GetValue()
+
+    _run(parent, host, script)
+    return seen["details"]
+
+
+def test_details_say_a_quillin_lost_its_chord_to_another_quillin(parent) -> None:
+    host = _ResolvingHost(
+        {
+            "alpha": _hotkey_manifest("alpha", "ext.alpha.run", "Ctrl+Alt+Z"),
+            "beta": _hotkey_manifest("beta", "ext.beta.run", "Ctrl+Alt+Z"),
+        },
+        host_keymap={},
+    )
+    # Winner unchanged: the first Quillin keeps the chord.
+    assert host.registry.keymap_additions() == {"ext.alpha.run": "Ctrl+Alt+Z"}
+
+    winner = _details_for(parent, host, 0)
+    assert "Ctrl+Alt+Z for ext.alpha.run: active." in winner
+
+    loser = _details_for(parent, host, 1)
+    assert "Ctrl+Alt+Z for ext.beta.run: active." not in loser
+    assert (
+        "Ctrl+Alt+Z for ext.beta.run is not active: "
+        "the Quillin alpha already uses it for ext.alpha.run." in loser
+    )
+
+
+def test_details_say_a_quillin_lost_its_chord_to_the_app(parent) -> None:
+    host = _ResolvingHost(
+        {"alpha": _hotkey_manifest("alpha", "ext.alpha.run", "Ctrl+S")},
+        host_keymap={"app.save": "Ctrl+S"},
+    )
+    assert host.registry.keymap_additions() == {}
+
+    details = _details_for(parent, host, 0)
+    assert ": active." not in details
+    assert (
+        "Ctrl+S for ext.alpha.run is not active: "
+        "it is already a built-in shortcut (app.save)." in details
+    )
+
+
+def test_a_disabled_quillins_shortcut_is_not_shown_as_active(parent) -> None:
+    host = _ResolvingHost(
+        {"alpha": _hotkey_manifest("alpha", "ext.alpha.run", "Ctrl+Alt+Z")}, host_keymap={}
+    )
+    host.entries["alpha"] = False
+    host.load()
+
+    details = _details_for(parent, host, 0)
+    assert "Ctrl+Alt+Z for ext.alpha.run: not active" in details
+
+
+def test_enabling_a_quillin_whose_chord_is_taken_says_so(parent, monkeypatch) -> None:
+    host = _ResolvingHost(
+        {
+            "alpha": _hotkey_manifest("alpha", "ext.alpha.run", "Ctrl+Alt+Z"),
+            "beta": _hotkey_manifest("beta", "ext.beta.run", "Ctrl+Alt+Z"),
+        },
+        host_keymap={},
+    )
+    host.entries["beta"] = False
+    host.load()
+
+    def fake_set_enabled(extension_id: str, enabled: bool, **_kw: Any) -> None:
+        host.entries[extension_id] = enabled
+
+    monkeypatch.setattr(loader, "set_enabled", fake_set_enabled)
+
+    def script(dialog: Any) -> None:
+        w = _widgets(dialog)
+        _select(w["list"], 1)
+        _click(w["Enable"])
+        _select(w["list"], 0)
+        _click(w["Enable"])
+
+    window = _run(parent, host, script)
+    assert window.spoken == [
+        "Enabled beta. 1 shortcut is not active because another command already "
+        "uses the key; the details say which.",
+        "Enabled alpha.",
+    ]

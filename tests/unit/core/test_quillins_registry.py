@@ -102,3 +102,70 @@ def test_menu_title_resolves_from_contributed_command() -> None:
     registry = build_registry([manifest])
     assert registry.menus[0].title == "Pretty Title"
     assert registry.menus[0].parent == "Format"
+
+
+# -- #2738: a shortcut that lost a conflict is reported, with who kept it ----
+
+
+def test_two_quillins_same_chord_reports_the_loser_and_the_winner() -> None:
+    first = _manifest(
+        "com.example.a",
+        commands=(ExtensionCommand(id="ext.a.run", title="A", snippet="a"),),
+        hotkeys=(HotkeyContribution(command="ext.a.run", binding="Ctrl+Alt+Z"),),
+    )
+    second = _manifest(
+        "com.example.b",
+        commands=(ExtensionCommand(id="ext.b.run", title="B", snippet="b"),),
+        hotkeys=(HotkeyContribution(command="ext.b.run", binding="ctrl+alt+z"),),
+    )
+    registry = build_registry([first, second])
+
+    # Winner rule unchanged: the earlier Quillin keeps the chord.
+    assert registry.keymap_additions() == {"ext.a.run": "Ctrl+Alt+Z"}
+    assert [h.command_id for h in registry.hotkeys_for("com.example.a")] == ["ext.a.run"]
+    assert registry.hotkeys_for("com.example.b") == ()
+    assert registry.hotkey_conflicts_for("com.example.a") == ()
+
+    (lost,) = registry.hotkey_conflicts_for("com.example.b")
+    assert lost.command_id == "ext.b.run"
+    assert lost.binding == "ctrl+alt+z"
+    assert lost.conflicting_with == "ext.a.run"
+    assert lost.winner_extension_id == "com.example.a"
+    assert lost.explanation() == (
+        "ctrl+alt+z for ext.b.run is not active: "
+        "the Quillin com.example.a already uses it for ext.a.run."
+    )
+
+
+def test_quillin_claiming_a_host_chord_reports_the_host_as_winner() -> None:
+    manifest = _manifest(
+        "com.example.a",
+        commands=(ExtensionCommand(id="ext.a.run", title="A", snippet="a"),),
+        hotkeys=(HotkeyContribution(command="ext.a.run", binding="Ctrl+S"),),
+    )
+    registry = build_registry([manifest], host_keymap={"app.save": "Ctrl+S"})
+
+    assert registry.keymap_additions() == {}
+    assert registry.hotkeys_for("com.example.a") == ()
+    (lost,) = registry.hotkey_conflicts_for("com.example.a")
+    assert lost.binding == "Ctrl+S"
+    assert lost.conflicting_with == "app.save"
+    assert lost.winner_extension_id == ""
+    assert lost.explanation() == (
+        "Ctrl+S for ext.a.run is not active: it is already a built-in shortcut (app.save)."
+    )
+
+
+def test_command_conflicts_are_not_listed_as_hotkey_conflicts() -> None:
+    first = _manifest(
+        "com.example.a", commands=(ExtensionCommand(id="ext.x", title="A", snippet="a"),)
+    )
+    second = _manifest(
+        "com.example.b", commands=(ExtensionCommand(id="ext.x", title="B", snippet="b"),)
+    )
+    registry = build_registry([first, second])
+    assert registry.hotkey_conflicts_for("com.example.b") == ()
+    (lost,) = [c for c in registry.conflicts if c.kind == "command"]
+    assert lost.explanation() == (
+        "Command ext.x is not active: the Quillin com.example.a already contributes it."
+    )
