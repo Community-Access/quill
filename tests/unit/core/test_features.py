@@ -751,3 +751,122 @@ def test_an_unlocked_feature_can_still_be_enabled(monkeypatch: pytest.MonkeyPatc
     assert manager.set_feature_enabled("core.radio", True) == []
     assert manager.is_enabled("core.radio") is True
     assert manager.describe_feature_toggle("core.radio", True, []).endswith("is already on.")
+
+
+# -- #3039: a bad profile schema version is refused before anything changes --
+# ``int(raw.get("schema_version", 0))`` raised TypeError for null or a list and
+# OverflowError for 1e999, neither of which the import caller catches; and the
+# health report raised KeyError for a command with a mistyped feature id.
+
+_BAD_SCHEMA_VERSIONS: list[object] = [
+    None,
+    [],
+    {},
+    "1",
+    "one",
+    1.0,
+    float("inf"),
+    True,
+    0,
+    2,
+    99,
+]
+
+
+@pytest.mark.parametrize("version", _BAD_SCHEMA_VERSIONS, ids=repr)
+def test_import_profile_data_rejects_bad_schema_versions_without_mutating(
+    feature_data_env: Path, version: object
+) -> None:
+    from quill.core.error_codes import CodedError
+    from quill.core.features import FeatureProfileImportError, features_path
+
+    manager = FeatureManager(active_profile_id=PROFILE_DEVELOPER_POWER_TEXT)
+    manager.overrides = {"future.cleanup": FEATURE_STATE_QUIET}
+    manager.save()
+    saved = features_path().read_bytes()
+    before = manager.export_profile_data()
+
+    payload = {
+        "schema_version": version,
+        "active_profile_id": PROFILE_FULL_QUILL,
+        "overrides": {"core.search": "off"},
+        "show_quiet_features": False,
+    }
+    with pytest.raises(FeatureProfileImportError) as caught:
+        manager.import_profile_data(payload)
+
+    assert isinstance(caught.value, ValueError)  # the UI's except clause catches it
+    assert isinstance(caught.value, CodedError)
+    assert manager.export_profile_data() == before
+    assert features_path().read_bytes() == saved
+
+
+def test_import_profile_data_rejects_a_missing_schema_version(feature_data_env: Path) -> None:
+    from quill.core.features import FeatureProfileImportError, features_path
+
+    manager = FeatureManager()
+    with pytest.raises(FeatureProfileImportError):
+        manager.import_profile_data({"active_profile_id": PROFILE_FULL_QUILL})
+    assert manager.active_profile_id == PROFILE_ESSENTIAL
+    assert not features_path().exists()
+
+
+def test_a_newer_schema_version_says_so() -> None:
+    from quill.core.features import FeatureProfileImportError
+
+    with pytest.raises(FeatureProfileImportError, match="newer"):
+        FeatureManager().import_profile_data({"schema_version": 2})
+
+
+@pytest.mark.parametrize("text", ['{"schema_version": null}', '{"schema_version": 1e999}'])
+def test_import_profile_file_with_bad_version_leaves_files_untouched(
+    feature_data_env: Path, tmp_path: Path, text: str
+) -> None:
+    from quill.core.features import features_path
+
+    manager = FeatureManager(active_profile_id=PROFILE_DEVELOPER_POWER_TEXT)
+    manager.save()
+    saved = features_path().read_bytes()
+    source = tmp_path / "bad.qpf"
+    source.write_text(text, encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        import_feature_profile_file(manager, source)
+
+    assert manager.active_profile_id == PROFILE_DEVELOPER_POWER_TEXT
+    assert features_path().read_bytes() == saved
+    assert source.read_text(encoding="utf-8") == text
+
+
+def test_a_valid_import_still_applies_and_saves(feature_data_env: Path, tmp_path: Path) -> None:
+    from quill.core.features import features_path
+
+    source = tmp_path / "good.qpf"
+    source.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "active_profile_id": PROFILE_FULL_QUILL,
+            "overrides": {"core.search": "off"},
+            "show_quiet_features": False,
+        }),
+        encoding="utf-8",
+    )
+    manager = FeatureManager()
+    assert import_feature_profile_file(manager, source) == []
+    assert manager.active_profile_id == PROFILE_FULL_QUILL
+    assert manager.state_for("core.search") == FEATURE_STATE_OFF
+    assert manager.show_quiet_features is False
+    saved = json.loads(features_path().read_text(encoding="utf-8"))
+    assert saved["active_profile_id"] == PROFILE_FULL_QUILL
+
+
+def test_health_report_lists_unknown_feature_ids_instead_of_crashing() -> None:
+    registry = CommandRegistry()
+    registry.register("edit.find", "Find", lambda: None)
+    registry.register("custom.typo", "Typo", lambda: None, feature_id="core.no_such_feature")
+
+    report = FeatureManager().health_report(registry.list())
+
+    assert "Commands with an unknown feature ID: 1" in report
+    assert "- custom.typo (core.no_such_feature)" in report
+    assert "No coverage problems found." not in report
