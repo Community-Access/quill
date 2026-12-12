@@ -410,10 +410,6 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             "TuneIn categories; press Enter to open a folder or play a station"
         )
         set_spoken_name(self._tunein_tree, "TuneIn categories")
-        self._tunein_tree.SetHelpText(
-            "Enter opens a folder or plays a station. If a folder fails to load, "
-            "close and reopen it to retry."
-        )
         self._tunein_tree.Hide()
         results_col.Add(self._tunein_tree, 1, wx.EXPAND)
         body.Add(results_col, 2, wx.EXPAND)
