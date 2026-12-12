@@ -38,12 +38,13 @@ import logging
 import queue
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 # Imported under their old private names, so every use in this module and in
 # tests/unit/platform/test_sound_player.py reads exactly as it did before the
 # 2026-09-10 split.
+from quill.platform.earcon_burst import BurstGate
 from quill.platform.sound_backends import WavBackend as _WavBackend
 
 if TYPE_CHECKING:
@@ -436,7 +437,11 @@ class SoundPlayer:
         player.shutdown()                      # waits for backend teardown
     """
 
-    def __init__(self, backend: _WavBackend | None = None) -> None:
+    def __init__(
+        self,
+        backend: _WavBackend | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._backend: _WavBackend = backend if backend is not None else _detect_backend()
         #: The detected backend, kept while a RoutedBackend stands in front of it.
         self._base: _WavBackend = self._backend
@@ -446,6 +451,9 @@ class SoundPlayer:
         self._events: dict[str, bytes] = {}
         self._disabled: frozenset[str] = frozenset()
         self._cooldowns: dict[str, float] = {}
+        self._clock = clock
+        #: Routine sounds share a small per-second budget (earcon_burst, #2603).
+        self._burst = BurstGate(clock)
 
     # ------------------------------------------------------------------
     # Configuration
@@ -461,6 +469,7 @@ class SoundPlayer:
             self._events = dict(pack.events)
             self._disabled = disabled
             self._cooldowns.clear()
+            self._burst.reset()
         logger.debug(
             "SoundPlayer: loaded pack '%s' (%d event(s), %d disabled)",
             pack.name,
@@ -551,8 +560,12 @@ class SoundPlayer:
     # Playback
     # ------------------------------------------------------------------
 
-    def play(self, event_id: str) -> None:
-        """Post an earcon for *event_id*.  Returns immediately; never raises."""
+    def play(self, event_id: str, *, user_initiated: bool = False) -> None:
+        """Post an earcon for *event_id*.  Returns immediately; never raises.
+
+        Routine sounds beyond the burst bound are dropped; *user_initiated*
+        and important (error/alert) sounds always play (earcon_burst).
+        """
         with self._lock:
             if self._muted:
                 return
@@ -561,8 +574,10 @@ class SoundPlayer:
             wav = self._events.get(event_id)
             if wav is None:
                 return
-            now = time.monotonic()
-            if now - self._cooldowns.get(event_id, 0.0) < _COOLDOWN_S:
+            now = self._clock()
+            if now - self._cooldowns.get(event_id, float("-inf")) < _COOLDOWN_S:
+                return
+            if not self._burst.admit(event_id, user_initiated=user_initiated):
                 return
             self._cooldowns[event_id] = now
 

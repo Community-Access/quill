@@ -590,3 +590,120 @@ def test_unregister_events_removes_a_batch() -> None:
     assert "c" not in remaining
     assert "b" in remaining
     assert "d" in remaining
+
+
+# ---------------------------------------------------------------------------
+# Burst bound (#2603): routine sounds in a burst do not stack over speech
+# ---------------------------------------------------------------------------
+
+
+class _FakeClock:
+    """A clock the test moves by hand, so no test sleeps or races."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def _burst_player(*event_ids: str) -> tuple[SoundPlayer, _RecordingBackend, _FakeClock]:
+    backend = _RecordingBackend()
+    clock = _FakeClock()
+    pack = SoundPack(
+        name="Burst",
+        author="",
+        description="",
+        license="",
+        events={eid: eid.encode() for eid in event_ids},
+    )
+    player = SoundPlayer(backend=backend, clock=clock)
+    player.load_pack(pack)
+    return player, backend, clock
+
+
+_ROUTINE = [f"routine_{n}" for n in range(30)]
+
+
+def test_a_burst_of_distinct_routine_events_plays_at_most_the_bound() -> None:
+    from quill.platform.earcon_burst import ROUTINE_BURST_MAX
+
+    player, backend, clock = _burst_player(*_ROUTINE)
+    for event_id in _ROUTINE:  # thirty different events inside one second
+        player.play(event_id)
+        clock.now += 0.02
+    assert backend.played == [e.encode() for e in _ROUTINE[:ROUTINE_BURST_MAX]]
+
+
+def test_spaced_routine_events_all_play() -> None:
+    from quill.platform.earcon_burst import ROUTINE_BURST_WINDOW_S
+
+    player, backend, clock = _burst_player(*_ROUTINE)
+    for event_id in _ROUTINE:
+        player.play(event_id)
+        clock.now += ROUTINE_BURST_WINDOW_S / 2
+    assert len(backend.played) == len(_ROUTINE)
+
+
+def test_the_bound_recovers_once_the_window_has_passed() -> None:
+    from quill.platform.earcon_burst import ROUTINE_BURST_MAX, ROUTINE_BURST_WINDOW_S
+
+    player, backend, clock = _burst_player(*_ROUTINE)
+    for event_id in _ROUTINE[:10]:
+        player.play(event_id)
+    clock.now += ROUTINE_BURST_WINDOW_S
+    player.play(_ROUTINE[10])
+    assert len(backend.played) == ROUTINE_BURST_MAX + 1
+
+
+def test_important_sounds_always_play_mid_burst() -> None:
+    important = ["error", "warning", "ai_error", "scribe_failed", "weather_alert"]
+    player, backend, clock = _burst_player(*_ROUTINE, *important)
+    for event_id in _ROUTINE[:10]:
+        player.play(event_id)
+    for event_id in important:
+        player.play(event_id)
+        clock.now += 0.01
+    assert backend.played[-len(important) :] == [e.encode() for e in important]
+
+
+def test_user_initiated_sounds_always_play_mid_burst() -> None:
+    player, backend, clock = _burst_player(*_ROUTINE, "text_copied", "undo_performed")
+    for event_id in _ROUTINE[:10]:
+        player.play(event_id)
+    player.play("text_copied", user_initiated=True)
+    clock.now += 0.01
+    player.play("undo_performed", user_initiated=True)
+    assert backend.played[-2:] == [b"text_copied", b"undo_performed"]
+
+
+def test_bypassing_sounds_do_not_spend_the_routine_budget() -> None:
+    from quill.platform.earcon_burst import ROUTINE_BURST_MAX
+
+    player, backend, clock = _burst_player(*_ROUTINE, "error")
+    player.play("error")
+    clock.now += 0.1
+    for event_id in _ROUTINE[:10]:
+        player.play(event_id)
+    assert len(backend.played) == 1 + ROUTINE_BURST_MAX
+
+
+def test_preview_is_outside_the_burst_bound() -> None:
+    player, backend, _clock = _burst_player(*_ROUTINE)
+    for event_id in _ROUTINE[:10]:
+        player.play(event_id)
+    player.preview_wav(b"preview")
+    assert backend.played[-1] == b"preview"
+
+
+def test_important_classification_over_the_real_catalogue() -> None:
+    """The narrowest rule the catalogue supports: errors, failures, warnings, alerts."""
+    from quill.core.sound_events import SoundEvent
+    from quill.platform.earcon_burst import is_important
+
+    important = {str(e) for e in SoundEvent if is_important(str(e))}
+    assert {"error", "warning", "ai_error", "scribe_failed", "weather_alert"} <= important
+    suffixes = ("_error", "_failed", "_alert")
+    assert all(e in {"error", "warning"} or e.endswith(suffixes) for e in important)
+    assert not is_important("document_saved")
+    assert not is_important("cast_new_episodes")
