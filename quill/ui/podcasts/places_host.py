@@ -208,9 +208,12 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self._place_opened_show_id = show.id
         pane.show(pane.LIST)
         self._fill_episodes(show)  # type: ignore[attr-defined]
-        self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
-        count = unheard_count(show)
-        pane.set_heading(f"{show.title} ({count} unplayed)")
+        if self._current_show is show:  # type: ignore[attr-defined]
+            self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
+            pane.set_heading(f"{show.title} ({unheard_count(show)} unplayed)")
+        else:
+            # The worker will supply the count without walking the entire show here.
+            pane.set_heading(f"{show.title} (loading...)")
         pane.focus()
         self._refresh_selection_buttons()  # type: ignore[attr-defined]
         self._refresh_notes_pane()  # type: ignore[attr-defined]
@@ -570,9 +573,16 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             entries = load_notifications()
             kept = [n for n in entries if n.id != notice_id]
             if len(kept) == len(entries):
+                self._announce(  # type: ignore[attr-defined]
+                    "Cast could not find this notification. Reopen Notifications and try again."
+                )
                 return
             save_notifications(kept)
-        except Exception:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001 - keep the row selected for retry
+            logger.warning("Could not remove a Cast notification (%s)", type(error).__name__)
+            self._announce(  # type: ignore[attr-defined]
+                "Cast could not remove this notification. Press Delete to try again."
+            )
             return
         self._refresh_place(keep=False)
         self._announce("Notification removed. Nothing it was about was touched.")  # type: ignore[attr-defined]

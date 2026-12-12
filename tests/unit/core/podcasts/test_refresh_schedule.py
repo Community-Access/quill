@@ -2,15 +2,29 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
+from zoneinfo import ZoneInfo
 
+import pytest
+
+from quill.core.podcasts import check_state, feed_health, schedule_policy
 from quill.core.podcasts import refresh_schedule as rs
-from quill.core.podcasts import schedule_policy
 from quill.core.podcasts.models import PodcastShow
 from quill.core.podcasts.models_episode import PodcastEpisode
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 NOW = datetime(2026, 10, 6, 9, 0, tzinfo=UTC)  # a Tuesday
+
+
+def _listener(monkeypatch: pytest.MonkeyPatch, zone: tzinfo = UTC) -> None:
+    # Use the same zone at both sides of the wall-clock boundary, even on
+    # Windows or a CI worker running in UTC. Never change the system clock.
+    def local(moment: datetime) -> datetime:
+        if moment.tzinfo is None:
+            return moment.replace(tzinfo=zone)
+        return moment.astimezone(zone)
+
+    monkeypatch.setattr(rs, "local_time", local)
 
 
 def test_encode_and_decode_round_trip_every_kind() -> None:
@@ -29,7 +43,8 @@ def test_encode_and_decode_round_trip_every_kind() -> None:
     assert rs.decode(
         '{"kind": "times", "times": ["6:00", "25:00", "x"], "days": [1, 9]}'
     ) == rs.Schedule(rs.TIMES, times=("06:00",), days=(1,))
-    assert rs.decode('{"kind": "interval", "minutes": 1}').minutes == 5, "clamped to five minutes"
+    decoded = rs.decode('{"kind": "interval", "minutes": 1}')
+    assert decoded is not None and decoded.minutes == 5, "clamped to five minutes"
 
 
 def test_the_legacy_interval_still_answers_so_nothing_changes_on_upgrade() -> None:
@@ -58,7 +73,8 @@ def test_describe_is_one_sentence_per_kind() -> None:
     assert rs.describe(rs.Schedule(rs.PUBLISHER)).startswith("The publisher gives no hint")
 
 
-def test_next_due_per_kind_against_a_fixed_clock() -> None:
+def test_next_due_per_kind_against_a_fixed_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    _listener(monkeypatch)
     checked = NOW - timedelta(minutes=50)
     assert rs.next_due(rs.Schedule(rs.MANUAL), NOW, checked) is None
     assert rs.next_due(rs.Schedule(rs.INTERVAL, 60), NOW, None) == NOW, "never checked is due now"
@@ -77,7 +93,10 @@ def test_next_due_per_kind_against_a_fixed_clock() -> None:
     assert rs.next_due(rs.Schedule(rs.PUBLISHER), NOW, checked) == checked + timedelta(days=1)
 
 
-def test_learning_finds_the_usual_day_and_hour_and_checks_closely_then() -> None:
+def test_learning_finds_the_usual_day_and_hour_and_checks_closely_then(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _listener(monkeypatch)
     published = [
         datetime(2026, 9, 1 + 7 * n, 6, 10, tzinfo=UTC) for n in range(5)
     ]  # Tuesdays, 6 a.m.
@@ -146,7 +165,10 @@ def _library() -> tuple[PodcastLibrary, PodcastShow]:
     return library, show
 
 
-def test_the_policy_resolves_the_legacy_interval_until_a_schedule_is_set() -> None:
+def test_the_policy_resolves_the_legacy_interval_until_a_schedule_is_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _listener(monkeypatch)
     library, show = _library()
     assert schedule_policy.schedule_for(library, show) == rs.Schedule(rs.MANUAL)
     library.settings.refresh_minutes = 60
@@ -164,7 +186,8 @@ def test_the_policy_resolves_the_legacy_interval_until_a_schedule_is_set() -> No
     assert "every hour" in summary
 
 
-def test_next_check_words_say_when() -> None:
+def test_next_check_words_say_when(monkeypatch: pytest.MonkeyPatch) -> None:
+    _listener(monkeypatch)
     assert schedule_policy.next_check_words(None) == "never"
     assert schedule_policy.next_check_words(NOW, now=NOW) == "now"
     assert schedule_policy.next_check_words(NOW + timedelta(minutes=40), now=NOW) == "in 40 minutes"
@@ -182,3 +205,109 @@ def test_a_paused_or_local_podcast_is_never_due() -> None:
     show.paused = False
     show.feed_url = ""
     assert schedule_policy.next_check(library, show, now=NOW) is None
+
+
+@pytest.mark.parametrize(
+    ("last", "due"),
+    [
+        ("2026-03-07T12:00Z", "2026-03-08T10:00Z"),  # 06:00 after spring forward
+        ("2026-10-31T12:00Z", "2026-11-01T11:00Z"),  # 06:00 after fall back
+    ],
+)
+def test_feed_check_and_due_policy_use_the_offset_on_the_scheduled_day(
+    monkeypatch: pytest.MonkeyPatch, last: str, due: str
+) -> None:
+    _listener(monkeypatch, ZoneInfo("America/New_York"))
+    library, show = _library()
+    schedule_policy.set_schedule(library, show, rs.Schedule(rs.TIMES, times=("06:00",)))
+    checked = datetime.fromisoformat(last)
+    check_state.record_success(library, show, now=checked)
+    expected = datetime.fromisoformat(due)
+    assert schedule_policy.next_check(library, show, now=checked) == expected
+    assert feed_health.rows(library, now=checked)[0].next_check == "tomorrow at 06:00"
+    assert not schedule_policy.is_due(library, show, now=expected - timedelta(seconds=1))
+    assert schedule_policy.is_due(library, show, now=expected)
+
+
+def test_set_time_uses_local_weekday_and_handles_missing_and_repeated_hours(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _listener(monkeypatch, ZoneInfo("America/New_York"))
+    monday_utc = datetime.fromisoformat("2026-03-09T01:00Z")
+    sunday = rs.Schedule(rs.TIMES, times=("22:00",), days=(6,))
+    assert rs.next_due(sunday, monday_utc, monday_utc) == datetime.fromisoformat(
+        "2026-03-09T02:00Z"
+    )
+    spring = datetime.fromisoformat("2026-03-08T05:00Z")
+    missing = rs.Schedule(rs.TIMES, times=("02:30",))
+    assert rs.next_due(missing, spring, spring) == datetime.fromisoformat("2026-03-08T07:30Z")
+    both = rs.Schedule(rs.TIMES, times=("02:30", "03:15"))
+    assert rs.next_due(both, spring, spring) == datetime.fromisoformat("2026-03-08T07:15Z")
+    autumn = datetime.fromisoformat("2026-11-01T04:00Z")
+    repeated = rs.Schedule(rs.TIMES, times=("01:30",))
+    first = datetime.fromisoformat("2026-11-01T05:30Z")
+    assert rs.next_due(repeated, autumn, autumn) == first
+    assert rs.next_due(repeated, first, first) == datetime.fromisoformat("2026-11-02T06:30Z")
+
+
+def test_learned_and_pinned_cadence_share_the_listeners_weekday_and_hour(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _listener(monkeypatch, ZoneInfo("America/New_York"))
+    library, show = _library()
+    dates = [
+        "2026-02-23T03:00:00Z",
+        "Sun, 01 Mar 2026 22:00:00 -0500",
+        "Mon, 09 Mar 2026 02:00:00 +0000",
+        "2026-03-16T03:00:00+01:00",
+    ]
+    for episode, published in zip(show.episodes, dates, strict=True):
+        episode.published = published
+    assert schedule_policy.pattern_for(show) == rs.Pattern(6, 22, 4)
+    checked = datetime.fromisoformat("2026-03-23T02:00Z")
+    check_state.record_success(library, show, now=checked)
+    for pinned in (None, (6, 22)):
+        schedule_policy.set_schedule(library, show, rs.Schedule(rs.LEARNED, pinned=pinned))
+        assert schedule_policy.next_check(library, show, now=checked) == checked + timedelta(
+            minutes=15
+        )
+
+
+@pytest.mark.parametrize(
+    ("now", "due", "expected"),
+    [
+        ("2026-03-08T03:00Z", "2026-03-08T06:00Z", "tomorrow at 01:00"),
+        ("2026-03-08T23:00Z", "2026-03-09T01:00Z", "today at 21:00"),
+        ("2026-03-08T04:30Z", "2026-03-09T05:00Z", "Monday at 01:00"),
+        ("2026-11-01T04:05Z", "2026-11-02T04:45Z", "today at 23:45"),
+    ],
+)
+def test_next_check_words_follow_local_calendar_days(
+    monkeypatch: pytest.MonkeyPatch, now: str, due: str, expected: str
+) -> None:
+    _listener(monkeypatch, ZoneInfo("America/New_York"))
+    assert (
+        schedule_policy.next_check_words(
+            datetime.fromisoformat(due), now=datetime.fromisoformat(now)
+        )
+        == expected
+    )
+
+
+def test_feed_check_honors_the_machine_clock_without_a_zone_override() -> None:
+    library, show = _library()
+    schedule_policy.set_schedule(library, show, rs.Schedule(rs.TIMES, times=("16:30",)))
+    checked = datetime(2026, 10, 6, 12).astimezone(UTC)
+    check_state.record_success(library, show, now=checked)
+    assert feed_health.rows(library, now=checked)[0].next_check == "today at 16:30"
+    assert schedule_policy.next_check(library, show, now=checked) == datetime(
+        2026, 10, 6, 16, 30
+    ).astimezone(UTC)
+
+
+def test_one_unrepresentable_local_feed_date_does_not_break_learning(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _listener(monkeypatch, ZoneInfo("America/New_York"))
+    valid = [datetime(2026, 9, 1 + 7 * n, 10, tzinfo=UTC) for n in range(3)]
+    assert rs.learn([*valid, datetime.min.replace(tzinfo=UTC)]) == rs.Pattern(1, 6, 3)

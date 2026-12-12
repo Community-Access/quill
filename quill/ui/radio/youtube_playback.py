@@ -104,6 +104,14 @@ def begin_youtube_play(
     state = controller._state  # noqa: SLF001
     from quill.ui.radio.playback_state import RadioPlayerState
 
+    # play_station already checked consent and advanced the token. Save
+    # the old row before changing the label, without calling stop() again.
+    if state.station is not None:
+        controller._remember_resume_point()  # noqa: SLF001
+        controller._engine.close()  # noqa: SLF001
+        controller._enhance_relay.stop()  # noqa: SLF001
+    controller._unloaded_video = station  # noqa: SLF001
+    controller._pending_resume_ms = 0  # noqa: SLF001
     if resolver is None:
         state.station = station
         controller._set_state(RadioPlayerState.ERROR, message=NO_RESOLVER_MESSAGE)  # noqa: SLF001
@@ -135,6 +143,17 @@ def begin_youtube_play(
         name="quill-youtube-resolve",
         daemon=True,
     ).start()
+
+
+def accept_engine_load(controller: RadioPlayerController) -> bool:
+    """Ignore a previous engine's load during resolution or after Stop."""
+    pending = getattr(controller, "_unloaded_video", None)
+    if pending is None:
+        return True
+    if pending is controller.state.station and not controller._playback_url_override:  # noqa: SLF001
+        return False
+    controller._unloaded_video = None  # noqa: SLF001
+    return True
 
 
 def apply_youtube_result(

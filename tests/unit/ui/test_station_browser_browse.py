@@ -306,3 +306,169 @@ def test_on_refresh_routes_to_iheart_for_other_categories() -> None:
     d._on_refresh_directory = lambda _e: calls.append("iheart")
     d._on_refresh(None)
     assert calls == ["iheart"]
+
+
+def _queued_dialog() -> Any:
+    """Leave task replies and wx callbacks independently controllable. Never run a fetch."""
+    d = _dialog()
+    d._favorites = SimpleNamespace(favorites=[])
+    d._search_btn = _FakeChoice()
+    d._more_btn = _FakeChoice()
+    d._query = "https://radio.example/page"
+    d._search_query = ""
+    d._search_results = []
+    d._current_results = []
+    d._name_ctrl = SimpleNamespace(GetValue=lambda: d._query)
+    d._tag_ctrl = SimpleNamespace(GetValue=lambda: "")
+    d._country_ctrl = SimpleNamespace(GetStringSelection=lambda: "")
+    d._remember_search = lambda *args: None
+    d._wx.EVT_CHOICE = SimpleNamespace(typeId=1)
+    d._wx.EVT_COMBOBOX = SimpleNamespace(typeId=2)
+    tree = _tree_dialog()
+    d._tunein_tree = tree._tunein_tree
+    d._tunein_tree.DeleteAllItems = d._tunein_tree.children.clear
+    d._details = tree._details
+    d._play_btn, d._favorite_btn = tree._play_btn, tree._favorite_btn
+    d.tasks = []
+    d.after = []
+    d._task_manager = SimpleNamespace(submit=lambda name, work, **kw: d.tasks.append(kw))
+    d._wx.CallAfter = lambda fn, *args: d.after.append(lambda: fn(*args))
+    d.deliver = lambda: d.after.pop(0)()
+    return d
+
+
+def test_genre_reply_after_a_source_switch_cannot_mix_up_catalogs() -> None:
+    from quill.ui.radio.station_browser_dialog import _XIPH_DIR
+
+    d = _queued_dialog()
+    d._show_category(_M3U_GENRES)
+    d.tasks[0]["on_success"]("first", ["old"])
+    d._show_category(_XIPH_DIR)
+    d.tasks[1]["on_success"]("second", ["Jazz"])
+    d.deliver()
+    assert not d._genre_slugs and not d._genre_ctrl.enabled
+    d.deliver()
+    assert d._genre_slugs == ["Jazz"] and d._genre_ctrl.enabled
+    d._show_category(_M3U_GENRES)
+    assert not d._genre_slugs and not d._genre_ctrl.items
+
+
+def test_refresh_and_favorites_invalidate_prior_genre_loads() -> None:
+    d = _queued_dialog()
+    d._show_category(_M3U_GENRES)
+    d._on_refresh(None)
+    d.tasks[1]["on_success"]("new", ["rock"])
+    d.tasks[0]["on_success"]("old", ["folk"])
+    d.deliver()
+    d.deliver()
+    assert d._genre_slugs == ["rock"]
+    d._on_refresh(None)
+    d._show_category("Favorites")
+    d.tasks[2]["on_success"]("late", ["old"])
+    d.deliver()
+    assert not d._genre_ctrl.enabled
+    assert len(d._announced) == 1
+
+
+def test_reopened_tunein_ignores_previous_children_and_accepts_concurrent_siblings() -> None:
+    from quill.core.radio.tunein import TuneInResult
+
+    d = _queued_dialog()
+    d._show_category("TuneIn")
+    tree = d._tunein_tree
+    folders = [TuneInResult(guide_id=key, title=key, is_station=False) for key in ("a", "b")]
+    d.tasks[0]["on_success"]("root", folders)
+    d.deliver()
+    old = tree.children[d._tunein_root][0][0]
+    d._on_tunein_expanding(SimpleNamespace(GetItem=lambda: old))
+    d.tasks[1]["on_success"]("old", [])
+    d._show_category("Favorites")
+    d._show_category("TuneIn")
+    d.deliver()
+    assert old not in tree.children
+    assert d._status.label == "Loading TuneIn..."
+    d.tasks[2]["on_success"]("new", folders)
+    d.deliver()
+    nodes = [item[0] for item in tree.children[d._tunein_root]]
+    for node in nodes:
+        d._on_tunein_expanding(SimpleNamespace(GetItem=lambda node=node: node))
+    for index in (1, 0):
+        d.tasks[3 + index]["on_success"](
+            "child", [TuneInResult(guide_id="s", title=str(index), is_station=True)]
+        )
+        d.deliver()
+    assert [tree.children[node][0][1] for node in nodes] == ["0", "1"]
+
+
+def test_late_website_scan_cannot_overwrite_newer_search_or_enable_go(monkeypatch) -> None:
+    from quill.core.radio.models import RadioStation
+    from quill.ui.radio import library_search
+
+    monkeypatch.setattr(library_search, "begin", lambda *_args: None)
+    d = _queued_dialog()
+    d._on_search(None)
+    d.tasks[0]["on_success"]("website", [RadioStation("Old", "https://old.example")])
+    d._query = "New"
+    d._on_search(None)
+    d.deliver()
+    assert not d._search_btn.enabled and not d._search_results
+    d.tasks[1]["on_success"]("new", ([RadioStation("New", "https://new.example")], []))
+    assert [s.name for s in d._search_results] == ["New"]
+    assert d._search_btn.enabled and len(d._announced) == 1
+
+
+def test_scan_supersedes_directory_search_then_clear_cancels_pending_scan() -> None:
+    d = _queued_dialog()
+    d._query = "Older"
+    d._on_search(None)
+    d._query = "https://radio.example/page"
+    d._on_search(None)
+    d.tasks[0]["on_failure"]("old", RuntimeError("old"))
+    assert not d._search_btn.enabled and "Scanning" in d._status.label
+    d._query = ""
+    d._on_query_cleared()
+    assert d._search_btn.enabled
+    d.tasks[1]["on_success"]("late", [])
+    d.deliver()
+    assert not d._announced
+
+
+def test_disposal_after_posting_suppresses_all_three_callbacks() -> None:
+    for category in (_M3U_GENRES, "TuneIn", "website"):
+        d = _queued_dialog()
+        if category == "website":
+            d._on_search(None)
+        else:
+            d._show_category(category)
+        prior = d._status.label
+        d.tasks[0]["on_success"]("closed", [])
+        d._surface = SimpleNamespace(IsBeingDeleted=lambda: True)
+        d.deliver()
+        assert d._status.label == prior and not d._announced
+
+
+def test_newer_scan_keeps_its_own_rows_when_earlier_scan_fails() -> None:
+    from quill.core.radio.models import RadioStation
+
+    d = _queued_dialog()
+    d._on_search(None)
+    d._query = "https://other.example/radio"
+    d._on_search(None)
+    d.tasks[1]["on_success"]("new", [RadioStation("Current", "https://other.example/audio")])
+    d.deliver()
+    assert d._search_query == d._query and d._search_btn.enabled
+    assert [s.name for s in d._search_results] == ["Current"]
+    status = d._status.label
+    d.tasks[0]["on_failure"]("old", RuntimeError("late"))
+    d.deliver()
+    assert d._status.label == status and len(d._announced) == 1
+
+
+def test_switch_to_favorites_during_scan_leaves_go_usable() -> None:
+    d = _queued_dialog()
+    d._on_search(None)
+    d._show_category("Favorites")
+    d.tasks[0]["on_success"]("late", [])
+    d.deliver()
+    assert d._search_btn.enabled and not d._announced
+    assert "favorite" in d._filled[-1][1].lower()

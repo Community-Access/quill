@@ -301,6 +301,9 @@ class _Inert:
     def connection(self, *_a: object, **_k: object) -> None:
         pass
 
+    def part_ended(self, _job_id: str) -> None:
+        pass
+
     def discard(self, *_a: object) -> None:
         pass
 

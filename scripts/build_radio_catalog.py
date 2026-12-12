@@ -5,6 +5,9 @@ this is possible), normalizes and imports them into a fresh catalog database,
 compresses it with lzma, and stages ``seed.db.xz`` plus a SHA-256 manifest
 into ``quill/data/radio-catalog/`` for packaging. Both editions ship it.
 
+A seed requires a completed fetch with usable stations from every included
+station source. An outage leaves the previously staged files untouched.
+
 **The size gate is a hard failure**: a seed over budget fails the build, so
 the installers cannot balloon silently. Measured baseline 2026-08-15: the
 full 62,377-station Radio Browser dump plus SomaFM compresses to 6.4 MB
@@ -58,8 +61,13 @@ def _stations_from_cache(path: Path):
     yield page
 
 
+class IncompleteSeedError(Exception):
+    """A missing or interrupted directory cannot supply an offline catalog."""
+
+
 def _build_stations(writer, *, from_cache: Path | None) -> dict[str, int]:
     from quill.core.radio.catalog.sources import station_specs
+    from quill.core.url_guard import web_url
 
     counts: dict[str, int] = {}
     now = time.time()
@@ -67,26 +75,29 @@ def _build_stations(writer, *, from_cache: Path | None) -> dict[str, int]:
         if spec.id in SEED_EXCLUDED_SOURCES:
             print(f"  {spec.id}: left out of the seed (no redistribution terms); fetched live")
             continue
-        pages = (
-            _stations_from_cache(from_cache)
-            if from_cache is not None and spec.id == "radio_browser"
-            else spec.fetch_pages()
-        )
         total = 0
         try:
+            pages = (
+                _stations_from_cache(from_cache)
+                if from_cache is not None and spec.id == "radio_browser"
+                else spec.fetch_pages()
+            )
             for page in pages:
-                writer.upsert_stations(spec.id, page, now=now)
-                total += len(page)
-        except Exception as error:  # noqa: BLE001 - a down source ships absent, not broken
-            print(f"  {spec.id}: FAILED ({error}); the seed ships without it")
-            writer.record_source(spec.id, status="stale", error=str(error)[:200], now=now)
-            continue
-        status = "ok" if total else "stale"
+                # Apply the same stream URL guard the player uses. Count only
+                # accepted rows, not the length of the unvalidated reply.
+                usable = [row for row in page if web_url(row.stream_url)]
+                total += writer.upsert_stations(spec.id, usable, now=now)
+        except Exception as error:
+            raise IncompleteSeedError(
+                f"{spec.id} stopped after {total:,} stations ({type(error).__name__})"
+            ) from error
         if not total:
-            print(f"  {spec.id}: returned no stations; marked stale in the seed")
-        writer.record_source(spec.id, status=status, now=now)
+            raise IncompleteSeedError(f"{spec.id} returned no usable stations")
+        writer.record_source(spec.id, status="ok", now=now)
         counts[spec.id] = total
         print(f"  {spec.id}: {total:,} stations")
+    if not counts:
+        raise IncompleteSeedError("no station sources were included")
     return counts
 
 
@@ -163,22 +174,31 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="quill-seed-") as tmp:
         store = CatalogStore(tmp)
         writer = store.begin_generation()
-        _build_stations(writer, from_cache=args.from_cache)
-        if not args.skip_libraries:
-            _build_libraries(writer)
-        if not args.skip_identities:
-            _build_identities(writer)
-        built_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        writer.set_meta("seed_built_at", built_at)
-        writer.connection.commit()
-        writer.connection.execute("VACUUM")
-        writer.commit()
+        try:
+            _build_stations(writer, from_cache=args.from_cache)
+            if not args.skip_libraries:
+                _build_libraries(writer)
+            if not args.skip_identities:
+                _build_identities(writer)
+            built_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+            writer.set_meta("seed_built_at", built_at)
+            writer.connection.commit()
+            writer.connection.execute("VACUUM")
+            writer.commit()
+        except IncompleteSeedError as error:
+            writer.abandon()
+            print(f"Catalog build failed. {error}. No new seed staged.")
+            return 1
+        except Exception:
+            writer.abandon()
+            raise
+        finally:
+            store.close()
 
         from quill.core.radio.catalog.store import current_generation
 
         generation = current_generation(store.root)
         db_path = store.root / f"catalog.{generation}.db"
-        store.close()
         raw = db_path.read_bytes()
 
     print(f"  database: {len(raw) / 1e6:.1f} MB; compressing...")

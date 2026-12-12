@@ -10,7 +10,7 @@ Preferences asks :func:`summary` for the one-line count.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from quill.core.podcasts import check_state, refresh_schedule
 from quill.core.podcasts.models import PodcastShow
@@ -126,17 +126,16 @@ def next_check_words(due: datetime | None, *, now: datetime | None = None) -> st
     if due is None:
         return "never"
     moment = now or datetime.now(UTC)
-    if due <= moment:
+    gap = due.astimezone(UTC) - moment.astimezone(UTC)
+    if gap <= timedelta(0):
         return "now"
-    gap = due - moment
-    minutes = int(gap.total_seconds() // 60)
+    minutes = max(1, int(gap.total_seconds() // 60))
     if minutes < 60:
-        return f"in {max(1, minutes)} minute{'' if minutes == 1 else 's'}"
-    if minutes < 24 * 60 and due.date() == moment.date():
-        return f"today at {due.astimezone().strftime('%H:%M')}"
-    if minutes < 48 * 60:
-        return f"tomorrow at {due.astimezone().strftime('%H:%M')}"
-    return f"{due.astimezone().strftime('%A')} at {due.astimezone().strftime('%H:%M')}"
+        return f"in {minutes} minute{'' if minutes == 1 else 's'}"
+    local_due = refresh_schedule.local_time(due)
+    days = (local_due.date() - refresh_schedule.local_time(moment).date()).days
+    day = {0: "today", 1: "tomorrow"}.get(days, local_due.strftime("%A"))
+    return f"{day} at {local_due:%H:%M}"
 
 
 def summary(library: PodcastLibrary) -> str:

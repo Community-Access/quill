@@ -13,6 +13,8 @@ neither of these is a decision anybody has to make before continuing.
 
 from __future__ import annotations
 
+from concurrent.futures import Future
+
 import wx
 
 
@@ -24,6 +26,11 @@ class ComponentDownloadsMixin:
     Requires the host's ``_safe_mode``, ``_announce``, ``_show_message_box`` and
     ``_task_manager``.
     """
+
+    # Both commands enter on the UI thread. A cancelled queued task can end
+    # without a UI callback, so consult the future instead of a busy flag.
+    _ffmpeg_repair: Future[object] | None = None
+    _mpv_repair: Future[object] | None = None
 
     # -- ffmpeg safety net (Help > Get FFmpeg...) --------------------------------
 
@@ -41,6 +48,9 @@ class ComponentDownloadsMixin:
 
         if self._safe_mode:
             self._announce("Downloading components is disabled in Safe Mode.")
+            return
+        if self._ffmpeg_repair is not None and not self._ffmpeg_repair.done():
+            self._announce("FFmpeg is already downloading.")
             return
         if ffmpeg_available():
             self._announce("FFmpeg is already installed and working.")
@@ -74,9 +84,9 @@ class ComponentDownloadsMixin:
             )
             wx.CallAfter(self._show_message_box, message, "Get FFmpeg", wx.ICON_ERROR | wx.OK)
 
-        self._task_manager.submit(
+        self._ffmpeg_repair = self._task_manager.submit(
             "app-ffmpeg-install", _install, on_success=_done, on_failure=_failed
-        )
+        ).future
 
     # -- mpv safety net (Help > Get mpv Playback Engine...) ----------------------
 
@@ -106,6 +116,9 @@ class ComponentDownloadsMixin:
 
         if self._safe_mode:
             self._announce("Downloading components is disabled in Safe Mode.")
+            return
+        if self._mpv_repair is not None and not self._mpv_repair.done():
+            self._announce("The mpv playback engine is already downloading.")
             return
         if find_libmpv() is not None:
             self._announce("The mpv playback engine is already installed and working.")
@@ -148,4 +161,6 @@ class ComponentDownloadsMixin:
             )
             wx.CallAfter(self._show_message_box, message, "Get mpv", wx.ICON_ERROR | wx.OK)
 
-        self._task_manager.submit("app-mpv-install", _install, on_success=_done, on_failure=_failed)
+        self._mpv_repair = self._task_manager.submit(
+            "app-mpv-install", _install, on_success=_done, on_failure=_failed
+        ).future

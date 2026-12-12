@@ -1,14 +1,14 @@
 """Look at a scanned picture before reading it (qs.md Part 5, items 1 to 3).
 
-Four plain checks on a small grey copy of the page, with Pillow only:
+Check the original for blankness and a small grey copy for placement with Pillow.
 
-- **blank**: almost no ink anywhere, so there is nothing to read;
+- **blank**: the entire original is effectively white, including all margins.
 - **fingerprint**: a 64-bit difference hash, so the same sheet scanned twice is noticed;
 - **cut-off edges**: ink in a thin strip along an edge means the page runs off there;
 - **tilt**: the angle at which the rows of text line up best.
 
-Each answer is a hint for one spoken sentence, never a change to the page: the
-original image is kept as scanned. wx-free and engine-free, so the tests drive it
+Blank pages can be skipped before OCR with undo. The other answers are hints.
+The original image is kept as scanned. wx-free and engine-free, so the tests drive it
 with drawn pictures, never photographs.
 """
 
@@ -22,8 +22,8 @@ from PIL import Image, ImageOps
 INK = 110
 #: The working copy's longest side, in pixels: small enough to be quick.
 SAMPLE = 600
-#: Share of the page that must be ink for it not to count as blank.
-BLANK_SHARE = 0.002
+#: Allow only the top few levels of white for automatic skipping.
+PAPER_WHITE = 251
 #: Width of an edge strip, as a share of the page's side.
 EDGE = 0.015
 #: Share of an edge strip that must be ink for that edge to count as cut off.
@@ -66,13 +66,28 @@ def _join(words: Iterable[str]) -> str:
     return unique[0] if len(unique) == 1 else ", ".join(unique[:-1]) + " and " + unique[-1]
 
 
-def _sample(path: Path) -> Image.Image:
+def _blank_original(image: Image.Image) -> bool:
+    """Only skip near-white originals. Prefer extra OCR to losing a small mark.
+
+    A thumbnail can erase a digit or a narrow stroke. Grayscale can erase a
+    yellow highlight. Check every channel before either transformation. Keep
+    unfamiliar encodings, transparent images and ambiguous scans for OCR.
+    """
+    if image.mode not in {"1", "L", "RGB"} or "transparency" in image.info:
+        return False
+    # Pillow concatenates one 256-bin histogram per band in these modes.
+    bins = image.histogram()
+    return all(not any(bins[i : i + PAPER_WHITE]) for i in range(0, len(bins), 256))
+
+
+def _sample(path: Path) -> tuple[Image.Image, bool]:
     with Image.open(path) as image:
         if image.width * image.height > 40_000_000:
             raise ValueError("Page exceeds image limit")
+        blank = _blank_original(image)
         grey = ImageOps.grayscale(image)
     grey.thumbnail((SAMPLE, SAMPLE))
-    return grey
+    return grey, blank
 
 
 def _ink(image: Image.Image) -> Image.Image:
@@ -124,7 +139,7 @@ def _tilt(ink: Image.Image) -> int:
 
 def look(path: Path) -> PageLook:
     """Look at the picture at *path* once and answer all four questions."""
-    grey = _sample(path)
+    grey, blank = _sample(path)
     ink = _ink(grey)
     width, height = ink.size
     edge_x, edge_y = max(1, round(width * EDGE)), max(1, round(height * EDGE))
@@ -134,7 +149,6 @@ def look(path: Path) -> PageLook:
         # (the smoke run's tiny pages raised here, 2026-12-08).
         return PageLook(blank=False, fingerprint=fingerprint(grey), cut_edges=(), tilt=0)
     inner = (edge_x, edge_y, width - edge_x, height - edge_y)
-    blank = _share(ink, inner) < BLANK_SHARE
     strips = {
         "top": (edge_x, 0, width - edge_x, edge_y),
         "bottom": (edge_x, height - edge_y, width - edge_x, height),

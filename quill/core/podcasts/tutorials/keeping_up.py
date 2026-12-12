@@ -88,10 +88,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Put one aside for later",
                 body=(
-                    "A long interview for the weekend? Open its menu and choose File "
-                    "to Inbox Folder, then pick a folder or type a new name. Cast "
-                    "remembers, and files that podcast's later episodes there too. "
-                    "View, Inbox Folder looks in one folder."
+                    "A long interview for the weekend? Open its menu and choose File to "
+                    "Inbox Folder, then select a folder in the tree and press Enter. To "
+                    "create one, choose New Folder, name it and confirm, then choose Move "
+                    "Here. Cast remembers, and files that podcast's later episodes there "
+                    "too. View, Inbox Folder looks in one folder."
                 ),
                 keys=("Shift+F10", "Ctrl+Shift+O"),
                 hear="The folder the episode went to.",
@@ -271,7 +272,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "the collection. Each file becomes an episode, and Cast keeps its "
                     "own copy, so moving the originals does no harm."
                 ),
-                keys=("Ctrl+Alt+L",),
+                note="Choose the command by name. Chapter List shares its shortcut.",
                 hear="The collection added, by name.",
             ),
             Step(

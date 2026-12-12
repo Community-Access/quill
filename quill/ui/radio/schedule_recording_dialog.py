@@ -17,6 +17,7 @@ from quill.ui.dialog_contract import announce_surface_exit, apply_modal_ids, bin
 from quill.ui.dpi import dip_size
 from quill.ui.radio import schedule_marks
 from quill.ui.radio.marks_shared import say_ignored, with_ignored_note
+from quill.ui.radio.record_station_dialog import recording_favorites
 from quill.ui.radio.schedule_wake_ui import refreshing_after as wake_after
 from quill.ui.spin_value import spin_value
 
@@ -234,9 +235,8 @@ class ScheduleRecordingDialog:
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         grid.AddGrowableCol(1, 1)
 
-        # Pick a favorite instead of typing: choosing one fills the name and
-        # URL below (both stay editable for one-off streams).
-        favorite_entries = list(getattr(self._favorites, "favorites", []) or [])
+        # Choosing a station fills both editable fields for one-off recordings.
+        favorite_entries = recording_favorites(self._favorites)
         if favorite_entries:
             grid.Add(
                 wx.StaticText(self._surface, label="&Favorite station:"),

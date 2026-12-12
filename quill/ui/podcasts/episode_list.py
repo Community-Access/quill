@@ -302,7 +302,14 @@ class CastEpisodeListMixin:
         # refill needs, and emptying the list first threw away the reader's
         # row and the scroll position with it (FUX-06).
         if prepared_episodes is None and show is not None and len(show.episodes) > 20_000:
-            self._episodes.DeleteAllItems()
+            # Empty the action targets before the virtual list can send any
+            # selection events. A failed or cancelled request must stay empty.
+            self._current_show = None
+            self._current_episodes = []
+            self._pair_shows = []
+            self._list_items = []
+            self._list_rows = []
+            self._show_list_rows()
             self._request_cast_view_preparation(self._current_place)  # type: ignore[attr-defined]
             return
         episodes = (

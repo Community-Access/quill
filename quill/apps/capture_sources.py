@@ -10,6 +10,11 @@ from pathlib import Path
 import wx
 
 from quill.apps.capture_app_audio import level_control, track_control
+from quill.apps.capture_mix_preset import (
+    load_mix_preset,
+    restore_preset_microphone,
+    save_mix_preset,
+)
 from quill.core.capture_app_list import db_to_percent, percent_to_db
 from quill.core.capture_devices import (
     WINDOWS_DEFAULT,
@@ -20,9 +25,9 @@ from quill.core.capture_devices import (
     windows_default_row,
 )
 from quill.core.capture_window_group import WindowGroup, WindowPair
-from quill.core.demo_recording import MIC_CHANNEL_LABELS
+from quill.core.demo_recording import MIC_CHANNEL_LABELS, SoundSource
 from quill.core.mic_processing import MicProcessing
-from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest
+from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest, system_source
 from quill.core.storage import read_json, write_json_atomic
 from quill.ui.spin_value import spin_value
 
@@ -228,6 +233,9 @@ class CaptureSources:
         if sys.platform == "win32":
             self._refresh_capture_devices()
         self._show_selection()
+        if note := getattr(self, "_preset_notice", ""):
+            problems.append(note)
+            self._preset_notice = ""
         if problems:
             self._set_message("\n".join(problems))
 
@@ -307,6 +315,7 @@ class CaptureSources:
                 changed_selection = True
                 if kind == "camera":
                     self._camera_mirrored = False
+        restore_preset_microphone(self)
         if changed_selection:
             self._show_selection()
             self._set_message(
@@ -423,12 +432,14 @@ class CaptureSources:
         reader = self.reader_audio.GetSelection() - 1
         camera = self._selected_device(self.camera, self._cameras)
         microphone = self._chosen_microphone()
+        apps = self._included_apps()
+        muted = getattr(self, "_capture_muted", set())
         return QuickCaptureRequest(
             CAPTURE_MODES[self.mode.GetSelection()],
             self._folder,
             target,
             self.mic.GetValue(),
-            self._included_apps(),
+            apps,
             self._readers[reader] if reader >= 0 else None,
             self._window_identities.get(target.window_handle) if target else None,
             group,
@@ -443,6 +454,13 @@ class CaptureSources:
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
             microphone_level_db=percent_to_db(spin_value(self.mic_level)),
+            system_audio=self.system_audio.GetValue() and self.mode.GetSelection() != 1,
+            pan=getattr(self, "_capture_pan", None),
+            muted_source_ids=frozenset(
+                app.source_id
+                for app in apps
+                if app.source_id in muted and self.mode.GetSelection() != 1
+            ),
             tracks=getattr(self, "_capture_tracks", "mix"),
             microphone_track=spin_value(self.mic_track),
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
@@ -452,6 +470,8 @@ class CaptureSources:
     def _show_selection(self):
         self._checked_request = None
         request = self._request()
+        if mix := getattr(self, "_mix_rehearsal", None):
+            mix.changed(request)
         video = (
             request.target.label
             if request.target and request.mode != "audio"
@@ -518,6 +538,8 @@ class CaptureSources:
             if request.reader_audio and request.mode != "video"
             else "not included directly"
         )
+        if request.system_audio:
+            app, reader = "All system audio", "speech and notifications may be recorded"
         self._set_message(
             f"{video}. Camera: {camera_status}. Microphone {microphone}. "
             f"Application audio: {app}. Screen-reader audio: {reader}. "
@@ -527,39 +549,18 @@ class CaptureSources:
         )
 
     def _load_preset(self):
-        value = read_json(self._preset, {})
-        if not isinstance(value, dict):
-            return
-        mode = value.get("mode")
-        if mode in CAPTURE_MODES:
-            self.mode.SetSelection(CAPTURE_MODES.index(mode))
-        self.mic.SetValue(value.get("microphone") is True)
-        channels = [key for key, _ in MIC_CHANNELS]
-        if value.get("microphone_channels") in channels:
-            self.mic_channels.SetSelection(channels.index(value["microphone_channels"]))
-        folder = value.get("folder")
-        if isinstance(folder, str) and Path(folder).is_absolute():
-            self._folder = Path(folder)
+        load_mix_preset(self)
 
     def _save_preset(self):
-        request = self._request()
-        try:
-            write_json_atomic(
-                self._preset,
-                {
-                    "mode": request.mode,
-                    "microphone": request.microphone and request.mode != "video",
-                    "microphone_channels": request.microphone_channels,
-                    "folder": str(request.folder),
-                },
-            )
-        except OSError as error:
-            self._set_message(f"Could not save the preset. {error}")
-            return
-        self._set_message(
-            "Preset saved. Re-select your video and application audio sources when "
-            "you next open Capture."
-        )
+        save_mix_preset(self)
+
+    def _build_audio_mix(self, panel, label, place, button):
+        from quill.apps.capture_rehearsal import CaptureRehearsal
+
+        self._capture_muted: set[str] = set()
+        self._capture_pan = None
+        self._build_app_audio(panel, label, place)
+        self._mix_rehearsal = CaptureRehearsal(self, panel, label, place, button)
 
 
 def _at_level(level_db):
@@ -570,7 +571,6 @@ def _at_level(level_db):
 
 def _tracks_line(request):
     """Recording details with separate tracks: which source goes on which track."""
-    from quill.core.demo_recording import SoundSource
     from quill.core.demo_tracks import describe_tracks
 
     if request.tracks == "mix" or request.mode == "video":
@@ -581,6 +581,8 @@ def _tracks_line(request):
         sources.append(
             SoundSource("microphone", label, "microphone", track=request.microphone_track)
         )
+    if request.system_audio:
+        sources.append(system_source())
     sources += list(request.application_audio)
     if request.reader_audio is not None:
         sources.append(request.reader_audio)

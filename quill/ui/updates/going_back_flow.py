@@ -131,6 +131,13 @@ def go_back(
         _tell(parent, message, title, show_modal)
         return SwitchOutcome(False, message, cancelled=True)
     if will_restore and assessment.snapshot is not None:
+        # The user may have kept the chooser open while the other app
+        # changed channels. Never restore with a stale ownership decision.
+        current = load_channels()
+        if current.read_failed or current.apps != channels:
+            message = "Update settings changed or could not be read. Reopen Updates to try again."
+            _tell(parent, message, title, show_modal)
+            return SwitchOutcome(False, message, cancelled=True)
         try:
             outcome = restore_snapshot(
                 app_key,
@@ -140,7 +147,19 @@ def go_back(
                 fallback_formats=dict(assessment.stable.data_formats),
             )
         except SnapshotError as error:
-            message = f"{name} couldn't put the saved copy back, so nothing changed. {error.reason}"
+            message = f"{name} could not restore the copy. Stable was not installed. {error.reason}"
+            _tell(parent, message, title, show_modal)
+            return SwitchOutcome(False, message, cancelled=True)
+        # A snapshot may predate a settings file or carry a newer format.
+        # Only a successful restore of every blocker can authorize installation.
+        after = assess_return(
+            app_key, installed, feed, state, [read_ledger(ledger_folder(app_key))], channels
+        )
+        if after.verdict is None or not after.verdict.safe:
+            message = (
+                f"Stable still cannot read some saved data. It was not installed. "
+                f"Your pre-restore copy is {outcome.before}."
+            )
             _tell(parent, message, title, show_modal)
             return SwitchOutcome(False, message, cancelled=True)
         history.record(

@@ -2,7 +2,8 @@
 
 A search field over a folder tree: type to filter folders by name (ancestors
 of a match stay visible so the hierarchy keeps making sense), arrow through
-the tree, and press Move. New Folder... creates a folder as a child of
+the tree, and press Move. Enter in the filter focuses the matching selection.
+New Folder... creates a folder as a child of
 whatever is selected — any level, including the top — and selects it so the
 just-created folder can immediately receive the show. The dialog never moves
 anything itself; it returns the choice and the caller applies it, so the
@@ -115,10 +116,15 @@ class FolderPickerDialog:
         search_row = wx.BoxSizer(wx.HORIZONTAL)
         search_label = wx.StaticText(self.dialog, label="F&ind folders:")
         search_row.Add(search_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        self._search_ctrl = wx.TextCtrl(self.dialog)
+        self._search_ctrl = wx.TextCtrl(self.dialog, style=wx.TE_PROCESS_ENTER)
         self._search_ctrl.SetName("Find folders by name")
         search_row.Add(self._search_ctrl, 1, wx.EXPAND)
         root.Add(search_row, 0, wx.EXPAND | wx.ALL, 10)
+        instructions = wx.StaticText(
+            self.dialog,
+            label="Press Enter to review matches.\nClear the filter to choose the top level.",
+        )
+        root.Add(instructions, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # Created immediately before the tree, because the association is by
         # creation order: the "Search folders:" label above belongs to the field
@@ -147,23 +153,24 @@ class FolderPickerDialog:
             "Delete the selected folder; whatever is inside moves up to its parent"
         )
         self._delete_btn.Enable(False)
-        move_btn = wx.Button(self.dialog, wx.ID_OK, label=action_label)
-        move_btn.SetDefault()
+        self._move_btn = wx.Button(self.dialog, wx.ID_OK, label=action_label)
+        self._move_btn.SetDefault()
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel")
         btn_row.Add(new_folder_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._rename_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._delete_btn, 0, wx.RIGHT, 6)
         btn_row.AddStretchSpacer()
-        btn_row.Add(move_btn, 0, wx.RIGHT, 6)
+        btn_row.Add(self._move_btn, 0, wx.RIGHT, 6)
         btn_row.Add(cancel_btn)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
 
         self.dialog.SetSizer(root)
         self._search_ctrl.Bind(wx.EVT_TEXT, self._on_search_changed)
+        self._search_ctrl.Bind(wx.EVT_TEXT_ENTER, self._on_search_enter)
         new_folder_btn.Bind(wx.EVT_BUTTON, self._on_new_folder)
         self._rename_btn.Bind(wx.EVT_BUTTON, self._on_rename)
         self._delete_btn.Bind(wx.EVT_BUTTON, self._on_delete)
-        move_btn.Bind(wx.EVT_BUTTON, self._on_move)
+        self._move_btn.Bind(wx.EVT_BUTTON, self._on_move)
         self._tree.Bind(wx.EVT_TREE_SEL_CHANGED, self._on_selection_changed)
         # Enter with focus in the tree: on wxMSW a TreeCtrl consumes the key
         # as "activate", so it never reaches the default Move Here button --
@@ -185,9 +192,8 @@ class FolderPickerDialog:
         try:
             outcome = show_modal_dialog(self.dialog, self._purpose, announce=self._announce)
             if outcome == wx.ID_OK and not self._result.confirmed:
-                # The default OK button ended the modal directly (Enter from
-                # the search field or the tree); adopt the tree selection.
-                self._result = FolderPickerResult(True, self._selected_folder_id())
+                # A native default action can bypass the button handler.
+                self._result = self._destination()
             return self._result
         finally:
             self.dialog.Destroy()
@@ -217,15 +223,24 @@ class FolderPickerDialog:
             return inbox.add_inbox_folder(self._library, name, parent_folder_id=parent_folder_id)
         return self._library.add_folder(name, parent_folder_id=parent_folder_id)
 
-    def _selected_folder_id(self) -> str | None:
+    def _destination(self) -> FolderPickerResult:
+        """Only the actual root of the unfiltered tree means top level."""
         item = self._tree.GetSelection()
         if not item.IsOk():
-            return None
+            return FolderPickerResult(False)
         key = _tree_item_key(item)
-        return self._item_folder.get(key)
+        if key not in self._item_folder:
+            return FolderPickerResult(False)
+        folder_id = self._item_folder[key]
+        if folder_id is None and self._search_ctrl.GetValue().strip():
+            return FolderPickerResult(False)
+        return FolderPickerResult(True, folder_id)
+
+    def _selected_folder_id(self) -> str | None:
+        return self._destination().folder_id
 
     def _rebuild_tree(self, *, select_folder_id: str | None = None) -> None:
-        needle = self._search_ctrl.GetValue()
+        needle = self._search_ctrl.GetValue().strip().casefold()
         folders = self._folders()
         visible = _visible_folder_ids(folders, needle)
         self._tree.DeleteAllItems()
@@ -243,7 +258,11 @@ class FolderPickerDialog:
             for folder in children:
                 item = self._tree.AppendItem(parent_item, folder.name)
                 self._item_folder[_tree_item_key(item)] = folder.id
-                if select_folder_id is not None and folder.id == select_folder_id:
+                # Ancestors are visible for context. Prefer a still-matching
+                # selection, otherwise the first name match in tree order.
+                if needle in folder.name.casefold() and (
+                    folder.id == select_folder_id or (needle and target_item is None)
+                ):
                     target_item = item
                 _add_children(item, folder.id)
 
@@ -254,9 +273,12 @@ class FolderPickerDialog:
             self._tree.EnsureVisible(target_item)
         else:
             self._tree.SelectItem(root)
+        self._on_selection_changed(None)
 
     def _on_selection_changed(self, _event: object) -> None:
-        has_folder = self._selected_folder_id() is not None
+        destination = self._destination()
+        self._move_btn.Enable(destination.confirmed)
+        has_folder = destination.folder_id is not None
         self._rename_btn.Enable(has_folder)
         self._delete_btn.Enable(has_folder)
 
@@ -330,6 +352,14 @@ class FolderPickerDialog:
         selected = self._selected_folder_id()
         self._rebuild_tree(select_folder_id=selected)
 
+    def _on_search_enter(self, _event: object) -> None:
+        # Let the user review the destination before filing, especially
+        # when several folders have similar names.
+        if self._destination().confirmed:
+            self._tree.SetFocus()
+        else:
+            self._announce("Choose a matching folder or clear the filter for the top level.")
+
     def _on_new_folder(self, _event: object) -> None:
         parent_folder_id = self._selected_folder_id()
         from quill.ui.podcasts.folder_prompt import folder_name_prompt
@@ -349,5 +379,8 @@ class FolderPickerDialog:
         self._announce(f"Created folder {name}. It is selected; press Move Here to use it.")
 
     def _on_move(self, _event: object) -> None:
-        self._result = FolderPickerResult(True, self._selected_folder_id())
+        self._result = self._destination()
+        if not self._result.confirmed:
+            self._announce("Choose a folder or clear the filter for the top level.")
+            return
         self.dialog.EndModal(self._wx.ID_OK)

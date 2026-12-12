@@ -28,6 +28,7 @@ wx-free, network-free, strict-typed.
 
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -37,6 +38,7 @@ from quill.core import storage
 from quill.core.net_public import host_is_refused
 from quill.core.radio import find_streams_view as view
 from quill.core.radio.page_links import PageStreamCandidate
+from quill.core.radio.stored_numbers import finite_float
 
 __all__ = [
     "FILE_NAME",
@@ -162,7 +164,7 @@ def from_json(raw: Any) -> LastResults | None:
             format=fmt if fmt in view.FORMATS else "",
             live_only=raw.get("live_only") is True,
             current=_text(raw.get("current")),
-            saved_at=float(saved) if isinstance(saved, (int, float)) else 0.0,
+            saved_at=finite_float(saved),
         )
     except (TypeError, ValueError, OverflowError):
         return None
@@ -215,6 +217,11 @@ def offer_sentence(results: LastResults) -> str:
 def reopened_sentence(results: LastResults, *, now: float | None = None) -> str:
     """Said after Reopen: what is shown and how old it is, and that nothing ran."""
     age = (now if now is not None else time.time()) - results.saved_at
+    if not math.isfinite(age) or results.saved_at <= 0:
+        return (
+            f"Reopened {_count(results)} from {_site(results)}. "
+            "Search time unknown. Nothing was scanned or played."
+        )
     if age < 90:
         when = "a moment ago"
     elif age < 3600:

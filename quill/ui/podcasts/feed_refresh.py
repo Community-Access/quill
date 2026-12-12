@@ -202,6 +202,8 @@ def _schedule_manager_refresh(host: Any) -> None:
 
 def refresh_feed(host: Any, show_id: str) -> None:
     from quill.core.podcasts import feed_reader
+    from quill.ui.podcasts import check_run
+    from quill.ui.podcasts.feed_check_dialog import feed_answered
 
     show = host._podcast_library.find_show(show_id)
     generation = host.__dict__.get("_podcast_feed_generation", 0)
@@ -215,8 +217,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
     # must always work. A pause that could strand a show behind a dead
     # Refresh would be a trap; see core/podcasts/refresh_policy.py.
     if show is None or not show.feed_url or host._safe_mode:
-        from quill.ui.podcasts import check_run
-
         reason = (
             "Podcast no longer in the library"
             if show is None
@@ -274,8 +274,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
                 exc_info=(type(error), error, error.__traceback__),
             )
             host._announce(f"Could not prepare a refresh for {show.title}. {error}")
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, str(show.id), failed_title=str(show.title))
 
         _copy_show_for_refresh(
@@ -289,8 +287,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
         snapshot, assignment_before, playlist_items_before = _snapshot_for_refresh(
             host._podcast_library, show
         )
-
-    from quill.ui.podcasts import check_run
 
     check_run.started(host, show_id, str(show.title))
 
@@ -378,8 +374,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
             if not active():
                 return
             if current_show is None:
-                from quill.ui.podcasts import check_run
-
                 check_run.step(host, str(show.id))
                 return
 
@@ -415,6 +409,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             from quill.ui.podcasts.save_snapshot import save_show
 
             save_show(host, str(current_show.id))
+            feed_answered(host, current_show)
             if not belongs_to_check_run:
                 _schedule_manager_refresh(host)
 
@@ -440,8 +435,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
                 host._announce(
                     f"Downloading {started} episode(s) of {current_show.title} automatically"
                 )
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, str(show.id), new_episodes=new_count)
             if not belongs_to_check_run:
                 host.podcast_run_maintenance()
@@ -454,8 +447,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
                 exc_info=(type(error), error, error.__traceback__),
             )
             host._announce(f"Could not process the refreshed feed for {show.title}. {error}")
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, str(show.id), failed_title=str(show.title))
 
         feed_check_pool(host).submit(
@@ -470,8 +461,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
             return
         current = host._podcast_library.find_show(show_id)
         if current is not show or current.feed_url != feed_url:
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, show_id)
             return
         _schedule_prepare(snapshot, assignment_before, playlist_items_before, info)
@@ -481,8 +470,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
     def _on_failure(_op: str, exc: BaseException) -> None:
         if not active():
             return
-        from quill.ui.podcasts import check_run
-
         current = host._podcast_library.find_show(show_id)
         if current is not show or current.feed_url != feed_url:
             check_run.step(host, show_id)
@@ -494,6 +481,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             host._podcast_library, show, exc, had_credentials=bool(username)
         )
         host._save_podcast_library()
+        feed_answered(host, show)
         logger.info(
             "Feed check failed for %s: %s [QUILL %s; truststore injected=%s]",
             feed_url,

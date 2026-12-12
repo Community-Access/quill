@@ -107,3 +107,12 @@ def test_no_portable_build_in_the_family_zips_with_compress_archive():
             if "Compress-Archive" in line and not line.lstrip().startswith("#"):
                 offenders.append(f"{script.parent.parent.name}:{number}")
     assert offenders == []
+
+
+def test_pinned_ffmpeg_fetch_uses_the_environment_with_truststore():
+    # The host Python on a clean Windows runner lacks the TLS dependency.
+    pins = next(line for line in BUILD.splitlines() if "-m pip install" in line)
+    assert "$builder" in pins and "truststore==" in pins
+    fetch = next(line for line in BUILD.splitlines() if "--only ffmpeg" in line)
+    assert fetch.strip() == r'& $builder "$root\scripts\fetch_build_deps.py" --only ffmpeg'
+    assert BUILD.index(pins) < BUILD.index(fetch) < BUILD.index("sign-build")

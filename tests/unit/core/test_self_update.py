@@ -56,6 +56,8 @@ def test_installer_script_runs_setup_silent_not_elevated_then_relaunches() -> No
     assert "Start-Process" in script
     assert "RunAs" not in script
     assert "exit $p.ExitCode" in script
+    assert "-ErrorAction Stop" in script
+    assert "if ($null -eq $p.ExitCode) { exit 1 }" in script
     assert 'if not "%INSTALLRC%"=="0" goto :installfailed' in script
     assert "/VERYSILENT" in script
     assert "Setup-2.0.3.exe" in script

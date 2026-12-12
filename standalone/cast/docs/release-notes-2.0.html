@@ -243,8 +243,8 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-cast-20">QUILL Cast 2.0</h1>
-<p><em>Version 2.0.0, the beta, November 2026. Help &gt; About shows the
-exact build you have.</em></p>
+<p><em>Version 2.0.0 preview. Help &gt; About QUILL Cast shows the exact
+build you have. Earlier versions may offer different commands.</em></p>
 <p>I listen to a lot of podcasts, and I do it with a screen reader. For
 years that meant apps where the list I wanted was three windows away,
 buttons that said “Play” without saying what they would play, and news
@@ -256,6 +256,16 @@ runs on Windows, and it works with JAWS, NVDA and Narrator.</p>
 <p>I open it every morning with my protein drink. I hope you end up
 doing the same.</p>
 <p>Jeff</p>
+<h3 id="folder-selection-in-the-current-preview">Folder selection in the
+current preview</h3>
+<p>Open <strong>Move to Folder</strong> on a podcast. In <strong>Find
+folders</strong>, type part of a name and press Enter to review the
+matches. Choose the destination in the tree and press Enter there to
+confirm. If nothing matches, edit or clear the search. To move out of a
+folder, clear the search and choose <strong>Library (top
+level)</strong>. The same steps work for <strong>File to Inbox
+Folder</strong> with <strong>Inbox (top level)</strong>. Earlier builds
+can behave differently.</p>
 <h3 id="the-moments-we-think-youll-love">The moments we think you’ll
 love</h3>
 <ul>
@@ -488,21 +498,50 @@ fast one alone, and each podcast remembers its own. The same goes for
 loudness: give the podcast recorded in a cupboard a Volume Boost in
 Settings for This Podcast (Ctrl+Alt+,), and it plays louder while
 everything else stays as it was.</p>
-<p>Chapters work even when a podcast does not publish any. Cast can find
-them in the show notes or a transcript, and can skip the sponsor chapter
-for you every time it comes round.</p>
+<h3 id="find-a-chapter-and-keep-a-passage">Find a chapter and keep a
+passage</h3>
+<ol type="1">
+<li>Start an episode and choose <strong>Episode &gt; Chapter
+List…</strong>. Cast reads the title first and then the time. Arrow to a
+chapter and press Enter. Names can come from the feed, episode file or
+show notes. If Cast says the episode has no chapters, try another
+episode or look for timestamps in the notes.</li>
+<li>To skip a segment as you listen, press <strong>Shift+F10</strong> on
+its chapter and choose <strong>Skip &gt; Skip While Playing</strong>.
+Repeat to unmark it. <strong>Skip &gt; Stop Skipping Any</strong> clears
+the temporary marks for this episode.</li>
+<li>On a downloaded episode, open the same menu for
+<strong>Audio</strong> and <strong>Transcript</strong>. With AI help
+enabled, <strong>AI</strong> offers chapter summaries.</li>
+<li>For a shorter passage, choose <strong>Episode &gt; Now
+Playing</strong>. Outside a text field press <code>[</code> for the
+start and <code>]</code> for the end. Press Ctrl+1 and choose
+<strong>Episode &gt; Make Clip…</strong>. Review the times and press
+Enter. Choose <strong>Episode &gt; Clips…</strong> to play the saved
+result. Use these menus by name because some shortcuts also appear
+beside other commands.</li>
+</ol>
+<p>If the chapter and clip items are missing, enable <strong>Transcripts
+and chapters</strong> in <strong>View &gt; Customize Features</strong>.
+The user guide covers editing, export and the one-time sign-in that
+older Mastodon connections may need before sharing audio.</p>
+<p>In Preferences, search for <strong>Chapter headers in the show
+notes</strong>. With it on, a matching row becomes a heading such as
+“Listener mail, 12:34”. Clear it to keep the publisher’s original
+rows.</p>
 <p>The show notes are a plain text field you can read like any document,
 with the podcast’s headings and links kept. Press H to move between
 headings, Tab to move between links, and Enter to open one. If the notes
 give a timestamp, Enter on it plays from that point.</p>
 <p>About ten seconds before an episode ends, Cast tells you what is
 coming next, so a new voice never arrives out of nowhere.</p>
-<p>Now Playing (Ctrl+2) is where I spend most evenings. It has a
-position slider that speaks minutes and seconds as you move it, the
-chapters, the sleep timer, the show notes and a place for a note of your
-own. From there you can also share the moment: Cast copies a sentence
-like “Blind Abilities, Episode 214, at 41 minutes 12 seconds”, with a
-link that opens the episode at that second for anyone who has Cast.</p>
+<p>Now Playing (Episode &gt; Now Playing) is where I spend most
+evenings. It has a position slider that speaks minutes and seconds as
+you move it, the chapters, the sleep timer, the show notes and a place
+for a note of your own. From there you can also share the moment: Cast
+copies a sentence like “Blind Abilities, Episode 214, at 41 minutes 12
+seconds”, with a link that opens the episode at that second for anyone
+who has Cast.</p>
 <h3 id="playing-and-moving-around">Playing and moving around</h3>
 <p>CBC podcasts play again. Arrow keys stay in the control you are
 using: in Podcasts, Left Arrow closes an open folder without leaving the
@@ -648,12 +687,14 @@ episode.</p>
 from the menus and lists. There is a Just Listen profile for a plain
 player. If you are coming from Earshot on your phone, try the
 Earshot-like profile.</p>
-<p>Every key in Cast can be changed in Help &gt; Keyboard Shortcuts.
-Help &gt; Keyboard Shortcuts Sheet (Ctrl+Alt+Shift+K) lists every key
-you have. If you forget where something lives, Go To (Ctrl+G) lists
-every place by number, and the Command Palette (Ctrl+Shift+P) finds any
-command by name. Winamp fans will find X, C, V, B and Z doing what they
-always did.</p>
+<p>Use <strong>Help &gt; Keyboard Shortcuts</strong> to change available
+bindings. <strong>Help &gt; Keyboard Shortcuts Sheet</strong>
+(Ctrl+Alt+Shift+K) shows your keys. Go To (Ctrl+G) lists places, and the
+Command Palette (Ctrl+Shift+P) finds commands by name.</p>
+<p>Try the Winamp letters in <strong>Now Playing</strong>. With focus on
+a button, C pauses and resumes. In the main library and episode lists,
+letters find matching rows. <strong>Preferences &gt; Playing</strong>
+lets you turn off the optional playback keys.</p>
 <p>Help &gt; Quiet Hours (Ctrl+Alt+Shift+Z) keeps Cast from talking on
 its own overnight. Anything you ask for still answers.</p>
 <p>Close the window and Cast can keep playing from the system tray, if
@@ -797,10 +838,15 @@ done.</p>
 release is 2.0.0 (build 6). If a fix comes out without a new version
 number, it is a newer build, and Check for Updates offers it to you.</p>
 <h3 id="updates">Updates</h3>
-<p>A portable copy updates in place and keeps its <code>data</code>
-folder where Cast looks for it. A failed update puts back the version
-you had. The Beta engine’s 335 MB are removed when the last app on Beta
-returns to Stable, and the installer carries FFmpeg’s licence.</p>
+<p>The shared installer offers Full, Compact and Custom installation.
+Choose Full or keep Documentation selected for the offline books.
+Compact leaves them out. The Portable ZIP runs from an extracted
+folder.</p>
+<p>Back up your library before updating. For Portable, keep the entire
+folder, including <code>data</code>, and cancel if offered Setup. After
+restarting, confirm the build in <strong>Help &gt; About QUILL
+Cast</strong> and check your shows and positions. Keep your backup until
+you have checked the new copy.</p>
 <h3 id="connections-and-starting-up">Connections and starting up</h3>
 <p>Feeds and downloads check certificates the way Windows does, and the
 user guide’s “Feeds over http and https” explains what Cast does with
@@ -829,9 +875,9 @@ and moves on with you. Start with the one called The first hour.</li>
 <li><strong>F9</strong> repeats the last thing Cast said, and
 <strong>Shift+F9</strong> lists everything it has told you since you
 opened it.</li>
-<li><strong>Help &gt; Recent Problems</strong> (Ctrl+Alt+Shift+P) keeps
-what went wrong, this time and before, such as a feed that would not
-load, with a Retry.</li>
+<li><strong>Help &gt; Recent Problems</strong> keeps what went wrong,
+this time and before, such as a feed that would not load, with a
+Retry.</li>
 <li>If Cast cannot save your settings or your library, perhaps because
 the disk is full, it tells you once, with the reason, and offers Retry.
 When a later save works, you hear that too.</li>
@@ -848,10 +894,6 @@ yourself. A person reads every message.</li>
 a time, and Chapter 8, When you need a hand, is there whenever you get
 stuck. Start with the six steps at the top, press F1 whenever you wonder
 where you are, and let me know what you think.</p>
-<h3 id="help--whats-new">Help &gt; What’s New</h3>
-<p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens QUILL
-Cast’s changelog in your browser, with every change and when it
-arrived.</p>
 </main>
 </body>
 </html>

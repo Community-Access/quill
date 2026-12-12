@@ -177,6 +177,34 @@ def test_an_upside_down_page_is_turned_and_said(tmp_path, ready):
     assert window.current.notes == ("The page was upside down, so Scan turned it.",)
 
 
+@pytest.mark.parametrize(
+    ("bounds", "colour"),
+    [
+        ((400, 500, 410, 516), "black"),
+        ((100, 100, 750, 160), (205, 205, 205)),
+        ((0, 250, 6, 500), "black"),
+        ((101, 100, 101, 900), (245, 245, 245)),
+        ((120, 100, 720, 120), (255, 255, 200)),
+    ],
+    ids=["small-number", "faint-line", "margin", "hairline", "yellow"],
+)
+def test_possible_marks_reach_ocr_instead_of_skipping_the_page(tmp_path, ready, bounds, colour):
+    from PIL import Image, ImageDraw
+
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("7", 99)})
+    window.remove_record = window.pages.remove
+    window.remember = lambda undo: None
+    image = Image.new("RGB", (850, 1100), "white")
+    ImageDraw.Draw(image).rectangle(bounds, fill=colour)
+    image.save(window.current.working_source)
+
+    window.recognize_page(window.current)
+
+    assert window.pages == [window.current]
+    assert window.asked == [RAPIDOCR_V6_ID]
+    assert window.current.corrected == "7"
+
+
 def test_a_blank_sheet_is_not_read_and_is_skipped_with_undo(tmp_path, ready):
     window = Window(tmp_path, {})
     window.pages = [
@@ -194,6 +222,17 @@ def test_a_blank_sheet_is_not_read_and_is_skipped_with_undo(tmp_path, ready):
     assert window.said[-1].startswith("Page 2 looks blank, so Scan skipped it.")
     remembered[0]()
     assert window.pages[1] is blank
+
+
+def test_read_again_can_override_blank_detection(tmp_path, ready):
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("7", 99)}, ScanOptions(skip_blank=False))
+    window.current = ScanPage(drawn(tmp_path, "white.png", False))
+    window.pages = [window.current]
+    window.recognize_page(window.current)
+    assert not window.asked
+    window.recognize_page(window.current, retry=True)
+    assert window.asked == [RAPIDOCR_V6_ID]
+    assert window.current.corrected == "7"
 
 
 def test_a_blank_sheet_is_only_flagged_when_skipping_is_off(tmp_path, ready):

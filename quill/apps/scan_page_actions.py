@@ -139,6 +139,9 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
             if show_modal_dialog(dialog, "Save as searchable PDF") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
+            # Only an existing destination could have prompted for replacement.
+            # A new file may appear while the worker is waiting or reading pages.
+            overwrite = target.exists()
             self.remember_folder(target)
         pages = tuple((p.working_source, p.turns) for p in (selected or self.pages))
         stop = self.ocr_cancel = Event()
@@ -156,7 +159,7 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
         # Imported here, not at the top: the Tesseract check above needs no PDF library.
         from quill.io.scanning.searchable_pdf import export_pdf
 
-        self.worker(lambda: export_pdf(pages, target, prefs, stop, overwrite=True), complete)
+        self.worker(lambda: export_pdf(pages, target, prefs, stop, overwrite=overwrite), complete)
 
     def export_working(self):
         page = self.current

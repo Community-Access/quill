@@ -449,3 +449,142 @@ def test_safe_mode_finds_nothing() -> None:
     result = registry.call("podcasts_find_shows", {"query": "birds"})
 
     assert not result.ok and result.text == "Finding podcasts is off in Safe Mode."
+
+
+def test_follow_keeps_the_show_and_reports_a_failed_backfill(monkeypatch) -> None:
+    def fail(*_args):
+        raise ValueError("private-feed-data")
+
+    monkeypatch.setattr("quill.core.podcasts.show_policy.backfill_episodes", fail)
+    host = _host()
+    registry = _registry(host, _Approver(ApprovalChoice.ONCE), _Ctx(apply=True))
+    registry.call("podcasts_find_shows", {"query": "owls"})
+    result = registry.call("podcasts_follow_show", {"result": "P2"})
+    assert result.ok and "Now following Owl Hour" in result.text
+    assert "Download Episode" in result.text and "private-feed-data" not in result.text
+    assert host.saved == ["save"]
+
+
+def test_worker_routes_library_and_record_access_through_the_ui(monkeypatch):
+    import sys
+    from queue import Empty, Queue
+    from threading import get_ident
+    from time import monotonic
+
+    from quill.core.ai.approvals import UiThreadBridge
+    from quill.stability.task_manager import TaskManager
+
+    # Use a detached feed with no live records. The task still creates a show.
+    feed = _feed("", False)
+    feed.episodes = []
+    monkeypatch.setattr(sys.modules[__name__], "_feed", lambda *_args: feed)
+    ui_thread = get_ident()
+    pending = Queue()
+    bridge = UiThreadBridge(pending.put)
+    host = _host()
+    library = host._podcast_library
+    violations = []
+
+    def guard(cls):
+        read = cls.__getattribute__
+        write = cls.__setattr__
+
+        def get_field(self, name):
+            if get_ident() != ui_thread:
+                violations.append((cls.__name__, name))
+            return read(self, name)
+
+        def set_field(self, name, value):
+            if get_ident() != ui_thread:
+                violations.append((cls.__name__, name))
+            return write(self, name, value)
+
+        monkeypatch.setattr(cls, "__getattribute__", get_field)
+        monkeypatch.setattr(cls, "__setattr__", set_field)
+
+    for cls in (PodcastLibrary, PodcastShow, PodcastEpisode, type(library.folders[0])):
+        guard(cls)
+
+    class Context(_Ctx):
+        def on_ui(self, fn, default=None):
+            return bridge.call(fn, default=default)
+
+    def work(**_kwargs):
+        assert get_ident() != ui_thread
+        registry = _registry(host, _Approver(ApprovalChoice.ONCE), Context())
+        for name, args in [
+            ("find_shows", {"query": "birds"}),
+            ("list_followed", {}),
+            ("recent_episodes", {"show": "F1"}),
+            ("new_folder", {"name": "Birds", "inside": "Nature"}),
+            ("move_to_folder", {"show": "F1", "folder": "Birds"}),
+            ("queue_episode", {"episode": "E1"}),
+            ("follow_show", {"result": "P2"}),
+        ]:
+            result = registry.call(f"podcasts_{name}", args)
+            assert result.ok, result.text
+
+    manager = TaskManager(max_workers=1)
+    try:
+        task = manager.submit("Synthetic Cast task", work)
+        deadline = monotonic() + 5
+        while not task.future.done() and monotonic() < deadline:
+            try:
+                callback = pending.get(timeout=0.05)
+            except Empty:
+                continue
+            callback()
+        task.future.result(timeout=0)
+    finally:
+        bridge.cancel()
+        manager.shutdown()
+    assert host.saved == ["save"] * 4
+    assert violations == []
+
+
+@pytest.mark.parametrize("command", ["new_folder", "move_to_folder"])
+def test_changed_folder_during_preview_stops_the_edit(command):
+    host = _host()
+    library = host._podcast_library
+
+    class Context(_Ctx):
+        def preview(self, title, text):
+            library.folders.clear()
+            library.add_folder("Nature")  # same name, different destination
+            return True
+
+    registry = _registry(host, _Approver(ApprovalChoice.ONCE), Context())
+    args = (
+        {"name": "Birds", "inside": "Nature"}
+        if command == "new_folder"
+        else {
+            "show": "F1",
+            "folder": "Nature",
+        }
+    )
+    result = registry.call(f"podcasts_{command}", args)
+    assert not result.ok and "changed" in result.text
+    assert not host.saved and library.shows[0].folder_id is None and len(library.folders) == 1
+
+
+def test_followed_id_cannot_be_redirected_by_a_library_reorder():
+    host = _host()
+    registry = _registry(host, _Approver(ApprovalChoice.ONCE))
+    assert registry.call("podcasts_list_followed", {}).ok
+    host._podcast_library.shows.insert(0, PodcastShow(id="s2", title="Other", feed_url="other"))
+    result = registry.call("podcasts_move_to_folder", {"show": "F1", "folder": "Nature"})
+    assert result.ok and "Bird Notes" in result.text
+    assert host._podcast_library.find_show("s2").folder_id is None
+
+
+def test_stop_after_preview_does_not_claim_the_folder_was_created():
+    host = _host()
+
+    class Context(_Ctx):
+        def on_ui(self, fn, default=None):
+            return default if self.previews else fn()
+
+    registry = _registry(host, _Approver(ApprovalChoice.ONCE), Context())
+    result = registry.call("podcasts_new_folder", {"name": "Birds"})
+    assert not result.ok and "stopped" in result.text
+    assert host.saved == [] and len(host._podcast_library.folders) == 1

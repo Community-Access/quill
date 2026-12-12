@@ -902,6 +902,7 @@
   ["a QuillVille app", "apps/beacon/app.py Where Am I?", "Ctrl+F1"],
   ["a QuillVille app", "apps/capture.py Command Palette…", "Ctrl+Shift+P"],
   ["a QuillVille app", "apps/capture.py Preferences…", "Ctrl+,"],
+  ["a QuillVille app", "apps/capture_rehearsal.py Stop rehearsal", "Ctrl+Shift+F8"],
   ["a QuillVille app", "apps/quillgithub.py About...", "Alt+F1"],
   ["a QuillVille app", "apps/quillgithub.py Ask About This Document...", "Ctrl+Alt+Z"],
   ["a QuillVille app", "apps/quillgithub.py Choose Your AI...", "Ctrl+4"],

@@ -70,8 +70,8 @@ def test_cancel_show_cancels_every_item_identity_but_preserves_other_subscriptio
 # -- _fetch_chunked (pure-ish, one mocked egress site) ----------------------
 
 
-def test_fetch_chunked_refuses_non_https(tmp_path: Path) -> None:
-    with pytest.raises(DownloadError):
+def test_fetch_chunked_refuses_single_label_host(tmp_path: Path) -> None:
+    with pytest.raises(download_queue.DownloadRefusedError):
         _fetch_chunked(
             "http://x/e.mp3",
             tmp_path / "e.mp3",
@@ -154,7 +154,8 @@ def test_fetch_chunked_resumes_from_partial_file_with_range_header(
     dest.with_name("e.mp3.part.meta").write_text('"etag-1"', encoding="utf-8")
     captured_headers: dict[str, str] = {}
 
-    def fake_urlopen(request: object, timeout: float, context: object) -> _FakeResponse:
+    def fake_urlopen(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         captured_headers.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"chunk2"], status=206, content_length=6)
 
@@ -678,7 +679,8 @@ def test_a_completed_download_replaces_an_older_episode_atomically(
     dest.write_bytes(b"old complete copy")
     seen: dict[str, str] = {}
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         seen.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"new"], content_length=3)
 
@@ -696,7 +698,8 @@ def test_a_partial_with_no_validator_restarts_instead_of_splicing(
     dest.with_name("e.mp3.part").write_bytes(b"yesterday")
     seen: dict[str, str] = {}
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         seen.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"today"], content_length=5)
 
@@ -714,7 +717,8 @@ def test_a_changed_episode_answers_200_and_the_partial_is_not_appended(
     dest.with_name("e.mp3.part.meta").write_text('"old"', encoding="utf-8")
     seen: dict[str, str] = {}
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         seen.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"new-rendition"], status=200, content_length=13)
 
@@ -755,7 +759,8 @@ def test_416_on_a_stale_partial_restarts_the_download(
     dest.with_name("e.mp3.part.meta").write_text('"v"', encoding="utf-8")
     calls: list[bool] = []
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         ranged = "Range" in request.headers  # type: ignore[attr-defined]
         calls.append(ranged)
         if ranged:
