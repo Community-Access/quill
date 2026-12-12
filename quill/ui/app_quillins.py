@@ -33,6 +33,8 @@ class QuillinsAppMixin:
         """Arrange contribution loading after the product window is ready."""
         self._quillin_app_id = app_id
         self._quillin_menu_items: list[tuple[str, str]] = []
+        # Commands this mixin itself added, so a reload can take them back.
+        self._quillin_command_ids: list[str] = []
         self._app_host = None
         if not self._safe_mode:
             self._defer_startup_tasks((("Quillins", self._finish_app_quillins),))  # type: ignore[attr-defined]
@@ -59,15 +61,32 @@ class QuillinsAppMixin:
 
     def _finish_app_quillins(self) -> None:
         """Load contributions and put them on the already-visible menu bar."""
-        self._ensure_app_quillins_host().load()
+        self._load_app_quillins()
         self._reload_quillins_menu()
+
+    def _load_app_quillins(self) -> None:
+        """(Re)load contributions onto a clean slate.
+
+        ``QuillinAppHost.load()`` re-adds every contributed command each time,
+        so the menu list and the commands from the previous load go first:
+        otherwise each Reload repeats every item, and a disabled Quillin's
+        command stays in the menu and the palette running nothing (#3263).
+        """
+        self._quillin_menu_items = []
+        for command_id in getattr(self, "_quillin_command_ids", []):
+            self.commands.unregister(command_id)
+        self._quillin_command_ids = []
+        self._ensure_app_quillins_host().load()
 
     # -- AppFrameAdapter protocol (called by QuillinAppHost) -----------------
     def register_command(
         self, command_id: str, title: str, handler: Any, binding: str | None
     ) -> None:
-        # try_register never raises on a duplicate id, so a reload is safe.
-        self.commands.try_register(command_id, title, handler, binding, feature_id="core.app")
+        # try_register never raises on a duplicate id. Only a command this
+        # mixin actually added is remembered, so a reload never removes an
+        # app command that happens to share the id.
+        if self.commands.try_register(command_id, title, handler, binding, feature_id="core.app"):
+            self._quillin_command_ids.append(command_id)
 
     def add_menu_command(self, command_id: str, title: str) -> None:
         self._quillin_menu_items.append((command_id, title))
@@ -248,7 +267,7 @@ class QuillinsAppMixin:
                 chooser.SetFocus()
 
         def reload_contributions() -> None:
-            self._app_host.load()
+            self._load_app_quillins()
             self._reload_quillins_menu()
 
         def on_enable(_e: object) -> None:
