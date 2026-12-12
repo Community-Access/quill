@@ -610,3 +610,144 @@ def test_the_radio_and_cast_apps_grant_their_own_feature() -> None:
     ):
         source = (Path(__file__).parents[3] / module).read_text(encoding="utf-8")
         assert f'grant_product_features({{"{feature_id}"}})' in source, module
+
+
+# -- #3038: preview, compare and enable report EFFECTIVE states --------------
+# Preview and Compare used to fall back to "on" for every feature a profile
+# does not list, ignoring default_off, locked_off and the release gate, so a
+# public build's preview promised Internet Radio, Podcasts and the Whisperer.
+# And enable_feature wrote an override for a locked-off feature and reported it
+# as turned on while state_for kept it off.
+
+
+def _preview_sections(preview: str) -> dict[str, set[str]]:
+    sections: dict[str, set[str]] = {"Turned on": set(), "Made quiet": set(), "Turned off": set()}
+    current: str | None = None
+    for line in preview.splitlines():
+        if line.endswith(":") and line[:-1] in sections:
+            current = line[:-1]
+        elif line.startswith("- ") and current is not None:
+            sections[current].add(line[2:])
+        elif not line.strip():
+            current = None
+    return sections
+
+
+def _effective_states(manager: FeatureManager) -> dict[str, str]:
+    return {feature_id: manager.state_for(feature_id) for feature_id in FEATURE_DEFINITIONS}
+
+
+def _actual_changes(manager: FeatureManager, target_profile_id: str) -> dict[str, set[str]]:
+    before = _effective_states(manager)
+    applied = FeatureManager(
+        active_profile_id=manager.active_profile_id,
+        overrides=dict(manager.overrides),
+        unlocked_feature_ids=manager.unlocked_feature_ids,
+    )
+    applied.switch_profile(target_profile_id)
+    after = _effective_states(applied)
+    label = {
+        FEATURE_STATE_ON: "Turned on",
+        FEATURE_STATE_QUIET: "Made quiet",
+        FEATURE_STATE_OFF: "Turned off",
+    }
+    changes: dict[str, set[str]] = {"Turned on": set(), "Made quiet": set(), "Turned off": set()}
+    for feature_id, state in after.items():
+        if state != before[feature_id]:
+            changes[label[state]].add(FEATURE_DEFINITIONS[feature_id].name)
+    return changes
+
+
+@pytest.mark.parametrize("dev_build", [False, True], ids=["public", "developer"])
+def test_change_profile_preview_matches_what_switching_actually_changes(
+    monkeypatch: pytest.MonkeyPatch, dev_build: bool
+) -> None:
+    if dev_build:
+        _developer_build(monkeypatch)
+    else:
+        _public_build(monkeypatch)
+    for source_id in PROFILE_DEFINITIONS:
+        for target_id in PROFILE_DEFINITIONS:
+            if source_id == target_id:
+                continue
+            manager = FeatureManager(active_profile_id=source_id)
+            expected = _actual_changes(manager, target_id)
+            preview = manager.change_profile_preview(target_id)
+            assert _preview_sections(preview) == expected, (source_id, target_id)
+
+
+def test_change_profile_preview_accounts_for_overrides_the_switch_clears(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _public_build(monkeypatch)
+    manager = FeatureManager(active_profile_id=PROFILE_ESSENTIAL)
+    manager.overrides["core.search.regex"] = FEATURE_STATE_ON
+    preview = manager.change_profile_preview(PROFILE_FULL_QUILL)
+    assert _preview_sections(preview) == _actual_changes(manager, PROFILE_FULL_QUILL)
+
+
+def test_preview_never_promises_default_off_or_locked_off_features(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core.features import PROFILE_WRITER
+
+    _public_build(monkeypatch)
+    to_writer = _preview_sections(
+        FeatureManager(active_profile_id=PROFILE_ESSENTIAL).change_profile_preview(PROFILE_WRITER)
+    )
+    assert "Developer Tools" not in to_writer["Turned on"]
+    to_full = _preview_sections(
+        FeatureManager(active_profile_id=PROFILE_ESSENTIAL).change_profile_preview(
+            PROFILE_FULL_QUILL
+        )
+    )
+    for feature_id in ("core.bw_whisperer", "core.third_party_plugins", "core.radio"):
+        assert FEATURE_DEFINITIONS[feature_id].name not in to_full["Turned on"], feature_id
+
+
+def test_compare_profiles_reports_effective_states(monkeypatch: pytest.MonkeyPatch) -> None:
+    _public_build(monkeypatch)
+    for source_id in PROFILE_DEFINITIONS:
+        for target_id in PROFILE_DEFINITIONS:
+            if source_id == target_id:
+                continue
+            source = _effective_states(FeatureManager(active_profile_id=source_id))
+            target = _effective_states(FeatureManager(active_profile_id=target_id))
+            expected = {
+                f"- {FEATURE_DEFINITIONS[fid].name}: {source[fid]} -> {target[fid]}"
+                for fid in FEATURE_DEFINITIONS
+                if source[fid] != target[fid]
+            }
+            comparison = FeatureManager().compare_profiles(source_id, target_id)
+            listed = {line for line in comparison.splitlines() if line.startswith("- ")}
+            assert listed == expected, (source_id, target_id)
+
+
+@pytest.mark.parametrize(
+    "feature_id",
+    ["core.radio", "core.podcasts", "core.bw_whisperer", "core.bw_transcription"],
+)
+def test_enabling_a_locked_off_feature_is_refused_not_reported_as_success(
+    monkeypatch: pytest.MonkeyPatch, feature_id: str
+) -> None:
+    _public_build(monkeypatch)
+    manager = FeatureManager(active_profile_id=PROFILE_FULL_QUILL)
+
+    affected = manager.set_feature_enabled(feature_id, True)
+
+    assert affected == []
+    assert manager.overrides == {}
+    assert manager.is_enabled(feature_id) is False
+    announcement = manager.describe_feature_toggle(feature_id, True, affected)
+    assert not announcement.startswith("Turned on")
+    assert "is already on" not in announcement
+    assert "not available" in announcement
+
+
+def test_an_unlocked_feature_can_still_be_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    _public_build(monkeypatch)
+    manager = FeatureManager(active_profile_id=PROFILE_ESSENTIAL)
+    manager.grant_product_features({"core.radio"})
+    assert manager.set_feature_enabled("core.radio", True) == []
+    assert manager.is_enabled("core.radio") is True
+    assert manager.describe_feature_toggle("core.radio", True, []).endswith("is already on.")
