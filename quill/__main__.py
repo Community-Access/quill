@@ -5,23 +5,14 @@ import sys
 import time
 import types
 from argparse import SUPPRESS, ArgumentParser, Namespace
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from quill import __version__
-from quill.core.ai.key_migration import consolidate_provider_keys_quietly
-from quill.core.data_location import (
-    apply_pending_data_location_migration,
-    apply_pending_legacy_import,
-)
-from quill.core.features import reset_feature_profile_store
-from quill.core.paths import app_data_dir, ensure_app_directories
-from quill.core.prompt_migration import consolidate_prompts_quietly
-from quill.core.settings import load_settings as _load_settings
-from quill.core.startup_maintenance import run_pending_startup_maintenance
-from quill.stability.diagnostics import dump_all_thread_stacks, setup_fault_handler
-from quill.stability.logging_config import configure_logging
+from quill.core.data_location import apply_pending_data_location_migration
+from quill.core.paths import app_data_dir
 
 #: ffmpeg powers speech audio export when present; the editor runs without it.
 #: Optional-component contract: app-profiles.json.
@@ -34,7 +25,9 @@ OPTIONAL_COMPONENTS: tuple[str, ...] = ("ffmpeg",)
 # current behaviour.
 def quill_main_load_settings() -> object:
     """Return the user's settings; replaced by tests via monkeypatch."""
-    return _load_settings()
+    from quill.core.settings import load_settings
+
+    return load_settings()
 
 
 def _propagate_portable_environment() -> None:
@@ -403,20 +396,100 @@ def main() -> int:
         hand_to_converter(parsed.paths)  # FUX-02: says so when Converter is missing
         return 0
 
-    # #615: apply a pending data-location move (Preferences > General >
-    # Data location) before anything resolves app_data_dir() for real, so
-    # logs/settings/recovery land in the new location from this launch on.
-    apply_pending_data_location_migration()
+    from quill.core.ipc import (
+        enqueue_open_request,
+        probe_primary_instance,
+        release_primary_instance,
+        try_claim_primary_instance,
+    )
+
+    # The profile location selects the IPC lock and queue. Never move a
+    # known live Windows profile. The actual claim remains authoritative.
+    if probe_primary_instance() is not True:
+        apply_pending_data_location_migration()
+    _propagate_portable_environment()
+    launch_requests, safe_mode, reset_profile, diagnostics_mode, force_new_window, wait = (
+        _launch_configuration(parsed)
+    )
+    with ExitStack() as cleanup:
+        if not force_new_window and not parsed.dump_stacks:
+            if not try_claim_primary_instance():
+                if any(request.action == "scribe" for request in launch_requests):
+                    _allow_foreground_for_handover()  # the Convert dialog must come to the front
+                for request in launch_requests:
+                    enqueue_open_request(
+                        request.path,
+                        line=request.line,
+                        column=request.column,
+                        action=request.action,
+                    )
+                enqueue_open_request(None)
+                if wait:
+                    _wait_for_primary_instance_shutdown()
+                return 0
+            cleanup.callback(release_primary_instance)
+
+        from quill.stability.diagnostics import dump_all_thread_stacks, setup_fault_handler
+        from quill.stability.logging_config import configure_logging
+
+        _prepare_profile()
+        log_listener = configure_logging(app_data_dir() / "logs")
+        cleanup.callback(log_listener.stop)
+        setup_fault_handler()
+        _install_excepthook()
+        if parsed.dump_stacks:
+            print(dump_all_thread_stacks("manual CLI request"))
+            return 0
+
+        from quill.core.publishing_bundled import bootstrap_bundled_publishing_providers
+
+        bootstrap_bundled_publishing_providers()
+
+        try:
+            _t_import_main_frame = time.perf_counter()
+            from quill.ui.main_frame import run_app
+
+            _import_main_frame_seconds = time.perf_counter() - _t_import_main_frame
+        except ModuleNotFoundError as exc:
+            if exc.name == "wx":
+                print("wxPython is required to run the UI. Install with: pip install -e .[ui]")
+                return 1
+            raise
+
+        if reset_profile:
+            from quill.core.features import reset_feature_profile_store
+
+            reset_feature_profile_store()
+        # H-SAFE-1: the assistant and watch folders also check the environment.
+        if safe_mode:
+            os.environ["QUILL_SAFE_MODE"] = "1"
+        run_app(
+            launch_requests,
+            safe_mode=safe_mode,
+            diagnostics_mode=diagnostics_mode,
+            cold_import_seconds=_import_main_frame_seconds,
+            persona_name=parsed.persona,
+            document_kind=parsed.document_kind,
+            start_minimized=parsed.tray,
+        )
+    return 0
+
+
+def _prepare_profile() -> None:
+    """Run once per editor launch, never for a handoff to an existing window."""
+    from quill.core.ai.key_migration import consolidate_provider_keys_quietly
+    from quill.core.data_location import apply_pending_legacy_import
+    from quill.core.paths import ensure_app_directories
+    from quill.core.prompt_migration import consolidate_prompts_quietly
+    from quill.core.startup_maintenance import run_pending_startup_maintenance
+
     # Import data stranded in a prior install's location (queued on first run),
     # before settings are read so the imported files are present this launch.
     apply_pending_legacy_import()
-    _propagate_portable_environment()
     ensure_app_directories()
     consolidate_provider_keys_quietly()  # one provider truth (PRD 7): migrate keys
     consolidate_prompts_quietly()  # one prompt store (AI Library): merge legacy prompts
-    # One-time, epoch-gated cleanup of stale diagnostic clutter (old logs/crash
-    # reports) so upgraders start fresh. Runs before configure_logging opens the
-    # active log file, and only touches regenerable diagnostics -- never user work.
+    # Clean stale diagnostics before logging opens the active file.
     run_pending_startup_maintenance()
     # Hold refs on usable shared components so a family uninstall cannot GC them.
     from quill.core import components
@@ -451,77 +524,6 @@ def main() -> int:
         activate_pdf_ocr_pack()
     except Exception:  # noqa: BLE001 - an optional pack must never break startup
         pass
-    log_listener = configure_logging(app_data_dir() / "logs")
-    setup_fault_handler()
-    _install_excepthook()
-    try:
-        from quill.core.publishing_bundled import bootstrap_bundled_publishing_providers
-
-        bootstrap_bundled_publishing_providers()
-
-        try:
-            _t_import_main_frame = time.perf_counter()
-            from quill.ui.main_frame import run_app
-
-            _import_main_frame_seconds = time.perf_counter() - _t_import_main_frame
-        except ModuleNotFoundError as exc:
-            if exc.name == "wx":
-                print("wxPython is required to run the UI. Install with: pip install -e .[ui]")
-                return 1
-            raise
-
-        from quill.core.ipc import (
-            enqueue_open_request,
-            release_primary_instance,
-            try_claim_primary_instance,
-        )
-
-        if parsed.dump_stacks:
-            dump_file = dump_all_thread_stacks("manual CLI request")
-            print(dump_file)
-            return 0
-
-        launch_requests, safe_mode, reset_profile, diagnostics_mode, force_new_window, wait = (
-            _launch_configuration(parsed)
-        )
-        if reset_profile:
-            reset_feature_profile_store()
-        # H-SAFE-1: when the user (or the env) asked for safe mode, set
-        # ``QUILL_SAFE_MODE`` so any subsystem that short-circuits on
-        # the env var (assistant_ai, watch folder startup) gets the
-        # same answer even if a future caller forgets to thread the
-        # ``safe_mode`` flag through to it.
-        if safe_mode:
-            os.environ["QUILL_SAFE_MODE"] = "1"
-        if not force_new_window and not try_claim_primary_instance():
-            if any(request.action == "scribe" for request in launch_requests):
-                _allow_foreground_for_handover()  # the Convert dialog must come to the front
-            for request in launch_requests:
-                enqueue_open_request(
-                    request.path,
-                    line=request.line,
-                    column=request.column,
-                    action=request.action,
-                )
-            enqueue_open_request(None)
-            if wait:
-                _wait_for_primary_instance_shutdown()
-            return 0
-        try:
-            run_app(
-                launch_requests,
-                safe_mode=safe_mode,
-                diagnostics_mode=diagnostics_mode,
-                cold_import_seconds=_import_main_frame_seconds,
-                persona_name=parsed.persona,
-                document_kind=parsed.document_kind,
-                start_minimized=parsed.tray,
-            )
-        finally:
-            release_primary_instance()
-    finally:
-        log_listener.stop()
-    return 0
 
 
 def _parse_cli_arguments(arguments: list[str]) -> Namespace:
