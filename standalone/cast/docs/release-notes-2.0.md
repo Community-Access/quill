@@ -246,7 +246,7 @@ the podcast recorded in a cupboard a Volume Boost in Settings for This Podcast
    Skipping Any** clears the temporary marks for this episode.
 3. On a downloaded episode, open the same menu for **Audio** and
    **Transcript**. With AI help enabled, **AI** offers chapter summaries.
-4. For a shorter passage, open **Window > Now Playing**. Outside a text
+4. For a shorter passage, choose **Episode > Now Playing**. Outside a text
    field press `[` for the start and `]` for the end. Press Ctrl+1 and
    choose **Episode > Make Clip...**. Review the times and press Enter.
    Choose **Episode > Clips...** to play the saved result. Use these menus

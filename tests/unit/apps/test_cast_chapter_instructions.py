@@ -147,3 +147,10 @@ def test_bundled_cast_books_contain_current_chapter_instructions(stem):
     for phrase in ("Skip While Playing", "Stop Skipping Any"):
         assert phrase in " ".join(html.split())
         assert phrase in " ".join(book.split())
+
+
+def test_new_install_uses_episode_menu_for_now_playing():
+    for book in ("userguide", "release-notes-2.0", "tutorials"):
+        text = _text(book)
+        assert "Window > Now Playing" not in text
+        assert "Episode > Now Playing" in text

@@ -174,7 +174,7 @@ Now Playing is a window with every control for the episode you are hearing: posi
 
 *8 steps, about 7 minutes.*
 
-1. **Open Now Playing.** While an episode plays, choose Window > Now Playing or use Episode > Now Playing. In the episode list a Quick Action can use Ctrl+2, so try the Episode menu if a different action runs.
+1. **Open Now Playing.** While an episode plays, choose Episode > Now Playing. Press Ctrl+Alt+2 to open it directly. Ctrl+2 runs the second Quick Action in the episode list.
    - Keys: Ctrl+Alt+2
    - You should hear: Now Playing, then the podcast's name.
 
@@ -607,7 +607,7 @@ Learn the menus by their letters and the keys that work while something plays. T
    - Keys: Shift+Right
    - You should hear: Scanning forward, 4 times speed; then your own speed when you let go.
 
-5. **Use the Winamp letters in Now Playing.** While an episode plays, open Window > Now Playing. Tab to a button and press C to pause. Press C again to resume. X plays, V stops, Z goes back an episode and B goes forward one.
+5. **Use the Winamp letters in Now Playing.** While an episode plays, choose Episode > Now Playing. Tab to a button and press C to pause. Press C again to resume. X plays, V stops, Z goes back an episode and B goes forward one.
    - Keys: Ctrl+Alt+2, Tab, C
    - You should hear: Paused, then Playing.
    - Worth knowing: In the main library and episode lists, letters find matching rows. If C does nothing in Now Playing, move out of any text box and check Winamp playback keys in Preferences > Playing.

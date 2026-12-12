@@ -80,7 +80,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Use the Winamp letters in Now Playing",
                 body=(
-                    "While an episode plays, open Window > Now Playing. Tab to a "
+                    "While an episode plays, choose Episode > Now Playing. Tab to a "
                     "button and press C to pause. Press C again to resume. X plays, "
                     "V stops, Z goes back an episode and B goes forward one."
                 ),

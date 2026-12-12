@@ -1523,9 +1523,8 @@ The status bar's Sleep timer cell tells you how long is left at any time.
 playing, in one Tab order. It is a lovely place to sit for an evening without
 your library in the way.
 
-1. Choose **Episode > Now Playing** (Ctrl+Alt+2) or **Window > Now Playing**.
-   Ctrl+2 can run a Quick Action in the episode list. If that happens,
-   choose Now Playing from the menu.
+1. Choose **Episode > Now Playing** or press **Ctrl+Alt+2**.
+   In the episode list, Ctrl+2 runs the second Quick Action.
 2. Tab through it. You meet, in order:
    - Lines naming the podcast, the episode and where it is playing from, such
      as the Inbox or the Play Queue.

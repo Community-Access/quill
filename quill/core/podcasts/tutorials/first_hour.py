@@ -362,9 +362,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Now Playing",
                 body=(
-                    "While an episode plays, choose Window > Now Playing or use "
-                    "Episode > Now Playing. In the episode list a Quick Action can "
-                    "use Ctrl+2, so try the Episode menu if a different action runs."
+                    "While an episode plays, choose Episode > Now Playing. "
+                    "Press Ctrl+Alt+2 to open it directly. Ctrl+2 runs the "
+                    "second Quick Action in the episode list."
                 ),
                 command="podcasts.now_playing",
                 keys=("Ctrl+Alt+2",),
