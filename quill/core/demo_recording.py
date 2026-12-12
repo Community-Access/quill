@@ -24,6 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
+from quill.core.demo_pan import pan_label, valid_pan
 from quill.core.error_codes import CodedError
 from quill.core.mic_processing import MicProcessing
 
@@ -117,10 +118,16 @@ class SoundSource:
     #: Which separate track this source is on (``quill.core.demo_tracks``);
     #: sources with the same number share one. 0 is a track of its own.
     track: int = 0
+    #: Stereo position after routing, from -100 (left) to 100 (right).
+    pan: int = 0
+    #: Live identity checks only. These are omitted from saved sessions.
+    process_path: str = ""
+    process_file_id: str = ""
 
     def spoken(self) -> str:
         level = "" if abs(self.level_db) < 0.05 else f", level {self.level_db:+.0f} dB"
-        return f"{self.label}{level}"
+        position = f", {pan_label(self.pan)}" if self.pan else ""
+        return f"{self.label}{level}{position}"
 
 
 @dataclass(frozen=True)
@@ -539,6 +546,10 @@ def validate_plan(plan: DemoPlan) -> None:
         raise DemoRecordingError("Enter an absolute folder for the recording.")
     low, high = LEVEL_RANGE_DB
     for source in plan.sources:
+        if not valid_pan(source.pan):
+            raise DemoRecordingError(
+                f"{source.label}: stereo position must be a whole number from -100 to 100."
+            )
         if not low <= source.level_db <= high:
             raise DemoRecordingError(f"{source.label}: level must be {low:.0f} to +{high:.0f} dB.")
     if plan.studio_process_id and plan.studio_process_id in capture_process_ids(plan):

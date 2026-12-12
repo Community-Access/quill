@@ -14,7 +14,7 @@ FAMILY_ENTRIES: dict[str, str] = {
     # Capture profiles: the device list and preset carry user choices;
     # optional tray and audio cues are local boolean preferences.
     "apps/capture_sources.py::_configure_capture_devices": "needs-versioning",
-    "apps/capture_sources.py::_save_preset": "needs-versioning",
+    "apps/capture_mix_preset.py::save_mix_preset": "needs-versioning",
     "apps/capture_tray.py::set_minimize_preference": "marker",
     "ui/capture_preferences_dialog.py::_apply": "marker",
     **CORE_ENTRIES,  # shared core helpers (undo of Add to Dictionary, update_json_atomic)

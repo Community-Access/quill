@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal
 
+from quill.core.demo_pan import valid_pan
 from quill.core.demo_recording import (
     LEVEL_RANGE_DB,
     SESSION_FILE,
@@ -129,6 +130,8 @@ class SessionRecord:
         data = asdict(self)
         # Defence in depth for MX-179: the plan snapshot never says the mic was on.
         for source in data["plan"].get("sources", []):
+            source.pop("process_path", None)
+            source.pop("process_file_id", None)
             if source.get("kind") == "microphone":
                 source.pop("enabled", None)
         write_json_atomic(work / SESSION_FILE, data)
@@ -201,6 +204,8 @@ def plan_to_dict(plan: DemoPlan) -> dict[str, Any]:
 
 def _source_from_dict(row: dict[str, Any]) -> SoundSource:
     known: dict[str, Any] = {k: v for k, v in row.items() if k in SoundSource.__annotations__}
+    if not valid_pan(known.get("pan")):
+        known.pop("pan", None)
     if known.get("processing") is not None:
         known["processing"] = MicProcessing.from_dict(known["processing"])
     return SoundSource(**known)
