@@ -42,6 +42,8 @@ LOCAL_SOURCES = frozenset({
     "westwood",
     "networks",
     "networkgroup",
+    # More stations reads the next page from the local catalog only.
+    "catalogpage",
     # The lists themselves are local; only opening one reaches the network.
     "myservers",
     "youtube",
