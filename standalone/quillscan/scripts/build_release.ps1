@@ -43,6 +43,11 @@ try {
     # imports as prism) shipped a build with no screen-reader speech at all.
     & $Python "$PSScriptRoot\verify_frozen_payload.py" "$app\dist\QuillScan"
     if ($LASTEXITCODE) { throw "The frozen QUILL Scan build is missing files it needs at run time." }
+    # Exercise this exact windowed executable on a disposable, driver-free runner.
+    if ($env:GITHUB_ACTIONS -eq "true" -and $env:RUNNER_ENVIRONMENT -eq "github-hosted" -and $Channel -eq "dev" -and -not $Sign -and $env:QUILL_SIGN -ne "1") {
+        & $builder -m standalone.quillscan.tests.twain_smoke
+        if ($LASTEXITCODE) { throw "Frozen TWAIN discovery or WIA fallback failed." }
+    }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }
     Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"
