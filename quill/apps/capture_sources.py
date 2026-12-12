@@ -24,6 +24,7 @@ from quill.core.demo_recording import MIC_CHANNEL_LABELS
 from quill.core.mic_processing import MicProcessing
 from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest
 from quill.core.storage import read_json, write_json_atomic
+from quill.ui.spin_value import spin_value
 
 #: Microphone channels (MX-185, drop.md G2): (saved value, label), from the engine's
 #: own table, so Capture, Studio and the check's one-ear advice all say the same.
@@ -441,9 +442,9 @@ class CaptureSources:
             require_named_microphone=True,
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
-            microphone_level_db=percent_to_db(self.mic_level.GetValue()),
+            microphone_level_db=percent_to_db(spin_value(self.mic_level)),
             tracks=getattr(self, "_capture_tracks", "mix"),
-            microphone_track=self.mic_track.GetValue(),
+            microphone_track=spin_value(self.mic_track),
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
             window_recording=bool(getattr(self, "_capture_window_recording", False)),
         )

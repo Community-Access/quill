@@ -37,7 +37,7 @@ __all__ = [
 APP_FILTERS: tuple[str, ...] = ("All apps", "Playing now", "Included")
 
 #: A recording level in percent: lowest, highest, arrow step, Page Up/Down step.
-#: 100 is as it plays; 0 is the engine's floor (-60 dB, silent to the ear).
+#: 100 is as it plays; 0 is the engine's floor (-60 dB, still present in the file).
 LEVEL_PERCENT = (0, 200, 5, 10)
 
 
