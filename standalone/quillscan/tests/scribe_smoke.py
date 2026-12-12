@@ -78,7 +78,9 @@ class ScribeWorkflow(unittest.TestCase):
 
             with (
                 patch.object(socket.socket, "connect", side_effect=AssertionError("network")),
-                patch("quill.apps.scan.show_modal_dialog", return_value=wx.ID_OK),
+                patch(
+                    "quill.apps.scan_afterwards.show_modal_dialog", return_value=wx.ID_OK
+                ) as save_as,
                 patch.object(wx.FileDialog, "GetPath", return_value=str(source)),
                 patch("quill.apps.scan_scribe.show_message_box", return_value=wx.YES) as confirm,
                 patch("quill.ui.dialog_contract.show_modal_dialog", side_effect=review),
@@ -90,12 +92,14 @@ class ScribeWorkflow(unittest.TestCase):
                 patch.object(controller, "open_conversions") as conversions,
             ):
                 frame.ProcessCommand(frame.commands["scribe_page"].GetId())
+                save_as.assert_called_once()
                 self.assertEqual(source.read_bytes(), page.read_bytes())
                 self.assertIn("original image of page 1", confirm.call_args.args[0])
                 self.assertEqual(server.requests, [])
                 self.assertEqual(queue.jobs(), [])
                 answer = wx.ID_OK
                 frame.ProcessCommand(frame.commands["scribe_page"].GetId())
+                self.assertEqual(save_as.call_count, 2)
                 self.assertEqual(len(queue.jobs()), 1, frame.state)
                 job = queue.jobs()[0]
                 self.assertEqual(job.state, q.DONE)
