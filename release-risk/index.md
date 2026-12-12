@@ -2,11 +2,11 @@
 
 ## [#3842 evidence ledger](https://github.com/Community-Access/quill/issues/3842)
 
-[Distinct findings](findings.tsv) as of 17:35 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
+[Distinct findings](findings.tsv) as of 18:10 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
 
 The 1,734 positions include the original 1,451 checklist lines, nine November rows carried forward to #3972, 163 Cast and Radio review rows, 78 #3865 members, 22 #4164 conditions, packages and concrete findings, seven #4163 audio requirements and four standalone reports. The nine carry-forwards link directly to #1729. December retains distinct acceptance. Where source wording or reachability differs, keep the unmatched item independent. Similar code locations alone prove nothing.
 
-The 1,704 records include 234 verified with run evidence, 228 checked by the source without fresh verification, 38 pending verification, 854 unresolved, 329 excluded at inventory, 7 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
+The 1,704 records include 260 verified with run evidence, 209 checked by the source without fresh verification, 38 pending verification, 847 unresolved, 329 excluded at inventory, 7 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
 
 - #4164 source lines 323–325 decompose into linked tests for scheduling, ordering, CSV, read-back, clip posting, note actions and filtered filing. Line 322 has separate device and search outcomes.
 - #3843 member #2800 retains separate programme parsing and viewing-history recovery. #3845 member #3425 and #3865 member #3616 share the ICY status condition only. Redirect policy and the read deadline remain separate.
@@ -22,13 +22,16 @@ The 1,704 records include 234 verified with run evidence, 228 checked by the sou
 
 ### Shared work outside the 13 priorities
 
-[Every open candidate](shared-scope.tsv) has one disposition keyed to [the original findings](findings.tsv). The 906 records cover unresolved, pending, held and composite gates at db0989f3, 17:35 UTC, 12 December. The table classifies requested work. A shared path does not prove a defect still occurs. Test the reported action before checking it off.
+[The scope table](shared-scope.tsv) assigns a disposition to each of 899 pending, unresolved, held and composite records at [15edd516](https://github.com/Community-Access/quill/commit/15edd51695e51111e1c92df813390548af9a33ba) on 12 December at 18:10 UTC. Join on finding_id in [the findings table](findings.tsv) for the original issue links and evidence. Count unique shared_key values where disposition is shared. Never add the Radio and Cast view.
 
-**68 distinct shared findings need investigation or integration.** 58 are unresolved and ten have pending evidence. Of the 68, 61 have concrete routes from at least two of Cast, Radio and Capture. The other seven concern the common runtime installer, distribution selection, JSON save tests, two Quillin subprocess behaviors, guide synchronization and source collection. One additional protocol-output reference in #2771 uses #3272 as its shared key. Other parts of #2771 retain their own acceptance. Earlier joins retain #2425 under #2414 for Retry-After, and #2354 under #2943 for stopping the failed-player timer.
+**76 distinct shared findings outside the 13 priorities remain.** 58 require investigation and 18 need verification or integration. This is a work count. It includes actions that may already work but lack proof. The criteria are two in-scope app routes or a common build, runtime or test service. Import edges identify candidates. Confirm the affected operation before calling it a bug. Absence of a known shared caller leaves the source open for its owner.
 
-**83 records remain unsettled.** These mixed or incomplete reports need confirmation of which callers use the affected operation or whether the unresolved portion is already covered. They do not form an additional app backlog. An exact shared total cannot be inferred until those checks finish. The balance includes 619 other inventory entries, 67 app-specific tasks, 38 program requirements, 27 rows belonging to the original priorities and three deferred human checks. No one-to-one conversion exists between release priorities and these source rows.
+- Of the previous 68, #4259 verified the transcript condition under #3211. Of 19 older source checkmarks, 18 now have fresh evidence. #2413 returned to the queue after five controlled failures.
+- The previous 83 uncertain records now have dispositions. Eight shared items concern profile migration (#2470), announcements (#2433), link extraction (#3114), two distinct Markdown export problems (#2941 and #2944), episode filtering (#3240), library loading (#3246) and release checks (#2885). The remaining 75 include app actions, overlaps and checks outside active scope. No claim that all 83 reproduced.
+- Three partial references point to shared work already counted. Use #3272 for #2771 protocol output, #2490 for the #2711 grant check and #2413 for #2491 cache replacement. Other criteria remain in their own source reports. The prior joins for Retry-After and the failed-player timer remain in the findings table.
+- The remaining 820 consist of 78 app records, 27 original priority records, 41 program or dependency records, four human-dependent checks and 670 other inventory records. No issue was closed by classification.
 
-[Shared routes](shared-routes.tsv) preserve the first four-step pass from app entry points at 367eda4f. The second pass also followed imports from app-specific modules to shared platform and stability services on db0989f3. Import paths can include optional branches. Of 131 recorded route matches, 61 are active or pending, 16 verified, 19 checked upstream awaiting fresh verification and 35 outside the confirmed shared set.
+[Shared routes](shared-routes.tsv) record 138 paths or path sets. Of these, 68 are active or pending, 36 verified and 34 outside the confirmed shared set. The other eight shared findings are common infrastructure. The first pass traced entry points at 367eda4f and the second followed imports from product modules at db0989f3. This revision also checks which action consumes the imported component. For example Radio reads quiet-hours status but does not own the stop-and-restore routine in #3415.
 
 ### Check the snapshot from the repository root
 
@@ -125,13 +128,13 @@ for r in rows:
     if r["state"]=="verified":
         assert "/actions/runs/" in r["evidence_or_remaining_check"]
 assert sum(',' in row['source_rows'] for row in rows)==34
-assert sum(row['state']=='verified' for row in rows)==234
+assert sum(row['state']=='verified' for row in rows)==260
 assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==71
 with (root/"shared-routes.tsv").open(encoding="utf-8") as stream:
     shared=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
 by_id={row['finding_id']:row for row in rows}
-assert len(shared)==len({r['finding_id'] for r in shared})==131
-assert Counter(r['scope_status'] for r in shared)==dict(active=54,pending=7,verified=16,recheck=19,unclassified=35)
+assert len(shared)==len({r['finding_id'] for r in shared})==138
+assert Counter(r['scope_status'] for r in shared)==dict(active=55,pending=13,verified=36,unclassified=34)
 for route in shared:
     source=by_id[route['finding_id']]
     assert route['source_rows']==source['source_rows']
@@ -142,12 +145,12 @@ for route in shared:
 with (root/"shared-scope.tsv").open(encoding="utf-8") as stream:
     scope=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
 outstanding={r['finding_id'] for r in rows if r['state'] in ('pending','gate','unresolved','held')}
-assert len(scope)==len(outstanding)==906
+assert len(scope)==len(outstanding)==899
 assert {r['finding_id'] for r in scope}==outstanding
-assert Counter(r['disposition'] for r in scope)==dict(shared=68,unsettled=83,other=619,app=67,program=38,priority=27,human=3,overlap=1)
+assert Counter(r['disposition'] for r in scope)==dict(shared=76,other=670,app=78,program=41,priority=27,human=4,overlap=3)
 unique={r['shared_key'] for r in scope if r['disposition']=='shared'}
-assert len(unique)==68
-assert Counter(by_id[k]['state'] for k in unique)==dict(unresolved=58,pending=10)
+assert len(unique)==76
+assert Counter(by_id[k]['state'] for k in unique)==dict(unresolved=58,pending=18)
 for r in scope:
     assert r['source_rows']==by_id[r['finding_id']]['source_rows']
     if r['disposition']=='overlap':
