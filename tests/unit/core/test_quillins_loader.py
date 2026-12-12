@@ -395,3 +395,80 @@ def test_third_party_gating_is_unchanged(tmp_path: Path) -> None:
     assert [m.id for m in loaded] == ["com.example.fence"]
     # The bundled flag never unlocks a third-party Quillin.
     assert discover_extensions(_BundledFeatures(third_party=False), root=tmp_path) == []
+
+
+# -- Legacy state from before #2706 keeps bundled Quillins on -----------------
+#
+# Older builds wrote ``enabled: false`` into every state entry, including the
+# ones Configure Events and capability grants created, and bundled discovery
+# ignored it. Such an entry cannot say whether anyone meant Disable, so the
+# previous effective behaviour (on) wins; only a Disable written by this build,
+# which also writes ``enabled_explicit``, switches a bundled Quillin off.
+
+
+def _write_legacy_state(profile: Path, extensions: dict[str, object]) -> None:
+    folder = profile / "extensions"
+    folder.mkdir(parents=True, exist_ok=True)
+    payload = {"schema_version": 1, "extensions": extensions}
+    (folder / "state.json").write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _legacy_event_only_entry() -> dict[str, object]:
+    return {"enabled": False, "granted_capabilities": [], "disabled_events": ["after_save"]}
+
+
+def _saved_record(profile: Path, extension_id: str) -> dict[str, object]:
+    saved = json.loads((profile / "extensions" / "state.json").read_text(encoding="utf-8"))
+    record: dict[str, object] = saved["extensions"][extension_id]
+    return record
+
+
+def test_legacy_event_only_state_keeps_a_bundled_quillin_enabled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled = _bundled_tree(tmp_path)
+    profile = _temp_profile(tmp_path, monkeypatch)
+    _write_legacy_state(profile, {"com.quill.alpha": _legacy_event_only_entry()})
+
+    # The first start after the upgrade (each call is a fresh read: a restart).
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+    assert is_event_enabled("com.quill.alpha", "after_save") is False
+    # Later event and grant writes keep the entry unmarked, so it stays on.
+    set_event_enabled("com.quill.alpha", "before_save", False)
+    grant_capabilities("com.quill.alpha", ("editor.read",))
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+    assert "enabled_explicit" not in _saved_record(profile, "com.quill.alpha")
+
+
+def test_explicit_disable_over_legacy_state_is_marked_and_sticks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled = _bundled_tree(tmp_path)
+    profile = _temp_profile(tmp_path, monkeypatch)
+    _write_legacy_state(profile, {"com.quill.alpha": _legacy_event_only_entry()})
+
+    set_enabled("com.quill.alpha", False)
+    record = _saved_record(profile, "com.quill.alpha")
+    assert record["enabled"] is False
+    assert record["enabled_explicit"] is True
+    assert record["disabled_events"] == ["after_save"]  # event choices kept
+    assert _loaded_ids(bundled) == {"com.quill.beta"}
+    # A later event toggle does not clear the explicit Disable.
+    set_event_enabled("com.quill.alpha", "after_save", True)
+    assert _loaded_ids(bundled) == {"com.quill.beta"}
+
+    set_enabled("com.quill.alpha", True)
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+    assert _saved_record(profile, "com.quill.alpha")["enabled_explicit"] is True
+
+
+def test_unmarked_legacy_enabled_still_governs_a_third_party_quillin(tmp_path: Path) -> None:
+    # Third-party gating is unchanged: an old ``enabled: true`` with no marker
+    # still loads behind the SEC-8 flag, and an unmarked ``false`` stays off.
+    _install(tmp_path, "com.example.fence", _snippet_manifest())
+    _write_legacy_state(tmp_path, {"com.example.fence": {"enabled": True}})
+    loaded = load_enabled_manifests(_Features(third_party=True), root=tmp_path)
+    assert [m.id for m in loaded] == ["com.example.fence"]
+    assert load_enabled_manifests(_Features(third_party=False), root=tmp_path) == []
+    _write_legacy_state(tmp_path, {"com.example.fence": _legacy_event_only_entry()})
+    assert load_enabled_manifests(_Features(third_party=True), root=tmp_path) == []

@@ -29,7 +29,7 @@ import ast
 import json
 import re
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
@@ -156,6 +156,9 @@ class _ExtensionStateEntry:
     # None: no choice saved (a grant or event toggle made the entry); third-party
     # reads it as off, bundled as on, so only a real Disable stops one (#2706).
     enabled: bool | None = None
+    # Set only by ``set_enabled``: older builds wrote ``enabled: false`` on any
+    # event or grant toggle, so a bundled Quillin obeys only a marked choice.
+    enabled_explicit: bool = False
     granted_capabilities: tuple[str, ...] = ()
     # Events the user has explicitly disabled for this Quillin. Checked
     # at dispatch time; ``enabled_by_default: false`` starts events here.
@@ -177,6 +180,8 @@ class ExtensionState:
             record: dict[str, object] = {}
             if entry.enabled is not None:
                 record["enabled"] = entry.enabled
+            if entry.enabled_explicit:
+                record["enabled_explicit"] = True
             record["granted_capabilities"] = list(entry.granted_capabilities)
             record["disabled_events"] = sorted(entry.disabled_events)
             extensions[extension_id] = record
@@ -223,6 +228,7 @@ def load_state(*, root: Path | None = None) -> ExtensionState:
         )
         state.entries[extension_id] = _ExtensionStateEntry(
             enabled=enabled,
+            enabled_explicit=enabled is not None and value.get("enabled_explicit") is True,
             granted_capabilities=caps,
             disabled_events=disabled_events,
         )
@@ -365,6 +371,7 @@ def set_enabled(extension_id: str, enabled: bool, *, root: Path | None = None) -
     state = load_state(root=root)
     entry = state.entries.get(extension_id, _ExtensionStateEntry())
     entry.enabled = enabled
+    entry.enabled_explicit = True
     state.entries[extension_id] = entry
     save_state(state, root=root)
     return state
@@ -532,10 +539,10 @@ def discover_bundled_extensions(
     """Discover QUILL's bundled Quillins (Tier C) that target ``app_id``.
 
     Returns an empty list unless ``core.bundled_quillins`` is enabled. Each
-    bundled Quillin is enabled unless the profile's ``state.json`` saved a Disable
-    (#2706), with its non-consent capabilities pre-granted; invalid manifests are
-    surfaced with their errors so the Manager can show them. ``app_id`` defaults
-    to the editor, so editor callers see every (targets-less) bundled Quillin.
+    bundled Quillin is enabled unless ``state.json`` holds an explicit Disable
+    (``enabled_explicit``, #2706), with its non-consent capabilities pre-granted;
+    invalid manifests are surfaced with their errors so the Manager can show them.
+    ``app_id`` defaults to the editor, so editor callers see every bundled Quillin.
     """
 
     if not bundled_quillins_enabled(features):
@@ -555,13 +562,14 @@ def discover_bundled_extensions(
             continue
         extension_id = manifest.id if manifest is not None else child.name
         granted = _bundled_granted_capabilities(manifest) if manifest is not None else ()
-        saved = state.entry(extension_id).enabled
+        entry = state.entry(extension_id)
         discovered.append(
             InstalledExtension(
                 id=extension_id,
                 directory=child,
                 manifest=manifest,
-                enabled=True if saved is None else saved,
+                # An unmarked legacy ``enabled: false`` is ambiguous: keep it on.
+                enabled=bool(entry.enabled) if entry.enabled_explicit else True,
                 granted_capabilities=granted,
                 errors=errors,
                 bundled=True,
@@ -573,17 +581,9 @@ def discover_bundled_extensions(
         item.manifest.id: item.manifest.version for item in discovered if item.manifest is not None
     }
     return [
-        InstalledExtension(
-            id=item.id,
-            directory=item.directory,
-            manifest=item.manifest,
-            enabled=item.enabled,
-            granted_capabilities=item.granted_capabilities,
-            errors=item.errors + _check_requires_errors(item.manifest, available)
-            if item.manifest is not None
-            else item.errors,
-            bundled=True,
-        )
+        replace(item, errors=item.errors + _check_requires_errors(item.manifest, available))
+        if item.manifest is not None
+        else item
         for item in discovered
     ]
 

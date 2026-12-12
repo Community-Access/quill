@@ -520,6 +520,44 @@ def test_disabling_a_bundled_quillin_survives_reload_and_restart(parent, tmp_pat
     assert "ext.alpha.run" in menus and "ext.alpha.run" in bound
 
 
+def test_legacy_event_only_state_leaves_a_bundled_quillin_on_through_reload(
+    parent, tmp_path, profile
+) -> None:
+    # A profile from before #2706 whose only entry came from Configure Events
+    # (``enabled: false``, no ``enabled_explicit``): the Quillin was running then
+    # and must still run after the upgrade, on start and after Reload.
+    import json
+
+    bundled = _write_bundled(tmp_path)
+    state = {
+        "schema_version": 1,
+        "extensions": {
+            "com.quill.alpha": {
+                "enabled": False,
+                "granted_capabilities": [],
+                "disabled_events": ["after_save"],
+            }
+        },
+    }
+    (profile / "extensions").mkdir()
+    (profile / "extensions" / "state.json").write_text(json.dumps(state), encoding="utf-8")
+
+    host, adapter = _start(bundled)
+    assert _contributed(adapter)[0] == {"ext.alpha.run", "ext.beta.run"}
+    seen: dict[str, Any] = {}
+
+    def reload(dialog: Any) -> None:
+        w = _widgets(dialog)
+        _select(w["list"], 0)
+        _click(w["Reload"])
+        seen["after_reload"] = set(host.registry.commands)
+        seen["rows"] = _rows(w["list"])
+
+    _DefaultBuildFrame(parent, host, reload).open_quillins_manager()
+    assert seen["after_reload"] == {"ext.alpha.run", "ext.beta.run"}
+    assert seen["rows"] == ["alpha (enabled)", "beta (enabled)"]
+
+
 def test_a_third_party_row_stays_locked_in_the_default_build(parent) -> None:
     # A row that is not bundled (the snapshot has no bundled flag) keeps
     # Enable and Disable greyed out while the SEC-8 lock is on.
