@@ -2742,6 +2742,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         return "exit" if answer in (wx.YES, wx.ID_YES) else None
 
     def _studio_shutdown(self) -> None:
+        self._stop_handoff()
         self._demo_shutdown()
         self._unregister_global_hotkeys()
         self._stop_active_voice_preview()
