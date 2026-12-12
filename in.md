@@ -7,11 +7,71 @@ GitHub issues remain the record of decisions and verified exits.
 
 ## P0 first, 2026-12-12
 
-Jeff narrowed this pass to data loss, security, reliability, installation and
-serious performance problems. Work through Cast and Radio and their shared
-dependencies first. Follow with Capture blockers, then severe Weather and Scan
-regressions. Pause feature work and general documentation, including further
-work on #4170. Earlier results below are retained for context.
+Follow [#4164, Phase 1](https://github.com/Community-Access/quill/issues/4164)
+in this order. Parallel checks do not change the critical path.
+
+1. **Update, installer, runtime and recovery** (#3964, #3850). Verify the real
+   3.0.4 installed and portable editions, restart, isolation and rollback first.
+   This is the release blocker. See the Windows checkpoints below.
+2. **Library preservation** (#3843, #3844). Verify stale writes, failed reads,
+   shared schedules, recording moves and backups.
+3. **Network, privacy and secrets.** Review feed credentials and destinations,
+   export safety and the announcement path before any release.
+4. **Shared UI lifetime and blocking.** Check shutdown, delayed callbacks,
+   stale responses and long operations.
+
+Work on Cast and Radio takes priority, followed by Capture blockers, then
+severe Weather and Scan regressions. Keep #4170 and general documentation
+paused. The release plan still prefers Radio Beta before Cast. No publication.
+
+## Windows upgrade checkpoints for #3964
+
+[PR #4175](https://github.com/Community-Access/quill/pull/4175) uses read-only
+permissions on disposable GitHub-hosted Windows 2022. The
+[first run](https://github.com/Community-Access/quill/actions/runs/48922925533)
+and the [expanded run](https://github.com/Community-Access/quill/actions/runs/48923099691)
+were queued. Await actual results. Head 072c9eae includes the following checks.
+
+- Verify all four public SHA-256 digests pinned in the test. Use the official
+  3.0.4 and existing 3.0.5-dev.20261208.1 installer and portable packages.
+  The Dev package predates the fixes. Repeat with a new candidate later.
+- Seed separate profiles. Compare station identity, folder, nickname, station
+  and global volume, close behavior, podcast subscription, manual polling and
+  a 123-second resume point. Open actual Radio windows using the launchers.
+- With a missing installer, expect the helper to report failure and restart
+  the original app. Verify the old executable and profile before proceeding.
+  A missing PowerShell process result must not turn into a successful update.
+- Apply Dev with the checked-out update helper, then update the portable copy
+  alongside the installation. Return each to 3.0.4. Check launcher identity,
+  profiles after each restart, and preservation after uninstall.
+- Separate evidence still needed for the old download UI, standard-account
+  elevation behavior, automatic failed-start rollback, actual new candidate
+  and hardware. The smoke test does not change a feed or upload artifacts.
+  Linux passed the synthetic profile checks and rejected a non-hosted run.
+  The broad helper run passed 141, skipped 12 and failed four Windows-specific
+  assertions on paths, cmd.exe and platform asset choice. Require Windows CI.
+
+## Verified checklist changes on main
+
+Three previously unchecked [#3807](https://github.com/Community-Access/quill/issues/3807)
+rows from [#3911](https://github.com/Community-Access/quill/commit/16448ab99dfd3286a2d225c8056e6b3e0c439759)
+were checked on main 2ac3a636. Twenty remain open. No family issue closed.
+
+| Row | Focused verification |
+| --- | --- |
+| Review Chapters, chapter_review_dialog.py 137 and 159–164 | Thirty selection callbacks emitted no duplicate announcement. |
+| Save Transcript and Open in Editor, transcript_actions.py 166–244 | Empty and whitespace completions preserved existing content, skipped editor handoff and announced no text. |
+| More Stations, search_paging.py 61–64 | Failure announced once with retry enabled. |
+
+Fifteen pagination, refresh and date checks passed. The #3808 background
+refresh row from [#4107](https://github.com/Community-Access/quill/commit/c36065e07c6dc3498fa7f8489c6e00b00818471e)
+was already checked. It covers reloading before save after a fetch.
+[#4110](https://github.com/Community-Access/quill/commit/4495fd11fe67139afc595eee22da5133ec3362f2)
+changed Inbox sorting. A valid RFC 2822 date still returned no timestamp from
+the age check in inbox.py, so #3859 row #3240 stays open. Queue #3526 and
+unheard #3177 await #4167. Closed child references do not count again.
+
+## P0 risk matrix
 
 Jeff deferred code signing, certificate work and hands-on screen reader
 sessions. Use unsigned test packages for upgrade and rollback validation
