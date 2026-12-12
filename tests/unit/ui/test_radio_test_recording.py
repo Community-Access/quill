@@ -347,7 +347,7 @@ def test_close_after_decode_before_delivery_prevents_playback(hearing):
 
 
 def test_synthetic_recording_probes_before_posting_result_and_reuses_duration(
-    hearing, tmp_path, monkeypatch
+    hearing, tmp_path, monkeypatch, wx_call_after
 ):
     from threading import get_ident
 
@@ -365,7 +365,7 @@ def test_synthetic_recording_probes_before_posting_result_and_reuses_duration(
     monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg")
     monkeypatch.setattr(recording, "_resolve_capture_url", lambda url: url)
     monkeypatch.setattr(http_client, "user_agent", lambda: "QUILL")
-    monkeypatch.setattr(trc.wx, "CallAfter", lambda fn, *args: r.callbacks.put(lambda: fn(*args)))
+    wx_call_after(lambda fn, *args: r.callbacks.put(lambda: fn(*args)))
 
     def synthetic(args, _stop):
         Path(args[-1]).write_bytes(b"offline")
