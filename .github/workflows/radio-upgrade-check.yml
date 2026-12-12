@@ -1,0 +1,27 @@
+name: Radio Windows upgrade check
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/radio-upgrade-check.yml
+      - standalone/radio/scripts/verify_windows_upgrade.py
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install pinned Windows test tools
+        run: |
+          python -m pip install --only-binary=:all: psutil==7.2.2 pywin32==312
+      - name: Exercise installed and portable Radio with disposable profiles
+        env:
+          RADIO_TEST_RUNNER: ${{ runner.environment }}
+        run: python -m standalone.radio.scripts.verify_windows_upgrade
