@@ -85,6 +85,12 @@ def finish(host: Any, show: Any, episode: Any, fresh_url: str, *, ask: bool = Tr
         if answer != wx.YES:
             host._announce("Left as it was.")
             return False
+    from quill.ui.podcasts.manager_lookups import active_download, download_id
+
+    item_id = download_id(show, episode)
+    if active_download(host._podcast_download_queue, item_id):
+        host._announce(f"{episode.title} is already in the download queue. Left as it was.")
+        return False
     old = refresh_audio.removable(plan)
     if old is not None:
         try:
@@ -100,7 +106,7 @@ def finish(host: Any, show: Any, episode: Any, fresh_url: str, *, ask: bool = Tr
         host._podcast_download_root(),
         show,
         episode,
-        item_id=str(episode.guid),
+        item_id=item_id,
         library=host._podcast_library,
     )
     where = "from its new address" if plan.moved else "again"

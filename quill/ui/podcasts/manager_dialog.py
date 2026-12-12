@@ -37,7 +37,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.media.list_columns_view import fill_row
 from quill.ui.podcasts.manager_actions import ManagerActionsMixin
 from quill.ui.podcasts.manager_downloads import ManagerDownloadsMixin
-from quill.ui.podcasts.manager_lookups import episode_destination
+from quill.ui.podcasts.manager_lookups import download_id, episode_destination
 from quill.ui.podcasts.manager_lookups import item_key as _item_key
 from quill.ui.podcasts.manager_lookups import (
     shows_in_folder_subtree as _shows_in_folder_subtree,
@@ -822,7 +822,7 @@ class PodcastManagerDialog(
             self._episodes.EnsureVisible(row)
 
     def _download_item_id(self, episode: PodcastEpisode) -> str:
-        return episode.guid
+        return download_id(self._current_show, episode)
 
     def _verb_selected_episode(self) -> PodcastEpisode | None:
         return self._selected_episode()

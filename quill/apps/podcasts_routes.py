@@ -293,7 +293,10 @@ class CastPlaceRoutesMixin:
         self.refresh_podcast_feed(show.id)  # type: ignore[attr-defined]
 
     def _download_item_id(self, episode: Any) -> str:
-        return str(episode.guid)
+        from quill.ui.podcasts.manager_lookups import download_id
+
+        pair = self._selected_episode()  # type: ignore[attr-defined]
+        return download_id(pair[0], episode) if pair is not None and pair[1] is episode else ""
 
     def _resolved_episode_actions(self) -> list[Any]:
         from quill.ui.podcasts.context_menus import resolved_episode_actions
@@ -313,7 +316,6 @@ class CastPlaceRoutesMixin:
             self._podcast_download_root(),  # type: ignore[attr-defined]
             show,
             episode,
-            item_id=self._download_item_id(episode),
         )
         self._announce(f"Downloading {episode.title}")  # type: ignore[attr-defined]
         self._refresh_selected_episode_row()  # type: ignore[attr-defined]

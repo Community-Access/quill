@@ -96,13 +96,14 @@ class ManagerActionsMixin:
         self._announce(message)
 
     def _on_bulk_download(self) -> None:
+        from quill.ui.podcasts.manager_lookups import download_id
         from quill.ui.podcasts.show_actions import enqueue_episode_download
 
         queued = 0
         for _index, show, episode in self._selected_rows():
             if episode.downloaded_path:
                 continue
-            item_id = self._download_item_id(episode)
+            item_id = download_id(show, episode)
             if self._download_queue.get(item_id) is not None:
                 continue
             enqueue_episode_download(

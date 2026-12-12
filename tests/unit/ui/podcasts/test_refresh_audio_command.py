@@ -16,7 +16,7 @@ def _host(tmp_path: Path, queued: list) -> SimpleNamespace:
         _announce=said.append,
         said=said,
         _save_podcast_library=lambda: None,
-        _podcast_download_queue=SimpleNamespace(),
+        _podcast_download_queue=SimpleNamespace(get=lambda key: None),
         _podcast_download_root=lambda: tmp_path,
         _podcast_library=None,
     )
@@ -51,8 +51,10 @@ def test_an_episode_the_feed_dropped_is_left_alone(tmp_path: Path) -> None:
     assert "no longer lists Ep" in host.said[-1]
 
 
-def test_the_redownload_is_queued_under_the_episode_guid(tmp_path: Path, monkeypatch) -> None:
-    """Every other path looks an item up by guid; a show-prefixed id hid it from them (#3809)."""
+def test_the_redownload_is_visible_under_the_shared_transfer_id(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """Refresh uses the same ID as Download All, Save As and auto-download (#3809)."""
     ids: list[object] = []
     monkeypatch.setattr(
         "quill.ui.podcasts.show_actions.enqueue_episode_download",
@@ -62,4 +64,4 @@ def test_the_redownload_is_queued_under_the_episode_guid(tmp_path: Path, monkeyp
     episode = PodcastEpisode(guid="g", title="Ep", audio_url="https://old.example/a.mp3")
     host = _host(tmp_path, [])
     assert refresh_audio_command.finish(host, show, episode, "https://new.example/a.mp3", ask=False)
-    assert ids == ["g"]
+    assert ids == ["s:g"]
