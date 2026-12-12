@@ -158,7 +158,7 @@
   "quill/ui/podcasts/folder_picker_dialog.py::FolderPickerDialog.__init__::wx.Button#3": "named-help",
   "quill/ui/podcasts/folder_picker_dialog.py::FolderPickerDialog.__init__::wx.Button#4": "named-help",
   "quill/ui/podcasts/folder_picker_dialog.py::FolderPickerDialog.__init__::wx.Button#5": "named-help",
-  "quill/ui/podcasts/folder_picker_dialog.py::FolderPickerDialog.__init__::wx.TextCtrl": "named-help",
+  "quill/ui/podcasts/folder_picker_dialog.py::FolderPickerDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/podcasts/folder_picker_dialog.py::FolderPickerDialog.__init__::wx.TreeCtrl": "helped",
   "quill/ui/podcasts/folder_settings_dialog.py::FolderSettingsDialog.__init__::wx.Button": "named-help",
   "quill/ui/podcasts/folder_settings_dialog.py::FolderSettingsDialog.__init__::wx.Button#2": "named-help",
