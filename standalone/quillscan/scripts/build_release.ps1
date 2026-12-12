@@ -11,7 +11,14 @@ $app = (Resolve-Path "$PSScriptRoot\..").Path
 Push-Location $root
 try {
     . "$root\scripts\BuildEnv.ps1"
-    Assert-QuillSiblingVersions -QuillRepo $root -Python $Python -Releasing @("quillscan") -Skip:$SkipPublishedCheck -Channel $Channel
+    # The unsigned Dev package tests an existing checkout. It publishes no app.
+    # Compare every app (including Scan) with GitHub, rejecting stale versions.
+    # A release must additionally advance Scan beyond its published build.
+    if ($Channel -eq "dev" -and -not $Sign -and $env:QUILL_SIGN -ne "1") {
+        Assert-QuillSiblingVersions -QuillRepo $root -Python $Python -Channel $Channel
+    } else {
+        Assert-QuillSiblingVersions -QuillRepo $root -Python $Python -Releasing @("quillscan") -Skip:$SkipPublishedCheck -Channel $Channel
+    }
     $version = (& $Python -c "from quill.apps.scan_version import VERSION; print(VERSION)").Trim()
     if ($LASTEXITCODE) { throw "Could not read scanner version." }
     if ($Sign) { $env:QUILL_SIGN = "1" }
