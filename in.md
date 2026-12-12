@@ -13,22 +13,34 @@ dependencies first. Follow with Capture blockers, then severe Weather and Scan
 regressions. Pause feature work and general documentation, including further
 work on #4170. Earlier results below are retained for context.
 
+Jeff deferred code signing, certificate work and hands-on screen reader
+sessions. Use unsigned test packages for upgrade and rollback validation
+where available. This does not authorize a public build, release or feed change.
+
 | User risk | Reproduction or evidence | Fix and checks | Still required |
 | --- | --- | --- | --- |
 | Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, two processes and both orders, disk failure guard corrected at dee9dd2 | Owner review, CI, real upgrade and large libraries |
-| Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 checks including timer cleanup | Owner review, resolve inherited CI failures |
-| Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | Seven failed regression cases before branch fixes, including lost busy rescans | Check persisted path, digest and original before cleanup. Test Windows lock and shutdown |
-| Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | Two failures reproduced. Switch to personal values only and report length only | Verify no secret reaches shared announcements and check Windows storage |
-| Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. Capture package passed | Owner review and clean CI on dependent branches |
-| Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | 210 passed, two path matching failures under Linux, 13 native setup skips | Check Windows path matching, signed upgrade, rollback and profiles |
-| Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Confirm with scanner and real recognition |
+| Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 initial checks and 137 after adding Radio Stop, locked saves and clear failure paths | Owner review, resolve inherited CI failures |
+| Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | #4173, seven regressions before the fix. Verify saved path, digest and original before cleanup | Windows locks, network drives, concurrent changes and shutdown |
+| Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | #4173, two failures before the fix. Personal values only, report length only | Windows storage checks with disposable values |
+| Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. All four workflows passed | Owner review and clean CI on dependent branches |
+| Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | #4174, 228 checks passed. Guard against malformed registrations, stale uninstall and missed Unicode or variable paths | 13 native setup skips. Windows upgrade, rollback and profiles |
+| Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Package blocked by published version 1.0.1+1. Verify scanner and real recognition |
 | Weather report navigation misses the alert | Two failed command checks with a supplementary character | #4171, 106 focused checks passed, 3 Windows skips and 23 deselected | Native EDIT check. No hands-on reader claim |
 
 Local integration of #4166, #4167, #4168 and #4169 passed 1,645 tests, with
 23 skips and one native spin test excluded. This includes the shared save
 failure reporting contract and the six failing checks observed on #4167.
 This combination exists only in a test worktree. No owner approval, merge,
-issue closure, deployment or signed Windows upgrade is implied.
+issue closure, deployment or Windows upgrade is implied.
+
+A second local run also included #4171 through #4174 and the updated #4167.
+It passed 2,124 checks, skipped 41 and excluded one native spin test.
+It predates the latest output routing and portable migration work in #4168.
+The 76 checks specific to #4173 include a failed save, an interrupted batch,
+a changed original, a damaged copy and masked credential handling. The Scan
+package stopped at GATE-SIBVER. Source already matches a published version.
+The gate is intact and the version and release channels are unchanged.
 
 ## Earlier work order and evidence
 
@@ -60,11 +72,11 @@ issue closure, deployment or signed Windows upgrade is implied.
   nine issues. Reconcile by cause against #3843 through #3869. Closed consolidated
   children do not prove a fix. Coordinate with open PRs #4145, #4147 and #4148
   on secrets and shortcuts. Keep unrelated product and deferred work open.
-- Resolve iHeart authorization (#3955) and explicit secret read-back (#3813).
+- Resolve iHeart authorization (#3955) and verify the #3813 privacy fix.
   Check redirects, credential scope, redacted errors and safe recovery. Complete
   audits, app issues, green checks and documentation (#2222 and #2223).
 - Windows verification outstanding (#3964, #2257 and #2258). Record exact merged
-  commit, hashes, signatures, runtime inventory, feed dry run, launch time,
+  commit, hashes, runtime inventory, feed dry run, launch time,
   installed and portable clean launch, persistence and clean exit including tray.
   Upgrade real Radio 3.0.4, compare stations, favorites and settings, recover
   after failure, and check coexistence and uninstall. Check shared channel data
