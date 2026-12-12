@@ -53,6 +53,7 @@ from quill.ui.podcasts.show_settings_panel import (
     SettingControl,
     apply_controls,
     build_control,
+    collect_edits,
     follow_again,
 )
 
@@ -126,6 +127,7 @@ class ShowSettingsWindow:
         self._on_saved = on_saved
         self._changed = False
         self._controls: list[SettingControl] = []
+        self._pending: dict[str, tuple[SettingDef, object]] = {}
         self._categories = settings_catalog.categories_with_settings()
         self._title = f"Settings for {show.title}"
 
@@ -291,6 +293,8 @@ class ShowSettingsWindow:
                 )
             )
         for built in self._controls:
+            if built.definition.id in self._pending:
+                built.restore(self._pending[built.definition.id][1])
             if built.follow_button is not None:
                 built.follow_button.Bind(
                     wx.EVT_BUTTON, lambda _e, b=built: self._on_follow(b.definition)
@@ -322,6 +326,7 @@ class ShowSettingsWindow:
         self._controls[0].control.SetFocus()
 
     def _on_category(self, _event: object) -> None:
+        collect_edits(self._controls, self._pending)
         self._fill_panel()
         # The count, not the name: the reader has already said the name of the
         # choice that just changed, and what it cannot say is how much is now
@@ -333,6 +338,8 @@ class ShowSettingsWindow:
 
     def _on_follow(self, definition: SettingDef) -> None:
         if follow_again(self._library, self._show, definition):
+            collect_edits(self._controls, self._pending)
+            self._pending.pop(definition.id, None)
             self._changed = True
             self._fill_panel()
             self._announce(
@@ -355,6 +362,7 @@ class ShowSettingsWindow:
             definition=definition,
             announce=self._announce,
         ):
+            collect_edits(self._controls, self._pending)
             self._changed = True
             self._fill_panel()
 
@@ -426,7 +434,7 @@ class ShowSettingsWindow:
         self._close_ok()
 
     def _on_ok(self, _event: object) -> None:
-        changed = apply_controls(self._library, self._show, self._controls)
+        changed = apply_controls(self._library, self._show, self._controls, pending=self._pending)
         show = self._show
         show.is_favorite = self._favorite.GetValue()
         show.route_to_inbox = self._route_inbox.GetValue()
@@ -434,9 +442,7 @@ class ShowSettingsWindow:
         kept_note = self._save_kept_local(show)
         self._changed = True
         if changed:
-            first = changed[0].say(
-                next(b.read() for b in self._controls if b.definition is changed[0])
-            )
+            first = changed[0].say(self._pending[changed[0].id][1])
             said = (
                 f"Saved {len(changed)} setting{'' if len(changed) == 1 else 's'} for "
                 f"{show.title}. {first}"
@@ -480,6 +486,7 @@ class ShowSettingsWindow:
         """Saved: tell the caller, show the new state, and stay open."""
         if self._on_saved is not None:
             self._on_saved()
+        self._pending.clear()
         self._fill_panel()
 
 
