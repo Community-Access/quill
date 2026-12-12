@@ -367,6 +367,16 @@ _VTT_INLINE_TAG_RE = re.compile(r"</?[A-Za-z][^<>]*>")
 _SRT_INDEX_RE = re.compile(r"^\d+$")
 
 
+def is_cue_index(lines: list[str], index: int) -> bool:
+    """Only a numbered block heading directly before a timestamp is an index."""
+    return (
+        _SRT_INDEX_RE.fullmatch(lines[index].strip()) is not None
+        and (index == 0 or not lines[index - 1].strip())
+        and index + 1 < len(lines)
+        and _VTT_TIMING_RE.match(lines[index + 1].strip()) is not None
+    )
+
+
 class TranscriptParseError(Exception):
     """A transcript document was fetched but could not be read."""
 
@@ -380,7 +390,8 @@ def _parse_vtt_or_srt(text: str) -> str:
     lines: list[str] = []
     skipping_block = False  # inside a NOTE / STYLE / REGION block, up to a blank line
     block_start = True  # the line opens a block (after a blank line)
-    for raw_line in text.splitlines():
+    source = text.lstrip().splitlines()
+    for index, raw_line in enumerate(source):
         line = raw_line.strip()
         if not line:
             skipping_block = False
@@ -388,12 +399,12 @@ def _parse_vtt_or_srt(text: str) -> str:
             continue
         opens_block = block_start
         block_start = False
-        if skipping_block or line.startswith("WEBVTT"):
+        if skipping_block or (index == 0 and line.startswith("WEBVTT")):
             continue
         if opens_block and _VTT_BLOCK_RE.match(line):
             skipping_block = True
             continue
-        if _VTT_TIMING_RE.match(line) or _SRT_INDEX_RE.match(line):
+        if _VTT_TIMING_RE.match(line) or is_cue_index(source, index):
             continue
         line = html.unescape(_VTT_INLINE_TAG_RE.sub("", line)).strip()  # <v Speaker>, <i>
         if line:

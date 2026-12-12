@@ -437,7 +437,10 @@ def plan(
             continue
         try:
             identity = _identity(file)
-            recent = clock - identity[3] / 1_000_000_000 < SETTLE_SECONDS
+            # A recorder's clock may run ahead. The live watcher checks
+            # size stability independently, and every scan checks readability.
+            age = clock - identity[3] / 1_000_000_000
+            recent = 0 <= age < SETTLE_SECONDS
         except OSError:
             continue
         if recent or not _openable(file):
