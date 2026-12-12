@@ -12,7 +12,7 @@ asked for, and an installed user handed the zip gets a second copy that
 updates nothing. Reported by a user on 2026-08-16 ("fix the installer upgrade
 so it doesn't show the wrong installer") and in #1100 before that.
 
-For an update, use the folder containing the running app's own launcher
+For Radio, Cast and Weather, use the folder containing the app's own launcher
 when available. Only fall back to the runtime root for older launches
 without that evidence. An explicit folder always takes precedence.
 
@@ -111,9 +111,10 @@ def detect(root: Path | None = None) -> str:
         # Use the same verified launcher that the update helper will replace.
         # A legacy portable launcher may have started a shared runtime with
         # its own installer marker in QUILL_APP_ROOT (#3964).
-        from quill.core.self_update import launcher_exe
+        from quill.core.self_update import launcher_exe, main_module
 
-        launcher = launcher_exe()
+        modules = {"quill.apps.radio", "quill.apps.podcasts", "quill.apps.weather"}
+        launcher = launcher_exe() if main_module() in modules else None
         root = launcher.parent if launcher is not None else app_root()
     if root is None:
         return ""
