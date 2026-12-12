@@ -214,7 +214,9 @@ def _collect_garbage(root: Path, keep: int) -> None:
     """Delete stale generations. Failures are fine - they retry next open."""
     for entry in root.glob("catalog.*.db"):
         match = _GEN_RE.match(entry.name)
-        if match is None or int(match.group(1)) == keep:
+        # A worker can already be writing the next generation when this
+        # reader opens. Only older files are safe to collect.
+        if match is None or int(match.group(1)) >= keep:
             continue
         try:
             entry.unlink()
@@ -241,7 +243,7 @@ class CatalogStore:
         # fell back to the network. Read-only, so per-thread costs nothing and
         # needs no lock.
         self._local = threading.local()
-        self._generation: int | None = None
+        self._published: int | None = None
 
     # -- lifecycle ------------------------------------------------------------
 
@@ -255,7 +257,9 @@ class CatalogStore:
     def _connect(self) -> sqlite3.Connection:
         existing: sqlite3.Connection | None = getattr(self._local, "con", None)
         if existing is not None:
-            return existing
+            if self._published is None or self._local.generation == self._published:
+                return existing
+            self.close()
         generation = current_generation(self._root)
         if generation is None:
             raise CatalogCorruptError("No catalog generation is present.")
@@ -273,7 +277,7 @@ class CatalogStore:
             # Derived data: a schema mismatch is a rebuild, never a migration.
             raise CatalogCorruptError("The catalog is from a different schema version.")
         self._local.con = con
-        self._generation = generation
+        self._local.generation = generation
         _collect_garbage(self._root, keep=generation)
         return con
 
@@ -290,13 +294,13 @@ class CatalogStore:
                 con.close()
             finally:
                 self._local.con = None
-                self._generation = None
+                self._local.generation = None
 
     def reopen_if_stale(self) -> None:
         """Pick up a newer generation after a refresh swapped the pointer."""
         if getattr(self._local, "con", None) is None:
             return
-        if current_generation(self._root) != self._generation:
+        if current_generation(self._root) != self._local.generation:
             self.close()
 
     def destroy(self) -> None:
@@ -546,5 +550,8 @@ class CatalogStore:
         return GenerationWriter(self, con, next_gen, path)
 
     def _commit_generation(self, generation: int) -> None:
+        self.close()
         _set_pointer(self._root, generation)
-        self.reopen_if_stale()
+        # Readers can only close their own SQLite connection. Let every
+        # worker notice a successful replacement on its next query.
+        self._published = generation
