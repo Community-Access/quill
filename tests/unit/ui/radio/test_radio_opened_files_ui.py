@@ -245,3 +245,107 @@ def test_the_browse_menu_offers_save_on_the_opened_list_only() -> None:
     assert rows.SAVE_OPENED in verbs and rows.RENAME not in verbs
     verbs = [a.id for a in rows.menu_actions(rows.PLAYLIST, playlist=saved)]
     assert rows.RENAME in verbs and rows.SAVE_OPENED not in verbs
+
+
+@pytest.fixture
+def file_tasks(app, monkeypatch):
+    from queue import Queue
+
+    from quill.stability import task_manager
+
+    callbacks = Queue()
+    manager = task_manager.TaskManager(max_workers=2)
+    monkeypatch.setattr(task_manager, "call_ui_safely", callbacks.put)
+    monkeypatch.setattr(app, "_task_manager", manager, raising=False)
+    try:
+        yield callbacks
+    finally:
+        manager.shutdown()
+
+
+def _watch_file_checks(monkeypatch, *files):
+    """Watch the operations themselves. On Windows is_file can bypass Path.stat."""
+    from threading import get_ident
+
+    calls = []
+
+    def watch(name):
+        original = getattr(Path, name)
+
+        def observed(path, *args, **kwargs):
+            if path in files:
+                calls.append((name, path, get_ident()))
+            return original(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, name, observed)
+
+    for name in ("is_file", "is_dir", "exists", "stat"):
+        watch(name)
+    return calls
+
+
+def test_explorer_playlist_is_read_and_checked_before_delivery(
+    app, tmp_path, file_tasks, monkeypatch
+):
+    from threading import Event, get_ident
+
+    from quill.core.radio import local_media_files
+
+    ui_thread = get_ident()
+    playlist = tmp_path / "Jazz.m3u8"
+    (song,) = _songs(tmp_path, "b.mp3")
+    playlist.write_text("#EXTM3U\nmissing.mp3\n#EXTINF:12,My Song\nb.mp3\n", encoding="utf-8")
+    entered, resume = Event(), Event()
+    reads = []
+    read = local_media_files.read_playlist_file
+    paths = {Path(song), tmp_path / "missing.mp3"}
+    checks = _watch_file_checks(monkeypatch, *paths)
+
+    def delayed(path):
+        reads.append(get_ident())
+        entered.set()
+        if get_ident() != ui_thread:
+            assert resume.wait(timeout=4)
+        return read(path)
+
+    monkeypatch.setattr(local_media_files, "read_playlist_file", delayed)
+    try:
+        opened.open_launch_files(app, of.parse_argv([str(playlist)]))
+        assert entered.wait(timeout=2)
+        assert not app._radio_controller.played and not app._local_media_library.playlists
+    finally:
+        resume.set()
+    file_tasks.get(timeout=3)()
+    assert app._radio_controller.played == ["b.mp3"]
+    assert len(reads) == 1 and ui_thread not in reads
+    assert {path for name, path, _ in checks if name == "is_file"} == paths
+    assert all(thread != ui_thread for _, _, thread in checks)
+    imported = app._local_media_library.playlists[0]
+    assert len(imported.items) == 2
+    assert imported.items[-1].title == "My Song" and imported.items[-1].duration_seconds == 12
+
+
+def test_explorer_ipc_does_not_recheck_the_file_on_ui(app, tmp_path, file_tasks, monkeypatch):
+    from threading import get_ident
+
+    (song,) = _songs(tmp_path, "track.mp3")
+    checks = _watch_file_checks(monkeypatch, Path(song))
+    monkeypatch.setattr(ui, "read_tags_later", lambda *_: None)
+    opened.drain_requests(
+        app, "radio", drain=lambda slot: [SimpleNamespace(action="play", path=Path(song))]
+    )
+    file_tasks.get(timeout=3)()
+    assert app._radio_controller.played == ["track.mp3"]
+    assert any(name == "is_file" for name, _, _ in checks)
+    assert all(thread != get_ident() for _, _, thread in checks)
+
+
+def test_disposed_player_ignores_queued_explorer_import(app, tmp_path, file_tasks):
+    (song,) = _songs(tmp_path, "track.mp3")
+    app.frame = SimpleNamespace(IsBeingDeleted=lambda: False)
+    opened.open_launch_files(app, of.parse_argv([song]))
+    queued = file_tasks.get(timeout=3)
+    app.frame.IsBeingDeleted = lambda: True
+    queued()
+    assert not app._radio_controller.played
+    assert not app._local_media_library.playlists and not app.said

@@ -183,14 +183,26 @@ def current(host: Any, *, ending: bool = False) -> tuple[Playlist | None, MediaI
 # --- starting things ---------------------------------------------------------------
 
 
-def _start(host: Any, session: Session, playlist: Playlist, item: MediaItem) -> bool:
+def _available(item: MediaItem, available: frozenset[str] | None) -> bool:
+    """Explorer supplies a worker snapshot for the initial play only."""
+    return item.exists() if available is None else path_key(item.path) in available
+
+
+def _start(
+    host: Any,
+    session: Session,
+    playlist: Playlist,
+    item: MediaItem,
+    *,
+    available: frozenset[str] | None = None,
+) -> bool:
     from quill.core.radio.browse_local_media import station_for
 
     controller = controller_of(host)
     if controller is None:
         ui.announce(host, "The player is not ready yet.")
         return False
-    if not item.exists():
+    if not _available(item, available):
         ui.announce(
             host,
             f"{item.display_title} is missing: {item.path} is not there any more. "
@@ -216,7 +228,14 @@ def _position(playlist: Playlist, item: MediaItem) -> str:
     return f"{playlist.index_of(item.id) + 1} of {len(playlist.items)}"
 
 
-def play_item(host: Any, playlist_id: str, item_id: int, *, quiet: bool = False) -> bool:
+def play_item(
+    host: Any,
+    playlist_id: str,
+    item_id: int,
+    *,
+    quiet: bool = False,
+    available: frozenset[str] | None = None,
+) -> bool:
     """Play one item, and carry on through the playlist from there."""
     lib = ui.library(host)
     playlist = lib.find(playlist_id)
@@ -230,14 +249,20 @@ def play_item(host: Any, playlist_id: str, item_id: int, *, quiet: bool = False)
     else:
         sync_session(session, playlist)
     session.anchor = item.id
-    if not _start(host, session, playlist, item):
+    if not _start(host, session, playlist, item, available=available):
         return False
     if not quiet:
         ui.announce(host, f"Playing {item.spoken()}, {_position(playlist, item)}.")
     return True
 
 
-def play_playlist(host: Any, playlist_id: str, *, shuffle: bool | None = None) -> bool:
+def play_playlist(
+    host: Any,
+    playlist_id: str,
+    *,
+    shuffle: bool | None = None,
+    available: frozenset[str] | None = None,
+) -> bool:
     """Play a playlist from its start -- or from a fresh shuffle of it."""
     playlist = ui.library(host).find(playlist_id)
     if playlist is None:
@@ -249,11 +274,12 @@ def play_playlist(host: Any, playlist_id: str, *, shuffle: bool | None = None) -
         playlist.shuffle = shuffle
     session = _build(playlist)
     _attach(controller_of(host), session)
+    items = {item.id: item for item in playlist.items}
     for item_id in session.queue.order:
-        item = playlist.find(item_id)
-        if item is not None and item.exists():
+        item = items.get(item_id)
+        if item is not None and _available(item, available):
             session.anchor = item.id
-            if not _start(host, session, playlist, item):
+            if not _start(host, session, playlist, item, available=available):
                 return False
             lead = "Shuffling" if playlist.shuffle else "Playing"
             ui.announce(host, f"{lead} {playlist.name}. {item.spoken()}.")
