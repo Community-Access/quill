@@ -140,3 +140,22 @@ def test_every_row_menu_has_unique_access_keys(tmp_path: Path) -> None:
         assert len(letters) == len(set(letters)), [a.label for a in actions]
     labels = [a.label for a in shapes[4]]
     assert "&Locate..." in labels, "a missing file offers Locate"
+
+
+def test_open_playlist_preserves_tracks_with_unknown_duration(tmp_path: Path) -> None:
+    source = tmp_path / "list.m3u8"
+    source.write_text("#EXTINF:Infinity,First\na.mp3\n#EXTINF:90,Next\nb.mp3\n", encoding="utf-8")
+    entries, skipped = read_playlist_file(source)
+    assert [(entry.title, entry.duration_seconds) for entry in entries] == [
+        ("First", 0),
+        ("Next", 90),
+    ]
+    assert skipped == 0
+
+
+def test_open_playlist_ignores_non_decimal_field_numbers(tmp_path: Path) -> None:
+    source = tmp_path / "list.pls"
+    source.write_text("[playlist]\nFile1=a.mp3\nTitle²=Unused\nTitle1=First\n", encoding="utf-8")
+    entries, skipped = read_playlist_file(source)
+    assert [(Path(entry.path).name, entry.title) for entry in entries] == [("a.mp3", "First")]
+    assert skipped == 0
