@@ -108,6 +108,22 @@ class QuillinsAppMixin:
 
     # -- consent -------------------------------------------------------------
     def _quillin_consent(self, capability: str, detail: str) -> bool:
+        from quill.ui import quillin_ui_bridge as bridge
+
+        if not bridge.is_ui_thread(self._wx):
+            if not callable(getattr(self._wx, "CallAfter", None)):
+                return False
+            return (
+                bridge.call_on_ui_thread(
+                    self._wx,
+                    self._quillin_consent,
+                    capability,
+                    detail,
+                    timeout=bridge.UI_DIALOG_TIMEOUT,
+                    default=False,
+                )
+                is True
+            )
         wx = self._wx
         from quill.ui.dialog_contract import apply_modal_ids
 
@@ -119,12 +135,12 @@ class QuillinsAppMixin:
             self.frame,
             message,
             "Quillin Permission Request",
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-        )
-        apply_modal_ids(  # dialog_button_contract: exempt
-            dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_YES
+            wx.YES_NO | wx.NO_DEFAULT | wx.CANCEL | wx.ICON_QUESTION,
         )
         try:
+            # Native dialogs can return Cancel or Close on dismissal. The wx
+            # escape target must also deny when the platform honors it.
+            apply_modal_ids(dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_NO)
             return bool(self._show_modal_dialog(dialog, "Quillin Permission Request") == wx.ID_YES)
         finally:
             dialog.Destroy()
