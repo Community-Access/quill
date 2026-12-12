@@ -515,8 +515,8 @@ def save_library(library: LocalMediaLibrary, data_dir: Path | None = None) -> No
     write_json_atomic(_store_path(data_dir), serialize(library))
 
 
-def summary(playlist: Playlist) -> str:
-    """ "12 items, 47 minutes" -- the playlist in one breath (pure)."""
+def summary(playlist: Playlist, *, missing_count: int | None = None) -> str:
+    """Pass a cached missing count on the UI thread to avoid filesystem reads."""
     count = len(playlist.items)
     if not count:
         return "empty"
@@ -525,9 +525,10 @@ def summary(playlist: Playlist) -> str:
     if seconds > 0:
         rounded = seconds if seconds < 60 else int(round(seconds / 60.0)) * 60
         words += f", {_speak_duration(rounded)}"
-    missing = sum(1 for item in playlist.items if not item.exists())
-    if missing:
-        words += f", {missing} missing"
+    if missing_count is None:
+        missing_count = sum(1 for item in playlist.items if not item.exists())
+    if missing_count:
+        words += f", {missing_count} missing"
     if playlist.temporary:
         words += ", not saved"
     return words
