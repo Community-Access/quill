@@ -205,10 +205,10 @@ def _start(host: Any, session: Session, playlist: Playlist, item: MediaItem) -> 
     session.current = item.id
     _attach(controller, session)
     playlist.last_item_id = item.id
-    try:
-        local_media.save_library(ui.library(_app(host)))
-    except OSError:
-        pass  # where you left off is a courtesy; failing to note it is not news
+    app = ui.app_of(host)
+    library = ui.library(app)
+    if library.resume is not None and library.find(playlist.id) is playlist:
+        library.resume.remember(getattr(app, "_task_manager", None), playlist)
     return True
 
 

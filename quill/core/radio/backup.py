@@ -7,8 +7,8 @@ tags, schedules -- and, optionally, the recorded audio, into a single
 ``.qrbackup`` zip with a manifest. :func:`restore_backup` validates and restores
 them into the data dir.
 
-File-level (it copies the JSON verbatim rather than re-serialising), so a backup
-made by one version restores cleanly into another. Pure filesystem I/O, wx-free,
+State files are copied verbatim except for current Local Media resume positions,
+which travel in the existing playlist JSON. Pure filesystem I/O, wx-free,
 fully testable. Safe on restore: only the known state filenames are accepted and
 every entry is checked against zip-slip before extraction.
 
@@ -241,7 +241,12 @@ def _read_data_files(
             absent.append(item.label)
             continue
         try:
-            payloads[name] = path.read_bytes()
+            if name == "radio-local-media.json":
+                from quill.core.radio.local_media_resume import portable_bytes
+
+                payloads[name] = portable_bytes(path)
+            else:
+                payloads[name] = path.read_bytes()
         except OSError as exc:
             reason = classify_error(exc, path, stat=stat)
             if item.essential:
