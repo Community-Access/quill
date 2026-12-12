@@ -133,3 +133,29 @@ def test_installed_asks_about_the_managed_copy_only(
     assert mpv_installed() is False
     (tmp_path / DLL_NAME).write_bytes(b"x")
     assert mpv_installed() is True
+
+
+@pytest.mark.parametrize("failure", ["folder", "locked", "archive"])
+def test_failed_playback_repair_uses_the_app_error_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    from zipfile import BadZipFile
+
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    monkeypatch.setattr(mpv_install, "mpv_install_supported", lambda: True)
+    destination = tmp_path / "engine"
+    if failure == "folder":
+        destination.write_bytes(b"original")
+
+    def fail(*args, **kwargs):
+        assert failure != "folder"
+        if failure == "archive":
+            raise BadZipFile("unreadable pack")
+        raise PermissionError("locked")
+
+    monkeypatch.setattr("quill.core.release_assets.fetch_component", fail)
+    with pytest.raises(MpvInstallError) as error:
+        install_mpv(dest_dir=destination)
+    assert isinstance(error.value.__cause__, (OSError, BadZipFile))
+    if failure == "folder":
+        assert destination.read_bytes() == b"original"

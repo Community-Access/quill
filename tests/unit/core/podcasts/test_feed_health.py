@@ -177,3 +177,16 @@ def test_reading_the_report_checks_nothing() -> None:
     before = dict(library.show_check_state)
     feed_health.rows(library, now=NOW)
     assert library.show_check_state == before
+
+
+def test_feed_check_says_one_minute_for_the_first_completed_minute() -> None:
+    for seconds, expected in [
+        (89, "just now"),
+        (90, "1 minute ago"),
+        (119, "1 minute ago"),
+        (120, "2 minutes ago"),
+    ]:
+        show = _show("1", "Test")
+        library = _library(show)
+        _ok(library, show, ago=timedelta(seconds=seconds))
+        assert feed_health.rows(library, now=NOW)[0].checked_ago == expected
