@@ -80,8 +80,10 @@ def installer_lines(setup: Path, args: Sequence[str], *, label: str) -> list[str
         # the exit code; without it ExitCode can come back empty.
         "powershell -NoProfile -NonInteractive -Command "
         f'"$p = Start-Process -FilePath {ps_single_quoted(setup)} '
-        f"-ArgumentList {','.join(args)} -PassThru; $null = $p.Handle; "
-        f'$p.WaitForExit(); exit $p.ExitCode" >>"%LOG%" 2>&1',
+        f"-ArgumentList {','.join(args)} -PassThru -ErrorAction Stop; $null = $p.Handle; "
+        # A failed launch or missing exit code must not become PowerShell's
+        # default success, which would report an update that never ran.
+        '$p.WaitForExit(); if ($null -eq $p.ExitCode) { exit 1 }; exit $p.ExitCode" >>"%LOG%" 2>&1',
         f"set {INSTALL_RC}=%ERRORLEVEL%",
         f'echo [apply] {label} exit code %{INSTALL_RC}% >>"%LOG%" 2>&1',
     ]
