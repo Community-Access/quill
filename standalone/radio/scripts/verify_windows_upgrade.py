@@ -63,7 +63,21 @@ def seed(profile: Path, nickname: str) -> None:
     profile.mkdir(parents=True, exist_ok=True)
     station = {"name": "Station", "stream_url": "https://example.org/play", "station_uuid": "id"}
     favorite = {"station": station, "folder": "Jazz", "custom_name": nickname, "volume_percent": 32}
+    episode = {
+        "guid": "episode-1",
+        "title": "Night set",
+        "audio_url": "https://example.org/one",
+        "duration_seconds": 600,
+        "position_ms": 123000,
+    }
+    show = {
+        "id": "show-1",
+        "title": nickname,
+        "feed_url": "https://example.org/feed",
+        "episodes": [episode],
+    }
     data = {
+        "podcasts_library.json": {"shows": [show], "settings": {"check_interval_minutes": 0}},
         "radio_favorites.json": {"folders": ["Jazz"], "favorites": [favorite]},
         "radio_history.json": {
             "volume_percent": 42,
@@ -87,6 +101,16 @@ def verify(profile: Path, nickname: str) -> None:
     assert history["volume_percent"] == 42 and history["close_action"] == "exit"
     assert history["favorites_sort"] == "manual"
     assert (profile / "saved-place.txt").read_text("utf-8") == nickname
+    library = json.loads((profile / "podcasts_library.json").read_text("utf-8"))
+    assert library["settings"]["check_interval_minutes"] == 0
+    show = library["shows"][0]
+    assert show["id"] == "show-1" and show["title"] == nickname
+    assert show["episodes"][0]["guid"] == "episode-1"
+    assert show["episodes"][0]["position_ms"] == 123000
+    print(
+        f"{nickname} station, folder, volumes, manual schedule and resume point verified",
+        flush=True,
+    )
 
 
 def close_radio(folder: Path, portable: bool) -> None:
@@ -137,6 +161,7 @@ def close_radio(folder: Path, portable: bool) -> None:
 def apply(root: Path, folder: Path, source: Path, portable: bool, target: str) -> None:
     exited = subprocess.Popen([sys.executable, "-c", "pass"])
     exited.wait(timeout=15)
+    print(f"Applying {target} to {folder.name}", flush=True)
     log = root / f"apply-{portable}-{target}.log"
     helper = root / "apply-update.bat"
     script = build_apply_update_script(
@@ -189,6 +214,36 @@ def main() -> None:
     close_radio(installed, False)
     assert app.wait(timeout=30) == 0
     verify(host, "Installed")
+    # A staged download can disappear before the app has finished closing.
+    # The actual helper must report failure and relaunch the existing copy.
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait(timeout=15)
+    failed = root / "missing.bat"
+    result = root / "missing-result.json"
+    failed.write_text(
+        build_apply_update_script(
+            pid=gone.pid,
+            mode="installer",
+            install_dir=installed,
+            exe_path=installed / LAUNCHER,
+            log_path=root / "missing.log",
+            setup_exe=root / "absent-setup.exe",
+            result_file=result,
+            from_version=OLD,
+            to_version=DEV,
+        ),
+        encoding="utf-8",
+    )
+    subprocess.run(["cmd.exe", "/c", str(failed)], timeout=120, check=True)
+    close_radio(installed, False)
+    assert json.loads(result.read_text("utf-8")) == {
+        "install_failed": True,
+        "version": OLD,
+        "failed_version": DEV,
+    }
+    assert (installed / LAUNCHER).read_bytes() == original
+    verify(host, "Installed")
+    print("Missing installer recovered to 3.0.4.", flush=True)
     apply(root, installed, update, False, DEV)
     verify(host, "Installed")
     print("Installed upgrade passed. Checking portable isolation.", flush=True)
