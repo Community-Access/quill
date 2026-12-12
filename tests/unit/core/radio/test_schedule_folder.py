@@ -203,3 +203,59 @@ def test_the_recordings_shelf_lists_a_schedules_own_folder(tmp_path: Path) -> No
         scheduled=[_entry(folder=str(jazz))],
     )
     assert [r.name for r in rows if r.status == STATUS_RECORDED] == ["WXYZ 2026-07-14"]
+
+
+@pytest.mark.parametrize("prefix", ["~", "$QUILL_TEST_RECORDINGS", "%QUILL_TEST_RECORDINGS%"])
+def test_saved_schedule_and_recordings_shelf_use_the_checked_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prefix: str
+) -> None:
+    import os
+
+    from quill.core.radio.recordings_index import STATUS_RECORDED, list_recordings
+
+    if prefix.startswith("%") and os.name != "nt":
+        pytest.skip("percent-delimited environment variables require Windows")
+    home = tmp_path / "Home Directory"
+    work = tmp_path / "Launch folder"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    for var in ("HOME", "USERPROFILE", "QUILL_TEST_RECORDINGS"):
+        monkeypatch.setenv(var, str(home))
+    raw = str(Path(prefix) / "Jazz")
+    from quill.ui.radio.schedule_recording_dialog import build_schedule_entry
+
+    entry, error = build_schedule_entry(
+        name="WXYZ",
+        url="https://example.com/stream",
+        recurrence_index=1,
+        time_text="08:00",
+        date_text="",
+        weekday_index=0,
+        timezone_name="",
+        duration_minutes=60,
+        folder=raw,
+    )
+    assert entry is not None and error is None
+    expected = home / "Jazz"
+    assert expected.is_dir()
+    save_schedule(tmp_path, [entry])
+    (saved,) = load_schedule(tmp_path)
+    assert _fire_and_find(tmp_path, monkeypatch, saved).parent == expected
+    assert not list(work.iterdir())
+    (expected / "Jazz morning.mp3").write_bytes(b"test recording")
+    rows = list_recordings(
+        RecordingSettings(destination_root=str(tmp_path / "Default")), scheduled=[saved]
+    )
+    assert "Jazz morning" in [r.name for r in rows if r.status == STATUS_RECORDED]
+
+
+def test_missing_folder_variable_never_redirects_into_the_launch_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.radio.recording import RecordingError
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("QUILL_TEST_RECORDINGS", raising=False)
+    with pytest.raises(RecordingError):
+        settings_for_folder(RecordingSettings(), "$QUILL_TEST_RECORDINGS/Jazz")
+    assert not list(tmp_path.iterdir())
