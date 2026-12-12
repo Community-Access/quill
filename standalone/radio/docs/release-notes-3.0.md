@@ -8,8 +8,12 @@ keep it, record it and come back to it.
 
 These notes cover 3.0 and the four small updates that followed it, newest
 first. If you are new to 3.0, you may like to skip ahead to "What 3.0
-brought", which describes the whole release. The 3.2 release has its own
-notes, which **Help > Release Notes** (Shift+F1) opens.
+brought", which describes the whole release.
+
+**Already on 3.0.4?** This is the published Stable release. Press **Alt+F1**
+to check your installed version. Stay on Stable until a newer Stable release
+is offered. The 4.0 preview describes work in progress. You do not need to
+install it, and there was no public 3.2 release.
 
 ## The updates after 3.0
 
@@ -118,18 +122,22 @@ When an update has downloaded, you now have two choices:
 - **Install when I close** (Alt+C). Keep listening, and the update is
   installed the next time you close Quill Radio.
 
-A portable copy now updates itself too. Your favorites, settings, history and
-recordings, all kept in the copy's data folder, are never touched.
+**If an update does not finish**, reopen Radio and check **Help > About**.
+If the same build is offered again, close the offer. Keep the working copy
+and your data. Check the published release and edition before trying again.
 
-**If you have a portable 3.0.0, 3.0.1 or 3.0.2,** please update by hand this
-one time:
+**Updating a portable copy of 3.0.0, 3.0.1 or 3.0.2 to 3.0.4**
 
-1. Close Quill Radio.
-2. Unzip the newest portable zip.
-3. Copy everything inside its QuillRadio folder over your copy's folder, and
-   say yes when asked to replace files.
-
-Your data folder is not in the zip, so it stays exactly as it is.
+1. Exit Radio completely, including the tray icon. Back up the entire
+   portable folder and any recordings you keep elsewhere.
+2. On the [Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4),
+   choose `Quill-Radio-Portable-3.0.4.zip`. Extract the entire ZIP into a
+   separate folder. Keep the original folder intact.
+3. Follow the release's migration instructions for your existing data. If
+   you are unsure which folder holds your favorites, stop and keep both
+   copies. Start `QuillRadio.exe` from the extracted folder, check the
+   version with **Alt+F1** and confirm your favorites before retiring the
+   older copy.
 
 **Coming from a 2.x portable copy?** The old updater can leave a window saying
 "find" on the screen. Close it. Unzip the new copy into a new folder and start
@@ -264,7 +272,7 @@ published, so its changes are here too. Here is the short version:
 
 ### Getting it
 
-There are two downloads, and both are signed so Windows can check them.
+Choose the same edition you already use on the Radio 3.0.4 release page.
 
 - **The installer**, Quill-Radio-Setup-Shared, is the right choice for most
   people. It sets up the shared QuillVille Runtime if you do not already have
@@ -273,13 +281,12 @@ There are two downloads, and both are signed so Windows can check them.
   even a USB stick, and run QuillRadio.exe. It needs no installing and no
   internet.
 
-A portable copy writes nothing to the computer it runs on. Everything you set
-up stays in the data folder beside it. Two things that change the computer
+A portable copy keeps its settings in the data folder beside the program. Two things that change the computer
 itself are not available in a portable copy: Start with Windows, and waking
 the computer for a recording.
 
 If you tried a "Lite" installer or a Companion zip from a 3.0 preview, both
-are retired. The installer upgrades them in place.
+are retired. Keep a backup and check the migration instructions for your edition.
 
 ### Your first few minutes
 
