@@ -71,7 +71,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # version-stamped file for the family; unknown keys are carried forward and
     # an unreadable file reads as everything on Stable. The format ledger is the
     # machinery "safe to go back?" will be decided from: it only ever goes up.
-    "core/updater/channels.py::save_channels": "marker",
+    "core/updater/channels.py::_commit": "marker",
     "core/data_format_ledger.py::record": "framework",
     # Release channels, Phase 2: the highest feed sequence each app has seen
     # (the anti-replay mark) and the last good signed list beside it. Losing it
