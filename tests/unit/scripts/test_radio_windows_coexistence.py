@@ -185,3 +185,55 @@ def test_wrong_slot_missing_radio_or_incomplete_uninstall_fails(
     with pytest.raises(AssertionError, match="runtime references="):
         pair.wait_for_cast_removal(cast, tmp_path, log)
     assert "uninstall diagnostic" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("portable", [False, True])
+def test_upgrade_harness_requires_the_correct_edition(tmp_path, portable):
+    setup = tmp_path / "Quill-Radio-Setup-Shared-3.0.4.exe"
+    archive = tmp_path / "Quill-Radio-Portable-3.0.4.zip"
+    if portable:
+        (tmp_path / "data").mkdir()
+    else:
+        (tmp_path / "quill-edition.txt").write_text("installer-full")
+    upgrade.check_edition(tmp_path, setup, archive, portable=portable)
+    with pytest.raises(AssertionError):
+        upgrade.check_edition(tmp_path, setup, archive, portable=not portable)
+
+
+@pytest.mark.parametrize("fault", ["", "lost", "changed", "no-restart"])
+def test_refused_swap_verifies_old_and_recovery_profiles(monkeypatch, tmp_path, fault):
+    portable = tmp_path / "portable"
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    upgrade.seed(portable / "data", "Portable")
+    (portable / upgrade.LAUNCHER).write_bytes(b"old")
+    (stage / upgrade.LAUNCHER).write_bytes(b"new")
+    monkeypatch.setattr(upgrade, "require_runner", lambda: None)
+    close = Mock()
+    monkeypatch.setattr(upgrade, "close_radio", close)
+    fake = Mock()
+    fake.Popen.return_value.pid = 123
+    monkeypatch.setattr(upgrade, "subprocess", fake)
+
+    def apply(arguments, **_options):
+        import json
+
+        assert arguments == ["cmd.exe", "/c", str(tmp_path / "interrupted.bat")]
+        record = {"version": upgrade.OLD, "failed_version": upgrade.DEV, "install_failed": True}
+        if fault == "no-restart":
+            record.clear()
+        (tmp_path / "interrupted.json").write_text(json.dumps(record))
+        if fault == "lost":
+            (tmp_path / "portable.previous/data/saved-place.txt").unlink()
+        if fault == "changed":
+            (portable / upgrade.LAUNCHER).write_bytes(b"new")
+
+    fake.run.side_effect = apply
+    if fault:
+        with pytest.raises((AssertionError, FileNotFoundError)):
+            upgrade.check_interrupted_swap(tmp_path, portable, stage)
+        assert not (tmp_path / "recovered").exists()
+    else:
+        upgrade.check_interrupted_swap(tmp_path, portable, stage)
+        upgrade.verify(tmp_path / "recovered/data", "Earlier")
+        close.assert_called_once_with(portable, True)

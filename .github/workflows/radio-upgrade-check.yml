@@ -37,33 +37,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Combine reviewed Radio changes only in this disposable checkout
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 4175
+      - name: Identify the unmodified candidate and source tree
         shell: bash
         run: |
           set -euo pipefail
-          base=2ac3a636e1d7ba426bfeec76a6db239f9f696b04
-          # Pin the input trees of #4166, #4167, #4168, #4174 and #4173.
-          # No branch, tag or artifact is published. A conflict must fail.
-          heads=(
-            980623ceea2c0b607bd27701509e9982b409a507
-            2e8ca67ffb80b642f0321401c13daa5390af88b3
-            cb9bb34c2aba6a941869f154c03797429b9e0aba
-            660d37c2efdfaaa7b8da69e9bd6508435199077f
-            e332992396c119f2826b3b7306427bedb6bd4cac
-          )
-          git fetch --no-tags --depth=1 origin "$base" "${heads[@]}"
-          for head in "${heads[@]}"; do
-            patch="$RUNNER_TEMP/radio-$head.patch"
-            git diff --binary "$base" "$head" > "$patch"
-            if git apply --reverse --check --index "$patch" 2>/dev/null; then
-              echo "Already present in the tested merge tree: $head"
-            else
-              echo "Applying $head"
-              git apply --index --whitespace=nowarn "$patch"
-            fi
-          done
-          git write-tree
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          git show -s --format="Candidate %H tree %T"
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14.8"
