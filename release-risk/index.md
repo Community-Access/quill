@@ -2,11 +2,11 @@
 
 ## [#3842 evidence ledger](https://github.com/Community-Access/quill/issues/3842)
 
-[Distinct findings](findings.tsv) as of 10:33 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
+[Distinct findings](findings.tsv) as of 11:12 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
 
 The 1,734 positions include the original 1,451 checklist lines, nine November rows carried forward to #3972, 163 Cast and Radio review rows, 78 #3865 members, 22 #4164 conditions, packages and concrete findings, seven #4163 audio requirements and four standalone reports. The nine carry-forwards link directly to #1729. December retains distinct acceptance. Where source wording or reachability differs, keep the unmatched item independent. Similar code locations alone prove nothing.
 
-The 1,707 records include 68 verified with run evidence, 280 checked by the source without fresh verification, 128 pending verification, 885 unresolved, 326 excluded at inventory, six deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
+The 1,707 records include 82 verified with run evidence, 276 checked by the source without fresh verification, 123 pending verification, 880 unresolved, 326 excluded at inventory, six deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
 
 - #4164 source lines 323–325 decompose into linked tests for scheduling, ordering, CSV, read-back, clip posting, note actions and filtered filing. Line 322 has separate device and search outcomes.
 - #3843 member #2800 retains separate programme parsing and viewing-history recovery. #3845 member #3425 and #3865 member #3616 share the ICY status condition only. Redirect policy and the read deadline remain separate.
@@ -111,8 +111,8 @@ for r in rows:
     if r["state"]=="verified":
         assert "/actions/runs/" in r["evidence_or_remaining_check"]
 assert sum(',' in row['source_rows'] for row in rows)==30
-assert sum(row['state']=='verified' for row in rows)==68
-assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==23
+assert sum(row['state']=='verified' for row in rows)==82
+assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==32
 print(len(expected),"source rows",len(rows),"records",Counter(r["state"] for r in rows))
 ```
 
@@ -152,7 +152,7 @@ The index lists open / total source rows and includes issues with no checklist. 
 
 | Ticket | Source rows | Disposition |
 |---|---:|---|
-| [#3843](https://github.com/Community-Access/quill/issues/3843) A failed or partial read is treated as empty, then the next save wipes the store | 26 / 36 | Priority preservation. #4200 landed, #4186 under verification. Radio history recovery and XMLTV are distinct parts of #2800. |
+| [#3843](https://github.com/Community-Access/quill/issues/3843) A failed or partial read is treated as empty, then the next save wipes the store | 26 / 36 | Priority preservation. #4200 and #4186 landed. #4259 covers a slow note save. Radio history recovery and XMLTV are distinct parts of #2800. |
 | [#3844](https://github.com/Community-Access/quill/issues/3844) Non-atomic writes, overwrite-in-place and partial output left behind | 16 / 33 | Priority sole-copy loss under #4199. Seed counters are separate from user history. OAuth-gated import stays deferred. |
 | [#3845](https://github.com/Community-Access/quill/issues/3845) Redirects, forwarded credentials, SSRF and URL scheme guards | 36 / 56 | Defensive review only. #4185 protects enclosures and redirect checks. Other URL entry points remain open. |
 | [#3846](https://github.com/Community-Access/quill/issues/3846) Downloads and network reads: hash, timeout, size cap, short read, resume | 78 / 99 | Verify each applicable download and response independently. Digest verification does not bound every read. |
