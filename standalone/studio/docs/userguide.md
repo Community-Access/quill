@@ -380,7 +380,7 @@ All downloads are disabled in Safe Mode.
 
 Studio uses the same AI choice as the rest of the family. **AI > Choose Your AI...** (Ctrl+4) picks where Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Arrow through the list; each row says whether it is in use, signed in or not set up, and Enter uses the one you are on or signs in to it. Studio signs in on its own, as QUILL Studio, and choosing here changes nothing in QUILL or the other apps. If you had already signed Studio in to your ChatGPT plan, it stays in use.
 
-Every picture Studio asks about goes to the AI chosen here: Describe a Picture, Describe a Folder, Describe Again, the Screenshot Inspector, automatic screenshot analysis and Ask AI questions about a video. That replaced Studio's old question about which AI should read a picture. The AIs that can see are your ChatGPT plan, GitHub Copilot, Codex, and your own OpenAI, Google Gemini or Anthropic Claude key.
+Picture commands use the selected connection when it supports the task. **Describe a Picture**, **Describe a Folder** and **Describe Again** can use a supported picture connection. Manual questions and alternative text suggestions in **Screenshot Inspector**, including questions about a sheet of video frames, require **My own key** with a billing-enabled API key. Automatic screenshot analysis has a separate approval setting.
 
 The rest of the AI menu:
 
@@ -811,9 +811,9 @@ The Inspector shows the exact image source, hash, file checks and a selectable c
 
 Choose a **Prompt style**. Screenshot-specific presets cover orientation, controls, text/errors/tables, capture problems, possible sensitive information, alt text and charts. The shared image styles and your custom prompts are available too. **Editable prompt instructions** lets you add detail or replace the preset, and **Your question or additional instructions** accepts a separate question. **Manage prompts** adds, edits or removes reusable prompts in the shared library.
 
-**The AI in use.** Screenshot AI uses the AI chosen in **AI > Choose Your AI**: your ChatGPT plan, GitHub Copilot, Codex or a Gemini key can see pictures; QUILL's free AI and an OpenAI key cannot, and with one of those in use Ask AI sends nothing and offers to switch. The screenshot is fitted to what that AI accepts before it goes. Changing the connection pauses previously approved automatic uploads.
+**Before you send a picture.** In Screenshot Inspector, **Ask AI** and **Suggest alt text** require a picture-capable provider under **My own key** with a billing-enabled API key. API charges are separate from a chat subscription. For an offline option, choose **Read text locally**. AI Off and Safe Mode block sending.
 
-Choose **Ask AI** to approve sending the complete screenshot to the named connection, model and company. Private information is not automatically redacted. A privacy-review prompt is a review of an image already sent to that provider, not a guarantee that sharing was safe. AI Off and Safe Mode block AI; local capture and verification continue to work.
+Review the picture first. Studio does not automatically hide private details. Asking AI to look for sensitive information sends the picture to that service. If you need to cover something, choose **Edit a copy**, cover the private area with a solid redaction, choose **Save image** and reopen the saved copy with **Capture > Open picture in Inspector**. Check the new picture and filename before asking a question.
 
 The reply appears in the same conversation. Ask follow-ups about that image without capturing again. The image bytes are checked against the original hash before each request. Editing the saved image causes inspection to fail rather than silently answering about a different artifact. You can keep typing while a reply is pending, but a second request waits until the first finishes.
 
@@ -825,7 +825,7 @@ The reply appears in the same conversation. Ask follow-ups about that image with
 
 Changing the AI in use, or its model, pauses automatic analysis until you approve the new connection. AI Off and Safe Mode override this setting. Clearing the checkbox stops future and queued unsent automatic requests; it cannot recall a request already sent. Capturing remains an explicit user action. The result is available in Screenshot Inspector and the report.
 
-Screenshots do not yet offer scrolling capture, UIA-element selection or annotation and redaction editing. Video recording with sound is in "Record a demonstration" below. Release acceptance still requires JAWS, NVDA, Narrator, braille, mixed-DPI and installed/portable testing.
+Screenshots do not yet offer scrolling capture or UIA-element selection. Video recording with sound is in "Record a demonstration" below. Release acceptance still requires JAWS, NVDA, Narrator, braille, mixed-DPI and installed/portable testing.
 
 ### Worked example: an error dialog for a support request
 
@@ -837,14 +837,14 @@ Screenshots do not yet offer scrolling capture, UIA-element selection or annotat
 6. Ask a follow-up such as “Are any buttons or message lines clipped?” The same image is used again. Capture a new image when the application changes; a follow-up does not inspect the live desktop.
 7. Save report and Export description. Copy image only when ready to paste it into the intended destination. Review the exported text and image before sharing. The evidence report labels AI/OCR observations as unverified.
 
-### Worked example: ask about a screenshot on your ChatGPT plan
+### Worked example: review a screenshot before asking AI
 
-1. Press Ctrl+4 to open Choose Your AI. Arrow to **My ChatGPT plan**. If it says "not set up", press Enter and allow QUILL Studio in your browser; when the sign-in finishes it is in use.
-2. Open a saved PNG or make a new screenshot, and open the Screenshot Inspector.
-3. Choose a prompt, edit its instructions, type a question and activate Ask AI. The first time, Studio says that pictures go to OpenAI on your ChatGPT plan and asks once. Then it confirms this screenshot, naming the connection and model.
-4. The answer starts with what was looked at, then the description. Follow-ups use the same picture.
+1. Press Ctrl+4 for **Choose Your AI**. Select **My own key** with a picture-capable provider. If you prefer to work offline, skip this step and use **Read text locally** in Inspector.
+2. Open the picture in Screenshot Inspector. Check that it is the version you intend to send. Choose a prompt, review the instructions, enter your question and activate **Ask AI**.
+3. In **Send screenshot to AI**, check the filename, fingerprint, receiving service, model when shown, and endpoint. Read the instructions and conversation that will accompany the image. **No** is the default. Choose it to cancel this request.
+4. Choose **Yes** only if you are comfortable sending those details and paying any API charges. Each follow-up asks for approval again and may incur another charge. Closing Inspector cannot recall a request already sent.
 
-When your plan's limit is reached, Studio says so once and sends nothing; it never switches to another AI by itself. AI Usage shows what Studio has used. Local OCR works whichever AI is chosen, and in Safe Mode.
+Approval for one question does not turn on automatic inspection. If you previously enabled **Automatically inspect future captures with AI**, clear it before capturing private material.
 
 ### Customize a reusable prompt and keep the conversation grounded
 

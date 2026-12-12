@@ -109,9 +109,11 @@ Kelly Ford's Quick Describe, a free, open-source app that describes the screen w
 
 QUILL Studio handles each monitor's scaling itself, so text stays sharp at 125, 150 and 200 percent and on monitors with different scaling. Controls that had no label, in Convert Audio, the wizard's summary and the translated speech export, now have a spoken name.
 
-## Ask AI about pictures on your ChatGPT plan
+## Review a picture before sending it
 
-The Screenshot Inspector's Ask AI, automatic screenshot analysis and Ask AI about a video can use your ChatGPT plan, with no API key. With no AI set up, asking about a picture offers to sign in with your plan right there; Studio signs in on its own, as QUILL Studio. With a plan and an AI provider, Studio asks which to use. The approval question names your plan and account. Pictures the plan can't take are converted first. When the plan's usage is used up, Studio says so and offers ChatGPT's Usage settings, and never moves to your API key by itself. Making a picture with AI still needs an API key.
+Screenshot Inspector can read text locally without an API key. **Ask AI** and **Suggest alt text** require a picture-capable provider under **My own key** with a billing-enabled API key. API charges are separate from a chat subscription. The same approval applies when you ask about a sheet of video frames in Inspector.
+
+Review the image, destination and instructions before sending. Private details are visible to the receiving service. **No** is the default. Automatic inspection of future screenshots is off by default and requires separate approval. Turn it off before capturing private material.
 
 ## Not yet verified
 

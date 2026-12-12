@@ -1091,12 +1091,14 @@ signed in or not set up, and Enter uses the one you are on or signs in
 to it. Studio signs in on its own, as QUILL Studio, and choosing here
 changes nothing in QUILL or the other apps. If you had already signed
 Studio in to your ChatGPT plan, it stays in use.</p>
-<p>Every picture Studio asks about goes to the AI chosen here: Describe
-a Picture, Describe a Folder, Describe Again, the Screenshot Inspector,
-automatic screenshot analysis and Ask AI questions about a video. That
-replaced Studio’s old question about which AI should read a picture. The
-AIs that can see are your ChatGPT plan, GitHub Copilot, Codex, and your
-own OpenAI, Google Gemini or Anthropic Claude key.</p>
+<p>Picture commands use the selected connection when it supports the
+task. <strong>Describe a Picture</strong>, <strong>Describe a
+Folder</strong> and <strong>Describe Again</strong> can use a supported
+picture connection. Manual questions and alternative text suggestions in
+<strong>Screenshot Inspector</strong>, including questions about a sheet
+of video frames, require <strong>My own key</strong> with a
+billing-enabled API key. Automatic screenshot analysis has a separate
+approval setting.</p>
 <p>The rest of the AI menu:</p>
 <ul>
 <li><strong>Ask…</strong> (Ctrl+6) opens a conversation about your
@@ -1870,6 +1872,14 @@ will be off in Safe Mode like everywhere else.</p>
 <td>Ctrl+Alt+Shift+Z</td>
 </tr>
 <tr>
+<td>Who is listening (while live)</td>
+<td>Ctrl+Alt+Shift+A</td>
+</tr>
+<tr>
+<td>Hear the broadcast (while live)</td>
+<td>Alt+Shift+H</td>
+</tr>
+<tr>
 <td>Ask (AI)</td>
 <td>Ctrl+6</td>
 </tr>
@@ -2240,19 +2250,19 @@ prompt instructions</strong> lets you add detail or replace the preset,
 and <strong>Your question or additional instructions</strong> accepts a
 separate question. <strong>Manage prompts</strong> adds, edits or
 removes reusable prompts in the shared library.</p>
-<p><strong>The AI in use.</strong> Screenshot AI uses the AI chosen in
-<strong>AI &gt; Choose Your AI</strong>: your ChatGPT plan, GitHub
-Copilot, Codex or a Gemini key can see pictures; QUILL’s free AI and an
-OpenAI key cannot, and with one of those in use Ask AI sends nothing and
-offers to switch. The screenshot is fitted to what that AI accepts
-before it goes. Changing the connection pauses previously approved
-automatic uploads.</p>
-<p>Choose <strong>Ask AI</strong> to approve sending the complete
-screenshot to the named connection, model and company. Private
-information is not automatically redacted. A privacy-review prompt is a
-review of an image already sent to that provider, not a guarantee that
-sharing was safe. AI Off and Safe Mode block AI; local capture and
-verification continue to work.</p>
+<p><strong>Before you send a picture.</strong> In Screenshot Inspector,
+<strong>Ask AI</strong> and <strong>Suggest alt text</strong> require a
+picture-capable provider under <strong>My own key</strong> with a
+billing-enabled API key. API charges are separate from a chat
+subscription. For an offline option, choose <strong>Read text
+locally</strong>. AI Off and Safe Mode block sending.</p>
+<p>Review the picture first. Studio does not automatically hide private
+details. Asking AI to look for sensitive information sends the picture
+to that service. If you need to cover something, choose <strong>Edit a
+copy</strong>, cover the private area with a solid redaction, choose
+<strong>Save image</strong> and reopen the saved copy with
+<strong>Capture &gt; Open picture in Inspector</strong>. Check the new
+picture and filename before asking a question.</p>
 <p>The reply appears in the same conversation. Ask follow-ups about that
 image without capturing again. The image bytes are checked against the
 original hash before each request. Editing the saved image causes
@@ -2277,10 +2287,10 @@ setting. Clearing the checkbox stops future and queued unsent automatic
 requests; it cannot recall a request already sent. Capturing remains an
 explicit user action. The result is available in Screenshot Inspector
 and the report.</p>
-<p>Screenshots do not yet offer scrolling capture, UIA-element selection
-or annotation and redaction editing. Video recording with sound is in
-“Record a demonstration” below. Release acceptance still requires JAWS,
-NVDA, Narrator, braille, mixed-DPI and installed/portable testing.</p>
+<p>Screenshots do not yet offer scrolling capture or UIA-element
+selection. Video recording with sound is in “Record a demonstration”
+below. Release acceptance still requires JAWS, NVDA, Narrator, braille,
+mixed-DPI and installed/portable testing.</p>
 <h3 id="worked-example-an-error-dialog-for-a-support-request">Worked
 example: an error dialog for a support request</h3>
 <ol type="1">
@@ -2308,26 +2318,29 @@ paste it into the intended destination. Review the exported text and
 image before sharing. The evidence report labels AI/OCR observations as
 unverified.</li>
 </ol>
-<h3
-id="worked-example-ask-about-a-screenshot-on-your-chatgpt-plan">Worked
-example: ask about a screenshot on your ChatGPT plan</h3>
+<h3 id="worked-example-review-a-screenshot-before-asking-ai">Worked
+example: review a screenshot before asking AI</h3>
 <ol type="1">
-<li>Press Ctrl+4 to open Choose Your AI. Arrow to <strong>My ChatGPT
-plan</strong>. If it says “not set up”, press Enter and allow QUILL
-Studio in your browser; when the sign-in finishes it is in use.</li>
-<li>Open a saved PNG or make a new screenshot, and open the Screenshot
+<li>Press Ctrl+4 for <strong>Choose Your AI</strong>. Select <strong>My
+own key</strong> with a picture-capable provider. If you prefer to work
+offline, skip this step and use <strong>Read text locally</strong> in
 Inspector.</li>
-<li>Choose a prompt, edit its instructions, type a question and activate
-Ask AI. The first time, Studio says that pictures go to OpenAI on your
-ChatGPT plan and asks once. Then it confirms this screenshot, naming the
-connection and model.</li>
-<li>The answer starts with what was looked at, then the description.
-Follow-ups use the same picture.</li>
+<li>Open the picture in Screenshot Inspector. Check that it is the
+version you intend to send. Choose a prompt, review the instructions,
+enter your question and activate <strong>Ask AI</strong>.</li>
+<li>In <strong>Send screenshot to AI</strong>, check the filename,
+fingerprint, receiving service, model when shown, and endpoint. Read the
+instructions and conversation that will accompany the image.
+<strong>No</strong> is the default. Choose it to cancel this
+request.</li>
+<li>Choose <strong>Yes</strong> only if you are comfortable sending
+those details and paying any API charges. Each follow-up asks for
+approval again and may incur another charge. Closing Inspector cannot
+recall a request already sent.</li>
 </ol>
-<p>When your plan’s limit is reached, Studio says so once and sends
-nothing; it never switches to another AI by itself. AI Usage shows what
-Studio has used. Local OCR works whichever AI is chosen, and in Safe
-Mode.</p>
+<p>Approval for one question does not turn on automatic inspection. If
+you previously enabled <strong>Automatically inspect future captures
+with AI</strong>, clear it before capturing private material.</p>
 <h3
 id="customize-a-reusable-prompt-and-keep-the-conversation-grounded">Customize
 a reusable prompt and keep the conversation grounded</h3>
@@ -2522,8 +2535,18 @@ never remembers that it was on, so you never record your voice by
 accident. Choose which microphone under <strong>Microphone
 device</strong>, and under <strong>Microphone channels</strong> whether
 to record input 1, input 2 or both inputs mixed; use one input when your
-interface has the microphone plugged into only that one. If another
-QUILL app is dictating, the check tells you which one.</li>
+interface has the microphone plugged into only that one.
+<strong>Microphone sound…</strong>, the button after it, sets how your
+voice sounds in recordings and when you broadcast: gain, a rumble filter
+below 80 hertz, a gate that turns the sound down between phrases (never
+off), a compressor, and a limiter so a shout cannot distort. The rumble
+filter and limiter are on to begin with; the rest are off. Each number
+follows its part’s check box and is always reachable with Tab; F1 says
+which part it belongs to. Changes are heard at once by a microphone
+already recording or live. <strong>OK</strong> saves them for every
+recording and broadcast after; <strong>Cancel</strong> or Escape puts
+back what was there. It is the same window as QUILL Capture’s. If
+another QUILL app is dictating, the check tells you which one.</li>
 <li><strong>Screen reader speech</strong> (for example “JAWS speech”)
 starts left out. Putting it in asks you to confirm, because everything
 your screen reader says while you record ends up in the file. While it
@@ -2587,9 +2610,16 @@ demonstrating.</li>
 <li><strong>Save in</strong> is your Videos folder, in a QUILL Studio
 folder, unless you choose another one. The name is “Demo -”, the target,
 and the date and time. An existing file is never replaced.</li>
-<li><strong>Also keep each sound source as its own WAV file</strong>
-keeps a separate file per source beside the video, so the microphone and
-the program can be edited separately later.</li>
+<li><strong>Sound tracks</strong> is <strong>One mixed track</strong>
+(the default), <strong>Separate tracks</strong>, or <strong>Both: one
+mixed track and separate tracks</strong>. With either of the last two,
+each sound source is also saved as its own WAV file beside the video,
+such as “Demo - Track 2 - Microphone.wav”. Every track starts at the
+same moment as the recording and lasts exactly as long, silent where its
+sources were, so they line up in any multitrack editor, including QUILL
+Studio. The video always keeps its mixed sound. (This was <strong>Also
+keep each sound source as its own WAV file</strong>; that setting
+becomes Both.)</li>
 </ul>
 <h3 id="keeping-the-computer-awake-and-notifications-quiet">Keeping the
 computer awake and notifications quiet</h3>
@@ -2694,7 +2724,7 @@ off, and the status bar shows it at once.</p>
 <tr>
 <td>Add a marker</td>
 <td>Ctrl+Alt+Shift+B</td>
-<td>Saved beside the video as a markers file</td>
+<td>Saved beside the video as a markers file and a CUE sheet</td>
 </tr>
 <tr>
 <td>Mute or unmute the microphone in the recording</td>
@@ -2782,24 +2812,24 @@ recording.</li>
 <li>The disk runs low: a warning at two minutes left, then a stop and
 save before it runs out.</li>
 </ul>
-<p><strong>Known limitations.</strong> Some of this does not yet work
-reliably, and is being fixed. Thanks to Tony Gebhard (TG Studios), who
-wrote TG Drop Deck (MIT licence, <a
+<p><strong>When a program, your screen reader or a sound card goes
+away.</strong> Thanks to Tony Gebhard (TG Studios), who wrote TG Drop
+Deck (MIT licence, <a
 href="https://github.com/tonygeb23/tg-drop-deck">github.com/tonygeb23/tg-drop-deck</a>)
-and published the measurements and fixes that showed us these gaps:</p>
+and published the measurements that showed us how Windows behaves
+here:</p>
 <ul>
-<li>If a program you are recording, or your screen reader, quits, Studio
-may not notice. That sound stays silent for the rest of the recording,
-nothing is said, and it is not picked up again when the program starts
+<li>If a program you are recording quits, Studio says so within a couple
+of seconds, marks the gap, and picks the program up again when it starts
 again.</li>
 <li>If your screen reader is left out of the recording and it restarts,
-its speech can get into the recording.</li>
+its sound is muted at once and that is said, and the recording goes on
+leaving the new copy out. Your reader never gets into the recording in
+the meantime.</li>
 <li>If the sound card you record system sound from disconnects or
-changes its settings, that sound is not reopened when the card comes
-back.</li>
+changes its settings, Studio says which device, keeps silence in its
+place, and reopens it when it comes back.</li>
 </ul>
-<p>Until these are fixed, if a program or your screen reader restarts
-while you record, stop and start a new recording.</p>
 <h3 id="when-you-stop">When you stop</h3>
 <p>Studio joins the pieces, mixes the sounds at your levels, adds the
 camera picture, and then checks the finished file on its own, without
@@ -2836,7 +2866,10 @@ recording (see “Make a YouTube video from a picture and sound”).</li>
 <ul>
 <li>the video (MP4) or sound file;</li>
 <li>a readable report and a JSON report of the checks;</li>
-<li>a markers file, when you added markers;</li>
+<li>a markers file and a CUE sheet with the same name (such as
+<code>Lesson 3.cue</code>), when you added markers. Opening the
+recording in the Chapter Workbench offers the CUE sheet’s marks as
+chapters;</li>
 <li>one WAV file per sound source, when you asked for them;</li>
 <li>captions (SRT and VTT) and a transcript, when you made them.</li>
 </ul>
@@ -3524,6 +3557,52 @@ in next time.</li>
 <li><strong>Use a secure connection</strong> only if your server offers
 it.</li>
 </ul>
+<h3 id="send-the-show-to-several-servers-at-once">Send the show to
+several servers at once</h3>
+<p>One show can go to more than one server or mount at the same time:
+your own Icecast server and a station’s, a backup server, or a smaller
+stream for listeners on phones. The server above is the main one.
+<strong>Other servers, sent the same show at the same time</strong>
+lists the rest, with columns <strong>Server</strong>,
+<strong>Where</strong>, <strong>State</strong> and
+<strong>Quality</strong>.</p>
+<ul>
+<li><strong>Add a server…</strong>, or Insert in the list, opens
+<strong>Add a server</strong>. It starts from the main server’s address
+on the next mount, so a second mount on the same server is quick. Fill
+in <strong>Name said aloud</strong> (such as Backup or Phone stream),
+<strong>Server type</strong>, <strong>Server address</strong>,
+<strong>Port</strong>, <strong>Mount</strong> or <strong>Stream
+number</strong>, <strong>User name</strong> and this server’s own
+<strong>Password</strong>, and <strong>Use a secure connection</strong>
+if this server offers it.</li>
+<li><strong>Sound quality</strong> in that window is <strong>Same as the
+show</strong> unless you choose otherwise. Choose a preset, or Custom
+for every setting, to give this server its own stream, such as Speech
+for phones beside Music for the main stream.</li>
+<li><strong>Send the show to this server (on)</strong> keeps a server in
+the list without sending to it, for the shows that do not need it. Space
+in the list turns the selected server on or off.</li>
+<li><strong>Edit the server…</strong>, or Enter, changes the selected
+server; <strong>Remove the server</strong>, or Delete, takes it off the
+list.</li>
+</ul>
+<p>Each server’s password is kept in Windows Credential Manager under
+its own address and mount, never in a settings file. QUILL Capture uses
+the same passwords, so a server you set up in Studio is ready there
+too.</p>
+<p>Each server gets its own connection. A server that drops, refuses the
+password or is too slow costs only its own listeners: the others, and
+the saved copy, carry on. Every sentence about one server starts with
+its name, such as “Backup: On air.” With one server, nothing changes:
+Studio says exactly what it always has.</p>
+<p><strong>Check</strong> stops you going live when a server has no
+password, or when two rows are the same server and mount (the server
+would refuse the second, in the middle of the show). It warns when all
+the servers together need more upload than your connection measured, or
+about 1,000 kilobits a second or more. <strong>Test the
+connection</strong> tests every server that is on and says each result
+by name.</p>
 <h3 id="about-the-show">About the show</h3>
 <p><strong>Show title</strong>, <strong>Description</strong>,
 <strong>Genre</strong> and <strong>Website</strong> are what listeners’
@@ -3577,6 +3656,8 @@ limiter against distortion:</p>
 <li>Broadcast standard (minus 23 LUFS), the European broadcast
 level.</li>
 </ul>
+<p>The saved copy gets the same loudness as the stream, so it sounds
+like what listeners heard.</p>
 <h3 id="what-goes-into-the-stream">What goes into the stream</h3>
 <p><strong>What goes into the stream</strong> is a list like the
 recording one: your microphone, system sound without the screen reader,
@@ -3585,6 +3666,22 @@ a sound in or leaves it out. <strong>Level in the stream,
 decibels</strong> sets each one’s level, separately from any recording.
 Everything starts left out, and the screen reader asks first. Studio’s
 own sounds can never reach listeners.</p>
+<p><strong>Microphone for the stream</strong> chooses the microphone
+listeners hear. The first time it is the one Windows is using, named in
+the window and in the check. It is remembered by name; if it is not
+connected when you press Check, the check stops and names it, rather
+than using a different microphone.</p>
+<p><strong>Hear the broadcast on</strong> chooses headphones on which to
+hear exactly what listeners hear, a moment behind, while you are live.
+It is <strong>Off</strong> to begin with. Do not choose speakers: the
+microphone would pick them up and listeners would hear an echo.</p>
+<p><strong>Your screen reader stays off the air.</strong> System sound
+leaves out the screen reader running when you go live, and keeps leaving
+it out if it restarts. If a second screen reader is running, or one
+starts during the show, system sound goes silent for listeners at once
+and Studio says why; it comes back when that reader closes. If none was
+running when you went live and one starts, system sound is reopened
+leaving it out.</p>
 <h3
 id="stream-a-call-zoom-clubdeck-and-a-soundboard-without-cables">Stream
 a call: Zoom, ClubDeck and a soundboard, without cables</h3>
@@ -3677,18 +3774,52 @@ listeners hear it once in the stream.</li>
 </ol>
 <h3 id="a-saved-copy">A saved copy</h3>
 <p><strong>Save a copy of the show on this computer</strong> keeps a
-FLAC copy in <strong>Folder for the saved copy</strong>, even through a
+copy in <strong>Folder for the saved copy</strong>, even through a
 dropped connection or a slow one. The copy has its own writer, so a slow
 upload can hold up only the stream, never the copy. It is off by
 default: you decide each time, and the check reminds you when no copy is
 being saved.</p>
+<ul>
+<li><strong>Saved copy format</strong>: FLAC keeps the full sound at
+about half the size of WAV and is the usual choice. <strong>WAV</strong>
+is the full sound in the largest files, for editors that want it.
+<strong>MP3, 320 kilobits a second</strong> is the smallest and plays
+everywhere.</li>
+<li><strong>Start a new file</strong>: <strong>Never: one file for the
+whole show</strong>, or every 15, 30, 60 or 120 minutes. Each part is a
+complete file, numbered in order (<code>part 000</code>,
+<code>part 001</code> and so on), and nothing is lost between parts.
+When the show ends you hear “The copy was saved in 3 parts”, and
+Activity keeps the first part with <strong>Open Folder</strong>.</li>
+<li><strong>List every title, with its time in the show, beside the
+saved copy</strong> writes a text file next to the copy, named like it
+and ending in <code>titles.txt</code>. Each line is a time in the show
+and the title sent then, such as <code>00:14:32  Artist - Song</code>,
+for show notes and music reporting. It is on by default and needs the
+saved copy.</li>
+</ul>
+<h3 id="titles-from-a-now-playing-file">Titles from a now-playing
+file</h3>
+<p><strong>Now-playing text file, optional</strong> takes titles from a
+file another program keeps up to date, such as the now-playing file a
+music player, DJ program or automation system writes. <strong>Choose the
+file…</strong> finds it. Studio reads it every 2 seconds and, whenever
+its first line changes, sends that line as the title to every server
+that takes titles. A title typed in the live window is sent the same
+way. The status bar shows each new title without reading it aloud. A
+title that cannot be sent is said once.</p>
+<p>Icecast takes a new title for MP3 and AAC streams only, so a server
+sending Ogg Vorbis, Opus or FLAC keeps the show’s name; the check warns
+about it, and Studio says so instead of claiming it worked. SHOUTcast
+takes titles for its MP3 and AAC streams.</p>
 <h3 id="check-test-and-go-live">Check, test and go live</h3>
-<p>Press <strong>Check</strong>: you hear where the stream goes, what is
-in it, and every problem. A <strong>Stop</strong> blocks going live, for
-example no password stored or nothing in the stream. A
-<strong>Warn</strong> does not, for example the microphone not being in
-the stream, the screen reader being in it, or a quality needing more
-upload speed than your connection measured.</p>
+<p>Press <strong>Check</strong>: you hear where the stream goes, whether
+your screen reader is kept out, what is in it and which microphone, and
+every problem. A <strong>Stop</strong> blocks going live, for example no
+password stored or nothing in the stream. A <strong>Warn</strong> does
+not, for example the microphone not being in the stream, the screen
+reader being in it, or a quality needing more upload speed than your
+connection measured.</p>
 <p><strong>Test the connection</strong> sends two seconds of silence
 privately to check the address and password, without going live.</p>
 <p>When nothing says Stop, press Enter or <strong>Go live</strong>.
@@ -3705,6 +3836,11 @@ sound, not when the connection opens, because a connection that carries
 nothing is not a broadcast. Until then the status says Connecting. If
 the server stops taking sound later, Studio says so once and the status
 says Off air.</p>
+<p>With several servers, the status starts “On air on 2 of 3 servers”,
+then gives each server’s own state and reconnects by name, and the title
+now playing. Each server says “On air” by name when it really is, and a
+server that stops for good says so with “The other servers
+continue.”</p>
 <ul>
 <li><strong>Now playing</strong> and <strong>Update the title</strong>
 change the title listeners see, such as the name of the current
@@ -3712,7 +3848,16 @@ segment.</li>
 <li><strong>Mute everything public</strong> (Ctrl+Alt+Shift+Z) gives
 listeners silence at once without disconnecting. Press it again to bring
 the sound back. Use it for a cough, a phone call, or anything you do not
-want broadcast.</li>
+want broadcast. The saved copy keeps recording everything, so the moment
+is still in your own copy.</li>
+<li><strong>Hear the broadcast</strong> (Alt+Shift+H) starts or stops
+hearing what listeners hear, on the headphones chosen under <strong>Hear
+the broadcast on</strong>. It is silent while public sound is
+muted.</li>
+<li><strong>Who is listening</strong> (Ctrl+Alt+Shift+A) asks each
+server how many people are listening and says the total, then each
+server by name. It reads the server’s public statistics page and never
+sends your password.</li>
 <li><strong>Stop broadcasting</strong> (Ctrl+Alt+Shift+E) ends the show.
 You hear “Broadcast ended”, and “A copy was saved” when one was; the
 saved copy’s full path is in the status bar rather than read aloud, and
@@ -3777,6 +3922,16 @@ The check warns when a quality needs more than about 70 percent of your
 measured upload speed.</li>
 <li><strong>The password is not remembered.</strong> Windows Credential
 Manager may be unavailable; enter it each time.</li>
+<li><strong>“Backup is the same server and mount as…”</strong> Two rows
+point at one mount. Give one a different mount, or turn one off.</li>
+<li><strong>One server keeps saying it dropped.</strong> Only that
+server’s listeners are affected. Check its address and password with
+<strong>Test the connection</strong>, give it a lower <strong>Sound
+quality</strong> of its own, or turn it off for this show.</li>
+<li><strong>The title does not change for listeners.</strong> That
+server streams Ogg, which takes no new titles on Icecast; choose MP3 or
+AAC for it. If titles come from a file, check that the program writes
+the title on the file’s first line.</li>
 </ul>
 <h2 id="inspect-and-describe-a-still-picture-development-build">Inspect
 and describe a still picture (development build)</h2>
@@ -3808,13 +3963,13 @@ description). Decorative needs nothing more: its alternative text is
 empty on purpose so screen readers skip it, nothing is sent, and any
 words you wrote are kept in case you change your mind. Otherwise enter
 optional nearby context, then choose Concise, Short, Medium or Long /
-extended description. Type in <strong>Reviewed text</strong> or approve
-one image request for all four draft lengths. Switch the length to read
-each result. Select and copy the words you want with Ctrl+A and Ctrl+C.
-Reviewed text stays with this picture during the session. A decorative
-picture may use empty text. A long description can be kept separately.
-Use <strong>Save reviewed text as</strong> to create a local text file,
-or paste into your destination explicitly.</p>
+extended description. Write in the <strong>Alternative text</strong> box
+(Alt+T), or approve one image request and the suggestions for all four
+lengths arrive in that same box, ready to read and change; if it already
+held words of your own, Studio asks before replacing them. Switch the
+length to read each one. The words stay with this picture during the
+session. A decorative picture may use empty text. Use <strong>Save
+alternative text as</strong> to create a local text file.</p>
 <p>Local work needs no key. Optional image questions and suggestions
 require a supported image-capable provider under <strong>My own
 key</strong> and a billing-enabled API key. API charges are separate
