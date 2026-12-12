@@ -380,3 +380,157 @@ def test_enabling_a_quillin_whose_chord_is_taken_says_so(parent, monkeypatch) ->
         "uses the key; the details say which.",
         "Enabled alpha.",
     ]
+
+
+# -- #2706: a bundled Quillin's Disable sticks across Reload and restart -------
+#
+# These use the real QuillinAppHost and the real loader against a temporary
+# bundled folder and a temporary profile, in the default build (bundled on,
+# third-party locked), so nothing here is faked between the button and disk.
+
+
+class _DefaultBuildFeatures:
+    def is_enabled(self, feature: str) -> bool:
+        return feature == "core.bundled_quillins"
+
+
+class _Adapter:
+    def __init__(self) -> None:
+        self.commands: list[tuple[str, str | None]] = []
+        self.menu: list[str] = []
+
+    def register_command(self, command_id: str, _title: str, _h: Any, binding: Any) -> None:
+        self.commands.append((command_id, binding))
+
+    def add_menu_command(self, command_id: str, _title: str) -> None:
+        self.menu.append(command_id)
+
+    def announce(self, _message: str) -> None:
+        pass
+
+
+class _DefaultBuildFrame(_Frame):
+    def __init__(self, parent: Any, host: Any, script: Any) -> None:
+        super().__init__(parent, host, script)
+        self.features = _DefaultBuildFeatures()
+
+
+def _write_bundled(tmp_path: Path) -> Path:
+    import json
+
+    bundled = tmp_path / "install" / "quillins_bundled"
+    for name, binding in (("alpha", "Ctrl+Alt+Shift+F11"), ("beta", "Ctrl+Alt+Shift+F12")):
+        command_id = f"ext.{name}.run"
+        manifest = {
+            "schema": "quill.extension/1",
+            "id": f"com.quill.{name}",
+            "name": name,
+            "version": "1.0.0",
+            "targets": ["radio"],
+            "contributes": {
+                "commands": [{"id": command_id, "title": "Run", "run": {"snippet": "x"}}],
+                "menus": [{"parent": "Tools", "command": command_id}],
+                "hotkeys": [{"command": command_id, "binding": binding}],
+            },
+        }
+        folder = bundled / f"com.quill.{name}"
+        folder.mkdir(parents=True)
+        (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return bundled
+
+
+def _start(bundled: Path) -> tuple[Any, _Adapter]:
+    """A fresh host over the install tree and profile: what a restart builds."""
+
+    from quill.core.quillins.app_host import QuillinAppHost
+
+    adapter = _Adapter()
+    host = QuillinAppHost(
+        app_id="radio",
+        services=object(),  # type: ignore[arg-type]  # no command runs here
+        consent=lambda _c, _d: False,
+        frame_adapter=adapter,
+        features=_DefaultBuildFeatures(),
+        keymap={},
+        root=bundled,
+    )
+    host.load()
+    return host, adapter
+
+
+def _contributed(adapter: _Adapter) -> tuple[set[str], set[str], set[str]]:
+    commands = {command_id for command_id, _binding in adapter.commands}
+    bound = {command_id for command_id, binding in adapter.commands if binding}
+    return commands, set(adapter.menu), bound
+
+
+@pytest.fixture
+def profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    folder = tmp_path / "profile"
+    folder.mkdir()
+    monkeypatch.setenv("QUILL_DATA_DIR", str(folder))
+    return folder
+
+
+def test_disabling_a_bundled_quillin_survives_reload_and_restart(parent, tmp_path, profile) -> None:
+    bundled = _write_bundled(tmp_path)
+    host, adapter = _start(bundled)
+    assert _contributed(adapter)[0] == {"ext.alpha.run", "ext.beta.run"}
+    seen: dict[str, Any] = {}
+
+    def disable_then_reload(dialog: Any) -> None:
+        w = _widgets(dialog)
+        _select(w["list"], 0)
+        seen["disable_enabled"] = w["Disable"].IsEnabled()
+        _click(w["Disable"])
+        seen["after_disable"] = set(host.registry.commands)
+        _click(w["Reload"])
+        seen["after_reload"] = set(host.registry.commands)
+        seen["rows"] = _rows(w["list"])
+
+    window = _DefaultBuildFrame(parent, host, disable_then_reload)
+    window.open_quillins_manager()
+
+    assert seen["disable_enabled"] is True  # third-party lock does not grey it out
+    assert seen["after_disable"] == {"ext.beta.run"}
+    assert seen["after_reload"] == {"ext.beta.run"}
+    assert seen["rows"] == ["alpha (disabled)", "beta (enabled)"]
+    assert window.spoken[0] == "Disabled com.quill.alpha."
+
+    # Restart: a new host reading the same install tree and profile.
+    restarted, adapter = _start(bundled)
+    commands, menus, bound = _contributed(adapter)
+    assert "ext.alpha.run" not in commands
+    assert "ext.alpha.run" not in menus
+    assert "ext.alpha.run" not in bound
+    assert "ext.alpha.run" not in restarted.registry.keymap_additions()
+    assert commands == {"ext.beta.run"}
+
+    def enable(dialog: Any) -> None:
+        w = _widgets(dialog)
+        _select(w["list"], 0)
+        _click(w["Enable"])
+
+    _DefaultBuildFrame(parent, restarted, enable).open_quillins_manager()
+    assert "ext.alpha.run" in restarted.registry.commands
+
+    _again, adapter = _start(bundled)
+    commands, menus, bound = _contributed(adapter)
+    assert {"ext.alpha.run", "ext.beta.run"} <= commands
+    assert "ext.alpha.run" in menus and "ext.alpha.run" in bound
+
+
+def test_a_third_party_row_stays_locked_in_the_default_build(parent) -> None:
+    # A row that is not bundled (the snapshot has no bundled flag) keeps
+    # Enable and Disable greyed out while the SEC-8 lock is on.
+    host = _FakeHost({"thirdparty": False})
+    seen: dict[str, bool] = {}
+
+    def script(dialog: Any) -> None:
+        w = _widgets(dialog)
+        seen["enable"] = w["Enable"].IsEnabled()
+        seen["disable"] = w["Disable"].IsEnabled()
+        seen["remove"] = w["Remove"].IsEnabled()
+
+    _DefaultBuildFrame(parent, host, script).open_quillins_manager()
+    assert seen == {"enable": False, "disable": False, "remove": False}

@@ -11,18 +11,23 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from quill.core.quillins.loader import (
     _parse_semver,
+    discover_bundled_extensions,
     discover_extensions,
     extensions_root,
     grant_capabilities,
     is_event_enabled,
+    load_enabled_bundled_manifests,
     load_enabled_manifests,
     load_state,
     remove_extension,
     set_enabled,
     set_event_enabled,
 )
+from quill.core.quillins.registry import build_registry
 
 
 class _Features:
@@ -247,3 +252,146 @@ def test_disabled_events_survive_state_round_trip(tmp_path: Path) -> None:
     assert "after_save" in entry.disabled_events
     assert "before_save" in entry.disabled_events
     assert "activated" not in entry.disabled_events
+
+
+# -- Bundled Quillins honour the saved enabled setting (#2706) ----------------
+#
+# A bundled (Tier C) Quillin lives in the install tree, but its enabled choice
+# lives in the per-user ``extensions/state.json`` beside the third-party ones.
+# Discovery used to report every bundled Quillin as enabled whatever that file
+# said, so Disable in the Manager or a minimal onboarding profile wrote the
+# choice and the next start (or Reload) loaded the Quillin anyway.
+
+
+class _BundledFeatures:
+    """The default build: bundled Quillins on, third-party locked off."""
+
+    def __init__(self, *, third_party: bool = False) -> None:
+        self._third_party = third_party
+
+    def is_enabled(self, feature_id: str) -> bool:
+        if feature_id == "core.bundled_quillins":
+            return True
+        if feature_id == "core.third_party_plugins":
+            return self._third_party
+        return False
+
+
+def _bundled_manifest(extension_id: str, command_id: str, binding: str) -> dict[str, object]:
+    return {
+        "schema": "quill.extension/1",
+        "id": extension_id,
+        "name": extension_id,
+        "version": "1.0.0",
+        "capabilities": ["editor.read", "fs.read"],
+        "contributes": {
+            "commands": [{"id": command_id, "title": "Run", "run": {"snippet": "x"}}],
+            "menus": [{"parent": "Tools", "command": command_id}],
+            "hotkeys": [{"command": command_id, "binding": binding}],
+        },
+    }
+
+
+def _bundled_tree(tmp_path: Path) -> Path:
+    bundled = tmp_path / "install" / "quillins_bundled"
+    for extension_id, command_id, binding in (
+        ("com.quill.alpha", "ext.alpha.run", "Ctrl+Alt+Shift+F11"),
+        ("com.quill.beta", "ext.beta.run", "Ctrl+Alt+Shift+F12"),
+    ):
+        directory = bundled / extension_id
+        directory.mkdir(parents=True)
+        manifest = _bundled_manifest(extension_id, command_id, binding)
+        (directory / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return bundled
+
+
+def _temp_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    monkeypatch.setenv("QUILL_DATA_DIR", str(profile))
+    return profile
+
+
+def _loaded_ids(bundled: Path) -> set[str]:
+    # A fresh read of the install tree and the profile: what a restart sees.
+    return {m.id for m in load_enabled_bundled_manifests(_BundledFeatures(), root=bundled)}
+
+
+def test_bundled_quillin_disabled_in_profile_is_not_loaded_after_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled = _bundled_tree(tmp_path)
+    _temp_profile(tmp_path, monkeypatch)
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+
+    set_enabled("com.quill.alpha", False)
+
+    found = {
+        item.id: item for item in discover_bundled_extensions(_BundledFeatures(), root=bundled)
+    }
+    assert found["com.quill.alpha"].enabled is False
+    assert found["com.quill.beta"].enabled is True
+    assert _loaded_ids(bundled) == {"com.quill.beta"}
+
+    registry = build_registry(load_enabled_bundled_manifests(_BundledFeatures(), root=bundled))
+    assert "ext.alpha.run" not in registry.commands
+    assert all(menu.command_id != "ext.alpha.run" for menu in registry.menus)
+    assert "ext.alpha.run" not in registry.keymap_additions()
+    assert "ext.beta.run" in registry.keymap_additions()
+
+    set_enabled("com.quill.alpha", True)
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+
+
+def test_bundled_quillin_with_no_saved_choice_ships_enabled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled = _bundled_tree(tmp_path)
+    profile = _temp_profile(tmp_path, monkeypatch)
+    assert not (profile / "extensions" / "state.json").exists()
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+
+
+def test_turning_off_one_event_does_not_disable_a_bundled_quillin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Configure Events writes a state entry too; that entry has made no enabled
+    # choice, so the bundled default (on) must survive it.
+    bundled = _bundled_tree(tmp_path)
+    _temp_profile(tmp_path, monkeypatch)
+    set_event_enabled("com.quill.alpha", "after_save", False)
+    assert _loaded_ids(bundled) == {"com.quill.alpha", "com.quill.beta"}
+    assert is_event_enabled("com.quill.alpha", "after_save") is False
+
+
+def test_bundled_grants_are_unchanged_by_disable_and_enable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled = _bundled_tree(tmp_path)
+    _temp_profile(tmp_path, monkeypatch)
+
+    def grants() -> tuple[str, ...]:
+        found = discover_bundled_extensions(_BundledFeatures(), root=bundled)
+        return next(item for item in found if item.id == "com.quill.alpha").granted_capabilities
+
+    before = grants()
+    assert before == ("editor.read",)  # fs.read stays consent-gated
+    set_enabled("com.quill.alpha", False)
+    assert grants() == before
+    set_enabled("com.quill.alpha", True)
+    assert grants() == before
+    assert load_state().entry("com.quill.alpha").granted_capabilities == ()
+
+
+def test_third_party_gating_is_unchanged(tmp_path: Path) -> None:
+    _install(tmp_path, "com.example.fence", _snippet_manifest())
+    # No saved enabled choice: a third-party Quillin is still off until enabled.
+    set_event_enabled("com.example.fence", "after_save", False, root=tmp_path)
+    assert load_enabled_manifests(_Features(third_party=True), root=tmp_path) == []
+    # Enabled, but the SEC-8 lock still wins.
+    set_enabled("com.example.fence", True, root=tmp_path)
+    assert load_enabled_manifests(_Features(third_party=False), root=tmp_path) == []
+    loaded = load_enabled_manifests(_Features(third_party=True), root=tmp_path)
+    assert [m.id for m in loaded] == ["com.example.fence"]
+    # The bundled flag never unlocks a third-party Quillin.
+    assert discover_extensions(_BundledFeatures(third_party=False), root=tmp_path) == []

@@ -220,8 +220,11 @@ class QuillinsAppMixin:
             item = selected()
             details.SetValue(self._quillin_detail_text(item))
             has_item = item is not None
-            enable_button.Enable(has_item and third_party_on)
-            disable_button.Enable(has_item and third_party_on)
+            # A bundled Quillin can be switched off without the SEC-8
+            # third-party unlock; third-party rows still need it (#2706).
+            switchable = has_item and (bool(getattr(item, "bundled", False)) or third_party_on)
+            enable_button.Enable(switchable)
+            disable_button.Enable(switchable)
             reload_button.Enable(has_item)
             remove_button.Enable(has_item and third_party_on)
 

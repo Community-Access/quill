@@ -213,8 +213,8 @@ class QuillinsMenuMixin:
     def _installed_quillins(self) -> list[Any]:
         """All discovered Quillins: bundled (Tier C) first, then third-party.
 
-        Bundled Quillins ship enabled and are independent of the SEC-8
-        third-party lock; third-party entries appear only when that flag is on.
+        Bundled Quillins ship enabled (a saved Disable wins) apart from the SEC-8
+        lock; third-party entries appear only when that flag is on.
         """
 
         installed = list(discover_bundled_extensions(self.features))
@@ -224,10 +224,9 @@ class QuillinsMenuMixin:
     def _register_quillin_contributions(self) -> None:
         """Load enabled Quillins and register their commands.
 
-        Bundled Quillins (Tier C) are always loaded behind the on-by-default
-        ``core.bundled_quillins`` flag; third-party Quillins are loaded only when
-        the SEC-8 ``core.third_party_plugins`` flag is enabled. Both feed the one
-        shared registry so their ids collide-detect uniformly.
+        Bundled Quillins (Tier C) load unless disabled, behind ``core.bundled_quillins``;
+        third-party ones only when the SEC-8 ``core.third_party_plugins`` flag is on.
+        Both feed one shared registry so their ids collide-detect uniformly.
         """
         from quill.core.speech.quillin_providers import register_quillin_transcription_providers
 
@@ -808,11 +807,12 @@ class QuillinsMenuMixin:
             item = selected_extension()
             details.SetValue(self._quillin_detail_text(item))
             has_item = item is not None
-            enable_button.Enable(has_item and self._quillins_enabled())
-            disable_button.Enable(has_item and self._quillins_enabled())
+            # A bundled row switches without the SEC-8 unlock (#2706).
+            switchable = has_item and (getattr(item, "bundled", False) or self._quillins_enabled())
+            enable_button.Enable(switchable)
+            disable_button.Enable(switchable)
             has_events = (
-                has_item
-                and item is not None
+                item is not None
                 and item.manifest is not None
                 and bool(item.manifest.contributes.document_events)
             )
