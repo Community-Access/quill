@@ -9,12 +9,15 @@ every subscribed show," the same as the built-in pinned views' own scope.
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import copy
+from dataclasses import replace
 from typing import Any
 
 from quill.core.podcasts.models import PLAYLIST_STATUS_MODES, PlaylistRules, PodcastShow
 from quill.core.podcasts.sorting import EPISODE_SORT_MODES
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.surface_lifetime import lifetime_for, window_is_going
 
 _STATUS_LABELS = ("Any status", "Unplayed", "In progress", "Played")
 _SORT_LABELS = (
@@ -48,16 +51,22 @@ class PlaylistRulesWindow:
         library: object = None,
         on_save: Callable[[PlaylistRules], None] | None = None,
         key: object = None,
+        task_manager: Any = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._announce = announce_cb or (lambda _m: None)
         self._body: Any = None
+        self._task_manager = task_manager
+        self._preview_timer: Any = None
+        self._preview_operation: str | None = None
+        self._generation = 0
         self.frame = wx.Frame(parent, title="Smart Playlist Rules", size=dip_size(parent, 520, 760))
         self.frame.SetMinSize(dip_size(self.frame, 460, 480))
         self.frame.SetSizer(wx.BoxSizer(wx.VERTICAL))
         self.load(shows=shows, rules=rules, library=library, on_save=on_save, key=key)
+        self.frame.Bind(wx.EVT_SHOW, self._on_show)
         self.frame.CentreOnParent()
 
     def load(
@@ -73,7 +82,9 @@ class PlaylistRulesWindow:
         wx = self._wx
         # Only for the live preview count. Absent in a test that just wants the
         # form, and the preview simply says nothing then.
+        self._cancel_preview()
         self._library = library
+        self._rules = rules
         self._on_save_cb = on_save
         self.key = key
         self._result: PlaylistRules | None = None
@@ -111,7 +122,7 @@ class PlaylistRulesWindow:
         checked_ids = set(rules.show_ids)
         self._show_checks: list[wx.CheckBox] = []
         for show in self._shows:
-            check = wx.CheckBox(self._shows_scroll, label=show.title)
+            check = wx.CheckBox(self._shows_scroll, label=show.title.replace("&", "&&"))
             check.SetValue(show.id in checked_ids)
             scroll_sizer.Add(check, 0, wx.ALL, 2)
             self._show_checks.append(check)
@@ -136,7 +147,7 @@ class PlaylistRulesWindow:
         grid.Add(self._status_choice, 1, wx.EXPAND)
 
         grid.Add(
-            wx.StaticText(body, label="Published within &days (0 = any):"),
+            wx.StaticText(body, label="Publ&ished within days (0 = any):"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
@@ -149,7 +160,7 @@ class PlaylistRulesWindow:
         grid.Add(self._days_ctrl, 0)
 
         grid.Add(
-            wx.StaticText(body, label="&Minimum minutes (0 = any):"),
+            wx.StaticText(body, label="Minim&um minutes (0 = any):"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
@@ -193,7 +204,14 @@ class PlaylistRulesWindow:
         from quill.ui.podcasts.playlist_rules_extra import ExtraRules
 
         self._extra = ExtraRules(body, root, rules, announce=self._announce)
-        self._extra.set_preview_source(self._preview_count)
+        self._extra.bind_preview(self._queue_preview)
+        for checkbox in self._show_checks:
+            checkbox.Bind(wx.EVT_CHECKBOX, self._queue_preview)
+        for choice in (self._status_choice, self._sort_choice):
+            choice.Bind(wx.EVT_CHOICE, self._queue_preview)
+        for spin in (self._days_ctrl, self._min_minutes_ctrl, self._max_minutes_ctrl):
+            spin.Bind(wx.EVT_SPINCTRL, self._queue_preview)
+            spin.Bind(wx.EVT_TEXT, self._queue_preview)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
@@ -220,6 +238,7 @@ class PlaylistRulesWindow:
         self.frame.Layout()
 
         ok_btn.Bind(wx.EVT_BUTTON, self._on_save)
+        self._queue_preview()
 
     def focus_target(self) -> Any:
         return self._show_checks[0] if self._show_checks else self._status_choice
@@ -237,7 +256,9 @@ class PlaylistRulesWindow:
         ]
         status_index = self._status_choice.GetSelection()
         sort_index = self._sort_choice.GetSelection()
-        return PlaylistRules(
+        # Preserve folder and label scopes this form does not edit.
+        return replace(
+            self._rules,
             show_ids=checked_show_ids,
             episode_status=PLAYLIST_STATUS_MODES[status_index] if status_index >= 0 else "any",
             published_within_days=spin_value(self._days_ctrl),
@@ -247,24 +268,70 @@ class PlaylistRulesWindow:
             **self._extra.values(),
         )
 
-    def _preview_count(self) -> int:
-        """How many episodes these rules match **right now**.
+    def _cancel_preview(self) -> None:
+        self._generation += 1
+        if self._preview_timer is not None:
+            self._preview_timer.Stop()
+            self._preview_timer = None
+        if self._preview_operation is not None:
+            self._task_manager.cancel(self._preview_operation)
+            self._preview_operation = None
 
-        The difference between a rule builder people trust and one they abandon.
-        A set of filters with no feedback is a guess somebody has to save,
-        close, open and check -- four steps to answer "did I mean that?".
-        """
-        library = self._library
-        if library is None:
-            return -1
-        from quill.core.podcasts.models import Playlist
-        from quill.core.podcasts.playlists import resolve_playlist
+    def _on_show(self, event: Any) -> None:
+        if event.IsShown():
+            self._queue_preview()
+        else:
+            self._cancel_preview()
+        event.Skip()
 
-        try:
-            preview = Playlist(id="preview", name="", kind="smart", rules=self._current_rules())
-            return len(resolve_playlist(library, preview))
-        except Exception:  # noqa: BLE001 - a preview that cannot be computed is not an error
-            return -1
+    def _queue_preview(self, event: Any = None) -> None:
+        if event is not None:
+            event.Skip()
+        self._cancel_preview()
+        if self._library is not None and self._task_manager is not None:
+            self._extra.pending()
+            self._preview_timer = self._wx.CallLater(250, self._start_preview, self._generation)
+
+    def _current(self, generation: int) -> bool:
+        return (
+            generation == self._generation
+            and not window_is_going(self.frame)
+            and self.frame.IsShown()
+        )
+
+    def _start_preview(self, generation: int) -> None:
+        if not self._current(generation):
+            return
+        self._preview_timer = None
+        # Read the controls once on the UI thread. The worker receives only
+        # rules and data, with a private list of shows in case feeds change.
+        rules = self._current_rules()
+        if generation != self._generation:
+            return  # committing a typed spin value can itself fire EVT_TEXT
+        library = copy(self._library)
+        library.shows = list(library.shows)
+
+        def count(cancellation_token: Any, **_kwargs: Any) -> int:
+            from quill.core.podcasts.playlists import count_smart_matches
+
+            return count_smart_matches(
+                library, rules, check_cancelled=cancellation_token.raise_if_cancelled
+            )
+
+        def finish(_operation: str, result: int | None) -> None:
+            if self._current(generation):
+                self._preview_operation = None
+                self._extra.show_count(result)
+                self._body.Layout()
+
+        task = self._task_manager.submit(
+            "cast-playlist-preview",
+            count,
+            ui_lifetime=lifetime_for(self._body),
+            on_success=finish,
+            on_failure=lambda operation, _error: finish(operation, None),
+        )
+        self._preview_operation = task.operation_id
 
     def _on_save(self, _event: object) -> None:
         self._result = self._current_rules()
@@ -297,7 +364,12 @@ def open_playlist_rules(
             existing.load(**content)
 
     def _make(owner: Any) -> PlaylistRulesWindow:
-        return PlaylistRulesWindow(parent, announce_cb=owner._announce, **content)
+        return PlaylistRulesWindow(
+            parent,
+            announce_cb=owner._announce,
+            task_manager=getattr(owner, "_task_manager", None),
+            **content,
+        )
 
     window: PlaylistRulesWindow = open_peer(host, "_playlist_rules_window", _make, opener=opener)
     return window
