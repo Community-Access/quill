@@ -38,6 +38,7 @@ from xml.etree.ElementTree import Element
 
 from quill.core.error_codes import CodedError
 from quill.core.radio.models import RadioStation
+from quill.core.radio.natural_order import decimal_key
 from quill.core.safe_xml import ParseError, UnsafeXMLError, fromstring
 
 #: Schemes we will hand to a player. Everything else in a playlist -- a local
@@ -106,7 +107,7 @@ def classify_m3u(text: str) -> str:
     Deliberately one-way: an HLS manifest must never be imported as a station
     list, so anything HLS-shaped is called HLS and handed to the player whole.
     """
-    return "hls" if _HLS_TAG_RE.search(text or "") else "playlist"
+    return "hls" if _HLS_TAG_RE.search((text or "").removeprefix("\ufeff")) else "playlist"
 
 
 def is_hls_manifest(text: str) -> bool:
@@ -125,10 +126,11 @@ def parse_pls(text: str) -> list[RadioStation]:
     titles are matched to files by *number* rather than by position. An entry
     with no matching ``Title`` falls back to its host, as in M3U import.
     """
-    titles = {index: value for index, value in _PLS_TITLE_RE.findall(text or "")}
-    entries = [
-        (int(index), titles.get(index, ""), url) for index, url in _PLS_FILE_RE.findall(text or "")
-    ]
+    titles = {decimal_key(index): value for index, value in _PLS_TITLE_RE.findall(text or "")}
+    entries = []
+    for index, url in _PLS_FILE_RE.findall(text or ""):
+        key = decimal_key(index)
+        entries.append((key, titles.get(key, ""), url))
     entries.sort(key=lambda row: row[0])  # NumberOfEntries order, not file order
     return _stations([(name, url) for _index, name, url in entries])
 
@@ -267,9 +269,6 @@ def _parse_xml(text: str, *, strict: bool = True) -> Element | None:
 #: freedesktop ``[Desktop Entry] Link=``. All three are "here is an address",
 #: written by three different decades.
 _SHORTCUT_RE = re.compile(r"^\s*(?:Ref\d+|URL|Link)\s*=\s*(\S+)\s*$", re.IGNORECASE | re.MULTILINE)
-#: Winamp's B4S: ``<entry Playstring="http://...">`` with an optional ``<Name>``.
-_B4S_ENTRY_RE = re.compile(r'<entry\b[^>]*\bPlaystring\s*=\s*"([^"]+)"', re.IGNORECASE)
-_B4S_NAME_RE = re.compile(r"<Name>(.*?)</Name>", re.IGNORECASE | re.DOTALL)
 #: Windows Media Player's WPL: ``<media src="http://..."/>``.
 _WPL_MEDIA_RE = re.compile(r'<media\b[^>]*\bsrc\s*=\s*"([^"]+)"', re.IGNORECASE)
 
@@ -296,12 +295,14 @@ def parse_shortcut(text: str) -> list[RadioStation]:
 
 def parse_b4s(text: str) -> list[RadioStation]:
     """Stations from a Winamp B4S playlist (pure)."""
-    urls = _B4S_ENTRY_RE.findall(text or "")
-    names = _B4S_NAME_RE.findall(text or "")
-    pairs = [
-        (names[index].strip() if index < len(names) else "", url) for index, url in enumerate(urls)
-    ]
-    return _stations(pairs)
+    root = _parse_xml(text)
+    if root is None:
+        return []
+    return _stations([
+        (_find_child_text(entry, "name"), _attr_ci(entry, "playstring"))
+        for entry in root.iter()
+        if _local(entry.tag) == "entry"
+    ])
 
 
 def parse_wpl(text: str) -> list[RadioStation]:
@@ -331,7 +332,7 @@ def sniff(text: str, *, url: str = "", content_type: str = "") -> str:
     common, and believing the extension there is how segment URLs end up in a
     station list.
     """
-    body = (text or "").lstrip()
+    body = (text or "").lstrip().removeprefix("\ufeff").lstrip()
     lowered_type = (content_type or "").split(";")[0].strip().lower()
     extension = (urlparse(url).path.rsplit(".", 1)[-1] if "." in urlparse(url).path else "").lower()
 
@@ -426,6 +427,7 @@ def parse_playlist(text: str, *, url: str = "", content_type: str = "") -> list[
     "that is an HLS stream, playing it" and "that playlist was empty" are very
     different things to hear.
     """
+    text = (text or "").removeprefix("\ufeff")
     kind = sniff(text, url=url, content_type=content_type)
     if kind == "m3u":
         from quill.core.radio.playlist_import import parse_m3u
