@@ -2,16 +2,16 @@
 
 ## [#3842 evidence ledger](https://github.com/Community-Access/quill/issues/3842)
 
-[Distinct findings](findings.tsv) as of 16:27 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
+[Distinct findings](findings.tsv) as of 17:11 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
 
 The 1,734 positions include the original 1,451 checklist lines, nine November rows carried forward to #3972, 163 Cast and Radio review rows, 78 #3865 members, 22 #4164 conditions, packages and concrete findings, seven #4163 audio requirements and four standalone reports. The nine carry-forwards link directly to #1729. December retains distinct acceptance. Where source wording or reachability differs, keep the unmatched item independent. Similar code locations alone prove nothing.
 
-The 1,706 records include 215 verified with run evidence, 239 checked by the source without fresh verification, 38 pending verification, 864 unresolved, 329 excluded at inventory, 7 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
+The 1,704 records include 233 verified with run evidence, 229 checked by the source without fresh verification, 33 pending verification, 859 unresolved, 329 excluded at inventory, 7 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
 
 - #4164 source lines 323–325 decompose into linked tests for scheduling, ordering, CSV, read-back, clip posting, note actions and filtered filing. Line 322 has separate device and search outcomes.
 - #3843 member #2800 retains separate programme parsing and viewing-history recovery. #3845 member #3425 and #3865 member #3616 share the ICY status condition only. Redirect policy and the read deadline remain separate.
 - Keep failed library reads separate from concurrent write protection, Radio refresh retry and watched-file retention. A PR can cover more than one distinct defect.
-- The 32 records with multiple source positions include the November carry-forward. The single references that remain are provisional wherever equivalence has not been established. This inventory neither verifies every reported behavior nor authorizes closing a partial tracker.
+- The 34 records with multiple source positions include the November carry-forward. The single references that remain are provisional wherever equivalence has not been established. This inventory neither verifies every reported behavior nor authorizes closing a partial tracker.
 
 - #3851 member #3381 and #3865 member #3564 share the Browse ID round trip. Retain the member-3381 record for both. Within #3852, member #3631 covers the channel-save part of #3528. Other store failures remain under member-3528.
 - #3865 member #3590 shares nested calendar fields with #3859 member #3416. Per-event isolation is independent. #3865 member #3022 shares numeric transcript cue loss with #3856 member #3211. Its earlier short-timestamp fix remains a separate test.
@@ -19,6 +19,14 @@ The 1,706 records include 215 verified with run evidence, 239 checked by the sou
 - #3844 member #3503 shares the failure counter with #3621. The source preference reset has a separate regression under member-3503.
 
 - member-3030 now resolves to issue-3810-005. Both describe the duration probe at playback and enhancement changes. The row preserves both URLs and the original queue number. The Window menu reports retain separate checks for reinstall, repeated opening and label numbering.
+
+### Shared work outside the 13 priorities
+
+[Shared route inspection](shared-routes.tsv) records paths from the entry modules of Cast, Radio and Capture at 367eda4f. The first pass matched modules from reported source paths against static imports up to four steps deep from at least two apps. It does not prove that the reported function executes in every app. Dynamic imports, deeper paths, tools, workflows and mixed reports with no matching Python path still need classification. Preserve all of them in the main register. Follow the paths and test the actual command before marking a fix.
+
+Of 118 matched rows, two pairs describe the same behavior. **member-2425** is retained under **member-2414** for the same Retry-After handling. **member-2354** is retained under **member-2943** for the same failed-load timer. Both pairs preserve their two original references. All other matches stay distinct until a behavioral check justifies consolidation.
+
+The 116 records include 75 classified shared. Of those, 15 are verified, 14 have earlier checkmarks to recheck, 43 need investigation or fixes and three have pending code. These last 46 are a subtotal of outstanding work, not a defect count. Of the 41 unclassified matches, three already have verified outcomes. The other 38 might include more shared work or app-only paths. The separate 13-priority snapshot comprised nine review rows, three release commitments and the isolated Scan prototype. Do not subtract either ticket inventory from those counts.
 
 ### Check the snapshot from the repository root
 
@@ -103,7 +111,7 @@ for item in source_ranges.split():
         expected.update(f"{ticket}.{i}" for i in range(int(limits[0]),int(limits[-1])+1))
 with (root/"findings.tsv").open(encoding="utf-8") as stream:
     rows=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
-assert len(rows)==len({r["finding_id"] for r in rows})==1706
+assert len(rows)==len({r["finding_id"] for r in rows})==1704
 def all_refs(key):
     return [part for r in rows for part in r[key].split(',') if part]
 assert set(all_refs("source_rows")+all_refs("also_covers"))==expected
@@ -114,9 +122,21 @@ for r in rows:
     assert all("/issues/"+ref.split(".")[0] in r["source_urls"] for ref in r["source_rows"].split(","))
     if r["state"]=="verified":
         assert "/actions/runs/" in r["evidence_or_remaining_check"]
-assert sum(',' in row['source_rows'] for row in rows)==32
-assert sum(row['state']=='verified' for row in rows)==215
-assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==64
+assert sum(',' in row['source_rows'] for row in rows)==34
+assert sum(row['state']=='verified' for row in rows)==233
+assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==71
+with (root/"shared-routes.tsv").open(encoding="utf-8") as stream:
+    shared=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
+by_id={row['finding_id']:row for row in rows}
+assert len(shared)==len({r['finding_id'] for r in shared})==116
+assert Counter(r['scope_status'] for r in shared)==dict(active=43,pending=3,verified=15,recheck=14,unclassified=41)
+for route in shared:
+    source=by_id[route['finding_id']]
+    assert route['source_rows']==source['source_rows']
+    assert sum(route[k].endswith(route['module']) for k in ['cast_imports','radio_imports','capture_imports'])>=2
+    if route['scope_status']!='unclassified':
+        assert not source['queue']
+        assert source['state']=={'active':'unresolved','pending':'pending','verified':'verified','recheck':'source-checked'}[route['scope_status']]
 print(len(expected),"source rows",len(rows),"records",Counter(r["state"] for r in rows))
 ```
 
