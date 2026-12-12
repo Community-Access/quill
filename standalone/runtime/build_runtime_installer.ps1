@@ -78,6 +78,13 @@ if ($LASTEXITCODE -ne 0) {
     throw "Refusing to package a runtime that is not built from this checkout (see above)."
 }
 
+# The base repair installer includes the entire dist. A later app build
+# may have staged optional media tools since the runtime passed its checks.
+& $Python (Join-Path $QuillRepo "scripts\check_runtime_inventory.py") $dist --base-installer
+if ($LASTEXITCODE -ne 0) {
+    throw "Build a clean base runtime with build_runtime.ps1 before packaging it."
+}
+
 # Version stamp: the python minor the runtime is built for plus the build
 # date from its own marker, e.g. "3.14.20261011". The install path and the
 # Lite installers' presence check key on the 3.14, so that leads.

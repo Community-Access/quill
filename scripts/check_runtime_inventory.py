@@ -166,7 +166,14 @@ def main() -> int:
         action="store_true",
         help="rebaseline: record the current dist as the declared inventory",
     )
+    parser.add_argument(
+        "--base-installer",
+        action="store_true",
+        help="reject app components in the base runtime repair installer",
+    )
     args = parser.parse_args()
+    if args.base_installer and (args.layout != "runtime" or args.write):
+        parser.error("--base-installer requires a read-only runtime inventory")
 
     dist_dir = args.dist_dir.resolve()
     anchor = "QuillVilleRuntime.exe" if args.layout == "runtime" else "pythonw.exe"
@@ -175,6 +182,23 @@ def main() -> int:
         return 2
 
     current = inventory(dist_dir, args.layout)
+    if args.base_installer:
+        # Cast and Radio stage components into this same directory after the
+        # runtime build. These are allowed for app installers only.
+        extras = set(current["tools"]) & {"ffmpeg", "mpv", "deno"}
+        extras.update(
+            set(current["root"])
+            & {
+                "quill-optilab.exe",
+                "optilabcore-license.txt",
+                "optilabcore-notice.txt",
+                "speech-models-bundled",
+            }
+        )
+        if extras:
+            print("Base runtime contains app components: " + ", ".join(sorted(extras)))
+            print("Rebuild the base runtime before staging app tools.")
+            return 1
     packages = dist_dir / ("_internal" if args.layout == "runtime" else "Lib/site-packages")
     doubled = duplicate_dist_infos(packages)
     if doubled:
