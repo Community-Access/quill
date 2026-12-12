@@ -397,10 +397,9 @@ capabilities are visibly unavailable.</li>
 and new window behavior. Test mixed display DPI, window occlusion,
 manual target swaps, process restart and duplicate titles.</li>
 <li>Complete rehearsal, hide/pause, presets, clean install and Studio
-handoff (the handoff is not built in this preview). No dependency on
-Studio to save or play a recording. Publish an accessible user guide and
-keyboard reference describing real behavior, errors and privacy
-limitations; no unsupported feature claims.</li>
+handoff. No dependency on Studio to save or play a recording. Publish an
+accessible user guide and keyboard reference describing real behavior,
+errors and privacy limitations; no unsupported feature claims.</li>
 <li>Automated tests: config and permission matrix, double start/stop, no
 overwrite, simulated unplug/disk-full, cancelled save, unrelated window
 rejection, source loss, and no implicit widening. Compare known-color
@@ -553,31 +552,110 @@ identical names distinctly, and never replaces a chosen device with a
 new or returning one, nor switches sources during a take. Include
 microphone requires a device the person chose: a named device, or
 <strong>Windows default microphone</strong> (added 2026-12-11), which
-names the device it stands for, is resolved when Check runs, and is
-pinned for the take. Never fall back to the Windows default on the
-person’s behalf.</p>
-<h2 id="audio-sources-panel-proposed">Audio Sources panel
-(proposed)</h2>
-<p>Design proposal, merged here from its own design note on 2026-12-10.
-Building it began 2026-12-11. Built so far: opt-in <strong>All system
-audio</strong> with a separate confirmation, mutually exclusive with
-individual apps and a separate screen-reader source, plus several apps
-at once, from a list with the <strong>All apps</strong>, <strong>Playing
-now</strong> and <strong>Included</strong> filters and Space to include
-or leave out, with rows that keep their place across refreshes;
-<strong>What’s Being Recorded?</strong>; and a recording level in
-percent for the microphone and each app (0 to 200, arrows by 5, Page Up
-and Page Down by 10, or typed), applied in the final mix only; and
-muting one app in the recording (Space in the list while recording) or
-all of them with <strong>Mute every app</strong> (the proposal’s Mute
-All App Audio; Alt+Shift+M, and an optional global shortcut), silence
-keeping each muted app’s place; and one mixed track, separate tracks or
-both, with a track number for each source (sources with one number share
-a track) and every track aligned with the recording, in Capture and in
-Studio. Hardware routing remains to be verified. The rest of this
-section is not yet built. This section describes the intended experience
-and what must work before we advertise it; these are design
-requirements, not features.</p>
+names the device it stands for, is resolved at Check and again at Start,
+and is pinned for the take. Never fall back to the Windows default on
+the person’s behalf.</p>
+<h2 id="audio-sources-panel">Audio Sources panel</h2>
+<h3 id="development-preview-and-evidence-for-issue-4163">Development
+preview and evidence for issue 4163</h3>
+<p>The preview puts <strong>Application audio</strong> and the
+microphone controls on the main window. The <strong>Mix</strong>
+commands serve the same actions from the keyboard and command palette.
+See <strong>Choose what you record</strong> in the Capture user guide
+for the operating steps. The design goals below describe the fuller
+intended experience. This section distinguishes current behavior from
+those goals.</p>
+<h4 id="source-approval-and-privacy">Source approval and privacy</h4>
+<ul>
+<li>The <strong>All apps</strong>, <strong>Playing now</strong> and
+<strong>Included</strong> filters operate on a labelled list.
+<strong>Space</strong> changes inclusion before recording and toggles a
+selected app’s mute during a take. <strong>Start selected app
+muted</strong> prepares an included source in silence. <strong>Mute
+every app</strong> (Alt+Shift+M) leaves the microphone alone.
+<strong>What’s Being Recorded?</strong> (Alt+Shift+A) separates
+inclusion from actual signal.</li>
+<li><strong>Choose app file…</strong> verifies a local executable
+without launching it. Confirmation defaults to <strong>No</strong> and
+covers its child processes and later restarts. <strong>Waiting</strong>
+identifies the saved file selection. The capture path waits for exactly
+one matching process tree and rechecks identity on activation. An
+update, replacement, ambiguous match or failed isolation requires
+review. A running process selection alone grants no general permission
+to follow a name. To remove an excluded file selection, press
+<strong>Delete</strong> on its row.</li>
+<li><strong>All system audio</strong> is off by default and mutually
+exclusive with individual app and reader selections. Require fresh
+affirmative consent after disclosing private speech and notifications. A
+failure to open an individual source must never select system audio. The
+system route excludes Capture’s own process tree. Speakers can still
+feed an open microphone. Hiding a picture leaves the sound choices in
+effect.</li>
+<li>The single local setup stores selected executable paths and file
+identities, inclusion, starting mute, gain, track and position. It can
+retain an excluded file choice for later review. Storing a running app
+for future starts requires confirmation. Save the mode, folder,
+microphone choice, channels, level, track, track mode and positions.
+Exclude temporary mutes, current playback activity, live process IDs,
+screen-reader permission, system audio permission and video selections.
+Revalidate on load and before attachment. A preset never starts a
+take.</li>
+</ul>
+<h4 id="mix-and-rehearsal">Mix and rehearsal</h4>
+<ul>
+<li>Microphone and selected app levels accept 0 to 200 percent. Arrows
+move by 5 and Page Up or Page Down by 10. Zero percent leaves a −60 dB
+signal. Use mute for silence and exclusion for privacy. One mixed track,
+separate tracks and both are available. Sources sharing a track number
+share that track’s timeline.</li>
+<li><strong>Stereo position</strong> accepts whole numbers from −100 to
+100 and offers <strong>Left</strong>, <strong>Center</strong> and
+<strong>Right</strong>. Apply one mode at a time, by source or by track,
+after <strong>OK</strong>. Preserve the other mode’s settings. Verify
+the positions in mixed output, grouped files and recovered recordings.
+Center keeps the input stereo image. A hard pan combines both channels
+into the selected side.</li>
+<li>Rehearsal requires explicit headphone confirmation. <strong>Test
+this source</strong> plays an offline two-note chime with no live
+capture. <strong>Rehearse the mix</strong> offers live monitoring, a
+24-second music sample, speech or both samples. Looping is optional.
+<strong>Check rehearsal in mono</strong> and <strong>Rehearsal volume,
+percent</strong> affect only playback. At full rehearsal volume the peak
+limit is half digital full scale. This does not establish a safe
+physical listening level.</li>
+<li><strong>Capture a rehearsal</strong> holds five seconds of approved
+audio in memory. Reapply level and stereo position to those same samples
+for <strong>Play from beginning</strong>, <strong>Compare with previous
+settings</strong> and <strong>Undo last adjustment</strong>. Recheck
+approvals after confirmation. Changing sources or mute invalidates a
+captured excerpt. <strong>Discard captured audio</strong> and exit clear
+the excerpt. The existing <strong>Five-second rehearsal</strong> file
+trial has its own <strong>Discard last rehearsal</strong> command.</li>
+<li><strong>Stop rehearsal</strong> is available with Ctrl+Shift+F8 and
+with Escape when the focused control does not use it. The monitor times
+out after five minutes of inactivity. Reject a changed default endpoint
+on replay. Require monitoring and playback to finish before a real take
+or broadcast. A pending stop must block the next start. A late
+completion must never restart playback after cancellation.</li>
+</ul>
+<h4 id="verification-and-outstanding-work">Verification and outstanding
+work</h4>
+<p>In a controlled run through the rehearsal button handlers with
+synthetic input and output, the monitor rendered 60,000 stereo frames
+for the chime, 1,152,000 for combined music and speech, and 240,000 for
+a five-second microphone excerpt at 48 kHz. Panning the excerpt fully
+right yielded zero left-channel peak. Comparing the previous setting
+reproduced the original bytes without opening the input again. Discard
+cleared the excerpt. These checks exercised the software mixer without a
+physical audio device.</p>
+<p>Windows process isolation, restart timing, device loss, actual output
+level and audible seams still need hardware checks. The hands-on
+keyboard, screen-reader and braille matrix is deferred. Keep the
+remaining design goals separate from user instructions. Examples include
+a named collection of presets, the complete per-row context menu,
+one-point level arrows, persistent inline sliders and automatic
+quiet-source cues. The preview uses one local setup, numeric controls, a
+separate stereo position dialog and an explicit test chime.</p>
 <h3 id="what-it-should-feel-like">What it should feel like</h3>
 <p>Open <strong>Audio Sources</strong>, choose <strong>Selected
 apps</strong>, and check <strong>Include when it plays</strong> for
@@ -692,11 +770,12 @@ a five-second playback. Mix all approved live sources with the mic if
 selected; optionally substitute a distinct, clearly announced cue for
 each quiet source on the rehearsal bus. Leave cue substitution off by
 default. Live changes to recording gain, mute and stereo position apply
-immediately to the rehearsal. Five-second playback uses the same
-selected routes, gains and pan as the real take and is discarded unless
-explicitly saved. Stop monitoring before the main take, disable
-self-monitoring from any feed that could loop the monitor back into the
-mix, and warn before monitoring over speakers.</p>
+immediately to the rehearsal. Use the same selected routes, gains and
+pan for five-second playback as for the real take. Keep the comparison
+excerpt in memory and clear it on discard or exit. Stop monitoring
+before the main take, disable self-monitoring from any feed that could
+loop the monitor back into the mix, and warn before monitoring over
+speakers.</p>
 <p>Use original, non-lyrical rehearsal material bundled offline. For
 positioning, play a soft two-note chime on demand. For balance, use a
 seamless 20–30 second instrumental stem (e.g., bass and brushed
@@ -733,9 +812,9 @@ rehearsal must never broaden the approved recording sources.</p>
 recording levels, stereo pan and per-source mute preferences. Do not
 save transient playback state, process IDs, or a temporary Mute All
 state. Save locally. Load a preset into a reviewable setup; do not start
-a take, unmute a running recording or widen an existing recording. A
-saved <strong>All system audio</strong> setup still needs the same
-privacy disclosure.</p>
+a take, unmute a running recording or widen an existing recording.
+Always restore <strong>All system audio</strong> unchecked. A fresh
+selection requires the privacy disclosure and explicit approval.</p>
 <p>Match saved entries to a verified executable or package identity; do
 not trust a display label, recycled process ID, vague publisher match,
 or an unrelated app with the same name. An installed app can be chosen
@@ -756,8 +835,8 @@ process loopback sample</a> documents recording one process tree,
 separately from system loopback, on compatible Windows builds. Do not
 infer per-app isolation from a session listing. Avoid duplicate feeds
 when two selections resolve to the same process tree. Track independent
-source gain, synchronized mixing and clipping internally; don’t make the
-user manage tracks unless they open Studio.</p>
+source gain, synchronized mixing and clipping internally; keep the
+default single mix usable without managing track numbers.</p>
 <p>Before enabling the feature for release:</p>
 <ol type="1">
 <li>Record a mic marker and two synthetic app clips with distinguishable
@@ -775,9 +854,9 @@ keyboard-only row selection, filters, menu cancellation, stable focus,
 level and status readback, and braille when available.</li>
 <li>Verify actual playback with headphones, including intentional
 screen-reader inclusion and exclusion. Compare live and five-second
-rehearsal gain and stereo placement, exercise quiet-source cues, and
-prove no test tone or monitor feedback reaches the final take. Keep the
-docs specific to what was observed. Update the user guide, keyboard
+rehearsal gain and stereo placement, exercise the on-demand test chime,
+and prove no test tone or monitor feedback reaches the final take. Keep
+the docs specific to what was observed. Update the user guide, keyboard
 reference, release notes and announcement only when the feature is
 present and verified to the level claimed.</li>
 </ol>
