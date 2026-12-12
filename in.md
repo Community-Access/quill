@@ -19,29 +19,51 @@ where available. This does not authorize a public build, release or feed change.
 
 | User risk | Reproduction or evidence | Fix and checks | Still required |
 | --- | --- | --- | --- |
-| Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, both save orders, error reporting and safe startup migration at e61eaa4 | Owner review, CI, Windows upgrade and timing |
+| Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, both save orders, error reporting and safe startup migration at e61eaa4 | Fresh CI, Windows upgrade and timing |
 | Portable Radio loses profile data or routes a later station to the wrong device | Start with a partial file or interrupt a copy. Stop or change output mid-retry | #4168, ten reproduced failures, 72 passed including synthetic 3.0.4 backup and restore | Real installation and output devices |
 | Cancelled alarm still plays, or alarms stop after a write error | Cancel while a watcher is preparing to play. Make a profile busy for one write | #4168 now checks the saved alarm while locked and retries transient failures. 48 focused tests passed | Test actual concurrent processes and audio |
-| Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 initial checks and 137 after adding Radio Stop, locked saves and clear failure paths | Owner review, resolve inherited CI failures |
+| Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 initial checks and 137 after adding Radio Stop, locked saves and clear failure paths | Verify the refreshed branch after #4169 |
 | Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | #4173, seven regressions before the fix. Verify saved path, digest and original before cleanup | Windows locks, network drives, concurrent changes and shutdown |
 | Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | #4173, two failures before the fix. Personal values only, report length only | Windows storage checks with disposable values |
-| Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. All four workflows passed | Owner review and clean CI on dependent branches |
+| Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. All four workflows passed | Merged at 2ac3a636. Verify dependent branches |
 | Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | #4174, 228 checks passed. Guard against malformed registrations, stale uninstall and missed Unicode or variable paths | Unsigned Inno and Radio launcher run pending. Full Windows upgrade, rollback and profiles remain open |
 | Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Windows version gate passed. Verify the rebuilt installer, scanner and real recognition |
 | Weather report navigation misses the alert | Two failed command checks with a supplementary character | #4171, 106 focused checks passed, 3 Windows skips and 23 deselected | Native EDIT check. No hands-on reader claim |
 
 ## P0 follow-up on December 12, 2026
 
-**Landing order.** [#4169](https://github.com/Community-Access/quill/pull/4169)
-at `d41becb56cdbcdb2e6e66560a59bb1154ccff747` is conflict-free on
-`8faee30665896df271bc5a6fcd273f71e5e478e4`. Four workflows passed.
-Kelly Ford is already requested. No review or unresolved thread appeared
-on inspection. Public ruleset 17360161 lists zero required approvals and
-does not require code owners. The separate classic protection endpoint
-required authentication. [Governance](docs/GOVERNANCE.md) requires
-maintainer review and [CODEOWNERS](.github/CODEOWNERS) requires an owner.
-Wait for that review. Refresh each dependent branch from main once the
-prerequisite lands. Do not copy the same fixes into every branch.
+**Landed on main.** [#4169](https://github.com/Community-Access/quill/pull/4169)
+merged as [2ac3a636](https://github.com/Community-Access/quill/commit/2ac3a636e1d7ba426bfeec76a6db239f9f696b04)
+from tested head `d41becb56cdbcdb2e6e66560a59bb1154ccff747`, based on
+`8faee30665896df271bc5a6fcd273f71e5e478e4`. PR CI, Security CI,
+Accessibility CI and Windows Capture packaging all passed. No discussion,
+review findings or unresolved threads appeared. Kelly Ford had been requested.
+Jeff then authorized merging fully verified fixes with a formal approval still
+pending. GitHub accepted the normal merge with the expected head specified.
+The fetched main tree matched the tested tree exactly. No self-review.
+The remaining Audio Sources features in #4163 are outside this P0 fix.
+
+**Dependent verification.** Main was merged into the existing PR branches
+using the actual common parent, preserving their individual changes. The
+11-file incoming change matched the local Git merge tree for every branch.
+New CI must be green on the current head before each merge. Earlier failures
+and retries are retained below for diagnosis.
+
+| PR | Refreshed head | What must pass |
+| --- | --- | --- |
+| [#4166](https://github.com/Community-Access/quill/pull/4166) | 980623ce | Shared edits and migration |
+| [#4167](https://github.com/Community-Access/quill/pull/4167) | 2e8ca67f | History and exports, including prior Node timeouts |
+| [#4173](https://github.com/Community-Access/quill/pull/4173) | e3329923 | Watched folder recovery, credential privacy and full tests |
+| [#4168](https://github.com/Community-Access/quill/pull/4168) | cb9bb34c | Portable startup, device routing and wake-up timer |
+| [#4174](https://github.com/Community-Access/quill/pull/4174) | 660d37c2 | Runtime references, Inno setup and launcher |
+| [#4171](https://github.com/Community-Access/quill/pull/4171) | 407e5d70 | Alert placement on a native control |
+| [#4172](https://github.com/Community-Access/quill/pull/4172) | c1801e0e | Blank-page detection and unsigned Windows package |
+
+No issues closed in this pass. The last open rows of #3809 and #3813
+require landed evidence from #4167 and #4173 respectively. Six underlying
+issues (#2888, #3617, #3259, #3526, #3177 and #3266) were already closed
+and remain represented by family checklists. Record the matching rows only
+after each fix lands.
 
 **Combined verification.** On main plus #4165 at b07b09d, #4166 at e61eaa4,
 #4167 at 69453f7, #4168 at 687b8b9, #4169 at d41becb, #4171 at 04a23d8,
@@ -67,8 +89,8 @@ Individual GitHub branch checks and Windows hardware validation remain open.
   executable. At e540727 on #4174, a same-build reinstall repairs that file
   and an older sibling leaves a newer build intact. Uninstall ignores
   unfamiliar slots before constructing a path. Two checks failed before
-  repair. The focused run passed 124, with 31 native skips. [Windows PR CI](https://github.com/Community-Access/quill/actions/runs/48921346613)
-  now exercises the Inno fragment, a synthetic 3.0.4 layout and the built
+  repair. The focused run passed 124, with 31 native skips. [Windows PR CI](https://github.com/Community-Access/quill/actions/runs/48922157176)
+  initially queued the Inno fragment test. The current test exercises setup, a synthetic 3.0.4 layout and the built
   Radio launcher with a process recorder. It checks Stable, Beta, repair,
   return to Stable and two profile files. The actual 3.0.4 installer,
   real Radio UI, full rollback and concurrent uninstall still need testing.
@@ -97,7 +119,7 @@ a changed original, a damaged copy and masked credential handling. The Scan
 package stopped at GATE-SIBVER. Source already matches a published version.
 The gate is intact and the version and release channels are unchanged.
 
-## Initial P0 verification
+## Initial P0 verification before the first merge
 
 Local integration against main `8faee30` combined the work log with these
 review heads on 2026-12-12. The PR commits use the same trees as the local
@@ -108,7 +130,7 @@ branches. No changes were made to release channels. #4170 remains separate.
 | [Library](https://github.com/Community-Access/quill/pull/4166) | e61eaa4 | An older Radio schedule must not undo a manual choice. Four migration failures reproduced before the change. 1,596 checks passed with two skips, then 12 shared-edit checks passed including a late migration. |
 | [History](https://github.com/Community-Access/quill/pull/4167) | 69453f7 | Both apps serialize history changes. Stop preserves unreadable Radio data. When the lock stays busy a statistics entry can be missed. |
 | [Radio setup and routing](https://github.com/Community-Access/quill/pull/4168) | 926a52d | The portable offer stages files and installs favorites last. An interrupted device retry cannot change the next station's preference. |
-| [Capture and Studio](https://github.com/Community-Access/quill/pull/4169) | d41becb | The four workflows are green. Code owner review is pending. |
+| [Capture and Studio](https://github.com/Community-Access/quill/pull/4169) | d41becb | The four workflows are green. Review was pending at this point. |
 | [Weather](https://github.com/Community-Access/quill/pull/4171) | 04a23d8 | Correct Unicode offsets in Active Alerts. The plain EDIT change was already on main. |
 | [Scan](https://github.com/Community-Access/quill/pull/4172) | cc98877 | Five examples now reach recognition. Dust can cause extra OCR. |
 | [Cast safety](https://github.com/Community-Access/quill/pull/4173) | fd7e90d | Original removal waits for a saved local episode and matching content. Alt+R reports secret length. Concurrent filesystem changes at final removal still need review. |
