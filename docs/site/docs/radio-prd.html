@@ -244,9 +244,10 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-radio--product-requirements">Quill Radio – Product
 Requirements</h1>
-<p>Version 3.2.0. Status, 2026-11-09: going out as a public beta, not
-yet a full release; the last published version is 3.0.4. Everything in
-the changelog’s 3.2.0 section is built and documented.</p>
+<p>Stable 3.0.4 is the published release. This design record also covers
+the 4.0 preview. References to 3.1 and 3.2 identify earlier development
+builds. Neither was a public release. Use Help &gt; About to identify
+the running version and Shift+F1 for its release notes.</p>
 <p><strong>Current-source correction:</strong> The shared Radio
 implementation retires the built-in SomaFM source in response to its
 published third-party-client terms. Known catalogue entries and direct
@@ -320,12 +321,12 @@ no key/auth; a bad guide id self-validates to “nothing found”),
 resolving up to <code>TUNEIN_RESOLVE_CAP = 10</code> per search.
 <code>directory_search.merge_and_rank</code> blends all four sources
 into one de-duped (by stream URL, then name+country), exact-match-first
-list; each non-RadioBrowser row is labeled “via <source>”. The Browse
-Stations dialog adds a Source facet dropdown (All sources / RadioBrowser
-/ iHeart / TuneIn / SomaFM / ACB Media / Website) and turns the
-tag/country free-text into a genre editable combo and a country dropdown
-auto-filled from the directory (choosing one fires the search). Find
-Streams also resolves iHeart/TuneIn station pages directly
+list; each non-RadioBrowser row is labeled “via &lt;source&gt;”. The
+Browse Stations dialog adds a Source facet dropdown (All sources /
+RadioBrowser / iHeart / TuneIn / SomaFM / ACB Media / Website) and turns
+the tag/country free-text into a genre editable combo and a country
+dropdown auto-filled from the directory (choosing one fires the search).
+Find Streams also resolves iHeart/TuneIn station pages directly
 (<code>link_finder</code> <code>_PORTAL_HOSTS</code>,
 <code>_tunein_candidates</code>; #1131, #1105, #1087). All
 failure-tolerant (a down source never blanks the list), egress via each
@@ -2038,9 +2039,9 @@ the instant it opens the file, <strong>so file existence was never
 evidence that any audio arrived</strong> – and <code>_monitor</code>
 fired <code>on_state_changed(False, landed, ...)</code> for a job that
 produced zero bytes, which the frame announces as “Recording saved:
-<name>”. <code>recording_outcome.py</code> now owns the whole “how did
-this capture end” verdict: <code>captured_nothing</code> (missing, or
-under <code>MIN_USEFUL_CAPTURE_BYTES</code> = 8 KiB – deliberately
+&lt;name&gt;”. <code>recording_outcome.py</code> now owns the whole “how
+did this capture end” verdict: <code>captured_nothing</code> (missing,
+or under <code>MIN_USEFUL_CAPTURE_BYTES</code> = 8 KiB – deliberately
 generous, since deleting audio somebody wanted is far worse than keeping
 a very short file), <code>empty_capture_reason</code> (read from
 ffmpeg’s own last stderr lines, most recent match first, falling back to
@@ -2372,19 +2373,18 @@ represented (matching import’s discard). Station-menu wiring in
 two paths cannot drift. Kept in
 <code>ui/radio/output_device_ui.py</code> so <code>apps/radio.py</code>
 stays within its size budget.</li>
-<li><em>Report Bad Station (#1218).</em>
-<code>bad_station_report.build_bad_station_report</code> turns a
-<code>RadioStation</code> into a <code>(summary, body)</code> pair for
-the existing Report a Bug flow (since 2026-09-26 an email to support;
-see N-9), offered from the station context menu in both
-<code>BrowseTreeDialog</code> and <code>StationBrowserDialog</code> and
-dispatched by <code>AppShellFrame.report_bad_station</code>. Motivated
-by directories hiding stations their own checker believes are dead
-(<code>hidebroken=true</code>), which leaves the listener the only party
-able to flag a station that plays for the directory and fails for them.
-The body carries station metadata only – never identity or paths – so it
-is safe to place on the clipboard or in a browser issue form. Pure and
-wx-free, so the wording is unit-tested.</li>
+<li><em>Report Bad Station (#1218, #3555).</em> In Browse Stations and
+Search Stations, <code>AppShellFrame.report_bad_station</code> opens Get
+Help from Support (N-9). In the 4.0 preview,
+<code>bad_station_report.build_bad_station_report</code> omits stream,
+homepage and feed addresses from the editable Subject and What happened
+fields. The Stream URL line says <code>(withheld for privacy)</code>
+when an address exists or <code>(none resolved)</code> otherwise. Filter
+station labels, the app title and version before composing the draft.
+Use <code>Unknown station</code> or <code>Quill Radio</code> if a label
+cannot be included. Keep the original playback data unchanged. The
+listener can edit the draft, so ask them to review it before any email
+or clipboard handoff.</li>
 <li><em>OS-live local clock for recording filenames (#1223).</em>
 <code>local_clock.local_now</code> reads Windows
 <code>GetLocalTime</code> instead of <code>datetime.now()</code>, whose
@@ -2755,7 +2755,7 @@ reconnect/progress signal (<code>_RECOVERY_STDERR_RE</code>) so an error
 ffmpeg recovered from can’t poison a later drop’s verdict – fixing
 “recording stops after ~1 minute” reports.</li>
 <li><em>Recording-started announcement.</em> Record Now / Record Station
-announce “Recording started: <station>”
+announce “Recording started: &lt;station&gt;”
 (<code>main_frame_radio.radio_record_toggle</code> /
 <code>open_record_station_dialog</code>).</li>
 <li><em>What’s Playing review/copy (#1134).</em> New
@@ -2821,11 +2821,11 @@ wrapper.</p></li>
 <code>core/radio/directory_search.py</code>; #1116, #1117,
 #1132).</strong> Two of the largest internet-radio directories added as
 keyless, account-free station sources blended into Browse Stations, with
-a Source facet, genre/country dropdown filters, “via <source>” result
-labels, a Refresh button for the cached iHeart index, and iHeart/TuneIn
-page resolution in Find Streams. Detailed as delivered scope in §3
-(Listening). Reverses the earlier TuneIn non-goal (upstream QUILL PRD
-§5.84f), approved 2026-07-17.</p></li>
+a Source facet, genre/country dropdown filters, “via &lt;source&gt;”
+result labels, a Refresh button for the cached iHeart index, and
+iHeart/TuneIn page resolution in Find Streams. Detailed as delivered
+scope in §3 (Listening). Reverses the earlier TuneIn non-goal (upstream
+QUILL PRD §5.84f), approved 2026-07-17.</p></li>
 <li><p><strong>Schedule management (2.0.0, upstream
 <code>ui/radio/schedule_recording_dialog.py</code>, #1106).</strong>
 Edit, Duplicate, and Enable/disable for schedule entries; 12-or-24-hour
@@ -5123,8 +5123,8 @@ smuggled</td>
 <li>Default periodic interval: 24 hours is proposed; 12 felt eager for a
 directory that changes slowly. Preference?</li>
 <li>Should popular/trending fall back to the snapshot when offline
-(proposed: yes, labeled “as of <age>”), or hide rather than show stale
-rankings?</li>
+(proposed: yes, labeled “as of &lt;age&gt;”), or hide rather than show
+stale rankings?</li>
 <li>Seed in both editions, or portable-only with the installer relying
 on first-run refresh? (Proposed: both; offline-first is the story.)</li>
 </ol>
@@ -6289,20 +6289,16 @@ still reaches the downloaded installer
 ordinary grandchild is still reaped with the launcher.</li>
 <li>R-6. <code>begin_self_update</code> creates the updates folder
 before the helper logs into it.</li>
-<li>R-7. This release was prepared as 3.1.1, not 3.1.0, because a QUILL
-Lite 1.1 runtime already on listeners’ machines carries a Quill Radio
-that claims 3.1.0; a 3.1.0 release would have been invisible to exactly
-those copies. It was never published as 3.1.1 and ships as 3.2.0
-(2026-10-03), which is also above any number a runtime can claim; there
-was never a public 3.1. GATE-SIBVER
-(<code>scripts/check_sibling_versions.py</code>, wired through
-<code>Assert-QuillSiblingVersions</code> in both release scripts) now
-fails a build whose source version is ahead of its newest published tag
-without that app being the one being released.</li>
-<li>R-8. A copy of 3.0.4 or earlier runs the old helper, which is the
-code this release replaces, so this one update is by hand. The
-changelog, the release notes and the release text all say so in a
-sentence a listener can act on.</li>
+<li>R-7. Use the installed Radio version when choosing the bundled
+release notes. The shared runtime can be newer than Radio. The installed
+and portable editions identify themselves through
+<code>quill-app-version.ini</code> beside the launcher, with the app
+version constant as fallback.</li>
+<li>R-8. An older updater may close Radio without installing the offered
+build. Confirm the version after restart. Direct users to the matching
+published edition and its recovery steps if the update did not finish.
+The guide and notes must keep preview instructions separate from
+Stable.</li>
 </ul>
 <p><strong>Tests.</strong>
 <code>tests/unit/core/test_app_version.py</code> (marker read, fallback,
@@ -6537,20 +6533,20 @@ Next Ctrl+Shift+Enter, Add to Up Next Ctrl+Alt+Enter, Stop After This
 Item Ctrl+Alt+S, Skip Live Items Ctrl+Alt+K, Lineup Summary Ctrl+T. In
 the Lineups list, Enter plays the Lineup, Delete deletes it after asking
 and Alt+Enter edits its rules. Escape closes.</li>
-<li>L-21. <strong>The rule editor.</strong> Rules (“Rules for <name>”:
-each rule’s sentence with “Finds N now”; Add, Edit, Remove, Move Up,
-Move Down; the Lineup’s New items go, Play-through budget and Skip live
-items). Edit Rule in labelled groups in the order its sentence reads;
-Try It fills a read-only Matches list, moves focus there, and carries
-the count in the list’s label (“Matches, 7 items”), set before focus
-moves so the reader says it on arrival; a count said just before a focus
-move is cut off, and one in a label that changes silently is never
-heard. Changing what a rule looks for applies when focus leaves that
-control (or on OK), and asks before clearing its tests; switching Narrow
-by keeps the values already chosen. Removing several items says how
-many. OK and Cancel carry no access keys (GATE-14); every control has
-inline help (GATE-RADIO-HELP and Cast’s audit; the F1 text for every
-Lineups surface is written once,
+<li>L-21. <strong>The rule editor.</strong> Rules (“Rules for
+&lt;name&gt;”: each rule’s sentence with “Finds N now”; Add, Edit,
+Remove, Move Up, Move Down; the Lineup’s New items go, Play-through
+budget and Skip live items). Edit Rule in labelled groups in the order
+its sentence reads; Try It fills a read-only Matches list, moves focus
+there, and carries the count in the list’s label (“Matches, 7 items”),
+set before focus moves so the reader says it on arrival; a count said
+just before a focus move is cut off, and one in a label that changes
+silently is never heard. Changing what a rule looks for applies when
+focus leaves that control (or on OK), and asks before clearing its
+tests; switching Narrow by keeps the values already chosen. Removing
+several items says how many. OK and Cancel carry no access keys
+(GATE-14); every control has inline help (GATE-RADIO-HELP and Cast’s
+audit; the F1 text for every Lineups surface is written once,
 <code>quill/core/lineups/help_text.py</code>).</li>
 </ul>
 <h3 id="238-ways-in">23.8 Ways in</h3>
@@ -6732,16 +6728,17 @@ decision (plan section 9); the constant is the one place to change
 it.</li>
 <li><strong>The window</strong>
 (<code>quill/ui/media/lyrics_window.py</code>, shared with the Player)
-is titled “Lyrics: <song> by <artist>” and holds the words in one
-read-only text control with focus; Escape, Ctrl+W and Ctrl+F4 close it.
-Radio shows plain words and never follows along: a stream gives no
-position within the song, and a confidently wrong “now” line is worse
-than none.</li>
+is titled “Lyrics: &lt;song&gt; by &lt;artist&gt;” and holds the words
+in one read-only text control with focus; Escape, Ctrl+W and Ctrl+F4
+close it. Radio shows plain words and never follows along: a stream
+gives no position within the song, and a confidently wrong “now” line is
+worse than none.</li>
 <li><strong>What is spoken</strong> (GATE-13): “Looking up lyrics for
-<song>…” at the press; then either nothing (the window opens and the
-reader reads it), “No lyrics found for <title>.” (also for a network
-failure; never the error text), “<title> is an instrumental; it has no
-lyrics.”, or the reason there was nothing to look up.</li>
+&lt;song&gt;…” at the press; then either nothing (the window opens and
+the reader reads it), “No lyrics found for &lt;title&gt;.” (also for a
+network failure; never the error text), “&lt;title&gt; is an
+instrumental; it has no lyrics.”, or the reason there was nothing to
+look up.</li>
 </ul>
 <p><strong>Tests.</strong> <code>tests/unit/core/test_lrclib.py</code>,
 <code>tests/unit/apps/test_radio_lyrics.py</code>,
@@ -7196,7 +7193,7 @@ and reconnected (the reconnect gap is missing from the file but not the
 clock, so every later cut would be wrong).</li>
 <li><strong>Spoken outcome</strong> through the recorder’s
 <code>on_parts_joined</code> sentence callback: “Split X into 12 songs,
-starting with Y.” or “Kept X as one recording: <reason>.”</li>
+starting with Y.” or “Kept X as one recording: &lt;reason&gt;.”</li>
 <li>Limit: a cut can be a few seconds off (poll interval plus the
 station’s own title lag). No audio is ever lost; it is in the
 neighbouring file.</li>
@@ -7485,7 +7482,7 @@ reset; only on mpv without the exact-OptiLab relay.</li>
 <li><strong>R-DIAL-REC.</strong> While recording, moving tunes nothing;
 said once per recording.</li>
 <li><strong>R-DIAL-DEAD.</strong> Hiss stops on failure or after 5 s
-silent; “<station> is not answering.” 3 s later, once.</li>
+silent; “&lt;station&gt; is not answering.” 3 s later, once.</li>
 <li><strong>R-DIAL-HISS.</strong> A generated loop
 (<code>dial_hiss.py</code>, checked byte for byte against the shipped
 <code>quill/assets/audio/dial_hiss_*.wav</code>), two fixed levels, on

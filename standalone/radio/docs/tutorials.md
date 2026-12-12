@@ -481,9 +481,9 @@ Four ways to add a station that is not in any directory: paste its stream addres
    - Keys: Ctrl+I
    - You should hear: Imported, how many stations, and the folder they went into.
 
-6. **Export the other way.** Export Favorites to Playlist saves every favorite that has a stream address into one M3U file, which almost any other player can open. Importing that file again brings the stations back, so it is also a simple way to take your list to another computer.
+6. **Export the other way.** Export Favorites to Playlist saves favorites with usable stream addresses into one M3U file, which almost any other player can open. Importing that file again brings the stations back, so it is also a simple way to take your list to another computer.
    - Keys: Ctrl+Shift+X
-   - You should hear: Exported, how many stations, and the file's name.
+   - You should hear: How many stations were saved, the file's name and how many streams were skipped, if any.
    - Worth knowing: An M3U file has no folders, so your folders do not come along. To keep everything, folders included, use Back Up Stations and Settings instead.
 
 With these four, you can bring almost any station into Quill Radio, even one that only exists as a link in an email. Nicely done.
@@ -542,10 +542,10 @@ Stations sometimes stop working. You will learn what the status line is telling 
    - You should hear: Muted, or the volume level. Then the new volume as you change it.
    - Worth knowing: Ctrl+M and Ctrl+Up are the main window's keys. Ctrl+Shift+O also mutes, there and in every other window.
 
-5. **Report a station that is genuinely dead.** Report Bad Station, on the station's own menu in Browse or Search, opens Get Help from Support with the station's name, stream, source and country already filled in. Only the station's details are included, never your name, your email or anything about your files.
+5. **Review a station report before sending.** In Browse or Search, open the station's menu and choose Report Bad Station. In Get Help from Support, review Subject and What happened. Older versions can include a private feed link. Remove any private details before choosing Send.
    - Keys: Shift+F10
-   - You should hear: A report form with the station's details already in it.
-   - Worth knowing: Directories hide stations they think are broken. So if a station works for the directory but not for you, only you can let us know.
+   - You should hear: A support form with a subject and station details.
+   - Worth knowing: In the 4.0 preview, withheld for privacy means Radio had a stream address. If you hear none resolved, Radio had no address. Leave links out and describe what you heard.
 
 6. **Look up what you missed.** If a problem was spoken while you were in another window, Recent Problems still has it, with the reason and the time. Retry tries the selected one again, and Copy All copies the list as text for a message to support.
    - Keys: Ctrl+Alt+Shift+P
@@ -1156,7 +1156,7 @@ Find a TV channel by country, category or ZIP code, play it with the same keys y
    - Keys: Ctrl+Shift+A
    - You should hear: The track list, your language first.
 
-7. **Give yourself a programme guide.** If you have an XMLTV guide file, name it tv_guide.xml and put it in your Quill Radio data folder. Every channel it covers then gets a Now and Next line in its details. It works offline, updates when you replace the file, and is never downloaded from anywhere. Delete the file and the lines go away.
+7. **Give yourself a programme guide.** If you have an XMLTV guide file, name it tv_guide.xml and put it in your Quill Radio data folder. Every channel it covers then gets a Now and Next line in its details. It works offline, updates when you replace the file, and is never downloaded from anywhere. Delete the file and the lines go away. If the guide cannot be read, you can still browse and search for channels. Replace the guide to try again.
    - You should hear: Now, and Next, in the details of a channel the guide covers.
    - Worth knowing: There is no single TV guide for the whole world. Guides are made by each country and provider, so you choose the one that suits you.
 
@@ -1191,8 +1191,9 @@ Browse the ACB Media schedule across ten channels, find a programme, record it o
    - You should hear: The action confirmed, naming the programme.
    - Worth knowing: Play tunes in to the programme's channel, or stops it if you are already listening to that channel. Live radio plays one thing at a time, so Quill Radio tells you whether the programme is on now or when it starts.
 
-6. **Book it, without doing the arithmetic.** Record opens Schedule Recording with the channel, date, time and length already filled in. All you do is check them and press OK. It then shows up in Recordings and in Upcoming like any other booked recording.
-   - You should hear: Schedule Recording, already filled in with this programme's details.
+6. **Book it, without doing the arithmetic.** Choose Record. Check the channel, date, start time and length in the question. Choose Yes to book the recording or No to go back.
+   - You should hear: The recording time, or a message that it is already scheduled.
+   - Worth knowing: If an existing recording is disabled, it stays disabled. Press Ctrl+Shift+S to review it in Schedule Recording.
 
 7. **Ask what is on without opening anything.** What Is On Now tells you, in one sentence, what is on across all ten channels. It answers straight away, from the schedule already saved on your computer.
    - Keys: Ctrl+Alt+H
@@ -1691,6 +1692,7 @@ Go back to the start of the song you are in, on to the next one, ask which song 
 6. **Save the one before, the one after, or all of them.** The same submenu has Save the Previous Song, Save the Next Song and Save All Songs in the Buffer. They are worth knowing for the moment you realise the song you loved has just ended.
    - Keys: Ctrl+Alt+F6, Ctrl+Alt+F7, Ctrl+Alt+F5
    - You should hear: Saved, and the title. For all of them, how many songs were saved.
+   - Worth knowing: If Save All stops, listen for the title that could not be saved. The songs saved before it stay in your recordings folder.
 
 Song marks start again whenever you change station, and a mark can be a second or two either side of the real change. The idea comes from BlindRadio by serrebidev.
 
@@ -1797,7 +1799,7 @@ Keep a copy of everything you have set up, move it to another computer, stay up 
 
 *8 steps, about 8 minutes.*
 
-1. **Back up the stations and the settings.** Back Up Stations and Settings saves your favorites, settings, wake-up timer and recording schedule into one file. It asks whether to include your recordings too, which can be large. Both commands are on the Station menu. Restore from Backup shows you what is in the file and asks before replacing anything.
+1. **Back up the stations and the settings.** Back Up Stations and Settings saves your favorites, settings, wake-up timer and recording schedule into one file. It asks whether to include your recordings too, which can be large. Both commands are on the Station menu. Restore from Backup lists the saved items. Leave No selected and press Enter to cancel. If Radio cannot open the backup, check that it finished copying or choose another complete copy.
    - Keys: Ctrl+Shift+U, Ctrl+Alt+Shift+W
    - You should hear: Backing up Quill Radio, then Backup saved to, and the file's name.
 
@@ -1810,10 +1812,10 @@ Keep a copy of everything you have set up, move it to another computer, stay up 
    - Keys: Ctrl+,
    - You should hear: The Data Folder window, and afterwards an offer to Restart Now or Later.
 
-4. **Stay up to date without being nagged.** Check for Updates, on the Help menu, checks whether there is a newer version and tells you what changed. It downloads it, telling you how far along it is, then offers Install now or Open folder. Quill Radio also checks quietly when it opens, no more than once a day, and only speaks up if it finds something.
+4. **Stay up to date without being nagged.** Open Help, Check for Updates. Compare the offered version with Help, About. On Stable, wait for a newer Stable release. If the same version and build are offered again, press Escape and keep your current copy.
    - Keys: Ctrl+Alt+U
    - You should hear: Either the new version and what changed, or You are up to date, and your version.
-   - Worth knowing: Quill Radio comes in two downloads: the installer, Quill-Radio-Setup-Shared, and the portable zip, Quill-Radio-Portable. Check for Updates knows which one you have and offers you the same kind again.
+   - Worth knowing: Use Quill-Radio-Setup-Shared for an installed copy or Quill-Radio-Portable for a portable copy. If the edition differs, cancel. Back up your data before changing versions.
 
 5. **Keep it playing while you work.** Send to Tray, on the Station menu, hides the window and keeps everything running. Ctrl+Alt+Shift+R shows or hides it from anywhere in Windows. The tray icon's menu has what is playing now, play and stop, mute, your favorites and recently played stations in their folders, recording, scheduling and Browse Stations.
    - Keys: Ctrl+W, Ctrl+Alt+Shift+R
