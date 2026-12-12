@@ -14,6 +14,7 @@ from typing import Any
 #: Which document each Help-menu item opens, by its file stem.
 DOC_TITLES: dict[str, str] = {
     "userguide": "Quill Radio User Guide",
+    "release-notes-3.0": "Quill Radio Release Notes",
     "release-notes-4.0": "Quill Radio Release Notes",
     "prd": "Quill Radio Product Requirements",
     "tutorials": "Quill Radio Tutorials",
@@ -22,6 +23,14 @@ DOC_TITLES: dict[str, str] = {
 
 def open_doc(host: Any, stem: str) -> None:
     """Open the rendered document *stem* in the listener's browser."""
+    if stem == "release-notes":
+        # The shared runtime can be newer than the installed Radio. Use the
+        # same launcher marker as Help > About, including portable copies.
+        from quill.apps.radio import _VERSION
+        from quill.core.app_version import installed_version
+
+        version = installed_version(_VERSION)
+        stem = "release-notes-3.0" if version.startswith("3.0.") else "release-notes-4.0"
     host.open_app_document(
         host._doc_candidates("quill-radio", stem),
         title=DOC_TITLES.get(stem, stem),
@@ -84,7 +93,7 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     frame.Bind(wx.EVT_MENU, lambda _e: open_whats_new(host), id=ids["whats_new"])
     for name, stem in (
         ("guide", "userguide"),
-        ("notes", "release-notes-4.0"),
+        ("notes", "release-notes"),
         ("prd", "prd"),
     ):
         frame.Bind(wx.EVT_MENU, lambda _e, s=stem: open_doc(host, s), id=ids[name])
