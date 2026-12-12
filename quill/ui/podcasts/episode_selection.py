@@ -23,7 +23,12 @@ from typing import Any
 
 import wx
 
+from quill.ui.surface_lifetime import window_is_going
+
 __all__ = ["invert_selection", "select_all", "selection_key"]
+
+
+_BATCH = 512
 
 
 def _list(host: Any) -> Any:
@@ -34,7 +39,11 @@ def _count(episodes: Any) -> int:
     return int(episodes.GetItemCount()) if episodes is not None else 0
 
 
-def _say(count: int, total: int) -> str:
+def _say(count: int, total: int, *, expected: int) -> str:
+    if count != expected:
+        return (
+            f"The selection changed. {count} of {total} episodes selected. Check before continuing."
+        )
     if count == total:
         return f"All {total} episode{'' if total == 1 else 's'} selected."
     if count == 0:
@@ -42,33 +51,153 @@ def _say(count: int, total: int) -> str:
     return f"{count} of {total} episodes selected."
 
 
+def _updating(episodes: Any) -> wx.EventBlocker:
+    # The native report list can emit a selection event per row, each of
+    # which otherwise saves the cursor and schedules the notes pane again.
+    return wx.EventBlocker(episodes, wx.EVT_LIST_ITEM_SELECTED.typeId)
+
+
+def _set(episodes: Any, index: int, on: bool) -> None:
+    # -1 applies to every row. Leave the focus bit alone.
+    mask = wx.LIST_STATE_SELECTED
+    episodes.SetItemState(index, mask if on else 0, mask)
+
+
+def _refresh_selection(host: Any, episodes: Any) -> int:
+    # Refresh the host once from the final selection, including the empty case.
+    refresh = getattr(host, "_on_cast_content_selected", None)
+    if callable(refresh):
+        refresh(wx.ListEvent(wx.EVT_LIST_ITEM_SELECTED.typeId))
+    elif callable(getattr(host, "_on_episode_selected", None)):
+        host._on_episode_selected(None)
+    return int(episodes.GetSelectedItemCount())
+
+
+def _invert_large(host: Any, episodes: Any, selected: int, total: int) -> None:
+    """Handle an arbitrary subset in bounded UI turns, never on a worker."""
+    owner = episodes.GetTopLevelParent()
+    focused = wx.Window.FindFocus() is episodes
+    rows = getattr(host, "_list_rows", None)
+    items = getattr(host, "_current_episodes", None)
+    # Select or clear in bulk, then adjust only the smaller set of exceptions.
+    base = selected <= total // 2
+    exceptions: list[int] = []
+    position = 0
+    resumed = False
+    writing = False
+
+    def release(*, restore_focus: bool = True) -> None:
+        nonlocal resumed
+        if resumed:
+            return
+        resumed = True
+        host._inverting_episodes = False
+        if not window_is_going(owner):
+            owner.Enable()
+            if (
+                restore_focus
+                and focused
+                and not window_is_going(episodes)
+                and _list(host) is episodes
+            ):
+                episodes.SetFocus()
+
+    def advance() -> None:
+        nonlocal position, writing
+        try:
+            if (
+                getattr(host, "_cast_closing", False)
+                or getattr(host, "_cast_closed", False)
+                or _list(host) is not episodes
+                or getattr(host, "_list_rows", None) is not rows
+                or getattr(host, "_current_episodes", None) is not items
+                or window_is_going(owner)
+                or window_is_going(episodes)
+                or _count(episodes) != total
+            ):
+                release(restore_focus=False)
+                return
+            if position < total:
+                end = min(position + _BATCH, total)
+                exceptions.extend(i for i in range(position, end) if episodes.IsSelected(i) == base)
+                position = end
+                if position == total:
+                    if len(exceptions) != min(selected, total - selected):
+                        release()
+                        host._announce("The selection changed. Try Invert Selection again.")
+                        return
+                    writing = True
+                    with _updating(episodes):
+                        _set(episodes, -1, base)
+            else:
+                with _updating(episodes):
+                    for _ in range(min(_BATCH, len(exceptions))):
+                        _set(episodes, exceptions.pop(), not base)
+                if not exceptions:
+                    writing = False
+                    release()
+                    count = _refresh_selection(host, episodes)
+                    host._announce(_say(count, total, expected=total - selected))
+                    return
+            wx.CallAfter(advance)
+        except Exception:  # noqa: BLE001 - never strand the window on a native list error
+            try:
+                # A partial bulk selection must never become the target of a
+                # later Remove or Download command.
+                if writing and not window_is_going(episodes):
+                    _set(episodes, -1, False)
+            finally:
+                release()
+            if not window_is_going(owner):
+                host._announce("Could not invert the selection. Check the selected episodes.")
+
+    # Keep commands such as Remove Download from acting on an intermediate
+    # selection. Only this list's containing window is busy.
+    if owner.Disable():
+        host._inverting_episodes = True
+        advance()
+
+
 def select_all(host: Any) -> None:
-    """Select every row in the episode list."""
+    """Select every row in one native operation."""
+    if getattr(host, "_inverting_episodes", False):
+        return
     episodes = _list(host)
     total = _count(episodes)
     if not total:
         host._announce("There are no episodes here to select.")
         return
-    for index in range(total):
-        episodes.Select(index, True)
-    host._announce(_say(total, total))
+    with _updating(episodes):
+        _set(episodes, -1, True)
+    count = _refresh_selection(host, episodes)
+    host._announce(_say(count, total, expected=total))
 
 
 def invert_selection(host: Any) -> None:
     """Select what was not selected, and deselect what was."""
+    if getattr(host, "_inverting_episodes", False):
+        return
     episodes = _list(host)
     total = _count(episodes)
     if not total:
         host._announce("There are no episodes here to select.")
         return
-    selected = set()
-    index = episodes.GetFirstSelected()
-    while index != -1:
-        selected.add(index)
-        index = episodes.GetNextSelected(index)
-    for row in range(total):
-        episodes.Select(row, row not in selected)
-    host._announce(_say(total - len(selected), total))
+    selected = episodes.GetSelectedItemCount()
+    if _BATCH < selected < total:
+        _invert_large(host, episodes, selected, total)
+        return
+    previous = []
+    if selected != total:
+        index = episodes.GetFirstSelected()
+        while index != -1:
+            previous.append(index)
+            index = episodes.GetNextSelected(index)
+    with _updating(episodes):
+        _set(episodes, -1, selected != total)
+        for index in previous:
+            _set(episodes, index, False)
+    count = _refresh_selection(host, episodes)
+    host._announce(_say(count, total, expected=total - selected))
 
 
 def selection_key(host: Any, event: Any) -> bool:
