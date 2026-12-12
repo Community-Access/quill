@@ -91,13 +91,13 @@ def record_song(host: Any, title: str) -> None:
         _log.debug("Could not record song history", exc_info=True)
 
 
-def send_to_clip_library(host: Any, text: str, station_name: str) -> bool:
-    """Keep one logged song in the Clip Library. True when it was added."""
+def send_to_clip_library(host: Any, text: str, station_name: str) -> bool | None:
+    """True when added, False for a duplicate, None if the library was unavailable."""
     try:
         from quill.core.clip_library import ClipLibrary
         from quill.core.fragment import Fragment
 
-        library = ClipLibrary(app_data_dir())
+        library = ClipLibrary(app_data_dir(), strict=True)
         return library.remember(
             Fragment(
                 markup=text,
@@ -106,9 +106,9 @@ def send_to_clip_library(host: Any, text: str, station_name: str) -> bool:
                 kind="text",
             )
         )
-    except Exception:  # noqa: BLE001 - reported to the caller as "not kept"
-        _log.debug("Could not send song to the Clip Library", exc_info=True)
-        return False
+    except Exception as error:  # noqa: BLE001 - distinguish failure from a duplicate
+        _log.warning("Could not save a Radio clip (%s)", type(error).__name__)
+        return None
 
 
 def request_background(
@@ -178,7 +178,9 @@ def open_song_history(host: Any) -> None:
         request_background=lambda song, name, done: request_background(host, song, name, done),
         # Which release, what year, how long: MusicBrainz, keyless, opt-in,
         # off the UI thread. See quill/ui/radio/song_facts.py.
-        request_facts=lambda song, show: song_facts.request(host, song, show),
+        request_facts=lambda song, show: song_facts.request(
+            host, song, show, active=dialog.accepts_results
+        ),
         # The words of a song heard earlier: LRCLIB, on request only.
         request_lyrics=lambda song: lyrics_commands.lyrics_for_song(host, song),
         on_changed=lambda: save(host),

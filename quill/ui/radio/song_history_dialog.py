@@ -29,6 +29,7 @@ from datetime import datetime
 from quill.core.radio.song_history import BACKGROUND_DISCLAIMER, SongHistory, SongPlay
 from quill.ui.dialog_contract import announce_surface_exit, apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.surface_lifetime import window_is_going
 
 
 def _heard_at(iso: str) -> str:
@@ -72,7 +73,7 @@ class SongHistoryDialog:
         show_modal_dialog: Callable,
         copy_to_clipboard: Callable[[str], bool],
         announce: Callable[[str], None],
-        send_to_clip_library: Callable[[str, str], bool],
+        send_to_clip_library: Callable[[str, str], bool | None],
         request_background: Callable[[SongPlay, str, Callable[[str, str], None]], None],
         request_facts: Callable[[SongPlay, Callable[[str], None]], None] | None = None,
         request_lyrics: Callable[[SongPlay | None], None] | None = None,
@@ -102,6 +103,7 @@ class SongHistoryDialog:
         self._request_lyrics = request_lyrics
         self._on_changed = on_changed
         self._title = title
+        self._closed = False
         self._busy = False
 
         self._stations = history.known_stations()
@@ -171,7 +173,11 @@ class SongHistoryDialog:
             return
         event.Skip()
 
+    def accepts_results(self) -> bool:
+        return not self._closed and not window_is_going(self._win)
+
     def _on_close(self, event: object) -> None:
+        self._closed = True
         previous = self._windows.previous_key(self._win)
         self._windows.unregister(self._win)
         announce_surface_exit(self._title, self._announce)
@@ -294,7 +300,11 @@ class SongHistoryDialog:
         self._clip_btn.Bind(self._wx.EVT_BUTTON, self._on_clip)
         self._background_btn.Bind(self._wx.EVT_BUTTON, self._on_background)
         self._clear_btn.Bind(self._wx.EVT_BUTTON, self._on_clear)
-        self._wx.CallAfter(self._songs.SetFocus)
+        self._wx.CallAfter(self._focus_songs)
+
+    def _focus_songs(self) -> None:
+        if self.accepts_results():
+            self._songs.SetFocus()
 
     @staticmethod
     def _station_label(station: object) -> str:
@@ -360,7 +370,10 @@ class SongHistoryDialog:
         song = self._selected_song()
         if song is None:
             return
-        if self._send_to_clips(song.clip_text(), self._current_station_name()):
+        result = self._send_to_clips(song.clip_text(), self._current_station_name())
+        if result is None:
+            self._announce("Could not save the song to the Clip Library. Try again later.")
+        elif result:
             self._announce(f"Kept {song.display()} in the Clip Library.")
         else:
             # remember() returns False for an exact duplicate, which is a
@@ -378,7 +391,11 @@ class SongHistoryDialog:
         if song is None or self._request_facts is None:
             return
         self._background.SetValue("Looking up...")
-        self._request_facts(song, self._background.SetValue)
+        self._request_facts(song, self._show_facts)
+
+    def _show_facts(self, text: str) -> None:
+        if self.accepts_results():
+            self._background.SetValue(text)
 
     def _on_lyrics(self, _event: object) -> None:
         """**Lyrics**: the words of the highlighted song, in their own window."""
@@ -396,6 +413,8 @@ class SongHistoryDialog:
         self._request_background(song, self._current_station_name(), self._on_background_done)
 
     def _on_background_done(self, text: str, error: str) -> None:
+        if not self.accepts_results():
+            return
         self._busy = False
         self._update_buttons()
         if error:
@@ -452,6 +471,8 @@ class SongHistoryDialog:
             self._windows.register(self._win, self._title)
             show_modeless_surface(self._win, self._title, announce=self._announce)
             return 0
-        result = self._show_modal(self._win, self._title)
-        self._win.Destroy()
-        return result
+        try:
+            return self._show_modal(self._win, self._title)
+        finally:
+            self._closed = True
+            self._win.Destroy()
