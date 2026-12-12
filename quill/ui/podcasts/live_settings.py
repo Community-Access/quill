@@ -23,6 +23,7 @@ No ``wx``: it talks to the controller the host already has.
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 __all__ = ["AUDIO_FIELDS", "reapply_saved_settings", "remember_applied"]
@@ -51,8 +52,6 @@ def remember_applied(controller: Any, settings: Any) -> None:
     Kept with the episode it belongs to, so a later stream or Spotify item
     that this module never started is never handed another podcast's values.
     """
-    import copy
-
     try:
         # A copy: a podcast that follows the shared default is handed the
         # shared record itself, which a Preferences save then changes in place,
@@ -92,28 +91,27 @@ def _reapply(host: Any) -> list[str]:
         pushed.append("speed")
     if _changed(applied, settings, "volume_boost") and _push_boost(controller, settings):
         pushed.append("volume_boost")
-    if any(_changed(applied, settings, field) for field in AUDIO_FIELDS):
-        if _push_audio(controller, settings):
-            pushed.extend(f for f in AUDIO_FIELDS if _changed(applied, settings, f))
-    if "speed" not in pushed and _changed(applied, settings, "speed"):
-        # Held back (a scan, or a file of its own): keep the old speed in the
-        # record so the next save still sees the difference and tries again.
-        settings = _with(settings, speed=getattr(applied, "speed", 1.0))
-    remember_applied(controller, settings)
+    audio = [field for field in AUDIO_FIELDS if _changed(applied, settings, field)]
+    if getattr(settings, "compressor_enabled", False) and _changed(
+        applied, settings, "compression_level"
+    ):
+        audio.append("compression_level")
+    if audio and _push_audio(controller, settings):
+        pushed.extend(audio)
+
+    # Advance only acknowledged fields. A failed relay change stays pending,
+    # while a successful speed change need not be sent again. A player callback
+    # may already have started a different episode with its own settings.
+    if pushed and _playing(controller) == playing and getattr(controller, _ATTRIBUTE) is remembered:
+        updated = copy.copy(applied)
+        for field in pushed:
+            setattr(updated, field, getattr(settings, field))
+        setattr(controller, _ATTRIBUTE, (playing, updated))
     return pushed
 
 
 def _changed(before: Any, after: Any, field: str) -> bool:
     return getattr(before, field, None) != getattr(after, field, None)
-
-
-def _with(settings: Any, **values: Any) -> Any:
-    import dataclasses
-
-    try:
-        return dataclasses.replace(settings, **values)
-    except Exception:  # noqa: BLE001 - not a dataclass: keep it as it is
-        return settings
 
 
 def _push_speed(host: Any, controller: Any) -> bool:
@@ -145,7 +143,7 @@ def _push_audio(controller: Any, settings: Any) -> bool:
     if not callable(setter):
         return False
     try:
-        setter(
+        result = setter(
             bass_db=settings.eq_bass_db,
             mid_db=settings.eq_mid_db,
             treble_db=settings.eq_treble_db,
@@ -154,4 +152,4 @@ def _push_audio(controller: Any, settings: Any) -> bool:
         )
     except Exception:  # noqa: BLE001 - the episode keeps playing as it was
         return False
-    return True
+    return result is not False
