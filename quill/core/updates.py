@@ -464,13 +464,17 @@ def _app_asset_url(
             for name, url in candidates:
                 if matches_asset(edition, name, app_prefix=app_prefix):
                     return url
+            if edition == PORTABLE:
+                # A release may be only partly uploaded. Never change an
+                # existing portable copy into a Setup offer (#3964).
+                return ""
     installer = portable = ""
     for name, url in candidates:
         if "-portable-" in name and matches_asset(PORTABLE, name, app_prefix=app_prefix):
             portable = url
         elif "-setup-" in name and matches_asset(INSTALLER_FULL, name, app_prefix=app_prefix):
             installer = url
-    if prefer_portable and portable:
+    if prefer_portable:
         return portable
     return installer or portable
 
