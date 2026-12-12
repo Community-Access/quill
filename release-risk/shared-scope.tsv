@@ -1,0 +1,891 @@
+finding_id	source_rows	disposition	shared_key	reported_module	basis
+approval-revision	4164.321,3850.38	priority	-	-	Already represented by original priorities or their release acceptance
+november-check-1	1729.13,3972.30	program	-	-	Program, documentation or cross-app coordination
+november-check-2	1729.14,3972.31	program	-	-	Program, documentation or cross-app coordination
+november-check-3	1729.15,3972.32	program	-	-	Program, documentation or cross-app coordination
+november-check-4	1729.16,3972.33	program	-	-	Program, documentation or cross-app coordination
+november-check-5	1729.17,3972.34	program	-	-	Program, documentation or cross-app coordination
+november-check-6	1729.18,3972.35	program	-	-	Program, documentation or cross-app coordination
+november-check-7	1729.19,3972.36	program	-	-	Program, documentation or cross-app coordination
+november-check-8	1729.20,3972.37	program	-	-	Program, documentation or cross-app coordination
+november-check-9	1729.21,3972.38	program	-	-	Program, documentation or cross-app coordination
+member-2468	3843.39	shared	member-2468	quill/core/app_features.py	Two or more app routes in shared-routes.tsv
+member-2838	3843.40	shared	member-2838	quill/core/data_format_ledger.py	Two or more app routes in shared-routes.tsv
+member-2643	3843.41	shared	member-2643	quill/core/features.py	Two or more app routes in shared-routes.tsv
+member-3068	3843.42	other	-	quill/core/prompt_library.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2998	3843.43	other	-	quill/core/replace_jobs.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3115	3843.45	other	-	quill/core/thesaurus.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3121	3843.46	other	-	quill/core/work_persona.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3156	3843.47	other	-	quill/core/ai/family_prompts.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2764	3843.48	other	-	quill/core/forms/published.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3690	3843.62	other	-	quill/core/scribe/library.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2908	3843.71	other	-	quill/ui/main_frame_braille_phase3.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2339	3844.34	other	-	-	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3322	3844.50	other	-	quill/core/speech/engine_install.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2316	3844.56	app	-	quill/core/sync/vault_file.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+member-2413	3844.57	shared	member-2413	quill/core/updater/feed_fetch.py	Both update readers. #2491 shares the interrupted pair report.
+member-2383	3844.64	other	-	quill/platform/windows/sapi5.py	Shared announcements use live speech. The cited file synthesis is a different action.
+member-3680	3844.65	other	-	quill/ui/csv_grid.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2372	3845.35	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2377	3845.36	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2784	3845.38	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3033	3845.42	other	-	quill/core/ai_chat.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2642	3845.43	other	-	quill/core/assistant_ai.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2638	3845.45	other	-	quill/core/browser_preview.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2843	3845.46	other	-	quill/core/datalab_ocr.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3042	3845.47	other	-	quill/core/email_handoff.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3097	3845.48	other	-	quill/core/sound_scheme.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3158	3845.49	other	-	quill/core/ai/chat_navigation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3650	3845.50	other	-	quill/core/ai/gateway_client.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3291	3845.57	shared	member-3291	quill/core/quillins/validation.py	Two or more app routes in shared-routes.tsv
+member-2349	3845.64	app	-	quill/core/radio/radio_browser.py	Single app or app task. Keep separate from shared count.
+member-2439	3845.65	app	-	quill/core/radio/recording_commands.py	Single app or app task. Keep separate from shared count.
+member-3687	3845.69	other	-	quill/core/scribe/client.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2501	3845.71	other	-	quill/core/speech/job_file.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2806	3845.74	other	-	quill/core/speech/project_profile.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3343	3845.75	other	-	quill/core/speech/project_profile.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2404	3845.84	other	-	quill/io/http_transport.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2897	3845.85	other	-	quill/io/s3_sigv4.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3704	3845.90	other	-	quill/ui/forms_export_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2343	3846.34	other	-	-	The common gateway response now has a read limit. The residual image file read is a different provider action. Keep the mixed report open.
+member-2374	3846.35	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2376	3846.36	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2384	3846.37	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2428	3846.38	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2753	3846.40	app	-	-	Radio caller. Retain individual directory, filename or provider criteria under their original source.
+member-2756	3846.41	app	-	-	Single app or app task. Keep separate from shared count.
+member-2794	3846.42	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3251	3846.43	app	-	-	Single app or app task. Keep separate from shared count.
+member-2927	3846.44	other	-	quill/core/bw_speech.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2639	3846.45	other	-	quill/core/file_search.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3053	3846.46	other	-	quill/core/line_ops.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3082	3846.50	other	-	quill/core/optional_components.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3105	3846.54	other	-	quill/core/spellcheck.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3122	3846.55	other	-	quill/core/watch_queue.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2812	3846.56	other	-	quill/core/ai/activity_log.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3153	3846.57	other	-	quill/core/ai/diff_review.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3661	3846.58	other	-	quill/core/ai/external_engine.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2338	3846.60	other	-	quill/core/ai/onboarding.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2811	3846.61	other	-	quill/core/ai/sessions.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2361	3846.62	other	-	quill/core/auth/token_manager.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2475	3846.76	other	-	quill/core/publish/sftp_publish.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3567	3846.77	app	-	quill/core/radio/browse_failure.py	Single app or app task. Keep separate from shared count.
+member-2432	3846.78	app	-	quill/core/radio/directory_cache.py	Single app or app task. Keep separate from shared count.
+member-3390	3846.79	app	-	quill/core/radio/download_cleanup.py	Single app or app task. Keep separate from shared count.
+member-3594	3846.80	app	-	quill/core/radio/download_prefs.py	Single app or app task. Keep separate from shared count.
+member-2454	3846.81	app	-	quill/core/radio/downloadable.py	Single app or app task. Keep separate from shared count.
+member-3461	3846.84	app	-	quill/core/radio/media_download.py	Single app or app task. Keep separate from shared count.
+member-3489	3846.90	app	-	quill/core/radio/resume.py	Single app or app task. Keep separate from shared count.
+member-3615	3846.91	app	-	quill/core/radio/resume.py	Single app or app task. Keep separate from shared count.
+member-2802	3846.94	app	-	quill/core/radio/tunein.py	Single app or app task. Keep separate from shared count.
+member-2452	3846.95	app	-	quill/core/radio/wxindex_http.py	Single app or app task. Keep separate from shared count.
+member-3531	3846.96	app	-	quill/core/radio/youtube_account_api.py	Single app or app task. Keep separate from shared count.
+member-3522	3846.97	app	-	quill/core/radio/youtube_live_chat_reader.py	Single app or app task. Keep separate from shared count.
+member-3625	3846.98	app	-	quill/core/radio/youtube_live_chat_reader.py	Single app or app task. Keep separate from shared count.
+member-3630	3846.99	other	-	quill/core/scribe/channel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2423	3846.102	other	-	quill/core/scribe/results.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3345	3846.104	other	-	quill/core/speech/model_mirrors.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3341	3846.105	other	-	quill/core/speech/models.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3359	3846.107	other	-	quill/core/speech/pronunciation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3365	3846.108	other	-	quill/core/speech/providers/fasterwhisper.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2411	3846.111	other	-	quill/core/spotify/auth_callback.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2769	3846.114	other	-	quill/core/spotify/client.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2484	3846.115	other	-	quill/core/ssh/putty_key.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2408	3846.116	other	-	quill/core/weather/_http.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2776	3846.125	other	-	quill/io/ftp_transport.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2861	3846.126	other	-	quill/io/html_page.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3530	3846.127	other	-	quill/ui/ai_model_panel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3657	3846.130	other	-	quill/ui/calculator_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3692	3846.134	other	-	quill/ui/extend_selection_mode.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2729	3846.141	app	-	quill/ui/radio/download_queue_dialog.py	Single app or app task. Keep separate from shared count.
+member-2760	3847.34	app	-	-	Radio caller. Retain individual directory, filename or provider criteria under their original source.
+member-3244	3847.35	app	-	-	Single app or app task. Keep separate from shared count.
+member-2911	3847.36	other	-	quill/core/batch_convert.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3036	3847.37	other	-	quill/core/epub.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3065	3847.38	other	-	quill/core/open_sources.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3079	3847.39	other	-	quill/core/pandoc_install.py	Module import alone does not run the reported book opener, tool detection or installation command.
+member-3073	3847.40	other	-	quill/core/publishing.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3099	3847.41	shared	member-3099	quill/core/setup_transfer.py	Two or more app routes in shared-routes.tsv
+member-3096	3847.42	other	-	quill/core/skill_store.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2662	3847.43	shared	member-2662	quill/core/sound_pack.py	Two or more app routes in shared-routes.tsv
+member-3114	3847.44	shared	member-3114	quill/core/text_links.py	Cast Show Notes and Radio transcript Links share punctuation handling. Verify element handling separately.
+member-2702	3847.47	other	-	quill/core/library/internet_archive_books.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2473	3847.48	other	-	quill/core/media/daisy.py	Module import alone does not run the reported book opener, tool detection or installation command.
+member-3226	3847.49	other	-	quill/core/podcasts/_notes_export_legacy.py	The shared Show Notes window uses NotesDocument. Reported legacy export is a separate input type.
+member-2455	3847.56	app	-	quill/core/radio/reading_services.py	Single app or app task. Keep separate from shared count.
+member-3620	3847.57	app	-	quill/core/radio/schedule_folder.py	Single app or app task. Keep separate from shared count.
+member-2740	3847.59	other	-	quill/core/speech/ffmpeg_install.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3347	3847.60	other	-	quill/core/speech/ffmpeg_install.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2494	3847.71	other	-	quill/io/docx_text.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3641	3847.74	other	-	quill/io/export.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3514	3847.77	other	-	quill/ui/ai_document_qa_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3521	3847.78	other	-	quill/ui/ai_hub_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3652	3847.79	other	-	quill/ui/batch_speech_runner.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3653	3847.80	other	-	quill/ui/batch_speech_runner.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2734	3847.82	other	-	quill/ui/main_frame_docconvert.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2728	3847.84	other	-	quill/ui/main_frame_watch_folder.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3175	3847.85	other	-	quill/ui/media/recap_actions.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3155	3848.34	other	-	quill/__main__.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3035	3848.38	other	-	quill/core/assistant_ai.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2366	3848.39	other	-	quill/core/publishing.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3088	3848.40	shared	member-3088	quill/core/secrets.py	Two or more app routes in shared-routes.tsv
+member-2485	3848.41	other	-	quill/core/share_package.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2724	3848.42	other	-	quill/core/streaming.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2434	3848.49	app	-	quill/core/radio/youtube_signin.py	Single app or app task. Keep separate from shared count.
+member-2745	3848.56	shared	member-2745	quill/platform/windows/credential_manager.py	Two or more app routes in shared-routes.tsv
+member-2365	3848.60	shared	member-2365	quill/stability/redaction.py	Two or more app routes in shared-routes.tsv
+member-2497	3848.61	shared	member-2497	quill/stability/safe_subprocess.py	Two or more app routes in shared-routes.tsv
+member-3550	3848.62	other	-	quill/ui/ai_setup_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3596	3848.63	other	-	quill/ui/assistant_tools.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3703	3848.64	other	-	quill/ui/forms_fill.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3070	3849.34	other	-	quill/core/prompt_library.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3081	3849.36	other	-	quill/core/python_sandbox.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2990	3849.37	shared	member-2990	quill/core/quillin_settings.py	Two or more app routes in shared-routes.tsv
+member-2340	3849.38	other	-	quill/core/ai/external_engine.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2429	3849.39	other	-	quill/core/ai/external_engine.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2490	3849.40	shared	member-2490	quill/core/quillins/app_host.py	Two or more app routes in shared-routes.tsv
+member-3261	3849.41	shared	member-3261	quill/core/quillins/app_host.py	Two or more app routes in shared-routes.tsv
+member-3263	3849.42	shared	member-3263	quill/core/quillins/app_host.py	Two or more app routes in shared-routes.tsv
+member-3274	3849.43	shared	member-3274	quill/core/quillins/app_host.py	Two or more app routes in shared-routes.tsv
+member-2661	3849.45	shared	member-2661	quill/core/quillins/host.py	Two or more app routes in shared-routes.tsv
+member-3270	3849.46	shared	member-3270	quill/core/quillins/host.py	Two or more app routes in shared-routes.tsv
+member-3276	3849.47	shared	member-3276	quill/core/quillins/host.py	Two or more app routes in shared-routes.tsv
+member-2771	3849.48	overlap	member-3272	quill/core/quillins/host_worker.py	Shared protocol output only. Preserve unrelated subclaims at source.
+member-3265	3849.49	shared	member-3265	quill/core/quillins/host_worker.py	Host imports Quillin worker modules
+member-3272	3849.50	shared	member-3272	quill/core/quillins/host_worker.py	Quillin worker protocol framing
+member-2706	3849.51	shared	member-2706	quill/core/quillins/loader.py	Two or more app routes in shared-routes.tsv
+member-2711	3849.54	overlap	member-2490	quill/core/quillins/loader.py	Grants only. The companion manager reloads and removes. It does not install replacements.
+member-2766	3849.55	other	-	quill/core/quillins/loader.py	Module import alone does not run the reported book opener, tool detection or installation command.
+member-2738	3849.56	shared	member-2738	quill/core/quillins/registry.py	Two or more app routes in shared-routes.tsv
+member-3278	3849.57	shared	member-3278	quill/core/quillins/registry.py	Two or more app routes in shared-routes.tsv
+member-3287	3849.58	other	-	quill/core/quillins/snippets.py	Companion snippet path supplies an empty context and writes the result
+member-3283	3849.59	shared	member-3283	quill/core/quillins/validation.py	Two or more app routes in shared-routes.tsv
+member-3285	3849.60	shared	member-3285	quill/core/quillins/validation.py	Two or more app routes in shared-routes.tsv
+member-3362	3849.61	other	-	quill/core/speech/quillin_providers.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2431	3849.62	other	-	quill/plugins/node_quillin_runner.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3480	3849.63	other	-	quill/plugins/node_quillin_runner.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3475	3849.64	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3485	3849.65	other	-	quill/quillins_bundled/smart-insert/extension.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3502	3849.66	other	-	quill/ui/about_notices.py	Companion About uses open_notices and find_notices. Jeff assigned the separate quill_notices_text path to Claude.
+member-3573	3849.67	shared	member-3573	quill/ui/app_quillins.py	Two or more app routes in shared-routes.tsv
+member-2712	3849.68	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2655	3849.71	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2709	3849.74	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2708	3849.75	other	-	quill/ui/main_frame_quillins_host.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2370	3850.34	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2327	3850.42	other	-	quill/apps/lite_updates.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3202	3850.44	other	-	quill/apps/lite_voice.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2932	3850.45	other	-	quill/core/glow.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2935	3850.46	other	-	quill/core/glow.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2937	3850.47	other	-	quill/core/glow.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2968	3850.50	other	-	quill/core/glow_updates.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3063	3850.51	other	-	quill/core/node_install.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2694	3850.54	other	-	quill/core/notebook_store.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2690	3850.57	other	-	quill/core/run_target.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3084	3850.59	other	-	quill/core/settings_registry.py	Shared startup loads settings migration. No portable QSF import or export action found in those launchers.
+member-3085	3850.60	other	-	quill/core/settings_registry.py	Shared startup loads settings migration. No portable QSF import or export action found in those launchers.
+member-2399	3850.62	shared	member-2399	quill/core/updates.py	Two or more app routes in shared-routes.tsv
+member-2336	3850.64	other	-	quill/core/ai/gateway_session.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2808	3850.65	other	-	quill/core/ai/local_setup.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2450	3850.69	other	-	quill/core/speech/espeak_install.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3328	3850.70	other	-	quill/core/speech/espeak_install.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2491	3850.76	overlap	member-2413	quill/core/updater/feed_fetch.py	Feed pair only. Recovery already has #4293. The book download is outside scope.
+member-3423	3850.80	other	-	quill/platform/windows/editor_registration.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2746	3850.83	other	-	quill/platform/windows/shell_integration.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2910	3850.84	shared	member-2910	quill/tools/release_feed.py	Shared distribution selector
+member-2916	3850.85	other	-	quill/tools/signing.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2835	3850.90	app	-	scripts/build_community_picks.py	Single app or app task. Keep separate from shared count.
+member-2312	3850.94	other	-	scripts/build_windows_distribution.py	Separate build, bootstrapper, probe or publication command. No invocation in the in-scope companion build paths.
+member-2848	3850.95	other	-	scripts/build_windows_distribution.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2837	3850.97	shared	member-2837	scripts/collect_copyleft_sources.py	Shared distribution source collection
+member-2313	3850.98	other	-	scripts/fetch_bootstrappers.py	Separate build, bootstrapper, probe or publication command. No invocation in the in-scope companion build paths.
+member-2836	3850.99	other	-	scripts/footprint_live.py	Separate build, bootstrapper, probe or publication command. No invocation in the in-scope companion build paths.
+member-2912	3850.100	other	-	scripts/gen_ink_sounds.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2906	3850.101	other	-	scripts/gen_voice_previews.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2917	3850.102	other	-	scripts/manage_feature_locks.py	Separate build, bootstrapper, probe or publication command. No invocation in the in-scope companion build paths.
+member-2885	3850.105	shared	member-2885	scripts/release_readiness.py	Repository release readiness invokes the shared test and lint gates. Verify interpreter choice with stubs.
+member-2865	3850.106	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2869	3850.107	other	-	scripts/snapshot_wxindex.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2891	3850.108	shared	member-2891	scripts/sync_site_docs.py	Shared guide synchronization script, check mode
+member-2863	3850.109	other	-	scripts/winget/submit.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2505	3850.114	shared	member-2505	-	Base runtime installer for Cast and Radio
+member-2944	3851.40	shared	member-2944	quill/core/html_to_markdown.py	Cast and Radio Show Notes export. Check formatting, attribute handling and spacing inside code.
+member-2424	3851.45	other	-	quill/core/scribe/auth.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3313	3851.46	app	-	quill/core/speech/capture.py	Single app or app task. Keep separate from shared count.
+member-3309	3851.47	other	-	quill/core/speech/conversation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3368	3851.48	other	-	quill/core/speech/document_speech.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2373	3851.49	other	-	quill/core/speech/ffmpeg.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2866	3851.55	other	-	quill/io/docx_math.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2857	3851.56	other	-	quill/io/office_text.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3440	3851.58	other	-	quill/platform/windows/picture_video_maker.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3494	3851.59	other	-	quill/ui/abbreviation_manager_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3517	3851.60	other	-	quill/ui/ai_hub_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3602	3851.62	other	-	quill/ui/batch_speech_runner.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3660	3851.63	other	-	quill/ui/bookmarks_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3699	3851.68	other	-	quill/ui/font_format_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2380	3852.34	other	-	-	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2790	3852.35	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2903	3852.45	other	-	quill/core/brf_page_map.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3038	3852.46	shared	member-3038	quill/core/features.py	Two or more app routes in shared-routes.tsv
+member-3072	3852.47	other	-	quill/core/publishing_clients.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2684	3852.49	other	-	quill/core/read_aloud.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2987	3852.50	other	-	quill/core/read_aloud.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3090	3852.54	other	-	quill/core/scripting.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2898	3852.55	other	-	quill/core/ai/assistant.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2807	3852.56	other	-	quill/core/ai/translation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2810	3852.57	other	-	quill/core/ai/harness/codex.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2742	3852.60	shared	member-2742	quill/core/announce/policy.py	Two or more app routes in shared-routes.tsv
+member-3337	3852.74	other	-	quill/core/speech/formatters.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2867	3852.75	other	-	quill/core/speech/text_normalize.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2871	3852.76	other	-	quill/core/speech/text_normalize.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2855	3852.82	other	-	quill/io/docx_text.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2435	3852.84	shared	member-2435	quill/platform/windows/prism_bridge.py	Two or more app routes in shared-routes.tsv
+member-2601	3852.86	other	-	quill/platform/windows/sapi5.py	Shared announcements use live speech. The cited file synthesis is a different action.
+member-3511	3852.90	other	-	quill/ui/agent_window.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3508	3852.91	other	-	quill/ui/ai_agent_result_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3515	3852.94	other	-	quill/ui/ai_document_qa_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3533	3852.95	other	-	quill/ui/ai_model_panel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3582	3852.101	other	-	quill/ui/assistant_panel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3658	3852.102	other	-	quill/ui/change_watch_controller.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2440	3852.107	human	-	quill/ui/dialog_contract.py	Deferred manual evidence, no pass claimed
+member-3700	3852.108	other	-	quill/ui/forms_fill_window.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2677	3852.130	other	-	quill/ui/main_frame_external_change.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2689	3852.134	other	-	quill/ui/main_frame_write_safety.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2672	3852.135	other	-	quill/ui/reveal_codes_pane.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3181	3853.34	other	-	quill/apps/lite_preferences_profile.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3184	3853.35	other	-	quill/apps/lite_printing.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3418	3853.45	other	-	quill/platform/windows/expansion_hook.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3513	3853.46	other	-	quill/ui/ai_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3553	3853.47	other	-	quill/ui/ai_setup_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2731	3853.49	shared	member-2731	quill/ui/app_context_help.py	Two or more app routes in shared-routes.tsv
+member-3559	3853.50	shared	member-3559	quill/ui/app_features_dialog.py	Two or more app routes in shared-routes.tsv
+member-3568	3853.51	other	-	quill/ui/assistant_panel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3655	3853.54	other	-	quill/ui/assistant_tools.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2727	3853.55	app	-	quill/ui/confirm_once_dialog.py	Radio caller. Retain individual directory, filename or provider criteria under their original source.
+member-3667	3853.56	other	-	quill/ui/copy_tray_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3701	3853.58	other	-	quill/ui/fill_in_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2735	3853.61	other	-	quill/ui/main_frame_braille.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2789	3854.34	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3193	3854.35	other	-	quill/apps/lite_shell_menu.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3210	3854.36	other	-	quill/apps/lite_updates.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3031	3854.39	shared	member-3031	quill/core/app_keymap_overrides.py	Two or more app routes in shared-routes.tsv
+member-2924	3854.40	other	-	quill/core/brf_proofing.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2641	3854.41	app	-	quill/core/external_tools.py	Cast duration path overlaps queue row 38. The Radio health UI does not run that probe. Separate tool-install criteria out of scope.
+member-3046	3854.42	shared	member-3046	quill/core/keymap_query.py	Two or more app routes in shared-routes.tsv
+member-3119	3854.43	other	-	quill/core/watch_worker.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3120	3854.44	other	-	quill/core/yaml_structure.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2341	3854.45	other	-	quill/core/ai/chatgpt_loopback.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3421	3854.54	app	-	quill/platform/windows/demo_media.py	Single app or app task. Keep separate from shared count.
+member-2720	3854.55	app	-	quill/platform/windows/live_stream.py	Single app or app task. Keep separate from shared count.
+member-2744	3854.56	app	-	quill/platform/windows/live_stream.py	Single app or app task. Keep separate from shared count.
+member-3471	3854.57	other	-	quill/platform/windows/text_transaction.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3510	3854.58	other	-	quill/ui/ai_agent_result_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3527	3854.59	other	-	quill/ui/ai_grammar_check_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3512	3854.60	other	-	quill/ui/ai_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3539	3854.61	other	-	quill/ui/ai_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3571	3854.62	other	-	quill/ui/assistant_panel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3591	3854.63	other	-	quill/ui/assistant_tools.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2700	3854.77	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2841	3855.37	other	-	quill/core/deletion_ring.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2996	3855.38	other	-	quill/core/recovery_naming.py	Shared settings imports alone do not run the reported recent document, session or restore operations.
+member-3091	3855.39	other	-	quill/core/session_restore.py	Shared settings imports alone do not run the reported recent document, session or restore operations.
+member-3654	3855.40	other	-	quill/core/ai/onboarding.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2876	3855.42	other	-	quill/io/rtf_model.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3507	3855.43	other	-	quill/ui/action_builder_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3516	3855.44	other	-	quill/ui/ai_document_qa_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3519	3855.45	other	-	quill/ui/ai_hub_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3556	3855.46	other	-	quill/ui/ai_setup_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3670	3855.48	other	-	quill/ui/convert_file_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2671	3855.58	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2703	3855.59	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2733	3855.61	other	-	quill/ui/main_frame_devtools.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3183	3855.66	other	-	quill/ui/media/library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2438	3855.67	app	-	quill/ui/podcasts/now_playing_window.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+member-3253	3856.34	app	-	-	Single app or app task. Keep separate from shared count.
+member-3154	3856.35	other	-	quill/__main__.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2462	3856.42	other	-	quill/core/abbreviations.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3029	3856.43	other	-	quill/core/backups.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2640	3856.44	other	-	quill/core/emmet.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2463	3856.45	other	-	quill/core/external_change.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3037	3856.46	other	-	quill/core/find_model.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3052	3856.47	other	-	quill/core/language_detect.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3051	3856.48	other	-	quill/core/line_ops.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3048	3856.49	shared	member-3048	quill/core/list_search.py	Two or more app routes in shared-routes.tsv
+member-3050	3856.50	other	-	quill/core/list_structure.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2686	3856.51	other	-	quill/core/navigation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3061	3856.54	other	-	quill/core/navigation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3066	3856.55	other	-	quill/core/pdf_open.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3077	3856.56	other	-	quill/core/project_names.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3067	3856.57	other	-	quill/core/prompt_fill.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3069	3856.58	other	-	quill/core/prompt_library.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3087	3856.59	other	-	quill/core/selection.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3106	3856.60	other	-	quill/core/spellcheck_spans.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3108	3856.61	other	-	quill/core/spellcheck_spans.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3663	3856.64	other	-	quill/core/ai/project.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3535	3856.66	other	-	quill/core/podcasts/notes_document.py	Cast and Radio NotesReader.set_notes uses notes_render.render_notes with constant bullets. No parse_notes call found. Separate R2 scope remains.
+member-3372	3856.68	app	-	quill/core/radio/audio_sources.py	Single app or app task. Keep separate from shared count.
+member-3443	3856.70	app	-	quill/core/radio/playlist_formats.py	Single app or app task. Keep separate from shared count.
+member-3619	3856.71	app	-	quill/core/radio/server_listings.py	Single app or app task. Keep separate from shared count.
+member-2446	3856.74	other	-	quill/core/speech/pronunciation.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2667	3856.75	other	-	quill/core/vault/render.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3643	3856.80	other	-	quill/io/docx_math.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2856	3856.81	other	-	quill/io/office_slides.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2498	3856.82	other	-	quill/io/pages.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2778	3856.83	other	-	quill/io/picture_metadata.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3633	3856.84	other	-	quill/io/rtf.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2900	3856.85	other	-	quill/io/rtf_model.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3490	3856.88	other	-	quill/quillins_bundled/status-scribe/extension.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3496	3856.89	other	-	quill/quillins_bundled/text-tools/html_ops.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3536	3856.90	other	-	quill/ui/ai_menu_setup.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3585	3856.91	shared	member-3585	quill/ui/app_shell.py	Two or more app routes in shared-routes.tsv
+member-3681	3856.94	other	-	quill/ui/csv_grid.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3695	3856.96	other	-	quill/ui/external_change_timer.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3698	3856.97	other	-	quill/ui/find_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2737	3856.100	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3059	3856.101	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2673	3856.102	other	-	quill/ui/main_frame_reveal_codes.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2883	3856.104	other	-	quill/ui/recovery_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2674	3856.105	other	-	quill/ui/suggestion_list.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2732	3856.106	other	-	quill/ui/workbench_list_fill.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3537	3857.34	app	-	-	Radio caller. Retain individual directory, filename or provider criteria under their original source.
+member-3032	3857.35	other	-	quill/core/abbreviations_store.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2929	3857.36	other	-	quill/core/braille_pack.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2922	3857.37	other	-	quill/core/browser_preview.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2845	3857.38	other	-	quill/core/community_picks.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3043	3857.40	other	-	quill/core/emmet.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3039	3857.41	shared	member-3039	quill/core/features.py	Two or more app routes in shared-routes.tsv
+member-2736	3857.42	other	-	quill/core/git_sync.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2963	3857.43	other	-	quill/core/git_worktree.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2974	3857.44	other	-	quill/core/header_footer_store.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2941	3857.45	shared	member-2941	quill/core/html_to_markdown.py	Cast and Radio Show Notes export. Verify text recovery on incomplete markup.
+member-3064	3857.46	other	-	quill/core/macros.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3003	3857.47	other	-	quill/core/recent_documents.py	Shared settings imports alone do not run the reported recent document, session or restore operations.
+member-3093	3857.48	other	-	quill/core/screenshot_workspaces.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3092	3857.49	other	-	quill/core/settings.py	The cited console or editor chord, locale initialization or repeating dump setup is absent from these startup paths.
+member-3100	3857.50	other	-	quill/core/share_package.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3098	3857.51	shared	member-3098	quill/core/sound_pack.py	Two or more app routes in shared-routes.tsv
+member-3111	3857.54	other	-	quill/core/streaming.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2669	3857.55	shared	member-2669	quill/core/window_geometry.py	Two or more app routes in shared-routes.tsv
+member-3169	3857.56	other	-	quill/core/ai/custom_instructions.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2928	3857.57	other	-	quill/core/ai/picture_batch.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2931	3857.58	other	-	quill/core/ai/project_outline.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2477	3857.59	other	-	quill/core/forms/expr_eval.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3024	3857.66	other	-	quill/core/media/timecode.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3668	3857.67	app	-	quill/core/podcasts/backup.py	Single app or app task. Keep separate from shared count.
+member-3236	3857.68	app	-	quill/core/podcasts/clips.py	Single app or app task. Keep separate from shared count.
+member-3238	3857.69	app	-	quill/core/podcasts/directory_search.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+member-3262	3857.71	shared	member-3262	quill/core/podcasts/settings_types.py	Two or more app routes in shared-routes.tsv
+member-3671	3857.75	app	-	quill/core/radio/favorites.py	Single app or app task. Keep separate from shared count.
+member-3584	3857.76	app	-	quill/core/radio/find_streams_view.py	Single app or app task. Keep separate from shared count.
+member-3009	3857.77	app	-	quill/core/radio/local_media_files.py	Single app or app task. Keep separate from shared count.
+member-3612	3857.78	app	-	quill/core/radio/local_media_files.py	Single app or app task. Keep separate from shared count.
+member-3441	3857.79	app	-	quill/core/radio/locus_sonus.py	Single app or app task. Keep separate from shared count.
+member-3447	3857.80	app	-	quill/core/radio/models.py	Single app or app task. Keep separate from shared count.
+member-3613	3857.81	app	-	quill/core/radio/resume.py	Single app or app task. Keep separate from shared count.
+member-3495	3857.82	app	-	quill/core/radio/server_listings.py	Single app or app task. Keep separate from shared count.
+member-3632	3857.83	app	-	quill/core/radio/whats_new.py	Single app or app task. Keep separate from shared count.
+member-3628	3857.84	app	-	quill/core/radio/wxindex_models.py	Single app or app task. Keep separate from shared count.
+member-3375	3857.85	app	-	quill/core/radio/catalog/keys.py	Single app or app task. Keep separate from shared count.
+member-3570	3857.86	app	-	quill/core/radio/catalog/keys.py	Single app or app task. Keep separate from shared count.
+member-3629	3857.87	other	-	quill/core/scribe/headings.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3627	3857.88	other	-	quill/core/scribe/options.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3299	3857.89	other	-	quill/core/speech/audiobook.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2500	3857.90	other	-	quill/core/speech/chapter_io.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3307	3857.91	other	-	quill/core/speech/chapter_io.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2489	3857.94	shared	member-2489	quill/core/sync/engine.py	Two or more app routes in shared-routes.tsv
+member-2699	3857.95	shared	member-2699	quill/core/sync/subscriptions_sync.py	Two or more app routes in shared-routes.tsv
+member-2853	3857.117	other	-	quill/io/docconvert.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2859	3857.118	other	-	quill/io/ftp_transport.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2862	3857.119	other	-	quill/io/illumination.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3639	3857.120	other	-	quill/io/illumination.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2772	3857.121	other	-	quill/io/office_word.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2868	3857.122	other	-	quill/io/rtf.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3635	3857.123	other	-	quill/io/rtf.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3634	3857.124	other	-	quill/io/rtf_model.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2880	3857.125	other	-	quill/io/rtf_tables.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2773	3857.126	other	-	quill/io/structured.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2892	3857.127	other	-	quill/io/structured.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3409	3857.128	other	-	quill/platform/windows/face_detect.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3477	3857.129	other	-	quill/quillins_bundled/journal-stamp/extension.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3498	3857.130	other	-	quill/ui/abbreviation_transfer.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3562	3857.131	shared	member-3562	quill/ui/app_features_dialog.py	Two or more app routes in shared-routes.tsv
+member-2905	3858.39	other	-	quill/core/brf_ascii.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3041	3858.40	other	-	quill/core/encoding_tools.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2956	3858.41	other	-	quill/core/format_ops.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2952	3858.42	other	-	quill/core/inline_notes_cli.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2961	3858.43	other	-	quill/core/intellisense.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2692	3858.44	other	-	quill/core/local_git.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2665	3858.45	other	-	quill/core/skill_pack.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3649	3858.46	other	-	quill/core/ai/project.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3017	3858.47	other	-	quill/core/audio/dsp.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3228	3858.48	other	-	quill/core/podcasts/_notes_export_legacy.py	The shared Show Notes window uses NotesDocument. Reported legacy export is a separate input type.
+member-3458	3858.49	app	-	quill/core/radio/playlist_import.py	Single app or app task. Keep separate from shared count.
+member-3386	3858.50	other	-	quill/core/speech/silence.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2493	3858.56	other	-	quill/io/rtf.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2775	3858.57	other	-	quill/io/rtf_safety.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2887	3858.58	other	-	quill/io/rtf_safety.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2704	3858.59	other	-	quill/io/rtf_styles.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3599	3858.60	other	-	quill/ui/audiobook_chapter_editor_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3240	3859.34	shared	member-3240	quill/core/podcasts/filter_conditions.py	Radio podcast actions reach shared Inbox filtering. Cast Filter Preview exercises the remaining Age condition.
+member-2436	3860.34	other	-	quill/__main__.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3150	3860.35	other	-	quill/__main__.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2396	3860.39	shared	member-2396	quill/core/ipc.py	Two or more app routes in shared-routes.tsv
+member-3054	3860.40	other	-	quill/core/lexical.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3123	3860.41	other	-	quill/core/watch_queue.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2333	3860.42	other	-	quill/core/ai/copilot_chat.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2360	3860.43	app	-	quill/core/auth/flows.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+member-3624	3860.45	other	-	quill/core/scribe/queue.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3576	3860.50	other	-	quill/ui/assistant_panel.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2842	3861.35	other	-	quill/core/compare_service.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3045	3861.36	other	-	quill/core/events.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3255	3861.37	app	-	-	Single app or app task. Keep separate from shared count.
+member-3001	3861.38	other	-	quill/core/recovery.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2356	3861.39	other	-	quill/core/remote_sites.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3083	3861.40	app	-	quill/core/settings.py	Radio resume field needs its own check. The other listed settings control different product paths.
+member-2476	3861.41	shared	member-2476	quill/core/podcasts/feed_reader.py	Two or more app routes in shared-routes.tsv
+member-3402	3861.42	app	-	quill/core/radio/directory_search.py	Single app or app task. Keep separate from shared count.
+member-3301	3861.44	other	-	quill/core/speech/audiobook.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2386	3861.45	other	-	quill/core/speech/batch_export.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3403	3861.46	other	-	quill/platform/windows/clipboard.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3463	3861.47	other	-	quill/platform/windows/text_injector.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3547	3861.48	other	-	quill/ui/ai_spell_check_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2964	3861.54	app	-	-	Single app or app task. Keep separate from shared count.
+member-2832	3862.34	app	-	tests/unit/core/test_radio_recording_preroll.py	Single app or app task. Keep separate from shared count.
+member-2621	3862.35	app	-	tests/unit/core/test_radio_recording_safety.py	Single app or app task. Keep separate from shared count.
+member-2798	3862.36	shared	member-2798	tests/unit/core/test_storage.py	Shared atomic JSON saver regression tests
+member-2345	3869.34	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2347	3869.35	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2348	3869.36	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2351	3869.37	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2755	3869.38	app	-	-	Radio caller. Retain individual directory, filename or provider criteria under their original source.
+member-2759	3869.39	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3246	3869.40	shared	member-3246	quill/core/podcasts/subscriptions.py	Recheck shared library load against #4280 before closing the shared criterion. Cast note position is a separate residual.
+member-3577	3869.41	app	-	-	Single app or app task. Keep separate from shared count.
+member-3159	3869.43	app	-	-	Single app or app task. Keep separate from shared count.
+member-3190	3869.44	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3170	3869.45	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3188	3869.46	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3027	3869.50	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2914	3869.51	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2470	3869.54	shared	member-2470	quill/core/data_location.py	All three launchers apply a queued Data Folder move before loading the profile.
+member-3044	3869.55	other	-	-	Module import alone does not run the reported book opener, tool detection or installation command.
+member-2465	3869.56	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2966	3869.57	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2939	3869.58	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2980	3869.59	other	-	-	The cited console or editor chord, locale initialization or repeating dump setup is absent from these startup paths.
+member-2958	3869.60	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2688	3869.61	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2949	3869.62	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3049	3869.63	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2409	3869.64	other	-	-	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3078	3869.65	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3075	3869.66	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3074	3869.67	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2992	3869.68	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3086	3869.69	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3089	3869.70	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3094	3869.71	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3109	3869.74	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3113	3869.75	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3110	3869.76	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3116	3869.77	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3117	3869.78	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2492	3869.79	other	-	-	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-3604	3869.80	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3626	3869.81	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2488	3869.82	other	-	-	No active shared command in the three-app route inventory. Keep the source for its original product or service.
+member-2723	3869.85	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3415	3869.86	other	-	-	Capture reads quiet-hours status. The reported stop-and-restore owner belongs to a different recorder.
+member-2433	3869.87	shared	member-2433	quill/platform/windows/narrator_announce.py	Shared Prism announcement route. Test provider choice and recovery automatically. Hands-on listening deferred.
+member-3452	3869.89	app	-	-	Single app or app task. Keep separate from shared count.
+member-3459	3869.90	app	-	-	The reported general startup entry is separate. Cast and Radio use distinct startup modules. Recheck those app controls independently.
+member-2725	3869.91	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2721	3869.94	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3478	3869.95	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3488	3869.96	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3492	3869.97	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-3500	3869.98	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
+member-2358	3869.99	other	-	-	The cited console or editor chord, locale initialization or repeating dump setup is absent from these startup paths.
+issue-3816-001	3816.4	other	-	quill/ui/go_to_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-002	3816.5	other	-	quill/ui/header_footer_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-003	3816.6	other	-	quill/ui/guided_speech_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-004	3816.7	other	-	quill/ui/hosted_ai_app_ask.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-005	3816.8	other	-	quill/ui/hosted_ai_service.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-006	3816.9	other	-	quill/ui/info_pages.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3816-008	3816.11	other	-	quill/ui/mastodon_social_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-009	3816.12	other	-	quill/ui/pronunciation_dictionary_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-010	3816.13	other	-	quill/ui/remote_sites_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-011	3816.14	other	-	quill/ui/quillin_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-012	3816.15	other	-	quill/ui/recovery_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-013	3816.16	other	-	quill/ui/recovery_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-014	3816.17	other	-	quill/ui/searchable_picker.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3816-016	3816.19	other	-	quill/ui/setup_wizard_pages.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-017	3816.20	other	-	quill/ui/simple_open_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-018	3816.21	other	-	quill/ui/skill_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-019	3816.22	other	-	quill/ui/spotify/connect_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-021	3816.24	other	-	quill/ui/sticky_notes.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-023	3816.26	other	-	quill/ui/table_studio.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-024	3816.27	other	-	quill/ui/vision_prompt_manager_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-027	3816.30	other	-	manager_phase4.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-029	3816.32	other	-	quill/ui/go_to_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-030	3816.33	other	-	quill/ui/heading_organizer_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-031	3816.34	other	-	quill/ui/guided_speech_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-032	3816.35	other	-	quill/ui/hosted_ai_connections.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-033	3816.36	other	-	quill/ui/hosted_ai_saved_chats.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-035	3816.38	other	-	quill/ui/hygiene_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-036	3816.39	other	-	quill/ui/hygiene_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-037	3816.40	other	-	quill/ui/inline_notes_list_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-038	3816.41	other	-	quill/ui/local_ai_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-039	3816.42	other	-	quill/ui/mastodon_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-040	3816.43	shared	issue-3816-040	quill/ui/notification_center.py	Two or more app routes in shared-routes.tsv
+issue-3816-042	3816.45	other	-	quill/ui/project_task_window.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-044	3816.47	other	-	quill/ui/spelling_voice_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-045	3816.48	other	-	quill/ui/ssh_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-046	3816.49	other	-	quill/ui/spelling_review_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-047	3816.50	other	-	quill/ui/status_dialog.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3816-048	3816.51	other	-	quill/ui/sticky_notes_browser.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-050	3816.53	app	-	quill/ui/sync_places_command.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+issue-3816-051	3816.54	other	-	quill/ui/table_studio.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-052	3816.55	other	-	quill/ui/transcript_actions_ui.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3816-053	3816.56	other	-	quill/ui/translated_speech_export_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-054	3816.57	other	-	quill/ui/transcription_queue_window.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3816-056	3816.59	shared	issue-3816-056	quill/ui/whats_new.py	Two or more app routes in shared-routes.tsv
+issue-3817-002	3817.5	other	-	quill/ui/hosted_ai_own_key.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-003	3817.6	other	-	quill/ui/library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-004	3817.7	other	-	quill/ui/local_ai_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-005	3817.8	other	-	quill/ui/mastodon_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-008	3817.11	other	-	quill/ui/skill_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-009	3817.12	other	-	quill/ui/spotify/browse_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-010	3817.13	other	-	quill/ui/ssh_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-011	3817.14	other	-	quill/ui/status_dialog.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3817-012	3817.15	app	-	quill/ui/sync_places_dialog.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+issue-3817-013	3817.16	other	-	quill/ui/transcription_queue_runtime.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-014	3817.17	other	-	quill/ui/voice_browser_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-015	3817.18	other	-	quill/ui/word_view.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-021	3817.24	other	-	quill/ui/highlight_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-022	3817.25	other	-	quill/ui/hosted_ai_chatgpt.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-023	3817.26	other	-	quill/ui/hosted_ai_connections.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-024	3817.27	other	-	quill/ui/inkwell_expansion.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-025	3817.28	other	-	quill/ui/problems_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-026	3817.29	other	-	quill/ui/project_task_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-027	3817.30	other	-	quill/ui/simple_open_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-028	3817.31	other	-	quill/ui/spotify/web_player.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-029	3817.32	other	-	quill/ui/sticky_notes_browser.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-031	3817.34	other	-	quill/ui/train_style_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-032	3817.35	other	-	quill/ui/vault_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-043	3817.46	other	-	quill/ui/workbench_properties_sheet.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-044	3817.47	other	-	manager_downloads.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3817-045	3817.48	other	-	manager_phase4.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-002	3818.5	other	-	quill/ui/open_guard.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-003	3818.6	other	-	quill/ui/richedit_printing.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-004	3818.7	other	-	quill/ui/sound_scheme_dialog.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3818-014	3818.17	other	-	quill/ui/hosted_ai_result.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-015	3818.18	other	-	quill/ui/inline_notes_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-016	3818.19	other	-	quill/ui/insert_image_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-017	3818.20	other	-	quill/ui/library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-019	3818.22	other	-	quill/ui/markdown_clipboard_copy.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-020	3818.23	other	-	quill/ui/quillin_prefs_dialog.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3818-021	3818.24	other	-	quill/ui/quick_insert_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-022	3818.25	other	-	quill/ui/replace_jobs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-024	3818.27	other	-	quill/ui/session_browser.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-025	3818.28	other	-	quill/ui/settings_live_switches.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3818-026	3818.29	other	-	quill/ui/setup_wizard_pages.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3818-027	3818.30	other	-	quill/ui/ssh_dialogs.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-001	3819.4	other	-	quill/ui/hosted_ai_answers.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-002	3819.5	other	-	quill/ui/hosted_ai_chat.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-003	3819.6	other	-	quill/ui/inline_notes_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-005	3819.8	shared	issue-3819-005	quill/ui/palette.py	Two or more app routes in shared-routes.tsv
+issue-3819-006	3819.9	other	-	quill/ui/special_character_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-008	3819.11	shared	issue-3819-008	quill/ui/transcript_reader.py	Two or more app routes in shared-routes.tsv
+issue-3819-009	3819.12	other	-	quill/ui/translated_speech_runner.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-011	3819.14	other	-	quill/ui/word_tools_window.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-013	3819.16	app	-	quill/ui/global_hotkeys_dialog.py	Capture global hotkey capture. No second in-scope command identified.
+issue-3819-014	3819.17	other	-	quill/ui/hosted_ai_chat.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-015	3819.18	other	-	quill/ui/lookup_window.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-016	3819.19	other	-	quill/ui/list_speech_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-017	3819.20	shared	issue-3819-017	quill/ui/notes_reader.py	Two or more app routes in shared-routes.tsv
+issue-3819-018	3819.21	other	-	quill/ui/page_break.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-019	3819.22	other	-	quill/ui/profile_picker.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3819-020	3819.23	other	-	quill/ui/pronunciation_dictionary_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-021	3819.24	other	-	quill/ui/quillin_hub_submit.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-022	3819.25	other	-	quill/ui/reveal_codes_pane.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-024	3819.27	other	-	quill/ui/speech_player_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-025	3819.28	other	-	quill/ui/ssml_builder_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-026	3819.29	other	-	quill/ui/speech_providers_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-027	3819.30	other	-	quill/ui/sticky_notes.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3819-029	3819.32	app	-	quill/ui/sync_places_command.py	Cast-only action in scope. No independent Radio or Capture route established for this reported command.
+issue-3819-030	3819.33	other	-	quill/ui/verbosity_library.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3819-031	3819.34	other	-	quill/ui/verbosity_history.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3819-038	3819.41	other	-	manager_downloads.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-001	3820.4	other	-	quill/ui/hosted_ai_connections.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-002	3820.5	other	-	quill/ui/pronunciation_dictionary_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-003	3820.6	other	-	quill/ui/setup_wizard_pages.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-004	3820.7	other	-	quill/ui/ssml_builder_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-006	3820.9	other	-	quill/ui/word_tools_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-011	3820.14	other	-	quill/ui/workbench_frame_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-013	3820.16	other	-	manager_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-014	3820.17	other	-	quill/ui/inline_notes_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-015	3820.18	shared	issue-3820-015	quill/ui/notes_reader.py	Two or more app routes in shared-routes.tsv
+issue-3820-016	3820.19	shared	issue-3820-016	quill/ui/problems_dialog.py	Two or more app routes in shared-routes.tsv
+issue-3820-017	3820.20	shared	issue-3820-017	quill/ui/problems_dialog.py	Two or more app routes in shared-routes.tsv
+issue-3820-018	3820.21	other	-	quill/ui/quillin_prefs_dialog.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3820-019	3820.22	other	-	quill/ui/session_restore_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-022	3820.25	other	-	quill/ui/word_tools_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-025	3820.28	other	-	quill/ui/work_persona_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-026	3820.29	other	-	quill/ui/workbench_frame_help.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3820-027	3820.30	other	-	quill/ui/workbench_frame_help.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3821-001	3821.4	other	-	quill/ui/hosted_ai_pad.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3821-002	3821.5	other	-	quill/ui/richedit_printing.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3821-008	3821.11	other	-	quill/ui/html_paste_cleaner.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3821-009	3821.12	other	-	quill/ui/spotify/web_player.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3822-002	3822.5	other	-	quill/ui/verbosity_prefs.py	The reported dialog is absent from the active three-app route inventory. Retain without implementation or closure.
+issue-3822-006	3822.9	other	-	quill/ui/hosted_ai_connection_route.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3822-007	3822.10	shared	issue-3822-007	quill/ui/persistence_reporting.py	Two or more app routes in shared-routes.tsv
+issue-3822-008	3822.11	other	-	quill/ui/recent_documents_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3822-010	3822.13	shared	issue-3822-010	quill/ui/update_download.py	Two or more app routes in shared-routes.tsv
+issue-3823-001	3823.4	other	-	quill/ui/inline_notes_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3823-003	3823.6	other	-	quill/ui/workbench_frame_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3823-004	3823.7	other	-	quill/ui/word_view.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3824-001	3824.4	other	-	quill/ui/richedit_editing.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3824-002	3824.5	other	-	quill/ui/richedit_editing.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3825-001	3825.4	other	-	quill/ui/prompt_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3825-002	3825.5	other	-	quill/ui/hosted_ai_chat.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3825-003	3825.6	other	-	quill/ui/pronunciation_dictionary_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-001	3832.4	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-002	3832.5	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-003	3832.6	other	-	quill/ui/main_frame_image.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-004	3832.7	other	-	quill/ui/main_frame_image.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-005	3832.8	other	-	quill/ui/main_frame_local_git.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-006	3832.9	other	-	quill/ui/main_frame_preferences.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-007	3832.10	other	-	quill/ui/main_frame_quillins_host.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-008	3832.11	other	-	quill/ui/main_frame_statusbar.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-009	3832.12	other	-	quill/ui/main_frame_watch_profile.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-010	3832.13	other	-	quill/ui/main_frame_watch_profile.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-011	3832.14	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-012	3832.15	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-013	3832.16	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-014	3832.17	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-015	3832.18	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-016	3832.19	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-017	3832.20	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-018	3832.21	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-019	3832.22	other	-	quill/ui/main_frame_braille.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-020	3832.23	other	-	quill/ui/main_frame_compare.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-021	3832.24	other	-	quill/ui/main_frame_compare.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-022	3832.25	other	-	quill/ui/main_frame_copy_tray.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-023	3832.26	other	-	quill/ui/main_frame_copy_tray.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-024	3832.27	other	-	quill/ui/main_frame_copy_tray.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-025	3832.28	other	-	quill/ui/main_frame_github.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-026	3832.29	other	-	quill/ui/main_frame_keymap_io.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-028	3832.31	other	-	quill/ui/main_frame_onboarding_flow.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-029	3832.32	app	-	quill/ui/main_frame_podcasts.py	Single app or app task. Keep separate from shared count.
+issue-3832-030	3832.33	other	-	quill/ui/main_frame_preferences.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-031	3832.34	other	-	quill/ui/main_frame_preferences.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-032	3832.35	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-033	3832.36	other	-	quill/ui/main_frame_read_aloud.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-034	3832.37	other	-	quill/ui/main_frame_sessions.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-035	3832.38	other	-	quill/ui/main_frame_spellcheck.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3832-036	3832.39	other	-	quill/ui/main_frame_verbosity.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-001	3833.4	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-002	3833.5	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-003	3833.6	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-006	3833.9	other	-	quill/ui/main_frame_hygiene.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-007	3833.10	other	-	quill/ui/main_frame_power_tools.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-008	3833.11	other	-	quill/ui/main_frame_preferences.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-009	3833.12	other	-	quill/ui/main_frame_print.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-010	3833.13	other	-	quill/ui/main_frame_restore_points.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-011	3833.14	other	-	quill/ui/main_frame_section_move.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-012	3833.15	other	-	quill/ui/main_frame_ssh.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-013	3833.16	other	-	quill/ui/main_frame_vault.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-015	3833.18	other	-	quill/ui/main_frame_work_persona.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-016	3833.19	other	-	quill/ui/main_frame_story_studio.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-017	3833.20	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-018	3833.21	other	-	quill/ui/main_frame_browse.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-019	3833.22	other	-	quill/ui/main_frame_compare.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-021	3833.24	other	-	quill/ui/main_frame_devtools.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-022	3833.25	other	-	quill/ui/main_frame_list_manager.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-023	3833.26	other	-	quill/ui/main_frame_open_sources.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-024	3833.27	other	-	quill/ui/main_frame_podcast_save.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-025	3833.28	other	-	quill/ui/main_frame_preferences.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-026	3833.29	other	-	quill/ui/main_frame_power_tools.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-027	3833.30	other	-	quill/ui/main_frame_remote_files.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-029	3833.32	other	-	quill/ui/main_frame_speech_models.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-030	3833.33	other	-	quill/ui/main_frame_voice_preview.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3833-031	3833.34	other	-	quill/ui/main_frame_watch_folder.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-001	3834.4	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-002	3834.5	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-003	3834.6	other	-	quill/ui/main_frame_braille.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-004	3834.7	other	-	quill/ui/main_frame_browse_pages.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-005	3834.8	other	-	quill/ui/main_frame_diagnostics.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-006	3834.9	other	-	quill/ui/main_frame_local_git.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-007	3834.10	other	-	quill/ui/main_frame_mastodon_social.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-008	3834.11	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-009	3834.12	other	-	quill/ui/main_frame_restore_points.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-010	3834.13	other	-	quill/ui/main_frame_remote_files.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-011	3834.14	other	-	quill/ui/main_frame_speech_voice.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-012	3834.15	other	-	quill/ui/main_frame_speech_hub.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-013	3834.16	other	-	quill/ui/main_frame_updates.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-014	3834.17	other	-	quill/ui/main_frame_vault.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-015	3834.18	other	-	quill/ui/main_frame_worktrees.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-016	3834.19	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-017	3834.20	other	-	quill/ui/main_frame_bookmarks.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-019	3834.22	other	-	quill/ui/main_frame_notebook.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-020	3834.23	other	-	quill/ui/main_frame_onboarding_flow.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-021	3834.24	other	-	quill/ui/main_frame_remote_files.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-022	3834.25	other	-	quill/ui/main_frame_review.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3834-023	3834.26	app	-	quill/ui/main_frame_radio.py	Single app or app task. Keep separate from shared count.
+issue-3834-025	3834.28	other	-	quill/ui/main_frame_speech_downloads.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-001	3835.4	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-002	3835.5	other	-	quill/ui/main_frame_braille_phase3.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-003	3835.6	other	-	quill/ui/main_frame_braille.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-004	3835.7	other	-	quill/ui/main_frame_emoji_picker.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-005	3835.8	other	-	quill/ui/main_frame_format_codes.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-006	3835.9	other	-	quill/ui/main_frame_read_aloud.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-007	3835.10	other	-	quill/ui/main_frame_speech_voice.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-008	3835.11	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-009	3835.12	other	-	quill/ui/main_frame_braille.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-010	3835.13	other	-	quill/ui/main_frame_bw.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-011	3835.14	other	-	quill/ui/main_frame_cues.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-012	3835.15	other	-	quill/ui/main_frame_emoji_picker.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-015	3835.18	other	-	quill/ui/main_frame_podcast_session.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-016	3835.19	other	-	quill/ui/main_frame_preferences.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-017	3835.20	other	-	quill/ui/main_frame_power_tools.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-018	3835.21	other	-	quill/ui/main_frame_read_aloud.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-019	3835.22	other	-	quill/ui/main_frame_spell_context.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-020	3835.23	other	-	quill/ui/main_frame_statusbar.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-021	3835.24	other	-	quill/ui/main_frame_spellcheck.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-022	3835.25	other	-	quill/ui/main_frame_sr_watchdog.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3835-023	3835.26	other	-	quill/ui/main_frame_vault.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-001	3836.4	other	-	quill/ui/main_frame_github.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-002	3836.5	other	-	quill/ui/main_frame_keymap_io.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-003	3836.6	other	-	quill/ui/main_frame_menu.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-004	3836.7	other	-	quill/ui/main_frame_numbered_bookmarks.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-006	3836.9	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-007	3836.10	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-008	3836.11	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-009	3836.12	other	-	quill/ui/main_frame_braille.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-010	3836.13	other	-	quill/ui/main_frame_ai_actions.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-011	3836.14	other	-	quill/ui/main_frame_command_key.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-013	3836.16	other	-	quill/ui/main_frame_keymap_io.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-014	3836.17	other	-	quill/ui/main_frame_hosted_ai.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-015	3836.18	other	-	quill/ui/main_frame_menu.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-017	3836.20	app	-	quill/ui/main_frame_podcasts.py	Single app or app task. Keep separate from shared count.
+issue-3836-018	3836.21	other	-	quill/ui/main_frame_power_tools_menu.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-019	3836.22	app	-	quill/ui/main_frame_radio.py	Single app or app task. Keep separate from shared count.
+issue-3836-020	3836.23	other	-	quill/ui/main_frame_spell_context.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3836-021	3836.24	other	-	quill/ui/main_frame_weather.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-001	3837.4	other	-	quill/ui/main_frame_compare.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-002	3837.5	other	-	quill/ui/main_frame_hygiene.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-003	3837.6	other	-	quill/ui/main_frame_list_manager.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-004	3837.7	other	-	quill/ui/main_frame_numbered_bookmarks.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-005	3837.8	other	-	quill/ui/main_frame_print.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-006	3837.9	other	-	quill/ui/main_frame_quick_insert.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-007	3837.10	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-008	3837.11	other	-	quill/ui/main_frame_github.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-009	3837.12	other	-	quill/ui/main_frame_gh_bridge.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-011	3837.14	other	-	quill/ui/main_frame_language_detect.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-012	3837.15	other	-	quill/ui/main_frame_magical.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-013	3837.16	other	-	quill/ui/main_frame_list_manager.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3837-014	3837.17	other	-	quill/ui/main_frame_undo.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3838-001	3838.4	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3838-003	3838.6	other	-	quill/ui/main_frame_table_nav.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3838-004	3838.7	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3838-005	3838.8	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3838-006	3838.9	other	-	quill/ui/main_frame_preview.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3838-007	3838.10	other	-	quill/ui/main_frame_preview.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3839-001	3839.4	other	-	quill/ui/main_frame_statusbar.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3839-002	3839.5	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3839-003	3839.6	other	-	quill/ui/main_frame_notebook.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3839-004	3839.7	other	-	quill/ui/main_frame_statusbar.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3840-001	3840.4	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3840-002	3840.5	other	-	quill/ui/main_frame_abbreviations.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3840-003	3840.6	other	-	quill/ui/main_frame_go_to.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3840-004	3840.7	other	-	quill/ui/main_frame_reveal_codes.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3841-001	3841.4	other	-	quill/ui/main_frame_browse.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3841-002	3841.5	other	-	quill/ui/main_frame_abbreviations.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-3841-004	3841.7	other	-	quill/ui/main_frame_search.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-2246-001	2246.8	program	-	-	Program, documentation or cross-app coordination
+issue-2246-002	2246.9	program	-	-	Program, documentation or cross-app coordination
+issue-2246-004	2246.11	program	-	-	Program, documentation or cross-app coordination
+issue-2246-005	2246.12	program	-	-	Program, documentation or cross-app coordination
+issue-2246-009	2246.16	program	-	-	Program, documentation or cross-app coordination
+issue-2246-010	2246.17	program	-	-	Program, documentation or cross-app coordination
+issue-2246-011	2246.18	program	-	-	Program, documentation or cross-app coordination
+issue-2246-013	2246.20	program	-	-	Program, documentation or cross-app coordination
+issue-2232-003	2232.11	priority	-	-	Already represented by original priorities or their release acceptance
+issue-2232-004	2232.12	priority	-	-	Already represented by original priorities or their release acceptance
+issue-2232-008	2232.16	program	-	-	Program, documentation or cross-app coordination
+issue-2232-009	2232.17	program	-	-	Program, documentation or cross-app coordination
+issue-2232-010	2232.18	program	-	-	Program, documentation or cross-app coordination
+issue-2232-012	2232.20	program	-	-	Program, documentation or cross-app coordination
+issue-2262-001	2262.12	program	-	-	Program, documentation or cross-app coordination
+issue-2262-002	2262.13	program	-	-	Program, documentation or cross-app coordination
+issue-2262-005	2262.16	program	-	-	Program, documentation or cross-app coordination
+issue-2262-006	2262.19	program	-	-	Program, documentation or cross-app coordination
+issue-2262-008	2262.21	program	-	-	Program, documentation or cross-app coordination
+issue-2262-009	2262.22	program	-	-	Program, documentation or cross-app coordination
+issue-2262-013	2262.26	program	-	-	Program, documentation or cross-app coordination
+issue-2262-014	2262.27	program	-	-	Program, documentation or cross-app coordination
+issue-3964-001	3964.13	priority	-	-	Already represented by original priorities or their release acceptance
+issue-3964-003	3964.15	priority	-	-	Already represented by original priorities or their release acceptance
+issue-3964-004	3964.16	priority	-	-	Already represented by original priorities or their release acceptance
+issue-3964-005	3964.17	priority	-	-	Already represented by original priorities or their release acceptance
+issue-3964-007	3964.19	priority	-	-	Already represented by original priorities or their release acceptance
+issue-1693-001	1693.27	program	-	-	Upstream wx availability, conditional adoption and documentation are dependency decisions, distinct from a reproducible code defect.
+issue-1693-002	1693.28	program	-	-	Upstream wx availability, conditional adoption and documentation are dependency decisions, distinct from a reproducible code defect.
+issue-1693-003	1693.29	human	-	-	Deferred manual evidence, no pass claimed
+issue-1693-004	1693.30	program	-	docs/ACCESSIBILITY.md	Upstream wx availability, conditional adoption and documentation are dependency decisions, distinct from a reproducible code defect.
+issue-1703-001	1703.17	human	-	-	Deferred manual evidence, no pass claimed
+issue-1703-002	1703.18	human	-	-	Depends on deferred manual shortcut observation. No UIA xfail change by assumption.
+issue-3972-001	3972.13	program	-	-	Program, documentation or cross-app coordination
+issue-3972-002	3972.14	program	-	-	Program, documentation or cross-app coordination
+issue-3972-003	3972.15	program	-	-	Program, documentation or cross-app coordination
+issue-3972-004	3972.16	program	-	-	Program, documentation or cross-app coordination
+issue-3972-005	3972.17	program	-	-	Program, documentation or cross-app coordination
+issue-3972-006	3972.18	program	-	-	Program, documentation or cross-app coordination
+issue-3972-007	3972.19	program	-	-	Program, documentation or cross-app coordination
+issue-3972-008	3972.20	program	-	-	Program, documentation or cross-app coordination
+issue-3972-009	3972.21	program	-	-	Program, documentation or cross-app coordination
+chapter-and-check-close	3806.16	priority	-	quill/ui/podcasts/chapter_analysis.py	Already represented by original priorities or their release acceptance
+issue-3810-011	3810.14	priority	-	quill/ui/radio/test_recording_controls.py	Already represented by original priorities or their release acceptance
+issue-3810-021	3810.24	priority	-	quill/ui/radio/opened_files_ui.py	Already represented by original priorities or their release acceptance
+member-3021	3865.36	other	-	quill/apps/transcribe_commands.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2904	3865.37	other	-	quill/apps/transcribe_files.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3204	3865.38	other	-	quill/apps/beacon/player.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2839	3865.39	other	-	quill/core/demo_recording.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2850	3865.40	other	-	quill/core/demo_recording_session.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2925	3865.41	other	-	quill/core/ai/tts.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2942	3865.42	other	-	quill/core/ai/tts_chunk.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2350	3865.66	app	-	quill/core/radio/link_finder.py	Single app or app task. Keep separate from shared count.
+member-2448	3865.75	app	-	quill/core/radio/youtube_oauth.py	Single app or app task. Keep separate from shared count.
+member-3289	3865.80	other	-	quill/core/speech/audio_edit.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2877	3865.81	other	-	quill/core/speech/audio_tags_core.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3281	3865.82	other	-	quill/core/speech/audio_tags_core.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2882	3865.83	other	-	quill/core/speech/audiobook.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2896	3865.84	other	-	quill/core/speech/audiobook.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3305	3865.85	other	-	quill/core/speech/book_file.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2381	3865.86	other	-	quill/core/speech/chapter_assemble.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3303	3865.87	other	-	quill/core/speech/chapter_assemble.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3326	3865.88	other	-	quill/core/speech/credits.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3318	3865.89	other	-	quill/core/speech/document_speech.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3335	3865.90	other	-	quill/core/speech/fillers.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3397	3865.95	other	-	quill/core/speech/speech_vad.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3330	3865.101	other	-	quill/core/speech/dictation/recovery.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3578	3865.103	other	-	quill/core/windows_dictation/file_models.py	Inventory classification only. No shared acceptance identified in current scope.
+member-3598	3865.104	other	-	quill/core/windows_dictation/review_mixin.py	Inventory classification only. No shared acceptance identified in current scope.
+member-2603	3865.105	shared	member-2603	quill/platform/sound_player.py	Two or more app routes in shared-routes.tsv
+member-3523	3865.108	other	-	quill/ui/ai_hub_audio_settings.py	Inventory classification only. No shared acceptance identified in current scope.
+issue-4164-001	4164.208	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-002	4164.209	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-003	4164.210	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-004	4164.211	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-005	4164.212	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-006	4164.278	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-007	4164.279	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-008	4164.280	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-009	4164.281	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-010	4164.282	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-011	4164.283	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4164-012	4164.284	priority	-	-	Already represented by original priorities or their release acceptance
+issue-4025-000	4025.0	app	-	-	Single app or app task. Keep separate from shared count.
+issue-4157-000	4157.0	other	-	-	Inventory classification only. No shared acceptance identified in current scope.

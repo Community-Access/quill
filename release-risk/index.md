@@ -2,16 +2,37 @@
 
 ## [#3842 evidence ledger](https://github.com/Community-Access/quill/issues/3842)
 
-[Distinct findings](findings.tsv) as of 08:14 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
+[Distinct findings](findings.tsv) as of 18:57 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
 
 The 1,734 positions include the original 1,451 checklist lines, nine November rows carried forward to #3972, 163 Cast and Radio review rows, 78 #3865 members, 22 #4164 conditions, packages and concrete findings, seven #4163 audio requirements and four standalone reports. The nine carry-forwards link directly to #1729. December retains distinct acceptance. Where source wording or reachability differs, keep the unmatched item independent. Similar code locations alone prove nothing.
 
-The 1,708 records include 34 verified with run evidence, 281 checked by the source without fresh verification, 80 pending verification, 967 unresolved, 326 excluded at inventory, six deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
+The 1,704 records include 269 verified with run evidence, 207 checked by the source without fresh verification, 45 pending verification, 831 unresolved, 329 excluded at inventory, 9 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
 
 - #4164 source lines 323–325 decompose into linked tests for scheduling, ordering, CSV, read-back, clip posting, note actions and filtered filing. Line 322 has separate device and search outcomes.
 - #3843 member #2800 retains separate programme parsing and viewing-history recovery. #3845 member #3425 and #3865 member #3616 share the ICY status condition only. Redirect policy and the read deadline remain separate.
 - Keep failed library reads separate from concurrent write protection, Radio refresh retry and watched-file retention. A PR can cover more than one distinct defect.
-- The 26 records with multiple source positions include the November carry-forward. The single references that remain are provisional wherever equivalence has not been established. This inventory neither verifies every reported behavior nor authorizes closing a partial tracker.
+- The 34 records with multiple source positions include the November carry-forward. The single references that remain are provisional wherever equivalence has not been established. This inventory neither verifies every reported behavior nor authorizes closing a partial tracker.
+
+- #3851 member #3381 and #3865 member #3564 share the Browse ID round trip. Retain the member-3381 record for both. Within #3852, member #3631 covers the channel-save part of #3528. Other store failures remain under member-3528.
+- #3865 member #3590 shares nested calendar fields with #3859 member #3416. Per-event isolation is independent. #3865 member #3022 shares numeric transcript cue loss with #3856 member #3211. Its earlier short-timestamp fix remains a separate test.
+
+- #3844 member #3503 shares the failure counter with #3621. The source preference reset has a separate regression under member-3503.
+
+- member-3030 now resolves to issue-3810-005. Both describe the duration probe at playback and enhancement changes. The row preserves both URLs and the original queue number. The Window menu reports retain separate checks for reinstall, repeated opening and label numbering.
+
+### Shared work outside the 13 priorities
+
+[The scope table](shared-scope.tsv) assigns a disposition to each of 890 pending, unresolved, held and composite records at [bfee9bf5](https://github.com/Community-Access/quill/commit/bfee9bf5fbd0d7a4c2e6a2dc91df1ce810157caa) on 12 December at 18:57 UTC. Join on finding_id in [the findings table](findings.tsv) for the original issue links and evidence. Count unique shared_key values where disposition is shared. Never add the Radio and Cast view.
+
+**70 distinct shared findings outside the 13 priorities remain.** 40 require investigation and 30 need verification or integration. This is a work count. It includes actions that may already work but lack proof. The criteria are two in-scope app routes or a common build, runtime or test service. Import edges identify candidates. Confirm the affected operation before calling it a bug. Absence of a known shared caller leaves the source open for its owner.
+
+- Of the previous 76 shared findings, main verification cleared #3267 and #2730. #3502 concerns a different function than the companion About command. Its separate handoff stays in the inventory. A further check of #3535 confirmed that neither app opens notes using the reported parser. This left 72 shared work items before Jeff deferred the two macOS-only items. #3848 member #3400 and #3852 member #3394 remain in findings.tsv with their source links. No closure or fix is implied. See the assignments in [the ledger](../in.md).
+- Of the previous 68, #4259 verified the transcript condition under #3211. Of 19 older source checkmarks, 18 now have fresh evidence. #2413 returned to the queue after five controlled failures.
+- The previous 83 uncertain records now have dispositions. Eight shared items concern profile migration (#2470), announcements (#2433), link extraction (#3114), two distinct Markdown export problems (#2941 and #2944), episode filtering (#3240), library loading (#3246) and release checks (#2885). The remaining 75 include app actions, overlaps and checks outside active scope. No claim that all 83 reproduced.
+- Three partial references point to shared work already counted. Use #3272 for #2771 protocol output, #2490 for the #2711 grant check and #2413 for #2491 cache replacement. Other criteria remain in their own source reports. The prior joins for Retry-After and the failed-player timer remain in the findings table.
+- The remaining 817 consist of 77 app records, 23 original priority records, 41 program or dependency records, four human-dependent checks and 672 other inventory records. No issue was closed by classification.
+
+[Shared routes](shared-routes.tsv) record 138 paths or path sets. Of these, 62 are active or pending, 38 verified and 38 outside the confirmed shared set. The other eight shared findings are common infrastructure. The first pass traced entry points at 367eda4f and the second followed imports from product modules at db0989f3. This revision also checks which action consumes the imported component. For example Radio reads quiet-hours status but does not own the stop-and-restore routine in #3415.
 
 ### Check the snapshot from the repository root
 
@@ -96,18 +117,49 @@ for item in source_ranges.split():
         expected.update(f"{ticket}.{i}" for i in range(int(limits[0]),int(limits[-1])+1))
 with (root/"findings.tsv").open(encoding="utf-8") as stream:
     rows=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
-assert len(rows)==len({r["finding_id"] for r in rows})==1708
+assert len(rows)==len({r["finding_id"] for r in rows})==1704
 def all_refs(key):
     return [part for r in rows for part in r[key].split(',') if part]
 assert set(all_refs("source_rows")+all_refs("also_covers"))==expected
 assert sorted(map(int,all_refs("queue")))==list(range(1,82))
-assert {i for i,v in Counter(all_refs("source_rows")).items() if v>1}=={"3843.60","4164.322","3845.59","3865.65"}
+assert {i for i,v in Counter(all_refs("source_rows")).items() if v>1}=={"3843.60","3844.44","4164.322","3845.59","3865.65","3852.36","3859.39","3865.48"}
 for r in rows:
     assert None not in r and r["severity"] and r["finding"] and r["evidence_or_remaining_check"]
     assert all("/issues/"+ref.split(".")[0] in r["source_urls"] for ref in r["source_rows"].split(","))
     if r["state"]=="verified":
         assert "/actions/runs/" in r["evidence_or_remaining_check"]
-print(len(expected),"source rows",len(rows),"records",Counter(r["state"] for r in rows))
+assert sum(',' in row['source_rows'] for row in rows)==34
+assert sum(row['state']=='verified' for row in rows)==269
+assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==75
+with (root/"shared-routes.tsv").open(encoding="utf-8") as stream:
+    shared=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
+by_id={row['finding_id']:row for row in rows}
+assert len(shared)==len({r['finding_id'] for r in shared})==138
+assert Counter(r['scope_status'] for r in shared)==dict(active=37,pending=25,verified=38,unclassified=38)
+for route in shared:
+    source=by_id[route['finding_id']]
+    assert route['source_rows']==source['source_rows']
+    assert sum(route[k].endswith(route['module']) for k in ['cast_imports','radio_imports','capture_imports'])>=2
+    if route['scope_status']!='unclassified':
+        assert not source['queue']
+        assert source['state']=={'active':'unresolved','pending':'pending','verified':'verified','recheck':'source-checked'}[route['scope_status']]
+with (root/"shared-scope.tsv").open(encoding="utf-8") as stream:
+    scope=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
+assert all(None not in r and None not in r.values() for batch in (rows,shared,scope) for r in batch)
+outstanding={r['finding_id'] for r in rows if r['state'] in ('pending','gate','unresolved','held')}
+assert len(scope)==len(outstanding)==890
+assert {r['finding_id'] for r in scope}==outstanding
+assert Counter(r['disposition'] for r in scope)==dict(shared=70,other=672,app=77,program=41,priority=23,human=4,overlap=3)
+unique={r['shared_key'] for r in scope if r['disposition']=='shared'}
+assert len(unique)==70
+assert Counter(by_id[k]['state'] for k in unique)==dict(unresolved=40,pending=30)
+assert all(by_id[key]['state']=='deferred' and key not in unique for key in ('member-3400','member-3394'))
+for r in scope:
+    assert r['source_rows']==by_id[r['finding_id']]['source_rows']
+    if r['disposition']=='overlap':
+        assert r['shared_key'] in unique
+assert all(r['finding_id'] in unique for r in shared if r['scope_status'] in ('pending','active'))
+print(len(expected),"source rows",len(rows),"records",len(unique),"shared outstanding",Counter(r["state"] for r in rows))
 ```
 
 ## Historical shared inventory
@@ -138,7 +190,7 @@ The index lists open / total source rows and includes issues with no checklist. 
 - **Preservation.** #4200 covers a competing Radio browse refresh. #4186 covers a separate note writer race. Keep the sole-copy retention issue #4199 open until test and merge evidence agree. #4230 and #4235 address different consequences of read errors in the same #2800 report. #4233 tests owner exit for Cast statistics and Radio wake writes. Mixed-version writers and opt-in timeout behavior need separate consideration.
 - **Privacy and control.** #4228 withholds private report fields. #4232 removes account details from server labels and saved addresses. #4231 reproduced four cases where a delayed Capture reconnect could survive Stop. These are synthetic results. No live broadcast or account was used. Community Picks approval integrity remains held because merging its build path can publish the catalog.
 - **Responsiveness.** #4217 and #4219 cover duplicated reports of catalog rebuilds and file inspection on the UI thread. #4234 returned control in 1.74 ms while staging a synthetic 200 MiB copy, with a matching hash. USB devices and network shares remain untested. See the queue for the separate Cast and Radio Preferences and timer findings.
-- **Limits.** Only Cast, Radio, Capture, Weather, Scan and necessary shared paths are eligible. Hands-on screen readers and signing are deferred. Preserve required automated checks. Do not publish a build, website or catalog on the strength of this inventory.
+- **Limits.** Only Cast, Radio, Capture and genuinely shared paths are eligible. Earlier app coverage is historical. Hands-on screen readers and signing are deferred. Preserve required automated checks. Do not publish a build, website or catalog on the strength of this inventory.
 
 ## Ticket index
 
@@ -146,7 +198,7 @@ The index lists open / total source rows and includes issues with no checklist. 
 
 | Ticket | Source rows | Disposition |
 |---|---:|---|
-| [#3843](https://github.com/Community-Access/quill/issues/3843) A failed or partial read is treated as empty, then the next save wipes the store | 26 / 36 | Priority preservation. #4200 landed, #4186 under verification. Radio history recovery and XMLTV are distinct parts of #2800. |
+| [#3843](https://github.com/Community-Access/quill/issues/3843) A failed or partial read is treated as empty, then the next save wipes the store | 26 / 36 | Priority preservation. #4200 and #4186 landed. #4259 covers a slow note save. Radio history recovery and XMLTV are distinct parts of #2800. |
 | [#3844](https://github.com/Community-Access/quill/issues/3844) Non-atomic writes, overwrite-in-place and partial output left behind | 16 / 33 | Priority sole-copy loss under #4199. Seed counters are separate from user history. OAuth-gated import stays deferred. |
 | [#3845](https://github.com/Community-Access/quill/issues/3845) Redirects, forwarded credentials, SSRF and URL scheme guards | 36 / 56 | Defensive review only. #4185 protects enclosures and redirect checks. Other URL entry points remain open. |
 | [#3846](https://github.com/Community-Access/quill/issues/3846) Downloads and network reads: hash, timeout, size cap, short read, resume | 78 / 99 | Verify each applicable download and response independently. Digest verification does not bound every read. |
@@ -224,7 +276,7 @@ The index lists open / total source rows and includes issues with no checklist. 
 | [#2272](https://github.com/Community-Access/quill/issues/2272) Repository close-out: worktrees, branches, folders, backups and older issues | — | Outside implementation scope. Do not delete unrelated branches, backups or directories. |
 | [#2273](https://github.com/Community-Access/quill/issues/2273) MASTER PLAN: finish all work, then ship each app one at a time | — | Umbrella. Preserve the original plan. Scope changes and release decisions are recorded in in.md. |
 | [#3964](https://github.com/Community-Access/quill/issues/3964) [Family: updates] Preserve portable editions, exit fully, and avoid forced elevation | 6 / 7 | Active upgrade chain. #4175 baseline and initial candidate passed. #4207, #4208 and #4216 require final verification. #4208 passed the paired candidate. |
-| [#4056](https://github.com/Community-Access/quill/issues/4056) QUILL Scan, Converter, and Studio: complete release docs and the QUILLMas story | — | Only Scan documentation is eligible. #4172 supplied Scan evidence. Do not close the mixed parent. |
+| [#4056](https://github.com/Community-Access/quill/issues/4056) QUILL Scan, Converter, and Studio: complete release docs and the QUILLMas story | — | Outside current scope. #4172 supplied historical Scan evidence. Do not close the mixed parent. |
 
 ### Individual bugs and follow-ups (10)
 
