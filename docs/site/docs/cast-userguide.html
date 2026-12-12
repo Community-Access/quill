@@ -2591,8 +2591,11 @@ it, choose Podcasts &gt; <strong>Podcast Index Credentials…</strong>
 <ol type="1">
 <li>Type your key in <strong>Key</strong> (Alt+K) and your secret in
 <strong>Secret</strong> (Alt+E).</li>
-<li>Press <strong>Read It Back</strong> (Alt+R) if you want to hear what
-you typed.</li>
+<li>Press <strong>Review Secret Length</strong> (Alt+R) to check the
+character count. The secret stays masked. The count can help catch a
+short paste but cannot tell you whether the characters match. The window
+only shows personal credentials. Leave both boxes empty to use the
+built-in key.</li>
 <li>Press <strong>Save</strong>.</li>
 </ol>
 <p>Your key is used from then on, and it is kept by Windows like a feed
@@ -2749,8 +2752,12 @@ mean</h5>
 from this folder. It starts as the folder’s own name.</li>
 <li><strong>What to do with the original</strong> (Alt+O). <em>Leave it
 where it is</em> is the safe choice: Cast keeps its own copy and never
-touches yours. <em>Move it into Cast’s folder</em> tidies your folder as
-files arrive. <em>Play it from where it is</em> makes no copy at all,
+touches yours. <em>Move it into Cast’s folder</em> copies each recording
+first. Cast checks the saved library and both files before removing the
+original. If a save or check fails, keep the original until you have
+reopened Cast and checked playback in Personal Audio. When importing a
+batch, check for earlier successes even if Cast reports a problem with a
+later folder. <em>Play it from where it is</em> makes no copy at all,
 which saves space. If that folder is on a drive you unplug, the episode
 says it is unavailable and keeps your place until the drive is
 back.</li>

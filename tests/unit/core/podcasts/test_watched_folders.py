@@ -84,7 +84,13 @@ def test_move_takes_the_original_into_casts_folder(tmp_path: Path) -> None:
     original = _audio(source / "note.mp3")
     library = PodcastLibrary()
     folder = wf.WatchedFolder(path=str(source), original="move", min_seconds=0)
-    _r, added = _look(library, folder, tmp_path / "managed")
+    library.watched_folders.append(folder)
+    result, added = _look(library, folder, tmp_path / "managed")
+    assert original.exists()
+    move = result.arrivals[0].move
+    assert move is not None
+    save_library(tmp_path, library)
+    assert wf.finish_moves(tmp_path, [move]) == 1
     assert not original.exists()
     assert Path(added[0][1].downloaded_path).exists()
 

@@ -310,6 +310,58 @@ def _openable(file: Path) -> bool:
 # -- the slow half ----------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class PendingMove:
+    """A copied original, eligible for cleanup only after a successful library save."""
+
+    folder_id: str
+    source: Path
+    target: Path
+    digest: str
+    identity: tuple[int, int, int, int]
+
+
+def _identity(path: Path) -> tuple[int, int, int, int]:
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
+
+
+def finish_moves(data_dir: Path, moves: list[PendingMove]) -> int:
+    """On a worker, confirm the saved record and both files. Leave uncertainty alone."""
+    from quill.core.podcasts.local_duplicates import content_hash
+    from quill.core.podcasts.subscriptions import load_library
+
+    saved = load_library(data_dir, strict=True)
+    records = {
+        (episode.downloaded_path, episode.content_hash)
+        for show in saved.shows
+        if show.is_local
+        for episode in show.episodes
+    }
+    finished = 0
+    for move in moves:
+        folder = find(saved, move.folder_id)
+        if folder is None or folder.original != "move" or folder.paused:
+            continue
+        if (str(move.target), move.digest) not in records or not move.digest:
+            continue
+        try:
+            if not move.source.is_relative_to(folder.path) or move.source.is_symlink():
+                continue
+            if move.target.is_symlink() or move.source.samefile(move.target):
+                continue
+            copy_identity = _identity(move.target)
+            if content_hash(move.target) != move.digest or content_hash(move.source) != move.digest:
+                continue
+            if _identity(move.target) != copy_identity or _identity(move.source) != move.identity:
+                continue
+            move.source.unlink()
+            finished += 1
+        except OSError:
+            continue  # the original stays if locked, missing or uncheckable
+    return finished
+
+
 @dataclass
 class Arrival:
     """One file that came in, ready to become an episode."""
@@ -318,6 +370,7 @@ class Arrival:
     episode: Any
     key: str
     signature: str
+    move: PendingMove | None = None
 
 
 @dataclass
@@ -383,7 +436,8 @@ def plan(
         if not signature or folder.seen.get(key) == signature:
             continue
         try:
-            recent = clock - file.stat().st_mtime < SETTLE_SECONDS
+            identity = _identity(file)
+            recent = clock - identity[3] / 1_000_000_000 < SETTLE_SECONDS
         except OSError:
             continue
         if recent or not _openable(file):
@@ -411,14 +465,12 @@ def plan(
         if dest is None:
             continue
         episode = _episode_for(file, dest)
-        if folder.original == "move" and dest != file:
-            try:
-                file.unlink()
-            except OSError:
-                pass  # the copy is verified; a locked original simply stays
+        move = None
+        if folder.original == "move" and dest != file and digest and digest == episode.content_hash:
+            move = PendingMove(folder.id, file, dest, digest, identity)
         if digest:
             known.add(digest)
-        result.arrivals.append(Arrival(group, episode, key, signature))
+        result.arrivals.append(Arrival(group, episode, key, signature, move))
     return result
 
 
