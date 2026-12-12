@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 from quill.core.document import Document
 from quill.core.pdf_open import ENGINE_OCR, PdfOpen
@@ -214,3 +215,42 @@ def test_quills_go_to_says_a_nested_entrys_level_and_lands_on_its_title() -> Non
         ("Part One, page 1", 0),
         ("Summary, level 3, page 2", text.index("Summary")),
     ]
+
+
+def test_import_and_go_to_index_pages_once_for_many_outline_entries() -> None:
+    """Count document walks, independent of clock speed or the PDF reader."""
+    from quill.ui.main_frame_bookmarks import BookmarksFoldsMixin
+
+    class DocumentText(str):
+        scans = 0
+
+        def __iter__(self):
+            self.scans += 1
+            return super().__iter__()
+
+    page = "Introduction\nBody\nSummary\nSummary"
+    text = DocumentText("\f".join([page] * 200))
+    outline = [
+        (title, number)
+        for number in range(1, 201)
+        for title in ("Introduction", "Summary", "Summary")
+    ]
+    doc = SimpleNamespace(text=text, source_metadata={"pdf_outline": outline})
+    tab = SimpleNamespace(document=doc, bookmarks={})
+    host = SimpleNamespace(
+        document=doc, _active_tab=lambda: tab, _save_active_bookmarks=Mock(), _set_status=Mock()
+    )
+    BookmarksFoldsMixin._import_pdf_outline_bookmarks(host, doc, ".pdf")
+    host._save_active_bookmarks.assert_called_once()
+    assert len(host._bookmarks) == 600
+    assert host._bookmarks["Summary (400)"] == text.rindex("Summary")
+    assert text.scans == 1
+
+    # An edit above the first heading must move both headings on the last page.
+    edited = DocumentText("Inserted line\n" + text)
+    targets = GoToMixin._go_to_outline_targets(host, edited)
+    assert len(targets) == len(host._bookmarks)
+    assert [t.position for t in targets] == [
+        offset + len("Inserted line\n") for offset in host._bookmarks.values()
+    ]
+    assert edited.scans == 1
