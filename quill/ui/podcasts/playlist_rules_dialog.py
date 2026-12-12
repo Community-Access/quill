@@ -55,10 +55,12 @@ class PlaylistRulesWindow:
     ) -> None:
         import wx
 
+        from quill.ui.surface_lifetime import surface_tasks
+
         self._wx = wx
         self._announce = announce_cb or (lambda _m: None)
         self._body: Any = None
-        self._task_manager = task_manager
+        self._task_manager = surface_tasks(task_manager, lambda: self.frame)
         self._preview_timer: Any = None
         self._preview_operation: str | None = None
         self._generation = 0
