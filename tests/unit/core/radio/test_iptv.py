@@ -272,7 +272,9 @@ def test_failed_guide_parse_is_cached_until_the_file_changes(tmp_path, monkeypat
     # Some filesystems preserve the timestamp across a small edit.
     guide_file.write_text(_GUIDE + " ", encoding="utf-8")
     os.utime(guide_file, ns=(stamp, stamp))
-    assert "BBCOne.uk" in xmltv.load_guide()
+    recovered = xmltv.load_guide()
+    assert sorted(recovered) == ["BBCOne.uk"]
+    assert len(recovered["BBCOne.uk"]) == 2
     assert len(calls) == 2
 
 
