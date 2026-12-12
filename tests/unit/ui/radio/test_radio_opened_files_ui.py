@@ -263,6 +263,27 @@ def file_tasks(app, monkeypatch):
         manager.shutdown()
 
 
+def _watch_file_checks(monkeypatch, *files):
+    """Watch the operations themselves. On Windows is_file can bypass Path.stat."""
+    from threading import get_ident
+
+    calls = []
+
+    def watch(name):
+        original = getattr(Path, name)
+
+        def observed(path, *args, **kwargs):
+            if path in files:
+                calls.append((name, path, get_ident()))
+            return original(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, name, observed)
+
+    for name in ("is_file", "is_dir", "exists", "stat"):
+        watch(name)
+    return calls
+
+
 def test_explorer_playlist_is_read_and_checked_before_delivery(
     app, tmp_path, file_tasks, monkeypatch
 ):
@@ -275,9 +296,10 @@ def test_explorer_playlist_is_read_and_checked_before_delivery(
     (song,) = _songs(tmp_path, "b.mp3")
     playlist.write_text("#EXTM3U\nmissing.mp3\n#EXTINF:12,My Song\nb.mp3\n", encoding="utf-8")
     entered, resume = Event(), Event()
-    reads, checks = [], []
+    reads = []
     read = local_media_files.read_playlist_file
-    stat = Path.stat
+    paths = {Path(song), tmp_path / "missing.mp3"}
+    checks = _watch_file_checks(monkeypatch, *paths)
 
     def delayed(path):
         reads.append(get_ident())
@@ -286,13 +308,7 @@ def test_explorer_playlist_is_read_and_checked_before_delivery(
             assert resume.wait(timeout=4)
         return read(path)
 
-    def checked(path, *args, **kwargs):
-        if path in (Path(song), tmp_path / "missing.mp3"):
-            checks.append(get_ident())
-        return stat(path, *args, **kwargs)
-
     monkeypatch.setattr(local_media_files, "read_playlist_file", delayed)
-    monkeypatch.setattr(Path, "stat", checked)
     try:
         opened.open_launch_files(app, of.parse_argv([str(playlist)]))
         assert entered.wait(timeout=2)
@@ -302,7 +318,8 @@ def test_explorer_playlist_is_read_and_checked_before_delivery(
     file_tasks.get(timeout=3)()
     assert app._radio_controller.played == ["b.mp3"]
     assert len(reads) == 1 and ui_thread not in reads
-    assert checks and ui_thread not in checks
+    assert {path for name, path, _ in checks if name == "is_file"} == paths
+    assert all(thread != ui_thread for _, _, thread in checks)
     imported = app._local_media_library.playlists[0]
     assert len(imported.items) == 2
     assert imported.items[-1].title == "My Song" and imported.items[-1].duration_seconds == 12
@@ -312,22 +329,15 @@ def test_explorer_ipc_does_not_recheck_the_file_on_ui(app, tmp_path, file_tasks,
     from threading import get_ident
 
     (song,) = _songs(tmp_path, "track.mp3")
-    checks = []
-    stat = Path.stat
-
-    def checked(path, *args, **kwargs):
-        if path == Path(song):
-            checks.append(get_ident())
-        return stat(path, *args, **kwargs)
-
-    monkeypatch.setattr(Path, "stat", checked)
+    checks = _watch_file_checks(monkeypatch, Path(song))
     monkeypatch.setattr(ui, "read_tags_later", lambda *_: None)
     opened.drain_requests(
         app, "radio", drain=lambda slot: [SimpleNamespace(action="play", path=Path(song))]
     )
     file_tasks.get(timeout=3)()
     assert app._radio_controller.played == ["track.mp3"]
-    assert checks and get_ident() not in checks
+    assert any(name == "is_file" for name, _, _ in checks)
+    assert all(thread != get_ident() for _, _, thread in checks)
 
 
 def test_disposed_player_ignores_queued_explorer_import(app, tmp_path, file_tasks):
