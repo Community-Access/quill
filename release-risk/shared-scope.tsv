@@ -167,7 +167,7 @@ member-2431	3849.62	other	-	quill/plugins/node_quillin_runner.py	Inventory class
 member-3480	3849.63	other	-	quill/plugins/node_quillin_runner.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3475	3849.64	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
 member-3485	3849.65	other	-	quill/quillins_bundled/smart-insert/extension.py	Inventory classification only. No shared acceptance identified in current scope.
-member-3502	3849.66	other	-	quill/ui/about_notices.py	Two or more app routes in shared-routes.tsv	Companion About uses open_notices and find_notices. Jeff assigned the separate quill_notices_text path to Claude.
+member-3502	3849.66	other	-	quill/ui/about_notices.py	Companion About uses open_notices and find_notices. Jeff assigned the separate quill_notices_text path to Claude.
 member-3573	3849.67	shared	member-3573	quill/ui/app_quillins.py	Two or more app routes in shared-routes.tsv
 member-2712	3849.68	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2655	3849.71	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
@@ -324,7 +324,7 @@ member-3087	3856.59	other	-	quill/core/selection.py	Inventory classification onl
 member-3106	3856.60	other	-	quill/core/spellcheck_spans.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3108	3856.61	other	-	quill/core/spellcheck_spans.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3663	3856.64	other	-	quill/core/ai/project.py	Inventory classification only. No shared acceptance identified in current scope.
-member-3535	3856.66	shared	member-3535	quill/core/podcasts/notes_document.py	Two or more app routes in shared-routes.tsv
+member-3535	3856.66	other	-	quill/core/podcasts/notes_document.py	Cast and Radio NotesReader.set_notes uses notes_render.render_notes with constant bullets. No parse_notes call found. Separate R2 scope remains.
 member-3372	3856.68	app	-	quill/core/radio/audio_sources.py	Single app or app task. Keep separate from shared count.
 member-3443	3856.70	app	-	quill/core/radio/playlist_formats.py	Single app or app task. Keep separate from shared count.
 member-3619	3856.71	app	-	quill/core/radio/server_listings.py	Single app or app task. Keep separate from shared count.
@@ -850,10 +850,7 @@ issue-3972-008	3972.20	program	-	-	Program, documentation or cross-app coordinat
 issue-3972-009	3972.21	program	-	-	Program, documentation or cross-app coordination
 chapter-and-check-close	3806.16	priority	-	quill/ui/podcasts/chapter_analysis.py	Already represented by original priorities or their release acceptance
 issue-3810-011	3810.14	priority	-	quill/ui/radio/test_recording_controls.py	Already represented by original priorities or their release acceptance
-issue-3810-015	3810.18	priority	-	quill/ui/podcasts/export_audio.py	Already represented by original priorities or their release acceptance
-issue-3810-017	3810.20	priority	-	quill/ui/podcasts/refresh_audio_command.py	Already represented by original priorities or their release acceptance
 issue-3810-021	3810.24	priority	-	quill/ui/radio/opened_files_ui.py	Already represented by original priorities or their release acceptance
-issue-3811-010	3811.13	priority	-	quill/ui/podcasts/export_audio.py	Already represented by original priorities or their release acceptance
 member-3021	3865.36	other	-	quill/apps/transcribe_commands.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2904	3865.37	other	-	quill/apps/transcribe_files.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3204	3865.38	other	-	quill/apps/beacon/player.py	Inventory classification only. No shared acceptance identified in current scope.
