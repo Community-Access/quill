@@ -152,3 +152,36 @@ def test_pair_uses_real_radio_timer_without_invoking_a_player(quill_data_dir, mo
     radio._radio_controller.play_station.assert_not_called()
     first.close.assert_called_once()
     second.close.assert_called_once()
+
+
+def test_waits_for_the_post_uninstall_reference_update(tmp_path, monkeypatch):
+    clock = SimpleNamespace(monotonic=lambda: 0, sleep=Mock())
+    monkeypatch.setattr(pair, "time", clock)
+    refs = Mock(side_effect=[{pair.SLOT: ["cast", "radio"]}, {pair.SLOT: ["radio"]}])
+    monkeypatch.setattr(pair.runtime_refs, "all_refs", refs)
+    pair.wait_for_cast_removal(tmp_path / pair.CAST, tmp_path, tmp_path / "log")
+    clock.sleep.assert_called_once_with(0.5)
+
+
+@pytest.mark.parametrize(
+    "launcher, refs",
+    [
+        (True, {pair.SLOT: ["radio"]}),
+        (False, {"3.14": ["radio"]}),
+        (False, {pair.SLOT: ["cast", "radio"]}),
+        (False, {}),
+    ],
+)
+def test_wrong_slot_missing_radio_or_incomplete_uninstall_fails(
+    tmp_path, monkeypatch, launcher, refs, capsys
+):
+    cast = tmp_path / pair.CAST
+    if launcher:
+        cast.touch()
+    log = tmp_path / "log"
+    log.write_text("uninstall diagnostic", encoding="utf-8")
+    monkeypatch.setattr(pair.runtime_refs, "all_refs", lambda _: refs)
+    monkeypatch.setattr(pair, "time", SimpleNamespace(monotonic=Mock(side_effect=[0, 60])))
+    with pytest.raises(AssertionError, match="runtime references="):
+        pair.wait_for_cast_removal(cast, tmp_path, log)
+    assert "uninstall diagnostic" in capsys.readouterr().out

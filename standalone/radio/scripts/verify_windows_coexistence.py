@@ -150,6 +150,23 @@ def run_pair(cast: Path, radio: Path, runtime: Path, profile: Path, lineup_id: s
     assert lineup is not None and lineup.name == "Offline coexistence" and not lineup.rows
 
 
+def wait_for_cast_removal(cast: Path, profile: Path, log: Path) -> None:
+    """Inno may hand off removal to a copy. Wait for the post-uninstall hook."""
+    deadline = time.monotonic() + 60
+    while True:
+        refs = runtime_refs.all_refs(profile)
+        present = cast.exists()
+        if not present and refs.get(SLOT) == ["radio"]:
+            print(f"Cast removed. Runtime references: {refs}", flush=True)
+            return
+        if time.monotonic() >= deadline:
+            if log.is_file():
+                lines = log.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+                print("\n".join(lines[-15:]), flush=True)
+            raise AssertionError(f"Cast launcher present={present}, runtime references={refs}")
+        time.sleep(0.5)
+
+
 def check(root: Path, installed: Path, profile: Path, radio_version: str) -> None:
     require_runner()
     if (
@@ -191,9 +208,12 @@ def check(root: Path, installed: Path, profile: Path, radio_version: str) -> Non
     run_pair(cast_dir / CAST, installed / RADIO, runtime, profile, created.lineup_id)
     print("Restarting Cast and Radio together.", flush=True)
     run_pair(cast_dir / CAST, installed / RADIO, runtime, profile, created.lineup_id)
-    subprocess.run([str(cast_dir / "unins000.exe"), *flags], check=True, timeout=180)
-    assert not (cast_dir / CAST).exists()
-    assert runtime_refs.apps_requiring(profile, SLOT) == ["radio"]
+    check_slot(cast_dir, cast_version)
+    print(f"Before Cast removal: {runtime_refs.all_refs(profile)}", flush=True)
+    assert runtime_refs.apps_requiring(profile, SLOT) == ["cast", "radio"]
+    log = root / "cast-uninstall.log"
+    subprocess.run([str(cast_dir / "unins000.exe"), *flags, f"/LOG={log}"], check=True, timeout=180)
+    wait_for_cast_removal(cast_dir / CAST, profile, log)
     assert digest(runtime) == expected
     assert digest(runtime_dir / marker) == digest(staged / marker)
     assert digest(mpv) == mpv_hash
