@@ -23,6 +23,8 @@ from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
+from quill.core.shared_app_record import edit_record, section
+
 __all__ = [
     "SHARED",
     "adopt",
@@ -79,13 +81,14 @@ def publish(
     data_dir: Path, app: str, source: Any, *, changed: Collection[str] | None = None
 ) -> None:
     """Publish shared choices, optionally limited to explicitly changed fields."""
-    record = _read(data_dir)
-    if not record["apps"].get(app):
-        return
-    for name in SHARED:
-        if (changed is None or name in changed) and hasattr(source, name):
-            record["values"][name] = getattr(source, name)
-    _write(data_dir, record)
+    with edit_record(data_dir / _FILE) as record:
+        if not section(record, "apps").get(app):
+            return
+        values = section(record, "values")
+        for name in SHARED:
+            if (changed is None or name in changed) and hasattr(source, name):
+                values[name] = getattr(source, name)
+        _write(data_dir, record)
 
 
 def adopt(data_dir: Path, app: str, target: Any) -> list[str]:
@@ -94,9 +97,13 @@ def adopt(data_dir: Path, app: str, target: Any) -> list[str]:
     record = _read(data_dir)
     if not record["apps"].get(app):
         return []
+    return _adopt_values(record["values"], target)
+
+
+def _adopt_values(values: dict[str, Any], target: Any) -> list[str]:
     changed: list[str] = []
-    for name, value in record["values"].items():
-        if not hasattr(target, name):
+    for name, value in values.items():
+        if name not in SHARED or not hasattr(target, name):
             continue
         current = getattr(target, name)
         if type(current) is not type(value) or current == value:
@@ -106,18 +113,32 @@ def adopt(data_dir: Path, app: str, target: Any) -> list[str]:
     return changed
 
 
-def set_sharing(data_dir: Path, app: str, on: bool, current: Any) -> list[str]:
+def set_sharing(
+    data_dir: Path,
+    app: str,
+    on: bool,
+    current: Any,
+    *,
+    changed: Collection[str] | None = None,
+) -> list[str]:
     """Join or leave. Joining takes any shared values already recorded (and
     returns their names); with none recorded yet, this app's become the shared ones."""
-    record = _read(data_dir)
-    record["apps"][app] = bool(on)
-    _write(data_dir, record)
-    if not on:
-        return []
-    if record["values"]:
-        return adopt(data_dir, app, current)
-    publish(data_dir, app, current)
-    return []
+    with edit_record(data_dir / _FILE) as record:
+        apps = section(record, "apps")
+        values = section(record, "values")
+        if changed is not None and bool(apps.get(app)) == on:
+            # Decide between joining and publishing under the same lock.
+            if on and any(name in changed for name in SHARED):
+                for name in SHARED:
+                    if name in changed and hasattr(current, name):
+                        values[name] = getattr(current, name)
+                _write(data_dir, record)
+            return []
+        apps[app] = bool(on)
+        if on and not any(name in values for name in SHARED):
+            values.update({k: getattr(current, k) for k in SHARED if hasattr(current, k)})
+        _write(data_dir, record)
+        return _adopt_values(values, current) if on else []
 
 
 def words_for(names: list[str]) -> str:

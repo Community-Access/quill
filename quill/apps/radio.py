@@ -850,19 +850,29 @@ class RadioAppFrame(
     def _open_app_features(self) -> None:
         """View > Customize Features...: turn whole areas of Quill Radio on or
         off. Menu changes take effect at the next launch."""
+        from copy import deepcopy
+
         from quill.core.app_features import save_app_features
         from quill.core.paths import app_data_dir
+        from quill.core.storage import StoreUnreadableError
         from quill.ui.app_features_dialog import AppFeaturesDialog
+
+        draft = deepcopy(self._app_features)
 
         dlg = AppFeaturesDialog(
             self.frame,
             app_title=_TITLE,
             areas=RADIO_AREAS,
-            settings=self._app_features,
+            settings=draft,
             announce_cb=self._announce,
         )
         if dlg.show():
-            save_app_features(app_data_dir(), self._app_features)
+            try:
+                save_app_features(app_data_dir(), draft)
+            except (OSError, StoreUnreadableError):
+                self._announce("Could not save feature settings. Your changes were not applied.")
+                return
+            self._app_features = draft
             self._announce(
                 "Feature settings saved. Menu changes take effect the next time "
                 "you open Quill Radio."
