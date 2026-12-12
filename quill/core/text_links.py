@@ -90,16 +90,17 @@ def _tidy(url: str) -> str:
     example.com/thing." and only one of those is punctuation.
     """
     cleaned = unescape(url.strip())
-    while cleaned:
-        last = cleaned[-1]
-        # A closing bracket is only rubbish when nothing opened it -- plenty of
-        # real addresses carry balanced parentheses (Wikipedia's, for one).
-        if last == ")" and cleaned.count("(") >= cleaned.count(")"):
-            break
-        if last not in _TRAILING:
-            break
-        cleaned = cleaned[:-1]
-    return cleaned
+    end = len(cleaned)
+    # Count once. Recounting and copying every prefix stalls the Links command
+    # on long punctuation runs in machine-generated transcripts.
+    excess = cleaned.count(")") - cleaned.count("(")
+    while end and cleaned[end - 1] in _TRAILING:
+        if cleaned[end - 1] == ")":
+            if excess <= 0:
+                break
+            excess -= 1
+        end -= 1
+    return cleaned[:end]
 
 
 def _openable(url: str) -> bool:
@@ -112,10 +113,14 @@ class _LinkParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.found: list[Link] = []
+        self._hidden = False
         self._href = ""
         self._text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"script", "style"}:
+            self._hidden = True
+            return
         if tag.lower() != "a":
             return
         self._flush()
@@ -123,11 +128,17 @@ class _LinkParser(HTMLParser):
         self._text = []
 
     def handle_data(self, data: str) -> None:
+        if self._hidden:
+            return
         if self._href:
             self._text.append(data)
+        else:
+            self.found.extend(links_in_text(data))
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "a":
+        if tag in {"script", "style"}:
+            self._hidden = False
+        elif tag.lower() == "a":
             self._flush()
 
     def _flush(self) -> None:
@@ -166,9 +177,8 @@ def links_in_html(html: str) -> list[Link]:
         parser.close()
     except Exception:  # noqa: BLE001 - somebody else's HTML must never crash a menu
         pass
-    # Plus any bare address that was typed rather than linked, which is most of
-    # them in a hand-written show note.
-    return _dedupe([*parser.found, *links_in_text(html)])
+    # Search rendered text, never tag attributes such as artwork sources.
+    return _dedupe(parser.found)
 
 
 def links_in_text(text: str) -> list[Link]:
