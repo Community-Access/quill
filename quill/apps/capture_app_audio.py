@@ -89,7 +89,15 @@ class CaptureAppAudio:
     _app_rows: list[AppRow]
     _app_view: list[int]
 
-    def _build_app_audio(self, panel: wx.Window, label: Callable[..., Any]) -> None:
+    def _build_app_audio(
+        self, panel: wx.Window, label: Callable[..., Any], place: Callable[..., Any]
+    ) -> None:
+        self.system_audio = place(wx.CheckBox(panel, label="All system audio"))
+        self.system_audio.SetHelpText(
+            "Record playback across Windows, including possible screen-reader speech "
+            "and notifications. Leave individual apps and screen-reader audio off first."
+        )
+        self.system_audio.Bind(wx.EVT_CHECKBOX, self._choose_system_audio)
         self._app_rows, self._app_view = [], []
         self.app_filter = label(
             "Show apps",
@@ -126,6 +134,24 @@ class CaptureAppAudio:
             "With separate tracks (Preferences, File format), the track this app is "
             "saved on, 1 to 16. Apps with the same number share a track.",
         )
+
+    def _choose_system_audio(self, _event: wx.Event) -> None:
+        if self.system_audio.GetValue():
+            if self._included_apps() or self.reader_audio.GetSelection() > 0:
+                self.system_audio.SetValue(False)
+                self._announce("Leave out individual apps and screen-reader audio first.")
+                return
+            self.system_audio.SetValue(False)  # remain off if confirmation fails
+            answer = self._show_message_box(
+                "All system audio can record private notifications and everything "
+                "your screen reader says, even outside the selected window. "
+                "Include all system audio in recordings and rehearsals?",
+                "Record all system audio?",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+            )
+            self.system_audio.SetValue(answer == wx.YES)
+        self._enable_controls()
+        self._show_selection()
 
     def _app_rows_refreshed(self, sources: Sequence[SoundSource], playing: Collection[int]) -> None:
         focused = self._focused_app()
@@ -281,6 +307,9 @@ class CaptureAppAudio:
             self._announce("No app is in this recording.")  # type: ignore[attr-defined]
             return
         self._apps_muted = mute
+        if self.system_audio.GetValue():
+            self._announce("System audio muted." if mute else "System audio is recording again.")
+            return
         self._muted_apps = (
             {row.source.source_id for row in self._app_rows if row.included} if mute else set()
         )
@@ -297,13 +326,19 @@ class CaptureAppAudio:
 
     def _enable_app_audio(self, enabled: bool) -> None:
         live = getattr(self, "_session", None) is not None and not getattr(self, "_busy", False)
-        if getattr(self, "_session", None) is None and getattr(self, "_muted_apps", None):
+        if getattr(self, "_session", None) is None and (
+            getattr(self, "_muted_apps", None) or getattr(self, "_apps_muted", False)
+        ):
             # A take ended: mutes belonged to it.
             self._muted_apps, self._apps_muted = set(), False
             for position, index in enumerate(self._app_view):
                 self.app_audio.SetItem(position, 1, self._cells(index)[1])
+        self.system_audio.Enable(enabled)
+        system = self.system_audio.GetValue()
+        enabled = enabled and not system
+        self.reader_audio.Enable(enabled)
         self.app_filter.Enable(enabled)
-        self.app_audio.Enable(enabled or live)  # during a take, Space mutes an app
+        self.app_audio.Enable(enabled or (live and not system))  # during a take, Space mutes an app
         self.app_level.Enable(enabled and self._focused_app() is not None)
         self._enable_app_track()
 
@@ -326,7 +361,14 @@ class CaptureWhatsRecorded:
             states = session.source_states()
         else:
             states = self._planned_states(request)
-        self._announce(describe(states, recording=session is not None, reader_included=reader))  # type: ignore[attr-defined]
+        self._announce(
+            describe(
+                states,
+                recording=session is not None,
+                reader_included=reader,
+                system_audio=request.system_audio,
+            )
+        )  # type: ignore[attr-defined]
 
     @staticmethod
     def _planned_states(request: Any) -> list[Any]:
@@ -347,6 +389,8 @@ class CaptureWhatsRecorded:
             running = psutil.pid_exists
         except Exception:  # noqa: BLE001 - without the session list, say what is chosen
             playing, running = frozenset(), lambda _pid: True
+        if request.system_audio:
+            states.append(SourceState("All system audio", "included"))
         for app in request.application_audio:
             state = (
                 "playing"

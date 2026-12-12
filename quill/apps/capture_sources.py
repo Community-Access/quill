@@ -442,6 +442,7 @@ class CaptureSources:
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
             microphone_level_db=percent_to_db(self.mic_level.GetValue()),
+            system_audio=self.system_audio.GetValue() and self.mode.GetSelection() != 1,
             tracks=getattr(self, "_capture_tracks", "mix"),
             microphone_track=self.mic_track.GetValue(),
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
@@ -517,6 +518,8 @@ class CaptureSources:
             if request.reader_audio and request.mode != "video"
             else "not included directly"
         )
+        if request.system_audio:
+            app, reader = "All system audio", "speech and notifications may be recorded"
         self._set_message(
             f"{video}. Camera: {camera_status}. Microphone {microphone}. "
             f"Application audio: {app}. Screen-reader audio: {reader}. "
@@ -529,6 +532,7 @@ class CaptureSources:
         value = read_json(self._preset, {})
         if not isinstance(value, dict):
             return
+        self.system_audio.SetValue(False)
         mode = value.get("mode")
         if mode in CAPTURE_MODES:
             self.mode.SetSelection(CAPTURE_MODES.index(mode))
@@ -580,6 +584,10 @@ def _tracks_line(request):
         sources.append(
             SoundSource("microphone", label, "microphone", track=request.microphone_track)
         )
+    if request.system_audio:
+        from quill.core.quick_capture import system_source
+
+        sources.append(system_source())
     sources += list(request.application_audio)
     if request.reader_audio is not None:
         sources.append(request.reader_audio)
