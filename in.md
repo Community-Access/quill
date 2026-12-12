@@ -5,7 +5,32 @@ Updated 2026-12-12 UTC. Starting point on main was `8faee30`. This log supplemen
 [the release program](https://github.com/Community-Access/quill/issues/2262).
 GitHub issues remain the record of decisions and verified exits.
 
-## Work order and evidence
+## P0 first, 2026-12-12
+
+Jeff narrowed this pass to data loss, security, reliability, installation and
+serious performance problems. Work through Cast and Radio and their shared
+dependencies first. Follow with Capture blockers, then severe Weather and Scan
+regressions. Pause feature work and general documentation, including further
+work on #4170. Earlier results below are retained for context.
+
+| User risk | Reproduction or evidence | Fix and checks | Still required |
+| --- | --- | --- | --- |
+| Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, two processes and both orders, disk failure guard corrected at dee9dd2 | Owner review, CI, real upgrade and large libraries |
+| Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 checks including timer cleanup | Owner review, resolve inherited CI failures |
+| Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | Seven failed regression cases before branch fixes, including lost busy rescans | Check persisted path, digest and original before cleanup. Test Windows lock and shutdown |
+| Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | Two failures reproduced. Switch to personal values only and report length only | Verify no secret reaches shared announcements and check Windows storage |
+| Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. Capture package passed | Owner review and clean CI on dependent branches |
+| Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | 210 passed, two path matching failures under Linux, 13 native setup skips | Check Windows path matching, signed upgrade, rollback and profiles |
+| Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Confirm with scanner and real recognition |
+| Weather report navigation misses the alert | Two failed command checks with a supplementary character | #4171, 106 focused checks passed, 3 Windows skips and 23 deselected | Native EDIT check. No hands-on reader claim |
+
+Local integration of #4166, #4167, #4168 and #4169 passed 1,645 tests, with
+23 skips and one native spin test excluded. This includes the shared save
+failure reporting contract and the six failing checks observed on #4167.
+This combination exists only in a test worktree. No owner approval, merge,
+issue closure, deployment or signed Windows upgrade is implied.
+
+## Earlier work order and evidence
 
 1. **Cast** under [the joint review](https://github.com/Community-Access/quill/issues/4164).
    Check shared library preservation, feed dates, scheduling, download destinations,
