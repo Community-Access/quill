@@ -101,9 +101,9 @@ class ScrobbleQueue:
             if listens:
                 self._pending[str(name)] = listens[-MAX_PER_SERVICE:]
 
-    def _save_locked(self) -> None:
+    def _save_locked(self) -> bool:
         if self._path is None:
-            return
+            return True
         payload = {
             "version": 1,
             "services": {
@@ -116,17 +116,22 @@ class ScrobbleQueue:
             write_json_atomic(self._path, payload)
         except OSError:
             _log.debug("Could not save the scrobble queue", exc_info=True)
+            return False
+        return True
 
     # -- the queue --------------------------------------------------------
 
-    def add(self, service: str, listen: Listen) -> None:
+    def add(self, service: str, listen: Listen) -> bool:
+        """Accept a song only after saving it, retaining older songs on failure."""
         with self._lock:
-            items = self._pending.setdefault(service, [])
-            if listen in items:
-                return
-            items.append(listen)
-            del items[:-MAX_PER_SERVICE]
-            self._save_locked()
+            previous = self._pending.get(service, [])
+            if listen in previous:
+                return True
+            self._pending[service] = [*previous, listen][-MAX_PER_SERVICE:]
+            if self._save_locked():
+                return True
+            self._pending[service] = previous
+            return False
 
     def pending(self, service: str) -> list[Listen]:
         with self._lock:
