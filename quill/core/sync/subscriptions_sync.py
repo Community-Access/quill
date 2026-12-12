@@ -43,6 +43,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
+from quill.core.sync.places_fields import canonical_url, parse_instant, valid_addresses
+
 __all__ = [
     "SubscriptionPolicy",
     "SubscriptionsReport",
@@ -94,20 +96,9 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def canonical_url(url: str) -> str:
-    """sync.md 6.7: the one form two apps hash to the same id."""
-    parts = urlsplit(url.strip())
-    scheme = parts.scheme.lower()
-    host = (parts.hostname or "").lower()
-    port = parts.port
-    default = {"http": 80, "https": 443}.get(scheme)
-    netloc = host if port is None or port == default else f"{host}:{port}"
-    path = parts.path.rstrip("/")
-    return urlunsplit((scheme, netloc, path, parts.query, ""))
-
-
 def subscription_id(url: str) -> str:
-    return "sub:" + hashlib.sha256(canonical_url(url).encode("utf-8")).hexdigest()[:16]
+    address = canonical_url(url)
+    return "sub:" + hashlib.sha256(address.encode("utf-8")).hexdigest()[:16] if address else ""
 
 
 def _folder_record_id(local_folder_id: str) -> str:
@@ -186,6 +177,7 @@ def _save_state(data_dir: Path, state: dict[str, Any]) -> None:
 class _Incoming:
     row: dict[str, Any]
     device: str
+    instant: datetime
 
 
 def _newest_rows(others: list[Any]) -> dict[str, _Incoming]:
@@ -201,11 +193,20 @@ def _newest_rows(others: list[Any]) -> dict[str, _Incoming]:
             entity_id = str(row.get("id", ""))
             if not entity_id.startswith(("sub:", "folder:")):
                 continue
+            instant = parse_instant(row.get("updated_at"))
+            if instant is None or (entity_id.startswith("sub:") and not valid_addresses(row)):
+                continue
             current = best.get(entity_id)
-            if current is None or str(row.get("updated_at", "")) > str(
-                current.row.get("updated_at", "")
+            if (
+                current is None
+                or instant > current.instant
+                or (
+                    instant == current.instant
+                    and row.get("deleted")
+                    and not current.row.get("deleted")
+                )
             ):
-                best[entity_id] = _Incoming(dict(row), name)
+                best[entity_id] = _Incoming(dict(row), name, instant)
     return best
 
 
@@ -231,7 +232,7 @@ def sync_subscriptions(
         # Sharing has run here before, so a podcast never seen is new since.
         for show in getattr(library, "shows", []):
             url = str(getattr(show, "feed_url", "") or "")
-            if url and not getattr(show, "is_local", False):
+            if canonical_url(url) and not getattr(show, "is_local", False):
                 key = subscription_id(url)
                 if key not in state["first_seen"] and key not in rules_in.local_only:
                     report.newly_local.append(key)
@@ -264,7 +265,8 @@ def _notice_local_changes(library: Any, state: dict[str, Any], now: str) -> None
     present = {
         subscription_id(show.feed_url)
         for show in getattr(library, "shows", [])
-        if getattr(show, "feed_url", "") and not getattr(show, "is_local", False)
+        if canonical_url(getattr(show, "feed_url", "") or "")
+        and not getattr(show, "is_local", False)
     }
     for key in present:
         state["first_seen"].setdefault(key, now)
@@ -318,10 +320,6 @@ def _apply_folders(
         local_ids.add(same.id)
 
 
-def _show_urls(show: Any) -> set[str]:
-    return {canonical_url(str(show.feed_url))} if getattr(show, "feed_url", "") else set()
-
-
 def _apply_subscriptions(
     library: Any,
     state: dict[str, Any],
@@ -336,22 +334,22 @@ def _apply_subscriptions(
     rules = rules or SubscriptionPolicy()
     told: dict[str, str] = state.setdefault("told", {})
 
-    shows = [s for s in getattr(library, "shows", []) if getattr(s, "feed_url", "")]
+    shows = [
+        s for s in getattr(library, "shows", []) if canonical_url(getattr(s, "feed_url", "") or "")
+    ]
     for record_id, item in incoming.items():
         if not record_id.startswith("sub:"):
             continue
         row = item.row
         at = str(row.get("updated_at", ""))
-        wanted = {
-            canonical_url(str(u)) for u in row.get("alt_urls", []) or [] if isinstance(u, str)
-        }
+        wanted = {canonical_url(url) for url in row.get("alt_urls", [])}
         if row.get("feed_url"):
             wanted.add(canonical_url(str(row["feed_url"])))
         local = next(
             (
                 s
                 for s in shows
-                if subscription_id(s.feed_url) == record_id or _show_urls(s) & wanted
+                if subscription_id(s.feed_url) == record_id or canonical_url(s.feed_url) in wanted
             ),
             None,
         )
@@ -366,15 +364,17 @@ def _apply_subscriptions(
             continue
         if local is not None:
             local_record = subscription_id(local.feed_url)
-            known = str(state["updated"].get(local_record, ""))
+            known = parse_instant(state["updated"].get(local_record))
             # An unfollow wins a tie, for the same reason as below.
-            if at < known or (at == known and not row.get("deleted")):
+            if known and (
+                item.instant < known or (item.instant == known and not row.get("deleted"))
+            ):
                 continue
         if row.get("deleted"):
             if local is None:
                 continue
-            first = str(state["first_seen"].get(subscription_id(local.feed_url), ""))
-            if first and at < first:
+            first = parse_instant(state["first_seen"].get(subscription_id(local.feed_url)))
+            if first and item.instant < first:
                 continue  # an old unsubscribe must not undo a deliberate resubscribe
             if rules.unfollows == "keep":
                 # The listener's setting: say it once, keep following here.
@@ -412,13 +412,12 @@ def _apply_subscriptions(
                         "before following it here, so it was not added."
                     )
                 continue
-            if str(state["tombstones"].get(record_id, "")) >= at:
+            removed = parse_instant(state["tombstones"].get(record_id))
+            if removed and removed >= item.instant:
                 # This device unfollowed at or after that follow; a tie keeps
                 # the unfollow, because re-adding is the louder mistake.
                 continue
             feed_url = str(row.get("feed_url", "") or "").strip()
-            if not feed_url.startswith(("http://", "https://")):
-                continue
             title = str(row.get("title", "") or "").strip()[:200] or feed_url
             local = PodcastShow(
                 id=new_id(),
@@ -543,7 +542,9 @@ def _outgoing(
         rows.append(row)
         written.add(record_id)
     for show in getattr(library, "shows", []):
-        if not getattr(show, "feed_url", "") or getattr(show, "is_local", False):
+        if not canonical_url(getattr(show, "feed_url", "") or "") or getattr(
+            show, "is_local", False
+        ):
             continue
         if is_private(show):
             report.private_skipped += 1

@@ -69,6 +69,7 @@ from quill.core.sync.listening_places_guard import (
     problem_with_own_file,
     rows_fingerprint,
 )
+from quill.core.sync.places_fields import parse_instant, place_number
 
 __all__ = [
     "FOLDER_NAME",
@@ -241,8 +242,12 @@ class PlaceRecord:
         entity_id = str(data.get("id", "")).strip()
         if not entity_id or ":" not in entity_id:
             return None
-        duration_ms = max(0, _as_int(data.get("duration_ms")))
-        position_ms = max(0, _as_int(data.get("position_ms")))
+        duration = place_number(data.get("duration_ms"))
+        position = place_number(data.get("position_ms"))
+        if duration is None or position is None:
+            return None  # A broken place must never reset another device to zero.
+        duration_ms = max(0, duration)
+        position_ms = max(0, position)
         if duration_ms:
             # A place past the end is a writer's slip; the end is the place.
             position_ms = min(position_ms, duration_ms)
@@ -268,29 +273,8 @@ def normalize_stamp(stamp: str) -> str:
     that will not parse becomes ``""``, which the merge already treats as
     "unknown" rather than as a time.
     """
-    text = (stamp or "").strip()
-    if not text:
-        return ""
-    try:
-        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return ""
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=UTC)
-    return parsed.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _as_int(value: object) -> int:
-    if isinstance(value, bool):
-        return 0
-    if isinstance(value, int):
-        return value
-    if isinstance(value, (float, str)):
-        try:
-            return int(float(value))
-        except (TypeError, ValueError):
-            return 0
-    return 0
+    parsed = parse_instant(stamp)
+    return parsed.strftime("%Y-%m-%dT%H:%M:%SZ") if parsed else ""
 
 
 @dataclass(slots=True)
@@ -381,8 +365,6 @@ def write_device_file(
 
     target = device_file_path(remote_dir, device_id)
     previous = _previous_fingerprint(target)
-    if previous == fingerprint:
-        return False
     # Never over somebody else's file, and never fail in silence (earshot.md E3).
     problem = problem_with_own_file(
         target, device_id=device_id, format_id=FORMAT_ID, previous_fingerprint=previous
@@ -394,6 +376,10 @@ def write_device_file(
         # folder). The caller moves this device to a fresh id (ear.md 6.8, 2).
         refusal.not_ours = True  # type: ignore[attr-defined]
         raise refusal
+
+    # A cloud client can remove or restore the JSON independently of its marker.
+    if previous == fingerprint and target.is_file():
+        return False
 
     payload = {
         "format": FORMAT_ID,
