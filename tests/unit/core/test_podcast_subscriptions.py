@@ -3,7 +3,10 @@ and episode merge (pure JSON persistence; no network)."""
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
+
+import pytest
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastSettings, PodcastShow
 from quill.core.podcasts.subscriptions import (
@@ -199,3 +202,82 @@ def test_move_show_refuses_edges_and_strangers() -> None:
     assert not library.move_show("nope", 1)
     assert not library.move_show("a", 2)  # only one-step moves exist
     assert [s.id for s in library.shows] == ["a", "b"]
+
+
+# --- Finding #3246: a bad number in a saved library must not lose the library.
+#
+# ``json.loads`` accepts NaN, Infinity and 1e999, and a hand-edited or synced
+# file can hold a string, null, a negative or a fraction where a number
+# belongs. Before the fix a speed of Infinity raised OverflowError (and NaN
+# ValueError) out of load_library, so Cast failed at startup instead of
+# reading the file. Every valid entry must survive, only the bad field falls
+# back, and loading never rewrites the file.
+
+_BAD_NUMBERS = [
+    "NaN",
+    "Infinity",
+    "-Infinity",
+    "1e999",
+    '"inf"',
+    '"nan"',
+    '"fast"',
+    "null",
+    "-5",
+    "2.5",
+    "1" + "0" * 400,
+]
+
+
+def _write_library_text(tmp_path: Path, bad: str) -> str:
+    text = (
+        '{"settings": {"speed": BAD, "skip_forward_seconds": BAD,'
+        ' "eq_bass_db": BAD, "retention_count": BAD},'
+        ' "shows": ['
+        '{"id": "a1", "title": "Show A", "feed_url": "https://a.example.com/feed.xml",'
+        ' "settings": {"speed": BAD},'
+        ' "episodes": ['
+        '{"guid": "g1", "title": "Bad numbers", "audio_url": "https://a.example.com/1.mp3",'
+        ' "speed_override": BAD, "duration_seconds": BAD,'
+        ' "position_seconds": BAD},'
+        '{"guid": "g2", "title": "Good", "audio_url": "https://a.example.com/2.mp3",'
+        ' "duration_seconds": 120, "speed_override": 1.5}]},'
+        '{"id": "b1", "title": "Show B", "feed_url": "https://b.example.com/feed.xml"}],'
+        ' "queue": [{"show_id": "a1", "episode_guid": "g2"}]}'
+    ).replace("BAD", bad)
+    (tmp_path / "podcasts_library.json").write_text(text, encoding="utf-8")
+    return text
+
+
+@pytest.mark.parametrize("bad", _BAD_NUMBERS, ids=lambda b: b if len(b) < 20 else "huge-int")
+def test_load_library_keeps_every_entry_when_a_number_is_bad(tmp_path: Path, bad: str) -> None:
+    text = _write_library_text(tmp_path, bad)
+
+    library = load_library(tmp_path)
+
+    assert [show.id for show in library.shows] == ["a1", "b1"]
+    assert not library._revision.unreadable
+    show = library.shows[0]
+    assert [episode.guid for episode in show.episodes] == ["g1", "g2"]
+    good = show.episodes[1]
+    assert good.duration_seconds == 120
+    assert good.speed_override == 1.5
+    assert [item.episode_guid for item in library.queue] == ["g2"]
+    for value in (
+        library.settings.speed,
+        library.settings.eq_bass_db,
+        library.effective_settings(show).speed,
+        show.episodes[0].speed_override,
+    ):
+        assert math.isfinite(value)
+    # Loading only reads: the original bytes stay on disk untouched.
+    assert (tmp_path / "podcasts_library.json").read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "1e999", '"inf"'])
+def test_non_finite_speed_falls_back_to_the_default(tmp_path: Path, bad: str) -> None:
+    _write_library_text(tmp_path, bad)
+
+    library = load_library(tmp_path)
+
+    assert library.settings.speed == PodcastSettings().speed
+    assert library.shows[0].episodes[0].speed_override == 0.0  # inherit
