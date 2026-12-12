@@ -20,7 +20,11 @@ Design points:
 * **One-call account wipe.** :meth:`SecretsManager.wipe_namespace` clears every
   entry a namespace ever wrote (the "Sign out of BARD" call). It does this
   without any OS-specific enumeration API by keeping a tiny per-namespace index
-  of *names* (never values) inside the same store.
+  of *names* (never values) inside the same store. Every index read-modify-write
+  is serialised, a name enters the index *before* its secret enters the vault,
+  and a name leaves it only once its secret is verifiably gone -- so a sign-out
+  that cannot remove everything raises :class:`SecretsWipeIncomplete` naming
+  what is left, and signing out again retries exactly that (#3088).
 * **Nothing here is a secret in source.** Values live only in the OS vault; this
   module never persists a secret to a file, to settings, or to the repository.
 
@@ -31,6 +35,8 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
@@ -41,6 +47,7 @@ __all__ = [
     "SecretRef",
     "SecretsError",
     "SecretsManager",
+    "SecretsWipeIncomplete",
     "default_secrets_manager",
 ]
 
@@ -51,11 +58,40 @@ _SEGMENT_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,62}$")
 # Reserved name for the per-namespace index entry. User code may not use it.
 _INDEX_NAME = "__index__"
 
+# Serialises every vault operation that touches a namespace index. Module-level,
+# not per-manager: every manager in the process talks to the same OS vault, so
+# two managers racing on one index would lose an entry just as two threads
+# would. Re-entrant because ``set(ref, "")`` delegates to ``delete``.
+_VAULT_LOCK = threading.RLock()
+
 
 class SecretsError(CodedError):
     """Raised for invalid secret identities or malformed manager input."""
 
     code = "QUILL-SECRETS-REF-INVALID"
+
+
+class SecretsWipeIncomplete(CodedError):
+    """Raised when a namespace wipe (sign-out) left secrets in the vault.
+
+    ``remaining`` names (never values) the entries that are still stored; they
+    stay in the namespace index, so calling the wipe again retries exactly them.
+    ``removed`` counts what this attempt did delete.
+    """
+
+    code = "QUILL-SECRETS-WIPE-INCOMPLETE"
+
+    def __init__(self, namespace: str, remaining: Iterable[str], removed: int) -> None:
+        self.namespace = namespace
+        self.remaining: tuple[str, ...] = tuple(remaining)
+        self.removed = removed
+        count = len(self.remaining)
+        noun = "secret" if count == 1 else "secrets"
+        super().__init__(
+            f"Signing out of {namespace} could not remove {count} stored {noun} "
+            f"({', '.join(self.remaining)}). They are still tracked, so signing out "
+            "again will retry them."
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,14 +180,23 @@ class SecretsManager:
         if not value:
             self.delete(ref)
             return
-        self._backend.save(ref.cred_name, value)
-        self._index_add(ref)
+        with _VAULT_LOCK:
+            # Index first: if the vault refuses the index entry the secret is
+            # never written, so no token can exist that sign-out cannot find.
+            self._index_add(ref)
+            self._backend.save(ref.cred_name, value)
 
     def delete(self, ref: SecretRef) -> bool:
-        """Remove the entry. Returns ``True`` when one existed."""
-        existed = self._backend.delete(ref.cred_name)
-        self._index_remove(ref)
-        return existed
+        """Remove the entry. Returns ``True`` when one existed.
+
+        The name leaves the index only once the secret is verifiably gone; a
+        delete the vault refused stays tracked for the next sign-out.
+        """
+        with _VAULT_LOCK:
+            existed = self._backend.delete(ref.cred_name)
+            if not self._still_stored(ref.cred_name):
+                self._index_remove(ref)
+            return existed
 
     # -- JSON bundle helpers -------------------------------------------------
 
@@ -176,17 +221,36 @@ class SecretsManager:
         """Delete every entry the namespace has stored. Returns the count removed.
 
         This is the one call sign-out / account-removal invokes. It reads the
-        per-namespace name index, deletes each named secret, then drops the index
-        itself.
+        per-namespace name index, deletes each named secret, checks each is
+        really gone, and drops the index only when nothing is left.
+
+        Raises :class:`SecretsWipeIncomplete` when any secret is still stored
+        afterwards -- a sign-out must never report success while a token
+        remains. Those names stay in the index, so calling this again retries
+        them.
         """
         _validate_segment(namespace, field="namespace")
-        names = self._index_names(namespace)
-        removed = 0
-        for name in names:
-            if self._backend.delete(f"quill-{namespace}-{name}"):
-                removed += 1
-        self._backend.delete(self._index_cred_name(namespace))
-        return removed
+        with _VAULT_LOCK:
+            names = self._index_names(namespace)
+            removed = 0
+            remaining: list[str] = []
+            for name in names:
+                cred_name = f"quill-{namespace}-{name}"
+                try:
+                    if self._backend.delete(cred_name):
+                        removed += 1
+                except Exception:  # noqa: BLE001 - counted as remaining, below
+                    pass
+                if self._still_stored(cred_name):
+                    remaining.append(name)
+            if remaining:
+                try:
+                    self._index_write(namespace, remaining)
+                except Exception:  # noqa: BLE001 - the old index is a superset; keep it
+                    pass
+                raise SecretsWipeIncomplete(namespace, sorted(remaining), removed)
+            self._backend.delete(self._index_cred_name(namespace))
+            return removed
 
     # -- index bookkeeping ---------------------------------------------------
 
@@ -194,6 +258,14 @@ class SecretsManager:
         # The per-namespace index lives beside the namespace's secrets under the
         # reserved name, which SecretRef refuses -- so build the target directly.
         return f"quill-{namespace}-{_INDEX_NAME}"
+
+    def _still_stored(self, cred_name: str) -> bool:
+        # A vault that cannot even be read is treated as still holding the
+        # secret: claiming it gone would be the unsafe answer.
+        try:
+            return bool(self._backend.load(cred_name))
+        except Exception:  # noqa: BLE001 - see above
+            return True
 
     def _index_names(self, namespace: str) -> list[str]:
         raw = self._backend.load(self._index_cred_name(namespace))

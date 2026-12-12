@@ -9,10 +9,12 @@ reports whether an entry existed.
 from __future__ import annotations
 
 import json
+import threading
+from collections.abc import Callable
 
 import pytest
 
-from quill.core.secrets import SecretRef, SecretsError, SecretsManager
+from quill.core.secrets import SecretRef, SecretsError, SecretsManager, SecretsWipeIncomplete
 
 
 class FakeBackend:
@@ -157,3 +159,234 @@ def test_no_secret_value_in_index(manager: SecretsManager) -> None:
     index_raw = backend.store["quill-bard-__index__"]  # type: ignore[attr-defined]
     assert "super-secret-value" not in index_raw
     assert "token" in index_raw
+
+
+# -- concurrency, failed index writes and partial sign-out (#3088) -----------
+#
+# Every test below runs against an in-memory fake vault; nothing touches the
+# real credential store. Thread interleavings are forced with barriers and
+# events (each wait has a short timeout), so the race either happens exactly
+# as written or -- once the manager serialises vault access -- cannot happen.
+
+_RACE_TIMEOUT = 1.0
+_INDEX = "quill-bard-__index__"
+
+
+def _bard_secrets(backend: FakeBackend) -> dict[str, str]:
+    return {k: v for k, v in backend.store.items() if k.startswith("quill-bard-") and k != _INDEX}
+
+
+def _run_threads(*targets: Callable[[], None]) -> list[BaseException]:
+    errors: list[BaseException] = []
+
+    def wrap(fn: Callable[[], None]) -> Callable[[], None]:
+        def run() -> None:
+            try:
+                fn()
+            except BaseException as exc:  # noqa: BLE001 - surfaced by the test
+                errors.append(exc)
+
+        return run
+
+    threads = [threading.Thread(target=wrap(fn), daemon=True) for fn in targets]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10)
+        assert not t.is_alive(), "a racing thread hung"
+    return errors
+
+
+class _IndexReadBarrier(FakeBackend):
+    """Holds each index read at a barrier, after the value has been read.
+
+    Two unserialised writers both read the same old index and then both write
+    it back -- the lost update. A serialised manager lets only one reader in at
+    a time, so the barrier times out and the reads happen one after the other.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.barrier = threading.Barrier(2, timeout=_RACE_TIMEOUT)
+        self.armed = False
+
+    def load(self, cred_name: str) -> str:
+        value = super().load(cred_name)
+        if self.armed and cred_name == _INDEX:
+            try:
+                self.barrier.wait()
+            except threading.BrokenBarrierError:
+                pass
+        return value
+
+
+def test_concurrent_saves_are_all_removed_by_sign_out() -> None:
+    backend = _IndexReadBarrier()
+    manager = SecretsManager(backend=backend)
+    backend.armed = True
+
+    errors = _run_threads(
+        lambda: manager.set(SecretRef("bard", "patron-tokens"), "bundle"),
+        lambda: manager.set(SecretRef("bard", "client-id"), "cid"),
+    )
+    backend.armed = False
+
+    assert errors == []
+    assert set(json.loads(backend.store[_INDEX])) == {"patron-tokens", "client-id"}
+    assert manager.wipe_namespace("bard") == 2
+    assert _bard_secrets(backend) == {}
+    assert _INDEX not in backend.store
+
+
+class _PausesAfterSecretDelete(FakeBackend):
+    """Pauses sign-out just after it deletes a token, so a refresh can land."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.secret_deleted = threading.Event()
+        self.refresh_done = threading.Event()
+
+    def delete(self, cred_name: str) -> bool:
+        existed = super().delete(cred_name)
+        if cred_name == "quill-bard-patron-tokens" and not self.secret_deleted.is_set():
+            self.secret_deleted.set()
+            self.refresh_done.wait(timeout=_RACE_TIMEOUT)
+        return existed
+
+
+def test_token_saved_during_sign_out_is_never_left_untracked() -> None:
+    backend = _PausesAfterSecretDelete()
+    manager = SecretsManager(backend=backend)
+    ref = SecretRef("bard", "patron-tokens")
+    manager.set(ref, "old-bundle")
+
+    def refresh() -> None:
+        assert backend.secret_deleted.wait(timeout=5)
+        manager.set(ref, "refreshed-bundle")
+        backend.refresh_done.set()
+
+    errors = _run_threads(lambda: manager.wipe_namespace("bard"), refresh)
+
+    assert errors == []
+    # Whichever order won, a token that survives the race must still be in the
+    # index -- so the next sign-out removes it instead of reporting success.
+    survivors = set(_bard_secrets(backend))
+    indexed = {f"quill-bard-{n}" for n in json.loads(backend.store.get(_INDEX, "[]"))}
+    assert survivors <= indexed
+    manager.wipe_namespace("bard")
+    assert _bard_secrets(backend) == {}
+
+
+class _IndexWriteFails(FakeBackend):
+    """The vault refuses to write the index entry (size/format error)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fail_index_write = True
+
+    def save(self, cred_name: str, value: str) -> None:
+        if self.fail_index_write and cred_name == _INDEX:
+            raise OSError("credential too large")
+        super().save(cred_name, value)
+
+
+def test_failed_index_write_never_leaves_an_untracked_secret() -> None:
+    backend = _IndexWriteFails()
+    manager = SecretsManager(backend=backend)
+
+    with pytest.raises(OSError):
+        manager.set(SecretRef("bard", "patron-tokens"), "bundle")
+
+    # The save was refused as a whole: no token sits in the vault that sign-out
+    # could not find.
+    assert _bard_secrets(backend) == {}
+    assert manager.wipe_namespace("bard") == 0
+
+
+class _StuckDeletes(FakeBackend):
+    """Some deletes fail the way the real store reports them: ``False``, entry kept."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stuck: set[str] = set()
+        self.raising: set[str] = set()
+
+    def delete(self, cred_name: str) -> bool:
+        if cred_name in self.raising:
+            raise OSError("access denied")
+        if cred_name in self.stuck:
+            return False
+        return super().delete(cred_name)
+
+
+def test_partial_sign_out_reports_what_remains_and_retry_completes() -> None:
+    backend = _StuckDeletes()
+    manager = SecretsManager(backend=backend)
+    for name in ("token", "client-id", "patron-tokens", "refresh"):
+        manager.set(SecretRef("bard", name), f"value-{name}")
+    backend.stuck = {"quill-bard-client-id"}
+    backend.raising = {"quill-bard-refresh"}
+
+    with pytest.raises(SecretsWipeIncomplete) as info:
+        manager.wipe_namespace("bard")
+
+    err = info.value
+    assert err.code == "QUILL-SECRETS-WIPE-INCOMPLETE"
+    assert err.namespace == "bard"
+    assert err.remaining == ("client-id", "refresh")
+    assert err.removed == 2
+    assert "value-" not in str(err)  # names only, never a secret value
+    assert set(_bard_secrets(backend)) == {"quill-bard-client-id", "quill-bard-refresh"}
+    # The index still tracks exactly what is left, so nothing is lost track of.
+    assert json.loads(backend.store[_INDEX]) == ["client-id", "refresh"]
+
+    backend.stuck.clear()
+    backend.raising.clear()
+    assert manager.wipe_namespace("bard") == 2
+    assert _bard_secrets(backend) == {}
+    assert _INDEX not in backend.store
+
+
+def test_partial_sign_out_keeps_the_old_index_when_it_cannot_be_rewritten() -> None:
+    backend = _StuckDeletes()
+    manager = SecretsManager(backend=backend)
+    manager.set(SecretRef("bard", "token"), "t")
+    manager.set(SecretRef("bard", "patron-tokens"), "b")
+    backend.stuck = {"quill-bard-patron-tokens"}
+
+    real_save = backend.save
+
+    def refuse_index(cred_name: str, value: str) -> None:
+        if cred_name == _INDEX:
+            raise OSError("credential store locked")
+        real_save(cred_name, value)
+
+    backend.save = refuse_index  # type: ignore[method-assign]
+
+    with pytest.raises(SecretsWipeIncomplete) as info:
+        manager.wipe_namespace("bard")
+
+    assert info.value.remaining == ("patron-tokens",)
+    # The rewrite failed, so the old (larger) index stays -- never deleted while
+    # a secret it names is still in the vault.
+    assert "patron-tokens" in json.loads(backend.store[_INDEX])
+
+    backend.save = real_save  # type: ignore[method-assign]
+    backend.stuck.clear()
+    manager.wipe_namespace("bard")
+    assert _bard_secrets(backend) == {}
+
+
+def test_delete_that_fails_keeps_the_index_entry() -> None:
+    backend = _StuckDeletes()
+    manager = SecretsManager(backend=backend)
+    ref = SecretRef("bard", "patron-tokens")
+    manager.set(ref, "bundle")
+    backend.stuck = {ref.cred_name}
+
+    manager.delete(ref)
+
+    assert json.loads(backend.store[_INDEX]) == ["patron-tokens"]
+    backend.stuck.clear()
+    assert manager.wipe_namespace("bard") == 1
+    assert _bard_secrets(backend) == {}
