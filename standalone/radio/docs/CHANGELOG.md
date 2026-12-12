@@ -1,17 +1,63 @@
 # Changelog
 
-All notable changes to Quill Radio are documented in this file.
+**Current Stable release: 3.0.4, published 2026-09-28.** Press **Alt+F1**
+to check your Radio version and **Shift+F1** to read its release notes.
+The 4.0 preview and the development builds listed below have not been
+published as Stable. No intermediate 3.1 or 3.2 download is required.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## Unreleased
 
-Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
+- **ACB Media Schedule.** Refresh keeps available channel and date filters.
+  Booking the same channel and start time again preserves the original entry.
+- **Schedule Recording.** A failed save leaves your edits in the form.
+  After a group change, only failed rows stay marked for retry.
 
-## [3.0.4] — current published release (temporary Weather release hold)
+- **Local Media.** If an older M3U playlist would lose characters in a
+  title or file name, Radio leaves the file alone and suggests M3U8.
+- **Save All Songs in the Buffer.** If saving stops, Radio keeps the
+  completed songs, discards the unfinished file and names the song that
+  could not be saved.
 
-Radio remains at its published version while Quill Weather 3.0.0 is built.
-The Unreleased and later-version changes below are not part of this release.
+- **TV guide.** A damaged local XMLTV file no longer interrupts browsing
+  and search. Radio checks again when you replace the file. (#4235)
 
-## [Unreleased] - 2026-11-07
+- **Restore from Backup.** Radio explains a missing file or damaged contents
+  list before asking to replace stations, subscriptions or settings. (#4295)
+
+- **Exporting stations.** Favorites, favorite folders and Find Streams count
+  the entries saved and tell you how many had unusable addresses. If none
+  can be saved, your existing playlist stays as it was.
+- **Live Chat.** The list keeps up to 5,000 recent messages. Filter changes
+  apply after a short pause in typing. Clearing the filter shows the messages
+  still in the list.
+
+### Station reports and privacy
+
+In the 4.0 preview, **Report Bad Station** indicates whether Radio found a
+stream address. It omits stream, homepage and feed links and filters the
+station details and app title. Review the subject and message before
+sending, especially if you add details yourself. (#3555)
+
+### Help and updates
+
+#### Choosing the right instructions
+
+The 4.0 preview separates its release notes from the 3.0 series. In an
+installed or portable copy, **Help > Release Notes** uses the Radio version
+reported by **Help > About**, even when the shared runtime is newer.
+The guide explains how to check the edition, keep a backup and recover
+if an older updater closes Radio without completing an update.
+
+### Fixes in the 4.0 preview
+
+#### Favorites and playback
+
+- A portable import that cannot finish copying favorites now reports the
+  failure and keeps the earlier profile available for another attempt.
+- A delayed device retry no longer takes over after you stop playback or
+  choose another station. Cancelling a wake timer also cancels its pending
+  action.
+- A search that finishes late no longer replaces a newer result list.
 
 ### No more QuillVille menu (2026-12-01)
 
@@ -359,15 +405,10 @@ radio player by serrebidev (github.com/serrebidev/blindradio, MIT). Thank you.
   on and sign in, and a song counts after a minute heard. Identify This Song
   can ask AudD instead of AcoustID, with your own AudD token.
 
-## [3.2.0] - 2026-10-03
+## Earlier development work for the 4.0 preview
 
-Testing rebuild: **3.2.0 (build 5)**. The packages have not been published yet.
-
-3.2.0 was prepared on 2026-10-03. Builds 2 to 5 are testing rebuilds of it, and
-everything they added belongs to 3.2.0, so it is grouped below by subject rather
-than by build. A date in brackets says when a change arrived.
-
-**Everything 3.1 was going to be, and the two things that stopped an update from arriving.** Check for Updates now reads the version this computer actually installed instead of the version the shared runtime happens to carry, so it stops offering an update you already have; and Install and restart survives the launcher closing, so a one-click update installs instead of quietly doing nothing. It was prepared as 3.1.1 and never published under that number, so it ships as 3.2.0 (see below). **Five new things, and fourteen fixes.** Quill Radio checks your subscribed podcasts on its own and tells you what arrived, in the way each podcast asks for; there is a list of everything you have been told; you can leave yourself a note on any station or podcast; and Ask QUILL Radio answers questions about what is playing, on the ChatGPT plan you already pay for; and a Website button beside Play and Stop opens the station's own site. Then: the sound card switches, or says why it cannot and puts the setting back; Windows Media gets a route to a device of its own; Preferences names only the engines this copy has; a minimized window comes back when its menu item or key asks for it; a stale "start with Windows" entry is repaired by the installer rather than waiting for a launch; Preferences opens in a blink instead of two seconds; and four smaller things that came in the same week. **Also in 3.2.0:** Apple's podcast categories fill up and the Podcast Index says why when it cannot; browsing long lists stays smooth; Preferences has Find a setting; Undo History lists the last ten things you can take back; and a few choices can be shared with your other Quill apps.
+The 3.2.0 test builds were never published. The entries below record the
+development history. They are not instructions to download a test build.
 
 ### Connecting to Spotify works, and says why when it cannot (2026-11-04)
 
@@ -551,8 +592,7 @@ than by build. A date in brackets says when a change arrived.
 
 ### Updating and installing
 
-- **Why 3.2.0, straight from 3.0.4.** This release was prepared as 3.1.1 (and before that 3.1.0) and never published under either number, so there was never a public 3.1 and the next published version is 3.2.0. It also settles the old muddle: Quill Radio's number sat at 3.1.0 in the shared source for four days while QUILL Lite 1.1 was released, so the runtime Lite installed carries a Quill Radio that calls itself 3.1.0; 3.2.0 is above anything a runtime can already claim, so every copy is offered it (`scripts/check_sibling_versions.py` fails a release build that would repeat this).
-- **This one update is by hand, once.** A copy of 3.0.4 or earlier still runs the old helper, and that helper is what this release replaces -- so Install and restart cannot install 3.2.0 *from* 3.0.4. Download `Quill-Radio-Setup-Shared-3.2.0.exe` and run it, or unpack the portable zip over your copy, this once. Every update after this one installs itself.
+- **Updating from 3.0.4.** Stay on Stable until a newer Stable release is available. If the updater closes Radio without finishing, check Help > About before trying again. Back up the existing profile and follow the published instructions for the same edition.
 - **Check for Updates knows which version you installed.** A listener reported that Check for Updates kept offering an update after that update was installed. Every QuillVille installer ships the shared QuillVille Runtime, and the runtime carries one frozen copy of every app's code and every app's version number -- so the version Quill Radio reported was whichever runtime was newest on the computer rather than the Quill Radio the installer put there, and the comparison against the published release was against the wrong number. It can be wrong in both directions: an update offered again and again when you already have it, or "you are up to date" when you are not. Now the installer writes the version it installed into the app's own folder (`quill-app-version.ini`, beside `QuillRadio.exe`), Quill Radio looks for it there rather than in the shared runtime's folder, and Check for Updates and Help > About read it; About names the runtime's code version beside it only when the two differ, which is exactly what support needs to see. A portable copy carries its own code, so there its own number is the truth (`quill/core/app_version.py`, `standalone/radio/installer/quill-radio.iss`).
 - **Install and restart installs.** Choosing Install and restart closed Quill Radio and then nothing happened at all -- no installer, no error, and no log to look in. The QuillVille launcher runs the app inside a Windows Job Object that kills everything left in it when the launcher exits, and the small update helper the app starts was inside that job: the helper waits for the app *and* the launcher to close before it runs the installer, and Windows killed it mid-wait. The helper is now started outside the job (`CREATE_BREAKAWAY_FROM_JOB`, and through Windows' own process service when a launcher already installed forbids breakaway), the new launcher permits breakaway, and the folder the helper logs to is created before it writes there. A refusal is reported instead of swallowed, so the app stays open and Open folder still works (`quill/core/self_update.py`, `quill/native/launcher/launcher.c`).
 - **Choose Stable, Beta or Dev (Help > Release Channel..., no key, and a Preferences button).** One shared window for every channel app: the choices only explain as you arrow, Beta and Dev ask first in plain words and need "I understand" checked, and a copy of your favorites, history and settings (a `.qrbackup`, no recordings) is saved before anything moves. Quill Radio shares the QuillVille engine with QUILL Lite and QUILL Cast, so for now they join Beta together. Coming back never installs an older version: Quill Radio waits for Stable to catch up and says so. Check for Updates honours the channel, picks the newest by version rather than by GitHub's list order, and reads 100 releases a page. Update History is one button away (`quill/core/updater/`, `quill/ui/updates/`).
@@ -1406,7 +1446,7 @@ download. Help > Release Notes (Shift+F1) tells the same story at more length.
   GitHub.** Suggest a Station or Podcast (Ctrl+Alt+9) now uses Get Help from
   Support's own mail handoff (`support_dialog.send_by_mail`): the form and its
   checks are unchanged, then the listener's mail program opens with the
-  suggestion written -- subject "[Quill Radio 3.0.0] Suggestion: <name>" -- and
+  suggestion written -- subject "[Quill Radio 3.0.0] Suggestion: &lt;name&gt;" -- and
   the app says "Your mail program has opened with your suggestion written.
   Press Send there." No mail program: the whole suggestion goes on the
   clipboard, with the address named. Removed: the GitHub issues POST
@@ -2250,7 +2290,7 @@ gone missing, and several long-standing silent faults are fixed. See
   Station > Update Station Catalog with a spoken summary. View > Station
   Catalog Status shows the whole cached-versus-live boundary, including why
   the live-only sources are live-only. Rankings stay live-first with an
-  "as of <age>"-labeled catalog fallback. Favorites and custom stations are
+  "as of &lt;age&gt;"-labeled catalog fallback. Favorites and custom stations are
   structurally outside the catalog (byte-identity tested across rebuilds).
   Design and measurements: `docs/prd.md`, Section 11.
 
@@ -2578,7 +2618,7 @@ gone missing, and several long-standing silent faults are fixed. See
   longer does; About says what Quill Radio is now.
 
 - **Quick-play keys 1–6 actually fire now.** The QuillVille menu's "Open
-  <app>" rows claimed **Ctrl+Alt+Shift+1–3** and **Sort Favorites** claimed
+  &lt;app&gt;" rows claimed **Ctrl+Alt+Shift+1–3** and **Sort Favorites** claimed
   **4–6** — on top of the quick-play favorites those chords belong to, so one
   of each pair silently never fired. The launchers moved to
   **Ctrl+Alt+Shift+F1–F3** and Sort Favorites to **F4–F6**; quick-play keeps
@@ -2808,7 +2848,7 @@ the lists above, so the record of what landed when survives the version skip.
 - **Broadcast polish follows OptiLab Core 1.4.0.** Stream Polish's Auto-Adapt is restaged to match the upstream release: each stage now fades in over its own part of the slider using OptiLab's own smoothstep curve, instead of everything rising together on one straight line. The practical change is that turning Auto-Adapt up no longer drives every stage harder -- the leveler *eases off* as you raise it, and a separate slow lift supplies the loudness, which is what removes the edge-case volume jumps at the top of the range. That lift only responds to real program material now: silence, low-level noise and rumble no longer build gain. High frequencies get firmer control as the slider rises rather than the old flat presence boost, the limiter's lookahead lengthens toward the top, and the chain delivers to OptiLab's -0.1 dBFS target. Podcast Leveler and Smooth Limiter are unchanged -- 1.4.0's work is specific to Stream Polish. Adapted with thanks from OptiLab Core by dgl1984 (Apache-2.0).
 - **Sound Enhancements answers Ctrl+E.** The three-band equalizer, compressor, channel mode, night mode, and broadcast polish have all been here since 1.0.2, but the dialog had no keyboard shortcut -- you went through the Playback menu or the Command Palette every time. It now opens with **Ctrl+E** in Quill Radio. (Inside full QUILL it stays on the Command Palette and is rebindable, since that chord family is spoken for there.)
 - **Output Device on the Playback menu (Ctrl+Shift+D).** Switch the radio to another sound card or USB headset in one keystroke instead of opening Preferences. It changes the device immediately and remembers the choice, exactly like the Preferences setting it shortcuts. (#1253)
-- **Report Bad Station.** A station that plays for the directory but not for you is something only you can flag. **Report Bad Station...** on any station's context menu (in Browse Stations and Search Stations) opens the normal Report a Bug flow pre-filled with that station's details -- name, stream, source, country -- so the report is complete on the first try. It carries station information only; never your name, email, or file paths. (#1218)
+- **Report Bad Station (#1218).** Browse Stations and Search Stations added a way to report a station that fails to play. These earlier versions can include the stream address. Review the draft and remove private links before sending.
 - **Repeat Last Announcement, and an Announcement Self-Test.** Speech is gone the moment it finishes; **Repeat Last Announcement** (Command Palette) brings the last thing Quill Radio said back. **Announcement Self-Test...** announces a phrase and then tells you which channels actually delivered it and through which backend, so "braille is broken" and "no display is connected" stop looking the same. Quill Radio also gains its own sound cues, all of which can be turned off or replaced from a sound pack.
 - **Quillins in Quill Radio.** Quill Radio can run Quillins -- QUILL's small, sandboxed, permission-gated add-ons -- from its own Quillins menu. A Quillin declares which apps it is for, so only add-ons written for the radio appear. One thing a radio Quillin can do is contribute an extra station directory, which then shows up alongside RadioBrowser and the others when you search. Off in Safe Mode; third-party Quillins stay disabled in this release.
 - **An interrupted recording ends up as one file.** When a stream drops mid-recording, Quill Radio reconnects and continues into a "(part 2)" file -- and now, when the recording finishes, it stitches the pieces back into a single recording under the name you expected. A show that dropped twice no longer leaves you three files to find and play in order. The join is a straight copy, so nothing is re-encoded and even a long capture takes seconds, and it is done in an order that cannot lose your audio: the joined file is written, verified, and only then put in place, and the parts are removed only once that has demonstrably worked. Anything that goes wrong -- a missing part, parts in different formats, an FFmpeg error -- leaves every part exactly where it is. You are told either way: "Joined 3 parts into one recording", or "Kept 3 separate parts" and the reason.

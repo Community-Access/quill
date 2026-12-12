@@ -2,7 +2,7 @@
 
 **A radio that answers the questions you open it with.**
 
-Version 4.0.0, in beta from November 2026.
+This announcement covers the 3.0 series. Stable 3.0.4 was released on 2026-09-28.
 
 Community Access has released **Quill Radio 3.0** for Windows. It is free, it
 is part of the QuillVille family, and it is made for people who listen to
@@ -123,23 +123,18 @@ what that means:
 
 ## Getting it
 
-Quill Radio 3.0 is a free download for Windows 10 and 11. It came out on
-2026-09-27 as version 3.0.1, which replaced the withdrawn 3.0.0. The current
-version is 4.0.0, in beta for testers from November 2026. It follows 3.0.4 directly: there was
-never a public 3.1 or 3.2. Both downloads are on the QUILL Releases page at
-github.com/Community-Access/quill, under Quill Radio 4.0.0:
+Quill Radio 3.0.4 is available for Windows 10 and 11. The
+[Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4)
+lists both downloads and their checksums.
 
-- **Quill-Radio-Setup-Shared-4.0.0.exe** is the installer, and the one most
-  people want. It sets up the shared QuillVille Runtime if you do not already
-  have it, then Quill Radio, with a Start Menu entry and an uninstaller.
-- **Quill-Radio-Portable-4.0.0.zip** is the portable copy. Unpack it
-  anywhere, even a USB stick. It writes nothing to the computer it runs on.
-  Your settings, favorites and history are kept in a data folder next to the
-  app, from the very first time you open it.
+- **Quill-Radio-Setup-Shared-3.0.4.exe** installs Radio for use from the
+  Start menu and sets up the shared runtime.
+- **Quill-Radio-Portable-3.0.4.zip** is the portable copy. Extract the
+  entire ZIP to a writable folder, then open `QuillRadio.exe`. Radio keeps
+  its portable settings, favorites and history in the nearby `data` folder.
 
-Both are signed, so Windows can check that nobody has changed them. **Help >
-Check for Updates** (Ctrl+Alt+U) offers
-whichever one you are using, and shows you what is new before you update.
+Press **Alt+F1** to check the version. If you already use 3.0.4 on Stable,
+wait for a newer Stable release. The 4.0 preview is described separately.
 
 Quill Radio shares its engine with **QUILL**, the full accessible word
 processor. It sits alongside **Quill Cast** (podcasts), **Quill Weather**,
@@ -147,8 +142,8 @@ processor. It sits alongside **Quill Cast** (podcasts), **Quill Weather**,
 Converter**, **Quill Beacon** and **QUILL Lite**: one family, with the same
 keys and the same way of talking to you.
 
-If you are upgrading from 2.x, your favorites, settings and keys all come with
-you.
+If you are upgrading from 2.x, back up your profile and recordings first.
+Check the import steps in Chapter 1 of the User Guide.
 
 ## About Community Access
 

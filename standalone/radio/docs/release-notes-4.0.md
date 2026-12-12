@@ -1,7 +1,13 @@
-# Quill Radio 4.0
+# Quill Radio 4.0 preview
 
-Version 4.0.0, the beta, November 2026. The last published version is 3.0.4.
-Help > About (Alt+F1) shows the exact build you have.
+**Using 3.0.4 on Stable?** You have the published version. Stay on Stable
+until a newer Stable release is offered. The features below describe the
+4.0 preview. Some may be absent from your copy. This document does not
+announce a download.
+
+Press **Alt+F1** for **Help > About**. Check the Radio version and build,
+especially if About also shows a shared runtime version. For the published
+downloads see the [Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4).
 
 Welcome to Quill Radio 4.0. Turn it on, and you'll notice it has learned a few
 tricks. You can ask it about the song that's playing. It plays your own music
@@ -10,9 +16,8 @@ list of everything it has told you, so nothing slips past while your screen
 reader is busy. And there's more radio in it than ever.
 
 Here are the moments we think you'll love most. Each has its own section
-further down, with every key and every detail. One thing first, though: if
-you're on 3.0.4, please read "Before you update", right after these stories,
-because this one update has to be done by hand.
+further down. If you are deciding whether to install an update, read
+"Before you update" first.
 
 ### "Who is this?" Just ask
 
@@ -97,49 +102,38 @@ never replaced by crash recovery: both files are kept.
 
 Leave yourself a **Note to Self** on any station and hear it the next time you
 arrow onto it. Preferences (**Ctrl+,**) has a box that finds a setting as you
-type. And updates install themselves properly again, after this one last
-update by hand.
+type.
 
 ---
 
-## Before you update: one last time by hand
+## Before you update
 
-In 3.0.4, Check for Updates could offer you an update you had already
-installed, and **Install and restart** closed Quill Radio without installing
-anything. Both are fixed in 4.0.0. But the fix lives in the new version, so
-the old one cannot install it for you. Just this once, please update by hand:
+1. Choose **Help > Check for Updates** (**Ctrl+Alt+U**). Compare the
+   version, build and edition with the copy you use. If the offer repeats
+   your current build or names the wrong edition, press **Escape**.
+2. If an update has been published for your channel, read its instructions
+   before closing Radio. Finish any recording. Back up your favorites,
+   settings, podcasts and recordings. Exit Radio, including the tray icon.
+3. **Installed copy.** Use that release's Radio installer, named
+   `Quill-Radio-Setup-Shared-<version>.exe`. Start Radio from its Start menu
+   shortcut after installation.
+4. **Portable copy.** Keep a separate backup of the whole portable folder.
+   Extract `Quill-Radio-Portable-<version>.zip` to a new folder. Follow the
+   release's instructions for moving data. Open `QuillRadio.exe` from the
+   extracted folder.
+5. Check **Help > About** again. Confirm your stations, favorites, settings,
+   podcast subscriptions and recordings. If anything is missing, keep the
+   old and new copies and the backup. Ask support before replacing files.
 
-- **If you installed Quill Radio**, download Quill-Radio-Setup-Shared-4.0.0.exe
-  from the releases page and run it.
-- **If you use a portable copy**, unzip Quill-Radio-Portable-4.0.0.zip over the
-  folder you already have.
+Some 3.0.4 updaters could close Radio without completing an update. If the
+version is unchanged, do not repeat the same installation or switch channels
+to force an update. Tell support which edition and build you used and what
+happened on restart. Omit passwords and private feed addresses.
 
-Your favorites, settings, recordings and history are not touched. Every update
-after this one installs itself. If Windows ever refuses to start the
-installer, Quill Radio now tells you, stays open, and **Open folder** takes you
-to the file it downloaded so you can run it yourself.
+### Why the number changed
 
-The new number also clears up one old muddle. For a few days, files shared by
-the QuillVille apps said Quill Radio was already 3.1.0, and QUILL Lite 1.1 came
-out during those days, so a computer with QUILL Lite 1.1 might think it
-already had a Quill Radio 3.1. Because 4.0.0 is newer than that, every copy is
-offered this update.
-
-**Help > About** (Alt+F1) now shows the version of Quill Radio you installed.
-If another QuillVille app's newer shared files are the ones running, About
-says that too. That is useful to include when you write to support.
-
----
-
-## A word about the number
-
-The last Quill Radio you could download was 3.0.4, and this one is 4.0.0. You
-have not missed anything in between. The work was first prepared as 3.1.1 and
-then as 3.2.0, and neither went out under those numbers, so there was never a
-public 3.1 or 3.2. Everything those test builds added is in this release, and
-the next number is 4.0.0. Your favorites, settings and recordings come with you
-exactly as before, and after the one update by hand described above, Check for
-Updates works the way it always has.
+The last published Radio release was 3.0.4. Work planned under 3.1 and 3.2
+moved into the 4.0 preview. There is no intermediate release to install.
 
 ---
 
@@ -451,7 +445,52 @@ happens Quill Radio says so in one sentence and suggests what to try: close
 the browser, choose Firefox, or use a cookies.txt file. The user guide's
 "When the YouTube sign-in does not work" goes through each message.
 
+### Browsing TV channels without a working guide
+
+You can browse and search for channels even if the local XMLTV file
+cannot be read. Replace the file to restore programme details.
+
+### Checking a backup before restoring
+
+Press **Ctrl+Alt+Shift+W** to choose a backup. If the file cannot be opened
+or its contents list is damaged, Radio tells you before asking to replace
+your data. Choose another complete copy. When the confirmation does open,
+**No** is selected first.
+
+### Scheduling a recording once
+
+Press **Ctrl+Shift+N** to open the ACB Media Schedule. Refresh keeps your
+channel and date if the new listings still include them. Choose **Record**
+and check the details before choosing **Yes**. If you already booked the
+channel at that time, Radio tells you and keeps the existing booking, even
+if it is disabled. Press **Ctrl+Shift+S** to review or enable it.
+
+If a schedule change cannot be saved, Radio tells you and keeps your edits
+in the form. After enabling or disabling a group, only the changes that
+failed stay marked so you can try them again.
+
+### Saving playlists and songs
+
+In **Local Media**, press **Ctrl+Shift+X** and keep the suggested **.m3u8**
+extension for titles and file names in any language. If the older **.m3u**
+format cannot store a name, Radio leaves the old file alone and tells you
+to choose M3U8.
+
+If **Save All Songs in the Buffer** (Ctrl+Alt+F5) stops early, Radio reports
+how many songs it saved and which one failed. Look in the recordings folder
+for the finished songs. The unfinished file is discarded.
+
+### Exporting a station list
+
+Press **Ctrl+Shift+X** to save favorites. Radio counts the stations written
+and reports skipped streams with unusable addresses. The same feedback
+applies to favorite folders and **Find Streams**. If none can be saved,
+Radio leaves your previous file alone.
+
 ### Live Chat
+
+**Filter messages** updates when you pause after typing. Clear it to see
+the most recent 5,000 messages at most. Older messages leave the list.
 
 Press **Ctrl+Alt+Shift+7** (**Video > YouTube > Live Chat...**) while a live
 stream plays, or choose **Live Chat...** on a video's row. The chat is a plain
@@ -1133,52 +1172,22 @@ run.
 
 ## Choose Stable, Beta or Dev
 
-New in this version: **Release Channel...**, on the Help menu. Every copy
-stays on **Stable**, the version we check with JAWS and NVDA, unless you choose
-otherwise. **Beta** gets new features a few weeks early; **Dev** is the work in
-progress, for testers.
+The preview's **Help > Release Channel** window explains Stable, Beta and
+Dev. Use the arrow keys to read about each choice. Press **Escape** to
+leave the channel unchanged. Keep Stable if you rely on Radio every day.
 
-Arrowing through the three only explains them. If you choose Beta or Dev, a
-short warning says plainly what could go wrong and how to come back, and
-nothing moves until you check **I understand** and choose **Move**. Before it
-moves, Quill Radio saves a copy of your favorites, history and settings. Your recordings are not copied, and updates don't change them.
+Before opting into a test build, read its recovery instructions and make
+your own backup, including recordings. Check that the version you plan to
+return to can read your saved data. If Radio offers a saved copy from the
+day you switched, it may lack later changes. Keep your current data too.
 
-Coming back to Stable is safe. If Stable can read everything you have saved,
-Quill Radio offers to go straight back. If it can't yet, Quill Radio says so plainly and
-lets you either wait for Stable to catch up (it moves you across by itself), or
-go back to the copy of your favorites, history and settings saved when you joined. A copy of how things
-are right now is saved first, so nothing is thrown away.
+### If an update fails
 
-On Beta and Dev, Quill Radio downloads new versions in the background so they are
-ready when you are, and never installs one without asking. It waits on a
-metered connection, during Quiet Hours, and while you are recording.
-
-QUILL Lite and QUILL Cast share one engine with Quill Radio on your computer. When one of you moves
-to Beta or Dev, it gets its own copy of the engine, so the apps you leave on
-Stable are never touched. That copy uses about 335 MB of disk space until your
-last app comes back to Stable.
-
-If an update ever fails to start, it undoes itself, puts back the version you
-had, and tells you so the next time Quill Radio opens. The window's **Update
-History** button shows everything the updater has done.
-
-Help > About now shows a build number after the version: this release is
-4.0.0 (build 1). If a fix comes out without a new version number, it is a
-newer build, and Check for Updates offers it to you.
-
-### Updates and installing
-
-- **Python 3.14.** Build 4 and later run on Python 3.14. The installer also
-  removes the older Python 3.13 runtime once no QuillVille app on your
-  computer uses it.
-- **No administrator prompt.** The installer is for you alone and does not
-  offer an administrator-only installation. The startup update check no
-  longer makes a bookkeeping write while the window opens.
-- **A portable copy updates in place** and keeps its `data` folder where
-  Quill Radio looks for it.
-- **A failed update puts back the version you had** and says so.
-- **The Beta engine's 335 MB are removed** when the last app on Beta returns
-  to Stable.
+Check **Update History** if available. If Radio starts, use **Alt+F1** to
+see which build actually opened. If it does not start, keep your backup
+and the previous portable folder or installer. Record the exact message
+and ask support for the recovery steps for that edition. Do not delete
+shared runtime files or overwrite a working profile.
 
 ---
 
@@ -1300,8 +1309,8 @@ The user guide, **Help > User Guide** (**Ctrl+F1**), covers everything here:
 a time. Good places to start are Play your first station, Wander the browse
 tree, Follow a podcast and What was that song?
 
-**Help > Release Notes** (**Shift+F1**) opens these notes. The 3.0 release
-and its updates have their own notes, Quill Radio 3.0.
+**Help > Release Notes** (**Shift+F1**) opens the notes for your version.
+Radio 3.0.4 has its own notes covering the 3.0 series.
 
 If you get stuck, choose **Help > Get Help from Support** (**Ctrl+Alt+F2**),
 or write to support@community-access.org. A person at Community Access reads
