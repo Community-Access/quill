@@ -58,6 +58,11 @@ class SoundPack:
     ``events`` maps sound-event IDs (e.g. ``"abbreviation_expanded"``) to the
     raw bytes of the corresponding WAV file.  Only events whose WAV files were
     successfully read are present; missing files are logged and dropped.
+
+    ``skipped_clips`` names each clip that was present but could not be read
+    (damaged, locked, encrypted, ...), one human-readable line per clip. Such a
+    clip is skipped and the rest of the pack still loads (#3098); callers that
+    report on a pack (``artifact_validate``) surface these as warnings.
     """
 
     name: str
@@ -65,6 +70,7 @@ class SoundPack:
     description: str
     license: str
     events: dict[str, bytes] = field(default_factory=dict)
+    skipped_clips: list[str] = field(default_factory=list)
 
 
 class SoundPackError(CodedError):
@@ -296,13 +302,17 @@ def load_sound_pack(path: Path) -> SoundPack:
     """Load and pre-buffer a QSP sound pack.
 
     ``path`` may be a ``.qsp`` ZIP file or a directory with the same layout.
-    Raises :class:`SoundPackError` when the pack cannot be loaded: the manifest
-    is missing or invalid, or the pack is damaged or unreadable (a locked or
-    cloud-only file, a bad CRC, an encrypted or unsupported member, a clip that
-    is present but cannot be read). Nothing else escapes, because callers such
-    as ``SoundManager`` fall back to a silent pack on exactly that error (#3098).
+    Raises :class:`SoundPackError` when the pack as a whole cannot be loaded:
+    the manifest is missing, invalid or unreadable, or the archive itself is
+    damaged or unreadable (a locked or cloud-only file, a bad central directory).
+    Nothing else escapes, because callers such as ``SoundManager`` fall back to
+    a silent pack on exactly that error (#3098).
+
+    One bad clip does not fail the pack. A clip that is present but cannot be
+    read (bad CRC, locked, encrypted or unsupported member) is logged, recorded
+    in :attr:`SoundPack.skipped_clips`, and skipped; the rest of the pack loads.
     WAV files referenced in the manifest but absent from the pack are logged
-    and dropped; the pack still loads with the remaining events.
+    and dropped the same way, without a ``skipped_clips`` entry.
     """
     try:
         return _load_sound_pack(path)
@@ -382,14 +392,21 @@ def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
         if not reader.exists(wav_path):
             logger.warning("sound pack %s: missing WAV for '%s': %s", path.name, event_id, wav_path)
             continue
-        # Present but unreadable is damage, not absence: report it through
-        # SoundPackError rather than letting the earcon vanish (#3098).
+        # Present but unreadable is damage to one clip, not to the pack: skip
+        # it, log it and record it so it is reported rather than vanishing,
+        # and keep the rest of the pack (#3098). Manifest and archive damage
+        # stay fatal above.
         try:
             pack.events[event_id] = reader.read(wav_path)
         except Exception as exc:
-            raise SoundPackError(
-                f"{path}: WAV for '{event_id}' ({wav_path}) cannot be read: {exc}"
-            ) from exc
+            logger.warning(
+                "sound pack %s: skipped unreadable WAV for '%s': %s",
+                path.name,
+                event_id,
+                wav_path,
+                exc_info=True,
+            )
+            pack.skipped_clips.append(f"WAV for '{event_id}' ({wav_path}) cannot be read: {exc}")
 
     logger.debug("sound pack '%s' loaded: %d event(s)", pack.name, len(pack.events))
     return pack

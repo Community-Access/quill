@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import zipfile
 from pathlib import Path
 
@@ -274,7 +275,9 @@ def test_load_nonexistent_path_raises(tmp_path: Path) -> None:
 # The contract is "raises SoundPackError when a pack cannot be loaded", and
 # SoundManager catches only SoundPackError. Anything else escaping the loader
 # breaks startup or Settings apply instead of falling back to the silent
-# "(error)" pack.
+# "(error)" pack. Only manifest- and archive-level damage is pack-fatal: one
+# damaged clip is skipped, logged and recorded in ``skipped_clips``, and the
+# rest of the pack loads.
 # ---------------------------------------------------------------------------
 
 
@@ -406,18 +409,20 @@ def test_locked_archive_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         load_sound_pack(qsp)
 
 
-def test_unreadable_clip_is_reported_not_dropped(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_unreadable_clip_is_skipped_and_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """A clip that exists but cannot be read is damage, not absence.
+    """A clip that exists but cannot be read is skipped and reported, not fatal.
 
-    A missing clip is still dropped (documented above); one that is present and
-    fails to read used to vanish with only a log line.
+    The rest of the pack still loads; the bad clip is logged and named in
+    ``skipped_clips`` so it does not vanish silently.
     """
     from quill.core import sound_pack as mod
 
-    manifest = _valid_manifest(events={"document_saved": "save.wav"})
-    folder = _write_dir_pack(tmp_path / "p", manifest, {"save.wav": _EMPTY_WAV})
+    manifest = _valid_manifest(events={"document_saved": "save.wav", "document_opened": "open.wav"})
+    folder = _write_dir_pack(
+        tmp_path / "p", manifest, {"save.wav": _EMPTY_WAV, "open.wav": _EMPTY_WAV + b"o"}
+    )
     real_read = mod._DirReader.read
 
     def read(self: object, name: str) -> bytes:
@@ -426,25 +431,43 @@ def test_unreadable_clip_is_reported_not_dropped(
         return real_read(self, name)  # type: ignore[arg-type]
 
     monkeypatch.setattr(mod._DirReader, "read", read)
-    with pytest.raises(SoundPackError, match="document_saved"):
-        load_sound_pack(folder)
+    with caplog.at_level(logging.WARNING, logger="quill.core.sound_pack"):
+        pack = load_sound_pack(folder)
+
+    assert pack.events == {"document_opened": _EMPTY_WAV + b"o"}
+    assert len(pack.skipped_clips) == 1
+    assert "document_saved" in pack.skipped_clips[0]
+    assert "save.wav" in pack.skipped_clips[0]
+    assert any("document_saved" in r.getMessage() for r in caplog.records)
 
 
-def test_damaged_clip_in_zip_is_reported(tmp_path: Path) -> None:
-    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+def test_damaged_clip_in_zip_is_skipped_and_reported(tmp_path: Path) -> None:
+    manifest = _valid_manifest(events={"document_saved": "save.wav", "document_opened": "open.wav"})
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
         zf.writestr("manifest.json", json.dumps(manifest))
         zf.writestr("save.wav", _EMPTY_WAV)
+        zf.writestr("open.wav", b"OPEN" + _EMPTY_WAV)
     data = bytearray(buf.getvalue())
-    at = data.find(b"WAVEfmt")
+    at = data.find(b"WAVEfmt")  # first occurrence: save.wav's stored bytes
     assert at > 0
-    data[at] ^= 0x20
+    data[at] ^= 0x20  # the CRC of save.wav no longer matches
     qsp = tmp_path / "clip.qsp"
     qsp.write_bytes(bytes(data))
 
-    with pytest.raises(SoundPackError, match="document_saved"):
-        load_sound_pack(qsp)
+    pack = load_sound_pack(qsp)
+
+    assert pack.events == {"document_opened": b"OPEN" + _EMPTY_WAV}
+    assert len(pack.skipped_clips) == 1
+    assert "document_saved" in pack.skipped_clips[0]
+
+
+def test_missing_clip_is_dropped_without_a_skipped_entry(tmp_path: Path) -> None:
+    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+    folder = _write_dir_pack(tmp_path / "p", manifest)
+    pack = load_sound_pack(folder)
+    assert pack.events == {}
+    assert pack.skipped_clips == []
 
 
 # ---------------------------------------------------------------------------
