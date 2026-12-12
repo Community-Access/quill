@@ -126,44 +126,26 @@ class PodcastRefreshMonitor:
         except Exception:  # noqa: BLE001 - a missing record is not an error
             return None
 
-    def _interval_minutes(self) -> int:
-        """Minutes between automatic checks -- the value BOTH apps read.
+    def _interval_minutes(self, *, migrate: bool = False) -> int:
+        """Read once per decision. Only a missing interval can inherit Radio's old value."""
+        from quill.core.podcasts.library_transaction import save_interval, shared_minutes
 
-        The shared library setting is the answer. Radio's own
-        ``podcast_refresh_minutes`` is honoured as a migration: somebody who
-        chose a cadence in Radio before 3.1.0 keeps it, and it is copied into
-        the shared setting the first time this runs, so the two agree from
-        then on rather than drifting the way they had been.
-        """
-        shared = self._shared_interval()
-        if shared > 0:
-            return shared
-        return refresh_policy.normalize_interval(
-            getattr(self._settings(), "podcast_refresh_minutes", 0)
-        )
-
-    def _shared_interval(self) -> int:
-        """The library-wide cadence, or 0. Never raises."""
         try:
-            library = self._library_provider()
-            return episode_alerts.interval_for_show(library.settings)
-        except Exception:  # noqa: BLE001 - unreadable settings means 0
-            return 0
-
-    def _adopt_shared_interval(self, minutes: int) -> None:
-        """Copy a pre-3.1.0 Radio cadence into the shared setting, once."""
-        try:
+            shared = shared_minutes(self._library_provider())
+            if shared is not None:
+                return shared
+            legacy = refresh_policy.normalize_interval(
+                getattr(self._settings(), "podcast_refresh_minutes", 0)
+            )
+            if not migrate or not legacy:
+                return legacy
             from quill.core.paths import app_data_dir
-            from quill.core.podcasts.subscriptions import load_library, save_library
+            from quill.core.podcasts.subscriptions import library_path
 
-            data_dir = app_data_dir()
-            library = load_library(data_dir)
-            if episode_alerts.interval_for_show(library.settings) > 0:
-                return  # somebody already set the shared one; leave it alone
-            library.settings.check_interval_minutes = minutes
-            save_library(data_dir, library)
-        except Exception:  # noqa: BLE001 - a migration is never worth a launch
-            logger.debug("Could not adopt the Radio cadence", exc_info=True)
+            return save_interval(library_path(app_data_dir()), legacy, migrate=True)
+        except Exception:  # noqa: BLE001 - startup must stay quiet if consent is uncertain
+            logger.debug("Could not read or migrate the Radio cadence", exc_info=True)
+            return 0
 
     def _on_launch(self) -> bool:
         return bool(getattr(self._settings(), "podcast_refresh_on_launch", False))
@@ -178,21 +160,6 @@ class PodcastRefreshMonitor:
 
     # -- lifecycle ------------------------------------------------------------
 
-    def _migrate_legacy_cadence(self) -> None:
-        """Copy a pre-3.1.0 Radio cadence into the shared setting, once.
-
-        In apply() rather than in the getter that reads it: a property that
-        writes a file is a property nobody expects to, and apply() is already
-        the moment settings are (re-)read.
-        """
-        if self._shared_interval() > 0:
-            return  # the shared value is set; leave it alone
-        legacy = refresh_policy.normalize_interval(
-            getattr(self._settings(), "podcast_refresh_minutes", 0)
-        )
-        if legacy > 0:
-            self._adopt_shared_interval(legacy)
-
     def apply(self) -> bool:
         """Re-read the settings and start or stop the timer. Returns whether it runs.
 
@@ -202,8 +169,7 @@ class PodcastRefreshMonitor:
         self.stop()
         if self._safe_mode:
             return False
-        self._migrate_legacy_cadence()
-        minutes = self._interval_minutes()
+        minutes = self._interval_minutes(migrate=True)
         if not minutes:
             return False
         self._timer.Start(max(_MIN_TICK_MS, minutes * 60_000))
@@ -279,7 +245,7 @@ class PodcastRefreshMonitor:
                 # a per-show 0 is an opt-out only against a global yes.
                 # Asking with the *effective* cadence (which may come from
                 # the legacy Radio setting) made every show look opted out.
-                global_minutes=self._shared_interval(),
+                global_minutes=episode_alerts.interval_for_show(library.settings),
             )
         except Exception:  # noqa: BLE001 - let the real check report it
             return True

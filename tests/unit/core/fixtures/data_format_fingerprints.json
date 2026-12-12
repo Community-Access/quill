@@ -389,10 +389,10 @@
             "seen": "dict[str, str]"
           }
         },
-        "function:quill.core.podcasts.subscriptions:save_library": "sha256:4a4485eeda51a642"
+        "function:quill.core.podcasts.subscriptions:save_library": "sha256:d5833dc419742685"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Only the write transaction changed. The existing serialize output and check_interval_minutes key are unchanged. Lock and revision state are process-local or in the sibling lock file. See test_save_coordination_never_enters_the_shared_format."
     },
     "converter.queue": {
       "current": 1,
