@@ -103,11 +103,12 @@ def visible_rows(rows: Sequence[AppRow], app_filter: int) -> list[int]:
     return list(range(len(rows)))
 
 
-def row_cells(row: AppRow) -> tuple[str, str, str, str]:
-    """What a row reads: the app, whether it is recorded, its level, whether it plays now."""
+def row_cells(row: AppRow, *, muted: bool = False) -> tuple[str, str, str, str]:
+    """What a row reads: the app, whether it is recorded (or muted in this take),
+    its level, whether it plays now."""
     return (
         row.source.label,
-        "Recorded" if row.included else "Not recorded",
+        ("Muted" if muted else "Recorded") if row.included else "Not recorded",
         f"{db_to_percent(row.source.level_db)}%",
         "Playing" if row.playing else "Quiet",
     )

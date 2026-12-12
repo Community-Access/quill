@@ -121,7 +121,7 @@ class CaptureAppAudio:
         if not self._app_view:
             self.app_audio.InsertItem(0, _NOTHING[max(0, self.app_filter.GetSelection())])
         for position, index in enumerate(self._app_view):
-            for column, text in enumerate(row_cells(self._app_rows[index])):
+            for column, text in enumerate(self._cells(index)):
                 if column == 0:
                     self.app_audio.InsertItem(position, text)
                 else:
@@ -153,7 +153,7 @@ class CaptureAppAudio:
             return
         self._app_rows[index] = replace(row, source=replace(row.source, level_db=level))
         position = self._app_view.index(index)
-        self.app_audio.SetItem(position, 2, row_cells(self._app_rows[index])[2])
+        self.app_audio.SetItem(position, 2, self._cells(index)[2])
         self._show_selection()  # type: ignore[attr-defined]
 
     def _focused_app(self) -> int | None:
@@ -167,23 +167,77 @@ class CaptureAppAudio:
             return
         event.Skip()
 
+    def _cells(self, index: int) -> tuple[str, str, str, str]:
+        row = self._app_rows[index]
+        return row_cells(row, muted=row.source.source_id in getattr(self, "_muted_apps", set()))
+
     def _toggle_app(self) -> None:
         index = self._focused_app()
         if index is None:
+            return
+        if getattr(self, "_session", None) is not None:
+            self._toggle_app_mute(index)  # during a take Space mutes, it cannot add
             return
         row = self._app_rows[index]
         self._app_rows[index] = AppRow(row.source, row.playing, not row.included)
         position = self._app_view.index(index)
         # The focused row's Recording cell changes in place; the row stays put.
-        self.app_audio.SetItem(position, 1, row_cells(self._app_rows[index])[1])
+        self.app_audio.SetItem(position, 1, self._cells(index)[1])
         self._show_selection()  # type: ignore[attr-defined]
+
+    def _toggle_app_mute(self, index: int) -> None:
+        """Mute or unmute one app in the recording; silence keeps its place."""
+        row = self._app_rows[index]
+        muted: set[str] = getattr(self, "_muted_apps", set())
+        if not row.included:
+            self._announce("Only apps in this recording can be muted.")  # type: ignore[attr-defined]
+            return
+        mute = row.source.source_id not in muted
+        if not self._session.mute_source(row.source.source_id, mute):  # type: ignore[attr-defined]
+            self._announce(f"{row.source.label} could not be muted.")  # type: ignore[attr-defined]
+            return
+        (muted.add if mute else muted.discard)(row.source.source_id)
+        self._muted_apps = muted
+        # The focused row's Recording cell changes in place (Recorded or Muted).
+        self.app_audio.SetItem(self._app_view.index(index), 1, self._cells(index)[1])
+
+    def _mute_apps_label(self) -> str:
+        return str(self._menu_label("Mute ever&y app", "capture.mute_apps"))  # type: ignore[attr-defined]
+
+    def _mute_all_apps(self) -> None:
+        """Mute every app (the PRD's Mute All App Audio): every app, never the microphone."""
+        session = getattr(self, "_session", None)
+        if session is None:
+            self._announce("Mute every app works while recording.")  # type: ignore[attr-defined]
+            return
+        mute = not getattr(self, "_apps_muted", False)
+        if not session.mute_apps(mute):
+            self._announce("No app is in this recording.")  # type: ignore[attr-defined]
+            return
+        self._apps_muted = mute
+        self._muted_apps = (
+            {row.source.source_id for row in self._app_rows if row.included} if mute else set()
+        )
+        for position, index in enumerate(self._app_view):
+            self.app_audio.SetItem(position, 1, self._cells(index)[1])
+        self._announce(  # type: ignore[attr-defined]
+            "Every app muted. The microphone is still recording."
+            if mute
+            else "Every app is recording again."
+        )
 
     def _included_apps(self) -> tuple[SoundSource, ...]:
         return included_sources(self._app_rows)
 
     def _enable_app_audio(self, enabled: bool) -> None:
+        live = getattr(self, "_session", None) is not None and not getattr(self, "_busy", False)
+        if getattr(self, "_session", None) is None and getattr(self, "_muted_apps", None):
+            # A take ended: mutes belonged to it.
+            self._muted_apps, self._apps_muted = set(), False
+            for position, index in enumerate(self._app_view):
+                self.app_audio.SetItem(position, 1, self._cells(index)[1])
         self.app_filter.Enable(enabled)
-        self.app_audio.Enable(enabled)
+        self.app_audio.Enable(enabled or live)  # during a take, Space mutes an app
         self.app_level.Enable(enabled and self._focused_app() is not None)
 
 

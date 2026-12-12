@@ -351,6 +351,7 @@ class CaptureFrame(
                         self.hide_btn,
                     ),
                     ("mute", "Toggle &microphone mute", self._mute, self.mute_btn),
+                    ("mute_apps", self._mute_apps_label(), self._mute_all_apps, None),
                     ("mark", self._mark_label(), self._mark, None),
                     ("stop", "Sto&p and save", self._stop_from_anywhere, self.stop_btn),
                     ("check_last_recording", self._check_last_label(), self._review_last, None),

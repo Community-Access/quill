@@ -165,6 +165,9 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # question Where Is the Sound? answers in every media app (FUX-03), so
         # it takes that command's Alt+Shift+A (rule 2), free here.
         "capture.whats_recorded": "Alt+Shift+A",
+        # Mute every app (the PRD's Mute All App Audio): M for mute. Free in Capture; the
+        # editor's Alt+Shift+M (its own sounds) is an editor key (rule 7).
+        "capture.mute_apps": "Alt+Shift+M",
     },
 }
 

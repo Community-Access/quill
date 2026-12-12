@@ -306,6 +306,11 @@ class _Source:
         heard = getattr(stream, "last_heard", None) if stream is not None else None
         return not self._muted and heard is not None and time.monotonic() - heard <= within
 
+    @property
+    def muted(self) -> bool:
+        """Silence goes into the recording in this source's place."""
+        return self._muted
+
     def set_muted(self, muted: bool) -> None:
         self._muted = muted
         if self.stream is not None:

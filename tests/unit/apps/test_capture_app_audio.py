@@ -141,3 +141,69 @@ def test_the_microphone_level_reaches_the_recording(capture):
         recorder_pid=1,
     )
     assert plan.source("microphone").level_db == 3.5
+
+
+class _Take:
+    def __init__(self, request):
+        self.request, self.paused, self.calls = request, False, []
+        self.picture_hidden = False
+
+    def mute_source(self, source_id, mute):
+        self.calls.append((source_id, mute))
+        return True
+
+    def mute_apps(self, mute):
+        self.calls.append(("all", mute))
+        return 2
+
+
+def test_during_a_take_space_mutes_an_included_app(capture, monkeypatch):
+    said = []
+    monkeypatch.setattr(capture, "_announce", lambda text, **_k: said.append(text))
+    capture.app_audio.Select(0)
+    capture._toggle_app()  # include Music before the take
+    capture._session = take = _Take(capture._request())
+    try:
+        capture._enable_controls()
+        assert capture.app_audio.IsEnabled()  # reachable to mute while recording
+        capture.app_audio.Select(0)
+        capture._toggle_app()
+        assert take.calls == [("app-10", True)] and rows(capture)[0][1] == "Muted"
+        capture.app_audio.Select(1)
+        capture._toggle_app()  # Browser is not in this take
+        assert said[-1] == "Only apps in this recording can be muted."
+    finally:
+        capture._session = None
+    capture._enable_controls()
+    assert rows(capture)[0][1] == "Recorded"  # mutes end with the take
+
+
+def test_mute_all_app_audio(capture, monkeypatch):
+    said = []
+    monkeypatch.setattr(capture, "_announce", lambda text, **_k: said.append(text))
+    capture._mute_all_apps()
+    assert said[-1] == "Mute every app works while recording."
+    capture.app_audio.Select(0)
+    capture._toggle_app()
+    capture._session = take = _Take(capture._request())
+    try:
+        capture._mute_all_apps()
+        assert take.calls == [("all", True)]
+        assert said[-1] == "Every app muted. The microphone is still recording."
+        assert rows(capture)[0][1] == "Muted"
+        capture._mute_all_apps()
+        assert said[-1] == "Every app is recording again."
+    finally:
+        capture._session = None
+
+
+def test_mute_all_app_audio_is_in_the_menu_and_can_be_a_global_shortcut(capture):
+    from quill.core.capture_preferences import CAPTURE_HOTKEY_NAMES
+
+    labels = [
+        item.GetItemLabel()
+        for menu, _title in capture.frame.GetMenuBar().GetMenus()
+        for item in menu.GetMenuItems()
+    ]
+    assert "Mute ever&y app\tAlt+Shift+M" in labels
+    assert "capture.mute_apps" in CAPTURE_HOTKEY_NAMES

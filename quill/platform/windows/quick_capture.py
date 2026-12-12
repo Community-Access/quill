@@ -219,6 +219,14 @@ class QuickCaptureSession:
             raise DemoRecordingError("No recording has started.")
         self._recorder.set_picture_hidden(hidden, strict_restart=True)
 
+    def mute_source(self, source_id: str, mute: bool) -> bool:
+        """Mute or unmute one app in the recording."""
+        return self._recorder is not None and self._recorder.set_source_muted(source_id, mute)
+
+    def mute_apps(self, mute: bool) -> int:
+        """Mute All App Audio; the microphone keeps recording."""
+        return self._recorder.set_apps_muted(mute) if self._recorder is not None else 0
+
     def mute_microphone(self, mute: bool) -> bool:
         return self._recorder is not None and self._recorder.set_microphone_muted(mute)
 

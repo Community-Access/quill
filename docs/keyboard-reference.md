@@ -1104,6 +1104,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
 | Alt+Shift+A | Whats recorded | `capture.whats_recorded` |
 | Alt+Shift+H | Broadcast hear | `capture.broadcast_hear` |
+| Alt+Shift+M | Mute apps | `capture.mute_apps` |
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |

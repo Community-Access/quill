@@ -105,11 +105,34 @@ class RecorderTransport:
         self.mark("Microphone muted" if muted else "Microphone unmuted")
         return True
 
+    def set_source_muted(self, source_id: str, muted: bool) -> bool:
+        """Mute one source in the recording: silence holds its place (Capture PRD)."""
+        source = next((s for s in self.sources if s.source.source_id == source_id), None)
+        if source is None or source.source.kind == "microphone":
+            return False  # the microphone has its own mute, with its own words
+        source.set_muted(muted)
+        self.mark(f"{source.label} {'muted' if muted else 'unmuted'}")
+        return True
+
+    def set_apps_muted(self, muted: bool) -> int:
+        """Mute All App Audio: every app, never the microphone. How many changed."""
+        apps = [s for s in self.sources if s.source.kind == "application"]
+        for source in apps:
+            source.set_muted(muted)
+        if apps:
+            self.mark("Every app muted" if muted else "Every app unmuted")
+        return len(apps)
+
     def sound_parts(self) -> list[str]:
         """What goes into the recording, devices named (FUX-03): a lost source
         first, then "sound: A and B", microphone muted, the screen reader."""
         state = {"recording": "Recording", "paused": "Paused"}.get(self.state, self.state.title())
-        heard = [s for s in self.sources if not (s.source.kind == "microphone" and self.mic_muted)]
+        heard = [
+            s
+            for s in self.sources
+            if not (s.source.kind == "microphone" and self.mic_muted)
+            and not getattr(s, "muted", False)
+        ]
         lost = [_spoken_source(s) for s in heard if _is_lost(s)]
         live = [_spoken_source(s) for s in heard if not _is_lost(s)]
         reader = "in" if self.plan.source("screen_reader") is not None else "out"
@@ -128,7 +151,7 @@ class RecorderTransport:
         states = []
         for source in self.sources:
             kind = source.source.kind
-            if kind == "microphone" and self.mic_muted:
+            if (kind == "microphone" and self.mic_muted) or getattr(source, "muted", False):
                 state = "muted"
             elif _is_lost(source):
                 state = "lost"
