@@ -41,6 +41,7 @@ from quill.ui.podcasts.folder_prompts import (
 from quill.ui.podcasts.folder_prompts import (
     reset_view_name_action as reset_view_name_action,
 )
+from quill.ui.podcasts.manager_lookups import active_download, download_id
 from quill.ui.podcasts.player_volume_boost import apply as _apply_volume_boost
 
 
@@ -165,14 +166,15 @@ def enqueue_episode_download(
     private-feed Authorization header can never be forgotten at a call site.
 
     *library*, when given, lets the podcast's preferred audio variant decide
-    which file is fetched (7.12). Optional rather than required so the six
-    existing call sites did not all have to change at once, and omitting it
-    means the publisher's own enclosure -- which is what every release before
-    this fetched.
+    which file is fetched (7.12). Otherwise use the publisher's enclosure.
+    Join an active transfer without resetting its progress or pause state.
     """
     from quill.core.podcasts import feed_auth
     from quill.ui.podcasts.manager_dialog import episode_destination
 
+    item_id = item_id or download_id(show, episode)
+    if active_download(download_queue, item_id):
+        return
     destination = episode_destination(download_root, show, episode)
     # The podcast's preferred audio variant (7.12). Podcasting 2.0's
     # alternateEnclosure tags were already being parsed and never used; a
@@ -186,7 +188,7 @@ def enqueue_episode_download(
 
         url = audio_url(library, show, episode)
     download_queue.enqueue(
-        item_id or episode.guid,
+        item_id,
         show_id=show.id,
         episode_guid=episode.guid,
         url=url,
@@ -493,7 +495,9 @@ def download_all_episodes(
 
     batch = plan_download_all(
         show.episodes,
-        already_have=lambda e: bool(e.downloaded_path) or download_queue.get(e.guid) is not None,
+        already_have=lambda e: (
+            bool(e.downloaded_path) or download_queue.get(download_id(show, e)) is not None
+        ),
     )
     for episode in batch.started:
         enqueue_episode_download(download_queue, download_root, show, episode)

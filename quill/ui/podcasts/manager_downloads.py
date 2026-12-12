@@ -12,15 +12,22 @@ the dialog at all rather than closures at the call site.
 from __future__ import annotations
 
 from quill.core.podcasts.download_queue import DownloadItem
-from quill.core.podcasts.models import PodcastShow
+from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+from quill.ui.podcasts.manager_lookups import download_id
 
 
 class ManagerDownloadsMixin:
     """Download actions and queue callbacks for the Podcast Manager."""
 
+    def _download_item_id(self, episode: PodcastEpisode) -> str:
+        # The selected row can belong to any subscription in a virtual view.
+        if self._verb_selected_episode() is not episode:
+            return ""
+        return download_id(self._row_show(self._episodes.GetFirstSelected()), episode)
+
     def _on_download(self, _event: object) -> None:
-        show = self._current_show
         episode = self._verb_selected_episode()
+        show = self._row_show(self._episodes.GetFirstSelected())
         if show is None or episode is None:
             return
         from quill.ui.podcasts.show_actions import enqueue_episode_download
@@ -30,7 +37,7 @@ class ManagerDownloadsMixin:
             self._download_root,
             show,
             episode,
-            item_id=self._download_item_id(episode),
+            item_id=download_id(show, episode),
         )
         self._announce(f"Downloading {episode.title}")
         self._refresh_selected_episode_row()
@@ -112,6 +119,9 @@ class ManagerDownloadsMixin:
     def _refresh_episode_row_for_item(self, item: DownloadItem) -> None:
         for row, episode in enumerate(self._current_episodes):
             if episode.guid == item.episode_guid:
+                show = self._row_show(row)
+                if show is None or show.id != item.show_id:
+                    continue
                 self._rewrite_episode_row(row, episode)
                 break
 

@@ -29,6 +29,7 @@ from quill.core.podcasts.audio_export import suggested_filename
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.ui.podcasts.export_audio import export_episode_audio
 from quill.ui.podcasts.share_actions import copy_show_link, reveal_episode_in_file_manager
+from tests.podcast_export_jobs import ExportJobs
 
 
 def _episode(guid: str = "ep1", *, downloaded: str = "") -> PodcastEpisode:
@@ -211,15 +212,18 @@ def test_saving_copies_and_leaves_the_managed_file_alone(
     announced: list[str] = []
     episode = _episode(downloaded=str(managed))
 
+    jobs = ExportJobs()
     saved = export_episode_audio(
-        None, _FakeQueue(), tmp_path, _show(), episode, announce=announced.append
+        None, _FakeQueue(), tmp_path, _show(), episode, announce=announced.append, task_manager=jobs
     )
 
     assert saved is True
+    assert not destination.exists()
+    jobs.finish()
     assert destination.read_bytes() == b"the audio"
     assert managed.exists(), "the managed copy must survive -- this is a copy, not a move"
     assert episode.downloaded_path == str(managed), "and the episode still points at it"
-    assert "Saved" in announced[0]
+    assert "Saved" in announced[-1]
 
 
 def test_cancelling_the_save_dialog_does_nothing(
@@ -264,18 +268,19 @@ def test_an_unwritable_destination_is_announced_not_raised(
     monkeypatch.setattr(wx, "FileDialog", make_dialog)
     announced: list[str] = []
 
-    assert (
-        export_episode_audio(
-            None,
-            _FakeQueue(),
-            tmp_path,
-            _show(),
-            _episode(downloaded=str(managed)),
-            announce=announced.append,
-        )
-        is False
+    jobs = ExportJobs()
+    assert export_episode_audio(
+        None,
+        _FakeQueue(),
+        tmp_path,
+        _show(),
+        _episode(downloaded=str(managed)),
+        announce=announced.append,
+        task_manager=jobs,
     )
-    assert "Could not save the audio" in announced[0]
+    jobs.finish()
+    assert "Could not save the audio" in announced[-1]
+    assert not (tmp_path / "no-such-folder").exists()
 
 
 # -- the suggested filename --------------------------------------------------

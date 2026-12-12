@@ -18,6 +18,7 @@ from quill.core.podcasts.episode_availability import downloaded_words, status_wo
 from quill.core.podcasts.list_columns import EPISODES as _EPISODE_COLUMNS
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.ui.media.list_columns_view import build_columns, columns_for, set_row
+from quill.ui.podcasts.manager_lookups import download_id
 
 #: This list's id in Cast's column catalogue -- taken from the catalogue itself
 #: rather than retyped, so the fill site and the preference cannot end up naming
@@ -79,7 +80,7 @@ class ManagerRowViewMixin:
             "title": self._display_title(episode, show),
             "published": episode.published[:16],
             "duration": duration_text,
-            "status": self._episode_status_text(episode)
+            "status": self._episode_status_text(episode, show)
             + self._queue_reason(episode, show)
             + self._played_elsewhere(episode),
             "podcast": show.title if show is not None else "",
@@ -148,13 +149,19 @@ class ManagerRowViewMixin:
 
         return display_title(self._library, show, episode)
 
-    def _episode_status_text(self, episode: PodcastEpisode) -> str:
+    def _episode_status_text(self, episode: PodcastEpisode, show: PodcastShow | None = None) -> str:
         """Where the audio is, in words: a failed download and a missing file
         say so and what still works, rather than "Streaming" and "Downloaded"
         (FUX-13, ``episode_availability``)."""
         item = None
         if not episode.downloaded_path:
-            item = self._download_queue.get(self._download_item_id(episode))
+            # Bulk rendering supplies the row owner. For single-row requests,
+            # let the host resolve the currently selected transfer.
+            item_id = (
+                download_id(show, episode) if show is not None else self._download_item_id(episode)
+            )
+            if item_id:
+                item = self._download_queue.get(item_id)
         return status_words(
             downloaded_path=str(episode.downloaded_path or ""),
             played=bool(episode.played),
