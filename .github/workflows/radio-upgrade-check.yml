@@ -29,7 +29,7 @@ jobs:
 
   candidate:
     # The historical baseline has passed. Both jobs remain mandatory.
-    runs-on: windows-2022
+    runs-on: windows-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -65,6 +65,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14.8"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: winget install --id JRSoftware.InnoSetup.7 -e --accept-package-agreements --accept-source-agreements --disable-interactivity
       - name: Install the runtime and packaging requirements
         run: |
           python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312
