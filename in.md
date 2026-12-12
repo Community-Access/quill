@@ -49,3 +49,54 @@ GitHub issues remain the record of decisions and verified exits.
   hardware, braille displays and approved live integrations remain untested.
   Each app needs a separate week of Beta observation, staggered entry and its
   own exit evidence. No builds or channel changes are authorized by this log.
+
+## Review results on 2026-12-12
+
+These are branch checks. Merge, Windows checks and any outstanding reviews
+are separate decisions. The Linux tests used Python 3.13 with wxPython
+4.2.3 where needed. Native Windows controls and reader speech remain unverified.
+
+### Cast and the shared library
+
+- [Shared save changes](https://github.com/Community-Access/quill/pull/4166)
+  reproduced six failures. Radio Preferences now writes only a changed interval
+  and reports failure. Cast keeps that interval on a later snapshot. A stale
+  whole-library write is refused. Preserve pending work before reopening.
+  Two processes tested both save orders. Tests also cover interrupted writes,
+  lock release, unreadable data and another Radio subscription. The initial
+  extended run passed 1,559 tests with two skips for synthetic tags and local
+  Downcast data. The follow-up moved revision state outside the stored model.
+  All 21 format, module-size and transaction checks then passed. A Linux mypy
+  run reported errors in Windows and other dependencies. Measure large libraries
+  and real lock contention on Windows. Backup restore and old binaries need
+  separate tests.
+- [Listening history and exports](https://github.com/Community-Access/quill/pull/4167)
+  passed 157 tests. Selected queue rows and unheard picks compare RSS and Atom
+  dates as instants. A broken log blocks appending. Spreadsheet-sensitive text
+  is prefixed with an apostrophe and embedded line breaks remain in their cells.
+  An export releases both event bindings. Feed Check already binds its menu
+  locally and destroys it. Confirm repeated saves and cancellation in Windows.
+  The alternate enclosure gets its own authorization check on main (#3012).
+  Initial network destination policy, schedule time zones, watched-folder moves
+  and collision-safe chapter exports still need review.
+
+### Radio
+
+[Search and setup guidance](https://github.com/Community-Access/quill/pull/4168)
+reproduced old results replacing a new search and results returning after
+clearing. Only the current request can now update the tree and announcements.
+The 76 checks included search, mute, scrobbling and site links. The Stable
+page offered 3.0.4 but linked into 4.0 preview instructions. Updated chapters
+1 and 16, rendered HTML and EPUB and checked the site copy. Test the real
+older updater before promising automatic migration. No web publication here.
+
+### Capture and Studio
+
+[Audio controls and handoff](https://github.com/Community-Access/quill/pull/4169)
+addresses failures on main in typed levels and tracks, accessible names,
+persistence classification and Studio timer shutdown. The local run passed
+49 tests, skipped 21 and excluded one display-dependent spin test. Seven
+track tests passed with FFmpeg, including offset pulses on two grouped
+sources, a separate opposite-polarity source, silent intervals and gain.
+Zero percent means a gain of minus 60 decibels. Use mute for silence.
+The remaining #4163 controls and actual Windows device tests are open.

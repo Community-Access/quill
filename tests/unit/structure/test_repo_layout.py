@@ -29,6 +29,8 @@ _SANCTIONED_ROOT_MARKDOWN = frozenset({
     "CLAUDE.md",
     "README.md",
     "REPO-GUIDE.md",
+    # The requested cross-app release evidence log for #4164 and #4163.
+    "in.md",
     # The authoritative code/release remaining-work record.
     "report.md",
     # Human/live acceptance and external confirmations.
