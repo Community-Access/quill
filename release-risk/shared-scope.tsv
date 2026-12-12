@@ -167,7 +167,7 @@ member-2431	3849.62	other	-	quill/plugins/node_quillin_runner.py	Inventory class
 member-3480	3849.63	other	-	quill/plugins/node_quillin_runner.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3475	3849.64	other	-	-	Inventory classification only. No shared acceptance identified in current scope.
 member-3485	3849.65	other	-	quill/quillins_bundled/smart-insert/extension.py	Inventory classification only. No shared acceptance identified in current scope.
-member-3502	3849.66	shared	member-3502	quill/ui/about_notices.py	Two or more app routes in shared-routes.tsv
+member-3502	3849.66	other	-	quill/ui/about_notices.py	Two or more app routes in shared-routes.tsv	Companion About uses open_notices and find_notices. Jeff assigned the separate quill_notices_text path to Claude.
 member-3573	3849.67	shared	member-3573	quill/ui/app_quillins.py	Two or more app routes in shared-routes.tsv
 member-2712	3849.68	other	-	quill/ui/main_frame.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2655	3849.71	other	-	quill/ui/main_frame_quillins.py	Inventory classification only. No shared acceptance identified in current scope.
@@ -256,11 +256,9 @@ member-2689	3852.134	other	-	quill/ui/main_frame_write_safety.py	Inventory class
 member-2672	3852.135	other	-	quill/ui/reveal_codes_pane.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3181	3853.34	other	-	quill/apps/lite_preferences_profile.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3184	3853.35	other	-	quill/apps/lite_printing.py	Inventory classification only. No shared acceptance identified in current scope.
-member-3147	3853.36	app	-	quill/apps/podcasts_menu_episode.py	Single app or app task. Keep separate from shared count.
 member-3418	3853.45	other	-	quill/platform/windows/expansion_hook.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3513	3853.46	other	-	quill/ui/ai_library_dialog.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3553	3853.47	other	-	quill/ui/ai_setup_wizard.py	Inventory classification only. No shared acceptance identified in current scope.
-member-2730	3853.48	shared	member-2730	quill/ui/app_context_help.py	Two or more app routes in shared-routes.tsv
 member-2731	3853.49	shared	member-2731	quill/ui/app_context_help.py	Two or more app routes in shared-routes.tsv
 member-3559	3853.50	shared	member-3559	quill/ui/app_features_dialog.py	Two or more app routes in shared-routes.tsv
 member-3568	3853.51	other	-	quill/ui/assistant_panel.py	Inventory classification only. No shared acceptance identified in current scope.
@@ -279,7 +277,6 @@ member-3046	3854.42	shared	member-3046	quill/core/keymap_query.py	Two or more ap
 member-3119	3854.43	other	-	quill/core/watch_worker.py	Inventory classification only. No shared acceptance identified in current scope.
 member-3120	3854.44	other	-	quill/core/yaml_structure.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2341	3854.45	other	-	quill/core/ai/chatgpt_loopback.py	Inventory classification only. No shared acceptance identified in current scope.
-member-3267	3854.46	shared	member-3267	quill/core/announce/sinks.py	Two or more app routes in shared-routes.tsv
 member-3421	3854.54	app	-	quill/platform/windows/demo_media.py	Single app or app task. Keep separate from shared count.
 member-2720	3854.55	app	-	quill/platform/windows/live_stream.py	Single app or app task. Keep separate from shared count.
 member-2744	3854.56	app	-	quill/platform/windows/live_stream.py	Single app or app task. Keep separate from shared count.
@@ -853,7 +850,6 @@ issue-3972-008	3972.20	program	-	-	Program, documentation or cross-app coordinat
 issue-3972-009	3972.21	program	-	-	Program, documentation or cross-app coordination
 chapter-and-check-close	3806.16	priority	-	quill/ui/podcasts/chapter_analysis.py	Already represented by original priorities or their release acceptance
 issue-3810-011	3810.14	priority	-	quill/ui/radio/test_recording_controls.py	Already represented by original priorities or their release acceptance
-issue-3810-014	3810.17	priority	-	quill/ui/podcasts/episode_selection.py	Already represented by original priorities or their release acceptance
 issue-3810-015	3810.18	priority	-	quill/ui/podcasts/export_audio.py	Already represented by original priorities or their release acceptance
 issue-3810-017	3810.20	priority	-	quill/ui/podcasts/refresh_audio_command.py	Already represented by original priorities or their release acceptance
 issue-3810-021	3810.24	priority	-	quill/ui/radio/opened_files_ui.py	Already represented by original priorities or their release acceptance
