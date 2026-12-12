@@ -214,7 +214,9 @@ class SearchEverywhereDialog:
 
         def failed(operation: str, _error: BaseException) -> None:
             if current(operation):
-                say_status(self._status, "Search failed. Try again.", self._announce)
+                say_status(
+                    self._status, "Could not finish finding matches. Try again.", self._announce
+                )
 
         self._pending = self._tasks.submit(
             "podcast-search-everywhere",
