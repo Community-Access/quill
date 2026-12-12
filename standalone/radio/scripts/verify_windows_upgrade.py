@@ -16,6 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from quill.core import install_edition
 from quill.core.self_update import build_apply_update_script, stage_portable_update
 
 OLD = "3.0.4"
@@ -222,6 +223,59 @@ def apply(root: Path, folder: Path, source: Path, portable: bool, target: str) -
     close_radio(folder, portable)
 
 
+def check_edition(folder: Path, setup: Path, archive: Path, *, portable: bool) -> None:
+    edition = install_edition.detect(folder)
+    assert edition == (install_edition.PORTABLE if portable else install_edition.INSTALLER_FULL)
+    choices = [
+        file for file in (setup, archive) if install_edition.matches_asset(edition, file.name)
+    ]
+    assert choices == [archive if portable else setup]
+    print(f"{edition} selected {choices[0].name}", flush=True)
+
+
+def check_interrupted_swap(root: Path, folder: Path, stage: Path) -> None:
+    """A recovered profile appears after staging, before the helper starts."""
+    require_runner()
+    original = (folder / LAUNCHER).read_bytes()
+    staged = (stage / LAUNCHER).read_bytes()
+    exited = subprocess.Popen([sys.executable, "-c", "pass"])
+    exited.wait(timeout=15)
+    result = root / "interrupted.json"
+    helper = root / "interrupted.bat"
+    helper.write_text(
+        build_apply_update_script(
+            pid=exited.pid,
+            mode="portable",
+            install_dir=folder,
+            exe_path=folder / LAUNCHER,
+            log_path=root / "interrupted.log",
+            source_dir=stage,
+            result_file=result,
+            from_version=OLD,
+            to_version=DEV,
+            swap=True,
+        ),
+        encoding="utf-8",
+    )
+    recovery = Path(f"{folder}.previous")
+    recovery.mkdir()
+    seed(recovery / "data", "Earlier")
+    subprocess.run(["cmd.exe", "/c", str(helper)], timeout=120, check=True)
+    close_radio(folder, True)
+    assert json.loads(result.read_text("utf-8")) == {
+        "install_failed": True,
+        "version": OLD,
+        "failed_version": DEV,
+    }
+    assert (folder / LAUNCHER).read_bytes() == original
+    assert (stage / LAUNCHER).read_bytes() == staged
+    verify(folder / "data", "Portable")
+    verify(recovery / "data", "Earlier")
+    # Preserve the fixture out of the way before retrying the same staged update.
+    recovery.rename(root / "recovered")
+    print("Interrupted swap kept 3.0.4 and the earlier profile.", flush=True)
+
+
 def require_runner() -> None:
     if (
         sys.platform != "win32"
@@ -285,6 +339,8 @@ def main() -> None:
     assert (installed / LAUNCHER).read_bytes() == original
     verify(host, "Installed")
     print("Missing installer recovered to 3.0.4.", flush=True)
+    dev_zip = asset(root, DEV, True)
+    check_edition(installed, update, dev_zip, portable=False)
     apply(root, installed, update, False, DEV)
     verify(host, "Installed")
     if DEV != BASELINE:
@@ -293,7 +349,6 @@ def main() -> None:
         check(root, installed, host, DEV)
     print("Installed upgrade passed. Checking portable isolation.", flush=True)
     old_zip = asset(root, OLD, True)
-    dev_zip = asset(root, DEV, True)
     portable = stage_portable_update(old_zip, root / "Portable", exe_name=LAUNCHER)
     # The original 3.0.4 launcher joined its interpreter arguments with bare
     # spaces. Exercise that copy in a compatible location, then explicitly
@@ -306,6 +361,12 @@ def main() -> None:
     for version, archive in ((DEV, dev_zip), (OLD, old_zip)):
         stage = stage_portable_update(archive, root / f"stage-{version}", exe_name=LAUNCHER)
         incoming = (stage / LAUNCHER).read_bytes()
+        if version == DEV:
+            check_edition(portable, update, dev_zip, portable=True)
+            check_interrupted_swap(root, portable, stage)
+            verify(host, "Installed")
+        else:
+            check_edition(portable, setup, old_zip, portable=True)
         apply(root, portable, stage, True, version)
         assert (portable / LAUNCHER).read_bytes() == incoming
         if version == DEV:
@@ -319,6 +380,7 @@ def main() -> None:
         verify(portable / "data", "Portable")
         verify(host, "Installed")
     print("Portable upgrade and return to 3.0.4 passed.", flush=True)
+    check_edition(installed, setup, old_zip, portable=False)
     apply(root, installed, setup, False, OLD)
     assert (installed / LAUNCHER).read_bytes() == original
     verify(host, "Installed")
@@ -326,6 +388,7 @@ def main() -> None:
     assert not (installed / LAUNCHER).exists()
     verify(host, "Installed")
     verify(portable / "data", "Portable")
+    verify(root / "recovered" / "data", "Earlier")
     print("Installed return to 3.0.4 and uninstall preserved both profiles.", flush=True)
 
 
