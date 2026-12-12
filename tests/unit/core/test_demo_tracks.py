@@ -135,3 +135,47 @@ def test_a_failed_track_keeps_the_mixed_recording(tmp_path, monkeypatch):
 def _fake_run(command):
     Path(command[-1]).write_bytes(b"RIFF")
     return SimpleNamespace(returncode=0, stderr="")
+
+
+def test_grouped_audio_uses_only_assigned_sources_at_their_offsets(tmp_path):
+    """Two non-overlapping pulses share track one. The negative pulse stays on two."""
+    from quill.core.demo_recording_ffmpeg import AudioInput
+    from quill.core.speech.ffmpeg import find_ffmpeg
+    from quill.platform.windows import screen_recorder_finish as finish
+
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("needs FFmpeg")
+    labels = {"a": src("a", "A", 1), "b": src("b", "B", 1), "c": src("c", "C", 2)}
+    inputs = {
+        "a": AudioInput(_wav(tmp_path / "a.wav", 0.15), 0, 0.10),
+        "b": AudioInput(_wav(tmp_path / "b.wav", 0.15), -6, 0.60),
+        "c": AudioInput(_wav(tmp_path / "c.wav", 0.15, -2000), 0, 0.35),
+    }
+    final = tmp_path / "Test.wav"
+    result = SimpleNamespace(sentence="Saved.", path=str(final))
+    finish._separate_tracks(
+        ffmpeg,
+        tmp_path,
+        final,
+        SimpleNamespace(tracks="both", has_picture=False),
+        [(tmp_path, 1.0, inputs)],
+        labels,
+        result,
+    )
+
+    def samples(track):
+        with wave.open(str(next(tmp_path.glob(f"Test - Track {track} - *.wav"))), "rb") as wav:
+            values = []
+            for ms in (50, 175, 425, 675, 900):
+                wav.setpos(48 * ms)
+                values.append(int.from_bytes(wav.readframes(1)[:2], "little", signed=True))
+            return values
+
+    first = samples(1)
+    second = samples(2)
+    assert first[0] == first[2] == first[4] == 0
+    assert first[1] > 1500
+    assert first[3] == pytest.approx(first[1] / 2, abs=10)
+    assert second[0] == second[1] == second[3] == second[4] == 0
+    assert second[2] < -1500
