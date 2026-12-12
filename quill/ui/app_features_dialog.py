@@ -79,6 +79,7 @@ from quill.core.app_features import (
     profile_summary,
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
+from quill.ui.dpi import dip, work_area
 
 __all__ = [
     "CUSTOM_PROFILE",
@@ -118,10 +119,12 @@ _PROFILE_HELP = (
 _IMPACT_LINES = 7
 
 #: The dialog stops growing here and scrolls instead. Seventeen areas with a
-#: paragraph each is taller than a laptop screen.
+#: paragraph each is taller than a laptop screen. Device-independent pixels
+#: (GATE-DPI, #3559): at 150 and 200 percent the fonts grow, so the cap must too,
+#: or the list is left cramped under text twice its size.
 _MAX_HEIGHT = 640
 
-#: Pixels per scroll step in the area list.
+#: Device-independent pixels per scroll step in the area list.
 _SCROLL_STEP = 12
 
 #: How a profile's settings are said out loud. Keyed by attribute name, because
@@ -255,11 +258,31 @@ class AppFeaturesDialog:
 
         self.dialog.SetSizer(root)
         root.Fit(self.dialog)
-        width, height = self.dialog.GetSize()
-        self.dialog.SetSize(width, min(_MAX_HEIGHT, height))
+        width, _height = self.dialog.GetSize()
+        self.dialog.SetSize(width, self._opening_height())
         ok.Bind(wx.EVT_BUTTON, lambda _e: self._save())
         self._sync_profile_choice()
         self._apply_filter("")
+
+    def height_cap(self) -> int:
+        """The tallest the dialog opens, in real pixels for its display.
+
+        :data:`_MAX_HEIGHT` DIPs, and never taller than the display's work
+        area, so Save and Cancel stay on screen at any scale.
+        """
+        return min(dip(self.dialog, _MAX_HEIGHT), work_area(self.dialog)[3])
+
+    def _opening_height(self) -> int:
+        """Tall enough to show every area, up to :meth:`height_cap`.
+
+        A ScrolledWindow asks its sizer for almost nothing, so a plain Fit
+        left the list one row tall however many areas there were (#3559).
+        The room the rows actually need is added back before the cap applies.
+        """
+        fitted = self.dialog.GetSize().height
+        wanted = self.list_panel.GetSizer().GetMinSize().height
+        shortfall = max(0, wanted - self.list_panel.GetSize().height)
+        return min(self.height_cap(), fitted + shortfall)
 
     # -- construction -------------------------------------------------------- #
 
@@ -337,7 +360,7 @@ class AppFeaturesDialog:
     def _build_list(self):  # type: ignore[no-untyped-def]
         wx = self._wx
         self.list_panel = wx.ScrolledWindow(self.dialog, style=wx.TAB_TRAVERSAL)
-        self.list_panel.SetScrollRate(0, _SCROLL_STEP)
+        self.list_panel.SetScrollRate(0, dip(self.list_panel, _SCROLL_STEP))
         self.list_panel.SetName("Features")
         sizer = wx.BoxSizer(wx.VERTICAL)
         for area in self._areas:
