@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 350 audited sites (259 helped, 91 named-help).
+Control coverage: 351 audited sites (260 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -849,6 +849,7 @@ Control coverage: 350 audited sites (259 helped, 91 named-help).
 - `self.status`: Shows completed feed counts and the podcasts currently being checked. Window menu, Control Tab, and Alt Tab return to the library without stopping.
 - `self.gauge`: The number of feeds checked so far.
 - `self.stop`: Stop this refresh immediately. Queued requests are cancelled and late results from requests already running are ignored. Completed checks are kept.
+- `self.close_btn`: Close this window without stopping the checks. Activity keeps the result.
 #### ClipEditorDialog (`quill/ui/podcasts/clip_editor_dialog.py`)
 
 - `self.preview_btn`: Plays exactly what saving this clip will write.

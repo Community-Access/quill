@@ -71,6 +71,7 @@
   "quill/ui/podcasts/chapter_settings_group.py::ChapterSettingsGroup.__init__::wx.Choice#2": "named-help",
   "quill/ui/podcasts/chapter_settings_group.py::ChapterSettingsGroup.__init__::wx.SpinCtrl": "named-help",
   "quill/ui/podcasts/check_run.py::_FeedProgressWindow.__init__::wx.Button": "helped",
+  "quill/ui/podcasts/check_run.py::_FeedProgressWindow.__init__::wx.Button#2": "helped",
   "quill/ui/podcasts/check_run.py::_FeedProgressWindow.__init__::wx.Gauge": "helped",
   "quill/ui/podcasts/check_run.py::_FeedProgressWindow.__init__::wx.TextCtrl": "helped",
   "quill/ui/podcasts/clip_editor_dialog.py::ClipEditorDialog.__init__::wx.Button": "helped",
