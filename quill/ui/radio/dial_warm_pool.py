@@ -268,7 +268,7 @@ def promote(controller: Any, pool: WarmPool, key: str, station: Any, *, old_key:
     engine = pool.take(key)
     if engine is None:
         return False
-    from quill.ui.radio import engine_selection, live_reconnect
+    from quill.ui.radio import engine_selection, live_reconnect, output_device_guard
     from quill.ui.radio.playback_state import RadioPlayerState
 
     old = controller._mpv_engine
@@ -294,7 +294,7 @@ def promote(controller: Any, pool: WarmPool, key: str, station: Any, *, old_key:
             controller._state.volume_percent = max(0, min(100, int(memorized)))
             controller._state.muted = controller._state.volume_percent == 0
     controller._fallback_attempted = False
-    controller._device_rescued = False
+    output_device_guard.cancel_rescue(controller)
     controller._selected_audio_track = None
     live_reconnect.reset(controller)
     # The swap. The old engine keeps its connection and goes back to the pool.

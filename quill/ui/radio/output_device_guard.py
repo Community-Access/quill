@@ -68,6 +68,7 @@ from quill.ui.radio.playback_state import RESTARTABLE_STATES, RadioPlayerState
 
 __all__ = [
     "apply_to_windows_engine",
+    "cancel_rescue",
     "change_device",
     "device_label",
     "note_windows_media_fallback",
@@ -121,9 +122,23 @@ def _routing_engine(host: Any) -> Any | None:
     return None
 
 
+def cancel_rescue(host: Any) -> None:
+    """End an interrupted probe without treating a temporary route as a preference."""
+    requested = getattr(host, "_rescued_device", "")
+    if requested:
+        host._output_device = requested
+        host._rescued_device = ""
+    host._device_rescued = False
+
+
 def change_device(host: Any, device: str) -> None:
     """The listener chose *device* ("" = system default): apply it now."""
     device = device.strip()
+    # An explicit choice supersedes the probe, even when confirming its fallback.
+    # Keep the currently routed device as the previous one if changing again.
+    if getattr(host, "_rescued_device", ""):
+        host._rescued_device = ""
+        host._device_rescued = False
     if device == host._output_device:
         return
     host._previous_output_device = host._output_device

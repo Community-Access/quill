@@ -22,10 +22,12 @@ once.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from quill.core.radio.backup import RADIO_DATA_FILES
 from quill.core.radio.favorites import load_favorites
@@ -46,6 +48,7 @@ COPIED_FILES: tuple[str, ...] = tuple(
 )
 
 _MARKER = "portable-migration.json"
+_FAVORITES = "radio_favorites.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,8 +84,8 @@ def find_earlier_data(bundle_data: Path, profile: Path | None) -> EarlierData | 
             return None
     except OSError:
         return None
-    if _favorite_count(bundle_data):
-        return None  # this copy already has favorites of its own
+    if not _replaceable(bundle_data / _FAVORITES):
+        return None  # keep unknown data and empty user-created folders too
     count = _favorite_count(profile)
     return EarlierData(source=profile, favorites=count) if count else None
 
@@ -90,20 +93,30 @@ def find_earlier_data(bundle_data: Path, profile: Path | None) -> EarlierData | 
 def copy_earlier_data(earlier: EarlierData, bundle_data: Path) -> tuple[str, ...]:
     """Copy the Radio files the bundle does not have yet. Returns their names.
 
-    Each file lands under a temporary name and is then renamed into place, so an
-    interrupted copy never leaves half a favorites file behind.
+    Stage the entire selection before touching the live files. Install favorites
+    last so a disk failure cannot suppress the next launch's retry.
     """
     bundle_data.mkdir(parents=True, exist_ok=True)
+    if not _replaceable(bundle_data / _FAVORITES):
+        return ()
     copied: list[str] = []
-    for name in COPIED_FILES:
-        source = earlier.source / name
-        target = bundle_data / name
-        if not source.is_file() or (target.exists() and not _replaceable(target)):
-            continue
-        partial = target.with_name(target.name + ".copying")
-        shutil.copyfile(source, partial)
-        os.replace(partial, target)
-        copied.append(name)
+    with TemporaryDirectory(dir=bundle_data, prefix="radio-import-") as scratch:
+        staging = Path(scratch)
+        for name in COPIED_FILES:
+            source = earlier.source / name
+            if not source.is_file() or (name != _FAVORITES and (bundle_data / name).exists()):
+                continue
+            shutil.copyfile(source, staging / name)
+        if _favorite_count(staging) != earlier.favorites or not earlier.favorites:
+            return ()
+        if not _replaceable(bundle_data / _FAVORITES):
+            return ()
+        for name in sorted(COPIED_FILES, key=lambda entry: entry == _FAVORITES):
+            partial = staging / name
+            target = bundle_data / name
+            if partial.is_file() and _replaceable(target):
+                os.replace(partial, target)
+                copied.append(name)
     return tuple(copied)
 
 
@@ -117,12 +130,18 @@ def _replaceable(target: Path) -> bool:
     2026-09-28: "it prompted me to copy favorites over but it never did").
     Anything else the bundle has is still left alone.
     """
-    if target.name != "radio_favorites.json":
+    if target.is_symlink():
         return False
     try:
-        return not load_favorites(target.parent).favorites
-    except Exception:  # noqa: BLE001 - an unreadable file is not something to keep
+        if target.name != _FAVORITES:
+            target.stat()
+            return False
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return True
+    except (OSError, ValueError):
+        return False
+    return raw in ({"favorites": []}, {"favorites": [], "folders": []})
 
 
 def remember_answer(bundle_data: Path, *, copied: bool) -> None:
