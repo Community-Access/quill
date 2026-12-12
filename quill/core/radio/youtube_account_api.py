@@ -29,14 +29,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.net import context_for
+from quill.core.net_read import read_capped
 from quill.core.radio.youtube_oauth import (
     _TIMEOUT_SECONDS,
     Opener,
     YouTubeOAuthError,
 )
+from quill.core.safe_redirect import keep_credentials_here
 
 API_ROOT = "https://www.googleapis.com/youtube/v3"
 
@@ -140,24 +143,29 @@ def call(
         headers["Content-Length"] = "0"
         data = b""
     request = urllib.request.Request(url, data=data, method=method, headers=headers)
+    keep_credentials_here(request)
     try:
         if opener is not None:
             status, raw = opener(request)
         else:
-            with urllib.request.urlopen(
-                request, timeout=_TIMEOUT_SECONDS, context=context_for(url)
-            ) as resp:
-                status, raw = int(resp.status or 200), resp.read()
-    except urllib.error.HTTPError as error:
-        status, raw = int(error.code), error.read()
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+            try:
+                with urllib.request.urlopen(
+                    request, timeout=_TIMEOUT_SECONDS, context=context_for(url)
+                ) as resp:
+                    status, raw = int(resp.status or 200), read_capped(resp)
+            except urllib.error.HTTPError as error:
+                with error:
+                    status, raw = int(error.code), read_capped(error)
+    except (urllib.error.URLError, TimeoutError, OSError, HTTPException):
         raise YouTubeOAuthError(
             "YouTube could not be reached. Check your connection and try again."
-        ) from error
+        ) from None
     text = raw.decode("utf-8", errors="replace").strip() if raw else ""
     try:
         payload: object = json.loads(text) if text else {}
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
+        if status < 400:
+            raise YouTubeOAuthError("YouTube returned an unreadable reply.") from None
         payload = {}
     if status >= 400:
         reason, message = _reason(payload)

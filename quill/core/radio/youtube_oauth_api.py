@@ -20,9 +20,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.net import context_for
+from quill.core.net_read import read_capped
 from quill.core.radio.youtube_channels import ChannelStore
 from quill.core.radio.youtube_oauth import (
     _TIMEOUT_SECONDS,
@@ -30,6 +32,7 @@ from quill.core.radio.youtube_oauth import (
     YouTubeOAuthError,
     get_access_token,
 )
+from quill.core.safe_redirect import keep_credentials_here
 
 __all__ = [
     "PlaylistEntry",
@@ -70,22 +73,27 @@ def _authed_get(
             "User-Agent": http_client.user_agent(),
         },
     )
+    keep_credentials_here(request)
     try:
         if opener is not None:
             status, raw = opener(request)
         else:
-            with urllib.request.urlopen(
-                request, timeout=_TIMEOUT_SECONDS, context=context_for(url)
-            ) as resp:
-                status, raw = int(resp.status or 200), resp.read()
-    except urllib.error.HTTPError as error:
-        status, raw = int(error.code), error.read()
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise YouTubeOAuthError(f"Could not reach YouTube: {error}") from error
+            try:
+                with urllib.request.urlopen(
+                    request, timeout=_TIMEOUT_SECONDS, context=context_for(url)
+                ) as resp:
+                    status, raw = int(resp.status or 200), read_capped(resp)
+            except urllib.error.HTTPError as error:
+                with error:
+                    status, raw = int(error.code), read_capped(error)
+    except (urllib.error.URLError, TimeoutError, OSError, HTTPException):
+        raise YouTubeOAuthError(
+            "YouTube could not be reached. Check your connection and try again."
+        ) from None
     text = raw.decode("utf-8", errors="replace")
     try:
         payload = json.loads(text) if text else {}
-    except json.JSONDecodeError as error:
+    except (ValueError, RecursionError) as error:
         raise YouTubeOAuthError("YouTube returned an unreadable reply.") from error
     if status >= 400:
         message = ""
