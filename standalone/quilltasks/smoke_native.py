@@ -6,12 +6,12 @@ from pathlib import Path
 
 import wx
 from client import Store
-from desktop import Frame
+from desktop import Frame, create_app
 
 path = Path(sys.argv[1])
 if path.exists():
     raise SystemExit("Use a fresh temporary database")
-app = wx.App()
+app = create_app()
 store = Store(path)
 frame = Frame(store)
 frame.Show()

@@ -2,6 +2,10 @@
 
 This slice follows one fictional task from offline keyboard capture in a native wxPython window to encrypted sync and editing in a browser. Flask's app factory handles two routes and serves one Jinja page. Its synchronous request model is sufficient for the prototype relay. Task titles and completion states are decrypted by the desktop and browser.
 
+## Start here
+
+Read the [user guide](docs/userguide.md) for a keyboard walkthrough, the [development release notes](docs/release-notes-development.md) for current features and limits, or the [announcement draft](docs/announcement.md) for a short introduction. The [product requirements](docs/prd.md) define the release gates.
+
 ## Run on Windows
 
 From this directory, use Python with a matching wxPython wheel. The commands below are for PowerShell and keep dependencies in a virtual environment.

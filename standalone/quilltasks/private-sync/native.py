@@ -14,6 +14,12 @@ def attach(store, profile, token, port=5059):
     store.device = Transport(token, store.vault, raw(profile["credential"]), port)
 
 
+def create_app():
+    from desktop import create_app as create_desktop_app
+
+    return create_desktop_app()
+
+
 def create_window(store):
     from desktop import Frame
 
@@ -21,8 +27,6 @@ def create_window(store):
 
 
 if __name__ == "__main__":
-    import wx
-
     parser = argparse.ArgumentParser()
     parser.add_argument("database", type=Path)
     parser.add_argument("device_profile", type=Path)
@@ -35,7 +39,7 @@ if __name__ == "__main__":
         json.loads(args.device_profile.read_text()),
         getpass.getpass("Account access token: "),
     )
-    app = wx.App()
+    app = create_app()
     frame = create_window(store)
     frame.Show()
     app.MainLoop()
