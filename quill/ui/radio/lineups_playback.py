@@ -228,6 +228,12 @@ def _playing_matches(controller: Any, session: Session) -> bool:
     )
 
 
+def _insert_up_next(session: Session) -> None:
+    """Consume one pending choice and keep it in the Previous/Next history."""
+    if session.up_next:
+        session.entries.insert(session.current + 1, session.up_next.pop(0))
+
+
 def handle_finished(controller: Any) -> bool:
     """An item ended by itself. True when the next one was started (or the end said)."""
     session = session_of(controller)
@@ -242,9 +248,7 @@ def handle_finished(controller: Any) -> bool:
         setattr(controller, SESSION_ATTR, None)
         _announce(app, f"Stopped after {name}.")  # never silent (review N9)
         return False
-    if session.up_next:
-        entry = session.up_next.pop(0)
-        session.entries.insert(session.current + 1, entry)
+    _insert_up_next(session)
     _announce(app, _play_from(app, session, session.current + 1, skipped=[]))
     return True
 
@@ -261,6 +265,8 @@ def step(app: Any, delta: int) -> str:
     session = session_of(controller) if controller is not None else None
     if session is None:
         return "Nothing from a lineup is playing."
+    if delta > 0:
+        _insert_up_next(session)
     step_by = 1 if delta > 0 else -1
     position, skipped = _playable_from(session, session.current + step_by, step_by)
     if position is None:
@@ -289,7 +295,7 @@ def queue(
     if at_end:
         session.up_next.extend(entries)
         return f"Added {len(entries)} to Up Next." if len(entries) != 1 else "Added to Up Next."
-    session.entries[session.current + 1 : session.current + 1] = entries
+    session.up_next[:0] = entries
     return "Plays next."
 
 

@@ -6,6 +6,23 @@ Cast** for the build you are running.
 
 ## Unreleased
 
+- **Smart Playlist Rules** counts matching episodes after you pause typing.
+  Alt+I sets the age limit in days and Alt+U sets the minimum length. In the
+  Play Queue, Alt+M marks a move and Alt+V moves the selection to the bottom.
+  (#4218)
+
+- **Now Playing** keeps responding while it saves a note after you leave
+  the field. If saving fails, the field keeps the draft for another try. (#4296)
+
+- **Restore from a Backup** starts on No, checks incoming files before
+  replacing the library and tries to undo changes after a failed write.
+  A message names any recovery folder you need to keep. (#4297)
+
+- **Choosing a folder.** Enter in **Find folders** moves to the matches
+  for review. Choose the destination in the tree and press Enter there.
+  An empty search result cannot move or copy items to the top level.
+  Clear the filter before choosing **Library (top level)** or **Inbox (top level)**.
+
 ### Listening and keeping a passage
 
 #### Chapter List and temporary skips

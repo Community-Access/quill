@@ -442,8 +442,9 @@ Make a playlist you fill by hand, like a mixtape, and a smart playlist that fill
    - You should hear: The playlist named, then each episode added.
 
 4. **Write a smart playlist.** New Smart Playlist asks for a name, then the rules: which podcasts, the episode status, how recent, the shortest and longest length, and words in the title or notes. Leave a number at 0 if you do not mind. As you go, Cast tells you how many episodes match.
-   - Keys: Alt+S, Alt+D, Alt+M, Alt+X
-   - You should hear: How many episodes match, as you change each rule.
+   - Keys: Alt+S, Alt+I, Alt+U, Alt+X
+   - You should hear: After you pause, how many episodes match the current rules.
+   - Worth knowing: Use Alt+I for Published within days, Alt+U for Minimum minutes, Alt+M for Match and Alt+D for Downloads.
 
 5. **Change one later.** On a playlist's own row, the menu offers Open, Edit Rules for a smart one, Rename Playlist and Delete Playlist. Delete on the row does the same, and Cast asks first.
    - Keys: Shift+F10, Delete
@@ -1010,7 +1011,7 @@ Save your whole library in one file and put it back again. Then move everything 
    - Keys: Ctrl+Alt+Shift+B
    - You should hear: Cast telling you the backup is written.
 
-2. **Put it back.** Restore from a Backup asks for the file. Before it changes anything, it tells you when the backup was made and how many podcasts it holds. It replaces the library on this computer, and you do not need to restart Cast.
+2. **Put it back.** Restore from a Backup asks for the file. Before it changes anything, it tells you when the backup was made and how many podcasts it holds. Leave No selected to cancel. Yes replaces your current library. If an error names a recovery folder, keep it until you have checked your library.
    - Keys: Ctrl+Alt+F12
    - You should hear: When the backup was made, and how many podcasts it holds.
 

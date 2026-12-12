@@ -7,6 +7,7 @@ people's servers, and a test that depends on them fails for no reason.
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 from typing import Any
 
@@ -140,3 +141,35 @@ def test_a_moved_stream_keeps_its_id_and_hand_rows_stay(tool: Any) -> None:
     assert by_id["poolside"]["url"] == "https://mix.example/new"
     assert "nts-1" in by_id, "a row the API does not know is kept"
     assert added == ["Slow Focus"] and missing == ["Gone"]
+
+
+@pytest.mark.parametrize("failed", [(0, 1, 2, 3), (0, 1), (2, 3)])
+def test_an_outage_preserves_every_network_and_the_checked_date(
+    tool: Any, tmp_path: Path, failed: tuple[int, ...]
+) -> None:
+    channels = [{"name": f"Station {i}"} for i in range(4)]
+    doc = {
+        "checked": "2026-01-01",
+        "networks": [
+            {"name": "East", "channels": channels[:2]},
+            {"name": "West", "channels": channels[2:]},
+        ],
+    }
+    path = tmp_path / "snapshot.json"
+    tool.save(doc, path)
+    before = path.read_bytes()
+    dead = [("East" if i < 2 else "West", channels[i], "timeout") for i in failed]
+    assert tool._apply_results(doc, dead, drop_dead=True, write=True, path=path) != 0
+    assert path.read_bytes() == before
+    assert doc == json.loads(before)
+
+
+def test_isolated_station_failure_can_still_be_pruned(tool: Any, tmp_path: Path) -> None:
+    channels = [{"name": "Keep"}, {"name": "Remove"}]
+    doc = {"networks": [{"name": "East", "channels": channels}]}
+    path = tmp_path / "snapshot.json"
+    dead = [("East", channels[1], "missing")]
+    assert tool._apply_results(doc, dead, drop_dead=True, write=True, path=path) == 0
+    result = json.loads(path.read_bytes())
+    assert result["networks"][0]["channels"] == [{"name": "Keep"}]
+    assert result["checked"]

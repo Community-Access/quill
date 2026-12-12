@@ -30,8 +30,9 @@ from quill.core.radio import find_streams_view as view
 from quill.core.radio.favorites import FavoriteStation
 from quill.core.radio.models import RadioStation
 from quill.core.radio.page_links import PageStreamCandidate
-from quill.core.radio.playlist_export import EXPORT_FORMATS
+from quill.core.radio.playlist_export import EXPORT_FORMATS, playlist_url, skipped_streams
 from quill.core.sound_events import SoundEvent
+from quill.core.storage import write_text_atomic
 
 __all__ = [
     "Outcome",
@@ -159,6 +160,10 @@ def save_as_playlist(
         return Outcome("")
     from quill.ui.dialog_contract import show_modal_dialog
 
+    requested = len(candidates)
+    candidates = [c for c in candidates if playlist_url(c.url)]
+    if not candidates:
+        return Outcome("No usable stream addresses to save.")
     wildcard = "|".join(f"{label} (*.{ext})|*.{ext}" for label, ext, _writer in EXPORT_FORMATS)
     title = "Save as Playlist"
     chooser = wx.FileDialog(
@@ -180,10 +185,11 @@ def save_as_playlist(
         destination = destination.with_name(f"{destination.name}.{extension}")
     favorites = [FavoriteStation(station=station_for(c, page_title)) for c in candidates]
     try:
-        destination.write_text(writer(favorites), encoding="utf-8")
+        write_text_atomic(destination, writer(favorites))
     except OSError:
         return Outcome(f"Could not save {destination.name}: that folder could not be written to.")
     said = view.saved_sentence(len(candidates), destination)
+    said += skipped_streams(requested - len(candidates))
     from quill.ui.outcome_report import keep_outcome
 
     keep_outcome("Save as Playlist", said, object_name=destination.name, path=destination)

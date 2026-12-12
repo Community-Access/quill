@@ -80,8 +80,10 @@ def installer_lines(setup: Path, args: Sequence[str], *, label: str) -> list[str
         # the exit code; without it ExitCode can come back empty.
         "powershell -NoProfile -NonInteractive -Command "
         f'"$p = Start-Process -FilePath {ps_single_quoted(setup)} '
-        f"-ArgumentList {','.join(args)} -PassThru; $null = $p.Handle; "
-        f'$p.WaitForExit(); exit $p.ExitCode" >>"%LOG%" 2>&1',
+        f"-ArgumentList {','.join(args)} -PassThru -ErrorAction Stop; $null = $p.Handle; "
+        # A failed launch or missing exit code must not become PowerShell's
+        # default success, which would report an update that never ran.
+        '$p.WaitForExit(); if ($null -eq $p.ExitCode) { exit 1 }; exit $p.ExitCode" >>"%LOG%" 2>&1',
         f"set {INSTALL_RC}=%ERRORLEVEL%",
         f'echo [apply] {label} exit code %{INSTALL_RC}% >>"%LOG%" 2>&1',
     ]
@@ -172,8 +174,14 @@ def swap_lines(
     data_new = f"{install_dir}\\{data_dirname}"
     return [
         f'echo [apply] swapping "{install_dir}" for the new copy >>"%LOG%" 2>&1',
+        # The update may have been queued hours before the actual shutdown.
+        f'if exist "{data_old}" goto :installfailed',
+        f'if exist "{new}\\{data_dirname}" goto :installfailed',
+        f'if exist "{install_dir}.failed\\{data_dirname}" goto :installfailed',
         f'if exist "{new}" rmdir /S /Q "{new}" >>"%LOG%" 2>&1',
         f'if exist "{old}" rmdir /S /Q "{old}" >>"%LOG%" 2>&1',
+        f'if exist "{new}" goto :installfailed',
+        f'if exist "{old}" goto :installfailed',
         f'move "{source_dir}" "{new}" >>"%LOG%" 2>&1',
         "if errorlevel 1 goto :swapfailed",
         f'move "{install_dir}" "{old}" >>"%LOG%" 2>&1',
@@ -243,8 +251,11 @@ def health_lines(
         data_back = f"{install_dir}\\{data_dirname}"
         lines += [
             f'if not exist "{old}\\" goto :cannotundo',
+            f'if exist "{data_failed}" goto :cannotundo',
+            f'if exist "{old}\\{data_dirname}" goto :cannotundo',
             *stop_lines(install_dir),
             f'if exist "{failed}" rmdir /S /Q "{failed}" >>"%LOG%" 2>&1',
+            f'if exist "{failed}" goto :cannotundo',
             f'move "{install_dir}" "{failed}" >>"%LOG%" 2>&1',
             "if errorlevel 1 goto :cannotundo",
             f'move "{old}" "{install_dir}" >>"%LOG%" 2>&1',

@@ -205,10 +205,10 @@ def _start(host: Any, session: Session, playlist: Playlist, item: MediaItem) -> 
     session.current = item.id
     _attach(controller, session)
     playlist.last_item_id = item.id
-    try:
-        local_media.save_library(ui.library(_app(host)))
-    except OSError:
-        pass  # where you left off is a courtesy; failing to note it is not news
+    app = ui.app_of(host)
+    library = ui.library(app)
+    if library.resume is not None and library.find(playlist.id) is playlist:
+        library.resume.remember(getattr(app, "_task_manager", None), playlist)
     return True
 
 
@@ -504,9 +504,9 @@ def where_suffix(host: Any) -> str:
     return f"{_position(playlist, item)} in {playlist.name}"
 
 
-def summary_sentence(host: Any, playlist: Playlist) -> str:
+def summary_sentence(host: Any, playlist: Playlist, *, missing_count: int | None = None) -> str:
     """The playlist in a breath, and what of it is playing (pure apart from the player)."""
-    parts = [f"{playlist.name}: {local_media.summary(playlist)}."]
+    parts = [f"{playlist.name}: {local_media.summary(playlist, missing_count=missing_count)}."]
     playing_list, item = current(host)
     if playing_list is not None and item is not None and playing_list.id == playlist.id:
         verb = "Paused at" if is_paused(controller_of(host)) else "Playing"

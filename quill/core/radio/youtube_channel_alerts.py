@@ -195,7 +195,7 @@ def check_channels(
         # The same cadence as the podcast check, and never faster: a launch
         # check and a timer tick close together must not ask YouTube twice.
         last = alerts.last_check()
-        if every_minutes > 0 and last and now - last < every_minutes * 60 - 30:
+        if every_minutes > 0 and last and 0 <= now - last < every_minutes * 60 - 30:
             return [], []
         alerts.stamp(now)
     labels = names or {}

@@ -36,6 +36,9 @@ EXPLAINER = (
 
 def import_subscriptions(host: Any) -> None:
     """Ask for a Takeout subscriptions.csv and follow every channel in it."""
+    if getattr(host, "_takeout_pending", False):
+        host._announce("Your subscriptions are already being imported.")
+        return
     wx = host._wx
 
     confirm = wx.MessageDialog(
@@ -68,49 +71,55 @@ def import_subscriptions(host: Any) -> None:
 def _import_file(host: Any, path: str) -> None:
     from pathlib import Path
 
-    from quill.core.radio.youtube_channels import ChannelStore
+    from quill.core.radio.youtube_channels import ChannelStore, YouTubeStoreWriteError
     from quill.core.radio.youtube_takeout import parse_subscriptions
+    from quill.ui.surface_lifetime import window_is_going
 
-    try:
-        # utf-8-sig eats the byte-order mark Excel leaves behind; errors are
-        # replaced rather than fatal, because one bad character in a channel
-        # name must not cost the listener the whole import.
+    frame = host.frame
+    host._takeout_pending = True
+    host._announce("Reading your subscriptions...")
+
+    def work(**_kwargs: Any) -> tuple[int, int]:
         text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
-    except OSError as error:
-        host._announce(f"That file could not be read: {error}.")
-        return
+        channels = parse_subscriptions(text)
+        if not channels:
+            return 0, 0
+        added = ChannelStore().add_many((channel.url, channel.name) for channel in channels)
+        return added, len(channels) - added
 
-    channels = parse_subscriptions(text)
-    if not channels:
-        host._announce(
-            "No channels were found in that file. Check it is the subscriptions.csv "
-            "from your Google export."
-        )
-        return
+    def finished() -> bool:
+        host._takeout_pending = False
+        return host.frame is frame and (frame is None or not window_is_going(frame))
 
-    store = ChannelStore()
-    already = {channel.url for channel in store.all()}
-    added = 0
-    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
-
-    for channel in channels:
-        try:
-            saved = store.add(channel.url, channel.name)
-        except YouTubeStoreWriteError:
-            # #3528: say how far it got rather than count unsaved channels.
+    def done(_operation: str, counts: tuple[int, int]) -> None:
+        if not finished():
+            return
+        added, already = counts
+        if not (added or already):
             host._announce(
-                f"Could not save your followed channels. {added} were imported before it stopped."
+                "No channels were found in that file. Check it is the subscriptions.csv "
+                "from your Google export."
             )
             return
-        if saved is not None and saved.url not in already:
-            already.add(saved.url)
-            added += 1
+        host._announce(_summary(added, already))
+        refresh = getattr(host, "_refresh_youtube_channels", None)
+        if added and callable(refresh):
+            refresh()
 
-    skipped = len(channels) - added
-    host._announce(_summary(added, skipped))
-    refresh = getattr(host, "_refresh_youtube_channels", None)
-    if callable(refresh):
-        refresh()
+    def failed(_operation: str, error: BaseException) -> None:
+        if not finished():
+            return
+        if isinstance(error, YouTubeStoreWriteError):
+            host._announce("Your followed channels could not be saved. Nothing was imported.")
+        else:
+            host._announce("That file could not be imported. Check the file and try again.")
+
+    try:
+        host._task_manager.submit(
+            "radio-takeout-import", work, on_success=done, on_failure=failed, safe_to_cancel=False
+        )
+    except RuntimeError as error:
+        failed("", error)
 
 
 def _summary(added: int, already_there: int) -> str:

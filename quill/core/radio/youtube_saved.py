@@ -25,9 +25,10 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from uuid import uuid4
 
 from quill.core.paths import app_data_dir
 from quill.core.radio.youtube_channels import YouTubeStoreWriteError
@@ -63,6 +64,11 @@ class SavedItem:
     description: str = ""
     #: How many videos a saved playlist holds, when that is known. 0 = unknown.
     item_count: int = 0
+    # Distinguish remove/re-add of the same canonical address while a title
+    # lookup is on its way. Older rows continue to work without an id.
+    row_id: str = field(default="", compare=False, repr=False)
+    # Call result only, never persisted or used for content equality.
+    already_saved: bool = field(default=False, compare=False, repr=False)
 
     @property
     def display_name(self) -> str:
@@ -262,6 +268,7 @@ class SavedStore:
                         is_live=bool(row.get("is_live", False)),
                         description=str(row.get("description", "")).strip(),
                         item_count=_as_int(row.get("item_count")),
+                        row_id=str(row.get("row_id", "")),
                     )
                 )
         return [i for i in items if kind is None or i.kind == kind]
@@ -274,12 +281,14 @@ class SavedStore:
         items = self.all()
         for existing in items:
             if existing.url == canonical:
-                return existing
-        item = SavedItem(kind=kind, url=canonical, name=name.strip())
+                return replace(existing, already_saved=True)
+        item = SavedItem(kind=kind, url=canonical, name=name.strip(), row_id=uuid4().hex)
         self._write([*items, item])
         return item
 
-    def describe(self, details: SavedItem) -> SavedItem | None:
+    def describe(
+        self, details: SavedItem, *, expected: SavedItem | None = None
+    ) -> SavedItem | None:
         """Fill in a saved row's title and facts, keeping its place in the list.
 
         Called when the add-time fetch lands. The URL is the identity, so a
@@ -288,7 +297,9 @@ class SavedStore:
         """
         items = self.all()
         found = next((i for i in items if i.url == details.url), None)
-        if found is None:
+        if found is None or (
+            expected is not None and (found.row_id != expected.row_id or found != expected)
+        ):
             return None
         updated = replace(
             found,
@@ -320,6 +331,7 @@ class SavedStore:
                         "is_live": i.is_live,
                         "description": i.description,
                         "item_count": i.item_count,
+                        "row_id": i.row_id,
                     }
                     for i in items
                 ],

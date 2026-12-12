@@ -30,6 +30,7 @@ wx-free, strict-typed, no network.
 
 from __future__ import annotations
 
+import heapq
 import re
 import time
 import unicodedata
@@ -421,18 +422,57 @@ class ChatFeed:
     messages: list[ChatMessage] = field(default_factory=list)
     held: list[ChatMessage] = field(default_factory=list)
     cap: int = MAX_MESSAGES
+    _expired_held: int = field(default=0, init=False)
+
+    _future: list[tuple[float, int, ChatMessage]] = field(default_factory=list, init=False)
+    _sequence: int = field(default=0, init=False)
+
+    def read_ready(
+        self, drain: Callable[[int], list[ChatMessage]], position: float | None
+    ) -> list[ChatMessage]:
+        """Take a bounded turn without scanning future rows on each timer tick.
+
+        When the lookahead fills, leave the rest with the bounded reader.
+        Offset ties keep arrival order. If playback stops, flush the buffered
+        replay before returning to ordinary unpaced chat.
+        """
+        limit = 500
+        ready: list[ChatMessage] = []
+        if position is None:
+            if not self._future:
+                return drain(limit)
+        else:
+            room = MAX_MESSAGES - len(self._future)
+            if room:
+                for message in drain(min(room, limit)):
+                    if message.offset_seconds < 0:
+                        ready.append(message)
+                    else:
+                        self._sequence += 1
+                        heapq.heappush(
+                            self._future, (message.offset_seconds, self._sequence, message)
+                        )
+        while self._future and len(ready) < limit:
+            if position is not None and self._future[0][0] > position:
+                break
+            ready.append(heapq.heappop(self._future)[2])
+        return ready
 
     def add(self, batch: Iterable[ChatMessage]) -> list[ChatMessage]:
         incoming = list(batch)
         if self.paused:
             self.held.extend(incoming)
+            extra = len(self.held) - self.cap
+            if extra > 0:
+                del self.held[:extra]
+                self._expired_held += extra
             return []
         self.messages.extend(incoming)
         return incoming
 
     @property
     def unseen(self) -> int:
-        return len(self.held)
+        return self._expired_held + len(self.held)
 
     def pause(self) -> None:
         self.paused = True
@@ -440,6 +480,7 @@ class ChatFeed:
     def resume(self) -> list[ChatMessage]:
         self.paused = False
         released, self.held = self.held, []
+        self._expired_held = 0
         self.messages.extend(released)
         return released
 

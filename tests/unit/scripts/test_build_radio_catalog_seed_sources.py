@@ -9,10 +9,16 @@ runs offline.
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 import quill.core.radio.catalog.sources as sources
+from quill.core.radio import radio_browser
+from quill.core.radio.catalog import seed
+from quill.core.radio.catalog.store import CatalogStore
 
 _SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "build_radio_catalog.py"
 _spec = importlib.util.spec_from_file_location("build_radio_catalog", _SCRIPT)
@@ -26,8 +32,9 @@ class _Writer:
         self.upserted: list[str] = []
         self.recorded: list[str] = []
 
-    def upsert_stations(self, source_id: str, page: list[object], *, now: float) -> None:
+    def upsert_stations(self, source_id: str, page: list[object], *, now: float) -> int:
         self.upserted.append(source_id)
+        return len(page)
 
     def record_source(self, source_id: str, **_kwargs: object) -> None:
         self.recorded.append(source_id)
@@ -43,7 +50,7 @@ def test_excluded_sources_are_never_fetched_or_written(monkeypatch) -> None:
     def spec(source_id: str) -> SimpleNamespace:
         def pages():
             fetched.append(source_id)
-            yield [object()]
+            yield [SimpleNamespace(stream_url="https://example.org/live")]
 
         return SimpleNamespace(id=source_id, fetch_pages=pages)
 
@@ -61,3 +68,94 @@ def test_excluded_sources_are_never_fetched_or_written(monkeypatch) -> None:
 def test_the_real_xiph_source_id_matches_the_exclusion() -> None:
     """A renamed source id would silently put Xiph back in the seed."""
     assert "xiph" in {item.id for item in sources.station_specs()}
+
+
+def _station(name):
+    return {"name": name, "url": f"https://example.org/{name}", "country": "Canada"}
+
+
+@pytest.fixture
+def build(monkeypatch, tmp_path):
+    out = tmp_path / "seed"
+    monkeypatch.setattr(
+        sys, "argv", [str(_SCRIPT), "--out", str(out), "--skip-libraries", "--skip-identities"]
+    )
+    monkeypatch.setattr(sources, "PAGE_SIZE", 2)
+    monkeypatch.setattr(sources, "PAGE_GAP_SECONDS", 0)
+
+    def run(*pages):
+        replies = iter(pages)
+
+        def fetch(_path):
+            value = next(replies)
+            if isinstance(value, Exception):
+                raise value
+            return value
+
+        monkeypatch.setattr(radio_browser, "_http_json", fetch)
+        return builder.main()
+
+    return out, run
+
+
+@pytest.mark.parametrize(
+    "pages",
+    [
+        [[]],
+        [[{"name": "no stream"}]],
+        [[{"name": "unusable stream", "url": "no-url"}]],
+        [TimeoutError("unavailable")],
+        [[_station("A"), _station("B")], TimeoutError("interrupted")],
+        [[_station("A")], TimeoutError("short then interrupted")],
+        [[_station("A")], [_station("A")]],
+        [[_station("A"), _station("B")], {"error": "unavailable"}],
+        [[_station("A"), _station("B")], [None]],
+    ],
+    ids=[
+        "empty",
+        "filtered",
+        "unusable",
+        "offline",
+        "interrupted",
+        "short-then-error",
+        "repeated",
+        "wrong-shape",
+        "bad-row",
+    ],
+)
+def test_a_failed_build_preserves_the_last_good_seed_and_can_retry(build, tmp_path, pages):
+    out, run = build
+    assert run([_station("Previous")], []) == 0
+    previous = {p.name: p.read_bytes() for p in out.iterdir()}
+    assert run(*pages) != 0
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == previous
+
+    # An exact multiple of the page size legitimately ends with a final empty page.
+    assert run([_station("North"), _station("South")], []) == 0
+    store = CatalogStore(tmp_path / "listener")
+    try:
+        assert seed.import_seed(store, directory=out)
+        assert {row.name for row in store.by_country("Canada")} == {"North", "South"}
+        assert store.source_health()[0].station_count == 2
+    finally:
+        store.close()
+
+
+def test_a_build_without_any_included_source_cannot_create_a_seed(build, monkeypatch):
+    out, run = build
+    monkeypatch.setattr(sources, "station_specs", lambda: [])
+    assert run() != 0
+    assert not out.exists()
+
+
+def test_one_complete_source_cannot_mask_a_second_outage(build, monkeypatch):
+    out, run = build
+
+    def unavailable():
+        raise TimeoutError("no response")
+
+    included = [spec for spec in sources.station_specs() if spec.id == "radio_browser"]
+    included.append(sources.SourceSpec("fixture", "Test source", unavailable))
+    monkeypatch.setattr(sources, "station_specs", lambda: included)
+    assert run([_station("North")], []) != 0
+    assert not out.exists()

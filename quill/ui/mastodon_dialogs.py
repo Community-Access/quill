@@ -61,6 +61,7 @@ class MastodonComposeDialog:
         media_path=None,
         media_alt: str = "",
         on_preview=None,
+        initial_character_limit: int | None = None,
     ) -> None:
         import wx
 
@@ -179,9 +180,13 @@ class MastodonComposeDialog:
         self.dialog.SetAcceleratorTable(
             wx.AcceleratorTable([wx.AcceleratorEntry(wx.ACCEL_NORMAL, wx.WXK_F7, spell_accel_id)])
         )
-        # Fetch the selected account's real per-instance limit now, then update
-        # the counter against it. Best-effort: a failed lookup keeps the default.
-        self._refresh_character_limit()
+        # Clips already looked this up in a worker. Opening the dialog should
+        # not repeat the request, even when the lookup fell back to a default.
+        if initial_character_limit is None:
+            self._refresh_character_limit()
+        else:
+            self._character_limit = initial_character_limit
+            self._update_count()
         self._text.SetInsertionPointEnd()
         self._text.SetFocus()
 

@@ -17,6 +17,25 @@ I open it every morning with my protein drink. I hope you end up doing the same.
 
 Jeff
 
+### Smart Playlist and Play Queue keys
+
+In **Smart Playlist Rules**, press **Alt+I** for Published within days and
+**Alt+U** for Minimum minutes. **Alt+M** goes to Match and **Alt+D** goes
+to Downloads. You can keep editing while Cast counts the matching episodes.
+Pause to hear the latest count.
+
+In the **Play Queue**, **Alt+M** marks a move. **Alt+V** moves the selection
+straight to the bottom.
+
+### Folder selection in the current preview
+
+Open **Move to Folder** on a podcast. In **Find folders**, type part of
+a name and press Enter to review the matches. Choose the destination in
+the tree and press Enter there to confirm. If nothing matches, edit or
+clear the search. To move out of a folder, clear the search and choose
+**Library (top level)**. The same steps work for **File to Inbox Folder**
+with **Inbox (top level)**. Earlier builds can behave differently.
+
 ### The moments we think you'll love
 
 - **Everything in one window.** Tab takes you from top to bottom, **Ctrl+T**
@@ -491,8 +510,17 @@ now has a spoken name.
 Back up your whole library to one file, with your podcasts, playlists,
 positions, notes and bookmarks, using Podcasts > **Back Up My Podcasts...**
 (Ctrl+Alt+Shift+B), and put it back later with **Restore from a Backup...**
-(Ctrl+Alt+F12). When you get a new computer, Help > Export My Setup
+(Ctrl+Alt+F12). Check the date and podcast count. The preview starts on
+**No** so you can press Enter to cancel. Restoring needs temporary space
+for the incoming files and previous copies. If Cast reports a recovery
+folder, keep it until you have checked the library.
+
+When you get a new computer, Help > Export My Setup
 (Ctrl+Alt+Shift+X) moves your library, settings and keys across in one file.
+
+In **Now Playing**, leave **Your note** to save it in the background.
+If it cannot be saved, check the episode named on the field and leave
+the field again to retry.
 
 **Listening Statistics** (Ctrl+Alt+Shift+S) tells you which podcasts you
 listen to most, how long, and when, from your own history on this computer.

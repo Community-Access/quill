@@ -214,7 +214,9 @@ def _collect_garbage(root: Path, keep: int) -> None:
     """Delete stale generations. Failures are fine - they retry next open."""
     for entry in root.glob("catalog.*.db"):
         match = _GEN_RE.match(entry.name)
-        if match is None or int(match.group(1)) == keep:
+        # A worker can already be writing the next generation when this
+        # reader opens. Only older files are safe to collect.
+        if match is None or int(match.group(1)) >= keep:
             continue
         try:
             entry.unlink()
@@ -241,7 +243,7 @@ class CatalogStore:
         # fell back to the network. Read-only, so per-thread costs nothing and
         # needs no lock.
         self._local = threading.local()
-        self._generation: int | None = None
+        self._published: int | None = None
 
     # -- lifecycle ------------------------------------------------------------
 
@@ -255,7 +257,9 @@ class CatalogStore:
     def _connect(self) -> sqlite3.Connection:
         existing: sqlite3.Connection | None = getattr(self._local, "con", None)
         if existing is not None:
-            return existing
+            if self._published is None or self._local.generation == self._published:
+                return existing
+            self.close()
         generation = current_generation(self._root)
         if generation is None:
             raise CatalogCorruptError("No catalog generation is present.")
@@ -273,7 +277,7 @@ class CatalogStore:
             # Derived data: a schema mismatch is a rebuild, never a migration.
             raise CatalogCorruptError("The catalog is from a different schema version.")
         self._local.con = con
-        self._generation = generation
+        self._local.generation = generation
         _collect_garbage(self._root, keep=generation)
         return con
 
@@ -290,13 +294,13 @@ class CatalogStore:
                 con.close()
             finally:
                 self._local.con = None
-                self._generation = None
+                self._local.generation = None
 
     def reopen_if_stale(self) -> None:
         """Pick up a newer generation after a refresh swapped the pointer."""
         if getattr(self._local, "con", None) is None:
             return
-        if current_generation(self._root) != self._generation:
+        if current_generation(self._root) != self._local.generation:
             self.close()
 
     def destroy(self) -> None:
@@ -351,14 +355,14 @@ class CatalogStore:
             )
         ]
 
-    def states(self, country: str) -> list[str]:
+    def states(self, country: str, *, include_unassigned: bool = False) -> list[str]:
         return [
             str(state)
             for (state,) in self._connect().execute(
                 "SELECT DISTINCT state FROM stations "
-                f"WHERE {_ACTIVE_STATION_SQL} AND country=? AND state<>'' "
+                f"WHERE {_ACTIVE_STATION_SQL} AND country=? AND (? OR state<>'') "
                 "AND vanished_at IS NULL ORDER BY state",
-                (country,),
+                (country, include_unassigned),
             )
         ]
 
@@ -401,38 +405,42 @@ class CatalogStore:
         "tags, codec, bitrate, votes, source_id, source_record_id"
     )
 
-    def _rows(self, where: str, args: tuple[object, ...], *, limit: int) -> list[StationRow]:
+    def _rows(
+        self, where: str, args: tuple[object, ...], *, limit: int, offset: int = 0
+    ) -> list[StationRow]:
         sql = (
             f"SELECT {self._ROW_COLUMNS} FROM stations "
             f"WHERE {_ACTIVE_STATION_SQL} AND vanished_at IS NULL AND {where} "
-            f"ORDER BY votes DESC, name LIMIT {int(limit)}"
+            "ORDER BY votes DESC, name, key LIMIT ? OFFSET ?"
         )
-        return [StationRow(*row) for row in self._connect().execute(sql, args)]
+        params = (*args, int(limit), max(0, int(offset)))
+        return [StationRow(*row) for row in self._connect().execute(sql, params)]
 
-    def by_country(self, country: str, *, state: str = "", limit: int = 2000) -> list[StationRow]:
-        if state:
-            return self._rows("country=? AND state=?", (country, state), limit=limit)
-        return self._rows("country=?", (country,), limit=limit)
+    def by_country(
+        self, country: str, *, state: str | None = None, limit: int = 2000, offset: int = 0
+    ) -> list[StationRow]:
+        """None means the whole country, an empty state means unassigned."""
+        if state is not None:
+            return self._rows("country=? AND state=?", (country, state), limit=limit, offset=offset)
+        return self._rows("country=?", (country,), limit=limit, offset=offset)
 
-    def by_language(self, language: str, *, limit: int = 2000) -> list[StationRow]:
-        return self._rows("language=?", (language,), limit=limit)
+    def by_language(self, language: str, *, limit: int = 2000, offset: int = 0) -> list[StationRow]:
+        return self._rows("language=?", (language,), limit=limit, offset=offset)
 
-    def by_codec(self, codec: str, *, limit: int = 2000) -> list[StationRow]:
-        return self._rows("codec=?", (codec,), limit=limit)
+    def by_codec(self, codec: str, *, limit: int = 2000, offset: int = 0) -> list[StationRow]:
+        return self._rows("codec=?", (codec,), limit=limit, offset=offset)
 
-    def by_tag(self, tag: str, *, limit: int = 2000) -> list[StationRow]:
+    def by_tag(self, tag: str, *, limit: int = 2000, offset: int = 0) -> list[StationRow]:
+        # Match exact membership *before* paging. FTS alone also matches
+        # "acid jazz" for "jazz", and cannot find punctuation-only tags.
         needle = tag.strip().lower()
-        sql = (
-            f"SELECT {self._ROW_COLUMNS} FROM stations "
-            f"WHERE {_ACTIVE_STATION_SQL} AND vanished_at IS NULL AND rowid IN "
-            "(SELECT rowid FROM stations_fts WHERE stations_fts MATCH ?) "
-            f"ORDER BY votes DESC, name LIMIT {int(limit)}"
-        )
-        quoted = '"' + needle.replace('"', '""') + '"'
-        rows = [StationRow(*row) for row in self._connect().execute(sql, (f"tags:{quoted}",))]
-        # FTS tokenizes on word boundaries; keep only exact tag membership so
-        # "jazz" does not return "acid jazz fusion"-only stations by accident.
-        return [row for row in rows if needle in row.tags.split(",")] or rows
+        where = "instr(',' || tags || ',', ?) > 0"
+        args: tuple[str, ...] = (f",{needle},",)
+        if any(c.isalnum() for c in needle):
+            quoted = '"' + needle.replace('"', '""') + '"'
+            where += " AND rowid IN (SELECT rowid FROM stations_fts WHERE stations_fts MATCH ?)"
+            args = (*args, f"tags:{quoted}")
+        return self._rows(where, args, limit=limit, offset=offset)
 
     def by_source(self, source_id: str, *, limit: int = 5000) -> list[StationRow]:
         return self._rows("source_id=?", (source_id,), limit=limit)
@@ -546,5 +554,8 @@ class CatalogStore:
         return GenerationWriter(self, con, next_gen, path)
 
     def _commit_generation(self, generation: int) -> None:
+        self.close()
         _set_pointer(self._root, generation)
-        self.reopen_if_stale()
+        # Readers can only close their own SQLite connection. Let every
+        # worker notice a successful replacement on its next query.
+        self._published = generation

@@ -1950,8 +1950,11 @@ Episode</strong>, and <strong>Extend by 5 Minutes</strong>.</li>
 Enter on any row to go there.</li>
 <li>The show notes, which work as described in the next section.</li>
 <li><strong>Your note</strong>, a box for a thought about this episode.
-Type it and move on. Cast saves it when you leave the box and says “Note
-saved”. Empty the box to remove the note.</li>
+Type it and move on. When you leave the box, Cast saves in the
+background. Listen for “Note saved.” Empty the box and move away to
+remove the note. If you hear “Your note could not be saved”, return to
+the field. The label names the episode the draft belongs to. Check the
+text and move out of the field again to retry.</li>
 <li><strong>Add to Favorites</strong>, <strong>Mark as Played</strong>,
 <strong>Share…</strong>, and <strong>About This Episode…</strong>.</li>
 </ul></li>
@@ -3341,6 +3344,9 @@ suits a podcast you are working through from the start.</p>
 Preferences &gt; The window clusters it by podcast or by folder. The
 play order does not change, and each group header says what it is:
 “News, group, 4 episodes”.</p>
+<p>In the Play Queue, <strong>Alt+M</strong> marks a selection for a
+move. To send a selection straight to the end, press
+<strong>Alt+V</strong> for <strong>Move to Bottom</strong>.</p>
 <p>A group header stands for its whole group. On a header, <strong>Move
 to Top</strong> and <strong>Move to Bottom</strong> move every episode
 in the group together, in the order they were in. <strong>Mark for
@@ -3857,9 +3863,9 @@ checked means every podcast.</li>
 unplayed.</li>
 <li>Fill in any of the rest, leaving 0 for “any”:
 <ul>
-<li><strong>Published within days</strong> (Alt+D), for recent episodes
+<li><strong>Published within days</strong> (Alt+I), for recent episodes
 only.</li>
-<li><strong>Minimum minutes</strong> (Alt+M) and <strong>Maximum
+<li><strong>Minimum minutes</strong> (Alt+U) and <strong>Maximum
 minutes</strong> (Alt+X), for length.</li>
 <li><strong>Title or notes contain</strong> (Alt+T), for a word or a
 name.</li>
@@ -3870,8 +3876,11 @@ name.</li>
 the window stays open so you can keep adjusting it; each later Save
 updates the same playlist. Press Escape when you are done.</li>
 </ol>
-<p>The window tells you how many episodes match as you change things.
-Every choice has its own F1 help.</p>
+<p>Press <strong>Alt+M</strong> for <strong>Match</strong> and
+<strong>Alt+D</strong> for <strong>Downloads</strong>. Pause after
+editing a rule to hear how many episodes match. You can keep typing
+while Cast counts. Press <strong>F1</strong> on a rule to read its
+help.</p>
 <h3 id="episode-filters-what-they-are-for">Episode Filters: what they
 are for</h3>
 <p>Some podcasts publish more than one thing in the same feed: a daily
@@ -5223,14 +5232,27 @@ Then do it again whenever you have spent an evening sorting folders.</p>
 <li>Press <strong>Ctrl+Alt+F12</strong> (Podcasts &gt; Restore from a
 Backup, an Advanced row).</li>
 <li>Pick the backup file.</li>
-<li>Before it does anything, Cast tells you when the backup was made and
-how many podcasts it holds. If that is the one you meant, confirm.</li>
+<li>Check the backup date and the number of podcasts. Restoring replaces
+podcasts, playlists, positions and notes on this computer. The current
+preview selects <strong>No</strong> first. Press Enter to cancel, or
+choose <strong>Yes</strong> to restore the selected backup.</li>
 </ol>
 <p>The backup replaces the library on this computer. Anything playing
 stops first, and your podcasts are back straight away, with no restart.
 Cast says what came back. If the files were restored but the window
 could not show them, it says that too, and asks you to restart Cast to
 see your library.</p>
+<p><strong>If Restore fails in the preview</strong>, keep your original
+backup. Cast needs temporary space for the incoming files and the files
+they replace. Check available space before retrying a large backup. If
+Cast reports unreadable settings or damaged episode data, try a
+different complete copy.</p>
+<p>Cast prepares the files before replacing them. If a write fails, it
+tries to put the previous files back. If another program changed a file
+or Cast could not put a previous file back, the error can name a folder
+containing recovery copies. Keep that folder, check the library and save
+any newer changes before trying again. Leave Cast open until it reports
+the result. Recovery after a power failure is unverified.</p>
 <h4 id="exporting-your-data-to-read">Exporting your data to read</h4>
 <p>Sometimes you want to look at your data, or use it in another
 program. In Advanced mode, <strong>Podcasts &gt; Export My Data</strong>

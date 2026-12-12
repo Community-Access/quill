@@ -505,8 +505,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "at 0 if you do not mind. As you go, Cast tells you how many "
                     "episodes match."
                 ),
-                keys=("Alt+S", "Alt+D", "Alt+M", "Alt+X"),
-                hear="How many episodes match, as you change each rule.",
+                keys=("Alt+S", "Alt+I", "Alt+U", "Alt+X"),
+                hear="After you pause, how many episodes match the current rules.",
+                note=(
+                    "Use Alt+I for Published within days, Alt+U for Minimum minutes, "
+                    "Alt+M for Match and Alt+D for Downloads."
+                ),
             ),
             Step(
                 title="Change one later",

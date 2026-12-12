@@ -53,9 +53,16 @@ EngineFactory = Callable[[Any, str], Any]
 class SecondOutput:
     """One extra player on one extra device. Built when first used."""
 
-    def __init__(self, parent: Any, *, engine_factory: EngineFactory | None = None) -> None:
+    def __init__(
+        self,
+        parent: Any,
+        *,
+        engine_factory: EngineFactory | None = None,
+        announce: Callable[[str], None] | None = None,
+    ) -> None:
         self._parent = parent
-        self._factory = engine_factory or _mpv_engine
+        self._factory = engine_factory or self._mpv_engine
+        self._announce = announce
         self._engine: Any = None
         self.mode = rule.OFF
         self.device = ""
@@ -69,11 +76,6 @@ class SecondOutput:
     def active(self) -> bool:
         return self.mode != rule.OFF
 
-    def _ensure_engine(self) -> Any:
-        if self._engine is None:
-            self._engine = self._factory(self._parent, self.device)
-        return self._engine
-
     def start(
         self,
         mode: str,
@@ -83,7 +85,8 @@ class SecondOutput:
         state: Any,
         station: Any = None,
         own_volume: int = rule.DEFAULT_BACKGROUND_VOLUME,
-    ) -> None:
+    ) -> bool:
+        """Publish the route only after setup and any initial load succeed."""
         self.stop()
         if (
             mode == rule.BACKGROUND
@@ -94,41 +97,57 @@ class SecondOutput:
                 source=getattr(station, "source", ""),
             )
         ):
-            return
+            return False
+        try:
+            if self._engine is None:
+                self._engine = self._factory(self._parent, device)
+            engine = self._engine
+            if engine.set_audio_device(device) is False:
+                raise OSError("The second output device was refused.")
+            if mode == rule.BACKGROUND and station is not None:
+                engine.set_volume(
+                    rule.scaled_volume(own_volume, state.volume_percent, main_muted=state.muted)
+                )
+                if not engine.load(station.stream_url):
+                    raise OSError("The background station did not start.")
+                self.playing_url = station.stream_url
+            self._apply(self._step(state, mode, own_volume))
+        except Exception:  # noqa: BLE001 - a broken secondary engine cannot stop the main one
+            logger.debug("Second output did not start", exc_info=True)
+            self.shutdown()
+            return False
         self.mode = mode
         self.device = device
         self.device_label = device_label
         self.station = station
         self.own_volume = own_volume
-        engine = self._ensure_engine()
-        engine.set_audio_device(device)
-        if mode == rule.BACKGROUND and station is not None:
-            engine.set_volume(
-                rule.scaled_volume(own_volume, state.volume_percent, main_muted=state.muted)
-            )
-            if engine.load(station.stream_url):
-                self.playing_url = station.stream_url
-        self.follow(state)
+        return True
 
     def follow(self, state: Any) -> None:
         """Apply what the main player just did."""
         if not self.active:
             return
+        try:
+            self._apply(self._step(state, self.mode, self.own_volume))
+        except Exception:  # noqa: BLE001 - leave the main player running
+            logger.debug("Second output could not follow playback", exc_info=True)
+            self._failed()
+
+    def _step(self, state: Any, mode: str, own_volume: int) -> rule.Step:
         station = getattr(state, "station", None)
-        step = rule.follow(
-            self.mode,
+        return rule.follow(
+            mode,
             main_state=getattr(getattr(state, "state", None), "name", ""),
             main_url=str(getattr(station, "stream_url", "") or ""),
             main_volume=int(getattr(state, "volume_percent", 100)),
             main_muted=bool(getattr(state, "muted", False)),
-            own_volume=self.own_volume,
+            own_volume=own_volume,
             playing_url=self.playing_url,
             paused=self.paused,
         )
-        self._apply(step)
 
     def _apply(self, step: rule.Step) -> None:
-        engine = self._ensure_engine()
+        engine = self._engine
         if step.volume is not None:
             engine.set_volume(step.volume)
         if step.close:
@@ -137,9 +156,10 @@ class SecondOutput:
             self.paused = False
             return
         if step.load:
-            if engine.load(step.load):
-                self.playing_url = step.load
-                self.paused = False
+            if not engine.load(step.load):
+                raise OSError("The mirrored station did not start.")
+            self.playing_url = step.load
+            self.paused = False
             return
         if step.pause:
             engine.pause()
@@ -150,12 +170,15 @@ class SecondOutput:
 
     def stop(self) -> None:
         """Turn the second player off."""
+        self.mode = rule.OFF
         if self._engine is not None:
             try:
                 self._engine.close()
             except Exception:  # noqa: BLE001 - stopping must never fail loudly
                 logger.debug("second output close failed", exc_info=True)
-        self.mode = rule.OFF
+        self.device = ""
+        self.device_label = ""
+        self.own_volume = rule.DEFAULT_BACKGROUND_VOLUME
         self.playing_url = ""
         self.paused = False
         self.station = None
@@ -169,17 +192,30 @@ class SecondOutput:
                 pass
         self._engine = None
 
+    def _failed(self) -> None:
+        if not self.active:
+            return
+        self.shutdown()
+        if self._announce is not None:
+            self._announce("Playback on the second device stopped. Check the device and try again.")
 
-def _mpv_engine(parent: Any, device: str) -> Any:
-    from quill.ui.radio.mpv_radio_engine import MpvRadioEngine
+    def _mpv_engine(self, parent: Any, device: str) -> Any:
+        from quill.ui.radio.mpv_radio_engine import MpvRadioEngine
 
-    return MpvRadioEngine(
-        parent,
-        on_loaded=lambda _ms: None,
-        on_finished=lambda: None,
-        on_error=lambda _message: None,
-        audio_device=device,
-    )
+        def _error(_message: str) -> None:
+            # load() can reject immediately or the poll can report failure
+            # later. Ignore callbacks during setup and from discarded engines.
+            if self.active and self._engine is engine:
+                self._failed()
+
+        engine = MpvRadioEngine(
+            parent,
+            on_loaded=lambda _ms: None,
+            on_finished=lambda: None,
+            on_error=_error,
+            audio_device=device,
+        )
+        return engine
 
 
 # -- the app side ----------------------------------------------------------------
@@ -235,7 +271,9 @@ def _second(app: Any) -> SecondOutput:
     second = getattr(app, "_second_output", None)
     if second is None:
         second = SecondOutput(
-            app.frame, engine_factory=getattr(app, "_second_engine_factory", None)
+            app.frame,
+            engine_factory=getattr(app, "_second_engine_factory", None),
+            announce=app._announce,
         )
         app._second_output = second
     return second
@@ -320,14 +358,16 @@ def toggle_background(
             "Choose another favorite."
         )
         return
-    second.start(
+    if not second.start(
         rule.BACKGROUND,
         device=device,
         device_label=device_label,
         state=app._radio_controller.state,
         station=favorite.station,
         own_volume=_LEVELS[level],
-    )
+    ):
+        app._announce("Could not start the background station. Check the device and try again.")
+        return
     app._announce(
         f"{favorite.display_label} is playing in the background on {device_label}. "
         "It pauses with the main player and keeps playing through Stop."
@@ -349,9 +389,11 @@ def toggle_mirror(
     device, device_label = _choose_device(app, choose)
     if not device:
         return
-    second.start(
+    if not second.start(
         rule.MIRROR, device=device, device_label=device_label, state=app._radio_controller.state
-    )
+    ):
+        app._announce("Could not start mirroring. Check the second device and try again.")
+        return
     app._announce(f"Mirroring to {device_label}. It follows the main player.")
 
 

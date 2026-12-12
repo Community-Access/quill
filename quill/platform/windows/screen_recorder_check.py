@@ -158,6 +158,7 @@ class CheckContext:
     microphone_holder: str = ""
     camera_guidance: str = ""
     isolated_trial: Callable[[Path], str] | None = None
+    muted_source_ids: frozenset[str] = frozenset()
 
 
 def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> PreflightFacts:
@@ -229,7 +230,12 @@ def gather_facts(plan: DemoPlan, context: CheckContext, scratch: Path) -> Prefli
         for source in plan.enabled_sources():
             if source.kind == "microphone" and context.microphone_holder:
                 continue  # Opening it would fail; the lock is its own Stop.
-            result = probe_source(source, studio_pid=plan.studio_process_id, folder=scratch)
+            result = probe_source(
+                source,
+                studio_pid=plan.studio_process_id,
+                folder=scratch,
+                muted=source.source_id in context.muted_source_ids,
+            )
             if result.error:
                 source_errors[source.source_id] = result.error
             elif result.digital_silence:
