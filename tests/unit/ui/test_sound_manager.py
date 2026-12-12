@@ -216,3 +216,30 @@ def test_apply_settings_clears_overlay_when_scale_set_to_empty(
 
     mgr.apply_settings(_stub_settings(indent_scale=""))
     assert "indent_level_3_up" not in player.events
+
+
+# ---------------------------------------------------------------------------
+# A damaged pack falls back to the silent "(error)" pack (#3098)
+# ---------------------------------------------------------------------------
+
+
+def test_damaged_pack_falls_back_to_error_pack(
+    player: _StubPlayer, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A locked or corrupt pack must not escape SoundManager's error path."""
+    import json
+
+    pack_dir = tmp_path / "pack"
+    pack_dir.mkdir()
+    (pack_dir / "manifest.json").write_text(
+        json.dumps({"format": "qsp", "version": "1", "name": "P", "events": {}}),
+        encoding="utf-8",
+    )
+    mgr = sound_manager._SoundManager(_stub_settings())
+
+    def locked(self: object, name: str) -> bytes:
+        raise PermissionError(13, "locked", name)
+
+    monkeypatch.setattr(sound_pack_mod._DirReader, "read", locked)
+    mgr._load_pack(str(pack_dir), frozenset())
+    assert getattr(player.loaded_packs[-1], "name", None) == "(error)"

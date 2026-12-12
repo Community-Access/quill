@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -295,10 +296,39 @@ def load_sound_pack(path: Path) -> SoundPack:
     """Load and pre-buffer a QSP sound pack.
 
     ``path`` may be a ``.qsp`` ZIP file or a directory with the same layout.
-    Raises :class:`SoundPackError` when the manifest is missing or invalid.
-    WAV files referenced in the manifest but absent from the archive are logged
-    and silently dropped; the pack still loads with the remaining events.
+    Raises :class:`SoundPackError` when the pack cannot be loaded: the manifest
+    is missing or invalid, or the pack is damaged or unreadable (a locked or
+    cloud-only file, a bad CRC, an encrypted or unsupported member, a clip that
+    is present but cannot be read). Nothing else escapes, because callers such
+    as ``SoundManager`` fall back to a silent pack on exactly that error (#3098).
+    WAV files referenced in the manifest but absent from the pack are logged
+    and dropped; the pack still loads with the remaining events.
     """
+    try:
+        return _load_sound_pack(path)
+    except SoundPackError:
+        raise
+    except _DAMAGED_PACK_ERRORS as exc:
+        raise SoundPackError(f"{path}: damaged or unreadable sound pack: {exc}") from exc
+
+
+#: What a damaged, locked or hostile pack raises out of pathlib, zipfile, zlib
+#: and json: OSError (locked, cloud-only, gone), BadZipFile (bad CRC, truncated),
+#: RuntimeError (encrypted member; RecursionError from deeply nested JSON),
+#: NotImplementedError (unsupported compression), zlib.error and EOFError
+#: (corrupt or truncated deflate data), ValueError (bad JSON or text).
+_DAMAGED_PACK_ERRORS: tuple[type[BaseException], ...] = (
+    OSError,
+    zipfile.BadZipFile,
+    RuntimeError,
+    NotImplementedError,
+    zlib.error,
+    EOFError,
+    ValueError,
+)
+
+
+def _load_sound_pack(path: Path) -> SoundPack:
     if path.is_dir():
         return _load_from_reader(path, _DirReader(path))
     if path.is_file():
@@ -320,9 +350,15 @@ def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
         raise SoundPackError(f"{path}: missing {_MANIFEST_NAME}")
 
     try:
-        raw_json = json.loads(reader.read(_MANIFEST_NAME))
+        manifest_bytes = reader.read(_MANIFEST_NAME)
+    except _DAMAGED_PACK_ERRORS as exc:
+        raise SoundPackError(f"{path}: {_MANIFEST_NAME} cannot be read: {exc}") from exc
+    try:
+        raw_json = json.loads(manifest_bytes)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise SoundPackError(f"{path}: {_MANIFEST_NAME} is not valid JSON: {exc}") from exc
+    except RecursionError as exc:
+        raise SoundPackError(f"{path}: {_MANIFEST_NAME} is nested too deeply") from exc
 
     errors = validate_manifest(raw_json)
     if errors:
@@ -346,16 +382,14 @@ def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
         if not reader.exists(wav_path):
             logger.warning("sound pack %s: missing WAV for '%s': %s", path.name, event_id, wav_path)
             continue
+        # Present but unreadable is damage, not absence: report it through
+        # SoundPackError rather than letting the earcon vanish (#3098).
         try:
             pack.events[event_id] = reader.read(wav_path)
-        except Exception:
-            logger.warning(
-                "sound pack %s: could not read WAV for '%s': %s",
-                path.name,
-                event_id,
-                wav_path,
-                exc_info=True,
-            )
+        except Exception as exc:
+            raise SoundPackError(
+                f"{path}: WAV for '{event_id}' ({wav_path}) cannot be read: {exc}"
+            ) from exc
 
     logger.debug("sound pack '%s' loaded: %d event(s)", pack.name, len(pack.events))
     return pack
