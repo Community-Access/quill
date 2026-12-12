@@ -158,7 +158,7 @@ def _ago(moment: datetime | None, *, now: datetime | None = None) -> str:
         return "just now"
     minutes = seconds // 60
     if minutes < 60:
-        return f"{minutes} minutes ago"
+        return f"{minutes} minute{'' if minutes == 1 else 's'} ago"
     hours = minutes // 60
     if hours < 24:
         return f"{hours} hour{'' if hours == 1 else 's'} ago"

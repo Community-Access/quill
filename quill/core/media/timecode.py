@@ -30,20 +30,25 @@ def parse_timecode(text: str) -> int:
     if ":" in raw:
         return _parse_colon_form(raw)
     if raw.isdigit():
-        return int(raw) * 1000
+        return _number(raw) * 1000
     return _parse_unit_form(raw)
+
+
+def _number(part: str) -> int:
+    if part.isascii() and part.isdecimal():
+        try:
+            return int(part)
+        except ValueError:
+            # Python limits the length of decimal integer conversions.
+            pass
+    raise InvalidTimecodeError("expected a decimal time value")
 
 
 def _parse_colon_form(raw: str) -> int:
     parts = raw.split(":")
     if len(parts) > 3:
         raise InvalidTimecodeError(f"too many ':' segments in {raw!r}")
-    try:
-        numbers = [int(part) for part in parts]
-    except ValueError:
-        raise InvalidTimecodeError(f"non-numeric segment in {raw!r}") from None
-    if any(n < 0 for n in numbers):
-        raise InvalidTimecodeError(f"negative segment in {raw!r}")
+    numbers = [_number(part) for part in parts]
     # The minutes/seconds segments (everything after the first) must be 0-59.
     if any(n >= 60 for n in numbers[1:]):
         raise InvalidTimecodeError(f"minutes/seconds must be 0-59 in {raw!r}")
@@ -55,9 +60,9 @@ def _parse_unit_form(raw: str) -> int:
     match = _UNIT_RE.match(raw)
     if not match or not any(match.groups()):
         raise InvalidTimecodeError(f"could not parse timecode {raw!r}")
-    hours = int(match.group(1) or 0)
-    minutes = int(match.group(2) or 0)
-    seconds = int(match.group(3) or 0)
+    hours = _number(match.group(1) or "0")
+    minutes = _number(match.group(2) or "0")
+    seconds = _number(match.group(3) or "0")
     return ((hours * 3600) + (minutes * 60) + seconds) * 1000
 
 
