@@ -565,8 +565,14 @@ class AppFeaturesDialog:
     def _save(self) -> None:
         for area_id, box in self._checks.items():
             self._settings.set_enabled(area_id, bool(box.GetValue()))
-        if self._app_settings is not None and self._pending_profile is not None:
-            apply_profile_settings(self._app_settings, self._pending_profile)
+        # Only while the Choice still names the pending profile: a hand edit
+        # that reads back as Custom must not rewrite Ctrl+N behind "your own
+        # mix" (#3562). Kept, not cleared, so undoing the edit restores it.
+        pending = self._pending_profile
+        if self._app_settings is not None and pending is not None:
+            index = self.profile_choice.GetSelection()
+            if 0 <= index < len(self._profiles) and self._profiles[index] is pending:
+                apply_profile_settings(self._app_settings, pending)
         self._saved = True
         if self.dialog.IsModal():
             self.dialog.EndModal(self._wx.ID_OK)
