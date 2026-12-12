@@ -12,7 +12,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+F1 | Open the user guide. |
 | F3 | Find the next match on any page. |
 | Shift+F3 | Find the previous match on any page. |
-| F4 | Refresh scanners. |
+| F4 | Refresh WIA and available TWAIN sources in the same scanner list. |
 | F5 | Scan by the route in front of you: the chosen flatbed, the feeder you last used, or the next book page in Book mode. With no scanner yet, Scan looks for one first. |
 | Shift+F5 | Scan one page the other way: without reading it when **Read pages after scanning** is on, or reading it when that is off. |
 | Ctrl+F5 | Ask About This Page. |
@@ -68,8 +68,8 @@ In the main window, F6 first reaches **Get pages from** (the arrows choose Flatb
 | --- | --- |
 | Ctrl+O | Open a previously saved scan session. |
 | Ctrl+Shift+S | Save all pages and edits to a scan session. |
-| F4 | Refresh flatbed sources. Scan says how many it found, and selects a lone scanner and saves it as your default; with several, choose one (Alt+C reaches the list). |
-| F5 | Scan one page: from the feeder you last used until you choose a flatbed, or the next book page with **Scan > Book mode: F5 scans the next book page** on. With no scanner chosen, Scan looks for one and then scans. With **Scan > Read pages after scanning** on (the default) Scan then reads it with your reading model; with it off, Scan keeps the picture only. |
+| F4 | Refresh flatbed sources. Alt+C reaches the list. Use the arrows to choose your scanner. WIA results are available while the TWAIN check finishes. |
+| F5 | Scan one page: from the feeder you last used until you choose a flatbed, or the next book page with **Scan > Book mode: F5 scans the next book page** on. Choose a scanner with Alt+C and the arrows first. With **Scan > Read pages after scanning** on (the default) Scan then reads it with your reading model; with it off, Scan keeps the picture only. |
 | Shift+F5 | Scan one page the other way from the reading toggle. |
 | Escape during acquisition | Request cancellation. Wait for the scanner's response. |
 | Ctrl+S | Export the selected page's current text. |

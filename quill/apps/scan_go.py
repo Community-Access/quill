@@ -53,6 +53,9 @@ class ScanGo:
         if self.scanners.GetCount():
             self.say("Choose a scanner in Flatbed scanner, Alt+C, then press F5.")
             return
+        if getattr(self, "flatbed_search", None) is not None:
+            self.refresh()
+            return
         self.say("No scanner yet. Looking for one now; Scan will scan when one is found.")
         self.refresh(then=lambda: self.scan(recognize, book=book))
 
