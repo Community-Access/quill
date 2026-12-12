@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 __all__ = [
     "QUERY_SYNTAX_CHARACTERS",
@@ -66,6 +66,18 @@ class QueryTerm:
 
     text: str
     exact: bool = False
+    _pieces: tuple[re.Pattern[str], ...] = field(init=False, default=(), repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self.has_wildcards:
+            # Compile once per search. Each piece has fixed width. A question
+            # mark consumes one character and a star separates the pieces.
+            pieces = tuple(
+                re.compile("".join("." if char == "?" else re.escape(char) for char in piece))
+                for piece in self.text.split("*")
+                if piece
+            )
+            object.__setattr__(self, "_pieces", pieces)
 
     @property
     def has_wildcards(self) -> bool:
@@ -75,19 +87,20 @@ class QueryTerm:
         """Is this term somewhere in *folded* (a case-folded row)?"""
         if not self.has_wildcards:
             return self.text in folded
-        return _wildcard_pattern(self.text).search(folded) is not None
-
-
-def _wildcard_pattern(text: str) -> re.Pattern[str]:
-    parts = []
-    for char in text:
-        if char == "*":
-            parts.append(r"\S*")
-        elif char == "?":
-            parts.append(r"\S")
-        else:
-            parts.append(re.escape(char))
-    return re.compile("".join(parts))
+        if not self._pieces:  # A star alone also matches an empty row.
+            return True
+        # The earliest occurrence leaves the most space for later pieces.
+        # Never revisit a star or carry a partial match into another word.
+        for word in folded.split():
+            start = 0
+            for piece in self._pieces:
+                match = piece.search(word, start)
+                if match is None:
+                    break
+                start = match.end()
+            else:
+                return True
+        return False
 
 
 @dataclass(frozen=True, slots=True)
