@@ -20,9 +20,9 @@ from quill.core.capture_devices import (
     windows_default_row,
 )
 from quill.core.capture_window_group import WindowGroup, WindowPair
-from quill.core.demo_recording import MIC_CHANNEL_LABELS
+from quill.core.demo_recording import MIC_CHANNEL_LABELS, SoundSource
 from quill.core.mic_processing import MicProcessing
-from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest
+from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest, system_source
 from quill.core.storage import read_json, write_json_atomic
 from quill.ui.spin_value import spin_value
 
@@ -443,6 +443,7 @@ class CaptureSources:
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
             microphone_level_db=percent_to_db(spin_value(self.mic_level)),
+            system_audio=self.system_audio.GetValue() and self.mode.GetSelection() != 1,
             tracks=getattr(self, "_capture_tracks", "mix"),
             microphone_track=spin_value(self.mic_track),
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
@@ -518,6 +519,8 @@ class CaptureSources:
             if request.reader_audio and request.mode != "video"
             else "not included directly"
         )
+        if request.system_audio:
+            app, reader = "All system audio", "speech and notifications may be recorded"
         self._set_message(
             f"{video}. Camera: {camera_status}. Microphone {microphone}. "
             f"Application audio: {app}. Screen-reader audio: {reader}. "
@@ -527,6 +530,8 @@ class CaptureSources:
         )
 
     def _load_preset(self):
+        # A preset cannot carry consent, even if reading it fails.
+        self.system_audio.SetValue(False)
         value = read_json(self._preset, {})
         if not isinstance(value, dict):
             return
@@ -570,7 +575,6 @@ def _at_level(level_db):
 
 def _tracks_line(request):
     """Recording details with separate tracks: which source goes on which track."""
-    from quill.core.demo_recording import SoundSource
     from quill.core.demo_tracks import describe_tracks
 
     if request.tracks == "mix" or request.mode == "video":
@@ -581,6 +585,8 @@ def _tracks_line(request):
         sources.append(
             SoundSource("microphone", label, "microphone", track=request.microphone_track)
         )
+    if request.system_audio:
+        sources.append(system_source())
     sources += list(request.application_audio)
     if request.reader_audio is not None:
         sources.append(request.reader_audio)

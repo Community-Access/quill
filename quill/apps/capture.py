@@ -162,7 +162,7 @@ class CaptureFrame(
         self.camera.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self.mic_device.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self._build_mic_controls(label, button)
-        self._build_app_audio(panel, label)
+        self._build_app_audio(panel, label, place)
         self.reader_audio = label(
             "Screen-reader audio",
             wx.Choice(panel),
@@ -466,6 +466,8 @@ class CaptureFrame(
         )
 
     def _set_mode(self):
+        if self.mode.GetSelection() == 1:
+            self.system_audio.SetValue(False)
         self._enable_controls()
         self._show_selection()
 
@@ -517,7 +519,6 @@ class CaptureFrame(
         self.mic_device.Enable(idle and mode != "video")
         self._enable_mic_controls(idle and mode != "video", mode != "video")
         self._enable_app_audio(idle and mode != "video")
-        self.reader_audio.Enable(idle and mode != "video")
         paused = self._session is not None and self._session.paused
         self.pause_btn.SetLabel("Res&ume" if paused else "Pa&use")
         self.pause_btn.Enable(

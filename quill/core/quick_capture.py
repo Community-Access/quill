@@ -50,6 +50,13 @@ class QuickCaptureRequest:
     sound_format: SoundFormat = "m4a"
     #: Preferences > Experimental: one window, an app's windows, two windows.
     window_recording: bool = False
+    # A separate, explicitly reviewed choice. Never infer it from a missing PID.
+    system_audio: bool = False
+
+
+def system_source() -> SoundSource:
+    """Use the recorder's system loopback, excluding the recorder process tree."""
+    return SoundSource("system", "All system audio", "system", enabled=True)
 
 
 def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
@@ -120,6 +127,10 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
                 track=request.microphone_track,
             )
         )
+    if sound and request.system_audio:
+        if request.application_audio or request.reader_audio is not None:
+            raise ValueError("Choose either All system audio or individual audio sources.")
+        sources.append(system_source())
     if sound:
         for picked, kind in (
             *((app, "application") for app in request.application_audio),
