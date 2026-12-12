@@ -2,7 +2,21 @@
 
 Inventory at 04:36 UTC on main `6665bd3efd07e0198d47fb29c92ee969666a83fc` with local verification updates below. **Hold release.** Work on Cast first and Radio next. Follow #4164 in order for clearance. Check installation, runtime and recovery first, then library preservation, then network and privacy, then UI lifetime and responsiveness. The intended handoff remains Radio Beta before Cast. Publishing and the subsequent soak are separate decisions. This log supplements #2273 and #2262. [Prior evidence and original plan](https://github.com/Community-Access/quill/blob/b2d24a9319937cb08be716af6f8bc63e4e5d65ce/in.md).
 
-## Integration checkpoint at 05:02 UTC
+## Current checkpoint at 06:50 UTC
+
+On main `12254800321b6355c7dc5c32e90a64b5497dff68`, #4188 cleared both Preferences rows in #3811. [Native Windows checks](https://github.com/Community-Access/quill/actions/runs/48930340384/job/150490788364) preserved 1.15 at 0.05 increments and verified that switching sections, reverting an edit and saving kept unrelated changes. The 78-row queue below supersedes the prior deferral.
+
+The local integration tree `09387b7f78e5fa73c803416ffdd6e1595f6ee343` used main at d7b26dd3 and the product changes including #4207 and #4208. It predates the Preferences and tutorial updates. There were 527 passes and 17 skips. Two Windows-only updater tests failed on Linux, one on path separators and one requiring cmd.exe. The earlier Windows pass is linked below.
+
+- **1–5.** #4210 carries the checksum fix separately from the website. #4185 landed at 133343c6 with 155 offline download checks. Hold the Community Picks patch at 1ae7d847 to avoid automatic publication. #4199 and #4186 await checks. Radio refresh #4200 landed at d7b26dd3. A single retry preserved edits to position, follows, folder and interval in 57 focused checks.
+- **6–8.** #4203 awaits checks. #4177 landed at cf06cff6 and #4181 at 0afd317d. #4211 separates safe export from the website. See the queue for outstanding Cast operations. #4184 landed at d3499b55 with 75 catalog checks. A successful partial upstream response can still limit coverage.
+- **9–10.** #4175 landed at 37c93ea8. #4207 is in review. The first [paired Windows run](https://github.com/Community-Access/quill/actions/runs/48933593674/job/150501514248) opened both apps twice and Radio consumed both offline requests. The sole Radio reference check failed after Cast removal. [Rerun on d90b24e6](https://github.com/Community-Access/quill/actions/runs/48942846994) waits for Inno’s post-uninstall step with the same exact reference requirement. Its historical baseline passed. #4202 landed at 31928099 after 124 focused checks and CI. No live stream playback was exercised.
+- **11–12.** #3955 stays deferred. #4212 keeps the Cast guide and three matching in-app lessons separate from the public site. The original book failed generated parity. All 11 Cast tutorial checks passed locally after correction. Hold #4209, #4176 and #4178.
+- **13–19.** #4170 landed at db180b04 with 38 focused tests and Windows CI. #4206 at f182f56 covers the remaining six. [Windows installed and portable startup](https://github.com/Community-Access/quill/actions/runs/48940425798/job/150523785502) passed. The changed UI passed 77 local checks with one native skip. CI is outstanding. Physical routing and real-device listening remain untested.
+
+The following sections preserve earlier observations. This checkpoint and the live queue take precedence over their original status.
+
+## Earlier integration checkpoint at 05:02 UTC
 
 **18 active commitments remain in scope.** Keep iHeart on with its present defaults and behavior. #3955 remains open, #4205 is paused, and no provider authorization or permission to publish follows from this deferral. The 71 deferred UI rows have a different unit and are unchanged.
 
@@ -72,105 +86,97 @@ Zero percent level represents a −60 dB floor. Mute is a separate control. All 
 - Weather #4171 `82afd098` passed 75 native Windows alert tests. Scan #4172 `6665bd3e` passed 157 with two skips plus [unsigned Windows setup, OCR, PDF, two launches and uninstall](https://github.com/Community-Access/quill/actions/runs/48925807799/job/150476841329). Physical braille and scanner hardware remain untested.
 - #3811 newest remembered search now uses index zero. #3907 `21456403` passed the focused newest-query regression on main.
 
-## Inventory and deferrals
+## Queue boundaries
 
 At the snapshot above, 16 directly relevant open issues or trackers were #4164, #3806, #3807, #3808, #3810, #3811, #3812, #3814, #2222, #2223, #2249, #2250, #2247, #3996, #4163 and #3955. Another 23 shared or mixed trackers contain related references. They are #3865, #4056, #3964, #3843, #3844, #3845, #3846, #3847, #3848, #3850, #3852, #3854, #3855, #3859, #3862, #2257, #2258, #2261, #2262, #2273, #2233, #2246 and #3842. These are source IDs, with overlapping criteria. No excluded-product count was inferred from the repository total.
 
-Of the original 96 unchecked UI rows, 16 were verified and 80 remain in the nine families. **Nine map to active work and 71 are deferred** within that set. #4163 contributes seven separate active requirements. Shared family cross-references such as #3249 and #3558 are counted once under the same preservation group. No repository-wide deferred total is established. A row below records the first source location from the issue for lookup and preserves the whole original criterion, including multi-file cases. A deferred row has no new verification claim.
+## Cast and Radio queue • 12 December, 06:46 UTC snapshot
 
-**No release block assigned in this pass** to other proposals or unrelated work. Leave deferred tickets and PRs open. No duplicate consolidation. #3525 public OAuth import remains disabled by `future.youtube_oauth`. Skip other apps, including Lite, Transcribe, Beacon, Converter, editor and standalone Studio work, the multi-app guide audit, GitHub integration, WordPress, QUILLPress and Auphonic. Retain required shared CI. Signing and hands-on JAWS, NVDA, Narrator and braille checks are deferred. The #4163 manual matrix retains microphone keys, button announcements, application inclusion and track controls for later.
+The requested 78 rows comprise 36 Cast and 42 Radio findings. This snapshot follows 18 earlier checks from the original 96, including #4177 and #4181. Seven overlap the release work above. Keep each once here. Queueing a report is not a reproduction or an additional launch condition. 2 of these 78 are verified on main and 76 remain open. The prior 71-row deferral is superseded.
 
-| UI family | Unchecked | Active | Deferred |
-|---|---:|---:|---:|
-| #3806 | 2 | 1 | 1 |
-| #3807 | 13 | 2 | 11 |
-| #3808 | 19 | 2 | 17 |
-| #3809 | 0 | 0 | 0 |
-| #3810 | 23 | 2 | 21 |
-| #3811 | 14 | 0 | 14 |
-| #3812 | 6 | 0 | 6 |
-| #3813 | 0 | 0 | 0 |
-| #3814 | 3 | 2 | 1 |
+Start with Preferences and missed saves, then freezes and major performance problems. Keep the existing launch checks and Capture work moving. Rows in the same source file can have separate acceptance criteria. The linked family retains each full report, including any truncated source references in the original. Row numbers below stay fixed when the work is sorted. A PR with no verification mark still needs review or checks.
 
-| Family | Source in reported revision | Active work or disposition |
-|---|---|---|
-| #3806 | `quill/ui/podcasts/chapter_analysis.py:186-205` | Deferred |
-| #3806 | `quill/ui/podcasts/new_feed_dialog.py:119-169` | #4179 |
-| #3807 | `quill/ui/podcasts/feed_check_dialog.py:251-282,354-356` | Deferred |
-| #3807 | `quill/ui/podcasts/episode_notes_dialog.py:123-156` | #4186 |
-| #3807 | `quill/ui/podcasts/now_playing_window.py:149-165,507-521` | Deferred |
-| #3807 | `quill/ui/podcasts/save_snapshot.py:69-118` | #4177 |
-| #3807 | `quill/ui/radio/captions_window.py:169-192,109-115` | Deferred |
-| #3807 | `quill/ui/radio/favorites_manager_dialog.py:257, 372, 426-427` | Deferred |
-| #3807 | `quill/ui/radio/transport_keys.py:223-233, 391-412` | Deferred |
-| #3807 | `quill/ui/podcasts/main_panel.py:372-377` | Deferred |
-| #3807 | `quill/ui/radio/bookmarks_wiring.py:63-70, 104-123` | Deferred |
-| #3807 | `quill/ui/radio/browse_actions.py:275-287, 311-326` | Deferred |
-| #3807 | `quill/ui/radio/download_runner.py:267-288, 339` | Deferred |
-| #3807 | `quill/ui/radio/song_history_commands.py:109-111 and song_history_dialog.py:363-368` | Deferred |
-| #3807 | `quill/ui/radio/station_browser_dialog.py:856-888` | Deferred |
-| #3808 | `quill/ui/podcasts/chapter_list_actions.py:255-270` | #4178 |
-| #3808 | `quill/ui/podcasts/clip_editor_dialog.py:225-226` | Deferred |
-| #3808 | `quill/ui/podcasts/show_settings_dialog.py:268-307, 405-406` | Deferred |
-| #3808 | `quill/ui/podcasts/chapter_cues.py:194-235` | Deferred |
-| #3808 | `quill/ui/podcasts/clips_window.py:289-293, 329-363, 297-318` | #4178 |
-| #3808 | `quill/ui/podcasts/live_settings.py:95-102, 143-157` | Deferred |
-| #3808 | `quill/ui/podcasts/podcast_settings_dialog.py:129-133, 386-394, 513-516` | Deferred |
-| #3808 | `quill/ui/podcasts/places_host.py:566-578` | Deferred |
-| #3808 | `quill/ui/podcasts/subscription_backfill.py:21-26` | Deferred |
-| #3808 | `quill/ui/radio/calendar_dialog.py:340-347,536-546` | Deferred |
-| #3808 | `quill/ui/radio/local_media_manage.py:209-223` | Deferred |
-| #3808 | `quill/ui/radio/scrobble_commands.py:249-266, 275-281` | Deferred |
-| #3808 | `quill/ui/radio/schedule_recording_dialog.py:609-618, 664-673` | Deferred |
-| #3808 | `quill/ui/radio/second_output_ui.py:98-111` | Deferred |
-| #3808 | `quill/ui/radio/song_marks_ui.py:248-255` | Deferred |
-| #3808 | `quill/ui/radio/station_browser_dialog.py:916-946, 948-952` | Deferred |
-| #3808 | `quill/ui/radio/station_browser_dialog.py:714-772, 1119-1121` | Deferred |
-| #3808 | `quill/ui/radio/video_commands.py:238-318` | Deferred |
-| #3808 | `quill/ui/radio/youtube_comments_window.py:227-245,195-205` | Deferred |
-| #3810 | `quill/ui/podcasts/clip_post_flow.py:77, 152-153` | #4187 |
-| #3810 | `quill/ui/podcasts/manager_search_everywhere.py:34-45` | #4193 |
-| #3810 | `quill/ui/podcasts/now_playing_window.py:149-170,201-202,248-263` | Deferred |
-| #3810 | `quill/ui/podcasts/playlist_rules_dialog.py:106-188, 250-267` | Deferred |
-| #3810 | `quill/ui/podcasts/player_controller.py:276, 370` | Deferred |
-| #3810 | `quill/ui/radio/acb_podcasts_wiring.py:83-122` | Deferred |
-| #3810 | `quill/ui/radio/bounded_playback_ui.py:349-376, 387-416, 466-486, 554-576` | Deferred |
-| #3810 | `quill/ui/radio/browse_tree_menu.py:381-437` | Deferred |
-| #3810 | `quill/ui/radio/catalog_status_dialog.py:47-52,128-145` | Deferred |
-| #3810 | `quill/ui/radio/local_media_rows.py:30-47` | Deferred |
-| #3810 | `quill/ui/radio/test_recording_controls.py:285-305, 354-381, 275` | Deferred |
-| #3810 | `quill/ui/podcasts/cast_ai_task.py:325,341-345,369-370` | Deferred |
-| #3810 | `quill/ui/podcasts/chapter_analysis.py:119-143 and 55-63` | Deferred |
-| #3810 | `quill/ui/podcasts/episode_selection.py:52-54,69-70` | Deferred |
-| #3810 | `quill/ui/podcasts/export_audio.py:221` | Deferred |
-| #3810 | `quill/ui/podcasts/feed_refresh_snapshot.py:29-91` | Deferred |
-| #3810 | `quill/ui/podcasts/refresh_audio_command.py:46-47, 67-108` | Deferred |
-| #3810 | `quill/ui/radio/catalog_ui.py:118-152,169-208` | Deferred |
-| #3810 | `quill/ui/radio/local_media_playback.py:205-211` | Deferred |
-| #3810 | `quill/ui/radio/output_device_guard.py:83-90, 134, 169-171, 198, 204-205, 226` | Deferred |
-| #3810 | `quill/ui/radio/opened_files_ui.py:102-129, 138, 201-212` | Deferred |
-| #3810 | `quill/ui/radio/youtube_live_chat_window.py:229,304-315` | Deferred |
-| #3810 | `quill/ui/radio/youtube_takeout_ui.py:91-98 with quill/core/radio/youtube_channels.py:126-1` | Deferred |
-| #3811 | `quill/ui/podcasts/preferences_window.py:304-313, 344-346, 527-530` | Deferred |
-| #3811 | `quill/ui/podcasts/preferences_window.py:464-474, 306-313` | Deferred |
-| #3811 | `quill/ui/podcasts/playlist_rules_dialog.py:139,152` | Deferred |
-| #3811 | `quill/ui/radio/local_media_ui.py:369-402` | Deferred |
-| #3811 | `quill/ui/radio/youtube_sponsorblock_ui.py:74-117` | Deferred |
-| #3811 | `quill/ui/radio/youtube_live_chat_window.py:435-455` | Deferred |
-| #3811 | `quill/ui/podcasts/export_audio.py:67-68` | Deferred |
-| #3811 | `quill/ui/podcasts/manager_actions.py:303-316 vs mark_played_confirm_dialog.py:21-40` | Deferred |
-| #3811 | `quill/ui/podcasts/palette_commands.py:78-101` | Deferred |
-| #3811 | `quill/ui/podcasts/show_settings_panel.py:146-166, 74-87, 249-267` | Deferred |
-| #3811 | `quill/ui/radio/browse_tree_menu.py:463-469` | Deferred |
-| #3811 | `quill/ui/radio/calendar_verbs.py:116-178` | Deferred |
-| #3811 | `quill/ui/radio/favorites_details.py:105-115` | Deferred |
-| #3811 | `quill/ui/radio/mpv_live_extras.py:139-148` | Deferred |
-| #3812 | `quill/ui/podcasts/clip_host.py:145-175, 112-123, 189-194` | Deferred |
-| #3812 | `quill/ui/radio/recordings_manager_dialog.py:93-96, 107, 194-197` | Deferred |
-| #3812 | `quill/ui/radio/song_history_dialog.py:398-412, quill/ui/radio/song_facts.py:82-86, song_hi` | Deferred |
-| #3812 | `quill/ui/podcasts/storage_delete.py:74-107` | Deferred |
-| #3812 | `quill/ui/radio/favorite_hotkeys_ui.py:43-50, 79` | Deferred |
-| #3812 | `quill/ui/radio/youtube_video_window.py:267-279,296-321` | Deferred |
-| #3814 | `quill/ui/podcasts/folder_picker_dialog.py:227-256, 162, 150-151, 329-331` | #4204 |
-| #3814 | `quill/ui/podcasts/episode_list.py:304-307 with 539-545` | #4181 |
-| #3814 | `quill/ui/radio/youtube_live_chat_window.py:264-296` | Deferred |
+| Row | App | Family | Original location | Report | Progress |
+|---:|---|---|---|---|---|
+| 57 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/preferences_window.py:304-313, 344-346, 527-530` | Preferences: reverting a changed row to its original value in a later visit leaves the earlier change in the saved result | Verified #4188 at 12254800 |
+| 58 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/preferences_window.py:464-474, 306-313` | Preferences float rows ignore the definition's step/digits (speed is 0.05 with 2 digits): spinner shows 1.2 for 1.15 and Save then counts it as changed | Verified #4188 at 12254800 |
+| 17 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/show_settings_dialog.py:268-307, 405-406; show_settings_panel.py:249-267` | Settings for This Podcast: switching category silently discards unsaved edits in the previous category | Active with row 66, category changes |
+| 66 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/show_settings_panel.py:146-166, 74-87, 249-267` | Per-podcast settings panel writes untouched controls whose resolved value is not representable in the control | Active with row 17, untouched values |
+| 21 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/podcast_settings_dialog.py:129-133, 386-394, 513-516` | Podcast Settings: Always sync checkbox and 'Every episode' auto-download are one value, so unticking the checkbox alone is silently ignored | Active, sync choice |
+| 20 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/live_settings.py:95-102, 143-157` | Failed push of audio settings to the playing episode is recorded as applied and never retried | Active, retry after push failure |
+| 36 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/now_playing_window.py:149-170,201-202,248-263` | Now Playing Speed chooser and Volume slider go stale: they are refreshed only when the episode changes | Queued for responsiveness review |
+| 37 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/playlist_rules_dialog.py:106-188, 250-267; quill/ui/podcasts/playlist_ru` | Smart Playlist live preview count goes stale for the core rules, is never announced, and recomputes the whole library on every keystroke on the UI thread | Active with row 59 |
+| 38 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/player_controller.py:276, 370; quill/ui/podcasts/player_volume.py:91-110` | Enhancement setup runs ffprobe (up to 15 s timeout, network URL) synchronously on the UI thread when an episode starts or Skip Silence/channel mode changes | Queued for responsiveness review |
+| 43 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/local_media_rows.py:30-47; quill/ui/radio/local_media_window.py:286-311, 38` | Local Media runs a file-system stat per item on the UI thread for every row refresh | Active with row 60 |
+| 42 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/catalog_status_dialog.py:47-52,128-145; quill/core/radio/catalog/seed.py:11` | Rebuild From Shipped Snapshot destroys the catalog on the UI thread while a background refresh may be using it, and mislabels every failure | Active with row 51 |
+| 51 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/catalog_ui.py:118-152,169-208` | Startup catalog refresh is not covered by the running flag, so it can run concurrently with a tick refresh of the same source | Active with row 42 |
+| 49 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/feed_refresh_snapshot.py:29-91; quill/ui/podcasts/feed_refresh.py:288-29` | Feed refresh snapshot deep-copies library-wide structures on the UI thread for every feed in a sweep | Queued for responsiveness review |
+| 47 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/episode_selection.py:52-54,69-70` | Select All and Invert Selection loop over Select() for every row of a virtual list (up to 20,000 rows) on the UI thread | Queued for responsiveness review |
+| 35 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/manager_search_everywhere.py:34-45 (iter_cached_transcripts in quill/cor` | Search Everywhere reads every cached transcript from disk on the UI thread, and one undecodable file silently disables transcript search | #4193 |
+| 34 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/clip_post_flow.py:77, 152-153` | Mastodon clip post does blocking HTTPS calls (up to 30 s each) on the UI thread before the compose dialog | #4187 |
+| 55 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/youtube_live_chat_window.py:229,304-315` | Live chat filter box rebuilds up to 5000 rows on every keystroke, with no Freeze and no debounce | #4189 requires updated help reference |
+| 78 | Radio | [#3814](https://github.com/Community-Access/quill/issues/3814) | `radio/youtube_live_chat_window.py:264-296` | Live chat list and _shown grow without bound while the feed is capped at 5000 | #4189 requires updated help reference |
+| 6 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/captions_window.py:169-192,109-115` | Captions window rewrites the whole transcript with SetValue every cue, so Follow Playback off does not hold still | Queued for responsiveness review |
+| 5 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/now_playing_window.py:149-165,507-521` | Now Playing stops refreshing and re-announces 'note could not be saved' every second when the note save fails | Queued for responsiveness review |
+| 40 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/bounded_playback_ui.py:349-376, 387-416, 466-486, 554-576` | Next/Previous Chapter do disk I/O (episode lookup plus audio tag parsing) on the UI thread on every key press | Queued for responsiveness review |
+| 39 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/acb_podcasts_wiring.py:83-122 (_library, _offer), 125-155 (_apply)` | ACB Media picker loads the podcast library on the UI thread before a long modal and saves that stale copy afterwards | Queued for responsiveness review |
+| 41 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/browse_tree_menu.py:381-437 (_subscribe), 356-378 (_resolve_feed), 440-446 ` | Subscribe and Unsubscribe on Apple/Podcast Index rows run network lookups synchronously on the UI thread | Queued for responsiveness review |
+| 44 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/test_recording_controls.py:285-305, 354-381, 275` | Hear the Test decodes non-WAV test recordings with ffmpeg, and probes with ffprobe, on the UI thread | Queued for responsiveness review |
+| 48 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/export_audio.py:221` | Save Episode Audio As copies the file with shutil.copy2 on the UI thread | Queued for responsiveness review |
+| 52 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/local_media_playback.py:205-211` | Every track start rewrites the whole Local Media library JSON on the UI thread | Queued for responsiveness review |
+| 53 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/output_device_guard.py:83-90, 134, 169-171, 198, 204-205, 226` | output_device_guard.device_label spins up a libmpv handle on the UI thread several times per change or rescue, only to build log lines | Queued for responsiveness review |
+| 54 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/opened_files_ui.py:102-129, 138, 201-212` | Opening files from Explorer reads playlists and stats every file on the UI thread, despite the module's off-thread promise | Queued for responsiveness review |
+| 56 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/youtube_takeout_ui.py:91-98 with quill/core/radio/youtube_channels.py:126-1` | Takeout subscription import rewrites the channel file once per channel, on the UI thread | Queued for responsiveness review |
+| 74 | Cast | [#3812](https://github.com/Community-Access/quill/issues/3812) | `podcasts/storage_delete.py:74-107` | DeletionGate re-arms a 1 ms UI timer for the whole file deletion and restarts the permission scan on every pass | Queued for responsiveness review |
+| 60 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/local_media_ui.py:369-402; quill/ui/radio/local_media_window.py:388-392; qu` | Folder rescan races itself: overlapping scans add the same new files twice, and every playlist selection change starts a recursive scan | Active with row 43 |
+| 62 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/youtube_live_chat_window.py:435-455; youtube_live_chat_ui.py:87-104` | Live chat send box can post duplicate messages: no in-flight guard, and the box is cleared only after success | Active with rows 55 and 78 |
+| 59 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/playlist_rules_dialog.py:139,152; quill/ui/podcasts/playlist_rules_extra` | Access-key collisions in Smart Playlist Rules and in the Play Queue button row | Active with row 37, verify queue controls separately |
+| 71 | Cast | [#3812](https://github.com/Community-Access/quill/issues/3812) | `podcasts/clip_host.py:145-175, 112-123, 189-194; quill/ui/podcasts/close_tasks.py` | Clip preview timer never ends when the range runs past the stream and is not stopped when Cast closes | #4191 |
+| 72 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/recordings_manager_dialog.py:93-96, 107, 194-197` | Embedded Recordings view binds EVT_TIMER and EVT_CLOSE unscoped on the shared main frame | #4180 |
+| 1 | Cast | [#3806](https://github.com/Community-Access/quill/issues/3806) | `podcasts/chapter_analysis.py:186-205; quill/ui/podcasts/check_run.py:102-148` | Review dialog player leaks if dialog construction fails; peer progress window has no Close button | #4182 needs help inventory and reference correction |
+| 2 | Cast | [#3806](https://github.com/Community-Access/quill/issues/3806) | `podcasts/new_feed_dialog.py:119-169` | Find New Feed replaces the feed on a show object that may have been unfollowed while the search ran | #4179 |
+| 4 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/episode_notes_dialog.py:123-156` | Deleting an episode note is immediate and permanent: no confirmation, selection resets to the first note, and Copy announces success even if the clipboard failed | #4186 |
+| 15 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/chapter_list_actions.py:255-270 (name_for, work_each); quill/core/podcas` | Saving several chapters to a folder silently overwrites files (duplicate chapter titles, existing files) | #4211 |
+| 19 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/clips_window.py:289-293, 329-363, 297-318` | Saving several clips to a folder overwrites existing and same-named files silently and uses the first clip's extension for all | #4211 |
+| 77 | Cast | [#3814](https://github.com/Community-Access/quill/issues/3814) | `podcasts/folder_picker_dialog.py:227-256, 162, 150-151, 329-331` | Move to Folder picker: typing a filter and pressing Enter files the show at the library top level | #4204 |
+| 3 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/feed_check_dialog.py:251-282,354-356; quill/ui/podcasts/peer_window.py:8` | Feed Check says the list updates as each retry answers, but nothing refreshes it after the first instant | Queued |
+| 7 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/favorites_manager_dialog.py:257, 372, 426-427` | Favorites search filters the tree on every keystroke and never says how many matched | Queued |
+| 8 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/transport_keys.py:223-233, 391-412; quill/ui/radio/player_controller.py:925` | Stopped Radio still reads as 'playing' in the player panel and transport gate because the station is kept after Stop | Queued |
+| 9 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/main_panel.py:372-377` | Enter on a timestamp in show notes seeks the playing episode of a different podcast when GUIDs match | Queued |
+| 10 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/bookmarks_wiring.py:63-70, 104-123` | A live station whose URL ends in .mp3/.ogg/.opus/.m4a/.flac is bookmarked as a recording, so Go There seeks into a live stream | Queued |
+| 11 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/browse_actions.py:275-287, 311-326` | Add Playlist / Add Video say 'Added' and re-fetch details when the link was already saved | Queued |
+| 12 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/download_runner.py:267-288, 339` | Download queue summary is skipped for a second batch of the same size | Queued |
+| 13 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/song_history_commands.py:109-111 and song_history_dialog.py:363-368` | Send to Clip Library announces a failed write as 'Already in the Clip Library' | Queued |
+| 14 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/station_browser_dialog.py:856-888` | Genre list load has no staleness guard: a late answer fills the genre picker for the wrong source or category | Queued |
+| 16 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/clip_editor_dialog.py:225-226 (also docstring lines 3-5, help text 45-53` | Clip Editor Start/End fields swallow the S and W keys, so the documented '+45s' relative time cannot be typed | Queued |
+| 18 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/chapter_cues.py:194-235` | A failed transcript fetch or transcription is not memoised, so later tiers redo it | Queued |
+| 22 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/places_host.py:566-578` | Dismissing a notification that fails to save is silent: the Delete key appears to do nothing | Queued |
+| 23 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/subscription_backfill.py:21-26` | Back-catalogue backfill failure is swallowed with no log or message | Queued |
+| 24 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/calendar_dialog.py:340-347,536-546` | Refreshing the schedule silently resets the Channel and Date filters but keeps the search text | Queued |
+| 25 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/local_media_manage.py:209-223` | Export as M3U (non-.m3u8) silently corrupts non-cp1252 file names with '?' | Queued |
+| 26 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/scrobble_commands.py:249-266, 275-281` | Scrobbled songs are silently lost when the queue write fails before the send | Queued |
+| 27 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/schedule_recording_dialog.py:609-618, 664-673; quill/ui/radio/schedule_mark` | Editing or toggling a schedule fails silently when the update callback returns False | Queued |
+| 28 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/second_output_ui.py:98-111` | Second-output start leaves the object marked active when the mpv engine cannot be created | Queued |
+| 29 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/song_marks_ui.py:248-255` | Save Songs leaves a partial file behind when a dump fails mid-list and reports it only as a count | Queued |
+| 30 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/station_browser_dialog.py:916-946, 948-952` | TuneIn tree: a late child fetch for a discarded tree root calls DeleteChildren on a deleted item | Queued |
+| 31 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/station_browser_dialog.py:714-772, 1119-1121` | Website scan results are not tied to a search request, so a scan finishing late overwrites a newer search | Queued |
+| 32 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/video_commands.py:238-318` | Pressing Captions twice before the first fetch returns opens two Captions windows and orphans the first | Queued |
+| 33 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/youtube_comments_window.py:227-245,195-205` | YouTube Comments: a failed Load More or sort change leaves the window's state advanced past what was fetched | Queued |
+| 45 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/cast_ai_task.py:325,341-345,369-370 (also 232-239 is correct)` | Find and Follow tools read and write Cast's library structures from the worker thread | Queued for responsiveness review |
+| 46 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/chapter_analysis.py:119-143 and 55-63` | Chapter analysis announces progress from the worker thread, and its throttle is defeated by force=True | Queued for responsiveness review |
+| 50 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/refresh_audio_command.py:46-47, 67-108` | Refresh Episode Audio acts on show/episode objects that may have been removed while the feed was fetched | Queued for responsiveness review |
+| 61 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/youtube_sponsorblock_ui.py:74-117` | SponsorBlock watcher never fetches segments for a video started while the previous fetch is in flight | Queued |
+| 63 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/export_audio.py:67-68; quill/ui/podcasts/feed_refresh.py:93-103; quill/u` | Cast has two download item ids for one episode (guid vs show:guid), so auto-download and Save Audio As / Download can run the same file twice | Queued |
+| 64 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/manager_actions.py:303-316 vs mark_played_confirm_dialog.py:21-40` | Manager's Mark All as Played ignores the shared 'Don't ask me again' preference that confirm_mark_all_played exists to enforce | Queued |
+| 65 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/palette_commands.py:78-101` | Duplicate command registrations in register_podcast_commands are dead code that misleads | Queued |
+| 67 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/browse_tree_menu.py:463-469` | Unsubscribe undo re-inserts the captured show without checking whether it was re-subscribed, producing a duplicate subscription | Queued |
+| 68 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/calendar_verbs.py:116-178` | Calendar Record verb appends a duplicate recording each time it is confirmed | Queued |
+| 69 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/favorites_details.py:105-115` | Details pane counts only direct children of a folder, but the folder actions include sub-folders | Queued |
+| 70 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/mpv_live_extras.py:139-148` | LiveExtras marks a title as seen before it knows the playhead, so a title first seen while time-pos is unavailable is never marked | Queued |
+| 73 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/song_history_dialog.py:398-412, quill/ui/radio/song_facts.py:82-86, song_hi` | Song History background/details callbacks touch destroyed widgets when the window is closed while a lookup is pending | Queued |
+| 75 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/favorite_hotkeys_ui.py:43-50, 79` | Favorite system-wide keys are re-bound on every re-register and never unbound | Queued |
+| 76 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/youtube_video_window.py:267-279,296-321` | YouTube Video window action callbacks touch destroyed controls after the window is closed | Queued |
+
+### Kept separate
+
+#3955 and #4205 stay open with no iHeart changes. Other products, GitHub integration, WordPress, QUILLPress and Auphonic remain outside this work. No duplicate consolidation. #3525 public OAuth import remains disabled. Keep mandatory CI. Signing and hands-on JAWS, NVDA, Narrator and braille checks are deferred. #4163 retains the microphone keys, button announcements, application inclusion and track controls for later testing.
