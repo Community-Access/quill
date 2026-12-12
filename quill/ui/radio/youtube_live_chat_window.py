@@ -3,9 +3,8 @@
 Screen-reader-first, because a live chat is the most hostile thing a list can
 show: hundreds of rows an hour, arriving while somebody is reading.
 
-* **New rows never take focus, never move the selection, never make the list
-  re-read itself.** They are appended at the bottom with ``InsertItem`` and
-  nothing else -- no ``Set``, no rebuild, no ``SetItemState``. The one
+* **New rows never take focus or rebuild the list.** Older rows expire at
+  the feed limit. Surviving rows keep their selection and focus. The one
   exception is the listener's own choice: with **Follow new messages** on, and
   only while focus is on the list's last row, the selection steps down onto
   the newest row so it is read.
@@ -39,6 +38,7 @@ from typing import Any
 from quill.core.radio import youtube_live_chat as lc
 from quill.core.radio.youtube_live_chat_reader import ChatReader
 from quill.ui.dpi import dip, dip_size
+from quill.ui.surface_lifetime import stop_timer_on_destroy
 
 TITLE = "YouTube Live Chat"
 
@@ -92,8 +92,13 @@ class YouTubeLiveChatWindow:
         self.frame = wx.Frame(parent, title=TITLE, style=wx.DEFAULT_FRAME_STYLE)
         self.frame.SetMinSize(dip_size(self.frame, 600, 480))
         self._panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
+        self._applied_filter = ""
+        self._filter_timer = wx.Timer(self.frame)
+        self.frame.Bind(wx.EVT_TIMER, lambda _e: self.apply_filter(), self._filter_timer)
+        stop_timer_on_destroy(self.frame, self._filter_timer)
         self._build()
         self._timer = wx.Timer(self.frame)
+        stop_timer_on_destroy(self.frame, self._timer)
         self.frame.Bind(wx.EVT_TIMER, lambda _e: self.drain(), self._timer)
         self.frame.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         self.frame.Bind(wx.EVT_CLOSE, self._on_close)
@@ -156,7 +161,8 @@ class YouTubeLiveChatWindow:
             "The chat, oldest at the top and newest at the bottom: who wrote "
             "it, what they said, then whether it was paid or from a member, a "
             "moderator or the owner. New messages are added at the bottom "
-            "without moving you. Home and End go to the first and newest; "
+            "without moving you. Only the newest 5,000 messages are kept. "
+            "Home and End go to the first and newest; "
             "Ctrl+Up and Ctrl+Down go to the same person's previous or next "
             "message; Ctrl+J jumps to the newest; Ctrl+L reads the newest "
             "without moving; Ctrl+T says when the selected one was sent; Space "
@@ -226,7 +232,7 @@ class YouTubeLiveChatWindow:
         from quill.ui.dialog_contract import bind_close_button
 
         bind_close_button(self.frame, self._close, modeless=True)
-        self._filter.Bind(wx.EVT_TEXT, lambda _e: self.apply_filter())
+        self._filter.Bind(wx.EVT_TEXT, self._queue_filter)
         self._speak.Bind(wx.EVT_CHOICE, lambda _e: self._sync_speech())
         self._word.Bind(wx.EVT_TEXT, lambda _e: self._sync_speech())
         self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._show_selected())
@@ -267,15 +273,21 @@ class YouTubeLiveChatWindow:
         if not appended:
             self._update_status()
             return
-        words = self._filter.GetValue()
-        visible = lc.filter_messages(appended, words)
-        self._append_rows(visible)
-        self._feed.trim()
+        self._append_rows(appended)
         self._announcer.offer(appended)
         self._update_status()
 
     def _append_rows(self, messages: list[lc.ChatMessage]) -> None:
         if not messages:
+            return
+        # The displayed filter stays in force while the user is still typing.
+        # Retire only visible expired rows. A hidden arrival can evict a match.
+        words = self._applied_filter
+        extra = max(0, len(self._feed.messages) - self._feed.cap)
+        expired = len(lc.filter_messages(self._feed.messages[:extra], words))
+        self._feed.trim()
+        messages = lc.filter_messages(self._feed.messages[-len(messages) :], words)
+        if not messages and not expired:
             return
         list_ctrl = self._list
         last_before = list_ctrl.GetItemCount() - 1
@@ -286,10 +298,17 @@ class YouTubeLiveChatWindow:
             and last_before >= 0
             and selected == last_before
         )
+        if expired:
+            removed = min(expired, len(self._shown))
+            del self._shown[:removed]
+            for _ in range(removed):
+                list_ctrl.DeleteItem(0)
+            if 0 <= selected < removed:
+                self._show_selected()
         for message in messages:
             list_ctrl.InsertItem(list_ctrl.GetItemCount(), lc.row_label(message))
             self._shown.append(message)
-        if following:
+        if following and messages:
             newest = list_ctrl.GetItemCount() - 1
             list_ctrl.Select(newest)
             list_ctrl.Focus(newest)
@@ -301,10 +320,17 @@ class YouTubeLiveChatWindow:
         except Exception:  # noqa: BLE001 - no focus is a valid answer
             return False
 
+    def _queue_filter(self, _event: Any) -> None:
+        """Coalesce typing before refilling up to 5,000 native rows."""
+        self._filter_timer.StartOnce(200)
+
     def apply_filter(self) -> None:
         """Rebuild the visible rows for the filter words -- only when they change."""
+        if self._closed or self._filter.GetValue() == self._applied_filter:
+            return
         keep = self._selected()
-        self._shown = lc.filter_messages(self._feed.messages, self._filter.GetValue())
+        self._applied_filter = self._filter.GetValue()
+        self._shown = lc.filter_messages(self._feed.messages, self._applied_filter)
         self._list.DeleteAllItems()
         for index, message in enumerate(self._shown):
             self._list.InsertItem(index, lc.row_label(message))
@@ -344,9 +370,8 @@ class YouTubeLiveChatWindow:
             if not from_box:
                 self._announce("Paused. New messages are counted.")
         else:
-            released = self._feed.resume()
-            self._append_rows(lc.filter_messages(released, self._filter.GetValue()))
-            count = len(released)
+            count = self._feed.unseen
+            self._append_rows(self._feed.resume())
             said = f"{count} new message{'' if count == 1 else 's'} while paused." if count else ""
             if not from_box:
                 said = f"Resumed. {said}".strip()
@@ -519,6 +544,7 @@ class YouTubeLiveChatWindow:
         self._closed = True
         try:
             self._timer.Stop()
+            self._filter_timer.Stop()
         except Exception:  # noqa: BLE001 - a dying timer must not block closing
             pass
         self._reader.stop(timeout=0.5)
