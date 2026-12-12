@@ -256,3 +256,91 @@ class TestValidatorAndRuntimeShareOneNameRule:
     def test_rejected_name_never_enters_the_runtime_index(self, name: str) -> None:
         index = build_smart_trigger_index([("com.a", [{"trigger": name, "command": "a.x"}])])
         assert index == {}
+
+
+# ---------------------------------------------------------------------------
+# Argument bounds and boolean defaults (finding #3285)
+# ---------------------------------------------------------------------------
+
+# Values a JSON manifest could carry that are not a nonnegative integer bound.
+_BAD_BOUNDS: list[object] = ["1", True, False, -3, 1.5, None, [1]]
+# Values that look like a boolean but are not one.
+_BAD_BOOLS: list[object] = ["false", "true", 0, 1, "", None]
+
+
+class TestArgumentBoundsAndBooleanDefaults:
+    @pytest.mark.parametrize("key", ["min_args", "max_args"])
+    @pytest.mark.parametrize("value", _BAD_BOUNDS, ids=repr)
+    def test_bad_bound_fails_validation(self, key: str, value: object) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        errors = validate_manifest(_manifest_with_trigger("rand", **{key: value}))
+        assert any(f".{key} must be a nonnegative integer" in e for e in errors), errors
+
+    @pytest.mark.parametrize("key", ["min_args", "max_args"])
+    @pytest.mark.parametrize("value", _BAD_BOUNDS, ids=repr)
+    def test_bad_bound_never_enters_the_runtime_index(self, key: str, value: object) -> None:
+        # Dropping a bad bound silently would dispatch with any argument count;
+        # the runtime skips the malformed trigger instead.
+        raw = {"trigger": "rand", "command": "c.rand", key: value}
+        assert smart_trigger_def_from_dict(raw, "q") is None
+
+    @pytest.mark.parametrize("value", [0, 1, 7])
+    def test_good_bound_validates(self, value: int) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        manifest = _manifest_with_trigger("rand", min_args=value, max_args=value)
+        assert validate_manifest(manifest) == []
+
+    def test_min_above_max_fails_validation(self) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        errors = validate_manifest(_manifest_with_trigger("rand", min_args=3, max_args=1))
+        assert any("must not exceed max_args" in e for e in errors), errors
+
+    def test_min_above_max_never_enters_the_runtime_index(self) -> None:
+        raw = {"trigger": "rand", "command": "c.rand", "min_args": 3, "max_args": 1}
+        assert smart_trigger_def_from_dict(raw, "q") is None
+
+    def test_declared_limits_hold_at_runtime(self) -> None:
+        manifest = _manifest_with_trigger("rand", min_args=1, max_args=2)
+        assert _resolve_typed(manifest, "=rand()") is None
+        assert _resolve_typed(manifest, "=rand(1)") is not None
+        assert _resolve_typed(manifest, "=rand(1, 2)") is not None
+        assert _resolve_typed(manifest, "=rand(1, 2, 3)") is None
+
+    def test_zero_max_args_holds_at_runtime(self) -> None:
+        manifest = _manifest_with_trigger("bug", min_args=0, max_args=0)
+        assert _resolve_typed(manifest, "=bug()") is not None
+        assert _resolve_typed(manifest, "=bug(x)") is None
+
+    @pytest.mark.parametrize("value", _BAD_BOOLS, ids=repr)
+    def test_non_bool_enabled_by_default_fails_validation(self, value: object) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        errors = validate_manifest(_manifest_with_trigger("rand", enabled_by_default=value))
+        assert any(".enabled_by_default must be a boolean" in e for e in errors), errors
+
+    @pytest.mark.parametrize("value", _BAD_BOOLS, ids=repr)
+    def test_non_bool_enabled_by_default_never_enables(self, value: object) -> None:
+        raw = {"trigger": "rand", "command": "c.rand", "enabled_by_default": value}
+        definition = smart_trigger_def_from_dict(raw, "q")
+        assert definition is None or definition.enabled_by_default is False
+
+    def test_explicitly_disabled_trigger_stays_disabled(self) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        manifest = _manifest_with_trigger("rand", enabled_by_default=False)
+        assert validate_manifest(manifest) == []
+        index = _index_for(manifest)
+        assert index["rand"].enabled_by_default is False
+        match = parse_smart_trigger_line("=rand()")
+        assert match is not None
+        # The host's is_enabled falls back to the manifest default when the
+        # user has no per-Quillin setting; mirror that here.
+        result = resolve_smart_trigger(match, index, is_enabled=lambda d: d.enabled_by_default)
+        assert result is None
+
+    def test_enabled_by_default_omitted_means_enabled(self) -> None:
+        index = _index_for(_manifest_with_trigger("rand"))
+        assert index["rand"].enabled_by_default is True

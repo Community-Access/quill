@@ -69,6 +69,7 @@ from quill.core.quillins.model import (
 from quill.core.quillins.smart_triggers import (
     SMART_TRIGGER_NAME_PATTERN,
     SMART_TRIGGER_NAME_RULE,
+    smart_trigger_contract_problems,
 )
 
 #: The pipeline stages a studio.pipeline step may attach to (schema enum mirror).
@@ -520,10 +521,8 @@ def _validate_smart_triggers(raw: object, errors: list[str]) -> tuple[object, ..
         desc = _require_str(item.get("description"), f"{label}.description", errors)
         if desc is not None and len(desc) > 200:
             errors.append(f"{label}.description must be at most 200 characters")
-        min_args = item.get("min_args")
-        max_args = item.get("max_args")
-        if isinstance(min_args, int) and isinstance(max_args, int) and min_args > max_args:
-            errors.append(f"{label}.min_args ({min_args}) must not exceed max_args ({max_args})")
+        for problem in smart_trigger_contract_problems(item):
+            errors.append(f"{label}.{problem}")
         if "file_extensions" in item:
             _validate_file_extensions_list(
                 item["file_extensions"], f"{label}.file_extensions", errors
