@@ -46,6 +46,7 @@ from quill.core.radio.recording_commands import (
     build_probe_codec_command,
     build_record_command,
     format_uses_bitrate,
+    is_recording_address,
     parse_probe_codec,
     probe_capture_extension,
     raw_capture_extension,
@@ -475,12 +476,7 @@ class RadioRecorder:
         ffmpeg = find_ffmpeg()
         if ffmpeg is None:
             raise RecordingError(f"ffmpeg is not installed. {INSTALL_HINT}")
-        # #1268: a YouTube link is a web page, and its playable media URL expires
-        # within hours -- so it is resolved here, at the moment of capture, rather
-        # than stored. That is what lets a scheduled recording of a YouTube
-        # broadcast still work days after it was scheduled. The job keeps the
-        # durable page URL (identity, reconnects, the resume marker); only ffmpeg
-        # sees the short-lived one. A non-YouTube URL passes straight through.
+        # Keep the durable station URL for reconnects. Resolve only for this attempt.
         capture_url = _resolve_capture_url(stream_url)
         _check_abandoned()
         dest_root = Path(settings.destination_root) if settings.destination_root else _default_dir()
@@ -798,9 +794,7 @@ class RadioRecorder:
         try:
             self._finish_part(job, failed=failed, fatal=fatal, tail_snapshot=tail_snapshot)
         finally:
-            # However this part ended -- no reconnect, a refused or cancelled
-            # continuation, or an exception -- it no longer holds a slot. A
-            # continuation that registered has already retired this entry.
+            # Also retire a hand-off interrupted by an exception.
             with self._lock:
                 if self._reconnect_pending.get(job.job_id) is job:
                     del self._reconnect_pending[job.job_id]
@@ -867,6 +861,9 @@ class RadioRecorder:
             # Reported before the join: the pre-roll guard can hold a short
             # recording's join for minutes, and the join keeps part one's name.
             with self._lock:
+                # A completion observer can immediately start another recording.
+                if self._reconnect_pending.get(job.job_id) is job:
+                    del self._reconnect_pending[job.job_id]
                 first = next(iter(self._parts.get(job.job_id, [])), None)
             report = recording_report.build_report(
                 job,
@@ -1085,20 +1082,22 @@ _finalize_move = recording_outcome.finalize_move
 def _resolve_capture_url(stream_url: str) -> str:
     """The URL ffmpeg should capture: a YouTube page resolved to its stream (#1268).
 
-    Every other station URL is already playable and passes through untouched, so
-    this costs nothing for ordinary radio. A YouTube link is resolved through
-    yt-dlp here rather than at schedule time because its media URL expires within
-    hours -- a recording scheduled on Monday for Friday would otherwise capture
-    nothing. A resolve failure raises :class:`RecordingError` with the reason
-    (Safe Mode, yt-dlp missing, private/removed/not-live video) instead of
-    handing ffmpeg an HTML page to record.
+    Check both the station and any short-lived media address before the
+    codec probe. Resolve YouTube pages at recording time so scheduled
+    recordings use a fresh link. Surface failures as RecordingError.
     """
     from quill.core.radio.youtube import YouTubeError, is_youtube_url, resolve_youtube_stream
 
+    invalid = "Check the station's stream address before recording."
+    if not is_recording_address(stream_url):
+        raise RecordingError(invalid)
     if not is_youtube_url(stream_url):
         return stream_url
     try:
-        return resolve_youtube_stream(stream_url).stream_url
+        resolved = resolve_youtube_stream(stream_url).stream_url
+        if not is_recording_address(resolved):
+            raise RecordingError(invalid)
+        return resolved
     except YouTubeError as exc:
         raise RecordingError(str(exc)) from exc
 
