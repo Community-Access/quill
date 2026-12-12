@@ -26,7 +26,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
-from quill.ui.radio import favorites_details, favorites_marks
+from quill.ui.radio import favorites_details, favorites_filter, favorites_marks
 
 _TOP_LEVEL_CHOICE = "(Top level -- no folder)"
 _NEW_FOLDER_CHOICE = "(New folder...)"
@@ -254,7 +254,7 @@ class FavoritesManagerDialog:
             outer.Add(self._surface, 1, wx.EXPAND)
             self._win.SetSizer(outer)
 
-        self._search_ctrl.Bind(wx.EVT_TEXT, lambda _e: self._refresh_tree())
+        self._filter = favorites_filter.FavoritesFilter(self)
         self._tree.Bind(wx.EVT_TREE_SEL_CHANGED, lambda _e: self._on_selection_changed())
         self._tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda _e: self._on_play())
         # Right-click is the item event; Shift+F10 and the Applications key can
@@ -310,6 +310,7 @@ class FavoritesManagerDialog:
         event.Skip()
 
     def _on_close(self, event: object) -> None:
+        self._filter.cancel()
         previous = self._windows.previous_key(self._win)
         self._windows.unregister(self._win)
         announce_surface_exit("Manage Favorites", self._announce)
@@ -344,11 +345,13 @@ class FavoritesManagerDialog:
         try:
             show_modal_dialog(self._win, "Manage Favorite Stations", announce=self._announce)
         finally:
+            self._filter.cancel()
             self._win.Destroy()
 
     # -- tree -----------------------------------------------------------------
 
-    def _refresh_tree(self, keep_key: str | None = None) -> None:
+    def _refresh_tree(self, keep_key: str | None = None) -> str:
+        self._filter.cancel()
         query = self._search_ctrl.GetValue().strip()
         tree = self._tree
         tree.DeleteAllItems()
@@ -369,7 +372,7 @@ class FavoritesManagerDialog:
                 tree.SetItemData(item, ("station", favorite.key))
                 if favorite.key == keep_key:
                     select_item = item
-            self._set_status(f"{len(matches)} match(es) for {query}")
+            status = favorites_filter.result_count(len(matches), query)
         else:
             folder_items: dict[str, Any] = {}
 
@@ -395,10 +398,9 @@ class FavoritesManagerDialog:
                 tree.SetItemData(item, ("station", favorite.key))
                 if favorite.key == keep_key:
                     select_item = item
-            count = len(self._store.favorites)
-            folders = len(self._store.folder_names())
-            self._set_status(f"{count} favorite(s), {folders} folder(s)")
+            status = favorites_filter.totals(len(self._store.favorites), len(folder_items))
 
+        self._status.SetLabel(status)
         tree.ExpandAll()
         first, _cookie = tree.GetFirstChild(root)
         if select_item is not None:
@@ -406,6 +408,7 @@ class FavoritesManagerDialog:
         elif first.IsOk():
             tree.SelectItem(first)
         self._on_selection_changed()
+        return status
 
     def _selected(self) -> tuple[str, str] | None:
         """("station", key) or ("folder", path) for the tree selection."""
@@ -422,9 +425,6 @@ class FavoritesManagerDialog:
         if selected is None or selected[0] != "station":
             return None
         return self._store.find(selected[1])
-
-    def _set_status(self, text: str) -> None:
-        self._status.SetLabel(text)
 
     def _on_selection_changed(self) -> None:
         favorites_details.refresh(self)

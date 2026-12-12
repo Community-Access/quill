@@ -41,13 +41,18 @@ def _data_dir() -> Any:
 
 
 def unregister_all(app: Any) -> None:
-    """Release every favourite key this window registered."""
-    for hotkey_id in getattr(app, "_favorite_hotkey_ids", []):
+    """Release both the Windows registration and its exact wx callback."""
+    bindings = getattr(app, "_favorite_hotkey_ids", {})
+    app._favorite_hotkey_ids = {}
+    for hotkey_id, (event, handler) in bindings.items():
         try:
             app.frame.UnregisterHotKey(hotkey_id)
-        except Exception:  # noqa: BLE001 - shutdown must never block
+        except Exception:  # noqa: BLE001 - still detach the callback during shutdown
             pass
-    app._favorite_hotkey_ids = []
+        try:
+            app.frame.Unbind(event, id=hotkey_id, handler=handler)
+        except RuntimeError:
+            pass  # the window has already been destroyed
 
 
 def register_all(app: Any, wx: Any, *, platform: str = sys.platform) -> list[str]:
@@ -60,7 +65,7 @@ def register_all(app: Any, wx: Any, *, platform: str = sys.platform) -> list[str
         return []
     store = app._radio_favorites
     refused: list[str] = []
-    ids: list[int] = []
+    bindings: dict[int, tuple[Any, Callable[..., None]]] = app._favorite_hotkey_ids
     for offset, (key, chord) in enumerate(sorted(load_hotkeys(_data_dir()).items())):
         if offset >= _MAX:
             break
@@ -76,9 +81,14 @@ def register_all(app: Any, wx: Any, *, platform: str = sys.platform) -> list[str
         if not ok:
             refused.append(chord)
             continue
-        app.frame.Bind(wx.EVT_HOTKEY, lambda _e, k=key: play_favorite_by_key(app, k), id=hotkey_id)
-        ids.append(hotkey_id)
-    app._favorite_hotkey_ids = ids
+
+        def play(_event: Any, favorite_key: str = key) -> None:
+            # Ignore a queued callback from an earlier assignment of the same id.
+            if app._favorite_hotkey_ids is bindings:
+                play_favorite_by_key(app, favorite_key)
+
+        app.frame.Bind(wx.EVT_HOTKEY, play, id=hotkey_id)
+        bindings[hotkey_id] = (wx.EVT_HOTKEY, play)
     if refused:
         logger.info("Favourite keys held by another program: %s", ", ".join(refused))
     return refused
