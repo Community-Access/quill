@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from quill.core.error_codes import CodedError
 from quill.core.feature_catalog import FEATURE_ALIASES, FEATURE_DEFINITIONS, FeatureDefinition
 from quill.core.feature_command_map import (
     COMMAND_FEATURE_MAP,
@@ -403,6 +404,19 @@ def features_path() -> Path:
 
 
 QPF_EXTENSION = ".qpf"
+
+#: The only ``schema_version`` :meth:`FeatureManager.import_profile_data` reads.
+PROFILE_SCHEMA_VERSION = 1
+
+
+class FeatureProfileImportError(CodedError, ValueError):
+    """A feature profile document that cannot be imported (#3039).
+
+    A ``ValueError`` so the import command's existing ``except`` clause turns
+    it into "Could not read a feature profile" rather than a crash.
+    """
+
+    code = "QUILL-CORE-FEATURES-BAD-PROFILE"
 
 
 def export_feature_profile_file(manager: FeatureManager, path: Path) -> None:
@@ -863,7 +877,7 @@ class FeatureManager:
 
     def export_profile_data(self) -> dict[str, object]:
         return {
-            "schema_version": 1,
+            "schema_version": PROFILE_SCHEMA_VERSION,
             "active_profile_id": self.active_profile_id,
             "previous_profile_id": self.previous_profile_id,
             "overrides": self.overrides,
@@ -872,9 +886,23 @@ class FeatureManager:
 
     def import_profile_data(self, raw: object) -> list[str]:
         if not isinstance(raw, dict):
-            raise ValueError("Profile import must be a JSON object.")
-        if int(raw.get("schema_version", 0)) != 1:
-            raise ValueError("Unsupported profile schema version.")
+            raise FeatureProfileImportError("Profile import must be a JSON object.")
+        # Checked before anything is read into self or saved: a refused
+        # document must leave the manager and features.json exactly as they were.
+        version = raw.get("schema_version")
+        # ``bool`` is an ``int`` subclass, and ``true`` is not a version.
+        if not isinstance(version, int) or isinstance(version, bool):
+            raise FeatureProfileImportError(
+                "This is not a QUILL feature profile: "
+                "its schema version is missing or not a number."
+            )
+        if version > PROFILE_SCHEMA_VERSION:
+            raise FeatureProfileImportError(
+                f"This feature profile was made by a newer QUILL (schema version {version}); "
+                "update QUILL to import it."
+            )
+        if version != PROFILE_SCHEMA_VERSION:
+            raise FeatureProfileImportError(f"Unsupported profile schema version {version}.")
         warnings: list[str] = []
         active_profile_id = str(raw.get("active_profile_id", DEFAULT_PROFILE_ID))
         if active_profile_id not in PROFILE_DEFINITIONS:
@@ -908,10 +936,18 @@ class FeatureManager:
 
     def health_report(self, commands: list[Any]) -> str:
         missing = [command.id for command in commands if not command.feature_id]
+        # #3039: a mistyped feature id is exactly what a health check is for,
+        # so it is reported rather than raised as a KeyError.
+        unknown = [
+            f"{command.id} ({command.feature_id})"
+            for command in commands
+            if command.feature_id and command.feature_id not in FEATURE_DEFINITIONS
+        ]
         disabled_required = [
             command.id
             for command in commands
-            if self.state_for(command.feature_id) == FEATURE_STATE_OFF
+            if command.feature_id in FEATURE_DEFINITIONS
+            and self.state_for(command.feature_id) == FEATURE_STATE_OFF
             and FEATURE_DEFINITIONS[command.feature_id].locked_on
         ]
         lines = [
@@ -919,17 +955,22 @@ class FeatureManager:
             f"Active profile: {self.active_profile.name}",
             f"Visible feature definitions: {len(FEATURE_DEFINITIONS)}",
             f"Commands without a feature mapping: {len(missing)}",
+            f"Commands with an unknown feature ID: {len(unknown)}",
             f"Locked features disabled: {len(disabled_required)}",
         ]
         if missing:
             lines.append("")
             lines.append("Unmapped commands:")
             lines.extend(f"- {command_id}" for command_id in missing)
+        if unknown:
+            lines.append("")
+            lines.append("Commands with an unknown feature ID:")
+            lines.extend(f"- {entry}" for entry in unknown)
         if disabled_required:
             lines.append("")
             lines.append("Locked commands turned off:")
             lines.extend(f"- {command_id}" for command_id in disabled_required)
-        if not missing and not disabled_required:
+        if not missing and not unknown and not disabled_required:
             lines.append("")
             lines.append("No coverage problems found.")
         return "\n".join(lines)
