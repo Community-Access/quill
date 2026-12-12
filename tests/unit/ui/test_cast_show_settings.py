@@ -353,3 +353,21 @@ def test_both_windows_answer_f1_with_authored_help() -> None:
         assert surface_help.is_known_title(f"{subject} -- The Daily"), subject
         purpose = surface_help.purpose_for_title(f"{subject} -- The Daily")
         assert purpose != surface_help.GENERIC_PURPOSE, subject
+
+
+def test_open_and_save_a_different_setting_keeps_unreadable_override(wx_app):
+    library, show = _library()
+    library.scope_overrides["show:s1"] = {"inbox_max_episodes": "inf"}
+    frame = wx.Frame(None)
+    try:
+        dialog = ShowSettingsWindow(frame, library=library, show=show)
+        limit = _control_for(dialog, "inbox_max_episodes")
+        assert limit.control.GetValue() == _definition("inbox_max_episodes").default
+        _control_for(dialog, "queue_age_limit_days").control.SetValue(17)
+        dialog._on_ok(None)
+        assert library.scope_overrides["show:s1"] == {
+            "inbox_max_episodes": "inf",
+            "queue_age_limit_days": 17,
+        }
+    finally:
+        frame.Destroy()
