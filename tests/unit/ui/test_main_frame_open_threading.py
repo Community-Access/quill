@@ -104,7 +104,9 @@ def test_pdf_outline_import_is_wired_into_open_and_guards_correctly() -> None:
     shared = (Path(__file__).resolve().parents[3] / "quill" / "core" / "pdf_open.py").read_text(
         encoding="utf-8"
     )
-    assert "page_start_for_number(text, page)" in shared
+    resolver = shared.split("def _resolved(", 1)[1].split("def outline_bookmark_offsets(", 1)[0]
+    assert "page_starts(text)" in resolver
+    assert "page_start_for_number(" not in resolver
 
 
 def test_encrypted_pdf_open_prompts_and_rereads_with_password() -> None:
