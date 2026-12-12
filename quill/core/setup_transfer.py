@@ -41,11 +41,13 @@ from __future__ import annotations
 
 import json
 import zipfile
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.atomic_io import atomic_output
 from quill.core.counted import Counted
-from quill.core.safe_archive import DecompressionBombError, check_zip_safety
+from quill.core.safe_archive import DecompressionBombError, open_zip
 from quill.core.skipped_files import REASON_NOT_ON_THIS_COMPUTER, SkippedFile, classify_error
 
 __all__ = [
@@ -168,8 +170,10 @@ def export_setup_report(data_dir: Path, target: Path, *, app: str, stamped: str)
     skipped: list[SkippedFile] = []
     failures: list[SkippedFile] = []
     try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        with (
+            atomic_output(target, require_nonempty=True) as temp,
+            zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive,
+        ):
             for item in ITEMS:
                 source = data_dir / item.filename
                 if not source.is_file():
@@ -196,7 +200,7 @@ def export_setup_report(data_dir: Path, target: Path, *, app: str, stamped: str)
                     indent=2,
                 ),
             )
-    except OSError:
+    except (OSError, zipfile.LargeZipFile, zlib.error):
         return TransferReport(
             Counted(done=0, skipped=0, failed=1, nothing_because="the file could not be written")
         )
@@ -217,18 +221,28 @@ def export_setup_report(data_dir: Path, target: Path, *, app: str, stamped: str)
 _IMPORT_MAX_UNCOMPRESSED = 256 * 1024 * 1024
 
 
+_ENTRY_ERRORS = (
+    OSError,
+    KeyError,
+    ValueError,
+    EOFError,
+    zipfile.BadZipFile,
+    zlib.error,
+    RuntimeError,
+    DecompressionBombError,
+)
+
+
 def read_manifest(source: Path) -> dict:
-    """The manifest of a setup file, or ``{}`` when it is not one."""
+    """Use the import limits before the confirmation prompt reads any data."""
     try:
-        with zipfile.ZipFile(source) as archive:
-            raw = archive.read(MANIFEST_NAME)
-    except (OSError, KeyError, zipfile.BadZipFile):
+        with open_zip(source, max_total=_IMPORT_MAX_UNCOMPRESSED) as archive:
+            data = json.loads(archive.read(MANIFEST_NAME).decode("utf-8"))
+    except _ENTRY_ERRORS:
         return {}
-    try:
-        data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
+    if not isinstance(data, dict) or not isinstance(data.get("files"), list):
         return {}
-    return data if isinstance(data, dict) else {}
+    return data
 
 
 def import_setup(source: Path, data_dir: Path, *, only: set[str] | None = None) -> Counted:
@@ -255,8 +269,7 @@ def import_setup_report(
     skipped: list[SkippedFile] = []
     failures: list[SkippedFile] = []
     try:
-        with zipfile.ZipFile(source) as archive:
-            check_zip_safety(archive, max_total=_IMPORT_MAX_UNCOMPRESSED)
+        with open_zip(source, max_total=_IMPORT_MAX_UNCOMPRESSED) as archive:
             names = set(archive.namelist())
             for item in ITEMS:
                 label = _capital(item.label)
@@ -267,19 +280,22 @@ def import_setup_report(
                     skipped.append(SkippedFile(label, "not chosen for this import"))
                     continue
                 try:
-                    payload = archive.read(item.filename)
-                    json.loads(payload.decode("utf-8"))  # refuse to write junk
-                except (OSError, KeyError, UnicodeDecodeError, ValueError):
+                    # The archive budget also bounds each store. A read failure
+                    # here must not erase the tally for earlier stores.
+                    value = json.loads(archive.read(item.filename).decode("utf-8"))
+                except _ENTRY_ERRORS:
                     failures.append(SkippedFile(label, "damaged in the setup file"))
                     continue
                 target = data_dir / item.filename
                 try:
                     from quill.core.storage import write_json_atomic
 
-                    write_json_atomic(target, json.loads(payload.decode("utf-8")))
+                    write_json_atomic(target, value)
                     restored += 1
                 except OSError as exc:
                     failures.append(SkippedFile(label, classify_error(exc, target), str(exc)))
+                except (RecursionError, ValueError):
+                    failures.append(SkippedFile(label, "damaged in the setup file"))
     except (OSError, zipfile.BadZipFile, DecompressionBombError):
         return TransferReport(
             Counted(
