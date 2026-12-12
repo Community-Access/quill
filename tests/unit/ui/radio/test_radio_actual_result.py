@@ -39,6 +39,40 @@ def _queue(tmp_path: Path, *names: str):
     return queue
 
 
+def test_second_book_of_same_size_gets_a_fresh_summary(tmp_path, monkeypatch):
+    from quill.core.radio import media_download
+    from quill.ui import outcome_report
+    from quill.ui.radio import download_runner
+
+    said = []
+    outcomes = []
+    queue = _queue(tmp_path, "One", "Two", "Three")
+    host = SimpleNamespace(
+        _download_queue=queue,
+        _announce=said.append,
+        _download_batch_size=3,
+        _task_manager=SimpleNamespace(submit=lambda op, work, **kw: kw["on_success"](op, work())),
+    )
+    monkeypatch.setattr(
+        media_download,
+        "download_one",
+        lambda station, folder, **kw: Path(folder) / (station.name + ".mp3"),
+    )
+    monkeypatch.setattr(
+        outcome_report, "keep_outcome", lambda title, message, **kw: outcomes.append(message)
+    )
+    for book in ("Middlemarch", "Emma"):
+        if book == "Emma":
+            assert queue.clear_finished() == 3
+            queue.add_all(
+                [SimpleNamespace(name=str(n)) for n in range(3)], tmp_path / "Emma", group="Emma"
+            )
+        assert download_runner.pump(host)
+        assert not download_runner.pump(host)
+        assert book in said[-1]
+    assert len(outcomes) == 2
+
+
 def test_a_finished_book_says_which_folder_it_is_in(tmp_path: Path) -> None:
     from quill.ui.radio.download_runner import drained_sentence
 
