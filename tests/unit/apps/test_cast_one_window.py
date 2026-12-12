@@ -796,7 +796,16 @@ def test_feed_progress_is_modeless_nonactivating_traversable_and_stoppable(cast_
     assert "Show 1" in peer.status.GetValue()
     host._windows.activate(host._windows.key_for(peer.frame))
     _pump_cast_until(lambda: wx.Window.FindFocus() is peer.status)
-    check_run.cancel_remaining(host)
+    assert peer.close_btn.GetLabel() == "Close"
+    peer.close_btn.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, peer.close_btn.GetId()))
+    _pump_cast_until(lambda: not peer.frame.IsShown())
+    assert host._check_run is run and not run.cancelled
+    check_run.step(host, "s1")
+    host._windows.activate(host._windows.key_for(peer.frame))
+    _pump_cast_until(lambda: peer.frame.IsShown())
+    assert peer.gauge.GetValue() == 1
+    assert "Checked 1 of 2 feeds" in peer.status.GetValue()
+    peer.stop.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, peer.stop.GetId()))
     assert run.cancelled and not run.pending
     assert "Stopped" in peer.status.GetValue()
     assert not peer.stop.IsEnabled()
