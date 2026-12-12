@@ -34,7 +34,7 @@ def test_reopen_preserves_library_when_a_numeric_preference_is_unavailable(tmp_p
 def test_auto_processing_never_truncates_or_revives_a_download(
     tmp_path, monkeypatch, trim, outcome
 ):
-    from quill.core.speech import ffmpeg
+    from quill.core.speech import ffmpeg, silence
     from quill.stability import safe_subprocess
 
     source = tmp_path / "episode.mp3"
@@ -48,6 +48,9 @@ def test_auto_processing_never_truncates_or_revives_a_download(
         _announce=notices.append,
     )
     monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg")
+    # Trim binds the finder on import. Another test may have already
+    # imported it on a Windows worker with no installed media tools.
+    monkeypatch.setattr(silence, "find_ffmpeg", lambda: "ffmpeg")
     staged = []
 
     def encode(args, **kwargs):
@@ -67,9 +70,12 @@ def test_auto_processing_never_truncates_or_revives_a_download(
 
     monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", encode)
     if outcome == "locked":
+        replace = Path.replace
 
-        def locked(*args):
-            raise PermissionError("in use")
+        def locked(path, target):
+            if target == source:
+                raise PermissionError("in use")
+            return replace(path, target)
 
         monkeypatch.setattr(Path, "replace", locked)
     PodcastsMixin._maybe_process_downloaded_audio(

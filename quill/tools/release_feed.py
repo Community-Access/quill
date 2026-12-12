@@ -199,13 +199,26 @@ def assets_from_files(files: Sequence[Path], *, repo: str, tag: str) -> list[Fee
 def dist_files(folder: Path, app_key: str, version: str) -> list[Path]:
     """The release files a local build left in *folder* for this app and version."""
     prefix = app(app_key).asset_prefix.lower()
+    # Some products share the start of their names. Reserve longer prefixes
+    # even for products that build separately from the release feed.
+    others = tuple(
+        product.asset_prefix.lower() + "-"
+        for product in PRODUCTS
+        if len(product.asset_prefix) > len(prefix)
+        and product.asset_prefix.lower().startswith(prefix)
+    )
+    # Build numbers stay in the tag. The complete channel spelling stays in
+    # the filename, so a Stable selection cannot collect a Beta or Dev file.
+    suffix = "-" + file_version_text(version).lower()
+    endings = (suffix + ".exe", suffix + ".zip", suffix + "-build.json")
     return [
         p
         for p in sorted(folder.iterdir())
         if p.is_file()
-        and p.name.lower().startswith(prefix)
-        and file_version_text(version) in p.name
-        and asset_kind(p.name)
+        and (name := p.name.lower()).startswith(prefix + "-")
+        and not name.startswith(others)
+        and name.endswith(endings)
+        and asset_kind(name)
     ]
 
 
