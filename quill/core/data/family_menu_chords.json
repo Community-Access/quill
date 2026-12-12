@@ -71,7 +71,7 @@
   ["QUILL Cast", "apps/podcasts_menu.py Export OPML...", "Ctrl+Alt+E"],
   ["QUILL Cast", "apps/podcasts_menu.py Extend Sleep Timer 5 Minutes", "Ctrl+Alt+X"],
   ["QUILL Cast", "apps/podcasts_menu.py Feed Check...", "Ctrl+Shift+C"],
-  ["QUILL Cast", "apps/podcasts_menu.py Follow ACB Media Podcasts (B)", "Ctrl+Alt+B"],
+  ["QUILL Cast", "apps/podcasts_menu.py Follow ACB Media Podcasts", "Ctrl+Alt+B"],
   ["QUILL Cast", "apps/podcasts_menu.py Free Up Space", "Ctrl+Alt+F"],
   ["QUILL Cast", "apps/podcasts_menu.py Get FFmpeg...", "Ctrl+Alt+Shift+F"],
   ["QUILL Cast", "apps/podcasts_menu.py Get Help from Support...", "Ctrl+Alt+F2"],
