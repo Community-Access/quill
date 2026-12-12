@@ -99,7 +99,7 @@ def test_live_custom_speed_is_exact_and_does_not_accumulate_rows(window):
         assert len(window._speeds) <= len(SPEEDS) + 1
 
 
-def test_failed_save_keeps_original_draft_while_transport_advances(window, monkeypatch):
+def test_failed_save_keeps_original_draft_while_transport_advances(window, monkeypatch, deliveries):
     episode_notes.set_episode_level_note("two", "same", "second note")
     window._note.SetValue("first draft")
     controller = window._controller()
@@ -122,6 +122,7 @@ def test_failed_save_keeps_original_draft_while_transport_advances(window, monke
         assert window._note.GetValue() == "first draft"
         window._host._announce.assert_called_once()
     window._on_note_blur(Mock())
+    deliveries()
     window.refresh()
     saved = episode_notes.load_episode_notes()
     assert episode_notes.episode_level_note(saved, "one", "same").text == "first draft"
@@ -151,7 +152,9 @@ def test_no_repeated_error_or_stale_progress_while_new_metadata_is_missing(windo
     window._host._announce.assert_called_once_with("Your note could not be saved.")
 
 
-def test_failed_deletion_retries_on_reopen_and_never_deletes_another_note(window, monkeypatch):
+def test_failed_deletion_retries_on_reopen_and_never_deletes_another_note(
+    window, monkeypatch, deliveries
+):
     episode_notes.set_episode_level_note("one", "same", "old")
     episode_notes.set_episode_level_note("two", "same", "other")
     window.refresh(full=True)
@@ -161,6 +164,7 @@ def test_failed_deletion_retries_on_reopen_and_never_deletes_another_note(window
         locked = Mock(side_effect=OSError("full"))
         patch.setattr(episode_notes, "set_episode_level_note", locked)
         window._on_note_blur(Mock())
+        deliveries()
         window._controller().state = PodcastPlaybackState(
             PodcastPlayerState.PLAYING, "two", "same", "two"
         )
@@ -185,3 +189,119 @@ def test_unchanged_draft_does_not_overwrite_another_windows_newer_note(window):
     saved = episode_notes.load_episode_notes()
     assert episode_notes.episode_level_note(saved, "one", "same").text == "added elsewhere"
     window._host._announce.assert_not_called()
+
+
+@pytest.fixture
+def deliveries(monkeypatch, window):
+    from queue import Queue
+
+    ready = Queue()
+    monkeypatch.setattr("quill.stability.task_manager.call_ui_safely", ready.put)
+    yield lambda: ready.get(timeout=5)()
+    pool = getattr(window._host, "_podcast_record_tasks", None)
+    if pool is not None:
+        pool.shutdown()
+
+
+def test_tab_keeps_playback_responsive_during_a_note_write(window, monkeypatch, deliveries):
+    from threading import Event, get_ident
+
+    caller = get_ident()
+    entered, release = Event(), Event()
+    original = episode_notes.set_episode_level_note
+
+    def slow(*args):
+        assert get_ident() != caller
+        entered.set()
+        assert release.wait(5)
+        return original(*args)
+
+    monkeypatch.setattr(episode_notes, "set_episode_level_note", slow)
+    window._note.SetValue("first")
+    event = Mock()
+    try:
+        window._on_note_blur(event)
+        event.Skip.assert_called_once()
+        assert entered.wait(1)
+        window._controller().state = PodcastPlaybackState(
+            PodcastPlayerState.PLAYING, "two", "same", "two"
+        )
+        window._controller().volume_percent = 81
+        window.refresh()
+        assert window._volume.GetValue() == 81
+        assert "one" in window._note_caption.GetLabel()
+        assert window._episode.GetLabel() == "two"
+        assert window._note_key == ("one", "same")
+        window._host._announce.assert_not_called()
+    finally:
+        release.set()
+    deliveries()
+    assert window._note_key == ("two", "same")
+    assert window._note.GetValue() == ""
+    assert window._note_caption.GetLabel() == "&Your note:"
+    saved = episode_notes.load_episode_notes()
+    assert episode_notes.episode_level_note(saved, "one", "same").text == "first"
+    assert episode_notes.episode_level_note(saved, "two", "same") is None
+
+
+def test_tab_twice_reverting_while_first_save_is_in_flight(window, deliveries):
+    window._note.SetValue("first")
+    window._on_note_blur(Mock())
+    window._on_note_blur(Mock())
+    window._note.SetValue("")
+    window._on_note_blur(Mock())
+    deliveries()
+    window._host._announce.assert_not_called()
+    deliveries()
+    window._host._announce.assert_called_once_with("Note removed.")
+    assert not episode_notes.load_episode_notes()
+
+
+def test_tab_save_completion_does_not_overwrite_new_typing(window, deliveries):
+    window._note.SetValue("first")
+    window._on_note_blur(Mock())
+    window._note.SetValue("new draft")
+    deliveries()
+    window.refresh(full=True)
+    assert window._note.GetValue() == "new draft"
+    window._host._announce.assert_not_called()
+    window._on_note_blur(Mock())
+    deliveries()
+    assert episode_notes.load_episode_notes()[0].text == "new draft"
+
+
+def test_tab_reply_after_close_keeps_the_write_without_touching_the_window(window, deliveries):
+    window._note.SetValue("last")
+    window._on_note_blur(Mock())
+    window._host._cast_closed = True
+    window._note.reset_mock()
+    deliveries()
+    window._host._announce.assert_not_called()
+    window._note.GetValue.assert_not_called()
+    assert episode_notes.load_episode_notes()[0].text == "last"
+
+
+def test_failed_queued_revert_can_retry_even_when_it_matches_the_old_text(
+    window, deliveries, monkeypatch
+):
+    original = episode_notes.set_episode_level_note
+
+    def save(show, episode, text):
+        if not text:
+            raise OSError("busy")
+        return original(show, episode, text)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(episode_notes, "set_episode_level_note", save)
+        window._note.SetValue("first")
+        window._on_note_blur(Mock())
+        window._note.SetValue("")
+        window._on_note_blur(Mock())
+        deliveries()
+        deliveries()
+        assert episode_notes.load_episode_notes()[0].text == "first"
+        window._host._announce.assert_called_once_with("Your note could not be saved.")
+    window._on_note_blur(Mock())
+    deliveries()
+    assert not episode_notes.load_episode_notes()
+    assert window._note_caption.GetLabel() == "&Your note:"

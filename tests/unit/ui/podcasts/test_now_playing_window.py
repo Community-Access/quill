@@ -302,14 +302,22 @@ def test_the_timestamp_in_the_notes_seeks_the_episode(host) -> None:
     assert host.announcements[-1] == "At 40 seconds."
 
 
-def test_your_note_is_saved_on_blur_and_read_back(host) -> None:
+def test_your_note_is_saved_on_blur_and_read_back(host, monkeypatch) -> None:
+    from queue import Queue
+
     from quill.core.podcasts import episode_notes as notes
 
     window = _open(host)
     window._note.SetValue("Second half is the good half.")
     event = wx.FocusEvent(wx.wxEVT_KILL_FOCUS)
 
+    ready = Queue()
+    monkeypatch.setattr("quill.stability.task_manager.call_ui_safely", ready.put)
     window._on_note_blur(event)
+    try:
+        ready.get(timeout=5)()
+    finally:
+        host._podcast_record_tasks.shutdown()
 
     assert host.announcements[-1] == "Note saved."
     kept = notes.episode_level_note(notes.load_episode_notes(), "show", "ep")

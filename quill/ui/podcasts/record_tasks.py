@@ -19,6 +19,7 @@ def submit(
     work: Callable[[], Any],
     *,
     on_success: Callable[[Any], None] | None = None,
+    on_failure: Callable[[], None] | None = None,
     failure_message: str = (
         "A listening record could not be saved. Recent Problems has the details."
     ),
@@ -52,7 +53,10 @@ def submit(
 
     def failed(_operation: str, _error: BaseException) -> None:
         if not getattr(host, "_cast_closing", False) and not getattr(host, "_cast_closed", False):
-            host._announce(failure_message)
+            if on_failure is not None:
+                on_failure()
+            else:
+                host._announce(failure_message)
 
     def saved(_operation: str, result: Any) -> None:
         if (
