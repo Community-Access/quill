@@ -132,7 +132,6 @@ member-3088	3848.40	shared	member-3088	quill/core/secrets.py	Two or more app rou
 member-2485	3848.41	other	-	quill/core/share_package.py	No active shared command in the three-app route inventory. Keep the source for its original product or service.
 member-2724	3848.42	other	-	quill/core/streaming.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2434	3848.49	app	-	quill/core/radio/youtube_signin.py	Single app or app task. Keep separate from shared count.
-member-3400	3848.54	shared	member-3400	quill/platform/macos/keychain.py	Two or more app routes in shared-routes.tsv
 member-2745	3848.56	shared	member-2745	quill/platform/windows/credential_manager.py	Two or more app routes in shared-routes.tsv
 member-2365	3848.60	shared	member-2365	quill/stability/redaction.py	Two or more app routes in shared-routes.tsv
 member-2497	3848.61	shared	member-2497	quill/stability/safe_subprocess.py	Two or more app routes in shared-routes.tsv
@@ -240,7 +239,6 @@ member-3337	3852.74	other	-	quill/core/speech/formatters.py	Inventory classifica
 member-2867	3852.75	other	-	quill/core/speech/text_normalize.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2871	3852.76	other	-	quill/core/speech/text_normalize.py	Inventory classification only. No shared acceptance identified in current scope.
 member-2855	3852.82	other	-	quill/io/docx_text.py	Inventory classification only. No shared acceptance identified in current scope.
-member-3394	3852.83	shared	member-3394	quill/platform/macos/announce.py	Two or more app routes in shared-routes.tsv
 member-2435	3852.84	shared	member-2435	quill/platform/windows/prism_bridge.py	Two or more app routes in shared-routes.tsv
 member-2601	3852.86	other	-	quill/platform/windows/sapi5.py	Shared announcements use live speech. The cited file synthesis is a different action.
 member-3511	3852.90	other	-	quill/ui/agent_window.py	Inventory classification only. No shared acceptance identified in current scope.
