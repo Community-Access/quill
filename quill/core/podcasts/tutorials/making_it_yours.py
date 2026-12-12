@@ -236,8 +236,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Restore from a Backup asks for the file. Before it changes "
                     "anything, it tells you when the backup was made and how many "
-                    "podcasts it holds. It replaces the library on this computer, and "
-                    "you do not need to restart Cast."
+                    "podcasts it holds. Leave No selected to cancel. Yes replaces "
+                    "your current library. If an error names a recovery folder, "
+                    "keep it until you have checked your library."
                 ),
                 keys=("Ctrl+Alt+F12",),
                 hear="When the backup was made, and how many podcasts it holds.",

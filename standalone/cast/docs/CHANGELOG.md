@@ -6,6 +6,13 @@ Cast** for the build you are running.
 
 ## Unreleased
 
+- **Now Playing** keeps responding while it saves a note after you leave
+  the field. If saving fails, the field keeps the draft for another try. (#4296)
+
+- **Restore from a Backup** starts on No, checks incoming files before
+  replacing the library and tries to undo changes after a failed write.
+  A message names any recovery folder you need to keep. (#4297)
+
 - **Choosing a folder.** Enter in **Find folders** moves to the matches
   for review. Choose the destination in the tree and press Enter there.
   An empty search result cannot move or copy items to the top level.

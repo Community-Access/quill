@@ -1010,7 +1010,7 @@ Save your whole library in one file and put it back again. Then move everything 
    - Keys: Ctrl+Alt+Shift+B
    - You should hear: Cast telling you the backup is written.
 
-2. **Put it back.** Restore from a Backup asks for the file. Before it changes anything, it tells you when the backup was made and how many podcasts it holds. It replaces the library on this computer, and you do not need to restart Cast.
+2. **Put it back.** Restore from a Backup asks for the file. Before it changes anything, it tells you when the backup was made and how many podcasts it holds. Leave No selected to cancel. Yes replaces your current library. If an error names a recovery folder, keep it until you have checked your library.
    - Keys: Ctrl+Alt+F12
    - You should hear: When the backup was made, and how many podcasts it holds.
 
