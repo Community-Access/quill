@@ -123,34 +123,92 @@ def apply_pending_data_location_migration() -> None:
     will actually use afterwards, for :func:`pop_pending_migration_notice`
     to surface once the UI exists.
     """
+    from contextlib import suppress
+
+    from quill.core.file_lock import guarded_write
+
     current = app_data_dir()
     marker = current / _PENDING_MARKER_NAME
     if not marker.exists():
         return
-
-    document = read_json(marker, default={})
-    marker.unlink(missing_ok=True)
-    if not isinstance(document, dict):
-        return
-
-    mode = document.get("mode")
-    target_raw = document.get("target")
-    if not isinstance(mode, str) or mode not in _VALID_MODES or not isinstance(target_raw, str):
-        return
-    target = Path(target_raw)
-
     try:
-        _move_directory_contents(current, target)
-    except OSError as error:
-        _write_migration_notice(
-            current, f"Could not move Quill's data to {target}: {error}. Staying at {current}."
-        )
+        with guarded_write(marker, require_lock=True):
+            document = read_json(marker, default=None)
+            if not isinstance(document, dict):
+                return
+            mode = document.get("mode")
+            raw = document.get("target")
+            if not isinstance(mode, str) or mode not in _VALID_MODES or not isinstance(raw, str):
+                return
+            target = Path(raw)
+            if not target.is_absolute():
+                return
+            try:
+                _change_location(current, target, mode)
+            except (OSError, ValueError, RuntimeError) as error:
+                _write_migration_notice(
+                    current,
+                    f"Could not move Quill's data to {target}: {error}. "
+                    f"The active folder is {current}. The move is still pending.",
+                )
+                return
+            # The location has committed. A locked notice or marker must not
+            # roll it back or prevent startup in the new location.
+            with suppress(OSError):
+                marker.unlink(missing_ok=True)
+            _write_migration_notice(target, f"Quill's data is now stored at {target}.")
+    except OSError:
+        # A different launcher owns the move or the notice cannot be written.
         return
 
-    custom_value = document.get("custom_path")
-    custom_path = Path(str(custom_value)) if mode == "custom" and custom_value else None
-    storage_mode.save_storage_mode(mode, path=custom_path)
-    _write_migration_notice(target, f"Quill's data is now stored at {target}.")
+
+def _move_new_entry(source: Path, target: Path) -> None:
+    def move() -> None:
+        if os.path.lexists(target):
+            raise FileExistsError(f"{target.name} already exists at the destination")
+        shutil.move(str(source), str(target))
+
+    retry_on_transient_lock(move)
+
+
+def _change_location(current: Path, target: Path, mode: str) -> None:
+    """Switch only after every entry moved. Undo completed moves on failure."""
+    current, target = current.resolve(), target.resolve()
+    if target.is_relative_to(current) or current.is_relative_to(target):
+        raise ValueError("Choose a separate data folder")
+    if target != resolve_target(mode, target).resolve():
+        raise ValueError("The selected location has changed")
+    controls = {
+        _PENDING_MARKER_NAME,
+        _PENDING_MARKER_NAME + ".lock",
+        _PENDING_MARKER_NAME + ".lock.guard",
+        _MIGRATION_NOTICE_NAME,
+        "storage-mode.json",
+    }
+    entries = [(p, target / p.name) for p in current.iterdir() if p.name.lower() not in controls]
+    for _, dest in entries:
+        if os.path.lexists(dest):
+            raise FileExistsError(f"{dest.name} already exists at the destination")
+    target.mkdir(parents=True, exist_ok=True)
+    moved: list[tuple[Path, Path]] = []
+    try:
+        for source, dest in entries:
+            _move_new_entry(source, dest)
+            moved.append((source, dest))
+        storage_mode.save_storage_mode(mode, path=target if mode == "custom" else None)
+    except (OSError, RuntimeError, ValueError) as error:
+        remaining = []
+        for source, dest in reversed(moved):
+            try:
+                _move_new_entry(dest, source)
+            except OSError:
+                remaining.append(dest.name)
+        if remaining:
+            raise OSError(
+                f"{error}. Check both folders before retrying. "
+                f"Could not return {', '.join(remaining)} from {target}"
+            ) from error
+        raise
 
 
 def apply_pending_at_launch() -> None:
