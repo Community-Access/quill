@@ -24,7 +24,7 @@ one-line menu row for an app shell, touches wx, and imports it when called.
 
 from __future__ import annotations
 
-import os
+import hashlib
 import webbrowser
 from collections.abc import Callable
 from pathlib import Path
@@ -87,14 +87,16 @@ def _rendered(path: Path, title: str) -> Path:
         return path
     from quill.core.browser_preview import render_preview_html
     from quill.core.paths import app_data_dir
+    from quill.core.storage import write_text_atomic
 
     html = render_preview_html(title, path.read_text(encoding="utf-8"), "markdown")
     target_dir = app_data_dir() / "whats-new"
     target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / f"{path.parent.name}-CHANGELOG.html"
-    temp = target.with_suffix(".tmp")
-    temp.write_text(html, encoding="utf-8")
-    os.replace(temp, target)
+    # Packaged apps all call the containing folder docs. Give each source
+    # its own stable name and concurrent renders their own temporary files.
+    key = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:20]
+    target = target_dir / f"{key}-CHANGELOG.html"
+    write_text_atomic(target, html)
     return target
 
 
@@ -120,7 +122,7 @@ def open_whats_new(
         return False
     try:
         target = _rendered(found, title)
-    except OSError as error:
+    except (OSError, UnicodeError) as error:
         announce(f"Could not open {title}: {error}")
         return False
     if open_url(target.as_uri()):

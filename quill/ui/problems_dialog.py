@@ -92,6 +92,7 @@ def show_recent_problems(host: Any) -> None:
         "download, reconnects the stream. Available only for rows this app "
         "knows how to retry."
     )
+    retry_help = retry_btn.GetHelpText()
     copy_btn = wx.Button(dialog, label="&Copy All")
     copy_btn.SetHelpText(
         "Copies the whole list as text, for a bug report. It contains addresses "
@@ -130,10 +131,13 @@ def show_recent_problems(host: Any) -> None:
 
     def _sync_retry() -> None:
         current = _selected()
-        retry_btn.Enable(can_retry(current))
-        if current is not None and not can_retry(current):
+        enabled = can_retry(current)
+        retry_btn.Enable(enabled)
+        if current is not None and not enabled:
             # 11.2 applies here too: a dimmed verb says which state dimmed it.
             retry_btn.SetHelpText(f"This app cannot retry a {current.kind} problem from here.")
+        else:
+            retry_btn.SetHelpText(retry_help)
 
     def _on_retry(_event: Any) -> None:
         current = _selected()
@@ -157,9 +161,36 @@ def show_recent_problems(host: Any) -> None:
         host._announce(f"Copied {len(live)} problem row(s).")
 
     def _on_clear(_event: Any) -> None:
-        removed = problem_log.clear_problems(data_dir)
-        _refresh()
-        host._announce(f"Cleared {removed} problem row(s).")
+        from quill.ui.dialog_contract import show_message_box
+
+        if not live:
+            return
+        answer = show_message_box(
+            "Clear all the saved problems in this list? This cannot be undone.",
+            "Clear Recent Problems",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            dialog,
+            announce=host._announce,
+        )
+        if answer != wx.YES:
+            listbox.SetFocus()
+            return
+        # A failure may arrive while the confirmation is open.
+        if problem_log.load_problems(data_dir) != live:
+            _refresh()
+            host._announce("The list changed. Review it before clearing.")
+        else:
+            removed = problem_log.clear_problems(data_dir)
+            _refresh()
+            if live:
+                host._announce("The list could not be cleared. Review the remaining problems.")
+            else:
+                host._announce(f"Cleared {removed} problem row(s).")
+        clear_btn.Enable(bool(live))
+        if live:
+            listbox.SetFocus()
+        else:
+            close_btn.SetFocus()
 
     retry_btn.Bind(wx.EVT_BUTTON, _on_retry)
     copy_btn.Bind(wx.EVT_BUTTON, _on_copy)

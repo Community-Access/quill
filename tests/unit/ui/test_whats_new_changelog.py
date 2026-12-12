@@ -73,3 +73,44 @@ def test_a_markdown_only_changelog_is_rendered_to_html(tmp_path: Path, quill_dat
     )
     assert urls and urls[0].endswith("CHANGELOG.html")
     assert "whats-new" in urls[0]
+
+
+def test_help_does_not_replace_another_apps_rendered_changelog(tmp_path, monkeypatch):
+    from quill.core import paths
+
+    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path / "profile")
+    urls = []
+    for app in ("radio", "cast"):
+        folder = tmp_path / app
+        docs = folder / "docs"
+        docs.mkdir(parents=True)
+        (docs / "CHANGELOG.md").write_text(f"# Only in {app}", encoding="utf-8")
+        assert whats_new.open_whats_new(
+            app,
+            app.title(),
+            lambda _m: None,
+            folders=[folder],
+            open_url=lambda url: urls.append(url) or True,
+        )
+    assert urls[0] != urls[1]
+    files = list((tmp_path / "profile" / "whats-new").glob("*CHANGELOG.html"))
+    assert len(files) == 2
+    for app in ("radio", "cast"):
+        assert sum(f"Only in {app}" in f.read_text(encoding="utf-8") for f in files) == 1
+
+
+def test_bad_markdown_announces_failure_without_opening_a_stale_copy(tmp_path):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "CHANGELOG.md").write_bytes(b"\xff\x81")
+    urls = []
+    said = []
+    assert not whats_new.open_whats_new(
+        "capture",
+        "Capture",
+        said.append,
+        folders=[tmp_path],
+        open_url=lambda url: urls.append(url) or True,
+    )
+    assert not urls
+    assert len(said) == 1 and "Could not open" in said[0]
