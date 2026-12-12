@@ -97,7 +97,7 @@ class AnnouncementService:
         channels still reach the user. That is the whole point of routing them
         separately -- a broken display must not cost someone their speech.
         """
-        decision = self._policy.decide(announcement)
+        decision = self._policy.decide(announcement, record=False)
         delivered: set[Channel] = set()
         skipped: set[Channel] = set()
         failed: dict[Channel, str] = {}
@@ -122,6 +122,9 @@ class AnnouncementService:
                 continue
             delivered.add(channel)
             self._errors.pop(channel, None)
+        # Only what reached the user counts as said (#2742): a sink that was
+        # unavailable or raised must not suppress the same message on recovery.
+        self._policy.record_delivered(announcement, delivered)
         return DeliveryReport(
             delivered=frozenset(delivered),
             skipped=frozenset(skipped),

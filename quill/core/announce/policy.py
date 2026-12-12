@@ -30,7 +30,7 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from quill.core.announce.message import ALL_CHANNELS, Announcement, Channel, Severity
@@ -125,8 +125,16 @@ class AnnouncementPolicy:
     def set_modes(self, modes: PolicyModes) -> None:
         self._modes = modes
 
-    def decide(self, announcement: Announcement) -> Decision:
-        """Which channels carry *announcement*, and how."""
+    def decide(self, announcement: Announcement, *, record: bool = True) -> Decision:
+        """Which channels carry *announcement*, and how.
+
+        With ``record=True`` (the default, for callers that deliver everything
+        they are allowed) the dedupe windows are stamped here for the channels
+        the announcement wants. The service passes ``record=False`` and calls
+        :meth:`record_delivered` afterwards, so a channel whose sink was
+        unavailable or failed is never counted as having said the message
+        (#2742).
+        """
         severity = announcement.severity
         modes = self._modes
         allowed: set[Channel] = set(ALL_CHANNELS)
@@ -149,7 +157,7 @@ class AnnouncementPolicy:
                 allowed.discard(Channel.SOUND)
             if not announcement.sound_event:
                 allowed.discard(Channel.SOUND)
-            allowed = self._apply_dedupe(announcement, allowed)
+            allowed = self._apply_dedupe(announcement, allowed, record=record)
 
         # WARNING and ERROR earn a notification entry; nothing else does, or the
         # list becomes a log nobody reads.
@@ -164,9 +172,27 @@ class AnnouncementPolicy:
             reason=reason,
         )
 
-    def _apply_dedupe(self, announcement: Announcement, allowed: set[Channel]) -> set[Channel]:
+    def record_delivered(self, announcement: Announcement, channels: Iterable[Channel]) -> None:
+        """Stamp the dedupe window for the *channels* that actually delivered.
+
+        Only a delivered message may suppress a later duplicate: one that never
+        reached the display or the speakers was not said. An ERROR is never
+        stamped, matching :meth:`decide`, which never dedupes one.
+        """
+        if announcement.severity is Severity.ERROR:
+            return
+        now = self._clock()
+        self._prune(now)
+        for channel in channels:
+            if self._dedupe.get(channel, 0.0) > 0:
+                self._last[(channel, announcement.key)] = now
+
+    def _apply_dedupe(
+        self, announcement: Announcement, allowed: set[Channel], *, record: bool = True
+    ) -> set[Channel]:
         """Drop channels whose identical message is still on screen/under hand."""
         now = self._clock()
+        self._prune(now)
         for channel in (Channel.BRAILLE, Channel.SOUND, Channel.SPEECH, Channel.VISUAL):
             window = self._dedupe.get(channel, 0.0)
             if window <= 0 or channel not in allowed:
@@ -176,8 +202,22 @@ class AnnouncementPolicy:
             if last is not None and (now - last) < window:
                 allowed.discard(channel)
                 continue
-            self._last[key] = now
+            if record and announcement.wants(channel):
+                self._last[key] = now
         return allowed
+
+    def _prune(self, now: float) -> None:
+        """Forget stamps whose window has closed, so the table stays bounded.
+
+        Without this every distinct progress string or line/column readout
+        stayed for the life of the shell, and Radio and Cast run for days.
+        """
+        if not self._last:
+            return
+        horizon = max(self._dedupe.values(), default=0.0)
+        expired = [key for key, stamp in self._last.items() if (now - stamp) >= horizon]
+        for key in expired:
+            del self._last[key]
 
     def _braille_text(self, announcement: Announcement) -> str:
         """The display form for this announcement under the current style."""
