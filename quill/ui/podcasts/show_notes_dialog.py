@@ -181,7 +181,9 @@ class ShowNotesWindow:
         try:
             from pathlib import Path
 
-            Path(path).write_text(writer(), encoding="utf-8")
+            from quill.core.storage import write_text_atomic
+
+            write_text_atomic(Path(path), writer())
         except OSError as error:
             self._announce(f"The show notes could not be saved. {error}")
             return ""
