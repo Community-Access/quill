@@ -86,11 +86,20 @@ class SoundPackError(CodedError):
 
 class _PackReader(Protocol):
     def read(self, name: str) -> bytes: ...
+    def size(self, name: str) -> int: ...
     def exists(self, name: str) -> bool: ...
 
 
 #: A sound pack is short WAV earcons; 128 MiB uncompressed is far above any real one.
+#: Zip packs are checked against it up front (check_zip_safety); every pack is
+#: also held to it as a budget on the bytes actually read (#2662).
 _MAX_PACK_UNCOMPRESSED = 128 * 1024 * 1024
+#: The largest bundled manifest is about 8 KiB.
+_MAX_MANIFEST_BYTES = 1024 * 1024
+#: The largest bundled clip is about 240 KiB; an earcon has no reason to be 16 MiB.
+_MAX_CLIP_BYTES = 16 * 1024 * 1024
+#: The bundled Ink pack maps 159 events.
+_MAX_EVENTS = 1024
 
 
 class _ZipReader:
@@ -99,7 +108,12 @@ class _ZipReader:
         self._names: frozenset[str] = frozenset(zf.namelist())
 
     def read(self, name: str) -> bytes:
+        # ZipExtFile stops at the declared file_size (and checks the CRC there),
+        # which size() has already held to the limit.
         return self._zf.read(name)
+
+    def size(self, name: str) -> int:
+        return self._zf.getinfo(name).file_size
 
     def exists(self, name: str) -> bool:
         return name in self._names
@@ -112,7 +126,16 @@ class _DirReader:
     def read(self, name: str) -> bytes:
         from quill.core.safe_paths import safe_join
 
-        return safe_join(self._base, name).read_bytes()
+        # Never more than one byte past the largest limit, even if the file
+        # grew after size() measured it; the caller rejects the overshoot.
+        cap = max(_MAX_CLIP_BYTES, _MAX_MANIFEST_BYTES) + 1
+        with safe_join(self._base, name).open("rb") as fh:
+            return fh.read(cap)
+
+    def size(self, name: str) -> int:
+        from quill.core.safe_paths import safe_join
+
+        return safe_join(self._base, name).stat().st_size
 
     def exists(self, name: str) -> bool:
         from quill.core.safe_paths import resolve_within
@@ -168,6 +191,8 @@ def validate_manifest(raw: object) -> list[str]:
     events = raw.get("events")
     if not isinstance(events, dict):
         errors.append("events must be an object")
+    elif len(events) > _MAX_EVENTS:
+        errors.append(f"events must have at most {_MAX_EVENTS} entries (got {len(events)})")
     else:
         for event_id, wav_path in events.items():
             if not isinstance(event_id, str) or not event_id:
@@ -309,8 +334,10 @@ def load_sound_pack(path: Path) -> SoundPack:
     a silent pack on exactly that error (#3098).
 
     One bad clip does not fail the pack. A clip that is present but cannot be
-    read (bad CRC, locked, encrypted or unsupported member) is logged, recorded
-    in :attr:`SoundPack.skipped_clips`, and skipped; the rest of the pack loads.
+    read (bad CRC, locked, encrypted or unsupported member) or is over the
+    per-clip size limit is logged, recorded in :attr:`SoundPack.skipped_clips`,
+    and skipped; the rest of the pack loads. Too many events, or more bytes than
+    the whole pack's budget, is still pack-fatal (#2662).
     WAV files referenced in the manifest but absent from the pack are logged
     and dropped the same way, without a ``skipped_clips`` entry.
     """
@@ -355,12 +382,69 @@ def _load_sound_pack(path: Path) -> SoundPack:
     raise SoundPackError(f"{path}: does not exist")
 
 
+class _TooLarge(Exception):  # noqa: N818 - private signal, never escapes the loader
+    """One member is over its own byte limit.
+
+    For the manifest this is pack-fatal; for a clip the clip is skipped and
+    reported, like any other damaged clip (#3098).
+    """
+
+
+class _OverBudget(Exception):  # noqa: N818 - private signal, always re-raised as SoundPackError
+    """The pack as a whole is over its total byte budget: always pack-fatal."""
+
+
+class _ReadBudget:
+    """Bounded, de-duplicated member reads for one pack load (#2662).
+
+    Each member is measured before it is read and checked again after (a
+    directory file can grow in between), read at most once however many events
+    name it, and counted once against the pack's total byte budget. Directory
+    packs never pass through check_zip_safety, so this is their only total cap.
+    A member that fails (too large, damaged, unreadable) fails the same way for
+    every later event that names it, without being read again.
+    """
+
+    def __init__(self, total_limit: int) -> None:
+        self._remaining = total_limit
+        self._cache: dict[str, bytes] = {}
+        self._failed: dict[str, Exception] = {}
+
+    def read(self, reader: _PackReader, name: str, limit: int) -> bytes:
+        if name in self._cache:
+            return self._cache[name]
+        if name in self._failed:
+            raise self._failed[name]
+        try:
+            declared = reader.size(name)
+            self._check(declared, limit)
+            data = reader.read(name)
+            self._check(len(data), limit)
+        except _OverBudget:
+            raise
+        except Exception as exc:
+            self._failed[name] = exc
+            raise
+        self._remaining -= len(data)
+        self._cache[name] = data
+        return data
+
+    def _check(self, size: int, limit: int) -> None:
+        if size > limit:
+            raise _TooLarge(f"is too large (over {limit} bytes)")
+        if size > self._remaining:
+            raise _OverBudget("makes the pack too large (over its total byte budget)")
+
+
 def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
     if not reader.exists(_MANIFEST_NAME):
         raise SoundPackError(f"{path}: missing {_MANIFEST_NAME}")
 
+    budget = _ReadBudget(_MAX_PACK_UNCOMPRESSED)
     try:
-        manifest_bytes = reader.read(_MANIFEST_NAME)
+        manifest_bytes = budget.read(reader, _MANIFEST_NAME, _MAX_MANIFEST_BYTES)
+    except (_TooLarge, _OverBudget) as exc:
+        raise SoundPackError(f"{path}: {_MANIFEST_NAME} {exc}") from None
     except _DAMAGED_PACK_ERRORS as exc:
         raise SoundPackError(f"{path}: {_MANIFEST_NAME} cannot be read: {exc}") from exc
     try:
@@ -392,12 +476,26 @@ def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
         if not reader.exists(wav_path):
             logger.warning("sound pack %s: missing WAV for '%s': %s", path.name, event_id, wav_path)
             continue
-        # Present but unreadable is damage to one clip, not to the pack: skip
-        # it, log it and record it so it is reported rather than vanishing,
-        # and keep the rest of the pack (#3098). Manifest and archive damage
-        # stay fatal above.
+        # Present but unreadable, or over the per-clip size limit, is damage to
+        # one clip, not to the pack: skip it, log it and record it so it is
+        # reported rather than vanishing, and keep the rest of the pack (#3098).
+        # Manifest and archive damage stay fatal above, and so does going over
+        # the whole pack's byte budget below: that is a hostile or broken pack,
+        # not one bad earcon. Many events may name one member: budget.read
+        # reads it once (#2662).
         try:
-            pack.events[event_id] = reader.read(wav_path)
+            pack.events[event_id] = budget.read(reader, wav_path, _MAX_CLIP_BYTES)
+        except _OverBudget as exc:
+            raise SoundPackError(f"{path}: WAV for '{event_id}' ({wav_path}) {exc}") from None
+        except _TooLarge as exc:
+            logger.warning(
+                "sound pack %s: skipped oversized WAV for '%s': %s %s",
+                path.name,
+                event_id,
+                wav_path,
+                exc,
+            )
+            pack.skipped_clips.append(f"WAV for '{event_id}' ({wav_path}) {exc}")
         except Exception as exc:
             logger.warning(
                 "sound pack %s: skipped unreadable WAV for '%s': %s",
