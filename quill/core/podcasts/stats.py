@@ -53,6 +53,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from quill.core import media_stats
+from quill.core.file_lock import guarded_write
 from quill.core.podcasts.models import now_iso
 
 _FILE_NAME = "podcast_stats.json"
@@ -248,11 +249,6 @@ def prune(
     return kept
 
 
-def _cell(value: str) -> str:
-    """Keep publisher text literal when opened in a spreadsheet."""
-    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
-
-
 def to_csv(sessions: list[ListeningSession], *, show_titles: dict[str, str] | None = None) -> str:
     """The whole log as CSV, newest last, with a header row.
 
@@ -278,10 +274,10 @@ def to_csv(sessions: list[ListeningSession], *, show_titles: dict[str, str] | No
     ])
     for session in sessions:
         writer.writerow([
-            _cell(session.date),
-            _cell(titles.get(session.show_id, "")),
-            _cell(session.show_id),
-            _cell(session.episode_guid),
+            media_stats.csv_text(session.date),
+            media_stats.csv_text(titles.get(session.show_id, "")),
+            media_stats.csv_text(session.show_id),
+            media_stats.csv_text(session.episode_guid),
             round(session.seconds, 2),
             session.speed,
             round(session.smart_speed_saved_seconds, 2),
@@ -348,16 +344,18 @@ def append_session(
         return
     if not session.date:
         session.date = now_iso()
-    sessions = load_sessions(data_dir, strict=True)
-    sessions.append(session)
-    save_sessions(data_dir, sessions, retention_days=retention_days)
+    with guarded_write(_store_path(data_dir), timeout_s=0.1, require_lock=True, stale_after_s=60):
+        sessions = load_sessions(data_dir, strict=True)
+        sessions.append(session)
+        save_sessions(data_dir, sessions, retention_days=retention_days)
 
 
 def clear_sessions(data_dir: Path) -> int:
     """Delete the whole log; returns how many sessions were discarded."""
-    count = len(load_sessions(data_dir))
-    save_sessions(data_dir, [])
-    return count
+    with guarded_write(_store_path(data_dir), timeout_s=0.1, require_lock=True, stale_after_s=60):
+        count = len(load_sessions(data_dir))
+        save_sessions(data_dir, [])
+        return count
 
 
 __all__ = [
