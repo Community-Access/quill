@@ -300,3 +300,35 @@ def test_safe_mode_refuses_before_import(monkeypatch) -> None:
     monkeypatch.setenv("QUILL_SAFE_MODE", "1")
     with pytest.raises(lc.LiveChatError):
         reader_mod.open_chat("https://www.youtube.com/watch?v=abcdefghijk")
+
+
+def test_fast_stream_stalls_without_losing_messages_and_stops_when_full() -> None:
+    import threading
+
+    full = threading.Event()
+    advanced = threading.Event()
+    closed = threading.Event()
+
+    def stream():
+        for index in range(lc.MAX_MESSAGES + 3):
+            if index == reader.messages.maxsize:
+                full.set()
+            if index == reader.messages.maxsize + 1:
+                advanced.set()
+            yield {"message": str(index), "time_in_seconds": index}
+
+    reader = reader_mod.ChatReader("offline", opener=lambda _url: (stream(), closed.set))
+    assert 0 < reader.messages.maxsize <= lc.MAX_MESSAGES
+    reader.start()
+    try:
+        assert full.wait(2)
+        assert reader.messages.full() and not advanced.is_set()
+        assert reader.drain(1)[0].text == "0"
+        assert advanced.wait(2)
+        assert reader.messages.full()
+    finally:
+        reader.stop(timeout=0.5)
+    assert closed.is_set() and not reader.running
+    assert [m.text for m in reader.drain(lc.MAX_MESSAGES)] == [
+        str(i + 1) for i in range(reader.messages.maxsize)
+    ]
