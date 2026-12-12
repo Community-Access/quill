@@ -188,3 +188,30 @@ def test_the_message_is_appended_rather_than_inserted_first() -> None:
 
     assert STATUS_BAR_ITEMS[-1] == "message"
     assert STATUS_BAR_ITEMS[0] == "line_column"
+
+
+def test_delayed_status_survives_nested_windows_layout_and_refreshes_again(monkeypatch) -> None:
+    """#4157: deliver a queued status while Windows is repositioning children."""
+    from functools import partial
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import pytest
+
+    wx = pytest.importorskip("wx")
+    host = _host()
+    host.settings = SimpleNamespace(announcement_throttle_ms=0)
+    spoken = []
+    monkeypatch.setattr("quill.ui.main_frame_statusbar.announce", spoken.append)
+    layout = Mock(side_effect=[wx.wxAssertionError("m_hDWP"), True])
+    monkeypatch.setattr(host.statusbar, "Layout", layout)
+    pending = [partial(host._set_status, text) for text in ("Working", "Finished")]
+
+    pending[0]()
+    assert host.frame.bar.text == "Working"
+    assert spoken == ["Working"]
+    pending[1]()
+    assert layout.call_count == 2
+    assert host.frame.bar.text == "Finished"
+    assert host._statusbar_cells[0].button.GetLabel() == "Finished"
+    assert spoken == ["Working", "Finished"]
