@@ -304,6 +304,51 @@ def test_a_channel_address_that_is_not_one_is_refused_before_the_network() -> No
 # --- a saved video is a *video*, not an address --------------------------------
 
 
+@pytest.mark.parametrize(
+    ("verb", "kind", "url"),
+    [
+        ("addvideo", "video", "https://youtu.be/abcdefghijk"),
+        ("addplaylist", "playlist", "https://www.youtube.com/playlist?list=PL123"),
+    ],
+)
+def test_duplicate_saved_link_does_not_refetch_or_rewrite(monkeypatch, tmp_path, verb, kind, url):
+    from quill.core.radio import youtube_saved as saved
+
+    monkeypatch.setattr(saved, "app_data_dir", lambda: tmp_path)
+    store = saved.SavedStore()
+    existing = store.add(kind, url, name="My saved title")
+    assert existing is not None
+    before = store._path().read_bytes()
+    pending = []
+    host = _Host(typed=existing.url)
+    monkeypatch.setattr(host._task_manager, "submit", lambda *a, **kw: pending.append(kw))
+    browse_actions.perform(host, verb)
+    assert not pending and not host.reloaded
+    assert "already" in host.said[-1].lower()
+    assert store._path().read_bytes() == before
+
+
+def test_duplicate_during_fetch_and_replacement_do_not_accept_old_title(monkeypatch, tmp_path):
+    from quill.core.radio import youtube_saved as saved
+
+    monkeypatch.setattr(saved, "app_data_dir", lambda: tmp_path)
+    url = "https://www.youtube.com/watch?v=abcdefghijk"
+    host = _Host(typed=url)
+    store = saved.SavedStore()
+    pending = []
+    monkeypatch.setattr(host._task_manager, "submit", lambda *a, **kw: pending.append(kw))
+    browse_actions.perform(host, "addvideo")
+    browse_actions.perform(host, "addvideo")
+    assert len(pending) == 1
+    store.remove(url)
+    browse_actions.perform(host, "addvideo")
+    assert len(pending) == 2
+    pending[1]["on_success"]("new", saved.SavedItem(kind=saved.VIDEO, url=url, name="Current"))
+    pending[0]["on_success"]("old", saved.SavedItem(kind=saved.VIDEO, url=url, name="Obsolete"))
+    assert store.all()[0].name == "Current"
+    assert not any("Obsolete" in message for message in host.said)
+
+
 def test_adding_a_video_stores_it_then_names_it(monkeypatch: pytest.MonkeyPatch) -> None:
     """The row is saved first and described second, and the title is spoken.
 
@@ -323,7 +368,9 @@ def test_adding_a_video_stores_it_then_names_it(monkeypatch: pytest.MonkeyPatch)
         ),
     )
     monkeypatch.setattr(
-        youtube_saved.SavedStore, "describe", lambda self, details: described.append(details)
+        youtube_saved.SavedStore,
+        "describe",
+        lambda self, details, **_kw: described.append(details) or details,
     )
     monkeypatch.setattr(
         youtube_saved,
@@ -387,7 +434,7 @@ def test_adding_a_playlist_reads_its_name(monkeypatch: pytest.MonkeyPatch) -> No
         "add",
         lambda self, kind, url, name="": youtube_saved.SavedItem(kind=kind, url=url),
     )
-    monkeypatch.setattr(youtube_saved.SavedStore, "describe", lambda self, details: details)
+    monkeypatch.setattr(youtube_saved.SavedStore, "describe", lambda self, details, **_kw: details)
     monkeypatch.setattr(
         youtube_saved,
         "fetch_playlist_details",
