@@ -352,3 +352,84 @@ def test_an_ampersand_that_means_an_ampersand_survives() -> None:
     (event,) = parse_calendar(text)
 
     assert event.summary == "Rhythm & Blues"
+
+
+def test_alarm_and_nested_fields_cannot_replace_the_programme() -> None:
+    events = parse_calendar("""BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:programme
+DTSTART:20260824T190000Z
+SUMMARY:Main Menu
+DESCRIPTION:Access technology
+BEGIN:VALARM
+ACTION:EMAIL
+SUMMARY:Reminder
+DESCRIPTION:Starting soon
+BEGIN:X-DETAIL
+UID:alarm
+END:X-DETAIL
+LOCATION:Elsewhere
+END:VALARM
+CATEGORIES:ACB Media 4
+DTEND:20260824T193000Z
+END:VEVENT
+END:VCALENDAR""")
+    assert events == [
+        CalendarEvent(
+            uid="programme",
+            summary="Main Menu",
+            description="Access technology",
+            categories=("ACB Media 4",),
+            start=datetime(2026, 8, 24, 19, tzinfo=UTC),
+            end=datetime(2026, 8, 24, 19, 30, tzinfo=UTC),
+        )
+    ]
+
+
+def test_only_the_programme_duration_can_supply_a_missing_end() -> None:
+    events = parse_calendar("""BEGIN:VEVENT
+DTSTART:20260824T190000Z
+DURATION:PT45M
+BEGIN:VALARM
+DURATION:PT5M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260824T200000Z
+BEGIN:VALARM
+DURATION:PT5M
+END:VALARM
+END:VEVENT""")
+    assert events[0].end == datetime(2026, 8, 24, 19, 45, tzinfo=UTC)
+    assert events[1].end is None
+
+
+def test_duration_uses_local_days_and_elapsed_hours_and_respects_dtend() -> None:
+    events = parse_calendar("""BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260307T120000
+DURATION:P1DT1H30M
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260310T120000Z
+DTEND:20260310T123000Z
+DURATION:PT1H
+END:VEVENT""")
+    assert events[0].end == datetime(2026, 3, 8, 17, 30, tzinfo=UTC)
+    assert events[1].end == datetime(2026, 3, 10, 12, 30, tzinfo=UTC)
+
+
+def test_bad_duration_and_unterminated_alarm_do_not_break_the_next_programme() -> None:
+    events = parse_calendar("""BEGIN:VEVENT
+DTSTART:20260824T190000Z
+DURATION:P99999999999999W
+BEGIN:VALARM
+SUMMARY:Reminder
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260824T200000Z
+SUMMARY:Evening News
+DURATION:PT15M
+END:VEVENT""")
+    assert events[0].end is None
+    assert events[1].summary == "Evening News"
+    assert events[1].end == datetime(2026, 8, 24, 20, 15, tzinfo=UTC)

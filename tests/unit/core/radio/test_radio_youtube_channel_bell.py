@@ -77,6 +77,17 @@ def test_the_schedule_is_respected_with_a_fake_clock(tmp_path) -> None:
     assert len(youtube.asked) == 2
 
 
+def test_future_check_recovers_once_after_clock_correction(tmp_path) -> None:
+    store = ca.AlertStore(tmp_path)
+    store.set_notifying(CHANNEL, True)
+    youtube = _YouTube()
+    store.stamp(80000.0)
+    ca.check_channels(store=store, fetch=youtube, now=1000.0, every_minutes=60)
+    ca.check_channels(store=store, fetch=youtube, now=1010.0, every_minutes=60)
+    assert len(youtube.asked) == 1
+    assert store.last_check() == 1000.0
+
+
 def test_turning_it_off_stops_the_checks_and_on_again_restarts_the_baseline(tmp_path) -> None:
     store = ca.AlertStore(tmp_path)
     store.set_notifying(CHANNEL, True)
