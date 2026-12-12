@@ -71,24 +71,25 @@ def build_body(listens: list[Listen], *, playing_now: bool = False) -> bytes:
 
 def parse_reply(reply: scrobble_http.Reply) -> Outcome:
     """What a ``submit-listens`` answer means for the songs sent (pure)."""
-    message = ""
-    try:
-        data = json.loads(reply.text) if reply.text else {}
-        if isinstance(data, dict):
-            message = str(data.get("error", "") or data.get("message", "") or "")
-    except ValueError:
-        data = {}
-    if reply.status == 200:
-        return Outcome(SENT)
     if reply.status == 401:
         return Outcome(
             SIGN_IN,
             "ListenBrainz did not accept your user token. Copy it again from "
             f"{TOKEN_URL} and paste it into Preferences.",
         )
-    if reply.status == 429 or reply.status >= 500:
-        return Outcome(RETRY, message or f"ListenBrainz is busy ({reply.status}).")
-    return Outcome(REJECTED, message or f"ListenBrainz refused the listens ({reply.status}).")
+    try:
+        data = json.loads(reply.text)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        error = data.get("error")
+        if reply.status == 200 and "error" not in data and (not data or data.get("status") == "ok"):
+            return Outcome(SENT)
+        if reply.status in (400, 422) and isinstance(error, str) and error.strip():
+            return Outcome(REJECTED, error)
+    return Outcome(
+        RETRY, f"ListenBrainz did not confirm the listens ({reply.status}).", reply.retry_after
+    )
 
 
 def submit(
