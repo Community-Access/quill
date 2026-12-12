@@ -53,7 +53,7 @@ from quill.core.quillins.snippets import SnippetContext, expand_snippet
 #: Storage key a ``podcast.feed.auth`` handler writes its resulting header to.
 #: The out-of-process worker discards a handler's *return* value, so a feed-auth
 #: handler communicates its result by calling ``api.set_storage(FEED_AUTH_RESULT_KEY,
-#: header)``; the host reads it back from the shared storage dict after the call.
+#: header)``; only this invocation can read the reply.
 FEED_AUTH_RESULT_KEY = "__quill_feed_auth_header__"
 #: Result keys for the other host-mediated provider handlers, mirroring
 #: FEED_AUTH_RESULT_KEY. Each handler writes its result (JSON for structured
@@ -387,7 +387,9 @@ class QuillinAppHost:
         finally:
             host.close()
 
-    def _make_host(self, manifest: ExtensionManifest, directory: Path) -> ExtensionHost:
+    def _make_host(
+        self, manifest: ExtensionManifest, directory: Path, *, result_key: str | None = None
+    ) -> ExtensionHost:
         storage = self._storage_data.setdefault(manifest.id, {})
         return ExtensionHost(
             manifest,
@@ -395,6 +397,7 @@ class QuillinAppHost:
             self._services,
             consent=self._consent,
             storage=storage,
+            result_key=result_key,
         )
 
     # -- events (document/app lifecycle) -------------------------------------
@@ -473,23 +476,20 @@ class QuillinAppHost:
         run it off the UI thread (a fetch/search/export worker). The out-of-process
         worker discards a handler's return value, so the handler writes its result
         (a plain string, or a JSON blob for structured payloads) to ``result_key``
-        in its own storage; the host reads it back here. The handler makes no
-        network call of its own, so no egress is introduced.
+        using the storage API. Only this worker sees its reply. Ordinary
+        storage keys retain their normal lifetime across invocations.
         """
 
-        storage = self._storage_data.setdefault(manifest.id, {})
-        storage.pop(result_key, None)
-        host = self._make_host(manifest, directory)
+        host = self._make_host(manifest, directory, result_key=result_key)
         try:
             host.start()
             host.load()
             host.invoke_event(handler_name, dict(context))
+            return host.provider_result()
         except Exception:  # noqa: BLE001 - a faulty provider yields no result
             return ""
         finally:
             host.close()
-        value = storage.get(result_key, "")
-        return value if isinstance(value, str) else ""
 
     # -- feed-auth providers (podcast.feed.auth) -----------------------------
     def _register_feed_auth_providers(self, manifest: ExtensionManifest, directory: Path) -> None:
