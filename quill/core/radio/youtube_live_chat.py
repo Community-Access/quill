@@ -421,18 +421,23 @@ class ChatFeed:
     messages: list[ChatMessage] = field(default_factory=list)
     held: list[ChatMessage] = field(default_factory=list)
     cap: int = MAX_MESSAGES
+    _expired_held: int = field(default=0, init=False)
 
     def add(self, batch: Iterable[ChatMessage]) -> list[ChatMessage]:
         incoming = list(batch)
         if self.paused:
             self.held.extend(incoming)
+            extra = len(self.held) - self.cap
+            if extra > 0:
+                del self.held[:extra]
+                self._expired_held += extra
             return []
         self.messages.extend(incoming)
         return incoming
 
     @property
     def unseen(self) -> int:
-        return len(self.held)
+        return self._expired_held + len(self.held)
 
     def pause(self) -> None:
         self.paused = True
@@ -440,6 +445,7 @@ class ChatFeed:
     def resume(self) -> list[ChatMessage]:
         self.paused = False
         released, self.held = self.held, []
+        self._expired_held = 0
         self.messages.extend(released)
         return released
 
