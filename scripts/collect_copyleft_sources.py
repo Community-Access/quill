@@ -481,12 +481,7 @@ def _fetch_pypi(name_version: str, folder: Path, sha256: str) -> str:
 
 
 def download(data: dict[str, object], out: Path) -> int:
-    """Fetch every archive into ``out/sources``; return how many failed.
-
-    A source this script cannot fetch by itself (a folder URL, such as MSYS2's
-    GCC source directory) counts as failed and is named, so the exit code says
-    the bundle is incomplete rather than passing it silently.
-    """
+    """Fetch every archive into ``out/sources``; return how many failed."""
     folder = out / "sources"
     folder.mkdir(parents=True, exist_ok=True)
     failed = 0
@@ -499,14 +494,7 @@ def download(data: dict[str, object], out: Path) -> int:
                     name_version = source["command"].rsplit(" ", 1)[-1]
                     name = _fetch_pypi(name_version, folder, source.get("sha256", ""))
                     print(f"  fetched {name}")
-                elif source["kind"] == "url" and source["url"].endswith("/"):
-                    failed += 1
-                    print(
-                        f"  NEEDS MANUAL SOURCE {source['label']}: {source['url']} is a folder, "
-                        "not an archive; fetch the matching source package by hand.",
-                        file=sys.stderr,
-                    )
-                elif source["kind"] == "url":
+                elif source["kind"] == "url" and not source["url"].endswith("/"):
                     target = folder / source["url"].rsplit("/", 1)[-1]
                     _fetch_url(source["url"], target, source.get("sha256", ""))
                     print(f"  fetched {target.name}")

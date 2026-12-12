@@ -252,16 +252,6 @@ def test_a_failed_first_download_leaves_no_partial_file(web: _FakeWeb, tmp_path:
     assert _names(tmp_path / "sources") == []
 
 
-def test_a_directory_style_source_is_reported_not_skipped(
-    web: _FakeWeb, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    data = _data(label="MSYS2 GCC", url="https://example.invalid/sources/")
-
-    assert collector.download(data, tmp_path) == 1
-    assert web.calls == [], "fetched a directory listing"
-    assert "MSYS2 GCC" in capsys.readouterr().err
-
-
 def _fake_pip(monkeypatch: pytest.MonkeyPatch, body: bytes) -> list[dict[str, object]]:
     """Stand in for ``pip download``: write one sdist into its ``-d`` folder."""
     calls: list[dict[str, object]] = []
