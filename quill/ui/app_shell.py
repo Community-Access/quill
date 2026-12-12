@@ -730,24 +730,18 @@ class AppShellFrame(
     def report_bad_station(
         self, station: object, *, source_app: str = "", app_version: str = ""
     ) -> None:
-        """Report a station that would not play (#1218).
+        """Open an editable support draft without stream or feed addresses.
 
-        Composes a station-scoped report (name, source, UUID, stream URL,
-        format) and hands it to the normal Report a Bug flow pre-filled, so the
-        user does not have to describe the station by hand. Station metadata
-        only -- no user or machine details -- so it is safe on the clipboard or
-        in a browser issue form.
-
-        ``source_app`` defaults to this app's window title (e.g. "Quill Radio"),
-        so shared surfaces can call it without re-stating the product name."""
-        from quill.core.radio.bad_station_report import build_bad_station_report
+        Filter the window title too, since it can include a playback label.
+        """
+        from quill.core.radio.bad_station_report import build_bad_station_report, report_label
 
         summary, body = build_bad_station_report(station)
         frame = getattr(self, "frame", None)
-        app = source_app or (frame.GetTitle() if frame is not None else "Quill Radio")
+        app = source_app or (frame.GetTitle() if frame is not None else "")
         self.report_app_bug(
-            source_app=app,
-            app_version=app_version,
+            source_app=report_label(app) or "Quill Radio",
+            app_version=report_label(app_version),
             prefill_summary=summary,
             prefill_body=body,
         )
