@@ -109,3 +109,26 @@ def test_a_snapshot_reads_every_source() -> None:
     snapshot = source_health.snapshot()
     assert set(snapshot) == {"soma", "tunein"}
     assert snapshot["soma"].status == "ok"
+
+
+def test_overlapping_branches_reach_the_warning_on_the_third_failure(monkeypatch) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    formatting = Barrier(2, timeout=10)
+
+    class Offline(shoutcast.ShoutcastError):
+        def __str__(self):
+            formatting.wait()
+            return "offline"
+
+    def offline(_genre, **_kw):
+        raise Offline()
+
+    source_health.record_error("shoutcast", "offline")
+    monkeypatch.setattr(shoutcast, "fetch_genre_stations", offline)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        assert list(workers.map(bs.browse, ("shoutcast:Jazz", "shoutcast:Blues"))) == [[], []]
+    record = source_health.health("shoutcast")
+    assert record.error_count == record.consecutive_errors == 3
+    assert "Browse Sources" in bs.repeat_failure_note("shoutcast")

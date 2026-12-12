@@ -161,3 +161,22 @@ def test_the_menu_offers_options_only_where_a_source_declares_them() -> None:
     ]
     assert row_actions.SOURCE_OPTIONS in with_options
     assert row_actions.SOURCE_OPTIONS not in without
+
+
+def test_filter_stays_active_while_new_preferences_are_being_validated(monkeypatch) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    source_options.set_current({"shoutcast_show": "live"})
+    normalize = source_options.normalize
+    with ThreadPoolExecutor(max_workers=1) as workers, monkeypatch.context() as patch:
+
+        def during_save(stored):
+            rows = workers.submit(shoutcast.parse_stations, _SHOUTCAST_JSON).result(timeout=10)
+            assert [row.name for row in rows] == ["Live One"]
+            return normalize(stored)
+
+        patch.setattr(source_options, "normalize", during_save)
+        saved = source_options.set_current({"shoutcast_show": "all"})
+    saved.clear()
+    assert source_options.current() == {"shoutcast_show": "all"}
+    assert len(shoutcast.parse_stations(_SHOUTCAST_JSON)) == 2
