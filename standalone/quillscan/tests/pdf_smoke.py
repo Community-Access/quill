@@ -71,10 +71,23 @@ class PdfWorkflow(unittest.TestCase):
                 left, baseline = origins[0]
                 self.assertAlmostEqual(left / 0.24, x, delta=10)
                 self.assertAlmostEqual(400 - baseline / 0.24, y + font.getbbox(word)[3], delta=10)
-            original = target.read_bytes()
-            export()
-            self.assertEqual(target.read_bytes(), original)
+            # A file that appeared after choosing a new name was never
+            # approved for replacement, even when the Save dialog returned OK.
+            target.unlink()
+            submit = frame.worker
+
+            def concurrent_save(task, callback):
+                target.write_bytes(b"another application's file")
+                submit(task, callback)
+
+            with patch.object(frame, "worker", side_effect=concurrent_save):
+                export()
+            self.assertEqual(target.read_bytes(), b"another application's file")
             self.assertIn("already exists", frame.state)
+            # Now the name exists when the simulated Save dialog accepts it.
+            export()
+            self.assertEqual(frame.state, "Searchable PDF saved.")
+            self.assertEqual(len(PdfReader(target).pages), 2)
             target.unlink()
             with Image.new("RGB", (1200, 400), "white") as blank:
                 blank.save(frame.pages[1].image)
