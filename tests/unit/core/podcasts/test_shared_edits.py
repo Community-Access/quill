@@ -126,3 +126,65 @@ def test_save_coordination_never_enters_the_shared_format(tmp_path):
     save_interval(library_path(tmp_path), 30)
     expected["settings"]["check_interval_minutes"] = 30
     assert json.loads(library_path(tmp_path).read_text(encoding="utf-8")) == expected
+
+
+@pytest.mark.parametrize("stored", [0, "invalid", False])
+def test_startup_does_not_restore_legacy_polling_over_manual(tmp_path, monkeypatch, stored):
+    import json
+    from types import SimpleNamespace
+
+    from quill.apps.radio_preferences_load import _load_shared_check_minutes
+    from quill.ui.radio.podcast_refresh import PodcastRefreshMonitor
+
+    monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
+    path = library_path(tmp_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    original = json.dumps({"settings": {"check_interval_minutes": stored}}).encode()
+    path.write_bytes(original)
+    monitor = object.__new__(PodcastRefreshMonitor)
+    monitor._library_provider = lambda: load_library(tmp_path)
+    monitor._history_provider = lambda: SimpleNamespace(podcast_refresh_minutes=60)
+    monitor._safe_mode = False
+    starts = []
+    monitor._timer = SimpleNamespace(
+        IsRunning=lambda: False, Stop=lambda: None, Start=starts.append
+    )
+    assert not monitor.apply()
+    assert not starts
+    assert path.read_bytes() == original
+    assert _load_shared_check_minutes(60) == 0
+
+
+def test_radio_304_cadence_migration_only_adds_the_missing_field(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from quill.ui.radio.podcast_refresh import PodcastRefreshMonitor
+
+    monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
+    path = library_path(tmp_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    original = {"settings": {"other": "preserve"}, "future": "preserve", "shows": []}
+    path.write_text(json.dumps(original), encoding="utf-8")
+    monitor = object.__new__(PodcastRefreshMonitor)
+    monitor._library_provider = lambda: load_library(tmp_path)
+    monitor._history_provider = lambda: SimpleNamespace(podcast_refresh_minutes=60)
+    monitor._safe_mode = False
+    starts = []
+    monitor._timer = SimpleNamespace(
+        IsRunning=lambda: False, Stop=lambda: None, Start=starts.append
+    )
+    assert monitor.apply()
+    assert starts == [3600000]
+    original["settings"]["check_interval_minutes"] = 60
+    assert json.loads(path.read_text(encoding="utf-8")) == original
+
+
+def test_late_migration_cannot_reverse_a_manual_choice(tmp_path):
+    from quill.core.podcasts.library_transaction import save_interval
+
+    path = library_path(tmp_path)
+    save_interval(path, 0)
+    original = path.read_bytes()
+    assert save_interval(path, 60, migrate=True) == 0
+    assert path.read_bytes() == original

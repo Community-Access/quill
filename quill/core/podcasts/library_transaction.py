@@ -71,6 +71,7 @@ class LibraryRevision:
     stamp: bytes | None = None
     local_interval: int = 0
     unreadable: bool = False
+    has_interval: bool = False
 
     def __deepcopy__(self, memo: dict[int, object]) -> LibraryRevision:
         return self
@@ -78,6 +79,8 @@ class LibraryRevision:
     def remember(self, raw: dict[str, object], minutes: int) -> None:
         self.stamp = _stamp(raw)
         self.local_interval = minutes
+        settings = raw.get("settings")
+        self.has_interval = isinstance(settings, dict) and _INTERVAL in settings
 
     def save(self, path: Path, data: dict[str, object]) -> None:
         if self.unreadable:
@@ -109,20 +112,43 @@ class LibraryRevision:
             storage.write_json_atomic(path, updated)
             self.stamp = stamp
             self.local_interval = local
+            self.has_interval = isinstance(settings, dict) and _INTERVAL in settings
 
 
-def save_interval(path: Path, minutes: int) -> None:
+def shared_minutes(library: object) -> int | None:
+    """Only an absent pre-3.1 field permits migration. Zero means manually only."""
+    from quill.core.podcasts import episode_alerts
+
+    revision = getattr(library, "_revision", None)
+    if revision is not None and revision.unreadable:
+        return 0
+    minutes = episode_alerts.interval_for_show(getattr(library, "settings", None))
+    if minutes or (revision is not None and revision.has_interval):
+        return minutes
+    return None
+
+
+def save_interval(path: Path, minutes: int, *, migrate: bool = False) -> int:
     """Change just the schedule, preserving even records from newer versions."""
 
+    from quill.core.podcasts.refresh_policy import normalize_interval
+
+    chosen = minutes
+
     def write() -> None:
+        nonlocal chosen
         with _exclusive(path):
             data = _current(path)
             settings = data.setdefault("settings", {})
             if isinstance(settings, dict):
+                if migrate and _INTERVAL in settings:
+                    chosen = normalize_interval(settings[_INTERVAL])
+                    return
                 settings[_INTERVAL] = minutes
                 storage.write_json_atomic(path, data)
 
     guarded_write("your podcast check interval", path, write)
+    return chosen
 
 
 class OpenLibrary:

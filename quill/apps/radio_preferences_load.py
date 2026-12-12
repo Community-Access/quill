@@ -43,18 +43,16 @@ def _load_shared_check_minutes(fallback_minutes: int) -> int:
     The shared library is authoritative since 3.1.0; Radio's saved field is
     only the fallback for an install that has not been migrated yet.
     """
-    from quill.core.podcasts import episode_alerts
+    from quill.core.podcasts.library_transaction import shared_minutes
 
     try:
         from quill.core.paths import app_data_dir
         from quill.core.podcasts.subscriptions import load_library
 
-        shared = episode_alerts.interval_for_show(load_library(app_data_dir()).settings)
-    except Exception:  # noqa: BLE001 - unreadable library: fall back
-        shared = 0
-    if shared > 0:
-        return shared
-    return fallback_minutes
+        shared = shared_minutes(load_library(app_data_dir()))
+    except Exception:  # noqa: BLE001 - unreadable is never permission to poll
+        return 0
+    return fallback_minutes if shared is None else shared
 
 
 def save_shared_check_minutes(minutes: int) -> bool:
