@@ -237,7 +237,7 @@ def build_apply_update_script(
             )
     else:
         lines.append('echo [apply] not relaunching: updated on close >>"%LOG%" 2>&1')
-    if mode != "portable":
+    if mode != "portable" or swap:
         from quill.core.updater.apply_script import install_failed_lines
 
         lines += install_failed_lines(
@@ -566,6 +566,21 @@ def _begin_self_update(
             "This copy is in a folder you can't change. Move it to your documents "
             "folder, or use the installer."
         )
+    if portable:
+        # A power loss can leave the only complete profile beside the active
+        # copy. Stop before replacing pending rollback metadata or closing.
+        for suffix in (".previous", ".failed", ".new"):
+            recovery = Path(f"{install_dir}{suffix}") / "data"
+            try:
+                recovery.lstat()
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                raise SelfUpdateError(f"Cannot check the recovery folder {recovery}.") from exc
+            raise SelfUpdateError(
+                f"Update paused. The recovery folder {recovery} may hold saved settings. "
+                "Back it up and move it outside the app folders before trying again."
+            )
     updates_dir = app_data_dir / "updates"
     # The helper appends to a log here; cmd cannot create the folder, and a
     # missing folder meant a failed update left no trace at all (2026-09-30).
