@@ -794,9 +794,7 @@ class RadioRecorder:
         try:
             self._finish_part(job, failed=failed, fatal=fatal, tail_snapshot=tail_snapshot)
         finally:
-            # However this part ended -- no reconnect, a refused or cancelled
-            # continuation, or an exception -- it no longer holds a slot. A
-            # continuation that registered has already retired this entry.
+            # Also retire a hand-off interrupted by an exception.
             with self._lock:
                 if self._reconnect_pending.get(job.job_id) is job:
                     del self._reconnect_pending[job.job_id]
@@ -863,6 +861,9 @@ class RadioRecorder:
             # Reported before the join: the pre-roll guard can hold a short
             # recording's join for minutes, and the join keeps part one's name.
             with self._lock:
+                # A completion observer can immediately start another recording.
+                if self._reconnect_pending.get(job.job_id) is job:
+                    del self._reconnect_pending[job.job_id]
                 first = next(iter(self._parts.get(job.job_id, [])), None)
             report = recording_report.build_report(
                 job,
