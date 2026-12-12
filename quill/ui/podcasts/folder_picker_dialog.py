@@ -118,11 +118,13 @@ class FolderPickerDialog:
         search_row.Add(search_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self._search_ctrl = wx.TextCtrl(self.dialog, style=wx.TE_PROCESS_ENTER)
         self._search_ctrl.SetName("Find folders by name")
-        self._search_ctrl.SetHelpText(
-            "Press Enter to review matches in the tree. Clear the filter to choose the top level."
-        )
         search_row.Add(self._search_ctrl, 1, wx.EXPAND)
         root.Add(search_row, 0, wx.EXPAND | wx.ALL, 10)
+        instructions = wx.StaticText(
+            self.dialog,
+            label="Press Enter to review matches.\nClear the filter to choose the top level.",
+        )
+        root.Add(instructions, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         # Created immediately before the tree, because the association is by
         # creation order: the "Search folders:" label above belongs to the field
