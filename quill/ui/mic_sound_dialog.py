@@ -22,6 +22,7 @@ from quill.core.mic_processing import FIELDS, Field, MicProcessing
 from quill.ui.app_context_help import ensure_help_provider
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip
+from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["MicSoundDialog"]
@@ -174,7 +175,7 @@ class MicSoundDialog(wx.Dialog):
         control = self._controls[key]
         if isinstance(control, wx.CheckBox):
             return control.GetValue()
-        return float(control.GetValue())  # type: ignore[attr-defined]
+        return float(spin_value(control))
 
     def _changed(self, key: str) -> None:
         if self._building:
@@ -193,7 +194,7 @@ class MicSoundDialog(wx.Dialog):
         if event.ShiftDown() and code in (wx.WXK_UP, wx.WXK_DOWN):
             spin = self._controls[spec.key]
             delta = spec.big_step if code == wx.WXK_UP else -spec.big_step
-            spin.SetValue(spec.clamp(float(spin.GetValue()) + delta))  # type: ignore[attr-defined]
+            spin.SetValue(spec.clamp(float(spin_value(spin)) + delta))  # type: ignore[attr-defined]
             self._changed(spec.key)
             return
         event.Skip()
