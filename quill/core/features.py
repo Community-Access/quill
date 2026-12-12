@@ -608,6 +608,18 @@ class FeatureManager:
         return tuple(ordered)
 
     def state_for(self, feature_id: str) -> str:
+        return self._effective_state(feature_id, self.active_profile, self.overrides)
+
+    def _effective_state(
+        self, feature_id: str, profile: FeatureProfile, overrides: dict[str, str]
+    ) -> str:
+        """The state ``feature_id`` has under ``profile`` with ``overrides``.
+
+        The one place the precedence lives (#3038): ``state_for`` asks it about
+        the active profile, and Preview and Compare ask it about a profile that
+        is not active yet -- so neither can promise a feature that the switch
+        will leave off because it is default-off, locked off or unreleased.
+        """
         definition = FEATURE_DEFINITIONS.get(feature_id)
         if definition is None:
             return FEATURE_STATE_OFF
@@ -621,10 +633,24 @@ class FeatureManager:
             if feature_id in self.unlocked_feature_ids:
                 return FEATURE_STATE_ON
             return FEATURE_STATE_OFF
-        if feature_id in self.overrides:
-            return self.overrides[feature_id]
+        if feature_id in overrides:
+            return overrides[feature_id]
         fallback = FEATURE_STATE_OFF if definition.default_off else FEATURE_STATE_ON
-        return self.active_profile.states.get(feature_id, fallback)
+        return profile.states.get(feature_id, fallback)
+
+    def is_available(self, feature_id: str) -> bool:
+        """Whether a user could turn ``feature_id`` on in this build.
+
+        False when the feature, or anything it depends on, is locked off (or
+        unreleased) and no unlock code or product grant has opened it.
+        """
+        for candidate in (feature_id, *self.dependency_chain(feature_id)):
+            definition = FEATURE_DEFINITIONS.get(candidate)
+            if definition is None:
+                return False
+            if definition.is_locked_off and candidate not in self.unlocked_feature_ids:
+                return False
+        return True
 
     def state_for_command(self, command_id: str) -> str:
         return self.state_for(feature_for_command(command_id))
@@ -691,7 +717,8 @@ class FeatureManager:
         turn_off: list[str] = []
         for feature_id, definition in FEATURE_DEFINITIONS.items():
             current_state = self.state_for(feature_id)
-            target_state = target.states.get(feature_id, FEATURE_STATE_ON)
+            # Switching clears overrides, so the target has none.
+            target_state = self._effective_state(feature_id, target, {})
             if definition.locked_on:
                 continue
             if current_state == target_state:
@@ -722,8 +749,8 @@ class FeatureManager:
             return f"{source.name} and {target.name} are the same profile."
         changes: list[str] = []
         for feature_id, definition in FEATURE_DEFINITIONS.items():
-            source_state = source.states.get(feature_id, FEATURE_STATE_ON)
-            target_state = target.states.get(feature_id, FEATURE_STATE_ON)
+            source_state = self._effective_state(feature_id, source, {})
+            target_state = self._effective_state(feature_id, target, {})
             if definition.locked_on or source_state == target_state:
                 continue
             changes.append(f"- {definition.name}: {source_state} -> {target_state}")
@@ -734,6 +761,10 @@ class FeatureManager:
     def enable_feature(self, feature_id: str) -> list[str]:
         if feature_id not in FEATURE_DEFINITIONS:
             raise KeyError(feature_id)
+        if not self.is_available(feature_id):
+            # #3038: an override cannot get past locked_off, so writing one
+            # would only let the caller announce a change that never happened.
+            return []
         affected: list[str] = []
         for dependency_id in self.dependency_chain(feature_id):
             if self.state_for(dependency_id) == FEATURE_STATE_ON:
@@ -789,6 +820,8 @@ class FeatureManager:
         """
         definition = FEATURE_DEFINITIONS.get(feature_id)
         name = definition.name if definition is not None else feature_id
+        if not affected and enabled and not self.is_available(feature_id):
+            return f"{name} is not available in this build. It stays off."
         if not affected:
             return f"{name} is already {'on' if enabled else 'off'}."
         others = [
