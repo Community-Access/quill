@@ -438,6 +438,7 @@ def restore_backup(
     *,
     recordings_dir: Path | None = None,
     stat: StatFn | None = None,
+    only_data: frozenset[str] | None = None,
 ) -> RestoreResult:
     """Restore the state files (and any recordings) from *src* into the data dir.
 
@@ -450,6 +451,9 @@ def restore_backup(
     """
     data_dir = Path(data_dir)
     allowed = set(RADIO_DATA_FILES)
+    # A channel rollback can narrow the restore to files this app owns.
+    if only_data is not None:
+        allowed.intersection_update(only_data)
     restored_data: list[str] = []
     restored_recordings: list[str] = []
     skipped: list[SkippedFile] = []
