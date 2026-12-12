@@ -1098,6 +1098,9 @@ Press the Applications key on a chapter and open **Audio**:
 
 With several chapters selected, **Save as MP3** asks for a folder and writes one
 file per chapter. Cast says each chapter as it is saved. Press Escape to stop.
+If two chapters have the same name, or that name is already in the folder,
+Cast adds a number such as (2). Files already in the folder stay intact.
+A failed conversion leaves no partial audio file. Completed files stay saved.
 
 Open **Transcript** to get a chapter's words. **Copy This Chapter's Transcript**
 takes them from the episode's own transcript when it has one. When it has none,
@@ -1154,6 +1157,11 @@ the time and length. The Applications key offers: play, loop, edit, save as MP3 
 in the original format (with the podcast, episode and clip tagged in, and a short
 fade at each end), copy the transcript, copy the quote with credit, copy the
 link at that time, and delete. **All Clips** shows every clip from every episode.
+
+When you save several clips to a folder, each clip uses its own episode's
+file extension in the original format. Cast adds a number to repeated names
+and keeps existing files. To replace a file, save a single clip and confirm
+the replacement in the Save dialog.
 
 #### Posting a clip to Mastodon
 
