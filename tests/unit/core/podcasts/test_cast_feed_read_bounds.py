@@ -63,3 +63,82 @@ def test_a_cancelled_check_does_not_parse_what_it_fetched(monkeypatch) -> None:
     with pytest.raises(CancelledError):
         feed_reader.fetch_and_parse_feed("https://example.invalid/f", is_cancelled=lambda: True)
     assert parsed == []
+
+
+class _Stream:
+    def __init__(self, parts: list[bytes]) -> None:
+        self.parts = iter(parts)
+        self.requests: list[int] = []
+        self.closed = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.closed = True
+
+    def read1(self, size: int) -> bytes:
+        self.requests.append(size)
+        return next(self.parts, b"")
+
+    def read(self, _size: int) -> bytes:
+        pytest.fail("read() can wait for a whole buffer on a slow response")
+
+
+def test_fetch_stops_a_slow_response_and_reports_a_timeout(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    stream = _Stream([b"<rss>", b"</rss>"])
+    monkeypatch.setattr(feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **k: stream)
+    monkeypatch.setattr(
+        feed_reader, "time", SimpleNamespace(monotonic=lambda: 600.0 * len(stream.requests))
+    )
+    with pytest.raises(feed_reader.FeedTimeoutError) as error:
+        feed_reader.fetch_and_parse_feed("https://radio.example/feed")
+    assert error.value.kind == "timeout"
+    assert stream.closed and len(stream.requests) == 1
+
+
+def test_fetch_uses_one_lookahead_byte_even_across_short_reads(monkeypatch) -> None:
+    stream = _Stream([b"ab", b"cd", b"e", b"rest"])
+    monkeypatch.setattr(feed_reader, "_MAX_BYTES", 4)
+    monkeypatch.setattr(feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **k: stream)
+    notes = feed_reader.FetchNotes()
+    assert feed_reader._fetch_feed_bytes("https://radio.example/feed", notes=notes) == b"abcd"
+    assert stream.requests == [5, 3, 1]
+    assert stream.closed and notes.truncated
+
+
+def test_retry_cannot_restart_the_elapsed_budget(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    attempts = []
+
+    def interrupted(*_args, **_kwargs):
+        attempts.append("opened")
+        raise TimeoutError
+
+    monkeypatch.setattr(feed_reader.feed_auth, "urlopen_auth_safe", interrupted)
+    monkeypatch.setattr(
+        feed_reader, "time", SimpleNamespace(monotonic=lambda: 600.0 * len(attempts))
+    )
+    monkeypatch.setattr("quill.core.net_retry.time.sleep", lambda _delay: None)
+    with pytest.raises(feed_reader.FeedTimeoutError):
+        feed_reader.fetch_and_parse_feed("https://radio.example/feed")
+    assert attempts == ["opened"]
+
+
+def test_real_http_reader_handles_short_input_without_a_socket(monkeypatch) -> None:
+    import io
+    from http.client import HTTPResponse
+    from types import SimpleNamespace
+
+    data = b"<rss/>"
+    file = io.BytesIO(b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\n" + data)
+    response = HTTPResponse(SimpleNamespace(makefile=lambda *_args: file))
+    response.begin()
+    monkeypatch.setattr(feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **k: response)
+    monkeypatch.setattr(feed_reader, "_MAX_BYTES", len(data))
+    notes = feed_reader.FetchNotes()
+    assert feed_reader._fetch_feed_bytes("https://radio.example/feed", notes=notes) == data
+    assert not notes.truncated and response.isclosed()
