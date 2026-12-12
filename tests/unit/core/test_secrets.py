@@ -14,7 +14,13 @@ from collections.abc import Callable
 
 import pytest
 
-from quill.core.secrets import SecretRef, SecretsError, SecretsManager, SecretsWipeIncomplete
+from quill.core.secrets import (
+    SecretRef,
+    SecretsError,
+    SecretsManager,
+    SecretsWipeIncomplete,
+    WipeOutcome,
+)
 
 
 class FakeBackend:
@@ -390,3 +396,129 @@ def test_delete_that_fails_keeps_the_index_entry() -> None:
     backend.stuck.clear()
     assert manager.wipe_namespace("bard") == 1
     assert _bard_secrets(backend) == {}
+
+
+# -- an index that cannot be read is never an empty vault (#3088 review) -----
+
+
+@pytest.mark.parametrize("corrupt", ["{not json", '{"token": 1}', '"token"', "42"])
+def test_corrupt_index_never_reports_a_successful_sign_out(corrupt: str) -> None:
+    backend = FakeBackend()
+    manager = SecretsManager(backend=backend)
+    manager.set(SecretRef("bard", "token"), "value-token")
+    backend.store[_INDEX] = corrupt
+
+    with pytest.raises(SecretsWipeIncomplete) as info:
+        manager.wipe_namespace("bard")
+
+    err = info.value
+    assert err.code == "QUILL-SECRETS-WIPE-INCOMPLETE"
+    assert err.index_unreadable is True
+    assert err.remaining == ()  # names the index cannot give are never guessed
+    assert err.removed == 0
+    assert "value-" not in str(err)
+    # Nothing was guessed at or deleted, and the unreadable index stays, so a
+    # retry says "unknown" again instead of mistaking it for an empty vault.
+    assert _bard_secrets(backend) == {"quill-bard-token": "value-token"}
+    assert backend.store[_INDEX] == corrupt
+    with pytest.raises(SecretsWipeIncomplete):
+        manager.wipe_namespace("bard")
+
+
+class _IndexReadFails(FakeBackend):
+    """The vault refuses to read the index entry (locked, access denied)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fail_index_read = False
+
+    def load(self, cred_name: str) -> str:
+        if self.fail_index_read and cred_name == _INDEX:
+            raise OSError("credential store locked")
+        return super().load(cred_name)
+
+
+def test_unreadable_index_reports_unknown_rather_than_success() -> None:
+    backend = _IndexReadFails()
+    manager = SecretsManager(backend=backend)
+    manager.set(SecretRef("bard", "token"), "value-token")
+    backend.fail_index_read = True
+
+    outcome = manager.try_wipe_namespace("bard")
+
+    assert outcome == WipeOutcome("bard", index_unreadable=True)
+    assert outcome.complete is False
+    with pytest.raises(SecretsWipeIncomplete) as info:
+        manager.wipe_namespace("bard")
+    assert info.value.index_unreadable is True
+    assert "value-" not in str(info.value)
+    assert _INDEX in backend.store and "quill-bard-token" in backend.store
+
+    # Once the vault answers again, the retry finishes the job.
+    backend.fail_index_read = False
+    assert manager.wipe_namespace("bard") == 1
+    assert _bard_secrets(backend) == {}
+
+
+def test_try_wipe_reports_a_partial_sign_out_without_raising() -> None:
+    backend = _StuckDeletes()
+    manager = SecretsManager(backend=backend)
+    manager.set(SecretRef("bard", "token"), "value-token")
+    manager.set(SecretRef("bard", "refresh"), "value-refresh")
+    backend.stuck = {"quill-bard-refresh"}
+
+    outcome = manager.try_wipe_namespace("bard")
+
+    assert outcome == WipeOutcome("bard", removed=1, remaining=("refresh",))
+    assert outcome.complete is False
+    assert json.loads(backend.store[_INDEX]) == ["refresh"]  # retry information kept
+
+
+def test_failed_index_rewrite_and_partial_delete_never_report_success() -> None:
+    backend = _StuckDeletes()
+    manager = SecretsManager(backend=backend)
+    manager.set(SecretRef("bard", "token"), "value-token")
+    manager.set(SecretRef("bard", "refresh"), "value-refresh")
+    backend.stuck = {"quill-bard-refresh"}
+    real_save = backend.save
+
+    def refuse(cred_name: str, value: str) -> None:
+        raise OSError("credential store locked")
+
+    backend.save = refuse  # type: ignore[method-assign]
+
+    outcome = manager.try_wipe_namespace("bard")
+
+    assert not outcome.complete and outcome.remaining == ("refresh",)
+    # The old index is a superset of what is left: retry information survives.
+    assert set(json.loads(backend.store[_INDEX])) == {"refresh", "token"}
+    backend.save = real_save  # type: ignore[method-assign]
+    backend.stuck.clear()
+    assert manager.try_wipe_namespace("bard").complete
+    assert _bard_secrets(backend) == {} and _INDEX not in backend.store
+
+
+def test_failing_to_drop_the_index_after_every_secret_is_gone_is_still_signed_out() -> None:
+    backend = _StuckDeletes()
+    manager = SecretsManager(backend=backend)
+    manager.set(SecretRef("bard", "token"), "value-token")
+    backend.raising = {_INDEX}
+
+    assert manager.wipe_namespace("bard") == 1  # no token is left: that is true
+    assert _bard_secrets(backend) == {}
+    backend.raising.clear()
+    assert manager.wipe_namespace("bard") == 0  # the stale list of names clears
+
+
+def test_sign_out_sentence_names_no_secret_and_says_what_to_do() -> None:
+    partial = SecretsWipeIncomplete("bard", ["patron-tokens"], 1)
+    unknown = SecretsWipeIncomplete("bard", [], 0, index_unreadable=True)
+
+    partial_sentence = partial.sentence("BARD")
+    unknown_sentence = unknown.sentence("BARD")
+
+    assert "not fully signed out" in partial_sentence
+    assert "Sign Out again" in partial_sentence
+    assert "patron-tokens" not in partial_sentence
+    assert "could not confirm" in unknown_sentence
+    assert "quill-bard-" in unknown_sentence

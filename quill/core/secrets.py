@@ -48,6 +48,7 @@ __all__ = [
     "SecretsError",
     "SecretsManager",
     "SecretsWipeIncomplete",
+    "WipeOutcome",
     "default_secrets_manager",
 ]
 
@@ -71,26 +72,91 @@ class SecretsError(CodedError):
     code = "QUILL-SECRETS-REF-INVALID"
 
 
+@dataclass(frozen=True, slots=True)
+class WipeOutcome:
+    """What one namespace wipe (sign-out) actually achieved. Names only, never values.
+
+    ``remaining`` names the entries still stored; they stay in the namespace
+    index, so wiping again retries exactly them. ``index_unreadable`` means the
+    index itself could not be read (the vault refused, or the entry is corrupt):
+    nothing is known about what the namespace holds, so the wipe cannot be
+    confirmed -- and the index is left as it is, so a retry says so again rather
+    than mistaking an unreadable index for an empty vault.
+    """
+
+    namespace: str
+    removed: int = 0
+    remaining: tuple[str, ...] = ()
+    index_unreadable: bool = False
+
+    @property
+    def complete(self) -> bool:
+        """True only when every secret is verifiably gone."""
+        return not self.remaining and not self.index_unreadable
+
+
 class SecretsWipeIncomplete(CodedError):
-    """Raised when a namespace wipe (sign-out) left secrets in the vault.
+    """Raised when a namespace wipe (sign-out) cannot confirm the vault is clear.
 
     ``remaining`` names (never values) the entries that are still stored; they
     stay in the namespace index, so calling the wipe again retries exactly them.
-    ``removed`` counts what this attempt did delete.
+    ``removed`` counts what this attempt did delete. ``index_unreadable`` is set
+    when the index could not be read, so what is left is unknown (``remaining``
+    is then empty: names the index cannot give are never guessed).
     """
 
     code = "QUILL-SECRETS-WIPE-INCOMPLETE"
 
-    def __init__(self, namespace: str, remaining: Iterable[str], removed: int) -> None:
+    def __init__(
+        self,
+        namespace: str,
+        remaining: Iterable[str],
+        removed: int,
+        *,
+        index_unreadable: bool = False,
+    ) -> None:
         self.namespace = namespace
         self.remaining: tuple[str, ...] = tuple(remaining)
         self.removed = removed
-        count = len(self.remaining)
-        noun = "secret" if count == 1 else "secrets"
-        super().__init__(
-            f"Signing out of {namespace} could not remove {count} stored {noun} "
-            f"({', '.join(self.remaining)}). They are still tracked, so signing out "
-            "again will retry them."
+        self.index_unreadable = index_unreadable
+        if index_unreadable:
+            message = (
+                f"Signing out of {namespace} could not read the list of stored secrets, "
+                "so it cannot confirm they were all removed. Entries named "
+                f"quill-{namespace}-... in Windows Credential Manager can be removed by hand."
+            )
+        else:
+            count = len(self.remaining)
+            noun = "secret" if count == 1 else "secrets"
+            message = (
+                f"Signing out of {namespace} could not remove {count} stored {noun} "
+                f"({', '.join(self.remaining)}). They are still tracked, so signing out "
+                "again will retry them."
+            )
+        super().__init__(message)
+
+    def sentence(self, product: str) -> str:
+        """What a sign-out window says to the person: honest, with no secret
+        names or values, and what to do next. One wording for every caller."""
+        if self.index_unreadable:
+            return (
+                f"{product} could not confirm you are signed out: the list of saved "
+                "sign-ins on this computer could not be read. Entries whose names "
+                f"start with quill-{self.namespace}- in Windows Credential Manager "
+                "can be removed by hand."
+            )
+        return (
+            f"{product} is not fully signed out: a saved sign-in could not be removed "
+            "from this computer. Choose Sign Out again to try again."
+        )
+
+    @classmethod
+    def from_outcome(cls, outcome: WipeOutcome) -> SecretsWipeIncomplete:
+        return cls(
+            outcome.namespace,
+            outcome.remaining,
+            outcome.removed,
+            index_unreadable=outcome.index_unreadable,
         )
 
 
@@ -225,13 +291,30 @@ class SecretsManager:
         really gone, and drops the index only when nothing is left.
 
         Raises :class:`SecretsWipeIncomplete` when any secret is still stored
-        afterwards -- a sign-out must never report success while a token
-        remains. Those names stay in the index, so calling this again retries
-        them.
+        afterwards, or when the index cannot be read so nothing can be confirmed
+        -- a sign-out must never report success while a token may remain. Names
+        still stored stay in the index, so calling this again retries them.
+        A caller that must not raise (a refresh the server already rejected)
+        uses :meth:`try_wipe_namespace` instead.
         """
+        outcome = self.try_wipe_namespace(namespace)
+        if not outcome.complete:
+            raise SecretsWipeIncomplete.from_outcome(outcome)
+        return outcome.removed
+
+    def try_wipe_namespace(self, namespace: str) -> WipeOutcome:
+        """:meth:`wipe_namespace` without raising: the :class:`WipeOutcome` says
+        whether it finished. Only invalid ``namespace`` input raises."""
         _validate_segment(namespace, field="namespace")
         with _VAULT_LOCK:
-            names = self._index_names(namespace)
+            try:
+                names = self._load_index(namespace)
+            except Exception:  # noqa: BLE001 - an unreadable vault is reported, below
+                names = None
+            if names is None:
+                # Never read as "empty": that would report a sign-out that may
+                # have left every token behind. The index stays untouched.
+                return WipeOutcome(namespace, index_unreadable=True)
             removed = 0
             remaining: list[str] = []
             for name in names:
@@ -248,9 +331,12 @@ class SecretsManager:
                     self._index_write(namespace, remaining)
                 except Exception:  # noqa: BLE001 - the old index is a superset; keep it
                     pass
-                raise SecretsWipeIncomplete(namespace, sorted(remaining), removed)
-            self._backend.delete(self._index_cred_name(namespace))
-            return removed
+                return WipeOutcome(namespace, removed, tuple(sorted(remaining)))
+            try:
+                self._backend.delete(self._index_cred_name(namespace))
+            except Exception:  # noqa: BLE001 - every secret is gone; a stale list of
+                pass  # names is harmless, and the next wipe finds them gone too
+            return WipeOutcome(namespace, removed)
 
     # -- index bookkeeping ---------------------------------------------------
 
@@ -267,17 +353,25 @@ class SecretsManager:
         except Exception:  # noqa: BLE001 - see above
             return True
 
-    def _index_names(self, namespace: str) -> list[str]:
+    def _load_index(self, namespace: str) -> list[str] | None:
+        """The index's names: ``[]`` when there is no index, ``None`` when there
+        is one that cannot be parsed. A vault read error propagates."""
         raw = self._backend.load(self._index_cred_name(namespace))
         if not raw:
             return []
         try:
             data = json.loads(raw)
         except (ValueError, TypeError):
-            return []
+            return None
         if not isinstance(data, list):
-            return []
+            return None
         return [str(item) for item in data if isinstance(item, str)]
+
+    def _index_names(self, namespace: str) -> list[str]:
+        # Bookkeeping for set()/delete(): a corrupt index is rebuilt from here on
+        # (a refused vault read still propagates). Only a wipe treats corruption
+        # as "unknown" -- see try_wipe_namespace.
+        return self._load_index(namespace) or []
 
     def _index_write(self, namespace: str, names: list[str]) -> None:
         if names:

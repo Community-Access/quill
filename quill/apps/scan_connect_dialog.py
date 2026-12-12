@@ -35,6 +35,7 @@ from quill.core.connect.errors import (
     ConnectSignInError,
 )
 from quill.core.connect.model import safe_file_name
+from quill.core.secrets import SecretsWipeIncomplete
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
 
@@ -217,6 +218,12 @@ class ConnectJobsDialog(wx.Dialog):
         return False
 
     def failed(self, error):
+        if isinstance(error, SecretsWipeIncomplete):
+            # Sign-out could not confirm the tokens are gone (#3088): never say
+            # "Signed out", and keep Sign out on offer while a token remains.
+            self.show_signed_in(self.scan.connect_session().is_signed_in())
+            self.tell(error.sentence("Perspective Connect"))
+            return
         if isinstance(error, ConnectPlanError):
             sentence = PLAN_SENTENCE
         elif isinstance(error, ConnectError):
