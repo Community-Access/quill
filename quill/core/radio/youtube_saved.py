@@ -25,15 +25,18 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
+from quill.core.file_lock import guarded_write
 from quill.core.paths import app_data_dir
 from quill.core.radio.youtube_channels import YouTubeStoreWriteError
 from quill.core.radio.youtube_urls import canonical_youtube_url, is_youtube_url, youtube_video_id
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, read_json_strict, write_json_atomic
 
 _FILE_NAME = "radio-youtube-saved.json"
 
@@ -251,6 +254,10 @@ class SavedStore:
             data = read_json(self._path(), [])
         except OSError:
             return []
+        return [i for i in self._items(data) if kind is None or i.kind == kind]
+
+    @staticmethod
+    def _items(data: object) -> list[SavedItem]:
         items: list[SavedItem] = []
         for row in data if isinstance(data, list) else []:
             if not isinstance(row, dict):
@@ -271,20 +278,34 @@ class SavedStore:
                         row_id=str(row.get("row_id", "")),
                     )
                 )
-        return [i for i in items if kind is None or i.kind == kind]
+        return items
+
+    @contextmanager
+    def _editing(self) -> Iterator[list[object]]:
+        """Re-read after locking. Preserve unrelated and future-format rows verbatim."""
+        path = self._path()
+        try:
+            with guarded_write(path, require_lock=True, timeout_s=0.1, stale_after_s=60):
+                rows = read_json_strict(path, [])
+                if not isinstance(rows, list):
+                    raise YouTubeStoreWriteError("Your saved YouTube links could not be read.")
+                yield rows
+        except (StoreUnreadableError, OSError) as error:
+            raise YouTubeStoreWriteError("Your saved YouTube links could not be saved.") from error
 
     def add(self, kind: str, url: str, name: str = "") -> SavedItem | None:
         """Save a playlist or video. ``None`` when the address is not one."""
         canonical = normalize_playlist_url(url) if kind == PLAYLIST else normalize_video_url(url)
         if not canonical:
             return None
-        items = self.all()
-        for existing in items:
-            if existing.url == canonical:
-                return replace(existing, already_saved=True)
-        item = SavedItem(kind=kind, url=canonical, name=name.strip(), row_id=uuid4().hex)
-        self._write([*items, item])
-        return item
+        with self._editing() as rows:
+            for existing in self._items(rows):
+                if existing.url == canonical:
+                    return replace(existing, already_saved=True)
+            item = SavedItem(kind=kind, url=canonical, name=name.strip(), row_id=uuid4().hex)
+            rows.append(self._row(item))
+            self._write(rows)
+            return item
 
     def describe(
         self, details: SavedItem, *, expected: SavedItem | None = None
@@ -295,47 +316,62 @@ class SavedStore:
         row the listener removed while the request was in flight is *not*
         resurrected -- ``None`` says so.
         """
-        items = self.all()
-        found = next((i for i in items if i.url == details.url), None)
-        if found is None or (
-            expected is not None and (found.row_id != expected.row_id or found != expected)
-        ):
-            return None
-        updated = replace(
-            found,
-            name=details.name or found.name,
-            uploader=details.uploader or found.uploader,
-            duration_ms=details.duration_ms or found.duration_ms,
-            is_live=details.is_live,
-            description=details.description or found.description,
-            item_count=details.item_count or found.item_count,
-        )
-        self._write([updated if i.url == details.url else i for i in items])
-        return updated
+        with self._editing() as rows:
+            for row in rows:
+                if not isinstance(row, dict) or str(row.get("url", "")).strip() != details.url:
+                    continue
+                matches = self._items([row])
+                if not matches:
+                    continue
+                found = matches[0]
+                if expected is not None and (found.row_id != expected.row_id or found != expected):
+                    return None
+                updated = replace(
+                    found,
+                    name=details.name or found.name,
+                    uploader=details.uploader or found.uploader,
+                    duration_ms=details.duration_ms or found.duration_ms,
+                    is_live=details.is_live,
+                    description=details.description or found.description,
+                    item_count=details.item_count or found.item_count,
+                )
+                row.update(self._row(updated))
+                self._write(rows)
+                return updated
+        return None
 
     def remove(self, url: str) -> None:
         wanted = (url or "").strip()
-        self._write([i for i in self.all() if i.url != wanted])
+        with self._editing() as rows:
+            kept = [
+                row
+                for row in rows
+                if not (
+                    isinstance(row, dict)
+                    and row.get("kind") in (VIDEO, PLAYLIST)
+                    and str(row.get("url", "")).strip() == wanted
+                )
+            ]
+            if len(kept) != len(rows):
+                self._write(kept)
 
-    def _write(self, items: list[SavedItem]) -> None:
+    @staticmethod
+    def _row(i: SavedItem) -> dict[str, object]:
+        return {
+            "kind": i.kind,
+            "url": i.url,
+            "name": i.name,
+            "uploader": i.uploader,
+            "duration_ms": i.duration_ms,
+            "is_live": i.is_live,
+            "description": i.description,
+            "item_count": i.item_count,
+            "row_id": i.row_id,
+        }
+
+    def _write(self, rows: list[object]) -> None:
         try:
-            write_json_atomic(
-                self._path(),
-                [
-                    {
-                        "kind": i.kind,
-                        "url": i.url,
-                        "name": i.name,
-                        "uploader": i.uploader,
-                        "duration_ms": i.duration_ms,
-                        "is_live": i.is_live,
-                        "description": i.description,
-                        "item_count": i.item_count,
-                        "row_id": i.row_id,
-                    }
-                    for i in items
-                ],
-            )
+            write_json_atomic(self._path(), rows)
         except (OSError, TypeError, ValueError) as error:
             # Raised, not swallowed (#3528): Save Link must not report a link
             # that is gone at the next launch.
