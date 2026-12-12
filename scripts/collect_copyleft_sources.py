@@ -32,10 +32,14 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -410,8 +414,79 @@ def write(data: dict[str, object], out: Path) -> tuple[Path, Path]:
     return as_json, as_text
 
 
+#: Seconds a stalled archive host may stay silent before the transfer fails.
+#: A socket timeout, so a slow download that is still moving completes.
+DOWNLOAD_TIMEOUT = 60
+
+#: Seconds one ``pip download`` may take in all, sdist resolution included.
+PIP_TIMEOUT = 600
+
+
+class ChecksumMismatch(Exception):
+    """A fetched archive is not the one the manifest records."""
+
+
+def _verify(path: Path, expected: str) -> None:
+    """Raise unless *path* hashes to *expected* (nothing to check when none is recorded)."""
+    if not expected:
+        return
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    actual = digest.hexdigest()
+    if actual.lower() != expected.lower():
+        raise ChecksumMismatch(f"sha256 {actual} does not match the recorded {expected}")
+
+
+def _fetch_url(url: str, target: Path, sha256: str) -> None:
+    """Fetch *url* to a temporary file beside *target*, verify it, then replace.
+
+    A stalled host times out, and a failed or mismatched transfer leaves an
+    archive already at *target* exactly as it was, with no partial file beside it.
+    """
+    handle, temp_name = tempfile.mkstemp(
+        dir=target.parent, prefix=f".{target.name}.", suffix=".part"
+    )
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(handle, "wb") as sink:
+            with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT) as response:  # noqa: S310 - https only
+                shutil.copyfileobj(response, sink, 1 << 20)
+        _verify(temp, sha256)
+        os.replace(temp, target)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def _fetch_pypi(name_version: str, folder: Path, sha256: str) -> str:
+    """``pip download`` one sdist into a scratch folder, verify it, then replace."""
+    scratch = Path(tempfile.mkdtemp(dir=folder, prefix=".pip-"))
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "download", "--no-deps"]
+            + ["--timeout", str(DOWNLOAD_TIMEOUT), "--no-binary", ":all:", name_version]
+            + ["-d", str(scratch)],
+            check=True,
+            timeout=PIP_TIMEOUT,
+        )
+        fetched = [path for path in scratch.iterdir() if path.is_file()]
+        if len(fetched) != 1:
+            raise RuntimeError(f"pip download produced {len(fetched)} files, expected one")
+        _verify(fetched[0], sha256)
+        os.replace(fetched[0], folder / fetched[0].name)
+        return fetched[0].name
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
 def download(data: dict[str, object], out: Path) -> int:
-    """Fetch every archive into ``out/sources``; return how many failed."""
+    """Fetch every archive into ``out/sources``; return how many failed.
+
+    A source this script cannot fetch by itself (a folder URL, such as MSYS2's
+    GCC source directory) counts as failed and is named, so the exit code says
+    the bundle is incomplete rather than passing it silently.
+    """
     folder = out / "sources"
     folder.mkdir(parents=True, exist_ok=True)
     failed = 0
@@ -422,14 +497,18 @@ def download(data: dict[str, object], out: Path) -> int:
             try:
                 if source["kind"] == "pypi":
                     name_version = source["command"].rsplit(" ", 1)[-1]
-                    subprocess.run(
-                        [sys.executable, "-m", "pip", "download", "--no-deps"]
-                        + ["--no-binary", ":all:", name_version, "-d", str(folder)],
-                        check=True,
+                    name = _fetch_pypi(name_version, folder, source.get("sha256", ""))
+                    print(f"  fetched {name}")
+                elif source["kind"] == "url" and source["url"].endswith("/"):
+                    failed += 1
+                    print(
+                        f"  NEEDS MANUAL SOURCE {source['label']}: {source['url']} is a folder, "
+                        "not an archive; fetch the matching source package by hand.",
+                        file=sys.stderr,
                     )
-                elif source["kind"] == "url" and not source["url"].endswith("/"):
-                    target = folder / source["url"].rstrip("/").rsplit("/", 1)[-1]
-                    urllib.request.urlretrieve(source["url"], target)  # noqa: S310 - https only
+                elif source["kind"] == "url":
+                    target = folder / source["url"].rsplit("/", 1)[-1]
+                    _fetch_url(source["url"], target, source.get("sha256", ""))
                     print(f"  fetched {target.name}")
             except Exception as error:  # noqa: BLE001 - report every miss, keep going
                 failed += 1

@@ -10,8 +10,11 @@ downloads unless asked.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import io
 import json
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -148,3 +151,157 @@ def test_main_writes_the_manifest_and_never_downloads_by_default(
 
 def test_an_unknown_product_is_refused(no_network: None, tmp_path: Path) -> None:
     assert collector.main(["--product", "nope", "--out", str(tmp_path)]) == 2
+
+
+# -- --download, against fakes only (finding #2837) -------------------------------
+
+_GOOD = b"the real source archive"
+_GOOD_SHA = hashlib.sha256(_GOOD).hexdigest()
+_NAME = "demo-1.0.tar.gz"
+
+
+def _data(**source: str) -> dict[str, object]:
+    filled = {"label": "demo", "kind": "url", "url": "", "command": "", "sha256": "", **source}
+    return {"components": [{"sources": [filled]}]}
+
+
+class _FakeResponse(io.BytesIO):
+    """An HTTP response that serves *body*, then raises *error* if one is given."""
+
+    def __init__(self, body: bytes, error: BaseException | None = None) -> None:
+        super().__init__(body)
+        self._error = error
+
+    def read(self, size: int | None = -1) -> bytes:
+        chunk = super().read(size)
+        if not chunk and self._error is not None:
+            raise self._error
+        return chunk
+
+
+class _FakeWeb:
+    """Stands in for ``urllib.request.urlopen``: serves queued responses, records calls."""
+
+    def __init__(self) -> None:
+        self.responses: list[_FakeResponse] = []
+        self.calls: list[tuple[str, object]] = []
+
+    def urlopen(self, url: str, *_args: object, timeout: object = None, **_kw: object):
+        self.calls.append((url, timeout))
+        return self.responses.pop(0)
+
+
+@pytest.fixture
+def web(no_network: None, monkeypatch: pytest.MonkeyPatch) -> _FakeWeb:
+    fake = _FakeWeb()
+    monkeypatch.setattr(collector.urllib.request, "urlopen", fake.urlopen)
+    return fake
+
+
+def _names(folder: Path) -> list[str]:
+    return sorted(path.name for path in folder.iterdir())
+
+
+def _good_archive(tmp_path: Path) -> Path:
+    folder = tmp_path / "sources"
+    folder.mkdir()
+    (folder / _NAME).write_bytes(_GOOD)
+    return folder
+
+
+def test_url_download_has_a_timeout_and_verifies(web: _FakeWeb, tmp_path: Path) -> None:
+    web.responses.append(_FakeResponse(_GOOD))
+    data = _data(url=f"https://example.invalid/a/{_NAME}", sha256=_GOOD_SHA)
+
+    assert collector.download(data, tmp_path) == 0
+
+    [(_url, timeout)] = web.calls
+    assert isinstance(timeout, (int, float)) and 0 < timeout <= 300
+    assert (tmp_path / "sources" / _NAME).read_bytes() == _GOOD
+    assert _names(tmp_path / "sources") == [_NAME]
+
+
+def test_a_checksum_mismatch_keeps_the_good_archive(
+    web: _FakeWeb, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = _good_archive(tmp_path)
+    web.responses.append(_FakeResponse(b"a swapped archive"))
+    data = _data(url=f"https://example.invalid/{_NAME}", sha256=_GOOD_SHA)
+
+    assert collector.download(data, tmp_path) == 1
+
+    assert (folder / _NAME).read_bytes() == _GOOD
+    assert _names(folder) == [_NAME], "a partial or temporary file was left behind"
+    assert "sha256" in capsys.readouterr().err
+
+
+def test_a_stalled_transfer_keeps_the_good_archive(web: _FakeWeb, tmp_path: Path) -> None:
+    folder = _good_archive(tmp_path)
+    web.responses.append(_FakeResponse(b"half an arch", TimeoutError("timed out")))
+
+    assert collector.download(_data(url=f"https://example.invalid/{_NAME}"), tmp_path) == 1
+
+    assert (folder / _NAME).read_bytes() == _GOOD
+    assert _names(folder) == [_NAME]
+
+
+def test_a_failed_first_download_leaves_no_partial_file(web: _FakeWeb, tmp_path: Path) -> None:
+    web.responses.append(_FakeResponse(b"half", OSError("connection reset")))
+
+    assert collector.download(_data(url=f"https://example.invalid/{_NAME}"), tmp_path) == 1
+    assert _names(tmp_path / "sources") == []
+
+
+def test_a_directory_style_source_is_reported_not_skipped(
+    web: _FakeWeb, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = _data(label="MSYS2 GCC", url="https://example.invalid/sources/")
+
+    assert collector.download(data, tmp_path) == 1
+    assert web.calls == [], "fetched a directory listing"
+    assert "MSYS2 GCC" in capsys.readouterr().err
+
+
+def _fake_pip(monkeypatch: pytest.MonkeyPatch, body: bytes) -> list[dict[str, object]]:
+    """Stand in for ``pip download``: write one sdist into its ``-d`` folder."""
+    calls: list[dict[str, object]] = []
+
+    def run(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append({"argv": argv, **kwargs})
+        dest = Path(argv[argv.index("-d") + 1])
+        (dest / _NAME).write_bytes(body)
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(collector.subprocess, "run", run)
+    return calls
+
+
+def _pypi_data(sha: str = "") -> dict[str, object]:
+    command = "python -m pip download --no-deps --no-binary :all: demo==1.0"
+    return _data(kind="pypi", command=command, sha256=sha)
+
+
+def test_pip_download_has_a_timeout_and_verifies(
+    no_network: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = _fake_pip(monkeypatch, _GOOD)
+
+    assert collector.download(_pypi_data(_GOOD_SHA), tmp_path) == 0
+
+    timeout = calls[0].get("timeout")
+    assert isinstance(timeout, (int, float)) and timeout > 0
+    assert "demo==1.0" in calls[0]["argv"]
+    assert (tmp_path / "sources" / _NAME).read_bytes() == _GOOD
+    assert _names(tmp_path / "sources") == [_NAME]
+
+
+def test_a_pip_checksum_mismatch_keeps_the_good_archive(
+    no_network: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    folder = _good_archive(tmp_path)
+    _fake_pip(monkeypatch, b"a swapped sdist")
+
+    assert collector.download(_pypi_data(_GOOD_SHA), tmp_path) == 1
+
+    assert (folder / _NAME).read_bytes() == _GOOD
+    assert _names(folder) == [_NAME]
