@@ -34,6 +34,7 @@ import re
 import ssl
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
@@ -91,6 +92,10 @@ def _fetch(url: str) -> str:
             request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
         ) as resp:
             data: bytes = resp.read(_MAX_BYTES + 1)
+    except HTTPException:
+        raise OneEightyOneError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise OneEightyOneError(f"Could not reach 181.FM: {error}") from error
     if len(data) > _MAX_BYTES:

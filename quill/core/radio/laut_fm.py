@@ -26,6 +26,7 @@ import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
@@ -71,6 +72,10 @@ def _fetch(path: str) -> object:
             request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
         ) as resp:
             data: bytes = resp.read(_MAX_BYTES + 1)
+    except HTTPException:
+        raise LautFmError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise LautFmError(f"Could not reach laut.fm: {error}") from error
     if len(data) > _MAX_BYTES:

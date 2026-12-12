@@ -410,6 +410,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             "TuneIn categories; press Enter to open a folder or play a station"
         )
         set_spoken_name(self._tunein_tree, "TuneIn categories")
+        self._tunein_tree.SetHelpText(
+            "Enter opens a folder or plays a station. If a folder fails to load, "
+            "close and reopen it to retry."
+        )
         self._tunein_tree.Hide()
         results_col.Add(self._tunein_tree, 1, wx.EXPAND)
         body.Add(results_col, 2, wx.EXPAND)
@@ -912,11 +916,11 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         *target* is a category's ``browse_url`` (or "" for the top level)."""
         request = getattr(self, "_browse_request", 0)
 
-        def _work(**_kwargs: Any) -> list[Any]:
+        def _work(**_kwargs: Any) -> list[Any] | None:
             try:
                 return tunein.browse(target, safe_mode=self._safe_mode)
             except tunein.TuneInError:
-                return []
+                return None
 
         def _ok(_op: str, results: object) -> None:
             station_browser_requests.post_browse(
@@ -924,16 +928,28 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 request,
                 self._add_tunein_children,
                 node,
-                results if isinstance(results, list) else [],
+                results if isinstance(results, list) else None,
             )
 
         self._task_manager.submit("radio-tunein-browse", _work, on_success=_ok, on_failure=None)
 
-    def _add_tunein_children(self, node: Any, results: list[Any]) -> None:
+    def _add_tunein_children(self, node: Any, results: list[Any] | None) -> None:
         tree = self._tunein_tree
         if not node.IsOk():
             return
         tree.DeleteChildren(node)  # clear the "Loading..." placeholder, if any
+        if results is None:
+            data = tree.GetItemData(node)
+            if isinstance(data, dict) and data.get("kind") == "category":
+                data["loaded"] = False
+                message = "Could not load TuneIn. Close and reopen this folder to try again."
+                placeholder = tree.AppendItem(node, message)
+                tree.SetItemData(placeholder, {"kind": "placeholder"})
+            else:
+                message = "Could not load TuneIn. Choose TuneIn again to retry."
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
         for result in results:
             label = result.title if result.is_station else f"{result.title}  [folder]"
             child = tree.AppendItem(node, label)
@@ -980,7 +996,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         data = self._tunein_tree.GetItemData(event.GetItem())
         if not isinstance(data, dict) or data.get("kind") != "category" or data.get("loaded"):
             return
-        data["loaded"] = True  # fetch once; a failed/empty fetch just leaves it empty
+        data["loaded"] = True  # A failed request permits retry on the next expansion.
         self._status.SetLabel(f"Opening {data.get('title', 'folder')}...")
         self._fetch_tunein_children(event.GetItem(), data.get("drill") or data.get("guide_id", ""))
 

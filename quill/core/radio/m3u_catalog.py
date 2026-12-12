@@ -23,6 +23,7 @@ from __future__ import annotations
 import ssl
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
@@ -168,9 +169,15 @@ def _fetch(url: str) -> str:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            payload: bytes = resp.read(_MAX_BYTES)
+            payload: bytes = resp.read(_MAX_BYTES + 1)
+    except HTTPException:
+        raise M3uCatalogError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise M3uCatalogError(f"Could not reach the Community M3U catalog: {error}") from error
+    if len(payload) > _MAX_BYTES:
+        raise M3uCatalogError("The station service reply was too large to read.")
     return payload.decode("utf-8", errors="replace")
 
 

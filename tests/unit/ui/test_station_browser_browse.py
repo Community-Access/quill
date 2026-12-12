@@ -472,3 +472,56 @@ def test_switch_to_favorites_during_scan_leaves_go_usable() -> None:
     d.deliver()
     assert d._search_btn.enabled and not d._announced
     assert "favorite" in d._filled[-1][1].lower()
+
+
+def test_tunein_interrupted_folder_can_be_reopened(monkeypatch):
+    from http.client import IncompleteRead
+    from unittest.mock import MagicMock
+
+    from quill.core.radio import tunein
+
+    d = _queued_dialog()
+    d._show_category("TuneIn")
+    d.tasks[0]["on_success"](
+        "root", [tunein.TuneInResult(guide_id="music", title="Music", is_station=False)]
+    )
+    d.deliver()
+    tree = d._tunein_tree
+    node = tree.children[d._tunein_root][0][0]
+    event = SimpleNamespace(GetItem=lambda: node)
+    opened = MagicMock()
+    reply = opened.return_value.__enter__.return_value
+    reply.read.side_effect = IncompleteRead(b"partial")
+    monkeypatch.setattr(tunein, "no_downgrade_urlopen", opened)
+    d._task_manager.submit = lambda name, work, **kw: kw["on_success"](name, work())
+    d._on_tunein_expanding(event)
+    d.deliver()
+    assert not tree.GetItemData(node)["loaded"]
+    assert "reopen" in d._status.label.lower()
+    assert d._announced[-1] == d._status.label
+    reply.read.side_effect = None
+    reply.read.return_value = b'{"body":[{"type":"audio","guide_id":"s42","text":"Music Live"}]}'
+    d._on_tunein_expanding(event)
+    d.deliver()
+    assert tree.GetItemData(node)["loaded"]
+    assert tree.children[node][0][1] == "Music Live"
+    assert opened.call_count == 2
+
+
+def test_tunein_failed_root_differs_from_an_empty_result_and_stale_error():
+    d = _queued_dialog()
+    d._show_category("TuneIn")
+    d.tasks[0]["on_success"]("root", None)
+    d.deliver()
+    assert "Could not load TuneIn" in d._status.label
+    assert d._announced[-1] == d._status.label
+    d._show_category("TuneIn")
+    d.tasks[-1]["on_success"]("new", [])
+    d.deliver()
+    assert d._status.label == "Nothing to browse here."
+    d._show_category("TuneIn")
+    d.tasks[-1]["on_success"]("late", None)
+    d._show_category("Favorites")
+    messages = list(d._announced)
+    d.deliver()
+    assert d._announced == messages
