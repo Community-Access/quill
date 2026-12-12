@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from quill.core.radio.favorites import is_place
+
 
 def play_favorite_slot(
     slot: int,
@@ -30,6 +32,13 @@ def play_favorite_slot(
     index = slot - 1
     if 0 <= index < len(ordered):
         favorite = ordered[index]
+        # Keep the slot numbering identical to the visible Favorites list.
+        if is_place(favorite.station):
+            announce(
+                f"Favorite {slot}, {favorite.display_label}, is a place to browse. "
+                "Open it from Favorites."
+            )
+            return
         controller.play_station(favorite.station)
         announce(f"Playing favorite {slot}: {favorite.display_label}.")
     else:
