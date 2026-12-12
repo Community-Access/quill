@@ -60,14 +60,19 @@ def position(box: Any, text: str, offset: int) -> int:
     The plain EDIT control stores each line break as two characters, where
     RichEdit and a Python string count one, so a string offset put the caret
     one character early per line before it. Line and column do not help: the
-    EDIT control counts wrapped lines. So add one for each break before it.
+    EDIT control counts wrapped lines. Windows also counts UTF-16 units, so
+    each supplementary character in a location label takes two positions.
+    GTK uses the same character offsets as the Python report.
     """
     import wx
 
     before = text[: max(0, offset)]
-    if box.GetWindowStyleFlag() & (wx.TE_RICH | wx.TE_RICH2):
+    if wx.Platform != "__WXMSW__":
         return len(before)
-    return len(before) + before.count("\n")
+    units = len(before.encode("utf-16-le", errors="surrogatepass")) // 2
+    if box.GetWindowStyleFlag() & (wx.TE_RICH | wx.TE_RICH2):
+        return units
+    return units + before.count("\n")
 
 
 def fit(box: Any, *, columns: int = 80, lines: int = 22) -> None:

@@ -122,6 +122,6 @@ def coherent_chunks(
             metadata.shows = []
             data = serialize(metadata)
             data["shows"] = shows
-            return LibraryPayload(data)
+            return LibraryPayload(data, metadata._revision)
         metadata.shows = shows
         return metadata

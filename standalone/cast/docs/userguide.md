@@ -2128,7 +2128,10 @@ Podcasts >
 **Podcast Index Credentials...** (Ctrl+Alt+Shift+I, Advanced).
 
 1. Type your key in **Key** (Alt+K) and your secret in **Secret** (Alt+E).
-2. Press **Read It Back** (Alt+R) if you want to hear what you typed.
+2. Press **Review Secret Length** (Alt+R) to check the character count.
+   The secret stays masked. The count can help catch a short paste but cannot
+   tell you whether the characters match. The window only shows personal
+   credentials. Leave both boxes empty to use the built-in key.
 3. Press **Save**.
 
 Your key is used from then on, and it is kept by Windows like a feed
@@ -2280,7 +2283,11 @@ The settings page has one row for each choice:
   It starts as the folder's own name.
 - **What to do with the original** (Alt+O). *Leave it where it is* is the
   safe choice: Cast keeps its own copy and never touches yours. *Move it into
-  Cast's folder* tidies your folder as files arrive. *Play it from where it
+  Cast's folder* copies each recording first. Cast checks the saved library
+  and both files before removing the original. If a save or check fails,
+  keep the original until you have reopened Cast and checked playback in
+  Personal Audio. When importing a batch, check for earlier successes even
+  if Cast reports a problem with a later folder. *Play it from where it
   is* makes no copy at all, which saves space. If that folder is on a drive
   you unplug, the episode says it is unavailable and keeps your place until
   the drive is back.

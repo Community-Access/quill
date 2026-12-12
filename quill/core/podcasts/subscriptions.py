@@ -16,8 +16,11 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from quill.core.error_codes import CodedError
 from quill.core.podcasts.library_payload import LibraryPayload, serialize
+from quill.core.podcasts.library_transaction import OpenLibrary
+from quill.core.podcasts.library_transaction import (
+    PodcastLibraryReadError as PodcastLibraryReadError,
+)
 from quill.core.podcasts.models import (
     ExpiredEntry,
     Playlist,
@@ -37,16 +40,12 @@ from quill.core.podcasts.watched_folders import parse as parse_watched
 _FILE_NAME = "podcasts_library.json"
 
 
-class PodcastLibraryReadError(CodedError):
-    code = "QUILL-PODCASTS-LIBRARY-READ"
-
-
 def new_id() -> str:
     return uuid.uuid4().hex
 
 
 @dataclass(slots=True)
-class PodcastLibrary:
+class PodcastLibrary(OpenLibrary):
     """Every subscribed show, every library folder, and the global defaults."""
 
     shows: list[PodcastShow] = field(default_factory=list)
@@ -421,19 +420,25 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        return PodcastLibrary()
+        empty = PodcastLibrary()
+        empty._revision.remember({}, 0)
+        return empty
     except (OSError, ValueError) as error:
         if strict:
             raise PodcastLibraryReadError(
                 "The saved podcast library could not be read. It has not been replaced."
             ) from error
-        return PodcastLibrary()
+        fallback = PodcastLibrary()
+        fallback._revision.unreadable = True
+        return fallback
     if not isinstance(raw, dict):
         if strict:
             raise PodcastLibraryReadError(
                 "The saved podcast library is not a library record. It has not been replaced."
             )
-        return PodcastLibrary()
+        fallback = PodcastLibrary()
+        fallback._revision.unreadable = True
+        return fallback
     shows: list[PodcastShow] = []
     for entry in raw.get("shows", []) if isinstance(raw.get("shows"), list) else []:
         if not isinstance(entry, dict):
@@ -559,6 +564,7 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
     from quill.core.podcasts.settings_resolver import migrate_legacy_overrides
 
     migrate_legacy_overrides(library)
+    library._revision.remember(raw, library.settings.check_interval_minutes)
     _migrate_row_order(library)
     return library
 
@@ -580,14 +586,8 @@ def _migrate_row_order(library: PodcastLibrary) -> None:
 def save_library(data_dir: Path, library: PodcastLibrary | LibraryPayload) -> None:
     """Persist the library atomically."""
     from quill.core.persistence_outcome import guarded_write
-    from quill.core.storage import write_json_atomic
 
     path = _store_path(data_dir)
-    guarded_write(
-        "your podcast library",
-        path,
-        lambda: write_json_atomic(
-            path,
-            library.data if isinstance(library, LibraryPayload) else serialize(library),
-        ),
-    )
+    data = library.data if isinstance(library, LibraryPayload) else serialize(library)
+    revision = library.revision if isinstance(library, LibraryPayload) else library._revision
+    guarded_write("your podcast library", path, lambda: revision.save(path, data))

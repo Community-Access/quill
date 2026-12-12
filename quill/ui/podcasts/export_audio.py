@@ -142,6 +142,8 @@ def _wait_for(
                 timer.Stop()
         except Exception:  # noqa: BLE001 - a dying timer must not crash a menu
             pass
+        parent.Unbind(wx.EVT_TIMER, source=timer, handler=_on_tick)
+        detach()
         if timer in live:
             live.remove(timer)
         if on_finished is not None:
@@ -178,7 +180,7 @@ def _wait_for(
     timer.Start(audio_export.POLL_SECONDS * 1000)
     from quill.ui.surface_lifetime import stop_timer_on_destroy
 
-    stop_timer_on_destroy(parent, timer)  # a destroy that skips close
+    detach = stop_timer_on_destroy(parent, timer)  # a destroy that skips close
     return timer
 
 

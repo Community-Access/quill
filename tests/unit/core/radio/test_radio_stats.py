@@ -188,3 +188,74 @@ def test_skipping_past_a_station_is_not_listening(monkeypatch: Any, tmp_path: Pa
     clock["now"] += 3
     stats_session.on_state_changed(host, _State("STOPPED", None))
     assert stats.load_sessions(tmp_path) == []
+
+
+def test_radio_stop_never_overwrites_partial_or_unreadable_sessions(tmp_path, monkeypatch):
+    from quill.ui.radio import stats_session
+
+    monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
+    path = tmp_path / stats.FILE_NAME
+    for data in (b"{", b"{}", b'[{"key":"station"},null]'):
+        path.write_bytes(data)
+        host = _Host()
+        host._radio_stats_started = stats_session.time.monotonic() - 60
+        host._radio_stats_station = _station("WQXR")
+        stats_session.on_state_changed(host, _State("STOPPED", None))
+        assert path.read_bytes() == data
+
+
+def test_radio_export_keeps_titles_literal_and_on_one_row(tmp_path):
+    import csv
+    import io
+
+    stats.record_listen(tmp_path, _station("WQXR"), 60)
+    sessions = stats.load_sessions(tmp_path)
+    name = "  +Radio\rNext line"
+    exported = media_stats.to_csv(sessions, titles={sessions[0].key: name})
+    rows = list(csv.reader(io.StringIO(exported, newline="")))
+    assert len(rows) == 2
+    assert rows[1][1] == "'" + name
+
+
+def test_both_listening_logs_respect_active_writers(tmp_path):
+    import pytest
+
+    from quill.core.file_lock import guarded_write
+    from quill.core.podcasts import stats as cast
+
+    radio_path = tmp_path / stats.FILE_NAME
+    cast_path = cast._store_path(tmp_path)
+    with guarded_write(radio_path, require_lock=True), guarded_write(cast_path, require_lock=True):
+        stats.record_listen(tmp_path, _station("WQXR"), 60)
+        assert not radio_path.exists()
+        with pytest.raises(OSError):
+            cast.append_session(tmp_path, cast.ListeningSession("s", "e", seconds=30))
+        assert not cast_path.exists()
+
+
+def test_clear_commands_report_contention_and_preserve_the_view(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from quill.core.file_lock import guarded_write
+    from quill.core.podcasts import stats as cast
+    from quill.ui import dialog_contract
+    from quill.ui.podcasts.stats_dialog import PodcastStatsWindow
+    from quill.ui.radio.stats_dialog import RadioStatsDialog
+
+    monkeypatch.setattr(dialog_contract, "show_message_box", lambda *a, **kw: 1)
+    said = []
+    view = SimpleNamespace(
+        _wx=SimpleNamespace(YES=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8),
+        _data_dir=tmp_path,
+        _announce=said.append,
+        dialog=None,
+        frame=None,
+        _sessions=["visible"],
+        _on_clear=lambda: cast.clear_sessions(tmp_path),
+    )
+    with guarded_write(tmp_path / stats.FILE_NAME, require_lock=True):
+        RadioStatsDialog._clear(view)
+    with guarded_write(cast._store_path(tmp_path), require_lock=True):
+        PodcastStatsWindow._on_clear_click(view, None)
+    assert view._sessions == ["visible"]
+    assert said == ["Could not clear listening history. Please try again."] * 2

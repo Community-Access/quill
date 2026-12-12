@@ -53,6 +53,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from quill.core import media_stats
+from quill.core.file_lock import guarded_write
 from quill.core.podcasts.models import now_iso
 
 _FILE_NAME = "podcast_stats.json"
@@ -260,7 +261,7 @@ def to_csv(sessions: list[ListeningSession], *, show_titles: dict[str, str] | No
 
     titles = show_titles or {}
     buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
+    writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow([
         "date",
         "show",
@@ -273,10 +274,10 @@ def to_csv(sessions: list[ListeningSession], *, show_titles: dict[str, str] | No
     ])
     for session in sessions:
         writer.writerow([
-            session.date,
-            titles.get(session.show_id, ""),
-            session.show_id,
-            session.episode_guid,
+            media_stats.csv_text(session.date),
+            media_stats.csv_text(titles.get(session.show_id, "")),
+            media_stats.csv_text(session.show_id),
+            media_stats.csv_text(session.episode_guid),
             round(session.seconds, 2),
             session.speed,
             round(session.smart_speed_saved_seconds, 2),
@@ -289,11 +290,15 @@ def _store_path(data_dir: Path) -> Path:
     return data_dir / _FILE_NAME
 
 
-def load_sessions(data_dir: Path) -> list[ListeningSession]:
+def load_sessions(data_dir: Path, *, strict: bool = False) -> list[ListeningSession]:
     """Read the log (an absent or broken file reads as empty)."""
     try:
         raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as error:
+        if strict:
+            raise OSError("Could not read listening history. It has not been replaced.") from error
         return []
     entries = raw.get("sessions") if isinstance(raw, dict) else raw
     sessions: list[ListeningSession] = []
@@ -301,6 +306,8 @@ def load_sessions(data_dir: Path) -> list[ListeningSession]:
         session = ListeningSession.from_dict(entry)
         if session is not None:
             sessions.append(session)
+    if strict and (not isinstance(entries, list) or len(entries) != len(sessions)):
+        raise OSError("Listening history is incomplete. It has not been replaced.")
     return sessions
 
 
@@ -337,16 +344,18 @@ def append_session(
         return
     if not session.date:
         session.date = now_iso()
-    sessions = load_sessions(data_dir)
-    sessions.append(session)
-    save_sessions(data_dir, sessions, retention_days=retention_days)
+    with guarded_write(_store_path(data_dir), timeout_s=0.1, require_lock=True, stale_after_s=60):
+        sessions = load_sessions(data_dir, strict=True)
+        sessions.append(session)
+        save_sessions(data_dir, sessions, retention_days=retention_days)
 
 
 def clear_sessions(data_dir: Path) -> int:
     """Delete the whole log; returns how many sessions were discarded."""
-    count = len(load_sessions(data_dir))
-    save_sessions(data_dir, [])
-    return count
+    with guarded_write(_store_path(data_dir), timeout_s=0.1, require_lock=True, stale_after_s=60):
+        count = len(load_sessions(data_dir))
+        save_sessions(data_dir, [])
+        return count
 
 
 __all__ = [

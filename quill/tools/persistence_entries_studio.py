@@ -38,6 +38,10 @@ STUDIO_ENTRIES: dict[str, str] = {
     # password, which is in Windows Credential Manager): real config with no
     # version stamp yet.
     "apps/studio_demo.py::record_demonstration": "needs-versioning",
+    # Capture's microphone profile and Studio's microphone row are user settings
+    # without a version stamp. Neither is disposable cache data.
+    "apps/capture_sources.py::_configure_mic_sound": "needs-versioning",
+    "apps/studio_mic_sound.py::_edit_studio_mic_sound": "needs-versioning",
     # Broadcast live's show settings (studio-streams.json and, since 2026-12-10,
     # Capture's capture-streams.json): one shared writer for both apps.
     "ui/broadcast_live.py::_start_stream": "needs-versioning",

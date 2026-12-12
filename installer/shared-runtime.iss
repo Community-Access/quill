@@ -378,7 +378,10 @@ begin
       // Build ids are sortable stamps (yyyy-mm-ddThh:mm:ssZ), so a plain
       // string compare orders them.
       if (PayloadBuild <> '') and (InstalledBuild <> '')
-         and (InstalledBuild >= PayloadBuild) then
+         and (InstalledBuild >= PayloadBuild)
+         // Repair an incomplete install of this build. An older sibling
+         // must never replace newer shared code, even during repair.
+         and ((InstalledBuild > PayloadBuild) or FileExists(RuntimeExe(''))) then
         gRuntimeNeeded := False;
     end;
   end;
@@ -412,6 +415,12 @@ begin
   begin
     if gUninstallSlot = '' then
       gUninstallSlot := RuntimeMajor();
+    // Accept only slots this installer can write. Leave an unfamiliar or
+    // damaged entry alone before constructing a path or invoking a runtime.
+    if (gUninstallSlot <> RuntimeMajor()) and
+       (gUninstallSlot <> RuntimeMajor() + '-beta') and
+       (gUninstallSlot <> RuntimeMajor() + '-dev') then
+      exit;
     if FileExists(UninstallRuntimeDir() + '\QuillVilleRuntime.exe') then
     begin
       if Exec(UninstallRuntimeDir() + '\QuillVilleRuntime.exe',

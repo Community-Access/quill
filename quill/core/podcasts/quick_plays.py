@@ -43,6 +43,7 @@ import random
 from dataclasses import dataclass
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 __all__ = [
@@ -83,9 +84,9 @@ def _unstarted(episode: PodcastEpisode) -> bool:
     return not episode.played and int(getattr(episode, "position_ms", 0) or 0) <= 0
 
 
-def _sort_key(pair: tuple[PodcastShow, PodcastEpisode]) -> tuple[str, str]:
+def _sort_key(pair: tuple[PodcastShow, PodcastEpisode]) -> tuple[float, str]:
     _show, episode = pair
-    return (episode.published or "", episode.title or "")
+    return (published_key(episode.published), episode.title or "")
 
 
 def _pick_from(

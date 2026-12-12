@@ -56,6 +56,7 @@ def test_needs_install_refreshes_a_stale_same_python_build(tmp_path: Path) -> No
 
 def test_needs_install_skips_when_build_is_current_or_newer(tmp_path: Path) -> None:
     m.write_marker(tmp_path, python_version="3.13.1", build_id="2026-07-24")
+    (tmp_path / "QuillVilleRuntime.exe").touch()
     # Same build -> skip.
     assert m.needs_install(tmp_path, "3.13.1", required_build="2026-07-24") is False
     # Installed is NEWER than the incoming payload (older sibling app) -> never
@@ -94,3 +95,13 @@ def test_a_date_only_marker_is_older_than_any_stamp_from_the_same_day(tmp_path: 
     plain string compare, so the first fixed installer refreshes it."""
     m.write_marker(tmp_path, python_version="3.13.14", build_id="2026-08-16")
     assert m.needs_install(tmp_path, "3.13.14", required_build="2026-08-16T00:01:00Z") is True
+
+
+def test_reinstall_repairs_missing_runtime_without_downgrading_a_newer_build(
+    tmp_path: Path,
+) -> None:
+    m.write_marker(tmp_path, python_version="3.14.8", build_id="2026-12-12")
+    assert m.needs_install(tmp_path, "3.14.8", "2026-12-12")
+    assert not m.needs_install(tmp_path, "3.14.8", "2026-12-11")
+    (tmp_path / "QuillVilleRuntime.exe").touch()
+    assert not m.needs_install(tmp_path, "3.14.8", "2026-12-12")

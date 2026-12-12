@@ -31,6 +31,7 @@ def test_the_skip_test_compares_the_payload_build_against_the_installed_one() ->
     assert "InstalledBuild >= PayloadBuild" in source, (
         "an installed build that is older than the payload must trigger a reinstall"
     )
+    assert "FileExists(RuntimeExe(''))" in source
     # The payload marker has to be shipped as a dontcopy file or the extract
     # above fails at install time.
     assert "quillville-runtime.json" in source and "dontcopy" in source
@@ -126,6 +127,15 @@ def test_the_installer_lays_the_runtime_where_the_launcher_looks_for_it() -> Non
     assert (
         "ExpandConstant('{localappdata}\\QuillVille\\Runtime') + '\\' + RuntimeMajor()" in fragment
     )
+
+
+def test_uninstall_uses_only_slots_its_own_installer_can_write() -> None:
+    code = FRAGMENT.read_text(encoding="utf-8").split("if CurUninstallStep = usPostUninstall", 1)[1]
+    checks, access, _ = code.partition("if FileExists(UninstallRuntimeDir()")
+    assert access
+    for suffix in ("", " + '-beta'", " + '-dev'"):
+        assert f"(gUninstallSlot <> RuntimeMajor(){suffix})" in checks
+    assert "exit;" in checks
 
 
 def test_no_thin_installer_is_left_to_probe_the_runtime_path() -> None:

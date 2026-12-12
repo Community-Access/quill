@@ -15,7 +15,9 @@ from typing import Any
 import wx
 
 from quill.core import app_handoff
+from quill.stability.wx_dispatch import guard_timer_callback
 from quill.ui import modal_stack
+from quill.ui.surface_lifetime import stop_timer_on_destroy
 
 __all__ = ["HANDOFF_POLL_MS", "StudioHandoffMixin"]
 
@@ -30,10 +32,19 @@ class StudioHandoffMixin:
     def _start_handoff(self, first: Path | None = None) -> None:
         frame: Any = self.frame  # type: ignore[attr-defined]
         self._handoff_timer = wx.Timer(frame)
-        frame.Bind(wx.EVT_TIMER, self._poll_handoff, self._handoff_timer)
+        poll = guard_timer_callback(
+            self._poll_handoff, name="Opening a recording", report=getattr(self, "_announce", None)
+        )
+        frame.Bind(wx.EVT_TIMER, poll, self._handoff_timer)
+        stop_timer_on_destroy(frame, self._handoff_timer)
         self._handoff_timer.Start(HANDOFF_POLL_MS)
         if first is not None:
             wx.CallAfter(self._open_handed_file, first)
+
+    def _stop_handoff(self) -> None:
+        timer = getattr(self, "_handoff_timer", None)
+        if timer is not None:
+            timer.Stop()
 
     def _poll_handoff(self, _event: object = None) -> None:
         if self._handoff_opening or modal_stack.stack_of(self).top() is not None:

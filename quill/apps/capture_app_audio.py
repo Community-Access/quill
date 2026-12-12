@@ -28,6 +28,7 @@ from quill.core.capture_app_list import (
 )
 from quill.core.demo_recording import SoundSource
 from quill.ui.dpi import dip
+from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["CaptureAppAudio", "CaptureWhatsRecorded", "level_control", "track_control"]
@@ -41,7 +42,7 @@ def track_control(panel: wx.Window, name: str, on_change: Callable[[int], None])
     set_spoken_name(spin, name)
 
     def changed(_event: wx.Event) -> None:
-        on_change(spin.GetValue())
+        on_change(spin_value(spin))
 
     spin.Bind(wx.EVT_SPINCTRL, changed)
     spin.Bind(wx.EVT_TEXT, changed)
@@ -59,12 +60,12 @@ def level_control(panel: wx.Window, name: str, on_change: Callable[[int], None])
     spin.SetIncrement(step)
 
     def changed(_event: wx.Event) -> None:
-        on_change(spin.GetValue())
+        on_change(spin_value(spin))
 
     def page_keys(event: wx.KeyEvent) -> None:
         code = event.GetKeyCode()
         if code in (wx.WXK_PAGEUP, wx.WXK_PAGEDOWN) and not event.HasAnyModifiers():
-            value = spin.GetValue() + (page if code == wx.WXK_PAGEUP else -page)
+            value = spin_value(spin) + (page if code == wx.WXK_PAGEUP else -page)
             spin.SetValue(max(low, min(high, value)))
             changed(event)
             return

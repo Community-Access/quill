@@ -151,6 +151,7 @@ class RadioStatsDialog:
                     item_header="Programme",
                 ),
                 encoding="utf-8",
+                newline="",
             )
         except OSError as error:
             self._announce(f"Could not save that file: {error}.")
@@ -185,7 +186,11 @@ class RadioStatsDialog:
             return
         from quill.core.radio import stats
 
-        removed = stats.clear_sessions(self._data_dir)
+        try:
+            removed = stats.clear_sessions(self._data_dir)
+        except OSError:
+            self._announce("Could not clear listening history. Please try again.")
+            return
         self._refresh()
         self._announce(
             f"Deleted {removed} session{'' if removed == 1 else 's'}."

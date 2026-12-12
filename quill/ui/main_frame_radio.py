@@ -1096,7 +1096,14 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         updated = dialog.show()
         if updated is None:
             return
-        save_wake_setting(app_data_dir(), updated)
+        try:
+            save_wake_setting(app_data_dir(), updated)
+        except OSError:
+            self._announce(
+                "The wake-up timer could not be saved. The previous timer may still play. "
+                "Check that your profile is writable and try again."
+            )
+            return
         self._announce(updated.spoken_summary() if updated.enabled else "Wake-up timer turned off.")
 
     # -- record a different station ---------------------------------------------

@@ -538,7 +538,12 @@ class PodcastSessionMixin:
         library.inbox_assignments = {}
         library.recently_expired = []
         self._podcast_history.episodes = []
-        stats.clear_sessions(app_data_dir())
+        try:
+            stats.clear_sessions(app_data_dir())
+        except OSError:
+            history_kept = True
+        else:
+            history_kept = False
         self._save_podcast_library()
         from quill.core.podcasts import history as podcast_history
 
@@ -546,6 +551,9 @@ class PodcastSessionMixin:
         manager = getattr(self, "_podcast_manager_dialog", None)
         if manager is not None:
             manager.refresh_tree()
+        if history_kept:
+            self._announce("Listening statistics could not be cleared. Try Clear Statistics again.")
+            return
         self._announce(
             "Cleared all podcast data from this computer"
             + (", and removed the downloaded files" if delete_files else "")
