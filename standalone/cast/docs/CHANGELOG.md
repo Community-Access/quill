@@ -6,6 +6,11 @@ Cast** for the build you are running.
 
 ## Unreleased
 
+- **Smart Playlist Rules** counts matching episodes after you pause typing.
+  Alt+I sets the age limit in days and Alt+U sets the minimum length. In the
+  Play Queue, Alt+M marks a move and Alt+V moves the selection to the bottom.
+  (#4218)
+
 - **Now Playing** keeps responding while it saves a note after you leave
   the field. If saving fails, the field keeps the draft for another try. (#4296)
 

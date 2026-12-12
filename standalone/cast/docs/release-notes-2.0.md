@@ -17,6 +17,16 @@ I open it every morning with my protein drink. I hope you end up doing the same.
 
 Jeff
 
+### Smart Playlist and Play Queue keys
+
+In **Smart Playlist Rules**, press **Alt+I** for Published within days and
+**Alt+U** for Minimum minutes. **Alt+M** goes to Match and **Alt+D** goes
+to Downloads. You can keep editing while Cast counts the matching episodes.
+Pause to hear the latest count.
+
+In the **Play Queue**, **Alt+M** marks a move. **Alt+V** moves the selection
+straight to the bottom.
+
 ### Folder selection in the current preview
 
 Open **Move to Folder** on a podcast. In **Find folders**, type part of

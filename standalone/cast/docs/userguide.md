@@ -2830,6 +2830,9 @@ If your queue is long, **Group the Play Queue by** in Preferences > The
 window clusters it by podcast or by folder. The play order does not change,
 and each group header says what it is: "News, group, 4 episodes".
 
+In the Play Queue, **Alt+M** marks a selection for a move. To send a
+selection straight to the end, press **Alt+V** for **Move to Bottom**.
+
 A group header stands for its whole group. On a header, **Move to Top** and
 **Move to Bottom** move every episode in the group together, in the order they
 were in. **Mark for Move** on a header picks the whole group up; select another
@@ -3334,8 +3337,8 @@ Edit Rules to see how it is made. Then try your own.
    podcast.
 3. Choose an **Episode status** (Alt+S), such as unplayed.
 4. Fill in any of the rest, leaving 0 for "any":
-   - **Published within days** (Alt+D), for recent episodes only.
-   - **Minimum minutes** (Alt+M) and **Maximum minutes** (Alt+X), for
+   - **Published within days** (Alt+I), for recent episodes only.
+   - **Minimum minutes** (Alt+U) and **Maximum minutes** (Alt+X), for
      length.
    - **Title or notes contain** (Alt+T), for a word or a name.
    - **Most episodes** (Alt+0), to keep the list short.
@@ -3344,8 +3347,9 @@ Edit Rules to see how it is made. Then try your own.
    open so you can keep adjusting it; each later Save updates the same
    playlist. Press Escape when you are done.
 
-The window tells you how many episodes match as you change things. Every
-choice has its own F1 help.
+Press **Alt+M** for **Match** and **Alt+D** for **Downloads**. Pause after
+editing a rule to hear how many episodes match. You can keep typing while
+Cast counts. Press **F1** on a rule to read its help.
 
 ### Episode Filters: what they are for
 
