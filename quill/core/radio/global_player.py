@@ -34,8 +34,12 @@ _MAX_ENTRIES = 12
 
 def is_station_page(url: str) -> bool:
     """True for a Global Player live station page (``/live/<brand>/...``)."""
-    parts = urllib.parse.urlsplit(url.strip())
-    if (parts.hostname or "").lower() not in _HOSTS or parts.port not in (None, 443):
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+        port = parts.port
+    except ValueError:
+        return False
+    if (parts.hostname or "").lower() not in _HOSTS or port not in (None, 443):
         return False
     segments = [s for s in parts.path.split("/") if s]
     return len(segments) >= 2 and segments[0].lower() == "live"
