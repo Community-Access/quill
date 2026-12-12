@@ -92,3 +92,31 @@ def test_progress_lines_read_as_recovery() -> None:
     assert outcome.is_recovery("Opening 'https://example/stream' for reading")
     assert outcome.is_recovery("size=  256KiB time=00:00:29.95 bitrate=")
     assert not outcome.is_recovery("HTTP error 403 Forbidden")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Connection to tcp://radio.invalid:8451 failed: Connection refused",
+        "Failed to resolve hostname s4510.invalid",
+        "Connection to tcp://radio.invalid:451 failed",
+    ],
+)
+def test_port_and_host_digits_do_not_identify_an_http_status(line: str) -> None:
+    assert outcome.empty_capture_reason([line]) == "the connection failed"
+    assert not outcome.is_fatal([line])
+
+
+@pytest.mark.parametrize("line", ["451 bytes", "Server returned 4510", "8451 unavailable"])
+def test_other_numeric_messages_do_not_mean_the_station_is_gone(line: str) -> None:
+    assert not outcome.is_fatal([line])
+    assert outcome.reason_from_stderr([line]) == ""
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["HTTP error 451", "HTTP/1.1 451", "Server returned 451", "451 Unavailable For Legal Reasons"],
+)
+def test_451_identified_as_an_http_status_is_still_terminal(line: str) -> None:
+    assert outcome.is_fatal([line])
+    assert outcome.empty_capture_reason([line]) == "that stream address is no longer there"

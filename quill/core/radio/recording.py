@@ -746,18 +746,17 @@ class RadioRecorder:
                 pass
 
     def _monitor(self, job: RecordingJob) -> None:
-        # Second liveness signal, alongside ffmpeg's -rw_timeout and the
-        # process-exit watch this call replaces: if the output file stops
-        # growing for a sustained run of checks, the stream has stalled even
-        # though ffmpeg is still alive. wait_for_exit then stops it, so the
-        # ordinary drop handling below (reconnect, or finalize the partial)
-        # runs exactly as it does for a stream that dropped outright.
+        # A stalled stream can leave ffmpeg alive with a file that never grows.
+        # wait_for_exit stops it so the ordinary drop handling can reconnect
+        # or finalize the partial recording. Stop the song clock at exit,
+        # before draining stderr, joining parts or processing the final file.
         stalled = wait_for_exit(
             job.process,
             job.destination,
             is_stopped=lambda: job.user_stopped,
             label=job.station_name,
         )
+        self._songs.part_ended(job.job_id)
         if job.drain is not None:
             job.drain.join(timeout=2.0)
         with self._lock:
