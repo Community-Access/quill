@@ -111,7 +111,7 @@ class SetupTransferMixin:
         if answer != wx.YES:
             self._announce("Import cancelled. Nothing was changed.")
             return
-        report = setup_transfer.import_setup_report(source, app_data_dir())
+        report = setup_transfer.import_setup_report(source, app_data_dir(), only=set(files))
         sentence = report.tally.sentence("Restored", source.name, noun="item")
         self._say_with_left_out(
             f"{sentence} Close and reopen the app for everything to be read back in.",
