@@ -225,6 +225,12 @@ def site_copy(page: Path, source: Path) -> bytes:
     return data
 
 
+def _out_of_date(page: Path) -> str:
+    """The ``--check`` line naming *page* and whether it is stale or missing."""
+    state = "stale" if page.is_file() else "missing"
+    return f"  {state}: {page.relative_to(_REPO_ROOT)}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--app", help="sync only this app key (e.g. radio)")
@@ -256,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
         up_to_date = page.is_file() and filecmp.cmp(source, page, shallow=False)
         if args.check:
             if not up_to_date:
-                stale.append(f"  stale or missing: {page.relative_to(_REPO_ROOT)}")
+                stale.append(_out_of_date(page))
             continue
         if up_to_date:
             continue
@@ -264,22 +270,24 @@ def main(argv: list[str] | None = None) -> int:
         synced += 1
         print(f"  synced {page.name} <- {source.relative_to(_REPO_ROOT)}")
 
-    for line in missing_sources:
-        print(line)
-    for line in stale:
-        print(line)
-
     for page, source in guide_pages(args.app):
         wanted = site_copy(page, source)
         if page.is_file() and page.read_bytes() == wanted:
             continue
         if args.check:
-            stale.append(f"  stale or missing: {page.relative_to(_REPO_ROOT)}")
+            stale.append(_out_of_date(page))
             continue
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_bytes(wanted)
         synced += 1
         print(f"  synced {page.relative_to(_SITE_DOCS)} <- {source.relative_to(_REPO_ROOT)}")
+
+    # Printed after both loops: the chapter pages are found by the second one,
+    # and a count with no names (finding #2891) gives CI nothing to act on.
+    for line in missing_sources:
+        print(line)
+    for line in stale:
+        print(line)
 
     if missing_sources:
         print(f"Site sync incomplete: {len(missing_sources)} source(s) missing.", file=sys.stderr)
