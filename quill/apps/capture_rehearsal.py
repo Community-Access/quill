@@ -63,7 +63,7 @@ class CaptureRehearsal:
 
         command(
             "stereo_position",
-            "Advanced &stereo position…",
+            "&Advanced stereo position…",
             self.stereo_position,
             "Place each sound source or track in the stereo field.",
         )

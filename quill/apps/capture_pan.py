@@ -11,6 +11,7 @@ from quill.core.demo_recording import SoundSource
 from quill.core.demo_tracks import assign_tracks
 from quill.ui.app_context_help import ensure_help_provider
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
+from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
@@ -72,7 +73,7 @@ class _PanDialog(wx.Dialog):
         outer.Add(self.mode, 0, wx.EXPAND | wx.ALL, 8)
 
         outer.Add(wx.StaticText(self, label="&Source or track"), 0, wx.LEFT | wx.TOP, 8)
-        self.target = wx.Choice(self, size=(400, -1))
+        self.target = wx.Choice(self, size=dip_size(self, 400, -1))
         set_spoken_name(self.target, "Source or track")
         self.target.SetHelpText("Choose whose position to adjust. Changes stay as you move.")
         outer.Add(self.target, 0, wx.EXPAND | wx.ALL, 8)

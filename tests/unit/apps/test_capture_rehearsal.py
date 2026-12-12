@@ -105,6 +105,11 @@ def rig(monkeypatch):
     return SimpleNamespace(host=h, ctrl=c, monitor=m, buttons=buttons)
 
 
+def test_mix_keyboard_shortcuts_are_unique_without_a_display(rig):
+    letters = [title.partition("&")[2][:1].casefold() for _, title, _, _ in rig.ctrl.menu_rows()]
+    assert all(letters) and len(letters) == len(set(letters))
+
+
 def test_buttons_and_menu_require_affirmative_headphone_confirmation(rig):
     h, c, m = rig.host, rig.ctrl, rig.monitor
     h._show_message_box.return_value = wx.NO
