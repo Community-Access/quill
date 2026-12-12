@@ -27,6 +27,7 @@ import ssl
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from time import monotonic
 from typing import Any
 
 from quill.core import http_client
@@ -64,7 +65,14 @@ class _PublicRedirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _title_from(read: Callable[[int], bytes], metaint_raw: str) -> str:
+def _remaining(deadline: float) -> float:
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError
+    return remaining
+
+
+def _title_from(read: Callable[[int], bytes], metaint_raw: str, deadline: float) -> str:
     """Skip one audio chunk of ``icy-metaint`` bytes and read the metadata block."""
     try:
         metaint = int(metaint_raw)
@@ -74,38 +82,31 @@ def _title_from(read: Callable[[int], bytes], metaint_raw: str) -> str:
         return ""
     remaining = metaint
     while remaining > 0:
+        _remaining(deadline)
         chunk = read(min(remaining, 1 << 14))
         if not chunk:
             return ""
         remaining -= len(chunk)
+    _remaining(deadline)
     length_byte = read(1)
     if not length_byte:
         return ""
     metadata_length = length_byte[0] * 16
     if metadata_length == 0:
         return ""
-    return parse_stream_title(read(metadata_length))
+    metadata = bytearray()
+    while len(metadata) < metadata_length:
+        _remaining(deadline)
+        block = read(metadata_length - len(metadata))
+        if not block:
+            return ""
+        metadata.extend(block)
+    _remaining(deadline)
+    return parse_stream_title(bytes(metadata))
 
 
-class _SocketReader:
-    """Exact-size reads from a socket, starting with bytes already received."""
-
-    def __init__(self, sock: Any, buffered: bytes) -> None:
-        self._sock = sock
-        self._buffer = buffered
-
-    def read(self, size: int) -> bytes:
-        while len(self._buffer) < size:
-            chunk = self._sock.recv(max(4096, size - len(self._buffer)))
-            if not chunk:
-                break
-            self._buffer += chunk
-        out, self._buffer = self._buffer[:size], self._buffer[size:]
-        return out
-
-
-def _read_icy_v1(stream_url: str, timeout: float) -> str:
-    """The title from a server whose status line is ``ICY 200 OK``."""
+def _read_icy_v1(stream_url: str, deadline: float) -> str:
+    """The fallback shares the first HTTP attempt's time budget."""
     parts = urllib.parse.urlsplit(stream_url)
     host = parts.hostname or ""
     secure = parts.scheme.lower() == "https"
@@ -117,17 +118,20 @@ def _read_icy_v1(stream_url: str, timeout: float) -> str:
         f"GET {path} HTTP/1.0\r\nHost: {parts.netloc}\r\nIcy-MetaData: 1\r\n"
         f"User-Agent: {http_client.user_agent()}\r\nConnection: close\r\n\r\n"
     )
-    raw = socket.create_connection((host, port), timeout)
+    raw = socket.create_connection((host, port), _remaining(deadline))
     sock: Any = raw
     try:
         if secure:
             context: ssl.SSLContext = verified_ssl_context()
+            raw.settimeout(_remaining(deadline))
             sock = context.wrap_socket(raw, server_hostname=host)
+        sock.settimeout(_remaining(deadline))
         sock.sendall(request.encode("latin-1", errors="replace"))
         received = b""
         while b"\r\n\r\n" not in received:
             if len(received) > _MAX_HEADER_BYTES:
                 return ""
+            sock.settimeout(_remaining(deadline))
             chunk = sock.recv(4096)
             if not chunk:
                 return ""
@@ -138,7 +142,16 @@ def _read_icy_v1(stream_url: str, timeout: float) -> str:
             name, _colon, value = line.partition(":")
             if name.strip().lower() == "icy-metaint":
                 metaint = value.strip()
-        return _title_from(_SocketReader(sock, rest).read, metaint)
+
+        def read(size: int) -> bytes:
+            nonlocal rest
+            if rest:
+                chunk, rest = rest[:size], rest[size:]
+                return chunk
+            sock.settimeout(_remaining(deadline))
+            return bytes(sock.recv(size))
+
+        return _title_from(read, metaint, deadline)
     finally:
         sock.close()
 
@@ -153,6 +166,7 @@ def read_stream_title(stream_url: str, *, timeout: float = _TIMEOUT_SECONDS) -> 
     """
     if not stream_url.lower().startswith(("http://", "https://")):
         return ""
+    deadline = monotonic() + timeout
     request = urllib.request.Request(
         stream_url, headers={"Icy-MetaData": "1", "User-Agent": http_client.user_agent()}
     )
@@ -160,13 +174,28 @@ def read_stream_title(stream_url: str, *, timeout: float = _TIMEOUT_SECONDS) -> 
         _PublicRedirects(), urllib.request.HTTPSHandler(context=verified_ssl_context())
     )
     try:
-        with opener.open(request, timeout=timeout) as response:  # http(s) checked above
-            return _title_from(response.read, response.headers.get("icy-metaint", ""))
+        with opener.open(
+            request, timeout=_remaining(deadline)
+        ) as response:  # http(s) checked above
+            # HTTPResponse.read(n) may wait for all n bytes across many receives.
+            # read1 returns after one read so each partial result spends the same budget.
+            read_once = getattr(response, "read1", response.read)
+            # CPython exposes no timeout API on HTTPResponse. Tighten the socket
+            # timeout when available and always check elapsed time between reads.
+            raw = getattr(getattr(response, "fp", None), "raw", None)
+            transport = getattr(raw, "_sock", None)
+
+            def read(size: int) -> bytes:
+                if transport is not None:
+                    transport.settimeout(_remaining(deadline))
+                return bytes(read_once(size))
+
+            return _title_from(read, response.headers.get("icy-metaint", ""), deadline)
     except http.client.BadStatusLine as error:
         if "ICY" not in str(error):
             return ""
         try:
-            return _read_icy_v1(stream_url, timeout)
+            return _read_icy_v1(stream_url, deadline)
         except Exception:  # noqa: BLE001 - a missing title must never surface
             return ""
     except Exception:  # noqa: BLE001 - a missing title must never surface
