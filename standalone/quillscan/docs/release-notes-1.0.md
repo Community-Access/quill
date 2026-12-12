@@ -1,5 +1,11 @@
 # QUILL Scan 1.0 release notes
 
+## Windows flatbed preview (unreleased)
+
+F4 checks for WIA and installed 64-bit TWAIN sources in one list. Press Alt+C, choose your scanner and press F5 for one page. Refresh keeps your selection when it is available. If a scanner disappears, choose another explicitly. TWAIN requires a matching installed manager and driver. Hardware compatibility remains unverified.
+
+## Original 1.0 release
+
 **1.0.1, 10 December 2026:** a Google Gemini key works again for new accounts. Google stopped offering the model Scan asked for by default, so every AI command failed with a good key; now Scan uses the closest model your account offers whenever a provider retires one. Using a Freedom Scientific PEARL? It needs Freedom Scientific's free Document Camera Driver (FSCamDSBridge), 64-bit, before Scan can see it; the user guide says how. Everything below is unchanged from 1.0.0.
 
 Paper, meet words. QUILL Scan 1.0 turns the page on your scanner into text you can read, correct and keep, with a screen reader, a braille display or your own eyes. Lay a page on the glass, press **F5**, press **Ctrl+E**, and you are reading. Scanning, recognition, editing and saving all happen on your own Windows x64 computer, and nothing goes online unless you ask it to and say yes.

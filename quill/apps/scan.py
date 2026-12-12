@@ -25,6 +25,7 @@ from quill.apps.scan_describe import ScanDescribe
 from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
+from quill.apps.scan_flatbeds import FlatbedSearch
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_go import ScanGo
 from quill.apps.scan_inbox import ScanInbox
@@ -130,6 +131,11 @@ class ScanWindow(
         init_app_sound(app_id="quillscan", app_name="QUILL Scan")
         self.devices = []
         self.handle = None
+        self.flatbed_search = (
+            FlatbedSearch(self, wx.CallAfter, discover_flatbeds)
+            if sys.platform == "win32"
+            else None
+        )
         self.busy = False
         self.closed = False
         self.scribe_jobs_started = False
@@ -145,7 +151,8 @@ class ScanWindow(
         layout.Add(wx.StaticText(panel, label="Flatbed s&canner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
-            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan. "
+            "F4 refreshes the list, including Windows WIA and TWAIN sources. "
+            "Choose with the arrows and press F5 to scan. "
             "Use Scan from feeder for advertised automatic sources."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
@@ -313,6 +320,9 @@ class ScanWindow(
         if self.busy:
             return
         index = self.scanners.GetSelection()
+        if getattr(self, "flatbed_search", None) is not None:
+            self.flatbed_search.refresh(quiet)
+            return
         previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
         self.busy = True
         if not quiet:  # the watch: a found scanner says so; a search says nothing
@@ -529,6 +539,10 @@ class ScanWindow(
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         self.closed = True
+        if getattr(self, "flatbed_search", None) is not None:
+            self.flatbed_search.cancel()
+        if self.handle is not None:
+            self.handle.cancel()
         self.idle_timer.Stop()
         self.tray.dispose()
         if self.__dict__.get("_scribe_host") is not None:

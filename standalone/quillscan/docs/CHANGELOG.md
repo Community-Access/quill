@@ -1,5 +1,9 @@
 # QUILL Scan changelog
 
+## Windows flatbed preview (unreleased)
+
+F4 checks for WIA and installed 64-bit TWAIN sources in one list. Press Alt+C, choose your scanner and press F5 for one page. Refresh keeps your selection when it is available. If a scanner disappears, choose another explicitly. TWAIN requires a matching installed manager and driver. Hardware compatibility remains unverified.
+
 ## 1.0.1
 
 A fix for your own AI key, and a note for PEARL owners.

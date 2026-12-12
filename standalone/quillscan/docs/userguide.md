@@ -12,10 +12,14 @@ This guide covers QUILL Scan 1.0 for Windows x64. Run the installer and open **Q
 
 1. Turn on the scanner. Connect its USB cable, or connect your computer and the scanner to the same local network.
 2. In Windows Settings, open Bluetooth & devices, then Printers & scanners. Confirm Windows recognizes the scanner. Try a flatbed scan in Windows Scan if the device appears there.
-3. Open QUILL Scan. Scan looks for scanners as it opens and says how many it found. When there is exactly one, it is selected for you, saved as your default scanner, and Scan says its name, so F5 is ready. A default you already saved is never replaced this way. With more than one, Tab to **Flatbed scanner** (Alt+C) and use the arrow keys to choose a device. F4 looks again after connecting or waking a scanner, and says the count again.
-4. If no scanner is found, Scan says so, moves **Get pages from** to the camera and keeps watching for one (see the next section). **Scan > Scanners > Windows Printers and scanners** shows whether Windows can see it.
+3. Open QUILL Scan. Under **Get pages from**, choose **Flatbed scanner**. Press **F4** to refresh. Windows Image Acquisition (WIA) scanners appear through PageScan as soon as they are available. The same list also checks for installed TWAIN sources in the background. You can use a WIA scanner while that check finishes.
+4. Press **Alt+C** and use the arrows to select your scanner, even if only one is listed. Press **F5** for one page. **Escape** stops the request. If similar names appear, the list adds WIA or TWAIN to help distinguish them. Start with WIA when both entries belong to your scanner. If you cannot identify the device, check the installed drivers before scanning.
 
-QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows. A network scanner needs an OS-recognized scanning driver. An IP address, a printer-only queue or a TWAIN-only device is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Scanners > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again. **Scan > Scanners > Clear default scanner** forgets the saved default, and Scan says "Default scanner cleared."
+**TWAIN preview for Windows x64.** This prototype looks for the installed 64-bit TWAIN Data Source Manager and matching 64-bit sources. A 32-bit-only driver cannot be used by this build. Scan installs no scanner software. Listing a source means its driver is present. One-page acquisition requires unattended flatbed scanning with native image transfer at 300 DPI in grayscale. Drivers that require a separate setup window or a feeder may refuse the scan. No individual model, including the Epson Perfection V39, has been verified on hardware.
+
+If TWAIN discovery takes more than six seconds, press **F4** to retry. A TWAIN scan stops after 90 seconds. If a driver changes or disappears, check the connection and refresh. Scan never retries a failed scan on another device.
+
+To remember a USB or network flatbed, select it and choose **Scan > Scanners > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again. **Scan > Scanners > Clear default scanner** forgets the saved default, and Scan says "Default scanner cleared."
 
 Flatbed scans are grayscale at 300 DPI.
 
@@ -23,15 +27,15 @@ Flatbed scans are grayscale at 300 DPI.
 
 At the top of the main window is **Get pages from**, four choices that are always there: **Flatbed scanner**, **Camera**, **Phone over Wi-Fi** and **Pictures or PDFs on this computer**. **F5 gets the next page from the one chosen**: it scans on the flatbed, or opens the camera, Receive over Wi-Fi, or the file chooser. Tab or F6 arrives on the chosen one, and the arrow keys choose another. Scan remembers your choice. The **Flatbed scanner** list, for choosing which scanner, comes next only while Flatbed scanner is chosen; with the camera, the phone or files chosen it is not there, so Tab skips straight to the pages.
 
-**When no scanner is found**, the flatbed choice stays in the group and says so: "Flatbed scanner: none found, Scan is watching". If it was your choice, Scan moves to **Camera** for now and tells you once. You can still choose the flatbed; F5 then looks for a scanner again.
+**When no scanner is found**, the flatbed choice stays available. You can choose Camera, Phone over Wi-Fi or Pictures or PDFs yourself. Refreshing does not change the source you are using.
 
 **Scan keeps watching for one, without checking over and over.** Windows tells Scan the moment a scanner is connected, switched on or removed, and only then does Scan look, once, a couple of seconds later, when Windows has finished setting it up. Nothing runs on a timer, so the watch costs nothing at all while nothing changes, and Scan says nothing. If it happens while you are in another window or program, Scan looks when you come back. Coming back to Scan with no scanner found also looks once, for the rare network scanner Windows does not report, and F4 looks at any time.
 
-**When a scanner is removed or switched off** and Windows reports it, Scan says no scanner is found and, if the flatbed was your choice, moves F5 to the camera for now.
+**When a scanner is removed or switched off**, a refresh leaves its place unselected. Select another device only if you want to use it.
 
-**When a scanner appears**, the flatbed choice takes its name ("Flatbed scanner: Canon LiDE 300"). If Scan had moved you to the camera, it moves you back and says "Scanner found, and F5 scans with it again." If you chose another source yourself, Scan leaves it alone and only says the scanner is ready.
+**When a scanner appears**, the list updates. Your current selection takes priority over a previously saved default. To look for a newly installed TWAIN source, press **F4**.
 
-**If the scanner never appears:** check that it is switched on and its cable is connected, or that it has joined the same Wi-Fi network as this computer. **Scan > Scanners > Windows Printers and scanners** opens the Windows page that shows whether Windows itself can see it; if it is not listed there, Scan cannot see it either. F4 looks again at once.
+**If the scanner never appears:** check that it is switched on and its cable is connected, or that it has joined the same Wi-Fi network as this computer. **Scan > Scanners > Windows Printers and scanners** opens the Windows page that shows whether Windows recognizes a WIA device. A TWAIN source may appear only in Scan. Check for a matching driver from your scanner manufacturer, then press **F4**.
 
 ## Scan a page, read it and keep a copy
 
@@ -46,7 +50,7 @@ At the top of the main window is **Get pages from**, four choices that are alway
 F5 scans by whatever route is in front of you, so you rarely need another key:
 
 - **Camera, Phone over Wi-Fi or Pictures or PDFs chosen in Get pages from:** F5 opens that, ahead of everything below.
-- **No scanner chosen yet:** Scan looks for one and scans as soon as it is found. A lone scanner is chosen for you; with several, Scan asks you to choose one in **Flatbed scanner** (Alt+C) and press F5 again.
+- **No scanner chosen yet.** Press **F4** to refresh, **Alt+C** to reach the list, then use the arrow keys to select a scanner and press **F5**.
 - **After Scan from feeder:** F5 runs the same feeder again, every sheet, without asking which one. Choosing a flatbed in **Flatbed scanner** makes F5 the flatbed again, and Scan says so.
 - **With Book mode on** (**Scan > Book mode: F5 scans the next book page**): F5 scans the next book page and says when it is safe to turn it.
 - **Otherwise:** F5 scans one page on the chosen flatbed.

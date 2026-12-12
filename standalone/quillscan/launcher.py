@@ -2,6 +2,12 @@
 
 
 def main():
+    import sys
+
+    if sys.argv[1:2] == ["--quill-scan-twain"]:
+        from quill.io.scanning.twain_helper import main
+
+        return main()
     from quill.apps.scan import main as launch_scan
 
     return launch_scan()

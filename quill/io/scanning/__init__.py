@@ -50,6 +50,10 @@ def start_flatbed(
     PageScan serializes events. Keep just one decoded page until done; the
     caller must schedule encoding and recognition outside the event callback.
     """
+    from quill.io.scanning import twain
+
+    if twain.is_twain(device_id, source_id):
+        return twain.Acquisition(device_id, finished)
     backend = import_module("pagescan")
     page: CapturedPage | None = None
     issue = ""
