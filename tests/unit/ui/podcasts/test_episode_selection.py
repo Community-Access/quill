@@ -83,6 +83,16 @@ def test_select_all_selects_every_row_and_says_how_many() -> None:
     assert host.said == ["All 412 episodes selected."]
 
 
+def test_select_all_announces_the_actual_count_after_the_host_refresh() -> None:
+    host = _Host(_List(4))
+    host._on_episode_selected = lambda event: host._episodes.Select(0, False)
+    select_all(host)
+    assert host._episodes.selected == {1, 2, 3}
+    assert host.said == [
+        "The selection changed. 3 of 4 episodes selected. Check before continuing."
+    ]
+
+
 def test_invert_selects_the_exceptions() -> None:
     host = _Host(_List(5, {0, 1, 2}))
     invert_selection(host)

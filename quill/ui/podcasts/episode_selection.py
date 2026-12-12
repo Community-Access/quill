@@ -39,7 +39,11 @@ def _count(episodes: Any) -> int:
     return int(episodes.GetItemCount()) if episodes is not None else 0
 
 
-def _say(count: int, total: int) -> str:
+def _say(count: int, total: int, *, expected: int) -> str:
+    if count != expected:
+        return (
+            f"The selection changed. {count} of {total} episodes selected. Check before continuing."
+        )
     if count == total:
         return f"All {total} episode{'' if total == 1 else 's'} selected."
     if count == 0:
@@ -59,18 +63,14 @@ def _set(episodes: Any, index: int, on: bool) -> None:
     episodes.SetItemState(index, mask if on else 0, mask)
 
 
-def _finish(host: Any, episodes: Any, expected: int, total: int) -> None:
+def _refresh_selection(host: Any, episodes: Any) -> int:
     # Refresh the host once from the final selection, including the empty case.
     refresh = getattr(host, "_on_cast_content_selected", None)
     if callable(refresh):
         refresh(wx.ListEvent(wx.EVT_LIST_ITEM_SELECTED.typeId))
     elif callable(getattr(host, "_on_episode_selected", None)):
         host._on_episode_selected(None)
-    count = episodes.GetSelectedItemCount()
-    if count == expected:
-        host._announce(_say(count, total))
-    else:
-        host._announce("The selection changed. Check the selected episodes before continuing.")
+    return int(episodes.GetSelectedItemCount())
 
 
 def _invert_large(host: Any, episodes: Any, selected: int, total: int) -> None:
@@ -136,7 +136,8 @@ def _invert_large(host: Any, episodes: Any, selected: int, total: int) -> None:
                 if not exceptions:
                     writing = False
                     release()
-                    _finish(host, episodes, total - selected, total)
+                    count = _refresh_selection(host, episodes)
+                    host._announce(_say(count, total, expected=total - selected))
                     return
             wx.CallAfter(advance)
         except Exception:  # noqa: BLE001 - never strand the window on a native list error
@@ -168,7 +169,8 @@ def select_all(host: Any) -> None:
         return
     with _updating(episodes):
         _set(episodes, -1, True)
-    _finish(host, episodes, total, total)
+    count = _refresh_selection(host, episodes)
+    host._announce(_say(count, total, expected=total))
 
 
 def invert_selection(host: Any) -> None:
@@ -194,7 +196,8 @@ def invert_selection(host: Any) -> None:
         _set(episodes, -1, selected != total)
         for index in previous:
             _set(episodes, index, False)
-    _finish(host, episodes, total - selected, total)
+    count = _refresh_selection(host, episodes)
+    host._announce(_say(count, total, expected=total - selected))
 
 
 def selection_key(host: Any, event: Any) -> bool:
