@@ -284,7 +284,7 @@ Choose which podcasts send new episodes to the Inbox, then sort through it like 
    - Keys: Enter, Space, Delete
    - You should hear: Added to the Play Queue, or what Delete did.
 
-5. **Put one aside for later.** A long interview for the weekend? Open its menu and choose File to Inbox Folder, then pick a folder or type a new name. Cast remembers, and files that podcast's later episodes there too. View, Inbox Folder looks in one folder.
+5. **Put one aside for later.** A long interview for the weekend? Open its menu and choose File to Inbox Folder, then select a folder in the tree and press Enter. To create one, choose New Folder, name it and confirm, then choose Move Here. Cast remembers, and files that podcast's later episodes there too. View, Inbox Folder looks in one folder.
    - Keys: Shift+F10, Ctrl+Shift+O
    - You should hear: The folder the episode went to.
 
@@ -558,7 +558,7 @@ Check one podcast now, give your podcasts a schedule so you never have to, rest 
    - Keys: Ctrl+,
    - You should hear: The schedule read back in a sentence when you save.
 
-3. **Give one podcast its own schedule.** Change Schedule on a podcast's menu gives that one its own. A daily news podcast can check at six in the morning, while an old favorite checks once a week. When you save, Cast reads the schedule back to you.
+3. **Give one podcast its own schedule.** Change Schedule on a podcast's menu gives that one its own. In the preview, choose At set times, enter 06:00 and 18:00 separated by a comma, and select the weekdays. Save, then open Feed Check (Ctrl+Shift+C) and read the Next check column. The times follow your Windows clock.
    - Keys: Shift+F10
    - You should hear: Something like The Daily now checks: at 06:00 and 18:00, weekdays.
 
@@ -932,7 +932,7 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Left Arrow, Right Arrow
    - You should hear: The folder closes or opens, with focus still on its row.
 
-3. **File a podcast into it.** Go to a podcast, open its menu and choose Move to Folder, then pick the folder. If you delete a folder later, its podcasts just move out of it, so you never lose one that way.
+3. **File a podcast into it.** Go to a podcast, open its menu and choose Move to Folder. Select the destination in the tree and press Enter. In the preview, Enter in Find folders lets you review matches first. Clear the search to choose Library (top level). If you delete a folder later, its podcasts just move out of it, so you never lose one that way.
    - Keys: Shift+F10, Enter
    - You should hear: The podcast in its new folder.
 

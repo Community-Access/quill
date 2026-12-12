@@ -1088,7 +1088,10 @@ podcast. Nothing is removed from the episode.
 The Chapter List can save the sound of a chapter and write down what is said in
 it. Both are cut from the downloaded file, so download the episode first.
 
-Press the Applications key on a chapter and open **Audio**:
+**Preview only.** Earlier builds may replace an existing file in a batch.
+On those builds, save one item at a time and choose a new name for each one.
+
+Press the Applications key on a chapter and open **Audio**.
 
 - **Save as MP3** makes an MP3 file named for the podcast, the episode and the
   chapter, tagged the same way.
@@ -2377,7 +2380,15 @@ To make a folder and fill it:
 1. Choose Podcasts > **New Folder...** (Ctrl+Shift+E), type a name and press
    Enter.
 2. Go to a podcast, press Shift+F10, and choose **Move to Folder...**.
-3. Pick the folder and press Enter.
+3. Press Tab from **Find folders** to reach the **Folders** tree. Select
+   the destination and press Enter or choose **Move Here**.
+
+**Preview only.** To narrow the list, type part of a name in **Find folders**
+and press Enter to review matches. Your podcast stays put while you check
+the tree. Use the arrow keys to choose the right folder, then press Enter
+in the tree to move the podcast. If there are no matches, edit the search
+or clear it. To move a podcast out of a folder, clear **Find folders**,
+choose **Library (top level)** in the tree and press Enter.
 
 After moving, focus stays in the podcast tree on the next podcast in the
 source folder, or the previous one if you moved the last podcast. If no
@@ -2672,7 +2683,14 @@ from your library's folders.
 
 1. In the Inbox, go to an episode, or select several.
 2. Press Shift+F10 and choose **File to Inbox Folder...**.
-3. Pick a folder, or type a new name, and press Enter.
+3. Press Tab to reach the tree, choose a folder and press Enter. To make
+   a folder, select its parent, choose **New Folder...**, give it a name
+   and confirm. Check that the new folder is selected, then choose
+   **Move Here**.
+
+**Preview only.** Enter in **Find folders** takes you to the matches for
+review. Press Enter in the tree to file the episodes. To return them to
+**Inbox (top level)**, clear the search first and choose that row.
 
 With several episodes selected, Cast asks once for all of them. Once you file
 an episode from a podcast, Cast remembers the folder and files that podcast's
@@ -2912,6 +2930,14 @@ To set the shared one:
    - **Follow the publisher's hint**: uses what the feed says about how
      often it changes.
 4. Press **Save**.
+
+**Preview only.** Set times and days follow your Windows clock. A 06:00
+check stays due at six in the morning when the clocks change. If the clock
+jumps from 02:00 to 03:00, a 02:30 check becomes due at 03:30 that day.
+When an hour repeats, the check is due the first time only. Cast also
+learns the local day and hour of publication, even if the feed lists times
+in another time zone. In **Feed Check**, "today" and "tomorrow" refer to
+your local dates. Quiet Hours can still delay a check.
 
 To give one podcast its own schedule, press Shift+F10 on it and choose
 **Change Schedule...**, or use **Check for new episodes** in its Settings for
@@ -3175,6 +3201,13 @@ finished, check **Notify me when downloads finish** in Preferences > Telling
 you. You get one notification for the whole batch.
 
 #### Keeping disk use in check
+
+**Preview only.** Cast keeps the audio for local shows, including Personal
+Audio, and episodes with no download address. This applies when you finish
+listening, when a queue entry expires and when Cast tidies by age, number
+of downloads or storage limit. A finished episode still shows as played.
+These files can leave you above your storage limit. Keep a separate copy
+of anything you cannot replace, especially before using an older build.
 
 Downloads add up. Preferences > **Data** has two clean-up rules, both off
 until you set them:
@@ -5277,9 +5310,10 @@ still unplayed in the podcast's own episode list, and nothing is deleted.
 
 #### A download disappeared
 
-A cleanup rule in Preferences, under Data, removed the file. The episode is
-still there, ready to download again. Cleanup never touches an episode in your
-Play Queue or one you have started.
+Check Preferences > **Data** for automatic cleanup rules. If the episode
+still has a download address, try downloading it again. The publisher may
+have removed the audio. For a local file, check the original folder or
+your backup before removing the episode from Cast.
 
 #### Cast did not pick up my episode when it opened
 
