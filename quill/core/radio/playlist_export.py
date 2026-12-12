@@ -2,29 +2,46 @@
 
 The writer counterpart to :mod:`quill.core.radio.playlist_import` and
 :mod:`quill.core.radio.playlist_formats`. Serializes a list of
-:class:`~quill.core.radio.favorites.FavoriteStation` to extended-M3U, PLS, or
-XSPF text so a listener can hand their stations to any media player, share
+:class:`~quill.core.radio.favorites.FavoriteStation` to extended-M3U, PLS,
+XSPF, or ASX text so a listener can hand their stations to any media player, share
 them, or back them up outside Quill Radio.
 
-Three formats because the reader now understands three: exporting only the one
-format we happened to import first is the kind of asymmetry that makes a
-feature feel half-built. Each one round-trips through its own parser, which is
-what the tests assert rather than merely comparing strings.
+Keep the same playable entries across all four formats and the save dialogs.
 
 Pure and wx-free so it is unit-tested without files or a UI.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from xml.sax.saxutils import escape, quoteattr
 
 from quill.core.radio.favorites import FavoriteStation
 
+# Labels may be normalized, but never rewrite the middle of a stream address.
+_INVALID_TEXT = re.compile(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff\ufffe\uffff]")
+
+
+def playlist_url(value: str) -> str:
+    """Return one intact address, or an empty string when it cannot round-trip."""
+    url = (value or "").strip()
+    if _INVALID_TEXT.search(url) or any(c.isspace() for c in url):
+        return ""
+    return url
+
+
+def skipped_streams(count: int) -> str:
+    """Append an honest count when an export omits unusable addresses."""
+    if not count:
+        return ""
+    noun = "stream" if count == 1 else "streams"
+    return f" Skipped {count} {noun} without a usable address."
+
 
 def _clean_label(text: str) -> str:
     """A single-line label safe for an ``#EXTINF`` line (no embedded newlines)."""
-    return " ".join((text or "").split()).strip()
+    return " ".join(_INVALID_TEXT.sub(" ", text or "").split())
 
 
 def export_m3u(favorites: Iterable[FavoriteStation]) -> str:
@@ -38,7 +55,7 @@ def export_m3u(favorites: Iterable[FavoriteStation]) -> str:
     """
     lines = ["#EXTM3U"]
     for fav in favorites:
-        url = (fav.station.stream_url or "").strip()
+        url = playlist_url(fav.station.stream_url)
         if not url:
             continue
         lines.append(f"#EXTINF:-1,{_clean_label(fav.display_label)}")
@@ -50,7 +67,7 @@ def _playable_entries(favorites: Iterable[FavoriteStation]) -> list[tuple[str, s
     """``(label, url)`` for every favorite that has a stream to export."""
     entries: list[tuple[str, str]] = []
     for fav in favorites:
-        url = (fav.station.stream_url or "").strip()
+        url = playlist_url(fav.station.stream_url)
         if url:
             entries.append((_clean_label(fav.display_label), url))
     return entries
@@ -93,7 +110,7 @@ def export_xspf(favorites: Iterable[FavoriteStation]) -> str:
         "  <trackList>",
     ]
     for fav in favorites:
-        url = (fav.station.stream_url or "").strip()
+        url = playlist_url(fav.station.stream_url)
         if not url:
             continue
         lines.append("    <track>")
@@ -101,10 +118,10 @@ def export_xspf(favorites: Iterable[FavoriteStation]) -> str:
         lines.append(f"      <title>{escape(_clean_label(fav.display_label))}</title>")
         # The home page and logo travel too (#1691): they are the spec's
         # <info> and <image>, and our own importer reads them back.
-        homepage = (fav.station.homepage or "").strip()
+        homepage = playlist_url(fav.station.homepage)
         if homepage.lower().startswith(("http://", "https://")):
             lines.append(f"      <info>{escape(homepage)}</info>")
-        favicon = (fav.station.favicon or "").strip()
+        favicon = playlist_url(fav.station.favicon)
         if favicon.lower().startswith(("http://", "https://")):
             lines.append(f"      <image>{escape(favicon)}</image>")
         lines.append("    </track>")
