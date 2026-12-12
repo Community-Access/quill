@@ -7,14 +7,19 @@ from collections.abc import Callable
 from functools import lru_cache
 from time import monotonic
 
+from quill.core.error_codes import CodedError
+
 # Matching runs during redraw. One slow pattern should not consume another
 # full time slice on each of the next several thousand rows.
 _MATCH_SECONDS = 0.02
 _RETRY_SECONDS = 2.0
 
 
-class MatchUnavailable(Exception):
+class MatchUnavailable(CodedError):
     """An undecided test must never hide an episode, even in Keep matching."""
+
+    code = "QUILL-PODCASTS-FILTER-MATCH"
+    user_hint = "Simplify the episode filter or try again later."
 
 
 @lru_cache(maxsize=128)
