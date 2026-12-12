@@ -114,7 +114,8 @@ class YouTubeLiveChatWindow:
         self._filter.SetHelpText(
             "Type words to show only the messages that contain all of them, in "
             "the message or its author's name. New messages that match keep "
-            "arriving at the bottom. Clear the box to see everything again."
+            "arriving at the bottom. Pause after typing to apply the filter. "
+            "Clear it to show all retained messages, up to the latest 5,000."
         )
         row.Add(self._filter, 1, wx.LEFT | wx.RIGHT, 6)
         root.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)

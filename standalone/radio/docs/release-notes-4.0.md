@@ -445,7 +445,17 @@ happens Quill Radio says so in one sentence and suggests what to try: close
 the browser, choose Firefox, or use a cookies.txt file. The user guide's
 "When the YouTube sign-in does not work" goes through each message.
 
+### Exporting a station list
+
+Press **Ctrl+Shift+X** to save favorites. Radio counts the stations written
+and reports skipped streams with unusable addresses. The same feedback
+applies to favorite folders and **Find Streams**. If none can be saved,
+Radio leaves your previous file alone.
+
 ### Live Chat
+
+**Filter messages** updates when you pause after typing. Clear it to see
+the most recent 5,000 messages at most. Older messages leave the list.
 
 Press **Ctrl+Alt+Shift+7** (**Video > YouTube > Live Chat...**) while a live
 stream plays, or choose **Live Chat...** on a video's row. The chat is a plain

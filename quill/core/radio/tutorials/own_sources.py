@@ -117,14 +117,17 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Export the other way",
                 body=(
-                    "Export Favorites to Playlist saves every favorite that has a "
-                    "stream address into one M3U file, which almost any other "
+                    "Export Favorites to Playlist saves favorites with usable "
+                    "stream addresses into one M3U file, which almost any other "
                     "player can open. Importing that file again brings the "
                     "stations back, so it is also a simple way to take your list "
                     "to another computer."
                 ),
                 keys=("Ctrl+Shift+X",),
-                hear="Exported, how many stations, and the file's name.",
+                hear=(
+                    "How many stations were saved, the file's name and how many "
+                    "streams were skipped, if any."
+                ),
                 note=(
                     "An M3U file has no folders, so your folders do not come "
                     "along. To keep everything, folders included, use Back Up "

@@ -3807,10 +3807,19 @@ Want your favorites in another media player, or to share them with a friend?
    quill-radio-favorites.m3u in Music.", the file and the folder it is in.
 
 Export writes an **M3U** file, which almost every media player can open. Each
-station is written with the name you see and its stream address, so importing
-the file brings the same stations back. M3U has no folders, so your folders
+saved station has its name and stream address. Importing the playlist
+brings those stations back. M3U has no folders, so your folders
 are not carried across. To export one folder, use **Export This Folder...** in
 Manage Favorite Stations.
+
+**In the 4.0 preview**, the count is the number actually saved. A message
+such as "Skipped 2 streams without a usable address" means those entries
+are missing from the playlist. Check the stream addresses in your favorites,
+correct any missing or broken address and export again. You can also hear
+this message when you export a folder or use **Save as Playlist** in
+**Find Streams**. If no entry has a usable address, Radio explains why
+and leaves any existing file alone. Exporting does not remove favorites
+or test whether the stations are on the air.
 
 ### Backing up and restoring
 
@@ -6121,7 +6130,12 @@ kept one.
 4. Press **Alt+X** for **Full text** to read the selected message whole, with
    when it was sent. Web addresses are written out in full here.
 5. To see only some messages, press **Alt+I** for **Filter messages** and type
-   words. New messages that match keep arriving.
+   words. Pause briefly after typing. The list shows messages that match
+   all your words in the message or the sender's name. New matches keep
+   arriving. Clear the box to show all retained messages.
+   Radio keeps up to 5,000 recent messages, including ones hidden by
+   your filter. As new messages arrive, the oldest leave the list.
+   Clearing the filter cannot bring those back.
 6. Press **Alt+Y** for **Copy Message** to copy the selected message with its
    author.
 7. Press **Escape** to close the window. The chat stops, and you are back

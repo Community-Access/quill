@@ -7,6 +7,13 @@ published as Stable. No intermediate 3.1 or 3.2 download is required.
 
 ## Unreleased
 
+- **Exporting stations.** Favorites, favorite folders and Find Streams count
+  the entries saved and tell you how many had unusable addresses. If none
+  can be saved, your existing playlist stays as it was.
+- **Live Chat.** The list keeps up to 5,000 recent messages. Filter changes
+  apply after a short pause in typing. Clearing the filter shows the messages
+  still in the list.
+
 ### Station reports and privacy
 
 In the 4.0 preview, **Report Bad Station** indicates whether Radio found a

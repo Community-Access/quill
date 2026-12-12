@@ -4616,11 +4616,19 @@ quill-radio-favorites.m3u in Music.”, the file and the folder it is
 in.</li>
 </ol>
 <p>Export writes an <strong>M3U</strong> file, which almost every media
-player can open. Each station is written with the name you see and its
-stream address, so importing the file brings the same stations back. M3U
-has no folders, so your folders are not carried across. To export one
-folder, use <strong>Export This Folder…</strong> in Manage Favorite
-Stations.</p>
+player can open. Each saved station has its name and stream address.
+Importing the playlist brings those stations back. M3U has no folders,
+so your folders are not carried across. To export one folder, use
+<strong>Export This Folder…</strong> in Manage Favorite Stations.</p>
+<p><strong>In the 4.0 preview</strong>, the count is the number actually
+saved. A message such as “Skipped 2 streams without a usable address”
+means those entries are missing from the playlist. Check the stream
+addresses in your favorites, correct any missing or broken address and
+export again. You can also hear this message when you export a folder or
+use <strong>Save as Playlist</strong> in <strong>Find Streams</strong>.
+If no entry has a usable address, Radio explains why and leaves any
+existing file alone. Exporting does not remove favorites or test whether
+the stations are on the air.</p>
 <h3 id="backing-up-and-restoring">Backing up and restoring</h3>
 <p>A backup is a single <code>.qrbackup</code> file. It is worth making
 one now and then, and always before you reset or replace a computer.</p>
@@ -7304,8 +7312,12 @@ moderator and the channel’s owner are all named.</li>
 the selected message whole, with when it was sent. Web addresses are
 written out in full here.</li>
 <li>To see only some messages, press <strong>Alt+I</strong> for
-<strong>Filter messages</strong> and type words. New messages that match
-keep arriving.</li>
+<strong>Filter messages</strong> and type words. Pause briefly after
+typing. The list shows messages that match all your words in the message
+or the sender’s name. New matches keep arriving. Clear the box to show
+all retained messages. Radio keeps up to 5,000 recent messages,
+including ones hidden by your filter. As new messages arrive, the oldest
+leave the list. Clearing the filter cannot bring those back.</li>
 <li>Press <strong>Alt+Y</strong> for <strong>Copy Message</strong> to
 copy the selected message with its author.</li>
 <li>Press <strong>Escape</strong> to close the window. The chat stops,

@@ -481,9 +481,9 @@ Four ways to add a station that is not in any directory: paste its stream addres
    - Keys: Ctrl+I
    - You should hear: Imported, how many stations, and the folder they went into.
 
-6. **Export the other way.** Export Favorites to Playlist saves every favorite that has a stream address into one M3U file, which almost any other player can open. Importing that file again brings the stations back, so it is also a simple way to take your list to another computer.
+6. **Export the other way.** Export Favorites to Playlist saves favorites with usable stream addresses into one M3U file, which almost any other player can open. Importing that file again brings the stations back, so it is also a simple way to take your list to another computer.
    - Keys: Ctrl+Shift+X
-   - You should hear: Exported, how many stations, and the file's name.
+   - You should hear: How many stations were saved, the file's name and how many streams were skipped, if any.
    - Worth knowing: An M3U file has no folders, so your folders do not come along. To keep everything, folders included, use Back Up Stations and Settings instead.
 
 With these four, you can bring almost any station into Quill Radio, even one that only exists as a link in an email. Nicely done.
