@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/radio-upgrade-check.yml
       - standalone/radio/scripts/verify_windows_upgrade.py
+      - standalone/radio/scripts/verify_windows_coexistence.py
+      - tests/unit/scripts/test_radio_windows_coexistence.py
       - standalone/radio/portable-inventory.json
 permissions:
   contents: read
@@ -97,7 +99,21 @@ jobs:
         run: |
           $python = python -c "import sys; print(sys.executable)"
           ./standalone/radio/scripts/build_release.ps1 -Python $python -DevVersion $env:RADIO_TEST_BUILD -SkipSharedRuntime -SkipCatalog
-      - name: Repeat the migration and recovery checks with the local test build
+      - name: Build unsigned Cast Dev setup with the same candidate runtime
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = python -c "import sys; print(sys.executable)"
+          $runtime = 'standalone/runtime/dist/QuillVilleRuntime/QuillVilleRuntime.exe'
+          $before = (Get-FileHash $runtime -Algorithm SHA256).Hash
+          $version = "2.0.0-dev.$(Get-Date -Format yyyyMMdd).$env:GITHUB_RUN_NUMBER"
+          ./standalone/cast/scripts/build_release.ps1 -Python $python -DevVersion $version -SkipSharedRuntime
+          if ($LASTEXITCODE) { throw 'Cast packaging failed' }
+          if ((Get-FileHash $runtime -Algorithm SHA256).Hash -ne $before) { throw 'Runtime changed' }
+          "CAST_TEST_BUILD=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Check installed coexistence, migration, recovery and portable isolation
         env:
           RADIO_TEST_RUNNER: ${{ runner.environment }}
         run: python -m standalone.radio.scripts.verify_windows_upgrade
