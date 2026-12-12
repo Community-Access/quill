@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.radio.downloaded_books import AUDIO_SUFFIXES as _BOOK_AUDIO
+from quill.core.radio.local_media_resume import ResumeStore, revision
 from quill.core.radio.play_queue import (
     REPEAT_ALL,
     REPEAT_OFF,
@@ -320,6 +321,7 @@ class LocalMediaLibrary:
     """Every playlist, in the listener's order."""
 
     playlists: list[Playlist] = field(default_factory=list)
+    resume: ResumeStore | None = field(default=None, init=False, compare=False, repr=False)
 
     def find(self, playlist_id: str) -> Playlist | None:
         for playlist in self.playlists:
@@ -497,22 +499,40 @@ def load_library(data_dir: Path | None = None) -> LocalMediaLibrary:
     """
     from quill.core.versioned_store import load_with_migration
 
-    return load_with_migration(
-        _store_path(data_dir),
-        store_name="radio-local-media",
-        parse=parse,
-        serialize=serialize,
-        is_legacy=is_legacy,
-        default=LocalMediaLibrary,
-        is_future=is_future,
-    )
+    path = _store_path(data_dir)
+    # Migration replaces the file on first use. Read its canonical form once
+    # more so the first playback can safely checkpoint against the new revision.
+    for _ in range(2):
+        before = revision(path)
+        library = load_with_migration(
+            path,
+            store_name="radio-local-media",
+            parse=parse,
+            serialize=serialize,
+            is_legacy=is_legacy,
+            default=LocalMediaLibrary,
+            is_future=is_future,
+        )
+        after = revision(path)
+        if not after:
+            break
+        if before == after:
+            resume = ResumeStore(path, after)
+            resume.restore(library)
+            resume.bind(library)
+            break
+    return library
 
 
 def save_library(library: LocalMediaLibrary, data_dir: Path | None = None) -> None:
     """Write the whole library, atomically. Raises ``OSError`` on failure."""
     from quill.core.storage import write_json_atomic
 
-    write_json_atomic(_store_path(data_dir), serialize(library))
+    path = _store_path(data_dir)
+    if library.resume is not None:
+        library.resume.restore(library)
+    write_json_atomic(path, serialize(library))
+    ResumeStore(path, revision(path)).bind(library)
 
 
 def summary(playlist: Playlist, *, missing_count: int | None = None) -> str:
