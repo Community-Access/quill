@@ -21,13 +21,67 @@ where available. This does not authorize a public build, release or feed change.
 | --- | --- | --- | --- |
 | Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, both save orders, error reporting and safe startup migration at e61eaa4 | Owner review, CI, Windows upgrade and timing |
 | Portable Radio loses profile data or routes a later station to the wrong device | Start with a partial file or interrupt a copy. Stop or change output mid-retry | #4168, ten reproduced failures, 72 passed including synthetic 3.0.4 backup and restore | Real installation and output devices |
+| Cancelled alarm still plays, or alarms stop after a write error | Cancel while a watcher is preparing to play. Make a profile busy for one write | #4168 now checks the saved alarm while locked and retries transient failures. 48 focused tests passed | Test actual concurrent processes and audio |
 | Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 initial checks and 137 after adding Radio Stop, locked saves and clear failure paths | Owner review, resolve inherited CI failures |
 | Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | #4173, seven regressions before the fix. Verify saved path, digest and original before cleanup | Windows locks, network drives, concurrent changes and shutdown |
 | Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | #4173, two failures before the fix. Personal values only, report length only | Windows storage checks with disposable values |
 | Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. All four workflows passed | Owner review and clean CI on dependent branches |
-| Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | #4174, 228 checks passed. Guard against malformed registrations, stale uninstall and missed Unicode or variable paths | 13 native setup skips. Windows upgrade, rollback and profiles |
-| Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Package blocked by published version 1.0.1+1. Verify scanner and real recognition |
+| Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | #4174, 228 checks passed. Guard against malformed registrations, stale uninstall and missed Unicode or variable paths | Unsigned Inno and Radio launcher run pending. Full Windows upgrade, rollback and profiles remain open |
+| Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Windows version gate passed. Verify the rebuilt installer, scanner and real recognition |
 | Weather report navigation misses the alert | Two failed command checks with a supplementary character | #4171, 106 focused checks passed, 3 Windows skips and 23 deselected | Native EDIT check. No hands-on reader claim |
+
+## P0 follow-up on December 12, 2026
+
+**Landing order.** [#4169](https://github.com/Community-Access/quill/pull/4169)
+at `d41becb56cdbcdb2e6e66560a59bb1154ccff747` is conflict-free on
+`8faee30665896df271bc5a6fcd273f71e5e478e4`. Four workflows passed.
+Kelly Ford is already requested. No review or unresolved thread appeared
+on inspection. Public ruleset 17360161 lists zero required approvals and
+does not require code owners. The separate classic protection endpoint
+required authentication. [Governance](docs/GOVERNANCE.md) requires
+maintainer review and [CODEOWNERS](.github/CODEOWNERS) requires an owner.
+Wait for that review. Refresh each dependent branch from main once the
+prerequisite lands. Do not copy the same fixes into every branch.
+
+**Combined verification.** On main plus #4165 at b07b09d, #4166 at e61eaa4,
+#4167 at 69453f7, #4168 at 687b8b9, #4169 at d41becb, #4171 at 04a23d8,
+#4172 at 18dd65d, #4173 at fd7e90d and #4174 at e540727, the local Linux
+run passed 2,235 tests in 80 seconds, skipped 59 and excluded one native
+spin test. The test worktree excluded #4170. The results cover the six
+Capture and Studio regressions, library and history saves, alarm and output
+routing, portable recovery, installer contracts, alerts and page handling.
+Individual GitHub branch checks and Windows hardware validation remain open.
+
+- **Cast.** The [Windows rerun](https://github.com/Community-Access/quill/actions/runs/48918916275/job/150459855159)
+  passed all five WordPress loopback cases on #4173. All five passed locally
+  with Node 24.24.0. The shard still failed Capture persistence. On #4167
+  [two Node word-count checks](https://github.com/Community-Access/quill/actions/runs/48919456437/job/150454715157)
+  timed out. All 13 tests in that module passed locally. Keep the checks.
+- **Radio.** A failed Windows wake test on #4173 prompted review. Its original
+  timing failure remains unexplained. Separately reproduced two faults on
+  #4168. A stale watcher could overwrite an alarm cancellation and start
+  playback. A failed write could stop all future wake-ups. At 687b8b9 the
+  watcher compares the file under lock before acting. The dialog warns if
+  disabling a timer fails. Tests wait for observed events on a fixed clock.
+- **Shared installer.** A surviving version marker could conceal a missing
+  executable. At e540727 on #4174, a same-build reinstall repairs that file
+  and an older sibling leaves a newer build intact. Uninstall ignores
+  unfamiliar slots before constructing a path. Two checks failed before
+  repair. The focused run passed 124, with 31 native skips. [Windows PR CI](https://github.com/Community-Access/quill/actions/runs/48921346613)
+  now exercises the Inno fragment, a synthetic 3.0.4 layout and the built
+  Radio launcher with a process recorder. It checks Stable, Beta, repair,
+  return to Stable and two profile files. The actual 3.0.4 installer,
+  real Radio UI, full rollback and concurrent uninstall still need testing.
+- **Scan.** On #4172 the unsigned Dev package checks all apps with no release
+  declared. A stale source still fails. A release must advance Scan.
+  [The Windows version check passed](https://github.com/Community-Access/quill/actions/runs/48921115164/job/150460876831)
+  with 1.0.1 build 1. The next failure was a missing truststore import
+  in the host Python. At 18dd65d the verified FFmpeg download uses the
+  pinned builder environment. All 25 local build checks passed.
+  [Windows package run](https://github.com/Community-Access/quill/actions/runs/48921750161)
+  must confirm installation, both launches and uninstall.
+
+## Earlier integration runs
 
 Local integration of #4166, #4167, #4168 and #4169 passed 1,645 tests, with
 23 skips and one native spin test excluded. This includes the shared save
@@ -43,7 +97,7 @@ a changed original, a damaged copy and masked credential handling. The Scan
 package stopped at GATE-SIBVER. Source already matches a published version.
 The gate is intact and the version and release channels are unchanged.
 
-## Latest P0 verification
+## Initial P0 verification
 
 Local integration against main `8faee30` combined the work log with these
 review heads on 2026-12-12. The PR commits use the same trees as the local
@@ -80,8 +134,8 @@ branches. No changes were made to release channels. #4170 remains separate.
   uninstall are still open. Signing and manual reader sessions are deferred.
 - **Landing.** Obtain required owner review for #4169 and confirm it lands
   before rechecking branches affected by its six baseline failures. Verify
-  each PR head, required checks and review separately. Scan's version gate
-  also requires release-owner coordination. No issue closure yet.
+  each PR head, required checks and review separately. See the follow-up above for Scan.
+  No issue closure yet.
 
 ## Earlier work order and evidence
 
