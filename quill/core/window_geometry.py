@@ -37,6 +37,7 @@ wx-free. Whether a window *is* maximized is wx's question and is asked in
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -56,6 +57,10 @@ STORE_NAME = "app_window_geometry.json"
 #: "make that window usable again".
 MIN_WIDTH = 320
 MIN_HEIGHT = 240
+
+#: No stored dimension may exceed what a signed 32-bit int holds: past that,
+#: wx cannot even pass the number to Windows, and the store reads it as unset.
+MAX_DIMENSION = 2**31 - 1
 
 
 @dataclass(slots=True)
@@ -117,11 +122,20 @@ def has_geometry(data_dir: Path, app_id: str) -> bool:
 
 
 def _positive_int(value: object) -> int:
-    """*value* as a positive int, or 0 for anything that is not one."""
+    """*value* as a positive int, or 0 for anything that is not one.
+
+    Python's json reads ``Infinity``, ``NaN`` and ``1e999`` without complaint,
+    and ``int()`` of those raises -- which, uncaught, crashed every app's
+    startup over one damaged width (finding #2669). A finite number too large
+    for the C int wx hands to Windows is no more a window size, so it is unset
+    too.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
+    if isinstance(value, float) and not math.isfinite(value):
+        return 0
     number = int(value)
-    return number if number > 0 else 0
+    return number if 0 < number <= MAX_DIMENSION else 0
 
 
 def save_geometry(data_dir: Path, app_id: str, geometry: WindowGeometry) -> None:
