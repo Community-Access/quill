@@ -335,7 +335,11 @@ class PodcastStatsWindow:
         )
         if answer != wx.YES:
             return
-        self._on_clear()
+        try:
+            self._on_clear()
+        except OSError:
+            self._announce("Could not clear listening history. Please try again.")
+            return
         self._sessions = []
         self._refresh()
 

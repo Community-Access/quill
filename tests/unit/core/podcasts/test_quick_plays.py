@@ -252,3 +252,11 @@ def test_clearing_leaves_every_episode_where_it_was() -> None:
     quick_plays.clear_queue(library)
     assert show.episodes[0].played is False
     assert show.episodes[0].downloaded_path == "C:/d/e1.mp3"
+
+
+def test_unheard_uses_absolute_dates_across_rss_and_atom():
+    older = _episode("old", published="Sun, 04 Jan 2026 22:00:00 +0000")
+    newer = _episode("new", published="2026-01-05T00:00:00+01:00")
+    library = PodcastLibrary(shows=[_show("s", "Stories", older, newer)])
+    assert quick_plays.unheard_pick(library).episode.guid == "new"
+    assert quick_plays.unheard_pick(library, order=quick_plays.OLDEST).episode.guid == "old"

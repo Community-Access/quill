@@ -36,6 +36,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from quill.core.file_lock import guarded_write
+
 __all__ = [
     "DEFAULT_RETENTION_DAYS",
     "MAX_SESSIONS",
@@ -45,6 +47,7 @@ __all__ = [
     "StatsSummary",
     "append_session",
     "clear_sessions",
+    "csv_text",
     "format_duration",
     "load_sessions",
     "prune",
@@ -279,6 +282,11 @@ def prune(
     return kept
 
 
+def csv_text(value: str) -> str:
+    """Keep publisher and station text literal in spreadsheet exports."""
+    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+
+
 def to_csv(
     sessions: list[MediaSession],
     *,
@@ -297,7 +305,7 @@ def to_csv(
 
     names = titles or {}
     buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
+    writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow([
         "Date",
         key_header,
@@ -309,9 +317,9 @@ def to_csv(
     ])
     for session in sessions:
         writer.writerow([
-            session.date,
-            names.get(session.key, session.key),
-            session.item,
+            csv_text(session.date),
+            csv_text(names.get(session.key, session.key)),
+            csv_text(session.item),
             f"{session.seconds / 60:.1f}",
             f"{session.speed:g}",
             f"{session.trimmed_seconds / 60:.1f}",
@@ -323,17 +331,21 @@ def to_csv(
 # -- the store ---------------------------------------------------------------
 
 
-def load_sessions(data_dir: Path, *, file_name: str) -> list[MediaSession]:
+def load_sessions(data_dir: Path, *, file_name: str, strict: bool = False) -> list[MediaSession]:
     """The log, or [] when there is none or it cannot be read."""
     import json
 
     try:
         raw = json.loads((data_dir / file_name).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return []
-    if not isinstance(raw, list):
+    except (OSError, ValueError) as error:
+        if strict:
+            raise OSError("Listening history could not be read.") from error
         return []
-    rows = [MediaSession.from_dict(entry) for entry in raw]
+    rows = [MediaSession.from_dict(entry) for entry in raw] if isinstance(raw, list) else []
+    if strict and (not isinstance(raw, list) or None in rows):
+        raise OSError("Listening history is incomplete.")
     return [row for row in rows if row is not None]
 
 
@@ -370,24 +382,26 @@ def append_session(
     try:
         if not session.date:
             session.date = (now or datetime.now(UTC)).isoformat()
-        sessions = load_sessions(data_dir, file_name=file_name)
-        sessions.append(session)
-        save_sessions(
-            data_dir,
-            sessions,
-            file_name=file_name,
-            retention_days=retention_days,
-            now=now,
-        )
+        # Flushing on stop must neither block playback nor replace a busy log.
+        with guarded_write(
+            data_dir / file_name, timeout_s=0.1, require_lock=True, stale_after_s=60
+        ):
+            sessions = load_sessions(data_dir, file_name=file_name, strict=True)
+            sessions.append(session)
+            save_sessions(
+                data_dir,
+                sessions,
+                file_name=file_name,
+                retention_days=retention_days,
+                now=now,
+            )
     except Exception:  # noqa: BLE001 - statistics must never break playback
         return
 
 
 def clear_sessions(data_dir: Path, *, file_name: str) -> int:
     """Delete the whole log. Returns how many sessions were removed."""
-    sessions = load_sessions(data_dir, file_name=file_name)
-    try:
+    with guarded_write(data_dir / file_name, timeout_s=0.1, require_lock=True, stale_after_s=60):
+        sessions = load_sessions(data_dir, file_name=file_name)
         (data_dir / file_name).unlink(missing_ok=True)
-    except OSError:
-        return 0
-    return len(sessions)
+        return len(sessions)
