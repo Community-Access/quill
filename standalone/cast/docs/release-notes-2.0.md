@@ -1,7 +1,7 @@
 # QUILL Cast 2.0
 
-*Version 2.0.0, the beta, November 2026. Help > About shows the exact build
-you have.*
+*Version 2.0.0 preview. Help > About QUILL Cast shows the exact build you
+have. Earlier versions may offer different commands.*
 
 I listen to a lot of podcasts, and I do it with a screen reader. For years
 that meant apps where the list I wanted was three windows away, buttons that
@@ -234,9 +234,32 @@ alone, and each podcast remembers its own. The same goes for loudness: give
 the podcast recorded in a cupboard a Volume Boost in Settings for This Podcast
 (Ctrl+Alt+,), and it plays louder while everything else stays as it was.
 
-Chapters work even when a podcast does not publish any. Cast can find them in
-the show notes or a transcript, and can skip the sponsor chapter for you every
-time it comes round.
+### Find a chapter and keep a passage
+
+1. Start an episode and choose **Episode > Chapter List...**. Cast reads
+   the title first and then the time. Arrow to a chapter and press Enter.
+   Names can come from the feed, episode file or show notes. If Cast says
+   the episode has no chapters, try another episode or look for timestamps
+   in the notes.
+2. To skip a segment as you listen, press **Shift+F10** on its chapter and
+   choose **Skip > Skip While Playing**. Repeat to unmark it. **Skip > Stop
+   Skipping Any** clears the temporary marks for this episode.
+3. On a downloaded episode, open the same menu for **Audio** and
+   **Transcript**. With AI help enabled, **AI** offers chapter summaries.
+4. For a shorter passage, open **Window > Now Playing**. Outside a text
+   field press `[` for the start and `]` for the end. Press Ctrl+1 and
+   choose **Episode > Make Clip...**. Review the times and press Enter.
+   Choose **Episode > Clips...** to play the saved result. Use these menus
+   by name because some shortcuts also appear beside other commands.
+
+If the chapter and clip items are missing, enable **Transcripts and
+chapters** in **View > Customize Features**. The user guide covers editing,
+export and the one-time sign-in that older Mastodon connections may need
+before sharing audio.
+
+In Preferences, search for **Chapter headers in the show notes**. With it
+on, a matching row becomes a heading such as "Listener mail, 12:34".
+Clear it to keep the publisher's original rows.
 
 The show notes are a plain text field you can read like any document, with
 the podcast's headings and links kept. Press H to move between headings, Tab
@@ -246,7 +269,7 @@ Enter on it plays from that point.
 About ten seconds before an episode ends, Cast tells you what is coming next,
 so a new voice never arrives out of nowhere.
 
-Now Playing (Ctrl+2) is where I spend most evenings. It has a position slider
+Now Playing (Episode > Now Playing) is where I spend most evenings. It has a position slider
 that speaks minutes and seconds as you move it, the chapters, the sleep timer,
 the show notes and a place for a note of your own. From there you can also
 share the moment: Cast copies a sentence like "Blind Abilities, Episode 214,
@@ -407,11 +430,13 @@ off whatever you do not use, and it disappears from the menus and lists.
 There is a Just Listen profile for a plain player. If you are coming from
 Earshot on your phone, try the Earshot-like profile.
 
-Every key in Cast can be changed in Help > Keyboard Shortcuts. Help > Keyboard
-Shortcuts Sheet (Ctrl+Alt+Shift+K) lists every key you have. If you forget
-where something lives, Go To (Ctrl+G) lists every place by number, and the
-Command Palette (Ctrl+Shift+P) finds any command by name. Winamp fans will
-find X, C, V, B and Z doing what they always did.
+Use **Help > Keyboard Shortcuts** to change available bindings. **Help >
+Keyboard Shortcuts Sheet** (Ctrl+Alt+Shift+K) shows your keys. Go To (Ctrl+G)
+lists places, and the Command Palette (Ctrl+Shift+P) finds commands by name.
+
+Try the Winamp letters in **Now Playing**. With focus on a button, C pauses
+and resumes. In the main library and episode lists, letters find matching
+rows. **Preferences > Playing** lets you turn off the optional playback keys.
 
 Help > Quiet Hours (Ctrl+Alt+Shift+Z) keeps Cast from talking on its own
 overnight. Anything you ask for still answers.
@@ -571,10 +596,14 @@ newer build, and Check for Updates offers it to you.
 
 ### Updates
 
-A portable copy updates in place and keeps its `data` folder
-where Cast looks for it. A failed update puts back the version you had. The
-Beta engine's 335 MB are removed when the last app on Beta returns to
-Stable, and the installer carries FFmpeg's licence.
+The shared installer offers Full, Compact and Custom installation. Choose
+Full or keep Documentation selected for the offline books. Compact leaves
+them out. The Portable ZIP runs from an extracted folder.
+
+Back up your library before updating. For Portable, keep the entire folder,
+including `data`, and cancel if offered Setup. After restarting, confirm the
+build in **Help > About QUILL Cast** and check your shows and positions.
+Keep your backup until you have checked the new copy.
 
 ### Connections and starting up
 
@@ -609,7 +638,7 @@ release, and the portable package leaves it out.
   the one called The first hour.
 - **F9** repeats the last thing Cast said, and **Shift+F9** lists everything
   it has told you since you opened it.
-- **Help > Recent Problems** (Ctrl+Alt+Shift+P) keeps what went wrong, this
+- **Help > Recent Problems** keeps what went wrong, this
   time and before, such as a feed that would not load, with a Retry.
 - If Cast cannot save your settings or your library, perhaps because the disk
   is full, it tells you once, with the reason, and offers Retry. When a later
@@ -625,8 +654,3 @@ The user guide covers everything here in more detail, one chapter at a time,
 and Chapter 8, When you need a hand, is there whenever you get stuck. Start
 with the six steps at the top, press F1 whenever you wonder where you are, and
 let me know what you think.
-
-### Help > What's New
-
-**Help > What's New** (Ctrl+Shift+F1) opens QUILL Cast's changelog in
-your browser, with every change and when it arrived.

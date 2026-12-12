@@ -174,8 +174,8 @@ Now Playing is a window with every control for the episode you are hearing: posi
 
 *8 steps, about 7 minutes.*
 
-1. **Open Now Playing.** Now Playing is a window of its own, beside the main one. It is a nice place to sit for an evening without your library in the way. Ctrl+2 always opens it, and you will find it on the Window and Episode menus too.
-   - Keys: Ctrl+Alt+2, Ctrl+2
+1. **Open Now Playing.** While an episode plays, choose Window > Now Playing or use Episode > Now Playing. In the episode list a Quick Action can use Ctrl+2, so try the Episode menu if a different action runs.
+   - Keys: Ctrl+Alt+2
    - You should hear: Now Playing, then the podcast's name.
 
 2. **Read what is playing, and from where.** The first lines name the podcast, the episode, and where it is playing from, such as the Inbox or the Play Queue. Tab moves you on through everything else in the window.
@@ -202,12 +202,12 @@ Now Playing is a window with every control for the episode you are hearing: posi
    - Keys: Ctrl+Shift+T, Ctrl+I
    - You should hear: Something like 12:04 of 31:50, 20 minutes left.
 
-8. **Go back to the main window.** Ctrl+1 always takes you back to the main window. Ctrl+W or Alt+F4 hides Now Playing, and Ctrl+2 brings it back with your place in it intact. The episode keeps playing either way.
+8. **Go back to the main window.** Ctrl+1 always takes you back to the main window. Ctrl+W or Alt+F4 hides Now Playing. Ctrl+Alt+2 brings it back with your place in it intact. The episode keeps playing either way.
    - Keys: Ctrl+1, Ctrl+W
    - You should hear: The main window, on the row you left.
    - Worth knowing: Switch to Now Playing when playback starts, in Preferences under Playing, brings this window forward every time an episode starts.
 
-Now Playing is for the episode, and the main window is for everything else. Ctrl+1 and Ctrl+2 move you between them whenever you like.
+Now Playing is for the episode, and the main window is for everything else. From Now Playing, Ctrl+1 returns to the library. Use the Window menu to go back.
 
 Next: Keys; Sleep and speed.
 
@@ -225,8 +225,7 @@ Everybody presses the wrong thing now and then. Here you will hear a message aga
    - Keys: Shift+F9
    - You should hear: Activity, then the newest thing Cast reported.
 
-3. **See what went wrong.** Recent Problems keeps the things that went wrong, today and before: a podcast that would not load, a download that failed, a stream that dropped. Each one says why and when. Retry tries one again, and Copy All gives you the list with any passwords left out.
-   - Keys: Ctrl+Alt+Shift+P
+3. **See what went wrong.** Choose Help > Recent Problems to review what went wrong today or before: a podcast that would not load, a download that failed, a stream that dropped. Each one says why and when. Retry tries one again, and Copy All gives you the list with any passwords left out.
    - You should hear: Recent Problems, then the newest failure with its reason.
    - Worth knowing: Things Cast tried on its own and could not do, such as looking at a watched folder, are written here too, even when they were not worth interrupting you for.
 
@@ -354,8 +353,8 @@ Play your own recordings, audiobooks and lectures with every key you already kno
 *7 steps, about 7 minutes.*
 
 1. **Add some files.** Add Personal Audio, on the Podcasts menu, takes one or more audio files -- MP3, M4B, M4A, WAV, FLAC or OGG -- and a name for the collection. Each file becomes an episode, and Cast keeps its own copy, so moving the originals does no harm.
-   - Keys: Ctrl+Alt+L
    - You should hear: The collection added, by name.
+   - Worth knowing: Choose the command by name. Chapter List shares its shortcut.
 
 2. **Find them in Personal Audio.** Personal Audio is a place like any other. Your collections work just like a podcast: the same keys, the same bookmarks, and Cast remembers your place in each file.
    - Keys: Ctrl+Shift+U
@@ -608,10 +607,10 @@ Learn the menus by their letters and the keys that work while something plays. T
    - Keys: Shift+Right
    - You should hear: Scanning forward, 4 times speed; then your own speed when you let go.
 
-5. **Use the Winamp letters in a list.** If your fingers learned on Winamp, its letters work in every list in the main window: Z, X, C, V and B for previous, play, pause, stop and next, and T for elapsed or remaining time. They never fire while you are typing in a text box.
-   - Keys: Z, X, C, V, B
-   - You should hear: Each one saying what it did.
-   - Worth knowing: Would you rather type a letter to jump through a list? Turn off Winamp playback keys in Preferences, under Playing.
+5. **Use the Winamp letters in Now Playing.** While an episode plays, open Window > Now Playing. Tab to a button and press C to pause. Press C again to resume. X plays, V stops, Z goes back an episode and B goes forward one.
+   - Keys: Ctrl+Alt+2, Tab, C
+   - You should hear: Paused, then Playing.
+   - Worth knowing: In the main library and episode lists, letters find matching rows. If C does nothing in Now Playing, move out of any text box and check Winamp playback keys in Preferences > Playing.
 
 6. **See every key on one sheet.** The Keyboard Shortcuts Sheet lists every key Cast answers to, including any you changed. Try typing download in its filter, and you hear only the keys about downloading. Copy All puts the list on the clipboard.
    - Keys: Ctrl+Alt+Shift+K
@@ -671,29 +670,36 @@ Next: Chapters, and skipping what you did not come for.
 
 Move by chapter, skip a chapter you never want, and skip the same intro and outro every week. Cast can even work out chapters for an episode that came without any.
 
-*6 steps, about 7 minutes.*
+*7 steps, about 7 minutes.*
 
 1. **Move by chapter.** Many episodes are split into chapters: the news, the interview, the listener questions. Next and Previous Chapter hop straight between them, and Cast says each chapter's name as you arrive.
    - Keys: Ctrl+Alt+Right, Ctrl+Alt+Left
    - You should hear: The chapter's name as you arrive.
 
-2. **See the whole list.** Chapters, on an episode's menu, lists each chapter's name and where it starts. Arrow to one and press Enter to go there. If a podcast marks only its highlights, the list calls them Moments this podcast marked.
-   - Keys: Shift+F10, Enter
-   - You should hear: Each chapter, with where it starts.
+2. **Open the Chapter List.** Start an episode. In the main window, choose Episode > Chapter List. Arrow to a chapter and press Enter to play from there. The list stays open and keeps your selection as you listen.
+   - Keys: Enter
+   - You should hear: The chapter title first, then the start time.
+   - Worth knowing: If Cast says this episode has no chapters, try another. If the command is missing, check Transcripts and chapters under View > Customize Features.
 
-3. **Skip a chapter you never want.** In the Chapters list, Skip This Chapter marks one you would rather miss. When playback reaches it, Cast jumps past. Skip Nothing clears every mark. The marks last only until you close Cast, so tomorrow starts fresh.
-   - Keys: Alt+S, Alt+N
-   - You should hear: Skipping chapter, and its name, when playback reaches it.
+3. **Skip a chapter while you listen.** On a chapter in the playing episode's Chapter List, press Shift+F10 and choose Skip > Skip While Playing. Repeat that command to remove the mark. Skip > Stop Skipping Any clears all the temporary marks.
+   - Keys: Shift+F10
+   - You should hear: Skipping and the title, or No longer skipping and the title.
+   - Worth knowing: Changing episodes clears these marks. To leave the chapter you are in just once, select it and choose Skip > Skip This Chapter Now.
 
-4. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
+4. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
+   - Keys: [, ], Ctrl+1, Enter
+   - You should hear: Clip start and the time, then Clip end and the time and length.
+   - Worth knowing: Choose Episode > Clips to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
+
+5. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
    - Keys: Ctrl+Alt+,
    - You should hear: Your settings saved for that podcast.
 
-5. **Let Cast work out chapters.** Most episodes come without chapters, and Cast can find some for you. In Preferences, under Chapters, How long to spend looking offers not long, a while, or as long as it takes. The longest listens to the whole episode on your own computer, without the internet.
+6. **Let Cast work out chapters.** Most episodes come without chapters, and Cast can find some for you. In Preferences, under Chapters, How long to spend looking offers not long, a while, or as long as it takes. The longest listens to the whole episode on your own computer, without the internet.
    - Keys: Ctrl+,
    - You should hear: The Chapters section, and its first choice.
 
-6. **Ask for chapters on one episode now.** Analyse Chapters, on a downloaded episode's menu, works them out while you wait, then opens Review Chapters. Preview This Mark plays a few seconds either side. If one is in the wrong place, Nudge Earlier and Nudge Later fix it. Save Chapters keeps them.
+7. **Ask for chapters on one episode now.** Analyse Chapters, on a downloaded episode's menu, works them out while you wait, then opens Review Chapters. Preview This Mark plays a few seconds either side. If one is in the wrong place, Nudge Earlier and Nudge Later fix it. Save Chapters keeps them.
    - Keys: Shift+F10, Alt+P
    - You should hear: How Cast is getting on, then the chapters it found.
 

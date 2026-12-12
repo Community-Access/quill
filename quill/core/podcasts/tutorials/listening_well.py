@@ -78,18 +78,18 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="Scanning forward, 4 times speed; then your own speed when you let go.",
             ),
             Step(
-                title="Use the Winamp letters in a list",
+                title="Use the Winamp letters in Now Playing",
                 body=(
-                    "If your fingers learned on Winamp, its letters work in every list "
-                    "in the main window: Z, X, C, V and B for previous, play, pause, "
-                    "stop and next, and T for elapsed or remaining time. They never "
-                    "fire while you are typing in a text box."
+                    "While an episode plays, open Window > Now Playing. Tab to a "
+                    "button and press C to pause. Press C again to resume. X plays, "
+                    "V stops, Z goes back an episode and B goes forward one."
                 ),
-                keys=("Z", "X", "C", "V", "B"),
-                hear="Each one saying what it did.",
+                keys=("Ctrl+Alt+2", "Tab", "C"),
+                hear="Paused, then Playing.",
                 note=(
-                    "Would you rather type a letter to jump through a list? Turn off "
-                    "Winamp playback keys in Preferences, under Playing."
+                    "In the main library and episode lists, letters find matching "
+                    "rows. If C does nothing in Now Playing, move out of any text "
+                    "box and check Winamp playback keys in Preferences > Playing."
                 ),
             ),
             Step(
@@ -251,26 +251,51 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="The chapter's name as you arrive.",
             ),
             Step(
-                title="See the whole list",
+                title="Open the Chapter List",
                 body=(
-                    "Chapters, on an episode's menu, lists each chapter's name and "
-                    "where it starts. Arrow to one and press Enter to go there. If a "
-                    "podcast marks only its highlights, the list calls them Moments "
-                    "this podcast marked."
+                    "Start an episode. In the main window, choose Episode > Chapter "
+                    "List. Arrow to a chapter and press Enter to play from there. "
+                    "The list stays open and keeps your selection as you listen."
                 ),
-                keys=("Shift+F10", "Enter"),
-                hear="Each chapter, with where it starts.",
+                keys=("Enter",),
+                hear="The chapter title first, then the start time.",
+                note=(
+                    "If Cast says this episode has no chapters, try another. If the "
+                    "command is missing, check Transcripts and chapters under "
+                    "View > Customize Features."
+                ),
             ),
             Step(
-                title="Skip a chapter you never want",
+                title="Skip a chapter while you listen",
                 body=(
-                    "In the Chapters list, Skip This Chapter marks one you would "
-                    "rather miss. When playback reaches it, Cast jumps past. Skip "
-                    "Nothing clears every mark. The marks last only until you close "
-                    "Cast, so tomorrow starts fresh."
+                    "On a chapter in the playing episode's Chapter List, press "
+                    "Shift+F10 and choose Skip > Skip While Playing. Repeat that "
+                    "command to remove the mark. Skip > Stop Skipping Any clears "
+                    "all the temporary marks."
                 ),
-                keys=("Alt+S", "Alt+N"),
-                hear="Skipping chapter, and its name, when playback reaches it.",
+                keys=("Shift+F10",),
+                hear="Skipping and the title, or No longer skipping and the title.",
+                note=(
+                    "Changing episodes clears these marks. To leave the chapter "
+                    "you are in just once, select it and choose Skip > Skip This "
+                    "Chapter Now."
+                ),
+            ),
+            Step(
+                title="Keep a short passage as a clip",
+                body=(
+                    "In Now Playing, move out of text boxes. Press the left bracket "
+                    "at the start of a passage and the right bracket at the end. "
+                    "Return to the main window and choose Episode > Make Clip. "
+                    "Review Start and End in the Clip Editor. Press Enter to save."
+                ),
+                keys=("[", "]", "Ctrl+1", "Enter"),
+                hear="Clip start and the time, then Clip end and the time and length.",
+                note=(
+                    "Choose Episode > Clips to find the result by title, then time. "
+                    "If the clip commands are missing, check Transcripts and chapters "
+                    "under View > Customize Features."
+                ),
             ),
             Step(
                 title="Skip the intro and outro every time",
