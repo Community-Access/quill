@@ -126,3 +126,47 @@ def test_two_processes_add_to_the_same_real_store(path, monkeypatch):
             other.join(5)
     assert other.exitcode == 0
     assert [note.text for note in notes.load_episode_notes()] == ["from Cast", "from QUILL"]
+
+
+def test_two_local_writers_serialize_through_a_slow_commit(path, monkeypatch):
+    """A local writer should not race the OS lock held by this process."""
+    entered, waiting = Event(), Event()
+    original = notes.write_json_atomic
+    attempted = Event()
+
+    def pause_first(target, raw):
+        if not entered.is_set():
+            entered.set()
+            assert waiting.wait(5)
+            # Keep the first commit busy beyond the short OS retry window.
+            attempted.wait(0.30)
+        original(target, raw)
+
+    def second():
+        waiting.set()
+        try:
+            notes.add_episode_note("s", "b", 2, "second")
+        finally:
+            attempted.set()
+
+    monkeypatch.setattr(notes, "write_json_atomic", pause_first)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a = pool.submit(notes.add_episode_note, "s", "a", 1, "first")
+        assert entered.wait(5)
+        b = pool.submit(second)
+        a.result(timeout=5)
+        b.result(timeout=5)
+    assert [n.text for n in notes.load_episode_notes()] == ["first", "second"]
+
+
+def test_busy_local_writer_never_falls_back_to_an_unlocked_save(path, monkeypatch):
+    from unittest.mock import Mock
+
+    writer = Mock()
+    writer.acquire.return_value = False
+    monkeypatch.setattr(notes, "_LOCAL_WRITER", writer)
+    path.write_bytes(b"[]")
+    with pytest.raises(TimeoutError, match="still saving"):
+        notes.add_episode_note("s", "e", 1, "pending")
+    writer.release.assert_not_called()
+    assert path.read_bytes() == b"[]"

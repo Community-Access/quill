@@ -104,3 +104,23 @@ def test_tidy_finds_dormant_duplicate_and_failing_podcasts() -> None:
         ("b", "unfollow"),
         ("c", "pause"),
     }
+
+
+def test_tidy_rss_dates_use_the_newest_valid_episode_with_its_offset() -> None:
+    library = PodcastLibrary()
+    show = PodcastShow(id="rss", title="Archive", feed_url="https://example.invalid/rss")
+    show.episodes = [
+        _ep("old", "Old", 10, "Thu, 01 Jan 2015 05:00:00 +0000"),
+        _ep("missing", "Missing", 10, "unknown"),
+    ]
+    library.add_show(show)
+    rows = ai.tidy_rows(library, now=datetime(2026, 1, 1, tzinfo=UTC))
+    assert [(row.show_id, row.action) for row in rows] == [("rss", "pause")]
+
+    # Newer than the ISO date, one hour inside the 365-day limit in UTC.
+    show.episodes.extend([
+        _ep("recent", "Recent", 10, "Tue, 31 Dec 2024 20:00:00 -0500"),
+        _ep("iso", "Previous", 10, "2024-12-31T23:00:00Z"),
+    ])
+    assert ai.tidy_rows(library, now=datetime(2026, 1, 1)) == []
+    assert ai.tidy_rows(library, now=datetime(2026, 1, 1, 1))[0].show_id == "rss"
