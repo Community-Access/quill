@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -107,7 +108,7 @@ def _page(data: bytes) -> Page:
         if (
             image.mode != "L"
             or not 0 < image.width * image.height <= 40_000_000
-            or image.n_frames != 1
+            or getattr(image, "n_frames", None) != 1
         ):
             raise TwainError(FAILED)
         image.load()
@@ -115,10 +116,10 @@ def _page(data: bytes) -> Page:
 
 
 class Acquisition:
-    def __init__(self, device, finished):
+    def __init__(self, device: str, finished: Callable[[Page | None, str], None]) -> None:
         self.stop = threading.Event()
 
-        def scan():
+        def scan() -> None:
             try:
                 page = _page(_run(device.removeprefix("twain:"), self.stop, 90))
             except TwainError as error:
@@ -133,5 +134,5 @@ class Acquisition:
 
         threading.Thread(target=scan, name="TWAIN acquisition", daemon=False).start()
 
-    def cancel(self):
+    def cancel(self) -> None:
         self.stop.set()

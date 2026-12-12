@@ -5,6 +5,8 @@ Windows movable global memory for capability containers and native transfers.
 Only the child loads the DSM and vendor code. One source, one page, no UI.
 """
 
+from __future__ import annotations
+
 import ctypes as c
 import hashlib
 import io
@@ -13,6 +15,7 @@ import re
 import sys
 from collections import Counter
 from ctypes import wintypes
+from typing import Any
 
 from quill.io.scanning.twain import SWITCH
 
@@ -55,7 +58,7 @@ class Identity(Packed):
         ("product", Text),
     ]
 
-    def key(self):
+    def key(self) -> str:
         # DSM numeric identifiers are session-specific. Never store them or a list index.
         parts = [self.manufacturer, self.family, self.product, bytes(self.version)]
         return hashlib.sha256(b"\0".join(parts)).hexdigest()
@@ -89,20 +92,20 @@ class Stopped(DriverError):
     pass
 
 
-def check(code):
+def check(code: int) -> None:
     if code == CANCEL:
         raise Stopped
     if code != SUCCESS:
         raise DriverError
 
 
-def bind(function, result, *arguments):
+def bind(function: Any, result: type, *arguments: type) -> Any:
     function.argtypes = arguments
     function.restype = result
     return function
 
 
-def image_png(data):
+def image_png(data: bytes) -> bytes:
     from PIL import Image
 
     with Image.open(io.BytesIO(data), formats=["DIB"]) as image:
@@ -114,7 +117,7 @@ def image_png(data):
 
 
 class Manager:
-    def __init__(self, library):
+    def __init__(self, library: c.WinDLL) -> None:
         self.entry = bind(library.DSM_Entry, Word, Handle, Handle, Dword, Word, Word, Handle)
         self.origin = Identity(
             0,
@@ -134,17 +137,26 @@ class Manager:
         self.size = bind(kernel.GlobalSize, c.c_size_t, Handle)
         self.user = c.WinDLL("user32")
 
-    def call(self, source, data_type, message, data, group=CONTROL):
-        return self.entry(
-            c.byref(self.origin),
-            c.byref(source) if source is not None else None,
-            group,
-            data_type,
-            message,
-            c.byref(data),
+    def call(
+        self,
+        source: Identity | None,
+        data_type: int,
+        message: int,
+        data: Packed | c.c_void_p | c.Array[c.c_uint16],
+        group: int = CONTROL,
+    ) -> int:
+        return int(
+            self.entry(
+                c.byref(self.origin),
+                c.byref(source) if source is not None else None,
+                group,
+                data_type,
+                message,
+                c.byref(data),
+            )
         )
 
-    def run(self, key):
+    def run(self, key: str) -> bytes:
         create = bind(
             self.user.CreateWindowExW,
             Handle,
@@ -173,8 +185,8 @@ class Manager:
         finally:
             bind(self.user.DestroyWindow, c.c_int, Handle)(parent)
 
-    def sources(self):
-        rows = []
+    def sources(self) -> list[Identity]:
+        rows: list[Identity] = []
         for index in range(129):
             source = Identity()
             code = self.call(None, IDENTITY, FIRST if index == 0 else NEXT, source)
@@ -185,7 +197,7 @@ class Manager:
                 rows.append(source)
         raise DriverError
 
-    def operation(self, parent, key):
+    def operation(self, parent: c.c_void_p, key: str) -> bytes:
         sources = self.sources()
         counts = Counter(source.key() for source in sources)
         if key == "list":
@@ -214,7 +226,9 @@ class Manager:
         finally:
             self.call(None, IDENTITY, CLOSE_DS, source)
 
-    def read_memory(self, memory, maximum, *, length=None):
+    def read_memory(
+        self, memory: c.c_void_p | int | None, maximum: int, *, length: int | None = None
+    ) -> bytes:
         if not memory:
             raise DriverError
         try:
@@ -231,7 +245,7 @@ class Manager:
         finally:
             self.free(memory)
 
-    def setting(self, source, cap, kind, number):
+    def setting(self, source: Identity, cap: int, kind: int, number: int) -> None:
         data = Value(kind, number)
         memory = self.alloc(0x42, c.sizeof(data))
         if not memory:
@@ -248,7 +262,7 @@ class Manager:
         finally:
             self.free(memory)
 
-    def feeder(self, source):
+    def feeder(self, source: Identity) -> bool:
         value = Capability(FEEDER, 0xFFFF, None)
         code = self.call(source, CAPABILITY, CURRENT, value)
         if code == FAILURE:
@@ -263,7 +277,7 @@ class Manager:
             raise DriverError
         return bool(current.value & 0xFFFF)
 
-    def configure(self, source):
+    def configure(self, source: Identity) -> None:
         if self.feeder(source):
             self.setting(source, FEEDER, BOOL, 0)
         self.setting(source, 1, INT16, 1)  # CAP_XFERCOUNT
@@ -275,7 +289,7 @@ class Manager:
         if self.feeder(source):
             raise DriverError
 
-    def acquire(self, parent, source):
+    def acquire(self, parent: c.c_void_p, source: Identity) -> bytes:
         ui = Interface(0, 0, parent)
         check(self.call(source, UI, ENABLE, ui))
         try:
@@ -301,7 +315,7 @@ class Manager:
             self.call(source, UI, DISABLE, ui)
         return image_png(raw)
 
-    def wait_ready(self, source):
+    def wait_ready(self, source: Identity) -> None:
         message = wintypes.MSG()
         while self.user.GetMessageW(c.byref(message), None, 0, 0) > 0:
             event = Event(c.addressof(message), 0)
@@ -318,7 +332,7 @@ class Manager:
         raise Stopped
 
 
-def main():
+def main() -> int:
     if sys.platform != "win32" or len(sys.argv) != 3 or sys.argv[1] != SWITCH:
         return 1
     key = sys.argv[2]
