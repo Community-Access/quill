@@ -98,3 +98,15 @@ def test_a_spin_double_names_its_inner_edit(panel: Any) -> None:
     inner = [child for child in spin.GetChildren() if isinstance(child, wx.TextCtrl)]
     for child in inner:
         assert _acc_name(child) == "Speed"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="MSAA is Windows-only")
+def test_shared_show_notes_link_count_tracks_the_current_episode(panel: Any) -> None:
+    from quill.ui.notes_reader import NotesReader
+
+    reader = NotesReader(panel, wx.BoxSizer(wx.VERTICAL), announce=lambda _: None)
+    reader.set_notes('<a href="https://example.org">Episode</a>', title="One")
+    assert _acc_name(reader.links_btn) == "Links, 1 in these notes"
+    reader.set_notes("Plain notes", title="Two")
+    assert _acc_name(reader.links_btn) == "Links, none in these notes"
+    assert not reader.links_btn.IsEnabled()
