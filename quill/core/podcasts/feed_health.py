@@ -52,7 +52,9 @@ __all__ = [
     "FeedRow",
     "QUIET_DAYS",
     "failing_rows",
+    "row_for",
     "rows",
+    "sort_key",
     "summary",
 ]
 
@@ -212,6 +214,52 @@ def _status_and_rank(
     return ("OK", 50)
 
 
+def row_for(library: PodcastLibrary, show: PodcastShow, *, now: datetime | None = None) -> FeedRow:
+    """Build one current report row without evaluating other shows' schedules."""
+    moment = now or datetime.now(UTC)
+    failures = failure_run(library, show)
+    checked = last_checked(library, show)
+    published = last_published(library, show)
+    reason = failure_reason(library, show) if failures else ""
+    status, rank = _status_and_rank(
+        show,
+        failures=failures,
+        checked=checked,
+        published=published,
+        now=moment,
+        reason=reason,
+        empty=is_empty(library, show),
+    )
+    return FeedRow(
+        show_id=show.id,
+        title=show.title or "an untitled podcast",
+        feed_url=show.feed_url,
+        checked=checked,
+        published=published,
+        failures=failures,
+        status=status,
+        rank=rank,
+        checked_ago=_ago(checked, now=moment),
+        published_ago=_ago(published, now=moment),
+        schedule=schedule_policy.describe_for(library, show),
+        next_check=schedule_policy.next_check_words(
+            schedule_policy.next_check(library, show, now=moment), now=moment
+        ),
+        reason=reason,
+        kind=failure_kind(library, show) if failures else "",
+    )
+
+
+def sort_key(item: FeedRow) -> tuple[int, int, float, str]:
+    """Keep a single answer in the same order as a freshly opened report."""
+    return (
+        item.rank,
+        -item.failures,
+        item.checked.timestamp() if item.checked is not None else 0.0,
+        item.title.lower(),
+    )
+
+
 def rows(library: PodcastLibrary, *, now: datetime | None = None) -> list[FeedRow]:
     """Every subscription's health, worst first.
 
@@ -221,50 +269,7 @@ def rows(library: PodcastLibrary, *, now: datetime | None = None) -> list[FeedRo
     the same number of times is the common case, not the rare one.
     """
     moment = now or datetime.now(UTC)
-    built: list[FeedRow] = []
-    for show in library.shows:
-        failures = failure_run(library, show)
-        checked = last_checked(library, show)
-        published = last_published(library, show)
-        reason = failure_reason(library, show) if failures else ""
-        status, rank = _status_and_rank(
-            show,
-            failures=failures,
-            checked=checked,
-            published=published,
-            now=moment,
-            reason=reason,
-            empty=is_empty(library, show),
-        )
-        built.append(
-            FeedRow(
-                show_id=show.id,
-                title=show.title or "an untitled podcast",
-                feed_url=show.feed_url,
-                checked=checked,
-                published=published,
-                failures=failures,
-                status=status,
-                rank=rank,
-                checked_ago=_ago(checked, now=moment),
-                published_ago=_ago(published, now=moment),
-                schedule=schedule_policy.describe_for(library, show),
-                next_check=schedule_policy.next_check_words(
-                    schedule_policy.next_check(library, show, now=moment), now=moment
-                ),
-                reason=reason,
-                kind=failure_kind(library, show) if failures else "",
-            )
-        )
-    built.sort(
-        key=lambda item: (
-            item.rank,
-            -item.failures,
-            item.checked.timestamp() if item.checked is not None else 0.0,
-            item.title.lower(),
-        )
-    )
-    return built
+    return sorted((row_for(library, show, now=moment) for show in library.shows), key=sort_key)
 
 
 def failing_rows(report: list[FeedRow]) -> list[FeedRow]:
