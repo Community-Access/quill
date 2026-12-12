@@ -191,23 +191,36 @@ def store_path(data_dir: Path | str) -> Path:
     return Path(data_dir) / DIR_NAME / FILE_NAME
 
 
+class RebuildRequired(EnrichmentError):
+    """An incompatible or damaged derived database, as distinct from a busy one."""
+
+
+def _store_error(message: str, error: sqlite3.Error) -> EnrichmentError:
+    code = (getattr(error, "sqlite_errorcode", 0) or 0) & 0xFF
+    damaged = code in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB) or str(error).startswith((
+        "no such table:",
+        "no such column:",
+        "database disk image is malformed",
+    ))
+    return (RebuildRequired if damaged else EnrichmentError)(f"{message}: {error}")
+
+
 def migrate(con: sqlite3.Connection) -> int:
     """Bring *con* to :data:`SCHEMA_VERSION`. Returns the version it started at."""
     (start,) = con.execute("PRAGMA user_version").fetchone()
     if start > SCHEMA_VERSION:
-        raise EnrichmentError("The station details were written by a newer version of Quill Radio.")
+        raise RebuildRequired("The station details were written by a newer version of Quill Radio.")
     for version, script in MIGRATIONS:
         if version <= start:
             continue
         try:
             con.execute("BEGIN")
-            for statement in _statements(script):
-                con.execute(statement)
-            con.execute(f"PRAGMA user_version = {int(version)}")
-            con.execute("COMMIT")
+            with con:
+                for statement in _statements(script):
+                    con.execute(statement)
+                con.execute(f"PRAGMA user_version = {int(version)}")
         except sqlite3.Error as error:
-            con.execute("ROLLBACK")
-            raise EnrichmentError(f"The station details could not be upgraded: {error}") from error
+            raise _store_error("The station details could not be upgraded", error) from error
     return int(start)
 
 
@@ -239,14 +252,24 @@ class EnrichmentStore:
         try:
             con = sqlite3.connect(self._path, check_same_thread=False, isolation_level=None)
         except sqlite3.Error as error:
-            raise EnrichmentError(f"The station details could not be opened: {error}") from error
+            raise _store_error("The station details could not be opened", error) from error
         try:
             migrate(con)
+            # A readable header and a current version do not guarantee that
+            # the rest of an interrupted database is usable.
+            for query in (
+                f"SELECT {', '.join(_COLUMNS)}, url_key, provenance FROM station_facts",
+                "SELECT name, ident, slogan, genre, tags, place, description, "
+                "owner, summary FROM station_facts_fts",
+                "SELECT key, value FROM pack_meta",
+                "SELECT id, title, terms, attribution FROM pack_sources",
+            ):
+                con.execute(query + " LIMIT 1").fetchone()
         except (sqlite3.Error, EnrichmentError) as error:
             con.close()  # or the file stays locked and cannot be recreated
             if isinstance(error, EnrichmentError):
                 raise
-            raise EnrichmentError(f"The station details could not be opened: {error}") from error
+            raise _store_error("The station details could not be opened", error) from error
         self._con = con
         return con
 
@@ -279,7 +302,10 @@ class EnrichmentStore:
 
     def count(self) -> int:
         with self._lock:
-            (total,) = self._connect().execute("SELECT COUNT(*) FROM station_facts").fetchone()
+            try:
+                (total,) = self._connect().execute("SELECT COUNT(*) FROM station_facts").fetchone()
+            except sqlite3.Error as error:
+                raise _store_error("The station details could not be read", error) from error
         return int(total)
 
     def sources(self) -> list[SourceCredit]:
@@ -305,40 +331,42 @@ class EnrichmentStore:
         incoming = {facts.key: facts for facts in stations}
         with self._lock:
             con = self._connect()
-            existing = {
-                str(row[0]): _digest(_facts_from_row(row))
-                for row in con.execute(
-                    f"SELECT {', '.join(_COLUMNS)}, provenance FROM station_facts"
-                )
-            }
-            added = sum(1 for key in incoming if key not in existing)
-            removed = sum(1 for key in existing if key not in incoming)
-            changed = sum(
-                1
-                for key, facts in incoming.items()
-                if key in existing and existing[key] != _digest(facts)
-            )
+            # Enter the context only after our BEGIN succeeds: a failed
+            # BEGIN does not own a transaction. SQLite rolls back on any
+            # exception, including interrupted conversion and failed commits.
             try:
-                con.execute("BEGIN")
-                con.execute("DELETE FROM station_facts")
-                con.execute("DELETE FROM station_facts_fts")
-                con.execute("DELETE FROM pack_sources")
-                for facts in stations:
-                    _insert(con, facts)
-                con.executemany(
-                    "INSERT OR REPLACE INTO pack_sources(id, title, terms, attribution) "
-                    "VALUES (?,?,?,?)",
-                    [(c.id, c.title, c.terms, c.attribution) for c in pack.sources],
-                )
-                for key, value in (("built_at", pack.built_at), ("kind", pack.kind)):
-                    con.execute(
-                        "INSERT OR REPLACE INTO pack_meta(key, value) VALUES (?, ?)",
-                        (key, value),
+                con.execute("BEGIN IMMEDIATE")
+                with con:
+                    existing = {
+                        str(row[0]): _digest(_facts_from_row(row))
+                        for row in con.execute(
+                            f"SELECT {', '.join(_COLUMNS)}, provenance FROM station_facts"
+                        )
+                    }
+                    added = sum(1 for key in incoming if key not in existing)
+                    removed = sum(1 for key in existing if key not in incoming)
+                    changed = sum(
+                        1
+                        for key, facts in incoming.items()
+                        if key in existing and existing[key] != _digest(facts)
                     )
-                con.execute("COMMIT")
+                    con.execute("DELETE FROM station_facts")
+                    con.execute("DELETE FROM station_facts_fts")
+                    con.execute("DELETE FROM pack_sources")
+                    for facts in stations:
+                        _insert(con, facts)
+                    con.executemany(
+                        "INSERT OR REPLACE INTO pack_sources(id, title, terms, attribution) "
+                        "VALUES (?,?,?,?)",
+                        [(c.id, c.title, c.terms, c.attribution) for c in pack.sources],
+                    )
+                    for key, value in (("built_at", pack.built_at), ("kind", pack.kind)):
+                        con.execute(
+                            "INSERT OR REPLACE INTO pack_meta(key, value) VALUES (?, ?)",
+                            (key, value),
+                        )
             except sqlite3.Error as error:
-                con.execute("ROLLBACK")
-                raise EnrichmentError(f"The station pack could not be stored: {error}") from error
+                raise _store_error("The station pack could not be stored", error) from error
         return ImportResult(added=added, changed=changed, removed=removed, total=len(incoming))
 
     # -- reads ----------------------------------------------------------------

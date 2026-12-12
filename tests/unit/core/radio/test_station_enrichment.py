@@ -394,3 +394,122 @@ def test_details_are_labelled_lines_with_their_sources(
     assert "Where these facts came from: Test source (name, slogan)" in lines
     assert lines[-1] == "Credit: Text from a licensed source."
     assert client.details_text(None) == "The station pack has nothing about this station."
+
+
+def test_interrupted_pack_read_refuses_without_replacing_the_store(tmp_path, key, monkeypatch):
+    store = _installed(tmp_path, key, KUOW)
+    path = _signed_pack(tmp_path / "next", key, KIRO, built="2026-12-01T00:00:00Z")
+    read = Path.read_bytes
+
+    def interrupted(file):
+        if file == path:
+            raise OSError("interrupted")
+        return read(file)
+
+    monkeypatch.setattr(Path, "read_bytes", interrupted)
+    with pytest.raises(PackRefusedError):
+        client.install_pack_file(store, path, public_key=key.verify_key)
+    assert store.details(KUOW.key) is not None
+    store.close()
+
+
+def test_one_pack_snapshot_is_verified_and_decoded(tmp_path, key, monkeypatch):
+    path = _signed_pack(tmp_path, key, KUOW, built="2026-12-01T00:00:00Z")
+    read = Path.read_bytes
+    reads = []
+
+    def read_once(file):
+        if file == path:
+            reads.append(file)
+            if len(reads) > 1:
+                raise OSError("the source is no longer available")
+        return read(file)
+
+    monkeypatch.setattr(Path, "read_bytes", read_once)
+    assert pack.open_verified(path, public_key=key.verify_key).stations[0].key == KUOW.key
+    assert reads == [path]
+
+
+def test_current_version_with_incomplete_body_keeps_a_recoverable_copy(tmp_path):
+    path = EnrichmentStore.in_data_dir(tmp_path).path
+    path.parent.mkdir(parents=True)
+    con = sqlite3.connect(path)
+    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    con.execute("CREATE TABLE unfinished(name TEXT)")
+    con.close()
+    damaged = path.read_bytes()
+    store = client.open_store(tmp_path)
+    assert store.count() == 0
+    assert any(p.read_bytes() == damaged for p in path.parent.glob("stations.db.bad-*"))
+    store.close()
+
+
+def test_temporary_store_failure_never_discards_last_good_pack(tmp_path, key, monkeypatch):
+    store = _installed(tmp_path, key, KUOW)
+    store.close()
+    before = store.path.read_bytes()
+
+    def busy(self):
+        raise EnrichmentError("The station details are busy.")
+
+    monkeypatch.setattr(EnrichmentStore, "count", busy)
+    with pytest.raises(EnrichmentError, match="busy"):
+        client.open_store(store.path.parent.parent)
+    assert store.path.read_bytes() == before
+
+
+def test_non_database_interruption_rolls_back_and_allows_retry(tmp_path, key, monkeypatch):
+    from quill.core.radio.enrichment import store as database
+
+    store = _installed(tmp_path, key, KUOW)
+    updated = pack.build_pack([KIRO], [], built_at="2026-12-01T00:00:00Z")
+    original = database._insert
+
+    def interrupted(con, facts):
+        original(con, facts)
+        raise RuntimeError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "_insert", interrupted)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            store.import_pack(updated)
+    assert not store._connect().in_transaction
+    assert store.details(KUOW.key) is not None and store.details(KIRO.key) is None
+    assert store.search("KUOW")[0].key == KUOW.key
+    assert store.import_pack(updated).added == 1
+    store.close()
+
+
+def test_unsuccessful_begin_does_not_rollback_another_transaction(tmp_path):
+    store = client.open_store(tmp_path)
+    con = store._connect()
+    con.execute("BEGIN")
+    with pytest.raises(EnrichmentError):
+        store.import_pack(pack.build_pack([KUOW], [], built_at="2026-12-01T00:00:00Z"))
+    assert con.in_transaction
+    con.rollback()
+    store.close()
+
+
+def test_interrupted_copy_is_retained_and_pack_can_be_reinstalled(tmp_path, key):
+    store = _installed(tmp_path, key, KUOW)
+    store.close()
+    truncated = store.path.read_bytes()[:4096]
+    store.path.write_bytes(truncated)
+    recovered = client.open_store(tmp_path / "profile")
+    assert recovered.count() == 0
+    assert any(p.read_bytes() == truncated for p in store.path.parent.glob("stations.db.bad-*"))
+    saved = tmp_path / "pack" / pack.PACK_NAME
+    client.install_pack_file(recovered, saved, public_key=key.verify_key)
+    assert recovered.details(KUOW.key) is not None
+    recovered.close()
+
+
+def test_unavailable_recovery_copy_leaves_original_intact(tmp_path, monkeypatch):
+    path = EnrichmentStore.in_data_dir(tmp_path).path
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"incomplete database")
+    monkeypatch.setattr(client, "quarantine_damaged", lambda _path: None)
+    with pytest.raises(EnrichmentError, match="set aside"):
+        client.open_store(tmp_path)
+    assert path.read_bytes() == b"incomplete database"

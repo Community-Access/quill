@@ -19,7 +19,9 @@ from quill.core.radio.catalog.store import CatalogStore, StationRow
 from quill.core.radio.catalog.summary import spoken_age
 
 #: The kinds the catalog answers outright when it is present and enabled.
-AXIS_KINDS = frozenset({"rbcountry", "rbstate", "rblang", "rbgenre", "rbcodec"})
+_STATION_KINDS = frozenset({"rbcountry", "rbstate", "rblang", "rbgenre", "rbcodec"})
+AXIS_KINDS = _STATION_KINDS | {"catalogpage"}
+_PAGE_SIZE = 500
 
 #: Rankings: live-first, catalog fallback labeled with its age.
 RANKING_KINDS = frozenset({"popular", "trending"})
@@ -57,7 +59,39 @@ def serve(store: CatalogStore, kind: str, args: list[str]) -> list[BrowseNode] |
         return None
 
 
+def _station_page(
+    store: CatalogStore, kind: str, args: list[str], page: int = 1
+) -> list[BrowseNode]:
+    """Load one folder and a single lookahead row for the next-folder link."""
+    if kind not in _STATION_KINDS or len(args) != (2 if kind == "rbstate" else 1):
+        return []
+    if not args[0] or page < 1:
+        return []
+    offset = (page - 1) * _PAGE_SIZE
+    limit = _PAGE_SIZE + 1
+    if kind in {"rbcountry", "rbstate"}:
+        state = args[1] if kind == "rbstate" else None
+        rows = store.by_country(args[0], state=state, limit=limit, offset=offset)
+    elif kind == "rblang":
+        rows = store.by_language(args[0], limit=limit, offset=offset)
+    elif kind == "rbgenre":
+        rows = store.by_tag(args[0], limit=limit, offset=offset)
+    else:
+        rows = store.by_codec(args[0], limit=limit, offset=offset)
+    nodes = _leaves(rows[:_PAGE_SIZE])
+    if len(rows) > _PAGE_SIZE:
+        # Keep the original branch IDs stable. A continuation is catalog-only,
+        # so disabling the catalog cannot replay page one from a live source.
+        next_id = make_id("catalogpage", kind, str(page + 1), *args)
+        nodes.append(folder(next_id, "More stations...", note=f"page {page + 1}"))
+    return nodes
+
+
 def _serve(store: CatalogStore, kind: str, args: list[str]) -> list[BrowseNode] | None:
+    if kind == "catalogpage":
+        if len(args) < 3 or len(args[1]) > 9 or not args[1].isdecimal():
+            return []
+        return _station_page(store, args[0], args[2:], int(args[1]))
     if kind == "rbcountry":
         if not (args and args[0]):
             # Every folder carries its count - the announcement upgrade the
@@ -67,31 +101,32 @@ def _serve(store: CatalogStore, kind: str, args: list[str]) -> list[BrowseNode] 
                 for name, count in store.countries()
             ]
         country = args[0]
-        states = store.states(country)
-        if states:
-            return [folder(make_id("rbstate", country, state), state) for state in states]
-        return _leaves(store.by_country(country))
+        states = store.states(country, include_unassigned=True)
+        if any(states):
+            return [
+                folder(make_id("rbstate", country, state), state or "State not listed")
+                for state in states
+            ]
+        return _station_page(store, kind, args)
     if kind == "rbstate":
-        country = args[0] if args else ""
-        state = args[1] if len(args) > 1 else ""
-        return _leaves(store.by_country(country, state=state))
+        return _station_page(store, kind, args)
     if kind == "rblang":
         if args and args[0]:
-            return _leaves(store.by_language(args[0]))
+            return _station_page(store, kind, args)
         return [
             folder(make_id("rblang", name), name.title(), child_count=count)
             for name, count in store.languages()
         ]
     if kind == "rbgenre":
         if args and args[0]:
-            return _leaves(store.by_tag(args[0]))
+            return _station_page(store, kind, args)
         return [
             folder(make_id("rbgenre", name), name.title(), child_count=count)
             for name, count in store.tags()
         ]
     if kind == "rbcodec":
         if args and args[0]:
-            return _leaves(store.by_codec(args[0]))
+            return _station_page(store, kind, args)
         return [
             folder(make_id("rbcodec", name), name, child_count=count)
             for name, count in store.codecs()
