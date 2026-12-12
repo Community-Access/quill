@@ -105,7 +105,7 @@ def wx_app():
 
 def _make(monkeypatch: pytest.MonkeyPatch, *, output_device: str) -> dict[str, Any]:
     monkeypatch.setattr(engine_selection, "mpv_output_device_available", lambda: True)
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: list(DEVICES))
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: list(DEVICES))
     said: list[str] = []
     saved: list[str] = []
     frame = wx.Frame(None)
@@ -254,9 +254,9 @@ def test_the_device_switch_is_logged(radio, caplog: pytest.LogCaptureFixture) ->
 
 
 def test_device_label_falls_back_to_the_id(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: [])
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: [])
     assert guard.device_label("wasapi/{zzzz}") == "wasapi/{zzzz}"
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: list(DEVICES))
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: list(DEVICES))
     assert guard.device_label(HEADSET) == "Speakers (Logi USB Headset)"
     assert guard.device_label("") == "System default"
 
@@ -282,7 +282,7 @@ def test_a_saved_device_under_windows_media_is_given_back_at_the_first_play(
     wx_app, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(engine_selection, "mpv_output_device_available", lambda: True)
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: list(DEVICES))
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: list(DEVICES))
     said: list[str] = []
     saved: list[str] = []
     frame = wx.Frame(None)
@@ -316,7 +316,7 @@ class _FakeRoutingWx(_FakeWx):
 def _make_windows(monkeypatch: pytest.MonkeyPatch, *, output_device: str) -> dict[str, Any]:
     """A controller with no libmpv and the modern Windows engine."""
     monkeypatch.setattr(engine_selection, "mpv_output_device_available", lambda: False)
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: list(DEVICES))
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: list(DEVICES))
     said: list[str] = []
     saved: list[str] = []
     frame = wx.Frame(None)
@@ -382,7 +382,7 @@ def test_switching_to_windows_media_keeps_the_device_when_the_engine_routes(
     wx_app, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(engine_selection, "mpv_output_device_available", lambda: True)
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: list(DEVICES))
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: list(DEVICES))
     said: list[str] = []
     saved: list[str] = []
     frame = wx.Frame(None)
@@ -406,7 +406,7 @@ def test_the_rescue_onto_the_windows_engine_carries_the_device(
     """mpv cannot play the stream at all: Windows Media takes it, on the same
     device, and nobody is told the device was lost -- because it was not."""
     monkeypatch.setattr(engine_selection, "mpv_output_device_available", lambda: True)
-    monkeypatch.setattr(guard, "list_audio_devices", lambda: list(DEVICES))
+    monkeypatch.setattr(guard, "cached_output_devices", lambda: list(DEVICES))
     said: list[str] = []
     frame = wx.Frame(None)
     c = RadioPlayerController(

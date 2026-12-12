@@ -28,6 +28,7 @@ import json
 import logging
 import threading
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from quill.core.radio.scrobble_tracker import Listen
@@ -59,6 +60,23 @@ class Outcome:
     kind: str
     #: Plain words for the log, or for the listener when they must act.
     detail: str = ""
+    retry_after: str = ""
+
+
+def _server_delay(header: str, now: float) -> float:
+    """Honor both HTTP delay formats within the queue's one-hour backoff limit."""
+    value = header.strip()
+    if not value:
+        return 0.0
+    try:
+        if value.isascii() and value.isdigit():
+            return float(min(int(value), MAX_RETRY_SECONDS))
+        when = parsedate_to_datetime(value)
+        if when.tzinfo is not None:
+            return min(MAX_RETRY_SECONDS, max(0.0, when.timestamp() - now))
+    except (OSError, OverflowError, ValueError, TypeError, IndexError):
+        pass
+    return 0.0
 
 
 def retry_delay(failures: int) -> float:
@@ -101,9 +119,9 @@ class ScrobbleQueue:
             if listens:
                 self._pending[str(name)] = listens[-MAX_PER_SERVICE:]
 
-    def _save_locked(self) -> None:
+    def _save_locked(self) -> bool:
         if self._path is None:
-            return
+            return True
         payload = {
             "version": 1,
             "services": {
@@ -116,17 +134,22 @@ class ScrobbleQueue:
             write_json_atomic(self._path, payload)
         except OSError:
             _log.debug("Could not save the scrobble queue", exc_info=True)
+            return False
+        return True
 
     # -- the queue --------------------------------------------------------
 
-    def add(self, service: str, listen: Listen) -> None:
+    def add(self, service: str, listen: Listen) -> bool:
+        """Accept a song only after saving it, retaining older songs on failure."""
         with self._lock:
-            items = self._pending.setdefault(service, [])
-            if listen in items:
-                return
-            items.append(listen)
-            del items[:-MAX_PER_SERVICE]
-            self._save_locked()
+            previous = self._pending.get(service, [])
+            if listen in previous:
+                return True
+            self._pending[service] = [*previous, listen][-MAX_PER_SERVICE:]
+            if self._save_locked():
+                return True
+            self._pending[service] = previous
+            return False
 
     def pending(self, service: str) -> list[Listen]:
         with self._lock:
@@ -180,7 +203,9 @@ class ScrobbleQueue:
                 return
             failures = self._failures.get(service, 0) + 1
             self._failures[service] = failures
-            self._next_try[service] = now + retry_delay(failures)
+            self._next_try[service] = now + max(
+                retry_delay(failures), _server_delay(outcome.retry_after, now)
+            )
 
 
 __all__ = [

@@ -186,3 +186,14 @@ def test_filter_shows_matching_rows_and_new_ones_that_match(window) -> None:
 def test_closing_stops_the_reader(window) -> None:
     window.frame.Close()
     assert window._reader.stopped
+
+
+def test_expiring_an_older_message_retains_the_same_selected_native_row(window):
+    window._feed.cap = 3
+    window.receive([_m("A"), _m("B"), _m("C")])
+    window._list.Select(1)
+    window._list.Focus(1)
+    window.receive([_m("D")])
+    assert _rows(window) == ["B: hi", "C: hi", "D: hi"]
+    assert window._list.GetFirstSelected() == window._list.GetFocusedItem() == 0
+    assert window._selected().author == "B"

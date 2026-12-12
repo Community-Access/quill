@@ -278,6 +278,7 @@ class _Source:
         self.on_event = on_event
         self.stream: Any = None
         self._muted = False
+        self._segment_lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.failed_once = False
@@ -312,9 +313,10 @@ class _Source:
         return self._muted
 
     def set_muted(self, muted: bool) -> None:
-        self._muted = muted
-        if self.stream is not None:
-            self.stream.muted = muted
+        with self._segment_lock:
+            self._muted = muted
+            if self.stream is not None:
+                self.stream.muted = muted
 
     def _to_wall(self, captured_monotonic: float) -> float:
         wall, mono = self._anchor
@@ -327,11 +329,16 @@ class _Source:
 
     def begin_segment(self, path: Path, channels: int = 2) -> None:
         self._anchor = (time.time(), time.monotonic())
-        self.stream = WavStream(path, channels=channels, start_hint=self._anchor[0])
-        self.stream.muted = self._muted
+        stream = WavStream(path, channels=channels, start_hint=self._anchor[0])
+        # Device callbacks can arrive immediately on publication, even on
+        # resume. Never expose a stream until it has the current mute state.
+        with self._segment_lock:
+            stream.muted = self._muted
+            self.stream = stream
 
     def end_segment(self, end_time: float) -> WavStream | None:
-        stream, self.stream = self.stream, None
+        with self._segment_lock:
+            stream, self.stream = self.stream, None
         if stream is not None:
             stream.finish(end_time)
         return stream
@@ -497,6 +504,10 @@ class LoopbackSource(_Source):
 
 
 def make_source(source: SoundSource, on_event: Event, *, studio_pid: int) -> Any:
+    if source.process_path or source.process_file_id:
+        from quill.platform.windows.capture_waiting import WaitingAppSource
+
+        return WaitingAppSource(source, on_event, studio_pid=studio_pid)
     if source.kind == "microphone":
         from quill.platform.windows.demo_microphone import MicrophoneSource
 
@@ -528,11 +539,19 @@ def _one_ear_sentence(source: SoundSource, capture: Any, stream: WavStream) -> s
 
 
 def probe_source(
-    source: SoundSource, *, studio_pid: int, folder: Path, seconds: float = DIGITAL_SILENCE_SECONDS
+    source: SoundSource,
+    *,
+    studio_pid: int,
+    folder: Path,
+    seconds: float = DIGITAL_SILENCE_SECONDS,
+    muted: bool = False,
 ) -> ProbeResult:
     """Open *source* briefly for the spoken check: can it open, is it blocked?"""
     events: list[str] = []
     capture = make_source(source, lambda text, _failure: events.append(text), studio_pid=studio_pid)
+    if muted:
+        # Keep the same device/level checks, but only silence in the scratch WAV.
+        capture.set_muted(True)
     path = folder / f"probe-{source.source_id}.wav"
     capture.begin_segment(path)
     try:

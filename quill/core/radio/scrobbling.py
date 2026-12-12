@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.radio import lastfm, listenbrainz, radio_credentials
-from quill.core.radio.scrobble_queue import REJECTED, RETRY, Outcome, ScrobbleQueue
+from quill.core.radio.scrobble_queue import REJECTED, RETRY, SIGN_IN, Outcome, ScrobbleQueue
 from quill.core.radio.scrobble_tracker import Listen
 
 PRIVACY_NOTE = (
@@ -164,12 +164,29 @@ def _send_singly(
 ) -> Outcome:
     """A refused batch, again one song at a time; the last outcome is returned."""
     outcome = Outcome(REJECTED)
+    refused: list[tuple[Listen, Outcome]] = []
     for listen in batch:
         outcome = _send(service_id, accounts, [listen], safe_mode=safe_mode, post=post)
+        if outcome.kind == REJECTED:
+            refused.append((listen, outcome))
+            # Three consecutive refusals can indicate a service-wide problem.
+            # Keep the unconfirmed songs together and stop sending for now.
+            if len(refused) < 3:
+                continue
+            outcome = Outcome(RETRY, "Repeated refusals. Keeping the songs for another try.")
+        if outcome.kind == RETRY or outcome.kind == SIGN_IN:
+            queue.settle(service_id, [listen], outcome, now=now)
+            results.append((service_id, outcome))
+            return outcome
+        for song, reason in refused:
+            queue.settle(service_id, [song], reason, now=now)
+            results.append((service_id, reason))
+        refused.clear()
         queue.settle(service_id, [listen], outcome, now=now)
         results.append((service_id, outcome))
-        if outcome.kind == RETRY or queue.is_blocked(service_id):
-            break
+    for song, reason in refused:
+        queue.settle(service_id, [song], reason, now=now)
+        results.append((service_id, reason))
     return outcome
 
 

@@ -201,14 +201,14 @@ def audiobooks(
         params["page"] = str(int(page))
     url = f"{_BASE}?{urllib.parse.urlencode(params)}"
     key = (
-        f"gutendex:{query.strip().lower()}:{topic.strip().lower()}"
+        f"gutendex:page:{query.strip().lower()}:{topic.strip().lower()}"
         f":{language.strip().lower()}:{int(page)}"
     )
     payload, _age = directory_cache.resolve(
         key,
         lambda: [
             {"name": s.name, "url": s.stream_url, "home": s.homepage}
-            for s in parse_books(_fetch(url))[: max(1, limit)]
+            for s in parse_books(_fetch(url))
         ],
         max_age_seconds=_MAX_AGE_SECONDS,
         refresh=refresh,
@@ -223,6 +223,6 @@ def audiobooks(
             source="Project Gutenberg",
             is_recording=True,
         )
-        for row in payload
+        for row in payload[: max(1, limit)]
         if isinstance(row, dict) and row.get("name") and row.get("url")
     ]

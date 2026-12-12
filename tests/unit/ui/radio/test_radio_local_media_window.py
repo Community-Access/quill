@@ -108,8 +108,17 @@ def test_rows_say_title_then_state_and_marking_never_moves_focus(app, tmp_path: 
     assert window._rows() == [0], "the cursor stays where the listener left it"
     assert window._items.GetFocusedItem() == 0
     Path(playlist.items[1].path).unlink()
+    # Simulate the app's task manager delivering its result back to wx.
+    from tests.unit.ui.radio.test_local_media_refresh import Tasks
+
+    tasks = Tasks()
+    host._task_manager = tasks
     window.reload()
+    assert window._items.GetItemText(1) == "Song 2"
+    tasks.run()()
     assert window._items.GetItemText(1) == "Song 2, missing"
+    assert window._items.GetFocusedItem() == 0
+    assert window._rows() == [0]
     window._win.Destroy()
 
 

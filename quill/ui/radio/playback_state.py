@@ -87,6 +87,21 @@ RUNNING_STATES: frozenset[RadioPlayerState] = frozenset({
 })
 
 
+_RESTARTABLE_NAMES = frozenset(state.name for state in RESTARTABLE_STATES)
+
+
+def current_station(snapshot: object) -> RadioStation | None:
+    """Return the playing or paused station, excluding a remembered selection.
+
+    Stop and failed loads keep the last station for explicit Play. For a
+    station-only snapshot, the station itself is the only playback signal.
+    """
+    phase = getattr(snapshot, "state", None)
+    if phase is not None and getattr(phase, "name", phase) not in _RESTARTABLE_NAMES:
+        return None
+    return getattr(snapshot, "station", None)
+
+
 @dataclass(slots=True)
 class RadioPlaybackState:
     """A snapshot handed to every subscriber on every change."""

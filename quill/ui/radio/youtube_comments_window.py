@@ -173,13 +173,17 @@ class YouTubeCommentsWindow:
         self._announce(f"Fetching comments on {self._title}...")
         self._request(replace=True)
 
-    def _request(self, *, replace: bool) -> None:
+    def _request(self, *, replace: bool, sort: str | None = None, limit: int | None = None) -> None:
         if self._busy:
             return
         self._busy = True
         self._generation += 1
         generation = self._generation
-        sort, limit, url, fetch = self._sort, self._limit, self._page_url, self._fetch
+        # The committed sort and limit always describe the rows on screen.
+        # A superseding request can fail before its predecessor has answered.
+        sort = self._requested_sort = sort or self._sort
+        limit = limit or self._limit
+        url, fetch = self._page_url, self._fetch
         self._update_buttons()
 
         def _work(**_kwargs: Any) -> object:
@@ -189,6 +193,7 @@ class YouTubeCommentsWindow:
             if generation != self._generation or not self._alive():
                 return
             self._busy = False
+            self._sort, self._limit = sort, limit
             found = list(result) if isinstance(result, list) else []
             self.receive(found, replace=replace)
 
@@ -196,6 +201,9 @@ class YouTubeCommentsWindow:
             if generation != self._generation or not self._alive():
                 return
             self._busy = False
+            if sort != self._sort:
+                previous = next(i for i, (key, _) in enumerate(SORT_CHOICES) if key == self._sort)
+                self._sort_choice.SetSelection(previous)
             self._update_buttons()
             from quill.core.radio.youtube_requests import plain
 
@@ -204,9 +212,12 @@ class YouTubeCommentsWindow:
             self._announce(f"Comments could not be fetched. {reason}")
             self._on_failure(reason)
 
-        self._task_manager.submit(
-            "radio-youtube-comments", _work, on_success=_ok, on_failure=_failed
-        )
+        try:
+            self._task_manager.submit(
+                "radio-youtube-comments", _work, on_success=_ok, on_failure=_failed
+            )
+        except RuntimeError as error:
+            _failed("", error)
 
     def receive(self, found: list[yc.Comment], *, replace: bool) -> None:
         """Show a fetched page and say what arrived, once."""
@@ -225,24 +236,27 @@ class YouTubeCommentsWindow:
         self._update_buttons()
 
     def load_more(self) -> None:
+        if self._busy:
+            return
         nxt = yc.next_limit(self._limit)
         if not nxt:
             self._announce(f"That is the most Quill Radio reads, {yc.MAX_COMMENTS} comments.")
             return
-        self._limit = nxt
         self._announce("Fetching more comments...")
-        self._request(replace=False)
+        self._request(replace=False, limit=nxt)
 
     def _on_sort(self, _event: Any = None) -> None:
         index = max(0, self._sort_choice.GetSelection())
         wanted = SORT_CHOICES[index][0]
-        if wanted == self._sort:
+        if wanted == (self._requested_sort if self._busy else self._sort):
             return
-        self._sort = wanted
-        self._limit = yc.PAGE_SIZE
         self._busy = False  # a new order supersedes whatever was in flight
+        if wanted == self._sort and self._comments:
+            self._generation += 1  # switched back to the displayed order
+            self._update_buttons()
+            return
         self._announce(f"Fetching {SORT_CHOICES[index][1].lower()}...")
-        self._request(replace=True)
+        self._request(replace=True, sort=wanted, limit=yc.PAGE_SIZE)
 
     # -- filtering and reading -------------------------------------------------
 

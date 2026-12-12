@@ -370,35 +370,74 @@ def read_tags_later(host: Any, playlist_id: str, ids: list[int]) -> None:
 
 def rescan_folder(host: Any, playlist_id: str, *, quiet: bool = False) -> None:
     """Add files that appeared in the playlist's folder since it last looked."""
-    playlist = library(host).find(playlist_id)
-    if playlist is None or not playlist.folder:
+    app = app_of(host)
+    playlist = library(app).find(playlist_id)
+    if playlist is None or not playlist.folder or (quiet and not playlist.watch):
         return
-    snapshot = Playlist(id=playlist.id, name=playlist.name, items=list(playlist.items))
-    snapshot.folder = playlist.folder
-    snapshot.subfolders = playlist.subfolders
+    manager = getattr(app, "_task_manager", None)
+    if manager is None:
+        if not quiet:
+            announce(host, "The folder cannot be checked while background tasks are unavailable.")
+        return
+    scans = getattr(app, "_local_media_scans", None)
+    if scans is None:
+        scans = app._local_media_scans = {}
+    key = (id(playlist), playlist.folder, playlist.subfolders)
+    if key in scans:
+        if not quiet:
+            announce(app, f"Already checking the folder for {playlist.name}.")
+        return
+    snapshot = Playlist(
+        id=playlist.id, name=playlist.name, folder=playlist.folder, subfolders=playlist.subfolders
+    )
+    paths = tuple(item.path for item in playlist.items)
+    token = scans[key] = object()
 
     def _work(**_kwargs: Any) -> list[str]:
         from quill.core.radio.local_media_files import new_files_in
 
+        snapshot.items = [local_media.MediaItem(id=i, path=path) for i, path in enumerate(paths)]
         return [str(path) for path in new_files_in(snapshot)]
 
-    def _ok(found: object) -> None:
-        files = [str(path) for path in found] if isinstance(found, list) else []
-        current = library(host).find(playlist_id)
-        if current is None:
+    def _finished(_op: str, result: object) -> None:
+        if scans.get(key) is not token:
             return
-        if not files:
+        del scans[key]
+        current = library(app).find(playlist_id)
+        if (
+            current is not playlist
+            or current.folder != snapshot.folder
+            or current.subfolders != snapshot.subfolders
+            or (quiet and not current.watch)
+        ):
+            return
+        if not isinstance(result, list):
+            announce(app, f"Could not check the folder for {current.name}.")
+            return
+        # A manual add or another window can change the live list during the walk.
+        known = current.paths()
+        new_items = []
+        for path in result:
+            path_id = local_media.path_key(str(path))
+            if path_id not in known:
+                known.add(path_id)
+                new_items.append(current.make_item(path))
+        if not new_items:
             if not quiet:
-                announce(host, f"Nothing new in the folder for {current.name}.")
+                announce(app, f"Nothing new in the folder for {current.name}.")
             return
-        new_items = [current.make_item(path) for path in files]
         current.items.extend(new_items)
-        commit(host)
+        commit(app)
         count = len(new_items)
         announce(
-            host,
+            app,
             f"{count} new file{'' if count == 1 else 's'} from the folder added to {current.name}.",
         )
-        read_tags_later(host, playlist_id, [item.id for item in new_items])
+        read_tags_later(app, playlist_id, [item.id for item in new_items])
 
-    _submit(host, "radio-local-media-rescan", _work, _ok)
+    try:
+        manager.submit(
+            "radio-local-media-rescan", _work, on_success=_finished, on_failure=_finished
+        )
+    except RuntimeError as error:
+        _finished("", error)

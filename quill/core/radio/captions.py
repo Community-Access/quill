@@ -30,11 +30,23 @@ def pick_caption_track(info: dict[str, object]) -> tuple[str, bool]:
     video published none, which callers read as "no transcript available"
     rather than as an error.
     """
+    preferred = str(info.get("language") or "").strip().casefold().replace("_", "-")
+    primary = preferred.partition("-")[0]
+
+    def priority(code: object) -> tuple[int, str]:
+        tag = str(code).casefold().replace("_", "-")
+        language = tag.partition("-")[0]
+        if primary and tag == preferred:
+            return 0, tag
+        if primary and language == primary:
+            return 1, tag
+        return (2 if language == "en" else 3), tag
+
     for key, automatic in (("subtitles", False), ("automatic_captions", True)):
         tracks = info.get(key)
         if not isinstance(tracks, dict) or not tracks:
             continue
-        languages = sorted(tracks, key=lambda code: (not str(code).startswith("en"), str(code)))
+        languages = sorted(tracks, key=priority)
         for language in languages:
             formats = tracks.get(language)
             if not isinstance(formats, list):
